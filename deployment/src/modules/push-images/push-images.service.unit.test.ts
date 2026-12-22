@@ -208,10 +208,10 @@ describe(PushImagesService, () => {
     service.run();
 
     expect(read(API_VALUES)).toBe(
-      '# api\nimage:\n  repository: ghcr.io/organizzolini/caelundas-api\n  # filled by the release\n  tag: "0.0.4"\n',
+      "# api\nimage:\n  repository: ghcr.io/organizzolini/caelundas-api\n  # filled by the release\n  tag: 0.0.4\n",
     );
     expect(read(CLI_VALUES)).toBe(
-      'image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  # filled by the release\n  tag: "1.2.3"\n\njob: {}\n',
+      "image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  # filled by the release\n  tag: 1.2.3\n\njob: {}\n",
     );
     expect(read(WEB_VALUES)).toBe(
       "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n  tag: 0.1.0\n",
@@ -247,6 +247,25 @@ describe(PushImagesService, () => {
       "image:\n  repository: ghcr.io/organizzolini/orphan\n  tag: 1.0.0\n",
     );
   });
+
+  it.each(['""', "''", '"0.0.3"', "'0.0.3'"])(
+    "writes a plain tag over %s, keeping its comment",
+    async (placeholder) => {
+      expect.hasAssertions();
+
+      writeFileTree(workspace, {
+        [API_VALUES]: `image:\n  repository: ghcr.io/organizzolini/caelundas-api\n  tag: ${placeholder} # released\n`,
+      });
+
+      const service = await buildService();
+
+      service.run();
+
+      expect(read(API_VALUES)).toBe(
+        "image:\n  repository: ghcr.io/organizzolini/caelundas-api\n  tag: 0.0.4 # released\n",
+      );
+    },
+  );
 
   it("writes a flow sequence the way the formatter does, without padding", async () => {
     expect.hasAssertions();
@@ -291,7 +310,7 @@ describe(PushImagesService, () => {
 
     expect(service.run()).toBe(0);
     expect(streamedLines(runs)).toStrictEqual([push("persistence")]);
-    expect(read(EXTENSION_VALUES)).toContain('tag: "0.0.1"');
+    expect(read(EXTENSION_VALUES)).toContain("tag: 0.0.1\n");
   });
 
   it("pushes only the images the registry lacks, then tags every image", async () => {
@@ -305,8 +324,8 @@ describe(PushImagesService, () => {
     expect(streamedLines(runs)).toStrictEqual([
       "pnpm exec nx run caelundas-cli:docker:push",
     ]);
-    expect(read(CLI_VALUES)).toContain('tag: "1.2.3"');
-    expect(read(API_VALUES)).toContain('tag: "0.0.4"');
+    expect(read(CLI_VALUES)).toContain("tag: 1.2.3\n");
+    expect(read(API_VALUES)).toContain("tag: 0.0.4\n");
   });
 
   it("pushes again an image the registry holds but no release tagged", async () => {
@@ -318,7 +337,7 @@ describe(PushImagesService, () => {
 
     expect(service.run()).toBe(0);
     expect(streamedLines(runs)).toStrictEqual([push("caelundas-api")]);
-    expect(read(API_VALUES)).toContain('tag: "0.0.4"');
+    expect(read(API_VALUES)).toContain("tag: 0.0.4\n");
   });
 
   it("steps aside before pushing anything when main has moved", async () => {
