@@ -63,4 +63,20 @@ describe(PillContent, () => {
       expect(box.classList).toContain("border-foreground/22");
     }
   });
+
+  it("sets the caret and the count as far in from the pill's ends as from its top", () => {
+    render(
+      <PillContent
+        count={3}
+        dense={false}
+        label="Type"
+        labelClassName="truncate"
+        isButton
+      />,
+    );
+
+    // The pill's 6px padding less 4px leaves the 2px gap above and below each box.
+    expect(screen.getByTestId("pill-caret").classList).toContain("-ms-1");
+    expect(screen.getByTestId("pill-count").classList).toContain("-me-1");
+  });
 });
