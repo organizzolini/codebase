@@ -50,5 +50,6 @@
       "testing/render-route.tsx"
     ],
     "strict": true
-  }
+  },
+  "version": "0.0.1"
 }

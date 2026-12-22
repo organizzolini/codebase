@@ -44,5 +44,6 @@
       "src/enumerrans-api.ts"
     ],
     "strict": true
-  }
+  },
+  "version": "0.0.1"
 }
