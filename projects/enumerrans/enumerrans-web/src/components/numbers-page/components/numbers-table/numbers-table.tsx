@@ -57,18 +57,11 @@ export function NumbersTable(
           {/* The cells draw the line: a row's border does not stick with them. */}
           <TableHeader className="bg-background sticky top-0 z-10 [&_th]:shadow-[inset_0_-1px_0_hsl(var(--border))] [&_tr]:border-b-0">
             <TableRow>
-              <TableHead scope="col">Number</TableHead>
+              <TableHead>Number</TableHead>
               {selecting.fields.map((slug) => (
-                <TableHead
-                  key={slug}
-                  scope="col"
-                >
-                  {nameOf(fields, slug)}
-                </TableHead>
+                <TableHead key={slug}>{nameOf(fields, slug)}</TableHead>
               ))}
-              {selecting.tags.length > 0 ? (
-                <TableHead scope="col">Tags</TableHead>
-              ) : null}
+              {selecting.tags.length > 0 ? <TableHead>Tags</TableHead> : null}
             </TableRow>
           </TableHeader>
           <TableBody>{children}</TableBody>
