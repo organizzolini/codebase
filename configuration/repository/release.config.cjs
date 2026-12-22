@@ -43,13 +43,13 @@ module.exports = {
             { type: "fix", section: "🐛 Bug Fixes" }, // A bug fix that addresses a specific issue or problem
             { type: "perf", section: "⚡ Performance Improvements" }, // A code change that improves performance (caching, query optimization, etc.)
             { type: "revert", section: "⏪ Reverts" }, // Reverts a previous commit
-            { type: "docs", section: "📝 Documentation", hidden: false }, // Documentation, AGENTS.md, SKILL.md, README, and planning files
-            { type: "style", section: "💄 Styles", hidden: true }, // Formatting, whitespace, or code structure changes with no semantic effect
+            { type: "docs", section: "📝 Documentation" }, // Documentation, AGENTS.md, SKILL.md, README, and planning files
+            { type: "style", section: "💄 Styles", effect: "hidden" }, // Formatting, whitespace, or code structure changes with no semantic effect
             { type: "refactor", section: "♻️ Code Refactoring" }, // Code restructuring that neither fixes a bug nor adds a feature
-            { type: "test", section: "🧪 Tests", hidden: true }, // Adding or correcting unit, integration, or end-to-end tests
+            { type: "test", section: "🧪 Tests", effect: "hidden" }, // Adding or correcting unit, integration, or end-to-end tests
             { type: "build", section: "📦 Build System" }, // Build system, Vite/Docker/Helm config, or external dependency integration
-            { type: "ci", section: "👷 CI/CD", hidden: true }, // GitHub Actions workflows, composite actions, and CI/CD scripts
-            { type: "chore", section: "🔧 Chores", hidden: true }, // Housekeeping that doesn't modify src or test files (gitignore, editor config, etc.)
+            { type: "ci", section: "👷 CI/CD", effect: "hidden" }, // GitHub Actions workflows, composite actions, and CI/CD scripts
+            { type: "chore", section: "🔧 Chores", effect: "hidden" }, // Housekeeping that doesn't modify src or test files (gitignore, editor config, etc.)
           ],
         },
       },
