@@ -564,6 +564,9 @@ describe(CalendarEventsInputService, () => {
       expect(() => parse([between("2026-01-01", "2027-01-02")])).toThrow(
         DAYS_RANGE_MESSAGE,
       );
+      expect(() => parse([between("2026-13-01", "2026-13-02")])).toThrow(
+        "2026-13-01 is not a calendar day.",
+      );
       expect(() => parse([])).toThrow(DAYS_RANGE_MESSAGE);
       expect(() => parse([], [])).not.toThrow();
     });

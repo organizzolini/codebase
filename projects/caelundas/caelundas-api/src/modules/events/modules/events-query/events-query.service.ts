@@ -13,8 +13,8 @@ import {
   MATCHED_LINKS_SQL,
   MATCHED_SELECT,
   NUMBER_COLUMNS,
-  PRIMARY_TIMEZONE_SQL,
   TEXT_COLUMNS,
+  toPrimaryTimezoneSql,
 } from "./events-query.constants";
 import { EventsSpanService } from "./modules/events-span/events-span.service";
 
@@ -318,10 +318,7 @@ export class EventsQueryService {
             " where not exists (select 1 from matched)",
           ]
         : ["", ""];
-    const primary = PRIMARY_TIMEZONE_SQL.replace(
-      " group by",
-      `${guard} group by`,
-    );
+    const primary = toPrimaryTimezoneSql(guard);
 
     return `coalesce(${first}(${primary}), '${DEFAULT_TIMEZONE}')`;
   }

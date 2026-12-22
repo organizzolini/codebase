@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { NUMBER_OPERATORS } from "./event-filter-rule.entities";
 import { eventFilterGroupSchema } from "./filtering.constants";
@@ -30,6 +30,17 @@ export class FilteringService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Rejects a window day no calendar has, which the SQL cannot cast. */
+  private assertCalendarDays(range: DateRange): DateRange {
+    for (const day of range) {
+      if (this.eventFilterValuesService.readDay(day) === null) {
+        throw new BadRequestException(`${day} is not a calendar day.`);
+      }
+    }
+
+    return range;
+  }
 
   // 🌎 Public Methods
 
@@ -87,7 +98,7 @@ export class FilteringService {
 
   /**
    * The days of the filter's date facet: the first finished `between` rule of
-   * its top level; none when it has none.
+   * its top level; none when it has none, a bad request for a day that is none.
    */
   public readDateRange(filter: EventFilterGroup | null): DateRange | null {
     if (filter?.combinator !== "and") {
@@ -103,7 +114,7 @@ export class FilteringService {
         const range = this.eventFilterValuesService.readDateRange(rule.values);
 
         if (range !== null) {
-          return range;
+          return this.assertCalendarDays(range);
         }
       }
     }

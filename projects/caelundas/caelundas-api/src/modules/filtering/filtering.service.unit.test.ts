@@ -1,3 +1,4 @@
+import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -68,6 +69,19 @@ describe(FilteringService, () => {
         ),
       ).toStrictEqual(["2026-03-02", "2026-03-09"]);
     });
+
+    it.each(["2026-13-01", "2026-02-30", "2026-00-10"])(
+      "refuses %s as a day of the window",
+      (day) => {
+        expect.hasAssertions();
+
+        expect(() =>
+          service.readDateRange(
+            group("and", [rule("date", "between", [day, "2027-01-01"])]),
+          ),
+        ).toThrow(new BadRequestException(`${day} is not a calendar day.`));
+      },
+    );
 
     it("reads none from no filter, an or group, a negated rule or another operator", () => {
       expect.hasAssertions();

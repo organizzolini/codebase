@@ -108,6 +108,37 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   let requests: (ComparisonRequest & { document?: string })[];
   let tags: Awaited<ReturnType<typeof seedComparison>>;
 
+  /** March of the year only {@link seedDays} writes in. */
+  const window = {
+    field: "date",
+    operator: "BETWEEN",
+    values: ["2102-03-01", "2102-03-31"],
+  };
+
+  /** The groups a grouped read answers. */
+  async function readGroups(
+    variables: Record<string, unknown>,
+  ): Promise<GroupAnswer[]> {
+    const body = await application.query(CALENDAR_EVENTS, variables);
+
+    return groupsSchema.parse(body.data).calendarEvents.groupPage.nodes;
+  }
+
+  /** The day counts of the events meeting `filtering`, grouped by day. */
+  async function countDays(filtering: unknown[]): Promise<unknown[]> {
+    const days = await readGroups({
+      filtering,
+      grouping: [["during_day"]],
+      selection: [{ metric: "events" }],
+    });
+
+    return days.map((day) => ({
+      metric: `day:${String(day.key).slice("during_day_".length).replaceAll("_", "-")}`,
+      previous: null,
+      value: day.values[0]?.value,
+    }));
+  }
+
   beforeAll(async () => {
     application = await startEventsApplication();
     tags = await seedComparison(application.database);
@@ -254,21 +285,8 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
 
     await seedDays(application.database, tags);
 
-    const window = {
-      field: "date",
-      operator: "BETWEEN",
-      values: ["2102-03-01", "2102-03-31"],
-    };
-    const read = async (
-      variables: Record<string, unknown>,
-    ): Promise<GroupAnswer[]> => {
-      const body = await application.query(CALENDAR_EVENTS, variables);
-
-      return groupsSchema.parse(body.data).calendarEvents.groupPage.nodes;
-    };
-
     for (const level of [["planet"], ["planet", "aspect"]]) {
-      const groups = await read({
+      const groups = await readGroups({
         filtering: [window],
         grouping: [level],
         selection: [{ days: true }],
@@ -280,30 +298,43 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
       expect(entries).toHaveLength(2);
 
       for (const { key, values } of groups) {
-        const opened = await read({
-          filtering: [
+        expect(values.length).toBeGreaterThan(0);
+        expect(values).toStrictEqual(
+          await countDays([
             window,
             {
               negated: key === null,
               operator: "IS_ANY_OF",
               values: key === null ? level : [key],
             },
-          ],
-          grouping: [["during_day"]],
-          selection: [{ metric: "events" }],
-        });
-
-        expect(values.length).toBeGreaterThan(0);
-        expect(values).toStrictEqual(
-          opened.map((day) => ({
-            metric: `day:${String(day.key).slice("during_day_".length).replaceAll("_", "-")}`,
-            previous: null,
-            value: day.values[0]?.value,
-          })),
+          ]),
         );
       }
     }
   });
+
+  // Reads the events the test above seeds.
+  it.each(["month", "weekday", "during_week", "during_month"])(
+    "counts each %s group's days as opening the group does",
+    async (period) => {
+      expect.hasAssertions();
+
+      const groups = await readGroups({
+        filtering: [window],
+        grouping: [[period]],
+        selection: [{ days: true }],
+      });
+
+      expect(groups.length).toBeGreaterThan(0);
+
+      for (const { key, values } of groups) {
+        expect(values.length).toBeGreaterThan(0);
+        expect(values).toStrictEqual(
+          await countDays([window, { operator: "IS_ANY_OF", values: [key] }]),
+        );
+      }
+    },
+  );
 
   // Last: its events would change the answers above.
   it("counts every path to a tag beneath two parents", async () => {
