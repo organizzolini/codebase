@@ -49,6 +49,13 @@ vi.mock(import("../../../../../../router"), async (importOriginal) => {
 
 vi.setConfig({ testTimeout: 30_000 });
 
+/** The sidereal angle the sky is drawn at. */
+function readSidereal(): string | undefined {
+  return document.querySelector<SVGElement>("[data-skyfield-spin]")?.dataset[
+    "skyfieldLst"
+  ];
+}
+
 describe("skyfield focus", () => {
   afterEach(() => {
     restoreSky();
@@ -175,17 +182,15 @@ describe("skyfield focus", () => {
       1,
     );
 
+    const sidereal = readSidereal();
+
     await act(async () => {
       await navigateCalendarRoute(
         `${SKY_LINK.replaceAll("-03-", "-06-")}&skyfield.focus=star:32349`,
       );
     });
     await waitFor(() => {
-      expect(
-        document.querySelector<SVGElement>("[data-skyfield-spin]")?.dataset[
-          "skyfieldLst"
-        ],
-      ).not.toBe("102.957");
+      expect(readSidereal()).not.toBe(sidereal);
     });
 
     const second = await settleCamera();
@@ -344,5 +349,6 @@ describe("skyfield focus", () => {
     await expect(settleCamera()).resolves.toStrictEqual(unfocused);
     expect(readFocus().button).toBe("Skyfield");
     expect(readFocus().title).toBe("Skyfield");
+    expect(readFocus().focus).toBe("nonsense");
   });
 });

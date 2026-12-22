@@ -40,11 +40,6 @@ export async function clickSky(point: { x: number; y: number }): Promise<void> {
   await act(async () => {});
 }
 
-/** The Focus strip. */
-export function findFocusStrip(): HTMLElement {
-  return screen.getByRole("group", { name: "Focus" });
-}
-
 /** The point a click on a drawn mark lands on, the plane being the screen. */
 export function findPoint(selector: string): { x: number; y: number } {
   const node = document.querySelector<SVGElement>(selector);
@@ -231,4 +226,9 @@ export async function settleCamera(): Promise<SkyfieldCameraPose> {
     },
     { interval: 100, timeout: 10_000 },
   );
+}
+
+/** The Focus strip. */
+function findFocusStrip(): HTMLElement {
+  return screen.getByRole("group", { name: "Focus" });
 }
