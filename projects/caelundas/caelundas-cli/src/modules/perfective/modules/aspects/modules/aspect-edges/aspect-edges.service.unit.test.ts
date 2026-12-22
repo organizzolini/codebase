@@ -269,6 +269,21 @@ describe(AspectEdgesService, () => {
     ).toStrictEqual([]);
   });
 
+  it("asks the detectors about the pair alone, in the order the sweep scans it", () => {
+    const { detector, service } = buildService({
+      active: [{ aspect: "conjunct", bodies: ["moon", "sun"] }],
+    });
+
+    service.complete([], window);
+
+    expect(
+      vi.mocked(detector.detect).mock.calls.map(([args]) => args.bodies),
+    ).toStrictEqual([
+      ["sun", "moon"],
+      ["sun", "moon"],
+    ]);
+  });
+
   it("leaves an edge without an event when the detectors give none there", () => {
     const { detector, service } = buildService();
     vi.mocked(detector.detect).mockReturnValue([]);

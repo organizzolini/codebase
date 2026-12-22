@@ -143,11 +143,12 @@ export class MajorAspectsService {
    * Scans all unique major-body pairs for a forming/perfective/dissolving event at this minute.
    */
   detect(args: {
+    bodies?: readonly Body[];
     coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
     return AspectsUtilitiesService.scanUniqueBodyPairsAtMinute({
-      bodies: majorAspectBodies,
+      bodies: args.bodies ?? majorAspectBodies,
       coordinateEphemerisByBody: args.coordinateEphemerisByBody,
       detect: (argumentsObject) =>
         this.detectAspectForBodyPair(argumentsObject),

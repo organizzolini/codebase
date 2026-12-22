@@ -125,6 +125,8 @@ export interface SimpleAspectDetector {
  * Minute-indexed longitudes for all bodies plus the minute being evaluated.
  */
 export interface SimpleAspectDetectorArguments {
+  /** The bodies to pair; every aspect body when left out. */
+  bodies?: readonly Body[];
   coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
   minute: Moment;
 }

@@ -181,11 +181,12 @@ export class SpecialtyAspectsService {
    * Detects specialty aspect events within one minute, labelling each as forming, exact or dissolving.
    */
   detect(args: {
+    bodies?: readonly Body[];
     coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
     return AspectsUtilitiesService.scanUniqueBodyPairsAtMinute({
-      bodies: specialtyAspectBodies,
+      bodies: args.bodies ?? specialtyAspectBodies,
       coordinateEphemerisByBody: args.coordinateEphemerisByBody,
       detect: (argumentsObject) => this.detectBodyPairEvent(argumentsObject),
       minute: args.minute,

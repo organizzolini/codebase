@@ -9,10 +9,10 @@ import {
   maximumSpeedFromSunByBody,
 } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { bodies } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   ASPECT_SEARCH_FAST_STEP_MINUTES,
   ASPECT_SEARCH_SLOW_STEP_MINUTES,
+  aspectBodies,
   aspects,
   CLIPPED_NEIGHBOR_OFFSETS_DEGREES,
   SIMPLE_ASPECT_DETECTORS_TOKEN,
@@ -73,14 +73,15 @@ export class AspectEdgesService {
     edge: AspectEdge,
   ): DetectedCalendarEvent | undefined {
     const { isClipped, minute } = edge;
-    const around = this.getEphemerisAround(minute);
+    const pair = aspectBodies.filter((body) => group.bodies.includes(body));
+    const around = this.getEphemerisAround(minute, pair);
     const coordinateEphemerisByBody = isClipped
       ? this.clipEphemeris({ boundary, ephemeris: around, group, minute })
       : around;
     const label = boundary === "forming" ? "Forming" : "Dissolving";
     const event = this.simpleAspectDetectors
       .flatMap((detector) =>
-        detector.detect({ coordinateEphemerisByBody, minute }),
+        detector.detect({ bodies: pair, coordinateEphemerisByBody, minute }),
       )
       .find((candidate) => {
         const parsed = this.parseBoundary(candidate);
@@ -215,14 +216,15 @@ export class AspectEdgesService {
   }
 
   /**
-   * Every body's coordinates at a minute and its neighbors, which is what the
+   * The bodies' coordinates at a minute and its neighbors, which is what the
    * detectors read.
    */
   private getEphemerisAround(
     minute: Moment,
+    wanted: readonly Body[],
   ): Record<Body, CoordinateEphemeris> {
     return this.ephemerisService.getCoordinateEphemerisByBody({
-      bodies: [...bodies],
+      bodies: [...wanted],
       end: minute.clone().add(1, "minute"),
       start: minute.clone().subtract(1, "minute"),
       timezone: "UTC",
@@ -359,7 +361,10 @@ export class AspectEdgesService {
     window: SweepWindow,
   ): DetectedCalendarEvent[] {
     const minute = window.start;
-    const coordinateEphemerisByBody = this.getEphemerisAround(minute);
+    const coordinateEphemerisByBody = this.getEphemerisAround(
+      minute,
+      aspectBodies,
+    );
     const active = this.simpleAspectDetectors.flatMap((detector) =>
       detector.detectActive({ coordinateEphemerisByBody, minute }),
     );

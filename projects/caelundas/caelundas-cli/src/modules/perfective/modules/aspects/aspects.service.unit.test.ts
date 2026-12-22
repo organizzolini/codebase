@@ -528,8 +528,16 @@ describe(AspectsService, () => {
             kite(["Moon", "Jupiter", "Mars", "Venus"]),
           ]),
       };
+      // A compound only changes with a leg, so one forms this minute.
+      const forming: DetectedCalendarEvent = {
+        description: "Moon forming conjunct Sun",
+        end: minute,
+        start: minute,
+        summary: "Moon conjunct Sun",
+        tags: ["Simple Aspect", "Moon", "Sun", "Conjunct", "Forming"],
+      };
       const delegatedService = new AspectsService(
-        [],
+        [{ detect: () => [forming], detectActive: () => [] }],
         new CompositeAspectsService([repeatingDetector, repeatingDetector], []),
         [],
         createMock<AspectEdgesService>(),
@@ -544,6 +552,7 @@ describe(AspectsService, () => {
       });
 
       expect(events).toStrictEqual([
+        forming,
         kite(["Moon", "Mars", "Jupiter", "Venus"]),
       ]);
     });

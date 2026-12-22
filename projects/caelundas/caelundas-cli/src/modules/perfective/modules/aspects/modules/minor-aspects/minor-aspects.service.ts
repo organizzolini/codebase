@@ -158,11 +158,12 @@ export class MinorAspectsService {
    * semi-square, sesquiquadrate, quincunx), with phase from adjacent minutes.
    */
   detect(args: {
+    bodies?: readonly Body[];
     coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
     return AspectsUtilitiesService.scanUniqueBodyPairsAtMinute({
-      bodies: minorAspectBodies,
+      bodies: args.bodies ?? minorAspectBodies,
       coordinateEphemerisByBody: args.coordinateEphemerisByBody,
       detect: (argumentsObject) => this.detectBodyPairAspect(argumentsObject),
       minute: args.minute,
