@@ -119,10 +119,16 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
 
     const found = await both([
       { depth: 2, field: `tag:${keys.sign}` },
+      { depth: 2, field: `tag:${keys.planet}` },
       { field: "tag:", parent: keys.planet },
       { field: "tag:*" },
       { field: "tag:", tags: [keys.aries, keys.planet, "weekday_4", "month"] },
+    ]);
+    // A second grouping: one holds at most 16 levels.
+    const derived = await both([
+      { field: "day" },
       { field: "year" },
+      { field: "end_year" },
       { field: "week" },
       { field: "weekday" },
       { field: "hour" },
@@ -136,7 +142,10 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       { field: "during_week" },
     ]);
 
+    // A leaf above the asked depth: the event carries nothing beneath `moon`.
+    expect(found.sql[1]).toContain(`Moon Conjunct Mars|${keys.planet}_moon`);
     expect(found.sql).toStrictEqual(found.memory);
+    expect(derived.sql).toStrictEqual(derived.memory);
   });
 
   it("clips the covered periods to a time window", async () => {
@@ -153,6 +162,32 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
 
     expect(found.sql[0]).toStrictEqual(["Long Watch|during_month_2026_04"]);
     expect(found.sql).toStrictEqual(found.memory);
+  });
+
+  it("returns no covered period for an event outside the queried days", async () => {
+    expect.hasAssertions();
+
+    const { dataSource, module } = application.database;
+    const parameters: unknown[] = [];
+    // Within one month, where only the guard drops an empty intersection.
+    const [relation] = module
+      .get(GroupingSqlService, { strict: false })
+      .compile(
+        [{ field: "during_month", tags: [] }],
+        { dates: ["2026-03-10", "2026-03-20"], index },
+        parameters,
+      );
+    const rows = await queryAnalytical<{ name: string }>(
+      dataSource,
+      `select e.name from calendar_events e join (${String(relation)}) g on g.event_id = e.id`,
+      parameters,
+    );
+
+    expect(rows.map(({ name }) => name).toSorted()).toStrictEqual([
+      "Equinox Watch",
+      "Moon Conjunct Mars",
+      "Sun Enters Aries",
+    ]);
   });
 
   it("joins a filter and nested levels in one statement", async () => {
@@ -183,6 +218,25 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     const condition = module
       .get(EventFilterSqlService, { strict: false })
       .compile(filter, index, parameters);
+    const events = await module
+      .get(EventsService, { strict: false })
+      .findEvents({}, filter, { grouping: levels, index });
+    const memory = new Map<string, number>();
+
+    for (const event of events) {
+      const [signs = [], months = []] = event.groups.map((found) =>
+        found.map(({ key }) => key),
+      );
+
+      // An event with no key at a level counts in that level's Other group.
+      for (const sign of signs.length > 0 ? signs : [null]) {
+        for (const month of months.length > 0 ? months : [null]) {
+          const pair = `${String(sign)}|${String(month)}`;
+          memory.set(pair, (memory.get(pair) ?? 0) + 1);
+        }
+      }
+    }
+
     const [sign, month] = module
       .get(GroupingSqlService, { strict: false })
       .compile(levels, { index }, parameters);
@@ -192,16 +246,17 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       sign: string;
     }>(
       dataSource,
-      `select g0.group_key as sign, g1.group_key as month, count(distinct e.id) as count from calendar_events e left join (${String(sign)}) g0 on g0.event_id = e.id left join (${String(month)}) g1 on g1.event_id = e.id where ${String(condition)} group by g0.group_key, g1.group_key order by 2, 1`,
+      `select g0.group_key as sign, g1.group_key as month, count(distinct e.id) as count from calendar_events e left join (${String(sign)}) g0 on g0.event_id = e.id left join (${String(month)}) g1 on g1.event_id = e.id where ${String(condition)} group by g0.group_key, g1.group_key`,
       parameters,
     );
 
+    expect(rows.length).toBeGreaterThan(1);
     expect(
-      rows.map((row) => [row.sign, row.month, Number(row.count)]),
-    ).toStrictEqual([
-      [`${keys.sign}_transit`, "during_month_2026_03", 1],
-      [`${keys.sign}_zodiac`, "during_month_2026_03", 3],
-      [`${keys.sign}_zodiac`, "during_month_2026_04", 1],
-    ]);
+      rows
+        .map((row) => `${row.sign}|${row.month}|${String(Number(row.count))}`)
+        .toSorted(),
+    ).toStrictEqual(
+      [...memory].map(([pair, count]) => `${pair}|${String(count)}`).toSorted(),
+    );
   });
 });

@@ -79,7 +79,7 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
   /** The event names the SQL and the in-memory filter each keep. */
   async function both(
     input: EventFilterGroupInput,
-  ): Promise<{ memory: string[]; sql: string[] }> {
+  ): Promise<{ condition: null | string; memory: string[]; sql: string[] }> {
     const { dataSource, module } = application.database;
     const filtering = module.get(FilteringService, { strict: false });
     const { filter } = filtering.read(input, index);
@@ -97,6 +97,7 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
     );
 
     return {
+      condition,
       memory: events.map(({ name }) => name).toSorted(),
       sql: rows.map(({ name }) => name).toSorted(),
     };
@@ -182,6 +183,8 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
           group([rule(path, operator, values, negated)]),
         );
 
+        // A rule both sides drop would match without testing anything.
+        expect(found.condition).not.toBeNull();
         expect(
           found.sql,
           `${path} ${operator} ${values.join(",")}`,
