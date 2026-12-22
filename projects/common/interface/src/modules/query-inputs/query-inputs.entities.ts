@@ -110,6 +110,13 @@ export class FilteringInput {
 @InputType("GroupingInput")
 export class GroupingInput {
   @Field(() => [String], {
+    description:
+      "Filter slugs to keep as headings, as group/filter; a level naming none keeps all.",
+    nullable: true,
+  })
+  filters?: null | string[];
+
+  @Field(() => [String], {
     description: `Group slugs, outermost first; at most ${GROUPING_MAXIMUM_LEVELS}.`,
   })
   levels!: string[];

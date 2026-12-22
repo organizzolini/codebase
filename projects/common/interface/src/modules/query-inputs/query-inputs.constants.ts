@@ -25,6 +25,9 @@ export const FILTER_MAXIMUM_DEPTH = 8;
 /** The most nodes a filter tree holds in all. */
 export const FILTER_MAXIMUM_NODES = 64;
 
+/** The most filters a grouping keeps as headings. */
+export const GROUPING_MAXIMUM_FILTERS = 64;
+
 /** The most levels a grouping holds. */
 export const GROUPING_MAXIMUM_LEVELS = 8;
 
@@ -105,9 +108,18 @@ const filteringSchema = z
   })
   .pipe(z.object({ root: filterNodeSchema }));
 
-const groupingSchema = z.object({
-  levels: z.array(kebabSlugSchema).max(GROUPING_MAXIMUM_LEVELS),
-});
+const groupingSchema = z
+  .object({
+    filters: z.array(filterSlugSchema).max(GROUPING_MAXIMUM_FILTERS).nullish(),
+    levels: z.array(kebabSlugSchema).max(GROUPING_MAXIMUM_LEVELS),
+  })
+  .refine(
+    ({ filters, levels }) =>
+      (filters ?? []).every((filter) =>
+        levels.includes(filter.slice(0, filter.indexOf("/"))),
+      ),
+    { error: "A grouping's filters must belong to its levels." },
+  );
 
 const sortingSchema = z.object({
   levels: z
