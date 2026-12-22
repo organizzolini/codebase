@@ -21,6 +21,10 @@ import type { GroupBatchRead } from "../../../../../../../../../calendar-frame/e
 import type * as GroupPagesApi from "../../../../group-pages-api.utilities";
 import type { GroupLevelRetries } from "./use-group-level-failure.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const { findGroupPages, readGroupBatch } = vi.hoisted(() => ({
   findGroupPages: vi.fn<typeof GroupPagesApi.findGroupPages>(),
   readGroupBatch: vi.fn<typeof GroupPagesApi.readGroupBatch>(),
