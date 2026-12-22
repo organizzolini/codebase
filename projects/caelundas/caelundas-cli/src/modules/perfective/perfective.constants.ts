@@ -4,7 +4,7 @@ import {
   activePoints,
   minorPlanets,
   physicalBodies,
-} from "../ephemeris/ephemeris-bodies.constants";
+} from "../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
 
 import type { FamilyEphemerisNeeds } from "../ephemeris/ephemeris.types";
 

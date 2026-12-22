@@ -5,7 +5,7 @@ import {
   coreLunarPoints,
   physicalBodies,
   SLOW_PLANETS,
-} from "../../../ephemeris/ephemeris-bodies.constants";
+} from "../../../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
 import {
   deepSkyPoints,
   orbitalPoints,

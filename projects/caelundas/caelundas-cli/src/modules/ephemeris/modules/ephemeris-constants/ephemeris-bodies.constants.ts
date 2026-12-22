@@ -7,9 +7,9 @@ import {
   orbitalPoints,
   symbolByAsteroid,
   symbolByDeepSkyPoint,
-} from "./modules/ephemeris-constants/symbol-ephemeris.constants";
+} from "./symbol-ephemeris.constants";
 
-import type { Asteroid, Body } from "./ephemeris.types";
+import type { Asteroid, Body } from "../../ephemeris.types";
 
 /** Top geocentric speeds, in degrees a day, retrograde included, of the bodies that have their own. */
 const speedByNamedBody: Partial<Record<Body, number>> = {

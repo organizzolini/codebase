@@ -3,11 +3,11 @@ import { Inject, Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
+import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import {
   maximumSpeedByBody,
   maximumSpeedFromSunByBody,
-} from "../../../../../ephemeris/ephemeris-bodies.constants";
-import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
+} from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { bodies } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {

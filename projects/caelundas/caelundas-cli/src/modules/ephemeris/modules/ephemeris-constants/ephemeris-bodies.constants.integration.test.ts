@@ -2,16 +2,17 @@ import { Test } from "@nestjs/testing";
 import moment from "moment-timezone";
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { EphemerisModule } from "../../ephemeris.module";
+import { EphemerisService } from "../../ephemeris.service";
+
 import {
   maximumSpeedByBody,
   maximumSpeedFromSunByBody,
   UNBOUNDED_SPEED_DEGREES_PER_DAY,
 } from "./ephemeris-bodies.constants";
-import { EphemerisModule } from "./ephemeris.module";
-import { EphemerisService } from "./ephemeris.service";
-import { bodies } from "./modules/ephemeris-constants/symbol-ephemeris.constants";
+import { bodies } from "./symbol-ephemeris.constants";
 
-import type { Body } from "./ephemeris.types";
+import type { Body } from "../../ephemeris.types";
 
 /** Windows spread over the 1800 to 2399 range, each sampled a day at a time. */
 const WINDOW_STARTS = ["1810-03-01", "1990-03-01", "2395-03-01"] as const;
