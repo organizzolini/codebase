@@ -7,9 +7,30 @@ export type Incremental<T> =
   | {
       [P in keyof T]?: P extends " $fragmentName" | "__typename" ? T[P] : never;
     };
+/** How a filter condition compares its field with its values. */
+export type ConditionOperator =
+  | "BETWEEN"
+  | "CONTAINS"
+  | "IS"
+  | "MATCHES"
+  | "MEANS"
+  | "SIMILAR_TO"
+  | "STARTS_WITH";
+
+export type FilterConditionInput = {
+  /** The field's slug. */
+  field: string;
+  /** How to compare. */
+  operator: ConditionOperator;
+  /** At most 64, each of at most 256 characters. BETWEEN takes a start, inclusive, and an end, exclusive, an empty one left open. */
+  values: Array<string>;
+};
+
 export type FilterNodeInput = {
   /** Every child must hold. */
   and?: Array<FilterNodeInput> | null | undefined;
+  /** A comparison of a field. */
+  condition?: FilterConditionInput | null | undefined;
   /** A filter's slug, as group/filter. */
   filter?: string | null | undefined;
   /** The child must not hold. */
@@ -60,10 +81,12 @@ export type RangeInput = {
 };
 
 export type SelectingInput = {
+  /** Attribute slugs to return; at most 128. */
+  attributes?: Array<string> | null | undefined;
   /** Field slugs to return; at most 64. */
-  fields: Array<string>;
+  fields?: Array<string> | null | undefined;
   /** Tag slugs to return; at most 64. */
-  tags: Array<string>;
+  tags?: Array<string> | null | undefined;
 };
 
 /** Which way a sort level orders. */

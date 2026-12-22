@@ -1,5 +1,7 @@
 import { Field, Float, Int, ObjectType } from "@nestjs/graphql";
 
+import { CatalogAttribute, CatalogLimits } from "@codebase/interface";
+
 import { ViewEntity } from "../views/views.entities";
 
 // 🧬 Entities
@@ -64,16 +66,6 @@ export class CatalogGroupEntity {
     nullable: true,
   })
   width?: null | number;
-}
-
-/** The most of each part a query may hold. */
-@ObjectType("CatalogLimits")
-export class CatalogLimitsEntity {
-  @Field(() => Int, { description: "Nodes of a filter tree, its root one." })
-  filterNodes!: number;
-
-  @Field(() => Int, { description: "Filters narrowing a grouping." })
-  groupingFilters!: number;
 }
 
 /** A total over a set of numbers. */
@@ -161,14 +153,19 @@ export class CatalogTagEntity {
 /** The number explorer's catalog: everything a query can name. */
 @ObjectType("Catalog")
 export class CatalogEntity {
+  @Field(() => [CatalogAttribute], {
+    description: "Every group, field and tag, one per slug.",
+  })
+  attributes!: CatalogAttribute[];
+
   @Field(() => [CatalogFieldEntity])
   fields!: CatalogFieldEntity[];
 
   @Field(() => [CatalogGroupEntity])
   groups!: CatalogGroupEntity[];
 
-  @Field(() => CatalogLimitsEntity)
-  limits!: CatalogLimitsEntity;
+  @Field(() => CatalogLimits)
+  limits!: CatalogLimits;
 
   @Field(() => [CatalogMeasureEntity])
   measures!: CatalogMeasureEntity[];

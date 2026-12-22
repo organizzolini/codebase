@@ -330,6 +330,84 @@ describe("enumerrans-api query mapping", () => {
     });
   });
 
+  describe("filterNodeOf of a condition", () => {
+    const filterOf = (
+      condition: NonNullable<Parameters<typeof filterNodeOf>[0]["condition"]>,
+    ): unknown => filterNodeOf({ condition });
+
+    it("reads IS on a group as an or of its filters", () => {
+      expect(
+        filterOf({
+          field: "abundance",
+          operator: "is",
+          values: ["deficient", "perfect"],
+        }),
+      ).toStrictEqual({
+        or: [
+          { filter: { group: "abundance", slug: "deficient" } },
+          { filter: { group: "abundance", slug: "perfect" } },
+        ],
+      });
+    });
+
+    it.each([
+      [["10", "20"], { end: 20, start: 10 }],
+      [["10", ""], { start: 10 }],
+      [["", "2.5"], { end: 2.5 }],
+    ])("reads BETWEEN %j on a field as its range", (values, bounds) => {
+      expect(
+        filterOf({ field: "divisor-sum", operator: "between", values }),
+      ).toStrictEqual({ range: { column: "divisor_sum", ...bounds } });
+    });
+
+    it.each([
+      ["CONTAINS", "contains", "abundance"],
+      ["STARTS_WITH", "starts-with", "divisor-sum"],
+      ["IS", "is", "divisor-sum"],
+      ["IS", "is", "deficient"],
+      ["BETWEEN", "between", "abundance"],
+    ] as const)(
+      "rejects %s (%s) on %s as BAD_USER_INPUT, naming both",
+      async (name, operator, field) => {
+        const work = async (): Promise<unknown> =>
+          guarded(async () =>
+            settled(filterOf({ field, operator, values: ["1", "2"] })),
+          );
+
+        await expect(codeOf(work)).resolves.toBe("BAD_USER_INPUT");
+        await expect(work()).rejects.toThrow(
+          `${name} does not apply to ${field}`,
+        );
+      },
+    );
+
+    it("names a condition on an unknown attribute NOT_FOUND", () => {
+      expect(() =>
+        filterOf({ field: "no-such-field", operator: "is", values: ["a"] }),
+      ).toThrow(/no-such-field/);
+    });
+
+    it("is what a query's filtering maps to", () => {
+      expect(
+        requestOf({
+          filtering: {
+            root: {
+              not: {
+                condition: {
+                  field: "primality",
+                  operator: "is",
+                  values: ["prime"],
+                },
+              },
+            },
+          },
+        }).query.filter,
+      ).toStrictEqual({
+        not: { or: [{ filter: { group: "primality", slug: "prime" } }] },
+      });
+    });
+  });
+
   describe(notFound, () => {
     it("names the slug under NOT_FOUND", () => {
       const error = notFound("xyz");

@@ -110,6 +110,30 @@ describe(NumbersService, () => {
       );
     });
 
+    it("answers selected attributes as the same fields and tags", async () => {
+      const service = await build();
+      members.mockResolvedValue({ members: [12n], total: 1 });
+      const rows = [{ divisor_sum: "28", value: "12" }];
+      const tags = [
+        { slug: "abundant", value: 12 },
+        { slug: "composite", value: 12 },
+      ];
+      const pagination = { page: 1, size: 1 };
+      answer(rows, tags);
+      const named = await service.numbers({
+        pagination,
+        selecting: { fields: ["divisor-sum"], tags: ["composite"] },
+      });
+      answer(rows, tags);
+
+      await expect(
+        service.numbers({
+          pagination,
+          selecting: { attributes: ["divisor-sum", "composite"] },
+        }),
+      ).resolves.toStrictEqual(named);
+    });
+
     it("turns an unknown slug into NOT_FOUND", async () => {
       const service = await build();
       members.mockRejectedValue(new UnknownSlugError("nope"));

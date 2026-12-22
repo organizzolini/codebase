@@ -3,6 +3,8 @@
 # ------------------------------------------------------
 
 type Catalog {
+  """Every group, field and tag, one per slug."""
+  attributes: [CatalogAttribute!]!
   fields: [CatalogField!]!
   groups: [CatalogGroup!]!
   limits: CatalogLimits!
@@ -11,6 +13,23 @@ type Catalog {
   oeis: [CatalogOeis!]!
   tags: [CatalogTag!]!
   views: [View!]!
+}
+
+type CatalogAttribute {
+  """Whether it has a set of options."""
+  isDiscrete: Boolean!
+
+  """Whether its values are numbers."""
+  isNumeric: Boolean!
+  name: String!
+  note: String!
+
+  """The operators a filter on it may use."""
+  operators: [ConditionOperator!]!
+  slug: String!
+
+  """The strips that offer it."""
+  strips: [QueryStrip!]!
 }
 
 type CatalogField {
@@ -90,9 +109,36 @@ type CatalogTag {
   slug: String!
 }
 
+"""How a filter condition compares its field with its values."""
+enum ConditionOperator {
+  BETWEEN
+  CONTAINS
+  IS
+  MATCHES
+  MEANS
+  SIMILAR_TO
+  STARTS_WITH
+}
+
+input FilterConditionInput {
+  """The field's slug."""
+  field: String!
+
+  """How to compare."""
+  operator: ConditionOperator!
+
+  """
+  At most 64, each of at most 256 characters. BETWEEN takes a start, inclusive, and an end, exclusive, an empty one left open.
+  """
+  values: [String!]!
+}
+
 input FilterNodeInput {
   """Every child must hold."""
   and: [FilterNodeInput!]
+
+  """A comparison of a field."""
+  condition: FilterConditionInput
 
   """A filter's slug, as group/filter."""
   filter: String
@@ -216,7 +262,7 @@ input PaginationInput {
 
 type Query {
   """
-  The groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from the level query.
+  The attributes, groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from the level query.
   """
   catalog: Catalog!
 
@@ -250,6 +296,14 @@ input QueryInput {
   viewing: ViewingInput
 }
 
+"""A strip of the query bar that offers an attribute."""
+enum QueryStrip {
+  FILTER
+  GROUP
+  SELECT
+  SORT
+}
+
 input RangeInput {
   """The end, exclusive; open when absent."""
   end: Float
@@ -262,11 +316,14 @@ input RangeInput {
 }
 
 input SelectingInput {
+  """Attribute slugs to return; at most 128."""
+  attributes: [String!]
+
   """Field slugs to return; at most 64."""
-  fields: [String!]!
+  fields: [String!]
 
   """Tag slugs to return; at most 64."""
-  tags: [String!]!
+  tags: [String!]
 }
 
 """Which way a sort level orders."""

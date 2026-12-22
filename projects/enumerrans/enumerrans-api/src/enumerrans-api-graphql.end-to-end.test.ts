@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { GROUPS } from "@codebase/enumerrans-core";
+import { GROUPS, TAGS } from "@codebase/enumerrans-core";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
@@ -92,6 +92,13 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       const { catalog } = await application.query(
         z.object({
           catalog: z.object({
+            attributes: z.array(
+              z.object({
+                operators: z.array(z.string()),
+                slug: z.string(),
+                strips: z.array(z.string()),
+              }),
+            ),
             fields: z.array(z.object({ slug: z.string() })),
             groups: z.array(z.object({ note: z.string(), slug: z.string() })),
             metrics: z.array(z.object({ slug: z.string() })),
@@ -111,12 +118,19 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
             ),
           }),
         }),
-        `{ catalog { groups { slug note } fields { slug } metrics { slug } views { slug selecting { fields tags } sorting { direction slug } } } }`,
+        `{ catalog { attributes { slug operators strips } groups { slug note } fields { slug } metrics { slug } views { slug selecting { fields tags } sorting { direction slug } } } }`,
       );
 
       expect(catalog.groups.map(({ slug }) => slug).toSorted()).toStrictEqual(
         GROUPS.map(({ slug }) => slug).toSorted(),
       );
+      expect(
+        catalog.attributes.find(({ slug }) => slug === "abundance"),
+      ).toStrictEqual({
+        operators: ["IS"],
+        slug: "abundance",
+        strips: ["FILTER", "GROUP", "SELECT"],
+      });
       expect(catalog.views.map(({ slug }) => slug)).toStrictEqual([
         "perfect-family",
         "aliquot-fates",
@@ -461,6 +475,136 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
   });
 
+  describe("conditions", () => {
+    const BOTH = `query Both($numbers: QueryInput!, $level: QueryInput!) {
+      numbers(query: $numbers) { numbers { value } pageInfo { total } }
+      level(query: $level) { headings { count filter } pageInfo { total } }
+    }`;
+    const bothSchema = z.object({
+      level: z.object({
+        headings: z.array(z.object({ count: z.number(), filter: z.string() })),
+        pageInfo: z.object({ total: z.number() }),
+      }),
+      numbers: z.object({
+        numbers: z.array(z.object({ value: z.number() })),
+        pageInfo: z.object({ total: z.number() }),
+      }),
+    });
+    const answer = async (
+      root: Record<string, unknown>,
+    ): Promise<z.infer<typeof bothSchema>> =>
+      application.query(bothSchema, BOTH, {
+        level: {
+          filtering: { root },
+          grouping: { levels: ["primality"] },
+          pagination: PAGE,
+        },
+        numbers: { filtering: { root }, pagination: PAGE },
+      });
+    const is = (
+      field: string,
+      ...values: string[]
+    ): Record<string, unknown> => ({
+      condition: { field, operator: "IS", values },
+    });
+
+    /** Every tag filter, and each other group's first and last. */
+    const presentFilters = async (): Promise<string[]> => {
+      const found: string[] = [];
+
+      for (const { kind, slug, tag } of GROUPS) {
+        const { headings } = await level({ grouping: { levels: [slug] } });
+        const filters = headings.map(({ filter }) => filter);
+
+        if (kind === "tag") {
+          // A nested tag is no heading, yet is still a filter of its root.
+          const nested = TAGS.filter(
+            ({ parents, slug: child }) =>
+              child !== tag &&
+              filters.some((filter) =>
+                (parents as readonly string[]).includes(
+                  filter.slice(slug.length + 1),
+                ),
+              ),
+          ).map(({ slug: child }) => `${slug}/${child}`);
+          found.push(...new Set([...filters, ...nested]));
+        } else {
+          found.push(...filters.slice(0, 1), ...filters.slice(-1));
+        }
+      }
+
+      return found;
+    };
+
+    it("answers each present filter the same, written as a condition", async () => {
+      const filters = await presentFilters();
+
+      expect(filters).toContain("untouchable/untouchable");
+      expect(filters).toContain("primality/mersenne-prime");
+
+      for (const filter of filters) {
+        const [group = "", slug = ""] = filter.split("/");
+
+        await expect(answer(is(group, slug))).resolves.toStrictEqual(
+          await answer({ filter }),
+        );
+      }
+    });
+
+    it("oRs the values of one condition, and negates it under not", async () => {
+      const leaves = {
+        or: [
+          { filter: "abundance/deficient" },
+          { filter: "abundance/perfect" },
+        ],
+      };
+      const condition = is("abundance", "deficient", "perfect");
+
+      await expect(answer(condition)).resolves.toStrictEqual(
+        await answer(leaves),
+      );
+      await expect(answer({ not: condition })).resolves.toStrictEqual(
+        await answer({ not: leaves }),
+      );
+    });
+
+    it.each([
+      ["divisor-sum", ["10", "50"], { end: 50, start: 10 }],
+      ["divisor-sum", ["300", ""], { start: 300 }],
+      ["abundancy", ["", "1.5"], { end: 1.5 }],
+    ])("answers %s BETWEEN %j as its range", async (field, values, bounds) => {
+      const found = await answer({
+        condition: { field, operator: "BETWEEN", values },
+      });
+
+      expect(found).toStrictEqual(
+        await answer({ range: { field, ...bounds } }),
+      );
+      expect(found.numbers.pageInfo.total).toBeGreaterThan(0);
+    });
+
+    it("rejects an operator the attribute does not take with BAD_USER_INPUT", async () => {
+      const error = await application.fail(BOTH, {
+        level: { pagination: PAGE },
+        numbers: {
+          filtering: {
+            root: {
+              condition: {
+                field: "divisor-sum",
+                operator: "CONTAINS",
+                values: ["1"],
+              },
+            },
+          },
+          pagination: PAGE,
+        },
+      });
+
+      expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+      expect(error.message).toBe("CONTAINS does not apply to divisor-sum.");
+    });
+  });
+
   describe("numbers", () => {
     const NUMBERS = `query Numbers($query: QueryInput!) {
       numbers(query: $query) {
@@ -526,6 +670,21 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         tags: ["prime"],
         value: 2,
       });
+    });
+
+    it("answers selected attributes as the same fields and tags", async () => {
+      const opened = { pagination: PAGE };
+      const named = await numbers({
+        ...opened,
+        selecting: { fields: ["divisor-sum"], tags: ["abundance", "prime"] },
+      });
+
+      await expect(
+        numbers({
+          ...opened,
+          selecting: { attributes: ["divisor-sum", "abundance", "prime"] },
+        }),
+      ).resolves.toStrictEqual(named);
     });
 
     it("orders by a field and its direction", async () => {

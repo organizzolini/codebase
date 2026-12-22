@@ -327,7 +327,7 @@ export function serveNumbersApi(): NumbersApi {
                     // Like the API, a selection naming no tag returns none.
                     tags:
                       value % 100 === 4 ||
-                      variables.query.selecting?.tags.length === 0
+                      variables.query.selecting?.tags?.length === 0
                         ? []
                         : ["prime"],
                     value,

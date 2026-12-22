@@ -76,6 +76,61 @@ describe(CatalogService, () => {
     expect(abundance?.width).toBeNull();
   });
 
+  it("shares no slug between a field and a group or tag", () => {
+    const sliced = new Set<string>(
+      [...GROUPS, ...TAGS].map(({ slug }) => slug),
+    );
+
+    expect(FIELDS.filter(({ slug }) => sliced.has(slug))).toStrictEqual([]);
+  });
+
+  it("lists one attribute per slug, a group and its tag merged", async () => {
+    const service = await build();
+    const { attributes } = service.catalog();
+    const slugs = attributes.map(({ slug }) => slug);
+
+    expect(new Set(slugs).size).toBe(slugs.length);
+    expect(new Set(slugs)).toStrictEqual(
+      new Set([...GROUPS, ...FIELDS, ...TAGS].map(({ slug }) => slug)),
+    );
+  });
+
+  it.each([
+    [
+      "a group that is also a tag",
+      "abundance",
+      { isDiscrete: true, isNumeric: false, operators: ["is"] },
+      ["filter", "group", "select"],
+    ],
+    [
+      "a group alone",
+      "number-tens",
+      { isDiscrete: true, isNumeric: false, operators: ["is"] },
+      ["filter", "group"],
+    ],
+    [
+      "a field",
+      "divisor-sum",
+      { isDiscrete: false, isNumeric: true, operators: ["between"] },
+      ["filter", "select", "sort"],
+    ],
+    [
+      "a tag alone",
+      "deficient",
+      { isDiscrete: false, isNumeric: false, operators: [] },
+      ["select"],
+    ],
+  ])("says what %s may do", async (_what, slug, kind, strips) => {
+    const service = await build();
+    const attribute = service
+      .catalog()
+      .attributes.find((candidate) => candidate.slug === slug);
+
+    expect(attribute).toMatchObject({ ...kind, strips });
+    expect(attribute?.name).not.toBe("");
+    expect(attribute?.note).not.toBe("");
+  });
+
   it("leaves a group's filters to the level query", async () => {
     const service = await build();
     const [group] = service.catalog().groups;
