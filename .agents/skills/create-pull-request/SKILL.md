@@ -134,7 +134,7 @@ Write each section from **facts in the diff** only — no speculation or plans. 
 
 ### Screenshots
 
-**A pull request that changes a `*-web` project must include a screenshot**, and one that changes a page from anywhere else should. Commit a JPEG, or a GIF for motion, to that web project's `documentation/screenshots/`, named `<timestamp>_<view>`, such as `20261222T174229Z_focus-menu.jpg`. Continuous Integration posts it at the top of 🧪 Testing, titled from the view, beside the view's last capture when there is one. Never write the image markdown yourself. Read [screenshots.md](references/screenshots.md) before capturing one.
+**A pull request that changes a `*-web` project must include a screenshot**, and one that changes a page from anywhere else should. Commit a JPEG, or a GIF for motion, to that web project's `documentation/screenshots/`, named `<timestamp>_<view>`, such as `20261222T174229Z_focus-menu.jpg`. Continuous Integration posts it at the top of 🧪 Testing, titled from the view, with a `_before` and an `_after` of one view side by side in a table. Never write the image markdown yourself. Read [screenshots.md](references/screenshots.md) before capturing one.
 
 ## Labels and Assignee
 

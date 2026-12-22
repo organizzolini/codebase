@@ -17,8 +17,8 @@ A web change that is meant to look the same, such as a refactor, still needs one
 - **Folder**: `documentation/screenshots/` in the `*-web` project that shows the change, laid out as below.
 - **Format**: JPEG (`.jpg`) for a still. GIF (`.gif`) for motion, such as an animation, a drag, or playback.
 - **Name**: `<timestamp>_<view>`, then `_before` or `_after` for a pair.
-  - The **timestamp** is when it was captured, in UTC, as ISO 8601 without the colons Windows forbids: `20261222T174229Z`. `date -u +%Y%m%dT%H%M%SZ` prints it. It sorts the folder by time.
-  - The **view** is a kebab-case slug that **becomes the title**, in sentence case: `focus-menu` shows as "Focus menu". Name what it shows, never the pull request or issue, and reuse the slug and folder of an earlier capture of the same view.
+  - The **timestamp** is when it was captured, in UTC, as ISO 8601 without the colons Windows forbids: `20261222T174229Z`. `date -u +%Y%m%dT%H%M%SZ` prints it. It only sorts the folder.
+  - The **view** is a kebab-case slug that **becomes the title**, in sentence case: `focus-menu` shows as "Focus menu". Name what it shows, never the pull request or issue.
 - **Size**: under 1 MB for a JPEG and 5 MB for a GIF. Crop to the part that changed, lower the quality, or shorten the clip.
 - **Contents**: seeded or public data only. This repository is public, so no account details, email addresses, or tokens.
 
@@ -33,19 +33,18 @@ documentation/screenshots/
     20261222T174501Z_month_after.jpg          # An after needs no before
 ```
 
-Comply checks the whole folder of every project, not only the files you changed. It fails on any other file, name, or depth, on a `_before` with no later capture of its view beside it, and on two files with one time and view.
+Comply checks the whole folder of every project, not only the files you changed. It fails on any other file, name, or depth, and on a `_before` with no `_after` of the same view in its folder.
 
 ### Before and After
 
-Continuous Integration compares each new capture with the one before it of the same view, and puts the two side by side in a table:
+A `_before` and an `_after` that a pull request adds in one folder with the same view are a pair, whatever their timestamps. Continuous Integration puts them side by side in a table:
 
-| You commit                                            | The description shows                 |
-| ----------------------------------------------------- | ------------------------------------- |
-| The first capture of a view, with or without `_after` | One image, with no table              |
-| A new capture of a view the folder already holds      | A table: the last capture, then yours |
-| A `_before` and an `_after`                           | A table of the two                    |
+| You commit                                  | The description shows    |
+| ------------------------------------------- | ------------------------ |
+| A `_before` and an `_after` of one view     | A table of the two       |
+| An `_after` alone, or a view with no suffix | One image, with no table |
 
-Never overwrite a capture: add a new one with its own time. The earlier ones may stay as history or be deleted, and the table works either way. Commit a `_before` only when the folder has no capture of a view whose old look matters.
+Commit both halves in the same pull request, one of each for a view. When the old look matters and the folder already shows it, copy that file as the `_before`. Never overwrite a capture: add a new one with its own timestamp, and keep or delete the earlier ones.
 
 ## Capture It
 
