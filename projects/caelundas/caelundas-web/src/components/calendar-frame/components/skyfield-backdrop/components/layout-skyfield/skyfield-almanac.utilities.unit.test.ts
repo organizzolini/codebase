@@ -423,4 +423,73 @@ describe(scanSkyfieldCalendarEvents, () => {
       "sun-saturn",
     ]);
   });
+
+  it("names every body of its own event on a chord two patterns share", () => {
+    const result = scanSkyfieldCalendarEvents(
+      [
+        makeEvent("trine", "Grand Trine", [
+          "body_luminary_sun",
+          "body_planet_jupiter",
+          "body_planet_saturn",
+          "aspect_compound_triple_grand-trine",
+        ]),
+        makeEvent("kite", "Kite", [
+          "body_luminary_sun",
+          "body_planet_jupiter",
+          "body_planet_mars",
+          "body_planet_venus",
+          "aspect_compound_quadruple_kite",
+        ]),
+      ],
+      NOON,
+    );
+    const shared = result.aspects.filter(
+      (aspect) => aspect.bodyASlug === "sun" && aspect.bodyBSlug === "jupiter",
+    );
+
+    expect(shared.map((aspect) => aspect.bodySlugs)).toStrictEqual([
+      ["sun", "jupiter", "mars", "venus"],
+    ]);
+    expect(
+      result.aspects.find((aspect) => aspect.bodyASlug === "saturn")?.bodySlugs,
+    ).toStrictEqual(["sun", "jupiter", "saturn"]);
+  });
+
+  it("names both bodies of a simple aspect", () => {
+    const result = scanSkyfieldCalendarEvents(
+      [
+        makeEvent("square", "Sun square Mars", [
+          "body_luminary_sun",
+          "body_planet_mars",
+          "aspect_simple_major_square",
+        ]),
+      ],
+      NOON,
+    );
+
+    expect(result.aspects.map((aspect) => aspect.bodySlugs)).toStrictEqual([
+      ["sun", "mars"],
+    ]);
+  });
+
+  it("takes a compound chord's pattern over its class and focal body", () => {
+    const result = scanSkyfieldCalendarEvents(
+      [
+        makeEvent("tsq", "T-Square", [
+          "body_luminary_sun",
+          "body_planet_jupiter",
+          "body_planet_saturn",
+          "aspect_compound_focal-body_saturn",
+          "aspect_compound_focal-body",
+          "aspect_compound_triple",
+          "aspect_compound_triple_t-square",
+        ]),
+      ],
+      NOON,
+    );
+
+    expect(
+      new Set(result.aspects.map((aspect) => aspect.compoundSlug)),
+    ).toStrictEqual(new Set(["t_square"]));
+  });
 });

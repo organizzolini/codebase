@@ -1,4 +1,30 @@
+import type { SkyfieldBodyPoint } from "../use-skyfield-camera/use-skyfield-camera.types";
+import type {
+  SkyfieldConstellationDetail,
+  SkyfieldEquatorialPoint,
+} from "../use-skyfield/skyfield.types";
+
 // 🏷️ Types
+
+/**
+ * What placing a target on screen needs beyond finding it.
+ */
+export interface SkyfieldFramingContext extends SkyfieldLocateContext {
+  /** The angle on screen now. */
+  siderealDegrees: number;
+  viewport: { height: number; width: number };
+}
+
+/**
+ * What finding a target on the sky needs.
+ */
+export interface SkyfieldLocateContext {
+  /** Drawn positions, on the sky's plane. */
+  bodies: ReadonlyMap<string, SkyfieldBodyPoint>;
+  constellations: readonly SkyfieldConstellationDetail[];
+  findStar: (hipparcosNumber: number) => SkyfieldEquatorialPoint | undefined;
+  referenceScale: number;
+}
 
 /**
  * Something on the skyfield the view can stay centered on.

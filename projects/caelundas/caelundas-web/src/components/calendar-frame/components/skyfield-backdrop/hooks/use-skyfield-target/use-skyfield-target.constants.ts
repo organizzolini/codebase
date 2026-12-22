@@ -8,6 +8,8 @@ import {
   ZODIAC_SIGNS,
 } from "../use-skyfield/skyfield.constants";
 
+import type { SkyfieldTarget } from "./use-skyfield-target.types";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -50,6 +52,14 @@ export const SKYFIELD_DIVISIONS: readonly {
   },
   { longitudeDegrees: 315, name: "Imbolc", slug: "imbolc" },
 ];
+
+/** Vertical fields of view by kind; other kinds are fitted. */
+export const SKYFIELD_TARGET_FIELDS_OF_VIEW: Readonly<
+  Partial<Record<SkyfieldTarget["kind"], number>>
+> = { apsis: 50, body: 50, division: 50, sign: 65, sky: 225, star: 35 };
+
+/** The narrowest and widest a fitted view gets. */
+export const SKYFIELD_FITTED_FIELD_OF_VIEW = { maximum: 225, minimum: 20 };
 
 /** Earth's perihelion and aphelion, with their ecliptic longitudes. */
 export const SKYFIELD_APSIDES = {

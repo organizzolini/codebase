@@ -22,6 +22,8 @@ export type ConstellationRegion =
 export interface SkyfieldAlmanacAspect {
   bodyASlug: string;
   bodyBSlug: string;
+  /** Every body of the event. */
+  bodySlugs: readonly string[];
   color: string;
   compoundSlug?: string | undefined;
   eventId: string;
@@ -131,6 +133,12 @@ export interface SkyfieldConstellationStarDetail {
 export interface SkyfieldDetailsSnapshot {
   bodies: readonly SkyfieldBodyDetail[];
   constellations: readonly SkyfieldConstellationDetail[];
+}
+
+/** A point on the celestial sphere. */
+export interface SkyfieldEquatorialPoint {
+  declinationDegrees: number;
+  rightAscensionHours: number;
 }
 
 /** Camera parameters that center a target point in the viewport. */

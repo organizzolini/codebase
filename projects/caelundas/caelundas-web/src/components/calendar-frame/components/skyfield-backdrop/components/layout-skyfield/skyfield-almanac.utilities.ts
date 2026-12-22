@@ -265,9 +265,10 @@ function recordAspectChords(
     return;
   }
 
-  const compoundTag = event.tags.find((tag) =>
-    tag.id.startsWith("aspect_compound_"),
-  );
+  // The pattern is the most specific compound tag not naming a focal body.
+  const compoundTag = event.tags
+    .filter(({ id }) => /^aspect_compound_(?!focal-body)/u.test(id))
+    .toSorted((a, b) => b.id.split("_").length - a.id.split("_").length)[0];
 
   if (compoundTag !== undefined) {
     recordCompoundAspectChords(state, event, { bodySlugs, compoundTag });
@@ -286,6 +287,7 @@ function recordAspectChords(
         ...found.style,
         bodyASlug: bodyA,
         bodyBSlug: bodyB,
+        bodySlugs,
         eventId: event.id,
         slug: found.slug,
       });
@@ -342,6 +344,7 @@ function recordCompoundAspectChords(
         {
           bodyASlug: bodyA,
           bodyBSlug: bodyB,
+          bodySlugs,
           color: "#c084fc",
           compoundSlug,
           eventId: event.id,
@@ -355,20 +358,12 @@ function recordCompoundAspectChords(
   }
 }
 
-/** Records a solar or lunar eclipse chord and adds the luminary-node bodies. */
+/** Records a solar or lunar eclipse chord once per event. */
 function recordEclipseTag(
   state: SkyfieldAlmanacScanState,
   event: Readonly<CalendarEventRecord>,
   kind: "lunar" | "solar",
 ): void {
-  if (!state.hasExplicitBodyFilter) {
-    for (const slug of SKYFIELD_ECLIPSE_BODY_SLUGS) {
-      if (!state.excludedBodySlugs.has(slug)) {
-        state.bodySlugs.add(slug);
-      }
-    }
-  }
-
   for (const existing of state.eclipses) {
     if (existing.eventId === event.id) {
       return;
@@ -415,8 +410,10 @@ function recordLuminaryEvents(
         slug: tagId.slice("yearly_helios_".length),
       });
     } else if (tagId.startsWith("eclipse_solar")) {
+      addAllowedBodySlugs(state, SKYFIELD_ECLIPSE_BODY_SLUGS);
       recordEclipseTag(state, event, "solar");
     } else if (tagId.startsWith("eclipse_lunar")) {
+      addAllowedBodySlugs(state, SKYFIELD_ECLIPSE_BODY_SLUGS);
       recordEclipseTag(state, event, "lunar");
     }
   }

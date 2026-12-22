@@ -16,6 +16,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **also**:
 - **altitude**: Height of a star above the horizon in degrees, where the pole observer sees altitude equal declination, shown by the night sky.
 - **angle**: Degree rotation the night sky star group is drawn at, derived from sidereal time as the sky turns.
+- **apart**: How far bodies sit from each other on the sky, as in two bodies 180 degrees apart in framing tests.
 - **aphelion**: Earth's farthest point from the Sun, a skyfield focus target at ecliptic longitude 283 degrees.
 - **apogee**:
 - **appearance**:
@@ -27,6 +28,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **asteroid**:
 - **astraea**: Asteroid whose name the project does not use in code; it appears only in the glossary list here.
 - **astronomical**: Twilight stage, such as Astronomical Dawn or Dusk, that the calendar labels and draws with a glyph icon.
+- **atan**: The arctangent, used to read a declination back from a point on the stereographic sky plane.
 - **autumn**: The September equinox division on the Wheel of the Year, marked by its leaf glyph on the skyfield.
 - **autumnal**: Names the September equinox in the Yearly cycle tags, when the Sun crosses the celestial equator southward.
 - **average**:
@@ -131,6 +133,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hollow**: A group in a test whose subgroups are not read yet, so it has a row beneath it to open into and no rows of its own.
 - **horizontal**:
 - **hourglass**: The ⏳ emoji event glyph, mapped to its PNG icon in the calendar icon table.
+- **hydra**: The long southern constellation the skyfield framing tests fit as their widest figure.
 - **hygiea**: A main-belt asteroid no source or test file names, so this headword lives only in the glossary.
 - **illumination**:
 - **imbolc**: The cross-quarter festival of early February, mapped to its PNG icon in the event glyph table.
@@ -195,6 +198,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ophicus**: Constellation name for a body or sign outside the twelve zodiac signs, unused by any code here.
 - **opposition**: The 180-degree aspect, harmonic 2, mapped to its own PNG icon in the glyph set.
 - **orcus**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
+- **orion**: The compact equatorial constellation the skyfield framing tests fit as their narrower figure.
 - **ostara**: Seasonal festival event, the spring equinox name here, mapped to a PNG icon in the glyph set.
 - **painter**:
 - **pallas**: One of the four asteroids, named in event labels such as Mars biquintile Pallas, with its own glyph.
@@ -268,6 +272,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **summer**: Names the June solstice in the Yearly cycle tags, the Sun's northernmost point.
 - **sun**: Central body of the solar system, whose glyph and events label Sun-relative stages and twilight.
 - **synodic**:
+- **tall**: A viewport higher than it is wide, where the width limits how far a fitted target zooms.
 - **tally**: The record of a merge in the hour grid: the group of each stand-in block and the events behind it, by block id (`MergeTally`, `use-merge-runs.types.ts`).
 - **tap**: One touch of a finger on a screen, which a browser sends as a click; a locked facet's tooltip opens and closes on it, since touch has no hover.
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
@@ -290,6 +295,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **uninitialized**:
 - **unmeasured**: Stand-in size used before a virtual list is measured, a 720 by 640 default height and width.
 - **unoffered**:
+- **unproject**: Turn a point on the skyfield drawing plane back into right ascension and declination.
 - **untyped**: GraphQL AST argument evaluation via `valueFromASTUntyped` in the mocked API handler.
 - **upright**: Counter-rotated SVG label groups (`[data-skyfield-upright]`) kept horizontal during sky rotation in `useSkyfieldCamera`.
 - **uranus**: Ice giant body whose glyph maps to its own SVG icon in the glyph set.
