@@ -94,7 +94,7 @@ export function QueryStrip(
                       size="sm"
                       variant="outline"
                     >
-                      <Icon aria-hidden="true" />
+                      {Icon === null ? null : <Icon aria-hidden="true" />}
                       {title}
                     </Button>
                   }

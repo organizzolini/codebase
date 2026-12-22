@@ -6,13 +6,19 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { Star } from "lucide-react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { QueryBar } from "./query-bar";
 import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 
-import type { QueryFilterRule, QueryState } from "./query-bar.types";
+import type { QueryBarProperties } from "./query-bar";
+import type {
+  QueryCatalog,
+  QueryFilterRule,
+  QueryState,
+} from "./query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants
@@ -31,6 +37,18 @@ const FIRST_PAGE_QUERY: QueryState = {
   ...FULL_QUERY,
   pagination: { page: 1, size: 25 },
 };
+
+/** The strips' titles, in the order they are drawn. */
+const STRIP_TITLES = [
+  "Layout",
+  "Display",
+  "View",
+  "Select",
+  "Group",
+  "Sort",
+  "Filter",
+  "Page",
+];
 
 // 🔐 Private Functions
 
@@ -152,16 +170,218 @@ describe(QueryBar, () => {
       screen
         .getAllByTestId("query-strip")
         .map((strip) => strip.getAttribute("aria-label")),
-    ).toStrictEqual([
-      "Layout",
-      "Display",
-      "View",
-      "Select",
-      "Group",
-      "Sort",
-      "Filter",
-      "Page",
-    ]);
+    ).toStrictEqual(STRIP_TITLES);
+  });
+
+  describe("strip icons", () => {
+    /** The openers that draw an icon, of a bar with these icons. */
+    const drawnWith = (icons?: QueryBarProperties["icons"]): string[] => {
+      render(
+        <QueryBar
+          catalog={CATALOG}
+          icons={icons}
+          onChange={() => {}}
+          value={EMPTY_QUERY}
+        />,
+      );
+
+      return STRIP_TITLES.filter(
+        (name) =>
+          screen.getByRole("button", { name }).querySelector("svg") !== null,
+      );
+    };
+
+    it("draws one in every opener by default", () => {
+      expect(drawnWith()).toStrictEqual(STRIP_TITLES);
+    });
+
+    it("draws none when told so", () => {
+      expect(drawnWith(false)).toStrictEqual([]);
+    });
+
+    it("draws the one given in place of a strip's own, and none for null", () => {
+      expect(drawnWith({ group: Star, sort: null })).toStrictEqual(
+        STRIP_TITLES.filter((title) => title !== "Sort"),
+      );
+      expect(
+        screen
+          .getByRole("button", { name: "Group" })
+          .querySelector(".lucide-star"),
+      ).not.toBeNull();
+    });
+  });
+
+  it("names the view Custom while none is picked", async () => {
+    const onChange = renderBar(EMPTY_QUERY);
+
+    press(await openFacet("View", "Custom"), /^Custom/);
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("clears the picked view by picking Custom", async () => {
+    const onChange = renderBar(FULL_QUERY);
+    const { viewing: _viewing, ...withoutView } = FIRST_PAGE_QUERY;
+
+    press(await openMenu("View"), /^Custom/);
+
+    expect(changed(onChange)).toStrictEqual(withoutView);
+  });
+
+  describe("the default sort", () => {
+    const catalog: QueryCatalog = {
+      ...CATALOG,
+      defaultSort: { direction: "ASCENDING", slug: "digits" },
+    };
+    const renderSort = (
+      value: QueryState = EMPTY_QUERY,
+      offered: QueryCatalog = catalog,
+    ): ((next: QueryState) => void) => {
+      const onChange = vi.fn<(next: QueryState) => void>();
+
+      render(
+        <QueryBar
+          catalog={offered}
+          onChange={onChange}
+          value={value}
+        />,
+      );
+
+      return onChange;
+    };
+
+    it("is a facet while the query sorts by nothing, and cannot be removed", async () => {
+      renderSort();
+
+      expect(
+        screen.getByRole("button", { name: "Sorted by Digits, ascending" }),
+      ).toBeDefined();
+
+      fireEvent.click(screen.getByRole("button", { name: "Digits options" }));
+      const remove = await screen.findByRole("menuitem", { name: "Remove" });
+
+      expect(remove.getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("gives way to a sort of the query's own", () => {
+      renderSort({
+        ...EMPTY_QUERY,
+        sorting: { levels: [{ direction: "ASCENDING", slug: "parity" }] },
+      });
+
+      expect(
+        screen.queryByRole("button", { name: "Sorted by Digits, ascending" }),
+      ).toBeNull();
+    });
+
+    it("becomes the query's own when reversed", async () => {
+      const onChange = renderSort();
+
+      await choose("Sort", "Digits", "Descending");
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "DESCENDING", slug: "digits" },
+      ]);
+    });
+
+    it("is replaced by a pick from the menu, not sorted by before it", async () => {
+      const onChange = renderSort();
+
+      press(await openMenu("Sort"), /^Parity/);
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "ASCENDING", slug: "parity" },
+      ]);
+    });
+
+    it("is replaced from its facet", async () => {
+      const onChange = renderSort();
+
+      press(await openFacet("Sort", "Sorted by Digits, ascending"), /^Parity/);
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "ASCENDING", slug: "parity" },
+      ]);
+    });
+
+    describe("beside a sort that does not replace it", () => {
+      const beside: QueryCatalog = {
+        ...catalog,
+        exclusiveSorts: [["digits", "parity"]],
+        sorts: [{ name: "Count", slug: "count" }],
+      };
+      const counted: QueryState = {
+        ...EMPTY_QUERY,
+        sorting: { levels: [{ direction: "DESCENDING", slug: "count" }] },
+      };
+
+      it("stands, and is not written as the other is picked", async () => {
+        const onChange = renderSort(EMPTY_QUERY, beside);
+
+        press(await openMenu("Sort"), /^Count/);
+
+        expect(changed(onChange).sorting?.levels).toStrictEqual([
+          { direction: "ASCENDING", slug: "count" },
+        ]);
+      });
+
+      it("is drawn after it, and keeps it when reversed", async () => {
+        const onChange = renderSort(counted, beside);
+
+        expect(
+          within(screen.getByRole("group", { name: "Sort" }))
+            .getAllByRole("button", { name: /^Sorted by/ })
+            .map((button) => button.textContent),
+        ).toStrictEqual(["Count", "Digits"]);
+
+        await choose("Sort", "Digits", "Descending");
+
+        expect(changed(onChange).sorting?.levels).toStrictEqual([
+          { direction: "DESCENDING", slug: "count" },
+          { direction: "DESCENDING", slug: "digits" },
+        ]);
+      });
+
+      it("cannot be removed when the query names it", async () => {
+        renderSort(
+          {
+            ...EMPTY_QUERY,
+            sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
+          },
+          beside,
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "Digits options" }));
+
+        const remove = await screen.findByRole("menuitem", { name: "Remove" });
+
+        expect(remove.getAttribute("aria-disabled")).toBe("true");
+      });
+    });
+
+    it("keeps a level equal to it that another precedes", () => {
+      renderSort({
+        ...EMPTY_QUERY,
+        sorting: {
+          levels: [
+            { direction: "ASCENDING", slug: "parity" },
+            { direction: "ASCENDING", slug: "digits" },
+          ],
+        },
+      });
+
+      expect(
+        screen.getByRole("button", { name: "Sorted by Digits, ascending" }),
+      ).toBeDefined();
+    });
+
+    it("changes nothing when unpicked", async () => {
+      const onChange = renderSort();
+
+      press(await openMenu("Sort"), /^Digits/);
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
   });
 
   it("emits the layout and leaves the other slices alone", async () => {

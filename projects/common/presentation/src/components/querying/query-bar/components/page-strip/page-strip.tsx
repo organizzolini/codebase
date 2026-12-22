@@ -24,7 +24,7 @@ export interface PageStripProperties extends QueryBarStripProperties {
 export function PageStrip(
   properties: Readonly<PageStripProperties>,
 ): ReactNode {
-  const { className, onChange, total, value } = properties;
+  const { className, icon = Rows3, onChange, total, value } = properties;
 
   // 🪝 Hooks
 
@@ -56,7 +56,7 @@ export function PageStrip(
       model={{
         extra: <QueryPager {...shared} />,
         facets: [],
-        icon: Rows3,
+        icon,
         panel: (close) => (
           <QueryPagerMenu
             {...shared}

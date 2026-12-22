@@ -1,9 +1,20 @@
+import type { LucideIcon } from "lucide-react";
+
 // 🏷️ Types
+
+/** Icons in place of the strips' own, by strip; null draws none. */
+export type QueryBarIcons = Partial<
+  Record<"layout" | "page" | "view" | QueryFoldableStrip, LucideIcon | null>
+>;
 
 /** What every strip takes: the catalog, the query and how it changes. */
 export interface QueryBarStripProperties {
   catalog: QueryCatalog;
   className?: string | undefined;
+  /**
+   * Drawn in the opener: the strip's own when absent, none when null.
+   */
+  icon?: LucideIcon | null | undefined;
   /**
    * Hands over the whole next query, with only this strip's slice changed.
    */
@@ -13,6 +24,10 @@ export interface QueryBarStripProperties {
 
 /** Everything the strips can offer, supplied by the caller. */
 export interface QueryCatalog {
+  /**
+   * How results order when the query names no sort.
+   */
+  defaultSort?: QuerySortLevel | undefined;
   displays: readonly QueryCatalogOption[];
   /**
    * Sets of sorts of which one applies at a time.

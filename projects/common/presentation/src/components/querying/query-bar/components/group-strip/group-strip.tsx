@@ -51,6 +51,7 @@ export function GroupStrip(
     catalog,
     className,
     failedGroups = [],
+    icon = Layers,
     onChange,
     onCollapseAll,
     onExpandAll,
@@ -139,7 +140,7 @@ export function GroupStrip(
       fold={toFold(properties, "group")}
       model={{
         facets,
-        icon: Layers,
+        icon,
         menu: {
           items: toPartialNodes(
             toGroupNodes(catalog.groups, true, failedGroups),

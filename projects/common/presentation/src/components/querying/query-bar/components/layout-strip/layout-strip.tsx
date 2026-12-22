@@ -15,7 +15,13 @@ import type { ReactNode } from "react";
 export function LayoutStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, className, onChange, value } = properties;
+  const {
+    catalog,
+    className,
+    icon = LayoutDashboard,
+    onChange,
+    value,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -48,7 +54,7 @@ export function LayoutStrip(
             menu,
           },
         ],
-        icon: LayoutDashboard,
+        icon,
         menu,
         title: "Layout",
       }}

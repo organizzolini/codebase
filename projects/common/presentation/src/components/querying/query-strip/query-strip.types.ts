@@ -78,7 +78,10 @@ export interface QueryStripModel {
    */
   extra?: ReactNode;
   facets: readonly QueryFacetModel[];
-  icon: LucideIcon;
+  /**
+   * Drawn before the title; none when null.
+   */
+  icon: LucideIcon | null;
   menu?: QueryMenuModel | undefined;
   /**
    * What the opener opens in place of a menu.

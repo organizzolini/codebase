@@ -21,7 +21,13 @@ import type { ReactNode } from "react";
 export function DisplayStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, className, onChange, value } = properties;
+  const {
+    catalog,
+    className,
+    icon = SlidersHorizontal,
+    onChange,
+    value,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -61,7 +67,7 @@ export function DisplayStrip(
       fold={toFold(properties, "display")}
       model={{
         facets,
-        icon: SlidersHorizontal,
+        icon,
         menu: {
           items,
           multiple: true,

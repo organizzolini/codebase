@@ -8,19 +8,27 @@ import { PageStrip } from "./components/page-strip/page-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
+import { NO_ICONS } from "./query-bar.constants";
 import { listNamedGroups, noteFailures } from "./query-bar.utilities";
 
-import type { QueryBarStripProperties } from "./query-bar.types";
+import type { QueryBarIcons, QueryBarStripProperties } from "./query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** The catalog, the query, its changes and filter loading. */
-export interface QueryBarProperties extends QueryBarStripProperties {
+export interface QueryBarProperties extends Omit<
+  QueryBarStripProperties,
+  "icon"
+> {
   /**
    * Groups whose filters failed to load; drop one as it is asked for again.
    */
   failedGroups?: readonly string[] | undefined;
+  /**
+   * Replaces the openers' icons, or draws none when false.
+   */
+  icons?: false | QueryBarIcons | undefined;
   /**
    * Closes every heading of a grouping level, counted from 0.
    */
@@ -48,6 +56,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     catalog,
     className = "flex flex-wrap items-center gap-2",
     failedGroups = [],
+    icons,
     onChange,
     onCollapseAll,
     onExpandAll,
@@ -62,6 +71,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
 
   // 🏗 Setup
   const strip = { catalog, onChange, value };
+  const drawn = icons === false ? NO_ICONS : icons;
 
   // A group whose filters arrived is answered; one still without may be asked again.
   for (const group of catalog.groups) {
@@ -108,25 +118,43 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       className={className}
       data-testid="query-bar"
     >
-      <LayoutStrip {...strip} />
-      <DisplayStrip {...strip} />
-      <ViewStrip {...strip} />
-      <SelectStrip {...strip} />
+      <LayoutStrip
+        {...strip}
+        icon={drawn?.layout}
+      />
+      <DisplayStrip
+        {...strip}
+        icon={drawn?.display}
+      />
+      <ViewStrip
+        {...strip}
+        icon={drawn?.view}
+      />
+      <SelectStrip
+        {...strip}
+        icon={drawn?.select}
+      />
       <GroupStrip
         {...strip}
         failedGroups={failedGroups}
+        icon={drawn?.group}
         onCollapseAll={onCollapseAll}
         onExpandAll={onExpandAll}
         onLoadFilters={handleLoadFilters}
       />
-      <SortStrip {...strip} />
+      <SortStrip
+        {...strip}
+        icon={drawn?.sort}
+      />
       <FilterStrip
         {...strip}
         failedGroups={failedGroups}
+        icon={drawn?.filter}
         onLoadFilters={handleLoadFilters}
       />
       <PageStrip
         {...strip}
+        icon={drawn?.page}
         total={total}
       />
     </div>

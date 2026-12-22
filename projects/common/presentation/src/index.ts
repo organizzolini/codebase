@@ -2,6 +2,7 @@
 export * from "./components/querying/query-bar/query-bar";
 export { DEFAULT_PAGE_SIZE } from "./components/querying/query-bar/query-bar.constants";
 export type {
+  QueryBarIcons,
   QueryCatalog,
   QueryCatalogOption,
   QueryFilterNode,

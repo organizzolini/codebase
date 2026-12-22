@@ -27,7 +27,7 @@ const TAG = "tag:";
 export function SelectStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, className, onChange, value } = properties;
+  const { catalog, className, icon = ListChecks, onChange, value } = properties;
 
   // 🪝 Hooks
 
@@ -113,7 +113,7 @@ export function SelectStrip(
       fold={toFold(properties, "select")}
       model={{
         facets,
-        icon: ListChecks,
+        icon,
         menu: {
           items,
           multiple: true,

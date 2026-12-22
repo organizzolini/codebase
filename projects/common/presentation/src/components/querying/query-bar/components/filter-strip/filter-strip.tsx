@@ -51,6 +51,7 @@ export function FilterStrip(
     catalog,
     className,
     failedGroups = [],
+    icon = Filter,
     onChange,
     onLoadFilters,
     value,
@@ -127,7 +128,7 @@ export function FilterStrip(
       fold={toFold(properties, "filter")}
       model={{
         facets,
-        icon: Filter,
+        icon,
         menu: {
           items: [...toGroupNodes(catalog.groups, false, failedGroups), ranges],
           limit: toLimit(toPicked),

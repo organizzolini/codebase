@@ -1,43 +1,43 @@
 import { Eye } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
+import { CUSTOM_VIEW } from "../../query-bar.constants";
 import { nameOf, setSlice, toNodes, toSingle } from "../../query-bar.utilities";
 
-import type {
-  QueryFacetModel,
-  QueryMenuModel,
-} from "../../../query-strip/query-strip.types";
+import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component
 
 /**
- * Renders the view strip: a preset view of the query, picked again to clear.
+ * Renders the view strip: a preset view of the query, or Custom while none is picked.
  */
 export function ViewStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, className, onChange, value } = properties;
+  const { catalog, className, icon = Eye, onChange, value } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const view = value.viewing?.view;
+  const views = [CUSTOM_VIEW, ...catalog.views];
+  const view = value.viewing?.view ?? CUSTOM_VIEW.slug;
   const menu: QueryMenuModel = {
-    items: toNodes(catalog.views),
+    items: toNodes(views),
     multiple: false,
     onValueChange: toSingle((next) => {
+      // Picking the view again clears it, as picking Custom does.
+      const isCleared = next === view || next === CUSTOM_VIEW.slug;
+
+      if (isCleared && value.viewing === undefined) return;
+
       onChange(
-        setSlice(value, "viewing", next === view ? undefined : { view: next }),
+        setSlice(value, "viewing", isCleared ? undefined : { view: next }),
       );
     }),
-    value: view === undefined ? [] : [view],
+    value: [view],
   };
-  const facets: QueryFacetModel[] =
-    view === undefined
-      ? []
-      : [{ key: view, label: nameOf(catalog.views, view), menu }];
 
   // 💪 Handlers
 
@@ -51,8 +51,8 @@ export function ViewStrip(
       className={className}
       model={{
         closeOnPick: true,
-        facets,
-        icon: Eye,
+        facets: [{ key: view, label: nameOf(views, view), menu }],
+        icon,
         menu,
         title: "View",
       }}

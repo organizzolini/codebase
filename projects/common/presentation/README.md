@@ -116,7 +116,14 @@ with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50).
 
 The sort strip offers the catalog's fields, and first any extra `sorts` the catalog
 lists, for orders the API takes that are not fields. Of each set in the catalog's
-`exclusiveSorts`, picking one replaces another.
+`exclusiveSorts`, picking one replaces another. The strip shows the
+catalog's `defaultSort` until a sort replaces it: one exclusive with it, or any when no
+set holds it.
+
+The view strip says "Custom" while no preset view is picked; picking Custom clears one.
+
+Each opener draws an icon. `icons` replaces some, by strip (`null` draws none), and
+`icons={false}` draws none at all.
 
 The catalog's `limits` cap what the API takes: the nodes of a filter tree and the
 filters narrowing a grouping. A pick that would pass one is disabled, saying why.
