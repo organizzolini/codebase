@@ -8,6 +8,7 @@ import { LevelDocument } from "../../graphql/generated/operations";
 import {
   ApiError,
   COUNT_SORT,
+  DECIMAL_PLACES,
   DEFAULT_ENUMERRANS_API_URL,
   FILTER_PAGE_SIZE,
   LAYOUTS,
@@ -27,6 +28,13 @@ import type {
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
+
+/** A value as text, a decimal rounded, or a dash when it is not known. */
+export function formatValue(value: null | number | undefined): string {
+  return value === null || value === undefined
+    ? "—"
+    : String(Number(value.toFixed(DECIMAL_PLACES)));
+}
 
 /**
  * Posts a typed document to the API, returning its data or throwing the first

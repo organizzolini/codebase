@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import {
   Badge,
+  nameOf,
   Table,
   TableBody,
   TableCell,
@@ -9,6 +10,8 @@ import {
   TableHeader,
   TableRow,
 } from "@codebase/presentation";
+
+import { formatValue } from "../../../../numbers-page.utilities";
 
 import type { NumbersQuery } from "../../../../../../graphql/generated/operations";
 import type { QueryCatalogOption } from "@codebase/presentation";
@@ -26,6 +29,8 @@ export interface NumbersTableProperties {
   rows: NumbersQuery["numbers"]["numbers"];
   /** The slugs of the fields selected, which are the columns, in order. */
   selected: readonly string[];
+  /** The tags a slug is named by. */
+  tags: readonly QueryCatalogOption[];
 }
 
 // 🧩 Component
@@ -36,7 +41,7 @@ export interface NumbersTableProperties {
 export function NumbersTable(
   properties: Readonly<NumbersTableProperties>,
 ): ReactNode {
-  const { className, fields, rows, selected } = properties;
+  const { className, fields, rows, selected, tags } = properties;
 
   // 🪝 Hooks
 
@@ -64,9 +69,7 @@ export function NumbersTable(
           <TableRow>
             <TableHead>Number</TableHead>
             {columns.map((slug) => (
-              <TableHead key={slug}>
-                {fields.find((field) => field.slug === slug)?.name ?? slug}
-              </TableHead>
+              <TableHead key={slug}>{nameOf(fields, slug)}</TableHead>
             ))}
             <TableHead>Tags</TableHead>
           </TableRow>
@@ -84,8 +87,9 @@ export function NumbersTable(
               </TableCell>
               {columns.map((slug) => (
                 <TableCell key={slug}>
-                  {row.fields.find((field) => field.slug === slug)?.value ??
-                    "—"}
+                  {formatValue(
+                    row.fields.find((field) => field.slug === slug)?.value,
+                  )}
                 </TableCell>
               ))}
               <TableCell className="flex gap-1">
@@ -94,7 +98,7 @@ export function NumbersTable(
                     key={tag}
                     variant="secondary"
                   >
-                    {tag}
+                    {nameOf(tags, tag)}
                   </Badge>
                 ))}
               </TableCell>

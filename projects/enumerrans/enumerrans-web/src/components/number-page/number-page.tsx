@@ -1,6 +1,9 @@
 import { Link } from "@tanstack/react-router";
 
-import { Badge } from "@codebase/presentation";
+import { Badge, nameOf } from "@codebase/presentation";
+
+import { DEFAULT_LAYOUT } from "../numbers-page/numbers-page.constants";
+import { formatValue } from "../numbers-page/numbers-page.utilities";
 
 import { NumberSequence } from "./components/number-sequence/number-sequence";
 
@@ -45,6 +48,13 @@ export function NumberPage(
       className={className}
       data-testid="number-page"
     >
+      <Link
+        className="underline"
+        search={{ display: [], layout: DEFAULT_LAYOUT }}
+        to="/"
+      >
+        All numbers
+      </Link>
       <section
         aria-label="Fields"
         className="flex flex-col gap-2"
@@ -55,8 +65,10 @@ export function NumberPage(
               <dt className="font-medium">{field.name}</dt>
               <dd>
                 <span>
-                  {page.fields.find((option) => option.slug === field.slug)
-                    ?.value ?? "—"}
+                  {formatValue(
+                    page.fields.find((option) => option.slug === field.slug)
+                      ?.value,
+                  )}
                 </span>
                 {field.note === "" ? null : (
                   <p className="text-muted-foreground text-sm">{field.note}</p>
@@ -73,10 +85,7 @@ export function NumberPage(
         <ul className="flex flex-wrap gap-1">
           {page.tags.map((tag) => (
             <li key={tag}>
-              <Badge variant="secondary">
-                {catalog.tags.find((option) => option.slug === tag)?.name ??
-                  tag}
-              </Badge>
+              <Badge variant="secondary">{nameOf(catalog.tags, tag)}</Badge>
             </li>
           ))}
         </ul>

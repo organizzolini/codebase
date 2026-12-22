@@ -5,7 +5,10 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
+  nameOf,
 } from "@codebase/presentation";
+
+import { formatValue } from "../../../../numbers-page.utilities";
 
 import type { LevelQuery } from "../../../../../../graphql/generated/operations";
 import type { QueryCatalogOption } from "@codebase/presentation";
@@ -64,9 +67,7 @@ export function HeadingItem(
               key={metric.slug}
               variant="outline"
             >
-              {displays.find((display) => display.slug === metric.slug)?.name ??
-                metric.slug}
-              : {metric.value ?? "—"}
+              {nameOf(displays, metric.slug)}: {formatValue(metric.value)}
             </Badge>
           ))}
         </CollapsibleTrigger>

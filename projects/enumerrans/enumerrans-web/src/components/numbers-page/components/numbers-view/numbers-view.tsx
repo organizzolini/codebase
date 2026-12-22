@@ -85,11 +85,13 @@ export function NumbersView(
           fields={catalog.fields}
           rows={data.numbers.numbers}
           selected={value.selecting?.fields ?? []}
+          tags={catalog.tags}
         />
       ) : (
         <NumbersList
           fields={catalog.fields}
           rows={data.numbers.numbers}
+          tags={catalog.tags}
         />
       )}
     </div>

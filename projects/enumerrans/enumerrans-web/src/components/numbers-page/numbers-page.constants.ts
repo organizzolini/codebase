@@ -48,6 +48,9 @@ export const SORTS: readonly QueryCatalogOption[] = [
   { name: "Value", note: "Orders numbers by their value.", slug: VALUE_SORT },
 ];
 
+/** The most decimal places a value is drawn with. */
+export const DECIMAL_PLACES = 4;
+
 /** The API's default GraphQL URL, when the build variable is unset. */
 export const DEFAULT_ENUMERRANS_API_URL = "http://localhost:1607/graphql";
 

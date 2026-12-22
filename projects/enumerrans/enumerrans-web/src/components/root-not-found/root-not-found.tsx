@@ -38,7 +38,7 @@ export function RootNotFound(
       data-testid="root-not-found"
     >
       <RouteNotFound
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-4 p-4"
         message="This page does not exist."
       />
     </div>

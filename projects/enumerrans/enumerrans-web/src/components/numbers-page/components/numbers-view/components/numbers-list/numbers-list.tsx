@@ -6,7 +6,10 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  nameOf,
 } from "@codebase/presentation";
+
+import { formatValue } from "../../../../numbers-page.utilities";
 
 import type { NumbersQuery } from "../../../../../../graphql/generated/operations";
 import type { QueryCatalogOption } from "@codebase/presentation";
@@ -22,6 +25,8 @@ export interface NumbersListProperties {
   /** The fields a slug is named by. */
   fields: readonly QueryCatalogOption[];
   rows: NumbersQuery["numbers"]["numbers"];
+  /** The tags a slug is named by. */
+  tags: readonly QueryCatalogOption[];
 }
 
 // 🧩 Component
@@ -32,7 +37,7 @@ export interface NumbersListProperties {
 export function NumbersList(
   properties: Readonly<NumbersListProperties>,
 ): ReactNode {
-  const { className, fields, rows } = properties;
+  const { className, fields, rows, tags } = properties;
 
   // 🪝 Hooks
 
@@ -68,11 +73,9 @@ export function NumbersList(
                 {row.fields.map((field) => (
                   <p key={field.slug}>
                     <span className="text-muted-foreground">
-                      {fields.find((option) => option.slug === field.slug)
-                        ?.name ?? field.slug}
-                      :{" "}
+                      {nameOf(fields, field.slug)}:{" "}
                     </span>
-                    {field.value ?? "—"}
+                    {formatValue(field.value)}
                   </p>
                 ))}
                 <p className="flex flex-wrap gap-1">
@@ -81,7 +84,7 @@ export function NumbersList(
                       key={tag}
                       variant="secondary"
                     >
-                      {tag}
+                      {nameOf(tags, tag)}
                     </Badge>
                   ))}
                 </p>

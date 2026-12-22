@@ -26,4 +26,25 @@ describe(NumberPage, () => {
 
     expect(screen.getByTestId("number-page").className).toBe("number-page");
   });
+
+  it("links back to all the numbers", () => {
+    render(
+      <NumberPage
+        catalog={FIXTURE_CATALOG}
+        page={{
+          divisors: [1],
+          fields: [],
+          partners: [],
+          sequences: [],
+          tags: [],
+          value: 1,
+        }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    expect(
+      screen.getByRole("link", { name: "All numbers" }).getAttribute("href"),
+    ).toContain("/?");
+  });
 });

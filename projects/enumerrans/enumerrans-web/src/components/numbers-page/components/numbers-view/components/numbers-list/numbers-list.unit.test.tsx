@@ -12,6 +12,7 @@ describe(NumbersList, () => {
         className="numbers-list"
         fields={[]}
         rows={[]}
+        tags={[]}
       />,
       { wrapper: RouterWrapper },
     );
@@ -29,10 +30,11 @@ describe(NumbersList, () => {
               { slug: "digit-sum", value: 5 },
               { slug: "other", value: null },
             ],
-            tags: ["prime"],
+            tags: ["prime", "other-tag"],
             value: 5,
           },
         ]}
+        tags={[{ name: "Prime", slug: "prime" }]}
       />,
       { wrapper: RouterWrapper },
     );
@@ -40,6 +42,7 @@ describe(NumbersList, () => {
     expect(screen.getByText("Digit sum:")).toBeDefined();
     expect(screen.getByText("other:")).toBeDefined();
     expect(screen.getByText("—")).toBeDefined();
-    expect(screen.getByText("prime")).toBeDefined();
+    expect(screen.getByText("Prime")).toBeDefined();
+    expect(screen.getByText("other-tag")).toBeDefined();
   });
 });

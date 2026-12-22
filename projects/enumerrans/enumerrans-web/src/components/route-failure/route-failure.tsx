@@ -21,7 +21,7 @@ export interface RouteFailureProperties extends ErrorComponentProps {
 export function RouteFailure(
   properties: Readonly<RouteFailureProperties>,
 ): ReactNode {
-  const { className, error } = properties;
+  const { className = "flex flex-col gap-4 p-4", error } = properties;
 
   // 🪝 Hooks
 

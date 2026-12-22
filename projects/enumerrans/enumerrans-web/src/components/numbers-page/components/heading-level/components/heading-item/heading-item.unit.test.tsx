@@ -10,7 +10,7 @@ describe(HeadingItem, () => {
     count: 7,
     filter: "parity/even",
     metrics: [
-      { slug: "mean", value: 2.5 },
+      { slug: "mean", value: 7 / 3 },
       { slug: "gone", value: null },
     ],
     name: "Even",
@@ -41,7 +41,7 @@ describe(HeadingItem, () => {
       />,
     );
 
-    expect(screen.getByText("Mean: 2.5")).toBeDefined();
+    expect(screen.getByText("Mean: 2.3333")).toBeDefined();
     expect(screen.getByText("gone: —")).toBeDefined();
     expect(renderOpen).not.toHaveBeenCalled();
 

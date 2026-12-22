@@ -8,7 +8,7 @@ import { NumbersTable } from "./numbers-table";
 describe(NumbersTable, () => {
   const rows = [
     {
-      fields: [{ slug: "digit-sum", value: 5 }],
+      fields: [{ slug: "digit-sum", value: 4 / 3 }],
       tags: ["prime"],
       value: 5,
     },
@@ -21,6 +21,7 @@ describe(NumbersTable, () => {
         fields={[]}
         rows={[]}
         selected={[]}
+        tags={[{ name: "Prime", slug: "prime" }]}
       />,
       { wrapper: RouterWrapper },
     );
@@ -34,6 +35,7 @@ describe(NumbersTable, () => {
         fields={[{ name: "Digit sum", slug: "digit-sum" }]}
         rows={rows}
         selected={["missing", "digit-sum"]}
+        tags={[{ name: "Prime", slug: "prime" }]}
       />,
       { wrapper: RouterWrapper },
     );
@@ -43,7 +45,7 @@ describe(NumbersTable, () => {
     ).toStrictEqual(["Number", "missing", "Digit sum", "Tags"]);
     expect(
       screen.getAllByRole("cell").map((cell) => cell.textContent),
-    ).toStrictEqual(["5", "—", "5", "prime"]);
+    ).toStrictEqual(["5", "—", "1.3333", "Prime"]);
   });
 
   it("makes a column of each field that came when none is selected", () => {
@@ -52,6 +54,7 @@ describe(NumbersTable, () => {
         fields={[]}
         rows={rows}
         selected={[]}
+        tags={[{ name: "Prime", slug: "prime" }]}
       />,
       { wrapper: RouterWrapper },
     );
@@ -67,6 +70,7 @@ describe(NumbersTable, () => {
         fields={[]}
         rows={[]}
         selected={[]}
+        tags={[{ name: "Prime", slug: "prime" }]}
       />,
       { wrapper: RouterWrapper },
     );

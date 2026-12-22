@@ -37,7 +37,7 @@ export const Route = createFileRoute("/numbers/$value")({
 function NumberNotFound(): ReactNode {
   return (
     <RouteNotFound
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-4 p-4"
       message={`Only the numbers from 1 to ${MAX_NUMBER} have pages.`}
     />
   );
@@ -64,6 +64,7 @@ function ValuePage(): ReactNode {
       <h1 className="text-xl font-semibold">Number {data.page.value}</h1>
       <NumberPage
         catalog={data.catalog}
+        className="flex flex-col gap-6"
         page={data.page}
       />
     </section>

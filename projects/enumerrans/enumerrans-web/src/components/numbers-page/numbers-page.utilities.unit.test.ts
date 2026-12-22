@@ -10,6 +10,7 @@ import {
 
 import { ApiError } from "./numbers-page.constants";
 import {
+  formatValue,
   queryApi,
   readGroupFilters,
   toApiQuery,
@@ -30,6 +31,20 @@ function answerWith(body: unknown): void {
 }
 
 describe("numbers-page utilities", () => {
+  describe(formatValue, () => {
+    it("rounds a decimal to four places and leaves a whole number alone", () => {
+      expect(formatValue(4 / 3)).toBe("1.3333");
+      expect(formatValue(6951.4158231220035)).toBe("6951.4158");
+      expect(formatValue(1.5)).toBe("1.5");
+      expect(formatValue(10_000)).toBe("10000");
+    });
+
+    it("draws a dash for a value that is not known", () => {
+      expect(formatValue(null)).toBe("—");
+      expect(formatValue(undefined)).toBe("—");
+    });
+  });
+
   describe(queryApi, () => {
     afterEach(() => {
       vi.restoreAllMocks();

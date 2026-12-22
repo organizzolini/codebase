@@ -21,7 +21,7 @@ Then serve the app:
 nx run enumerrans-web:start
 ```
 
-The dev and preview servers listen on port 3228.
+The dev and preview servers listen on port 4401.
 
 The API's address is the `VITE_ENUMERRANS_API_URL` variable, read when the app is built or
 served, `http://localhost:1607/graphql` when unset. The image build bakes it in, defaulting to
