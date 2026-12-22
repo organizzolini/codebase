@@ -2,12 +2,19 @@ import type {
   DateRange,
   EventFilterGroup,
 } from "../../../filtering/filtering.types";
-import type { CatalogMeasure } from "../../../metrics/modules/measures/measures.types";
+import type {
+  CatalogMeasure,
+  MetricCatalog,
+} from "../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../tags/tags.types";
 import type { DaySpan } from "../calendar-events/calendar-events.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
-import type { SortLevel, TagRanks } from "../sorting/sorting.types";
+import type {
+  GroupSortLevel,
+  SortLevel,
+  TagRanks,
+} from "../sorting/sorting.types";
 
 // 🏷️ Types
 
@@ -20,14 +27,18 @@ export interface EventsMatch {
 
 /** A calendar events read, checked: what its one statement compiles from. */
 export interface EventsQuery {
+  catalog: MetricCatalog;
   /** Columns each group counts the distinct values of. */
   columns: readonly string[];
   dates: DateRange | null;
   filter: EventFilterGroup | null;
   /** The level the events are grouped by; none pages the events. */
   group: EventsQueryGroup | null;
+  /** The order of the groups. */
+  groupSort: readonly GroupSortLevel[];
   index: TagIndex;
   measures: readonly CatalogMeasure[];
+  /** The page of the groups, or of the events. */
   page: Page;
   ranks: TagRanks;
   sort: readonly SortLevel[];

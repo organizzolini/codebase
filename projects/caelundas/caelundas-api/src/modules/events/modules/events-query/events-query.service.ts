@@ -17,6 +17,7 @@ import {
   toPrimaryTimezoneSql,
 } from "./events-query.constants";
 import { EventsSpanService } from "./modules/events-span/events-span.service";
+import { GroupOrderService } from "./modules/group-order/group-order.service";
 
 import type {
   DateRange,
@@ -24,6 +25,7 @@ import type {
 } from "../../../filtering/filtering.types";
 import type { MeasureSqlRelations } from "../../../metrics/modules/measures/modules/measure-sql/measure-sql.types";
 import type { TagIndex } from "../../../tags/tags.types";
+import type { Page } from "../pagination/pagination.types";
 import type {
   EventsMatch,
   EventsQuery,
@@ -43,6 +45,7 @@ export class EventsQueryService {
     private readonly eventFilterSqlService: EventFilterSqlService,
     private readonly eventsSpanService: EventsSpanService,
     private readonly groupingSqlService: GroupingSqlService,
+    private readonly groupOrderService: GroupOrderService,
     private readonly measureSqlService: MeasureSqlService,
     private readonly sortingService: SortingService,
   ) {}
@@ -183,18 +186,59 @@ export class EventsQueryService {
   }
 
   /**
-   * The ids of the asked page in the order of the sort, a place past the last
-   * page reading as the last.
+   * The ids of the asked page of `relation`, in its order, a place past the
+   * last page reading as the last.
    */
-  private compilePage(query: EventsQuery, order: string): string[] {
-    const { limit, page } = query.page;
+  private compilePage(
+    { limit, page }: Page,
+    source: Readonly<{ order: string; relation: string; total: string }>,
+  ): string[] {
+    const { order, relation, total } = source;
     const top = Math.min(page * limit, Number.MAX_SAFE_INTEGER);
     const offset = `least(${String((page - 1) * limit)}, floor(greatest(d.total - 1, 0) / ${String(limit)}) * ${String(limit)})`;
 
     return [
-      `top as (select * from ordered o order by ${order} limit ${String(top)})`,
+      `top as (select * from ${relation} o order by ${order} limit ${String(top)})`,
       `numbered as (select o.id, row_number() over (order by ${order}) as p from top o)`,
-      `page as (select n.id, n.p from numbered n cross join span_days d where n.p > ${offset} and n.p <= ${offset} + ${String(limit)})`,
+      `page as (select n.id, n.p from numbered n cross join ${total} d where n.p > ${offset} and n.p <= ${offset} + ${String(limit)})`,
+    ];
+  }
+
+  /**
+   * The page of the read's groups, ranked and counted, or of its events in
+   * `order`.
+   */
+  private compilePaged(
+    query: EventsQuery,
+    order: string,
+    columns: ReadonlyMap<string, string>,
+  ): string[] {
+    const { catalog, group, groupSort, index, page } = query;
+
+    if (group === null) {
+      return this.compilePage(page, {
+        order,
+        relation: "ordered",
+        total: "span_days",
+      });
+    }
+
+    const ranked = this.groupOrderService.compile({
+      catalog,
+      columns,
+      group,
+      index,
+      levels: groupSort,
+    });
+
+    return [
+      `ranked as materialized (${ranked.relation})`,
+      "totals as (select count(*) as total from ranked)",
+      ...this.compilePage(page, {
+        order: ranked.order,
+        relation: "ranked",
+        total: "totals",
+      }),
     ];
   }
 
@@ -239,15 +283,21 @@ export class EventsQueryService {
     query: EventsQuery,
     relations: MeasureSqlRelations,
   ): string {
+    const grouped = query.group !== null;
+    const measured = Object.fromEntries(
+      relations.values.map((value) => [value, `m.${value}`]),
+    );
     const rows: EventsRowSelect[] = [
       {
-        from: "from measured m",
+        // Only the page's groups, each in its place, and the whole set.
+        from: grouped
+          ? "from measured m left join page p on p.id = m.k where m.k = '' or p.id is not null"
+          : "from measured m",
         values: {
-          ...Object.fromEntries(
-            relations.values.map((value) => [value, `m.${value}`]),
-          ),
+          ...measured,
           k: "m.k",
           part: "cast('group' as text)",
+          ...(grouped && { n: "cast(p.p as double precision)" }),
         },
       },
     ];
@@ -263,7 +313,7 @@ export class EventsQueryService {
       });
     } else if (query.group.days) {
       rows.push({
-        from: "from keyed m join days d on d.event_id = m.id where m.k <> '' group by m.k, d.group_key",
+        from: "from keyed m join page p on p.id = m.k join days d on d.event_id = m.id group by m.k, d.group_key",
         values: {
           day: "d.group_key",
           k: "m.k",
@@ -275,13 +325,14 @@ export class EventsQueryService {
 
     // Last: a header first in the union corrupts pg_duckdb's heap.
     rows.push({
-      from: "from scope s cross join span_days d",
+      from: `from scope s cross join span_days d${grouped ? " cross join totals g" : ""}`,
       values: {
         part: "cast('header' as text)",
         span_end: "s.span_end",
         span_start: "s.span_start",
         total: "cast(d.total as double precision)",
         zone: "s.zone",
+        ...(grouped && { n: "cast(g.total as double precision)" }),
       },
     });
 
@@ -327,7 +378,7 @@ export class EventsQueryService {
 
   /**
    * The one statement answering a read: a `header` row, a `group` row per group
-   * and one for the whole set, and its `day` or `event` rows.
+   * of the page and one for the whole set, and its `day` or `event` rows.
    */
   public compile(query: EventsQuery): EventsStatement {
     const parameters: unknown[] = [];
@@ -348,7 +399,7 @@ export class EventsQueryService {
       ordered,
       ...events,
       ...measured.clauses,
-      ...(query.group === null ? this.compilePage(query, order) : []),
+      ...this.compilePaged(query, order, measured.columns),
     ]);
 
     return {

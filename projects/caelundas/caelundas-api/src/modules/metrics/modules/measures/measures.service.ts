@@ -7,6 +7,7 @@ import {
   EMPTY_VALUES,
   METRIC_ALIASES,
   METRIC_ORDER,
+  OPERATOR_SQL,
   OPERATORS,
 } from "./measures.constants";
 import { CatalogBuilderService } from "./modules/catalog-builder/catalog-builder.service";
@@ -127,6 +128,35 @@ export class MeasuresService {
     return [...slugs]
       .toSorted()
       .flatMap((slug) => catalog.measures.get(slug) ?? []);
+  }
+
+  /** {@link evaluate} in SQL, each measure read as the SQL `read` gives. */
+  public compileExpression(
+    node: ExpressionNode,
+    catalog: MetricCatalog,
+    read: (measure: CatalogMeasure) => string,
+  ): string {
+    const none = "cast(null as double precision)";
+
+    if (node.kind === "measure") {
+      const measure = catalog.measures.get(node.slug);
+
+      return measure === undefined ? none : read(measure);
+    }
+
+    if (node.kind === "metric") {
+      const metric = catalog.metrics.get(node.slug);
+
+      return metric === undefined
+        ? none
+        : this.compileExpression(metric.expression, catalog, read);
+    }
+
+    const [left = none, right = none] = node.operands.map((operand) =>
+      this.compileExpression(operand, catalog, read),
+    );
+
+    return OPERATOR_SQL[node.operator](left, right);
   }
 
   /** Whether a group's value is the sum of its subgroups'. */

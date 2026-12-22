@@ -30,7 +30,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
 - **coordinate**: The numbers placing a body in the sky: right ascension, declination, and ecliptic longitude. Computed by `computeCoordinates` in `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
 - **cte**: A common table expression, one named relation of the one statement a read compiles to. Listed in `EventsQueryService` in `events-query.service.ts`.
-- **cut**: One page taken out of a list of rows, with the counts of the whole list.
 - **cygnus**:
 - **daylight**: As in daylight saving time, which makes some local days 23 or 25 hours long.
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
@@ -118,6 +117,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **saturn**: The sixth planet from the Sun, plotted as a celestial body in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
 - **scorpius**: A constellation used as a fixture in the skyfield input tests.
 - **season**: Spring, summer, autumn, or winter, the 90-degree stretch of the ecliptic from one quarter to the next. The active one is highlighted by `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`.
+- **seeder**: A database connection of its own that writes a test's rows and is closed afterwards, so none of the API's connections holds that memory: `seedMonthView` in `testing/comparison/month-view.ts`.
 - **shallower**:
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
 - **sky**: The night sky the API renders as an SVG of stars, constellation figures, and the ecliptic.

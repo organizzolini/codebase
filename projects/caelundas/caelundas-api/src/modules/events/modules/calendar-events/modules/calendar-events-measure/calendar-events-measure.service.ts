@@ -10,8 +10,6 @@ import {
   DURING_FIELD_PREFIX,
 } from "../../../grouping/grouping.constants";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
-import { SORT_SIGNS } from "../../../sorting/sorting.constants";
-import { SortingService } from "../../../sorting/sorting.service";
 import {
   COLUMN_METRIC_PREFIX,
   DAY_METRIC_PREFIX,
@@ -25,23 +23,13 @@ import type {
   CatalogMetric,
 } from "../../../../../metrics/modules/measures/measures.types";
 import type { EventsRow } from "../../../events-query/events-query.types";
-import type {
-  EventGroupLevel,
-  GroupMeasures,
-  GroupNode,
-} from "../../../grouping/grouping.types";
-import type { TagRanks } from "../../../sorting/sorting.types";
-import type {
-  CalendarSortLevel,
-  MeasureContext,
-  MeasuredRows,
-  ParsedCalendarSort,
-} from "../../calendar-events.types";
+import type { EventGroupLevel } from "../../../grouping/grouping.types";
+import type { MeasureContext, MeasuredRows } from "../../calendar-events.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Reads the measured rows of a calendar events statement into the whole set's
- * and each first-level group's numbers, and orders the groups.
+ * Reads the measured rows of a calendar events statement into the values of the
+ * whole set and of each first-level group of the page.
  */
 @Injectable()
 export class CalendarEventsMeasureService {
@@ -50,7 +38,6 @@ export class CalendarEventsMeasureService {
   constructor(
     private readonly measuresService: MeasuresService,
     private readonly periodsService: GroupingPeriodsService,
-    private readonly sortingService: SortingService,
   ) {}
 
   // 🔐 Private Fields
@@ -61,7 +48,7 @@ export class CalendarEventsMeasureService {
 
   /** Appends to each group its events per day, in day order. */
   private appendDays(
-    groups: ReadonlyMap<string, GroupMeasures>,
+    groups: ReadonlyMap<string, GraphQLData<MetricValueEntity>[]>,
     rows: readonly EventsRow[],
   ): void {
     const prefix = `${DURING_FIELD_PREFIX}day_`;
@@ -70,7 +57,7 @@ export class CalendarEventsMeasureService {
     for (const row of days.toSorted((left, right) =>
       String(left["day"]).localeCompare(String(right["day"])),
     )) {
-      groups.get(this.toKey(row))?.values.push({
+      groups.get(this.toKey(row))?.push({
         metric: `${DAY_METRIC_PREFIX}${String(row["day"]).slice(prefix.length).replaceAll("_", "-")}`,
         previous: null,
         value: Number(row["n"]),
@@ -78,59 +65,16 @@ export class CalendarEventsMeasureService {
     }
   }
 
-  /**
-   * Compares two groups across mixed catalog-metric and standard sort levels.
-   */
-  private compareGroupNodes(
-    pair: readonly [GroupNode, GroupNode],
-    levels: readonly CalendarSortLevel[],
-    ranks: TagRanks,
-  ): number {
-    const [left, right] = pair;
-
-    for (const level of levels) {
-      const result =
-        level.kind === "catalog-metric"
-          ? this.compareMetricValues(
-              left.sortValues.get(level.metric.slug) ?? null,
-              right.sortValues.get(level.metric.slug) ?? null,
-              SORT_SIGNS[level.direction],
-            )
-          : this.sortingService.compareGroup(level.level, pair, ranks);
-
-      if (result !== 0) {
-        return result;
-      }
-    }
-
-    return 0;
-  }
-
-  /**
-   * Compares two nullable metric values, placing null last regardless of direction.
-   */
-  private compareMetricValues(
-    left: null | number,
-    right: null | number,
-    sign: number,
-  ): number {
-    if (left === null || right === null) {
-      return Number(left === null) - Number(right === null);
-    }
-
-    return sign * (left - right);
-  }
-
   /** A row's group key: its `k` less the mark that tells it from the whole. */
   private toKey(row: EventsRow): string {
     return String(row["k"]).slice(1);
   }
 
-  /** One group's numbers from its row of the statement. */
-  private toMeasures(
+  /** One group's values from its row of the statement. */
+  private toValues(
     row: EventsRow | undefined,
     context: MeasureContext,
-  ): GroupMeasures {
+  ): GraphQLData<MetricValueEntity>[] {
     const { catalog, span } = context;
     const isPeriod =
       row !== undefined &&
@@ -179,26 +123,7 @@ export class CalendarEventsMeasureService {
       value: read(metric) ?? 0,
     }));
 
-    return {
-      count: Number(row?.["events"] ?? 0),
-      duration: Number(row?.["minutes"] ?? 0),
-      end: Number(row?.["first_end"] ?? 0),
-      places: new Map(
-        context.sortTags.flatMap((tag) => {
-          const place = read(`place:${tag}`);
-
-          return place === null ? [] : [[tag, place] as const];
-        }),
-      ),
-      sortValues: new Map(
-        context.sortMetrics.map((metric) => [
-          metric.slug,
-          evaluate(metric).value,
-        ]),
-      ),
-      start: Number(row?.["first_start"] ?? 0),
-      values: [...context.metrics.map((metric) => evaluate(metric)), ...counts],
-    };
+    return [...context.metrics.map((metric) => evaluate(metric)), ...counts];
   }
 
   // 🌎 Public Methods
@@ -219,48 +144,27 @@ export class CalendarEventsMeasureService {
   }
 
   /**
-   * The whole set's numbers, over no events when none matched, and each
-   * group's by its key. The whole has no counts and no period of its own.
+   * The whole set's values, over no events when none matched, and those of
+   * each group of the page. The whole has no counts and no period of its own.
    */
   public measure(
     rows: readonly EventsRow[],
     context: MeasureContext,
   ): MeasuredRows {
     const measured = rows.filter((row) => row["part"] === "group");
-    const whole = this.toMeasures(
+    const whole = this.toValues(
       measured.find((row) => row["k"] === ""),
       { ...context, columns: [], isSpanned: false, spans: [], tags: [] },
     );
     const groups = new Map(
       measured
         .filter((row) => row["k"] !== "")
-        .map((row) => [this.toKey(row), this.toMeasures(row, context)]),
+        .toSorted((left, right) => Number(left["n"]) - Number(right["n"]))
+        .map((row) => [this.toKey(row), this.toValues(row, context)]),
     );
 
     this.appendDays(groups, rows);
 
     return { groups, whole };
-  }
-
-  /**
-   * Orders first-level groups using standard sort levels and any catalog metric levels.
-   */
-  public orderGroups(
-    nodes: readonly GroupNode[],
-    sort: ParsedCalendarSort,
-    ranks: TagRanks,
-  ): GroupNode[] {
-    if (sort.groupLevels.length === 0) {
-      return [...nodes];
-    }
-
-    const levels: readonly CalendarSortLevel[] =
-      sort.sortMetrics.length === 0
-        ? sort.eventLevels.map((level) => ({ kind: "standard", level }))
-        : sort.groupLevels;
-
-    return nodes.toSorted((left, right) =>
-      this.compareGroupNodes([left, right], levels, ranks),
-    );
   }
 }

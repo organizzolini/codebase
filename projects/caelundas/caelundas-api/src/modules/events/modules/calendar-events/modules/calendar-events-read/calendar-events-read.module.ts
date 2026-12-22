@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 
 import { MeasuresModule } from "../../../../../metrics/modules/measures/measures.module";
-import { NaturalOrderModule } from "../../../../../tags/modules/natural-order/natural-order.module";
 import { TagsModule } from "../../../../../tags/tags.module";
 import { EventsModule } from "../../../../events.module";
 import { EventsQueryModule } from "../../../events-query/events-query.module";
@@ -28,7 +27,6 @@ import { CalendarEventsReadService } from "./calendar-events-read.service";
     EventsQueryModule,
     GroupingModule,
     MeasuresModule,
-    NaturalOrderModule,
     PaginationModule,
     SelectionModule,
     SortingModule,

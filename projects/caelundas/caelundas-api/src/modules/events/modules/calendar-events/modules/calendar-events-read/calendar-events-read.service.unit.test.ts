@@ -38,13 +38,12 @@ import type {
   EventsQuery,
   EventsRow,
 } from "../../../events-query/events-query.types";
-import type { GroupNode } from "../../../grouping/grouping.types";
 import type { Provider } from "@nestjs/common";
 
 /** The service under test, its one statement faked. */
 async function create(
   options: Readonly<{
-    groups?: Map<string, Partial<GroupNode>>;
+    groups?: Map<string, unknown[]>;
     rows?: EventsRow[];
   }> = {},
 ): Promise<{
@@ -90,9 +89,8 @@ async function create(
         isSpanned: () => false,
         measure: () => ({
           groups: options.groups ?? new Map(),
-          whole: { values: [] },
+          whole: [],
         }),
-        orderGroups: (nodes: readonly GroupNode[]) => [...nodes],
       },
     },
     { provide: EventsQueryService, useValue: { compile } },
@@ -194,8 +192,8 @@ describe(CalendarEventsReadService, () => {
     expect.hasAssertions();
 
     const { compile, events, service } = await create({
-      groups: new Map([["month_2026_03", { values: [] }]]),
-      rows: [{ part: "header", total: 1, zone: "UTC" }],
+      groups: new Map([["month_2026_03", []]]),
+      rows: [{ n: 7, part: "header", total: 1, zone: "UTC" }],
     });
     const answer = await service.read({
       filtering: [
@@ -214,6 +212,10 @@ describe(CalendarEventsReadService, () => {
     expect(answer.groupPage?.nodes).toStrictEqual([
       { key: "month_2026_03", label: "March 2026", values: [] },
     ]);
+    expect(answer.groupPage).toMatchObject({
+      pageInfo: { count: 1, limit: 100, page: 1 },
+      totalCount: 7,
+    });
     expect(compile).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         columns: ["start"],

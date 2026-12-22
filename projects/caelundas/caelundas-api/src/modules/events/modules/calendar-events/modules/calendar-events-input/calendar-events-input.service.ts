@@ -42,7 +42,7 @@ import type {
   EventGroupLevel,
   EventGroupLevelInput,
 } from "../../../grouping/grouping.types";
-import type { SortLevel } from "../../../sorting/sorting.types";
+import type { GroupSortLevel, SortLevel } from "../../../sorting/sorting.types";
 import type {
   EventSpanInputEntity,
   FilterItemInputEntity,
@@ -51,7 +51,6 @@ import type {
 } from "../../calendar-events.entities";
 import type {
   CalendarEventsInput,
-  CalendarSortLevel,
   ParsedCalendarEventsInput,
   ParsedCalendarSort,
   ParsedSelection,
@@ -234,7 +233,7 @@ export class CalendarEventsInputService {
       grouped: boolean;
       index: TagIndex;
     }>,
-  ): CalendarSortLevel {
+  ): GroupSortLevel {
     if (this.isCatalogMetricSort(level, options)) {
       const [metric] = this.measuresService.resolveMetrics(options.catalog, [
         level.metric,
@@ -484,7 +483,7 @@ export class CalendarEventsInputService {
       index: TagIndex;
     }>,
   ): ParsedCalendarSort {
-    const groupLevels: CalendarSortLevel[] = [];
+    const groupLevels: GroupSortLevel[] = [];
     const eventLevels: SortLevel[] = [];
     const metricMap = new Map<string, CatalogMetric>();
 

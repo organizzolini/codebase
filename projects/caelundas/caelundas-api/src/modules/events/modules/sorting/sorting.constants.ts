@@ -30,9 +30,6 @@ export const SORT_LEVEL_KEYS = [
   "tag",
 ] as const;
 
-/** What a direction multiplies a comparison by. */
-export const SORT_SIGNS = { asc: 1, desc: -1 } as const;
-
 /** The keys that order the events inside a group, as against the groups. */
 export const EVENT_SORT_KEYS: ReadonlySet<string> = new Set([
   "duration",

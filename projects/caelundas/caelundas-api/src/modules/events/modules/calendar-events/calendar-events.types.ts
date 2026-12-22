@@ -2,18 +2,16 @@ import type {
   DateRange,
   EventFilterGroup,
 } from "../../../filtering/filtering.types";
+import type { MetricValueEntity } from "../../../metrics/metrics.entities";
 import type {
   CatalogMetric,
   MeasuredSpan,
   MetricCatalog,
 } from "../../../metrics/modules/measures/measures.types";
-import type {
-  EventGroupLevel,
-  GroupMeasures,
-} from "../grouping/grouping.types";
+import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { EventSelection } from "../selection/selection.types";
-import type { SortDirection, SortLevel } from "../sorting/sorting.types";
+import type { GroupSortLevel, SortLevel } from "../sorting/sorting.types";
 import type {
   CalendarEventsArguments,
   CalendarEventsResultEntity,
@@ -28,18 +26,6 @@ export type CalendarEventsAnswer = GraphQLData<CalendarEventsResultEntity>;
 /** Input accepted by CalendarEventsService.read. */
 export type CalendarEventsInput = GraphQLData<CalendarEventsArguments>;
 
-/** One validated sort level for grouped calendarEvents queries. */
-export type CalendarSortLevel =
-  | {
-      direction: SortDirection;
-      kind: "catalog-metric";
-      metric: CatalogMetric;
-    }
-  | {
-      kind: "standard";
-      level: SortLevel;
-    };
-
 /** An inclusive run of local days, first and last, each as YYYY-MM-DD. */
 export interface DaySpan {
   first: string;
@@ -53,9 +39,6 @@ export interface MeasureContext {
   /** Whether During keys are measured over their own periods. */
   isSpanned: boolean;
   metrics: readonly CatalogMetric[];
-  sortMetrics: readonly CatalogMetric[];
-  /** The tags a group sort reads the events' places under. */
-  sortTags: readonly string[];
   /** The whole measured span. */
   span: MeasuredSpan;
   /** The day spans each group counts the events running through. */
@@ -67,9 +50,10 @@ export interface MeasureContext {
 
 /** The measured rows of one statement, read. */
 export interface MeasuredRows {
-  /** Each first-level group's numbers by its key. */
-  groups: ReadonlyMap<string, GroupMeasures>;
-  whole: GroupMeasures;
+  /** Each group of the page's values by its key, in the page's order. */
+  groups: ReadonlyMap<string, GraphQLData<MetricValueEntity>[]>;
+  /** The whole set's values. */
+  whole: GraphQLData<MetricValueEntity>[];
 }
 
 /** All validated calendarEvents inputs ready for execution. */
@@ -87,7 +71,7 @@ export interface ParsedCalendarEventsInput {
 /** Validated sort split for events, first-level groups, and sort metrics. */
 export interface ParsedCalendarSort {
   eventLevels: readonly SortLevel[];
-  groupLevels: readonly CalendarSortLevel[];
+  groupLevels: readonly GroupSortLevel[];
   sortMetrics: readonly CatalogMetric[];
 }
 
