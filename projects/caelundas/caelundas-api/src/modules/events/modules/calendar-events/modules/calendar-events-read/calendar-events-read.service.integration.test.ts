@@ -4,7 +4,10 @@ import { readFile, writeFile } from "node:fs/promises";
 import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { seedComparison } from "../../../../../../../testing/comparison/fixture";
+import {
+  seedComparison,
+  seedDiamond,
+} from "../../../../../../../testing/comparison/fixture";
 import {
   listCalendarEventsRequests,
   listTagsRequests,
@@ -21,7 +24,7 @@ import type { EventsApplication } from "../../../../../../../testing/events-appl
 
 /**
  * A digest of every answer, recorded from the in-memory implementation this
- * one replaced (commit bd4d68816). `RECORD_ANSWERS=<file>` writes the answers.
+ * one replaced (commit e1d9d1a15). `RECORD_ANSWERS=<file>` writes the answers.
  */
 const ANSWERS = new URL(
   "../../../../../../../testing/comparison/answers.json",
@@ -154,5 +157,28 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     }
 
     expect(digests).toStrictEqual(JSON.parse(await readFile(ANSWERS, "utf8")));
+  });
+
+  // Last: its events would change the answers above.
+  it("counts every path to a tag beneath two parents", async () => {
+    expect.hasAssertions();
+
+    await seedDiamond(application.database);
+    const body = await application.query(CALENDAR_EVENTS, {
+      filtering: [
+        {
+          field: "date",
+          operator: "BETWEEN",
+          values: ["2101-01-01", "2101-01-01"],
+        },
+      ],
+      grouping: [["year"]],
+      selection: [{ tag: "diamond" }],
+    });
+
+    // Diamond / Left / Point and Diamond / Right / Point.
+    expect(body.data?.["calendarEvents"]).toMatchObject({
+      groupPage: { nodes: [{ values: [{ value: 2 }] }] },
+    });
   });
 });

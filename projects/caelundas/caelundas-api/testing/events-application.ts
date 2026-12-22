@@ -99,7 +99,15 @@ export async function ingestAnalyticalData(
     );
   };
 
-  await ingest().catch(ingest);
+  try {
+    await ingest();
+  } catch (error) {
+    if (!String(error).includes("Transaction conflict")) {
+      throw error;
+    }
+
+    await ingest();
+  }
 }
 
 /**

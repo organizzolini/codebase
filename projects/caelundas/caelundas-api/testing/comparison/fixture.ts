@@ -121,6 +121,38 @@ export async function seedComparison(
   return { ...base, ...filters, exact, progressive, shared };
 }
 
+/** An event on a day of 2101 whose one tag sits beneath two parents of a root. */
+export async function seedDiamond(
+  database: DatabaseTestingModule,
+): Promise<void> {
+  const tags = tagRepository(database.dataSource);
+  const diamond = await tags.save(
+    tags.create({ name: "Diamond", slug: "diamond" }),
+  );
+  const [left, right] = await Promise.all(
+    ["left", "right"].map(async (slug) =>
+      tags.save(tags.create({ name: slug, parent: diamond, slug })),
+    ),
+  );
+
+  if (left === undefined || right === undefined) {
+    throw new Error("The diamond needs both sides");
+  }
+
+  const point = await tags.save(
+    tags.create({ name: "Point", parents: [left, right], slug: "point" }),
+  );
+
+  await insertCalendarEvent(database, {
+    end: "2101-01-01T13:00:00.000Z",
+    name: "Diamond",
+    start: "2101-01-01T12:00:00.000Z",
+    tags: [point],
+    timezone: "UTC",
+  });
+  await refreshTagViews(database);
+}
+
 /** A repeatable pseudo-random whole number below `limit`. */
 function createRandom(): (limit: number) => number {
   let state = 20_260_101;

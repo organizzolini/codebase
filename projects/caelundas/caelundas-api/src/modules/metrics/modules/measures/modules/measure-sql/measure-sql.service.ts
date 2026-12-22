@@ -177,6 +177,37 @@ export class MeasureSqlService {
     return `select d.k, cast(count(d.x) as double precision) as v from (select e.k, ${value} as x from spanned e group by 1, 2) as d group by d.k`;
   }
 
+  /**
+   * Splits the pairs so no tag repeats within a layer: a `case` gives one
+   * number, and a tag beneath two parents has one a path.
+   */
+  private toLayers(
+    pairs: readonly (readonly [string, number])[],
+  ): (readonly [string, number])[][] {
+    const layers: (readonly [string, number])[][] = [];
+    const seen = new Map<string, number>();
+
+    for (const pair of pairs) {
+      const depth = seen.get(pair[0]) ?? 0;
+
+      seen.set(pair[0], depth + 1);
+      (layers[depth] ??= []).push(pair);
+    }
+
+    return layers;
+  }
+
+  /** Each group's events with the number their tags map to in one layer. */
+  private toNumbered(layer: readonly (readonly [string, number])[]): string {
+    const whens = layer.map(
+      ([id, n]) =>
+        `when l.tag_id = cast('${id}' as uuid) then cast(${String(n)} as bigint)`,
+    );
+
+    // A case, not a join to a list of the tags, holds one hash table less.
+    return `select e.k, case ${whens.join(" ")} end as n from spanned e join calendar_event_tags l on l.calendar_event_id = e.id`;
+  }
+
   /** The statement of a kind no single aggregate over the events writes. */
   private toOwnStatement(
     kind: AggregateKind,
@@ -243,12 +274,9 @@ export class MeasureSqlService {
     pairs: readonly (readonly [string, number])[],
     aggregate: "count" | "min",
   ): string {
-    const whens = pairs.map(
-      ([id, n]) =>
-        `when l.tag_id = cast('${id}' as uuid) then cast(${String(n)} as bigint)`,
-    );
-    // A case, not a join to a list of the tags, holds one hash table less.
-    const numbered = `select e.k, case ${whens.join(" ")} end as n from spanned e join calendar_event_tags l on l.calendar_event_id = e.id`;
+    const numbered = this.toLayers(pairs)
+      .map((layer) => this.toNumbered(layer))
+      .join(" union all ");
 
     // Two plain groupings count distinct values in less memory than one.
     return aggregate === "min"
