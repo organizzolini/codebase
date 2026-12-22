@@ -179,7 +179,8 @@ set_field <child> Status "In Progress"
   each open issue it closes to In progress, then to In review once every check
   passes and it can merge. A later push, edit or failed check moves them back.
   Resolving a review thread, or a conflict from `main`, starts no workflow, so
-  the status waits for the next one.
+  the status waits for the next one. Closing the pull request without merging
+  moves them back to Todo, and leaves their parents as they are.
 - **Ancestors catch up by themselves.** When an issue moves to In progress,
   Continuous Compliance moves its open ancestors out of Draft, Backlog and Todo.
   One in review stays there, and a closed one is never reopened.
