@@ -444,34 +444,24 @@ describe(findClickedTarget, () => {
   });
 
   describe("the hover card and the click", () => {
-    afterEach(() => {
-      document.body.innerHTML = "";
-      publishSkyfieldDetails({
-        bodies: [],
-        constellations: [],
-        drawnConstellations: new Set(),
-        drawnStars: new Set(),
-        namedStars: [],
-      });
-    });
-
     it.each([
-      ["a body", BODY],
-      ["a star", star(SIRIUS)],
-      ["an aspect", ASPECT],
+      ["a body", BODY, "body"],
+      ["a star", star(SIRIUS), "star"],
+      ["an aspect", ASPECT, "aspect"],
       [
         "an eclipse",
         '<g data-layer="eclipses"><polyline data-eclipse="solar" data-body-a="sun" data-body-b="moon" points="80,100 120,100"></polyline></g>',
+        "eclipse",
       ],
-      ["a constellation", CONSTELLATION],
-      ["a star on an aspect line", ASPECT + star(SIRIUS)],
-    ])("name the same target for %s", (_name, markup) => {
+      ["a constellation", CONSTELLATION, "constellation"],
+      ["a star on an aspect line", ASPECT + star(SIRIUS), "star"],
+    ])("name the same target for %s", (_name, markup, kind) => {
       mountSky(markup);
       publishDetails();
 
       const target = findClickedTarget(100, 100);
 
-      expect(target).toBeDefined();
+      expect(target?.kind).toBe(kind);
       expect(carded(hover(100, 100))).toStrictEqual(target);
     });
 

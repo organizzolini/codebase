@@ -8,6 +8,9 @@ import type { CascaderNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
+/** What leaves a target unseen. */
+export type SkyfieldHiddenReason = "filter" | "sky";
+
 /** Inputs for the Focus strip. */
 export interface UseSkyfieldFocusParameters extends Readonly<UseSkyfieldTargetResult> {
   almanac: Readonly<SkyfieldAlmanacSnapshot>;

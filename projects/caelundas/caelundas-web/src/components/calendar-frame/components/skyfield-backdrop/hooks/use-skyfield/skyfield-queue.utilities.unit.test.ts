@@ -134,7 +134,8 @@ describe("skyfield-queue.utilities", () => {
       '<circle data-star="0|6.10|1.000|2.00|0.00"/>',
       '<circle data-star="32349|-1.44|6.752|-16.72|0.01"/>',
       '<g data-constellation="Lyr"/><g data-constellation-hit="Lyr"/>',
-      '<g data-constellation="Boo"/><g data-constellation-hit="Ori"/></svg>',
+      '<g data-constellation="Boo"/><g data-constellation-hit="Ori"/>',
+      '<g data-constellation="UMa"/></svg>',
     ].join("");
 
     serveGraphqlApi(
@@ -174,6 +175,16 @@ describe("skyfield-queue.utilities", () => {
                   starCount: 1,
                   stars: [],
                 },
+                {
+                  brightestMagnitude: 1,
+                  designation: "UMa",
+                  edgeCount: 1,
+                  faintestMagnitude: 1,
+                  isZodiac: false,
+                  name: "Ursa Major",
+                  starCount: 1,
+                  stars: [],
+                },
               ],
               measurements: {
                 bottomAltitudeDegrees: 0,
@@ -209,7 +220,7 @@ describe("skyfield-queue.utilities", () => {
       new Set([677, 32_349]),
     );
     expect(getSkyfieldDetails().drawnConstellations).toStrictEqual(
-      new Set(["bootes", "lyra"]),
+      new Set(["bootes", "lyra", "ursa_major"]),
     );
   });
 

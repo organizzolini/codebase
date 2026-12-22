@@ -236,7 +236,7 @@ function isStillMounted(state: Readonly<{ mounted: boolean }>): boolean {
   return state.mounted;
 }
 
-/** The constellations a sky's markup draws figures for, keyed by designation. */
+/** Names of the constellations a sky's markup draws figures for. */
 function listDrawnNames({
   constellations = [],
   svg,

@@ -8,7 +8,7 @@ import {
 
 import {
   buildSkyfieldFocusMenu,
-  isSkyfieldTargetHidden,
+  findSkyfieldHiddenReason,
   markHiddenSkyfieldRows,
 } from "./skyfield-focus-menu.utilities";
 
@@ -127,7 +127,7 @@ const LYRA: SkyfieldDetailsSnapshot = {
 };
 
 describe("skyfield-focus-menu.utilities", () => {
-  describe(isSkyfieldTargetHidden, () => {
+  describe(findSkyfieldHiddenReason, () => {
     // The almanac lists Ceres too, which the sky cannot draw.
     const almanac = {
       ...EMPTY_SKYFIELD_ALMANAC,
@@ -140,31 +140,32 @@ describe("skyfield-focus-menu.utilities", () => {
     };
 
     it.each([
-      ["body:sun", false],
-      ["body:mars", true],
-      ["body:ceres", true],
-      ["body:north_lunar_node", false],
-      ["body:lunar_apogee", false],
-      ["aspect:trine:ceres:sun", true],
-      ["aspect:trine:lunar_apogee:north_lunar_node", false],
-      ["aspect:trine:sun:venus", false],
-      ["aspect:trine:mars:venus", true],
-      ["eclipse:solar", true],
-      ["constellation:lyra", false],
-      ["constellation:orion", true],
-      ["star:677", false],
-      ["star:32349", true],
-      ["sign:leo", false],
-      ["season:spring", false],
-      ["division:beltane", false],
-      ["apsis:aphelion", false],
-      ["sky:whole", false],
-    ])("says %s is hidden: %s, once loaded", (written, hidden) => {
+      ["body:sun", undefined],
+      ["body:mars", "filter"],
+      ["body:ceres", "sky"],
+      ["body:north_lunar_node", undefined],
+      ["body:lunar_apogee", undefined],
+      ["aspect:trine:ceres:sun", "sky"],
+      ["aspect:trine:ceres:mars", "filter"],
+      ["aspect:trine:lunar_apogee:north_lunar_node", undefined],
+      ["aspect:trine:sun:venus", undefined],
+      ["aspect:trine:mars:venus", "filter"],
+      ["eclipse:solar", "filter"],
+      ["constellation:lyra", undefined],
+      ["constellation:orion", "sky"],
+      ["star:677", undefined],
+      ["star:32349", "sky"],
+      ["sign:leo", undefined],
+      ["season:spring", undefined],
+      ["division:beltane", undefined],
+      ["apsis:aphelion", undefined],
+      ["sky:whole", undefined],
+    ])("says why %s is hidden: %s, once loaded", (written, reason) => {
       const target = parseSkyfieldTarget(written);
 
       expect(target).toBeDefined();
-      expect(isSkyfieldTargetHidden(target, loaded)).toBe(hidden);
-      expect(isSkyfieldTargetHidden(target, unloaded)).toBe(false);
+      expect(findSkyfieldHiddenReason(target, loaded)).toBe(reason);
+      expect(findSkyfieldHiddenReason(target, unloaded)).toBeUndefined();
     });
 
     it("marks nothing while playback has only filled in the bodies", () => {
@@ -177,11 +178,11 @@ describe("skyfield-focus-menu.utilities", () => {
         "star:677",
       ]) {
         expect(
-          isSkyfieldTargetHidden(parseSkyfieldTarget(written), {
+          findSkyfieldHiddenReason(parseSkyfieldTarget(written), {
             almanac,
             details,
           }),
-        ).toBe(false);
+        ).toBeUndefined();
       }
     });
   });
@@ -345,7 +346,7 @@ describe("skyfield-focus-menu.utilities", () => {
         disabled: true,
       });
       expect(row("body:ceres")).toMatchObject({
-        description: filtered,
+        description: "Not drawn in this sky.",
         disabled: true,
       });
       expect(row("body:sun")).toMatchObject({

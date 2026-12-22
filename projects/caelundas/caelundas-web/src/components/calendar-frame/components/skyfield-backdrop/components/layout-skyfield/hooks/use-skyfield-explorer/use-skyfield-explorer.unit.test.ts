@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 import { useSkyfieldCamera } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera";
@@ -661,6 +661,9 @@ describe(useSkyfieldExplorer, () => {
         pointerType,
       };
       const overlay = document.createElement("div");
+      onTestFinished(() => {
+        overlay.remove();
+      });
       const press = async (): Promise<void> => {
         fireEvent.pointerDown(surface, point);
         // Closed by its own listener while the press is still down
@@ -709,6 +712,9 @@ describe(useSkyfieldExplorer, () => {
         pointerType,
       };
       const overlay = document.createElement("div");
+      onTestFinished(() => {
+        overlay.remove();
+      });
 
       overlay.setAttribute("role", "menu");
       document.body.append(overlay);
@@ -1150,6 +1156,9 @@ describe(useSkyfieldExplorer, () => {
       layout: "skyfield",
     });
     const overlay = document.createElement("div");
+    onTestFinished(() => {
+      overlay.remove();
+    });
 
     overlay.setAttribute("role", "menu");
     document.body.append(overlay);

@@ -12,7 +12,7 @@ import {
   subscribeSkyfieldDetails,
 } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
-import { findClickedHit } from "./skyfield-click.utilities";
+import { findPointedHit } from "./skyfield-click.utilities";
 import {
   findConstellation,
   readAspectDataset,
@@ -76,7 +76,7 @@ export function useSkyfieldHover(
 
   const updateHover = useCallback(
     (x: number, y: number): void => {
-      const found = findClickedHit(x, y);
+      const found = findPointedHit(x, y);
       const card =
         found && readCard(found, details, { constellationCards, starCards });
 

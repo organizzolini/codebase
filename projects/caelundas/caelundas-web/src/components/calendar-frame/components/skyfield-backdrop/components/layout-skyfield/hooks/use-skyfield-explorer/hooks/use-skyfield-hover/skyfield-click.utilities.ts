@@ -35,8 +35,16 @@ import type {
 
 // 🌎 Public Functions
 
+/** What a click at a screen point lands on: bodies, then labels, stars, aspects and figures. */
+export function findClickedTarget(
+  x: number,
+  y: number,
+): SkyfieldTarget | undefined {
+  return findPointedHit(x, y)?.target;
+}
+
 /** The drawn node a click at a screen point lands on, which the hover card reads. */
-export function findClickedHit(
+export function findPointedHit(
   x: number,
   y: number,
 ): SkyfieldClickHit | undefined {
@@ -54,7 +62,7 @@ export function findClickedHit(
     )) {
       const distance = rule.measure(node, hit);
 
-      if (distance <= rule.reach(node)) {
+      if (distance <= rule.reach(node, distance)) {
         // An unreadable target is passed over for the next one.
         const target = parseSkyfieldTarget(rule.focus(node));
 
@@ -73,14 +81,6 @@ export function findClickedHit(
   }
 
   return undefined;
-}
-
-/** What a click at a screen point lands on: bodies, then labels, stars, aspects and figures. */
-export function findClickedTarget(
-  x: number,
-  y: number,
-): SkyfieldTarget | undefined {
-  return findClickedHit(x, y)?.target;
 }
 
 // 🔏 Private Functions
@@ -209,7 +209,12 @@ function starFocus(node: SVGElement): string {
 }
 
 /** A named or bright star is easier to click than the faint ones crowding it. */
-function starReach(node: SVGElement): number {
+function starReach(node: SVGElement, distance: number): number {
+  // Most of the thousands are far off, so they are left unread.
+  if (distance > STAR_PIXELS) {
+    return 0;
+  }
+
   const parts = (node.dataset["star"] ?? "").split("|");
 
   return parts[5] !== undefined || Number(parts[1]) < BRIGHT_MAGNITUDE

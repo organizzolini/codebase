@@ -34,6 +34,7 @@ import type {
   SkyfieldDetailsSnapshot,
   SkyfieldNamedStar,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
+import type { SkyfieldHiddenReason } from "./use-skyfield-focus.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🌎 Public Functions
@@ -61,8 +62,8 @@ export function buildSkyfieldFocusMenu(
   ];
 }
 
-/** Whether the filter or the drawn sky leaves a target unseen, once loaded. */
-export function isSkyfieldTargetHidden(
+/** Why a target is unseen once loaded: the filter, else the drawn sky. */
+export function findSkyfieldHiddenReason(
   target: SkyfieldTarget | undefined,
   {
     almanac,
@@ -71,27 +72,18 @@ export function isSkyfieldTargetHidden(
     almanac: Readonly<SkyfieldAlmanacSnapshot>;
     details: Readonly<SkyfieldDetailsSnapshot>;
   }>,
-): boolean {
-  // Playback's bodies alone carry the empty sets on, until a sky is committed.
-  const committed = details.drawnStars !== EMPTY_SKYFIELD_DETAILS.drawnStars;
-
-  if (target?.kind === "constellation") {
-    return committed && !details.drawnConstellations.has(target.slug);
-  }
-
-  if (target?.kind === "star") {
-    return committed && !details.drawnStars.has(target.hipparcosNumber);
-  }
-
-  const drawnBodies = new Set(details.bodies.map((body) => body.slug));
-
+): SkyfieldHiddenReason | undefined {
   // The kinds made of no bodies are always there.
-  return listTargetBodySlugs(target).some(
-    (slug) =>
-      (almanac !== EMPTY_SKYFIELD_ALMANAC && !almanac.bodies.includes(slug)) ||
-      // Listed but not drawn: the API cannot place every body.
-      (committed && !drawnBodies.has(slug)),
-  );
+  const slugs = listTargetBodySlugs(target);
+
+  if (
+    almanac !== EMPTY_SKYFIELD_ALMANAC &&
+    slugs.some((slug) => !almanac.bodies.includes(slug))
+  ) {
+    return "filter";
+  }
+
+  return isMissingFromSky(target, slugs, details) ? "sky" : undefined;
 }
 
 /** Says why each hidden row cannot be picked; the focused one still can. */
@@ -108,10 +100,13 @@ export function markHiddenSkyfieldRows(
     rows.push(...(row.children ?? []));
 
     const listed = parseSkyfieldTarget(row.value);
-    const reason = listed && HIDDEN_DESCRIPTIONS[listed.kind];
+    const descriptions = listed && HIDDEN_DESCRIPTIONS[listed.kind];
+    // Only the kinds with something to say are asked why.
+    const reason = descriptions && findSkyfieldHiddenReason(listed, context);
+    const description = reason && descriptions[reason];
 
-    if (reason !== undefined && isSkyfieldTargetHidden(listed, context)) {
-      row.description = reason;
+    if (description !== undefined) {
+      row.description = description;
       row.disabled = row.value !== focused;
     }
   }
@@ -460,6 +455,35 @@ function isFilteredOut(
     details.constellations.length > 0 &&
     (detail === undefined || detail.stars.length === 0)
   );
+}
+
+/** Whether the committed sky leaves out what the target draws. */
+function isMissingFromSky(
+  target: SkyfieldTarget | undefined,
+  bodySlugs: readonly string[],
+  details: Readonly<SkyfieldDetailsSnapshot>,
+): boolean {
+  // Playback's bodies alone carry the empty sets on, until a sky is committed.
+  if (details.drawnStars === EMPTY_SKYFIELD_DETAILS.drawnStars) {
+    return false;
+  }
+
+  if (target?.kind === "constellation") {
+    return !details.drawnConstellations.has(target.slug);
+  }
+
+  if (target?.kind === "star") {
+    return !details.drawnStars.has(target.hipparcosNumber);
+  }
+
+  // Listed but not drawn: the API cannot place every body.
+  const missing = new Set(bodySlugs);
+
+  for (const { slug } of details.bodies) {
+    missing.delete(slug);
+  }
+
+  return missing.size > 0;
 }
 
 /** The aspects and patterns the almanac holds now, as the link writes them. */

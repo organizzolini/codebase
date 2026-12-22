@@ -113,9 +113,23 @@ describe(useSkyfieldFocus, () => {
     );
 
     expect(result.current.focus.facets[0]).toMatchObject({
-      title: "Ceres, hidden by the filter",
+      title: "Ceres, not drawn",
     });
   });
+
+  it.each(["body:mars", "aspect:trine:mars:sun", "eclipse:solar"])(
+    "says the filter hides %s when the almanac lacks a body",
+    (focused) => {
+      const almanac = { ...EMPTY_SKYFIELD_ALMANAC, bodies: ["sun"] };
+      const { result } = renderHook(() =>
+        useSkyfieldFocus(toParameters(focused, { almanac })),
+      );
+
+      expect(result.current.focus.facets[0]?.title).toMatch(
+        /, hidden by the filter$/u,
+      );
+    },
+  );
 
   it.each([
     ["constellation:lyra", "Lyra, not drawn"],

@@ -190,8 +190,13 @@ export function readStarDataset(
   for (const constellation of details.constellations) {
     for (const star of constellation.stars) {
       if (star.hipparcosNumber === hipparcosNumber) {
-        constellationName ??= constellation.name;
+        constellationName = constellation.name;
+        break;
       }
+    }
+
+    if (constellationName !== undefined) {
+      break;
     }
   }
 

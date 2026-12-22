@@ -26,7 +26,7 @@ export interface SkyfieldClickRule {
   /** Screen pixels from the pointer. */
   measure: (node: SVGElement, hit: Readonly<SkyfieldSpinHit>) => number;
   /** How many screen pixels away still counts. */
-  reach: (node: SVGElement) => number;
+  reach: (node: SVGElement, distance: number) => number;
   selector: string;
 }
 

@@ -10,10 +10,10 @@ import { OPEN_OVERLAY_SELECTOR } from "../../../../../../../calendar-frame/compo
 import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import { LAYOUT_ICONS } from "../../../../../layout-strips/components/layout-strip/layout-strip.constants";
 
-import { isSkyfieldTargetHidden } from "./skyfield-focus-menu.utilities";
+import { findSkyfieldHiddenReason } from "./skyfield-focus-menu.utilities";
 import {
   CLEAR_LABEL,
-  NOT_DRAWN_KINDS,
+  HIDDEN_TITLES,
   SKYFIELD_TARGET_ICONS,
   TEXT_FIELD_SELECTOR,
 } from "./use-skyfield-focus.constants";
@@ -43,10 +43,7 @@ export function useSkyfieldFocus(
   // 🏗 Setup
   const focused = target !== undefined;
   const name = nameFocus(target, details.namedStars);
-  const hidden = isSkyfieldTargetHidden(target, { almanac, details });
-  const hiddenReason = NOT_DRAWN_KINDS.has(target?.kind)
-    ? "not drawn"
-    : "hidden by the filter";
+  const hidden = findSkyfieldHiddenReason(target, { almanac, details });
   const symbol = (): ReactNode => {
     if (hidden) {
       return createElement(EyeOff, { "aria-hidden": "true" });
@@ -138,7 +135,7 @@ export function useSkyfieldFocus(
                 },
               ]
             : [],
-          title: hidden ? `${name}, ${hiddenReason}` : name,
+          title: hidden ? `${name}, ${HIDDEN_TITLES[hidden]}` : name,
         },
       ],
       hint: undefined,
