@@ -30,11 +30,13 @@ describe(UserCard, () => {
 });
 ```
 
+A web application's unit tests share a module registry per worker, so one that uses `vi.mock` or `vi.doMock` also calls `vi.resetModules()` in a `vi.hoisted`. Read the [shared registry rules](../../../../projects/common/testing/AGENTS.md#shared-module-registry) before writing one.
+
 ## Server Functions and Browser APIs
 
 A web application points `createServerFn` at `createServerFunctionStandIn` from its setup file, so a route's server function runs as plain code in the test. `matchMediaStandIn` stands in for `window.matchMedia`, which jsdom lacks. Both come from `@codebase/testing/react`.
 
-The GraphQL mock server for a client test is in `@codebase/interface/testing`. Each web application answers GraphQL through one typed link in `testing/` (`graphql.link(<API URL constant>)` from `msw/graphql`), and a test calls `api.query(XDocument, resolver)` with the document from `generated/operations`, so variables and data are typed without casts. Its setup file awaits `resetGraphqlMockServer` first in `afterEach`: msw settles a request a few ticks after `fetch`, so the reset waits until no request is pending before it drops the handlers, or a request a test leaves in flight answers with the next test's. Do not scope handlers with msw's `server.boundary`: React's scheduler is one long-lived loop that keeps the async context of the test that started it, so a later test's effects meet the earlier test's handlers. Wait for the rendered result of a request before asserting on what it recorded.
+The GraphQL mock server for a client test is in `@codebase/interface/testing`. Each web application answers GraphQL through one typed link in `testing/` (`graphql.link(<API URL constant>)` from `msw/graphql`), and a test calls `api.query(XDocument, resolver)` with the document from `generated/operations`, so variables and data are typed without casts. Importing that entry registers the server, which the shared setup starts and, after each test, resets: msw settles a request a few ticks after `fetch`, so the reset waits until no request is pending before it drops the handlers, or a request a test leaves in flight answers with the next test's. Do not scope handlers with msw's `server.boundary`: React's scheduler is one long-lived loop that keeps the async context of the test that started it, so a later test's effects meet the earlier test's handlers. Wait for the rendered result of a request before asserting on what it recorded.
 
 ## Waiting for Something to Close
 

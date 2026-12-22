@@ -10,10 +10,10 @@ import type {
 } from "./modules/browser-stand-ins/modules/test-server/test-server.types";
 
 /**
- * The Vitest setup every React project's jsdom tests share: an empty page, a
- * `matchMedia` that components can read on render, the rendered tree unmounted
- * after each test, and the registered test server run around a file's tests. A
- * project lists it in `setupFiles` before its own setup, whose stand-ins win.
+ * The Vitest setup React jsdom tests share: an empty page, a `matchMedia`
+ * readable on render, the rendered tree unmounted after each test, and the
+ * registered test server run around a file's tests. `vitest-react.config` lists
+ * it before an application's own, whose stand-ins win.
  */
 
 /** The server these hooks started, if they are the ones that did. */

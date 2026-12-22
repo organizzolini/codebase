@@ -63,7 +63,9 @@ From `@codebase/interface/testing`:
   before dropping its handlers, so none answers with the next test's;
   `settleGraphqlMockServer` waits the same way while keeping the handlers.
   `startGraphqlMockServer`, `resetGraphqlMockServer` and
-  `stopGraphqlMockServer` stay exported for a setup with its own hooks.
+  `stopGraphqlMockServer` stay exported for a setup with its own hooks. A unit
+  test that resets the module registry needs the entry in its own module graph:
+  see [Shared Module Registry](../testing/AGENTS.md#shared-module-registry).
 - For a server: `paginateArray`, `paginationMatrix`, `expectedPage`, and
   `summarize`, the oracle a SQL-backed page is checked against.
 
