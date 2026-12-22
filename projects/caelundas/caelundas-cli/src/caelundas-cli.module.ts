@@ -6,7 +6,7 @@ import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./caelundas-cli.constants";
 import { DetectEventsModule } from "./modules/calendar-events/modules/detect-events/detect-events.module";
-import { MetricExpressionsModule } from "./modules/metric-expressions/metric-expressions.module";
+import { MetricExpressionsModule } from "./modules/calendar-events/modules/metric-expressions/metric-expressions.module";
 import { SkyfieldModule } from "./modules/skyfield/skyfield.module";
 
 /**
