@@ -113,8 +113,6 @@ export class CalendarEventsService {
     };
   }
 
-  // 🌎 Public Methods
-
   /**
    * Writes a batch of rows, updating those already stored, and returns each
    * written id by {@link calendarEventKey}.
@@ -147,6 +145,8 @@ export class CalendarEventsService {
       ),
     );
   }
+
+  // 🌎 Public Methods
 
   /**
    * Keys an event by summary and instants; the end tells apart a boundary and
