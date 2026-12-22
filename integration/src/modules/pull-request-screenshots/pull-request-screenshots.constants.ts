@@ -36,7 +36,7 @@ export const BLOCK_END = "<!-- screenshots:end -->";
 
 /** The posted block and the blank lines following; compliance matches it too. */
 export const BLOCK_PATTERN =
-  /<!-- screenshots:start -->[\s\S]*?<!-- screenshots:end -->\n*/gu;
+  /^<!-- screenshots:start -->$[\s\S]*?^<!-- screenshots:end -->$\n*/gmu;
 
 /** A file in a project's screenshots folder. */
 export const SCREENSHOT_PATTERN = /\/documentation\/screenshots\//u;
@@ -69,6 +69,10 @@ export const missingScreenshotMessage = (project: string): string =>
 /** Reports a screenshot whose file name cannot be posted. */
 export const badNameMessage = (path: string): string =>
   `${path} must be a kebab-case name ending in .jpg, or .gif for motion`;
+
+/** Reports a view whose image two files claim. */
+export const ambiguousViewMessage = (path: string): string =>
+  `${path} has more than one file for the same image: name each view apart`;
 
 /** Reports a before that has nothing to be compared with. */
 export const missingAfterMessage = (path: string): string =>

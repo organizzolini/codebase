@@ -37,6 +37,8 @@ export interface ScreenshotsState {
 export interface ScreenshotView {
   after?: string;
   before?: string;
+  isAmbiguous: boolean;
   readonly name: string;
   readonly path: string;
+  previous?: string;
 }

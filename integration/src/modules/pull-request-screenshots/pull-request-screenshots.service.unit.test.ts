@@ -211,6 +211,30 @@ describe(PullRequestScreenshotsService, () => {
       );
     });
 
+    it("leaves markers quoted in the text alone", async () => {
+      expect.hasAssertions();
+
+      const quoted = `Posts between \`<!-- screenshots:start -->\` and its end.\n\n${TESTING}`;
+      const { written } = await synchronize({
+        body: quoted.replace("1. Run it", `${FOCUS_MENU_BLOCK}\n\n1. Run it`),
+        files: [],
+      });
+
+      expect(written).toBe(quoted);
+    });
+
+    it("prefers a committed before to the merge base's file", async () => {
+      expect.hasAssertions();
+
+      const before = `${FOLDER}/focus-menu-before.jpg`;
+      const { written } = await synchronize({
+        files: [change(`${FOLDER}/focus-menu.jpg`, "modified"), change(before)],
+      });
+
+      expect(written).toContain(address("head1", before));
+      expect(written).not.toContain("/fork1/");
+    });
+
     it("removes the block once the pull request has no screenshots", async () => {
       expect.hasAssertions();
 
@@ -342,6 +366,34 @@ describe(PullRequestScreenshotsService, () => {
         expect(outcome.lines.join("\n")).toContain(`${FOLDER}/${name}`);
       },
     );
+
+    it("fails a web change whose only screenshot was renamed", async () => {
+      expect.hasAssertions();
+
+      const { outcome } = await synchronize({
+        files: [change(SOURCE), change(`${FOLDER}/focus-menu.jpg`, "renamed")],
+        mode: "check",
+      });
+
+      expect(outcome.lines.join("\n")).toContain(
+        "sky-web changed with no screenshot",
+      );
+    });
+
+    it("fails two files that claim the same view", async () => {
+      expect.hasAssertions();
+
+      const { outcome } = await synchronize({
+        files: [
+          change(`${FOLDER}/focus-menu.gif`),
+          change(`${FOLDER}/focus-menu.jpg`),
+        ],
+        mode: "check",
+      });
+
+      expect(outcome.exitCode).toBe(1);
+      expect(outcome.lines.join("\n")).toContain("more than one file");
+    });
 
     it("fails a before with no after", async () => {
       expect.hasAssertions();

@@ -6,6 +6,7 @@ import { ConfigService } from "@nestjs/config";
 import { ExecutionService } from "@codebase/processes";
 
 import {
+  ambiguousViewMessage,
   badNameMessage,
   BLOCK_END,
   BLOCK_PATTERN,
@@ -106,21 +107,21 @@ export class PullRequestScreenshotsService {
 
       const viewPath = path.posix.join(path.posix.dirname(filename), slug);
       const view = views.get(viewPath) ?? {
+        isAmbiguous: false,
         name: this.nameOf(slug),
         path: viewPath,
       };
 
       views.set(viewPath, view);
 
-      if (stage === "before") {
-        view.before = this.addressOf(pull, pull.head.sha, filename);
-        continue;
-      }
+      this.placeImage(
+        view,
+        stage,
+        this.addressOf(pull, pull.head.sha, filename),
+      );
 
-      view.after = this.addressOf(pull, pull.head.sha, filename);
-
-      if (status === "modified") {
-        view.before ??= this.addressOf(pull, mergeBase, filename);
+      if (status === "modified" && stage === undefined) {
+        view.previous = this.addressOf(pull, mergeBase, filename);
       }
     }
 
@@ -149,25 +150,36 @@ export class PullRequestScreenshotsService {
       ...views
         .filter((view) => view.after === undefined)
         .map((view) => missingAfterMessage(view.path)),
+      ...views
+        .filter((view) => view.isAmbiguous)
+        .map((view) => ambiguousViewMessage(view.path)),
     ];
   }
 
   /** Web applications the pull request changes without showing the result. */
-  private findUnseenProjects({ files, shown }: ScreenshotsState): string[] {
+  private findUnseenProjects({
+    files,
+    screenshots,
+  }: ScreenshotsState): string[] {
     const projects = files
       .filter((file) => !UNSEEN_FILE_PATTERN.test(file.filename))
       .map((file) => WEB_FILE_PATTERN.exec(file.filename)?.groups?.["project"])
       .filter((project) => project !== undefined);
 
+    // A renamed file is an old capture, so it shows nothing about this change.
+    const captured = screenshots.filter((file) => file.status !== "renamed");
+
     return [...new Set(projects)].filter(
-      (project) => !shown.some((view) => view.path.startsWith(`${project}/`)),
+      (project) =>
+        !captured.some((file) => file.filename.startsWith(`${project}/`)),
     );
   }
 
   /** Whether the description already shows every screenshot. */
   private isPosted({ body, rewritten, shown }: ScreenshotsState): boolean {
     return (
-      rewritten === body && (shown.length === 0 || body.includes(BLOCK_START))
+      rewritten === body &&
+      (shown.length === 0 || body.search(BLOCK_PATTERN) !== -1)
     );
   }
 
@@ -176,6 +188,18 @@ export class PullRequestScreenshotsService {
     const words = slug.replaceAll("-", " ");
 
     return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+  }
+
+  /** Puts one image on its side of a view, noting a side already taken. */
+  private placeImage(
+    view: ScreenshotView,
+    stage: string | undefined,
+    address: string,
+  ): void {
+    const side = stage === "before" ? "before" : "after";
+
+    view.isAmbiguous ||= view[side] !== undefined;
+    view[side] = address;
   }
 
   /** Posts the block when the description lacks it or holds an old one. */
@@ -222,13 +246,14 @@ export class PullRequestScreenshotsService {
 
   /** One view's name, and its image, or its two side by side. */
   private renderView(view: ScreenshotView): string {
+    const before = view.before ?? view.previous;
     const images =
-      view.before === undefined
+      before === undefined
         ? [`![${view.name}](${view.after ?? ""})`]
         : [
             "| Before | After |",
             "| --- | --- |",
-            `| ![${view.name} before](${view.before}) | ![${view.name} after](${view.after ?? ""}) |`,
+            `| ![${view.name} before](${before}) | ![${view.name} after](${view.after ?? ""}) |`,
           ];
 
     return [`**${view.name}**`, "", ...images].join("\n");
