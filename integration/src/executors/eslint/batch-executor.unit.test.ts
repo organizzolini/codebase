@@ -3,6 +3,7 @@ import { PassThrough } from "node:stream";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import eslintBatchExecutor from "./batch-executor";
+import { WORKER_HEAP_MEGABYTES } from "./eslint.constants";
 import {
   buildEslintArguments,
   chooseWorkerCount,
@@ -279,6 +280,10 @@ describe("eslint executor and utilities", () => {
       },
     });
 
+    expect(spawnMock.mock.lastCall?.[1]).toContain(
+      `--max-old-space-size=${String(WORKER_HEAP_MEGABYTES)}`,
+    );
+
     executeAsync.mockResolvedValueOnce({
       status: 0,
       stderr: "",
@@ -443,7 +448,10 @@ describe("eslint executor and utilities", () => {
     );
     input.end();
 
+    const argv = ["node", "integration/src/executors/eslint/eslint.worker.ts"];
+
     await runWorkerLoop({
+      argv,
       ESLint: FakeEslint,
       input,
       output: {
@@ -457,10 +465,13 @@ describe("eslint executor and utilities", () => {
       workspaceRoot: process.cwd(),
     });
 
+    // The pattern `@nx/eslint-plugin` knows ESLint's binary by.
+    expect(argv[1]).toMatch(/node_modules.*[\/\\]eslint(?:\.js)?$/v);
+
     const defaultInput = new PassThrough();
 
     defaultInput.end();
-    await runWorkerLoop({ input: defaultInput });
+    await runWorkerLoop({ argv: [], input: defaultInput });
 
     class FatalErrorEslint {
       public async lintFiles(): Promise<
