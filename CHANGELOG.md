@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.13.0](https://github.com/organizzolini/codebase/compare/v7.12.0...v7.13.0) (2026-12-22)
+
+### ✨ Features
+
+* **caelundas:** ✨ add 14 minor planets and 57 orbital and deep-sky points ([#3485](https://github.com/organizzolini/codebase/issues/3485)) ([cf129e3](https://github.com/organizzolini/codebase/commit/cf129e3c17667983fe8e514c089b41b53cb1bc54)), closes [#3434](https://github.com/organizzolini/codebase/issues/3434) [#3470](https://github.com/organizzolini/codebase/issues/3470) [#3472](https://github.com/organizzolini/codebase/issues/3472) [#3378](https://github.com/organizzolini/codebase/issues/3378) [#3377](https://github.com/organizzolini/codebase/issues/3377) [#3379](https://github.com/organizzolini/codebase/issues/3379) [#3383](https://github.com/organizzolini/codebase/issues/3383) [#3384](https://github.com/organizzolini/codebase/issues/3384) [#3381](https://github.com/organizzolini/codebase/issues/3381) [#3380](https://github.com/organizzolini/codebase/issues/3380) [#3382](https://github.com/organizzolini/codebase/issues/3382) [#3470](https://github.com/organizzolini/codebase/issues/3470) [#3471](https://github.com/organizzolini/codebase/issues/3471) [#3472](https://github.com/organizzolini/codebase/issues/3472) [#3473](https://github.com/organizzolini/codebase/issues/3473) [#3474](https://github.com/organizzolini/codebase/issues/3474) [#3493](https://github.com/organizzolini/codebase/issues/3493) [#3494](https://github.com/organizzolini/codebase/issues/3494)
+
+### ⚡ Performance Improvements
+
+* **caelundas,integration:** ⚡️ speed up cold Caelundas test runs ([#3513](https://github.com/organizzolini/codebase/issues/3513)) ([2d95e88](https://github.com/organizzolini/codebase/commit/2d95e88e06dd86196b7d25fe5673baa16751d5c4)), closes [#3427](https://github.com/organizzolini/codebase/issues/3427) [#3428](https://github.com/organizzolini/codebase/issues/3428) [#3429](https://github.com/organizzolini/codebase/issues/3429) [#3432](https://github.com/organizzolini/codebase/issues/3432) [#3426](https://github.com/organizzolini/codebase/issues/3426) [#3427](https://github.com/organizzolini/codebase/issues/3427) [#3430](https://github.com/organizzolini/codebase/issues/3430) [#3431](https://github.com/organizzolini/codebase/issues/3431) [#3509](https://github.com/organizzolini/codebase/issues/3509) [#3426](https://github.com/organizzolini/codebase/issues/3426) [#3412](https://github.com/organizzolini/codebase/issues/3412) [#3427](https://github.com/organizzolini/codebase/issues/3427) [#3430](https://github.com/organizzolini/codebase/issues/3430) [#3431](https://github.com/organizzolini/codebase/issues/3431) [#3433](https://github.com/organizzolini/codebase/issues/3433) [#3428](https://github.com/organizzolini/codebase/issues/3428) [#3429](https://github.com/organizzolini/codebase/issues/3429) [#3432](https://github.com/organizzolini/codebase/issues/3432)
+
 ## [7.12.0](https://github.com/organizzolini/codebase/compare/v7.11.2...v7.12.0) (2026-12-22)
 
 ### ✨ Features
