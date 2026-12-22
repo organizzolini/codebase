@@ -584,11 +584,11 @@
           "command": "pnpm audit --audit-level=moderate --ignore-unfixable --ignore-registry-errors"
         },
         "write": {
-          "command": "jq 'del(.pnpm.overrides)' package.json > package.temporary.json && mv package.temporary.json package.json && pnpm update --no-frozen-lockfile && pnpm audit --fix --ignore-unfixable; pnpm install --no-frozen-lockfile"
+          "command": "NODE_OPTIONS='' node --import @swc-node/register/esm-register integration/src/integration.main.ts dependency-overrides"
         }
       },
       "defaultConfiguration": "check",
-      "description": "Scan for fixable security vulnerabilities (check, which passes when the advisory registry is unreachable) or clean stale overrides and re-fix (write)",
+      "description": "Scan for fixable security vulnerabilities (check, which passes when the advisory registry is unreachable) or remove the overrides in pnpm-workspace.yaml no advisory needs and add those one does (write)",
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{workspaceRoot}"
