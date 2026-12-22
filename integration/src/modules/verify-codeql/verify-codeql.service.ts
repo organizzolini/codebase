@@ -121,7 +121,7 @@ export class VerifyCodeqlService {
 
     return {
       kind: "fail",
-      message: `CodeQL check run concluded with '${conclusion}'.`,
+      message: `CodeQL check run concluded with '${conclusion}'. See the CodeQL check's details, fix what it reports, then re-run this job.`,
     };
   }
 
@@ -239,7 +239,7 @@ export class VerifyCodeqlService {
 
     return {
       kind: "fail",
-      message: `Timed out waiting for CodeQL on commit ${inputs.headSha}.`,
+      message: `Timed out waiting for CodeQL on commit ${inputs.headSha}. Once its CodeQL check has finished, re-run this job.`,
     };
   }
 

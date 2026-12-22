@@ -267,7 +267,8 @@ describe(VerifyCodeqlService, () => {
 
     expect(verdict).toStrictEqual({
       kind: "fail",
-      message: "CodeQL check run concluded with 'neutral'.",
+      message:
+        "CodeQL check run concluded with 'neutral'. See the CodeQL check's details, fix what it reports, then re-run this job.",
     });
   });
 
@@ -312,7 +313,7 @@ describe(VerifyCodeqlService, () => {
 
     expect(verdict).toStrictEqual({
       kind: "fail",
-      message: `Timed out waiting for CodeQL on commit ${HEAD_SHA}.`,
+      message: `Timed out waiting for CodeQL on commit ${HEAD_SHA}. Once its CodeQL check has finished, re-run this job.`,
     });
     expect(sleep).toHaveBeenCalledTimes(2);
   });
