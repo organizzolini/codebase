@@ -42,7 +42,8 @@ globalThis.ResizeObserver = class {
   unobserve = ignore;
 };
 
-// Empty for a file that never imports `graphql-api.ts`, which fills it.
+// Empty until a test file imports `graphql-api.ts`. With `isolate: false`
+// the holder stays filled for each later file in the worker.
 beforeAll(() => {
   graphqlLifecycle.start?.();
 });

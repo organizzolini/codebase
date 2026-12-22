@@ -43,7 +43,7 @@ flows one way:
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
 in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
-from `testing/api/graphql-api.ts` serves handlers on it. Importing `graphql-api.ts` starts the shared server for the file, resets it and the calendar and catalog caches after each test, and stops it after the file, through the `graphqlLifecycle` holder in `testing/api/graphql-lifecycle.ts` that `testing/setup.ts` calls. A test file that reaches the API must import it. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`.
+from `testing/api/graphql-api.ts` serves handlers on it. Importing `graphql-api.ts` registers the shared server's start, reset (with the calendar and catalog caches) and stop in the `graphqlLifecycle` holder in `testing/api/graphql-lifecycle.ts`, which `testing/setup.ts` runs around each test file. The server then runs for every later file in the same worker when `isolate` is false. A test file that reaches the API must import it. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`.
 
 ## GraphQL Code Generation
 
