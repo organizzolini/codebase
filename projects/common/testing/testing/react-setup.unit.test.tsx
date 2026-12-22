@@ -30,6 +30,13 @@ const server = {
 
 registerTestServer(server);
 
+/** A stand-in a project's own setup installs, which the shared one must keep. */
+class ProjectResizeObserver {
+  public disconnect = vi.fn<() => void>();
+  public observe = vi.fn<() => void>();
+  public unobserve = vi.fn<() => void>();
+}
+
 // 🧪 Tests
 
 describe("the shared React setup", () => {
@@ -39,6 +46,8 @@ describe("the shared React setup", () => {
     // Left by an earlier file in the worker, before the setup loads.
     document.body.append("leftover");
     await import("../src/react-setup");
+    const sharedObserver = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = ProjectResizeObserver;
     // Vitest evaluates a listed setup file again when another file has
     // imported it, registering its hooks twice; the query does the same here.
     const again = "../src/react-setup.ts?again";
@@ -58,6 +67,11 @@ describe("the shared React setup", () => {
       expect(globalThis.matchMedia("(width > 1px)").matches).toBe(false);
     });
 
+    it("gives jsdom a ResizeObserver, and keeps a project's own when it runs again", () => {
+      expect(new sharedObserver(() => {}).observe).toBeTypeOf("function");
+      expect(globalThis.ResizeObserver).toBe(ProjectResizeObserver);
+    });
+
     it("renders into the document during a test", () => {
       render(<p>Salve</p>);
 
@@ -66,8 +80,8 @@ describe("the shared React setup", () => {
 
     it("unmounts what the last test rendered, then resets the server once a test", () => {
       expect(screen.queryByText("Salve")).toBeNull();
-      // One for each of the four tests before this one.
-      expect(server.pagesAtReset).toStrictEqual(["", "", "", ""]);
+      // One for each of the five tests before this one.
+      expect(server.pagesAtReset).toStrictEqual(["", "", "", "", ""]);
     });
 
     // Last, as it drops the holder the server was registered on.

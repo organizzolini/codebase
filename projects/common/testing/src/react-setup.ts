@@ -25,13 +25,17 @@ document.body.replaceChildren();
 
 vi.stubGlobal("matchMedia", matchMediaStandIn);
 
-// jsdom has no layout, so a size watcher has nothing to see. Assigned rather
-// than stubbed, so `vi.unstubAllGlobals` cannot remove a project's own over it.
-globalThis.ResizeObserver = class {
-  public disconnect = vi.fn<() => void>();
-  public observe = vi.fn<() => void>();
-  public unobserve = vi.fn<() => void>();
-};
+// jsdom has no layout, so a size watcher has nothing to see. A project's own
+// stand-in is kept, as Vitest runs this file again after the project's setup.
+if (!("ResizeObserver" in globalThis)) {
+  Object.assign(globalThis, {
+    ResizeObserver: class {
+      public disconnect = vi.fn<() => void>();
+      public observe = vi.fn<() => void>();
+      public unobserve = vi.fn<() => void>();
+    },
+  });
+}
 
 beforeAll(async () => {
   const { CURRENT_TEST_SERVER: holder } = await importHolderModule();
