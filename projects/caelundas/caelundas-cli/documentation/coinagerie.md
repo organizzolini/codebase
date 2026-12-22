@@ -23,7 +23,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aquarius**: Zodiac sign name used as a sign key in ingress events, and as the Aqr constellation row in the skyfield seed data.
 - **ascension**: Right ascension of a star, stored on the star entity in hours and used to place stars when the night sky is drawn.
 - **aspect**: A fixed angular relationship between two bodies, such as conjunct or trine, detected by the aspects module and stored as calendar events.
-- **asteroid**: One of the four tracked asteroids, such as Ceres or Juno, included as bodies in aspect and ephemeris calculations.
+- **asteroid**: One of the tracked minor planets, such as Ceres or Juno, grouped as Main Belt, Centaur or Trans-Neptunian and included as bodies in aspect and ephemeris calculations.
 - **astraea**: The main-belt minor planet Astraea, tracked as a body in the ephemeris and the tag tree.
 - **astronomical**: The celestial-event domain of the project, and the twilight kind for dawn and dusk, alongside civil and nautical.
 - **attractor**: A mass that pulls the Local Group, as in the Great Attractor and Shapley Attractor deep-sky points.
