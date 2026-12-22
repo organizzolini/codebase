@@ -67,11 +67,11 @@ export type SelectingInput = {
 };
 
 /** Which way a sort level orders. */
-export type SortDirection = "ASCENDING" | "DESCENDING";
+export type SortLevelDirection = "ASCENDING" | "DESCENDING";
 
 export type SortLevelInput = {
   /** Which way to order. */
-  direction: SortDirection;
+  direction: SortLevelDirection;
   /** The slug to order by. */
   slug: string;
 };
@@ -115,7 +115,7 @@ export type CatalogQuery = {
       note: string;
       slug: string;
       selecting: { fields: Array<string>; tags: Array<string> } | null;
-      sorting: Array<{ direction: SortDirection; slug: string }> | null;
+      sorting: Array<{ direction: SortLevelDirection; slug: string }> | null;
     }>;
   };
 };

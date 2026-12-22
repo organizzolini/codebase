@@ -1,6 +1,6 @@
 import { Field, ObjectType } from "@nestjs/graphql";
 
-import { SortDirection } from "@codebase/interface";
+import { SortLevelDirection } from "@codebase/interface";
 
 // 🧬 Entities
 
@@ -17,7 +17,7 @@ export class ViewSelectingEntity {
 /** One level a view sorts by. */
 @ObjectType("ViewSortLevel")
 export class ViewSortLevelEntity {
-  @Field(() => SortDirection, { description: "Which way it orders." })
+  @Field(() => SortLevelDirection, { description: "Which way it orders." })
   direction!: "ascending" | "descending";
 
   @Field(() => String, { description: "The slug it orders by." })

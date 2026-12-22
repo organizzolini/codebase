@@ -47,8 +47,8 @@ export {
   QueryInput,
   RangeInput,
   SelectingInput,
-  SortDirection,
   SortingInput,
+  SortLevelDirection,
   SortLevelInput,
   ViewingInput,
 } from "./modules/query-inputs/query-inputs.entities";

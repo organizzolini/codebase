@@ -270,14 +270,14 @@ input SelectingInput {
 }
 
 """Which way a sort level orders."""
-enum SortDirection {
+enum SortLevelDirection {
   ASCENDING
   DESCENDING
 }
 
 input SortLevelInput {
   """Which way to order."""
-  direction: SortDirection!
+  direction: SortLevelDirection!
 
   """The slug to order by."""
   slug: String!
@@ -314,7 +314,7 @@ type ViewSelecting {
 
 type ViewSortLevel {
   """Which way it orders."""
-  direction: SortDirection!
+  direction: SortLevelDirection!
 
   """The slug it orders by."""
   slug: String!

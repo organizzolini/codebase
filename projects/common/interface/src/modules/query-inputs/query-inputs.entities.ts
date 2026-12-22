@@ -20,17 +20,18 @@ import {
 // 🧬 Entities
 
 /** Which way a sort level orders. */
-export const SortDirection = {
+export const SortLevelDirection = {
   ASCENDING: "ascending",
   DESCENDING: "descending",
 } as const;
 
-/** One direction of {@link SortDirection}. */
-export type SortDirection = (typeof SortDirection)[keyof typeof SortDirection];
+/** One direction of {@link SortLevelDirection}. */
+export type SortLevelDirection =
+  (typeof SortLevelDirection)[keyof typeof SortLevelDirection];
 
-registerEnumType(SortDirection, {
+registerEnumType(SortLevelDirection, {
   description: "Which way a sort level orders.",
-  name: "SortDirection",
+  name: "SortLevelDirection",
 });
 
 // 📥 Inputs
@@ -157,8 +158,8 @@ export class SelectingInput {
  */
 @InputType("SortLevelInput")
 export class SortLevelInput {
-  @Field(() => SortDirection, { description: "Which way to order." })
-  direction!: SortDirection;
+  @Field(() => SortLevelDirection, { description: "Which way to order." })
+  direction!: SortLevelDirection;
 
   @Field(() => String, { description: "The slug to order by." })
   slug!: string;
