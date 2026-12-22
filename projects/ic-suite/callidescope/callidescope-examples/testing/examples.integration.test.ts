@@ -534,7 +534,7 @@ describe("callidescope examples (integration)", () => {
         cyclicComponentCount: 1,
         edgeCount: 54,
         entryPointCount: 19,
-        fileCount: 41,
+        fileCount: 40,
         maximumDepth: 8,
         projectCount: 1,
         unresolvedCallCount: 2,
