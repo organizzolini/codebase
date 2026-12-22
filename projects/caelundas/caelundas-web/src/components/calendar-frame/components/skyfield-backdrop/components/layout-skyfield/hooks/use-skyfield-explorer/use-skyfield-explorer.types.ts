@@ -15,6 +15,8 @@ export interface SkyfieldExplorerState {
     x: number;
     y: number;
   };
+  /** The link's focus as last seen, to notice a change made elsewhere. */
+  focus: string | undefined;
   /** Whether the unwritten gesture moved the view, not only zoomed it. */
   panned: boolean;
   pending: SkyfieldViewPosition;

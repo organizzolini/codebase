@@ -1,13 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef as useReference,
-  useState,
-} from "react";
+import { useEffect, useMemo, useRef as useReference, useState } from "react";
 
-import { useSkyfieldParameters } from "../../../../../../../query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/hooks/use-skyfield-parameters/use-skyfield-parameters";
 import {
   clampNumber,
   roundAngle,
@@ -18,10 +11,7 @@ import {
   publishLiveSkyfieldCamera,
 } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 import { useSkyfieldOverrides } from "../../../../hooks/use-skyfield-overrides/use-skyfield-overrides";
-import {
-  formatSkyfieldTarget,
-  toPoseSearch,
-} from "../../../../hooks/use-skyfield-target/skyfield-target.utilities";
+import { formatSkyfieldTarget } from "../../../../hooks/use-skyfield-target/skyfield-target.utilities";
 import { useSkyfieldTarget } from "../../../../hooks/use-skyfield-target/use-skyfield-target";
 import {
   CENTER_ALTITUDE_OFFSET_DEGREES,
@@ -33,13 +23,17 @@ import {
 } from "../../../../hooks/use-skyfield/skyfield.constants";
 
 import { useSkyfieldHover } from "./hooks/use-skyfield-hover/use-skyfield-hover";
+import { useSkyfieldPendingWrite } from "./hooks/use-skyfield-pending-write/use-skyfield-pending-write";
+import {
+  cancelPendingWrite,
+  toCameraPose,
+} from "./hooks/use-skyfield-pending-write/use-skyfield-pending-write.utilities";
 import {
   EXPLORER_COMMIT_MILLISECONDS,
   POLE_FLIP_BLEND_PIXELS,
   WHEEL_ZOOM_SENSITIVITY,
 } from "./use-skyfield-explorer.constants";
 
-import type { SkyfieldCameraPose } from "../../../../hooks/use-skyfield/skyfield.types";
 import type {
   SkyfieldExplorerState,
   SkyfieldViewPosition,
@@ -55,7 +49,6 @@ import type { PointerEvent } from "react";
  */
 export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
   // 🪝 Hooks
-  const { change } = useSkyfieldParameters();
   const targeting = useSkyfieldTarget();
   const { readSkyfieldOverrides } = useSkyfieldOverrides();
   const settings = useRouterState({
@@ -64,14 +57,9 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
     }) => readSkyfieldOverrides(state.location.search),
     structuralSharing: true,
   });
-  const writeViewPosition = useCallback(
-    (position: Readonly<SkyfieldViewPosition>, panned: boolean): void => {
-      const search = toPoseSearch(toCameraPose(position));
-
-      // A zoom alone keeps the focus; anything naming the view releases it.
-      change(panned ? search : { "skyfield.vFov": search["skyfield.vFov"] });
-    },
-    [change],
+  const { stateReference, writeViewPosition } = useSkyfieldPendingWrite(
+    settings,
+    targeting.target,
   );
   const hover = useSkyfieldHover({
     constellationCards: settings.constellationCards,
@@ -79,16 +67,6 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
   });
   const surfaceReference = useReference<HTMLDivElement | null>(null);
   const [dragging, setDragging] = useState(false);
-  const stateReference = useReference<SkyfieldExplorerState>({
-    commitTimer: undefined,
-    dragOrigin: null,
-    panned: false,
-    pending: {
-      bottomAltitudeDegrees: settings.bottomAltitudeDegrees,
-      longitudeDegrees: settings.longitudeDegrees,
-      verticalFieldOfViewDegrees: settings.verticalFieldOfViewDegrees,
-    },
-  });
 
   // 🏗 Setup
   const handlers = useMemo(
@@ -107,14 +85,6 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  useEffect(
-    () => () => {
-      clearTimeout(stateReference.current.commitTimer);
-      stateReference.current.commitTimer = undefined;
-    },
-    [],
-  );
-
   useEffect(() => {
     if (
       stateReference.current.dragOrigin === null &&
@@ -164,12 +134,6 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
 }
 
 // 🔏 Private Functions
-
-/** Drops the write a gesture is waiting to make. */
-function cancelPendingWrite(state: SkyfieldExplorerState): void {
-  clearTimeout(state.commitTimer);
-  state.commitTimer = undefined;
-}
 
 /** A field of view rounded for the link and kept within the zoom limits. */
 function clampFieldOfView(degrees: number): number {
@@ -459,18 +423,4 @@ function schedulePreview(
     state.commitTimer = undefined;
     writeViewPosition(state.pending, state.panned);
   }, EXPLORER_COMMIT_MILLISECONDS);
-}
-
-/** The camera pose showing a view position. */
-function toCameraPose(
-  position: Readonly<SkyfieldViewPosition>,
-): SkyfieldCameraPose {
-  return {
-    altitudeDegrees:
-      position.bottomAltitudeDegrees + CENTER_ALTITUDE_OFFSET_DEGREES,
-    longitudeDegrees: position.longitudeDegrees,
-    zoom:
-      DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
-      position.verticalFieldOfViewDegrees,
-  };
 }

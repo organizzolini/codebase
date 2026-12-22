@@ -79,7 +79,8 @@ export function getDisplayedSkyfieldCameraPose():
   const pose = SKYFIELD_DETAILS_STORE.cameraPose;
   const next = pose && {
     altitudeDegrees: Math.round(pose.altitudeDegrees),
-    longitudeDegrees: Math.round(wrapLongitude(pose.longitudeDegrees)),
+    // Rounded before wrapping, which keeps one decimal and would round twice.
+    longitudeDegrees: wrapLongitude(Math.round(pose.longitudeDegrees)),
     zoom: Math.round(pose.zoom * 100) / 100,
   };
 

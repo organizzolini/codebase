@@ -16,6 +16,7 @@ import {
   publishSkyfieldDetails,
   subscribeLiveSkyfieldCamera,
 } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { useSkyfieldTarget } from "../../../../hooks/use-skyfield-target/use-skyfield-target";
 
 import { useSkyfieldExplorer } from "./use-skyfield-explorer";
 
@@ -84,6 +85,27 @@ function marsOffCenter(): number {
   );
 }
 
+/** The explorer beside a button that picks the linked target again. */
+function PickAgainHost(): ReactNode {
+  const { focus } = useSkyfieldTarget();
+
+  return createElement(
+    "div",
+    null,
+    createElement(
+      "button",
+      {
+        onClick: () => {
+          focus({ kind: "body", slug: "mars" });
+        },
+        type: "button",
+      },
+      "Pick Mars",
+    ),
+    createElement(ExplorerHost),
+  );
+}
+
 function pointerEvent(
   overrides: Partial<{
     button: number;
@@ -147,10 +169,11 @@ async function renderExplorer(
   poses: ReturnType<
     typeof vi.fn<(pose: SkyfieldCameraPose, gesture?: string) => void>
   >;
+  setSearch: SearchWrapper["setSearch"];
   surface: HTMLElement;
   unsubscribe: () => void;
 }> {
-  const { getSearch, wrapper } = await createSearchWrapper(search);
+  const { getSearch, setSearch, wrapper } = await createSearchWrapper(search);
 
   mountMars();
   vi.useFakeTimers();
@@ -166,6 +189,7 @@ async function renderExplorer(
   return {
     getSearch,
     poses,
+    setSearch,
     surface,
     unsubscribe: subscribeLiveSkyfieldCamera(poses),
   };
@@ -721,5 +745,79 @@ describe(useSkyfieldExplorer, () => {
     });
 
     expect(getSearch()).toStrictEqual(FOCUSED);
+  });
+
+  it.each([
+    ["another target picked", { ...FOCUSED, "skyfield.focus": "body:venus" }],
+    ["the focus cleared", { layout: "skyfield" }],
+  ])(
+    "drops a waiting scroll once the link has %s elsewhere",
+    async (_change, next) => {
+      const { getSearch, setSearch, surface, unsubscribe } =
+        await renderExplorer(FOCUSED);
+
+      publishSkyfieldCameraPose(ON_SCREEN);
+      fireEvent.wheel(surface, { deltaX: 30, deltaY: 20 });
+      await settle(50);
+      await setSearch(next);
+      await settle();
+
+      expect(getSearch()).toStrictEqual(next);
+
+      unsubscribe();
+    },
+  );
+
+  it("drops a waiting pinch once the focus changes elsewhere", async () => {
+    const { getSearch, setSearch, surface, unsubscribe } =
+      await renderExplorer(FOCUSED);
+    const next = { ...FOCUSED, "skyfield.focus": "body:venus" };
+
+    publishSkyfieldCameraPose(ON_SCREEN);
+    fireEvent.wheel(surface, { ctrlKey: true, deltaY: -40 });
+    await settle(50);
+    await setSearch(next);
+    await settle();
+
+    expect(getSearch()).toStrictEqual(next);
+
+    unsubscribe();
+  });
+
+  it("drops a waiting scroll when the linked target is picked again", async () => {
+    const { getSearch, wrapper } = await createSearchWrapper(FOCUSED);
+
+    vi.useFakeTimers();
+    render(createElement(PickAgainHost), { wrapper });
+    await settle(0);
+
+    const surface = screen.getByTestId("explorer-host");
+
+    publishSkyfieldCameraPose(ON_SCREEN);
+    fireEvent.wheel(surface, { deltaX: 30, deltaY: 20 });
+    await settle(50);
+    fireEvent.click(screen.getByRole("button", { name: "Pick Mars" }));
+    await settle();
+
+    expect(getSearch()).toStrictEqual(FOCUSED);
+  });
+
+  it("keeps a second scroll made while the first one's release reaches the link", async () => {
+    const { getSearch, surface, unsubscribe } = await renderExplorer(FOCUSED);
+
+    publishSkyfieldCameraPose(ON_SCREEN);
+    fireEvent.wheel(surface, { deltaX: 0, deltaY: -20 });
+    act(() => {
+      vi.advanceTimersByTime(150);
+      // The camera shows the first scroll, its link not yet rendered
+      publishSkyfieldCameraPose({ ...ON_SCREEN, altitudeDegrees: 21 });
+      fireEvent.wheel(surface, { deltaX: 0, deltaY: -20 });
+    });
+    await settle();
+
+    expect(getSearch()["skyfield.focus"]).toBeUndefined();
+    expect(getSearch()["skyfield.altBottom"]).toBe(-23);
+
+    unsubscribe();
   });
 });

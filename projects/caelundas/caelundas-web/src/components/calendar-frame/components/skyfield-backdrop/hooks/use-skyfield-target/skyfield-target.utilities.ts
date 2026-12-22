@@ -78,9 +78,14 @@ export function nameSkyfieldTarget(target: SkyfieldTarget): string {
     target.kind === "aspect" ? SKYFIELD_ASPECT_STYLES[target.slug] : undefined;
 
   if (target.kind === "aspect" && style !== undefined) {
-    return target.bodySlugs
-      .map((slug) => SKYFIELD_TARGET_NAMES.body[slug])
-      .join(` ${style.name.toLowerCase()} `);
+    const bodies: (string | undefined)[] = [];
+
+    // A loop rather than a mapping callback keeps the call stacks shallow.
+    for (const slug of target.bodySlugs) {
+      bodies.push(SKYFIELD_TARGET_NAMES.body[slug]);
+    }
+
+    return bodies.join(` ${style.name.toLowerCase()} `);
   }
 
   const names: Readonly<Record<string, string>> =

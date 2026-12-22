@@ -257,6 +257,23 @@ describe("skyfield-store.utilities", () => {
     unsubscribe();
   });
 
+  it.each([
+    [10.45, 10],
+    [-179.6, 180],
+    [180.4, 180],
+    [539.6, 180],
+  ])("shows longitude %s rounded once, as %s", (longitudeDegrees, shown) => {
+    publishSkyfieldCameraPose({
+      altitudeDegrees: 0,
+      longitudeDegrees,
+      zoom: 1,
+    });
+
+    expect(getDisplayedSkyfieldCameraPose()?.longitudeDegrees).toBe(shown);
+
+    publishSkyfieldCameraPose(undefined);
+  });
+
   it("finds a star in the constellation details, then on the drawn sky", () => {
     const vega = {
       colorIndex: 0,

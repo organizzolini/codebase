@@ -153,13 +153,6 @@ export interface SkyfieldEquatorialPoint {
   rightAscensionHours: number;
 }
 
-/** Camera parameters that center a target point in the viewport. */
-export interface SkyfieldFocusTarget {
-  altBottom: number;
-  lon: number;
-  vFov: number;
-}
-
 /** Input target for building a skyfield hover card view. */
 export interface SkyfieldHoverCardTarget {
   body?: SkyfieldBodyDetail | undefined;
