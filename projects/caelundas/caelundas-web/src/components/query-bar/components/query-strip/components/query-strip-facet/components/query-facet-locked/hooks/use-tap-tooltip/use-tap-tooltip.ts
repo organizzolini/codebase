@@ -61,15 +61,16 @@ export function useTapTooltip(): UseTapTooltipResult {
       onKeyDown: forgetPress,
       onPointerCancel: forgetPress,
       onPointerDown: (event: PointerEvent): void => {
-        if (event.pointerType === "mouse") {
-          // A real mouse, so the tooltip closes on its press by itself.
-          press.current = null;
+        press.current =
+          event.pointerType === "mouse"
+            ? null
+            : { startedAt: performance.now(), wasOpen: open };
+
+        // Closed at once, so a long press never leaves the card open beside the menu.
+        if (openedByTap.current) {
           openedByTap.current = false;
-
-          return;
+          setOpen(false);
         }
-
-        press.current = { startedAt: performance.now(), wasOpen: open };
       },
     };
   }, [open, openedByTap, press]);

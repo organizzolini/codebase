@@ -286,7 +286,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **synodic**:
 - **tall**: A viewport higher than it is wide, where the width limits how far a fitted target zooms.
 - **tally**: The record of a merge in the hour grid: the group of each stand-in block and the events behind it, by block id (`MergeTally`, `use-merge-runs.types.ts`).
-- **tap**: One touch of a finger on a screen, which a browser sends as a click; a locked facet's tooltip opens and closes on it, since touch has no hover.
+- **tap**: One touch of a finger on a screen, which a browser sends as a click; an event's card and a locked facet's tooltip open and close on it, since touch has no hover (`useTapTooltip`).
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **temporality**: Derived filter field classing an event as Instant or Duration, from whether its start equals its end.
 - **terminator**:

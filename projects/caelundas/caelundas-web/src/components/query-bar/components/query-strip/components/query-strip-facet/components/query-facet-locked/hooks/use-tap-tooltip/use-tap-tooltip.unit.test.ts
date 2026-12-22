@@ -97,6 +97,27 @@ describe(useTapTooltip, () => {
     expect(isOpen()).toBe(false);
   });
 
+  it("closes what a tap opened as a long press begins, leaving only the menu", () => {
+    const { isOpen, run } = renderTapTooltip();
+
+    run((handlers) => {
+      handlers.onPointerDown(toPress("touch"));
+      handlers.onClick();
+    });
+    run((handlers) => {
+      handlers.onPointerDown(toPress("touch"));
+    });
+
+    expect(isOpen()).toBe(false);
+
+    run((handlers) => {
+      vi.advanceTimersByTime(LONG_PRESS_MILLISECONDS);
+      handlers.onClick();
+    });
+
+    expect(isOpen()).toBe(false);
+  });
+
   it.each(["trigger-hover", "trigger-press"])(
     "stays open through a tap's own %s, and closes on a press elsewhere",
     (reason) => {
