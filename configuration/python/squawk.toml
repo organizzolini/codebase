@@ -3,11 +3,10 @@
 # excluded_paths, and assume_in_transaction. Rule severities cannot be set here.
 pg_version = "18.0"
 
-# Migrations are TypeORM-generated: tables are created fresh, so the lock-safety
-# and idempotency rules below do not apply, and prefer-text-field is a style choice.
-# ban-drop-default and renaming-object guard live clients, and none reads a table
-# while its migration renames an index or drops a default. ban-drop-function: a
-# migration drops a function only once nothing calls it.
+# TypeORM generates migrations that create tables fresh, so the lock-safety and
+# idempotency rules below do not apply, and prefer-text-field is a style choice.
+# ban-drop-default and renaming-object guard live clients: none reads a table
+# mid-migration. ban-drop-function: migrations drop only uncalled functions.
 excluded_rules = [
   "adding-foreign-key-constraint",
   "adding-required-field",
