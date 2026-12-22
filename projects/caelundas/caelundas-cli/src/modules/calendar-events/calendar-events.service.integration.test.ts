@@ -151,35 +151,23 @@ describe(
       ]);
     });
 
-    it("refreshes the tag sets and the facts caelundas-web queries after every upsert", async () => {
+    it("refreshes the tag trees the API reads after every upsert", async () => {
       expect.hasAssertions();
 
       await service.upsert(
         [tagged("Read model", "2026-01-13T00:00:00Z", ["Planet", "Sun"])],
         philadelphia,
       );
-      const [fact] = await repository.manager.query<
-        { direct: string[]; tags: string[] }[]
-      >(
-        `select
-        (select array_agg(t.name order by t.name) from tags t where t.id = any(f.tag_ids || f.ancestor_tag_ids)) as tags,
-        (select array_agg(t.name order by t.name) from tags t where t.id = any(f.tag_ids)) as direct
-      from calendar_event_tag_sets f
-      inner join calendar_events e on e.id = f.calendar_event_id
-      where e.name = 'Read model'`,
-      );
-      const rollups = await repository.manager.query<{ name: string }[]>(
-        `select distinct t.name
-        from calendar_event_facts r
-        inner join filters f on f.id = r.filter_id
-        inner join tags t on t.id = f.tag_id
-        inner join calendar_events e on e.start_local_day = f.date
+      const ancestors = await repository.manager.query<{ name: string }[]>(
+        `select distinct a.name
+        from calendar_event_tags l
+        inner join calendar_events e on e.id = l.calendar_event_id
+        inner join tag_trees tt on tt.descendant_id = l.tag_id
+        inner join tags a on a.id = tt.ancestor_id
         where e.name = 'Read model'`,
       );
 
-      expect(fact?.tags).toContain("Sun");
-      expect(fact?.direct).toContain("Sun");
-      expect(rollups.map(({ name }) => name)).toContain("Sun");
+      expect(ancestors.map(({ name }) => name)).toContain("Planet");
     });
 
     // Two tests read one upsert of more events than a batch holds, which takes
@@ -222,7 +210,7 @@ describe(
       return bulkUpsert;
     };
 
-    it("skips the metrics refresh when told to, and refreshes on request", async () => {
+    it("skips the tag trees refresh when told to, and refreshes on request", async () => {
       const databaseService = database.module.get(CaelundasDatabaseService);
       const refresh = vi.spyOn(databaseService, "refreshViews");
       refresh.mockClear();
@@ -230,18 +218,18 @@ describe(
       await service.upsert(
         [event("No Refresh", "2031-01-01T00:00:00Z")],
         philadelphia,
-        { refreshMetrics: false },
+        { refreshTagTrees: false },
       );
 
       expect(refresh).not.toHaveBeenCalled();
 
-      await service.refreshMetrics();
+      await service.refreshTagTrees();
 
       expect(refresh).toHaveBeenCalledExactlyOnceWith(expect.anything());
     });
 
     it(
-      "refreshes the metrics view once per upsert, after the last batch is written",
+      "refreshes the tag trees once per upsert, after the last batch is written",
       async () => {
         expect.hasAssertions();
 
@@ -253,41 +241,7 @@ describe(
       BULK_UPSERT_TIMEOUT_MILLISECONDS,
     );
 
-    it("refreshes the facts, so the day filter counts the new event", async () => {
-      expect.hasAssertions();
-
-      await service.upsert(
-        [
-          event(
-            "Metrics rollup",
-            "2032-02-03T15:00:00Z",
-            "2032-02-03T17:30:00Z",
-          ),
-        ],
-        philadelphia,
-      );
-      const day = await repository.manager.query<
-        { measurement: number; slug: string }[]
-      >(
-        `select m.slug, r.measurement
-      from calendar_event_facts r
-      inner join measures m on m.id = r.measure_id
-      inner join filters f on f.id = r.filter_id
-      where f.date = '2032-02-03' and f.tag_id is null and m.slug in ('events', 'duration')
-      order by m.slug`,
-      );
-      const [tagRollups] = await repository.manager.query<{ count: string }[]>(
-        `select count(*) from filters where date = '2032-02-03' and tag_id is not null`,
-      );
-
-      expect(day).toStrictEqual([
-        { measurement: 150, slug: "duration" },
-        { measurement: 1, slug: "events" },
-      ]);
-      expect(Number(tagRollups?.count)).toBeGreaterThan(0);
-    });
-
-    it("keeps the committed events and their tags when the metrics refresh fails", async () => {
+    it("keeps the committed events and their tags when the tag trees refresh fails", async () => {
       expect.hasAssertions();
 
       vi.spyOn(

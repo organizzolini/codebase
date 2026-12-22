@@ -1,7 +1,6 @@
 import moment from "moment-timezone";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { createGraphRepository } from "@codebase/persistence";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import {
@@ -11,7 +10,6 @@ import {
 import { DatabaseModule } from "./database.module";
 import { DatabaseService } from "./database.service";
 import { CalendarEvent } from "./modules/calendar-events/calendar-events.entities";
-import { Dimension } from "./modules/facets/facets.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { Repository } from "typeorm";
@@ -80,16 +78,10 @@ describe(DatabaseService, () => {
     );
 
     expect(relations.map(({ name }) => name)).toStrictEqual([
-      "calendar_event_facts",
       "calendar_event_tags",
       "calendar_events",
       "constellation_edges",
       "constellations",
-      "dimension_edges",
-      "dimensions",
-      "filters",
-      "group_dimensions",
-      "groups",
       "measures",
       "metric_expressions",
       "metric_expressions_closure",
@@ -123,23 +115,6 @@ describe(DatabaseService, () => {
       "constellation_edges_constellation_id_not_null",
       "constellation_edges_source_node_not_null",
       "constellation_edges_target_node_not_null",
-    ]);
-  });
-
-  it("walks the dimensions as a graph repository: the coarser is the parent, the finer the child", async () => {
-    expect.hasAssertions();
-
-    const dimensions = createGraphRepository(database.dataSource, Dimension);
-    const month = await dimensions.findOneByOrFail({ slug: "month" });
-    const parents = await dimensions.getParents(month);
-    const children = await dimensions.getChildren(month);
-    const above = await dimensions.findAncestors(month);
-
-    expect(parents.map(({ slug }) => slug)).toStrictEqual(["year"]);
-    expect(children.map(({ slug }) => slug)).toStrictEqual(["day"]);
-    expect(above.map(({ slug }) => slug).toSorted()).toStrictEqual([
-      "month",
-      "year",
     ]);
   });
 
@@ -240,9 +215,6 @@ describe(DatabaseService, () => {
     };
     const expected = [
       "calendar_events_natural_key",
-      "dimensions_natural_key",
-      "filters_natural_key",
-      "groups_natural_key",
       "measures_natural_key",
       "metric_expressions_natural_key",
       "metrics_natural_key",
@@ -251,6 +223,7 @@ describe(DatabaseService, () => {
 
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
@@ -284,6 +257,7 @@ describe(DatabaseService, () => {
       );
     };
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
@@ -325,6 +299,7 @@ describe(DatabaseService, () => {
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
     await database.dataSource.query(
       `alter table tags disable trigger tags_root_guard`,
     );
@@ -347,62 +322,6 @@ describe(DatabaseService, () => {
       `alter table tags enable trigger tags_root_guard`,
     );
 
-    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(5);
-  });
-
-  it("renames a filter's period to date where the column was never renamed, keeping the rows and the natural key", async () => {
-    expect.hasAssertions();
-
-    const naturalKey = async (): Promise<string | undefined> => {
-      const [row] = await database.dataSource.query<{ definition: string }[]>(
-        `select indexdef as definition from pg_indexes where schemaname = 'caelundas' and indexname = 'filters_natural_key'`,
-      );
-      return row?.definition;
-    };
-    const expected = await naturalKey();
-
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.query(
-      `alter table filters rename column "date" to "period"`,
-    );
-    await database.dataSource.query(
-      `insert into filters (group_id, "period") select id, '2026-12-05' from groups where slug = 'day'`,
-    );
-
-    await database.dataSource.runMigrations();
-
-    const rows = await database.dataSource.query<{ day: string }[]>(
-      `select "date"::text as day from filters`,
-    );
-
-    expect(rows).toStrictEqual([{ day: "2026-12-05" }]);
-    await expect(naturalKey()).resolves.toBe(expected);
-
-    await database.dataSource.query(`delete from filters`);
-  });
-
-  it("leaves a filter's date alone where the column is already renamed", async () => {
-    expect.hasAssertions();
-
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.query(
-      `insert into filters (group_id, "date") select id, '2026-12-06' from groups where slug = 'day'`,
-    );
-
-    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(4);
-
-    const rows = await database.dataSource.query<{ day: string }[]>(
-      `select "date"::text as day from filters`,
-    );
-
-    expect(rows).toStrictEqual([{ day: "2026-12-06" }]);
-
-    await database.dataSource.query(`delete from filters`);
+    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(6);
   });
 });

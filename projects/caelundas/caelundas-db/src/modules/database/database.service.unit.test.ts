@@ -7,7 +7,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DatabaseService } from "./database.service";
 import { TagTree } from "./modules/facets/facets.entities";
-import { CalendarEventTagSet } from "./modules/facts/facts.entities";
 
 import type { EntityManager } from "typeorm";
 
@@ -46,14 +45,13 @@ describe(DatabaseService, () => {
     expect(service.isConnected()).toBe(false);
   });
 
-  it("refreshes the tag trees and the tag sets through the manager it is given", async () => {
+  it("refreshes the tag trees through the manager it is given", async () => {
     const manager = createMock<EntityManager>();
 
     await service.refreshViews(manager);
 
     expect(refreshMaterializedViews).toHaveBeenCalledExactlyOnceWith(manager, [
       TagTree,
-      CalendarEventTagSet,
     ]);
   });
 });

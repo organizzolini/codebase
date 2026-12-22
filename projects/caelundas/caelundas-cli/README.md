@@ -400,31 +400,16 @@ statement. The entities, the one migration, and the read model come from the
 `caelundas-db` library: apply the migration with
 `nx run caelundas-db:migration:run` or let the first run apply it when it starts
 (`migration:generate` creates the next one). Every run ends by refreshing the read model
-(`calendar_event_tag_sets`, then the `filters` and `calendar_event_facts` the
-API queries) with `CaelundasDatabaseService.refreshViews` and `FactsService.refresh`, in the
-same transaction that wrote the events, so a failed refresh stores nothing and
+(the `tag_trees` view the API queries) with `CaelundasDatabaseService.refreshViews`, in
+the same transaction that wrote the events, so a failed refresh stores nothing and
 there is no separate build step.
 
 Postgres takes concurrent writers, but two runs that insert the same missing
 tag at once make the second fail on the tag's unique name; run it again.
 
-## Metrics facts
+## Metric expressions
 
-An ingest refreshes the tag sets and rebuilds the facts the Charts and Totals
-layouts read (`calendar_event_facts`, one measure at one filter a row), inside
-the same transaction, so nothing else is needed after a run. To refresh them
-alone, after editing events or tags by hand:
-
-```bash
-nx run caelundas-cli:start:refresh-metrics
-```
-
-It refreshes without blocking readers, and logs the time it took (about 4.5
-seconds for 50,000 events). The facts, the filters they hang from and the SQL
-that reads them are in
-[`caelundas-db`'s `metrics-facts.md`](../caelundas-db/documentation/metrics-facts.md).
-
-The `metric-expressions` command, a child module of `refresh-metrics`, draws each
+The `metric-expressions` command draws each
 metric's expression tree from the database as a small Mermaid subgraph, grouped by unit, in the marker block of a
 Markdown file, with a table of the expressions in infix form. Run it through
 `nx run caelundas-db:metric-expressions` (add `:check` to compare without writing), which
@@ -490,7 +475,7 @@ src/
     ├── ephemeris/           # Swiss Ephemeris access: positions, horizons, phenomena, math/
     ├── ephemeris-download/  # Downloads the Swiss Ephemeris data files
     ├── skyfield/            # Stars and constellation figures for the web's skyfield
-    └── calendar-events/     # Upserting stored calendar events; child modules detect-events/, facts/, refresh-metrics/, tag-paths/, tags/
+    └── calendar-events/     # Upserting stored calendar events; child modules detect-events/, tag-paths/, tags/
 ```
 
 ## Start

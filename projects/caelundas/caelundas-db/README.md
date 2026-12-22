@@ -52,7 +52,7 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [src/modules/database/database.module.ts](src/modules/database/database.module.ts): NestJS database module
 - [src/modules/database/database.service.ts](src/modules/database/database.service.ts): Database service
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
-- [documentation/metrics-facts.md](documentation/metrics-facts.md): The metrics facts, filters and groups, and the SQL for each metric
+- [documentation/analytical-tables.md](documentation/analytical-tables.md): The local-time columns, the tag trees and the analytical copies
 - [infrastructure/benchmark/README.md](infrastructure/benchmark/README.md): The century-scale metrics benchmark on DuckLake, its timings and decisions
 
 ## 🔭 Caelundas Database
@@ -109,13 +109,6 @@ application's `ConfigModule` must be global, and spreads
 | `Measure`             | `measures`                                         | Seeded catalog: a thing measured about a group of events                                    |
 | `Metric`              | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                         |
 | `MetricExpression`    | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                         |
-| `CalendarEventFact`   | `calendar_event_facts`                             | One measure at one filter a row: `filter_id`, `measure_id`, `measurement`                   |
-| `Dimension`           | `dimensions`                                       | Seeded catalog: a way events are sliced (name, day, week, month, year, tag)                 |
-| `DimensionEdge`       | `dimension_edges`                                  | Seeded `@Graph` edges: a time dimension and the coarser one it rolls up into                |
-| `Group`               | `groups`                                           | Seeded catalog: a set of dimensions (day, tag, day and tag, ...)                            |
-| `GroupDimension`      | `group_dimensions`                                 | The dimensions of a group                                                                   |
-| `Filter`              | `filters`                                          | A group instantiated: a day, or a tag on a day, each pinning its values                     |
-| `CalendarEventTagSet` | `calendar_event_tag_sets`                          | Materialized view: an event's tags as two sorted arrays                                     |
 
 Entities are named by class: the shared naming strategy makes the tables
 plural and the columns snake case, so no entity names a table or a schema.
@@ -149,8 +142,7 @@ latitude, longitude)`, so a re-run updates the row it wrote and a second
   generated columns, `(start at time zone timezone)::date` and `extract(hour from ...)`, which
   Postgres 18 accepts because `timezone(text, timestamptz)` is immutable (only a `::text` cast is
   refused); the entity marks them `insert: false, update: false`, so nothing writes them. The
-  duration minutes, temporality and weekday are computed inline; the expressions are in
-  [documentation/metrics-facts.md](documentation/metrics-facts.md).
+  duration minutes, temporality and weekday are computed inline; [documentation/analytical-tables.md](documentation/analytical-tables.md) has the expressions.
 
 ## The read model
 
@@ -162,24 +154,12 @@ among its siblings for each: the API walks every path from the roots, takes the
 shortest as a tag's depth where one is needed, and lists the tag under each parent
 with one id.
 
-### The metrics facts
+### What the reads query
 
-Charts, Totals, the Table and the Timeline read two things. `calendar_event_facts`
-holds **one measure at one filter a row** (a `filter_id`, a `measure_id` and a
-`measurement` in the measure's unit) for the measures that merge across days, over every
-stored event. A
-`filters` row is a `groups` row (a set of `dimensions`) instantiated: it pins a
-`date`, a `tag_id` or an `event_name`, so a local day, or a tag on a day, the
-tag's filters all beneath the day's. The materialized
-view `calendar_event_tag_sets` holds each event's tags as `tag_ids` (given directly)
-and `ancestor_tag_ids`, so a tag filter matches `tag_ids || ancestor_tag_ids`.
-`CaelundasDatabaseService.refreshViews(manager)` refreshes the views concurrently, and
-`FactsService.refresh(manager)` of `caelundas-cli` then brings the filters and facts up to
-date, in the caller's transaction when it has one: a command line ingest ends with it, and
-`nx run caelundas-cli:start:refresh-metrics` does so from a shell. The design, the
-sizes, the inline local-time expressions, the measures, metrics and expression trees
-are in [documentation/metrics-facts.md](documentation/metrics-facts.md), and the
-rows of the catalog tables in [documentation/catalog-tables.md](documentation/catalog-tables.md).
+The API reads events, their tags and the `tag_trees` view, and the analytical copies
+hold the rest. The metrics facts, their filters, groups and dimensions, and the tag
+sets view were dropped in `1798000000000`, with the functions that fed them.
+[documentation/analytical-tables.md](documentation/analytical-tables.md) describes what remains.
 
 ## The analytical tables
 
@@ -224,7 +204,7 @@ quarter dimension and group, with the facts filtered by it, and links a year ove
 renaming the unique indexes and adding one over the id of `tags` and `metric_expressions`;
 `1796600000000` adds `tags.key`, each tag's slugs along its shortest path joined by `/` (`sign/zodiac/aries`), backfills it, and makes `tags_natural_key` unique on it, so a merge matches tags. `metric_expressions` stays keyed on its id.
 `1797300000000` renames `filters.period` to `date` where an earlier version of `1796200000000` left it.
-`1797900000000` creates the analytical tables and their ingest.
+`1797900000000` creates the analytical tables and their ingest. `1798000000000` drops the metrics facts, filters, groups, dimensions, the tag sets view and the functions that fed them; its `down` recreates them with their seeds.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts

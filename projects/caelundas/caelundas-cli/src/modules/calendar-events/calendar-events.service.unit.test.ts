@@ -11,7 +11,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { EphemerisConstantsService } from "../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 
 import { CalendarEventsService } from "./calendar-events.service";
-import { FactsService } from "./modules/facts/facts.service";
 import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
 import { TagsService } from "./modules/tags/tags.service";
 
@@ -27,7 +26,6 @@ describe(CalendarEventsService, () => {
       EphemerisConstantsService,
       { provide: TagsService, useValue: {} },
       TagPathsService,
-      { provide: FactsService, useValue: {} },
       { provide: CaelundasDatabaseService, useValue: {} },
       { provide: getRepositoryToken(CalendarEvent), useValue: {} },
     ],

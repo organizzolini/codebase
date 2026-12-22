@@ -375,6 +375,7 @@ describe(CalendarEvent, () => {
       };
 
       await migrator.undoLastMigration();
+      await migrator.undoLastMigration();
 
       await expect(installed()).resolves.toStrictEqual([0, 0]);
 

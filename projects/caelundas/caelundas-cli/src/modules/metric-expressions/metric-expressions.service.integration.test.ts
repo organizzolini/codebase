@@ -5,7 +5,7 @@ import { LoggerModule } from "@codebase/observability";
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startCaelundasDatabase,
-} from "../../../../../../../testing/support/database";
+} from "../../../testing/support/database";
 
 import { MetricExpressionsModule } from "./metric-expressions.module";
 import { MetricExpressionsService } from "./metric-expressions.service";

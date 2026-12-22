@@ -19,9 +19,7 @@
   `drop schema caelundas cascade; create schema caelundas`, start the API to
   re-apply the migrations, then restore `tags` before `tag_edges` as one `psql`
   script with `search_path` set, since the guard triggers use unqualified table
-  names and `pg_restore`'s empty path fails them. Refresh the materialized views,
-  then run `nx run caelundas-cli:start:refresh-metrics`, which takes tens of
-  minutes at 1.4M links.
+  names and `pg_restore`'s empty path fails them. Refresh the materialized views.
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 
@@ -39,8 +37,7 @@ content between the PostgreSQL entity relationship diagram markers.
 **Type**: NestJS library (`type:package`), published to no registry
 
 **Purpose**: The Postgres schema Caelundas shares: entities, the migrations, the metrics
-catalog tables, and the refresh of the materialized views. The facts are written by `caelundas-cli`'s `FactsService`.
-`caelundas-cli` writes through it and `caelundas-api` reads through it.
+catalog tables, and the refresh of the materialized views. `caelundas-cli` writes through it and `caelundas-api` reads through it.
 
 ## Architecture Overview
 
@@ -63,8 +60,7 @@ src/
     data-source.constants.ts             # Entities, migrations, databaseDataSource
     modules/                             # *.entities.ts per module, several tables or views each
       calendar-events/                   # Calendar events and their tags, coordinate transformers
-      facets/                            # Tags, dimensions, groups, filters: FacetEntity and CatalogEntity
-      facts/                             # The facts and the tag sets
+      facets/                            # Tags and the tag trees: FacetEntity and CatalogEntity
       measures/                          # Measures
       metrics/                           # Metrics and their expression trees
       skyfield/                          # The star and constellation catalog, bigint transformer
@@ -113,46 +109,20 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
   `generatedType: "STORED"`, `asExpression`, `insert: false` and `update: false`, so no insert, upsert or
   update ever writes them (the CLI's upsert names its columns). `start_local_day` is indexed. The weekday is
   `extract(dow from start_local_day)`; duration minutes and temporality are computed inline (see
-  [documentation/metrics-facts.md](documentation/metrics-facts.md)). TypeORM keeps each generated column's
+  [documentation/analytical-tables.md](documentation/analytical-tables.md)). TypeORM keeps each generated column's
   expression in `typeorm_metadata`, which the migration fills with `current_database()` so the rows match
   whatever database it runs in. There are no `tag_nodes` or `calendar_event_tag_nodes` tables: read a tag's
   depth, root, path and rank from `tags`, `tag_edges` and `tag_trees`; a tag with several parents has
   a path for each, and a depth means the shortest.
-- **`calendar_event_facts` is one measure at one filter a row,** `(filter_id, measure_id, measurement)`, in the
-  unit of the measure, a plain table `FactsService.refresh(manager)` of `caelundas-cli` brings up to date, after `refreshViews` (upsert the new or changed,
-  delete the gone; a refresh that changes nothing writes nothing). Only the measures that merge across days are
-  stored (`events`, `perfective-events`, `progressive-events`, `duration`, `first-start`,
-  `last-start`; a zero has no row), over every stored event, and never the six that do not
-  (`unique-names`, `unique-tags`, `covered-duration`, the longest, shortest and median progressive duration),
-  which the API reads from the events. A perfective event lasts no minutes and every other event is
-  progressive, so the old `progressive-duration` equalled `duration` and was merged into it. `dimensions` are
-  the ways events are sliced (`name`, `day`, `week`, `month`, `year`, `tag`); the time ones are a
-  graph in `dimension_edges` (a `@Graph` edge: day to week and month, month to year), and
-  `tag` is flat, its values the rows of `tags`. `groups` are sets of dimensions (`group_dimensions`), one
-  dimension each for now, and stay a table for the dimensions that will not mirror a group. `filters`
-  instantiate a group by pinning a `date`, a `tag_id` or an `event_name` (never a copied name): a day
-  filter has no parent, and a tag filter sits beneath its day's filter and carries the day's `date` so a
-  range of days is an index range; tag filters are not nested, since a tag may have several parents.
-- **`calendar_event_tag_sets` is the materialized view the event path reads,** an event's `tag_ids` and
-  `ancestor_tag_ids` as sorted GIN-indexed arrays, refreshed concurrently first. Filtering by a tag matches
-  `tag_ids || ancestor_tag_ids`. Everything else an event row needs comes from `calendar_events`. The groups,
-  filters, columns, sizes and the catalog are in [documentation/metrics-facts.md](documentation/metrics-facts.md)
-  and [documentation/catalog-tables.md](documentation/catalog-tables.md); keep them current when they change.
-  A view's `@Index` is created by the migration like a table's.
-- **Two plpgsql functions give the planner honest row counts.** `expand_keys(text[])` (`ROWS 2`) expands the
-  keys of a level into one row, or one null row for none, and `expand_tags(uuid[])` (`ROWS 6`) expands an
-  array of tags. The API's metrics statements call them in place of `unnest` over a computed array, whose
-  estimate of ten rows each multiplied level by level into millions and sent the planner to disk sorts, merge
-  joins and JIT. They are plpgsql so Postgres does not inline them and lose the estimate; they live in the
-  migration beside the view.
+- **The metrics facts are gone.** `calendar_event_facts`, `filters`, `groups`, `group_dimensions`, `dimensions`, `dimension_edges` and the `calendar_event_tag_sets` view were dropped in `1798000000000`, with `expand_keys`, `expand_tags` and `window_events`. The API reads events and the `tag_trees` view, and the analytical copies in `caelundas_analytical` hold the rest. [documentation/analytical-tables.md](documentation/analytical-tables.md) describes what remains.
 - **`measures`, `metrics` and `metric_expressions` are seeded reference data.** `measures` and
   `metrics` are catalogs (`slug`, `name`, `icon`, `note`, `unit`), a metric's `expression_id`
   roots its closure-table expression tree (no owner column, a `metric` node reads another metric
   through `metric_id`), and a measure stored in the facts carries its `aggregate` (`sum`, `min` or `max`),
   `expression` and `predicate`, SQL over `calendar_events` as `e` that the CLI's refresh and the API's
   reads build their statements from. They are seeded by the migration, never written from user input.
-- **Natural keys are named `<table>_natural_key`** (the sync merges on them). `tags` key on `key`, a tag's slugs joined by `/` along its shortest path (ties by text), such as `sign/zodiac/aries`: `slug` repeats across the tree, and a tag under several parents takes the same key whichever path declares it. `caelundas-cli` computes it for a new tag (`TagPathsService.tagKey`); a migration backfilled the rest. The migration's SQL and `tagKey` choose the same path, so a backfilled and a fresh database agree. `metric_expressions` stays keyed on `id`: a node has no content column, and its parent is an id that differs per database, so a merge duplicates its trees. `filters_natural_key` is `NULLS NOT DISTINCT`, which TypeORM cannot declare.
-- **Nine migrations.** `1795725171000` creates the whole schema, the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. `1796200000000` gives dimensions, groups, measures and metrics the `rank` every facet has, adds the source index the `@Graph` edge of `dimension_edges` declares, and points each dimension edge from the coarser dimension to the finer, so a parent is the one a dimension rolls up from, as in `tag_edges`. It also renames `filters.period` to `date`, but that was added after it had run in production; the `stars`, `constellations` and `constellation_edges` tables stay as they are. `1796300000000` removes the quarter: its dimension, its group, the facts filtered by it, and the edges through it, so a year sits directly over its months. `1796400000000` renames the unique indexes to `<table>_natural_key` and adds the two id keys. `1796600000000` adds `tags.key`, backfilled from the edges, and rebuilds `tags_natural_key` over it; it fails, naming the count, if a tag is unreachable or two share a key, and deletes nothing. `1797300000000` does that rename where it never ran. `1797400000000` moves the synodic and sign tags and rewrites `/` in keys to `_`, and `1797800000000` sets more tags filterable. `1797900000000` adds the `caelundas_analytical` DuckLake copies and their ingest, all by hand. Never edit a migration that has run: TypeORM records it by name, so a database that ran it never sees the edit; add the next one with `nx run caelundas-db:migration:generate`, then apply the hand edits the README lists.
+- **Natural keys are named `<table>_natural_key`** (the sync merges on them). `tags` key on `key`, a tag's slugs joined by `/` along its shortest path (ties by text), such as `sign/zodiac/aries`: `slug` repeats across the tree, and a tag under several parents takes the same key whichever path declares it. `caelundas-cli` computes it for a new tag (`TagPathsService.tagKey`); a migration backfilled the rest. The migration's SQL and `tagKey` choose the same path, so a backfilled and a fresh database agree. `metric_expressions` stays keyed on `id`: a node has no content column, and its parent is an id that differs per database, so a merge duplicates its trees.
+- **Ten migrations.** `1795725171000` creates the whole schema, the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. `1796200000000` gives dimensions, groups, measures and metrics the `rank` every facet has, adds the source index the `@Graph` edge of `dimension_edges` declares, and points each dimension edge from the coarser dimension to the finer, so a parent is the one a dimension rolls up from, as in `tag_edges`. It also renames `filters.period` to `date`, but that was added after it had run in production; the `stars`, `constellations` and `constellation_edges` tables stay as they are. `1796300000000` removes the quarter: its dimension, its group, the facts filtered by it, and the edges through it, so a year sits directly over its months. `1796400000000` renames the unique indexes to `<table>_natural_key` and adds the two id keys. `1796600000000` adds `tags.key`, backfilled from the edges, and rebuilds `tags_natural_key` over it; it fails, naming the count, if a tag is unreachable or two share a key, and deletes nothing. `1797300000000` does that rename where it never ran. `1797400000000` moves the synodic and sign tags and rewrites `/` in keys to `_`, and `1797800000000` sets more tags filterable. `1797900000000` adds the `caelundas_analytical` DuckLake copies and their ingest, all by hand. `1798000000000` drops the metrics facts, filters, groups, dimensions, tag sets and their functions, and its down recreates them, seeds included. Never edit a migration that has run: TypeORM records it by name, so a database that ran it never sees the edit; add the next one with `nx run caelundas-db:migration:generate`, then apply the hand edits the README lists.
 
 - **`documentation/diagrams/metric-expressions.md` is generated** between its markers by
   `nx run caelundas-db:metric-expressions` (the `caelundas-cli` `metric-expressions` command, kept
@@ -190,8 +160,7 @@ recreate the tables and `--dry-run` to preview. Run the dry run first, as
 nothing asks for confirmation. See the
 [persistence README](../../common/persistence/README.md#syncing-with-the-cluster).
 
-A sync does not refresh the materialized views `tag_trees` and
-`calendar_event_tag_sets`, and `--mode replace` cannot drop the tables they read
+A sync does not refresh the materialized view `tag_trees`, and `--mode replace` cannot drop the tables they read
 (`tags`, `calendar_events`, `calendar_event_tags`), so merge those. After a
 sync, run `refresh materialized view concurrently tag_trees` and the same for
-`calendar_event_tag_sets` in the target, which `refreshViews` does.
+`refreshViews` does.
