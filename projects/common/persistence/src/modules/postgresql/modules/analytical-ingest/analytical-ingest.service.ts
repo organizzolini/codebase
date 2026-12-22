@@ -7,7 +7,7 @@ import {
 
 import type { QueryRunner } from "typeorm";
 
-/** The analytical ingest, for Nest callers. Migrations, without DI, call the functions. */
+/** The analytical ingest, for Nest callers. A migration freezes its own SQL. */
 @Injectable()
 export class AnalyticalIngestService {
   // 🏗 Dependency Injection

@@ -81,6 +81,9 @@ export function postgresInitializationSql(
         `CREATE DATABASE ${requireIdentifier(cronDatabase, "cronDatabase")};`,
         String.raw`\connect ${cronDatabase}`,
         "CREATE EXTENSION pg_cron;",
+        // What a migration needs to schedule its own jobs, and no one else's.
+        `GRANT USAGE ON SCHEMA cron TO ${connection.username};`,
+        `GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO ${connection.username};`,
       ]
     : [];
   return [

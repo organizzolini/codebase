@@ -15,8 +15,8 @@ import type { QueryRunner } from "typeorm";
 // 🌎 Public Functions
 
 /**
- * Call from a migration's `up`, before the first `USING ducklake` table.
- * Installs the ingest of `tables` into `<schema>_analytical`, and its job.
+ * Installs the ingest of `tables` and its job, before any `USING ducklake`
+ * table. For non-migrations: a migration freezes this SQL.
  */
 export async function installAnalyticalIngest(
   queryRunner: QueryRunner,
@@ -111,8 +111,8 @@ export async function queryAnalytical<
 }
 
 /**
- * Call from the migration's `down`. Removes the job, triggers, procedure, and
- * change marks, leaving the analytical schema and its tables.
+ * Removes the triggers, procedure, change marks, and job, keeping the schema
+ * and its tables. For non-migrations.
  */
 export async function uninstallAnalyticalIngest(
   queryRunner: QueryRunner,
@@ -121,11 +121,6 @@ export async function uninstallAnalyticalIngest(
   requireIdentifiers([schema]);
   const analytical = `${schema}_analytical`;
 
-  await queryCronDatabase(
-    queryRunner,
-    "SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = $1",
-    (database) => [`ingest_analytical_data/${database}/${schema}`],
-  );
   // CASCADE drops the triggers that call it.
   await queryRunner.query(
     `DROP FUNCTION IF EXISTS ${analytical}.mark_analytical_change() CASCADE`,
@@ -134,6 +129,12 @@ export async function uninstallAnalyticalIngest(
     `DROP PROCEDURE IF EXISTS ${analytical}.ingest_analytical_data(text, text[], boolean, boolean)`,
   );
   await queryRunner.query(`DROP TABLE IF EXISTS ${analytical}.ingest_changes`);
+  // Last, since the cron database commits it at once, whatever happens here.
+  await queryCronDatabase(
+    queryRunner,
+    "SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = $1",
+    (database) => [`ingest_analytical_data/${database}/${schema}`],
+  );
 }
 
 // 🔏 Private Functions

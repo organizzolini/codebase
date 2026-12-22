@@ -153,21 +153,20 @@ The timings print as `first DuckDB query per fresh connection (ms)`.
 
 ### Analytical ingest
 
-A migration keeps DuckLake copies of its tables in `<schema>_analytical`. Call
-the helper before the first `USING ducklake` table, then create each table under
-the same name as its source:
+A migration keeps DuckLake copies of its tables in `<schema>_analytical`. It
+cannot import `@codebase/persistence`, so it freezes a copy of the SQL below:
+[caelundas-db's migration `1797900000000`](../../caelundas/caelundas-db/migrations/1797900000000-migration.ts)
+is the example. In `up`, set the DuckLake path before the first `USING ducklake`
+table, create each table under the same name as its source, and schedule the job
+last. In `down`, unschedule it last.
+
+The helpers install the same ingest for tests and other callers that are not
+migrations:
 
 ```ts
-public async up(queryRunner: QueryRunner): Promise<void> {
-  // … the transactional tables
-  await installAnalyticalIngest(queryRunner, schema, ["event", "event_tag"]);
-  // … CREATE TABLE <schema>_analytical.event (…) USING ducklake, and the rest
-}
-
-public async down(queryRunner: QueryRunner): Promise<void> {
-  // … drop the analytical tables
-  await uninstallAnalyticalIngest(queryRunner, schema);
-}
+await installAnalyticalIngest(queryRunner, schema, ["event", "event_tag"]);
+// … CREATE TABLE <schema>_analytical.event (…) USING ducklake, and the rest
+await uninstallAnalyticalIngest(queryRunner, schema); // keeps the tables
 ```
 
 It installs:
