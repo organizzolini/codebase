@@ -467,7 +467,8 @@ gh workflow run caelundas-cli.yml -f ingestion="skyfield into caelundas_producti
 ```
 
 It stores the stars to magnitude 6.5 at declination -45 degrees or north,
-keyed by Hipparcos number, plus any fainter star a figure joins; the 88 IAU
+keyed by Hipparcos number, plus any fainter star a figure joins, each with its
+proper `name` where HYG's `proper` column gives one; the 88 IAU
 constellations, the twelve of the zodiac flagged (`is_zodiac`); and each figure's segments
 between two stored stars. d3-celestial draws its figures by position, so each
 vertex is matched to the catalog star within 0.05 degrees of it, and a segment

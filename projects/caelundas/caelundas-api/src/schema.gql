@@ -536,6 +536,9 @@ type SkyfieldConstellationStar {
   """Apparent visual magnitude."""
   magnitude: Float!
 
+  """Proper name, such as Alcyone; null for a star without one."""
+  name: String
+
   """Right ascension in hours."""
   rightAscensionHours: Float!
 }

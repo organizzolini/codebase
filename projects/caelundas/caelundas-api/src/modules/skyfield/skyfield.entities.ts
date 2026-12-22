@@ -59,6 +59,12 @@ export class SkyfieldConstellationStarEntity {
   @Field(() => Float, { description: "Apparent visual magnitude." })
   magnitude!: number;
 
+  @Field(() => String, {
+    description: "Proper name, such as Alcyone; null for a star without one.",
+    nullable: true,
+  })
+  name!: null | string;
+
   @Field(() => Float, { description: "Right ascension in hours." })
   rightAscensionHours!: number;
 }

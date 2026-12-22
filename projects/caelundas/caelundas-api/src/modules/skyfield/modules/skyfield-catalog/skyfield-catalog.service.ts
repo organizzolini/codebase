@@ -221,6 +221,7 @@ export class SkyfieldCatalogService implements OnModuleInit {
                 declinationDegrees: endpoint.declinationDegrees,
                 hipparcosNumber: endpoint.hipparcosNumber,
                 magnitude: endpoint.magnitude,
+                name: endpoint.name,
                 rightAscensionHours: endpoint.rightAscensionHours,
               });
             }
@@ -282,6 +283,7 @@ export class SkyfieldCatalogService implements OnModuleInit {
           star.magnitude,
           star.colorIndex,
           star.hipparcosNumber,
+          star.name,
         ])
         .toSorted((a, b) => a[2] - b[2]),
     };

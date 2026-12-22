@@ -44,6 +44,7 @@ const DUBHE: GraphQLData<Star> = {
   declinationDegrees: 61.7,
   hipparcosNumber: 54_061,
   magnitude: 1.8,
+  name: "Dubhe",
   rightAscensionHours: 11.06,
 };
 
@@ -52,6 +53,7 @@ const ALIOTH: GraphQLData<Star> = {
   declinationDegrees: 56.4,
   hipparcosNumber: 62_956,
   magnitude: 1.77,
+  name: "Alioth",
   rightAscensionHours: 12.9,
 };
 
@@ -61,6 +63,7 @@ const STARS: GraphQLData<Star>[] = [
     declinationDegrees: 19.2,
     hipparcosNumber: 69_673,
     magnitude: -0.05,
+    name: "Arcturus",
     rightAscensionHours: 14.26,
   },
   {
@@ -68,6 +71,7 @@ const STARS: GraphQLData<Star>[] = [
     declinationDegrees: -16.7,
     hipparcosNumber: 32_349,
     magnitude: -1.46,
+    name: null,
     rightAscensionHours: 6.75,
   },
   DUBHE,
@@ -208,11 +212,21 @@ describe(SkyfieldCatalogService, () => {
     expect.hasAssertions();
 
     expect(service.catalog.stars).toStrictEqual([
-      [6.75, -16.7, -1.46, 0, 32_349],
-      [14.26, 19.2, -0.05, 1.2, 69_673],
-      [12.9, 56.4, 1.77, 0.3, 62_956],
-      [11.06, 61.7, 1.8, 0.6, 54_061],
+      [6.75, -16.7, -1.46, 0, 32_349, null],
+      [14.26, 19.2, -0.05, 1.2, 69_673, "Arcturus"],
+      [12.9, 56.4, 1.77, 0.3, 62_956, "Alioth"],
+      [11.06, 61.7, 1.8, 0.6, 54_061, "Dubhe"],
     ]);
+  });
+
+  it("names the stars of each constellation figure", () => {
+    expect.hasAssertions();
+
+    expect(
+      service.catalog.constellations
+        .find(({ designation }) => designation === "UMa")
+        ?.stars.map(({ name }) => name),
+    ).toStrictEqual(["Alioth", "Dubhe"]);
   });
 
   it("loads the constellation figures from the database as segments", () => {

@@ -211,6 +211,7 @@ export interface SkyfieldConstellationStar {
   declinationDegrees: number;
   hipparcosNumber: number;
   magnitude: number;
+  name: null | string;
   rightAscensionHours: number;
 }
 
@@ -365,13 +366,14 @@ export type SkyPoint = readonly [
 /** A sky direction as a vector from Earth's center. */
 export type SkyVector = readonly [x: number, y: number, z: number];
 
-/** One star: right ascension, declination, magnitude, color, optional Hipparcos number. */
+/** One star: right ascension, declination, magnitude, color, optional Hipparcos number and name. */
 export type StarRow = readonly [
   rightAscensionHours: number,
   declinationDegrees: number,
   magnitude: number,
   colorIndex: number,
   hipparcosNumber?: number,
+  name?: null | string,
 ];
 
 /** The SVG frame: view box, fit, ground and overlay. */

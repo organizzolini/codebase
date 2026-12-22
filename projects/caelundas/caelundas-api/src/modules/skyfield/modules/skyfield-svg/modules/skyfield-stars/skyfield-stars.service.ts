@@ -104,6 +104,7 @@ export class SkyfieldStarsService {
       magnitude,
       colorIndex,
       hipparcosNumber,
+      name,
     ] = star;
     const { radius, x, y } = this.skyfieldProjectionService.project(geometry, [
       rightAscensionHours,
@@ -117,7 +118,7 @@ export class SkyfieldStarsService {
     const center = `cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"`;
     const size = this.starRadius(magnitude, options);
     const data = options.fullDome
-      ? ` data-star="${String(hipparcosNumber ?? 0)}|${magnitude.toFixed(2)}|${rightAscensionHours.toFixed(3)}|${declinationDegrees.toFixed(2)}|${colorIndex.toFixed(2)}"`
+      ? ` data-star="${String(hipparcosNumber ?? 0)}|${magnitude.toFixed(2)}|${rightAscensionHours.toFixed(3)}|${declinationDegrees.toFixed(2)}|${colorIndex.toFixed(2)}${name ? `|${name}` : ""}"`
       : "";
 
     return {
