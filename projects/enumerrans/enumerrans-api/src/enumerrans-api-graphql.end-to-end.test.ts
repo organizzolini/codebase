@@ -95,10 +95,20 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
             fields: z.array(z.object({ slug: z.string() })),
             groups: z.array(z.object({ note: z.string(), slug: z.string() })),
             metrics: z.array(z.object({ slug: z.string() })),
-            views: z.array(z.object({ slug: z.string() })),
+            views: z.array(
+              z.object({
+                selecting: z
+                  .object({
+                    fields: z.array(z.string()),
+                    tags: z.array(z.string()),
+                  })
+                  .nullable(),
+                slug: z.string(),
+              }),
+            ),
           }),
         }),
-        `{ catalog { groups { slug note } fields { slug } metrics { slug } views { slug } } }`,
+        `{ catalog { groups { slug note } fields { slug } metrics { slug } views { slug selecting { fields tags } } } }`,
       );
 
       expect(catalog.groups.map(({ slug }) => slug).toSorted()).toStrictEqual(
@@ -107,6 +117,11 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(catalog.views.map(({ slug }) => slug)).toStrictEqual([
         "perfect-family",
         "aliquot-fates",
+      ]);
+      // No preset view selects anything of its own.
+      expect(catalog.views.map(({ selecting }) => selecting)).toStrictEqual([
+        null,
+        null,
       ]);
       expect(catalog.fields.length).toBeGreaterThan(0);
       expect(catalog.metrics.map(({ slug }) => slug)).toContain(

@@ -28,6 +28,12 @@ export class ViewsService {
       grouping: [...query.grouping.levels],
       name,
       note,
+      selecting: query.selecting
+        ? {
+            fields: [...query.selecting.fields],
+            tags: [...query.selecting.tags],
+          }
+        : null,
       slug,
     }));
   }

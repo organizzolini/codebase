@@ -285,8 +285,19 @@ type View {
   name: String!
   note: String!
 
+  """What it selects, when it selects anything of its own."""
+  selecting: ViewSelecting
+
   """The view's slug."""
   slug: String!
+}
+
+type ViewSelecting {
+  """The field slugs it selects."""
+  fields: [String!]!
+
+  """The tag slugs it selects."""
+  tags: [String!]!
 }
 
 input ViewingInput {

@@ -1,10 +1,30 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { FIELDS, GROUPS, TAGS } from "@codebase/enumerrans-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { VIEWS } from "./views.constants";
 import { ViewsService } from "./views.service";
+
+// No real view sets a selection, so the list gains one that does.
+vi.mock(import("./views.constants"), async (importOriginal) => {
+  const { VIEWS: views } = await importOriginal();
+
+  return {
+    VIEWS: [
+      ...views,
+      {
+        name: "Selecting view",
+        note: "",
+        query: {
+          grouping: { levels: ["perfection-family"] },
+          selecting: { fields: ["divisor-count"], tags: [] },
+        },
+        slug: "selecting-view",
+      },
+    ],
+  };
+});
 
 const GROUP_SLUGS = new Set<string>(GROUPS.map(({ slug }) => slug));
 const FIELD_SLUGS = new Set<string>(FIELDS.map(({ slug }) => slug));
@@ -29,6 +49,18 @@ describe(ViewsService, () => {
         grouping: ["aliquot-fate", "aliquot-length-value"],
         slug: "aliquot-fates",
       }),
+      expect.objectContaining({ slug: "selecting-view" }),
+    ]);
+  });
+
+  it("tells what a view selects, and null for one that selects nothing", async () => {
+    const { instance } = await buildTestingModule(ViewsService);
+    const views = instance.list();
+
+    expect(views.map(({ selecting }) => selecting)).toStrictEqual([
+      null,
+      null,
+      { fields: ["divisor-count"], tags: [] },
     ]);
   });
 
