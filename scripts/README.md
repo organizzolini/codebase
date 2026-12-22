@@ -11,7 +11,8 @@ This directory contains shell scripts for:
 - **Nx** - The two helpers the Nx targets call, `await-health.sh` and `stop-port.sh`, and the two that keep local runs within memory, `run-queued.sh` and `limit-memory.sh` (in `nx/`)
 
 > **The shell floor.** Only the Husky hooks and the CI steps that run before
-> `pnpm install` stay shell. A script that is not on that floor belongs in a NestJS command.
+> `pnpm install` stay shell, with the session hooks and the wrappers around a
+> local Nx run. A script that is not on that floor belongs in a NestJS command.
 
 ## Quick Start
 

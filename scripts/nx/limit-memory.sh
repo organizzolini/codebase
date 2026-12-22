@@ -13,7 +13,7 @@
 HEAP_MEGABYTES=4096
 WORKERS=2
 
-# A smaller limit already set stays; other Node options are kept.
+# A smaller limit already set with `=` stays; other Node options are kept.
 node_options=""
 for option in ${NODE_OPTIONS:-}; do
 	if [[ "${option}" =~ ^--max[-_]old[-_]space[-_]size=([0-9]+)$ ]]; then
@@ -27,7 +27,7 @@ done
 
 # 📋 Output
 
-# TypeScript 7 is a Go program, so GOMEMLIMIT is its heap limit.
+# TypeScript 7 is a Go program; GOMEMLIMIT is its soft limit, not a hard cap.
 print_limits() {
 	printf 'export NODE_OPTIONS=%q\n' "${node_options}--max-old-space-size=${HEAP_MEGABYTES}"
 	printf 'export GOMEMLIMIT=%q\n' "${GOMEMLIMIT:-${HEAP_MEGABYTES}MiB}"

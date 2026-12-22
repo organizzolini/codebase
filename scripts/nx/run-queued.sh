@@ -4,7 +4,7 @@
 #
 # Usage: run-queued.sh <command> [arguments...]
 #
-#   UNLIMITED_MEMORY=true  Lifts the caps for one run; it still queues.
+#   UNLIMITED_MEMORY=true  Lifts the worker caps and allows 8 GB heaps; it still queues.
 #
 # Without `sem` (GNU parallel), or in CI, the command runs at once.
 
@@ -28,7 +28,8 @@ fi
 
 # 🚦 Queue
 
-# One run holds at most two tasks of two workers with a 4 GB heap each.
+# One run holds at most two tasks of two workers with a 4 GB heap each. Linux
+# reports about 1 GB less than a machine has, so one is added back.
 GIGABYTES_PER_RUN=16
 
 if [[ -r /proc/meminfo ]]; then
@@ -37,7 +38,7 @@ else
 	memory_gigabytes="$(($(sysctl -n hw.memsize) / 1073741824))"
 fi
 
-slots=$((memory_gigabytes / GIGABYTES_PER_RUN))
+slots=$(((memory_gigabytes + 1) / GIGABYTES_PER_RUN))
 [[ "${slots}" -lt 1 ]] && slots=1
 
 command -v sem &>/dev/null || exec "$@"
