@@ -173,6 +173,16 @@ data (`use-display-strip.constants.ts`): checkbox, button group, slider or color
 picker, drawn by the query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
 
+**Focus.** `skyfield.focus` in the link (`body:mars`, `star:32349`,
+`aspect:trine:mars:venus`) is the only record of what the view is centered on;
+`use-skyfield-target` parses, names, writes and clears it. A click on the sky or
+a pick in the Focus strip sets it, and the camera then follows it each frame
+without writing the link. The strip names the target alone (`Skyfield` when
+there is none), marks one the filter hides, lists the aspects and eclipses held
+now, and clears it with × or Escape (an open menu or dialog, or a text field,
+takes Escape first). While focused the Altitude, Longitude and Zoom strips read
+the camera on screen and step from it: a pan releases the focus, a zoom keeps it.
+
 The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
 renders through that same function.

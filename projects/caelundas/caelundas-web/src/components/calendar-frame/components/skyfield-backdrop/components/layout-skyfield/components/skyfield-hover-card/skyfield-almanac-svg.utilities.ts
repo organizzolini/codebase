@@ -16,11 +16,11 @@ import {
 } from "./skyfield-body-shapes.utilities";
 
 import type { CalendarSymbols } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
-import type { SkyfieldBodyPoint } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.types";
 import type {
   SkyfieldAlmanacAspect,
   SkyfieldAlmanacSnapshot,
   SkyfieldBodyDetail,
+  SkyfieldBodyPoint,
 } from "../../../../hooks/use-skyfield/skyfield.types";
 
 // 🌎 Public Functions
