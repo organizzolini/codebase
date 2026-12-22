@@ -8,7 +8,10 @@ import {
 } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { EphemerisConstantsService } from "../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import {
+  buildTagPathsService,
+  TAG_PATHS_PROVIDERS,
+} from "../../../testing/support/tag-paths";
 
 import { CalendarEventsService } from "./calendar-events.service";
 import { FactsService } from "./modules/facts/facts.service";
@@ -17,14 +20,14 @@ import { TagsService } from "./modules/tags/tags.service";
 
 import type { TagPath } from "./modules/tags/tags.types";
 
-const tagPaths = new TagPathsService(new EphemerisConstantsService());
+const tagPaths = buildTagPathsService();
 
 describe(CalendarEventsService, () => {
   let service: CalendarEventsService;
 
   const testingModuleOptions = {
     providers: [
-      EphemerisConstantsService,
+      ...TAG_PATHS_PROVIDERS,
       { provide: TagsService, useValue: {} },
       TagPathsService,
       { provide: FactsService, useValue: {} },
