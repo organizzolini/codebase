@@ -8,8 +8,8 @@ export const TAG_ROOT_PREFIX = "tag:";
 /** Compares text counting digits as numbers: "Harmonic 2" precedes "Harmonic 10". */
 export const NATURAL_COLLATOR = new Intl.Collator("en-US", { numeric: true });
 
-/** Separates the names of a tag's path. */
-export const PATH_SEPARATOR = " / ";
+/** Joins a tag path's slugs. */
+export const PATH_SEPARATOR = "_";
 
 /** Width a rank is zero-padded to in a rank path. */
 export const RANK_WIDTH = 5;
@@ -22,4 +22,4 @@ export const FACET_FLAGS = {
 } as const;
 
 /** Path of the tag whose events last. */
-export const PROGRESSIVE_TAG_PATH = "Temporality / Progressive";
+export const PROGRESSIVE_TAG_PATH = "temporality_progressive";

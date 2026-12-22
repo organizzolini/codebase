@@ -41,10 +41,10 @@ describe(NaturalOrderService, () => {
 
     it("keeps a parent before the names beneath it, and them together", () => {
       expect(
-        [path("A", "Harmonic 10"), path("A"), path("A", "Harmonic 2")]
+        [path("a", "harmonic-10"), path("a"), path("a", "harmonic-2")]
           .toSorted((left, right) => service.compareRankedPaths(left, right))
-          .map((levels) => levels.map(({ name }) => name).join(" / ")),
-      ).toStrictEqual(["A", "A / Harmonic 2", "A / Harmonic 10"]);
+          .map((levels) => levels.map(({ name }) => name).join("_")),
+      ).toStrictEqual(["a", "a_harmonic-2", "a_harmonic-10"]);
     });
 
     it("puts siblings in their rank before their names", () => {
@@ -90,10 +90,10 @@ describe(NaturalOrderService, () => {
     it("puts a path after its parent, before its next sibling, and equal paths even", () => {
       expect.hasAssertions();
 
-      expect(service.compareNaturalPaths("A / B", "A")).toBe(1);
-      expect(service.compareNaturalPaths("A", "A / B")).toBe(-1);
-      expect(service.compareNaturalPaths("A / B", "A / B")).toBe(0);
-      expect(service.compareNaturalPaths("A / 2", "A / 10")).toBeLessThan(0);
+      expect(service.compareNaturalPaths("a_b", "a")).toBe(1);
+      expect(service.compareNaturalPaths("a", "a_b")).toBe(-1);
+      expect(service.compareNaturalPaths("a_b", "a_b")).toBe(0);
+      expect(service.compareNaturalPaths("a_2", "a_10")).toBeLessThan(0);
     });
   });
 
@@ -102,10 +102,10 @@ describe(NaturalOrderService, () => {
       expect.hasAssertions();
 
       expect(
-        service.toRankedLevels("00001:Root / 00002:Mars / 00010:Retro"),
+        service.toRankedLevels("00001:root_00002:mars_00010:retro"),
       ).toStrictEqual([
-        { name: "Mars", rank: 2 },
-        { name: "Retro", rank: 10 },
+        { name: "mars", rank: 2 },
+        { name: "retro", rank: 10 },
       ]);
     });
   });

@@ -43,23 +43,24 @@ export class TagsService {
   // 🔏 Private Methods
 
   /**
-   * Each tag's parents, by id, with the path of one appearance of each.
+   * Each tag's parents, by id, with the names along one path of each.
    */
   private collectParents(
     rows: readonly FacetRow[],
-  ): Map<string, Map<string, string>> {
-    const parentPaths = new Map<string, Map<string, string>>();
+  ): Map<string, Map<string, readonly string[]>> {
+    const parentNames = new Map<string, Map<string, readonly string[]>>();
 
     for (const row of rows) {
-      if (row.parentId !== null && row.parentPath !== null) {
-        const parents = parentPaths.get(row.id) ?? new Map<string, string>();
+      if (row.parentId !== null) {
+        const parents =
+          parentNames.get(row.id) ?? new Map<string, readonly string[]>();
 
-        parents.set(row.parentId, parents.get(row.parentId) ?? row.parentPath);
-        parentPaths.set(row.id, parents);
+        parents.set(row.parentId, parents.get(row.parentId) ?? row.parentNames);
+        parentNames.set(row.id, parents);
       }
     }
 
-    return parentPaths;
+    return parentNames;
   }
 
   /**
@@ -74,10 +75,7 @@ export class TagsService {
     >();
 
     for (const path of primary.values()) {
-      const ancestors = path.path
-        .split(PATH_SEPARATOR)
-        .slice(0, -1)
-        .toReversed();
+      const ancestors = path.names.slice(0, -1).toReversed();
       const group = byName.get(path.name) ?? [];
 
       group.push({ ancestors, name: path.name, tagId: path.tagId });
@@ -176,15 +174,16 @@ export class TagsService {
       depth: parent === null ? 0 : parent.depth + 1,
       ids: parent === null ? [node.id] : [...parent.ids, node.id],
       name: node.name,
+      names: parent === null ? [node.name] : [...parent.names, node.name],
       parentId: parent?.tagId ?? null,
       path:
         parent === null
-          ? node.name
-          : `${parent.path}${PATH_SEPARATOR}${node.name}`,
+          ? node.slug
+          : `${parent.path}${PATH_SEPARATOR}${node.slug}`,
       rankPath:
         parent === null
-          ? `${rank}:${node.name}`
-          : `${parent.rankPath}${PATH_SEPARATOR}${rank}:${node.name}`,
+          ? `${rank}:${node.slug}`
+          : `${parent.rankPath}${PATH_SEPARATOR}${rank}:${node.slug}`,
       rootId: parent?.rootId ?? node.id,
       rootKey: parent?.rootKey ?? node.key,
       tagId: node.id,
@@ -347,17 +346,12 @@ export class TagsService {
           key: node.key,
           label: node.label,
           name: node.name,
+          namesBelowRoot: path.names.slice(1),
           note: node.note,
           parentId: path.parentId,
-          parentPath:
-            path.depth > 0
-              ? path.path.slice(
-                  0,
-                  path.path.length - node.name.length - PATH_SEPARATOR.length,
-                )
-              : null,
+          parentNames: path.names.slice(0, -1),
           pathBelowRoot: path.path.slice(
-            root.name.length + PATH_SEPARATOR.length,
+            root.slug.length + PATH_SEPARATOR.length,
           ),
           rank: node.rank,
           rootId: path.rootId,
@@ -381,7 +375,7 @@ export class TagsService {
   public toFacets(rows: readonly FacetRow[]): GraphQLData<EventFacetEntity>[] {
     const facets = new Map<string, GraphQLData<EventFacetEntity>>();
     const levelsByPath = new Map<string, RankedName[]>();
-    const parentPaths = this.collectParents(rows);
+    const parentNames = this.collectParents(rows);
     const roots = this.facetsService.rankRoots(
       rows.filter((row) => row.depth === 0),
     );
@@ -399,7 +393,7 @@ export class TagsService {
         facets
           .get(row.rootId)
           ?.values.push(
-            this.facetsService.toFacetValue(row, parentPaths.get(row.id)),
+            this.facetsService.toFacetValue(row, parentNames.get(row.id)),
           );
       }
     }

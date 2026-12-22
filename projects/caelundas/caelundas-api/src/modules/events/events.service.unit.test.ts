@@ -266,7 +266,8 @@ describe(EventsService, () => {
           depth: 1,
           id: MARS_KEY,
           name: "Mars",
-          path: "Planet / Mars",
+          names: ["Planet", "Mars"],
+          path: "planet_mars",
           slug: "mars",
         },
       ]);

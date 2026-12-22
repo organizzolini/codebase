@@ -52,14 +52,16 @@ const FACETS = [
         depth: 1,
         id: "aspect",
         name: "Aspect",
-        path: "Aspect",
+        names: ["Aspect"],
+        path: "aspect",
       }),
       facetValue({
         count: 1,
         depth: 1,
         id: "ingress",
         name: "Ingress",
-        path: "Ingress",
+        names: ["Ingress"],
+        path: "ingress",
       }),
     ],
   }),
@@ -79,7 +81,9 @@ function event(
     name: `Event ${id}`,
     note: "",
     start: at,
-    tags: [{ depth: 1, id: tag.id, name: tag.name, path: tag.name }],
+    tags: [
+      { depth: 1, id: tag.id, name: tag.name, names: [tag.name], path: tag.id },
+    ],
     timezone: "UTC",
   };
 }

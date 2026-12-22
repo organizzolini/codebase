@@ -36,6 +36,7 @@ endgroup
 enochange
 ensurepath
 esockettimedout
+extversion
 fairwindsops
 fkey
 fluentbit
@@ -109,10 +110,12 @@ readyz
 recordset
 regclass
 regconfig
+regtype
 reltuples
 resolv
 retag
 rhysd
+roaringbitmap
 runid
 ryuk
 schemaname

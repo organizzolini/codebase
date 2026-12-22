@@ -97,8 +97,8 @@ aspect is in orb, the weeks a planet is retrograde.
 
 A perfective event is an instant: a boundary that starts or ends something, or
 a point inside it. A progressive event is the span between a start boundary and
-an end boundary. It classifies as `Temporality / Progressive`, and an instant as
-`Temporality / Perfective`. A progressive event is filed under one unit tag directly beneath `Progressive`, the
+an end boundary. It classifies as `temporality_progressive`, and an instant as
+`temporality_perfective`. A progressive event is filed under one unit tag directly beneath `Progressive`, the
 largest unit its length reaches (see `DURATION_UNITS` in `tag-dimensions.constants.ts` in `calendar-events/modules/tag-paths/`):
 `Minutes` from 1 minute (a shorter span too), `Hours` from 60 minutes, `Days` from 24 hours,
 `Weeks` from 7 days, `Months` from 30 days, `Years` from 365 days,
@@ -131,13 +131,13 @@ largest unit its length reaches (see `DURATION_UNITS` in `tag-dimensions.constan
 #### Which instants are stored
 
 Every instant is stored. An instant a span of its family starts or ends on is
-tagged `Temporality / Perfective / Boundary`, as is every station: forming and
+tagged `temporality_perfective_boundary`, as is every station: forming and
 dissolving, the moon phases, rise and set, the ingresses, eclipse beginning and
 ending, the points of the year, the twilight boundaries and the stations. The
 spans show those periods, so the built-in views leave the tag out, and All Events
 keeps every instant. Exact aspects, eclipse maxima, sunrise and sunset, and the
 other instants no span replaces stay visible. A station is filed under
-`Planetary / Direction / Station` as `Retrograde` or `Prograde`, beside the
+`planetary_direction_station` as `Retrograde` or `Prograde`, beside the
 `Boundary` tag.
 
 The run writes as it goes: each local day's perfective events are stored as the
@@ -283,16 +283,15 @@ pairwise conjunct bodies with three or more members.
   A retrograde re-entry across a sign boundary does not fire a peak ingress.
 - **Sign transit** is a body's stay in one sign, from its sign ingress to the
   next one, named like `Moon in Taurus`. It carries the ingress, sign, and body
-  tags, and classifies as `Sign / Transit / Full` and `Temporality /
-Progressive`, so filtering by body, sign, or progressive finds it. A
+  tags, and classifies as `sign_transit_full` and `temporality_progressive`, so filtering by body, sign, or progressive finds it. A
   retrograde re-entry starts a new stay in the sign it left. Every body that has
   sign ingresses gets one, so a body is always in a sign.
 - **Decan transit** is a body's stay in one decan, named like `Mars in decan 2
 Aries`, and **peak transit** its stay in the first or second 15° of a sign,
   before or after the peak, named like `Sun in first half of Aries`. A decan
   transit runs between sign and decan ingresses, a peak transit between sign
-  and peak ingresses, and each classifies only under its decan, `Sign / Transit / Decan / Second Decan`, or its half,
-  `Sign / Transit / Half / First Half` or `Second Half`, never `Sign / Transit / Full`. Each slice is read from the ephemeris at
+  and peak ingresses, and each classifies only under its decan, `sign_transit_decan_second-decan`, or its half,
+  `sign_transit_half_first-half` or `Second Half`, never `sign_transit_full`. Each slice is read from the ephemeris at
   the change, not from the tags, since a retrograde body leaving a sign enters
   its last decan, and the second half, not the first.
 - **Window edges.** See Window edges above: the stay in progress at the window
@@ -353,15 +352,14 @@ An event's tags live in two more tables rather than a column:
 
 The upsert classifies each event's raw tags into paths of the tree, inserting
 any node that is missing, and replaces the event's links, so a re-run that
-drops a tag drops its link. A static map in `src/modules/calendar-events/modules/tag-paths/` turns each raw
+drops a tag drops its link. `TagMapService` in `src/modules/calendar-events/modules/tag-paths/modules/tag-map/` turns each raw
 tag into one or more paths, implied tags included, and a raw tag the map does
 not know falls back to a root of its own. The roots follow the modules of
 this project, about ten of them at most, since every filter, group and sort menu opens
 on them. A root groups what one module family detects with the attributes that
 travel with it, and a tag with several parents is carried as several paths on
 the event, not as a node with two parents, so an Aries event carries
-`Sign / Zodiac / Aries`, `Sign / Element / Fire`, `Sign / Modality /
-Cardinal` and `Sign / Polarity / Positive` side by side:
+`sign_zodiac_aries`, `sign_zodiac_element_fire`, `sign_zodiac_modality_cardinal` and `sign_zodiac_polarity_positive` side by side:
 
 | Root          | Its nodes                                                                                                                                                                                                                                                                                                                     |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -392,7 +390,7 @@ and a `rank`, its place among its siblings from `calendar-events/modules/tag-pat
 first created.
 
 An event links only to the deepest node of each branch it is classified
-under, and carries the nodes above through the tag trees view; a node declared under several parents (`TAG_EXTRA_PARENTS`, such as Venus under Planet / Polarity / Benefic as well as Planet / Inner / Personal, Aries under Fire, Cardinal and Positive as well as Sign, or a square under Hard and Harmonic 4) is one node with an edge from each, so an event carrying it is under every parent.
+under, and carries the nodes above through the tag trees view; a node declared under several parents (`TagParentsService.otherParents`, such as Venus under `body_planet_polarity_benefic` as well as `body_planet_inner_personal`, Aries under Fire, Cardinal and Positive as well as Sign, or a square under Hard and Harmonic 4) is one node with an edge from each, so an event carrying it is under every parent.
 
 Coordinates are `numeric(9, 6)`: the driver returns them as strings, such as
 `"39.949309"`, and a number is written fixed to six decimals, so the natural key
