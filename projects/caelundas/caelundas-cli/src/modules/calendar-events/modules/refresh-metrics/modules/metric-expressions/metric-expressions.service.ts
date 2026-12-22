@@ -38,9 +38,9 @@ export class MetricExpressionsService {
 
   constructor(
     @InjectRepository(Metric)
-    private readonly metrics: Repository<Metric>,
+    private readonly metricRepository: Repository<Metric>,
     @InjectRepository(MetricExpression)
-    private readonly expressions: Repository<MetricExpression>,
+    private readonly metricExpressionRepository: Repository<MetricExpression>,
   ) {}
 
   // 🔐 Private Fields
@@ -339,8 +339,10 @@ export class MetricExpressionsService {
   /** Reads every metric and its expression tree, ordered by slug. */
   async read(): Promise<MetricExpressionTree[]> {
     const [metrics, expressions] = await Promise.all([
-      this.metrics.find(),
-      this.expressions.find({ relations: { measure: true, metric: true } }),
+      this.metricRepository.find(),
+      this.metricExpressionRepository.find({
+        relations: { measure: true, metric: true },
+      }),
     ]);
 
     return this.buildMetricExpressionTrees(metrics, expressions);

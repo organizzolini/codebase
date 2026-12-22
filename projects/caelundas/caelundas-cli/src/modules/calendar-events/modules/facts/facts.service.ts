@@ -27,17 +27,17 @@ export class FactsService {
 
   constructor(
     @InjectRepository(CalendarEvent)
-    private readonly events: Repository<CalendarEvent>,
+    private readonly calendarEventRepository: Repository<CalendarEvent>,
     @InjectRepository(CalendarEventTag)
-    private readonly links: Repository<CalendarEventTag>,
+    private readonly calendarEventTagRepository: Repository<CalendarEventTag>,
     @InjectRepository(Filter)
-    private readonly filters: Repository<Filter>,
+    private readonly filterRepository: Repository<Filter>,
     @InjectRepository(Group)
-    private readonly groups: Repository<Group>,
+    private readonly groupRepository: Repository<Group>,
     @InjectRepository(Measure)
-    private readonly measures: Repository<Measure>,
+    private readonly measureRepository: Repository<Measure>,
     @InjectRepository(CalendarEventFact)
-    private readonly facts: Repository<CalendarEventFact>,
+    private readonly calendarEventFactRepository: Repository<CalendarEventFact>,
   ) {}
 
   // 🔐 Private Fields
@@ -48,12 +48,12 @@ export class FactsService {
 
   /** Inserts the day filters no filter holds yet, one for each local day with an event. */
   private async addDayFilters(groups: FactsGroups): Promise<void> {
-    await this.filters
+    await this.filterRepository
       .createQueryBuilder()
       .insert()
       .into(Filter, ["date", "groupId"])
       .valuesFromSelect(
-        this.events
+        this.calendarEventRepository
           .createQueryBuilder("e")
           .select("e.start_local_day", "date")
           .addSelect("cast(:dayGroup as uuid)", "group_id")
@@ -66,12 +66,12 @@ export class FactsService {
 
   /** Inserts the tag filters no filter holds yet, one for each tag and descendant carried on a day, beneath that day's filter. */
   private async addTagFilters(groups: FactsGroups): Promise<void> {
-    const insert = this.filters
+    const insert = this.filterRepository
       .createQueryBuilder()
       .insert()
       .into(Filter, ["date", "groupId", "parentId", "tagId"])
       .valuesFromSelect(
-        this.events
+        this.calendarEventRepository
           .createQueryBuilder("e")
           .select("e.start_local_day", "date")
           .addSelect("cast(:tagGroup as uuid)", "group_id")
@@ -99,7 +99,7 @@ export class FactsService {
     const day = this.measureDays(measure, groups).select("f.id", "filter_id");
     const tag = this.measureTags(measure, groups).select("f.id", "filter_id");
 
-    await this.facts
+    await this.calendarEventFactRepository
       .createQueryBuilder()
       .delete()
       .from(CalendarEventFact)
@@ -113,12 +113,12 @@ export class FactsService {
 
   /** Drops the facts of the measures that are no longer stored, which the catalog says by clearing the aggregate. */
   private async deleteUnusedFacts(): Promise<void> {
-    await this.facts
+    await this.calendarEventFactRepository
       .createQueryBuilder()
       .delete()
       .from(CalendarEventFact)
       .where(
-        `measure_id in (${this.measures
+        `measure_id in (${this.measureRepository
           .createQueryBuilder("m")
           .select("m.id")
           .where("m.aggregate is null")
@@ -130,7 +130,7 @@ export class FactsService {
   /** Drops the day filters with no event and the tag filters whose tag no event of the day carries; their facts go with them. */
   private async deleteUnwantedFilters(groups: FactsGroups): Promise<void> {
     const wanted = (group: string): SelectQueryBuilder<CalendarEvent> =>
-      this.events
+      this.calendarEventRepository
         .createQueryBuilder("e")
         .select("1")
         .where('e.startLocalDay = "filters"."date"')
@@ -145,7 +145,7 @@ export class FactsService {
       [groups.day, days],
       [groups.tag, tags],
     ] as const) {
-      await this.filters
+      await this.filterRepository
         .createQueryBuilder()
         .delete()
         .from(Filter)
@@ -157,8 +157,12 @@ export class FactsService {
 
   /** The ids of the day and tag groups. */
   private async groupIds(): Promise<FactsGroups> {
-    const day = await this.groups.findOneByOrFail({ slug: FACTS_DAY_GROUP });
-    const tag = await this.groups.findOneByOrFail({ slug: FACTS_TAG_GROUP });
+    const day = await this.groupRepository.findOneByOrFail({
+      slug: FACTS_DAY_GROUP,
+    });
+    const tag = await this.groupRepository.findOneByOrFail({
+      slug: FACTS_TAG_GROUP,
+    });
 
     return { day: day.id, tag: tag.id };
   }
@@ -191,7 +195,7 @@ export class FactsService {
   ): SelectQueryBuilder<CalendarEvent> {
     return this.measured(
       measure,
-      this.events
+      this.calendarEventRepository
         .createQueryBuilder("e")
         .innerJoin(
           Filter,
@@ -209,10 +213,10 @@ export class FactsService {
   ): SelectQueryBuilder<CalendarEvent> {
     return this.measured(
       measure,
-      this.events
+      this.calendarEventRepository
         .createQueryBuilder("e")
         .innerJoin(
-          `(${this.links
+          `(${this.calendarEventTagRepository
             .createQueryBuilder("et")
             .select("et.calendarEventId", "event_id")
             .addSelect("t.ancestorId", "tag_id")
@@ -233,7 +237,7 @@ export class FactsService {
 
   /** The measures to store: those with an aggregate that a metric's expression tree reads. */
   private async readStoredMeasures(): Promise<Measure[]> {
-    return this.measures
+    return this.measureRepository
       .createQueryBuilder("m")
       .innerJoin(MetricExpression, "x", "x.measureId = m.id")
       .where("m.aggregate is not null")
@@ -250,7 +254,7 @@ export class FactsService {
       this.measureDays(measure, groups),
       this.measureTags(measure, groups),
     ]) {
-      await this.facts
+      await this.calendarEventFactRepository
         .createQueryBuilder()
         .insert()
         .into(CalendarEventFact, ["filterId", "measureId", "measurement"])

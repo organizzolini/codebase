@@ -25,9 +25,9 @@ export class TagsService {
   // 🏗 Dependency Injection
 
   constructor(
-    @InjectRepository(Tag) private readonly tags: GraphRepository<Tag>,
-    private readonly metadata: TagMetadataService,
-    private readonly paths: TagPathsService,
+    @InjectRepository(Tag) private readonly tagRepository: GraphRepository<Tag>,
+    private readonly tagMetadataService: TagMetadataService,
+    private readonly tagPathsService: TagPathsService,
   ) {}
 
   // 🔐 Private Fields
@@ -44,7 +44,9 @@ export class TagsService {
     parentId: string,
     node: { id: string; name: string },
   ): void {
-    const named = known.ids.get(this.paths.tagNodeKey(parentId, node.name));
+    const named = known.ids.get(
+      this.tagPathsService.tagNodeKey(parentId, node.name),
+    );
 
     if (named !== undefined && named !== node.id) {
       throw new Error(
@@ -52,7 +54,10 @@ export class TagsService {
       );
     }
     this.claimSlug(known.slugs, parentId, node.name);
-    known.ids.set(this.paths.tagNodeKey(parentId, node.name), node.id);
+    known.ids.set(
+      this.tagPathsService.tagNodeKey(parentId, node.name),
+      node.id,
+    );
   }
 
   /**
@@ -63,8 +68,8 @@ export class TagsService {
     parentId: null | string,
     name: string,
   ): string {
-    const slug = this.paths.tagSlug(name);
-    const key = this.paths.tagNodeKey(parentId, slug);
+    const slug = this.tagPathsService.tagSlug(name);
+    const key = this.tagPathsService.tagNodeKey(parentId, slug);
     const sibling = slugs.get(key);
 
     if (sibling !== undefined) {
@@ -85,15 +90,17 @@ export class TagsService {
     node: { id: string; name: string; path: TagPath },
     known: KnownTags,
   ): Promise<void> {
-    for (const parentPath of this.paths.tagExtraParents(node.path)) {
+    for (const parentPath of this.tagPathsService.tagExtraParents(node.path)) {
       const parentId = await this.ensurePath(manager, parentPath, known);
 
-      if (!known.edges.has(this.paths.tagEdgeKey(parentId, node.id))) {
+      if (
+        !known.edges.has(this.tagPathsService.tagEdgeKey(parentId, node.id))
+      ) {
         this.claimSibling(known, parentId, node);
         await manager
           .getRepository<TagEdgeRow>(TAG_EDGE_ENTITY)
           .insert({ sourceNode: parentId, targetNode: node.id });
-        known.edges.add(this.paths.tagEdgeKey(parentId, node.id));
+        known.edges.add(this.tagPathsService.tagEdgeKey(parentId, node.id));
       }
     }
   }
@@ -112,7 +119,9 @@ export class TagsService {
 
     for (const [index, name] of path.entries()) {
       const nodePath = path.slice(0, index + 1);
-      const stored = known.ids.get(this.paths.tagNodeKey(parentId, name));
+      const stored = known.ids.get(
+        this.tagPathsService.tagNodeKey(parentId, name),
+      );
 
       if (stored === undefined) {
         id = await this.saveNode(
@@ -140,8 +149,14 @@ export class TagsService {
     node: GraphDescendantsTree<Tag>,
     parentId: null | string,
   ): void {
-    known.ids.set(this.paths.tagNodeKey(parentId, node.name), node.id);
-    known.slugs.set(this.paths.tagNodeKey(parentId, node.slug), node.name);
+    known.ids.set(
+      this.tagPathsService.tagNodeKey(parentId, node.name),
+      node.id,
+    );
+    known.slugs.set(
+      this.tagPathsService.tagNodeKey(parentId, node.slug),
+      node.name,
+    );
     known.flags.set(node.id, {
       isDefaultGroup: node.isDefaultGroup,
       isFilterable: node.isFilterable,
@@ -151,7 +166,7 @@ export class TagsService {
     });
 
     if (parentId !== null) {
-      known.edges.add(this.paths.tagEdgeKey(parentId, node.id));
+      known.edges.add(this.tagPathsService.tagEdgeKey(parentId, node.id));
     }
 
     for (const child of node.children) {
@@ -169,15 +184,15 @@ export class TagsService {
   ): Promise<string> {
     const { name, parentId, path } = node;
     const slug = this.claimSlug(known.slugs, parentId, name);
-    const { icon, note } = this.metadata.tagMetadata(path);
+    const { icon, note } = this.tagMetadataService.tagMetadata(path);
     const saved = await manager.getRepository(Tag).save(
       manager.create(Tag, {
-        ...this.metadata.tagMenuFlags(path),
+        ...this.tagMetadataService.tagMenuFlags(path),
         icon,
-        key: this.paths.tagKey(path),
+        key: this.tagPathsService.tagKey(path),
         name,
         note,
-        rank: this.paths.tagRank(path),
+        rank: this.tagPathsService.tagRank(path),
         slug,
       }),
     );
@@ -186,10 +201,10 @@ export class TagsService {
       await manager
         .getRepository<TagEdgeRow>(TAG_EDGE_ENTITY)
         .insert({ sourceNode: parentId, targetNode: saved.id });
-      known.edges.add(this.paths.tagEdgeKey(parentId, saved.id));
+      known.edges.add(this.tagPathsService.tagEdgeKey(parentId, saved.id));
     }
-    known.ids.set(this.paths.tagNodeKey(parentId, name), saved.id);
-    known.flags.set(saved.id, this.metadata.tagMenuFlags(path));
+    known.ids.set(this.tagPathsService.tagNodeKey(parentId, name), saved.id);
+    known.flags.set(saved.id, this.tagMetadataService.tagMenuFlags(path));
 
     return saved.id;
   }
@@ -202,7 +217,7 @@ export class TagsService {
     node: { id: string; path: readonly string[] },
     known: KnownTags,
   ): Promise<void> {
-    const wanted = this.metadata.tagMenuFlags(node.path);
+    const wanted = this.tagMetadataService.tagMenuFlags(node.path);
     const stored = known.flags.get(node.id);
 
     if (
@@ -234,14 +249,18 @@ export class TagsService {
     };
 
     // A node is found under each of its parents, or as a root when it has none.
-    for (const root of await this.tags.getRoots()) {
-      this.readTree(known, await this.tags.findDescendantsTree(root), null);
+    for (const root of await this.tagRepository.getRoots()) {
+      this.readTree(
+        known,
+        await this.tagRepository.findDescendantsTree(root),
+        null,
+      );
     }
 
     const resolved = new Map<string, string>();
 
     for (const path of paths) {
-      const key = this.paths.tagPathKey(path);
+      const key = this.tagPathsService.tagPathKey(path);
       if (!resolved.has(key)) {
         resolved.set(key, await this.ensurePath(manager, path, known));
       }

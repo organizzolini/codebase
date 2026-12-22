@@ -16,8 +16,8 @@ export class EphemerisPhenomenaService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly constants: EphemerisConstantsService,
-    private readonly time: EphemerisTimeService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
+    private readonly ephemerisTimeService: EphemerisTimeService,
   ) {}
 
   // 🔐 Private Fields
@@ -49,9 +49,10 @@ export class EphemerisPhenomenaService {
     const { body, end, start } = args;
     const ephemeris: IlluminationEphemeris = {};
     const swissEphemerisConstant =
-      this.constants.getSwissEphemerisConstantForBody(body);
-    for (const date of this.time.generateMinutes(start, end)) {
-      const { julianDayUniversalTime } = this.time.dateToJulianDays(date);
+      this.ephemerisConstantsService.getSwissEphemerisConstantForBody(body);
+    for (const date of this.ephemerisTimeService.generateMinutes(start, end)) {
+      const { julianDayUniversalTime } =
+        this.ephemerisTimeService.dateToJulianDays(date);
       const timestamp = date.toISOString();
       if (body === "sun") {
         ephemeris[timestamp] = { ...EphemerisPhenomenaService.sunIllumination };
@@ -62,7 +63,7 @@ export class EphemerisPhenomenaService {
         swissEphemerisConstant,
         SWISS_EPHEMERIS_FLAGS,
       );
-      this.constants.assertSwissEphemerisResult(result, {
+      this.ephemerisConstantsService.assertSwissEphemerisResult(result, {
         body,
         tool: "pheno_ut",
       });
@@ -100,7 +101,7 @@ export class EphemerisPhenomenaService {
       swissEphemerisConstant,
       SWISS_EPHEMERIS_FLAGS,
     );
-    this.constants.assertSwissEphemerisResult(result, {
+    this.ephemerisConstantsService.assertSwissEphemerisResult(result, {
       body,
       tool: "pheno_ut",
     });
