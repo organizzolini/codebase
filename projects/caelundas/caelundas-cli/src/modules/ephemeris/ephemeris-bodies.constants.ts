@@ -3,11 +3,12 @@
 import {
   bodies,
   orbitalPoints,
+  symbolByAsteroid,
   symbolByDeepSkyPoint,
 } from "./modules/ephemeris-constants/symbol-ephemeris.constants";
 import { typedRecord } from "./modules/ephemeris-constants/symbol-keys.utilities";
 
-import type { Body } from "./ephemeris.types";
+import type { Asteroid, Body } from "./ephemeris.types";
 
 /** Top geocentric speeds, in degrees a day, retrograde included, of the bodies that have their own. */
 const speedByNamedBody: Partial<Record<Body, number>> = {
@@ -49,7 +50,7 @@ export const SLOW_PLANETS: ReadonlySet<string> = new Set([
 ]);
 
 /** The fourteen minor planets beyond the original six asteroids: Main Belt, Centaur and Trans-Neptunian. */
-export const minorPlanets: readonly Body[] = [
+export const minorPlanets: readonly Asteroid[] = [
   "astraea",
   "eris",
   "gonggong",
@@ -148,7 +149,7 @@ export const maximumSpeedByBody: Record<Body, number> = typedRecord(
 
     return [
       body,
-      minorPlanets.includes(body) ? 0.5 : UNBOUNDED_SPEED_DEGREES_PER_DAY,
+      body in symbolByAsteroid ? 0.5 : UNBOUNDED_SPEED_DEGREES_PER_DAY,
     ];
   }),
 );
