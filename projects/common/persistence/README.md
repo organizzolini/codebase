@@ -35,7 +35,9 @@ docker exec -e POSTGRES_PROJECTS=sempientor -e POSTGRES_EXTENSIONS=sempientor:ve
 ```
 
 The script fails if the project's role already exists, so run it once per
-project.
+project. `enumerrans` takes `POSTGRES_PROJECTS=enumerrans` and
+`POSTGRES_EXTENSIONS=enumerrans:roaringbitmap`: its extension is not trusted
+either, and only the rebuilt image carries it.
 
 `sempientor` also needs the `vector` extension in its schema. The extension is
 not trusted, so the project role cannot create it: the admin creates it after

@@ -70,16 +70,26 @@ export class PostgresqlErdModelService {
   }
 
   /**
-   * Finds the resolved files of every glob; a glob that matches nothing adds none,
-   * so an entity-free project draws an empty diagram.
+   * Finds every glob's resolved files, or none for an entity-free project; a
+   * glob that matches nothing beside one that matches is a mistake.
    */
   private async findEntityFiles(fileGlobs: string[]): Promise<string[]> {
     const files = new Set<string>();
+    const unmatched: string[] = [];
 
     for (const pattern of fileGlobs) {
+      let isMatched = false;
+
       for await (const file of glob(pattern)) {
         files.add(path.resolve(file));
+        isMatched = true;
       }
+
+      if (!isMatched) unmatched.push(pattern);
+    }
+
+    if (files.size > 0 && unmatched.length > 0) {
+      throw new Error(`No files matched entity globs: ${unmatched.join(", ")}`);
     }
 
     return [...files].toSorted();

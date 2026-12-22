@@ -108,13 +108,6 @@ tests:
           path: spec.extensions
           count: 1
         documentIndex: 0
-      - notContains:
-          path: spec.extensions
-          content:
-            name: roaringbitmap
-            ensure: present
-            schema: caelundas
-        documentIndex: 0
       - contains:
           path: spec.extensions
           content:
@@ -124,13 +117,6 @@ tests:
       - lengthEqual:
           path: spec.extensions
           count: 1
-        documentIndex: 1
-      - notContains:
-          path: spec.extensions
-          content:
-            name: roaringbitmap
-            ensure: present
-            schema: caelundas
         documentIndex: 1
       - contains:
           path: spec.extensions

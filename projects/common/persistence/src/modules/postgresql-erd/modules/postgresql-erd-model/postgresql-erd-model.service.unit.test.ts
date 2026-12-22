@@ -296,6 +296,19 @@ describe(PostgresqlErdModelService, () => {
     expect(model).toStrictEqual({ entities: [] });
   });
 
+  it("fails when one entity glob matches no file beside one that does", async () => {
+    const { instance } = await buildTestingModule(PostgresqlErdModelService);
+
+    await expect(
+      instance.readModel([
+        "testing/fixtures/postgresql-erd/no-entity.fixture.ts",
+        "testing/fixtures/postgresql-erd/missing-*.entities.ts",
+      ]),
+    ).rejects.toThrow(
+      "No files matched entity globs: testing/fixtures/postgresql-erd/missing-*.entities.ts",
+    );
+  });
+
   it("fails when no entity globs are provided", async () => {
     const { instance } = await buildTestingModule(PostgresqlErdModelService);
 
