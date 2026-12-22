@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 // 🧩 Component
 
 /**
- * Renders the display strip: the display options drawn over the results.
+ * Renders the display strip: how the results are presented, or nothing when the catalog offers no way.
  */
 export function DisplayStrip(
   properties: Readonly<QueryBarStripProperties>,
@@ -59,6 +59,9 @@ export function DisplayStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (catalog.displays.length === 0) {
+    return null;
+  }
 
   // 🎨 Markup
   return (

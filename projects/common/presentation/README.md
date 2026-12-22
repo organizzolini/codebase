@@ -120,6 +120,11 @@ lists, for orders the API takes that are not fields. Of each set in the catalog'
 catalog's `defaultSort` until a sort replaces it: one exclusive with it, or any when no
 set holds it.
 
+The select strip offers the catalog's fields and tags, and its `metrics` when there are
+any: they are worked out for each group, so `toQueryInput` leaves them out for the caller
+to send. The display strip is for how results are presented, and is not drawn when the
+catalog has no `displays`.
+
 The view strip says "Custom" while no preset view is picked; picking Custom clears one.
 
 Each opener draws an icon. `icons` replaces some, by strip (`null` draws none), and

@@ -2,27 +2,22 @@ import { ListChecks } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
-  nameOf,
   toFold,
   toListOptions,
-  toNodes,
   toReplaceMenu,
 } from "../../query-bar.utilities";
 
-import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
+import { toSelectMenu } from "./select-strip.utilities";
+
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../query-bar.types";
+import type { SelectKind } from "./select-strip.types";
 import type { ReactNode } from "react";
-
-// 🔐 Private Constants
-
-const FIELD = "field:";
-const TAG = "tag:";
 
 // 🧩 Component
 
 /**
- * Renders the select strip: the fields and tags each item returns.
+ * Renders the select strip: the fields and tags each item returns, and the metrics each group does.
  */
 export function SelectStrip(
   properties: Readonly<QueryBarStripProperties>,
@@ -32,62 +27,52 @@ export function SelectStrip(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const { fields, tags } = value.selecting ?? { fields: [], tags: [] };
-  const values: string[] = [];
-  const items: QueryMenuNode[] = [
-    {
-      children: toNodes(catalog.fields, FIELD),
-      label: "Fields",
-      value: "fields",
-    },
-    { children: toNodes(catalog.tags, TAG), label: "Tags", value: "tags" },
-  ];
-  const kinds = [
-    { key: "fields", options: catalog.fields, prefix: FIELD, slugs: fields },
-    { key: "tags", options: catalog.tags, prefix: TAG, slugs: tags },
-  ] as const;
-
-  for (const { prefix, slugs } of kinds) {
-    for (const slug of slugs) {
-      values.push(`${prefix}${slug}`);
-    }
-  }
+  const { items, kinds, values } = toSelectMenu(catalog, value.selecting);
 
   // 💪 Handlers
-  // Both lists empty selects nothing, where no selection selects everything.
+  // Empty lists select nothing, where no selection selects everything.
   // Selecting keeps the page, so this needs no `setSlice`.
   const handleChange = (next: readonly string[]): void => {
-    const picked: { fields: string[]; tags: string[] } = {
+    const picked: Record<SelectKind["key"], string[]> = {
       fields: [],
+      metrics: [],
       tags: [],
     };
 
     for (const entry of next) {
-      if (entry.startsWith(FIELD)) {
-        picked.fields.push(entry.slice(FIELD.length));
-      } else if (entry.startsWith(TAG)) {
-        picked.tags.push(entry.slice(TAG.length));
+      for (const { key, prefix } of kinds) {
+        if (entry.startsWith(prefix)) {
+          picked[key].push(entry.slice(prefix.length));
+        }
       }
     }
 
-    onChange({ ...value, selecting: picked });
+    const { metrics, ...selecting } = picked;
+
+    onChange({
+      ...value,
+      selecting: {
+        ...selecting,
+        ...(metrics.length === 0 ? {} : { metrics }),
+      },
+    });
   };
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const { key, options, prefix, slugs } of kinds) {
-    for (const [index, slug] of slugs.entries()) {
-      const current = `${prefix}${slug}`;
-      // A pick moves among its own kind, since fields are listed before tags.
-      const moves = toListOptions(slugs, index, (next) => {
-        const selecting = { fields, tags };
+  for (const { chosen } of kinds) {
+    const own = [...chosen.keys()];
+    const others = values.filter((entry) => !chosen.has(entry));
 
-        onChange({ ...value, selecting: { ...selecting, [key]: next } });
+    for (const [current, label] of chosen) {
+      // A pick moves among its own kind, since the kinds are listed in turn.
+      const moves = toListOptions(own, own.indexOf(current), (next) => {
+        handleChange([...others, ...next]);
       });
 
       facets.push({
         key: current,
-        label: nameOf(options, slug),
+        label,
         menu: toReplaceMenu(items, { current, picked: values }, (next) => {
           handleChange(
             values.map((entry) => (entry === current ? next : entry)),

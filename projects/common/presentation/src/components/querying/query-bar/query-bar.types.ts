@@ -41,6 +41,10 @@ export interface QueryCatalog {
    */
   limits?: QueryCatalogLimits | undefined;
   /**
+   * What the select strip offers over a group's items.
+   */
+  metrics?: readonly QueryCatalogOption[] | undefined;
+  /**
    * Sorts the API takes beside the fields.
    */
   sorts?: readonly QueryCatalogOption[] | undefined;
@@ -171,7 +175,12 @@ export interface QueryState {
   pagination?: undefined | { page: number; size: number };
   selecting?:
     | undefined
-    | { fields: readonly string[]; tags: readonly string[] };
+    | {
+        fields: readonly string[];
+        /** Never sent in the query: only headings have them. */
+        metrics?: readonly string[] | undefined;
+        tags: readonly string[];
+      };
   sorting?: undefined | { levels: readonly QuerySortLevel[] };
   viewing?: undefined | { view: string };
 }

@@ -141,12 +141,15 @@ function pressButton(strip: string, name: string): void {
 }
 
 /** Renders the bar over a query and returns what its changes call. */
-function renderBar(value: QueryState): (next: QueryState) => void {
+function renderBar(
+  value: QueryState,
+  { catalog = CATALOG }: { catalog?: QueryCatalog } = {},
+): (next: QueryState) => void {
   const onChange = vi.fn<(next: QueryState) => void>();
 
   render(
     <QueryBar
-      catalog={CATALOG}
+      catalog={catalog}
       onChange={onChange}
       value={value}
     />,
@@ -628,6 +631,72 @@ describe(QueryBar, () => {
       fields: ["parity", "digits"],
       tags: ["prime"],
     });
+  });
+
+  describe("the metrics", () => {
+    const catalog: QueryCatalog = {
+      ...CATALOG,
+      metrics: [
+        { name: "Mean digits", slug: "mean" },
+        { name: "Most digits", slug: "most" },
+      ],
+    };
+    const selecting = {
+      fields: ["digits"],
+      metrics: ["mean", "most"],
+      tags: ["prime"],
+    };
+
+    it("offers none when the catalog holds none", async () => {
+      renderBar(EMPTY_QUERY);
+
+      expect(
+        within(await openMenu("Select")).queryByRole("treeitem", {
+          name: /^Metrics/,
+        }),
+      ).toBeNull();
+    });
+
+    it("selects one beside the fields and tags", async () => {
+      const onChange = renderBar(FULL_QUERY, { catalog });
+      const tree = await openMenu("Select");
+
+      press(tree, /^Metrics/);
+      press(tree, /^Mean digits/);
+
+      expect(changed(onChange)).toStrictEqual({
+        ...FULL_QUERY,
+        selecting: { ...selecting, metrics: ["mean"] },
+      });
+    });
+
+    it("moves one among the metrics only", async () => {
+      const onChange = renderBar({ ...FULL_QUERY, selecting }, { catalog });
+
+      await choose("Select", "Most digits", "Move left");
+
+      expect(changed(onChange).selecting).toStrictEqual({
+        ...selecting,
+        metrics: ["most", "mean"],
+      });
+    });
+
+    it("keeps them as a field is removed", async () => {
+      const onChange = renderBar({ ...FULL_QUERY, selecting }, { catalog });
+
+      await choose("Select", "Digits", "Remove");
+
+      expect(changed(onChange).selecting).toStrictEqual({
+        ...selecting,
+        fields: [],
+      });
+    });
+  });
+
+  it("draws no display strip when the catalog offers no displays", () => {
+    renderBar(EMPTY_QUERY, { catalog: { ...CATALOG, displays: [] } });
+
+    expect(screen.queryByRole("group", { name: "Display" })).toBeNull();
   });
 
   it("groups by the groups picked, outermost first", async () => {
