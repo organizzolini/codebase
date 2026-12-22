@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { TAG_ROOT_PREFIX } from "../../../tags/tags.constants";
+import { PATH_SEPARATOR, TAG_ROOT_PREFIX } from "../../../tags/tags.constants";
 import { TagsService } from "../../../tags/tags.service";
 
 import { columnsSchema, EVENT_COLUMNS } from "./selection.constants";
@@ -113,7 +113,9 @@ export class SelectionService {
         tagPaths === null
           ? event.tags
           : event.tags.filter((tag) =>
-              tagPaths.some((path) => tag.path.startsWith(`${path} / `)),
+              tagPaths.some((path) =>
+                tag.path.startsWith(`${path}${PATH_SEPARATOR}`),
+              ),
             ),
       timezone: event.timezone,
     }));
