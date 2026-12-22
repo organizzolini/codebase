@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      RELEASE: caelundas-cli-${{ github.run_id }}
+      RELEASE: caelundas-cli-${{ github.run_id }}-${{ github.run_attempt }}
 
     steps:
       - name: 📥 Checkout Repository
@@ -76,10 +76,14 @@ jobs:
             --set-file envFile="$RUNNER_TEMP/caelundas-cli.env"
           helm get notes "$RELEASE" -n caelundas >> "$GITHUB_STEP_SUMMARY"
 
+      # The sky loads in seconds, so its run waits for the Job, and a green one means the sky was stored.
+      - name: ⏳ Wait for the Sky
+        if: startsWith(inputs.ingestion, 'skyfield')
+        run: kubectl wait job -n caelundas -l app.kubernetes.io/instance="$RELEASE" --for=condition=complete --timeout=8m
+
       # The API reads the sky once, as it starts, so it draws the new rows only after a restart.
       - name: 🔄 Restart caelundas-api on the New Sky
         if: inputs.ingestion == 'skyfield into caelundas_production'
         run: |
-          kubectl wait job -n caelundas -l app.kubernetes.io/instance="$RELEASE" --for=condition=complete --timeout=8m
           kubectl rollout restart deployment/caelundas-api -n caelundas
           kubectl rollout status deployment/caelundas-api -n caelundas --timeout=4m

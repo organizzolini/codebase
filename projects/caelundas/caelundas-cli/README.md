@@ -454,7 +454,7 @@ for d3-celestial's `constellations.json`, `constellations.lines.json` and
 `constellations.borders.json`.
 
 On the cluster, run the `caelundas-cli` workflow, which needs no sync from your
-own machine. The production run waits for the Job, then restarts
+own machine. It waits for the Job, and the production run then restarts
 `caelundas-api` so it reads the new sky:
 
 ```bash
