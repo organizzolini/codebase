@@ -1,12 +1,13 @@
 import { delay, HttpResponse } from "msw";
 
+import { serveGraphqlApi } from "@codebase/interface/testing";
+
 import {
   CharacteristicsDocument,
   MeandersDocument,
 } from "../src/graphql/generated/operations";
 
 import { refuseFilter } from "./filter-api-contract";
-import { serveGraphqlApi } from "./graphql-api";
 import { meanderawApi } from "./meanderaw-api";
 
 import type {

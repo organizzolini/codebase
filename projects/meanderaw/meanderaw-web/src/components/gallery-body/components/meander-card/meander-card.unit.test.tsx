@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { MeanderCard } from "./meander-card";
 
@@ -59,8 +59,19 @@ function stubClipboard(
     configurable: true,
     value: { writeText },
   });
+  onTestFinished(() => {
+    Reflect.deleteProperty(navigator, "clipboard");
+  });
 
   return writeText;
+}
+
+/** Fakes the timers until the test ends, passing or failing. */
+function useFakeClock(): void {
+  vi.useFakeTimers();
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
 }
 
 describe(MeanderCard, () => {
@@ -181,7 +192,7 @@ describe(MeanderCard, () => {
   });
 
   it("copies the Code as shown, with its repeats, then says so, then goes back to Copy", async () => {
-    vi.useFakeTimers();
+    useFakeClock();
     const writeText = stubClipboard(
       vi.fn<(text: string) => Promise<void>>(async () => {}),
     );
@@ -207,8 +218,6 @@ describe(MeanderCard, () => {
     });
 
     expect(screen.getByText("Copy")).toBeDefined();
-
-    vi.useRealTimers();
   });
 
   it("says the copy failed when the clipboard refuses, and does not say Copied", async () => {
@@ -236,7 +245,7 @@ describe(MeanderCard, () => {
   });
 
   it("lets go of the notice's timer when the card leaves first", async () => {
-    vi.useFakeTimers();
+    useFakeClock();
     stubClipboard(vi.fn<(text: string) => Promise<void>>(async () => {}));
     const { unmount } = render(
       <MeanderCard
@@ -254,7 +263,5 @@ describe(MeanderCard, () => {
     unmount();
 
     expect(vi.getTimerCount()).toBe(0);
-
-    vi.useRealTimers();
   });
 });

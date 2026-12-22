@@ -243,6 +243,7 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
 const SHARED_REGISTRY_ROOTS = [
   path.join(tsconfigRootDir, "projects/caelundas/caelundas-web"),
   path.join(tsconfigRootDir, "projects/lexico/lexico-web"),
+  path.join(tsconfigRootDir, "projects/meanderaw/meanderaw-web"),
 ];
 
 /**
