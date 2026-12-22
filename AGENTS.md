@@ -221,7 +221,10 @@ shape of the run:
 - **Dependent parents stack** — each branched off the one it needs and submitted
   with [gh-stack](.agents/skills/gh-stack/SKILL.md), so every pull request still
   reviews as its own diff. Typecheck the upper layers after rebasing a lower
-  one: a replay can be conflict-free and still leave them broken. Dispatch the
+  one: a replay can be conflict-free and still leave them broken. Resolve a
+  conflict hunk by hunk, never with `git checkout --ours`: in a rebase that
+  takes the lower layer's whole file and drops this branch's own lines in it,
+  which typecheck misses, so run the upper layer's integration tests too. Dispatch the
   next link once the one beneath it has an open pull request, not once it
   merges. A deployment-order split usually cannot stack: the lower pull request
   must merge and deploy first, so say so and leave the upper one for later.
