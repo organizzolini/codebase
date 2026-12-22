@@ -8,7 +8,7 @@ import { PullRequestScreenshotsService } from "./pull-request-screenshots.servic
 
 /**
  * CLI command that posts a pull request's screenshots in its description, or
- * checks that they are there and that every web change has one.
+ * checks that they are there and that each screenshots folder is tidy.
  *
  * Reads `PULL_REQUEST`. `check` is the default and never writes.
  */

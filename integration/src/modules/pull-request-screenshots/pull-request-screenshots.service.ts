@@ -12,7 +12,6 @@ import {
   changedFilePagesSchema,
   layoutMessage,
   missingAfterMessage,
-  missingScreenshotMessage,
   NOT_POSTED_MESSAGE,
   PULL_REQUEST_UNSET_MESSAGE,
   pullRequestSchema,
@@ -23,14 +22,11 @@ import {
   SCREENSHOT_PATTERN,
   TESTING_HEADING_PATTERN,
   treeSchema,
-  UNSEEN_FILE_PATTERN,
-  WEB_FILE_PATTERN,
 } from "./pull-request-screenshots.constants";
 
 import type { Environment } from "../../integration.types";
 import type {
   Capture,
-  ChangedFile,
   PullRequest,
   ScreenshotsMode,
   ScreenshotsOutcome,
@@ -41,7 +37,7 @@ import type { z } from "zod";
 
 /**
  * Posts a pull request's screenshots at the top of its Testing section, and
- * checks that every web change has one and each screenshots folder is tidy.
+ * checks that they are there and that each screenshots folder is tidy.
  *
  * The changed files decide which captures show. A before and an after pair by
  * name; timestamps only sort them.
@@ -84,7 +80,7 @@ export class PullRequestScreenshotsService {
       exitCode: 0,
       lines: [
         state.shown.length === 0
-          ? "✅ Pull request needs no screenshots"
+          ? "✅ Pull request adds no screenshots"
           : `✅ Pull request shows its ${this.countOf(state)}`,
       ],
     };
@@ -124,9 +120,6 @@ export class PullRequestScreenshotsService {
 
     return [
       ...new Set([
-        ...this.findUnseenProjects(state.files).map((project) =>
-          missingScreenshotMessage(project),
-        ),
         ...this.findFolderProblems(tree),
         ...this.findLoneHalves(captures),
         ...this.findRepeatedSides(captures),
@@ -174,25 +167,6 @@ export class PullRequestScreenshotsService {
           ),
       )
       .map((capture) => repeatedSideMessage(capture.path));
-  }
-
-  /** Web applications the pull request changes without showing the result. */
-  private findUnseenProjects(files: readonly ChangedFile[]): string[] {
-    const projects = files
-      .filter((file) => !UNSEEN_FILE_PATTERN.test(file.filename))
-      .map((file) => WEB_FILE_PATTERN.exec(file.filename)?.groups?.["project"])
-      .filter((project) => project !== undefined);
-
-    // A renamed or edited file is an old capture, so it shows nothing new.
-    const captured = files.filter(
-      (file) =>
-        file.status === "added" && SCREENSHOT_PATTERN.test(file.filename),
-    );
-
-    return [...new Set(projects)].filter(
-      (project) =>
-        !captured.some((file) => file.filename.startsWith(`${project}/`)),
-    );
   }
 
   /** Whether the description already shows every screenshot. */
@@ -267,7 +241,7 @@ export class PullRequestScreenshotsService {
     const body = (pull.body ?? "").replaceAll("\r\n", "\n");
     const rewritten = this.rewriteBody(body, shown);
 
-    return { body, captures, endpoint, files, rewritten, shown, tree };
+    return { body, captures, endpoint, rewritten, shown, tree };
   }
 
   /**

@@ -346,46 +346,17 @@ describe(PullRequestScreenshotsService, () => {
       );
     });
 
-    it.each([SOURCE, "projects/sky-web/public/icon.svg"])(
-      "fails a web change with no screenshot: %s",
-      async (file) => {
-        expect.hasAssertions();
-
-        const { outcome } = await synchronize({
-          files: [
-            change(file, "modified"),
-            change(
-              "projects/sea/sea-web/documentation/screenshots/20261222T110000Z_menu.jpg",
-            ),
-          ],
-          mode: "check",
-        });
-
-        expect(outcome.exitCode).toBe(1);
-        expect(outcome.lines.join("\n")).toContain(
-          "sky-web changed with no screenshot",
-        );
-      },
-    );
-
-    it.each([
-      "projects/sky/sky-web/src/components/menu.unit.test.tsx",
-      "projects/sky/sky-web/src/graphql/generated/operations.ts",
-      "projects/sky/sky-web/src/routeTree.gen.ts",
-      "projects/sky/sky-web/README.md",
-      "projects/sky/sky-web/package.json",
-      "projects/sky/sky-api/src/main.ts",
-    ])("asks for no screenshot of %s", async (file) => {
+    it("lets a web change through with no screenshot", async () => {
       expect.hasAssertions();
 
       const { outcome } = await synchronize({
-        files: [change(file)],
+        files: [change(SOURCE, "modified")],
         mode: "check",
       });
 
       expect(outcome).toStrictEqual({
         exitCode: 0,
-        lines: ["✅ Pull request needs no screenshots"],
+        lines: ["✅ Pull request adds no screenshots"],
       });
     });
 
@@ -432,25 +403,6 @@ describe(PullRequestScreenshotsService, () => {
 
       expect(outcome.exitCode).toBe(0);
     });
-
-    it.each(["modified", "renamed"])(
-      "fails a web change whose only screenshot was %s",
-      async (status) => {
-        expect.hasAssertions();
-
-        const { outcome } = await synchronize({
-          files: [
-            change(SOURCE),
-            change(`${FOLDER}/20261222T110000Z_focus-menu.jpg`, status),
-          ],
-          mode: "check",
-        });
-
-        expect(outcome.lines.join("\n")).toContain(
-          "sky-web changed with no screenshot",
-        );
-      },
-    );
 
     it("fails a second file for one side of a view", async () => {
       expect.hasAssertions();

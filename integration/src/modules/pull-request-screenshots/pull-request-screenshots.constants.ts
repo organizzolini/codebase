@@ -48,13 +48,6 @@ export const SCREENSHOT_LAYOUT_PATTERN =
 export const SCREENSHOT_NAME_PATTERN =
   /^(?<timestamp>20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3])[0-5]\d[0-5]\dZ)_(?<slug>[a-z0-9]+(?:-[a-z0-9]+)*)(?<!-(?:after|before))(?:_(?<side>after|before))?\.(?:gif|jpg)$/u;
 
-/** A file a web application serves or builds from, and its project. */
-export const WEB_FILE_PATTERN =
-  /^(?<project>projects\/(?:[^/]+\/)*[^/]+-web)\/(?:public|src)\//u;
-
-/** Files under a web application's source that never reach the screen. */
-export const UNSEEN_FILE_PATTERN = /\.test\.tsx?$|\/generated\/|\.gen\.ts$/u;
-
 export const PULL_REQUEST_UNSET_MESSAGE =
   "❌ PULL_REQUEST is unset; name the pull request to read";
 
@@ -64,10 +57,6 @@ export const requestFailedMessage = (request: string, reason: string): string =>
 
 export const NOT_POSTED_MESSAGE =
   "The description does not show the pull request's screenshots at the top of 🧪 Testing. CI posts them; to do it by hand, run: PULL_REQUEST=<number> pnpm exec nx run integration:pull-request-screenshots:write";
-
-/** Reports a web application that changed without showing the result. */
-export const missingScreenshotMessage = (project: string): string =>
-  `${project} changed with no screenshot: add a new one to ${project}/documentation/screenshots/`;
 
 /** Reports a file that breaks the screenshots folder's layout. */
 export const layoutMessage = (path: string): string =>

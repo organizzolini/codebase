@@ -37,7 +37,6 @@ export interface ScreenshotsState {
   readonly body: string;
   readonly captures: readonly Capture[];
   readonly endpoint: string;
-  readonly files: readonly ChangedFile[];
   readonly rewritten: string;
   readonly shown: readonly ScreenshotView[];
   /** Every file under a screenshots folder once the pull request merges. */
