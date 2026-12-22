@@ -8,15 +8,61 @@ set local statement_timeout = '5min';
 -- squawk-ignore ban-drop-not-null
 alter table calendar_events alter column start_local_hour drop not null;
 
--- A span that starts at the ephemeris lower limit or ends at the upper limit is open.
--- Instants (start = end) are never opened. Each limit maps to one infinity, so no two rows can collide.
+-- A span the ephemeris limits cut off is open there. A window reaching past a limit kept
+-- its own edge, so an edge at or past the limit is open. Instants (start = end) are not.
+-- Two windows may have stored one such span at two edges: the earliest row stays.
+with open_spans as (
+    select
+        id,
+        row_number() over (
+            partition by
+                "name",
+                latitude,
+                longitude,
+                case when "start" > '1900-01-01T00:00:00Z' then "start" end,
+                case when "end" < '2100-12-31T23:59:00Z' then "end" end
+            order by id
+        ) as place
+    from calendar_events
+    where
+        "start" < "end"
+        and ("start" <= '1900-01-01T00:00:00Z' or "end" >= '2100-12-31T23:59:00Z')
+)
+
+delete from calendar_events
+where id in (
+    select id
+    from open_spans
+    where place > 1
+);
+
 update calendar_events
 set "start" = '-infinity'
-where "start" = '1900-01-01T00:00:00Z' and "start" < "end";
+where "start" <= '1900-01-01T00:00:00Z' and "start" < "end";
 
 update calendar_events
 set "end" = 'infinity'
-where "end" = '2100-12-31T23:59:00Z' and "start" < "end";
+where "end" >= '2100-12-31T23:59:00Z' and "start" < "end";
+
+-- An open span has no length, so it drops the unit of its clipped length.
+update calendar_event_tags as link
+set tag_id = progressive.id
+from calendar_events as e, tags as unit, tags as progressive
+where
+    e.id = link.calendar_event_id
+    and (e."start" = '-infinity' or e."end" = 'infinity')
+    and unit.id = link.tag_id
+    and unit."key" like 'temporality\_progressive\_%'
+    and progressive."key" = 'temporality_progressive';
+
+-- The facts leave an open edge out of the lengths and of the first and last start.
+update measures
+set predicate = 'isfinite(e."start") and isfinite(e."end")'
+where slug = 'duration';
+
+update measures
+set predicate = 'isfinite(e."start")'
+where slug in ('first-start', 'last-start');
 
 create or replace function window_events(p_start timestamptz, p_end timestamptz)
 returns table (

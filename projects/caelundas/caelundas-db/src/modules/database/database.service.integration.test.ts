@@ -415,4 +415,85 @@ describe(DatabaseService, () => {
 
     await database.dataSource.query(`delete from filters`);
   });
+
+  it("opens the stored spans that reach an ephemeris limit, one row each, and leaves instants and real dates", async () => {
+    expect.hasAssertions();
+
+    const stored = [
+      ["Both limits", "1900-01-01 00:00:00+00", "2100-12-31 23:59:00+00"],
+      ["Instant", "1900-01-01 00:00:00+00", "1900-01-01 00:00:00+00"],
+      ["Past the limit", "2090-01-01 00:00:00+00", "2100-12-31 23:59:00+00"],
+      ["Past the limit", "2090-01-01 00:00:00+00", "2101-01-01 04:59:00+00"],
+      ["Real dates", "2026-01-01 00:00:00+00", "2026-01-02 00:00:00+00"],
+      ["Starts early", "1899-12-31 14:00:00+00", "1900-02-01 00:00:00+00"],
+    ];
+
+    await database.dataSource.undoLastMigration();
+
+    for (const row of stored) {
+      await database.dataSource.query(
+        `insert into calendar_events ("name", note, "start", "end", latitude, longitude, timezone) values ($1, 'limits', $2, $3, 0, 0, 'UTC')`,
+        row,
+      );
+    }
+
+    await database.dataSource.runMigrations();
+
+    const rows = await database.dataSource.query<
+      { edges: string; name: string }[]
+    >(
+      `select "name", concat("start" at time zone 'UTC', ' to ', "end" at time zone 'UTC') as edges from calendar_events where note = 'limits' order by "name"`,
+    );
+
+    expect(rows).toStrictEqual([
+      { edges: "-infinity to infinity", name: "Both limits" },
+      {
+        edges: "1900-01-01 00:00:00 to 1900-01-01 00:00:00",
+        name: "Instant",
+      },
+      { edges: "2090-01-01 00:00:00 to infinity", name: "Past the limit" },
+      {
+        edges: "2026-01-01 00:00:00 to 2026-01-02 00:00:00",
+        name: "Real dates",
+      },
+      { edges: "-infinity to 1900-02-01 00:00:00", name: "Starts early" },
+    ]);
+
+    await database.dataSource.query(
+      `delete from calendar_events where note = 'limits'`,
+    );
+  });
+
+  it("moves an opened span from the unit of its clipped length to Progressive", async () => {
+    expect.hasAssertions();
+
+    await database.dataSource.undoLastMigration();
+    await database.dataSource.query(
+      `insert into tags ("name", slug, "key") values ('Temporality', 'temporality', 'temporality'), ('Progressive', 'progressive', 'temporality_progressive'), ('Years', 'years', 'temporality_progressive_years')`,
+    );
+    await database.dataSource.query(
+      `insert into tag_edges (source_node, target_node) select parent.id, child.id from tags parent, tags child where (parent."key", child."key") in (('temporality', 'temporality_progressive'), ('temporality_progressive', 'temporality_progressive_years'))`,
+    );
+    await database.dataSource.query(
+      `with event as (insert into calendar_events ("name", note, "start", "end", latitude, longitude, timezone) values ('Closed', 'units', '2000-01-01Z', '2020-01-01Z', 0, 0, 'UTC'), ('Open', 'units', '2090-01-01Z', '2100-12-31T23:59Z', 0, 0, 'UTC') returning id) insert into calendar_event_tags (calendar_event_id, tag_id) select event.id, tags.id from event, tags where tags."key" = 'temporality_progressive_years'`,
+    );
+
+    await database.dataSource.runMigrations();
+
+    const rows = await database.dataSource.query<
+      { key: string; name: string }[]
+    >(
+      `select e."name", t."key" from calendar_event_tags l join calendar_events e on e.id = l.calendar_event_id join tags t on t.id = l.tag_id order by e."name"`,
+    );
+
+    expect(rows).toStrictEqual([
+      { key: "temporality_progressive_years", name: "Closed" },
+      { key: "temporality_progressive", name: "Open" },
+    ]);
+
+    await database.dataSource.query(
+      `delete from calendar_events where note = 'units'`,
+    );
+    await database.dataSource.query(`delete from tags`);
+  });
 });

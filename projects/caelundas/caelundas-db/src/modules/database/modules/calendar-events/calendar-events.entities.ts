@@ -18,6 +18,7 @@ import {
 } from "./calendar-events.constants";
 import {
   createCoordinateTransformer,
+  createLocalDayTransformer,
   createMomentTransformer,
 } from "./calendar-events.utilities";
 
@@ -51,6 +52,7 @@ export class CalendarEvent extends PostgresqlUpdatableEntity {
     asExpression: `("end" AT TIME ZONE timezone)::date`,
     generatedType: "STORED",
     insert: false,
+    transformer: createLocalDayTransformer(),
     type: "date",
     update: false,
   })
@@ -87,6 +89,7 @@ export class CalendarEvent extends PostgresqlUpdatableEntity {
     asExpression: `("start" AT TIME ZONE timezone)::date`,
     generatedType: "STORED",
     insert: false,
+    transformer: createLocalDayTransformer(),
     type: "date",
     update: false,
   })

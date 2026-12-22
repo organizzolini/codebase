@@ -88,15 +88,20 @@ is the sum, the minimum or the maximum of its days:
 | ----------------------------------------- | ------------------------------------------------- | --------------------------- |
 | `events`                                  | events counted                                    | `sum`                       |
 | `perfective-events`, `progressive-events` | `start = end`, `start < end`; none when 0         | `sum`                       |
-| `duration`                                | whole minutes; none when 0                        | `sum`                       |
+| `duration`                                | whole minutes; none when 0 or an edge is open     | `sum`                       |
 | `first-start`                             | earliest start, epoch milliseconds (an `instant`) | `min`                       |
 | `last-start`                              | latest start, epoch milliseconds (an `instant`)   | `max`                       |
 | `days-with-events`                        | not stored: one `events` row a day                | `count(distinct day)`       |
 
+A span the ephemeris limits cut off is **open** there, stored with an infinite
+`start` or `end`. It counts as a progressive event and adds nothing to
+`duration`, and an open start is neither the first nor the last: the predicates
+of those measures test `isfinite`.
+
 A **perfective** event happens at a moment and lasts no minutes; a **progressive**
 event lasts a while. The `Temporality` tag the CLI puts on every event says which
 (`Perfective` when `start = end`, else `Progressive`), so a progressive event is
-exactly an event with minutes, and `duration` is the duration of the progressive
+exactly an event with minutes or an open edge, and `duration` is the duration of the progressive
 events. That made the old `progressive-duration` (the minutes of the events tagged
 Progressive) equal `duration` by definition, and in the 50,113 development events
 the two agreed in all 42,733 cells. It was merged into `duration`, and its slug
@@ -165,9 +170,10 @@ hour, which Postgres 18 accepts because `timezone(text, timestamptz)` is immutab
 
 The entity marks them `generatedType: "STORED"`, `insert: false` and `update: false`,
 and the migration records their expressions in `typeorm_metadata` with
-`current_database()`. A day is the event's local start day, so a window
+`current_database()`. An open edge's local day is infinite too, and an open start has a null
+hour. A day is the event's local start day, so a window
 `day >= from and day < to` holds the events that start in it. The other fields are
-inline: `duration_minutes` is `floor(extract(epoch from "end" - "start") / 60)`,
+inline: `duration_minutes` is `floor(extract(epoch from "end" - "start") / 60)`, null when an edge is infinite,
 `temporality` is `'Instant'` when `start = end`, and the weekday is
 `extract(dow from start_local_day)`.
 

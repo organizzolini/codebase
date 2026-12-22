@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   createCoordinateTransformer,
+  createLocalDayTransformer,
   createMomentTransformer,
 } from "./calendar-events.utilities";
 
@@ -68,6 +69,26 @@ describe("caelundas calendar events utilities", () => {
       expect(transformer.from(undefined)).toBeUndefined();
       expect(transformer.to(null)).toBeNull();
       expect(transformer.to(undefined)).toBeUndefined();
+    });
+  });
+
+  describe(createLocalDayTransformer, () => {
+    const transformer = createLocalDayTransformer();
+
+    it("reads an open edge's day as text that sorts outside every day", () => {
+      const days = [Infinity, "2026-07-01", -Infinity].map((value): unknown =>
+        transformer.from(value),
+      );
+
+      expect(days.toSorted()).toStrictEqual([
+        "-infinity",
+        "2026-07-01",
+        "infinity",
+      ]);
+    });
+
+    it("writes a day as it was given", () => {
+      expect(transformer.to("2026-07-01")).toBe("2026-07-01");
     });
   });
 });

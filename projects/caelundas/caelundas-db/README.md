@@ -201,6 +201,10 @@ quarter dimension and group, with the facts filtered by it, and links a year ove
 renaming the unique indexes and adding one over the id of `tags` and `metric_expressions`;
 `1796600000000` adds `tags.key`, each tag's slugs along its shortest path joined by `/` (by `_` from `1797400000000`, as in `sign_zodiac_aries`), backfills it, and makes `tags_natural_key` unique on it, so a merge matches tags. `metric_expressions` stays keyed on its id.
 `1797300000000` renames `filters.period` to `date` where an earlier version of `1796200000000` left it.
+`1798000000000` stores the spans the ephemeris limits cut off with an infinite edge in place of
+1900-01-01 or 2100-12-31, deleting the repeats that makes; run `refresh-metrics` after it, since the
+stored facts and views are stale until then. Its `down` puts the limits back, but neither the deleted
+repeats nor the unit tags.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts

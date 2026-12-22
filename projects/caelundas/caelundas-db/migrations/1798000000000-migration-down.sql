@@ -2,12 +2,16 @@ set local lock_timeout = '10s';
 
 set local statement_timeout = '5min';
 
+update measures set predicate = null
+where slug in ('duration', 'first-start', 'last-start');
+
+-- A span may start or end past the limit it is closed at, and must still last.
 update calendar_events
-set "end" = '2100-12-31T23:59:00Z'
+set "end" = greatest('2100-12-31T23:59:00Z'::timestamptz, "start" + interval '1 minute')
 where "end" = 'infinity';
 
 update calendar_events
-set "start" = '1900-01-01T00:00:00Z'
+set "start" = least('1900-01-01T00:00:00Z'::timestamptz, "end" - interval '1 minute')
 where "start" = '-infinity';
 
 alter table calendar_events add constraint calendar_events_start_local_hour_not_null check (
