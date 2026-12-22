@@ -19,12 +19,12 @@ nx run enumerrans-api:start
 
 ## Operations
 
-| Query                   | Answers                                                                                                                                                                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `catalog`               | The groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from `level`.                                                                               |
-| `level(query, metrics)` | One page of headings: the filters of the group the path opens, counted within the query, with the metrics asked for. Headings order by count when a count sort is asked, else by value, start or tag rank, then slug.    |
-| `numbers(query)`        | One page of the numbers at the query's path, in value order or ordered by a field, with the fields and tags selected.                                                                                                    |
-| `number(value)`         | One number's page: fields, tags, divisors, aliquot and quasi-aliquot sequences, and partners.                                                                                                                            |
+| Query                   | Answers                                                                                                                                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `catalog`               | The groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from `level`.                                                                            |
+| `level(query, metrics)` | One page of headings: the filters of the group the path opens, counted within the query, with the metrics asked for. Headings order by count when a count sort is asked, else by value, start or tag rank, then slug. |
+| `numbers(query)`        | One page of the numbers at the query's path, in value order or ordered by a field, with the fields and tags selected.                                                                                                 |
+| `number(value)`         | One number's page: fields, tags, divisors, aliquot and quasi-aliquot sequences, and partners.                                                                                                                         |
 
 An integer range heading is named by its inclusive bounds (`1–9`); a fractional one, such as
 abundancy, by its `[start, end)` bounds (`1–2`).
