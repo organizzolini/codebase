@@ -12,6 +12,7 @@ import type {
   SelectionItemInput,
   SortLevelInput,
 } from "../../graphql/generated/operations";
+import type { PendingContents } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
@@ -303,6 +304,8 @@ export interface MetricGroup {
   label: string;
   level: number;
   path: null | string;
+  /** What an open group still waits for, drawn as placeholders. */
+  pending?: PendingContents;
   /** The child tags its events carry, each measured. */
   previews?: readonly MetricGroup[];
   rank: null | string;

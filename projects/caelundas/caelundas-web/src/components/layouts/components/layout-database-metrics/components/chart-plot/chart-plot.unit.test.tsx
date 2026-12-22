@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -11,7 +12,30 @@ import { getMetric } from "../../../../../../../testing/metrics/metric-catalog";
 import { ChartPlot } from "./chart-plot";
 
 import type { ChartBar } from "../layout-database-charts/layout-database-charts.types";
-import type { TooltipContentProps } from "recharts";
+import type { ComponentProps } from "react";
+import type * as Recharts from "recharts";
+import type { BarProps, BarShapeProps, TooltipContentProps } from "recharts";
+
+// A drawn element, whose class name is what a test reads.
+interface ClassNameOf {
+  props: { className?: string };
+}
+
+// Each bar's props are recorded as it renders, so a test can call the shape a bar is drawn with.
+const recordedBars = vi.hoisted(() => [] as BarProps[]);
+
+vi.mock("recharts", async (importOriginal) => {
+  const actual = await importOriginal<typeof Recharts>();
+
+  return {
+    ...actual,
+    Bar: (properties: ComponentProps<typeof actual.Bar>) => {
+      recordedBars.push(properties);
+
+      return createElement(actual.Bar, properties);
+    },
+  };
+});
 
 // The pointer cannot hover in jsdom, so the chart's tooltip is handed the props a hover would give it.
 vi.mock("@codebase/presentation", async () => {
@@ -104,6 +128,32 @@ describe(ChartPlot, () => {
     renderPlot(bars);
 
     expect(document.querySelectorAll(".recharts-bar")).toHaveLength(2);
+  });
+
+  it("draws a pending bar's piece with the pulse class, and a loaded bar's piece with none", () => {
+    recordedBars.length = 0;
+    renderPlot([
+      createChartBar({ pending: true }),
+      createChartBar({ id: "/0:beta", pending: false }),
+    ]);
+    const first = recordedBars.find((bar) => bar.stackId === "current");
+
+    if (typeof first?.shape !== "function") {
+      throw new TypeError("No shape drawn");
+    }
+
+    const drawShape = first.shape;
+    const at = (index: number): ClassNameOf =>
+      drawShape({
+        height: 1,
+        index,
+        width: 1,
+        x: 0,
+        y: 0,
+      } as BarShapeProps) as ClassNameOf;
+
+    expect(at(0).props.className).toBe("animate-pulse");
+    expect(at(1).props.className).toBe("");
   });
 
   it("draws the previous period beside the bars when compared", () => {

@@ -91,6 +91,32 @@ describe(useChartBars, () => {
     expect(result.current.findWhole(rows, EVENTS)).toBe(6);
   });
 
+  it("marks a bar pending only while its group waits for its contents", () => {
+    const { result } = renderHook(() =>
+      useChartBars({
+        findMetricValue,
+        formatMetricChange,
+        toSegments: () => [],
+      }),
+    );
+    const waiting = createNode("a", 4);
+    const options = { colors: undefined, compare: false, format: () => "4" };
+
+    const bars = result.current.buildChartBars(
+      [
+        {
+          ...waiting,
+          group: { ...waiting.group, pending: { count: 3, kind: "groups" } },
+        },
+        createNode("b", 2),
+      ],
+      EVENTS,
+      options,
+    );
+
+    expect(bars.map((bar) => bar.pending)).toStrictEqual([true, false]);
+  });
+
   it("builds a bar for each group with the segments it is given", () => {
     const toSegments = vi.fn(() => []);
     const { result } = renderHook(() =>

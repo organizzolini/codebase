@@ -1,5 +1,8 @@
+import { LayoutGroupPlaceholder } from "../../../../../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
 import { useTotals } from "../../../../hooks/use-totals/use-totals";
 import { EventGroupDatabaseTotals } from "../../../event-group-database-totals/event-group-database-totals";
+
+import { toCardState } from "./totals-group-list.utilities";
 
 import type { MetricFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
 import type { MetricGroup } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -61,13 +64,8 @@ export function TotalsGroupList(
 
   // A loop rather than a map keeps the call stack shallow.
   for (const group of groups) {
-    const children = group.children ?? [];
-    const open = children.length > 0 && expanded.has(group.id);
-    const node = {
-      ancestors,
-      group,
-      isExpandable: group.hasChildren ?? children.length > 0,
-    };
+    const { children, isExpandable, open } = toCardState(group, expanded);
+    const node = { ancestors, group, isExpandable };
 
     cards.push(
       <li
@@ -86,18 +84,25 @@ export function TotalsGroupList(
         >
           {open ? (
             <div className="pl-2">
-              <TotalsGroupList
-                ancestors={[...ancestors, group]}
-                className="contents"
-                compare={compare}
-                expanded={expanded}
-                groupColors={groupColors}
-                groups={children}
-                metric={metric}
-                onToggle={onToggle}
-                timeZone={timeZone}
-                whole={findGroupValue(group, metric.slug)}
-              />
+              {group.pending === undefined ? (
+                <TotalsGroupList
+                  ancestors={[...ancestors, group]}
+                  className="contents"
+                  compare={compare}
+                  expanded={expanded}
+                  groupColors={groupColors}
+                  groups={children}
+                  metric={metric}
+                  onToggle={onToggle}
+                  timeZone={timeZone}
+                  whole={findGroupValue(group, metric.slug)}
+                />
+              ) : (
+                <LayoutGroupPlaceholder
+                  count={group.pending.count}
+                  shape="card"
+                />
+              )}
             </div>
           ) : null}
         </EventGroupDatabaseTotals>

@@ -458,6 +458,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   before its fallbacks, from that day's count net of bands): pill placeholders inside the open card, one per
   pending event up to five, or three for unread subgroups. Placeholders are part of their node, so they never
   add to the `MONTH_GROUP_CAP` "+N more" count.
+  Totals and Charts draw the same from `toMetricGroups`, which sets `pending` on each metric group the same way:
+  an open totals card shows three card placeholders for unread subgroups and none for a failed read, while a chart
+  keeps an open group's own bar and pulses it (`findBarClassName`, `animate-pulse`) until its subgroups replace it.
   The top level's page is the Page strip's (`findPagePlace`).
 - **The route loader reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
   read (caching constants and facets through `src/components/calendar-page/calendar-cache.utilities.ts`), reading `tags` facets, dataset span (`describeDataset` via `calendarEvents` with `events`, `first-start`, and `last-start`), and the `metrics` catalog beside them, and reads, for
