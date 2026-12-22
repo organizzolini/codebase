@@ -43,7 +43,7 @@ flows one way:
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
 in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
-from `testing/api/graphql-api.ts` serves handlers on it. Importing `graphql-api.ts` registers the shared server's start, reset (with the calendar and catalog caches) and stop in the `graphqlLifecycle` holder in `testing/api/graphql-lifecycle.ts`, which `testing/setup.ts` runs around each test file. The server then runs for every later file in the same worker when `isolate` is false. A test file that reaches the API must import it. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`.
+from `testing/api/graphql-api.ts` serves handlers on it. Importing `graphql-api.ts` registers the shared server, with a reset that also clears the calendar and catalog caches, for `@codebase/testing/react/setup` to run around each test file. The server then runs for later files in the same worker, when `isolate` is false, until one resets the registry. A test file that reaches the API must import it. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`.
 
 ## GraphQL Code Generation
 
@@ -106,9 +106,6 @@ src/
     generated/                   # Generated typed documents
 testing/
   api/graphql-api.ts             # Serves handlers on the typed link; importing it starts the shared server
-  api/graphql-lifecycle.ts       # The holder setup.ts calls for each file; graphql-api.ts fills it
-  api/shared-registry.unit.test.ts
-                                 # Names each mocking unit test file that does not reset the registry
   calendar/calendar-api/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
   calendar/calendar-api/index-route/
@@ -178,9 +175,11 @@ drag or pick goes, a slider on each step its thumb reaches.
 `use-skyfield-target` parses, names, writes and clears it. A click on the sky or
 a pick in the Focus strip sets it, and the camera then follows it each frame
 without writing the link. The strip names the target alone (`Skyfield` when
-there is none), marks one the filter hides, lists the aspects and eclipses held
-now, and clears it with × or Escape (an open menu or dialog, or a text field,
-takes Escape first). While focused the Altitude, Longitude and Zoom strips read
+there is none), marks a hidden one (`findSkyfieldHiddenReason`, which the menu
+shares to disable its rows: a body the filter leaves out or the sky cannot
+draw, or a star or constellation figure the drawn sky lacks), lists the aspects
+and eclipses held now, and clears it with × or Escape (an open menu or dialog,
+or a text field, takes Escape first). While focused the Altitude, Longitude and Zoom strips read
 the camera on screen and step from it: a pan releases the focus, a zoom keeps it.
 
 The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
@@ -795,8 +794,8 @@ isolated. CI does not shuffle, so a leak shows up later as a flaky failure in
 some other file.
 
 - A file that uses `vi.mock` calls `vi.resetModules()` in a `vi.hoisted`, so
-  the mock reaches modules an earlier file loaded. `testing/setup.ts` sees the
-  reset and empties the registry again after the file:
+  the mock reaches modules an earlier file loaded. The shared React setup sees
+  the reset and empties the registry again after the file:
 
   ```ts
   vi.hoisted(() => {
@@ -804,7 +803,7 @@ some other file.
   });
   ```
 
-  `testing/api/shared-registry.unit.test.ts` names any file that forgets.
+  ESLint names any file that forgets.
 
 - Restore what a file changes, in its own `afterEach` or `afterAll`: stubbed
   globals (`vi.unstubAllGlobals`), prototype properties, and module-level

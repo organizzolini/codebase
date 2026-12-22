@@ -80,11 +80,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decuple**: Stellium label for a cluster of ten bodies, as the CLI's symbol map names it.
 - **degree**: Angle unit for all night sky coordinates, such as the 90-degree default vertical field and full turns.
 - **designation**: Three-letter IAU constellation code shown on constellation hover cards in `SkyfieldHoverCard`.
-- **dignity**:
+- **detriment**: Weak dignity of a planet opposite its home sign, drawn as a red skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
+- **dignity**: How strongly a planet sits in its sign, read from `sign_dignity_*` tags and shown as the color of its skyfield glow.
 - **disc**:
 - **discrete**: Picked from a set of separate values, as opposed to compared or matched as text. `DISCRETE_OPERATORS` in `event-filters.constants.ts` holds `is_any_of` and `is_none_of`.
 - **division**: One of the eight Wheel of the Year points on the ecliptic (solstices, equinoxes and cross-quarter days) listed in `SKYFIELD_DIVISIONS`.
 - **dome**: Whole-sky stereographic mode (`fullDome`) requested in the Skyfield layout by `useSkyfield`.
+- **domicile**: Strongest dignity, a planet in its home sign, drawn as a blue skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **dormant**: A group the link names that the current layout does not offer. It stays in the link, so it returns with a layout that offers it, but it changes nothing in this one. Ordinary use is asleep; here it is kept, not lost. See `mergeDormantGroups`.
 - **drain**:
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
@@ -100,11 +102,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **equinox**: The moment the Sun crosses the celestial equator and day and night are near equal, a vernal or autumnal event in the Yearly cycle tags.
 - **eris**: The event glyph for the trans-Neptunian dwarf planet Eris, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **estimate**:
+- **exaltation**: Strong dignity of a planet in the sign that honors it, drawn as a green skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **expandable**:
 - **explorer**: Interactive drag, wheel, zoom, and hover controller (`useSkyfieldExplorer`) mounted by `LayoutSkyfield`.
 - **face**:
+- **fall**: Weak dignity of a planet opposite its exaltation, drawn as an orange skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **family**:
-- **farther**: How many more pixels from the pointer the top object may be than the nearest one and still be picked, in the hit tests.
 - **few**:
 - **filterable**:
 - **finger**: One touch of a gesture on the sky, reported as its own pointer.
@@ -206,6 +209,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pallas**: A Main Belt asteroid, named in event labels such as Mars biquintile Pallas, with its own glyph.
 - **pause**: Flag stopping automatic star drift while the user explores the interactive Skyfield layout in `useSkyfield`.
 - **pentagram**: The star glyph for a five-pointed pattern, mapped to its own PNG icon in the glyph set.
+- **peregrine**: A planet with no dignity or debility in its sign, drawn as a yellow skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **perigee**:
 - **perihelion**: Earth's nearest point to the Sun, a skyfield focus target at ecliptic longitude 103 degrees.
 - **personal**:
@@ -213,6 +217,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pholus**: The event glyph for the minor planet Pholus, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **pie**: Full-sky zodiac division toggle (`skyfield.signPie`) extending sign boundaries across the dome in `useSkyfieldLines` and `useDisplayStrip`.
 - **piece**:
+- **pinch**: Two fingers on the skyfield moving apart or together to zoom about the view's center, keeping the focus (`useSkyfieldPinch` in `use-skyfield-pinch.ts`).
 - **pisces**: Zodiac sign whose glyph maps to its own SVG icon, and a constellation listed in the sky menu.
 - **planet**:
 - **play**:
@@ -223,6 +228,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **polar**:
 - **polarity**:
 - **pole**: The north celestial pole at the top of the night-sky view, where altitude equals declination.
+- **polygon**: Closed straight-sided shape in the skyfield: a synodic stage's outline (`SKYFIELD_SYNODIC_STYLES`), a motion arrowhead, or a compound aspect's chords.
 - **pose**: Live altitude, longitude, and zoom camera state applied to the skyfield SVG in `useSkyfieldCamera`.
 - **predicate**:
 - **preprocess**: Step that rewrites the raw link before the search schema reads it, so an old `sky` key is read as its `skyfield` key.
@@ -247,7 +253,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **samhain**: Seasonal festival event at a cross-quarter day, mapped to its own PNG icon in the glyph set.
 - **saturn**: Ringed planet whose glyph and aspect events, such as Mars squares, appear across the calendar.
 - **scorpio**: Zodiac sign of the scorpion, whose glyph maps to its own SVG icon in the glyph set.
-- **screenshot**: Image of the running app kept under documentation/screenshots, one folder per compared view holding its before and after images.
+- **screenshot**: Image of the running app kept under documentation/screenshots, named for when it was captured and the view it shows; a compared view has a `_before` and an `_after`.
 - **season**: The quarter of the ecliptic from a solstice or equinox, a skyfield focus target such as `season:spring`.
 - **sedna**: The event glyph for the trans-Neptunian object Sedna, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **semisextile**: The 30-degree minor aspect, mapped to its own PNG icon in the glyph set.

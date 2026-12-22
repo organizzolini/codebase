@@ -18,6 +18,7 @@ subpath exports.
 | `@codebase/testing/nestjs`      | The testing-module builder, the module boot, and the Nx workspace tree                                       | `@codebase/observability`        |
 | `@codebase/testing/react`       | The route-render helper and the `createServerFn` and `matchMedia` stand-ins                                  | TanStack Router                  |
 | `@codebase/testing/react/setup` | The shared jsdom setup: `matchMedia` and `ResizeObserver` stand-ins, cleanup                                 | Testing Library                  |
+| `@codebase/testing/test-server` | `registerTestServer`, for a mock server the React setup runs                                                 | nothing in the workspace         |
 
 ## Usage
 
@@ -239,6 +240,14 @@ await renderRoute(getRouter(), "/search");
 `renderRoute` swaps the root route's document shell for one that renders the
 page alone, so no test has to mock `__root`. A web application points
 `createServerFn` at `createServerFunctionStandIn` from its setup file.
+
+`@codebase/testing/react/setup` empties the page before a file, unmounts after
+each test, and runs the mock server registered with `registerTestServer`
+(`{ reset, start, stop }`): started before a file's tests, reset after each, and
+stopped after the last. A later registration replaces the server, though the one
+a file started is the one it resets and stops. The
+`test-server` entry reaches neither React nor jsdom, so Node tests can import
+it. The `TestServer` type comes from `@codebase/testing/test-server/types`.
 
 ## Dependency rules
 

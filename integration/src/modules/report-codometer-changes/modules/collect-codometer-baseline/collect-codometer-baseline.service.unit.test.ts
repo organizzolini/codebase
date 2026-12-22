@@ -14,7 +14,7 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { scriptLines, TEMPORARY_ROOT } from "../../../testing/mocks";
+import { scriptLines, TEMPORARY_ROOT } from "../../../../../testing/mocks";
 
 import { CollectCodometerBaselineService } from "./collect-codometer-baseline.service";
 

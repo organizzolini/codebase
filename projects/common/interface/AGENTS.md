@@ -13,8 +13,9 @@ clients share. A third, `graphql-schema`, is a command line the APIs' `schema`
 targets run by path to write or check each API's committed `src/schema.gql`.
 See the [README](README.md) for the exports.
 
-The library entries (`.`, `./client`, `./testing`) import no workspace package,
-so any API can depend on it without inheriting an edge; only the command line
+The `.` and `./client` entries import no workspace package, so any API can
+depend on them without inheriting an edge. `./testing` imports
+`@codebase/testing` to register its mock server, and the command line
 (`src/interface.main.ts`, run by path) uses `@codebase/observability`. It never
 imports an application.
 
@@ -63,10 +64,10 @@ that API.
 
 ### Test Helpers
 
-The MSW mock server and pagination oracle live in
-`src/modules/testing/`, with their tests. Export them from
-`@codebase/interface/testing`; do not make this package depend on the shared
-testing package to host owner-specific helpers.
+The MSW mock server and pagination oracle live in `testing/`, with their tests.
+Export them from `@codebase/interface/testing`, which API tests also import in
+Node, so nothing it reaches may import React. Keep these helpers here: from
+`@codebase/testing` take only the test server registration.
 
 ### Code Generation
 
