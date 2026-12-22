@@ -454,6 +454,20 @@ describe(MeasuresService, () => {
       expect(service.aggregate(measureOf("union"), events, context)).toBe(360);
     });
 
+    it("covers the time of a nested event once", async () => {
+      expect.hasAssertions();
+
+      const context = await contextOf();
+
+      expect(
+        service.aggregate(
+          measureOf("union"),
+          [span("a", 0, 10), span("b", 1, 1)],
+          context,
+        ),
+      ).toBe(600);
+    });
+
     it("finds the first and the last of what events read, none for no events", async () => {
       expect.hasAssertions();
 

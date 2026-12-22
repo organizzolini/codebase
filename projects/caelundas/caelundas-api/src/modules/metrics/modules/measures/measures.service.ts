@@ -239,7 +239,7 @@ export class MeasuresService {
       (left, right) => left[0] - right[0],
     )) {
       if (end > start) {
-        covered += end - Math.max(start, reach);
+        covered += Math.max(0, end - Math.max(start, reach));
         reach = Math.max(reach, end);
       }
     }
