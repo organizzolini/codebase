@@ -16,6 +16,8 @@ import { useEventQueryMenu } from "./use-event-query-menu";
 const { formatPeriodValue, listEventTags, readLocalHour, readLocalWeekday } =
   renderHook(() => useEventQueryMenu()).result.current;
 
+const STARTED = new Date("2026-03-04T20:00:00.000Z");
+
 describe(useEventQueryMenu, () => {
   describe(listEventTags, () => {
     it("lists each root first, then its tags and those above them in tree order", () => {
@@ -191,21 +193,21 @@ describe(useEventQueryMenu, () => {
       ["weekday", "Wednesday"],
       ["hour", "3 PM"],
     ] as const)("writes the %s in the event's own zone", (period, expected) => {
-      expect(
-        formatPeriodValue(QUERY_EVENT.start, QUERY_EVENT.timezone, period),
-      ).toBe(expected);
+      expect(formatPeriodValue(STARTED, QUERY_EVENT.timezone, period)).toBe(
+        expected,
+      );
     });
   });
 
   describe(readLocalHour, () => {
     it("reads the hour in the zone", () => {
-      expect(readLocalHour(QUERY_EVENT.start, QUERY_EVENT.timezone)).toBe(15);
+      expect(readLocalHour(STARTED, QUERY_EVENT.timezone)).toBe(15);
     });
   });
 
   describe(readLocalWeekday, () => {
     it("reads the weekday in the zone, Sunday 0", () => {
-      expect(readLocalWeekday(QUERY_EVENT.start, QUERY_EVENT.timezone)).toBe(3);
+      expect(readLocalWeekday(STARTED, QUERY_EVENT.timezone)).toBe(3);
     });
   });
 

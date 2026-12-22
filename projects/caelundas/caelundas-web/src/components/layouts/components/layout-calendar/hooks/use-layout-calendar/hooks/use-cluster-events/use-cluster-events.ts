@@ -1,5 +1,9 @@
 import { useCallback } from "react";
 
+import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../../../calendar-frame/events-api.constants";
 import { formatCalendarDate } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import {
   MINUTE_MILLISECONDS,
@@ -42,25 +46,23 @@ export function useClusterEvents(): UseClusterEventsResult {
     ): CalendarEventRecord[][] => {
       const runs: CalendarEventRecord[][] = [];
       let current: CalendarEventRecord[] = [];
+      let regionStart = Number.POSITIVE_INFINITY;
       let regionEnd = Number.NEGATIVE_INFINITY;
 
       for (const event of events) {
-        const [first] = current;
+        const start = (event.start ?? OPEN_START).getTime();
 
         // Overlapping the region joins it, as does starting near its first event,
         // so a chain of near starts never stretches a block across the day.
-        if (
-          first !== undefined &&
-          event.start.getTime() > regionEnd &&
-          event.start.getTime() - first.start.getTime() > gapMilliseconds
-        ) {
+        if (start > regionEnd && start - regionStart > gapMilliseconds) {
           runs.push(current);
           current = [];
-          regionEnd = Number.NEGATIVE_INFINITY;
+          regionStart = start;
         }
 
         current.push(event);
-        regionEnd = Math.max(regionEnd, event.end.getTime());
+        regionStart = Math.min(regionStart, start);
+        regionEnd = Math.max(regionEnd, (event.end ?? OPEN_END).getTime());
       }
 
       if (current.length > 0) {
@@ -98,7 +100,9 @@ export function useClusterEvents(): UseClusterEventsResult {
 
       const { kept, runs } = collectRuns(
         events.toSorted(
-          (left, right) => left.start.getTime() - right.start.getTime(),
+          (left, right) =>
+            (left.start ?? OPEN_START).getTime() -
+            (right.start ?? OPEN_START).getTime(),
         ),
         { groupsOf, options },
       );
@@ -121,7 +125,9 @@ export function useClusterEvents(): UseClusterEventsResult {
 
       return {
         events: [...kept, ...merged].toSorted(
-          (left, right) => left.start.getTime() - right.start.getTime(),
+          (left, right) =>
+            (left.start ?? OPEN_START).getTime() -
+            (right.start ?? OPEN_START).getTime(),
         ),
         groups,
         members,

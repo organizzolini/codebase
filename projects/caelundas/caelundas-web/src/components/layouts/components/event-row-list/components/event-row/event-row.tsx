@@ -35,7 +35,7 @@ export function EventRow(properties: Readonly<EventRowProperties>): ReactNode {
   const { className, ongoing = false, record, timeZone } = properties;
 
   // 🪝 Hooks
-  const { formatDuration, formatEventSpan, formatEventTime } = useEventFormat();
+  const { formatDuration, formatEventTime, formatEventWhen } = useEventFormat();
   const { getEventLabel } = useEventLabel();
   const symbols = useContext(CalendarSymbolsContext);
 
@@ -89,7 +89,7 @@ export function EventRow(properties: Readonly<EventRowProperties>): ReactNode {
             <span className="text-muted-foreground truncate text-xs">
               {record.durationMinutes === 0
                 ? formatDuration(record.durationMinutes)
-                : `${formatEventSpan(record.start, record.end, timeZone)} · ${formatDuration(record.durationMinutes)}`}
+                : formatEventWhen({ ...record, timezone: timeZone })}
             </span>
             <TagPills
               className="mt-1 min-w-0"

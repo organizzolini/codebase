@@ -33,22 +33,28 @@ export interface CalendarEventRecord {
    */
   color: null | string;
   /**
-   * Whole minutes from start to end, 0 for an instant.
+   * Whole minutes from start to end, 0 for an instant, null with an open edge.
    */
-  durationMinutes: number;
-  end: Date;
+  durationMinutes: null | number;
+  /**
+   * When it ends; null when it runs past the ephemeris data.
+   */
+  end: Date | null;
   id: string;
   name: string;
   note: string;
-  start: Date;
+  /**
+   * When it starts; null when it began before the ephemeris data.
+   */
+  start: Date | null;
   /**
    * Local `YYYY-MM-DD` day the event starts on in its own zone.
    */
-  startLocalDay?: string;
+  startLocalDay?: null | string;
   /**
    * Local hour `0..23` the event starts in within its own zone.
    */
-  startLocalHour?: number;
+  startLocalHour?: null | number;
   tags: EventTagFieldsFragment[];
   timezone: string;
 }

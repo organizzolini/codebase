@@ -1,5 +1,9 @@
 import { useCallback } from "react";
 
+import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../calendar-frame/events-api.constants";
 import { MINUTE_MILLISECONDS } from "../../components/event-group-calendar/event-group-calendar.constants";
 
 import { useBlockSpans } from "./hooks/use-block-spans/use-block-spans";
@@ -49,9 +53,9 @@ export function useGroupBlock(): UseGroupBlockResult {
       item: T,
       context: Readonly<{ minimumMinutes: number; origin: number }>,
     ): PlacedSpan<T> => {
-      const start = item.start.getTime();
+      const start = (item.start ?? OPEN_START).getTime();
       const end = Math.max(
-        item.end.getTime(),
+        (item.end ?? OPEN_END).getTime(),
         start + context.minimumMinutes * MINUTE_MILLISECONDS,
       );
 
@@ -87,7 +91,8 @@ export function useGroupBlock(): UseGroupBlockResult {
    */
   const compareSpanStarts = useCallback(
     (left: Span, right: Span): number =>
-      left.start.getTime() - right.start.getTime(),
+      (left.start ?? OPEN_START).getTime() -
+      (right.start ?? OPEN_START).getTime(),
     [],
   );
 
@@ -100,7 +105,7 @@ export function useGroupBlock(): UseGroupBlockResult {
       minimumMinutes: number,
     ): SpanLayout<T> => {
       const sorted = items.toSorted(compareSpanStarts);
-      const origin = sorted[0]?.start.getTime() ?? 0;
+      const origin = (sorted[0]?.start ?? OPEN_START).getTime();
       const placed: PlacedSpan<T>[] = [];
       const state: LaneState<T> = {
         cluster: [],
@@ -111,7 +116,7 @@ export function useGroupBlock(): UseGroupBlockResult {
 
       for (const item of sorted) {
         // A span that starts after every lane is free begins a new cluster of lanes.
-        if (item.start.getTime() >= state.clusterEnd) {
+        if ((item.start ?? OPEN_START).getTime() >= state.clusterEnd) {
           closeCluster(state);
         }
 

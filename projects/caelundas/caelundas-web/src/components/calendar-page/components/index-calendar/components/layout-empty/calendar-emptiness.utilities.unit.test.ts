@@ -161,4 +161,23 @@ describe(describeLoad, () => {
       ),
     ).rejects.toThrow("The groups are down");
   });
+
+  it("counts an event whose open edges run through the days shown", async () => {
+    serveCalendarApi();
+
+    await expect(
+      describeLoad(
+        { layout: "table" },
+        {
+          events: Promise.resolve({
+            events: [
+              { ...INSIDE, durationMinutes: null, end: null, start: null },
+            ],
+          }),
+          groups: Promise.resolve(null),
+        },
+        SETTLE,
+      ),
+    ).resolves.toBeNull();
+  });
 });

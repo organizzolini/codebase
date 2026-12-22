@@ -7,7 +7,6 @@ import {
   SECONDS_PER_PART,
 } from "../../use-week-edges.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { UseEdgeSpansResult } from "./use-edge-spans.types";
 
 // 🧩 Hook
@@ -25,14 +24,11 @@ export function useEdgeSpans(): UseEdgeSpansResult {
    * A long event's last-day span: midnight to its real end.
    */
   const getEndEdge = useCallback(
-    (
-      event: CalendarEventRecord,
-      into: number,
-    ): { end: Date; side: "end"; start: Date } => {
+    (end: Date, into: number): { end: Date; side: "end"; start: Date } => {
       return {
-        end: event.end,
+        end,
         side: "end",
-        start: new Date(event.end.getTime() - into),
+        start: new Date(end.getTime() - into),
       };
     },
     [],
@@ -78,14 +74,11 @@ export function useEdgeSpans(): UseEdgeSpansResult {
    * A long event's first-day span: its real start to midnight.
    */
   const getStartEdge = useCallback(
-    (
-      event: CalendarEventRecord,
-      into: number,
-    ): { end: Date; side: "start"; start: Date } => {
+    (start: Date, into: number): { end: Date; side: "start"; start: Date } => {
       return {
-        end: new Date(event.start.getTime() + DAY_MILLISECONDS - into),
+        end: new Date(start.getTime() + DAY_MILLISECONDS - into),
         side: "start",
-        start: event.start,
+        start,
       };
     },
     [],

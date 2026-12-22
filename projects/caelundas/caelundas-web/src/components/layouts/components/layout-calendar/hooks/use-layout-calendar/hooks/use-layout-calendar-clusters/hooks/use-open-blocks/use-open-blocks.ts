@@ -1,6 +1,10 @@
 import { useCallback, useMemo } from "react";
 
 import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../../../../../calendar-frame/events-api.constants";
+import {
   isOpenAt,
   toBlockPlace,
 } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
@@ -76,11 +80,11 @@ export function useOpenBlocks(
       const needed =
         behind === undefined
           ? 0
-          : event.start.getTime() +
+          : (event.start ?? OPEN_START).getTime() +
             getOpenBlockMinutes(behind, levels) * 60_000;
 
       open.push(
-        needed > event.end.getTime()
+        needed > (event.end ?? OPEN_END).getTime()
           ? { ...event, end: new Date(needed) }
           : event,
       );

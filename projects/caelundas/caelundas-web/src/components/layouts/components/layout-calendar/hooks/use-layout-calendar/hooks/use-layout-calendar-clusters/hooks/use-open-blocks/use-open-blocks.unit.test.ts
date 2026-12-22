@@ -103,8 +103,8 @@ describe(useOpenBlocks, () => {
     act(press);
 
     expect(result.current.expanded.has(CLUSTER.id)).toBe(true);
-    expect(result.current.shown[0]?.end.getTime() ?? 0).toBeGreaterThan(
-      CLUSTER.end.getTime(),
+    expect(result.current.shown[0]?.end?.getTime() ?? 0).toBeGreaterThan(
+      Number(CLUSTER.end),
     );
 
     act(press);
@@ -171,8 +171,8 @@ describe(useOpenBlocks, () => {
       });
 
       return (
-        ((result.current.shown[0]?.end.getTime() ?? 0) -
-          CLUSTER.start.getTime()) /
+        ((result.current.shown[0]?.end?.getTime() ?? 0) -
+          Number(CLUSTER.start)) /
         60_000
       );
     };

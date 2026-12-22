@@ -1,6 +1,9 @@
 import { useCallback } from "react";
 
-import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
+import {
+  NAME_SEPARATOR,
+  OPEN_EDGE_LABEL,
+} from "../../../../../calendar-frame/events-api.constants";
 
 import {
   COUNT_FORMAT,
@@ -19,15 +22,20 @@ import type { UseEventFormatResult } from "./use-event-format.types";
  */
 export function useEventFormat(): UseEventFormatResult {
   // 🪝 Hooks
-  const { formatEventStamp, formatEventTime, readYear } = useEventStamps();
+  const { formatDayHeading, formatEventStamp, formatEventTime, readYear } =
+    useEventStamps();
 
   // 🏗 Setup
 
   // 💪 Handlers
   /**
-   * Names a duration from centuries to minutes, skipping zeros; "Instant" for none.
+   * Names a duration from centuries to minutes, skipping zeros; "Instant" for none, "Ongoing" for an open edge.
    */
-  const formatDuration = useCallback((minutes: number): string => {
+  const formatDuration = useCallback((minutes: null | number): string => {
+    if (minutes === null) {
+      return OPEN_EDGE_LABEL;
+    }
+
     if (minutes === 0) {
       return "Instant";
     }
@@ -65,32 +73,16 @@ export function useEventFormat(): UseEventFormatResult {
   );
 
   /**
-   * Writes a day's heading in a zone, such as "Wed 25".
-   */
-  const formatDayHeading = useCallback(
-    (day: Date, timeZone: string): string => {
-      const weekday = day.toLocaleDateString("en-US", {
-        timeZone,
-        weekday: "short",
-      });
-      const date = day.toLocaleDateString("en-US", {
-        day: "numeric",
-        timeZone,
-      });
-
-      return `${weekday} ${date}`;
-    },
-    [],
-  );
-
-  /**
    * Writes an event's time range; an instant gets its time alone.
    */
   const formatEventRange = useCallback(
-    (event: Readonly<{ end: Date; start: Date }>, timeZone: string): string => {
+    (
+      event: Readonly<{ end: Date | null; start: Date | null }>,
+      timeZone: string,
+    ): string => {
       const start = formatEventTime(event.start, timeZone);
 
-      return event.end.getTime() === event.start.getTime()
+      return event.end?.getTime() === event.start?.getTime()
         ? start
         : `${start} – ${formatEventTime(event.end, timeZone)}`;
     },
@@ -98,11 +90,17 @@ export function useEventFormat(): UseEventFormatResult {
   );
 
   /**
-   * Writes an event's start and end, with years when it crosses one.
+   * Writes an event's start and end, with years when it crosses one or an edge is open.
    */
   const formatEventSpan = useCallback(
-    (start: Date, end: Date, timeZone: string): string => {
+    (start: Date | null, end: Date | null, timeZone: string): string => {
+      if (start === null && end === null) {
+        return OPEN_EDGE_LABEL;
+      }
+
       const withYear =
+        start === null ||
+        end === null ||
         end.getTime() - start.getTime() >= MINUTES_PER_YEAR * 60_000 ||
         readYear(start, timeZone) !== readYear(end, timeZone);
 
@@ -112,7 +110,7 @@ export function useEventFormat(): UseEventFormatResult {
   );
 
   /**
-   * Writes an event's day and time, or span and duration, per zone.
+   * Writes an event's day and time, or span and duration, per zone; an open span has no duration.
    */
   const formatEventWhen = useCallback(
     (event: CalendarEventRecord): string => {
@@ -120,7 +118,11 @@ export function useEventFormat(): UseEventFormatResult {
         return formatEventStamp(event.start, event.timezone);
       }
 
-      return `${formatEventSpan(event.start, event.end, event.timezone)} · ${formatDuration(event.durationMinutes)}`;
+      const span = formatEventSpan(event.start, event.end, event.timezone);
+
+      return event.durationMinutes === null
+        ? span
+        : `${span} · ${formatDuration(event.durationMinutes)}`;
     },
     [formatDuration, formatEventSpan, formatEventStamp],
   );

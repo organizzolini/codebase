@@ -130,4 +130,23 @@ describe(EventRow, () => {
       screen.getByRole("article", { name: /ongoing$/u }).textContent,
     ).toContain("Ongoing");
   });
+
+  it("writes an open start as ongoing, with no duration", () => {
+    render(
+      <EventRow
+        record={{
+          ...symbolic,
+          durationMinutes: null,
+          end: new Date("2026-03-05T15:20:00.000Z"),
+          start: null,
+        }}
+        timeZone="UTC"
+      />,
+    );
+
+    expect(screen.getByRole("article").textContent).toContain(
+      "Ongoing – Mar 5, 2026, 3:20 PM",
+    );
+    expect(screen.getByRole("article").textContent).not.toContain("·");
+  });
 });

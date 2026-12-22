@@ -13,7 +13,7 @@ export interface UseTableCellsResult {
   /**
    * A time as the table writes it, in the data's zone.
    */
-  formatCellTime: (date: Date, timeZone: string) => string;
+  formatCellTime: (date: Date | null, timeZone: string) => string;
   /**
    * The tags an event has beneath a path, each once, with their ids and paths past it.
    */

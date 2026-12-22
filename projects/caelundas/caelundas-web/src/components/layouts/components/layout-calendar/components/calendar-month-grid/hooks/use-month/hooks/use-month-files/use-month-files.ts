@@ -1,5 +1,9 @@
 import { useCallback } from "react";
 
+import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../../../../../calendar-frame/events-api.constants";
 import { formatCalendarDate } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -105,10 +109,13 @@ export function useMonthFiles(): UseMonthFilesResult {
       event: CalendarEventRecord,
       timeZone: string,
     ): { from: string; through: string } => {
+      const start = event.start ?? OPEN_START;
+      const end = event.end ?? OPEN_END;
+
       return {
-        from: formatCalendarDate(event.start, timeZone),
+        from: formatCalendarDate(start, timeZone),
         through: formatCalendarDate(
-          new Date(Math.max(event.start.getTime(), event.end.getTime() - 1)),
+          new Date(Math.max(start.getTime(), end.getTime() - 1)),
           timeZone,
         ),
       };

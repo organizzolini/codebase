@@ -1,5 +1,10 @@
 import { useCallback } from "react";
 
+import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../../../../../calendar-frame/events-api.constants";
+
 import type {
   CalendarEventRecord,
   LoadedGroup,
@@ -66,11 +71,11 @@ export function useGanttEvents(): UseGanttEventsResult {
       label: EventLabel,
     ): GanttEvent<TimelineBar> => ({
       data: { names: [label.name], records: [record] },
-      end: record.end,
+      end: record.end ?? OPEN_END,
       id: `${rowId}|${record.id}`,
       readOnly: true,
       resourceId: rowId,
-      start: record.start,
+      start: record.start ?? OPEN_START,
       title: label.glyphs,
       ...(record.color === null ? {} : { color: record.color }),
     }),

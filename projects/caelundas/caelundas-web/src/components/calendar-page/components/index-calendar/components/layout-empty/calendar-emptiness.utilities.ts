@@ -100,7 +100,10 @@ function hasShown(
 ): boolean {
   // A loop rather than a callback keeps the call stacks shallow.
   for (const event of events) {
-    if (event.start < visible.end && event.end >= visible.start) {
+    if (
+      (event.start === null || event.start < visible.end) &&
+      (event.end === null || event.end >= visible.start)
+    ) {
       return true;
     }
   }

@@ -16,6 +16,15 @@ import type { CalendarEventsRead, EventsDataset } from "./events-api.types";
 /** Joins a tag path's slugs. */
 export const PATH_SEPARATOR = "_";
 
+/** Names an open edge, and the length of an event that has one. */
+export const OPEN_EDGE_LABEL = "Ongoing";
+
+/** Where an open start is drawn from: the ephemeris data's first minute, never written as text. */
+export const OPEN_START = new Date("1900-01-01T00:00:00Z");
+
+/** Where an open end is drawn to: the ephemeris data's last minute, never written as text. */
+export const OPEN_END = new Date("2100-12-31T23:59:00Z");
+
 /** Separates a tag path's names where a person reads them. */
 export const NAME_SEPARATOR = " / ";
 

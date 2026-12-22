@@ -1,5 +1,7 @@
 import { createElement } from "react";
 
+import { formatDrawnTimes } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.utilities";
+
 import { EventTimelineCard } from "./components/event-timeline-card/event-timeline-card";
 import { EventTimelineMenu } from "./components/event-timeline-menu/event-timeline-menu";
 import { EventTimeline } from "./components/event-timeline/event-timeline";
@@ -61,11 +63,14 @@ export const TREE = { nameColumnWidth: 176, width: 272 };
 export const COUNT_COLUMN_WIDTH = 88;
 
 /**
- * The Gantt props that never change: the tree column is named Groups.
+ * The Gantt props that never change: the tree column is named Groups, and a bar's label never says the date an open edge is drawn to.
  */
 export const TIMELINE_GANTT_PROPS = {
   barLabel: "auto",
-  i18n: { labels: { resources: "Groups" } },
+  i18n: {
+    functions: { formatEventTime: formatDrawnTimes },
+    labels: { resources: "Groups" },
+  },
   infiniteScroll: false,
   initialCenter: "anchor",
   interactions: INTERACTIONS,

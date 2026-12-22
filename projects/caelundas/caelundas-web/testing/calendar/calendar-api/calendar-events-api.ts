@@ -1448,21 +1448,29 @@ function shapeEvent(
           tree.appearances(id).map((appearance) => appearance.path),
         );
 
+  const isStartOpen = event.isStartOpen === true;
+  const isOpen = isStartOpen || event.isEndOpen === true;
+
   return {
     durationMinutes:
-      selection.columns.length === 0 || selection.columns.includes("duration")
+      !isOpen &&
+      (selection.columns.length === 0 || selection.columns.includes("duration"))
         ? minutes
         : null,
-    end: event.end,
+    end: event.isEndOpen === true ? null : event.end,
     id: event.id,
     name:
       selection.columns.length === 0 || selection.columns.includes("name")
         ? event.name
         : null,
     note: event.note,
-    start: event.start,
-    startLocalDay: readLocalDay(event.start, event.timezone),
-    startLocalHour: Number(readLocalHour(event.start, event.timezone)),
+    start: isStartOpen ? null : event.start,
+    startLocalDay: isStartOpen
+      ? null
+      : readLocalDay(event.start, event.timezone),
+    startLocalHour: isStartOpen
+      ? null
+      : Number(readLocalHour(event.start, event.timezone)),
     tags: event.tagIds
       .flatMap((id) => {
         const hidden = tree.byId.get(id)?.hiddenFrom ?? [];

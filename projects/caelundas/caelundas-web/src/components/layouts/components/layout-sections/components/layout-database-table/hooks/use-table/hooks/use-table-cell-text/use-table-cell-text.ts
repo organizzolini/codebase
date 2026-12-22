@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { OPEN_EDGE_LABEL } from "../../../../../../../../../calendar-frame/events-api.constants";
 import { COMPACT_SPAN } from "../../../../../../../../hooks/use-duration-span/use-duration-span.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -21,12 +22,17 @@ export function useTableCellText(
   const { formatCellTime, formatDurationSpan, getTagCellText } = input;
 
   // 🏗 Setup
-  // An event's length in its largest units, or "Instant".
+  // An event's length in its largest units, "Instant", or an open edge's label.
   const formatEventDuration = useCallback(
-    (record: CalendarEventRecord): string =>
-      record.durationMinutes === 0
+    ({ durationMinutes }: CalendarEventRecord): string => {
+      if (durationMinutes === null) {
+        return OPEN_EDGE_LABEL;
+      }
+
+      return durationMinutes === 0
         ? "Instant"
-        : formatDurationSpan(record.durationMinutes, COMPACT_SPAN),
+        : formatDurationSpan(durationMinutes, COMPACT_SPAN);
+    },
     [formatDurationSpan],
   );
 

@@ -1,5 +1,3 @@
-import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
-
 // 🏷️ Types
 
 /**
@@ -10,7 +8,7 @@ export interface UseEdgeSpansResult {
    * The span of a long event's last day: from midnight to its.
    */
   getEndEdge: (
-    event: CalendarEventRecord,
+    end: Date,
     into: number,
   ) => { end: Date; side: "end"; start: Date };
   /**
@@ -21,7 +19,7 @@ export interface UseEdgeSpansResult {
    * The span of a long event's first day: from its real start.
    */
   getStartEdge: (
-    event: CalendarEventRecord,
+    start: Date,
     into: number,
   ) => { end: Date; side: "start"; start: Date };
 }

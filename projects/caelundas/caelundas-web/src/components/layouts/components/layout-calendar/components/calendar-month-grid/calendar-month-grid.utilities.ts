@@ -137,8 +137,9 @@ function isOnDay(
   timeZone: string,
 ): boolean {
   return (
-    formatCalendarDate(event.start, timeZone) <= day &&
-    day <= formatCalendarDate(event.end, timeZone)
+    (event.start === null ||
+      formatCalendarDate(event.start, timeZone) <= day) &&
+    (event.end === null || day <= formatCalendarDate(event.end, timeZone))
   );
 }
 

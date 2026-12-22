@@ -95,8 +95,8 @@ export interface PlacedSpan<T extends Span> {
 
 /** Anything laid out in time, with a start and an end. */
 export interface Span {
-  end: Date;
-  start: Date;
+  end: Date | null;
+  start: Date | null;
 }
 
 /** A block's laid-out spans and the minutes they need. */

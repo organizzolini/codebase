@@ -1,5 +1,9 @@
 import { useCallback } from "react";
 
+import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../../../../../calendar-frame/events-api.constants";
 import { CLUSTER_ID_PREFIX } from "../../../../../../../layout-sections/components/layout-timeline/hooks/use-event-label/use-event-label.constants";
 import {
   CLUSTER_MINIMUM_MILLISECONDS,
@@ -37,11 +41,12 @@ export function useMergeRuns(): UseMergeRunsResult {
         throw new Error("A cluster holds at least one event.");
       }
 
-      const startTime = first.start.getTime();
+      const start = first.start ?? OPEN_START;
+      const startTime = start.getTime();
       let endTime = startTime + CLUSTER_MINIMUM_MILLISECONDS;
 
       for (const member of cluster) {
-        endTime = Math.max(endTime, member.end.getTime());
+        endTime = Math.max(endTime, (member.end ?? OPEN_END).getTime());
       }
 
       return {
@@ -53,7 +58,7 @@ export function useMergeRuns(): UseMergeRunsResult {
         id: `${CLUSTER_ID_PREFIX}${first.id}`,
         name: `${String(cluster.length)} ${group.label}`,
         note: `${String(cluster.length)} events run together here.`,
-        start: first.start,
+        start,
         tags: [],
         timezone: first.timezone,
       };

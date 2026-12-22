@@ -246,10 +246,12 @@ function isEventActiveAt(
   { end, start }: Readonly<CalendarEventRecord>,
   activeMs: number,
 ): boolean {
-  return end.getTime() <= start.getTime()
-    ? Math.abs(start.getTime() - activeMs) <= 12 * 3_600_000
-    : start.getTime() - 60_000 <= activeMs &&
-        end.getTime() + 60_000 >= activeMs;
+  const startMs = start?.getTime() ?? -Infinity;
+  const endMs = end?.getTime() ?? Infinity;
+
+  return endMs <= startMs
+    ? Math.abs(startMs - activeMs) <= 12 * 3_600_000
+    : startMs - 60_000 <= activeMs && endMs + 60_000 >= activeMs;
 }
 
 /** Records simple and compound aspect chords from one matched event. */

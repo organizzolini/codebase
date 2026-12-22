@@ -1,5 +1,9 @@
 import { useCallback } from "react";
 
+import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../../../calendar-frame/events-api.constants";
 import { formatCalendarDate } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import { useEdgeSpans } from "./hooks/use-edge-spans/use-edge-spans";
@@ -50,7 +54,7 @@ export function useWeekEdges(): UseWeekEdgesResult {
   );
 
   /**
-   * The blocks one long event gets on the days shown.
+   * The blocks one long event gets on the days shown: none for an open edge.
    */
   const getEventBlocks = useCallback(
     (
@@ -58,24 +62,27 @@ export function useWeekEdges(): UseWeekEdgesResult {
       options: Readonly<EdgeOptions>,
     ): CalendarEventRecord[] => {
       const { firstDay, lastDay, timeZone } = options;
-      const startDay = formatCalendarDate(event.start, timeZone);
-      const endDay = formatCalendarDate(
-        new Date(event.end.getTime() - 1),
-        timeZone,
-      );
       const blocks: CalendarEventRecord[] = [];
 
-      if (startDay >= firstDay && startDay <= lastDay) {
-        const into = getMillisecondOfDay(event.start, timeZone);
+      if (event.start !== null) {
+        const startDay = formatCalendarDate(event.start, timeZone);
 
-        blocks.push(createBlock(event, getStartEdge(event, into)));
+        if (startDay >= firstDay && startDay <= lastDay) {
+          const into = getMillisecondOfDay(event.start, timeZone);
+
+          blocks.push(createBlock(event, getStartEdge(event.start, into)));
+        }
       }
 
-      if (endDay >= firstDay && endDay <= lastDay) {
+      if (event.end !== null) {
         const last = new Date(event.end.getTime() - 1);
-        const into = getMillisecondOfDay(last, timeZone) + 1;
+        const endDay = formatCalendarDate(last, timeZone);
 
-        blocks.push(createBlock(event, getEndEdge(event, into)));
+        if (endDay >= firstDay && endDay <= lastDay) {
+          const into = getMillisecondOfDay(last, timeZone) + 1;
+
+          blocks.push(createBlock(event, getEndEdge(event.end, into)));
+        }
       }
 
       return blocks;
@@ -95,7 +102,11 @@ export function useWeekEdges(): UseWeekEdgesResult {
       const blocks: CalendarEventRecord[] = [];
 
       for (const event of events) {
-        if (event.end.getTime() - event.start.getTime() > DAY_MILLISECONDS) {
+        const length =
+          (event.end ?? OPEN_END).getTime() -
+          (event.start ?? OPEN_START).getTime();
+
+        if (length > DAY_MILLISECONDS) {
           for (const block of getEventBlocks(event, options)) {
             blocks.push(block);
             origins.set(block.id, event);

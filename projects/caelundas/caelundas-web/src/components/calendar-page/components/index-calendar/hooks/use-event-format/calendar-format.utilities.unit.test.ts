@@ -1,6 +1,12 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../calendar-frame/events-api.constants";
+
+import { formatDrawnTimes } from "./calendar-format.utilities";
 import { useEventFormat } from "./use-event-format";
 
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
@@ -110,6 +116,20 @@ describe("calendar-format utilities", () => {
           end: new Date("2026-03-05T11:00:00.000Z"),
         }),
       ).toBe("Mar 4, 10:00 AM – Mar 5, 11:00 AM · 1 day, 1 hour");
+    });
+  });
+
+  describe(formatDrawnTimes, () => {
+    it("writes both sides, an instant once, and an open edge as ongoing", () => {
+      const end = new Date("2026-03-05T07:40:00.000Z");
+      const text = formatDrawnTimes(START, end);
+
+      expect(text).toMatch(
+        /^Mar \d+, \d+:\d\d [AP]M – Mar \d+, \d+:\d\d [AP]M$/u,
+      );
+      expect(text.startsWith(formatDrawnTimes(START, START))).toBe(true);
+      expect(formatDrawnTimes(OPEN_START, OPEN_END)).toBe("Ongoing – Ongoing");
+      expect(formatDrawnTimes(OPEN_END, OPEN_END)).not.toContain("Ongoing");
     });
   });
 });

@@ -97,5 +97,44 @@ describe("event group time utilities", () => {
       expect(formatTimeKey("day_solstice")).toBe("day_solstice");
       expect(formatTimeKey("body_planet_mars")).toBe("body_planet_mars");
     });
+
+    it.each(["day", "hour", "month", "week", "weekday", "year"])(
+      "gives an open start no %s, and an open end none",
+      (period) => {
+        const event = {
+          ...makeTimeEvent(),
+          durationMinutes: null,
+          end: null,
+          start: null,
+          startLocalDay: null,
+          startLocalHour: null,
+        };
+
+        expect(matchTimeEntry(event, period, period)).toStrictEqual([]);
+        expect(
+          matchTimeEntry(event, `end_${period}`, `end_${period}`),
+        ).toStrictEqual([]);
+      },
+    );
+
+    it("runs an open span through every year to the end of the data, with no length", () => {
+      const event = {
+        ...makeTimeEvent({ start: new Date("2099-03-04T15:20:00.000Z") }),
+        durationMinutes: null,
+        end: null,
+      };
+
+      expect(matchTimeEntry(event, "during_year", "during_year")).toStrictEqual(
+        ["during_year_2099", "during_year_2100"],
+      );
+      expect(matchTimeEntry(event, "duration", "duration")).toStrictEqual([]);
+      expect(
+        matchTimeEntry(
+          { ...event, end: new Date("1901-02-01T00:00:00.000Z"), start: null },
+          "during_year",
+          "during_year",
+        ),
+      ).toStrictEqual(["during_year_1900", "during_year_1901"]);
+    });
   });
 });

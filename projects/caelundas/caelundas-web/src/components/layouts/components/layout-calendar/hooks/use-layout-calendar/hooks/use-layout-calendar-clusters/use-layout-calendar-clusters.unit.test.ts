@@ -247,8 +247,8 @@ describe(useLayoutCalendarClusters, () => {
     ]);
     expect(result.current.events[0]?.durationMinutes).toBe(30);
     expect(
-      (result.current.events[0]?.end.getTime() ?? 0) -
-        (result.current.events[0]?.start.getTime() ?? 0),
+      (result.current.events[0]?.end?.getTime() ?? 0) -
+        (result.current.events[0]?.start?.getTime() ?? 0),
     ).toBeGreaterThan(30 * 60_000);
 
     act(() => {

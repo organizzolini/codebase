@@ -118,14 +118,21 @@ function mapBatchEventPage(
   const events: CalendarEventRecord[] = [];
 
   for (const event of rawEventPage.nodes) {
+    const end = event.end === null ? null : new Date(event.end);
+    const start = event.start === null ? null : new Date(event.start);
+
     events.push({
       color: null,
-      durationMinutes: Number(event.durationMinutes),
-      end: new Date(event.end),
+      // Read from the edges: the API also answers null for a column not selected.
+      durationMinutes:
+        end === null || start === null
+          ? null
+          : Math.floor((end.getTime() - start.getTime()) / 60_000),
+      end,
       id: event.id,
       name: event.name ?? "",
       note: event.note,
-      start: new Date(event.start),
+      start,
       startLocalDay: event.startLocalDay,
       startLocalHour: event.startLocalHour,
       tags: event.tags,
@@ -346,7 +353,10 @@ function toSortingPart(
     const item: SortLevelInput = { sortKey: API_KEYS[level.sortKey] };
     const metrics: Partial<
       Record<typeof level.sortKey, null | string | undefined>
-    > = { ...METRIC_SLUGS, METRIC: level.metric };
+    > = {
+      ...METRIC_SLUGS,
+      METRIC: level.metric,
+    };
     const metric = metrics[level.sortKey];
 
     if (metric) {

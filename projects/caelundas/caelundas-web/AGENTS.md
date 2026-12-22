@@ -680,6 +680,10 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
   named like one of those is left to the derived field.
 - Date, weekday, and hour are read in each event's own zone by the API, from
   the read model's `start_local_day` and `start_local_hour`.
+- An event the ephemeris data cuts off has a null `start` or `end`, an open edge,
+  and a null `durationMinutes`. Every text says "Ongoing" (`OPEN_EDGE_LABEL`)
+  for it, screen-reader labels included. `OPEN_START` and `OPEN_END` stand in
+  for it only where a bar is drawn or events are ordered, never as text.
 
 - While the API answers, `LayoutSkeleton` stands in for the page: a
   grid of days from a tablet's width, a list of rows on a phone, which opens

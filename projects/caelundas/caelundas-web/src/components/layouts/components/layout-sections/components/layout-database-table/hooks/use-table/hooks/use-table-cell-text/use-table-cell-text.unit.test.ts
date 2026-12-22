@@ -82,4 +82,18 @@ describe(useTableCellText, () => {
     expect(result.current.getCellText(EVENT, START, "UTC")).toBe("a time");
     expect(result.current.getCellText(EVENT, TAG, "UTC")).toBe("a tag");
   });
+
+  it("writes no length for an event with an open edge", () => {
+    const { result } = renderHook(() =>
+      useTableCellText({
+        formatCellTime: vi.fn(),
+        formatDurationSpan,
+        getTagCellText: vi.fn(),
+      }),
+    );
+
+    expect(
+      result.current.formatEventDuration({ ...EVENT, durationMinutes: null }),
+    ).toBe("Ongoing");
+  });
 });

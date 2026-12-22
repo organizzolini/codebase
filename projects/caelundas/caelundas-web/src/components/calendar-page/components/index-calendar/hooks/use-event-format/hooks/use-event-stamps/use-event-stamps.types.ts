@@ -5,17 +5,21 @@
  */
 export interface UseEventStampsResult {
   /**
-   * Writes one moment's day and time in a zone, with the year on request.
+   * Writes a day's heading in a zone, such as "Wed 25".
+   */
+  formatDayHeading: (day: Date, timeZone: string) => string;
+  /**
+   * Writes one moment's day and time in a zone, with the year on request, or an open edge's label.
    */
   formatEventStamp: (
-    date: Date,
+    date: Date | null,
     timeZone: string,
     withYear?: boolean,
   ) => string;
   /**
-   * Writes the time of day an instant falls on in a zone, such as "10:20 AM".
+   * Writes the time of day an instant falls on in a zone, such as "10:20 AM", or an open edge's label.
    */
-  formatEventTime: (date: Date, timeZone: string) => string;
+  formatEventTime: (date: Date | null, timeZone: string) => string;
   /**
    * Reads the calendar year of an instant in a zone.
    */

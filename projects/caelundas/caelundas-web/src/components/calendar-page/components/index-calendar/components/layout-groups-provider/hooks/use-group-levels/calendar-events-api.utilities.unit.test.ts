@@ -623,7 +623,7 @@ describe("calendar events api", () => {
       const [bare] = await readCalendarEvents([{}]);
 
       expect(bare?.eventPage?.events[0]).toMatchObject({
-        durationMinutes: 0,
+        durationMinutes: 60,
         name: "",
       });
 
