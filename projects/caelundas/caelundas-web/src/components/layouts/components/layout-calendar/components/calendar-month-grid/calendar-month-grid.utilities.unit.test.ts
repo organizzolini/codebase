@@ -2,22 +2,49 @@ import { describe, expect, it } from "vitest";
 
 import { createLoadedGroup } from "../../../../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
+import { getMonthGrid } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { toPlacedGroups } from "../calendar-open-groups/calendar-open-groups.utilities";
 
-import { toBandedGroups, toDayGroups } from "./calendar-month-grid.utilities";
+import {
+  isCounted,
+  toBandView,
+  toCellView,
+  toMonthSpans,
+} from "./calendar-month-grid.utilities";
 
-import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
+import type { LoadedGroup } from "../../../../../calendar-frame/events-api.types";
+import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type {
+  BandGroupsView,
+  DayGroupsView,
+} from "../../layout-calendar.types";
 
 const DAY = "2026-03-10";
+const MONTH = { first: "2026-03-01", last: "2026-03-31" };
+const WEEK = { first: "2026-03-08", last: "2026-03-14" };
+const SPANS = [MONTH, WEEK];
 const VIEW = {
-  banded: new Map<string, CalendarEventRecord[]>(),
   colorOf: undefined,
   colors: undefined,
   expanded: new Set<string>(),
+  failed: new Set<string>(),
+  month: MONTH,
+  spans: SPANS,
   timeZone: "UTC",
+  week: WEEK,
 };
 
+/** A day cell's groups, as the cell reads them. */
+function toDayGroups(
+  groups: readonly LoadedGroup[],
+  day: string,
+  view: Readonly<DayGroupsView>,
+): EventGroupNode[] {
+  return toPlacedGroups(groups, toCellView(day, view));
+}
+
 describe("calendar month grid utilities", () => {
-  describe(toDayGroups, () => {
+  describe(toCellView, () => {
     it("keeps the groups with events that day, counting that day's alone", () => {
       const groups = [
         createLoadedGroup("Aspect", { days: { "2026-03-11": 5, [DAY]: 2 } }),
@@ -131,96 +158,297 @@ describe("calendar month grid utilities", () => {
     });
   });
 
-  describe("toDayGroups with banded events", () => {
-    it("leaves a banded event out of its group's count and events", () => {
-      const band = createRecord(
-        "band",
-        "2026-03-08T00:00:00Z",
-        "2026-03-14T00:00:00Z",
+  describe("a cell's pending contents", () => {
+    const OPEN = { ...VIEW, expanded: new Set(["/0:Aspect"]) };
+
+    it("gives an open group whose subgroups are unread three pending groups", () => {
+      const [node] = toDayGroups(
+        [
+          {
+            ...createLoadedGroup("Aspect", { days: { [DAY]: 2 } }),
+            hasChildren: true,
+          },
+        ],
+        DAY,
+        OPEN,
+      );
+
+      expect(node).toMatchObject({
+        children: [],
+        pending: { kind: "groups" },
+      });
+    });
+
+    it("gives an open leaf with no events read as many pending events as it has that day, not its whole count", () => {
+      const [node] = toDayGroups(
+        [createLoadedGroup("Aspect", { days: { "2026-03-11": 5, [DAY]: 2 } })],
+        DAY,
+        OPEN,
+      );
+
+      expect(node).toMatchObject({
+        count: 2,
+        pending: { kind: "events" },
+      });
+    });
+
+    it("caps an open leaf's pending events at five", () => {
+      const [node] = toDayGroups(
+        [createLoadedGroup("Aspect", { days: { [DAY]: 9 } })],
+        DAY,
+        OPEN,
+      );
+
+      expect(node?.pending).toStrictEqual({ kind: "events" });
+    });
+
+    it("gives a loaded open leaf no pending contents", () => {
+      const [node] = toDayGroups(
+        [
+          createLoadedGroup("Aspect", {
+            days: { [DAY]: 1 },
+            events: [createRecord("a", "2026-03-10T10:00:00Z")],
+          }),
+        ],
+        DAY,
+        OPEN,
+      );
+
+      expect(node).not.toHaveProperty("pending");
+    });
+
+    it("gives a closed group no pending contents", () => {
+      const [node] = toDayGroups(
+        [createLoadedGroup("Aspect", { days: { [DAY]: 2 } })],
+        DAY,
+        VIEW,
+      );
+
+      expect(node).not.toHaveProperty("pending");
+    });
+
+    it("gives a failed open group no pending contents", () => {
+      const [node] = toDayGroups(
+        [createLoadedGroup("Aspect", { days: { [DAY]: 2 } })],
+        DAY,
+        { ...OPEN, failed: new Set(["/0:Aspect"]) },
+      );
+
+      expect(node).not.toHaveProperty("pending");
+    });
+
+    it("adds no node for a placeholder, which is drawn inside its group", () => {
+      expect(
+        toDayGroups(
+          [createLoadedGroup("Aspect", { days: { [DAY]: 2 } })],
+          DAY,
+          OPEN,
+        ),
+      ).toHaveLength(1);
+    });
+  });
+
+  describe("what a cell leaves to the bars", () => {
+    const OPEN = { ...VIEW, expanded: new Set(["/0:Aspect"]) };
+
+    it("leaves the events through its week or month out of its count and events", () => {
+      const month = createRecord(
+        "month",
+        "2026-02-20T00:00:00Z",
+        "2026-04-10T00:00:00Z",
+      );
+      const week = createRecord(
+        "week",
+        "2026-03-08T01:00:00Z",
+        "2026-03-14T23:00:00Z",
       );
       const other = createRecord("other", "2026-03-10T10:00:00Z");
       const [node] = toDayGroups(
         [
           createLoadedGroup("Aspect", {
-            days: { [DAY]: 2 },
-            events: [band, other],
+            days: { [DAY]: 3 },
+            events: [month, week, other],
+            spanCounts: [1, 2],
           }),
         ],
         DAY,
-        {
-          ...VIEW,
-          banded: new Map([["/0:Aspect", [band]]]),
-          expanded: new Set(["/0:Aspect"]),
-        },
+        OPEN,
       );
 
       expect(node).toMatchObject({ count: 1, events: [{ id: "other" }] });
     });
 
-    it("leaves a banded event out of a closed group's count on the days it runs through alone", () => {
-      const band = createRecord(
-        "band",
-        "2026-03-08T00:00:00Z",
-        "2026-03-14T00:00:00Z",
-      );
-      const groups = [
-        createLoadedGroup("Aspect", { days: { "2026-03-16": 2, [DAY]: 2 } }),
-      ];
-      const view = { ...VIEW, banded: new Map([["/0:Aspect", [band]]]) };
-
-      expect(toDayGroups(groups, DAY, view)).toMatchObject([{ count: 1 }]);
-      expect(toDayGroups(groups, "2026-03-16", view)).toMatchObject([
-        { count: 2 },
-      ]);
-    });
-
-    it("draws no group whose events the bands all draw", () => {
-      const band = createRecord(
-        "band",
-        "2026-03-08T00:00:00Z",
-        "2026-03-14T00:00:00Z",
-      );
-
+    it("draws no group whose events the bars all draw", () => {
       expect(
         toDayGroups(
-          [createLoadedGroup("Aspect", { days: { [DAY]: 1 }, events: [band] })],
+          [
+            createLoadedGroup("Aspect", {
+              days: { [DAY]: 2 },
+              spanCounts: [1, 2],
+            }),
+          ],
           DAY,
-          { ...VIEW, banded: new Map([["/0:Aspect", [band]]]) },
+          VIEW,
         ),
       ).toStrictEqual([]);
     });
-  });
 
-  describe(toBandedGroups, () => {
-    it("lists a group's events by its id, at every level", () => {
-      const band = createRecord("band", "2026-03-10T10:00:00Z");
-      const [parent] = toDayGroups(
+    it("sizes an open leaf's placeholders from what is left to it", () => {
+      const [node] = toDayGroups(
         [
-          createLoadedGroup("Parent", {
-            children: [
-              createLoadedGroup("Child", {
-                days: { [DAY]: 1 },
-                events: [band],
-                level: 1,
-              }),
-            ],
-            days: { [DAY]: 1 },
+          createLoadedGroup("Aspect", {
+            days: { [DAY]: 5 },
+            spanCounts: [1, 3],
           }),
         ],
         DAY,
-        { ...VIEW, expanded: new Set(["/0:Parent", "/1:Child"]) },
+        OPEN,
       );
 
-      expect([
-        ...toBandedGroups(parent === undefined ? [] : [parent]),
-      ]).toStrictEqual([
-        ["/0:Parent", []],
-        ["/1:Child", [band]],
+      expect(node?.pending).toStrictEqual({ kind: "events" });
+    });
+
+    it("leaves a day outside the month the events through both, which the month's bar draws", () => {
+      // April 2nd is in the week of March 29th, which ends on April 4th.
+      const view = {
+        ...VIEW,
+        expanded: new Set(["/0:Aspect"]),
+        spans: [
+          MONTH,
+          { first: "2026-03-29", last: "2026-04-04" },
+          { first: "2026-03-01", last: "2026-04-04" },
+          { first: "2026-03-01", last: "2026-04-02" },
+        ],
+        week: { first: "2026-03-29", last: "2026-04-04" },
+      };
+      // Through the month and on to the 2nd, so the month's bar draws it.
+      const across = createRecord(
+        "across",
+        "2026-02-20T00:00:00Z",
+        "2026-04-02T12:00:00Z",
+      );
+      // From within the month to the 2nd, so the day draws it.
+      const tail = createRecord(
+        "tail",
+        "2026-03-20T00:00:00Z",
+        "2026-04-02T12:00:00Z",
+      );
+      const [node] = toDayGroups(
+        [
+          createLoadedGroup("Aspect", {
+            days: { "2026-04-02": 2 },
+            events: [across, tail],
+            spanCounts: [1, 0, 0, 1],
+          }),
+        ],
+        "2026-04-02",
+        view,
+      );
+
+      expect(node).toMatchObject({ count: 1, events: [{ id: "tail" }] });
+    });
+  });
+
+  describe(toBandView, () => {
+    const BAND: BandGroupsView = {
+      ...VIEW,
+      expanded: new Set(["/0:Aspect"]),
+      kind: "month",
+      span: MONTH,
+    };
+    const WEEK_BAND: BandGroupsView = {
+      ...BAND,
+      kind: "week",
+      leftOut: MONTH,
+      span: WEEK,
+    };
+    const month = createRecord(
+      "month",
+      "2026-03-01T00:00:00Z",
+      "2026-03-31T23:00:00Z",
+    );
+    const week = createRecord(
+      "week",
+      "2026-03-08T01:00:00Z",
+      "2026-03-14T23:00:00Z",
+    );
+    // Ends at the midnight after Friday, so it misses Saturday.
+    const short = createRecord(
+      "short",
+      "2026-03-08T01:00:00Z",
+      "2026-03-14T00:00:00Z",
+    );
+    const group = createLoadedGroup("Aspect", {
+      events: [month, week, short],
+      spanCounts: [1, 2],
+    });
+
+    it("counts and lists the events through the month, in the month's place", () => {
+      const view = toBandView(BAND);
+
+      expect(view.place).toBe("m2026-03-01");
+      expect(toPlacedGroups([group], view)).toMatchObject([
+        { count: 1, events: [{ id: "month" }] },
       ]);
     });
 
-    it("holds nothing for no groups", () => {
-      expect(toBandedGroups([]).size).toBe(0);
+    it("counts and lists the events through a week, leaving out the month's", () => {
+      const view = toBandView(WEEK_BAND);
+
+      expect(view.place).toBe("w2026-03-08");
+      expect(toPlacedGroups([group], view)).toMatchObject([
+        { count: 1, events: [{ id: "week" }] },
+      ]);
+    });
+
+    it("draws no group with nothing running through its span", () => {
+      expect(
+        toPlacedGroups(
+          [createLoadedGroup("Aspect", { spanCounts: [1, 1] })],
+          toBandView(WEEK_BAND),
+        ),
+      ).toStrictEqual([]);
+    });
+
+    it("counts an instant on its own day", () => {
+      const instant = createRecord("instant", "2026-03-09T00:00:00Z");
+
+      expect(
+        toBandView({
+          ...BAND,
+          span: { first: "2026-03-09", last: "2026-03-09" },
+        }).holds(instant, group),
+      ).toBe(true);
+    });
+  });
+
+  describe(toMonthSpans, () => {
+    it("asks for the month, each week, and each week and outside day with the month, each once", () => {
+      // March 2026 starts on a Sunday and ends on Tuesday the 31st.
+      expect(
+        toMonthSpans(getMonthGrid(new Date("2026-03-10T12:00:00Z"))),
+      ).toStrictEqual([
+        { first: "2026-03-01", last: "2026-03-31" },
+        { first: "2026-03-01", last: "2026-03-07" },
+        { first: "2026-03-08", last: "2026-03-14" },
+        { first: "2026-03-15", last: "2026-03-21" },
+        { first: "2026-03-22", last: "2026-03-28" },
+        { first: "2026-03-29", last: "2026-04-04" },
+        { first: "2026-03-01", last: "2026-04-04" },
+        { first: "2026-03-01", last: "2026-04-01" },
+        { first: "2026-03-01", last: "2026-04-02" },
+        { first: "2026-03-01", last: "2026-04-03" },
+      ]);
+    });
+  });
+
+  describe(isCounted, () => {
+    it("is true only when every span wanted was counted", () => {
+      expect(isCounted(SPANS, [WEEK, MONTH])).toBe(true);
+      expect(
+        isCounted(SPANS, [{ first: "2026-03-01", last: "2026-03-07" }]),
+      ).toBe(false);
+      expect(isCounted(undefined, [MONTH])).toBe(false);
     });
   });
 

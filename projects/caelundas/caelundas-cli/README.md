@@ -373,7 +373,7 @@ the event, not as a node with two parents, so an Aries event carries
 
 | Root          | Its nodes                                                                                                                                                                                                                                                                                                                     |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Sign`        | `Transit`, a body moving through a sign (`Full` for the stay in the whole sign, `Decan` or `Half` for a part of it, each stay under exactly one), `Zodiac` (the twelve signs), `Element`, `Modality`, `Polarity`, and a traditional planet's `Dignity` in the sign it enters                                                  |
+| `Sign`        | `Transit`, a body moving through a sign (`Full` for the stay in the whole sign, `Decan` or `Half` for a part of it, each stay under exactly one), `Zodiac` (the twelve signs), `Element`, `Modality`, `Polarity`, and a planet's `Dignity` in the sign it enters                                                              |
 | `Body`        | Every body under its class: `Luminary`, `Planet` (holding `Inner`, which holds `Personal` and `Social`, then `Outer` and `Polarity`, holding `Benefic` and `Malefic`, and each planet directly), `Asteroid` or `Point`                                                                                                        |
 | `Aspect`      | `Simple` (`Major`, `Minor` and `Specialty`) and `Compound` (`Triple`, `Quadruple`, `Quintuple`, `Sextuple` and `Stellium`) aspects by name, with their `Nature`, `Harmonic` (`Harmonic 1` to `Harmonic 12`) and `Phase` (`Exact`, the only phase stored); a compound pattern's `Focal Body` sits under `Compound`             |
 | `Lunar`       | The `Phase`, with the Moon's phases, and its `Apsides`, with `Advancing` and `Retreating`                                                                                                                                                                                                                                     |
@@ -475,7 +475,8 @@ gh workflow run caelundas-cli.yml -f ingestion="skyfield into caelundas_producti
 ```
 
 It stores the stars to magnitude 6.5 at declination -45 degrees or north,
-keyed by Hipparcos number, plus any fainter star a figure joins; the 88 IAU
+keyed by Hipparcos number, plus any fainter star a figure joins, each with its
+proper `name` where HYG's `proper` column gives one; the 88 IAU
 constellations, the twelve of the zodiac flagged (`is_zodiac`); and each figure's segments
 between two stored stars. d3-celestial draws its figures by position, so each
 vertex is matched to the catalog star within 0.05 degrees of it, and a segment

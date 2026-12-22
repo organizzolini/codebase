@@ -249,16 +249,8 @@ export class EventFilterTimeKeysService {
 
   /** Validates a `YYYY_MM_DD` string as a real calendar day in `YYYY-MM-DD` form. */
   private readValidDay(raw: string): null | string {
-    if (!/^\d{4}_\d{2}_\d{2}$/u.test(raw)) {
-      return null;
-    }
-
-    const day = raw.replaceAll("_", "-");
-    const instant = Date.parse(`${day}T00:00:00Z`);
-
-    return Number.isFinite(instant) &&
-      new Date(instant).toISOString().slice(0, 10) === day
-      ? day
+    return /^\d{4}_\d{2}_\d{2}$/u.test(raw)
+      ? this.eventFilterValuesService.readDay(raw.replaceAll("_", "-"))
       : null;
   }
 

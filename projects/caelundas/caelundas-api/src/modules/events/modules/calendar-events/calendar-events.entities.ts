@@ -79,11 +79,29 @@ export class FilterItemInputEntity {
 export class PaginationInputEntity extends NumberedPageInput {}
 
 /**
- * One requested column, tag, or metric in a query's selection.
+ * An inclusive run of local days, counted per group as events running through it.
+ */
+@InputType("EventSpanInput", {
+  description: "An inclusive run of local days, first and last, as YYYY-MM-DD.",
+})
+export class EventSpanInputEntity {
+  @Field(() => String, {
+    description: "The first local day of the span, as YYYY-MM-DD.",
+  })
+  first!: string;
+
+  @Field(() => String, {
+    description: "The last local day of the span, as YYYY-MM-DD.",
+  })
+  last!: string;
+}
+
+/**
+ * One requested column, tag, metric, or day span in a query's selection.
  */
 @InputType("SelectionItemInput", {
   description:
-    "Selects exactly one event column, tag key, or catalog metric slug.",
+    "Selects exactly one event column, tag key, catalog metric slug, or day span.",
 })
 export class SelectionItemInputEntity {
   @Field(() => String, {
@@ -97,6 +115,13 @@ export class SelectionItemInputEntity {
     nullable: true,
   })
   metric?: null | string;
+
+  @Field(() => EventSpanInputEntity, {
+    description:
+      "Counts each group's events that run through the span, one value per span asked.",
+    nullable: true,
+  })
+  span?: EventSpanInputEntity | null;
 
   @Field(() => String, {
     description: "Selectable tag key without prefix.",
@@ -201,7 +226,7 @@ export class CalendarGroupEntity {
 
   @Field(() => [MetricValueEntity], {
     description:
-      "Selected metric values over the group's events, followed by selected column and tag distinct counts.",
+      "Selected metric values over the group's events, followed by selected column and tag distinct counts and span counts.",
   })
   values!: MetricValueEntity[];
 }

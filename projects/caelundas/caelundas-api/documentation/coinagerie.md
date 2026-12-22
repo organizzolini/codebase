@@ -53,7 +53,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **grand**: The first word of two closed aspect patterns: the grand trine, three bodies all in trine, and the grand cross, four bodies in two oppositions and four squares. Matched in `SkyfieldCompoundAspectsService` in `skyfield-compound-aspects.service.ts`.
 - **greenwich**: The prime meridian; Greenwich sidereal time plus the observer's longitude gives the sky's rotation.
 - **groupable**:
-- **halo**: Translucent circular glow drawn behind each plotted celestial body marker in `SkyfieldEclipticService.formatBodies`.
 - **harmonic**: A numbered aspect family, such as Harmonic 6, whose trailing number filters can compare.
 - **helio**: From the Greek for Sun. The `helios` wheel token draws the markers for Earth's perihelion and aphelion, its nearest and farthest points from the Sun. See `formatHeliosPoints` in `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`.
 - **hexadecan**: A sixteenth of the ecliptic, 22.5 degrees. The `hexadecans` token draws ticks halfway between the eight Wheel of the Year divisions, in `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`.
@@ -147,6 +146,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **weekday**: The day of the week an event starts on, numbered from Sunday as 0, a field to filter and group by.
 - **wing**: Either of the two corners of a kite's grand trine that the focal body sextiles. Named `wingA` and `wingB` in `matchKiteTail` of `SkyfieldCompoundAspectsService` in `skyfield-compound-aspects.service.ts`.
 - **yod**: A three-body aspect pattern: two bodies in sextile, each quincunx to a third, the apex. Matched in `SkyfieldCompoundAspectsService` in `skyfield-compound-aspects.service.ts`.
+- **york**: Second word of the `America/New_York` time zone that tests give an event to check its local days.
 - **zodiac**: The twelve constellations the ecliptic crosses, the default set of figures the night sky draws.
 
 <!-- coinagerie:end -->

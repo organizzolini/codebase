@@ -212,6 +212,7 @@ erDiagram
     float colorIndex "not nullable"
     float declinationDegrees "not nullable"
     float magnitude "not nullable"
+    string name "nullable"
     float rightAscensionHours "not nullable"
   }
 ```

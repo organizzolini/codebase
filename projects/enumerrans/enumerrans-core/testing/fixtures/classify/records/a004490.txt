@@ -1,0 +1,2 @@
+# OEIS A004490, values up to 10000, from https://oeis.org/A004490/b004490.txt
+2 6 12 60 120 360 2520 5040

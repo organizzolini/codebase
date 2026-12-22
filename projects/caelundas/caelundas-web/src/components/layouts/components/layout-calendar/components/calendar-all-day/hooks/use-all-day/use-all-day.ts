@@ -15,7 +15,7 @@ import type { UseAllDayResult } from "./use-all-day.types";
  */
 export function useAllDay(): UseAllDayResult {
   // 🪝 Hooks
-  const { getAllDayRecords, partitionGroups } = useAllDayGroups();
+  const { partitionGroups } = useAllDayGroups();
   const { getWeekNumber } = useWeekNumber();
 
   // 🏗 Setup
@@ -102,7 +102,6 @@ export function useAllDay(): UseAllDayResult {
   // 🎁 Result
   return {
     formatAllDayLabel,
-    getAllDayRecords,
     getFittingCount,
     getNextAllDayMode,
     partitionGroups,

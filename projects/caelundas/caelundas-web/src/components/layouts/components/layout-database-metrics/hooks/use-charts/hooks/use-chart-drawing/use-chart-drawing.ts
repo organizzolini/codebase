@@ -32,6 +32,13 @@ export function useChartDrawing(): UseChartDrawingResult {
     [],
   );
 
+  // The class a bar's shape is drawn with: a pulse while its group still waits for its contents, else none.
+  const findBarClassName = useCallback(
+    (bar: ChartBar | undefined): string =>
+      bar?.pending === true ? "animate-pulse" : "",
+    [],
+  );
+
   // How the previous period's bar is painted: muted, or black with a white border when colors are off.
   const findPreviousPaint = useCallback(
     (plain: boolean): ChartPaint =>
@@ -113,6 +120,7 @@ export function useChartDrawing(): UseChartDrawingResult {
 
   // 🎁 Result
   return {
+    findBarClassName,
     findChartSegment,
     findPreviousPaint,
     findSeriesPaint,

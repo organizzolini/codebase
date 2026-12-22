@@ -13,7 +13,11 @@ import {
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ClusterOptions } from "../../../use-layout-calendar-clusters/calendar-clusters.types";
-import type { MergeTally, UseMergeRunsResult } from "./use-merge-runs.types";
+import type {
+  GroupCluster,
+  MergeTally,
+  UseMergeRunsResult,
+} from "./use-merge-runs.types";
 
 // 🧩 Hook
 
@@ -67,74 +71,65 @@ export function useMergeRuns(): UseMergeRunsResult {
   );
 
   /**
-   * Stands in for a cluster, its id kept apart from other groups'.
+   * A stretch's events by group, in order of start.
    */
-  const createGroupStandIn = useCallback(
+  const groupStretch = useCallback(
     (
-      run: Readonly<{
-        cluster: readonly CalendarEventRecord[];
-        group: CalendarGroupReference;
-      }>,
-      tally: Readonly<MergeTally>,
-      options: ClusterOptions,
-    ): CalendarEventRecord => {
-      const { cluster, group } = run;
-      const made = createStandIn(
-        cluster,
-        group,
-        options.colors?.get(group.key ?? ""),
-      );
-      const standIn = tally.members.has(made.id)
-        ? { ...made, id: `${made.id}|${group.id}` }
-        : made;
+      stretch: ReadonlySet<CalendarEventRecord>,
+      groupOf: ClusterOptions["groupOf"],
+    ): GroupCluster[] => {
+      const clusters = new Map<string, GroupCluster>();
 
-      tally.groups.set(standIn.id, group);
-      tally.members.set(standIn.id, cluster);
+      for (const event of stretch) {
+        const group = groupOf(event);
+        const found = clusters.get(group.id) ?? { cluster: [], group };
 
-      return standIn;
+        found.cluster.push(event);
+        clusters.set(group.id, found);
+      }
+
+      return [...clusters.values()];
     },
-    [createStandIn],
+    [],
   );
 
   /**
-   * Stands one in for each cluster; lone events stay once.
+   * Stands one in for each group of a stretch, never one.
    */
   const mergeRuns = useCallback(
     (
-      clusters: readonly {
-        cluster: CalendarEventRecord[];
-        group: CalendarGroupReference;
-      }[],
+      stretches: readonly ReadonlySet<CalendarEventRecord>[],
       options: ClusterOptions,
     ): MergeTally & { merged: CalendarEventRecord[] } => {
       const tally: MergeTally = { groups: new Map(), members: new Map() };
-      // A set keeps an event in two groups once, in the order it came.
-      const merged = new Set<CalendarEventRecord>();
-      const taken = new Set<CalendarEventRecord>();
+      const merged: CalendarEventRecord[] = [];
 
-      for (const run of clusters) {
-        if (run.cluster.length < Math.max(2, options.minimum)) {
-          for (const event of run.cluster) {
-            merged.add(event);
+      for (const stretch of stretches) {
+        for (const { cluster, group } of groupStretch(
+          stretch,
+          options.groupOf,
+        )) {
+          if (cluster.length < 2) {
+            merged.push(...cluster);
+
+            continue;
           }
 
-          continue;
-        }
+          const standIn = createStandIn(
+            cluster,
+            group,
+            options.colors?.get(group.key ?? ""),
+          );
 
-        merged.add(createGroupStandIn(run, tally, options));
-
-        for (const event of run.cluster) {
-          taken.add(event);
+          tally.groups.set(standIn.id, group);
+          tally.members.set(standIn.id, cluster);
+          merged.push(standIn);
         }
       }
 
-      for (const event of taken) {
-        merged.delete(event);
-      }
-
-      return { ...tally, merged: [...merged] };
+      return { ...tally, merged };
     },
-    [createGroupStandIn],
+    [createStandIn, groupStretch],
   );
 
   // ♻️ Lifecycle

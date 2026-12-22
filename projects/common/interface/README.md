@@ -46,6 +46,15 @@ that module imports, and prints the schema from its resolvers without a database
 or a running API. An API builds its schema in memory at startup
 (`autoSchemaFile: true`) and sorts it (`sortSchema: true`), so this command is the only thing that writes the file and its field order never follows module load order.
 
+## query-inputs
+
+The `QueryInput` shape every query API takes: `filtering` (a tree of `and`, `or`,
+`not`, `filter` and `range` nodes), `grouping`, `sorting`, `selecting`, `pagination`,
+`path`, `metrics` and `viewing`, validated with Zod. Its caps live in
+`query-inputs.constants.ts`: a filter tree nests 8 levels and holds 64 nodes, grouping
+and sorting hold 8 levels, a selection holds 64 fields and 64 tags, a level query asks
+for at most 8 `metrics`, a `path` holds 8 slugs, and a page holds at most 100 rows.
+
 ## Start
 
 ```bash
@@ -56,14 +65,14 @@ nx run interface:start
 
 From `@codebase/interface/testing`:
 
-- For a client: `graphqlMockServer` with `startGraphqlMockServer`,
-  `settleGraphqlMockServer`, `resetGraphqlMockServer`, and
-  `stopGraphqlMockServer`, the msw server its tests answer GraphQL requests
-  with, through a typed `graphql.link` in each app's `testing/`. Await
-  `resetGraphqlMockServer` from Vitest's `afterEach`: it waits for the
-  requests a test left in flight before dropping its handlers, so none
-  answers with the next test's; `settleGraphqlMockServer` waits the same way
-  while keeping the handlers.
+- For a client: `serveGraphqlApi` adds a test's handlers, built on a typed
+  `graphql.link` in each app's `testing/`, to `graphqlMockServer`. Importing the
+  entry registers `graphqlTestServer`, so `@codebase/testing/react/setup` starts,
+  resets and stops it. A reset waits for the requests a test left in flight
+  before dropping its handlers, so none answers with the next test's;
+  `settleGraphqlMockServer` waits the same way while keeping the handlers.
+  `startGraphqlMockServer`, `resetGraphqlMockServer` and
+  `stopGraphqlMockServer` stay exported for a setup with its own hooks.
 - For a server: `paginateArray`, `paginationMatrix`, `expectedPage`, and
   `summarize`, the oracle a SQL-backed page is checked against.
 

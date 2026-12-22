@@ -11,6 +11,7 @@ import {
   ZODIAC_SIGNS,
 } from "../../../../hooks/use-skyfield/skyfield.constants";
 
+import type { CalendarEventRecord } from "../../../../../../events-api.types";
 import type {
   SkyfieldBodyDetail,
   SkyfieldPlaybackKeyframe,
@@ -106,6 +107,30 @@ export function getSkyfieldPlaybackBracket(
 /** Returns the current 60fps playback timestamp (epoch ms). */
 export function getSkyfieldPlaybackClockMs(): number {
   return SKYFIELD_DETAILS_STORE.playbackClockMs;
+}
+
+/** Whether an event's own span holds an instant, an open edge reaching past any. */
+export function holdsAt(
+  { end, start }: Readonly<CalendarEventRecord>,
+  activeMs: number,
+): boolean {
+  return (
+    (start?.getTime() ?? Number.NEGATIVE_INFINITY) <= activeMs &&
+    activeMs < (end?.getTime() ?? Number.POSITIVE_INFINITY)
+  );
+}
+
+/** Whether a calendar event spans `activeMs` or peaks within 12 hours of it. */
+export function isEventActiveAt(
+  { end, start }: Readonly<CalendarEventRecord>,
+  activeMs: number,
+): boolean {
+  const startMs = start?.getTime() ?? Number.NEGATIVE_INFINITY;
+  const endMs = end?.getTime() ?? Number.POSITIVE_INFINITY;
+
+  return endMs <= startMs
+    ? Math.abs(startMs - activeMs) <= 12 * 3_600_000
+    : startMs - 60_000 <= activeMs && endMs + 60_000 >= activeMs;
 }
 
 /** Resets Skyfield playback to the start of the active date range and pauses. */
@@ -380,7 +405,7 @@ function setPlayback(next: SkyfieldPlaybackState): void {
   }
 }
 
-/** Publishes interpolated body details for `timeMs` without clobbering constellation metadata. */
+/** Publishes interpolated body details for `timeMs` keeping the constellations and star metadata. */
 function syncLiveBodyDetails(timeMs: number): void {
   const bracket = getSkyfieldPlaybackBracket(timeMs);
 
@@ -389,7 +414,7 @@ function syncLiveBodyDetails(timeMs: number): void {
   }
 
   publishSkyfieldDetails({
+    ...getSkyfieldDetails(),
     bodies: interpolateBodyDetails(bracket, timeMs),
-    constellations: getSkyfieldDetails().constellations,
   });
 }

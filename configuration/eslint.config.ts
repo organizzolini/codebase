@@ -239,6 +239,34 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
   ];
 }
 
+/** Web applications whose unit tests share one module registry. */
+const SHARED_REGISTRY_ROOTS = [
+  path.join(tsconfigRootDir, "projects/caelundas/caelundas-web"),
+];
+
+/**
+ * Fails a unit test that mocks a module without resetting the shared registry,
+ * which would leak the mock into other test files.
+ */
+function defineSharedRegistryReset(basePath: string): ConfigWithExtends {
+  return {
+    basePath,
+    files: ["src/**/*.unit.test.{ts,tsx}", "testing/**/*.unit.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...RESTRICTED_SYNTAX,
+        {
+          message:
+            "This file mocks a module in a shared registry. Call vi.resetModules() in a vi.hoisted() at the top of the file.",
+          selector:
+            "Program:has(CallExpression[callee.object.name='vi'][callee.property.name=/^(mock|doMock)$/]):not(:has(Program > ExpressionStatement > CallExpression[callee.object.name='vi'][callee.property.name='hoisted'] > ArrowFunctionExpression > BlockStatement > ExpressionStatement > CallExpression[callee.object.name='vi'][callee.property.name='resetModules']))",
+        },
+      ],
+    },
+  };
+}
+
 /** Nx tag rules, and the cycles allowed among common packages. */
 const MODULE_BOUNDARIES = {
   depConstraints: [
@@ -621,12 +649,16 @@ const MODULE_BOUNDARIES = {
       sourceTag: "framework:react",
     },
     {
-      notDependOnLibsWithTags: ["domain:lexico"],
+      notDependOnLibsWithTags: ["domain:enumerrans", "domain:lexico"],
       sourceTag: "domain:caelundas",
     },
     {
-      notDependOnLibsWithTags: ["domain:caelundas"],
+      notDependOnLibsWithTags: ["domain:caelundas", "domain:enumerrans"],
       sourceTag: "domain:lexico",
+    },
+    {
+      notDependOnLibsWithTags: ["domain:caelundas", "domain:lexico"],
+      sourceTag: "domain:enumerrans",
     },
   ],
   enforceBuildableLibDependency: true,
@@ -692,7 +724,9 @@ export default [
       "**/CHANGELOG.md",
       "lint-staged.config.ts",
       // Shadcn generated components
-      "**/projects/common/presentation/src/components/**",
+      "**/projects/common/presentation/src/components/examples/**",
+      "**/projects/common/presentation/src/components/reui/**",
+      "**/projects/common/presentation/src/components/ui/**",
       "**/projects/common/presentation/src/lib/**",
       "**/projects/common/presentation/src/hooks/**",
       // Lock files and Helm templates use formats that can't be linted
@@ -1461,6 +1495,10 @@ export default [
   // Each file in a React application's src/ is one kind: a component, a hook, a route,
   // or a types, constants, or utilities file. The rules below reject any file that is none.
   ...WEB_APPLICATION_ROOTS.flatMap(defineWebApplicationFileShape),
+
+  // 🔁 Shared Module Registry
+  // A unit test that mocks a module resets the registry first.
+  ...SHARED_REGISTRY_ROOTS.map(defineSharedRegistryReset),
 
   // 🔷 TypeScript Strict Type-Checked
   // Enables strict + stylistic type-checked rule sets from typescript-eslint.

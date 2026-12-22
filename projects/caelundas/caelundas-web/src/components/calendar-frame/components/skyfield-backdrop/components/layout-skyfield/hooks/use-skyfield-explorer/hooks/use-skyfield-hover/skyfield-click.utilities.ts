@@ -4,7 +4,6 @@ import {
   getSkyfieldDetails,
 } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 import { parseSkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/skyfield-target.utilities";
-import { SKYFIELD_STAR_NAMES } from "../../../../components/skyfield-hover-card/skyfield-star-names.constants";
 
 import {
   distanceToPolyline,
@@ -29,6 +28,7 @@ import {
 import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
 import type {
   SkyfieldCandidate,
+  SkyfieldClickHit,
   SkyfieldClickRule,
   SkyfieldSpinHit,
 } from "./use-skyfield-hover.types";
@@ -40,6 +40,14 @@ export function findClickedTarget(
   x: number,
   y: number,
 ): SkyfieldTarget | undefined {
+  return findPointedHit(x, y)?.target;
+}
+
+/** The drawn node a click at a screen point lands on, which the hover card reads. */
+export function findPointedHit(
+  x: number,
+  y: number,
+): SkyfieldClickHit | undefined {
   const hit = readSpinHitContext(x, y);
 
   if (hit === undefined) {
@@ -47,19 +55,19 @@ export function findClickedTarget(
   }
 
   for (const rule of listClickRules()) {
-    const candidates: SkyfieldCandidate<SkyfieldTarget>[] = [];
+    const candidates: SkyfieldCandidate<SkyfieldClickHit>[] = [];
 
     for (const node of hit.spinGroup.querySelectorAll<SVGElement>(
       rule.selector,
     )) {
       const distance = rule.measure(node, hit);
 
-      if (distance <= rule.reach(node)) {
+      if (distance <= rule.reach(node, distance)) {
         // An unreadable target is passed over for the next one.
         const target = parseSkyfieldTarget(rule.focus(node));
 
         if (target !== undefined) {
-          candidates.push({ distance, found: target });
+          candidates.push({ distance, found: { hit, node, target } });
         }
       }
     }
@@ -201,11 +209,15 @@ function starFocus(node: SVGElement): string {
 }
 
 /** A named or bright star is easier to click than the faint ones crowding it. */
-function starReach(node: SVGElement): number {
-  const [hipparcosNumber, magnitude] = (node.dataset["star"] ?? "").split("|");
+function starReach(node: SVGElement, distance: number): number {
+  // Most of the thousands are far off, so they are left unread.
+  if (distance > STAR_PIXELS) {
+    return 0;
+  }
 
-  return SKYFIELD_STAR_NAMES[Number(hipparcosNumber)] !== undefined ||
-    Number(magnitude) < BRIGHT_MAGNITUDE
+  const parts = (node.dataset["star"] ?? "").split("|");
+
+  return parts[5] !== undefined || Number(parts[1]) < BRIGHT_MAGNITUDE
     ? STAR_PIXELS
     : FAINT_STAR_PIXELS;
 }

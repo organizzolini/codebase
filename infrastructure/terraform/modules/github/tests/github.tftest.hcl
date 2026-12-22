@@ -37,12 +37,12 @@ run "configures_squash_only_repository_and_actions_variables" {
   }
 
   assert {
-    condition     = github_actions_secret.sempientor_openrouter_api_key.secret_name == "SEMPIENTOR_OPENROUTER_API_KEY" && github_actions_secret.sempientor_openrouter_api_key.plaintext_value == "mock-sempientor-key"
+    condition     = github_actions_secret.sempientor_openrouter_api_key.secret_name == "SEMPIENTOR_OPENROUTER_API_KEY" && github_actions_secret.sempientor_openrouter_api_key.value == "mock-sempientor-key"
     error_message = "The SEMPIENTOR_OPENROUTER_API_KEY Actions secret must hold the sempientor key."
   }
 
   assert {
-    condition     = github_actions_secret.kubeconfig.secret_name == "KUBECONFIG" && yamldecode(github_actions_secret.kubeconfig.plaintext_value).clusters[0].cluster.server == "https://cluster.example.com"
+    condition     = github_actions_secret.kubeconfig.secret_name == "KUBECONFIG" && yamldecode(github_actions_secret.kubeconfig.value).clusters[0].cluster.server == "https://cluster.example.com"
     error_message = "The KUBECONFIG Actions secret must hold the cluster's decoded kubeconfig."
   }
 }

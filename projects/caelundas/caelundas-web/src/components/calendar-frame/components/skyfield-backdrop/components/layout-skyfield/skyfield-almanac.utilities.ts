@@ -1,12 +1,17 @@
 import { flattenFilterRules } from "@codebase/presentation";
 
 import {
+  holdsAt,
+  isEventActiveAt,
+} from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import {
   SKYFIELD_ASPECT_STYLES,
   SKYFIELD_BODY_CLASS_SLUGS,
   SKYFIELD_BODY_EVENT_PREFIXES,
   SKYFIELD_BODY_SLUGS,
   SKYFIELD_DOMAIN_BODY_SLUGS,
   SKYFIELD_ECLIPSE_BODY_SLUGS,
+  SKYFIELD_STAY_EVENT_PREFIXES,
   SKYFIELD_WHEEL_TAG_TOKENS,
   SKYFIELD_YEARLY_HINT_PATTERNS,
   ZODIAC_SIGN_SLUGS,
@@ -43,7 +48,7 @@ export function scanSkyfieldCalendarEvents(
     addAllowedBodySlugs(state, bodySlugs);
 
     if (isEventActiveAt(event, activeMs)) {
-      recordBodyEvents(state, event, bodySlugs);
+      recordBodyEvents(state, event, { activeMs, bodySlugs });
       recordLuminaryEvents(state, event);
       recordSignAndWheelTags(state, event);
       recordAspectChords(state, event, bodySlugs);
@@ -241,19 +246,6 @@ function initializeScanState(
   return state;
 }
 
-/** Whether a calendar event spans `activeMs` or peaks within 12 hours of it. */
-function isEventActiveAt(
-  { end, start }: Readonly<CalendarEventRecord>,
-  activeMs: number,
-): boolean {
-  const startMs = start?.getTime() ?? -Infinity;
-  const endMs = end?.getTime() ?? Infinity;
-
-  return endMs <= startMs
-    ? Math.abs(startMs - activeMs) <= 12 * 3_600_000
-    : startMs - 60_000 <= activeMs && endMs + 60_000 >= activeMs;
-}
-
 /** Records simple and compound aspect chords from one matched event. */
 function recordAspectChords(
   state: SkyfieldAlmanacScanState,
@@ -300,10 +292,18 @@ function recordAspectChords(
 function recordBodyEvents(
   state: SkyfieldAlmanacScanState,
   event: Readonly<CalendarEventRecord>,
-  bodySlugs: readonly string[],
+  {
+    activeMs,
+    bodySlugs,
+  }: Readonly<{ activeMs: number; bodySlugs: readonly string[] }>,
 ): void {
+  // A dignity holds for the stay in its sign, not the hours around an ingress.
+  const prefixes = holdsAt(event, activeMs)
+    ? SKYFIELD_STAY_EVENT_PREFIXES
+    : SKYFIELD_BODY_EVENT_PREFIXES;
+
   for (const { id } of event.tags) {
-    for (const [prefix, kind] of SKYFIELD_BODY_EVENT_PREFIXES) {
+    for (const [prefix, kind] of prefixes) {
       if (id.startsWith(prefix)) {
         if (kind === "synodic") {
           addAllowedBodySlugs(state, ["sun"]);

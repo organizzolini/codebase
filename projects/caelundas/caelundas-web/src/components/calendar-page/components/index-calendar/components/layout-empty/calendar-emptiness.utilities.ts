@@ -1,6 +1,12 @@
 import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
-import { isMetricLayout } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { toDays } from "../../hooks/use-calendar-days/calendar-days.utilities";
+import {
+  isEdgesLayout,
+  isMetricLayout,
+} from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import {
+  toDays,
+  toEventDays,
+} from "../../hooks/use-calendar-days/calendar-days.utilities";
 import { toCalendarEventsInput } from "../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 import { TOP_LEVEL } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 
@@ -8,13 +14,18 @@ import type {
   CalendarEventRecord,
   CalendarEventsRead,
   DateSpan,
+  EventFilterGroupInput,
+  EventFilterRuleInput,
 } from "../../../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type {
   CalendarEmptiness,
   EmptinessContext,
 } from "../../calendar-loader.types";
-import type { GroupTree } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type {
+  GroupTree,
+  LoadedLevel,
+} from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 
 // 🌎 Public Functions
 
@@ -34,17 +45,30 @@ export async function describeLoad(
   }
 
   const [{ events }, groups] = await Promise.all([reads.events, reads.groups]);
+  // Each event's days, read once for every check below.
+  const eventDays = Array.from(events, toOwnEventDays);
 
   if (groups !== null) {
-    // A top level without groups lists no events, as for any empty load.
-    return groups.store.levels.get(TOP_LEVEL)?.page.total === 0
-      ? describeEmptiness({ ...context, events: [] })
-      : null;
+    return hasGroupedEvents(
+      {
+        eventDays,
+        layout: search.layout,
+        top: groups.store.levels.get(TOP_LEVEL),
+      },
+      context.visible,
+    )
+      ? null
+      : describeEmptiness({ ...context, eventDays: [] });
   }
 
-  return isMetricLayout(search.layout)
-    ? null
-    : describeEmptiness({ ...context, events });
+  if (isMetricLayout(search.layout)) {
+    return null;
+  }
+
+  return describeEmptiness({
+    ...context,
+    eventDays: await readShownEventDays(search.layout, eventDays, context),
+  });
 }
 
 // 🔏 Private Functions
@@ -54,11 +78,14 @@ export async function describeLoad(
  * a filter emptied them.
  */
 async function describeEmptiness(
-  data: EmptinessContext & { events: readonly CalendarEventRecord[] },
+  data: EmptinessContext & {
+    eventDays: readonly (readonly [string, string])[];
+  },
 ): Promise<CalendarEmptiness | null> {
-  const { dataset, events, filtered, visible } = data;
+  const { dataset, eventDays, filtered, visible } = data;
+  const days = toDays(visible);
 
-  if (hasShown(events, visible)) {
+  if (hasShown(eventDays, days)) {
     return null;
   }
 
@@ -78,32 +105,64 @@ async function describeEmptiness(
     return { kind: "match" };
   }
 
-  // One unfiltered event in the shown days is all the notice asks of the API.
+  // One unfiltered event is all the notice asks: the latest ending, so a midnight ending answers only when none ends later.
   const [answer] = await readCalendarEvents([
     toCalendarEventsInput({
-      days: toDays(visible),
+      days,
       pagination: { limit: 1, page: 1 },
+      sort: [{ sortDirection: "DESC", sortKey: "END" }],
     }),
   ]);
 
-  return hasShown(readProbeEvents(answer), visible)
+  return hasShown(Array.from(readProbeEvents(answer), toOwnEventDays), days)
     ? { kind: "filter" }
     : { kind: "match" };
 }
 
 /**
- * Whether an event overlaps the days a view shows.
+ * Whether a grouped load has events to show: a week or day by edge events and span counts, another by total.
  */
-function hasShown(
-  events: readonly CalendarEventRecord[],
+function hasGroupedEvents(
+  load: Readonly<{
+    eventDays: readonly (readonly [string, string])[];
+    layout: CalendarSearch["layout"];
+    top: LoadedLevel | undefined;
+  }>,
   visible: DateSpan,
 ): boolean {
+  if (isEdgesLayout(load.layout)) {
+    // A week's or day's groups count an event ending at its opening midnight, so its edge events and span counts settle the notice.
+    return hasShown(load.eventDays, toDays(visible)) || hasRunThrough(load.top);
+  }
+
+  // A top level without groups lists no events, as for any empty load.
+  return load.top?.page.total !== 0;
+}
+
+/**
+ * Whether a top-level group counts an event running through a shown day, by a span count above none.
+ */
+function hasRunThrough(top: LoadedLevel | undefined): boolean {
   // A loop rather than a callback keeps the call stacks shallow.
-  for (const event of events) {
-    if (
-      (event.start === null || event.start < visible.end) &&
-      (event.end === null || event.end >= visible.start)
-    ) {
+  for (const node of top?.nodes ?? []) {
+    if (node.spanCounts?.some((count) => count > 0)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Whether an event's days overlap the days a view shows.
+ */
+function hasShown(
+  eventDays: readonly (readonly [string, string])[],
+  days: readonly [string, string],
+): boolean {
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const [startDay, lastDay] of eventDays) {
+    if (startDay <= days[1] && lastDay >= days[0]) {
       return true;
     }
   }
@@ -118,4 +177,57 @@ function readProbeEvents(
   answer: CalendarEventsRead | undefined,
 ): readonly CalendarEventRecord[] {
   return answer?.eventPage?.events ?? [];
+}
+
+/**
+ * The event days the notice judges: when a week's or day's own edges show none, one event running through it.
+ */
+async function readShownEventDays(
+  layout: CalendarSearch["layout"],
+  eventDays: readonly (readonly [string, string])[],
+  context: EmptinessContext,
+): Promise<readonly (readonly [string, string])[]> {
+  const days = toDays(context.visible);
+
+  if (!isEdgesLayout(layout) || hasShown(eventDays, days)) {
+    return eventDays;
+  }
+
+  const [answer] = await readCalendarEvents([
+    toCalendarEventsInput({
+      days,
+      filter: withoutEndingOn(context.filter, days[0]),
+      pagination: { limit: 1, page: 1 },
+    }),
+  ]);
+
+  return Array.from(readProbeEvents(answer), toOwnEventDays);
+}
+
+/**
+ * An event's first and last days, in its own zone.
+ */
+function toOwnEventDays(event: CalendarEventRecord): [string, string] {
+  return toEventDays(event, event.timezone);
+}
+
+/**
+ * The filter with its events that end on `day` left out, beside any the link holds.
+ */
+function withoutEndingOn(
+  filter: EventFilterGroupInput | null,
+  day: string,
+): EventFilterGroupInput {
+  const ending: EventFilterRuleInput = {
+    filterOperator: "IS_ANY_OF",
+    negated: true,
+    path: [],
+    values: [`end_day_${day.replaceAll("-", "_")}`],
+  };
+
+  return {
+    combinator: "AND",
+    groups: filter === null ? [] : [filter],
+    rules: [ending],
+  };
 }

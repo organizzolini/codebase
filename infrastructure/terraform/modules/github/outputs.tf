@@ -25,6 +25,6 @@ output "kubeconfig_secret_name" {
 
 output "kubeconfig_secret_value" {
   description = "Plaintext kubeconfig written to the KUBECONFIG Actions secret."
-  value       = github_actions_secret.kubeconfig.plaintext_value
+  value       = github_actions_secret.kubeconfig.value
   sensitive   = true
 }

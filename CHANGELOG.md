@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.18.1](https://github.com/organizzolini/codebase/compare/v7.18.0...v7.18.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🔒️ override domutils to its patched release ([#3561](https://github.com/organizzolini/codebase/issues/3561)) ([0a67587](https://github.com/organizzolini/codebase/commit/0a67587598faad6cc7b84eb70b81d970e4d0cf54)), closes [#3514](https://github.com/organizzolini/codebase/issues/3514) [#3560](https://github.com/organizzolini/codebase/issues/3560) [#3444](https://github.com/organizzolini/codebase/issues/3444)
+
+## [7.18.0](https://github.com/organizzolini/codebase/compare/v7.17.0...v7.18.0) (2026-12-22)
+
+### ✨ Features
+
+* **caelundas:** ✨ show dignity by color and synodic stage by shape in the skyfield ([#3552](https://github.com/organizzolini/codebase/issues/3552)) ([2324d7d](https://github.com/organizzolini/codebase/commit/2324d7dc6d7156438b62f1fd2fc68628623c78b9)), closes [#3539](https://github.com/organizzolini/codebase/issues/3539)
+
+## [7.17.0](https://github.com/organizzolini/codebase/compare/v7.16.3...v7.17.0) (2026-12-22)
+
+### ✨ Features
+
+* **caelundas:** ✨ highlight the named Pleiades stars in the sky view ([#3509](https://github.com/organizzolini/codebase/issues/3509)) ([5a10298](https://github.com/organizzolini/codebase/commit/5a102982f38494d3d56965b89a04446a3500186e)), closes [#3517](https://github.com/organizzolini/codebase/issues/3517) [#3517](https://github.com/organizzolini/codebase/issues/3517) [#3493](https://github.com/organizzolini/codebase/issues/3493) [#3485](https://github.com/organizzolini/codebase/issues/3485) [#3378](https://github.com/organizzolini/codebase/issues/3378) [#3377](https://github.com/organizzolini/codebase/issues/3377)
+* **caelundas:** ✨ show placeholders in opening groups and load closed groups without events ([#3516](https://github.com/organizzolini/codebase/issues/3516)) ([75c7181](https://github.com/organizzolini/codebase/commit/75c71816ec745c5de318381eaa8112afd7fd3653)), closes [#3369](https://github.com/organizzolini/codebase/issues/3369) [#3422](https://github.com/organizzolini/codebase/issues/3422) [#3249](https://github.com/organizzolini/codebase/issues/3249) [#3248](https://github.com/organizzolini/codebase/issues/3248) [#3250](https://github.com/organizzolini/codebase/issues/3250) [#3260](https://github.com/organizzolini/codebase/issues/3260)
+* **enumerrans,persistence,configuration:** ✨ provision the enumerrans database locally and in the cluster ([#3443](https://github.com/organizzolini/codebase/issues/3443)) ([6b001fd](https://github.com/organizzolini/codebase/commit/6b001fd29f313df2197f5e5364ff0f6966c84636)), closes [#3137](https://github.com/organizzolini/codebase/issues/3137) [#3444](https://github.com/organizzolini/codebase/issues/3444) [#3437](https://github.com/organizzolini/codebase/issues/3437) [#3462](https://github.com/organizzolini/codebase/issues/3462) [#3065](https://github.com/organizzolini/codebase/issues/3065) [#3061](https://github.com/organizzolini/codebase/issues/3061) [#3066](https://github.com/organizzolini/codebase/issues/3066) [#3067](https://github.com/organizzolini/codebase/issues/3067) [#3068](https://github.com/organizzolini/codebase/issues/3068) [#3069](https://github.com/organizzolini/codebase/issues/3069) [#3462](https://github.com/organizzolini/codebase/issues/3462) [#3070](https://github.com/organizzolini/codebase/issues/3070)
+* **integration,compliance,documentation:** ✨ post pull request screenshots and check their folders ([#3538](https://github.com/organizzolini/codebase/issues/3538)) ([028c948](https://github.com/organizzolini/codebase/commit/028c948916c7a82a11bd9654910d6cf39e37bb62)), closes [#3516](https://github.com/organizzolini/codebase/issues/3516) [#3517](https://github.com/organizzolini/codebase/issues/3517) [#3537](https://github.com/organizzolini/codebase/issues/3537) [#3514](https://github.com/organizzolini/codebase/issues/3514) [#3517](https://github.com/organizzolini/codebase/issues/3517) [#3425](https://github.com/organizzolini/codebase/issues/3425)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 correct an outdated import id and clear terraform deprecation warnings ([#3554](https://github.com/organizzolini/codebase/issues/3554)) ([f26a339](https://github.com/organizzolini/codebase/commit/f26a339ac4d9e4b895c116a5fc6e2861fb457693)), closes [#3553](https://github.com/organizzolini/codebase/issues/3553) [#3551](https://github.com/organizzolini/codebase/issues/3551)
+
+### ⚡ Performance Improvements
+
+* **testing,interface,caelundas:** ⚡️ share the fast web test setup ([#3548](https://github.com/organizzolini/codebase/issues/3548)) ([6572ccd](https://github.com/organizzolini/codebase/commit/6572ccd751137054504877c449b5e6b2cf094625)), closes [#3519](https://github.com/organizzolini/codebase/issues/3519) [#3518](https://github.com/organizzolini/codebase/issues/3518) [#3520](https://github.com/organizzolini/codebase/issues/3520)
+
 ## [7.16.3](https://github.com/organizzolini/codebase/compare/v7.16.2...v7.16.3) (2026-12-22)
 
 ### ♻️ Code Refactoring

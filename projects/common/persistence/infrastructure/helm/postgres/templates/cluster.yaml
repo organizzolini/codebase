@@ -30,8 +30,10 @@ spec:
       - name: {{ .name }}_username
         ensure: present
         login: true
+        {{- if .analytical }}
         inRoles:
           - ducklake_superuser
+        {{- end }}
         passwordSecret:
           name: {{ .name }}-postgres
       {{- end }}

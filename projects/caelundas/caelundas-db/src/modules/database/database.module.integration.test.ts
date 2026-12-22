@@ -3,6 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
+import { undoMigrationsThrough } from "../../../testing/undo-migrations";
+
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
@@ -103,10 +105,7 @@ describe(DatabaseModule, () => {
       );
     };
 
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
+    await undoMigrationsThrough(database.dataSource, "1797400000000");
     await addPath(
       [
         ["Planetary", "planetary"],
@@ -406,10 +405,7 @@ describe(DatabaseModule, () => {
       { key: "aspect_simple_major_conjunction" },
     ]);
 
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
+    await undoMigrationsThrough(database.dataSource, "1797400000000");
 
     const revertedKeys = await database.dataSource.query<{ key: string }[]>(
       `select "key" from tags order by "key"`,
@@ -454,10 +450,7 @@ describe(DatabaseModule, () => {
   it("moves sign dimensions beneath sign_zodiac and ranks them after the twelve signs", async () => {
     expect.hasAssertions();
 
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
+    await undoMigrationsThrough(database.dataSource, "1797400000000");
 
     const insertTag = async (
       key: string,
@@ -549,9 +542,7 @@ describe(DatabaseModule, () => {
   it("enables is_filterable on Minor, Specialty, and Compound child aspect parents", async () => {
     expect.hasAssertions();
 
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
+    await undoMigrationsThrough(database.dataSource, "1797800000000");
 
     for (const [key, name, slug] of [
       ["aspect_simple_minor", "Minor", "minor"],

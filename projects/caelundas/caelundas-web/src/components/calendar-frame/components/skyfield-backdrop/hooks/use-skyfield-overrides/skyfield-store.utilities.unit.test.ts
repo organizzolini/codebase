@@ -43,6 +43,9 @@ describe("skyfield-store.utilities", () => {
     expect(getEmptySkyfieldDetails()).toStrictEqual({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [],
     });
     expect(getEmptySkyfieldEvents()).toStrictEqual([]);
 
@@ -80,7 +83,13 @@ describe("skyfield-store.utilities", () => {
       },
     ];
 
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [],
+    });
     publishSkyfieldAlmanac(nextAlmanac);
     publishSkyfieldAlmanac(nextAlmanac);
     publishSkyfieldEvents(nextEvents);
@@ -97,6 +106,9 @@ describe("skyfield-store.utilities", () => {
     expect(getSkyfieldDetails()).toStrictEqual({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [],
     });
     expect(getSkyfieldAlmanac()).toBe(nextAlmanac);
     expect(getSkyfieldEvents()).toBe(nextEvents);
@@ -160,6 +172,7 @@ describe("skyfield-store.utilities", () => {
     expect(bodyCard?.title).toBe("Sun");
     expect(bodyCard?.tags).toStrictEqual(["Solar Advancing"]);
     expect(bodyCard?.footer).toBe("Click to focus");
+    expect(bodyCard?.attributes).toStrictEqual([]);
 
     const vegaCard = formatSkyfieldHoverCard({
       star: {
@@ -168,6 +181,7 @@ describe("skyfield-store.utilities", () => {
         declinationDegrees: 38.78,
         hipparcosNumber: 91_262,
         magnitude: 0.03,
+        name: "Vega",
         rightAscensionHours: 18.62,
       },
     });
@@ -175,21 +189,6 @@ describe("skyfield-store.utilities", () => {
     expect(vegaCard?.title).toBe("Vega");
     expect(vegaCard?.footer).toBe("Click to focus");
     expect(vegaCard?.tags).toStrictEqual(["HIP 91262", "Lyra"]);
-
-    const anonymousStar = formatSkyfieldHoverCard({
-      star: {
-        colorIndex: -0.1,
-        declinationDegrees: -12,
-        hipparcosNumber: 0,
-        magnitude: 4.5,
-        rightAscensionHours: 3.5,
-      },
-    });
-
-    expect(anonymousStar?.title).toBe("Catalog star");
-    // Without a Hipparcos number there is nothing to focus
-    expect(anonymousStar?.footer).toBeUndefined();
-    expect(anonymousStar?.tags).toStrictEqual([]);
 
     const zodiacCard = formatSkyfieldHoverCard({
       constellation: {
@@ -204,6 +203,7 @@ describe("skyfield-store.utilities", () => {
             declinationDegrees: 23.46,
             hipparcosNumber: 9884,
             magnitude: 2,
+            name: "Hamal",
             rightAscensionHours: 2.12,
           },
         ],
@@ -283,6 +283,13 @@ describe("skyfield-store.utilities", () => {
       rightAscensionHours: 18.6,
     };
 
+    const namedStar = {
+      declinationDegrees: 24.29,
+      hipparcosNumber: 17_489,
+      name: "Celaeno",
+      rightAscensionHours: 3.747,
+    };
+
     publishSkyfieldDetails({
       bodies: [],
       constellations: [
@@ -295,11 +302,15 @@ describe("skyfield-store.utilities", () => {
           stars: [vega],
         },
       ],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [namedStar],
     });
     document.body.innerHTML =
       '<svg><circle data-star="32349|-1.46|6.752|-16.72|0.00"></circle></svg>';
 
     expect(findSkyfieldStar(91_262)).toStrictEqual(vega);
+    expect(findSkyfieldStar(17_489)).toStrictEqual(namedStar);
     expect(findSkyfieldStar(32_349)).toStrictEqual({
       declinationDegrees: -16.72,
       rightAscensionHours: 6.752,
@@ -307,6 +318,12 @@ describe("skyfield-store.utilities", () => {
     expect(findSkyfieldStar(3234)).toBeUndefined();
 
     document.body.innerHTML = "";
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [],
+    });
   });
 });

@@ -1,0 +1,115 @@
+// 🏷️ Types
+
+/** What every strip takes: the catalog, the query and how it changes. */
+export interface QueryBarStripProperties {
+  catalog: QueryCatalog;
+  /**
+   * Hands over the whole next query, with only this strip's slice changed.
+   */
+  onChange: (next: QueryState) => void;
+  value: QueryState;
+}
+
+/** Everything the strips can offer, supplied by the caller. */
+export interface QueryCatalog {
+  displays: readonly QueryCatalogOption[];
+  fields: readonly QueryCatalogField[];
+  groups: readonly QueryCatalogGroup[];
+  layouts: readonly QueryCatalogOption[];
+  /**
+   * Sorts the API takes beside the fields.
+   */
+  sorts?: readonly QueryCatalogOption[] | undefined;
+  tags: readonly QueryCatalogOption[];
+  views: readonly QueryCatalogOption[];
+}
+
+/** A field, which a range filter can bound when numeric. */
+export interface QueryCatalogField extends QueryCatalogOption {
+  numeric: boolean;
+}
+
+/** A group, whose filters may arrive after the group is first drawn. */
+export interface QueryCatalogGroup extends QueryCatalogOption {
+  /**
+   * Absent until loaded; the filter menu asks for them on expanding.
+   */
+  filters?: readonly QueryCatalogOption[] | undefined;
+}
+
+/** A link beside an option's note, such as a reference page. */
+export interface QueryCatalogLink {
+  href: string;
+  label: string;
+}
+
+/** One strip option, with what a reader needs to choose it. */
+export interface QueryCatalogOption {
+  /**
+   * References opened in a new tab beside the note.
+   */
+  links?: readonly QueryCatalogLink[] | undefined;
+  name: string;
+  /**
+   * What the option adds to its name.
+   */
+  note?: string | undefined;
+  slug: string;
+}
+
+/** One node of a filter tree: exactly one key is set. */
+export type QueryFilterNode =
+  | { and: QueryFilterNode[] }
+  | { filter: string }
+  | { not: QueryFilterNode }
+  | { or: QueryFilterNode[] }
+  | { range: QueryRangeBounds & { field: string } };
+
+// Plain types, so this package does not import the decorated interface classes.
+/** The query as the API takes it, with the page named. */
+export interface QueryInputShape {
+  filtering?: { root: QueryFilterNode };
+  grouping?: { levels: string[] };
+  pagination: { page: number; size: number };
+  selecting?: { fields: string[]; tags: string[] };
+  sorting?: { levels: QuerySortLevel[] };
+  viewing?: { view: string };
+}
+
+/** A range's bounds, either open when absent. */
+export interface QueryRangeBounds {
+  end?: number;
+  start?: number;
+}
+
+/** An optional query slice, which the bar may remove. */
+export type QuerySliceKey =
+  | "filtering"
+  | "grouping"
+  | "pagination"
+  | "selecting"
+  | "sorting"
+  | "viewing";
+
+/** Which way a sort level orders, named as the GraphQL enum is. */
+export type QuerySortDirection = "ASCENDING" | "DESCENDING";
+
+/** One sort level: the slug it orders by and its direction. */
+export interface QuerySortLevel {
+  direction: QuerySortDirection;
+  slug: string;
+}
+
+/** The API query, plus the layout and display the client keeps. */
+export interface QueryState {
+  display: readonly string[];
+  filtering?: undefined | { root: QueryFilterNode };
+  grouping?: undefined | { levels: readonly string[] };
+  layout: string;
+  pagination?: undefined | { page: number; size: number };
+  selecting?:
+    | undefined
+    | { fields: readonly string[]; tags: readonly string[] };
+  sorting?: undefined | { levels: readonly QuerySortLevel[] };
+  viewing?: undefined | { view: string };
+}

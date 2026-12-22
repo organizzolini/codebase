@@ -87,7 +87,7 @@ export class TagPathsService {
   }
 
   /**
-   * The dignity of a traditional planet in the sign an ingress names: the strongest listing dignity, or peregrine.
+   * The dignity of a planet in the sign an ingress names: the strongest listing dignity, or peregrine.
    */
   private dignityPaths(rawTags: ReadonlySet<string>): TagPath[] {
     const planet = [...rawTags]
@@ -157,7 +157,7 @@ export class TagPathsService {
   }
 
   /**
-   * An ingress or stay sits under `sign_transit`: under Full when it is of the whole sign, or under its decan or half when its raw tags carry one. A traditional planet's also carries dignity.
+   * An ingress or stay sits under `sign_transit`: under Full when it is of the whole sign, or under its decan or half when its raw tags carry one. A planet's also carries its dignity.
    */
   private ingressPaths(rawTags: ReadonlySet<string>): TagPath[] {
     if (!rawTags.has("Ingress")) {

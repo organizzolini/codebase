@@ -120,6 +120,7 @@ export class CalendarEventsReadService {
           index,
           metrics: parsed.selection.metrics,
           span: spanInfo.span,
+          spans: parsed.selection.spans,
           tags: parsed.selection.tags,
           timezone,
         }),
@@ -301,6 +302,7 @@ export class CalendarEventsReadService {
     return (
       selection.columns.length === 0 &&
       selection.tags.length === 0 &&
+      selection.spans.length === 0 &&
       selection.metrics.length > 0 &&
       selection.metrics.every((metric) =>
         this.datasetSummaryMetrics.has(metric.slug),

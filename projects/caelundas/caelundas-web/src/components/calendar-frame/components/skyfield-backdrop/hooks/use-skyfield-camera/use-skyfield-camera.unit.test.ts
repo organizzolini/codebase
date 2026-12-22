@@ -48,6 +48,7 @@ function buildSvg(lst: number, sunX: number, moonX: number): string {
     `<g data-skyfield-upright="" data-body="moon" data-x="${String(moonX)}" data-y="200"></g>` +
     `<g data-skyfield-upright="" data-sign="aries" data-x="50" data-y="50"></g>` +
     `<g data-skyfield-upright=""></g>` +
+    `<circle data-star="17702|2.87|3.79|24.10|-0.09" cx="70" cy="70" r="2"></circle>` +
     `</g></g></svg>`
   );
 }
@@ -226,7 +227,13 @@ function toScreen(
 describe(useSkyfieldCamera, () => {
   afterEach(() => {
     cleanup();
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [],
+    });
     router.navigate.mockClear();
     setSkyfieldPlaybackRange(0, 0);
     resetSkyfieldPlayback();
@@ -278,6 +285,9 @@ describe(useSkyfieldCamera, () => {
         .querySelector("[data-skyfield-camera]")
         ?.getAttribute("transform"),
     ).toBe("translate(500.00 400.00) scale(0.4000)");
+    expect(
+      container.querySelector('[data-star^="17702|"]')?.hasAttribute("stroke"),
+    ).toBe(true);
     expect(
       container
         .querySelector("[data-skyfield-spin]")
@@ -677,6 +687,9 @@ describe(useSkyfieldCamera, () => {
           stars: [brightStar],
         },
       ],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [],
     });
     router.search = focused("star:32349", { "layout.date": "2026-12-01" });
 

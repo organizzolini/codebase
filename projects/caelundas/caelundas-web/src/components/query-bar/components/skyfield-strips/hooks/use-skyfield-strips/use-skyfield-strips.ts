@@ -20,7 +20,10 @@ import {
 import { useSkyfieldControls } from "../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
-import { buildSkyfieldFocusMenu } from "./hooks/use-skyfield-focus/skyfield-focus-menu.utilities";
+import {
+  buildSkyfieldFocusMenu,
+  markHiddenSkyfieldRows,
+} from "./hooks/use-skyfield-focus/skyfield-focus-menu.utilities";
 import { useSkyfieldFocus } from "./hooks/use-skyfield-focus/use-skyfield-focus";
 import { useSkyfieldNavigation } from "./hooks/use-skyfield-navigation/use-skyfield-navigation";
 import { useSkyfieldViewedSettings } from "./hooks/use-skyfield-viewed-settings/use-skyfield-viewed-settings";
@@ -53,12 +56,17 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
     () => EMPTY_SKYFIELD_ALMANAC,
   );
   // Memoized, as hundreds of rows need no rebuild while the camera moves.
-  const items = useMemo(
-    () =>
-      buildSkyfieldFocusMenu({ almanac, details, target: targeting.target }),
-    [almanac, details, targeting.target],
-  );
-  const { focus } = useSkyfieldFocus({ ...targeting, almanac, items });
+  const items = useMemo(() => {
+    const context = { almanac, details, target: targeting.target };
+
+    return markHiddenSkyfieldRows(buildSkyfieldFocusMenu(context), context);
+  }, [almanac, details, targeting.target]);
+  const { focus } = useSkyfieldFocus({
+    ...targeting,
+    almanac,
+    details,
+    items,
+  });
   const { viewed } = useSkyfieldViewedSettings(
     settings,
     targeting.target !== undefined,

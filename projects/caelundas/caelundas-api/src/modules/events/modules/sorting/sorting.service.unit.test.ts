@@ -467,7 +467,7 @@ describe(SortingService, () => {
       ).toStrictEqual(["a", "c", "b"]);
     });
 
-    it("reads a name or duration the selection left out as empty or none", async () => {
+    it("reads a name the selection left out as empty, and a null duration as open", async () => {
       expect.hasAssertions();
 
       const { service } = await create();
@@ -486,9 +486,9 @@ describe(SortingService, () => {
       ).toStrictEqual(["a", "b"]);
       expect(
         service
-          .orderEvents([named, unnamed], [asc("name")], ranks)
+          .orderEvents([named, unnamed], [asc("duration")], ranks)
           .map((one) => one.id),
-      ).toStrictEqual(["a", "b"]);
+      ).toStrictEqual(["b", "a"]);
     });
 
     it("sorts an open duration last in both directions", async () => {
@@ -510,6 +510,45 @@ describe(SortingService, () => {
           .orderEvents([open, short, long], [desc("duration")], ranks)
           .map((one) => one.id),
       ).toStrictEqual(["long", "short", "open"]);
+    });
+
+    it("leaves two open durations to the next level", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const ranks = service.rank(FACETS);
+      const open = (id: string): EventRecord => ({
+        ...event({ id }),
+        durationMinutes: null,
+      });
+
+      expect(
+        service
+          .orderEvents(
+            [open("b"), open("a")],
+            [asc("duration"), asc("name")],
+            ranks,
+          )
+          .map((one) => one.id),
+      ).toStrictEqual(["a", "b"]);
+    });
+
+    it("sorts an open start before every date and an open end after every date", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const ranks = service.rank(FACETS);
+      const dated = event({ id: "dated" });
+      const open = { ...event({ id: "open" }), end: null, start: null };
+      const order = (level: SortLevel): string[] =>
+        service
+          .orderEvents([dated, open, dated], [level], ranks)
+          .map((one) => one.id);
+
+      expect(order(asc("start"))).toStrictEqual(["open", "dated", "dated"]);
+      expect(order(desc("start"))).toStrictEqual(["dated", "dated", "open"]);
+      expect(order(asc("end"))).toStrictEqual(["dated", "dated", "open"]);
+      expect(order(desc("end"))).toStrictEqual(["open", "dated", "dated"]);
     });
   });
 
@@ -593,6 +632,30 @@ describe(SortingService, () => {
       expect(
         keys(service.orderGroups([alpha, beta], [desc("duration")], ranks)),
       ).toStrictEqual(["beta", "alpha"]);
+    });
+
+    it("orders a group of open events as before every start, after every end and of no duration", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const ranks = service.rank(FACETS);
+      const open = node({
+        events: [
+          {
+            ...event({ id: "open" }),
+            durationMinutes: null,
+            end: null,
+            start: null,
+          },
+        ],
+        id: "open",
+      });
+      const order = (level: SortLevel): string[] =>
+        keys(service.orderGroups([beta, open], [level], ranks));
+
+      expect(order(asc("start"))).toStrictEqual(["open", "beta"]);
+      expect(order(asc("end"))).toStrictEqual(["beta", "open"]);
+      expect(order(asc("duration"))).toStrictEqual(["open", "beta"]);
     });
 
     it("orders by the lowest place of a tag its events carry beneath the sort's tag", async () => {

@@ -1,15 +1,4 @@
-import {
-  ASPECT_PIXELS,
-  ASPECT_SELECTOR,
-  BODY_PIXELS,
-  CONSTELLATION_PIXELS,
-  CONSTELLATION_SELECTOR,
-  DRAWN_OVER_PIXELS,
-  STAR_PIXELS,
-} from "./use-skyfield-hover.constants";
-
 import type {
-  SkyfieldBodyDetail,
   SkyfieldConstellationDetail,
   SkyfieldDetailsSnapshot,
 } from "../../../../../../hooks/use-skyfield/skyfield.types";
@@ -86,141 +75,6 @@ export function findConstellation(
   return undefined;
 }
 
-/** Finds the closest aspect polyline within 12 screen pixels of the cursor. */
-export function findNearestAspect(
-  hit: Readonly<SkyfieldSpinHit>,
-): SkyfieldHoveredAspect | undefined {
-  const reach = ASPECT_PIXELS / hit.screenScale;
-  const candidates: SkyfieldCandidate<SVGElement>[] = [];
-
-  for (const polyline of hit.spinGroup.querySelectorAll<SVGElement>(
-    ASPECT_SELECTOR,
-  )) {
-    const distance = distanceToPolyline(
-      hit.localX,
-      hit.localY,
-      polyline.getAttribute("points") ?? "",
-    );
-
-    if (distance < reach) {
-      candidates.push({ distance, found: polyline });
-    }
-  }
-
-  const bestNode = pickNearest(candidates, DRAWN_OVER_PIXELS / hit.screenScale);
-
-  return bestNode === undefined ? undefined : readAspectDataset(bestNode);
-}
-
-/** Finds the closest plotted body within 18 screen pixels of the cursor. */
-export function findNearestBody(
-  hit: Readonly<SkyfieldSpinHit>,
-  details: Readonly<SkyfieldDetailsSnapshot>,
-): SkyfieldBodyDetail | undefined {
-  const candidates: SkyfieldCandidate<string | undefined>[] = [];
-
-  for (const marker of hit.spinGroup.querySelectorAll<SVGElement>(
-    "[data-body]",
-  )) {
-    const distance = measureMarker(marker, hit);
-
-    if (distance < BODY_PIXELS) {
-      candidates.push({ distance, found: marker.dataset["body"] });
-    }
-  }
-
-  // Measured in screen pixels already.
-  const bestSlug = pickNearest(candidates, DRAWN_OVER_PIXELS);
-
-  if (bestSlug === undefined) {
-    return undefined;
-  }
-
-  for (const entry of details.bodies) {
-    if (entry.slug === bestSlug) {
-      return entry;
-    }
-  }
-
-  return undefined;
-}
-
-/** Finds the closest constellation polyline within 16 screen pixels of the cursor. */
-export function findNearestConstellation(
-  hit: Readonly<SkyfieldSpinHit>,
-  details: Readonly<SkyfieldDetailsSnapshot>,
-  enabled: boolean,
-): SkyfieldConstellationDetail | undefined {
-  if (!enabled) {
-    return undefined;
-  }
-
-  const reach = CONSTELLATION_PIXELS / hit.screenScale;
-  const candidates: SkyfieldCandidate<string | undefined>[] = [];
-
-  for (const polyline of hit.spinGroup.querySelectorAll<SVGElement>(
-    CONSTELLATION_SELECTOR,
-  )) {
-    const distance = distanceToPolyline(
-      hit.localX,
-      hit.localY,
-      polyline.getAttribute("points") ?? "",
-    );
-
-    if (distance < reach) {
-      const found = polyline.parentElement?.dataset["constellation"];
-
-      candidates.push({ distance, found });
-    }
-  }
-
-  const bestKey = pickNearest(candidates, DRAWN_OVER_PIXELS / hit.screenScale);
-
-  return bestKey === undefined
-    ? undefined
-    : findConstellation(details, bestKey);
-}
-
-/** Finds and parses the closest catalog star within 10 screen pixels of the cursor. */
-export function findNearestStar(
-  hit: Readonly<SkyfieldSpinHit>,
-  details: Readonly<SkyfieldDetailsSnapshot>,
-  enabled: boolean,
-): SkyfieldHoveredStar | undefined {
-  const bestNode = enabled
-    ? pickNearest(listStarsInReach(hit), DRAWN_OVER_PIXELS / hit.screenScale)
-    : undefined;
-
-  if (bestNode === undefined) {
-    return undefined;
-  }
-
-  const parts = (bestNode.dataset["star"] ?? "").split("|");
-  const hipparcosNumber = Number(parts[0]);
-  const magnitude = Number(parts[1]);
-
-  if (!Number.isFinite(magnitude)) {
-    return undefined;
-  }
-
-  const cx = Number(bestNode.getAttribute("cx"));
-  const cy = Number(bestNode.getAttribute("cy"));
-
-  return {
-    colorIndex: Number(parts[4]),
-    constellationName: findStarOwnerName(
-      details.constellations,
-      hipparcosNumber,
-    ),
-    declinationDegrees: Number(parts[3]),
-    hipparcosNumber,
-    magnitude,
-    rightAscensionHours: Number(parts[2]),
-    screenX: hit.matrix.a * cx + hit.matrix.c * cy + hit.matrix.e,
-    screenY: hit.matrix.b * cx + hit.matrix.d * cy + hit.matrix.f,
-  };
-}
-
 /** Screen pixels from the pointer to a body, where it is animated to. */
 export function measureMarker(
   node: SVGElement,
@@ -255,6 +109,35 @@ export function pickNearest<Found>(
   return best;
 }
 
+/** Parses aspect or eclipse metadata attributes from a hovered polyline element. */
+export function readAspectDataset(
+  node: Readonly<SVGElement>,
+): SkyfieldHoveredAspect | undefined {
+  const { dataset } = node;
+  const prefix = dataset["aspect"] === undefined ? "eclipse" : "aspect";
+  const aspectSlug = dataset[prefix];
+  const { bodyA: bodyASlug, bodyB: bodyBSlug } = dataset;
+
+  if (
+    aspectSlug === undefined ||
+    bodyASlug === undefined ||
+    bodyBSlug === undefined
+  ) {
+    return undefined;
+  }
+
+  return {
+    actualAngleDegrees: Number(dataset["angle"] ?? 0),
+    aspectGlyph: dataset[`${prefix}Glyph`] ?? "",
+    aspectName: dataset[`${prefix}Name`] ?? aspectSlug,
+    aspectSlug,
+    bodyASlug,
+    bodyBSlug,
+    compoundSlug: dataset["compound"],
+    eventId: dataset["eventId"],
+  };
+}
+
 /** Computes inverse screen-matrix coordinates and scale for `[data-skyfield-spin]`. */
 export function readSpinHitContext(
   x: number,
@@ -285,72 +168,49 @@ export function readSpinHitContext(
   };
 }
 
-// 🔏 Private Functions
-
-/** Finds the constellation name that owns a Hipparcos star number, if any. */
-function findStarOwnerName(
-  constellations: readonly SkyfieldConstellationDetail[],
-  hipparcosNumber: number,
-): string | undefined {
-  for (const constellation of constellations) {
-    for (const star of constellation.stars) {
-      if (star.hipparcosNumber === hipparcosNumber) {
-        return constellation.name;
-      }
-    }
-  }
-
-  return undefined;
-}
-
-/** Lists the catalog star nodes within 10 screen pixels of the cursor. */
-function listStarsInReach(
-  hit: Readonly<SkyfieldSpinHit>,
-): SkyfieldCandidate<SVGElement>[] {
-  const reach = STAR_PIXELS / hit.screenScale;
-  const candidates: SkyfieldCandidate<SVGElement>[] = [];
-
-  for (const circle of hit.spinGroup.querySelectorAll<SVGElement>(
-    "[data-star]",
-  )) {
-    const distance = Math.hypot(
-      hit.localX - Number(circle.getAttribute("cx")),
-      hit.localY - Number(circle.getAttribute("cy")),
-    );
-
-    if (distance < reach) {
-      candidates.push({ distance, found: circle });
-    }
-  }
-
-  return candidates;
-}
-
-/** Parses aspect or eclipse metadata attributes from a hovered polyline element. */
-function readAspectDataset(
+/** Parses a hovered catalog star and places it on screen. */
+export function readStarDataset(
   node: Readonly<SVGElement>,
-): SkyfieldHoveredAspect | undefined {
-  const { dataset } = node;
-  const prefix = dataset["aspect"] === undefined ? "eclipse" : "aspect";
-  const aspectSlug = dataset[prefix];
-  const { bodyA: bodyASlug, bodyB: bodyBSlug } = dataset;
+  { matrix }: Readonly<SkyfieldSpinHit>,
+  details: Readonly<SkyfieldDetailsSnapshot>,
+): SkyfieldHoveredStar | undefined {
+  const parts = (node.dataset["star"] ?? "").split("|");
+  const hipparcosNumber = Number(parts[0]);
+  const magnitude = Number(parts[1]);
 
-  if (
-    aspectSlug === undefined ||
-    bodyASlug === undefined ||
-    bodyBSlug === undefined
-  ) {
+  if (!Number.isFinite(magnitude)) {
     return undefined;
   }
 
+  const cx = Number(node.getAttribute("cx"));
+  const cy = Number(node.getAttribute("cy"));
+
+  let constellationName: string | undefined;
+
+  for (const constellation of details.constellations) {
+    for (const star of constellation.stars) {
+      if (star.hipparcosNumber === hipparcosNumber) {
+        constellationName = constellation.name;
+        break;
+      }
+    }
+
+    if (constellationName !== undefined) {
+      break;
+    }
+  }
+
   return {
-    actualAngleDegrees: Number(dataset["angle"] ?? 0),
-    aspectGlyph: dataset[`${prefix}Glyph`] ?? "",
-    aspectName: dataset[`${prefix}Name`] ?? aspectSlug,
-    aspectSlug,
-    bodyASlug,
-    bodyBSlug,
-    compoundSlug: dataset["compound"],
-    eventId: dataset["eventId"],
+    colorIndex: Number(parts[4]),
+    constellationName,
+    declinationDegrees: Number(parts[3]),
+    hipparcosNumber,
+    magnitude,
+    name: parts[5],
+    rightAscensionHours: Number(parts[2]),
+    screenX: matrix.a * cx + matrix.c * cy + matrix.e,
+    screenY: matrix.b * cx + matrix.d * cy + matrix.f,
   };
 }
+
+// 🔏 Private Functions

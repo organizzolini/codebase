@@ -33,6 +33,8 @@
     "./react": "./src/react.ts",
     "./react/setup": "./src/react-setup.ts",
     "./setup": "./src/setup.ts",
+    "./test-server": "./src/modules/browser-stand-ins/modules/test-server/test-server.utilities.ts",
+    "./test-server/types": "./src/modules/browser-stand-ins/modules/test-server/test-server.types.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -72,6 +74,14 @@
       "./setup": {
         "default": "./dist/src/setup.js",
         "types": "./dist/src/setup.d.ts"
+      },
+      "./test-server": {
+        "default": "./dist/src/modules/browser-stand-ins/modules/test-server/test-server.utilities.js",
+        "types": "./dist/src/modules/browser-stand-ins/modules/test-server/test-server.utilities.d.ts"
+      },
+      "./test-server/types": {
+        "default": "./dist/src/modules/browser-stand-ins/modules/test-server/test-server.types.js",
+        "types": "./dist/src/modules/browser-stand-ins/modules/test-server/test-server.types.d.ts"
       },
       "./package.json": "./package.json"
     },

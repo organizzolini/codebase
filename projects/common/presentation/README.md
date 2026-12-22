@@ -106,6 +106,17 @@ import "@codebase/presentation/styles/globals.css";
 - **Tooltip**: Hover hints and descriptions
 - **Hover Card**: Rich hover previews
 
+## Query bar
+
+`QueryBar` edits a `QueryState` (grouping, filtering, sorting, selecting, display,
+layout and pagination) against a `QueryCatalog`, and `toQueryInput` turns the state
+into the API's query input. Its page strip shows the current page and, when given
+the `total` of rows, the last page too, and bounds the next button by it. A query
+with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50).
+
+The sort strip offers the catalog's fields, and first any extra `sorts` the catalog
+lists, for orders the API takes that are not fields.
+
 ## Adding Components
 
 ### Add from shadcn Registry

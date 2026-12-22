@@ -16,6 +16,16 @@ describe(EventFilterValuesService, () => {
     expect(instance).toBeInstanceOf(EventFilterValuesService);
   });
 
+  it("reads a real calendar day, or none", () => {
+    expect.hasAssertions();
+
+    expect(values.readDay("2024-02-29")).toBe("2024-02-29");
+    expect(values.readDay("2026-02-29")).toBeNull();
+    expect(values.readDay("2026-13-01")).toBeNull();
+    expect(values.readDay("2026_03_01")).toBeNull();
+    expect(values.readDay("soon")).toBeNull();
+  });
+
   it("reads a range of days in order, or none", () => {
     expect.hasAssertions();
 

@@ -1,3 +1,7 @@
+import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../calendar-frame/events-api.constants";
 import { DAYS_PER_WEEK } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 import { DEFAULT_TIMELINE_SCALE } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 
@@ -12,7 +16,10 @@ import {
   WEEK_DAYS,
 } from "./calendar-days.constants";
 
-import type { DateSpan } from "../../../../../calendar-frame/events-api.types";
+import type {
+  CalendarEventRecord,
+  DateSpan,
+} from "../../../../../calendar-frame/events-api.types";
 import type { MonthGrid } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.types";
 import type {
   GridLayoutName,
@@ -186,6 +193,32 @@ export function toDays(span: DateSpan): readonly [string, string] {
     span.start.toISOString().slice(0, DAY_LENGTH),
     new Date(span.end.getTime() - 1).toISOString().slice(0, DAY_LENGTH),
   ];
+}
+
+/**
+ * The first and last local days an event covers in a zone: one ending at a midnight is last on the day before, and an open edge reaches the end of the data.
+ */
+export function toEventDays(
+  event: Pick<CalendarEventRecord, "end" | "start">,
+  timeZone: string,
+): [string, string] {
+  return [
+    formatCalendarDate(event.start ?? OPEN_START, timeZone),
+    formatCalendarDate(toLastInstant(event), timeZone),
+  ];
+}
+
+/**
+ * The last instant an event covers: one ending at a midnight stops short of it.
+ */
+export function toLastInstant(
+  event: Pick<CalendarEventRecord, "end" | "start">,
+): Date {
+  const { end, start } = event;
+
+  return new Date(
+    Math.max((start ?? OPEN_START).getTime(), (end ?? OPEN_END).getTime() - 1),
+  );
 }
 
 /**

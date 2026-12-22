@@ -212,6 +212,22 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
+    // enumerrans-db: Shared TypeORM entities, migrations, and data source
+    "projects/enumerrans/enumerrans-db": {
+      // The data source is read by the TypeORM command line the `migration`
+      // target runs, by path rather than by import.
+      entry: [
+        "src/modules/database/data-source.constants.ts",
+        "migrations/**/*.ts",
+      ],
+      ignoreDependencies: [
+        // The Postgres driver TypeORM loads by name at connection time, so
+        // no import reaches it.
+        "pg",
+      ],
+      project: ["src/**/*.ts", "migrations/**/*.ts"],
+    },
+
     // caelundas-db: Shared TypeORM entities, migration, and read model
     "projects/caelundas/caelundas-db": {
       // The data source and the migration are read by the TypeORM command
@@ -288,11 +304,19 @@ const config: KnipConfig = {
     // none reads as unused and the packages it imports still count as used.
     "projects/common/presentation": {
       entry: [
-        "src/components/**/*.{ts,tsx}",
+        "src/components/examples/**/*.{ts,tsx}",
+        "src/components/reui/**/*.{ts,tsx}",
+        "src/components/ui/**/*.{ts,tsx}",
         "src/hooks/**/*.{ts,tsx}",
         "src/lib/**/*.ts",
       ],
-      ignore: ["src/components/**", "src/hooks/**", "src/lib/**"],
+      ignore: [
+        "src/components/examples/**",
+        "src/components/reui/**",
+        "src/components/ui/**",
+        "src/hooks/**",
+        "src/lib/**",
+      ],
       project: ["src/**/*.ts", "src/**/*.tsx"],
     },
 
@@ -393,6 +417,29 @@ const config: KnipConfig = {
         // name at startup; without it GraphQLModule refuses to boot.
         "@as-integrations/express5",
       ],
+      project: "src/**/*.ts",
+    },
+
+    // enumerrans-api: NestJS GraphQL API
+    "projects/enumerrans/enumerrans-api": {
+      ignoreDependencies: [
+        // Apollo 5's Express integration, which @nestjs/apollo resolves by
+        // name at startup; without it GraphQLModule refuses to boot.
+        "@as-integrations/express5",
+      ],
+      project: "src/**/*.ts",
+    },
+
+    // enumerrans-cli: Command line that fills enumerrans-db. The main and the REPL are
+    // entries its own targets run, so nothing imports them.
+    "projects/enumerrans/enumerrans-cli": {
+      entry: ["src/enumerrans-cli.main.ts", "src/enumerrans-cli.repl.ts"],
+      project: "src/**/*.ts",
+    },
+
+    // enumerrans-core: Pure divisor arithmetic. Its testing/ folder holds the Vitest
+    // setup, which Vitest reaches by path rather than by import, so only src/ is judged.
+    "projects/enumerrans/enumerrans-core": {
       project: "src/**/*.ts",
     },
 

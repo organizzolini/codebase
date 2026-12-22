@@ -2,8 +2,12 @@
 
 // 🔑 Public Constants
 
-/** The pull request body, as a file `codometer changes` rewrites in place. */
+/** The file `codometer changes` writes, and then the body to save. */
 export const BODY_FILE_NAME = ".pull-request-body.md";
+
+/** The block `codometer changes` writes, between the markers it uses. */
+export const CHANGES_PATTERN =
+  /^<!-- codometer-changes:start -->$[\s\S]*?^<!-- codometer-changes:end -->$/mu;
 
 export const PULL_REQUEST_UNSET_MESSAGE =
   "❌ PULL_REQUEST is unset; name the pull request to report on";

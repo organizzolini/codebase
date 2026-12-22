@@ -124,7 +124,6 @@ export function IndexCalendar(
             onSortChange={derived.handleSortChange}
             scale={search["layout.scale"]}
             sort={derived.sort}
-            spanning={loaded.spanning}
             timeZone={timeZone}
             tree={shown.groups}
           />

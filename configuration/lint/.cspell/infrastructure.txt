@@ -1,6 +1,7 @@
 adduser
 AKIA
 alertmanager
+andnot
 apikey
 aquasecurity
 attgenerated
@@ -36,6 +37,7 @@ endgroup
 enochange
 ensurepath
 esockettimedout
+extowner
 extversion
 fairwindsops
 fkey
@@ -116,6 +118,7 @@ resolv
 retag
 rhysd
 roaringbitmap
+rolsuper
 runid
 ryuk
 schemaname

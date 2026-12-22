@@ -51,6 +51,19 @@ export class EventFilterValuesService {
   }
 
   /**
+   * Reads a `YYYY-MM-DD` value that is a real calendar day, or `null`.
+   */
+  public readDay(value: string): null | string {
+    const instant = Date.parse(`${value}T00:00:00Z`);
+
+    return DATE_PATTERN.test(value) &&
+      Number.isFinite(instant) &&
+      new Date(instant).toISOString().slice(0, 10) === value
+      ? value
+      : null;
+  }
+
+  /**
    * Reads a pair of whole numbers from `minimum` to `maximum` in order, or
    * `null`.
    */

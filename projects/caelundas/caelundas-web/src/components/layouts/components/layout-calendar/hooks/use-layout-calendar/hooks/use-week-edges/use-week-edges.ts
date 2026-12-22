@@ -4,16 +4,23 @@ import {
   OPEN_END,
   OPEN_START,
 } from "../../../../../../../calendar-frame/events-api.constants";
-import { formatCalendarDate } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import {
+  addCalendarDays,
+  formatCalendarDate,
+  toLastInstant,
+} from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 
 import { useEdgeSpans } from "./hooks/use-edge-spans/use-edge-spans";
 import {
-  DAY_MILLISECONDS,
   EDGE_ID_PREFIX,
   MINUTE_MILLISECONDS,
 } from "./use-week-edges.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
+import type {
+  CalendarEventRecord,
+  DateSpan,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type {
   EdgeBlocks,
   EdgeOptions,
@@ -23,17 +30,18 @@ import type {
 // 🧩 Hook
 
 /**
- * Adds blocks marking where a long event starts and ends, and tells those blocks' ids apart.
+ * Adds blocks marking where an event over several days starts and ends, and tells those blocks' ids apart.
  */
 export function useWeekEdges(): UseWeekEdgesResult {
   // 🪝 Hooks
-  const { getEndEdge, getMillisecondOfDay, getStartEdge } = useEdgeSpans();
+  const { getZonedMidnight } = useCalendarDays();
+  const { getEndEdge, getStartEdge } = useEdgeSpans(getZonedMidnight);
 
   // 🏗 Setup
 
   // 💪 Handlers
   /**
-   * A block for a long event's stretch inside one day.
+   * A block for an event's part inside one of its days.
    */
   const createBlock = useCallback(
     (
@@ -54,69 +62,55 @@ export function useWeekEdges(): UseWeekEdgesResult {
   );
 
   /**
-   * The blocks one long event gets on the days shown: none for an open edge.
-   */
-  const getEventBlocks = useCallback(
-    (
-      event: CalendarEventRecord,
-      options: Readonly<EdgeOptions>,
-    ): CalendarEventRecord[] => {
-      const { firstDay, lastDay, timeZone } = options;
-      const blocks: CalendarEventRecord[] = [];
-
-      if (event.start !== null) {
-        const startDay = formatCalendarDate(event.start, timeZone);
-
-        if (startDay >= firstDay && startDay <= lastDay) {
-          const into = getMillisecondOfDay(event.start, timeZone);
-
-          blocks.push(createBlock(event, getStartEdge(event.start, into)));
-        }
-      }
-
-      if (event.end !== null) {
-        const last = new Date(event.end.getTime() - 1);
-        const endDay = formatCalendarDate(last, timeZone);
-
-        if (endDay >= firstDay && endDay <= lastDay) {
-          const into = getMillisecondOfDay(last, timeZone) + 1;
-
-          blocks.push(createBlock(event, getEndEdge(event.end, into)));
-        }
-      }
-
-      return blocks;
-    },
-    [createBlock, getEndEdge, getMillisecondOfDay, getStartEdge],
-  );
-
-  /**
-   * Adds blocks for each long event's start day and end day.
+   * Swaps each event crossing days for blocks on its shown end days, none for an open edge.
    */
   const addEdgeBlocks = useCallback(
     (
       events: readonly CalendarEventRecord[],
       options: Readonly<EdgeOptions>,
     ): EdgeBlocks => {
+      const { timeZone } = options;
       const origins = new Map<string, CalendarEventRecord>();
       const blocks: CalendarEventRecord[] = [];
+      const kept: CalendarEventRecord[] = [];
 
       for (const event of events) {
-        const length =
-          (event.end ?? OPEN_END).getTime() -
-          (event.start ?? OPEN_START).getTime();
+        const span = toSpan(event);
+        // An event with a date that is no time is left as it is, never thrown at.
+        const [startDay, endDay] = Number.isFinite(
+          span.end.getTime() - span.start.getTime(),
+        )
+          ? [
+              formatCalendarDate(span.start, timeZone),
+              formatCalendarDate(toLastInstant(event), timeZone),
+            ]
+          : ["", ""];
 
-        if (length > DAY_MILLISECONDS) {
-          for (const block of getEventBlocks(event, options)) {
+        // Only an event of one day is drawn whole: any other would repeat its blocks.
+        if (startDay === endDay) {
+          kept.push(event);
+        } else {
+          const edges = [
+            ...(isShown(event.start, startDay, options)
+              ? [getStartEdge(span, timeZone, addCalendarDays(startDay, 1))]
+              : []),
+            ...(isShown(event.end, endDay, options)
+              ? [getEndEdge(span, timeZone, endDay)]
+              : []),
+          ];
+
+          for (const edge of edges) {
+            const block = createBlock(event, edge);
+
             blocks.push(block);
             origins.set(block.id, event);
           }
         }
       }
 
-      return { blocks, origins };
+      return { blocks, kept, origins };
     },
-    [getEventBlocks],
+    [createBlock, getEndEdge, getStartEdge],
   );
 
   /**
@@ -130,4 +124,24 @@ export function useWeekEdges(): UseWeekEdgesResult {
 
   // 🎁 Result
   return { addEdgeBlocks, isEdgeId };
+}
+
+// 🔏 Private Functions
+
+/**
+ * Whether an edge is a real date on one of the view's days.
+ */
+function isShown(
+  edge: Date | null,
+  day: string,
+  options: Readonly<EdgeOptions>,
+): boolean {
+  return edge !== null && day >= options.firstDay && day <= options.lastDay;
+}
+
+/**
+ * An event's span, an open edge reaching the end of the data.
+ */
+function toSpan({ end, start }: Readonly<CalendarEventRecord>): DateSpan {
+  return { end: end ?? OPEN_END, start: start ?? OPEN_START };
 }

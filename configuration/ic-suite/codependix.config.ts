@@ -804,7 +804,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["domain:caelundas"] },
         kind: "forbid",
         message:
-          "The two domains share no code by design; anything genuinely common belongs in a package neither owns.",
+          "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
         name: "caelundas-does-not-reach-lexico",
         to: { tags: ["domain:lexico"] },
       },
@@ -812,9 +812,25 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["domain:lexico"] },
         kind: "forbid",
         message:
-          "The two domains share no code by design; anything genuinely common belongs in a package neither owns.",
+          "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
         name: "lexico-does-not-reach-caelundas",
         to: { tags: ["domain:caelundas"] },
+      },
+      {
+        from: { tags: ["domain:enumerrans"] },
+        kind: "forbid",
+        message:
+          "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
+        name: "enumerrans-does-not-reach-other-domains",
+        to: { tags: ["domain:caelundas", "domain:lexico"] },
+      },
+      {
+        from: { tags: ["domain:caelundas", "domain:lexico"] },
+        kind: "forbid",
+        message:
+          "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
+        name: "other-domains-do-not-reach-enumerrans",
+        to: { tags: ["domain:enumerrans"] },
       },
       {
         from: { tags: ["name:testing"] },
@@ -904,6 +920,14 @@ const codependixConfiguration: CodependixConfiguration = {
       "conformetry-nx": {
         export: "MainModule",
         file: "src/conformetry-nx.module.ts",
+      },
+      "enumerrans-api": {
+        export: "EnumerransApiModule",
+        file: "src/enumerrans-api.module.ts",
+      },
+      "enumerrans-cli": {
+        export: "EnumerransCliModule",
+        file: "src/enumerrans-cli.module.ts",
       },
       "lexico-cli": { export: "MainModule", file: "src/lexico-cli.module.ts" },
       "meanderaw-cli": {

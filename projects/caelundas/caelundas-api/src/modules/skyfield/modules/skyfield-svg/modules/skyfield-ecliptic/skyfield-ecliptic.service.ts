@@ -214,14 +214,12 @@ export class SkyfieldEclipticService {
 
       const x = point.x.toFixed(1);
       const y = point.y.toFixed(1);
-      const halo = (body.radius * 2.4).toFixed(1);
       const radius = body.radius.toFixed(1);
       const overlay = formatOverlay === undefined ? "" : formatOverlay(body);
 
       return [
         `<g data-skyfield-upright="" data-x="${x}" data-y="${y}" data-body="${body.slug}" ` +
           `transform="translate(${x} ${y})" style="pointer-events:all;cursor:pointer">` +
-          `<circle r="${halo}" fill="${body.color}" fill-opacity="0.22"/>` +
           `<circle r="${radius}" fill="${body.color}" stroke="#04060f" stroke-width="1"/>${
             overlay
           }<text x="${(body.radius + 5).toFixed(1)}" y="4" fill="${body.color}" ` +

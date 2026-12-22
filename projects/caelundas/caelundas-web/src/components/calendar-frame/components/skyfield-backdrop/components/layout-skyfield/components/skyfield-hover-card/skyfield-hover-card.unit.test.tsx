@@ -50,6 +50,7 @@ describe(SkyfieldHoverCard, () => {
               declinationDegrees: 55.96,
               hipparcosNumber: 62_956,
               magnitude: 1.8,
+              name: "Alioth",
               rightAscensionHours: 12.9,
             },
             {
@@ -57,6 +58,7 @@ describe(SkyfieldHoverCard, () => {
               declinationDegrees: 61.75,
               hipparcosNumber: 54_061,
               magnitude: 1.8,
+              name: "Dubhe",
               rightAscensionHours: 11.06,
             },
             {
@@ -151,6 +153,54 @@ describe(SkyfieldHoverCard, () => {
     ).toBeNull();
   });
 
+  it("names the dignity by its color and the phase by its shape", () => {
+    render(
+      <SkyfieldHoverCard
+        body={{
+          color: "#fde68a",
+          declinationDegrees: -10,
+          eclipticLongitudeDegrees: 202.4,
+          events: [
+            {
+              eventId: "ev-bright",
+              kind: "synodic",
+              name: "Venus Eastern Brightest",
+              slug: "brightest_eastern-brightest",
+            },
+            {
+              eventId: "ev-dignity",
+              kind: "dignity",
+              name: "Venus in Libra",
+              slug: "domicile",
+            },
+          ],
+          glyph: "♀",
+          name: "Venus",
+          radius: 5,
+          rightAscensionHours: 13.4,
+          signDegrees: 22.4,
+          signName: "Libra",
+          slug: "venus",
+        }}
+        x={100}
+        y={100}
+      />,
+    );
+
+    const { children } = screen.getByTestId("skyfield-hover-attributes");
+    const [dignity, phase] = children;
+
+    expect(children).toHaveLength(2);
+    expect(dignity?.textContent).toBe("Domicile: at home in Libra");
+    expect(dignity?.querySelector("circle")?.getAttribute("fill")).toBe(
+      "#4c7df0",
+    );
+    expect(phase?.textContent).toBe("Brightest: shining its strongest");
+    expect(
+      phase?.querySelector("polygon")?.getAttribute("points")?.split(" "),
+    ).toHaveLength(7);
+  });
+
   it("renders star details with a focus ring and returns null when nothing is hovered", () => {
     const { container, rerender } = render(
       <SkyfieldHoverCard
@@ -160,6 +210,7 @@ describe(SkyfieldHoverCard, () => {
           declinationDegrees: 38.78,
           hipparcosNumber: 91_262,
           magnitude: 0.03,
+          name: "Vega",
           rightAscensionHours: 18.62,
           screenX: 150,
           screenY: 160,

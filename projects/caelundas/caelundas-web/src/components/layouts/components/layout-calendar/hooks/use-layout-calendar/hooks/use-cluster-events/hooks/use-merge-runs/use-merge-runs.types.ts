@@ -5,6 +5,14 @@ import type { ClusterOptions } from "../../../use-layout-calendar-clusters/calen
 // 🏷️ Types
 
 /**
+ * One group's events in a stretch.
+ */
+export interface GroupCluster {
+  cluster: CalendarEventRecord[];
+  group: CalendarGroupReference;
+}
+
+/**
  * The groups of the stand-ins, and the events behind each, by id.
  */
 export interface MergeTally {
@@ -17,13 +25,10 @@ export interface MergeTally {
  */
 export interface UseMergeRunsResult {
   /**
-   * Stands one in for every cluster of more than one event, leaving.
+   * Stands one in for every group with more than one event in a stretch.
    */
   mergeRuns: (
-    clusters: readonly {
-      cluster: CalendarEventRecord[];
-      group: CalendarGroupReference;
-    }[],
+    stretches: readonly ReadonlySet<CalendarEventRecord>[],
     options: ClusterOptions,
   ) => MergeTally & { merged: CalendarEventRecord[] };
 }

@@ -4,12 +4,10 @@ import { useCalendarDays } from "../../../../../../../../../calendar-page/compon
 import { CalendarAllDay } from "../../../../../../components/calendar-all-day/calendar-all-day";
 import { EventOverflowList } from "../../../../../../components/event-overflow-list/event-overflow-list";
 
-import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type {
   UseGridSectionsProperties,
   UseGridSectionsResult,
 } from "./use-grid-sections.types";
-import type { EventCalendarSegment } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -40,10 +38,7 @@ export function useGridSections(
     [events, formatCalendarDate, timeZone],
   );
   const renderAllDaySection = useCallback(
-    (section: {
-      days: Date[];
-      segments: EventCalendarSegment<CalendarEventRecord>[];
-    }) =>
+    (section: { days: Date[] }) =>
       createElement(CalendarAllDay, {
         days: section.days,
         groupColors,
@@ -51,7 +46,6 @@ export function useGridSections(
         onModeChange: (mode) => {
           onAllDayModeChange?.(mode);
         },
-        segments: section.segments,
         timeZone,
       }),
     [allDayMode, groupColors, onAllDayModeChange, timeZone],

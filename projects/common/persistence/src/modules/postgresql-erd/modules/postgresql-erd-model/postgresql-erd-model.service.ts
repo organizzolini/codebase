@@ -70,25 +70,26 @@ export class PostgresqlErdModelService {
   }
 
   /**
-   * Finds each glob's resolved files and rejects a pattern that matched nothing.
+   * Finds every glob's resolved files, or none for an entity-free project; a
+   * glob that matches nothing beside one that matches is a mistake.
    */
   private async findEntityFiles(fileGlobs: string[]): Promise<string[]> {
     const files = new Set<string>();
+    const unmatched: string[] = [];
 
     for (const pattern of fileGlobs) {
-      const matches: string[] = [];
+      let isMatched = false;
 
       for await (const file of glob(pattern)) {
-        matches.push(path.resolve(file));
+        files.add(path.resolve(file));
+        isMatched = true;
       }
 
-      if (matches.length === 0) {
-        throw new Error(`No files matched entity glob "${pattern}".`);
-      }
+      if (!isMatched) unmatched.push(pattern);
+    }
 
-      for (const match of matches) {
-        files.add(match);
-      }
+    if (files.size > 0 && unmatched.length > 0) {
+      throw new Error(`No files matched entity globs: ${unmatched.join(", ")}`);
     }
 
     return [...files].toSorted();
@@ -327,15 +328,14 @@ export class PostgresqlErdModelService {
    * relation targets as name-only entities.
    */
   async readModel(fileGlobs: string[]): Promise<PostgresqlErdModel> {
-    const files = await this.findEntityFiles(fileGlobs);
-
-    if (files.length === 0) {
+    if (fileGlobs.length === 0) {
       throw new Error("No entity file globs were provided.");
     }
 
+    const files = await this.findEntityFiles(fileGlobs);
     const entities = await this.importEntityFiles(files);
 
-    if (entities.length === 0) {
+    if (files.length > 0 && entities.length === 0) {
       throw new Error(
         `No exported @Entity classes found in matched files for globs: ${fileGlobs.join(", ")}`,
       );

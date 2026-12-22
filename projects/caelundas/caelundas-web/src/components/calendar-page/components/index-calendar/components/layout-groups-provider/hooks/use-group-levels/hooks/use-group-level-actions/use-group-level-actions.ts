@@ -16,40 +16,40 @@ import type { UseGroupLevelActionsResult } from "./use-group-level-actions.types
  */
 export function useGroupLevelActions(
   held: Pick<UseGroupLevelStoreResult, "key" | "latest">,
-  readers: GroupLevelReaders,
+  { readEvents, readLevels, readOpen }: GroupLevelReaders,
 ): UseGroupLevelActionsResult {
   // 🪝 Hooks
   const {
     clear,
     fail,
+    failed,
     failure,
+    forgetFailed,
     retry: retryFailed,
   } = useGroupLevelFailure(held);
   const reading = useReference(new Set<string>());
 
   // 🏗 Setup
   const { key, latest } = held;
-  const { readEvents, readLevels, readOpen } = readers;
 
   // 💪 Handlers
   const readParents = useCallback(
     async (parents: readonly string[], depth: number, page: number) =>
       readParentsOf(
-        { clear, fail, latest, readLevels },
+        { clear, fail, forgetFailed, latest, readLevels },
         { depth, page, parents },
       ),
-    [clear, fail, latest, readLevels],
+    [clear, fail, forgetFailed, latest, readLevels],
   );
 
   const retryOpen = useCallback(
     async (options: Parameters<GroupLevelReaders["readOpen"]>[0]) =>
-      readOpenOf({ clear, fail, latest, readOpen }, options),
-    [clear, fail, latest, readOpen],
+      readOpenOf({ clear, fail, forgetFailed, latest, readOpen }, options),
+    [clear, fail, forgetFailed, latest, readOpen],
   );
 
   const expandAll = useCallback(
-    async (parent: string, depth: number): Promise<string[]> =>
-      readParents([parent], depth, 1),
+    async (parent: string, depth: number) => readParents([parent], depth, 1),
     [readParents],
   );
 
@@ -69,6 +69,7 @@ export function useGroupLevelActions(
       }
 
       reading.current.add(asked);
+      forgetFailed(at, [parent]);
 
       try {
         await readLevels({
@@ -78,12 +79,12 @@ export function useGroupLevelActions(
         });
         clear(at, [parent]);
       } catch (error_) {
-        fail(error_, [parent], { kind: "page" });
+        fail(at, error_, { parents: [parent], read: { kind: "page" } });
       } finally {
         reading.current.delete(asked);
       }
     },
-    [clear, fail, latest, readLevels],
+    [clear, fail, forgetFailed, latest, readLevels],
   );
 
   const loadMoreEvents = useCallback(
@@ -101,18 +102,19 @@ export function useGroupLevelActions(
       }
 
       reading.current.add(asked);
+      forgetFailed(at, [parent]);
 
       try {
         // A group whose first page failed has none kept, so its first is read again.
         await readEvents(parent, (kept?.page.page ?? 0) + 1);
         clear(at, [parent]);
       } catch (error_) {
-        fail(error_, [parent], { kind: "events" });
+        fail(at, error_, { parents: [parent], read: { kind: "events" } });
       } finally {
         reading.current.delete(asked);
       }
     },
-    [clear, fail, latest, readEvents],
+    [clear, fail, forgetFailed, latest, readEvents],
   );
 
   const retry = useCallback(
@@ -127,13 +129,14 @@ export function useGroupLevelActions(
   );
 
   // ♻️ Lifecycle
-
   // 🎁 Result
   return {
     clear,
     error: failure?.key === key ? failure.error : null,
     expandAll,
     fail,
+    failed,
+    forgetFailed,
     loadMore,
     loadMoreEvents,
     retry,
@@ -148,7 +151,7 @@ export function useGroupLevelActions(
 async function readOpenOf(
   deps: Readonly<
     Pick<GroupLevelReaders, "readOpen"> &
-      Pick<UseGroupLevelActionsResult, "clear" | "fail"> &
+      Pick<UseGroupLevelActionsResult, "clear" | "fail" | "forgetFailed"> &
       Pick<UseGroupLevelStoreResult, "latest">
   >,
   read: Readonly<{
@@ -156,18 +159,19 @@ async function readOpenOf(
     parents: readonly string[];
   }>,
 ): Promise<void> {
-  const { clear, fail, latest, readOpen } = deps;
+  const { clear, fail, forgetFailed, latest, readOpen } = deps;
   const asked = latest.current.key;
   const allIds = [...read.parents, ...read.events];
+
+  forgetFailed(asked, allIds);
 
   try {
     await readOpen(read);
     clear(asked, allIds);
   } catch (error_) {
-    fail(error_, allIds, {
-      events: read.events,
-      kind: "open",
-      parents: read.parents,
+    fail(asked, error_, {
+      parents: allIds,
+      read: { events: read.events, kind: "open", parents: read.parents },
     });
   }
 }
@@ -178,14 +182,16 @@ async function readOpenOf(
 async function readParentsOf(
   deps: Readonly<
     Pick<GroupLevelReaders, "readLevels"> &
-      Pick<UseGroupLevelActionsResult, "clear" | "fail"> &
+      Pick<UseGroupLevelActionsResult, "clear" | "fail" | "forgetFailed"> &
       Pick<UseGroupLevelStoreResult, "latest">
   >,
   read: Readonly<{ depth: number; page: number; parents: readonly string[] }>,
 ): Promise<string[]> {
-  const { clear, fail, latest, readLevels } = deps;
+  const { clear, fail, forgetFailed, latest, readLevels } = deps;
   const { depth, page, parents } = read;
   const asked = latest.current.key;
+
+  forgetFailed(asked, parents);
 
   try {
     const opened = readOpened(
@@ -200,7 +206,10 @@ async function readParentsOf(
 
     return opened;
   } catch (error_) {
-    fail(error_, parents, { depth, kind: "levels", page });
+    fail(asked, error_, {
+      parents,
+      read: { depth, kind: "levels", page },
+    });
 
     return [];
   }

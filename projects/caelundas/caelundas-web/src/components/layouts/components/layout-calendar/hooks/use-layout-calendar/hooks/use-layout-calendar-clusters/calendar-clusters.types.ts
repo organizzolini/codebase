@@ -30,29 +30,18 @@ export interface ClusterOptions {
    * Each group's color by its tag, which a cluster is drawn in; the first event's when absent.
    */
   colors?: ReadonlyMap<string, string> | undefined;
-  enabled: boolean;
   /**
    * The first and last day the layout shows, as `YYYY-MM-DD`.
    */
   firstDay: string;
   /**
-   * Minutes apart that events in a day may start and still cluster; layouts with room keep it short.
+   * The group an event merges in; only events of one group merge.
    */
-  gapMinutes: number;
-  /**
-   * The groups an event falls in, none for the events with no group; only events of one group merge.
-   */
-  groupsOf: (event: CalendarEventRecord) => readonly CalendarGroupReference[];
+  groupOf: (event: CalendarEventRecord) => CalendarGroupReference;
   lastDay: string;
   /**
-   * The fewest events that make a cluster; fewer are left as they are, so a
-   * layout with room merges only what would crowd it.
+   * The most events side by side before merging; none when the layout merges nothing.
    */
-  minimum: number;
+  limit: number | undefined;
   timeZone: string;
 }
-
-/**
- * How close, and how many, events must be to merge.
- */
-export type ClusterTuning = Pick<ClusterOptions, "gapMinutes" | "minimum">;

@@ -42,7 +42,13 @@ describe("skyfield-queue.utilities", () => {
   afterEach(() => {
     setSkyfieldPlaybackRange(0, 0);
     clearSkyfieldPlaybackKeyframes();
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [],
+    });
   });
 
   it("discards stale in-flight responses when a newer base input supersedes the generation", async () => {
@@ -79,6 +85,14 @@ describe("skyfield-queue.utilities", () => {
                 topAltitudeDegrees: 90,
                 verticalFieldOfViewDegrees: 90,
               },
+              namedStars: [
+                {
+                  declinationDegrees: 24.29,
+                  hipparcosNumber: 17_489,
+                  name: "Celaeno",
+                  rightAscensionHours: 3.747,
+                },
+              ],
               svg: `<svg data-call="${String(calls)}"/>`,
             },
           },
@@ -109,6 +123,105 @@ describe("skyfield-queue.utilities", () => {
     await draining;
 
     expect(committed).toStrictEqual(['<svg data-call="2"/>']);
+    expect(getSkyfieldDetails().namedStars).toMatchObject([
+      { hipparcosNumber: 17_489, name: "Celaeno" },
+    ]);
+  });
+
+  it("lists the stars and figures a committed sky draws", async () => {
+    const svg = [
+      '<svg><circle data-star="677|2.07|0.140|29.09|-0.11"/>',
+      '<circle data-star="0|6.10|1.000|2.00|0.00"/>',
+      '<circle data-star="32349|-1.44|6.752|-16.72|0.01"/>',
+      '<g data-constellation="Lyr"/><g data-constellation-hit="Lyr"/>',
+      '<g data-constellation="Boo"/><g data-constellation-hit="Ori"/>',
+      '<g data-constellation="UMa"/></svg>',
+    ].join("");
+
+    serveGraphqlApi(
+      caelundasApi.query(SkyfieldDocument, () =>
+        HttpResponse.json({
+          data: {
+            skyfield: {
+              bodies: [],
+              constellations: [
+                {
+                  brightestMagnitude: 1,
+                  designation: "Lyr",
+                  edgeCount: 1,
+                  faintestMagnitude: 1,
+                  isZodiac: false,
+                  name: "Lyra",
+                  starCount: 1,
+                  stars: [],
+                },
+                {
+                  brightestMagnitude: 1,
+                  designation: "Ori",
+                  edgeCount: 1,
+                  faintestMagnitude: 1,
+                  isZodiac: false,
+                  name: "Orion",
+                  starCount: 1,
+                  stars: [],
+                },
+                {
+                  brightestMagnitude: 1,
+                  designation: "Boo",
+                  edgeCount: 1,
+                  faintestMagnitude: 1,
+                  isZodiac: false,
+                  name: "Boötes",
+                  starCount: 1,
+                  stars: [],
+                },
+                {
+                  brightestMagnitude: 1,
+                  designation: "UMa",
+                  edgeCount: 1,
+                  faintestMagnitude: 1,
+                  isZodiac: false,
+                  name: "Ursa Major",
+                  starCount: 1,
+                  stars: [],
+                },
+              ],
+              measurements: {
+                bottomAltitudeDegrees: 0,
+                fieldOfViewClamped: false,
+                fieldOfViewLimitDegrees: 90,
+                periodSeconds: 600,
+                poleDistanceAboveScreen: 0,
+                realTimeMultiple: 1,
+                segmentsDrawn: 0,
+                starsDrawn: 3,
+                starsInCatalog: 3,
+                svgLength: svg.length,
+                topAltitudeDegrees: 90,
+                verticalFieldOfViewDegrees: 90,
+              },
+              svg,
+            },
+          },
+        }),
+      ),
+    );
+
+    const state = createState();
+
+    enqueuePrimarySkyfieldRequest(state, {
+      baseInput: BASE_INPUT,
+      includeDetails: true,
+      playback: getSkyfieldPlayback(),
+    });
+    await drainSkyfieldQueue(state, vi.fn());
+
+    expect(getSkyfieldDetails().drawnStars).toStrictEqual(
+      new Set([677, 32_349]),
+    );
+    expect(getSkyfieldDetails().drawnConstellations).toStrictEqual(
+      new Set(["bootes", "lyra", "ursa_major"]),
+    );
   });
 
   it("buffers lookahead keyframes without overwriting live body details", async () => {
@@ -132,6 +245,9 @@ describe("skyfield-queue.utilities", () => {
         },
       ],
       constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [],
     });
 
     serveGraphqlApi(

@@ -33,6 +33,7 @@ export function useSkyfieldPendingWrite(
   const focusKey = target && formatSkyfieldTarget(target);
   const stateReference = useReference<SkyfieldExplorerState>({
     commitTimer: undefined,
+    dismissing: false,
     dragOrigin: null,
     focus: focusKey,
     panned: false,

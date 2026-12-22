@@ -59,6 +59,15 @@ describe("entries", () => {
     }
   });
 
+  it("keeps the test-server entry free of React and jsdom, for Node tests", () => {
+    const entry = path.join(
+      import.meta.dirname,
+      "../src/modules/browser-stand-ins/modules/test-server/test-server.utilities.ts",
+    );
+
+    expect(reachablePackages(entry)).toStrictEqual([]);
+  });
+
   it("does reach them from end-to-end, so the walk can tell", () => {
     const reached = reachablePackages(
       path.join(import.meta.dirname, "../src/end-to-end.ts"),

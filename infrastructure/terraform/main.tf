@@ -98,7 +98,7 @@ provider "openrouter" {
 
 import {
   to = module.linode.linode_object_storage_key.nx_cache_local_read_only
-  id = "7248243"
+  id = "7834416"
 }
 
 module "linode" {
@@ -122,9 +122,10 @@ import {
 module "cloudflare" {
   source = "./modules/cloudflare"
 
-  account_id = var.cloudflare_account_id
-  zone_id    = var.cloudflare_zone_id
-  hostname   = var.hostname
+  account_id          = var.cloudflare_account_id
+  zone_id             = var.cloudflare_zone_id
+  hostname            = var.hostname
+  enumerrans_hostname = var.enumerrans_hostname
 }
 
 # 🤖 OpenRouter
@@ -217,6 +218,14 @@ module "kubernetes" {
 
 module "caelundas_database" {
   source = "../../projects/caelundas/caelundas-db/infrastructure/terraform/database"
+
+  platform_namespace = module.kubernetes.platform_namespace
+  registry_username  = var.ghcr_pull_username
+  registry_token     = var.ghcr_pull_token
+}
+
+module "enumerrans_database" {
+  source = "../../projects/enumerrans/enumerrans-db/infrastructure/terraform/database"
 
   platform_namespace = module.kubernetes.platform_namespace
   registry_username  = var.ghcr_pull_username

@@ -14,7 +14,7 @@ import type { UseMonthBandsResult } from "./use-month-bands.types";
 export function useMonthBands(
   initial: AllDayMode,
   month: string,
-  weeks: ReadonlyMap<string, unknown>,
+  weeks: readonly (readonly string[])[],
 ): UseMonthBandsResult {
   // 🪝 Hooks
   const { setPlaces } = use(CalendarGroupsContext);
@@ -34,7 +34,7 @@ export function useMonthBands(
     (next: AllDayMode): void => {
       const places = [toPlace("month", month)];
 
-      for (const sunday of weeks.keys()) {
+      for (const [sunday = ""] of weeks) {
         places.push(toPlace("week", sunday));
       }
 

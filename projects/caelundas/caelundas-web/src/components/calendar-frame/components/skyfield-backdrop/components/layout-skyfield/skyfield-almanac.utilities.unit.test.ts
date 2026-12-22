@@ -36,6 +36,47 @@ function makeEvent(
 }
 
 describe(scanSkyfieldCalendarEvents, () => {
+  it.each([
+    ["before", -60_000, ["peregrine"]],
+    ["at", 0, ["domicile"]],
+    ["after", 60_000, ["domicile"]],
+  ])(
+    "gives a planet the dignity of the sign it is in just %s an ingress",
+    (_moment, offsetMs, expected) => {
+      const ingress = new Date("2026-06-21T12:00:00.000Z");
+      const tags = ["body_planet_venus"];
+      const events = [
+        makeEvent(
+          "gemini",
+          "Venus in Gemini",
+          [...tags, "sign_dignity_peregrine"],
+          { end: ingress },
+        ),
+        makeEvent(
+          "ingress",
+          "Venus Ingress Taurus",
+          [...tags, "sign_dignity_domicile"],
+          { end: ingress, start: ingress },
+        ),
+        makeEvent(
+          "taurus",
+          "Venus in Taurus",
+          [...tags, "sign_dignity_domicile"],
+          { start: ingress },
+        ),
+      ];
+
+      const { bodyEvents } = scanSkyfieldCalendarEvents(
+        events,
+        ingress.getTime() + offsetMs,
+      );
+
+      expect(bodyEvents.get("venus")?.map((entry) => entry.slug)).toStrictEqual(
+        expected,
+      );
+    },
+  );
+
   it("ignores daily events and collects almanac layers from active celestial events", () => {
     const events: CalendarEventRecord[] = [
       makeEvent("daily-1", "Sunrise", ["daily_sunrise", "body_luminary_sun"]),

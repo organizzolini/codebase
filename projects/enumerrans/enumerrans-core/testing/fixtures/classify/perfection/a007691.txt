@@ -1,0 +1,2 @@
+# OEIS A007691, values up to 10000, from https://oeis.org/A007691/b007691.txt
+6 28 120 496 672 8128

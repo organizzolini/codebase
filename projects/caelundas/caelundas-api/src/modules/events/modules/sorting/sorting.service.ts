@@ -48,9 +48,17 @@ export class SortingService {
 
   // 🔏 Private Methods
 
-  /** Orders two durations, an open one as none. */
-  private compareDurations(left: null | number, right: null | number): number {
-    return (left ?? 0) - (right ?? 0);
+  /** Orders two durations by a direction's sign, an open one last whichever it is and one left out of the selection as none. */
+  private compareDurations(
+    left: null | number | undefined,
+    right: null | number | undefined,
+    sign: number,
+  ): number {
+    if (left === null || right === null) {
+      return Number(left === null) - Number(right === null);
+    }
+
+    return sign * ((left ?? 0) - (right ?? 0));
   }
 
   /** How two events order under one level, before its direction. */
@@ -70,10 +78,6 @@ export class SortingService {
 
     if (level.key === "tag") {
       return this.compareTagPlaces(level, pair, ranks);
-    }
-
-    if (level.key === "duration") {
-      return this.compareDurations(left.durationMinutes, right.durationMinutes);
     }
 
     return level.key === "end"
@@ -242,21 +246,15 @@ export class SortingService {
 
     return events.toSorted((left, right) => {
       for (const level of applicable) {
-        // An open duration sorts last in either direction, so the sign does not apply.
-        if (
-          level.key === "duration" &&
-          (left.durationMinutes === null || right.durationMinutes === null)
-        ) {
-          if (left.durationMinutes !== right.durationMinutes) {
-            return left.durationMinutes === null ? 1 : -1;
-          }
-
-          continue;
-        }
-
+        const sign = SORT_SIGNS[level.direction];
         const result =
-          SORT_SIGNS[level.direction] *
-          this.compareEvents(level, [left, right], ranks);
+          level.key === "duration"
+            ? this.compareDurations(
+                left.durationMinutes,
+                right.durationMinutes,
+                sign,
+              )
+            : sign * this.compareEvents(level, [left, right], ranks);
 
         if (result !== 0) {
           return result;

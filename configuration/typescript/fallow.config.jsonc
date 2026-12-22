@@ -27,7 +27,9 @@
     // and mostly not imported by anything yet. Each file is an entry point so
     // none reads as unused, and the packages it imports still count as used —
     // excluding it outright would hide those imports. knip does the same.
-    "projects/common/presentation/src/components/**/*.{ts,tsx}",
+    "projects/common/presentation/src/components/examples/**/*.{ts,tsx}",
+    "projects/common/presentation/src/components/reui/**/*.{ts,tsx}",
+    "projects/common/presentation/src/components/ui/**/*.{ts,tsx}",
     "projects/common/presentation/src/hooks/**/*.{ts,tsx}",
     "projects/common/presentation/src/lib/**/*.ts",
     "{projects/**,compliance,documentation,installation,integration,deployment}/src/modules/**/*.module.ts",
@@ -73,6 +75,8 @@
     "projects/*/*-api/src/schema.gql",
     "projects/caelundas/caelundas-db/src/modules/database/data-source.constants.ts",
     "projects/caelundas/caelundas-db/migrations/**/*.ts",
+    "projects/enumerrans/enumerrans-db/src/modules/database/data-source.constants.ts",
+    "projects/enumerrans/enumerrans-db/migrations/**/*.ts",
     "projects/lexico/lexico-db/migrations/**/*.ts",
     "projects/meanderaw/meanderaw-db/src/modules/database/data-source.constants.ts",
     "projects/meanderaw/meanderaw-db/migrations/**/*.ts",
@@ -287,6 +291,8 @@
     "**/projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.constants.ts",
     // Generated GraphQL artifacts are consumed via code generation and tests.
     // They are intentionally excluded from static dead-code analysis.
+    "**/projects/enumerrans/enumerrans-web/src/graphql/generated/**",
+    "**/projects/enumerrans/enumerrans-web/src/graphql/operations/**",
     "**/projects/lexico/lexico-web/src/graphql/generated/**",
     "**/projects/lexico/lexico-web/src/graphql/operations/**",
     "**/projects/caelundas/caelundas-web/src/graphql/generated/**",

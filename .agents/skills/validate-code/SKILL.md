@@ -90,7 +90,11 @@ See [triage-integration](../triage-integration/SKILL.md) for detailed per-tool f
 
 Run every [quality gate](#quality-gates) that applies to a project you touched.
 
-### Step 4 — Done
+### Step 4 — Try What a Person Sees
+
+For a change that alters a page, run the app and use what changed, then commit a screenshot. No target does this for you: see [Try It First](../create-pull-request/references/screenshots.md#try-it-first).
+
+### Step 5 — Done
 
 Once `write`, `check`, and every applicable gate pass, code quality is confirmed. Proceed to commit or hand off.
 

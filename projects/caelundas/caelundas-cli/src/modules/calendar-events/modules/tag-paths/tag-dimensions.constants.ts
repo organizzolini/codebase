@@ -108,7 +108,7 @@ export const HALF_NAME_BY_RAW_TAG: Readonly<Record<string, string>> = {
   "Before Peak": "First Half",
 };
 
-/** Signs each planet is dignified or debilitated in, strongest first. */
+/** Signs each planet is dignified or debilitated in, strongest first; the outer three by modern rulership, their exaltations being disputed. */
 export const SIGNS_BY_DIGNITY_BY_PLANET: Readonly<
   Record<string, readonly (readonly [string, readonly Sign[]])[]>
 > = {
@@ -136,6 +136,14 @@ export const SIGNS_BY_DIGNITY_BY_PLANET: Readonly<
     ["Detriment", ["capricorn"]],
     ["Fall", ["scorpio"]],
   ],
+  neptune: [
+    ["Domicile", ["pisces"]],
+    ["Detriment", ["virgo"]],
+  ],
+  pluto: [
+    ["Domicile", ["scorpio"]],
+    ["Detriment", ["taurus"]],
+  ],
   saturn: [
     ["Domicile", ["capricorn", "aquarius"]],
     ["Exaltation", ["libra"]],
@@ -147,6 +155,10 @@ export const SIGNS_BY_DIGNITY_BY_PLANET: Readonly<
     ["Exaltation", ["aries"]],
     ["Detriment", ["aquarius"]],
     ["Fall", ["libra"]],
+  ],
+  uranus: [
+    ["Domicile", ["aquarius"]],
+    ["Detriment", ["leo"]],
   ],
   venus: [
     ["Domicile", ["taurus", "libra"]],

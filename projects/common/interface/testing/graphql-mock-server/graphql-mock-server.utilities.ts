@@ -19,6 +19,15 @@ export async function resetGraphqlMockServer(): Promise<void> {
 }
 
 /**
+ * Serves the GraphQL endpoint a test's web code talks to, until the next reset.
+ */
+export function serveGraphqlApi(
+  ...handlers: Parameters<typeof graphqlMockServer.use>
+): void {
+  graphqlMockServer.use(...handlers);
+}
+
+/**
  * Waits for the requests in flight or starting on {@link graphqlMockServer} to
  * finish, keeping its handlers.
  */
@@ -41,10 +50,14 @@ export async function settleGraphqlMockServer(): Promise<void> {
 }
 
 /**
- * Starts {@link graphqlMockServer} for a test file, failing any request that has
- * no handler. Call it from the project's Vitest `beforeAll`.
+ * Starts {@link graphqlMockServer}, failing any request that has no handler.
+ * Does nothing if already listening, as it may have two owners.
  */
 export function startGraphqlMockServer(): void {
+  if (isListening()) {
+    return;
+  }
+
   graphqlMockServer.listen({ onUnhandledFrame: "error" });
   graphqlMockServer.events.on("request:start", ({ requestId }) => {
     PENDING_REQUESTS.add(requestId);
@@ -56,14 +69,24 @@ export function startGraphqlMockServer(): void {
   });
 }
 
-/**
- * Stops {@link graphqlMockServer}. Call it from the project's Vitest `afterAll`.
- */
+/** Stops {@link graphqlMockServer}, if it is listening. */
 export function stopGraphqlMockServer(): void {
+  if (!isListening()) {
+    return;
+  }
+
+  graphqlMockServer.events.removeAllListeners();
   graphqlMockServer.close();
+  // Without listeners, an unanswered request would never leave the set.
+  PENDING_REQUESTS.clear();
 }
 
 // 🔏 Private Functions
+
+/** Whether {@link graphqlMockServer} is listening. */
+function isListening(): boolean {
+  return Boolean(graphqlMockServer.readyState);
+}
 
 /** Resolves on the event loop's next turn. */
 async function nextTurn(): Promise<void> {

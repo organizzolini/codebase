@@ -1,23 +1,25 @@
 import { Crosshair, EyeOff, X } from "lucide-react";
 import { createElement, useEffect, useRef as useReference } from "react";
 
-import { listTargetBodySlugs } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-framing.utilities";
 import {
   formatSkyfieldTarget,
   nameSkyfieldTarget,
   parseSkyfieldTarget,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-target.utilities";
-import { EMPTY_SKYFIELD_ALMANAC } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+import { OPEN_OVERLAY_SELECTOR } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.constants";
 import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import { LAYOUT_ICONS } from "../../../../../layout-strips/components/layout-strip/layout-strip.constants";
 
+import { findSkyfieldHiddenReason } from "./skyfield-focus-menu.utilities";
 import {
   CLEAR_LABEL,
-  OPEN_OVERLAY_SELECTOR,
+  HIDDEN_TITLES,
   SKYFIELD_TARGET_ICONS,
   TEXT_FIELD_SELECTOR,
 } from "./use-skyfield-focus.constants";
 
+import type { SkyfieldTarget } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.types";
+import type { SkyfieldNamedStar } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
   UseSkyfieldFocusParameters,
@@ -33,18 +35,15 @@ import type { ReactNode } from "react";
 export function useSkyfieldFocus(
   parameters: Readonly<UseSkyfieldFocusParameters>,
 ): UseSkyfieldFocusResult {
-  const { almanac, clear, focus, items, target } = parameters;
+  const { almanac, clear, details, focus, items, target } = parameters;
 
   // 🪝 Hooks
   const overlayReference = useReference(false);
 
   // 🏗 Setup
   const focused = target !== undefined;
-  const name = target ? nameSkyfieldTarget(target) : "Skyfield";
-  // Nothing is hidden until an almanac has loaded.
-  const hidden =
-    almanac !== EMPTY_SKYFIELD_ALMANAC &&
-    listTargetBodySlugs(target).some((slug) => !almanac.bodies.includes(slug));
+  const name = nameFocus(target, details.namedStars);
+  const hidden = findSkyfieldHiddenReason(target, { almanac, details });
   const symbol = (): ReactNode => {
     if (hidden) {
       return createElement(EyeOff, { "aria-hidden": "true" });
@@ -63,16 +62,7 @@ export function useSkyfieldFocus(
 
   // 💪 Handlers
   const pressClear = (): void => {
-    const pressed = document.activeElement;
-
-    // The button goes with the focus, so the strip's first takes the keyboard.
-    if (pressed?.getAttribute("aria-label") === CLEAR_LABEL) {
-      pressed
-        .closest('[data-slot="query-facet"]')
-        ?.querySelector("button")
-        ?.focus();
-    }
-
+    leaveClearButton();
     clear();
   };
   const menu: QueryMenuModel = {
@@ -108,6 +98,7 @@ export function useSkyfieldFocus(
         !overlayReference.current &&
         !typing
       ) {
+        leaveClearButton();
         clear();
       }
     };
@@ -144,7 +135,7 @@ export function useSkyfieldFocus(
                 },
               ]
             : [],
-          title: hidden ? `${name}, hidden by the filter` : name,
+          title: hidden ? `${name}, ${HIDDEN_TITLES[hidden]}` : name,
         },
       ],
       hint: undefined,
@@ -154,4 +145,38 @@ export function useSkyfieldFocus(
       title: "Focus",
     },
   };
+}
+
+// 🔏 Private Functions
+
+/** Moves the keyboard off the clear button, which goes with the focus. */
+function leaveClearButton(): void {
+  const pressed = document.activeElement;
+
+  // The strip's first button takes its place.
+  if (pressed?.getAttribute("aria-label") === CLEAR_LABEL) {
+    pressed
+      .closest('[data-slot="query-facet"]')
+      ?.querySelector("button")
+      ?.focus();
+  }
+}
+
+/** What the strip shows as focused, a star by the name the API gave it. */
+function nameFocus(
+  target: SkyfieldTarget | undefined,
+  namedStars: readonly SkyfieldNamedStar[],
+): string {
+  if (target === undefined) {
+    return "Skyfield";
+  }
+
+  const star =
+    target.kind === "star"
+      ? namedStars.find(
+          ({ hipparcosNumber }) => hipparcosNumber === target.hipparcosNumber,
+        )
+      : undefined;
+
+  return nameSkyfieldTarget(target, star?.name);
 }

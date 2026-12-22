@@ -7,7 +7,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 import { useSkyfieldCamera } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera";
@@ -17,6 +17,10 @@ import {
   subscribeLiveSkyfieldCamera,
 } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 import { useSkyfieldTarget } from "../../../../hooks/use-skyfield-target/use-skyfield-target";
+import {
+  MAXIMUM_FIELD_OF_VIEW_DEGREES,
+  MINIMUM_FIELD_OF_VIEW_DEGREES,
+} from "../../../../hooks/use-skyfield/skyfield.constants";
 
 import { useSkyfieldExplorer } from "./use-skyfield-explorer";
 
@@ -142,6 +146,29 @@ async function click(surface: HTMLElement, at: number): Promise<void> {
   await settle(0);
 }
 
+/** A finger on the glass, the first one down the primary. */
+function finger(
+  pointerId: number,
+  clientX: number,
+  clientY = 400,
+): Readonly<{
+  button: number;
+  clientX: number;
+  clientY: number;
+  isPrimary: boolean;
+  pointerId: number;
+  pointerType: string;
+}> {
+  return {
+    button: 0,
+    clientX,
+    clientY,
+    isPrimary: pointerId === 1,
+    pointerId,
+    pointerType: "touch",
+  };
+}
+
 /** Mounts a sky in the page, its matrix the identity. */
 function mountMars(): HTMLDivElement {
   const container = document.createElement("div");
@@ -209,7 +236,13 @@ describe(useSkyfieldExplorer, () => {
   afterEach(() => {
     vi.useRealTimers();
     document.body.innerHTML = "";
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [],
+    });
     publishSkyfieldCameraPose();
   });
 
@@ -312,6 +345,9 @@ describe(useSkyfieldExplorer, () => {
           },
         ],
         constellations: [],
+        drawnConstellations: new Set(),
+        drawnStars: new Set(),
+        namedStars: [],
       });
     });
 
@@ -610,6 +646,91 @@ describe(useSkyfieldExplorer, () => {
     unsubscribe();
   });
 
+  it.each(["mouse", "touch"])(
+    "ignores the %s click that closes an open menu, and takes the next",
+    async (pointerType) => {
+      const { getSearch, surface, unsubscribe } = await renderExplorer({
+        layout: "skyfield",
+      });
+      const point = {
+        button: 0,
+        clientX: 50,
+        clientY: 50,
+        isPrimary: true,
+        pointerId: 1,
+        pointerType,
+      };
+      const overlay = document.createElement("div");
+      onTestFinished(() => {
+        overlay.remove();
+      });
+      const press = async (): Promise<void> => {
+        fireEvent.pointerDown(surface, point);
+        // Closed by its own listener while the press is still down
+        overlay.remove();
+        fireEvent.pointerUp(surface, point);
+        await settle();
+      };
+
+      overlay.setAttribute("role", "dialog");
+      document.body.append(overlay);
+      await press();
+
+      expect(getSearch()["skyfield.focus"]).toBeUndefined();
+
+      await press();
+
+      expect(getSearch()).toStrictEqual(FOCUSED);
+
+      // The same on the focused target, which a click would clear
+      document.body.append(overlay);
+      await press();
+
+      expect(getSearch()).toStrictEqual(FOCUSED);
+
+      // Still animating out, it is no longer open
+      overlay.toggleAttribute("data-closed", true);
+      document.body.append(overlay);
+      await press();
+
+      expect(getSearch()["skyfield.focus"]).toBeUndefined();
+
+      unsubscribe();
+    },
+  );
+
+  it.each(["mouse", "touch"])(
+    "pans on a %s drag begun while a menu is open",
+    async (pointerType) => {
+      const { getSearch, surface, unsubscribe } = await renderExplorer(FOCUSED);
+      const point = {
+        button: 0,
+        clientX: 400,
+        clientY: 400,
+        isPrimary: true,
+        pointerId: 1,
+        pointerType,
+      };
+      const overlay = document.createElement("div");
+      onTestFinished(() => {
+        overlay.remove();
+      });
+
+      overlay.setAttribute("role", "menu");
+      document.body.append(overlay);
+      fireEvent.pointerDown(surface, point);
+      overlay.remove();
+      fireEvent.pointerMove(surface, { ...point, clientX: 460 });
+      fireEvent.pointerUp(surface, { ...point, clientX: 460 });
+      await settle();
+
+      expect(getSearch()["skyfield.lon"]).toBeDefined();
+      expect(getSearch()["skyfield.focus"]).toBeUndefined();
+
+      unsubscribe();
+    },
+  );
+
   it("ends on the target clicked while a scroll waits to be written", async () => {
     const { getSearch, surface, unsubscribe } = await renderExplorer({
       layout: "skyfield",
@@ -855,6 +976,199 @@ describe(useSkyfieldExplorer, () => {
 
     expect(getSearch()["skyfield.focus"]).toBeUndefined();
     expect(getSearch()["skyfield.altBottom"]).toBe(-23);
+
+    unsubscribe();
+  });
+
+  it.each([
+    ["spread to twice the distance", 500, 22.5],
+    ["closed to half", 200, 90],
+    ["spread past the limit", 100_000, MINIMUM_FIELD_OF_VIEW_DEGREES],
+    ["closed past the limit", 101, MAXIMUM_FIELD_OF_VIEW_DEGREES],
+  ])(
+    "zooms fingers %s, keeping the focus",
+    async (_gesture, to, fieldOfView) => {
+      const { getSearch, poses, surface, unsubscribe } =
+        await renderExplorer(FOCUSED);
+
+      publishSkyfieldCameraPose(ON_SCREEN);
+      fireEvent.pointerDown(surface, finger(1, 100));
+      fireEvent.pointerDown(surface, finger(2, 300));
+      fireEvent.pointerMove(surface, finger(2, to));
+
+      expect(poses.mock.calls.at(-1)?.[1]).toBe("zoom");
+
+      fireEvent.pointerUp(surface, finger(2, to));
+      await settle(0);
+
+      expect(getSearch()).toStrictEqual({
+        ...FOCUSED,
+        "skyfield.vFov": fieldOfView,
+      });
+
+      unsubscribe();
+    },
+  );
+
+  it.each([
+    ["first", 1, 2],
+    ["second", 2, 1],
+  ])(
+    "neither pans nor clicks with the finger left when the %s lifts",
+    async (_which, lifted, left) => {
+      const { getSearch, poses, surface, unsubscribe } =
+        await renderExplorer(FOCUSED);
+
+      publishSkyfieldCameraPose(ON_SCREEN);
+      // Both on Mars, which a tap would clear
+      fireEvent.pointerDown(surface, finger(1, 50, 50));
+      fireEvent.pointerDown(surface, finger(2, 50, 60));
+      fireEvent.pointerUp(surface, finger(lifted, 50, 50));
+      fireEvent.pointerMove(surface, finger(left, 250, 250));
+      fireEvent.pointerUp(surface, finger(left, 50, 50));
+      await settle();
+
+      expect(poses).not.toHaveBeenCalled();
+      expect(getSearch()).toStrictEqual(FOCUSED);
+
+      // A tap works again
+      fireEvent.pointerDown(surface, finger(1, 50, 50));
+      fireEvent.pointerUp(surface, finger(1, 50, 50));
+      await settle();
+
+      expect(getSearch()["skyfield.focus"]).toBeUndefined();
+
+      // And so does a drag
+      fireEvent.pointerDown(surface, finger(1, 400));
+      fireEvent.pointerMove(surface, finger(1, 460));
+      fireEvent.pointerUp(surface, finger(1, 460));
+      await settle();
+
+      expect(getSearch()["skyfield.lon"]).toBeDefined();
+
+      unsubscribe();
+    },
+  );
+
+  it("ends a pinch on pointercancel, writing its zoom", async () => {
+    const { getSearch, poses, surface, unsubscribe } =
+      await renderExplorer(FOCUSED);
+
+    publishSkyfieldCameraPose(ON_SCREEN);
+    fireEvent.pointerDown(surface, finger(1, 100));
+    fireEvent.pointerDown(surface, finger(2, 300));
+    fireEvent.pointerMove(surface, finger(2, 500));
+    fireEvent.pointerCancel(surface, finger(1, 100));
+    await settle(0);
+
+    expect(getSearch()).toStrictEqual({ ...FOCUSED, "skyfield.vFov": 22.5 });
+
+    poses.mockClear();
+    fireEvent.pointerMove(surface, finger(2, 900));
+    fireEvent.pointerCancel(surface, finger(2, 900));
+
+    expect(poses).not.toHaveBeenCalled();
+
+    // A second finger put back pinches afresh
+    fireEvent.pointerDown(surface, finger(1, 100));
+    fireEvent.pointerDown(surface, finger(2, 300));
+    fireEvent.pointerUp(surface, finger(2, 300));
+    fireEvent.pointerDown(surface, finger(3, 300));
+    fireEvent.pointerMove(surface, finger(3, 500));
+
+    expect(poses).toHaveBeenCalledTimes(1);
+
+    unsubscribe();
+  });
+
+  it("changes nothing with a third finger", async () => {
+    const { getSearch, poses, surface, unsubscribe } =
+      await renderExplorer(FOCUSED);
+
+    publishSkyfieldCameraPose(ON_SCREEN);
+    fireEvent.pointerDown(surface, finger(1, 100));
+    fireEvent.pointerDown(surface, finger(2, 300));
+    fireEvent.pointerDown(surface, finger(3, 50, 50));
+    fireEvent.pointerMove(surface, finger(3, 700));
+    fireEvent.pointerUp(surface, finger(3, 50, 50));
+    await settle();
+
+    expect(poses).not.toHaveBeenCalled();
+    expect(getSearch()).toStrictEqual(FOCUSED);
+
+    fireEvent.pointerMove(surface, finger(2, 500));
+
+    expect(poses.mock.calls.at(-1)?.[0].zoom).toBe(4);
+
+    unsubscribe();
+  });
+
+  it("zooms from the pan the first finger made before the second landed", async () => {
+    const { getSearch, surface, unsubscribe } = await renderExplorer(FOCUSED);
+
+    publishSkyfieldCameraPose(ON_SCREEN);
+    fireEvent.pointerDown(surface, finger(1, 100));
+    fireEvent.pointerMove(surface, finger(1, 100, 420));
+    fireEvent.pointerDown(surface, finger(2, 300, 420));
+    fireEvent.pointerMove(surface, finger(2, 500, 420));
+    fireEvent.pointerUp(surface, finger(1, 100, 420));
+    fireEvent.pointerUp(surface, finger(2, 500, 420));
+    await settle();
+
+    expect(getSearch()).toStrictEqual({
+      layout: "skyfield",
+      "skyfield.altBottom": -24,
+      "skyfield.lon": 10,
+      "skyfield.vFov": 22.5,
+    });
+
+    unsubscribe();
+  });
+
+  it("does not zoom fingers that land on one point", async () => {
+    const { poses, surface, unsubscribe } = await renderExplorer(FOCUSED);
+
+    fireEvent.pointerDown(surface, finger(1, 100));
+    fireEvent.pointerDown(surface, finger(2, 100));
+    fireEvent.pointerMove(surface, finger(2, 300));
+
+    expect(poses).not.toHaveBeenCalled();
+
+    unsubscribe();
+  });
+
+  it("forgets a finger never seen to lift once a new first finger lands", async () => {
+    const { getSearch, surface, unsubscribe } = await renderExplorer(FOCUSED);
+
+    fireEvent.pointerDown(surface, finger(1, 100));
+    fireEvent.pointerDown(surface, { ...finger(5, 400), isPrimary: true });
+    fireEvent.pointerMove(surface, finger(5, 460));
+    fireEvent.pointerUp(surface, finger(5, 460));
+    await settle();
+
+    expect(getSearch()["skyfield.lon"]).toBeDefined();
+
+    unsubscribe();
+  });
+
+  it("ignores a press that closed a menu though another finger lands off the sky", async () => {
+    const { getSearch, surface, unsubscribe } = await renderExplorer({
+      layout: "skyfield",
+    });
+    const overlay = document.createElement("div");
+    onTestFinished(() => {
+      overlay.remove();
+    });
+
+    overlay.setAttribute("role", "menu");
+    document.body.append(overlay);
+    fireEvent.pointerDown(surface, finger(1, 50, 50));
+    overlay.remove();
+    fireEvent.pointerDown(document.body, finger(2, 700));
+    fireEvent.pointerUp(surface, finger(1, 50, 50));
+    await settle();
+
+    expect(getSearch()["skyfield.focus"]).toBeUndefined();
 
     unsubscribe();
   });

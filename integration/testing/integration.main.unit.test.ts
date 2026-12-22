@@ -98,10 +98,17 @@ vi.mock("../src/modules/cleanup-codebase/cleanup-codebase.module", () => ({
 }));
 
 vi.mock(
-  "../src/modules/collect-codometer-baseline/collect-codometer-baseline.module",
+  "../src/modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.module",
   () => ({
     CollectCodometerBaselineModule:
       function CollectCodometerBaselineModule() {},
+  }),
+);
+
+vi.mock(
+  "../src/modules/pull-request-screenshots/pull-request-screenshots.module",
+  () => ({
+    PullRequestScreenshotsModule: function PullRequestScreenshotsModule() {},
   }),
 );
 
