@@ -111,4 +111,24 @@ describe(EventGroupCalendarCard, () => {
       expect.arrayContaining(["-mx-1", "-mt-1", "h-5.5!", "w-auto!"]),
     );
   });
+
+  it("reaches a span card's title over its border and padding as an opened card's does", () => {
+    render(
+      <EventGroupCalendarCard
+        box="span"
+        group={GROUP}
+        isOpen={false}
+        onToggle={vi.fn<() => void>()}
+        nested
+      />,
+    );
+    const card = screen.getByTestId("calendar-group-card");
+
+    expect(card.classList).toContain("p-1");
+    const title = screen.getByTestId("calendar-group-pill");
+
+    expect([...title.classList]).toStrictEqual(
+      expect.arrayContaining(["-mx-1", "-mt-1", "h-5.5!", "w-auto!"]),
+    );
+  });
 });
