@@ -47,15 +47,15 @@ export function toCalendarInputQuery(
   const isMonth = layout === "month";
   // A week or day column draws what runs through its day, which no event of a day around them does.
   const days = toDays(isMonth ? read : visible);
-  const spans: EventSpanInput[] = [];
-  const ends: [string, string][] = [];
+  const daySpans: EventSpanInput[] = [];
 
-  for (let day = days[0]; day <= days[1]; day = addCalendarDays(day, 1)) {
-    const first = addCalendarDays(day, -1);
-    const last = addCalendarDays(day, 1);
-
-    spans.push({ first, last });
-    ends.push([first, last]);
+  if (!isMonth) {
+    for (let day = days[0]; day <= days[1]; day = addCalendarDays(day, 1)) {
+      daySpans.push({
+        first: addCalendarDays(day, -1),
+        last: addCalendarDays(day, 1),
+      });
+    }
   }
 
   const query = toGroupLevelsQuery({
@@ -63,7 +63,7 @@ export function toCalendarInputQuery(
     // The month counts each group's events per day, for its cells, and per span, for its bars; the week and day, per day's span.
     extras: isMonth
       ? { days: true, spans: toMonthSpans(getMonthGrid(anchor)) }
-      : { spans },
+      : { spans: daySpans },
     filter,
     groupableParents,
     grouping,
@@ -73,9 +73,18 @@ export function toCalendarInputQuery(
   });
 
   // An open group reads only its events that overlap both ends of a span, not every event of the days.
-  return isMonth
-    ? query
-    : { ...query, leaf: { filter: toSpanningFilter(query.filter, ends) } };
+  if (isMonth) {
+    return query;
+  }
+
+  const ends: [string, string][] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const { first, last } of daySpans) {
+    ends.push([first, last]);
+  }
+
+  return { ...query, leaf: { filter: toSpanningFilter(query.filter, ends) } };
 }
 
 /**

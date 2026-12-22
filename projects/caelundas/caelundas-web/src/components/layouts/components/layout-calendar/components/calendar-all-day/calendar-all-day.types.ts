@@ -1,5 +1,4 @@
 import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { DayGroupsView } from "../../layout-calendar.types";
 import type { ALL_DAY_MODES } from "./calendar-all-day.constants";
 
 // 🏷️ Types
@@ -16,18 +15,6 @@ export interface AllDayColumn {
    */
   place: string;
   time: number;
-}
-
-/**
- * What an all-day column draws the loaded groups with.
- */
-export interface AllDayColumnView extends Pick<
-  DayGroupsView,
-  "colorOf" | "colors" | "expanded" | "failed" | "timeZone"
-> {
-  day: string;
-  /** Which of each group's span counts is the column's day. */
-  spanIndex: number;
 }
 
 /**

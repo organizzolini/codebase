@@ -16,7 +16,7 @@ import type { UseGroupLevelActionsResult } from "./use-group-level-actions.types
  */
 export function useGroupLevelActions(
   held: Pick<UseGroupLevelStoreResult, "key" | "latest">,
-  readers: GroupLevelReaders,
+  { readEvents, readLevels, readOpen }: GroupLevelReaders,
 ): UseGroupLevelActionsResult {
   // 🪝 Hooks
   const {
@@ -31,7 +31,6 @@ export function useGroupLevelActions(
 
   // 🏗 Setup
   const { key, latest } = held;
-  const { readEvents, readLevels, readOpen } = readers;
 
   // 💪 Handlers
   const readParents = useCallback(
@@ -43,15 +42,14 @@ export function useGroupLevelActions(
     [clear, fail, forgetFailed, latest, readLevels],
   );
 
-  const reopen = useCallback(
+  const retryOpen = useCallback(
     async (options: Parameters<GroupLevelReaders["readOpen"]>[0]) =>
       readOpenOf({ clear, fail, forgetFailed, latest, readOpen }, options),
     [clear, fail, forgetFailed, latest, readOpen],
   );
 
   const expandAll = useCallback(
-    async (parent: string, depth: number): Promise<string[]> =>
-      readParents([parent], depth, 1),
+    async (parent: string, depth: number) => readParents([parent], depth, 1),
     [readParents],
   );
 
@@ -121,8 +119,13 @@ export function useGroupLevelActions(
 
   const retry = useCallback(
     (): string[] =>
-      retryFailed({ loadMore, loadMoreEvents, readOpen: reopen, readParents }),
-    [loadMore, loadMoreEvents, readParents, retryFailed, reopen],
+      retryFailed({
+        loadMore,
+        loadMoreEvents,
+        readOpen: retryOpen,
+        readParents,
+      }),
+    [loadMore, loadMoreEvents, readParents, retryFailed, retryOpen],
   );
 
   // ♻️ Lifecycle

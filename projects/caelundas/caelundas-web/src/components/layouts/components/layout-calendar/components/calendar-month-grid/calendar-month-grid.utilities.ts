@@ -1,5 +1,8 @@
 import { toPlace } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
-import { formatCalendarDate } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import {
+  formatCalendarDate,
+  toEventDays,
+} from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import type { EventSpanInput } from "../../../../../../graphql/generated/operations";
 import type {
@@ -14,6 +17,18 @@ import type { PlacedGroupsView } from "../calendar-open-groups/calendar-open-gro
 import type { MonthGrid } from "../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.types";
 
 // 🌎 Public Functions
+
+/**
+ * Where a span is among those counted, or -1.
+ */
+export function findSpanIndex(
+  spans: readonly EventSpanInput[] | undefined,
+  { first, last }: Readonly<EventSpanInput>,
+): number {
+  return (
+    spans?.findIndex((span) => span.first === first && span.last === last) ?? -1
+  );
+}
 
 /**
  * Whether the groups read counted every span wanted: another layout's tree may still be on screen.
@@ -150,18 +165,6 @@ function countSpan(
 }
 
 /**
- * Where a span is among those counted, or -1.
- */
-function findSpanIndex(
-  spans: readonly EventSpanInput[] | undefined,
-  { first, last }: Readonly<EventSpanInput>,
-): number {
-  return (
-    spans?.findIndex((span) => span.first === first && span.last === last) ?? -1
-  );
-}
-
-/**
  * Whether an event is on a day, as the day is in the zone.
  */
 function isOnDay(
@@ -176,19 +179,14 @@ function isOnDay(
 }
 
 /**
- * Whether an event runs through a span, as the API counts it: one ending at a midnight is last on the day before.
+ * Whether an event runs through a span, as the API counts it.
  */
 function isThrough(
   event: CalendarEventRecord,
   span: Readonly<EventSpanInput>,
   timeZone: string,
 ): boolean {
-  const lastInstant = new Date(
-    Math.max(event.start.getTime(), event.end.getTime() - 1),
-  );
+  const [startDay, lastDay] = toEventDays(event, timeZone);
 
-  return (
-    formatCalendarDate(event.start, timeZone) <= span.first &&
-    formatCalendarDate(lastInstant, timeZone) >= span.last
-  );
+  return startDay <= span.first && lastDay >= span.last;
 }

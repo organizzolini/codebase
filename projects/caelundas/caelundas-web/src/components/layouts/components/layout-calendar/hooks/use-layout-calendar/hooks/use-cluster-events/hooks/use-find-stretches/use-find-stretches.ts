@@ -5,7 +5,7 @@ import { CLUSTER_MINIMUM_MILLISECONDS } from "../../../use-layout-calendar-clust
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type {
   CrowdedTime,
-  EventSpan,
+  DrawnEvent,
   UseFindStretchesResult,
 } from "./use-find-stretches.types";
 
@@ -21,15 +21,15 @@ export function useFindStretches(): UseFindStretchesResult {
 
   // 💪 Handlers
   /**
-   * When over the limit stand side by side; spans come sorted.
+   * When over the limit stand side by side; drawn events come sorted.
    */
   const findCrowded = useCallback(
-    (spans: readonly EventSpan[], limit: number): CrowdedTime[] => {
+    (drawnEvents: readonly DrawnEvent[], limit: number): CrowdedTime[] => {
       const crowded: CrowdedTime[] = [];
       // The latest ends begun so far, one more than the limit, earliest first.
       let latest = new Float64Array();
 
-      for (const { end, start } of spans) {
+      for (const { end, start } of drawnEvents) {
         // A typed array sorts its numbers with no comparator.
         latest = Float64Array.of(...latest, end)
           .toSorted()
@@ -62,14 +62,14 @@ export function useFindStretches(): UseFindStretchesResult {
    */
   const listTouching = useCallback(
     (
-      spans: readonly EventSpan[],
+      drawnEvents: readonly DrawnEvent[],
       crowded: Readonly<CrowdedTime>,
     ): CalendarEventRecord[] => {
       const touching: CalendarEventRecord[] = [];
 
-      for (const span of spans) {
-        if (span.start < crowded.end && span.end > crowded.start) {
-          touching.push(span.event);
+      for (const drawn of drawnEvents) {
+        if (drawn.start < crowded.end && drawn.end > crowded.start) {
+          touching.push(drawn.event);
         }
       }
 
@@ -81,9 +81,9 @@ export function useFindStretches(): UseFindStretchesResult {
   /**
    * Each event over the time it is drawn, however short it is.
    */
-  const toSpans = useCallback(
-    (events: readonly CalendarEventRecord[]): EventSpan[] => {
-      const spans: EventSpan[] = [];
+  const toDrawnEvents = useCallback(
+    (events: readonly CalendarEventRecord[]): DrawnEvent[] => {
+      const drawnEvents: DrawnEvent[] = [];
 
       for (const event of events) {
         const start = event.start.getTime();
@@ -92,10 +92,10 @@ export function useFindStretches(): UseFindStretchesResult {
           start + CLUSTER_MINIMUM_MILLISECONDS,
         );
 
-        spans.push({ end, event, start });
+        drawnEvents.push({ end, event, start });
       }
 
-      return spans;
+      return drawnEvents;
     },
     [],
   );
@@ -108,12 +108,12 @@ export function useFindStretches(): UseFindStretchesResult {
       events: readonly CalendarEventRecord[],
       limit: number,
     ): ReturnType<UseFindStretchesResult["findStretches"]> => {
-      const spans = toSpans(events);
+      const drawnEvents = toDrawnEvents(events);
       const quiet = new Set(events);
       const stretches: Set<CalendarEventRecord>[] = [];
 
-      for (const crowded of findCrowded(spans, limit)) {
-        const touching = listTouching(spans, crowded);
+      for (const crowded of findCrowded(drawnEvents, limit)) {
+        const touching = listTouching(drawnEvents, crowded);
         const [first] = touching;
         const last = stretches.at(-1);
 
@@ -133,7 +133,7 @@ export function useFindStretches(): UseFindStretchesResult {
 
       return { quiet: [...quiet], stretches };
     },
-    [findCrowded, listTouching, toSpans],
+    [findCrowded, listTouching, toDrawnEvents],
   );
 
   // ♻️ Lifecycle

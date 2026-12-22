@@ -3,8 +3,8 @@ import { getPendingContents } from "../../../../../calendar-page/components/inde
 import type {
   LoadedGroup,
   MetricGroup,
+  PendingContents,
 } from "../../../../../calendar-frame/events-api.types";
-import type { PendingContents } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🌎 Public Functions

@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import {
   addCalendarDays,
   formatCalendarDate,
+  toLastInstant,
 } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 
@@ -33,7 +34,7 @@ export function useWeekEdges(): UseWeekEdgesResult {
 
   // 💪 Handlers
   /**
-   * A block for an event's stretch inside one of its days.
+   * A block for an event's part inside one of its days.
    */
   const createBlock = useCallback(
     (
@@ -74,14 +75,8 @@ export function useWeekEdges(): UseWeekEdgesResult {
         const startDay = isTime
           ? formatCalendarDate(event.start, timeZone)
           : "";
-        // An event ending at a midnight is last on the day before, unless it has no length.
         const endDay = isTime
-          ? formatCalendarDate(
-              new Date(
-                Math.max(event.start.getTime(), event.end.getTime() - 1),
-              ),
-              timeZone,
-            )
+          ? formatCalendarDate(toLastInstant(event), timeZone)
           : "";
 
         // Only an event of one day is drawn whole: any other would repeat its blocks.

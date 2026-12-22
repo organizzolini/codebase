@@ -62,12 +62,7 @@ export function readColumnCountsEntry(
     return {};
   }
 
-  const byMetric = new Map<string, number>();
-
-  for (const item of values) {
-    byMetric.set(item.metric, Number(item.value));
-  }
-
+  const byMetric = new Map(Array.from(values, toMetricEntry));
   const columnCounts: number[] = [];
 
   for (const column of columns) {
@@ -86,12 +81,7 @@ export function readEventCounts(
   values: readonly MetricValueFieldsFragment[],
   extras: GroupExtras | undefined,
 ): Pick<GroupNodeRead, "count" | "spanCounts"> {
-  const byMetric = new Map<string, number>();
-
-  for (const item of values) {
-    byMetric.set(item.metric, Number(item.value));
-  }
-
+  const byMetric = new Map(Array.from(values, toMetricEntry));
   const count = byMetric.get("events") ?? 0;
 
   if (!extras?.spans) {
@@ -381,6 +371,11 @@ function toGroupingPart(
   }
 
   return result.length > 0 ? { grouping: result } : {};
+}
+
+/** A value's metric and number, as a map's entry. */
+function toMetricEntry(item: MetricValueFieldsFragment): [string, number] {
+  return [item.metric, Number(item.value)];
 }
 
 /** Converts page / limit fields into a partial `{ pagination }` object. */

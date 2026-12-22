@@ -24,7 +24,7 @@ export function keepEdgeEvents(
 
   // A loop rather than a callback keeps the call stacks shallow.
   for (const event of events) {
-    const [startDay, lastDay] = toEventDays(event);
+    const [startDay, lastDay] = toEventDays(event, event.timezone);
 
     if (isInDays(startDay, days) || isInDays(lastDay, days)) {
       kept.push(event);

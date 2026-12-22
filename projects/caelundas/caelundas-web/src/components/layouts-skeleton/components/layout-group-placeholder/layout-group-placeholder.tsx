@@ -4,6 +4,7 @@ import { useListKeys } from "../../hooks/use-list-keys/use-list-keys";
 
 import { SHAPE_CLASS_NAMES } from "./layout-group-placeholder.constants";
 
+import type { LayoutGroupPlaceholderShape } from "./layout-group-placeholder.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -15,8 +16,10 @@ export interface LayoutGroupPlaceholderProperties {
   className?: string;
   /** How many stand-ins to draw. */
   count: number;
+  /** Whether screen readers hear it loading; they do by default. */
+  isAnnounced?: boolean;
   /** The shape each stand-in takes: a card, a pill or a table row. */
-  shape: "card" | "pill" | "row";
+  shape: LayoutGroupPlaceholderShape;
 }
 
 // 🧩 Component
@@ -27,7 +30,7 @@ export interface LayoutGroupPlaceholderProperties {
 export function LayoutGroupPlaceholder(
   properties: Readonly<LayoutGroupPlaceholderProperties>,
 ): ReactNode {
-  const { className, count, shape } = properties;
+  const { className, count, isAnnounced = true, shape } = properties;
 
   // 🪝 Hooks
   const { keys } = useListKeys(`placeholder-${shape}`, count);
@@ -43,10 +46,10 @@ export function LayoutGroupPlaceholder(
   // 🎨 Markup
   return (
     <div
-      aria-label="Loading"
+      aria-label={isAnnounced ? "Loading" : undefined}
       className={className}
       data-testid="layout-group-placeholder"
-      role="status"
+      role={isAnnounced ? "status" : undefined}
     >
       {keys.map((key) => (
         <Skeleton

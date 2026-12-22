@@ -4,6 +4,7 @@ import { toPlace } from "../../../../../../../calendar-page/components/index-cal
 import { addCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
+import { findSpanIndex } from "../../../calendar-month-grid/calendar-month-grid.utilities";
 import { toPlacedGroups } from "../../../calendar-open-groups/calendar-open-groups.utilities";
 import { toColumnView } from "../../calendar-all-day.utilities";
 
@@ -39,10 +40,7 @@ export function useAllDayColumns(
       const before = addCalendarDays(formatted, -1);
       const after = addCalendarDays(formatted, 1);
       // The groups read may count another week's days, or a month's spans, until this week's land.
-      const spanIndex =
-        spans?.findIndex(
-          ({ first, last }) => first === before && last === after,
-        ) ?? -1;
+      const spanIndex = findSpanIndex(spans, { first: before, last: after });
       const isRead = groups !== null && spanIndex !== -1;
 
       built.push({

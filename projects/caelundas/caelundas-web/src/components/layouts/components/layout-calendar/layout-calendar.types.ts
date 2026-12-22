@@ -17,6 +17,18 @@ import type { DayOpener } from "./components/time-label/time-label.types";
 // 🏷️ Types
 
 /**
+ * What an all-day column draws the loaded groups with.
+ */
+export interface AllDayColumnView extends Pick<
+  DayGroupsView,
+  "colorOf" | "colors" | "expanded" | "failed" | "timeZone"
+> {
+  day: string;
+  /** Which of each group's span counts is the column's day. */
+  spanIndex: number;
+}
+
+/**
  * What a month or week bar's groups are drawn with.
  */
 export interface BandGroupsView extends Pick<

@@ -11,7 +11,7 @@ import type { ReactElement } from "react";
 
 const ROWS: Pick<TimelineRows, "groups" | "placeholders"> = {
   groups: new Map([["/0:a", { fallback: false, key: "a", level: 0 }]]),
-  placeholders: new Set(["/0:a:placeholder:0"]),
+  placeholders: new Set(["/0:a:placeholder:0", "/0:a:placeholder:1"]),
 };
 
 const getLevelIcons = (): (string | undefined)[] => [];
@@ -67,5 +67,24 @@ describe(useRowLabels, () => {
     expect(label.props).toStrictEqual(
       expect.objectContaining({ count: 1, shape: "row" }),
     );
+  });
+
+  it("announces only a group's first placeholder row", () => {
+    const { result } = renderHook(() =>
+      useRowLabels(ROWS, [], { getLevelIcons, onToggle: vi.fn() }),
+    );
+    const announced: boolean[] = [];
+
+    for (const id of ROWS.placeholders) {
+      const label = result.current.renderLabel({
+        collapsed: false,
+        isGroup: false,
+        resource: { id, title: "" },
+      }) as ReactElement<{ isAnnounced: boolean }>;
+
+      announced.push(label.props.isAnnounced);
+    }
+
+    expect(announced).toStrictEqual([true, false]);
   });
 });

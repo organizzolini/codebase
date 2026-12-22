@@ -192,17 +192,25 @@ export function toDays(span: DateSpan): readonly [string, string] {
 }
 
 /**
- * The first and last local days an event covers: one ending at a midnight is last on the day before.
+ * The first and last local days an event covers in a zone: one ending at a midnight is last on the day before.
  */
 export function toEventDays(
-  event: Pick<CalendarEventRecord, "end" | "start" | "timezone">,
+  event: Pick<CalendarEventRecord, "end" | "start">,
+  timeZone: string,
 ): [string, string] {
-  const lastInstant = Math.max(event.start.getTime(), event.end.getTime() - 1);
-
   return [
-    formatCalendarDate(event.start, event.timezone),
-    formatCalendarDate(new Date(lastInstant), event.timezone),
+    formatCalendarDate(event.start, timeZone),
+    formatCalendarDate(toLastInstant(event), timeZone),
   ];
+}
+
+/**
+ * The last instant an event covers: one ending at a midnight stops short of it.
+ */
+export function toLastInstant(
+  event: Pick<CalendarEventRecord, "end" | "start">,
+): Date {
+  return new Date(Math.max(event.start.getTime(), event.end.getTime() - 1));
 }
 
 /**

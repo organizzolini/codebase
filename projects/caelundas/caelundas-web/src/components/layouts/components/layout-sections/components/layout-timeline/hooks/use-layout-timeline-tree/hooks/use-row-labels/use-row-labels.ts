@@ -77,7 +77,12 @@ export function useRowLabels(
     // A placeholder stands for a group's contents, never for a group's name.
     return (properties: Parameters<typeof drawRow>[0]): ReactNode =>
       rows.placeholders.has(properties.resource.id)
-        ? createElement(LayoutGroupPlaceholder, { count: 1, shape: "row" })
+        ? createElement(LayoutGroupPlaceholder, {
+            count: 1,
+            // One status for each group, whose placeholder rows are numbered from zero.
+            isAnnounced: properties.resource.id.endsWith(":placeholder:0"),
+            shape: "row",
+          })
         : drawRow(properties);
   }, [
     createRowLabelRenderer,

@@ -51,6 +51,24 @@ describe(LayoutGroupPlaceholder, () => {
     );
   });
 
+  it("draws hidden skeletons with no status when not announced", () => {
+    render(
+      <LayoutGroupPlaceholder
+        count={1}
+        isAnnounced={false}
+        shape="row"
+      />,
+    );
+
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(
+      screen
+        .getByTestId("layout-group-placeholder")
+        .querySelector("[data-slot=skeleton]")
+        ?.getAttribute("aria-hidden"),
+    ).toBe("true");
+  });
+
   it("draws the shape it is given", () => {
     render(
       <LayoutGroupPlaceholder

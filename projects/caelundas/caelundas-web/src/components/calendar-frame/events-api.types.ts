@@ -13,7 +13,6 @@ import type {
   SelectionItemInput,
   SortLevelInput,
 } from "../../graphql/generated/operations";
-import type { PendingContents } from "../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
@@ -395,6 +394,14 @@ export interface PageQuery {
   flat?: boolean;
   limit: number;
   page: number;
+}
+
+/**
+ * What an open group awaits, and placeholders standing in for it.
+ */
+export interface PendingContents {
+  count: number;
+  kind: "events" | "groups";
 }
 
 /**

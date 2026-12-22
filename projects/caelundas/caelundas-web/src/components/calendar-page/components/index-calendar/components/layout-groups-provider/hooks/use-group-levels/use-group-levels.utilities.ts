@@ -26,6 +26,7 @@ import type {
   GroupPageRead,
   LoadedGroup,
   PageData,
+  PendingContents,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   GroupLevelsQuery,
@@ -34,11 +35,7 @@ import type {
   LoadedEvents,
   LoadedLevel,
 } from "./hooks/use-group-level-store/calendar-group-tree.types";
-import type {
-  KeptStore,
-  PendingContents,
-  RegisteredGroup,
-} from "./use-group-levels.types";
+import type { KeptStore, RegisteredGroup } from "./use-group-levels.types";
 
 // 🌎 Public Functions
 

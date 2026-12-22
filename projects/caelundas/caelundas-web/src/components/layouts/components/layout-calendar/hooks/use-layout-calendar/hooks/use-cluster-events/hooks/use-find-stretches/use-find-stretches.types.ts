@@ -13,7 +13,7 @@ export interface CrowdedTime {
 /**
  * An event and the time it is drawn over.
  */
-export interface EventSpan {
+export interface DrawnEvent {
   end: number;
   event: CalendarEventRecord;
   start: number;

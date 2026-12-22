@@ -464,7 +464,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   Show more (`useGroupLevelActions`). Moving the Page strip reloads through the loader. The open ids
   live in `LayoutGroupsContext`, shared by every layout (`useLayoutOpen`). A failed client read is
   kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
-  what is drawn. The failed parents are `failed`, which a retry or a re-ask of the group clears, and
+  what is drawn. The failed parents are `failed`, which a retry or a re-ask of the group clears (a new tree starts with none), and
   an open group whose contents are still unread shows placeholder rows (`getPendingContents`, then
   `LayoutGroupPlaceholder`): three for subgroups, up to five for events, none for a failed read.
   A month cell and an all-day column draw the same for an open group (`toPlacedGroups` sets `pending` on the place's node,
@@ -480,7 +480,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the layout the link names, what that layout draws (`readEvents` in `src/components/layouts/components/layout-sections/calendar-reads.utilities.ts`, using `readEveryEvent` in `src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities.ts`): the month, week, day and timeline their group tree; the
   table its top-level page of groups over the table's days, or its page of events when nothing is
   grouped; the week and day every page of the events starting or ending on the days shown (`edgesOnly`, which keeps an event whose first or last day is one of them: one ending at a midnight is last on the day before), with the events running through them left to their groups; the
-  charts and totals their metrics and groups, and no events. `describeLoad` gives the empty notice. When a tree was read (a grouped layout), a grouped week or day shows it only when no kept edge event is loaded and no top-level group has a positive span count (`isGroupedSettled`, `hasRunThrough`), since the groups' date counts include an event ending at the opening midnight; any other grouped layout shows it only when its top-level total is zero. An ungrouped week or day, with no kept edge event, reads one row running through its days (`readShownSpans`) before it shows the notice, and any other ungrouped layout judges the events read; an ungrouped metric layout has none.
+  charts and totals their metrics and groups, and no events. `describeLoad` gives the empty notice. When a tree was read (a grouped layout), a grouped week or day shows it only when no kept edge event is loaded and no top-level group has a positive span count (`hasGroupedEvents`, `hasRunThrough`), since the groups' date counts include an event ending at the opening midnight; any other grouped layout shows it only when its top-level total is zero. An ungrouped week or day, with no kept edge event, reads one row running through its days (`readShownEventDays`) before it shows the notice, and any other ungrouped layout judges the events read; an ungrouped metric layout has none.
 - The route reads its search from the location and reloads when `shouldReload` finds that
   `getCalendarReloadKey` changed: the link's calendar search with `layout` as the layout the page
   opens on, and without what that layout's load does not read. Never in the key: `fold`, `layout.ad`,

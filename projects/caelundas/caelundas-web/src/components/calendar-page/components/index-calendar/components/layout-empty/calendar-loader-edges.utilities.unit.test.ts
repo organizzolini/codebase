@@ -278,6 +278,39 @@ describe(loadCalendar, () => {
       ["a grouped week", MARCH],
       ["a grouped day", { ...MARCH, layout: "day" }],
     ] as const)(
+      "names the filter for %s when it hides an event ending later than one at the midnight it opens on",
+      async (_, link) => {
+        serveCalendarApi({ events: [ENDS_AT_MIDNIGHT, STARTS_ON_FIRST] });
+
+        // Neither fixture holds a tag, so the filter hides both.
+        const data = await loadCalendar({
+          ...link,
+          filter: {
+            combinator: "and",
+            id: "group",
+            rules: [
+              {
+                id: "rule",
+                operator: "is_any_of",
+                path: ["tag:body"],
+                type: "rule",
+                value: ["body_planet_venus"],
+              },
+            ],
+            type: "group",
+          },
+        });
+
+        expect(data.groups).not.toBeNull();
+        expect(data.events).toStrictEqual([]);
+        expect(data.emptiness).toStrictEqual({ kind: "filter" });
+      },
+    );
+
+    it.each([
+      ["a grouped week", MARCH],
+      ["a grouped day", { ...MARCH, layout: "day" }],
+    ] as const)(
       "draws no empty notice for %s holding only an event that starts on its first day",
       async (_, link) => {
         serveCalendarApi({ events: [STARTS_ON_FIRST] });

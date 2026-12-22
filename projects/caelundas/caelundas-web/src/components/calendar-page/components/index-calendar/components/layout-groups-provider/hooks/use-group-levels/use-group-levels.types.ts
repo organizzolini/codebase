@@ -53,14 +53,6 @@ export interface KeptStore {
 }
 
 /**
- * What an open group awaits, and placeholders standing in for it.
- */
-export interface PendingContents {
-  count: number;
-  kind: "events" | "groups";
-}
-
-/**
  * What the open groups' state needs of a group a layout draws.
  */
 export interface RegisteredGroup {
