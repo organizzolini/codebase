@@ -70,7 +70,7 @@ export class CalendarEventTagEntity {
 export class CalendarEventEntity {
   @Field(() => Int, {
     description:
-      "Whole minutes from start to end, 0 for an instant; null when the selection leaves out the duration column.",
+      "Whole minutes from start to end, 0 for an instant; null with an open edge, or when the selection leaves out the duration column.",
     nullable: true,
   })
   durationMinutes!: null | number;
@@ -104,9 +104,10 @@ export class CalendarEventEntity {
 
   @Field(() => String, {
     description:
-      "The calendar day the event starts on in its own zone, as YYYY-MM-DD.",
+      "The calendar day the event starts on in its own zone, as YYYY-MM-DD; null when the start is open.",
+    nullable: true,
   })
-  startLocalDay!: string;
+  startLocalDay!: null | string;
 
   @Field(() => Int, {
     description:

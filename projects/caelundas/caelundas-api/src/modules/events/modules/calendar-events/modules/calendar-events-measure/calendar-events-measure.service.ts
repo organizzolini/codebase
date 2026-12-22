@@ -9,6 +9,7 @@ import {
   START_COLUMN_ID,
   TAG_PREFIX,
 } from "../../../grouping/grouping.constants";
+import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { SORT_SIGNS } from "../../../sorting/sorting.constants";
 import { SortingService } from "../../../sorting/sorting.service";
 import {
@@ -44,6 +45,7 @@ export class CalendarEventsMeasureService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly groupingPeriodsService: GroupingPeriodsService,
     private readonly measuresService: MeasuresService,
     private readonly sortingService: SortingService,
     private readonly zonedDaysService: ZonedDaysService,
@@ -320,32 +322,6 @@ export class CalendarEventsMeasureService {
   }
 
   /**
-   * Finds the earliest start day and latest end day across loaded events.
-   */
-  private readEventDayBounds(events: readonly EventRecord[]): DateRange | null {
-    const first = events[0];
-
-    if (first === undefined) {
-      return null;
-    }
-
-    let firstDay = first.startLocalDay;
-    let lastDay = first.endLocalDay;
-
-    for (const event of events) {
-      if (event.startLocalDay < firstDay) {
-        firstDay = event.startLocalDay;
-      }
-
-      if (event.endLocalDay > lastDay) {
-        lastDay = event.endLocalDay;
-      }
-    }
-
-    return [firstDay, lastDay];
-  }
-
-  /**
    * Converts a local date range to an epoch-millisecond span.
    */
   private toSpan(dates: DateRange, timezone: string): MeasuredSpan {
@@ -432,7 +408,7 @@ export class CalendarEventsMeasureService {
       return { clipped: true, span: this.toSpan(dates, timezone) };
     }
 
-    const bounds = this.readEventDayBounds(events);
+    const bounds = this.groupingPeriodsService.boundDays(events);
 
     return {
       clipped: false,

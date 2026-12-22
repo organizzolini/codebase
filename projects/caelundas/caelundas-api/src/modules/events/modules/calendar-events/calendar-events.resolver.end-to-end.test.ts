@@ -34,10 +34,10 @@ interface CalendarEventsResponse {
 /** One event returned by eventPage or calendarEvents. */
 interface EventAnswer {
   durationMinutes: null | number;
-  end: string;
+  end: null | string;
   id: string;
   name: null | string;
-  start: string;
+  start: null | string;
   tags: { id: string; name: string; path: string }[];
 }
 
@@ -734,6 +734,63 @@ describe(
           .delete([conjunctEvent.id, jupiterEvent.id]);
         await refreshTagViews(application.database);
       }
+    });
+
+    it("answers an open span with null edges, groups it by the days asked for, and keeps the dataset's dates finite", async () => {
+      expect.hasAssertions();
+
+      const { id } = await insertCalendarEvent(application.database, {
+        end: "infinity",
+        name: "Pluto Trine Neptune",
+        start: "-infinity",
+        tags: [],
+      });
+      const dates = {
+        field: "date",
+        operator: "BETWEEN",
+        values: ["2026-07-01", "2026-07-02"],
+      };
+      const listed = await read({ filtering: [dates] });
+      const grouped = await read({
+        filtering: [dates],
+        grouping: [["during_day"]],
+        selection: [{ metric: "duration" }],
+      });
+      const everything = await read({ grouping: [["during_month"]] });
+      const summary = await read({
+        pagination: { limit: 1, page: 1 },
+        selection: [{ metric: "first-start" }, { metric: "last-start" }],
+      });
+
+      expect(listed.eventPage?.nodes).toStrictEqual([
+        {
+          durationMinutes: null,
+          end: null,
+          id,
+          name: "Pluto Trine Neptune",
+          start: null,
+          tags: [],
+        },
+      ]);
+      expect(
+        grouped.groupPage?.nodes.map(({ key, values }) => [
+          key,
+          values[0]?.value,
+        ]),
+      ).toStrictEqual([
+        ["during_day_2026_07_01", 1440],
+        ["during_day_2026_07_02", 1440],
+      ]);
+      expect(everything.groupPage?.nodes.map(({ key }) => key)).toStrictEqual([
+        "during_month_2026_03",
+        "during_month_2026_04",
+      ]);
+      expect(summary.values.map(({ value }) => value)).toStrictEqual([
+        Date.parse("2026-03-05T03:30:00Z"),
+        Date.parse("2026-03-31T20:00:00Z"),
+      ]);
+
+      await application.database.repository(CalendarEvent).delete(id);
     });
   },
 );

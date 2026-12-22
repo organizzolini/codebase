@@ -290,15 +290,18 @@ export class EventsService {
   // 🌎 Public Methods
 
   /**
-   * The span and zone of the whole dataset, or null when it holds no event.
+   * The span and zone of the whole dataset, open edges left out, or null when it holds no event.
    */
   public async describeDataset(): Promise<EventsDataset | null> {
     const total = await this.calendarEventRepository
       .createQueryBuilder("event")
       .select("count(event.id)", "count")
-      .addSelect("min(event.start)", "start")
-      .addSelect("max(event.end)", "end")
-      .getRawOne<{ count: string; end: Date; start: Date }>();
+      .addSelect(
+        "min(event.start) filter (where isfinite(event.start))",
+        "start",
+      )
+      .addSelect("max(event.end) filter (where isfinite(event.end))", "end")
+      .getRawOne<{ count: string; end: Date | null; start: Date | null }>();
     const timezone = await this.findPrimaryTimezone();
 
     if (
@@ -424,18 +427,24 @@ export class EventsService {
   }
 
   /**
-   * Count, earliest and latest start, and busiest zone of the whole dataset, or null when empty.
+   * Count, earliest and latest start, open ones left out, and busiest zone of the whole dataset, or null when empty.
    */
   public async summarizeDataset(): Promise<DatasetSummary | null> {
     const total = await this.calendarEventRepository
       .createQueryBuilder("event")
       .select("count(event.id)", "count")
-      .addSelect("min(event.start)", "firstStart")
-      .addSelect("max(event.start)", "lastStart")
+      .addSelect(
+        "min(event.start) filter (where isfinite(event.start))",
+        "firstStart",
+      )
+      .addSelect(
+        "max(event.start) filter (where isfinite(event.start))",
+        "lastStart",
+      )
       .getRawOne<{
         count: string;
-        firstStart: Date | string;
-        lastStart: Date | string;
+        firstStart: Date | null;
+        lastStart: Date | null;
       }>();
     const timezone = await this.findPrimaryTimezone();
 
@@ -449,8 +458,8 @@ export class EventsService {
 
     return {
       count: Number(total.count),
-      firstStart: new Date(total.firstStart),
-      lastStart: new Date(total.lastStart),
+      firstStart: total.firstStart,
+      lastStart: total.lastStart,
       timezone,
     };
   }

@@ -449,6 +449,60 @@ describe(GroupingService, () => {
       expect(subject.groups[0]).toStrictEqual([]);
     });
 
+    it("gives an open edge the days the dates or the other events reach", async () => {
+      expect.hasAssertions();
+
+      const open = event({
+        end: null,
+        endLocalDay: "infinity",
+        start: null,
+        startLocalDay: "-infinity",
+      });
+      const closed = event({
+        endLocalDay: "2026-04-02",
+        startLocalDay: "2026-04-01",
+      });
+      const index = await INDEX;
+      const keys = (
+        events: Parameters<typeof service.annotate>[0],
+        dates: [string, string] | null,
+      ): (null | string)[] | undefined => {
+        service.annotate(events, [level("during_day")], { dates, index });
+
+        return open.groups[0]?.map(({ key }) => key);
+      };
+
+      expect(keys([open], ["2026-05-01", "2026-05-02"])).toStrictEqual([
+        "during_day_2026_05_01",
+        "during_day_2026_05_02",
+      ]);
+      expect(keys([open, closed], null)).toStrictEqual([
+        "during_day_2026_04_01",
+        "during_day_2026_04_02",
+      ]);
+      expect(keys([open], null)).toStrictEqual([]);
+    });
+
+    it("files an open edge under no period of that edge", async () => {
+      expect.hasAssertions();
+
+      const open = event({
+        durationMinutes: null,
+        endLocalDay: "2026-04-02",
+        start: null,
+        startLocalDay: "-infinity",
+        startLocalHour: null,
+      });
+
+      for (const field of ["day", "weekday", "hour", "duration"]) {
+        await expect(keysOf(open, level(field))).resolves.toStrictEqual([]);
+      }
+
+      await expect(keysOf(open, level("end_day"))).resolves.toStrictEqual([
+        "end_day_2026_04_02",
+      ]);
+    });
+
     it("lists every covered day, the end day included", async () => {
       expect.hasAssertions();
 

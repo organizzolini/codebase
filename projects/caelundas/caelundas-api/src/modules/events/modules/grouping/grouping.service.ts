@@ -350,21 +350,24 @@ export class GroupingService {
 
   // 🌎 Public Methods
 
-  /** Reads each event's keys at every level, one list a level, onto the event. */
+  /** Reads each event's keys at every level, one list a level, onto the event. With no dates asked for, an open edge covers the days the events reach. */
   public annotate(
     events: readonly EventRecord[],
     grouping: readonly EventGroupLevel[],
     options: { dates?: DateRange | null; index: TagIndex },
   ): void {
+    const dates =
+      options.dates ?? this.groupingPeriodsService.boundDays(events);
+
     for (const event of events) {
       event.groups = grouping.map((level) => {
         if (level.field.startsWith(TAG_PREFIX)) {
-          return this.tagKeys(level, event, options);
+          return this.tagKeys(level, event, { ...options, dates });
         }
 
         return level.tags.length > 0
-          ? this.pickTimeEntries(level.tags, event, options.dates)
-          : this.deriveKeys(level.field, event, options.dates);
+          ? this.pickTimeEntries(level.tags, event, dates)
+          : this.deriveKeys(level.field, event, dates);
       });
     }
   }

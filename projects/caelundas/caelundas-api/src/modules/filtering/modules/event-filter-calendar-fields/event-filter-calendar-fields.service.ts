@@ -88,7 +88,7 @@ export class EventFilterCalendarFieldsService {
       return null;
     }
 
-    // An open span has no duration, so no duration rule keeps or drops it.
+    // An open span has no duration, so no duration rule matches it, negated or not.
     const test = this.choose(
       operator,
       {
@@ -120,7 +120,7 @@ export class EventFilterCalendarFieldsService {
       return null;
     }
 
-    // An open start has no local hour, so no hour rule keeps or drops it.
+    // An open start has no local hour, so no hour rule matches it, negated or not.
     const test = this.choose(
       operator,
       {
@@ -173,19 +173,26 @@ export class EventFilterCalendarFieldsService {
       WEEKDAYS,
     );
 
-    return weekdays.length === 0
+    if (weekdays.length === 0) {
+      return null;
+    }
+
+    // An open start has no weekday, so no weekday rule matches it, negated or not.
+    const test = this.choose(
+      operator,
+      {
+        negative: DISCRETE_OPERATORS.IS_NONE_OF,
+        positive: DISCRETE_OPERATORS.IS_ANY_OF,
+      },
+      (event) =>
+        weekdays.includes(
+          new Date(`${event.startLocalDay}T00:00:00Z`).getUTCDay(),
+        ),
+    );
+
+    return test === null
       ? null
-      : this.choose(
-          operator,
-          {
-            negative: DISCRETE_OPERATORS.IS_NONE_OF,
-            positive: DISCRETE_OPERATORS.IS_ANY_OF,
-          },
-          (event) =>
-            weekdays.includes(
-              new Date(`${event.startLocalDay}T00:00:00Z`).getUTCDay(),
-            ),
-        );
+      : (event) => event.start !== null && test(event);
   }
 
   // 🌎 Public Methods

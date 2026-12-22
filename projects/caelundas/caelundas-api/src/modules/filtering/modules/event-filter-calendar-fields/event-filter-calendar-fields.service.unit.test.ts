@@ -5,6 +5,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createEventRecord } from "../../../../../testing/event-record";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
+import {
+  CALENDAR_FIELD_IDS,
+  DURATION_BUCKETS,
+} from "./event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "./event-filter-calendar-fields.service";
 import { EventFilterTimeKeysService } from "./modules/event-filter-time-keys/event-filter-time-keys.service";
 
@@ -51,6 +55,56 @@ describe(EventFilterCalendarFieldsService, () => {
     expect(between?.(event)).toBe(true);
     expect(outside?.(event)).toBe(false);
   });
+
+  it("keeps an open start inside a date range it reaches", () => {
+    expect.hasAssertions();
+
+    const open = createEventRecord({
+      durationMinutes: null,
+      id: "open",
+      start: null,
+      startLocalDay: "-infinity",
+      startLocalHour: null,
+    });
+
+    expect(
+      service.compileCalendarRule(
+        rule("date", "between", "2026-02-01", "2026-02-02"),
+      )?.(open),
+    ).toBe(true);
+    expect(
+      service.compileCalendarRule(
+        rule("date", "between", "2026-03-02", "2026-03-03"),
+      )?.(open),
+    ).toBe(false);
+  });
+
+  it.each([
+    ["duration", "is_none_of", "is_any_of", [DURATION_BUCKETS[0]?.value ?? ""]],
+    ["hour", "not_between", "between", ["0", "12"]],
+    ["weekday", "is_none_of", "is_any_of", ["0"]],
+  ] as const)(
+    "matches an open start to neither a %s rule nor its opposite",
+    (field, negative, positive, values) => {
+      expect.hasAssertions();
+
+      const open = createEventRecord({
+        durationMinutes: null,
+        id: "open",
+        start: null,
+        startLocalDay: "-infinity",
+        startLocalHour: null,
+      });
+
+      for (const operator of [negative, positive]) {
+        const test = service.compileCalendarRule(
+          rule(CALENDAR_FIELD_IDS[field], operator, ...values),
+        );
+
+        expect(test?.(open)).toBe(false);
+      }
+    },
+  );
 
   it("finds text in the name of an event whatever its case", () => {
     expect.hasAssertions();

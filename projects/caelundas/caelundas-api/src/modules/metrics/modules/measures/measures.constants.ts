@@ -133,7 +133,7 @@ export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
   "covered-duration": { aggregate: "union", unit: MetricUnit.DURATION },
   "days-with-events": {
     aggregate: "count-distinct",
-    read: (event) => event.startLocalDay,
+    read: (event) => (event.start === null ? null : event.startLocalDay),
     unit: MetricUnit.COUNT,
   },
   duration: {

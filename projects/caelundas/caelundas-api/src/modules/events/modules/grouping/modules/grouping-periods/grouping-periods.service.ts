@@ -197,6 +197,22 @@ export class GroupingPeriodsService {
   // 🌎 Public Methods
 
   /**
+   * The earliest and latest day any event starts or ends on, open edges left out, or null when there is none.
+   */
+  public boundDays(
+    events: readonly Pick<EventRecord, "endLocalDay" | "startLocalDay">[],
+  ): DateRange | null {
+    const days = events
+      .flatMap(({ endLocalDay, startLocalDay }) => [startLocalDay, endLocalDay])
+      .filter((day) => DAY_PATTERN.test(day))
+      .toSorted();
+    const first = days.at(0);
+    const last = days.at(-1);
+
+    return first === undefined || last === undefined ? null : [first, last];
+  }
+
+  /**
    * The days two ranges share; its first day follows its last when they share none.
    */
   public intersect(range: DateRange, bounds: DateRange): DateRange {
@@ -207,7 +223,7 @@ export class GroupingPeriodsService {
   }
 
   /**
-   * The time keys of every period the local days touch, earliest first.
+   * The time keys of every period the local days touch, earliest first; none for a range with an open edge.
    */
   public listKeys(
     period: CoveredPeriod,
@@ -216,6 +232,10 @@ export class GroupingPeriodsService {
   ): string[] {
     const [first, last] = days;
     const keys: string[] = [];
+
+    if (!DAY_PATTERN.test(first) || !DAY_PATTERN.test(last)) {
+      return keys;
+    }
 
     for (
       let start = this.startOf(period, first);

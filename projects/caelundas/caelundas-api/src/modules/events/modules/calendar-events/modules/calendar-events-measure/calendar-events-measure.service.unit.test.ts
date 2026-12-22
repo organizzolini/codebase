@@ -13,6 +13,7 @@ import {
   TAGS_PROVIDERS,
 } from "../../../../../../../testing/tags/tag-index";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
+import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { SortingService } from "../../../sorting/sorting.service";
 
 import { CalendarEventsMeasureService } from "./calendar-events-measure.service";
@@ -21,6 +22,7 @@ import { ZonedDaysService } from "./modules/zoned-days/zoned-days.service";
 import type { GroupNode } from "../../../grouping/grouping.types";
 
 const MEASURE_PROVIDERS = [
+  GroupingPeriodsService,
   ...TAGS_PROVIDERS,
   { provide: MeasuresService, useValue: createMeasuresService() },
   SortingService,
@@ -86,6 +88,36 @@ describe(CalendarEventsMeasureService, () => {
 
     expect(inferred.clipped).toBe(false);
     expect(inferred.span.end - inferred.span.start).toBe(5 * 86_400_000);
+  });
+
+  it("resolves the span of open events from the days they do have", async () => {
+    expect.hasAssertions();
+
+    const service = await create();
+    const open = createEventRecord({
+      end: null,
+      endLocalDay: "infinity",
+      id: "open",
+      start: null,
+      startLocalDay: "-infinity",
+    });
+    const opening = createEventRecord({
+      end: null,
+      endLocalDay: "infinity",
+      id: "opening",
+      startLocalDay: "2026-03-03",
+    });
+
+    expect(service.resolveSpan(null, [open], "UTC").span).toStrictEqual({
+      end: 0,
+      start: 0,
+    });
+    expect(
+      service.resolveSpan(null, [open, opening], "UTC").span,
+    ).toStrictEqual({
+      end: Date.parse("2026-03-04T00:00:00Z"),
+      start: Date.parse("2026-03-03T00:00:00Z"),
+    });
   });
 
   it("measures group metrics with during-day clipping and appends distinct column and tag counts", async () => {

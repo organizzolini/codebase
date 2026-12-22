@@ -131,7 +131,11 @@ export class MeasuresService {
       "clipped-union": (events, _measure, context) =>
         this.unionMinutes(this.clip(events, context.span)),
       "count-distinct": (events, measure) =>
-        new Set(events.map((event) => this.readerOf(measure.read)(event))).size,
+        new Set(
+          events
+            .map((event) => this.readerOf(measure.read)(event))
+            .filter((value) => value !== null),
+        ).size,
       "distinct-names": (events) =>
         new Set(events.map((event) => event.name)).size,
       "distinct-tags": (events, _measure, context) => {
@@ -185,27 +189,26 @@ export class MeasuresService {
       // An open span has no measured minutes outside a window, so the union leaves it out.
       union: (events) =>
         this.unionMinutes(
-          events
-            .filter((event) => event.start !== null && event.end !== null)
-            .map((event) => [
-              event.start?.getTime() ?? 0,
-              event.end?.getTime() ?? 0,
-            ]),
+          events.flatMap(({ end, start }) =>
+            start === null || end === null
+              ? []
+              : [[start.getTime(), end.getTime()]],
+          ),
         ),
     };
   }
 
-  /** The durations of the events that last, ascending, in minutes. */
+  /** The durations of the events that last and have both edges, ascending, in minutes. */
   private listDurations(events: readonly EventRecord[]): number[] {
     return events
-      .filter(
-        (event) =>
-          event.durationMinutes !== null &&
-          (event.start === null ||
-            event.end === null ||
-            event.start.getTime() < event.end.getTime()),
+      .flatMap(({ durationMinutes, end, start }) =>
+        durationMinutes === null ||
+        start === null ||
+        end === null ||
+        start >= end
+          ? []
+          : [durationMinutes],
       )
-      .map((event) => event.durationMinutes ?? 0)
       .toSorted((left, right) => left - right);
   }
 

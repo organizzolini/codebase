@@ -9,11 +9,11 @@ import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
-/** Count, earliest and latest start, and busiest zone of the whole dataset. */
+/** Count, earliest and latest start, and busiest zone of the whole dataset; null starts when all are open. */
 export interface DatasetSummary {
   count: number;
-  firstStart: Date;
-  lastStart: Date;
+  firstStart: Date | null;
+  lastStart: Date | null;
   timezone: string;
 }
 
@@ -27,7 +27,7 @@ export interface EventRecord extends GraphQLData<CalendarEventEntity> {
   durationMinutes: null | number;
   /** When it ends; null when the span is open at the end. */
   end: Date | null;
-  /** The local day it ends on, as YYYY-MM-DD. */
+  /** The local day it ends on, as YYYY-MM-DD, or `infinity`, which sorts after every day. */
   endLocalDay: string;
   /** The hour it ends in, in its own zone; null when the end is open. */
   endLocalHour: null | number;
@@ -36,6 +36,8 @@ export interface EventRecord extends GraphQLData<CalendarEventEntity> {
   name: string;
   /** When it starts; null when the span is open at the start. */
   start: Date | null;
+  /** The local day it starts on, as YYYY-MM-DD, or `-infinity`, which sorts before every day. */
+  startLocalDay: string;
   /** The hour it starts in, in its own zone; null when the start is open. */
   startLocalHour: null | number;
 }
@@ -43,8 +45,8 @@ export interface EventRecord extends GraphQLData<CalendarEventEntity> {
 /** The span and dominant timezone of the whole dataset. */
 export interface EventsDataset {
   count: number;
-  end: Date | string;
-  start: Date | string;
+  end: Date | null;
+  start: Date | null;
   timezone: string;
 }
 

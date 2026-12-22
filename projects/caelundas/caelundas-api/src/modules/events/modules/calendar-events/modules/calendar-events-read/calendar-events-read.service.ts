@@ -315,27 +315,19 @@ export class CalendarEventsReadService {
     metrics: readonly CatalogMetric[],
     summary: DatasetSummary | null,
   ): CalendarEventsAnswer["values"] {
-    return metrics.map((metric) => {
-      if (metric.slug === "events") {
-        return {
-          metric: metric.slug,
-          previous: null,
-          value: summary?.count ?? 0,
-        };
-      }
+    const { count, firstStart, lastStart } = summary ?? {
+      count: 0,
+      firstStart: null,
+      lastStart: null,
+    };
 
-      if (metric.slug === "first-start") {
-        return {
-          metric: metric.slug,
-          previous: null,
-          value: summary === null ? null : summary.firstStart.getTime(),
-        };
-      }
+    return metrics.map(({ slug }) => {
+      const start = slug === "first-start" ? firstStart : lastStart;
 
       return {
-        metric: metric.slug,
+        metric: slug,
         previous: null,
-        value: summary === null ? null : summary.lastStart.getTime(),
+        value: slug === "events" ? count : (start?.getTime() ?? null),
       };
     });
   }

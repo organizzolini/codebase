@@ -48,6 +48,13 @@ export class SelectionService {
   }
 
   /**
+   * The local day an event starts on, or null for an open start, which the database stores as `-infinity`.
+   */
+  private readStartDay(event: GraphQLData<CalendarEventEntity>): null | string {
+    return event.start === null ? null : event.startLocalDay;
+  }
+
+  /**
    * The paths of the selected tags, rejecting any kept out by isSelectable.
    */
   private resolveTagPaths(tags: readonly string[], index: TagIndex): string[] {
@@ -94,7 +101,10 @@ export class SelectionService {
     const { columns, tagPaths } = selection;
 
     if (columns === null && tagPaths === null) {
-      return [...events];
+      return events.map((event) => ({
+        ...event,
+        startLocalDay: this.readStartDay(event),
+      }));
     }
 
     return events.map((event) => ({
@@ -107,7 +117,7 @@ export class SelectionService {
       name: columns === null || columns.includes("name") ? event.name : null,
       note: event.note,
       start: event.start,
-      startLocalDay: event.startLocalDay,
+      startLocalDay: this.readStartDay(event),
       startLocalHour: event.startLocalHour,
       tags:
         tagPaths === null

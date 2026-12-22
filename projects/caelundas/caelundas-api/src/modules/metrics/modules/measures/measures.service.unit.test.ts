@@ -477,6 +477,44 @@ describe(MeasuresService, () => {
       ).toBeNull();
     });
 
+    it("leaves an open span out of every length, date and day it lacks", async () => {
+      expect.hasAssertions();
+
+      const context = await contextOf();
+      const open = {
+        ...span("open", 0, 1),
+        durationMinutes: null,
+        start: null,
+        startLocalDay: "-infinity",
+      };
+      const measure = (slug: string, events: EventRecord[]): null | number => {
+        const spec = MEASURE_REGISTRY[slug];
+
+        return service.aggregate(
+          measureOf(spec?.aggregate ?? "sum", {
+            argument: spec?.argument ?? null,
+            read: spec?.read ?? null,
+            slug,
+          }),
+          events,
+          context,
+        );
+      };
+      const both = [open, span("closed", 2, 3)];
+
+      expect(measure("events", both)).toBe(2);
+      expect(measure("progressive-events", both)).toBe(2);
+      expect(measure("perfective-events", both)).toBe(0);
+      expect(measure("days-with-events", both)).toBe(1);
+      expect(measure("days-with-events", [open])).toBe(0);
+      expect(measure("duration", both)).toBe(180);
+      expect(measure("covered-duration", both)).toBe(180);
+      expect(measure("shortest-progressive-duration", both)).toBe(180);
+      expect(measure("first-start", both)).toBe(START + 2 * HOUR);
+      expect(measure("first-start", [open])).toBeNull();
+      expect(measure("clipped-duration", [open])).toBe(60);
+    });
+
     it("finds the minimum and maximum over 150,000 events without blowing the call stack", async () => {
       expect.hasAssertions();
 
