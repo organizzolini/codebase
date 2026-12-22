@@ -132,6 +132,12 @@ the modules, so the roots carry no `moved` blocks.
 - **Test a migration against populated tables.** An empty database passes a
   `set not null` or a validated check that aborts on real rows. Insert rows in
   the old shape, migrate, then assert what was kept, moved, and deleted.
+- **Write DuckLake SQL that Postgres also parses.** pg_duckdb parses a query
+  with Postgres before DuckDB runs it, so `x in ($1, $2)` fails; join `x = $1`
+  terms with `or` instead.
+- **Test a DuckDB query at the shipped `duckdb.max_memory`.** A test that raises
+  the cap to pass hides an out-of-memory failure production will hit. Shrink
+  the fixture, or change the shipped cap and pod memory together.
 - **Add a unique constraint through an index.** `squawk` bans adding one
   directly, so create the unique index first, then adopt it with
   `ADD CONSTRAINT ... UNIQUE USING INDEX ... DEFERRABLE INITIALLY DEFERRED`
