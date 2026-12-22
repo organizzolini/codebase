@@ -31,8 +31,7 @@ describe(useResults, () => {
     const { result } = renderHook(() => useResults(CATALOG, VALUE));
 
     expect(result.current).toStrictEqual({
-      defaultSelecting: DEFAULT_SELECTING,
-      depth: 0,
+      defaults: { depth: 0, selecting: DEFAULT_SELECTING, sorting: undefined },
       handleTotal: expect.any(Function),
       results: {
         drawn: new Map(),
@@ -40,7 +39,11 @@ describe(useResults, () => {
         levels: new Map(),
         numbers: new Map(),
       },
-      shown: { ...VALUE, selecting: DEFAULT_SELECTING },
+      shown: {
+        ...VALUE,
+        selecting: DEFAULT_SELECTING,
+        sorting: undefined,
+      },
       total: undefined,
     });
   });

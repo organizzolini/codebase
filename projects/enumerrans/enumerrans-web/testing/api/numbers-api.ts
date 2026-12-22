@@ -84,6 +84,7 @@ export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
       note: "",
       selecting: null,
       slug: "by-parity",
+      sorting: null,
     },
     // Test data: no real view selects anything of its own.
     {
@@ -92,6 +93,15 @@ export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
       note: "",
       selecting: { fields: ["digit-sum"], tags: [] },
       slug: "digit-sums",
+      sorting: null,
+    },
+    {
+      grouping: ["parity"],
+      name: "Biggest first",
+      note: "",
+      selecting: null,
+      slug: "biggest-first",
+      sorting: [{ direction: "DESCENDING", slug: "count" }],
     },
   ],
 };

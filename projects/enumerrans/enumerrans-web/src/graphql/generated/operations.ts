@@ -115,6 +115,7 @@ export type CatalogQuery = {
       note: string;
       slug: string;
       selecting: { fields: Array<string>; tags: Array<string> } | null;
+      sorting: Array<{ direction: SortDirection; slug: string }> | null;
     }>;
   };
 };
@@ -270,6 +271,23 @@ export const CatalogDocument = {
                         },
                       },
                       { kind: "Field", name: { kind: "Name", value: "slug" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "sorting" },
+                        selectionSet: {
+                          kind: "SelectionSet",
+                          selections: [
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "direction" },
+                            },
+                            {
+                              kind: "Field",
+                              name: { kind: "Name", value: "slug" },
+                            },
+                          ],
+                        },
+                      },
                     ],
                   },
                 },

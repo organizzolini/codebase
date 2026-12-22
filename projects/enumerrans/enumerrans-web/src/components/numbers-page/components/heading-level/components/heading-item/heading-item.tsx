@@ -81,7 +81,6 @@ export function HeadingItem(
       }}
       type="button"
     >
-      <span aria-hidden="true">{isOpen ? "▾" : "▸"}</span>{" "}
       <span className="font-medium">{heading.name}</span>{" "}
       <Badge
         className="tabular-nums"

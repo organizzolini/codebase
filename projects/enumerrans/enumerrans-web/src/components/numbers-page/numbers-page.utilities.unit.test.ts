@@ -17,6 +17,7 @@ import {
   readGroupFilters,
   toApiQuery,
   toBusyClassName,
+  toChosen,
   toError,
   toFilterSlug,
   toGroupName,
@@ -197,12 +198,61 @@ describe("numbers-page utilities", () => {
 
     expect(
       toQueryDefaults(catalog, { ...value, viewing: { view: "v" } }),
-    ).toStrictEqual({ depth: 1, selecting });
+    ).toStrictEqual({ depth: 1, selecting, sorting: undefined });
     expect(toQueryDefaults(catalog, value).selecting.fields).toStrictEqual([
       "divisor-count",
       "divisor-sum",
       "aliquot-sum",
     ]);
+  });
+
+  describe(toChosen, () => {
+    const defaults = {
+      selecting: { fields: ["ds"], tags: [] },
+      sorting: {
+        levels: [{ direction: "DESCENDING" as const, slug: "count" }],
+      },
+    };
+    const value = { display: [], layout: "list", viewing: { view: "v" } };
+    const cleared = { ...value, sorting: { levels: [] } };
+
+    it("leaves out the defaults a change comes back with", () => {
+      expect(
+        toChosen({ ...value, ...defaults }, value, defaults),
+      ).toStrictEqual(value);
+    });
+
+    it("keeps what the reader chose", () => {
+      const chosen = {
+        ...value,
+        selecting: { fields: [], tags: [] },
+        sorting: { levels: [{ direction: "ASCENDING" as const, slug: "ds" }] },
+      };
+
+      expect(toChosen(chosen, value, defaults)).toStrictEqual(chosen);
+    });
+
+    it("writes the removal of a view's sort, which its absence would restore", () => {
+      const next = { ...value, selecting: defaults.selecting };
+
+      expect(toChosen(next, value, defaults)).toStrictEqual(cleared);
+      expect(toChosen(cleared, cleared, defaults).sorting).toStrictEqual({
+        levels: [],
+      });
+    });
+
+    it("forgets that removal once the view changes", () => {
+      const next = {
+        ...cleared,
+        selecting: defaults.selecting,
+        viewing: { view: "w" },
+      };
+
+      expect(toChosen(next, cleared, defaults)).toStrictEqual({
+        ...value,
+        viewing: { view: "w" },
+      });
+    });
   });
 
   describe(toQueryCatalog, () => {
@@ -214,7 +264,7 @@ describe("numbers-page utilities", () => {
         groups: [],
         metrics: [],
         tags: [],
-        views: [{ ...view, selecting }],
+        views: [{ ...view, selecting, sorting: null }],
       });
 
       expect(catalog.views[0]?.selecting).toStrictEqual(selecting);

@@ -15,6 +15,7 @@ import {
   DECIMAL_PLACES,
   DEFAULT_ENUMERRANS_API_URL,
   DEFAULT_SELECTING,
+  DEFAULT_SORT,
   FILTER_PAGE_SIZE,
   LAYOUTS,
   MAX_FILTER_PAGES,
@@ -197,6 +198,22 @@ export function toBusyClassName(isBusy: boolean, className = ""): string {
   return isBusy ? `${className} opacity-50`.trim() : className;
 }
 
+/** A changed query less the defaults drawn with it; a view's removed sort becomes no levels. */
+export function toChosen(
+  next: QueryState,
+  previous: QueryState,
+  defaults: Pick<QueryDefaults, "selecting" | "sorting">,
+): QueryState {
+  const { selecting, sorting: _sorting, ...chosen } = next;
+  const sorting = toChosenSorting(next, previous, defaults.sorting);
+
+  return {
+    ...chosen,
+    ...(selecting === defaults.selecting ? {} : { selecting }),
+    ...(sorting && { sorting }),
+  };
+}
+
 /** How many columns a table of this selection has. */
 export function toColumnCount(selecting: QueryState["selecting"]): number {
   const { fields = [], tags = [] } = selecting ?? {};
@@ -252,6 +269,7 @@ export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
   for (const { slug } of catalog.fields) orders.push(slug);
 
   return {
+    defaultSort: DEFAULT_SORT,
     displays: catalog.metrics.map((metric) => toOption(metric)),
     // The API orders numbers by one column, so these replace each other.
     exclusiveSorts: [orders],
@@ -267,6 +285,7 @@ export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
       ...toOption(view),
       grouping: view.grouping,
       selecting: view.selecting,
+      sorting: view.sorting ? { levels: view.sorting } : undefined,
     })),
   };
 }
@@ -281,6 +300,7 @@ export function toQueryDefaults(
   return {
     depth: toGroupingLevels(catalog, value).length,
     selecting: view?.selecting ?? DEFAULT_SELECTING,
+    sorting: view?.sorting,
   };
 }
 
@@ -374,6 +394,23 @@ function listNamedSlugs(
     },
     { kind: "tag", known: catalog.tags, slugs: selected.tags },
   ];
+}
+
+/** The sort the reader chose; no levels says they removed the view's, and lasts as long as the view. */
+function toChosenSorting(
+  next: QueryState,
+  previous: QueryState,
+  viewSorting: QueryState["sorting"],
+): QueryState["sorting"] {
+  const { sorting, viewing } = next;
+
+  if (sorting !== undefined && sorting.levels.length > 0) {
+    return sorting === viewSorting ? undefined : sorting;
+  }
+
+  return viewSorting && viewing?.view === previous.viewing?.view
+    ? { levels: [] }
+    : undefined;
 }
 
 /** An option, linking each OEIS sequence it cites. */

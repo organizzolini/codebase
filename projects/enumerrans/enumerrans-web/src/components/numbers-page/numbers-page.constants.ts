@@ -44,8 +44,14 @@ export const VALUE_SORT = "value";
 /** The sorts the API takes beside the catalog's fields. */
 export const SORTS: readonly QueryCatalogOption[] = [
   { name: "Count", note: "Orders headings by their count.", slug: COUNT_SORT },
-  { name: "Value", note: "Orders numbers by their value.", slug: VALUE_SORT },
+  { name: "Number", note: "Orders numbers by their value.", slug: VALUE_SORT },
 ];
+
+/** How the API orders numbers when a query names no sort. */
+export const DEFAULT_SORT = {
+  direction: "ASCENDING",
+  slug: VALUE_SORT,
+} as const;
 
 /** The most decimal places a value is drawn with. */
 export const DECIMAL_PLACES = 4;

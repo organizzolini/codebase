@@ -8,7 +8,11 @@ import { useGroupFilters } from "./hooks/use-group-filters/use-group-filters";
 import { useOpenPaths } from "./hooks/use-open-paths/use-open-paths";
 import { useResults } from "./hooks/use-results/use-results";
 import { ResultsContext } from "./numbers-page.constants";
-import { findUnknownSlug, toGroupName } from "./numbers-page.utilities";
+import {
+  findUnknownSlug,
+  toChosen,
+  toGroupName,
+} from "./numbers-page.utilities";
 
 import type { NavigationOptions, NumbersCatalog } from "./numbers-page.types";
 import type { QueryState } from "@codebase/presentation";
@@ -38,8 +42,10 @@ export function NumbersPage(
 
   // 🪝 Hooks
   const { catalog: filled, failures, loadFilters } = useGroupFilters(catalog);
-  const { defaultSelecting, depth, handleTotal, results, shown, total } =
-    useResults(catalog, value);
+  const { defaults, handleTotal, results, shown, total } = useResults(
+    catalog,
+    value,
+  );
 
   // 🏗 Setup
   const layout = value.layout === "table" ? "table" : "list";
@@ -49,14 +55,12 @@ export function NumbersPage(
     onChange,
     value,
   });
-  // Changes come back with the default in them, which the reader never chose.
+  // Changes come back with the defaults in them, which the reader never chose.
   const handleChange = (
     next: QueryState,
     options?: NavigationOptions,
   ): void => {
-    const { selecting: chosen, ...rest } = next;
-
-    changeQuery(chosen === defaultSelecting ? rest : next, options);
+    changeQuery(toChosen(next, value, defaults), options);
   };
   const level = {
     catalog: filled,
@@ -67,10 +71,10 @@ export function NumbersPage(
     value: shown,
   } as const;
   const content =
-    depth > 0 ? (
+    defaults.depth > 0 ? (
       <HeadingLevel
         {...level}
-        depth={depth}
+        depth={defaults.depth}
       />
     ) : (
       <NumbersView {...level} />
@@ -91,6 +95,7 @@ export function NumbersPage(
       <QueryBar
         catalog={filled}
         failedGroups={Object.keys(failures)}
+        icons={false}
         onChange={handleChange}
         onCollapseAll={collapseAll}
         onExpandAll={expandAll}

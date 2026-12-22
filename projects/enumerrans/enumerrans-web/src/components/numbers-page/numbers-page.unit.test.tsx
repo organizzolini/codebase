@@ -219,6 +219,45 @@ describe(NumbersPage, () => {
     },
   );
 
+  it("shows a view's own sort, and keeps it as the numbers' is reversed", async () => {
+    serveNumbersApi();
+    const onChange = vi.fn<(next: QueryState) => void>();
+    render(
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={onChange}
+        value={{
+          display: [],
+          layout: "table",
+          viewing: { view: "biggest-first" },
+        }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+    const sort = within(screen.getByRole("group", { name: "Sort" }));
+
+    expect(
+      sort
+        .getAllByRole("button", { name: /^Sorted by/u })
+        .map((button) => button.getAttribute("aria-label")),
+    ).toStrictEqual([
+      "Sorted by Count, descending",
+      "Sorted by Number, ascending",
+    ]);
+
+    fireEvent.click(sort.getByRole("button", { name: "Number options" }));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Descending" }),
+    );
+
+    expect(onChange.mock.lastCall?.[0].sorting).toStrictEqual({
+      levels: [
+        { direction: "DESCENDING", slug: "count" },
+        { direction: "DESCENDING", slug: "value" },
+      ],
+    });
+  });
+
   it("draws no attribute for an empty selection", async () => {
     const api = serveNumbersApi();
     renderPage({ layout: "list", selecting: { fields: [], tags: [] } });
@@ -234,6 +273,24 @@ describe(NumbersPage, () => {
     ).toStrictEqual(["2", "3", "4"]);
   });
 
+  it("opens on a custom view by number ascending, its strips without icons", () => {
+    serveNumbersApi();
+    renderPage(NESTED);
+
+    expect(screen.getByRole("group", { name: "View" }).textContent).toBe(
+      "ViewCustom",
+    );
+    expect(
+      screen.getByRole("button", { name: "Sorted by Number, ascending" }),
+    ).toBeDefined();
+
+    for (const strip of screen.getAllByTestId("query-strip")) {
+      expect(
+        within(strip).getAllByRole("button")[0]?.querySelector("svg"),
+      ).toBeNull();
+    }
+  });
+
   it("nests headings and numbers as rows of the one table", async () => {
     serveNumbersApi();
     renderPage({ ...NESTED, selecting: { fields: [], tags: [] } });
@@ -245,13 +302,13 @@ describe(NumbersPage, () => {
     expect(screen.getAllByRole("table")).toHaveLength(1);
     expect(rowTexts()).toStrictEqual([
       "Number",
-      "▸ even 5",
-      "▾ odd 4",
-      "▾ large 5",
+      "even 5",
+      "odd 4",
+      "large 5",
       "2",
       "3",
       "4",
-      "▸ small 4",
+      "small 4",
     ]);
 
     const odd = await findHeading("odd");
@@ -343,10 +400,10 @@ describe(NumbersPage, () => {
     await press("large");
     const pager = await screen.findByRole("group", { name: "large pager" });
     const cards = screen.getAllByTestId("heading-item");
-    const odd = cards.find((card) => card.textContent.startsWith("▾ odd"));
+    const odd = cards.find((card) => card.textContent.startsWith("odd"));
 
     expect(screen.queryByRole("table")).toBeNull();
-    expect(odd?.textContent).toContain("▾ large");
+    expect(odd?.textContent).toContain("large");
     expect(odd?.contains(pager)).toBe(true);
     expect(screen.queryByRole("group", { name: "odd pager" })).toBeNull();
   });

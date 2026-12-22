@@ -32,6 +32,7 @@ export function useResults(
   const shown = {
     ...value,
     selecting: value.selecting ?? defaults.selecting,
+    sorting: value.sorting ?? defaults.sorting,
   };
   // The query apart from its page: what a total is of.
   const { pagination: _pagination, ...counting } = toApiQuery(shown, []);
@@ -64,8 +65,7 @@ export function useResults(
 
   // 🎁 Result
   return {
-    defaultSelecting: defaults.selecting,
-    depth: defaults.depth,
+    defaults,
     handleTotal,
     results,
     shown,

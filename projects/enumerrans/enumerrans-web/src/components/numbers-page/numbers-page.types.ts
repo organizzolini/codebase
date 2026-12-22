@@ -32,6 +32,8 @@ export interface NumbersCatalogView extends QueryCatalogOption {
   grouping: readonly string[];
   /** What the view selects, when it selects anything of its own. */
   selecting?: null | QueryState["selecting"];
+  /** The view's own sort, when it has one. */
+  sorting?: QueryState["sorting"];
 }
 
 /** What a query takes from the catalog when it names nothing. */
@@ -40,6 +42,8 @@ export interface QueryDefaults {
   depth: number;
   /** What is selected when the reader chooses nothing. */
   selecting: NonNullable<QueryState["selecting"]>;
+  /** The view's own sort, if any. */
+  sorting?: QueryState["sorting"];
 }
 
 /** One read of the API, and its answer once settled. */

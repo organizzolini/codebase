@@ -69,7 +69,9 @@ shows it.
 
 The sort menu offers the catalog's fields, and two sorts that are not fields: `count`,
 which orders headings, and `value`, which orders numbers. Numbers are ordered by one
-field or `value`, so picking another replaces it.
+field or `value`, so picking another replaces it. The menu names `value` "Number", and the
+strip shows it ascending, the API's own order, until another sort of the numbers replaces
+it. A view's own sort is shown too, and removing it is kept in the link as no levels.
 
 ## Routes
 
