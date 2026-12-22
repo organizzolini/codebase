@@ -231,29 +231,20 @@ export const orbByAspect: Record<keyof typeof aspectSymbols, number> = {
 };
 
 /**
- * The 1,063 unordered pairs that aspect: physical with physical (406),
- * luminaries and planets with each active point (600), and minor planets
- * with the core lunar points (57).
+ * Each body's tracked partners, for a constant-time pair lookup. The 1,063
+ * unordered pairs: physical with physical (406), luminaries and planets with
+ * each active point (600), and minor planets with the core lunar points (57).
  */
-export const TRACKED_ASPECT_PAIRS: readonly (readonly [Body, Body])[] =
-  aspectBodies.flatMap((body1, index) =>
-    aspectBodies
-      .slice(index + 1)
-      .filter((body2) => isTrackedTier(body1, body2))
-      .map((body2): readonly [Body, Body] => [body1, body2]),
-  );
-
-/** Each body's tracked partners, for a constant-time pair lookup. */
 export const TRACKED_PARTNERS_BY_BODY: ReadonlyMap<
   Body,
   ReadonlySet<Body>
-> = TRACKED_ASPECT_PAIRS.reduce(
-  (partners, [body1, body2]) => {
-    partners.get(body1)?.add(body2);
-    partners.get(body2)?.add(body1);
-    return partners;
-  },
-  new Map<Body, Set<Body>>(
-    aspectBodies.map((body): [Body, Set<Body>] => [body, new Set()]),
-  ),
+> = new Map(
+  aspectBodies.map((body): [Body, ReadonlySet<Body>] => [
+    body,
+    new Set(
+      aspectBodies.filter(
+        (other) => other !== body && isTrackedTier(body, other),
+      ),
+    ),
+  ]),
 );

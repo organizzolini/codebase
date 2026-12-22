@@ -5,6 +5,8 @@ import { typedObjectKeys } from "../../../ephemeris/modules/ephemeris-constants/
 import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
 
 import {
+  ASTEROID_SUBGROUP_BY_ASTEROID,
+  ASTEROID_SUBGROUPS,
   POINT_SUBGROUP_BY_POINT,
   POINT_SUBGROUPS,
 } from "./tag-dimensions.constants";
@@ -19,6 +21,14 @@ const SYNODIC_STAGES: readonly string[] = [
   "Opposition",
   "Closing",
 ];
+
+/** Every minor planet's name and subgroup, in rank order. */
+const ASTEROIDS = typedObjectKeys(ASTEROID_SUBGROUP_BY_ASTEROID).map(
+  (asteroid) => ({
+    name: bodyDisplayName(asteroid),
+    subgroup: ASTEROID_SUBGROUP_BY_ASTEROID[asteroid],
+  }),
+);
 
 /** Every point's name and subgroup, in rank order. */
 const POINTS = typedObjectKeys(POINT_SUBGROUP_BY_POINT).map((point) => ({
@@ -79,49 +89,17 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
   ],
   Body: ["Luminary", "Planet", "Asteroid", "Point"],
   "Body / Asteroid": [
-    "Main Belt",
-    "Centaur",
-    "Trans-Neptunian",
-    "Ceres",
-    "Pallas",
-    "Juno",
-    "Vesta",
-    "Chiron",
-    "Astraea",
-    "Hebe",
-    "Hygiea",
-    "Pholus",
-    "Nessus",
-    "Typhon",
-    "Ixion",
-    "Quaoar",
-    "Sedna",
-    "Orcus",
-    "Haumea",
-    "Eris",
-    "Makemake",
-    "Gonggong",
+    ...ASTEROID_SUBGROUPS,
+    ...ASTEROIDS.map(({ name }) => name),
   ],
-  "Body / Asteroid / Centaur": ["Chiron", "Pholus", "Nessus", "Typhon"],
-  "Body / Asteroid / Main Belt": [
-    "Ceres",
-    "Pallas",
-    "Juno",
-    "Vesta",
-    "Astraea",
-    "Hebe",
-    "Hygiea",
-  ],
-  "Body / Asteroid / Trans-Neptunian": [
-    "Ixion",
-    "Quaoar",
-    "Sedna",
-    "Orcus",
-    "Haumea",
-    "Eris",
-    "Makemake",
-    "Gonggong",
-  ],
+  ...Object.fromEntries(
+    ASTEROID_SUBGROUPS.map((subgroup): [string, readonly string[]] => [
+      `Body / Asteroid / ${subgroup}`,
+      ASTEROIDS.filter((asteroid) => asteroid.subgroup === subgroup).map(
+        ({ name }) => name,
+      ),
+    ]),
+  ),
   "Body / Luminary": ["Sun", "Moon"],
   // A planet has one rank, whichever parent lists it, so each list holds the planets in their order: they come first, then the groups.
   "Body / Planet": [

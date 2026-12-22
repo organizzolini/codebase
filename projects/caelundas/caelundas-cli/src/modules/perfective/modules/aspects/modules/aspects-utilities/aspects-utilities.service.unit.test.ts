@@ -4,7 +4,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import { majorAspects, TRACKED_ASPECT_PAIRS } from "../../aspects.constants";
+import {
+  majorAspects,
+  TRACKED_PARTNERS_BY_BODY,
+} from "../../aspects.constants";
 
 import { AspectsUtilitiesService } from "./aspects-utilities.service";
 
@@ -324,17 +327,23 @@ describe(AspectsUtilitiesService, () => {
   });
 
   describe("tracked aspect pairs", () => {
+    /** Each pair once in each order, as the partner lookup holds it. */
+    const orderedPairs = [...TRACKED_PARTNERS_BY_BODY].flatMap(
+      ([body1, partners]) =>
+        [...partners].map((body2): [Body, Body] => [body1, body2]),
+    );
+
     it("lists exactly 1,063 unique unordered pairs", () => {
       const keys = new Set(
-        TRACKED_ASPECT_PAIRS.map((pair) => pair.toSorted().join("|")),
+        orderedPairs.map((pair) => pair.toSorted().join("|")),
       );
 
-      expect(TRACKED_ASPECT_PAIRS).toHaveLength(1063);
+      expect(orderedPairs).toHaveLength(2 * 1063);
       expect(keys.size).toBe(1063);
     });
 
     it("is symmetric under swapping the bodies", () => {
-      for (const [body1, body2] of TRACKED_ASPECT_PAIRS) {
+      for (const [body1, body2] of orderedPairs) {
         expect(AspectsUtilitiesService.isTrackedAspectPair(body1, body2)).toBe(
           true,
         );

@@ -183,6 +183,13 @@ export const SYNODIC_STAGE_BY_PHASE: Readonly<Record<string, string>> = {
   "western elongation": "Elongation",
 };
 
+/** The subgroups of Body / Asteroid, in rank order. */
+export const ASTEROID_SUBGROUPS: readonly AsteroidSubgroup[] = [
+  "Main Belt",
+  "Centaur",
+  "Trans-Neptunian",
+];
+
 /** Where each minor planet sits beneath Body / Asteroid: its orbital group. */
 export const ASTEROID_SUBGROUP_BY_ASTEROID: Record<
   Exclude<Asteroid, "lilith">,

@@ -9,7 +9,7 @@ import { MathService } from "../../../../../ephemeris/modules/math/math.service"
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
 import {
   aspectBodies as majorAspectBodies,
-  TRACKED_ASPECT_PAIRS,
+  TRACKED_PARTNERS_BY_BODY,
 } from "../../aspects.constants";
 import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
 import { AspectEphemerisService } from "../aspects-utilities/modules/aspect-ephemeris/aspect-ephemeris.service";
@@ -493,7 +493,12 @@ describe(MajorAspectsService, () => {
         minute,
       });
 
-      expect(active).toHaveLength(TRACKED_ASPECT_PAIRS.length);
+      expect(active).toHaveLength(
+        [...TRACKED_PARTNERS_BY_BODY.values()].reduce(
+          (total, partners) => total + partners.size,
+          0,
+        ) / 2,
+      );
       expect(active).toContainEqual({
         aspect: "square",
         bodies: ["sun", "mercury"],
