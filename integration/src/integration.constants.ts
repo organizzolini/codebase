@@ -49,8 +49,6 @@ export const environmentSchema = z.object({
   GITHUB_REF: z.string().optional(),
   GITHUB_REPOSITORY: z.string().optional(),
   GITHUB_SERVER_URL: z.string().optional(),
-  /** The pull request head commit SHA checked by `verify-codeql`. */
-  HEAD_SHA: z.string().optional(),
   INCLUDE_TEMPLATES: z.string().optional(),
   /**
    * The files to read this machine's id from, space separated, in priority
