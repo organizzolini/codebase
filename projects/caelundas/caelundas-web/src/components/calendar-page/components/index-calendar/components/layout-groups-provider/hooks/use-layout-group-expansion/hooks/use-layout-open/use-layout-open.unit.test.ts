@@ -45,9 +45,9 @@ describe(useLayoutOpen, () => {
     expect(result.current.state.expanded.size).toBe(0);
   });
 
-  it("reads a group open on a day only for a layout that draws days, and drops it there too once its level lacks it", () => {
+  it("reads a group open on a day only for a layout that draws a month, and drops it there too once its level lacks it", () => {
     const { result } = renderHook(() => ({
-      month: useLayoutOpen("day"),
+      month: useLayoutOpen("month"),
       table: useLayoutOpen(),
     }));
 

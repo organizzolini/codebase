@@ -1,19 +1,13 @@
-import {
-  readCalendarEvents,
-  toEventGroupingInput,
-} from "../../../../../calendar-frame/events-api.utilities";
+import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
 import { toCalendarEventsInput } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
-import { getMonthGrid } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { DERIVED_FIELD_IDS } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import type {
   CalendarEventRecord,
   EventFilterGroupInput,
   EventFilterRuleInput,
-  EventGroupLevelInput,
   EventsReadQuery,
 } from "../../../../../calendar-frame/events-api.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🌎 Public Functions
 
@@ -79,28 +73,6 @@ export function toSpanningFilter(
           spanning,
         ],
       };
-}
-
-/**
- * The query of the events through a whole week of the anchor's month, which its bars draw.
- */
-export function toSpanningQuery(
-  options: Readonly<{
-    anchor: Date;
-    days: readonly [string, string];
-    filter: EventFilterGroupInput | null | undefined;
-    grouping: readonly EventGroupLevelInput[];
-    sort: null | QuerySortLevel[] | undefined;
-  }>,
-): EventsReadQuery {
-  const { anchor, days, filter, grouping, sort } = options;
-
-  return {
-    days,
-    filter: toSpanningFilter(filter, getMonthGrid(anchor).weeks),
-    grouping: toEventGroupingInput(grouping),
-    sort,
-  };
 }
 
 // 🔏 Private Functions

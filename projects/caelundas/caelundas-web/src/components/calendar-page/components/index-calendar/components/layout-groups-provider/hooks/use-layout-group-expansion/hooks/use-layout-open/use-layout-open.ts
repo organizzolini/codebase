@@ -17,7 +17,9 @@ import type { UseLayoutOpenResult } from "./use-layout-open.types";
 /**
  * A layout's open groups, shared or its own, those to read (a drawn kind of place's too), and what drops ids no level holds.
  */
-export function useLayoutOpen(drawn?: "all-day" | "day"): UseLayoutOpenResult {
+export function useLayoutOpen(
+  drawn?: "all-day" | "month",
+): UseLayoutOpenResult {
   // 🪝 Hooks
   const { reduceLayoutGroups } = useLayoutGroupsState();
   const shared = use(LayoutGroupsContext);

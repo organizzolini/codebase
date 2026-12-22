@@ -231,8 +231,20 @@ describe("open places", () => {
       "w2026-12-13/0:Libra",
     ]);
 
-    it("reads once a group open on several days", () => {
-      expect([...listReadGroups(open, "day")]).toStrictEqual(["/0:Leo", ARIES]);
+    it("reads once a group open on several days, and those open in a week's or the month's bar", () => {
+      expect([...listReadGroups(open, "month")]).toStrictEqual([
+        "/0:Leo",
+        ARIES,
+        "/0:Libra",
+      ]);
+    });
+
+    it("reads the loaded groups a whole bar opens, and never a column's or a block's", () => {
+      const placed = new Set([`a${DAY}${ARIES}`, "b1/*", "m2026-12-01/*"]);
+
+      expect([...listReadGroups(placed, "month", [SATURN])]).toStrictEqual([
+        SATURN,
+      ]);
     });
 
     it("reads only what is open everywhere when no place draws read groups", () => {

@@ -17,9 +17,22 @@ import type { DayOpener } from "./components/time-label/time-label.types";
 // 🏷️ Types
 
 /**
- * The events the bars draw out of each group, by its id.
+ * What a month or week bar's groups are drawn with.
  */
-export type BandedGroups = ReadonlyMap<string, readonly CalendarEventRecord[]>;
+export interface BandGroupsView extends Pick<
+  DayGroupsView,
+  "colorOf" | "colors" | "expanded" | "failed" | "spans" | "timeZone"
+> {
+  kind: "month" | "week";
+  /**
+   * A span whose events another bar draws: a week's with its month.
+   */
+  leftOut?: EventSpanInput | undefined;
+  /**
+   * The month or week, whose events through all of it the bar draws.
+   */
+  span: EventSpanInput;
+}
 
 /**
  * The groups the cells draw, and what opens them in each place.
@@ -106,10 +119,6 @@ export interface CalendarLayoutProperties {
    * Opens the view below a day: the month's day opens its week, the week's its day.
    */
   onOpenDay?: DayOpener | undefined;
-  /**
-   * Whole-week events the grouped month's bars draw.
-   */
-  spanning: readonly CalendarEventRecord[];
   timeZone: string;
   /**
    * The groups the load read for the grouped month, week or day; none before it lands.
@@ -122,17 +131,21 @@ export interface CalendarLayoutProperties {
  */
 export interface DayGroupsView extends Pick<
   CalendarGroupsValue,
-  "colorOf" | "expanded" | "failed"
+  "colorOf" | "expanded" | "failed" | "spans"
 > {
-  /**
-   * The events a week or month band draws, by group, which the day's groups leave out.
-   */
-  banded: BandedGroups;
   /**
    * The groups' colors by tag id; none when colors are off.
    */
   colors: ReadonlyMap<string, string> | undefined;
+  /**
+   * The month, whose events through all of it its bar draws.
+   */
+  month: EventSpanInput;
   timeZone: string;
+  /**
+   * The day's week, whose events through all of it its bar draws.
+   */
+  week: EventSpanInput;
 }
 
 /**

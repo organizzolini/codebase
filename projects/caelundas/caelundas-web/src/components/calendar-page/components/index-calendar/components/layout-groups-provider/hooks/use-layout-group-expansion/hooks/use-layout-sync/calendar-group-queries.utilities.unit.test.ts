@@ -37,6 +37,20 @@ const TABLE_OPTIONS: ToTableQueryOptions = {
   shown: [GROUP_COLUMN, ...BASE_COLUMNS.slice(0, 1)],
 };
 
+// The month, its weeks, and the weeks and days that reach into April together with the month.
+const MARCH_SPANS = [
+  { first: "2026-03-01", last: "2026-03-31" },
+  { first: "2026-03-01", last: "2026-03-07" },
+  { first: "2026-03-08", last: "2026-03-14" },
+  { first: "2026-03-15", last: "2026-03-21" },
+  { first: "2026-03-22", last: "2026-03-28" },
+  { first: "2026-03-29", last: "2026-04-04" },
+  { first: "2026-03-01", last: "2026-04-04" },
+  { first: "2026-03-01", last: "2026-04-01" },
+  { first: "2026-03-01", last: "2026-04-02" },
+  { first: "2026-03-01", last: "2026-04-03" },
+];
+
 describe("calendar group queries utilities", () => {
   describe(toCalendarInputQuery, () => {
     it("asks for the whole query, grouped by the month's grouping", () => {
@@ -48,7 +62,7 @@ describe("calendar group queries utilities", () => {
         }),
       ).toStrictEqual({
         days: ["2026-02-21", "2026-04-15"],
-        extras: { days: true },
+        extras: { days: true, spans: MARCH_SPANS },
         filter: null,
         grouping: toEventGroupingInput(GROUPING),
         page: 1,
@@ -114,7 +128,9 @@ describe("calendar group queries utilities", () => {
         layout: "month",
       });
 
-      expect(query.extras).toStrictEqual({ days: true });
+      expect(query.extras).toStrictEqual({ days: true, spans: MARCH_SPANS });
+      // Its open groups read the events of the days, which its cells list.
+      expect(query.leaf).toBeUndefined();
       expect(query.select).toBeUndefined();
       expect(query.pageSize).toBe(500);
     });

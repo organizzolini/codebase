@@ -27,7 +27,6 @@ describe(LayoutCalendarFrame, () => {
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
         opening={OPENING}
-        spanning={[]}
         timeZone="UTC"
         tree={null}
       />,
@@ -52,7 +51,6 @@ describe(LayoutCalendarFrame, () => {
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
         opening={OPENING}
-        spanning={[]}
         timeZone="UTC"
         tree={null}
       />,

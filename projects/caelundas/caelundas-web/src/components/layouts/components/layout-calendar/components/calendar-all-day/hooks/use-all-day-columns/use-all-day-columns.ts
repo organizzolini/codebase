@@ -37,8 +37,12 @@ export function useAllDayColumns(
     for (const day of days) {
       const formatted = formatCalendarDate(day, timeZone);
       const before = addCalendarDays(formatted, -1);
-      // The groups read may count another week's days, until this week's land.
-      const spanIndex = spans?.findIndex(({ first }) => first === before) ?? -1;
+      const after = addCalendarDays(formatted, 1);
+      // The groups read may count another week's days, or a month's spans, until this week's land.
+      const spanIndex =
+        spans?.findIndex(
+          ({ first, last }) => first === before && last === after,
+        ) ?? -1;
       const isRead = groups !== null && spanIndex !== -1;
 
       built.push({

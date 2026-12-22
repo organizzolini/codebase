@@ -17,7 +17,7 @@ const READ = {
   start: new Date("2026-03-01T00:00:00.000Z"),
 };
 const GROUPING = [{ field: "tag:*" }];
-const CONTEXT = { anchor: ANCHOR, grouping: GROUPING, visible: READ };
+const CONTEXT = { grouping: GROUPING, visible: READ };
 
 describe("calendar reads", () => {
   describe(resolveQueries, () => {
@@ -378,15 +378,15 @@ describe("calendar reads", () => {
       { facets: [], read: READ },
     ).selected;
 
-    it.each(["table", "timeline", "charts", "totals"] as const)(
-      "reads no events for a grouped or metric %s",
+    it.each(["table", "month", "timeline", "charts", "totals"] as const)(
+      "reads no events for a grouped month, table, timeline or metric layout like %s",
       async (layout) => {
         const api = serveCalendarApi();
         const search: CalendarSearch = { layout };
 
         await expect(
           readEvents(search, SELECTED, CONTEXT),
-        ).resolves.toStrictEqual({ events: [], page: null, spanning: [] });
+        ).resolves.toStrictEqual({ events: [], page: null });
         expect(api.requests.calendarEvents).toHaveLength(0);
       },
     );

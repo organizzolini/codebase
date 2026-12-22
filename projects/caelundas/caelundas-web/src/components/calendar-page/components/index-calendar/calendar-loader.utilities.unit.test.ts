@@ -55,7 +55,8 @@ const WEEK_LONG_EVENTS: FixtureEvent[] = createBusyEvents(
   "2026-03-01T12:00:00.000Z",
   1100,
 ).map((event) => ({ ...event, end: "2026-03-30T12:00:00.000Z" }));
-const MARCH_MONTH = { layout: "month", "layout.date": "2026-03-15" } as const;
+// A week reads its events flat, beside its groups.
+const MARCH_WEEK = { layout: "week", "layout.date": "2026-03-15" } as const;
 
 /**
  * Returns every `calendarEvents` call from `api.requests.calendarEvents` other
@@ -318,21 +319,23 @@ describe(loadCalendar, () => {
       },
     );
 
-    it("reads no events of its own for a month that is grouped, only the bars' events, sorted as the link sorts, as its groups are read one level at a time by the month", async () => {
+    it("reads no events for a month that is grouped, only its groups, sorted as the link sorts, with its days' and spans' counts", async () => {
       const api = serveCalendarApi({});
       const data = await loadCalendar({ ...SORTED, layout: "month" });
-      const flatCalls = api.requests.calendarEvents.filter(
-        isCalendarEventsEventPageCall,
-      );
 
-      expect(flatCalls).toHaveLength(1);
-      expect(flatCalls[0]?.sorting).toStrictEqual(LEVELS);
+      expect(
+        api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
+      ).toHaveLength(0);
+      expect(
+        api.requests.calendarEvents.find(isCalendarEventsGroupCall)?.sorting,
+      ).toStrictEqual(LEVELS);
       expect(data.events).toStrictEqual([]);
       expect(data.emptiness).toBeNull();
-      expect(data.groups?.query.extras).toStrictEqual({ days: true });
+      expect(data.groups?.query.extras).toMatchObject({ days: true });
+      expect(data.groups?.query.extras?.spans).not.toHaveLength(0);
     });
 
-    it("reads no events of its own when the link names no layout, which opens on the grouped month, only the bars' events", async () => {
+    it("reads no events when the link names no layout, which opens on the grouped month", async () => {
       const api = serveCalendarApi({});
       const data = await loadCalendar({
         ...SORTED,
@@ -341,9 +344,9 @@ describe(loadCalendar, () => {
 
       expect(
         api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
-      ).toHaveLength(1);
+      ).toHaveLength(0);
       expect(data.events).toStrictEqual([]);
-      expect(data.groups?.query.extras).toStrictEqual({ days: true });
+      expect(data.groups?.query.extras).toMatchObject({ days: true });
     });
 
     it.each(["charts", "totals"] as const)(
@@ -455,69 +458,47 @@ describe(loadCalendar, () => {
       name: "Whole Week",
       note: "Runs through every day of a week",
       start: "2026-03-07T16:00:00.000Z",
-      tagIds: [],
+      tagIds: ["body_planet_mars"],
       timezone: "America/New_York",
     };
-    // Starts on the 9th and ends on the 11th, so it misses the week's first and last days.
-    const THREE_DAYS: FixtureEvent = {
+    // Through March from outside it on both sides.
+    const ACROSS: FixtureEvent = {
       ...WHOLE_WEEK,
-      end: "2026-03-11T16:00:00.000Z",
-      id: "event-three-days",
-      name: "Three Days",
-      start: "2026-03-09T16:00:00.000Z",
+      end: "2026-04-10T16:00:00.000Z",
+      id: "event-across",
+      name: "Across",
+      start: "2026-02-10T16:00:00.000Z",
     };
 
-    it("resolves a grouped month's bars with the events through a whole week, and not those through three days", async () => {
-      const api = serveCalendarApi({ events: [WHOLE_WEEK, THREE_DAYS] });
+    it("counts the events through the month, its weeks and the days outside it, and reads none", async () => {
+      const api = serveCalendarApi({ events: [WHOLE_WEEK, ACROSS] });
       const data = await loadCalendar(GROUPED_MONTH);
 
-      expect(data.spanning.map((event) => event.id)).toStrictEqual([
-        "event-whole-week",
-      ]);
+      // The month, its five weeks, then what reaches into April with the month.
+      expect(
+        data.groups?.store.levels.get("")?.nodes.map((node) => node.spanCounts),
+      ).toStrictEqual([[1, 1, 2, 1, 1, 1, 1, 1, 1, 1]]);
+      expect(data.events).toStrictEqual([]);
+      expect(
+        api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
+      ).toHaveLength(0);
+    });
+
+    it("reads the events of a group open only in a week's bar", async () => {
+      const api = serveCalendarApi({ events: [WHOLE_WEEK, ACROSS] });
+      const data = await loadCalendar({
+        ...GROUPED_MONTH,
+        open: ["w2026-03-08/0:body_planet_mars"],
+      });
+
+      expect(
+        data.groups?.store.events
+          .get("/0:body_planet_mars")
+          ?.events.map((event) => event.id),
+      ).toStrictEqual(["event-across", "event-whole-week"]);
       expect(
         api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
       ).toHaveLength(1);
-    });
-
-    it.each([
-      ["a grouped week", { layout: "week" }],
-      ["a grouped table", { layout: "table" }],
-    ] as const)(
-      "resolves no bars for %s, and sends no read with the week's span",
-      async (_, options) => {
-        const api = serveCalendarApi({ events: [WHOLE_WEEK, THREE_DAYS] });
-        const data = await loadCalendar({ ...GROUPED_MONTH, ...options });
-
-        expect(data.spanning).toStrictEqual([]);
-        expect(
-          api.requests.calendarEvents
-            .filter(isCalendarEventsEventPageCall)
-            .filter(
-              (request) =>
-                Array.isArray(request.filtering) &&
-                request.filtering.some((item) => item.combinator === "OR"),
-            ),
-        ).toHaveLength(0);
-      },
-    );
-
-    it("resolves no bars for an ungrouped month, and sends no read with the week's span", async () => {
-      const api = serveCalendarApi({
-        events: [WHOLE_WEEK, THREE_DAYS],
-        tags: [],
-      });
-      const data = await loadCalendar({ ...GROUPED_MONTH, layout: "month" });
-
-      expect(data.spanning).toStrictEqual([]);
-      expect(
-        api.requests.calendarEvents
-          .filter(isCalendarEventsEventPageCall)
-          .filter(
-            (request) =>
-              Array.isArray(request.filtering) &&
-              request.filtering.some((item) => item.combinator === "OR"),
-          ),
-      ).toHaveLength(0);
     });
   });
 
@@ -1105,10 +1086,9 @@ describe(loadCalendar, () => {
 
       expect(plain.grouping).toStrictEqual(month.grouping);
       expect(plain.groups?.query).toStrictEqual(month.groups?.query);
-      expect(plain.spanning).toStrictEqual(month.spanning);
       expect(
         api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
-      ).toHaveLength(1);
+      ).toHaveLength(0);
     });
 
     it("loads a link with no layout as the table a phone opens on, which groups by it", async () => {
@@ -1592,10 +1572,10 @@ describe(loadCalendar, () => {
       ).toStrictEqual({ events: [], parents: [] });
     });
 
-    it("sends the bars' events while the tree is still being read, not after it", async () => {
+    it("sends the week's events while the tree is still being read, not after it", async () => {
       const api = serveCalendarApi({ groupPagesDelay: 50 });
 
-      await loadCalendar({ ...GROUPED, layout: "month" });
+      await loadCalendar({ ...GROUPED, layout: "week" });
 
       expect(api.pending.groupPagesAtEventPage[0]).toBeGreaterThan(0);
     });
@@ -1693,7 +1673,7 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi({ events: WEEK_LONG_EVENTS });
       const firstPage = api.hold("eventPages");
       const controller = new AbortController();
-      const loading = loadCalendar(MARCH_MONTH, controller.signal);
+      const loading = loadCalendar(MARCH_WEEK, controller.signal);
 
       await firstPage.requested;
       controller.abort();
@@ -1715,7 +1695,7 @@ describe(loadCalendar, () => {
       });
       const firstEventPage = api.hold("eventPages");
       const firstGroupPage = api.hold("groupPages");
-      const loading = loadCalendar(MARCH_MONTH);
+      const loading = loadCalendar(MARCH_WEEK);
 
       await Promise.all([firstEventPage.requested, firstGroupPage.requested]);
       firstGroupPage.release();

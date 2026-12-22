@@ -1,10 +1,12 @@
 import { toEventSelectInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
+import { toMonthSpans } from "../../../../../../../../../layouts/components/layout-calendar/components/calendar-month-grid/calendar-month-grid.utilities";
 import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 import { CALENDAR_PAGE_SIZE } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { DEFAULT_PAGE_SIZE } from "../../../../../../../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
 import {
   addCalendarDays,
   getLayoutDays,
+  getMonthGrid,
   toDays,
   toRangeDates,
 } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
@@ -58,8 +60,10 @@ export function toCalendarInputQuery(
 
   const query = toGroupLevelsQuery({
     days,
-    // The month counts each group's events on every day, which draws its pill in each cell; the week and day, those running through each day.
-    extras: isMonth ? { days: true } : { spans },
+    // The month counts each group's events per day, for its cells, and per span, for its bars; the week and day, per day's span.
+    extras: isMonth
+      ? { days: true, spans: toMonthSpans(getMonthGrid(anchor)) }
+      : { spans },
     filter,
     groupableParents,
     grouping,

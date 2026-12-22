@@ -34,7 +34,6 @@ function Harness(): ReactNode {
       groupColors={undefined}
       onDateChange={vi.fn<(date: Date) => void>()}
       onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
-      spanning={[]}
       timeZone="UTC"
     />
   );
@@ -50,7 +49,6 @@ describe(LayoutCalendarMonth, () => {
         groupColors={undefined}
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
-        spanning={[]}
         timeZone="UTC"
       />,
     );

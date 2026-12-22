@@ -10,8 +10,8 @@ import type { LayoutName } from "../../../query-bar/components/layout-strips/com
 export const CALENDAR_PAGE_SIZE = 500;
 
 // Which kind of place draws a layout's read groups: a month's days, a week's or day's all-day columns.
-export const DRAWN_PLACES: Partial<Record<LayoutName, "all-day" | "day">> = {
+export const DRAWN_PLACES: Partial<Record<LayoutName, "all-day" | "month">> = {
   day: "all-day",
-  month: "day",
+  month: "month",
   week: "all-day",
 };

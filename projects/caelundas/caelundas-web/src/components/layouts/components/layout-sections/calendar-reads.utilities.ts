@@ -25,10 +25,7 @@ import {
 import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
-import {
-  readEveryEvent,
-  toSpanningQuery,
-} from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
+import { readEveryEvent } from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 
 import { CALENDAR_PAGE_SIZE, DRAWN_PLACES } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
@@ -60,22 +57,17 @@ import type {
 // 🌎 Public Functions
 
 /**
- * Reads the period's events: the table's page, or every page of a flat layout; a month's bars too.
+ * Reads the period's events: the table's page, or every page of a flat layout; none for a grouped or metric one.
  */
 export async function readEvents(
   search: CalendarSearch,
   selected: EventsReadQuery,
   context: Readonly<{
-    anchor: Date;
     grouping: readonly EventGroupLevelInput[];
     signal?: AbortSignal | undefined;
     visible: DateSpan;
   }>,
-): Promise<{
-  events: CalendarEventRecord[];
-  page: null | PageData;
-  spanning: CalendarEventRecord[];
-}> {
+): Promise<{ events: CalendarEventRecord[]; page: null | PageData }> {
   if (search.layout === "skyfield") {
     return {
       events: await readEveryEvent(
@@ -84,49 +76,28 @@ export async function readEvents(
         context.signal,
       ),
       page: null,
-      spanning: [],
     };
   }
-
-  // An ungrouped month has no groups to draw bars for, so it reads none.
-  const spanning =
-    search.layout === "month" && context.grouping.length > 0
-      ? await readEveryEvent(
-          toSpanningQuery({
-            anchor: context.anchor,
-            days: selected.days,
-            filter: selected.filter,
-            grouping: context.grouping,
-            sort: selected.sort,
-          }),
-          CALENDAR_PAGE_SIZE,
-          context.signal,
-        )
-      : [];
 
   // A layout that reads groups, and the metric layouts, load no events: their groups, or their numbers, are what they draw.
   if (
     isGroupedLayout(search, context.grouping) ||
     isMetricLayout(search.layout)
   ) {
-    return { events: [], page: null, spanning };
+    return { events: [], page: null };
   }
 
   if (search.layout === "table") {
-    return {
-      ...(await findEventPage({
-        ...selected,
-        days: toDays(context.visible),
-        page: toPageQuery(search),
-      })),
-      spanning,
-    };
+    return findEventPage({
+      ...selected,
+      days: toDays(context.visible),
+      page: toPageQuery(search),
+    });
   }
 
   return {
     events: await readEveryEvent(selected, CALENDAR_PAGE_SIZE, context.signal),
     page: null,
-    spanning,
   };
 }
 

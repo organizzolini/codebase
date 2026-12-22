@@ -105,7 +105,7 @@ export function isOpenAt(
  */
 export function listReadGroups(
   open: ReadonlySet<string>,
-  drawn?: "all-day" | "day",
+  drawn?: "all-day" | "month",
   loaded: readonly string[] = [],
 ): Set<string> {
   const read = new Set<string>();
@@ -207,15 +207,15 @@ export function toPlace(kind: PlaceKind, name: string): string {
  */
 function isReadPlace(
   place: string,
-  drawn: "all-day" | "day" | undefined,
+  drawn: "all-day" | "month" | undefined,
 ): boolean {
   if (place === "") {
     return true;
   }
 
-  // A month's day has no prefix, unlike every other place.
-  return drawn === "day"
-    ? /^\d/u.test(place)
+  // The month draws its days, which have no prefix, and its own and its weeks' bars.
+  return drawn === "month"
+    ? /^[\dmw]/u.test(place)
     : drawn === "all-day" && place.startsWith(PLACE_PREFIXES[drawn]);
 }
 

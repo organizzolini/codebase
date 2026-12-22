@@ -48,7 +48,7 @@ export function LayoutCalendar(
   // 🪝 Hooks
   // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the calendar.
   // A month's cells open groups on its days, and a week's or day's all-day row in its columns.
-  const open = useLayoutOpen(layout === "month" ? "day" : "all-day");
+  const open = useLayoutOpen(layout === "month" ? "month" : "all-day");
   const levels = useGroupLevels(tree, open.read, open.prune);
   useLayoutPaging({ ...levels, open: open.read });
   const { value: shared } = useLayoutCalendarGroups({

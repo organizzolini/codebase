@@ -52,10 +52,6 @@ export interface CalendarData {
    * The ungrouped table's page place; null on other layouts and grouped tables.
    */
   page: null | PageData;
-  /**
-   * Whole-week events the grouped month's bars draw; none elsewhere.
-   */
-  spanning: CalendarEventRecord[];
 }
 
 /**

@@ -76,7 +76,7 @@ function readPills(cell: HTMLElement): (null | string)[] {
 vi.setConfig({ testTimeout: 30_000 });
 
 describe("calendar layouts read their groups one level at a time", () => {
-  it("draws a month's day as pills with that day's counts and no events, reading flat only what fills a week and no whole tree", async () => {
+  it("draws a month's day as pills with that day's counts and no events, reading no flat page and no whole tree", async () => {
     await renderCalendarRoute(
       `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
@@ -98,7 +98,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     expect(
       calendarEvents.filter((call) => isCalendarEventsEventPageCall(call)),
-    ).toHaveLength(1);
+    ).toHaveLength(0);
     expect(
       calendarEvents.find((call) => !isCalendarEventsDatasetCall(call)),
     ).toMatchObject({ grouping: [["body"]] });

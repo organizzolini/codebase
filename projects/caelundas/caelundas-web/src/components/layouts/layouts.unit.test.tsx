@@ -22,7 +22,6 @@ describe(Layouts, () => {
         grouping={[]}
         loadedMetrics={null}
         onDateChange={() => {}}
-        spanning={[]}
         timeZone="America/New_York"
         tree={null}
       />,
@@ -40,7 +39,6 @@ describe(Layouts, () => {
       grouping: [],
       loadedMetrics: null,
       onDateChange: () => {},
-      spanning: [],
       timeZone: "America/New_York",
       tree: null,
     };
@@ -100,7 +98,6 @@ describe(Layouts, () => {
           layout={layout}
           loadedMetrics={loadedMetrics}
           onDateChange={() => {}}
-          spanning={[]}
           timeZone="America/New_York"
           tree={tree}
           compare
@@ -159,7 +156,6 @@ describe(Layouts, () => {
           layout={layout}
           loadedMetrics={null}
           onDateChange={onDateChange}
-          spanning={[]}
           timeZone="America/New_York"
           tree={null}
         />,
@@ -206,7 +202,6 @@ describe(Layouts, () => {
           layout="week"
           loadedMetrics={null}
           onDateChange={() => {}}
-          spanning={[]}
           timeZone="America/New_York"
           tree={null}
         />,
