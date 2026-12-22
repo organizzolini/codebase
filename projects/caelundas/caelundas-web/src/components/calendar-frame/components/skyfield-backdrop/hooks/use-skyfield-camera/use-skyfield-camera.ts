@@ -10,6 +10,7 @@ import { DEFAULT_CALENDAR_SYMBOLS } from "../../../../../calendar-page/component
 import { parseCalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.utilities";
 import { parseLayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { applySkyfieldAlmanacSvg } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-almanac-svg.utilities";
+import { positionBodyLabels } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-body-shapes.utilities";
 import { subscribeSkyfieldPlaybackFrame } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import { clampNumber } from "../use-skyfield-overrides/skyfield-geometry.utilities";
 import {
@@ -133,6 +134,7 @@ export function useSkyfieldCamera(
           motionReference.current,
         ),
       });
+      positionBodyLabels(groups.spinGroup);
     }
   }, [almanac, details.bodies, sky, symbols, target.active]);
 
