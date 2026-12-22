@@ -18,6 +18,11 @@ import type { Body } from "../../ephemeris.types";
 const WINDOW_STARTS = ["1810-03-01", "1990-03-01", "2395-03-01"] as const;
 const WINDOW_DAYS = 300;
 
+/** The bodies whose bound lets a search leap. */
+const LEAPING_BODIES = bodies.filter(
+  (body) => maximumSpeedByBody[body] < UNBOUNDED_SPEED_DEGREES_PER_DAY,
+);
+
 describe("maximumSpeedByBody against the real ephemeris", () => {
   let ephemerisService: EphemerisService;
 
@@ -44,36 +49,34 @@ describe("maximumSpeedByBody against the real ephemeris", () => {
       "longitude",
     );
 
-  it("bounds every body allowed to leap by the fastest daily longitude change it makes", () => {
-    const leapingBodies = bodies.filter(
-      (body) => maximumSpeedByBody[body] < UNBOUNDED_SPEED_DEGREES_PER_DAY,
-    );
-    const exceeded: string[] = [];
+  it("allows most bodies to leap", () => {
+    expect(LEAPING_BODIES.length).toBeGreaterThan(50);
+  });
 
-    for (const body of leapingBodies) {
+  // One test per body, so the time limit covers one body's search, not all of them.
+  it.each(LEAPING_BODIES)(
+    "bounds %s by the fastest daily longitude change it makes",
+    (body) => {
       let fastest = 0;
+
       for (const windowStart of WINDOW_STARTS) {
         let previous = longitudeAt(body, moment.utc(windowStart));
+
         for (let day = 1; day <= WINDOW_DAYS; day += 1) {
           const longitude = longitudeAt(
             body,
             moment.utc(windowStart).add(day, "days"),
           );
           const change = Math.abs(((longitude - previous + 540) % 360) - 180);
+
           fastest = Math.max(fastest, change);
           previous = longitude;
         }
       }
-      if (fastest > maximumSpeedByBody[body]) {
-        exceeded.push(
-          `${body}: ${fastest.toFixed(4)} > ${String(maximumSpeedByBody[body])}`,
-        );
-      }
-    }
 
-    expect(leapingBodies.length).toBeGreaterThan(50);
-    expect(exceeded).toStrictEqual([]);
-  });
+      expect(fastest).toBeLessThanOrEqual(maximumSpeedByBody[body]);
+    },
+  );
 
   it("lets the bodies past Neptune and the Earth's apsides leap far", () => {
     const transNeptunianBodies: Body[] = [
