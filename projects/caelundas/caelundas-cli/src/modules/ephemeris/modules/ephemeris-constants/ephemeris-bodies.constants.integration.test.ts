@@ -75,6 +75,26 @@ describe("maximumSpeedByBody against the real ephemeris", () => {
     expect(exceeded).toStrictEqual([]);
   });
 
+  it("lets the bodies past Neptune and the Earth's apsides leap far", () => {
+    const transNeptunianBodies: Body[] = [
+      "eris",
+      "gonggong",
+      "haumea",
+      "ixion",
+      "makemake",
+      "orcus",
+      "quaoar",
+      "sedna",
+      "typhon",
+    ];
+
+    expect(
+      transNeptunianBodies.filter((body) => maximumSpeedByBody[body] > 0.1),
+    ).toStrictEqual([]);
+    expect(maximumSpeedByBody["earth aphelion"]).toBeLessThanOrEqual(0.02);
+    expect(maximumSpeedByBody["earth perihelion"]).toBeLessThanOrEqual(0.02);
+  });
+
   it("bounds each inner planet's empty focus against the Sun by its fastest daily drift", () => {
     const exceeded: string[] = [];
 
@@ -105,9 +125,13 @@ describe("maximumSpeedByBody against the real ephemeris", () => {
     expect(exceeded).toStrictEqual([]);
   });
 
-  it("never lets a second focal point leap", () => {
-    for (const body of bodies.filter((name) => name.endsWith("empty focus"))) {
-      expect(maximumSpeedByBody[body]).toBe(UNBOUNDED_SPEED_DEGREES_PER_DAY);
-    }
+  it("lets only Pluto's empty focus leap, the one that keeps far from the Earth", () => {
+    const leaping = bodies.filter(
+      (name) =>
+        name.endsWith("empty focus") &&
+        maximumSpeedByBody[name] < UNBOUNDED_SPEED_DEGREES_PER_DAY,
+    );
+
+    expect(leaping).toStrictEqual(["pluto empty focus"]);
   });
 });

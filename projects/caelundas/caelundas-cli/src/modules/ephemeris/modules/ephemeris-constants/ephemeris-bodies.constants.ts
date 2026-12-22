@@ -16,8 +16,9 @@ const speedByNamedBody: Partial<Record<Body, number>> = {
   astraea: 2,
   ceres: 2,
   chiron: 0.5,
-  "earth aphelion": 0.1,
-  "earth perihelion": 0.1,
+  // At most 0.006° a day, sampled from 1800 to 2399.
+  "earth aphelion": 0.02,
+  "earth perihelion": 0.02,
   hebe: 2,
   hygiea: 2,
   juno: 2,
@@ -31,6 +32,8 @@ const speedByNamedBody: Partial<Record<Body, number>> = {
   "north lunar node": 1,
   pallas: 2,
   pluto: 0.06,
+  // 2ae from the Sun, some 20 AU: at most 0.056° a day from 1800 to 2399.
+  "pluto empty focus": 0.1,
   saturn: 0.2,
   "south lunar node": 1,
   sun: 1.1,
@@ -38,6 +41,23 @@ const speedByNamedBody: Partial<Record<Body, number>> = {
   venus: 1.5,
   vesta: 2,
 };
+
+/** Top speed of the minor planets beyond Neptune: at most 0.07° a day from 1800 to 2399. */
+const TRANS_NEPTUNIAN_SPEED_DEGREES_PER_DAY = 0.1;
+
+const speedByTransNeptunian: Partial<Record<Body, number>> = Object.fromEntries(
+  [
+    "eris",
+    "gonggong",
+    "haumea",
+    "ixion",
+    "makemake",
+    "orcus",
+    "quaoar",
+    "sedna",
+    "typhon",
+  ].map((body) => [body, TRANS_NEPTUNIAN_SPEED_DEGREES_PER_DAY]),
+);
 
 // 🔑 Public Constants
 
@@ -107,7 +127,7 @@ export const activePoints: readonly Body[] = bodies.filter(
  * An outer planet's nodes, perihelion and aphelion lie as far from the Earth as
  * the planet does, so they swing no faster than it: each takes its planet's top
  * speed. Its empty focus sits 2ae from the Sun, nearer the Earth, and swings
- * far faster, so it is left out and never leaps.
+ * far faster, so it is left out; only Pluto's keeps far and has its own.
  */
 const speedByOuterOrbitalPoint: ReadonlyMap<Body, number> = new Map(
   orbitalPoints.flatMap(({ kind, name, planet }): [Body, number][] => {
@@ -138,14 +158,15 @@ export const UNBOUNDED_SPEED_DEGREES_PER_DAY = 40;
 /**
  * A speed no body of this kind passes, in degrees a day: the named ones, the
  * deep-sky points that only precess, the outer orbital points and the other
- * minor planets are slow; every remaining point is given a bound it never nears.
+ * minor planets are slow, those past Neptune slowest; every remaining point is
+ * given a bound it never nears.
  */
 export const maximumSpeedByBody: Record<Body, number> = z
   .record(z.enum(bodies), z.number())
   .parse(
     Object.fromEntries(
       bodies.map((body): [Body, number] => {
-        const named = speedByNamedBody[body];
+        const named = speedByNamedBody[body] ?? speedByTransNeptunian[body];
         if (named !== undefined) return [body, named];
         if (body in symbolByDeepSkyPoint) return [body, 0.001];
         const outer = speedByOuterOrbitalPoint.get(body);
