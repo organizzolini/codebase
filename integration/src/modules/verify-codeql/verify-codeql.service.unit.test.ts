@@ -345,7 +345,7 @@ describe(VerifyCodeqlService, () => {
 
     expect(verdict).toStrictEqual({
       kind: "fail",
-      message: `No CodeQL check run found for commit ${HEAD_SHA}.`,
+      message: `No CodeQL check run found for commit ${HEAD_SHA}. GitHub started no scan, and re-running this job will not start one: check GitHub's status page, then push the next commit.`,
     });
     expect(sleep).toHaveBeenCalledTimes(2);
   });

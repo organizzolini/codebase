@@ -101,6 +101,21 @@ import {
   id = "7248243"
 }
 
+# The cluster's saved state listed its live node pool as one to remove. Forgetting that
+# record, without destroying the cluster, and importing the cluster again corrects it.
+removed {
+  from = module.linode.linode_lke_cluster.organizzolini
+
+  lifecycle {
+    destroy = false
+  }
+}
+
+import {
+  to = module.linode.linode_lke_cluster.main
+  id = "732540"
+}
+
 module "linode" {
   source = "./modules/linode"
 
