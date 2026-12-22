@@ -89,7 +89,7 @@
           "command": "docker buildx build --target local --load -t persistence-postgres:local --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
         },
         "ci-cache": {
-          "command": "docker buildx build --target local --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache --cache-to type=registry,ref=ghcr.io/organizzolini/persistence:buildcache,mode=max -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker buildx build --target extension -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
+          "command": "docker buildx build --target local --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache --cache-to type=registry,ref=ghcr.io/organizzolini/persistence:buildcache,mode=max -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker buildx build --target extension --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
         },
         "test": {
           "command": "{projectRoot}/infrastructure/docker/test-postgres-image.sh persistence-postgres:local"
