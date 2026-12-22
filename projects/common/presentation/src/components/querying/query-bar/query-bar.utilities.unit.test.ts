@@ -7,6 +7,7 @@ import {
   toFold,
   toGroupNodes,
   toListOptions,
+  toLoadStatus,
   toNodes,
   toPickFacets,
   toQueryInput,
@@ -379,6 +380,17 @@ describe("query-bar utilities", () => {
       menu.onValueChange(["count"]);
 
       expect(onReplace).toHaveBeenCalledExactlyOnceWith("count");
+    });
+  });
+
+  describe(toLoadStatus, () => {
+    it("says only an absent group of filters is loading or failed", () => {
+      const group = { name: "Primes", slug: "primes" };
+
+      expect(toLoadStatus(group, [])).toBe("Loading…");
+      expect(toLoadStatus(group, ["primes"])).toBe("Could not load");
+      expect(toLoadStatus({ ...group, filters: [] }, [])).toBeUndefined();
+      expect(toLoadStatus(undefined, [])).toBeUndefined();
     });
   });
 });

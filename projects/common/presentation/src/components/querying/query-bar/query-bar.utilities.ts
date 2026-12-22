@@ -52,6 +52,25 @@ export function nameOf(
   return slug;
 }
 
+/** A group newly failed may be asked again; one no longer listed has been. */
+export function noteFailures(
+  requested: Set<string>,
+  before: readonly string[],
+  after: readonly string[],
+): void {
+  for (const slug of after) {
+    if (!before.includes(slug)) {
+      requested.delete(slug);
+    }
+  }
+
+  for (const slug of before) {
+    if (!after.includes(slug)) {
+      requested.add(slug);
+    }
+  }
+}
+
 /**
  * The query with one slice set or removed, returning pages to the first and
  * closing headings the change redraws.
@@ -120,6 +139,7 @@ export function toFold(
 export function toGroupNodes(
   groups: readonly QueryCatalogGroup[],
   checkable: boolean,
+  failedGroups: readonly string[] = [],
 ): QueryMenuNode[] {
   const nodes: QueryMenuNode[] = [];
 
@@ -134,6 +154,7 @@ export function toGroupNodes(
       lazy: group.filters === undefined,
       links: group.links,
       note: group.note,
+      status: toLoadStatus(group, failedGroups),
       value: group.slug,
     });
   }
@@ -176,6 +197,18 @@ export function toListOptions<T>(
       onChange(items.filter((_item, other) => other !== index));
     },
   };
+}
+
+/** What a group's menu says while its filters are absent. */
+export function toLoadStatus(
+  group: QueryCatalogGroup | undefined,
+  failedGroups: readonly string[],
+): string | undefined {
+  if (group === undefined || group.filters !== undefined) {
+    return undefined;
+  }
+
+  return failedGroups.includes(group.slug) ? "Could not load" : "Loading…";
 }
 
 /** A menu's tree of the options, a leaf each, valued by `${prefix}${slug}`. */

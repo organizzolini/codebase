@@ -33,6 +33,10 @@ import type { ReactElement, ReactNode } from "react";
 /** The strip's properties, and what loads a group's filters. */
 export interface FilterStripProperties extends QueryBarStripProperties {
   /**
+   * Groups whose filters failed to load.
+   */
+  failedGroups?: readonly string[] | undefined;
+  /**
    * Called with a group's slug as a menu opens needing its filters.
    */
   onLoadFilters?: ((group: string) => void) | undefined;
@@ -46,7 +50,13 @@ export interface FilterStripProperties extends QueryBarStripProperties {
 export function FilterStrip(
   properties: Readonly<FilterStripProperties>,
 ): ReactNode {
-  const { catalog, onChange, onLoadFilters, value } = properties;
+  const {
+    catalog,
+    failedGroups = [],
+    onChange,
+    onLoadFilters,
+    value,
+  } = properties;
 
   // 🏗 Setup
   const rules = value.filtering?.rules ?? [];
@@ -89,6 +99,7 @@ export function FilterStrip(
   for (const [index, rule] of rules.entries()) {
     const context = {
       catalog,
+      failedGroups,
       index,
       onLoadFilters,
       onRules: handleRules,
@@ -121,7 +132,7 @@ export function FilterStrip(
         facets,
         icon: Filter,
         menu: {
-          items: [...toGroupNodes(catalog.groups, false), ranges],
+          items: [...toGroupNodes(catalog.groups, false, failedGroups), ranges],
           multiple: true,
           onExpand: onLoadFilters,
           onValueChange: handlePick,

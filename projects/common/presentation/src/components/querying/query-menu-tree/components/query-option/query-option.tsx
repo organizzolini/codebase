@@ -77,7 +77,7 @@ export function QueryOption(
       aria-labelledby={labelId}
       aria-level={row.depth + 1}
       aria-selected={row.isBranch || tree.multiple ? undefined : isPicked}
-      className="group/option outline-none"
+      className="[&:focus-visible>div:first-child]:ring-ring outline-none [&:focus-visible>div:first-child]:ring-2"
       data-testid="query-option"
       data-value={node.value}
       onClick={(event) => {
@@ -109,7 +109,7 @@ export function QueryOption(
       tabIndex={tree.active === node.value ? 0 : -1}
     >
       <div
-        className="hover:bg-accent group-focus-visible/option:ring-ring flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-sm select-none group-focus-visible/option:ring-2"
+        className="hover:bg-accent flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-sm select-none"
         style={{ paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` }}
       >
         {toMark(row, checked, tree.multiple)}
@@ -139,6 +139,14 @@ export function QueryOption(
           </span>
         )}
       </div>
+      {row.isExpanded && children.length === 0 && node.status !== undefined ? (
+        <p
+          className="text-muted-foreground py-1.5 pe-2 text-sm"
+          style={{ paddingInlineStart: `${(row.depth + 1) * 1.25 + 0.5}rem` }}
+        >
+          {node.status}
+        </p>
+      ) : null}
       {children.length === 0 ? null : (
         <div role="group">
           {children.map((child) => (

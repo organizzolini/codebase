@@ -8,7 +8,7 @@ import { PageStrip } from "./components/page-strip/page-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
-import { listNamedGroups } from "./query-bar.utilities";
+import { listNamedGroups, noteFailures } from "./query-bar.utilities";
 
 import type { QueryBarStripProperties } from "./query-bar.types";
 import type { ReactNode } from "react";
@@ -18,6 +18,10 @@ import type { ReactNode } from "react";
 /** The catalog, the query, its changes and filter loading. */
 export interface QueryBarProperties extends QueryBarStripProperties {
   className?: string;
+  /**
+   * Groups whose filters failed to load; drop one as it is asked for again.
+   */
+  failedGroups?: readonly string[] | undefined;
   /**
    * Closes every heading of a grouping level, counted from 0.
    */
@@ -44,6 +48,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const {
     catalog,
     className = "flex flex-wrap items-center gap-2",
+    failedGroups = [],
     onChange,
     onCollapseAll,
     onExpandAll,
@@ -54,6 +59,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
 
   // 🪝 Hooks
   const requested = useReference(new Set<string>());
+  const lastFailed = useReference<readonly string[]>([]);
 
   // 🏗 Setup
   const strip = { catalog, onChange, value };
@@ -64,6 +70,9 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       requested.current.delete(group.slug);
     }
   }
+
+  noteFailures(requested.current, lastFailed.current, failedGroups);
+  lastFailed.current = failedGroups;
 
   // 💪 Handlers
   // Once per group: asking again while the first answer is awaited helps no one.
@@ -83,9 +92,12 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
 
   // ♻️ Lifecycle
   // A shared link names filters, whose names need their group loaded.
+  // A failed group waits for a press, so a failing API cannot cause a loop.
   useEffect(() => {
     for (const slug of listNamedGroups(value)) {
-      handleLoadFilters(slug);
+      if (!failedGroups.includes(slug)) {
+        handleLoadFilters(slug);
+      }
     }
   });
 
@@ -103,6 +115,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       <SelectStrip {...strip} />
       <GroupStrip
         {...strip}
+        failedGroups={failedGroups}
         onCollapseAll={onCollapseAll}
         onExpandAll={onExpandAll}
         onLoadFilters={handleLoadFilters}
@@ -110,6 +123,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       <SortStrip {...strip} />
       <FilterStrip
         {...strip}
+        failedGroups={failedGroups}
         onLoadFilters={handleLoadFilters}
       />
       <PageStrip

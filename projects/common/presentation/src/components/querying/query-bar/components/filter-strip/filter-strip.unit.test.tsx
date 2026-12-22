@@ -51,11 +51,17 @@ async function clearFrom(name: RegExp): Promise<void> {
 function Harness(
   properties: Readonly<{
     catalog?: QueryCatalog;
+    failedGroups?: readonly string[];
     initial?: readonly QueryFilterRule[];
     onLoadFilters?: (group: string) => void;
   }>,
 ): ReactNode {
-  const { catalog = CATALOG, initial, onLoadFilters } = properties;
+  const {
+    catalog = CATALOG,
+    failedGroups,
+    initial,
+    onLoadFilters,
+  } = properties;
   const [value, setValue] = useState<QueryState>(
     initial === undefined
       ? EMPTY_QUERY
@@ -65,6 +71,7 @@ function Harness(
   return (
     <QueryBar
       catalog={catalog}
+      failedGroups={failedGroups}
       onChange={(next) => {
         emitted.push(next);
         setValue(next);
@@ -439,5 +446,17 @@ describe("filter strip", () => {
 
     await expect(screen.findByText("Loading…")).resolves.toBeDefined();
     expect(screen.queryByText("No results")).toBeNull();
+  });
+
+  it("says a rule's failed filters could not load", async () => {
+    render(
+      <Harness
+        failedGroups={["primes"]}
+        initial={[{ filters: [], group: "primes", operator: "any" }]}
+      />,
+    );
+    fireEvent.click(button("Any value"));
+
+    await expect(screen.findByText("Could not load")).resolves.toBeDefined();
   });
 });

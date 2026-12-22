@@ -1,4 +1,9 @@
-import { nameOf, toNodes, toToggled } from "../../query-bar.utilities";
+import {
+  nameOf,
+  toLoadStatus,
+  toNodes,
+  toToggled,
+} from "../../query-bar.utilities";
 
 import { OPERATOR_NAMES, RANGE_PREFIX } from "./filter-strip.constants";
 
@@ -72,7 +77,6 @@ export function toGroupFacet(
         label: names.length > 1 ? `${first} +${names.length - 1}` : first,
         menu: {
           items: toNodes(group?.filters ?? [], `${rule.group}/`),
-          loading: group !== undefined && group.filters === undefined,
           multiple: true,
           onValueChange: (next) => {
             const toggled = toToggled(values, next);
@@ -83,6 +87,7 @@ export function toGroupFacet(
               onRules(toToggledRules(rules, index, slug));
             }
           },
+          status: toLoadStatus(group, context.failedGroups),
           value: values,
         },
         onOpen: () => {

@@ -12,6 +12,7 @@ import type { ReactElement } from "react";
 /** What one rule's facet reads, and how it writes rules. */
 export interface FilterFacetContext {
   catalog: QueryCatalog;
+  failedGroups: readonly string[];
   index: number;
   onLoadFilters: ((group: string) => void) | undefined;
   onRules: (rules: readonly QueryFilterRule[]) => void;

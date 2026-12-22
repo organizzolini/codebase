@@ -74,6 +74,11 @@ async function openGroups(): Promise<HTMLElement> {
   return screen.findByRole("tree");
 }
 
+/** Presses the lone level facet, opening or closing its menu. */
+function pressFacet(): void {
+  fireEvent.click(button("Primes"));
+}
+
 /** A row of a tree, by the start of its name. */
 function row(tree: HTMLElement, name: RegExp): HTMLElement {
   return within(tree).getByRole("treeitem", { name });
@@ -389,5 +394,104 @@ describe("group strip", () => {
 
     await expect(screen.findByText("Loading…")).resolves.toBeDefined();
     expect(screen.queryByText("No results")).toBeNull();
+  });
+
+  it("says a failed load could not load, and asks once more on reopening", async () => {
+    const load = vi.fn<(group: string) => void>();
+    const initial = { ...EMPTY_QUERY, grouping: { levels: ["primes"] } };
+    const draw = (failedGroups: string[]): ReactNode => (
+      <Harness
+        failedGroups={failedGroups}
+        initial={initial}
+        onLoadFilters={load}
+      />
+    );
+    const { rerender } = render(draw([]));
+
+    pressFacet();
+    rerender(draw(["primes"]));
+
+    await expect(screen.findByText("Could not load")).resolves.toBeDefined();
+    expect(screen.queryByText("No results")).toBeNull();
+    expect(load).toHaveBeenCalledTimes(1);
+
+    pressFacet();
+    pressFacet();
+
+    expect(load).toHaveBeenCalledTimes(2);
+
+    // Still listed, so the second ask is in flight: a third opening waits.
+    pressFacet();
+    pressFacet();
+
+    expect(load).toHaveBeenCalledTimes(2);
+
+    rerender(draw([]));
+
+    await expect(screen.findByText("Loading…")).resolves.toBeDefined();
+
+    rerender(draw(["primes"]));
+    pressFacet();
+    pressFacet();
+
+    expect(load).toHaveBeenCalledTimes(3);
+  });
+
+  it("says so under an expanded group, and asks again on expanding it", async () => {
+    const load = vi.fn<(group: string) => void>();
+    const draw = (failedGroups: string[]): ReactNode => (
+      <Harness
+        failedGroups={failedGroups}
+        onLoadFilters={load}
+      />
+    );
+    const { rerender } = render(draw([]));
+    const tree = await openGroups();
+    const press = (): void => {
+      fireEvent.click(row(tree, /^Primes/));
+    };
+
+    press();
+
+    expect(within(tree).getByText("Loading…")).toBeDefined();
+
+    rerender(draw(["primes"]));
+
+    expect(within(tree).getByText("Could not load")).toBeDefined();
+
+    press();
+
+    expect(within(tree).queryByText("Could not load")).toBeNull();
+
+    press();
+
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("never retries a failed group a link names by itself", () => {
+    const load = vi.fn<(group: string) => void>();
+    const draw = (failedGroups: string[]): ReactNode => (
+      <Harness
+        failedGroups={failedGroups}
+        initial={{
+          ...EMPTY_QUERY,
+          grouping: { filters: ["primes/two"], levels: ["primes"] },
+        }}
+        onLoadFilters={load}
+      />
+    );
+    const { rerender } = render(draw([]));
+
+    rerender(draw(["primes"]));
+    rerender(draw(["primes"]));
+    rerender(draw(["primes"]));
+
+    expect(load).toHaveBeenCalledTimes(1);
+
+    // The caller asked again on its own, so that request is in flight.
+    rerender(draw([]));
+    rerender(draw([]));
+
+    expect(load).toHaveBeenCalledTimes(1);
   });
 });

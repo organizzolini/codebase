@@ -353,13 +353,13 @@ describe(QueryMenuTree, () => {
     expect(row(/^Primes/).getAttribute("aria-checked")).toBe("mixed");
   });
 
-  it("says it is loading in place of no results", () => {
+  it("reads its status in place of no results", () => {
     render(
       <QueryMenuTree
         items={[]}
         onValueChange={vi.fn<(value: string[]) => void>()}
+        status="Loading…"
         value={[]}
-        loading
         multiple
       />,
     );

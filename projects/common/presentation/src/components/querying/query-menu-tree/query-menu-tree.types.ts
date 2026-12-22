@@ -32,6 +32,10 @@ export interface QueryMenuNode {
    * A branch with something picked beneath that it may not list.
    */
   partial?: boolean | undefined;
+  /**
+   * Said beneath the open branch while it has no children.
+   */
+  status?: string | undefined;
   value: string;
 }
 

@@ -25,6 +25,10 @@ import type { ReactNode } from "react";
 /** The strip's properties, what loads filters, and what opens headings. */
 export interface GroupStripProperties extends QueryBarStripProperties {
   /**
+   * Groups whose filters failed to load.
+   */
+  failedGroups?: readonly string[] | undefined;
+  /**
    * Given a level, counted from 0, the outermost.
    */
   onCollapseAll?: ((level: number) => void) | undefined;
@@ -45,6 +49,7 @@ export function GroupStrip(
 ): ReactNode {
   const {
     catalog,
+    failedGroups = [],
     onChange,
     onCollapseAll,
     onExpandAll,
@@ -98,6 +103,7 @@ export function GroupStrip(
     facets.push(
       toLevelFacet({
         catalog,
+        failedGroups,
         filters,
         level,
         onLoadFilters,
@@ -115,7 +121,10 @@ export function GroupStrip(
         facets,
         icon: Layers,
         menu: {
-          items: toPartialNodes(toGroupNodes(catalog.groups, true), filters),
+          items: toPartialNodes(
+            toGroupNodes(catalog.groups, true, failedGroups),
+            filters,
+          ),
           multiple: true,
           onExpand: onLoadFilters,
           onValueChange: (next) => {

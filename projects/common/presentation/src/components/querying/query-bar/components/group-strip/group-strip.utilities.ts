@@ -1,4 +1,9 @@
-import { nameOf, toNodes, toToggled } from "../../query-bar.utilities";
+import {
+  nameOf,
+  toLoadStatus,
+  toNodes,
+  toToggled,
+} from "../../query-bar.utilities";
 
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
@@ -29,7 +34,8 @@ export function toGrouping({
 
 /** A level's facet: its filters' names, their menu and its options. */
 export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
-  const { catalog, filters, level, onLoadFilters, onToggle, options } = context;
+  const { catalog, failedGroups, filters, level, onToggle, options } = context;
+  const { onLoadFilters } = context;
   const group = catalog.groups.find((entry) => entry.slug === level);
   const chosen: string[] = [];
   const names: string[] = [];
@@ -49,11 +55,11 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
     label,
     menu: {
       items: toNodes(group?.filters ?? [], `${level}/`),
-      loading: group !== undefined && group.filters === undefined,
       multiple: true,
       onValueChange: (next) => {
         onToggle(toToggled(chosen, next));
       },
+      status: toLoadStatus(group, failedGroups),
       value: chosen,
     },
     onOpen: () => {
