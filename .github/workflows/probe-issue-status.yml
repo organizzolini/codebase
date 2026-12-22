@@ -1,0 +1,20 @@
+name: 🧪 Probe Issue Status
+on:
+  push:
+    branches: [feat/compliance-issue-hierarchy]
+permissions:
+  issues: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: 🧪 Set and Read a Status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -x
+          gh api -X PATCH "repos/$GH_REPO/issues/3557" -f status="In review" --jq .status.name
+          gh api "repos/$GH_REPO/issues/3557" --jq '.status.name, .sub_issues_summary, .parent_issue_url'
+          gh api -X PATCH "repos/$GH_REPO/issues/3557" -f status="In progress" --jq .status.name
