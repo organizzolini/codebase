@@ -66,6 +66,12 @@ pnpm exec nx affected --target=codometer-limit,erd --configuration=check --base=
 
 The second command covers two CI legs the five targets leave out, so a pass of the first alone does not mean CI passes: `codometer-limit` (comment and directory budgets, which count the comments in tests and `testing/` too) and `erd` (the entity diagram of a project with entities; repair with `erd:write`).
 
+**Read what ran, not only the exit code.** A change only to Markdown that no project folder holds, such as a skill, the root `AGENTS.md`, or a file in `.github/`, selects none of the five targets. The command then prints `No tasks were run` and exits 0, having checked nothing. Name the targets that read the file:
+
+```bash
+pnpm exec nx affected --target=markdown-lint,oxfmt,spell-check,skill-descriptions --configuration=check --base=main
+```
+
 **All checks must pass before proceeding.** If any fail, triage each failure:
 
 - **Format/lint**: Fix the reported violations, then re-run.
