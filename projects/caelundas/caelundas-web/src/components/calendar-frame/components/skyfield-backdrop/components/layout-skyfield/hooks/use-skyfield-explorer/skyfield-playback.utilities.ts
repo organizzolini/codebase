@@ -11,6 +11,7 @@ import {
   ZODIAC_SIGNS,
 } from "../../../../hooks/use-skyfield/skyfield.constants";
 
+import type { CalendarEventRecord } from "../../../../../../events-api.types";
 import type {
   SkyfieldBodyDetail,
   SkyfieldPlaybackKeyframe,
@@ -106,6 +107,17 @@ export function getSkyfieldPlaybackBracket(
 /** Returns the current 60fps playback timestamp (epoch ms). */
 export function getSkyfieldPlaybackClockMs(): number {
   return SKYFIELD_DETAILS_STORE.playbackClockMs;
+}
+
+/** Whether a calendar event spans `activeMs` or peaks within 12 hours of it. */
+export function isEventActiveAt(
+  { end, start }: Readonly<CalendarEventRecord>,
+  activeMs: number,
+): boolean {
+  return end.getTime() <= start.getTime()
+    ? Math.abs(start.getTime() - activeMs) <= 12 * 3_600_000
+    : start.getTime() - 60_000 <= activeMs &&
+        end.getTime() + 60_000 >= activeMs;
 }
 
 /** Resets Skyfield playback to the start of the active date range and pauses. */

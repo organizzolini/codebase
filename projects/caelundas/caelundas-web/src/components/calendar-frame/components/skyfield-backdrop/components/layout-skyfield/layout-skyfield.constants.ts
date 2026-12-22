@@ -3,6 +3,11 @@ import {
   ZODIAC_SIGNS,
 } from "../../hooks/use-skyfield/skyfield.constants";
 
+import type {
+  SkyfieldDignityStyle,
+  SkyfieldSynodicStyle,
+} from "../../hooks/use-skyfield/skyfield.types";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -205,10 +210,78 @@ export const SKYFIELD_MOTION_STYLES = {
   },
 } as const;
 
-/** Tag prefixes that attach motion, synodic, and dignity details to bodies. */
+/** Each dignity's color and words; red to blue runs weakest to strongest. */
+export const SKYFIELD_DIGNITY_STYLES: Readonly<
+  Record<string, SkyfieldDignityStyle>
+> = {
+  detriment: { color: "#ef4444", name: "Detriment", reason: "weak in" },
+  domicile: { color: "#60a5fa", name: "Domicile", reason: "at home in" },
+  exaltation: { color: "#4ade80", name: "Exaltation", reason: "honored in" },
+  fall: { color: "#fb923c", name: "Fall", reason: "lowered in" },
+  peregrine: { color: "#fde047", name: "Peregrine", reason: "no dignity in" },
+};
+
+/** Radius of the circle whose area every synodic polygon shares. */
+export const SKYFIELD_OUTLINE_RADIUS = 10;
+
+/** Outline color of a phase whose planet has no dignity loaded. */
+export const SKYFIELD_NEUTRAL_OUTLINE_COLOR = "#e2e8f0";
+
+/** Each synodic stage's polygon and words, momentary stages before spans. */
+export const SKYFIELD_SYNODIC_STYLES: readonly SkyfieldSynodicStyle[] = [
+  {
+    name: "Brightest",
+    points: "0,-10.7 8.4,-6.7 10.4,2.4 4.6,9.7 -4.6,9.7 -10.4,2.4 -8.4,-6.7",
+    reason: "shining its strongest",
+    stage: "brightest",
+  },
+  {
+    name: "Elongation",
+    points: "5.5,-9.5 11,0 5.5,9.5 -5.5,9.5 -11,0 -5.5,-9.5",
+    reason: "farthest from the Sun",
+    stage: "elongation",
+  },
+  {
+    name: "Opposition",
+    points: "5.5,-9.5 11,0 5.5,9.5 -5.5,9.5 -11,0 -5.5,-9.5",
+    reason: "opposite the Sun",
+    stage: "opposition",
+  },
+  {
+    name: "Conjunction",
+    points: "0,-15.6 13.5,7.8 -13.5,7.8",
+    reason: "lined up with the Sun",
+    stage: "conjunction",
+  },
+  {
+    name: "Rise or set",
+    points: "8.9,-8.9 8.9,8.9 -8.9,8.9 -8.9,-8.9",
+    reason: "entering or leaving view beside the Sun",
+    stage: "rise-and-set",
+  },
+  {
+    name: "Widening",
+    points: "0,-11.5 10.9,-3.6 6.8,9.3 -6.8,9.3 -10.9,-3.6",
+    reason: "moving away from the Sun",
+    stage: "widening",
+  },
+  {
+    name: "Closing",
+    points: "4,-9.7 9.7,-4 9.7,4 4,9.7 -4,9.7 -9.7,4 -9.7,-4 -4,-9.7",
+    reason: "moving toward the Sun",
+    stage: "closing",
+  },
+];
+
+/** Tag prefixes that attach motion and synodic details to bodies. */
 export const SKYFIELD_BODY_EVENT_PREFIXES = [
   ["planetary_direction_", "motion"],
   ["planetary_synodic_", "synodic"],
+] as const;
+
+/** Tag prefixes read while an event lasts, which adds dignity. */
+export const SKYFIELD_STAY_EVENT_PREFIXES = [
+  ...SKYFIELD_BODY_EVENT_PREFIXES,
   ["sign_dignity_", "dignity"],
 ] as const;
 

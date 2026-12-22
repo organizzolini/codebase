@@ -1,10 +1,10 @@
 import { parseLayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { SKYFIELD_STAR_NAMES } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-star-names.constants";
 import { SKYFIELD_ASPECT_STYLES } from "../../components/layout-skyfield/layout-skyfield.constants";
 import {
   roundAngle,
   wrapLongitude,
 } from "../use-skyfield-overrides/skyfield-geometry.utilities";
+import { SKYFIELD_STAR_NAMES } from "../use-skyfield-overrides/skyfield-star-names.constants";
 import {
   CENTER_ALTITUDE_OFFSET_DEGREES,
   DEFAULT_OBSERVER,

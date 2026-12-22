@@ -151,6 +151,54 @@ describe(SkyfieldHoverCard, () => {
     ).toBeNull();
   });
 
+  it("names the dignity by its color and the phase by its shape", () => {
+    render(
+      <SkyfieldHoverCard
+        body={{
+          color: "#fde68a",
+          declinationDegrees: -10,
+          eclipticLongitudeDegrees: 202.4,
+          events: [
+            {
+              eventId: "ev-bright",
+              kind: "synodic",
+              name: "Venus Eastern Brightest",
+              slug: "brightest_eastern-brightest",
+            },
+            {
+              eventId: "ev-dignity",
+              kind: "dignity",
+              name: "Venus in Libra",
+              slug: "domicile",
+            },
+          ],
+          glyph: "♀",
+          name: "Venus",
+          radius: 5,
+          rightAscensionHours: 13.4,
+          signDegrees: 22.4,
+          signName: "Libra",
+          slug: "venus",
+        }}
+        x={100}
+        y={100}
+      />,
+    );
+
+    const { children } = screen.getByTestId("skyfield-hover-attributes");
+    const [dignity, phase] = children;
+
+    expect(children).toHaveLength(2);
+    expect(dignity?.textContent).toBe("Domicile: at home in Libra");
+    expect(dignity?.querySelector("circle")?.getAttribute("fill")).toBe(
+      "#60a5fa",
+    );
+    expect(phase?.textContent).toBe("Brightest: shining its strongest");
+    expect(
+      phase?.querySelector("polygon")?.getAttribute("points")?.split(" "),
+    ).toHaveLength(7);
+  });
+
   it("renders star details with a focus ring and returns null when nothing is hovered", () => {
     const { container, rerender } = render(
       <SkyfieldHoverCard

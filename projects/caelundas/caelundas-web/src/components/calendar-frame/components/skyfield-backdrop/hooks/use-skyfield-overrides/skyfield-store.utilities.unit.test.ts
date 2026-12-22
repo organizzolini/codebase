@@ -160,6 +160,7 @@ describe("skyfield-store.utilities", () => {
     expect(bodyCard?.title).toBe("Sun");
     expect(bodyCard?.tags).toStrictEqual(["Solar Advancing"]);
     expect(bodyCard?.footer).toBe("Click to focus");
+    expect(bodyCard?.attributes).toStrictEqual([]);
 
     const vegaCard = formatSkyfieldHoverCard({
       star: {

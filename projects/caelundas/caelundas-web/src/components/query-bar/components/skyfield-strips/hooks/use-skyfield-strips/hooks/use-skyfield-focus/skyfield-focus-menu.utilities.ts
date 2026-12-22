@@ -1,8 +1,8 @@
 import { Compass, Sparkles, Sun, Waypoints } from "lucide-react";
 import { createElement } from "react";
 
-import { SKYFIELD_STAR_NAMES } from "../../../../../../../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/components/skyfield-hover-card/skyfield-star-names.constants";
 import { normalizeSlug } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { SKYFIELD_STAR_NAMES } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-star-names.constants";
 import {
   formatSkyfieldTarget,
   nameSkyfieldTarget,

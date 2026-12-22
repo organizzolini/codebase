@@ -1,10 +1,10 @@
 import { normalizeSlug } from "../../../../../../hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { SKYFIELD_STAR_NAMES } from "../../../../../../hooks/use-skyfield-overrides/skyfield-star-names.constants";
 import {
   getSkyfieldAlmanac,
   getSkyfieldDetails,
 } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 import { parseSkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/skyfield-target.utilities";
-import { SKYFIELD_STAR_NAMES } from "../../../../components/skyfield-hover-card/skyfield-star-names.constants";
 
 import {
   distanceToPolyline,

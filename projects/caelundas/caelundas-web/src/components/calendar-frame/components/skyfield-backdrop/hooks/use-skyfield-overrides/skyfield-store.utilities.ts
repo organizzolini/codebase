@@ -1,4 +1,4 @@
-import { SKYFIELD_STAR_NAMES } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-star-names.constants";
+import { resolveSkyfieldOutline } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-body-shapes.utilities";
 import { SKYFIELD_BODY_EMOJIS } from "../use-skyfield-camera/use-skyfield-camera.constants";
 import {
   EMPTY_SKYFIELD_DETAILS,
@@ -10,6 +10,7 @@ import {
   clampCardPosition,
   wrapLongitude,
 } from "./skyfield-geometry.utilities";
+import { SKYFIELD_STAR_NAMES } from "./skyfield-star-names.constants";
 
 import type { CalendarEventRecord } from "../../../../events-api.types";
 import type {
@@ -224,8 +225,22 @@ function formatBodyCard(
   const activeEvents =
     body.events ?? SKYFIELD_DETAILS_STORE.almanac.bodyEvents.get(body.slug);
   const tags = (activeEvents ?? []).map((entry) => entry.name);
+  const { dignity, phase } = resolveSkyfieldOutline(activeEvents ?? []);
 
   return {
+    attributes: [
+      ...(dignity === undefined
+        ? []
+        : [
+            {
+              color: dignity.color,
+              text: `${dignity.name}: ${dignity.reason} ${body.signName}`,
+            },
+          ]),
+      ...(phase === undefined
+        ? []
+        : [{ points: phase.points, text: `${phase.name}: ${phase.reason}` }]),
+    ],
     footer: "Click to focus",
     glyph: SKYFIELD_BODY_EMOJIS[body.slug] ?? body.glyph,
     glyphColor: body.color,
@@ -256,6 +271,7 @@ function formatConstellationCard(
   }));
 
   return {
+    attributes: [],
     footer: "Click to focus",
     left: position.left,
     lineOne: `${String(constellation.starCount)} stars · ${String(constellation.edgeCount)} edges${magnitudeSuffix}`,
@@ -289,6 +305,7 @@ function formatStarCard(
   ];
 
   return {
+    attributes: [],
     left: position.left,
     lineOne: `Magnitude ${star.magnitude.toFixed(2)} · B−V ${formatSigned(star.colorIndex, 2)}`,
     lineTwo: `RA ${star.rightAscensionHours.toFixed(2)}h · Dec ${formatSigned(star.declinationDegrees, 1)}°`,

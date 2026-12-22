@@ -110,6 +110,12 @@ export interface SkyfieldBodyListing {
   slug: string;
 }
 
+/** The dignity and synodic phase one outline around a body shows. */
+export interface SkyfieldBodyOutline {
+  dignity?: (SkyfieldDignityStyle & { slug: string }) | undefined;
+  phase?: SkyfieldSynodicStyle | undefined;
+}
+
 /** Projected SVG coordinates for one celestial body. */
 export interface SkyfieldBodyPoint {
   x: number;
@@ -153,10 +159,24 @@ export interface SkyfieldDetailsSnapshot {
   constellations: readonly SkyfieldConstellationDetail[];
 }
 
+/** How one dignity looks and reads. */
+export interface SkyfieldDignityStyle {
+  color: string;
+  name: string;
+  reason: string;
+}
+
 /** A point on the celestial sphere. */
 export interface SkyfieldEquatorialPoint {
   declinationDegrees: number;
   rightAscensionHours: number;
+}
+
+/** A hover card line keyed to the outline's color or shape. */
+export interface SkyfieldHoverCardAttribute {
+  color?: string | undefined;
+  points?: string | undefined;
+  text: string;
 }
 
 /** Input target for building a skyfield hover card view. */
@@ -176,6 +196,7 @@ export interface SkyfieldHoverCardTarget {
 
 /** Formatted display lines for a constellation, star, or body hover card. */
 export interface SkyfieldHoverCardView {
+  attributes: readonly SkyfieldHoverCardAttribute[];
   footer?: string | undefined;
   glyph?: string | undefined;
   glyphColor?: string | undefined;
@@ -217,6 +238,14 @@ export interface SkyfieldPlaybackState {
   rangeEndMs: number;
   rangeStartMs: number;
   speed: SkyfieldPlaybackSpeed;
+}
+
+/** How one synodic stage looks and reads. */
+export interface SkyfieldSynodicStyle {
+  name: string;
+  points: string;
+  reason: string;
+  stage: string;
 }
 
 /** Static listing for one tropical zodiac sign along the ecliptic. */
