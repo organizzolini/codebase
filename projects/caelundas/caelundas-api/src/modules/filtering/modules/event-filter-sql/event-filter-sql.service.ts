@@ -29,7 +29,7 @@ import type {
 
 /**
  * Compiles a filter to a condition on `calendar_events e` in the analytical
- * tables, keeping what `FilteringService.compile` keeps in memory.
+ * tables, keeping the events a filter asks for.
  */
 @Injectable()
 export class EventFilterSqlService {

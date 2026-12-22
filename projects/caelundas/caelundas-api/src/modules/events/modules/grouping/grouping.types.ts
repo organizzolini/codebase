@@ -1,19 +1,11 @@
-import type { DateRange } from "../../../filtering/filtering.types";
-import type { EventRecord } from "../../events.types";
+import type { MetricValueEntity } from "../../../metrics/metrics.entities";
 import type { COVERED_PERIODS } from "./grouping.constants";
+import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
 /** A period a During field groups by. */
 export type CoveredPeriod = (typeof COVERED_PERIODS)[number];
-
-/** One group an event falls in at one grouping level. */
-export interface EventGroupKey {
-  key: string;
-  label: null | string;
-  path: null | string;
-  rank: null | string;
-}
 
 /** A grouping level: its field, and tags or a depth. */
 export interface EventGroupLevel {
@@ -32,47 +24,32 @@ export interface EventGroupLevelInput {
   tags?: null | string[];
 }
 
-/** Events of one group, under the first key that named it. */
-export interface GroupBucket {
-  events: EventRecord[];
-  groupKey: EventGroupKey | null;
-}
-
-/** What splitting a parent into one level's groups reads of the level. */
-export interface GroupLevelContext {
-  index: number;
-  /** Each tag's key by its id. */
-  keys?: ReadonlyMap<string, string> | undefined;
-  level: EventGroupLevel;
-}
-
-/** A group of a grouping's tree, with its events. */
-export interface GroupNode {
-  children: GroupNode[];
-  /** How many distinct events the group holds. */
-  count: number;
-  /** Days the group stands for; absent with no During ancestor. */
-  days?: DateRange;
-  events: EventRecord[];
-  /** Whether the group has children in the full tree. */
-  hasChildren: boolean;
-  /** Unique in the tree: the keys of its ancestors and its own. */
-  id: string;
+/** What a group is named and ranked by. */
+export interface GroupHeading {
   /** The group's own key, or null for the events with no value at its level. */
   key: null | string;
   label: string;
-  /** The group's depth in the tree: 0 at the top. */
-  level: number;
   /** What orders the group among its siblings by default. */
   rank: string;
-  /** The group's tag path; null for the Other group, undefined at the top. */
-  tagPath?: null | string;
 }
 
-/** The days and tag path a group's children are limited to. */
-export interface GroupScope {
-  /** The parent's days, which a During key must reach. */
-  days: DateRange | undefined;
-  /** The tag path a scoped level's keys lie beneath. */
-  within: string | undefined;
+/** What a group's events measure. */
+export interface GroupMeasures {
+  /** How many distinct events the group holds. */
+  count: number;
+  /** The whole minutes of its events, summed. */
+  duration: number;
+  /** The earliest end, in epoch milliseconds. */
+  end: number;
+  /** For each tag a sort reads, the least place of its events' tags. */
+  places: ReadonlyMap<string, number>;
+  /** The values the sort reads, by metric slug. */
+  sortValues: ReadonlyMap<string, null | number>;
+  /** The earliest start, in epoch milliseconds. */
+  start: number;
+  /** The values the group answers with. */
+  values: GraphQLData<MetricValueEntity>[];
 }
+
+/** A first-level group of a grouping. */
+export type GroupNode = GroupHeading & GroupMeasures;

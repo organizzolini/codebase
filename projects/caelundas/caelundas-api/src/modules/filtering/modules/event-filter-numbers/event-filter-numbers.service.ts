@@ -7,16 +7,11 @@ import {
 } from "../event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
-import type { EventRecord } from "../../../events/events.types";
 import type { TagIndex } from "../../../tags/tags.types";
-import type {
-  EventFilterRule,
-  EventPredicate,
-  NumberCondition,
-} from "../../filtering.types";
+import type { EventFilterRule, NumberCondition } from "../../filtering.types";
 
 /**
- * Compares the numbers a rule names with an event's: its hour, its duration
+ * Reads the number comparisons a rule names, on an event's hour, its duration
  * and the number a tag's name ends in.
  */
 @Injectable()
@@ -41,27 +36,6 @@ export class EventFilterNumbersService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * A rule on the hour or the duration in minutes, as a test of an event.
-   */
-  public compileCalendarNumberRule(
-    rule: EventFilterRule,
-    fieldId: string,
-  ): EventPredicate | null {
-    const condition = this.compileNumberCondition(rule);
-
-    if (condition === null) {
-      return null;
-    }
-
-    const read = (event: EventRecord): number =>
-      fieldId === CALENDAR_FIELD_IDS.hour
-        ? event.startLocalHour
-        : event.durationMinutes;
-
-    return (event) => condition.test(read(event)) !== condition.negated;
-  }
 
   /**
    * Reads a rule's operands and operator as a test of one number.
@@ -100,26 +74,6 @@ export class EventFilterNumbersService {
           operands: [first],
           test: (value) => compare(value, first),
         };
-  }
-
-  /**
-   * A rule on a tag field's numbers: some tag the event carries beneath the root meets it.
-   */
-  public compileTagNumberRule(
-    rootKey: string,
-    rule: EventFilterRule,
-    index: TagIndex,
-  ): EventPredicate | null {
-    const condition = this.compileNumberCondition(rule);
-
-    if (condition === null) {
-      return null;
-    }
-
-    const ids = new Set(this.listTagNumberIds(rootKey, condition, index));
-
-    return (event) =>
-      [...event.allTagIds].some((id) => ids.has(id)) !== condition.negated;
   }
 
   /**

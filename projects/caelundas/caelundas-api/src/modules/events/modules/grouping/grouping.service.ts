@@ -1,9 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import {
-  DURATION_BUCKETS,
-  TAG_FIELD_PREFIX,
-} from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
+import { TAG_FIELD_PREFIX } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
 
@@ -13,24 +10,24 @@ import {
   DURING_FIELD_PREFIX,
   END_FIELD_PREFIX,
   eventGroupingSchema,
+  HOURS_PER_HALF_DAY,
+  NO_GROUP_RANK,
+  OTHER_GROUP_LABEL,
   TAG_PREFIX,
+  WEEKDAY_NAMES,
 } from "./grouping.constants";
 import { GroupingPeriodsService } from "./modules/grouping-periods/grouping-periods.service";
-import { GroupingTreeService } from "./modules/grouping-tree/grouping-tree.service";
 
-import type { DateRange } from "../../../filtering/filtering.types";
 import type { TagIndex, TagPath } from "../../../tags/tags.types";
-import type { EventRecord } from "../../events.types";
 import type {
-  EventGroupKey,
   EventGroupLevel,
   EventGroupLevelInput,
-  GroupNode,
+  GroupHeading,
 } from "./grouping.types";
 
 /**
- * Validates the grouping a query was given, enforces isGroupable, and reads
- * each event's group keys at each level.
+ * Validates the grouping a query was given, enforces isGroupable, and names
+ * and ranks the groups its SQL gives.
  */
 @Injectable()
 export class GroupingService {
@@ -40,12 +37,9 @@ export class GroupingService {
     private readonly naturalOrder: NaturalOrderService,
     private readonly periodsService: GroupingPeriodsService,
     private readonly tagsService: TagsService,
-    private readonly treeService: GroupingTreeService,
   ) {}
 
   // 🔐 Private Fields
-
-  private readonly calendarGroupIds = new Set<string>(CALENDAR_GROUP_IDS);
 
   // 🔑 Public Fields
 
@@ -71,89 +65,50 @@ export class GroupingService {
     );
   }
 
-  /** The days of an event within the dates asked for, or its own days when none are. */
-  private coveredDays(
-    event: EventRecord,
-    dates: DateRange | null | undefined,
-  ): DateRange {
-    const own: DateRange = [event.startLocalDay, event.endLocalDay];
-
-    return dates === undefined || dates === null
-      ? own
-      : this.periodsService.intersect(own, dates);
-  }
-
-  /** The keys of a derived field: one time key, one per covered period, or none. */
-  private deriveKeys(
-    field: string,
-    event: EventRecord,
-    dates: DateRange | null | undefined,
-  ): EventGroupKey[] {
-    const normalized = this.periodsService.normalizeField(field);
-    const id = CALENDAR_GROUP_IDS.find((candidate) => candidate === normalized);
-
-    if (id === undefined) {
-      return [];
+  /** Formats a calendar date period (`year`, `month`, `week`, or `day`), or null. */
+  private formatDatePeriod(period: string, raw: string): null | string {
+    if (period === "year" && /^\d{4}$/u.test(raw)) {
+      return raw;
     }
 
-    const during = this.periodsService.periodOf(id);
-
-    if (during !== null) {
-      return this.periodsService
-        .listKeys(during, this.coveredDays(event, dates), DURING_FIELD_PREFIX)
-        .map((key) => ({ key, label: null, path: null, rank: null }));
+    if (period === "month" && /^\d{4}_\d{2}$/u.test(raw)) {
+      return this.writeDay(`${raw.replace("_", "-")}-15`, {
+        month: "long",
+        year: "numeric",
+      });
     }
 
-    const ended = id.startsWith(END_FIELD_PREFIX);
-    const prefix = ended ? END_FIELD_PREFIX : "";
-    const day = ended ? event.endLocalDay : event.startLocalDay;
-    const hour = ended ? event.endLocalHour : event.startLocalHour;
-    const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
-    const period = ended ? id.slice(END_FIELD_PREFIX.length) : id;
-    const keys: Readonly<Record<string, () => string>> = {
-      day: () => `${prefix}day_${day.replaceAll("-", "_")}`,
-      duration: () => {
-        const bucket = DURATION_BUCKETS.find(
-          (candidate) =>
-            event.durationMinutes >= candidate.minimum &&
-            event.durationMinutes <= candidate.maximum,
-        )?.value;
-
-        return bucket === undefined ? "" : `duration_${bucket}`;
-      },
-      hour: () => `${prefix}hour_${String(hour).padStart(2, "0")}`,
-      month: () => `${prefix}month_${day.slice(0, 4)}_${day.slice(5, 7)}`,
-      week: () =>
-        this.periodsService.listKeys("week", [day, day], prefix)[0] ?? "",
-      weekday: () => `${prefix}weekday_${String(weekday)}`,
-      year: () => `${prefix}year_${day.slice(0, 4)}`,
-    };
-    const key = keys[period]?.() ?? "";
-
-    return key === "" ? [] : [{ key, label: null, path: null, rank: null }];
-  }
-
-  /** The calendar group id that owns a time key, or undefined for any other key. */
-  private fieldOfTimeKey(key: string): string | undefined {
-    let best: string | undefined;
-
-    for (const id of CALENDAR_GROUP_IDS) {
-      if (
-        key.startsWith(`${id}_`) &&
-        (best === undefined || id.length > best.length)
-      ) {
-        best = id;
-      }
+    if (period === "week" && /^\d{4}_\d{2}_\d{2}$/u.test(raw)) {
+      return `Week of ${this.writeDay(raw.replaceAll("_", "-"), { day: "numeric", month: "long", year: "numeric" })}`;
     }
 
-    return best;
+    if (period === "day" && /^\d{4}_\d{2}_\d{2}$/u.test(raw)) {
+      return this.writeDay(raw.replaceAll("_", "-"), {
+        day: "numeric",
+        month: "long",
+        weekday: "long",
+        year: "numeric",
+      });
+    }
+
+    return null;
   }
 
-  /** Whether none of the tags put directly on the event lies beneath a tag. */
-  private isLeaf(id: string, event: EventRecord, index: TagIndex): boolean {
-    return !event.directTagIds.some(
-      (direct) => direct !== id && index.ancestors.get(direct)?.has(id),
-    );
+  /** Formats a twelve-hour clock label for a two-digit hour value, or null. */
+  private formatHour(raw: string): null | string {
+    if (!/^\d{2}$/u.test(raw)) {
+      return null;
+    }
+
+    const hour = Number(raw);
+
+    if (hour > 23) {
+      return null;
+    }
+
+    const twelveHour = hour % HOURS_PER_HALF_DAY || HOURS_PER_HALF_DAY;
+
+    return `${String(twelveHour)} ${hour < HOURS_PER_HALF_DAY ? "AM" : "PM"}`;
   }
 
   /** Whether a tag pick names a time period or time key rather than a stored tag. */
@@ -165,108 +120,29 @@ export class GroupingService {
     );
   }
 
-  /** The paths of the event's tags that sit directly beneath a parent tag. */
-  private pickBeneath(
-    parent: string,
-    event: EventRecord,
+  /** The path a tag is named by at a level: a leaf above its depth keeps its own. */
+  private pickPath(
+    level: EventGroupLevel,
+    id: string,
     index: TagIndex,
-  ): TagPath[] {
-    const picked: TagPath[] = [];
-
-    for (const id of event.allTagIds) {
-      const path = this.byRank(index, id).find(
-        (candidate) => candidate.parentId === parent,
+  ): TagPath | undefined {
+    if (level.parent !== undefined) {
+      return this.byRank(index, id).find(
+        (path) => path.parentId === level.parent,
       );
-
-      if (path !== undefined) {
-        picked.push(path);
-      }
     }
 
-    return picked;
-  }
+    if (level.tags.length > 0) {
+      return index.primary.get(id);
+    }
 
-  /** The paths of the event's tags at the level's depth beneath its root. */
-  private pickByDepth(
-    level: EventGroupLevel,
-    event: EventRecord,
-    index: TagIndex,
-  ): TagPath[] {
-    const picked: TagPath[] = [];
     const root = level.field.slice(TAG_PREFIX.length);
     const depth = level.depth ?? 1;
+    const placed = this.byRank(index, id).filter(
+      (path) => path.rootId === root && path.depth > 0 && path.depth <= depth,
+    );
 
-    for (const id of event.allTagIds) {
-      const placed = this.byRank(index, id).filter(
-        (path) =>
-          path.rootId === root &&
-          path.depth > 0 &&
-          (path.depth === depth ||
-            (path.depth < depth && this.isLeaf(id, event, index))),
-      );
-      const path =
-        placed.find((candidate) => candidate.depth === depth) ?? placed[0];
-
-      if (path !== undefined) {
-        picked.push(path);
-      }
-    }
-
-    return picked;
-  }
-
-  /** The paths of the picked tags the event carries, dropping what is no tag id. */
-  private pickNamed(
-    tags: readonly string[],
-    event: EventRecord,
-    index: TagIndex,
-  ): TagPath[] {
-    const picked: TagPath[] = [];
-
-    for (const id of tags) {
-      const path = index.primary.get(id);
-
-      if (path !== undefined && event.allTagIds.has(id)) {
-        picked.push(path);
-      }
-    }
-
-    return picked;
-  }
-
-  /** Resolves explicit time-key or period picks on a level for one event. */
-  private pickTimeEntries(
-    entries: readonly string[],
-    event: EventRecord,
-    dates: DateRange | null | undefined,
-  ): EventGroupKey[] {
-    const matched = new Map<string, EventGroupKey>();
-
-    for (const entry of entries) {
-      const normalized = this.periodsService.normalizeField(entry);
-
-      if (this.calendarGroupIds.has(normalized)) {
-        for (const item of this.deriveKeys(normalized, event, dates)) {
-          matched.set(item.key, item);
-        }
-
-        continue;
-      }
-
-      const owner = this.fieldOfTimeKey(entry);
-
-      if (owner === undefined) {
-        continue;
-      }
-
-      for (const item of this.deriveKeys(owner, event, dates)) {
-        if (item.key === entry) {
-          matched.set(item.key, item);
-        }
-      }
-    }
-
-    return [...matched.values()];
+    return placed.find((path) => path.depth === depth) ?? placed[0];
   }
 
   /** Rejects a tag id kept out by isGroupable, naming its key in the message. */
@@ -310,70 +186,93 @@ export class GroupingService {
     };
   }
 
-  /** The keys of a tag level: the tags the event carries that the level groups by. */
-  private tagKeys(
-    level: EventGroupLevel,
-    event: EventRecord,
-    options: { dates?: DateRange | null; index: TagIndex },
-  ): EventGroupKey[] {
-    const { dates, index } = options;
-    let picked: TagPath[];
+  /** Splits a time key into its optional edge prefix, period name and raw value. */
+  private splitKey(
+    key: string,
+  ): null | { edge: string; period: string; raw: string } {
+    const edge =
+      [DURING_FIELD_PREFIX, END_FIELD_PREFIX].find((candidate) =>
+        key.startsWith(candidate),
+      ) ?? "";
+    const rest = key.slice(edge.length);
+    const separator = rest.indexOf("_");
 
-    if (level.parent !== undefined) {
-      picked = this.pickBeneath(level.parent, event, index);
-    } else if (level.tags.length > 0) {
-      const timeKeys = this.pickTimeEntries(level.tags, event, dates);
-
-      picked = this.pickNamed(level.tags, event, index);
-
-      return [
-        ...picked
-          .toSorted((left, right) =>
-            this.naturalOrder.compareText(left.path, right.path),
-          )
-          .map((path) => this.toKey(path, index)),
-        ...timeKeys,
-      ];
-    } else {
-      picked = this.pickByDepth(level, event, index);
-    }
-
-    return picked
-      .toSorted((left, right) =>
-        this.naturalOrder.compareText(left.path, right.path),
-      )
-      .map((path) => this.toKey(path, index));
+    return separator === -1
+      ? null
+      : {
+          edge,
+          period: rest.slice(0, separator),
+          raw: rest.slice(separator + 1),
+        };
   }
 
-  /** One tag at one place, as a group key. */
-  private toKey(path: TagPath, index: TagIndex): EventGroupKey {
-    return {
-      key: path.tagKey,
-      label: index.nodes.get(path.tagId)?.label ?? path.name,
-      path: path.path,
-      rank: path.rankPath,
-    };
+  /** Writes a `YYYY-MM-DD` day, read as noon UTC so any zone gives that day. */
+  private writeDay(day: string, options: Intl.DateTimeFormatOptions): string {
+    return new Date(`${day}T12:00:00.000Z`).toLocaleDateString("en-US", {
+      ...options,
+      timeZone: "UTC",
+    });
   }
 
   // 🌎 Public Methods
 
-  /** Reads each event's keys at every level, one list a level, onto the event. */
-  public annotate(
-    events: readonly EventRecord[],
-    grouping: readonly EventGroupLevel[],
-    options: { dates?: DateRange | null; index: TagIndex },
-  ): void {
-    for (const event of events) {
-      event.groups = grouping.map((level) => {
-        if (level.field.startsWith(TAG_PREFIX)) {
-          return this.tagKeys(level, event, options);
-        }
-
-        return level.tags.length > 0
-          ? this.pickTimeEntries(level.tags, event, options.dates)
-          : this.deriveKeys(level.field, event, options.dates);
-      });
+  /**
+   * The heading of a level's group key, as the grouping SQL gives it; the empty
+   * key is the group of the events the level names none of.
+   */
+  public describe(
+    level: EventGroupLevel | undefined,
+    key: string,
+    index: TagIndex,
+  ): GroupHeading {
+    if (level === undefined || key === "") {
+      return { key: null, label: OTHER_GROUP_LABEL, rank: NO_GROUP_RANK };
     }
+
+    const id = level.field.startsWith(TAG_PREFIX)
+      ? index.idByKey.get(key)
+      : undefined;
+    const path = id === undefined ? undefined : this.pickPath(level, id, index);
+
+    return path === undefined
+      ? { key, label: this.formatDerivedKey(key), rank: key }
+      : {
+          key,
+          label: index.nodes.get(path.tagId)?.label ?? path.name,
+          rank: path.rankPath,
+        };
+  }
+
+  /**
+   * Writes a derived time key as its heading, such as "March 2026" or "3 PM"; other keys as they are.
+   */
+  public formatDerivedKey(key: string): string {
+    const parts = this.splitKey(key);
+
+    if (parts === null) {
+      return key;
+    }
+
+    const { edge, period, raw } = parts;
+    const dated = this.formatDatePeriod(period, raw);
+
+    if (dated !== null) {
+      return dated;
+    }
+
+    if (period === "hour" && edge !== DURING_FIELD_PREFIX) {
+      return this.formatHour(raw) ?? key;
+    }
+
+    if (
+      period === "weekday" &&
+      edge !== DURING_FIELD_PREFIX &&
+      /^[0-6]$/u.test(raw)
+    ) {
+      return WEEKDAY_NAMES[Number(raw)] ?? key;
+    }
+
+    return period === "duration" && edge === "" && raw !== "" ? raw : key;
   }
 
   /** Checks one level against isGroupable, rejecting blocked roots, parents, or picks. */
@@ -454,14 +353,5 @@ export class GroupingService {
     }
 
     return kept;
-  }
-
-  /** The events grouped into a tree, a level each, in default order. */
-  public tree(
-    events: readonly EventRecord[],
-    grouping: readonly EventGroupLevel[],
-    keys?: ReadonlyMap<string, string>,
-  ): GroupNode[] {
-    return this.treeService.buildGroupTree(events, grouping, keys);
   }
 }

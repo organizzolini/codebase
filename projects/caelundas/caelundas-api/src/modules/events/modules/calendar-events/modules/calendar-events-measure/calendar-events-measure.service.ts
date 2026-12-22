@@ -1,19 +1,23 @@
 import { Injectable } from "@nestjs/common";
 
-import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import {
-  DURATION_COLUMN_ID,
-  END_COLUMN_ID,
-  NAME_COLUMN_ID,
-  START_COLUMN_ID,
+  EMPTY_VALUES,
+  PERIOD_AGGREGATES,
+} from "../../../../../metrics/modules/measures/measures.constants";
+import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
+import { MeasureSqlService } from "../../../../../metrics/modules/measures/modules/measure-sql/measure-sql.service";
+import { EventsService } from "../../../../events.service";
+import {
+  ALL_TAGS_FIELD,
+  DURING_FIELD_PREFIX,
   TAG_PATH_SEPARATOR,
   TAG_PREFIX,
 } from "../../../grouping/grouping.constants";
+import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { SORT_SIGNS } from "../../../sorting/sorting.constants";
 import { SortingService } from "../../../sorting/sorting.service";
 import {
   COLUMN_METRIC_PREFIX,
-  DEFAULT_TIMEZONE,
   TAG_METRIC_PREFIX,
 } from "../../calendar-events.constants";
 
@@ -21,30 +25,41 @@ import { ZonedDaysService } from "./modules/zoned-days/zoned-days.service";
 
 import type { DateRange } from "../../../../../filtering/filtering.types";
 import type { MetricValueEntity } from "../../../../../metrics/metrics.entities";
-import type { MeasuredSpan } from "../../../../../metrics/modules/measures/measures.types";
+import type {
+  CatalogMeasure,
+  CatalogMetric,
+  MeasuredSpan,
+} from "../../../../../metrics/modules/measures/measures.types";
+import type { MeasureSqlStatements } from "../../../../../metrics/modules/measures/modules/measure-sql/measure-sql.types";
 import type { TagIndex } from "../../../../../tags/tags.types";
-import type { EventRecord } from "../../../../events.types";
-import type { GroupNode } from "../../../grouping/grouping.types";
+import type {
+  EventGroupLevel,
+  GroupMeasures,
+  GroupNode,
+} from "../../../grouping/grouping.types";
 import type { TagRanks } from "../../../sorting/sorting.types";
 import type {
   CalendarSortLevel,
-  MeasureEventsContext,
-  MeasureGroupContext,
-  OrderGroupsContext,
+  MeasureContext,
+  MeasureRow,
+  ParsedCalendarSort,
   ResolvedSpan,
 } from "../../calendar-events.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Measures catalog metrics and distinct column/tag counts over calendar events
- * and first-level groups, and orders groups including by catalog metrics.
+ * Measures catalog metrics and distinct column and tag counts over the matched
+ * events and their first-level groups in SQL, and orders the groups.
  */
 @Injectable()
 export class CalendarEventsMeasureService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly eventsService: EventsService,
+    private readonly measureSqlService: MeasureSqlService,
     private readonly measuresService: MeasuresService,
+    private readonly periodsService: GroupingPeriodsService,
     private readonly sortingService: SortingService,
     private readonly zonedDaysService: ZonedDaysService,
   ) {}
@@ -56,45 +71,12 @@ export class CalendarEventsMeasureService {
   // 🔏 Private Methods
 
   /**
-   * Resolves a during-group's day range into epoch milliseconds, clamped when bounded.
-   */
-  private clipDays(
-    days: DateRange,
-    options: Readonly<{
-      clipped: boolean;
-      span: MeasuredSpan;
-      timezone: string;
-    }>,
-  ): MeasuredSpan {
-    const rawStart = this.zonedDaysService.readZonedStart(
-      days[0],
-      options.timezone,
-    );
-    const rawEnd = this.zonedDaysService.readZonedStart(
-      this.zonedDaysService.shiftDay(days[1], 1),
-      options.timezone,
-    );
-
-    if (!options.clipped) {
-      return { end: Math.max(rawStart, rawEnd), start: rawStart };
-    }
-
-    const start = Math.max(options.span.start, rawStart);
-    const end = Math.min(options.span.end, rawEnd);
-
-    return { end: Math.max(start, end), start };
-  }
-
-  /**
    * Compares two groups across mixed catalog-metric and standard sort levels.
    */
   private compareGroupNodes(
     pair: readonly [GroupNode, GroupNode],
     levels: readonly CalendarSortLevel[],
-    context: Readonly<{
-      ranks: TagRanks;
-      valuesById: ReadonlyMap<string, ReadonlyMap<string, null | number>>;
-    }>,
+    ranks: TagRanks,
   ): number {
     const [left, right] = pair;
 
@@ -102,11 +84,11 @@ export class CalendarEventsMeasureService {
       const result =
         level.kind === "catalog-metric"
           ? this.compareMetricValues(
-              context.valuesById.get(left.id)?.get(level.metric.slug) ?? null,
-              context.valuesById.get(right.id)?.get(level.metric.slug) ?? null,
+              left.sortValues.get(level.metric.slug) ?? null,
+              right.sortValues.get(level.metric.slug) ?? null,
               SORT_SIGNS[level.direction],
             )
-          : this.sortingService.compareGroup(level.level, pair, context.ranks);
+          : this.sortingService.compareGroup(level.level, pair, ranks);
 
       if (result !== 0) {
         return result;
@@ -131,256 +113,267 @@ export class CalendarEventsMeasureService {
     return sign * (left - right);
   }
 
-  /**
-   * Counts distinct values of one column within a group: the group's own count for the name column.
-   */
-  private countColumn(
-    node: GroupNode,
-    column: string,
-    format: Intl.DateTimeFormat,
-  ): number {
-    if (column === NAME_COLUMN_ID) {
-      return node.count;
-    }
-
-    const distinct = new Set<string>();
-
-    for (const event of node.events) {
-      switch (column) {
-        case DURATION_COLUMN_ID: {
-          distinct.add(String(event.durationMinutes));
-
-          break;
-        }
-        case END_COLUMN_ID: {
-          distinct.add(format.format(event.end));
-
-          break;
-        }
-        case START_COLUMN_ID: {
-          distinct.add(format.format(event.start));
-
-          break;
-        }
-        // No default
-      }
-    }
-
-    return distinct.size;
-  }
-
-  /**
-   * Counts distinct column and tag values shown by a closed group.
-   */
-  private countDistinctValues(
-    node: GroupNode,
-    selection: Readonly<{
-      columns: readonly string[];
-      tags: readonly string[];
-    }>,
-    options: Readonly<{ index: TagIndex; timezone: string }>,
-  ): GraphQLData<MetricValueEntity>[] {
-    if (selection.columns.length === 0 && selection.tags.length === 0) {
-      return [];
-    }
-
-    const format = new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeStyle: "short",
-      timeZone: options.timezone,
-    });
-    const counts: GraphQLData<MetricValueEntity>[] = [];
-
-    for (const column of selection.columns) {
-      counts.push({
-        metric: `${COLUMN_METRIC_PREFIX}${column}`,
-        previous: null,
-        value: this.countColumn(node, column, format),
-      });
-    }
-
-    for (const tag of selection.tags) {
-      counts.push({
-        metric: `${TAG_METRIC_PREFIX}${tag}`,
-        previous: null,
-        value: this.countTag(node, tag, options.index),
-      });
-    }
-
-    return counts;
-  }
-
-  /**
-   * Counts distinct sub-paths beneath any path of a tag among a group's events.
-   */
-  private countTag(node: GroupNode, tag: string, index: TagIndex): number {
+  /** The numbers of the distinct paths beneath each path of a counted tag. */
+  private listSuffixes(
+    tag: string,
+    index: TagIndex,
+  ): (readonly [string, number])[] {
     const id = index.idByKey.get(tag.replace(TAG_PREFIX, ""));
-    const paths = id === undefined ? [] : (index.paths.get(id) ?? []);
+    const prefixes = (id === undefined ? [] : (index.paths.get(id) ?? [])).map(
+      ({ path }) => `${path}${TAG_PATH_SEPARATOR}`,
+    );
+    const numbers = new Map<string, number>();
+    const pairs: (readonly [string, number])[] = [];
 
-    if (paths.length === 0) {
-      return 0;
-    }
+    for (const [tagId, paths] of index.paths) {
+      for (const { path } of paths) {
+        for (const prefix of prefixes) {
+          if (path.startsWith(prefix)) {
+            const suffix = path.slice(prefix.length);
+            const number = numbers.get(suffix) ?? numbers.size;
 
-    const prefixes = paths.map(({ path }) => `${path}${TAG_PATH_SEPARATOR}`);
-    const distinct = new Set<string>();
-
-    for (const event of node.events) {
-      for (const eventTag of event.tags) {
-        for (const beneath of prefixes) {
-          if (eventTag.path.startsWith(beneath)) {
-            distinct.add(eventTag.path.slice(beneath.length));
+            numbers.set(suffix, number);
+            pairs.push([tagId, number]);
           }
         }
       }
     }
 
-    return distinct.size;
+    return pairs;
   }
 
-  /**
-   * Evaluates a list of catalog metrics over events, clipping to a group's days when present.
-   */
-  private evaluateMetrics(
-    events: readonly EventRecord[],
-    context: MeasureEventsContext &
-      Readonly<{ clipped: boolean; timezone: string }>,
-    days?: DateRange,
-  ): GraphQLData<MetricValueEntity>[] {
-    if (context.metrics.length === 0) {
-      return [];
-    }
+  /** The day text of a During key of one period, from a character on. */
+  private toDayText(name: string, from: number, rest = ""): string {
+    return `when starts_with(d.k, '${DURING_FIELD_PREFIX}${name}_') then substr(d.k, ${String(from)})${rest}`;
+  }
 
-    const span =
-      days === undefined
-        ? context.span
-        : this.clipDays(days, {
-            clipped: context.clipped,
-            span: context.span,
-            timezone: context.timezone,
-          });
-    const aggregateContext = {
-      index: context.index,
-      isPeriod: days !== undefined,
-      span,
-      tagRoot: null,
+  /** An instant in epoch milliseconds, as SQL. */
+  private toEpoch(instant: string): string {
+    return `cast(round(cast(extract(epoch from ${instant}) as double precision) * 1000) as double precision)`;
+  }
+
+  /** A number as an SQL literal of double precision. */
+  private toLiteral(value: number): string {
+    return `cast(${String(value)} as double precision)`;
+  }
+
+  /** One group's numbers from its row of the statement. */
+  private toMeasures(
+    row: MeasureRow | undefined,
+    statement: MeasureSqlStatements,
+    context: MeasureContext,
+  ): GroupMeasures {
+    const { catalog, spanInfo } = context;
+    const key = typeof row?.["k"] === "string" ? row["k"] : "";
+    const isPeriod =
+      context.isSpanned &&
+      key.startsWith(DURING_FIELD_PREFIX) &&
+      row !== undefined;
+    const read = (name: string): null | number => {
+      const column = statement.columns.get(name);
+      const value = column === undefined ? null : (row?.[column] ?? null);
+
+      return value === null ? null : Number(value);
     };
+    const readMeasure = (measure: CatalogMeasure): null | number => {
+      const variant = isPeriod ? PERIOD_AGGREGATES[measure.slug] : undefined;
+      const kind = variant ?? measure.aggregate;
 
-    return context.metrics.map((metric) => ({
+      if (kind === "period" && row === undefined) {
+        return (spanInfo.span.end - spanInfo.span.start) / 60_000;
+      }
+
+      const value = read(
+        variant === undefined ? measure.slug : `period:${measure.slug}`,
+      );
+
+      return value ?? EMPTY_VALUES[kind];
+    };
+    const evaluate = (
+      metric: CatalogMetric,
+    ): GraphQLData<MetricValueEntity> => ({
       metric: metric.slug,
       previous: null,
       value: this.measuresService.evaluate(
         metric.expression,
-        context.catalog,
-        (measure) =>
-          this.measuresService.aggregate(measure, events, aggregateContext),
+        catalog,
+        readMeasure,
       ),
+    });
+    const counts = [
+      ...context.columns.map((column) => `${COLUMN_METRIC_PREFIX}${column}`),
+      ...context.tags.map((tag) => `${TAG_METRIC_PREFIX}${tag}`),
+    ].map((metric) => ({
+      metric,
+      previous: null,
+      value: read(metric) ?? 0,
     }));
+
+    return {
+      count: Number(row?.["events"] ?? 0),
+      duration: Number(row?.["minutes"] ?? 0),
+      end: Number(row?.["first_end"] ?? 0),
+      places: new Map(
+        [...context.places.keys()].flatMap((tag) => {
+          const place = read(`place:${tag}`);
+
+          return place === null ? [] : [[tag, place] as const];
+        }),
+      ),
+      sortValues: new Map(
+        context.sortMetrics.map((metric) => [
+          metric.slug,
+          evaluate(metric).value,
+        ]),
+      ),
+      start: Number(row?.["first_start"] ?? 0),
+      values: [...context.metrics.map((metric) => evaluate(metric)), ...counts],
+    };
   }
 
   /**
-   * Measures sort-only catalog metrics for each group node, indexed by node id.
+   * The CTEs of the matched events, each with its group key and the span its
+   * group is measured over.
    */
-  private measureSortMetrics(
-    nodes: readonly GroupNode[],
-    context: OrderGroupsContext,
-  ): Map<string, Map<string, null | number>> {
-    const byId = new Map<string, Map<string, null | number>>();
+  private toSource(context: MeasureContext): {
+    parameters: unknown[];
+    source: string;
+  } {
+    const { matched, relation } = context;
+    const { firstDay, se, ss } = this.toSpanColumns(context);
+    const [keyed, join] =
+      relation === null
+        ? ["cast('' as text)", ""]
+        : [
+            "coalesce(g.group_key, '')",
+            " left join grouped g on g.event_id = e.id",
+          ];
+    // The relation reads `calendar_events`: here the matched ones, scanned once.
+    const grouped =
+      relation === null
+        ? ""
+        : `grouped as (with calendar_events as (select * from matched) ${relation}), `;
+    const clauses = [
+      `matched as (${matched.sql})`,
+      `${grouped}keyed as (select e.id, e.name, e.start, e."end", e.start_local_day, ${keyed} as k from matched e${join})`,
+      `dated as (select keyed.*${firstDay} from keyed)`,
+      `sourced as (select d.*, ${this.toEpoch("d.start")} as f, ${this.toEpoch('d."end"')} as t, cast(floor(extract(epoch from (d."end" - d.start)) / 60) as bigint) as minutes, d.start < d."end" as lasting, ${ss} as ss, ${se} as se from dated d)`,
+    ];
 
-    for (const node of nodes) {
-      const measured = this.evaluateMetrics(
-        node.events,
-        {
-          catalog: context.catalog,
-          clipped: context.clipped,
-          index: context.index,
-          metrics: context.sort.sortMetrics,
-          span: context.span,
-          timezone: context.timezone,
-        },
-        node.days,
-      );
-      const map = new Map<string, null | number>();
-
-      for (const entry of measured) {
-        map.set(entry.metric, entry.value);
-      }
-
-      byId.set(node.id, map);
-    }
-
-    return byId;
+    return { parameters: [...matched.parameters], source: clauses.join(", ") };
   }
 
   /**
-   * Finds the earliest start day and latest end day across loaded events.
+   * The span each event is measured over: the period of its During key, else
+   * the whole span, with the column that names the period's first day.
    */
-  private readEventDayBounds(events: readonly EventRecord[]): DateRange | null {
-    const first = events[0];
+  private toSpanColumns(context: MeasureContext): {
+    firstDay: string;
+    se: string;
+    ss: string;
+  } {
+    const { spanInfo, timezone } = context;
+    const start = this.toLiteral(spanInfo.span.start);
+    const end = this.toLiteral(spanInfo.span.end);
 
-    if (first === undefined) {
-      return null;
+    if (!context.isSpanned) {
+      return { firstDay: "", se: end, ss: start };
     }
 
-    let firstDay = first.startLocalDay;
-    let lastDay = first.endLocalDay;
-
-    for (const event of events) {
-      if (event.startLocalDay < firstDay) {
-        firstDay = event.startLocalDay;
-      }
-
-      if (event.endLocalDay > lastDay) {
-        lastDay = event.endLocalDay;
-      }
-    }
-
-    return [firstDay, lastDay];
-  }
-
-  /**
-   * Converts a local date range to an epoch-millisecond span.
-   */
-  private toSpan(dates: DateRange, timezone: string): MeasuredSpan {
-    const start = this.zonedDaysService.readZonedStart(dates[0], timezone);
-    const end = this.zonedDaysService.readZonedStart(
-      this.zonedDaysService.shiftDay(dates[1], 1),
-      timezone,
+    const text = `case ${this.toDayText("day", 12)} ${this.toDayText("week", 13)} ${this.toDayText("month", 14, " || '_01'")} ${this.toDayText("year", 13, " || '_01_01'")} end`;
+    const step = ["day", "week", "month", "year"]
+      .map(
+        (name) =>
+          `when starts_with(d.k, '${DURING_FIELD_PREFIX}${name}_') then d.first_day + interval '${name === "week" ? "7 days" : `1 ${name}`}'`,
+      )
+      .join(" ");
+    const rawStart = this.toEpoch(
+      `timezone('${timezone}', cast(d.first_day as timestamp))`,
     );
+    const rawEnd = this.toEpoch(
+      `timezone('${timezone}', cast(case ${step} end as timestamp))`,
+    );
+    const [first, last] = spanInfo.clipped
+      ? [
+          `greatest(${start}, ${rawStart})`,
+          `greatest(${start}, ${rawStart}, least(${end}, ${rawEnd}))`,
+        ]
+      : [rawStart, `greatest(${rawStart}, ${rawEnd})`];
 
-    return { end, start };
+    return {
+      firstDay: `, cast(replace(${text.replaceAll("d.k", "keyed.k")}, '_', '-') as date) as first_day`,
+      se: `case when d.first_day is null then ${end} else ${last} end`,
+      ss: `case when d.first_day is null then ${start} else ${first} end`,
+    };
   }
 
   // 🌎 Public Methods
 
   /**
-   * Evaluates selected catalog metrics over the whole filtered event set.
+   * Whether a level can give During keys, whose groups are measured over their
+   * own periods.
    */
-  public measureEvents(
-    events: readonly EventRecord[],
-    context: MeasureEventsContext,
-  ): GraphQLData<MetricValueEntity>[] {
-    return this.evaluateMetrics(events, {
-      ...context,
-      clipped: false,
-      timezone: DEFAULT_TIMEZONE,
-    });
+  public isSpanned(level: EventGroupLevel): boolean {
+    const during = (entry: string): boolean =>
+      this.periodsService.normalizeField(entry).startsWith(DURING_FIELD_PREFIX);
+
+    return (
+      this.periodsService.periodOf(level.field) !== null ||
+      ((level.field === "" || level.field === ALL_TAGS_FIELD) &&
+        level.tags.some((entry) => during(entry)))
+    );
   }
 
   /**
-   * Evaluates selected catalog metrics plus distinct column/tag counts for one group.
+   * Measures each group of the matched events, keyed by its group key; with no
+   * relation, the whole set under an empty key. A set with no events has no
+   * group.
    */
-  public measureGroup(
-    node: GroupNode,
-    context: MeasureGroupContext,
-  ): GraphQLData<MetricValueEntity>[] {
-    return [
-      ...this.evaluateMetrics(node.events, context, node.days),
-      ...this.countDistinctValues(
-        node,
-        { columns: context.columns, tags: context.tags },
-        { index: context.index, timezone: context.timezone },
+  public async measure(
+    context: MeasureContext,
+  ): Promise<Map<string, GroupMeasures>> {
+    const { catalog, index, relation } = context;
+    const { parameters, source } = this.toSource(context);
+    const statement = this.measureSqlService.compile({
+      columns: context.columns,
+      index,
+      measures: this.measuresService.collectMeasures(
+        [...context.metrics, ...context.sortMetrics],
+        catalog,
       ),
-    ];
+      places: context.places,
+      source,
+      suffixes: new Map(
+        context.tags.map((tag) => [tag, this.listSuffixes(tag, index)]),
+      ),
+      timezone: context.timezone,
+    });
+    const rows = new Map<string, MeasureRow>();
+
+    // One at a time, so each has the session's whole memory cap.
+    for (const sql of statement.statements) {
+      for (const row of await this.eventsService.query<MeasureRow>(
+        sql,
+        parameters,
+      )) {
+        const key = String(row["k"]);
+
+        rows.set(key, { ...rows.get(key), ...row });
+      }
+    }
+
+    const measured = new Map<string, GroupMeasures>(
+      [...rows].map(([key, row]) => [
+        key,
+        this.toMeasures(row, statement, context),
+      ]),
+    );
+
+    if (relation === null && !measured.has("")) {
+      measured.set("", this.toMeasures(undefined, statement, context));
+    }
+
+    return measured;
   }
 
   /**
@@ -388,48 +381,49 @@ export class CalendarEventsMeasureService {
    */
   public orderGroups(
     nodes: readonly GroupNode[],
-    context: OrderGroupsContext,
+    sort: ParsedCalendarSort,
+    ranks: TagRanks,
   ): GroupNode[] {
-    if (context.sort.groupLevels.length === 0) {
+    if (sort.groupLevels.length === 0) {
       return [...nodes];
     }
 
-    if (context.sort.sortMetrics.length === 0) {
-      return this.sortingService.orderGroups(
-        nodes,
-        context.sort.eventLevels,
-        context.ranks,
-      );
-    }
-
-    const valuesById = this.measureSortMetrics(nodes, context);
+    const levels: readonly CalendarSortLevel[] =
+      sort.sortMetrics.length === 0
+        ? sort.eventLevels.map((level) => ({ kind: "standard", level }))
+        : sort.groupLevels;
 
     return nodes.toSorted((left, right) =>
-      this.compareGroupNodes([left, right], context.sort.groupLevels, {
-        ranks: context.ranks,
-        valuesById,
-      }),
+      this.compareGroupNodes([left, right], levels, ranks),
     );
   }
 
   /**
-   * Resolves the measurement span from the filter dates or the loaded events' day bounds.
+   * Resolves the measurement span from the filter dates or the matched events' day bounds.
    */
   public resolveSpan(
     dates: DateRange | null,
-    events: readonly EventRecord[],
+    bounds: DateRange | null,
     timezone: string,
   ): ResolvedSpan {
-    if (dates !== null) {
-      return { clipped: true, span: this.toSpan(dates, timezone) };
-    }
-
-    const bounds = this.readEventDayBounds(events);
+    const days = dates ?? bounds;
 
     return {
-      clipped: false,
-      span:
-        bounds === null ? { end: 0, start: 0 } : this.toSpan(bounds, timezone),
+      clipped: dates !== null,
+      span: days === null ? { end: 0, start: 0 } : this.toSpan(days, timezone),
     };
+  }
+
+  /**
+   * Converts a local date range to an epoch-millisecond span.
+   */
+  public toSpan(dates: DateRange, timezone: string): MeasuredSpan {
+    const start = this.zonedDaysService.readZonedStart(dates[0], timezone);
+    const end = this.zonedDaysService.readZonedStart(
+      this.zonedDaysService.shiftDay(dates[1], 1),
+      timezone,
+    );
+
+    return { end, start };
   }
 }

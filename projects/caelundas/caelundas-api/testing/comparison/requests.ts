@@ -1,0 +1,312 @@
+/** The variables of one calendarEvents or tags query, by a name. */
+export type ComparisonRequest = readonly [
+  name: string,
+  variables: Record<string, unknown>,
+];
+
+/** Windows from a month to a century, and none. */
+const WINDOWS: readonly (readonly [string, readonly unknown[]])[] = [
+  ["month", [rule("date", "BETWEEN", ["2026-03-01", "2026-03-31"])]],
+  ["year", [rule("date", "BETWEEN", ["2026-01-01", "2026-12-31"])]],
+  ["decade", [rule("date", "BETWEEN", ["2020-01-01", "2029-12-31"])]],
+  ["century", [rule("date", "BETWEEN", ["1950-01-01", "2049-12-31"])]],
+  ["none", []],
+];
+
+const COLUMNS = ["name", "start", "end", "duration"];
+
+const COUNTED_TAGS = ["planet", "sign", "aspect", "temporality"];
+
+/** Every kind of grouping level. */
+const GROUPINGS = [
+  "day",
+  "week",
+  "month",
+  "year",
+  "weekday",
+  "hour",
+  "end_day",
+  "end_week",
+  "end_month",
+  "end_year",
+  "end_weekday",
+  "end_hour",
+  "end-weekday",
+  "duration",
+  "during_day",
+  "during_week",
+  "during_month",
+  "during_year",
+  "sign",
+  "planet",
+  "aspect",
+  "planet_mars_retrograde",
+  "temporality",
+].map((entry) => [entry]);
+
+/** A grouping level of several entries. */
+const MIXED_GROUPINGS = [
+  ["sign_zodiac_aries", "planet", "weekday_4", "month"],
+  ["during_month_2026_03", "sign_zodiac"],
+  ["during_day", "year_2026"],
+  ["hour_12", "aspect_harmonic"],
+];
+
+/** Filter rules of every kind, each also negated. */
+const RULES: readonly (readonly [string, string, readonly string[]])[] = [
+  ["", "HAS_ANY_OF", ["sign_zodiac_aries"]],
+  ["", "HAS_ALL_OF", ["sign", "planet"]],
+  ["", "IS_NONE_OF", ["planet"]],
+  ["", "IS_ANY_OF", ["planet", "body"]],
+  ["", "HAS_ANY_OF", ["month_2026_03", "during_week_2026_04_05"]],
+  ["", "HAS_ALL_OF", ["end_month_2026_04"]],
+  ["", "HAS_ANY_OF", ["year_2026", "day_2026_03_20"]],
+  ["", "HAS_ANY_OF", ["end_hour_05", "hour_16"]],
+  ["", "HAS_ANY_OF", ["weekday_5", "end_weekday_2"]],
+  ["", "HAS_ANY_OF", ["duration_instant", "duration_weeks"]],
+  ["duration", "IS_ANY_OF", ["hours"]],
+  ["duration", "IS_NONE_OF", ["hours", "days"]],
+  ["weekday", "IS_ANY_OF", ["4", "5"]],
+  ["hour", "BETWEEN", ["4", "16"]],
+  ["hour", "GT", ["5"]],
+  ["hour", "NEQ", ["5"]],
+  ["duration-minutes", "GTE", ["90"]],
+  ["duration-minutes", "NOT_BETWEEN", ["1", "200"]],
+  ["date", "NOT_BETWEEN", ["2026-03-10", "2026-03-20"]],
+  ["text", "CONTAINS", ["MARS"]],
+  ["text", "NOT_CONTAINS", ["watch"]],
+  ["aspect_harmonic", "EQ", ["6"]],
+  ["aspect_harmonic", "BETWEEN", ["2", "6"]],
+  ["aspect_harmonic", "IS_ANY_OF", ["aspect_harmonic"]],
+];
+
+/** The calendarEvents requests the comparison runs, over `metrics`. */
+export function listCalendarEventsRequests(
+  metrics: readonly string[],
+): ComparisonRequest[] {
+  const selection = selectAll(metrics);
+  const pagination = { limit: 1000 };
+  const measured = metrics.map((metric) => ({ metric }));
+  const windows = WINDOWS.flatMap(([name, filtering]): ComparisonRequest[] => [
+    [
+      `${name} events`,
+      { filtering, pagination: { limit: 40 }, selection: measured },
+    ],
+    [
+      `${name} by during month`,
+      { filtering, grouping: [["during_month"]], pagination, selection },
+    ],
+    [
+      `${name} by sign`,
+      { filtering, grouping: [["sign"]], pagination, selection },
+    ],
+    [
+      `${name} by year`,
+      { filtering, grouping: [["year"]], pagination, selection },
+    ],
+    [
+      `${name} by during year`,
+      { filtering, grouping: [["during_year"]], pagination, selection },
+    ],
+  ]);
+  const year = WINDOWS[1]?.[1] ?? [];
+  const groupings = [...GROUPINGS, ...MIXED_GROUPINGS].map(
+    (level): ComparisonRequest => [
+      `year by ${level.join("+")}`,
+      { filtering: year, grouping: [level], pagination, selection },
+    ],
+  );
+  const groupSorts = [
+    { metric: "name", sortKey: "METRIC" },
+    { metric: "name", sortDirection: "DESC", sortKey: "METRIC" },
+    { metric: "count", sortKey: "METRIC" },
+    { metric: "duration", sortDirection: "DESC", sortKey: "METRIC" },
+    { metric: "start", sortDirection: "DESC", sortKey: "METRIC" },
+    { metric: "end", sortKey: "METRIC" },
+    { sortDirection: "DESC", sortKey: "TAG" },
+    { sortKey: "TAG", tag: "planet" },
+    { sortDirection: "DESC", sortKey: "TAG", tag: "sign" },
+    ...metrics.flatMap((metric) => [
+      { metric, sortKey: "METRIC" },
+      { metric, sortDirection: "DESC", sortKey: "METRIC" },
+    ]),
+  ];
+  const sortedGroups = ["sign", "during_month"].flatMap((level) =>
+    groupSorts.map((sort): ComparisonRequest => [
+      `year by ${level} sorted ${JSON.stringify(sort)}`,
+      {
+        filtering: year,
+        grouping: [[level]],
+        pagination: { limit: 7 },
+        selection: [{ metric: "events" }],
+        sorting: [sort, { metric: "name", sortKey: "METRIC" }],
+      },
+    ]),
+  );
+  const eventSorts = [
+    [{ metric: "name", sortKey: "METRIC" }],
+    [{ metric: "name", sortDirection: "DESC", sortKey: "METRIC" }],
+    [{ metric: "start", sortDirection: "DESC", sortKey: "METRIC" }],
+    [{ metric: "end", sortKey: "METRIC" }],
+    [{ metric: "duration", sortDirection: "DESC", sortKey: "METRIC" }],
+    [{ metric: "count", sortKey: "METRIC" }],
+    [{ sortKey: "TAG", tag: "planet" }],
+    [{ sortDirection: "DESC", sortKey: "TAG", tag: "planet_moon" }],
+    [
+      { sortDirection: "DESC", sortKey: "TAG", tag: "sign" },
+      { metric: "name", sortKey: "METRIC" },
+    ],
+    [{ sortKey: "TAG" }, { sortKey: "TAG", tag: "aspect" }],
+  ].map((sorting): ComparisonRequest => [
+    `events sorted ${JSON.stringify(sorting)}`,
+    { filtering: year, pagination: { limit: 60 }, sorting },
+  ]);
+  const filters = RULES.flatMap(([field, operator, values]) =>
+    [false, true].map((negated): ComparisonRequest => [
+      `filter ${negated ? "not " : ""}${field} ${operator} ${values.join(",")}`,
+      {
+        filtering: [rule(field, operator, values, negated)],
+        pagination: { limit: 15 },
+        selection: [{ metric: "events" }, { metric: "covered-duration" }],
+      },
+    ]),
+  );
+  const pages: ComparisonRequest[] = [
+    [
+      "nested groups",
+      {
+        filtering: [
+          rule("date", "BETWEEN", ["2026-01-01", "2026-12-31"]),
+          {
+            combinator: "OR",
+            items: [
+              rule("", "HAS_ALL_OF", ["sign", "planet"]),
+              {
+                combinator: "AND",
+                items: [
+                  rule("", "IS_NONE_OF", ["sign"]),
+                  rule("text", "CONTAINS", ["moon"]),
+                ],
+                negated: true,
+              },
+            ],
+          },
+        ],
+        grouping: [["during_week"]],
+        pagination,
+        selection,
+      },
+    ],
+    ["page two", { filtering: year, pagination: { limit: 7, page: 2 } }],
+    [
+      "past the last page",
+      { filtering: year, pagination: { limit: 7, page: 999 } },
+    ],
+    [
+      "group page two",
+      {
+        filtering: year,
+        grouping: [["during_month"]],
+        pagination: { limit: 3, page: 2 },
+        selection: [{ metric: "events" }],
+      },
+    ],
+    [
+      "group past the last",
+      {
+        filtering: year,
+        grouping: [["sign"]],
+        pagination: { limit: 3, page: 99 },
+      },
+    ],
+    [
+      "dataset summary",
+      {
+        pagination: { limit: 1 },
+        selection: ["events", "first-start", "last-start"].map((metric) => ({
+          metric,
+        })),
+      },
+    ],
+    [
+      "no events",
+      {
+        filtering: [rule("date", "BETWEEN", ["1801-01-01", "1801-12-31"])],
+        selection,
+      },
+    ],
+    [
+      "no events grouped",
+      {
+        filtering: [rule("date", "BETWEEN", ["1801-01-01", "1801-12-31"])],
+        grouping: [["sign"]],
+        selection,
+      },
+    ],
+    [
+      "during filter",
+      {
+        filtering: [rule("", "HAS_ANY_OF", ["during_month_2026_04"])],
+        grouping: [["during_day"]],
+        pagination,
+        selection,
+      },
+    ],
+    [
+      "daylight saving",
+      {
+        filtering: [rule("date", "BETWEEN", ["2026-03-07", "2026-03-09"])],
+        grouping: [["during_day"]],
+        pagination,
+        selection,
+      },
+    ],
+  ];
+
+  return [
+    ...windows,
+    ...groupings,
+    ...sortedGroups,
+    ...eventSorts,
+    ...filters,
+    ...pages,
+  ];
+}
+
+/** The tags requests the comparison runs. */
+export function listTagsRequests(): ComparisonRequest[] {
+  return [
+    ...WINDOWS.map(([name, filtering]): ComparisonRequest => [
+      `tags ${name}`,
+      { filtering },
+    ]),
+    ...RULES.map(([field, operator, values]): ComparisonRequest => [
+      `tags ${field} ${operator} ${values.join(",")}`,
+      { filtering: [rule(field, operator, values)] },
+    ]),
+  ];
+}
+
+/** One filter rule as a query sends it. */
+function rule(
+  field: string,
+  operator: string,
+  values: readonly string[],
+  negated = false,
+): unknown {
+  return {
+    ...(field === "" ? {} : { field }),
+    negated,
+    operator,
+    values,
+  };
+}
+
+/** Every metric, column and counted tag as selection items. */
+function selectAll(metrics: readonly string[]): unknown[] {
+  return [
+    ...metrics.map((metric) => ({ metric })),
+    ...COLUMNS.map((column) => ({ column })),
+    ...COUNTED_TAGS.map((tag) => ({ tag })),
+  ];
+}

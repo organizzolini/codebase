@@ -63,6 +63,7 @@ imbolc
 imum
 Kaus
 keplerian
+Kolkata
 Kornephoros
 liberfa
 litha
@@ -128,3 +129,4 @@ Venatici
 yods
 Zaurak
 zodiac
+Éclipse

@@ -32,16 +32,29 @@ export class PaginationService {
    * past the last page reads as the last.
    */
   public cut<Row>(rows: readonly Row[], page: Page): CutRows<Row> {
-    const count = Math.max(1, Math.ceil(rows.length / page.limit));
-    const place = Math.min(page.page, count);
-    const start = (place - 1) * page.limit;
+    const placed = this.place(rows.length, page);
 
     return {
-      count,
-      limit: page.limit,
-      page: place,
-      rows: rows.slice(start, start + page.limit),
+      ...placed.info,
+      rows: rows.slice(placed.offset, placed.offset + page.limit),
       total: rows.length,
+    };
+  }
+
+  /**
+   * Where a page of a list of `total` rows falls, one past the end reading as
+   * the last.
+   */
+  public place(
+    total: number,
+    page: Page,
+  ): { info: Page & { count: number }; offset: number } {
+    const count = Math.max(1, Math.ceil(total / page.limit));
+    const place = Math.min(page.page, count);
+
+    return {
+      info: { count, limit: page.limit, page: place },
+      offset: (place - 1) * page.limit,
     };
   }
 

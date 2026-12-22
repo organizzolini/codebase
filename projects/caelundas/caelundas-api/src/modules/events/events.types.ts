@@ -1,56 +1,20 @@
 import type { DateRange } from "../filtering/filtering.types";
-import type { TagIndex } from "../tags/tags.types";
-import type { CalendarEventEntity } from "./events.entities";
-import type {
-  EventGroupKey,
-  EventGroupLevel,
-} from "./modules/grouping/grouping.types";
-import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
-/** Count, earliest and latest start, and busiest zone of the whole dataset. */
-export interface DatasetSummary {
+/** What the matched events span, before their page is read. */
+export interface MatchedDescription {
   count: number;
-  firstStart: Date;
-  lastStart: Date;
-  timezone: string;
+  /** The first and last local day they touch; none when none matched. */
+  days: DateRange | null;
+  /** The zone of the first in the order of the sort. */
+  timezone: string | undefined;
 }
 
-/** An event with what filters, groups and metrics read of it. */
-export interface EventRecord extends GraphQLData<CalendarEventEntity> {
-  /** The tags it carries and every tag above them. */
-  allTagIds: ReadonlySet<string>;
-  /** The tags put directly on it. */
-  directTagIds: readonly string[];
-  durationMinutes: number;
-  end: Date;
-  /** The local day it ends on, as YYYY-MM-DD. */
-  endLocalDay: string;
-  /** The hour it ends in, in its own zone. */
-  endLocalHour: number;
-  /** Group keys annotated per grouping level for tree construction. */
-  groups: EventGroupKey[][];
-  name: string;
-  start: Date;
-}
-
-/** The span and dominant timezone of the whole dataset. */
-export interface EventsDataset {
-  count: number;
-  end: Date | string;
-  start: Date | string;
-  timezone: string;
-}
-
-/** Which events to read: those touching local days; all when empty. */
-export interface EventsRange {
-  dates?: DateRange | null | undefined;
-}
-
-/** What an events read adds to its range and filter. */
-export interface EventsReadOptions {
-  /** The levels to read each event's group keys for. */
-  grouping?: readonly EventGroupLevel[];
-  index: TagIndex;
+/** The events a read matches, as a SQL relation with its parameters. */
+export interface MatchedEvents {
+  /** Whether a date or a filter narrows it from every event. */
+  narrowed: boolean;
+  parameters: unknown[];
+  sql: string;
 }

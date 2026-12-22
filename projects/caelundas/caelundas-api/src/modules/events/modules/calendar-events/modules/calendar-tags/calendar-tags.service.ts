@@ -44,7 +44,7 @@ export class CalendarTagsService {
     ]);
     const parsed = this.inputService.parse(input, index, catalog);
     const roots = await this.eventsService.findFacets(
-      { dates: parsed.dates },
+      parsed.dates,
       parsed.filter,
       index,
     );

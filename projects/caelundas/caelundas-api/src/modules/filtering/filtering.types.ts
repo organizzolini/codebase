@@ -1,5 +1,3 @@
-import type { EventRecord } from "../events/events.types";
-
 // 🏷️ Types
 
 /** The local days a date filter spans, first and last, as YYYY-MM-DD. */
@@ -23,9 +21,6 @@ export interface EventFilterRule {
   path: string[];
   values: string[];
 }
-
-/** Whether an event meets a filter. */
-export type EventPredicate = (event: EventRecord) => boolean;
 
 /** A number comparison; neq and not-between are negated, flipping it. */
 export interface NumberCondition {

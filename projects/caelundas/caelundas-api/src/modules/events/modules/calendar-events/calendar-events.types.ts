@@ -8,14 +8,11 @@ import type {
   MetricCatalog,
 } from "../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../tags/tags.types";
+import type { MatchedEvents } from "../../events.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { EventSelection } from "../selection/selection.types";
-import type {
-  SortDirection,
-  SortLevel,
-  TagRanks,
-} from "../sorting/sorting.types";
+import type { SortDirection, SortLevel } from "../sorting/sorting.types";
 import type {
   CalendarEventsArguments,
   CalendarEventsResultEntity,
@@ -42,32 +39,27 @@ export type CalendarSortLevel =
       level: SortLevel;
     };
 
-/** Shared context for measuring metrics over events. */
-export interface MeasureEventsContext {
+/** What one statement measures: the matched events, grouped or whole. */
+export interface MeasureContext {
   catalog: MetricCatalog;
-  index: TagIndex;
-  metrics: readonly CatalogMetric[];
-  span: MeasuredSpan;
-}
-
-/** Shared context for measuring metrics and distinct counts on one group. */
-export interface MeasureGroupContext extends MeasureEventsContext {
-  clipped: boolean;
   columns: readonly string[];
+  index: TagIndex;
+  /** Whether During keys are measured over their own periods. */
+  isSpanned: boolean;
+  matched: MatchedEvents;
+  metrics: readonly CatalogMetric[];
+  /** For each tag a sort reads, each tag's place under it. */
+  places: ReadonlyMap<string, readonly (readonly [string, number])[]>;
+  /** The grouping's `event_id`, `group_key` relation; none measures the whole. */
+  relation: null | string;
+  sortMetrics: readonly CatalogMetric[];
+  spanInfo: ResolvedSpan;
   tags: readonly string[];
   timezone: string;
 }
 
-/** Shared context for ordering first-level groups. */
-export interface OrderGroupsContext {
-  catalog: MetricCatalog;
-  clipped: boolean;
-  index: TagIndex;
-  ranks: TagRanks;
-  sort: ParsedCalendarSort;
-  span: MeasuredSpan;
-  timezone: string;
-}
+/** A row of a measure statement, by column name. */
+export type MeasureRow = Readonly<Record<string, null | number | string>>;
 
 /** All validated calendarEvents inputs ready for execution. */
 export interface ParsedCalendarEventsInput {

@@ -22,7 +22,6 @@ import { MeasuresService } from "../../../../../metrics/modules/measures/measure
 import { SortDirection, SortKey } from "../../../../events.entities";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
-import { GroupingTreeService } from "../../../grouping/modules/grouping-tree/grouping-tree.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
@@ -118,7 +117,6 @@ function providers(): Provider[] {
     FilterableService,
     FilteringService,
     GroupingPeriodsService,
-    GroupingTreeService,
     GroupingService,
     PaginationService,
     SelectionService,

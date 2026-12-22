@@ -7,11 +7,10 @@ import { FilteringModule } from "../filtering/filtering.module";
 import { TagsModule } from "../tags/tags.module";
 
 import { EventsService } from "./events.service";
-import { GroupingModule } from "./modules/grouping/grouping.module";
 import { SortingModule } from "./modules/sorting/sorting.module";
 
 /**
- * Events module: reads the calendar's events, tag facets and dataset span
+ * Events module: reads the calendar's events, tag facets and dataset zone
  * from the Caelundas Postgres, through the connection that
  * `CaelundasDatabaseModule` opens.
  */
@@ -21,7 +20,6 @@ import { SortingModule } from "./modules/sorting/sorting.module";
   imports: [
     TypeOrmModule.forFeature([CalendarEvent, CalendarEventTag]),
     FilteringModule,
-    GroupingModule,
     SortingModule,
     TagsModule,
   ],

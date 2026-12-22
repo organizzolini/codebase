@@ -10,7 +10,6 @@ import {
   seedFilterTags,
   startEventsApplication,
 } from "../../../../../testing/events-application";
-import { EventsService } from "../../../events/events.service";
 import { TagsService } from "../../../tags/tags.service";
 import { FilteringService } from "../../filtering.service";
 
@@ -76,16 +75,13 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
     await application.stop();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
-  /** The event names the SQL and the in-memory filter each keep. */
-  async function both(
+  /** The condition a filter compiles to and the event names it keeps. */
+  async function keep(
     input: EventFilterGroupInput,
-  ): Promise<{ condition: null | string; memory: string[]; sql: string[] }> {
+  ): Promise<{ condition: null | string; names: string[] }> {
     const { dataSource, module } = application.database;
     const filtering = module.get(FilteringService, { strict: false });
     const { filter } = filtering.read(input, index);
-    const events = await module
-      .get(EventsService, { strict: false })
-      .findEvents({}, filter, { index });
     const parameters: unknown[] = [];
     const condition = module
       .get(EventFilterSqlService, { strict: false })
@@ -96,45 +92,39 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
       parameters,
     );
 
-    return {
-      condition,
-      memory: events.map(({ name }) => name).toSorted(),
-      sql: rows.map(({ name }) => name).toSorted(),
-    };
+    return { condition, names: rows.map(({ name }) => name).toSorted() };
   }
 
   it("keeps the events a tag filter keeps", async () => {
     expect.hasAssertions();
 
-    const found = await both(group([rule("", "has_any_of", [keys.aries])]));
+    const found = await keep(group([rule("", "has_any_of", [keys.aries])]));
 
-    expect(found.sql).toStrictEqual([
+    expect(found.names).toStrictEqual([
       "Equinox Watch",
       "Long Watch",
       "Sun Enters Aries",
     ]);
-    expect(found.sql).toStrictEqual(found.memory);
   });
 
   it("keeps the events a time window keeps", async () => {
     expect.hasAssertions();
 
-    const found = await both(
+    const found = await keep(
       group([rule("date", "between", ["2026-03-10", "2026-03-20"])]),
     );
 
-    expect(found.sql).toStrictEqual([
+    expect(found.names).toStrictEqual([
       "Equinox Watch",
       "Moon Conjunct Mars",
       "Sun Enters Aries",
     ]);
-    expect(found.sql).toStrictEqual(found.memory);
   });
 
   it("keeps the events a nested group keeps", async () => {
     expect.hasAssertions();
 
-    const found = await both(
+    const found = await keep(
       group([rule("date", "between", ["2026-03-01", "2026-03-31"])], "and", [
         group([rule("", "has_all_of", [keys.sign, keys.planet])], "or", [
           group([rule("", "is_none_of", [keys.sign])]),
@@ -142,11 +132,15 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
       ]),
     );
 
-    expect(found.sql.length).toBeGreaterThan(0);
-    expect(found.sql).toStrictEqual(found.memory);
+    expect(found.names).toMatchInlineSnapshot(`
+      [
+        "Mars Retrograde",
+        "Moon Conjunct Mars",
+      ]
+    `);
   });
 
-  it("matches the in-memory filter for every kind of rule", async () => {
+  it("keeps the events of every kind of rule", async () => {
     expect.hasAssertions();
 
     const rules: [string, string, string[]][] = [
@@ -177,19 +171,79 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
       [`tag:${keys.harmonic}`, "is_any_of", [keys.harmonic]],
     ];
 
+    const kept: string[] = [];
+
     for (const [path, operator, values] of rules) {
       for (const negated of [false, true]) {
-        const found = await both(
+        const found = await keep(
           group([rule(path, operator, values, negated)]),
         );
 
-        // A rule both sides drop would match without testing anything.
+        // A rule the compiler drops would keep everything untested.
         expect(found.condition).not.toBeNull();
-        expect(
-          found.sql,
-          `${path} ${operator} ${values.join(",")}`,
-        ).toStrictEqual(found.memory);
+
+        // Tag keys differ by run, so each is written by its name.
+        const written = Object.entries(keys).reduce(
+          (text, [name, key]) => text.replaceAll(key, name),
+          `${negated ? "not " : ""}${path} ${operator} ${values.join(",")}`,
+        );
+        kept.push(`${written}: ${found.names.join(", ")}`);
       }
     }
+
+    expect(kept).toMatchInlineSnapshot(`
+      [
+        " has_all_of sign,aries: Equinox Watch, Long Watch, Sun Enters Aries",
+        "not  has_all_of sign,aries: Mars Retrograde, Moon Conjunct Mars",
+        " is_none_of planet: Equinox Watch, Long Watch, Sun Enters Aries",
+        "not  is_none_of planet: Mars Retrograde, Moon Conjunct Mars",
+        " is_any_of nobody: ",
+        "not  is_any_of nobody: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
+        " has_any_of month_2026_03,during_week_2026_04_05: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
+        "not  has_any_of month_2026_03,during_week_2026_04_05: ",
+        " has_all_of end_month_2026_04: Long Watch",
+        "not  has_all_of end_month_2026_04: Equinox Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
+        " has_any_of year_2026,day_2026_03_20: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
+        "not  has_any_of year_2026,day_2026_03_20: ",
+        " has_any_of end_hour_05,hour_16: Long Watch, Sun Enters Aries",
+        "not  has_any_of end_hour_05,hour_16: Equinox Watch, Mars Retrograde, Moon Conjunct Mars",
+        " has_any_of weekday_5,end_weekday_2: Equinox Watch, Long Watch, Moon Conjunct Mars, Sun Enters Aries",
+        "not  has_any_of weekday_5,end_weekday_2: Mars Retrograde",
+        " has_any_of duration_instant,duration_weeks: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
+        "not  has_any_of duration_instant,duration_weeks: Equinox Watch, Mars Retrograde",
+        "duration is_any_of hours: Equinox Watch, Mars Retrograde",
+        "not duration is_any_of hours: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
+        "duration is_none_of hours,days: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
+        "not duration is_none_of hours,days: Equinox Watch, Mars Retrograde",
+        "weekday is_any_of 4,5: Equinox Watch, Sun Enters Aries",
+        "not weekday is_any_of 4,5: Long Watch, Mars Retrograde, Moon Conjunct Mars",
+        "hour between 4,16: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
+        "not hour between 4,16: Equinox Watch, Mars Retrograde",
+        "hour gt 5: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars",
+        "not hour gt 5: Sun Enters Aries",
+        "hour neq 5: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars",
+        "not hour neq 5: Sun Enters Aries",
+        "duration-minutes gte 90: Equinox Watch, Long Watch, Mars Retrograde",
+        "not duration-minutes gte 90: Moon Conjunct Mars, Sun Enters Aries",
+        "duration-minutes not_between 1,200: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
+        "not duration-minutes not_between 1,200: Equinox Watch, Mars Retrograde",
+        "date not_between 2026-03-10,2026-03-20: Long Watch, Mars Retrograde",
+        "not date not_between 2026-03-10,2026-03-20: Equinox Watch, Moon Conjunct Mars, Sun Enters Aries",
+        "text contains MARS: Mars Retrograde, Moon Conjunct Mars",
+        "not text contains MARS: Equinox Watch, Long Watch, Sun Enters Aries",
+        "text not_contains watch: Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
+        "not text not_contains watch: Equinox Watch, Long Watch",
+        "end_weekday is_none_of weekday_2: Equinox Watch, Long Watch, Mars Retrograde, Sun Enters Aries",
+        "not end_weekday is_none_of weekday_2: Moon Conjunct Mars",
+        "tag:harmonic eq 6: Equinox Watch",
+        "not tag:harmonic eq 6: Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
+        "tag:harmonic neq 6: Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
+        "not tag:harmonic neq 6: Equinox Watch",
+        "tag:harmonic between 2,6: Equinox Watch, Moon Conjunct Mars",
+        "not tag:harmonic between 2,6: Long Watch, Mars Retrograde, Sun Enters Aries",
+        "tag:harmonic is_any_of harmonic: Equinox Watch, Moon Conjunct Mars, Sun Enters Aries",
+        "not tag:harmonic is_any_of harmonic: Long Watch, Mars Retrograde",
+      ]
+    `);
   });
 });

@@ -25,6 +25,12 @@ export interface SortLevel {
 /** What a validated sort level orders by. */
 export type SortLevelKey = (typeof SORT_LEVEL_KEYS)[number];
 
+/** The joins and `order by` terms a sort compiles to. */
+export interface SortOrder {
+  joins: string[];
+  terms: string[];
+}
+
 /** How tags rank when sorting by a tag. */
 export interface TagRanks {
   /** The tag path that begins every tag beneath a root or a tag. */

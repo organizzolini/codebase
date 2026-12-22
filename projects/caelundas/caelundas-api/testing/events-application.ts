@@ -85,13 +85,21 @@ export interface InsertedEvent {
 /** One event of the fixture, as the entities take it. */
 type SeedEvent = Required<InsertedEvent>;
 
-/** Copies the transactional rows into the analytical tables. */
+/**
+ * Copies the transactional rows into the analytical tables. A pooled backend
+ * that ingested before can hold DuckLake's inlined data as it was and lose the
+ * commit, which a second try reads afresh; pg_cron's backends are always new.
+ */
 export async function ingestAnalyticalData(
   database: DatabaseTestingModule,
 ): Promise<void> {
-  await database.dataSource.query(
-    `call caelundas_analytical.ingest_analytical_data('caelundas', array['calendar_events', 'calendar_event_tags', 'tags', 'tag_edges', 'tag_trees'])`,
-  );
+  const ingest = async (): Promise<void> => {
+    await database.dataSource.query(
+      `call caelundas_analytical.ingest_analytical_data('caelundas', array['calendar_events', 'calendar_event_tags', 'tags', 'tag_edges', 'tag_trees'])`,
+    );
+  };
+
+  await ingest().catch(ingest);
 }
 
 /**
@@ -122,7 +130,8 @@ export async function insertCalendarEvent(
 
 /**
  * Refreshes the tag trees and tag sets the reads depend on, and rebuilds the
- * day facts the way `caelundas-cli` does, from the catalog's measure SQL.
+ * day facts the way `caelundas-cli` does, from the catalog's measure SQL; then
+ * copies the rows into the analytical tables the reads query.
  */
 export async function refreshTagViews(
   database: DatabaseTestingModule,
@@ -167,6 +176,7 @@ export async function refreshTagViews(
       [id],
     );
   }
+  await ingestAnalyticalData(database);
 }
 
 /**

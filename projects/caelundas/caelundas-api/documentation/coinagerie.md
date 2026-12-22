@@ -4,7 +4,7 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
-- **aggregator**:
+- **admin**:
 - **alioth**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **almanac**:
 - **also**:
@@ -15,7 +15,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **apex**:
 - **aphelion**:
 - **appearance**: The skyfield options that set how the sky looks, such as colors and line widths, filled with defaults together.
-- **applicable**:
 - **ascension**: Right ascension, a sky point's east-west coordinate in hours.
 - **aspect**: An angular relationship between two bodies, the root tag most calendar events are filed under.
 - **average**:
@@ -24,12 +23,15 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **beneath**:
 - **camera**: Outer SVG transform group (`data-skyfield-camera`) that translates and scales the full-dome skyfield view in `SkyfieldSvgService`.
 - **cancer**:
+- **century**: A hundred years of events, the largest span the analytical reads are sized for.
 - **chiron**:
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
 - **coordinate**:
 - **cut**: One page taken out of a list of rows, with the counts of the whole list.
+- **daylight**: As in daylight saving time, which makes some local days 23 or 25 hours long.
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
+- **decade**: Ten years of events, a span the analytical reads are sized for.
 - **decan**:
 - **declination**: A sky point's north-south coordinate in degrees.
 - **degree**: The angle unit of skyfield inputs and geometry, as in `latitudeDegrees`.
@@ -41,11 +43,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **earth**: The planet whose rotation rate sets how fast the night sky turns, `EARTH_ROTATION_RADIANS_PER_SECOND`.
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.
 - **eighth**:
-- **either**:
 - **ephemeris**:
 - **epoch**: The Unix epoch, whose Julian day converts a timestamp for the sidereal-time calculation.
 - **equatorial**: Right ascension and declination coordinates returned by `EquatorFromVector` in `SkyfieldService`.
-- **extreme**: The minimum or maximum value read across a set of events by `MeasureRegistryService`.
 - **filterable**:
 - **focal**:
 - **gamma**:
@@ -82,7 +82,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **moon**: The Moon, as a body named in sample events and tag paths.
 - **moshier**:
 - **neptune**: The planet Neptune, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.
-- **nine**:
 - **north**: The direction of positive declination, as in the ecliptic's northernmost point.
 - **obl**:
 - **obliquity**: The tilt of Earth's axis, about 23.4 degrees, used to convert ecliptic longitude into right ascension and declination.
@@ -133,8 +132,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
 - **trine**:
 - **under**:
-- **unlabelled**:
-- **unnamed**:
 - **unselectable**: A tag whose `isSelectable` flag is off, so selection queries reject it.
 - **unsortable**: A tag whose `isSortable` flag is off, so sorting queries reject it.
 - **uranus**: The planet Uranus, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.
