@@ -6,10 +6,10 @@ Call stacks traced through `projects/caelundas/caelundas-web`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 2509 |
+| Callables | 2516 |
 | Files | 966 |
-| Calls traced | 2482 |
-| Call stacks | 313 |
+| Calls traced | 2483 |
+| Call stacks | 314 |
 | Deepest stack | 6 |
 | Stacks through recursion | 1 |
 | Unfollowable calls | 869 |
@@ -73,7 +73,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>310 more call stacks</summary>
+<summary>311 more call stacks</summary>
 
 **4. `LayoutSkyfield`** — depth ≥ 6 · orphan-root
 
@@ -3243,21 +3243,28 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The page as the link holds it: the first is the default, so it is left out.
 ```
 
-**303. `onPick`** — depth ≥ 2 · orphan-root
+**303. `flatMap(…)`** — depth 2 · orphan-root
+
+```text
+🚀 flatMap(…)(this: undefined, planet: string): string[] [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strips/components/view-strip/view-strip.constants.ts:44]
+  └─> map(…)(kind: string): string [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strips/components/view-strip/view-strip.constants.ts:45]
+```
+
+**304. `onPick`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onPick(picked: string): void [projects/caelundas/caelundas-web/src/components/query-bar/components/select-strip/hooks/use-select-strip/hooks/use-select-columns/use-select-columns.ts:102]
   └─> map(…)(id: string): string [projects/caelundas/caelundas-web/src/components/query-bar/components/select-strip/hooks/use-select-strip/hooks/use-select-columns/use-select-columns.ts:104]
 ```
 
-**304. `anonymous`** — depth ≥ 2 · orphan-root
+**305. `anonymous`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 anonymous(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/select-strip/hooks/use-select-strip/hooks/use-select-metrics/use-select-metrics.ts:70]
   └─> filter(…)(_entry: string, at: number): boolean [projects/caelundas/caelundas-web/src/components/query-bar/components/select-strip/hooks/use-select-strip/hooks/use-select-metrics/use-select-metrics.ts:71]
 ```
 
-**305. `onNext`** — depth ≥ 2 · orphan-root
+**306. `onNext`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onNext(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:207]
@@ -3265,7 +3272,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Wraps an observer longitude into `(-180, 180]`, rounded to one decimal place.
 ```
 
-**306. `onPrevious`** — depth ≥ 2 · orphan-root
+**307. `onPrevious`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 onPrevious(): void [projects/caelundas/caelundas-web/src/components/query-bar/components/skyfield-strips/hooks/use-skyfield-strips/hooks/use-skyfield-navigation/use-skyfield-navigation.ts:215]
@@ -3273,7 +3280,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Wraps an observer longitude into `(-180, 180]`, rounded to one decimal place.
 ```
 
-**307. `pathSort`** — depth 2 · orphan-root
+**308. `pathSort`** — depth 2 · orphan-root
 
 ```text
 🚀 pathSort(sort: QuerySortLevel, fields: readonly EventGroupField[]): string | undefined [projects/caelundas/caelundas-web/src/components/query-bar/components/sort-strip/hooks/use-sort-strip/hooks/use-sort-facets/hooks/use-sort-labels/use-sort-labels.ts:191]
@@ -3281,22 +3288,22 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> find(…)(candidate: GroupNodeOption): boolean [projects/caelundas/caelundas-web/src/components/query-bar/components/sort-strip/hooks/use-sort-strip/hooks/use-sort-facets/hooks/use-sort-labels/use-sort-labels.ts:196]
 ```
 
-**308. `search`** — depth 2 · orphan-root
+**309. `search`** — depth 2 · orphan-root
 
 ```text
-🚀 search(…): { fold: string | undefined; layout?: "table" | "skyfield" | "month" | "week" | "day" | "timeline" | "charts" | "totals" | undefined; "layout.ad"?: "c" | "e" | undefined | undefined; "layout.colors"?: false | undefined | undefined; ... 36 more ...; "skyfield.vFov"?: SkySearchValue | undefined; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-fold-query/use-fold-query.ts:31]
+🚀 search(…): { fold: string | undefined; layout?: "skyfield" | "month" | "week" | "day" | "timeline" | "table" | "charts" | "totals" | undefined; "layout.ad"?: "c" | "e" | undefined | undefined; "layout.colors"?: false | undefined | undefined; ... 36 more ...; "skyfield.vFov"?: SkySearchValue | undefined; } [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-fold-query/use-fold-query.ts:31]
   └─> toFoldSearch(strips: readonly FoldableStrip[]): string | undefined [projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas.ts:355]
      ↳ The link's value for the folded strips; none when none are folded.
 ```
 
-**309. `onReset`** — depth 2 · orphan-root
+**310. `onReset`** — depth 2 · orphan-root
 
 ```text
 🚀 onReset(): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-fold-query/use-fold-query.ts:34]
   └─> onChange(strips: readonly ("filter" | "group" | "sort" | "select")[]): void [projects/caelundas/caelundas-web/src/components/query-bar/hooks/use-fold-query/use-fold-query.ts:27]
 ```
 
-**310. `QueryBar`** — depth ≥ 2 · orphan-root
+**311. `QueryBar`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 QueryBar(properties: Readonly<QueryBarProperties>): ReactNode [projects/caelundas/caelundas-web/src/components/query-bar/query-bar.tsx:37]
@@ -3305,14 +3312,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Reads the folded strips from the link and writes them in place, so folding does not fill the history.
 ```
 
-**311. `retry`** — depth ≥ 2 · orphan-root
+**312. `retry`** — depth ≥ 2 · orphan-root
 
 ```text
 🚀 retry(): void [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.tsx:48]
   └─> setAttempt(…)(count: number): number [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.tsx:51]
 ```
 
-**312. `anonymous`** — depth 2 · orphan-root
+**313. `anonymous`** — depth 2 · orphan-root
 
 ```text
 🚀 anonymous(date: FilterDateRange): React.JSX.Element [projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/index-calendar.tsx:102]
@@ -3320,7 +3327,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Where the table stands among its pages: its events' page, or its top level's when it is grouped and the load was for it.
 ```
 
-**313. `map(…)`** — depth 2 · orphan-root
+**314. `map(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 map(…)(…): { bars: { key: string; width: string; }[]; id: string; } [projects/caelundas/caelundas-web/src/components/layouts-skeleton/components/layout-calendar-skeleton/layout-calendar-skeleton.constants.ts:30]
@@ -3338,7 +3345,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `toCalendarEventsInput` | 8 | `startFilterState`, `toFilterRuleItem`, `pushChildGroups`, `readColumnsAndMetrics`, `pushSelectedTags`, `toGroupingPart`, `toPaginationPart`, `toSortingPart` | `projects/caelundas/caelundas-web/src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities.ts:69` |
 
 <details>
-<summary>996 more callables</summary>
+<summary>997 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
@@ -4278,6 +4285,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `search` | 1 | `toLinkedPage` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strips/components/page-strip/hooks/use-page-strip/hooks/use-page-query/use-page-query.ts:25` |
 | `listPages` | 1 | `getPageRange` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strips/components/page-strip/hooks/use-page-strip/use-page-strip.ts:117` |
 | `PageStrip` | 1 | `usePageStrip` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strips/components/page-strip/page-strip.tsx:38` |
+| `flatMap(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strips/components/view-strip/view-strip.constants.ts:44` |
 | `toSelectionKey` | 1 | `toEventFilterInput` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strips/components/view-strip/hooks/use-view-strip/use-view-strip.ts:124` |
 | `ViewStrip` | 1 | `useViewStrip` | `projects/caelundas/caelundas-web/src/components/query-bar/components/layout-strips/components/view-strip/view-strip.tsx:20` |
 | `useMemo(…)` | 1 | `createColumnItems` | `projects/caelundas/caelundas-web/src/components/query-bar/components/select-strip/hooks/use-select-strip/hooks/use-select-columns/use-select-columns.ts:42` |
