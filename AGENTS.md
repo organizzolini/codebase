@@ -3,10 +3,11 @@
 ## Essential Commands
 
 ```bash
-# Run tasks via Nx (always prefer this), queued and memory-capped
-bash scripts/nx/run-queued.sh pnpm exec nx run <project>:<target>:<configuration>
-bash scripts/nx/run-queued.sh pnpm exec nx run <project>:typecheck
-bash scripts/nx/run-queued.sh pnpm exec nx run <project>:vitest:unit
+# Run tasks via Nx (always prefer this), queued behind the shared semaphore
+# (skip `sem` where it is missing, or in CI)
+nx run <project>:<target>:<configuration>
+sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx run <project>:typecheck
+sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx run <project>:vitest:unit
 
 # Install dependencies
 pnpm add --filter <project> <package>
@@ -197,7 +198,7 @@ invented scope fails validation.
 
 **Before committing, run the affected tests and `typecheck` of each project you touched.** The commit hook adds `oxlint`, `oxfmt`, and the glossary check, and [CI runs the full suite](#validation-runs-in-ci), including ESLint and the coverage, type-coverage, and size gates. If a check fails, use [triage-integration](.agents/skills/triage-integration/SKILL.md).
 
-- **Queue heavy Nx runs** behind `bash scripts/nx/run-queued.sh`, as in [Essential Commands](#essential-commands): agents share one machine, and Nx caps concurrency per run, not across runs.
+- **Queue heavy Nx runs** with the `sem` prefix in [Essential Commands](#essential-commands): agents share one machine, and Nx caps concurrency per run, not across runs.
 - **Keep the Nx cache on.** Never pass `--skip-nx-cache` to rerun or double-check a target; clear a stale result with `nx reset`.
 - **Never silence errors.** No `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `nocheck`, or similar comments, and no loosening of `compilerOptions` or ESLint `ignores`/`rules` to suppress an error. Fix the root cause; suppression is only permitted when the user explicitly requests it.
 

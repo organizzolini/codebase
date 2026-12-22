@@ -48,7 +48,7 @@ Everything else is a manual fix. [tool-fixes.md](references/tool-fixes.md) has e
 Re-run only the target that failed, on the project that failed, and repeat until it passes: a first fix often uncovers the next error behind it.
 
 ```bash
-bash scripts/nx/run-queued.sh pnpm exec nx run <project>:<target>:<configuration>
+sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx run <project>:<target>:<configuration>
 ```
 
 The configuration is `check` for a static target. For `vitest` it is `unit`, `integration`, or `coverage`, whichever failed: `vitest:check` silently runs coverage.
