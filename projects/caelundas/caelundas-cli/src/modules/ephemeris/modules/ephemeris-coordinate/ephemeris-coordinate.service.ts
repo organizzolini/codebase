@@ -11,18 +11,10 @@ import {
 } from "../../ephemeris.constants";
 import { EphemerisConstantsService } from "../ephemeris-constants/ephemeris-constants.service";
 import { EphemerisTimeService } from "../ephemeris-time/ephemeris-time.service";
-import {
-  DAYS_PER_CENTURY,
-  RADIANS_PER_ARCSECOND,
-  RADIANS_PER_DEGREE,
-} from "../math/math.constants";
+import { DAYS_PER_CENTURY, JULIAN_DAY_J2000 } from "../math/math.constants";
 import { MathService } from "../math/math.service";
 
-import {
-  deepSkyPositionByPoint,
-  JULIAN_DAY_J2000,
-  OBLIQUITY_J2000_DEGREES,
-} from "./ephemeris-coordinate.constants";
+import { deepSkyPositionByPoint } from "./ephemeris-coordinate.constants";
 
 import type {
   Body,
@@ -53,6 +45,7 @@ export class EphemerisCoordinateService {
   /**
    * The last planet's `nod_aps_ut` answers by method and minute, shared by the
    * points of one orbit: its four non-focal points read one call a minute.
+   * Holds one planet at a time, so bodies must be walked planet by planet.
    */
   private orbitCache = {
     answers: new Map<string, OrbitalPointElements>(),
@@ -128,45 +121,10 @@ export class EphemerisCoordinateService {
     point: DeepSkyPoint,
     julianDayEphemerisTime: number,
   ): { latitude: number; longitude: number } {
-    const { declination, rightAscension } = deepSkyPositionByPoint[point];
-    const rightAscensionRadians = rightAscension * RADIANS_PER_DEGREE;
-    const declinationRadians = declination * RADIANS_PER_DEGREE;
-    const obliquity = OBLIQUITY_J2000_DEGREES * RADIANS_PER_DEGREE;
-    const longitude0 = Math.atan2(
-      Math.sin(rightAscensionRadians) * Math.cos(obliquity) +
-        Math.tan(declinationRadians) * Math.sin(obliquity),
-      Math.cos(rightAscensionRadians),
-    );
-    const latitude0 = Math.asin(
-      Math.sin(declinationRadians) * Math.cos(obliquity) -
-        Math.cos(declinationRadians) *
-          Math.sin(obliquity) *
-          Math.sin(rightAscensionRadians),
-    );
-    const t = (julianDayEphemerisTime - JULIAN_DAY_J2000) / DAYS_PER_CENTURY;
-    const eta =
-      (47.0029 * t - 0.033_02 * t ** 2 + 0.000_06 * t ** 3) *
-      RADIANS_PER_ARCSECOND;
-    const pi =
-      174.876_384 * RADIANS_PER_DEGREE +
-      (-869.8089 * t + 0.035_36 * t ** 2) * RADIANS_PER_ARCSECOND;
-    const precession =
-      (5029.0966 * t + 1.111_13 * t ** 2 - 0.000_006 * t ** 3) *
-      RADIANS_PER_ARCSECOND;
-    const a =
-      Math.cos(eta) * Math.cos(latitude0) * Math.sin(pi - longitude0) -
-      Math.sin(eta) * Math.sin(latitude0);
-    const b = Math.cos(latitude0) * Math.cos(pi - longitude0);
-    const c =
-      Math.cos(eta) * Math.sin(latitude0) +
-      Math.sin(eta) * Math.cos(latitude0) * Math.sin(pi - longitude0);
-
-    return {
-      latitude: Math.asin(c) / RADIANS_PER_DEGREE,
-      longitude: this.mathService.normalizeDegrees(
-        (precession + pi - Math.atan2(a, b)) / RADIANS_PER_DEGREE,
-      ),
-    };
+    return this.mathService.getPrecessedEclipticPosition({
+      ...deepSkyPositionByPoint[point],
+      centuries: (julianDayEphemerisTime - JULIAN_DAY_J2000) / DAYS_PER_CENTURY,
+    });
   }
 
   /**

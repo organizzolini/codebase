@@ -15,12 +15,6 @@ const sexagesimal = (whole: number, minutes: number, seconds: number): number =>
 
 // 🔑 Public Constants
 
-/** The Julian Day of the J2000.0 epoch, from which precession is counted. */
-export const JULIAN_DAY_J2000 = 2_451_545;
-
-/** The mean obliquity of the ecliptic at J2000.0, in degrees. */
-export const OBLIQUITY_J2000_DEGREES = 23.439_291_1;
-
 /** Each deep-sky point's J2000 ICRS position, in degrees. */
 export const deepSkyPositionByPoint: Record<DeepSkyPoint, DeepSkyPosition> = {
   "andromeda galaxy": {

@@ -86,7 +86,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **equinox**: Moment the Sun crosses the celestial equator in spring or autumn, one of the annual solar cycle's marked events.
 - **eris**: The trans-Neptunian dwarf planet Eris, tracked as a body in the ephemeris and the tag tree.
 - **estimate**: Provisional eclipse type assigned to an eclipse when it first appears, replaced by a settled type later.
-- **eta**: Meeus's precession angle between the ecliptic of J2000 and the ecliptic of date.
 - **exaltation**:
 - **fall**:
 - **family**: Group of related events, such as Aspects, Eclipses, or Twilights, that a README table and service folder share.
@@ -128,7 +127,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ingest**: Load the star catalog and constellation figures into the database through the skyfield command.
 - **ingress**: Moment a body crosses a sign, decan, or 15-degree midpoint boundary, the event the ingresses module detects.
 - **instant**: Moment with equal start and end, such as a single-minute event, stored as the same timestamp in both columns.
-- **intp**: Short for interpolated, as in the Swiss Ephemeris interpolated lunar apogee and perigee ids.
 - **ixion**: The plutino Ixion, a trans-Neptunian body tracked with its own symbol.
 - **j2000**: The astronomical epoch of 1 January 2000 at noon, the reference for deep-sky positions and precession.
 - **jd**: Julian Day number, the continuous day count from the utc_to_jd function that Swiss Ephemeris uses for time.
@@ -170,6 +168,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **nessus**: The centaur Nessus, tracked as a body in the ephemeris and the tag tree.
 - **nonuple**: Stellium of nine mutually conjunct bodies, named in the stellium constants and mapped to a symbol.
 - **north**: Osculating lunar node where the Moon's orbit crosses the ecliptic northward, tracked as a body in aspects.
+- **northward**:
 - **novile**: Harmonic aspect at 40 degrees, a ninth-harmonic angle with a tight 1 degree orb in the specialty aspect table.
 - **obliquity**: The tilt of the Earth's axis to its orbit, which turns equatorial coordinates into ecliptic ones.
 - **observer**: Location from which positions and rises are computed, set by the LATITUDE and LONGITUDE environment variables.
@@ -187,7 +186,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pentagram**: Compound aspect of five bodies forming a five-pointed star configuration, shown with a star emoji.
 - **penumbral**: Eclipse type in which the Moon crosses only Earth's penumbra, with no umbral contact at all.
 - **peregrine**:
-- **perg**: Short for perigee, as in the Swiss Ephemeris interpolated lunar perigee id.
 - **perigee**: Point on the Moon's orbit nearest Earth, where its radial speed changes sign, detected as a lunar apsis.
 - **perihelion**: Solar apsis event at Earth's closest approach to the Sun, built by the annual solar cycle events service.
 - **personal**:
@@ -202,6 +200,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pluto**: Dwarf planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
 - **polarity**: Positive or negative classification of each element, with fire and air signs positive and earth and water negative.
 - **pole**: The north pole of the Milky Way's plane, a deep-sky point in Coma Berenices.
+- **precess**:
 - **precession**: The slow drift of the equinoxes, which carries a deep-sky point's J2000 position to the ecliptic of date.
 - **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **prograde**: Direction of a body moving eastward against the stars, tagged with a prograde symbol in the caelundas constants.

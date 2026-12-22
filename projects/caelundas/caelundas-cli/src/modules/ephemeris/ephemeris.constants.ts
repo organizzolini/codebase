@@ -26,6 +26,12 @@ import type {
   SwissEphemerisSubject,
 } from "./ephemeris.types";
 
+/** Swiss Ephemeris id of the interpolated lunar apogee. */
+const INTERPOLATED_LUNAR_APOGEE_ID = 21;
+
+/** Swiss Ephemeris id of the interpolated lunar perigee. */
+const INTERPOLATED_LUNAR_PERIGEE_ID = 22;
+
 // 🔑 Public Constants
 
 /** Bodies queried for azimuth/elevation, for rise, set, and culmination. */
@@ -142,8 +148,8 @@ export const swissEphemerisConstantByAsteroid: Record<Asteroid, number> = {
 export const swissEphemerisConstantByCalculatedPoint: Partial<
   Record<CalculatedPoint, number>
 > = {
-  "interpolated lunar apogee": constants.SE_INTP_APOG,
-  "interpolated lunar perigee": constants.SE_INTP_PERG,
+  "interpolated lunar apogee": INTERPOLATED_LUNAR_APOGEE_ID,
+  "interpolated lunar perigee": INTERPOLATED_LUNAR_PERIGEE_ID,
   "lunar apogee": constants.SE_OSCU_APOG,
   "mean lunar node": constants.SE_MEAN_NODE,
   "north lunar node": constants.SE_TRUE_NODE,

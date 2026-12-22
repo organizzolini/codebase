@@ -57,13 +57,12 @@ import {
 } from "../../ephemeris.constants";
 import { EphemerisConstantsService } from "../ephemeris-constants/ephemeris-constants.service";
 import { EphemerisTimeService } from "../ephemeris-time/ephemeris-time.service";
+import { JULIAN_DAY_J2000 } from "../math/math.constants";
 import { MathService } from "../math/math.service";
 
 import { EphemerisCoordinateService } from "./ephemeris-coordinate.service";
 
 import type { CalculatedPoint } from "../../ephemeris.types";
-
-const JULIAN_DAY_J2000 = 2_451_545;
 
 describe(EphemerisCoordinateService, () => {
   const constantsService = {
@@ -101,6 +100,9 @@ describe(EphemerisCoordinateService, () => {
   const mathService = createMock<MathService>();
   vi.mocked(mathService.normalizeDegrees).mockImplementation(
     (degree: number) => ((degree % 360) + 360) % 360,
+  );
+  vi.mocked(mathService.getPrecessedEclipticPosition).mockImplementation(
+    (precession) => new MathService().getPrecessedEclipticPosition(precession),
   );
 
   let service: EphemerisCoordinateService;

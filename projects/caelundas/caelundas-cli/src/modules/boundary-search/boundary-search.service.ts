@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import moment from "moment-timezone";
 
+import { MINUTES_PER_DAY } from "../ephemeris/modules/math/math.constants";
 import { maximumDate, minimumDate } from "../input/input.constants";
 
 import {
   BOUNDARY_PROBE_OFFSETS_MINUTES,
   LIMIT_EXTENSION_DAYS,
   MILLISECONDS_PER_MINUTE,
-  MINUTES_PER_DAY,
   SPEED_SAFETY_FACTOR,
 } from "./boundary-search.constants";
 

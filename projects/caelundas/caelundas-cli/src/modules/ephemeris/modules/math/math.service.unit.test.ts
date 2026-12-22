@@ -293,4 +293,35 @@ describe(MathService, () => {
       ]);
     });
   });
+
+  describe("getPrecessedEclipticPosition", () => {
+    const galacticCenter = {
+      declination: -29.007_806,
+      rightAscension: 266.416_833,
+    };
+
+    it("places the Galactic Center at its J2000 ecliptic position", () => {
+      const position = service.getPrecessedEclipticPosition({
+        ...galacticCenter,
+        centuries: 0,
+      });
+
+      expect(position.longitude).toBeCloseTo(266.85, 1);
+      expect(position.latitude).toBeCloseTo(-5.61, 1);
+    });
+
+    it("advances its longitude by about 50.3 arcseconds a year", () => {
+      const advance =
+        service.getPrecessedEclipticPosition({
+          ...galacticCenter,
+          centuries: 0.01,
+        }).longitude -
+        service.getPrecessedEclipticPosition({
+          ...galacticCenter,
+          centuries: 0,
+        }).longitude;
+
+      expect(advance * MathService.arcsecondsPerDegree).toBeCloseTo(50.3, 0);
+    });
+  });
 });

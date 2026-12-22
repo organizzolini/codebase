@@ -8,6 +8,7 @@ import {
   typedObjectKeys,
   typedRecord,
 } from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
+import { MINUTES_PER_DAY } from "../../../ephemeris/modules/math/math.constants";
 
 import type {
   Asteroid,
@@ -35,7 +36,6 @@ const SUBGROUP_BY_ORBITAL_POINT_KIND: Record<OrbitalPointKind, PointSubgroup> =
   };
 
 const MINUTES_PER_HOUR = 60;
-const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 const MINUTES_PER_YEAR = 365 * MINUTES_PER_DAY;
 
 // 🔑 Public Constants

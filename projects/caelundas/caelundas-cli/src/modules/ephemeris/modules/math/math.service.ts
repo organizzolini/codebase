@@ -1,5 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
+import {
+  OBLIQUITY_J2000_DEGREES,
+  RADIANS_PER_ARCSECOND,
+  RADIANS_PER_DEGREE,
+} from "./math.constants";
+
 import type { Coordinates, Longitude } from "../../ephemeris.types";
 import type { NeighborValues } from "./math.types";
 
@@ -112,6 +118,56 @@ export class MathService {
 
     combine(0, []);
     return result;
+  }
+
+  /**
+   * The ecliptic longitude and latitude of date, in degrees, of a J2000.0
+   * equatorial position: turned to the J2000.0 ecliptic, then precessed by
+   * `centuries` since J2000.0 (Meeus, chapter 21).
+   */
+  getPrecessedEclipticPosition(args: {
+    centuries: number;
+    declination: number;
+    rightAscension: number;
+  }): { latitude: number; longitude: number } {
+    const { centuries: t } = args;
+    const rightAscension = args.rightAscension * RADIANS_PER_DEGREE;
+    const declination = args.declination * RADIANS_PER_DEGREE;
+    const obliquity = OBLIQUITY_J2000_DEGREES * RADIANS_PER_DEGREE;
+    const longitudeJ2000 = Math.atan2(
+      Math.sin(rightAscension) * Math.cos(obliquity) +
+        Math.tan(declination) * Math.sin(obliquity),
+      Math.cos(rightAscension),
+    );
+    const latitudeJ2000 = Math.asin(
+      Math.sin(declination) * Math.cos(obliquity) -
+        Math.cos(declination) * Math.sin(obliquity) * Math.sin(rightAscension),
+    );
+    const eclipticTilt =
+      (47.0029 * t - 0.033_02 * t ** 2 + 0.000_06 * t ** 3) *
+      RADIANS_PER_ARCSECOND;
+    const nodeLongitude =
+      174.876_384 * RADIANS_PER_DEGREE +
+      (-869.8089 * t + 0.035_36 * t ** 2) * RADIANS_PER_ARCSECOND;
+    const generalPrecession =
+      (5029.0966 * t + 1.111_13 * t ** 2 - 0.000_006 * t ** 3) *
+      RADIANS_PER_ARCSECOND;
+    const fromNode = nodeLongitude - longitudeJ2000;
+    const eastward =
+      Math.cos(eclipticTilt) * Math.cos(latitudeJ2000) * Math.sin(fromNode) -
+      Math.sin(eclipticTilt) * Math.sin(latitudeJ2000);
+    const northward = Math.cos(latitudeJ2000) * Math.cos(fromNode);
+    const sineLatitude =
+      Math.cos(eclipticTilt) * Math.sin(latitudeJ2000) +
+      Math.sin(eclipticTilt) * Math.cos(latitudeJ2000) * Math.sin(fromNode);
+
+    return {
+      latitude: Math.asin(sineLatitude) / RADIANS_PER_DEGREE,
+      longitude: this.normalizeDegrees(
+        (generalPrecession + nodeLongitude - Math.atan2(eastward, northward)) /
+          RADIANS_PER_DEGREE,
+      ),
+    };
   }
 
   /**
