@@ -371,6 +371,9 @@ export const EMPTY_SKYFIELD_DETAILS: SkyfieldDetailsSnapshot = {
 /** Empty calendar events list before `calendarEvents` loads for Skyfield. */
 export const EMPTY_SKYFIELD_EVENTS: readonly CalendarEventRecord[] = [];
 
+/** How often playback and the camera strips redraw the UI. */
+export const UI_SYNC_INTERVAL_MILLISECONDS = 100;
+
 /** Empty almanac snapshot before `useSkyfield` scans loaded `calendarEvents`. */
 export const EMPTY_SKYFIELD_ALMANAC: SkyfieldAlmanacSnapshot = {
   aspects: [],

@@ -8,6 +8,7 @@ import {
 import {
   CENTER_ALTITUDE_OFFSET_DEGREES,
   DEFAULT_OPTIONS,
+  UI_SYNC_INTERVAL_MILLISECONDS,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 
 import type { SkyfieldCameraPose } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
@@ -26,9 +27,9 @@ export function useSkyfieldViewedSettings(
   focused: boolean,
 ): UseSkyfieldViewedSettingsResult {
   // 🪝 Hooks
-  // Redraws only when a rounded value changes, not on every camera frame.
+  // A moving camera redraws at most ten times a second, ending where it stops.
   const pose = useSyncExternalStore<SkyfieldCameraPose | undefined>(
-    subscribeSkyfieldCameraPose,
+    subscribeThrottledCameraPose,
     () => (focused ? getDisplayedSkyfieldCameraPose() : undefined),
     readServerPose,
   );
@@ -60,3 +61,34 @@ export function useSkyfieldViewedSettings(
 
 /** The server has no camera to read. */
 function readServerPose(): undefined {}
+
+/** Tells of a displayed pose change at once, then at most once an interval. */
+function subscribeThrottledCameraPose(listener: () => void): () => void {
+  let shown = getDisplayedSkyfieldCameraPose();
+  let missed = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const redraw = (): void => {
+    shown = getDisplayedSkyfieldCameraPose();
+    missed = false;
+    listener();
+    timer = setTimeout(() => {
+      timer = undefined;
+
+      if (missed) {
+        redraw();
+      }
+    }, UI_SYNC_INTERVAL_MILLISECONDS);
+  };
+  const unsubscribe = subscribeSkyfieldCameraPose(() => {
+    if (timer !== undefined) {
+      missed = true;
+    } else if (getDisplayedSkyfieldCameraPose() !== shown) {
+      redraw();
+    }
+  });
+
+  return () => {
+    unsubscribe();
+    clearTimeout(timer);
+  };
+}
