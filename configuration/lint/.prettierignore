@@ -68,7 +68,9 @@ CHANGELOG.md
 **/routeTree.gen.ts
 projectStructure.cache.json
 **/projects/common/presentation/src/lib/utils
-**/projects/common/presentation/src/components/**
+**/projects/common/presentation/src/components/examples/**
+**/projects/common/presentation/src/components/reui/**
+**/projects/common/presentation/src/components/ui/**
 **/projects/common/presentation/src/lib/**
 **/projects/common/presentation/src/hooks/**
 

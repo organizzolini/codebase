@@ -1,3 +1,11 @@
+## 0.0.139 (2026-12-22)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.135
+- Updated codometer-output to 0.0.140
+- Updated codometer-input to 0.0.138
+
 ## 0.0.138 (2026-12-22)
 
 ### 🧱 Updated Dependencies

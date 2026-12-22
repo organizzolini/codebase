@@ -59,7 +59,13 @@ function mountSpinSvg(): SVGSVGElement {
 describe(useSkyfieldHover, () => {
   afterEach(() => {
     document.body.innerHTML = "";
-    publishSkyfieldDetails({ bodies: [], constellations: [], namedStars: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [],
+    });
   });
 
   it("returns its result", () => {
@@ -122,6 +128,8 @@ describe(useSkyfieldHover, () => {
           stars: [],
         },
       ],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
       namedStars: [],
     });
 
@@ -302,6 +310,8 @@ describe(useSkyfieldHover, () => {
         },
       ],
       constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
       namedStars: [],
     });
 
@@ -414,6 +424,8 @@ describe(useSkyfieldHover, () => {
       publishSkyfieldDetails({
         bodies: [],
         constellations: [],
+        drawnConstellations: new Set(),
+        drawnStars: new Set(),
         namedStars: [],
       });
     });

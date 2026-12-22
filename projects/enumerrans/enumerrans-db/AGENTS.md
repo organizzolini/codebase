@@ -7,6 +7,10 @@
   `src/modules/database/data-source.constants.ts`.
 - Keep project migrations under `migrations/`; the runtime never runs or
   synchronizes them.
+- **Exception:** `DatabaseModule` applies the pending migrations at start, under
+  an advisory lock, reading the `ENUMERRANS_DATABASE_MIGRATIONS` glob, so every
+  migration must stay a file an image can build and must stay expand-only, since
+  old pods run while the first new pod migrates.
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 

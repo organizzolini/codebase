@@ -4,3 +4,8 @@ paths:
   .github/workflows/copilot-setup-steps.yml:
     ignore:
       - unknown permission scope "code-quality"
+  # GitHub added the `status_changed` issue event in November 2026, which
+  # actionlint has not learned yet.
+  .github/workflows/continuous-compliance.yml:
+    ignore:
+      - invalid activity type "status_changed" for "issues"

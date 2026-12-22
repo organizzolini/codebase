@@ -25,6 +25,9 @@ export const POSTGRES_CONNECTION_FIELDS = [
   "username",
 ] as const satisfies readonly (keyof typeof POSTGRES_ENVIRONMENT_SUFFIXES)[];
 
+/** Extension column types TypeORM rejects as unknown, accepted by every data source. */
+export const EXTENSION_COLUMN_TYPES = ["roaringbitmap"] as const;
+
 /** Where the shared local Docker Postgres listens. */
 export const DEFAULT_POSTGRES_HOST = "localhost";
 

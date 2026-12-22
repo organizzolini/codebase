@@ -17,6 +17,12 @@ each entity to `DATABASE_ENTITIES` in
 Keep migrations under `migrations/`. They are never run or synchronized on
 application startup.
 
+**Exception:** `DatabaseModule` here does apply the pending migrations when an
+application starts, under an advisory lock, so replicas starting together migrate one
+at a time. `ENUMERRANS_DATABASE_MIGRATIONS` is the glob it reads (`.ts` beside the
+source, `.js` in an image), and the API and the CLI bundle the folder. It never
+synchronizes the schema.
+
 ### Entity relationship diagram
 
 The entity relationship diagram is generated from every TypeORM entity file
