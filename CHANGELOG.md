@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.12.0](https://github.com/organizzolini/codebase/compare/v7.11.2...v7.12.0) (2026-12-22)
+
+### ✨ Features
+
+* **caelundas,infrastructure,deployments:** ✨ load the skyfield sky data through the deployed ingestion ([#3497](https://github.com/organizzolini/codebase/issues/3497)) ([1dd74b1](https://github.com/organizzolini/codebase/commit/1dd74b19ab149fad3c2680eb875b53393c1616a3)), closes [#3486](https://github.com/organizzolini/codebase/issues/3486) [#3425](https://github.com/organizzolini/codebase/issues/3425)
+
+### 🐛 Bug Fixes
+
+* **callidescope,integration:** 🐛 correct the example trace inputs and a cold-import timeout ([#3490](https://github.com/organizzolini/codebase/issues/3490)) ([9ea7f40](https://github.com/organizzolini/codebase/commit/9ea7f4065b74c9324be7a1f31586fc13bdeb34a2)), closes [#3488](https://github.com/organizzolini/codebase/issues/3488)
+
+### 📝 Documentation
+
+* **documentation:** 📝 ask before filing follow-up issues ([#3492](https://github.com/organizzolini/codebase/issues/3492)) ([e19c4a9](https://github.com/organizzolini/codebase/commit/e19c4a93dc199b384944611cad3951cf69fed5bb)), closes [#3491](https://github.com/organizzolini/codebase/issues/3491)
+
+## [7.11.2](https://github.com/organizzolini/codebase/compare/v7.11.1...v7.11.2) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **persistence:** 🐛 stop the postgres healthcheck from resetting every connection ([#3489](https://github.com/organizzolini/codebase/issues/3489)) ([a289f2f](https://github.com/organizzolini/codebase/commit/a289f2f85953039a630c16fcce0b8466b4c44622)), closes [#3487](https://github.com/organizzolini/codebase/issues/3487)
+
 ## [7.11.1](https://github.com/organizzolini/codebase/compare/v7.11.0...v7.11.1) (2026-12-22)
 
 ### 🐛 Bug Fixes

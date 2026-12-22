@@ -738,7 +738,7 @@ describe("callidescope examples (integration)", () => {
     it("judges each project against the limit its own configuration settles on", () => {
       // Three depth limits in one report, each from its own project's `callidescope.config.ts`.
       //
-      // `@codebase/observability` measures five here but four in the workspace run, which ignores
+      // `@codebase/observability` measures up to six here but four in the workspace run, which ignores
       // calls into `LoggerService`. The per-project feature working, not a fixture misbehaving.
       expect(
         result.deepStacks.map((stack) => [
