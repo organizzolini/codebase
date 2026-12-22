@@ -1,4 +1,7 @@
-import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
+import type {
+  QueryMenuLimit,
+  QueryMenuNode,
+} from "../../../query-menu-tree/query-menu-tree.types";
 import type { QueryFacetOptions } from "../../../query-strip/query-strip.types";
 import type {
   QueryCatalog,
@@ -22,6 +25,7 @@ export interface FilterFacetContext {
   options: QueryFacetOptions;
   renderPanel: (
     bounds: QueryRangeBounds,
+    blocked: string | undefined,
     onApply: (bounds: QueryRangeBounds) => void,
   ) => ReactElement;
   rules: readonly QueryFilterRule[];
@@ -29,6 +33,12 @@ export interface FilterFacetContext {
    * The groups and fields a rule can move to.
    */
   targets: readonly QueryMenuNode[];
+  /**
+   * What disables the picks whose rules would pass the cap.
+   */
+  toLimit: (
+    toNext: (value: string) => readonly QueryFilterRule[],
+  ) => QueryMenuLimit | undefined;
 }
 
 /** A rule on a group's filters. */

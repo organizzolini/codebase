@@ -72,6 +72,17 @@ export function GroupStrip(
     }
   }
 
+  const maximum = catalog.limits?.groupingFilters;
+  // A group's own box adds no filter, so only a `group/filter` is capped.
+  const limit =
+    maximum === undefined
+      ? undefined
+      : {
+          blocks: (next: string): boolean =>
+            next.includes("/") && filters.length >= maximum,
+          reason: `Filter limit reached for this grouping: ${maximum}.`,
+        };
+
   // 💪 Handlers
   const handleLevels = (next: readonly string[]): void => {
     onChange(
@@ -109,6 +120,7 @@ export function GroupStrip(
         failedGroups,
         filters,
         level,
+        limit,
         onLoadFilters,
         onToggle: handleToggle,
         options,
@@ -133,6 +145,7 @@ export function GroupStrip(
             toGroupNodes(catalog.groups, true, failedGroups),
             filters,
           ),
+          limit,
           multiple: true,
           onExpand: onLoadFilters,
           onValueChange: (next) => {

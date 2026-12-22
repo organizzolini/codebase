@@ -10,6 +10,10 @@ import type { ReactNode, SubmitEvent } from "react";
 
 /** The range's bounds, and what writes new ones. */
 export interface RangePanelProperties {
+  /**
+   * Why no bounds can be applied, when none can.
+   */
+  blocked?: string | undefined;
   bounds: QueryRangeBounds;
   className?: string | undefined;
   onApply: (bounds: QueryRangeBounds) => void;
@@ -23,7 +27,12 @@ export interface RangePanelProperties {
 export function RangePanel(
   properties: Readonly<RangePanelProperties>,
 ): ReactNode {
-  const { bounds, className = "flex flex-col gap-2 p-2", onApply } = properties;
+  const {
+    blocked,
+    bounds,
+    className = "flex flex-col gap-2 p-2",
+    onApply,
+  } = properties;
 
   // 🪝 Hooks
   const [from, setFrom] = useState(String(bounds.start ?? ""));
@@ -41,7 +50,7 @@ export function RangePanel(
   const handleSubmit = (event: SubmitEvent): void => {
     event.preventDefault();
 
-    if (!isEmptyRange) {
+    if (!isEmptyRange && blocked === undefined) {
       onApply({
         ...(from === "" ? {} : { start: Number(from) }),
         ...(below === "" ? {} : { end: Number(below) }),
@@ -84,8 +93,16 @@ export function RangePanel(
           From must be less than Below.
         </p>
       ) : null}
+      {blocked === undefined ? null : (
+        <p
+          className="text-muted-foreground text-sm"
+          role="status"
+        >
+          {blocked}
+        </p>
+      )}
       <Button
-        disabled={isEmptyRange}
+        disabled={isEmptyRange || blocked !== undefined}
         size="sm"
         type="submit"
       >

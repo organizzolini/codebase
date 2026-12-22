@@ -12,7 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 import { QueryBar } from "./query-bar";
 import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 
-import type { QueryState } from "./query-bar.types";
+import type { QueryFilterRule, QueryState } from "./query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants
@@ -49,6 +49,13 @@ async function choose(
 ): Promise<void> {
   await openOptions(strip, facet);
   fireEvent.click(screen.getByRole("menuitem", { name: option }));
+}
+
+/** Whether a tree's row is disabled. */
+async function isDisabled(name: RegExp): Promise<boolean> {
+  const row = await screen.findByRole("treeitem", { name });
+
+  return row.getAttribute("aria-disabled") === "true";
 }
 
 /** The bar over a query it keeps, as a caller does. */
@@ -815,5 +822,168 @@ describe(QueryBar, () => {
         });
       },
     );
+  });
+
+  describe("at the query's limits", () => {
+    const catalog = { ...CATALOG, limits: { filterNodes: 4 } };
+
+    /** Draws the bar, filtered to four parts, and returns its filter strip. */
+    function renderFull(rules: readonly QueryFilterRule[]): HTMLElement {
+      render(
+        <QueryBar
+          catalog={catalog}
+          onChange={() => {}}
+          value={{ ...EMPTY_QUERY, filtering: { rules } }}
+        />,
+      );
+
+      return screen.getByRole("group", { name: "Filter" });
+    }
+
+    const full: QueryFilterRule[] = [
+      { filters: ["even", "odd"], group: "parity", operator: "any" },
+    ];
+
+    it("disables a value that no longer fits, saying why", async () => {
+      const onChange = vi.fn<(next: QueryState) => void>();
+
+      render(
+        <QueryBar
+          catalog={{ ...CATALOG, limits: { filterNodes: 3 } }}
+          onChange={onChange}
+          value={{
+            ...EMPTY_QUERY,
+            filtering: {
+              rules: [{ filters: ["even"], group: "parity", operator: "any" }],
+            },
+          }}
+        />,
+      );
+      pressButton("Filter", "Even");
+
+      await expect(isDisabled(/^Odd/u)).resolves.toBe(true);
+      await expect(isDisabled(/^Even/u)).resolves.toBe(false);
+      expect(screen.getByRole("status").textContent).toBe(
+        "Filter limit reached: 3 parts.",
+      );
+
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Odd/u }));
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("says nothing while every value fits", async () => {
+      renderFull([{ filters: ["even"], group: "parity", operator: "any" }]);
+      pressButton("Filter", "Even");
+
+      await expect(isDisabled(/^Odd/u)).resolves.toBe(false);
+      expect(screen.queryByRole("status")).toBeNull();
+    });
+
+    it("disables the operator that would add a part", async () => {
+      const strip = renderFull([
+        { filters: ["even", "odd"], group: "parity", operator: "any" },
+      ]);
+
+      fireEvent.click(within(strip).getByRole("button", { name: "is any of" }));
+
+      await expect(isDisabled(/^is none of/u)).resolves.toBe(true);
+    });
+
+    it("applies no first bounds once the filter is full", async () => {
+      renderFull([...full, { field: "digits" }]);
+      pressButton("Filter", "any value");
+
+      await screen.findByTestId("range-panel");
+
+      expect(
+        screen.getByRole<HTMLButtonElement>("button", { name: "Apply" })
+          .disabled,
+      ).toBe(true);
+      expect(screen.getByRole("status").textContent).toBe(
+        "Filter limit reached: 4 parts.",
+      );
+    });
+
+    it("disables the filters that cannot narrow a grouping", async () => {
+      render(
+        <QueryBar
+          catalog={{ ...CATALOG, limits: { groupingFilters: 1 } }}
+          onChange={() => {}}
+          value={{
+            ...EMPTY_QUERY,
+            grouping: { filters: ["parity/even"], levels: ["parity"] },
+          }}
+        />,
+      );
+      pressButton("Group", "Parity: Even");
+
+      await expect(isDisabled(/^Odd/u)).resolves.toBe(true);
+      await expect(isDisabled(/^Even/u)).resolves.toBe(false);
+      expect(screen.getByRole("status").textContent).toBe(
+        "Filter limit reached for this grouping: 1.",
+      );
+    });
+  });
+
+  describe("exclusive sorts", () => {
+    const catalog = {
+      ...CATALOG,
+      exclusiveSorts: [["digits", "parity"]],
+      sorts: [{ name: "Count", slug: "count" }],
+    };
+    const value: QueryState = {
+      ...EMPTY_QUERY,
+      sorting: {
+        levels: [
+          { direction: "ASCENDING", slug: "count" },
+          { direction: "DESCENDING", slug: "digits" },
+        ],
+      },
+    };
+
+    it("replaces the earlier sort of a set as another is picked", async () => {
+      const onChange = vi.fn<(next: QueryState) => void>();
+
+      render(
+        <QueryBar
+          catalog={catalog}
+          onChange={onChange}
+          value={value}
+        />,
+      );
+      fireEvent.click(
+        within(await openMenu("Sort")).getByRole("treeitem", {
+          name: /^Parity/u,
+        }),
+      );
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "ASCENDING", slug: "count" },
+        { direction: "ASCENDING", slug: "parity" },
+      ]);
+    });
+
+    it("drops the sort a facet's replacement rules out", async () => {
+      const onChange = vi.fn<(next: QueryState) => void>();
+
+      render(
+        <QueryBar
+          catalog={catalog}
+          onChange={onChange}
+          value={value}
+        />,
+      );
+      fireEvent.click(
+        within(await openFacet("Sort", "Sorted by Count, ascending")).getByRole(
+          "treeitem",
+          { name: /^Parity/u },
+        ),
+      );
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "ASCENDING", slug: "parity" },
+      ]);
+    });
   });
 });

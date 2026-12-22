@@ -1,4 +1,5 @@
 import {
+  countFilterNodes,
   nameOf,
   toLoadStatus,
   toNodes,
@@ -7,11 +8,17 @@ import {
 
 import { OPERATOR_NAMES, RANGE_PREFIX } from "./filter-strip.constants";
 
+import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type {
   QueryFacetModel,
   QueryMenuModel,
 } from "../../../query-strip/query-strip.types";
-import type { QueryFilterRule, QueryRangeBounds } from "../../query-bar.types";
+import type {
+  QueryCatalog,
+  QueryCatalogOption,
+  QueryFilterRule,
+  QueryRangeBounds,
+} from "../../query-bar.types";
 import type {
   FilterFacetContext,
   GroupFilterRule,
@@ -19,6 +26,19 @@ import type {
 } from "./filter-strip.types";
 
 // 🌎 Public Functions
+
+/** What disables the picks whose rules would pass a cap. */
+export function toFilterLimit(
+  maximum: number | undefined,
+): FilterFacetContext["toLimit"] {
+  return (toNext) =>
+    maximum === undefined
+      ? undefined
+      : {
+          blocks: (next) => countFilterNodes(toNext(next)) > maximum,
+          reason: `Filter limit reached: ${maximum} parts.`,
+        };
+}
 
 /** A group rule's facet: its group, operator and values buttons. */
 export function toGroupFacet(
@@ -63,6 +83,11 @@ export function toGroupFacet(
             { label: OPERATOR_NAMES.any, value: "any" },
             { label: OPERATOR_NAMES.none, value: "none" },
           ],
+          limit: context.toLimit((next) => [
+            ...rules.slice(0, index),
+            { ...rule, operator: next === "none" ? "none" : "any" },
+            ...rules.slice(index + 1),
+          ]),
           multiple: false,
           onValueChange: ([next]) => {
             const operator = next === "none" ? "none" : "any";
@@ -77,6 +102,14 @@ export function toGroupFacet(
         label: names.length > 1 ? `${first} +${names.length - 1}` : first,
         menu: {
           items: toNodes(group?.filters ?? [], `${rule.group}/`),
+          limit: context.toLimit((next) => [
+            ...rules.slice(0, index),
+            {
+              ...rule,
+              filters: [...rule.filters, next.slice(rule.group.length + 1)],
+            },
+            ...rules.slice(index + 1),
+          ]),
           multiple: true,
           onValueChange: (next) => {
             const toggled = toToggled(values, next);
@@ -96,6 +129,36 @@ export function toGroupFacet(
         title: names.length > 1 ? names.join(", ") : undefined,
       },
     ],
+  };
+}
+
+/** What the opener ticks, where a rule can move, and what a tick makes. */
+export function toOpener(
+  catalog: QueryCatalog,
+  rules: readonly QueryFilterRule[],
+): {
+  picked: string[];
+  ranges: QueryMenuNode;
+  targets: QueryMenuNode[];
+  toPicked: (toggled: string) => QueryFilterRule[];
+} {
+  const numeric: QueryCatalogOption[] = [];
+
+  for (const field of catalog.fields) {
+    if (field.numeric) numeric.push(field);
+  }
+
+  const ranges: QueryMenuNode = {
+    children: toNodes(numeric, RANGE_PREFIX),
+    label: "Range",
+    value: RANGE_PREFIX,
+  };
+
+  return {
+    picked: toPickedValues(rules),
+    ranges,
+    targets: [...toNodes(catalog.groups), ranges],
+    toPicked: (toggled) => toPickedRules(rules, toggled),
   };
 }
 
@@ -163,6 +226,12 @@ export function toRangeFacet(
       end === undefined ? `from ${start}` : `from ${start} to below ${end}`;
   }
 
+  // A first bound adds a part, which a full filter has no room for.
+  const limit = context.toLimit(() => [...rules, { field, start: 0 }]);
+  const isUnbounded = start === undefined && end === undefined;
+  const blocked =
+    isUnbounded && limit?.blocks(field) === true ? limit.reason : undefined;
+
   return {
     key: JSON.stringify(rule),
     label: nameOf(catalog.fields, field),
@@ -173,7 +242,7 @@ export function toRangeFacet(
         key: "bounds",
         label,
         panel: (close) =>
-          renderPanel(bounds, (next: QueryRangeBounds) => {
+          renderPanel(bounds, blocked, (next: QueryRangeBounds) => {
             close();
 
             const isBounded =

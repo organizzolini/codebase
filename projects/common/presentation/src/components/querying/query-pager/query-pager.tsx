@@ -61,7 +61,8 @@ export function QueryPager(
     toPart(
       <Button
         aria-label={name}
-        className="bg-background dark:bg-input/30 data-disabled:opacity-50"
+        // A spent step shows no pointer and no hover, yet keeps its focus.
+        className="bg-background dark:bg-input/30 data-disabled:pointer-events-none data-disabled:opacity-50"
         disabled={next === undefined}
         onClick={() => {
           onChange({ page: next ?? page, size });

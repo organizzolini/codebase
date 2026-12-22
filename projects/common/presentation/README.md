@@ -115,7 +115,11 @@ the `total` of rows, the last page too, and bounds the next button by it. A quer
 with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50).
 
 The sort strip offers the catalog's fields, and first any extra `sorts` the catalog
-lists, for orders the API takes that are not fields.
+lists, for orders the API takes that are not fields. Of each set in the catalog's
+`exclusiveSorts`, picking one replaces another.
+
+The catalog's `limits` cap what the API takes: the nodes of a filter tree and the
+filters narrowing a grouping. A pick that would pass one is disabled, saying why.
 
 Each strip is one joined shape: its opener, then a button per facet. A display,
 select, group or sort facet also has an options menu (move, only, fold, remove,

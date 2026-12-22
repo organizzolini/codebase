@@ -9,6 +9,13 @@ export type QueryMenuKeyAction =
   | { kind: "move"; value: string }
   | { kind: "press" };
 
+/** Which picks a cap rules out, and why. */
+export interface QueryMenuLimit {
+  /** Whether picking an unpicked value would pass the cap. */
+  blocks: (value: string) => boolean;
+  reason: string;
+}
+
 /** A row and its nested rows, drawn as a group. */
 export interface QueryMenuNestedRow {
   children: QueryMenuNestedRow[];
@@ -58,6 +65,10 @@ export interface QueryOptionTree {
    * The value of the row holding the tree's one tab stop.
    */
   active: string | undefined;
+  /**
+   * Whether a row cannot be picked, a cap being reached.
+   */
+  isBlocked: (row: QueryMenuRow) => boolean;
   /**
    * Whether several leaves can be picked, so a box and a check, else a radio.
    */

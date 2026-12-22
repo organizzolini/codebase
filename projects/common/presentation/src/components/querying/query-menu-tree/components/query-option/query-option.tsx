@@ -44,6 +44,8 @@ export function QueryOption(
   const checked =
     !isPicked && node.checkable === true && isPartial ? "mixed" : isPicked;
 
+  const isBlocked = tree.isBlocked(row);
+
   // 💪 Handlers
 
   // ♻️ Lifecycle
@@ -54,6 +56,7 @@ export function QueryOption(
   return (
     <div
       {...toAria(row, checked, tree.multiple)}
+      aria-disabled={isBlocked || undefined}
       aria-labelledby={labelId}
       aria-level={row.depth + 1}
       aria-selected={row.isBranch || tree.multiple ? undefined : isPicked}
@@ -92,7 +95,10 @@ export function QueryOption(
       tabIndex={tree.active === node.value ? 0 : -1}
     >
       <div
-        className="hover:bg-accent flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-sm select-none"
+        className={cn(
+          "hover:bg-accent flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-sm select-none",
+          isBlocked && "opacity-50 hover:bg-transparent",
+        )}
         style={{ paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` }}
       >
         {toMark(row, checked, tree.multiple)}

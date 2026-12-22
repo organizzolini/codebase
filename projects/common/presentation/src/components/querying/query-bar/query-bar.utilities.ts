@@ -20,6 +20,22 @@ import type {
 
 // 🌎 Public Functions
 
+/** How many nodes the API's filter tree of the rules holds. */
+export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
+  let count = 0;
+
+  for (const rule of rules) {
+    if ("field" in rule) {
+      count += rule.start === undefined && rule.end === undefined ? 0 : 1;
+    } else if (rule.filters.length > 0) {
+      // Its filters under an `or`, which `none` puts under a `not`.
+      count += rule.filters.length + (rule.operator === "any" ? 1 : 2);
+    }
+  }
+
+  return count === 0 ? 0 : count + 1;
+}
+
 /** The groups a query names filters of, whose names need loading. */
 export function listNamedGroups(value: QueryState): string[] {
   const named = new Set<string>();

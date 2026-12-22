@@ -45,15 +45,16 @@ export function SortStrip(
     );
   };
   const handlePick = (slugs: readonly string[]): void => {
-    handleLevels(
-      slugs.map(
-        (slug) =>
-          levels.find((level) => level.slug === slug) ?? {
-            direction: "ASCENDING",
-            slug,
-          },
-      ),
+    const next = slugs.map(
+      (slug) =>
+        levels.find((level) => level.slug === slug) ?? {
+          direction: "ASCENDING" as const,
+          slug,
+        },
     );
+    const added = slugs.find((slug) => !levels.some((l) => l.slug === slug));
+
+    handleLevels(toApplied(next, added, catalog.exclusiveSorts));
   };
 
   const items = toNodes(options);
@@ -71,14 +72,13 @@ export function SortStrip(
       key: level.slug,
       label: nameOf(options, level.slug),
       menu: toReplaceMenu(items, picks, (slug) => {
-        // Replacing never empties the list, so no need of `handleLevels`.
-        onChange(
-          setSlice(value, "sorting", {
-            levels: levels.map((entry) =>
-              entry === level ? { ...level, slug } : entry,
-            ),
-          }),
+        const next = levels.map((entry) =>
+          entry === level ? { ...level, slug } : entry,
         );
+
+        const applied = toApplied(next, slug, catalog.exclusiveSorts);
+
+        onChange(setSlice(value, "sorting", { levels: applied }));
       }),
       options: {
         ...toListOptions(levels, index, handleLevels),
@@ -118,4 +118,30 @@ export function SortStrip(
       }}
     />
   );
+}
+
+// 🔏 Private Functions
+
+/** The levels less any that the one just added replaces. */
+function toApplied(
+  levels: readonly QuerySortLevel[],
+  added: string | undefined,
+  sets: readonly (readonly string[])[] = [],
+): QuerySortLevel[] {
+  const replaced = new Set<string>();
+  const applied: QuerySortLevel[] = [];
+
+  for (const set of sets) {
+    if (set.includes(added ?? "")) {
+      for (const slug of set) replaced.add(slug);
+    }
+  }
+
+  replaced.delete(added ?? "");
+
+  for (const level of levels) {
+    if (!replaced.has(level.slug)) applied.push(level);
+  }
+
+  return applied;
 }

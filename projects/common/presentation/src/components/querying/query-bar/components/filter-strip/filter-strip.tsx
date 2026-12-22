@@ -6,24 +6,21 @@ import {
   toFold,
   toGroupNodes,
   toListOptions,
-  toNodes,
   toToggled,
 } from "../../query-bar.utilities";
 
 import { RangePanel } from "./components/range-panel/range-panel";
-import { RANGE_PREFIX } from "./filter-strip.constants";
 import {
+  toFilterLimit,
   toGroupFacet,
+  toOpener,
   toPickedRules,
-  toPickedValues,
   toRangeFacet,
 } from "./filter-strip.utilities";
 
-import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
   QueryBarStripProperties,
-  QueryCatalogOption,
   QueryFilterRule,
 } from "../../query-bar.types";
 import type { ReactElement, ReactNode } from "react";
@@ -63,21 +60,8 @@ export function FilterStrip(
 
   // 🏗 Setup
   const rules = value.filtering?.rules ?? [];
-  const numeric: QueryCatalogOption[] = [];
-
-  for (const field of catalog.fields) {
-    if (field.numeric) {
-      numeric.push(field);
-    }
-  }
-
-  const ranges: QueryMenuNode = {
-    children: toNodes(numeric, RANGE_PREFIX),
-    label: "Range",
-    value: RANGE_PREFIX,
-  };
-  const targets = [...toNodes(catalog.groups), ranges];
-  const picked = toPickedValues(rules);
+  const { picked, ranges, targets, toPicked } = toOpener(catalog, rules);
+  const toLimit = toFilterLimit(catalog.limits?.filterNodes);
 
   // 💪 Handlers
   const handleRules = (next: readonly QueryFilterRule[]): void => {
@@ -109,15 +93,18 @@ export function FilterStrip(
       options: toListOptions(rules, index, handleRules),
       renderPanel: (
         bounds: { end?: number; start?: number },
+        blocked: string | undefined,
         onApply: (next: { end?: number; start?: number }) => void,
       ): ReactElement => (
         <RangePanel
+          blocked={blocked}
           bounds={bounds}
           onApply={onApply}
         />
       ),
       rules,
       targets,
+      toLimit,
     };
 
     facets.push(
@@ -141,6 +128,7 @@ export function FilterStrip(
         icon: Filter,
         menu: {
           items: [...toGroupNodes(catalog.groups, false, failedGroups), ranges],
+          limit: toLimit(toPicked),
           multiple: true,
           onExpand: onLoadFilters,
           onValueChange: handlePick,

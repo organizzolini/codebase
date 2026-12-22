@@ -137,4 +137,12 @@ describe(QueryPager, () => {
     ).resolves.toBeDefined();
     expect(screen.queryByRole("tree")).toBeNull();
   });
+
+  it("gives a step that cannot be taken no pointer and no hover", () => {
+    renderPager({ page: 1, size: 50, total: 60 });
+
+    expect(button("Previous page").className).toContain(
+      "data-disabled:pointer-events-none",
+    );
+  });
 });

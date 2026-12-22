@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import { EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 import {
+  countFilterNodes,
   nameOf,
   setSlice,
   toFold,
@@ -15,7 +16,11 @@ import {
   toToggled,
 } from "./query-bar.utilities";
 
-import type { QueryInputShape } from "./query-bar.types";
+import type {
+  QueryFilterNode,
+  QueryFilterRule,
+  QueryInputShape,
+} from "./query-bar.types";
 
 /** The interface's `QueryInput`, copied by shape: its optional slices, a required pagination. */
 interface InterfaceFilterNodeInput {
@@ -379,5 +384,38 @@ describe("query-bar utilities", () => {
     const shared = await import("../../../index");
 
     expect(shared).toHaveProperty("setSlice", setSlice);
+  });
+
+  describe(countFilterNodes, () => {
+    const nodes = (node: QueryFilterNode): number => {
+      if ("not" in node) return 1 + nodes(node.not);
+      const children = "and" in node ? node.and : "or" in node ? node.or : [];
+
+      return children.reduce((sum, child) => sum + nodes(child), 1);
+    };
+
+    it.each<[string, QueryFilterRule[]]>([
+      ["no rules", []],
+      ["a rule still empty", [{ filters: [], group: "a", operator: "any" }]],
+      ["an unbounded range", [{ field: "digits" }]],
+      [
+        "every kind of rule",
+        [
+          { filters: ["x", "y"], group: "a", operator: "any" },
+          { filters: ["x"], group: "b", operator: "none" },
+          { field: "digits", start: 1 },
+        ],
+      ],
+    ])("counts the nodes the API is sent for %s", (_name, rules) => {
+      const root = toQueryInput({
+        display: [],
+        filtering: { rules },
+        layout: "list",
+      }).filtering?.root;
+
+      expect(countFilterNodes(rules)).toBe(
+        root === undefined ? 0 : nodes(root),
+      );
+    });
   });
 });

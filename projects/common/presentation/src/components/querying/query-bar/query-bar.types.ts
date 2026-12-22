@@ -14,9 +14,17 @@ export interface QueryBarStripProperties {
 /** Everything the strips can offer, supplied by the caller. */
 export interface QueryCatalog {
   displays: readonly QueryCatalogOption[];
+  /**
+   * Sets of sorts of which one applies at a time.
+   */
+  exclusiveSorts?: readonly (readonly string[])[] | undefined;
   fields: readonly QueryCatalogField[];
   groups: readonly QueryCatalogGroup[];
   layouts: readonly QueryCatalogOption[];
+  /**
+   * The most the API takes; absent, nothing is capped.
+   */
+  limits?: QueryCatalogLimits | undefined;
   /**
    * Sorts the API takes beside the fields.
    */
@@ -36,6 +44,14 @@ export interface QueryCatalogGroup extends QueryCatalogOption {
    * Absent until loaded; the filter menu asks for them on expanding.
    */
   filters?: readonly QueryCatalogOption[] | undefined;
+}
+
+/** The most of each part an API takes in one query. */
+export interface QueryCatalogLimits {
+  /** Nodes of the filter tree, its root included. */
+  filterNodes?: number | undefined;
+  /** Filters narrowing a grouping, over all its levels. */
+  groupingFilters?: number | undefined;
 }
 
 /** A link beside an option's note, such as a reference page. */
