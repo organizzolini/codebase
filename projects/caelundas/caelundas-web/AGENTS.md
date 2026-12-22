@@ -175,9 +175,11 @@ drag or pick goes, a slider on each step its thumb reaches.
 `use-skyfield-target` parses, names, writes and clears it. A click on the sky or
 a pick in the Focus strip sets it, and the camera then follows it each frame
 without writing the link. The strip names the target alone (`Skyfield` when
-there is none), marks one the filter hides, lists the aspects and eclipses held
-now, and clears it with × or Escape (an open menu or dialog, or a text field,
-takes Escape first). While focused the Altitude, Longitude and Zoom strips read
+there is none), marks a hidden one (`findSkyfieldHiddenReason`, which the menu
+shares to disable its rows: a body the filter leaves out or the sky cannot
+draw, or a star or constellation figure the drawn sky lacks), lists the aspects
+and eclipses held now, and clears it with × or Escape (an open menu or dialog,
+or a text field, takes Escape first). While focused the Altitude, Longitude and Zoom strips read
 the camera on screen and step from it: a pan releases the focus, a zoom keeps it.
 
 The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
@@ -786,35 +788,10 @@ before measuring: a background tab windows the timeline differently.
 
 ## Unit tests share a module registry
 
-`*.unit.test.*` files run without isolation: one worker keeps its modules,
-globals, and `HTMLElement` from file to file. Every other test file is
-isolated. CI does not shuffle, so a leak shows up later as a flaky failure in
-some other file.
-
-- A file that uses `vi.mock` calls `vi.resetModules()` in a `vi.hoisted`, so
-  the mock reaches modules an earlier file loaded. The shared React setup sees
-  the reset and empties the registry again after the file:
-
-  ```ts
-  vi.hoisted(() => {
-    vi.resetModules();
-  });
-  ```
-
-  ESLint names any file that forgets.
-
-- Restore what a file changes, in its own `afterEach` or `afterAll`: stubbed
-  globals (`vi.unstubAllGlobals`), prototype properties, and module-level
-  stores and caches, such as Skyfield playback or `CALENDAR_EVENTS_CACHE`.
-- In a file that resets, do not call `setViewportWidth` from a static import of
-  `testing/viewport`: it is a different copy from the one `testing/setup.ts`
-  installed, so the call silently changes nothing.
-
-Check a new or changed unit test with a few shuffled runs from this folder:
-
-```bash
-pnpm exec vitest run --config configuration/vitest.config.ts --project unit --sequence.shuffle
-```
+Follow the [shared registry rules](../../common/testing/AGENTS.md#shared-module-registry).
+Here, restore stores and caches such as Skyfield playback and
+`CALENDAR_EVENTS_CACHE`, and in a file that resets, do not call
+`setViewportWidth` from a static import of `testing/viewport`.
 
 ## Key files
 

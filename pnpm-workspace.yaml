@@ -44,7 +44,7 @@ cleanupUnusedCatalogs: true
 overrides:
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   # shortcut: cheerio 1.2 needs exports domutils 4 dropped, so patches/ restores
-  # them. Remove both once cheerio releases on domutils 4.
+  # them. Remove both once cheerio and cheerio-select release on domutils 4.
   domutils@>=1.0.0 <=4.0.2: ^4.1.0
   "@graphql-tools/utils@<=12.0.1": ^12.0.2
   glob@>=9.0.0 <=14.0.5: ^14.0.6

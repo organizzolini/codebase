@@ -1,5 +1,5 @@
 import { render, renderHook, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createFilterQuery, createFilterRule } from "@codebase/presentation";
 
@@ -16,8 +16,6 @@ import type { LibraryToolbarProperties } from "./library-toolbar";
 import type { FilterRule } from "@codebase/presentation";
 const { createLibraryFilterFields, toFilterParameters, toFilterQuery } =
   renderHook(() => useLibraryToolbar()).result.current;
-
-stubAnimations();
 
 const FACETS = { inscriptionTypes: [], materials: [], provinces: [] };
 
@@ -44,6 +42,8 @@ function properties(
 }
 
 describe(LibraryToolbar, () => {
+  beforeAll(stubAnimations);
+
   it("applies its class name", () => {
     render(
       <LibraryToolbar

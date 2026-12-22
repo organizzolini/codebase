@@ -10,6 +10,8 @@ import {
   SKYFIELD_MOTION_STYLES,
   SKYFIELD_NEUTRAL_OUTLINE_COLOR,
   SKYFIELD_OUTLINE_RADIUS,
+  SKYFIELD_OUTLINE_SIZES,
+  SKYFIELD_SHAPE_REACHES,
 } from "../../layout-skyfield.constants";
 
 import type { CalendarSymbols } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
@@ -53,7 +55,8 @@ export function buildBodyOverlaysLayer(
     }
 
     const radius = context.detailBySlug.get(slug)?.radius ?? 5;
-    let shapes = formatOutlineShape(radius, resolveSkyfieldOutline(events));
+    const outline = resolveSkyfieldOutline(events);
+    let shapes = formatOutlineShape(radius, outline);
 
     for (const entry of events) {
       shapes += formatters[entry.kind](radius, entry.slug, lunarPhaseDegrees);
@@ -63,6 +66,7 @@ export function buildBodyOverlaysLayer(
 
     groups.push(
       `<g data-skyfield-upright="" data-body="${slug}" data-overlay-body="${slug}" data-x="${x}" data-y="${y}" ` +
+        `data-reach="${computeShapesReach(radius, events, outline).toFixed(1)}" ` +
         `transform="translate(${x} ${y}) ${context.transformSuffix}">${shapes}</g>`,
     );
   }
@@ -146,7 +150,9 @@ export function escapeSvg(value: string): string {
 /** Renders lunar apsis ring around the Moon. */
 export function formatApsisShape(radius: number, slug: string): string {
   const close = slug === "perigee" || slug === "advancing";
-  const ring = (radius * (close ? 2.8 : 3.5)).toFixed(1);
+  const ring = (
+    radius * (close ? 2.8 : SKYFIELD_SHAPE_REACHES.lunar_apsis)
+  ).toFixed(1);
 
   return (
     `<circle data-lunar-apsis="${slug}" r="${ring}" fill="none" ` +
@@ -160,7 +166,7 @@ export function formatHeliosShape(radius: number, slug: string): string {
   const warm = slug === "perihelion" || slug === "advancing";
 
   return (
-    `<circle data-helios="${slug}" r="${(radius * 3.1).toFixed(1)}" fill="none" ` +
+    `<circle data-helios="${slug}" r="${(radius * SKYFIELD_SHAPE_REACHES.helios).toFixed(1)}" fill="none" ` +
     `stroke="${warm ? "#f59e0b" : "#93c5fd"}" stroke-opacity="0.7" stroke-width="1.4" ` +
     `stroke-dasharray="${warm ? "3 2" : "5 3"}"/>`
   );
@@ -214,7 +220,7 @@ export function formatMotionShape(radius: number, slug: string): string {
   if (slug === "station") {
     return (
       `<g data-motion="station">` +
-      `<circle r="${(radius * 3.4).toFixed(1)}" fill="#fbbf24" fill-opacity="0.22" ` +
+      `<circle r="${(radius * SKYFIELD_SHAPE_REACHES.motion).toFixed(1)}" fill="#fbbf24" fill-opacity="0.22" ` +
       `stroke="#fbbf24" stroke-opacity="0.95" stroke-width="1.6"/>` +
       `<circle r="${(radius * 2.2).toFixed(1)}" fill="none" stroke="#fde68a" stroke-width="1.1"/></g>`
     );
@@ -258,11 +264,10 @@ export function formatMotionShape(radius: number, slug: string): string {
 /** Renders a body's dignity as a soft glow, and its synodic stage as a polygon of the same color. */
 export function formatOutlineShape(
   radius: number,
-  { dignity, hasMotion, stage }: Readonly<SkyfieldBodyOutline>,
+  { dignity, hasMotion = false, stage }: Readonly<SkyfieldBodyOutline>,
 ): string {
-  // Even the diamond's sides clear the motion arrows, or just the glow when there are none.
-  const scale =
-    (radius * (hasMotion === true ? 4 : 3)) / SKYFIELD_OUTLINE_RADIUS;
+  const size = SKYFIELD_OUTLINE_SIZES[hasMotion ? "arrows" : "glow"];
+  const scale = (radius * size) / SKYFIELD_OUTLINE_RADIUS;
   // The glow ends inside the motion arrows; bodies sharing a dignity repeat its gradient.
   const glow =
     dignity === undefined
@@ -280,6 +285,32 @@ export function formatOutlineShape(
         `stroke-width="${(1.4 / scale).toFixed(2)}" stroke-linejoin="round" transform="scale(${scale.toFixed(2)})"/>`;
 
   return glow + polygon;
+}
+
+/** Slides each body's label right until it clears every shape drawn around the body. */
+export function positionBodyLabels(spinGroup: SVGElement): void {
+  for (const marker of spinGroup.querySelectorAll<SVGElement>(
+    '[data-layer="bodies"] [data-body]',
+  )) {
+    const label = marker.querySelector("[data-skyfield-symbol], text");
+
+    if (label === null) {
+      continue;
+    }
+
+    const overlay = spinGroup.querySelector<SVGElement>(
+      `[data-overlay-body="${String(marker.dataset["body"])}"]`,
+    );
+    // A redrawn label's original start is kept on its marker.
+    const start = marker.dataset["symbolX"] ?? label.getAttribute("x");
+    const shift = Number(overlay?.dataset["reach"]) + 2 - Number(start);
+
+    if (shift > 0) {
+      label.setAttribute("transform", `translate(${shift.toFixed(1)} 0)`);
+    } else {
+      label.removeAttribute("transform");
+    }
+  }
 }
 
 // 🔏 Private Functions
@@ -321,4 +352,23 @@ function computeLunarPhaseDegrees(
         360) %
         360
     : undefined;
+}
+
+/** Finds how far right of a body its outline and other shapes reach. */
+function computeShapesReach(
+  radius: number,
+  events: readonly SkyfieldBodyEventDetail[],
+  { hasMotion = false, stage }: Readonly<SkyfieldBodyOutline>,
+): number {
+  // The hexagon, the widest outline, reaches a tenth past the circle.
+  let reach =
+    stage === undefined
+      ? 0
+      : SKYFIELD_OUTLINE_SIZES[hasMotion ? "arrows" : "glow"] * 1.1;
+
+  for (const { kind } of events) {
+    reach = Math.max(reach, SKYFIELD_SHAPE_REACHES[kind]);
+  }
+
+  return radius * reach;
 }

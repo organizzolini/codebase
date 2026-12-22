@@ -59,6 +59,14 @@ export const reviewDecisionKinds = Object.values(reviewDecisionKind);
   name: "coinages",
 })
 @Index("coinages_survey_score", ["surveyId", "score"])
+@Index(
+  "coinages_survey_last_sense_score",
+  ["surveyId", "lastSenseId", "score", "id"],
+  { where: `"meaning_verdict" IS NULL` },
+)
+@Index("coinages_survey_last_sense_judged", ["surveyId", "lastSenseId"], {
+  where: `"meaning_verdict" IS NOT NULL`,
+})
 @Unique("coinages_survey_form_parts_key", ["surveyId", "form", "partsKey"])
 export class Coinage extends PostgresqlUpdatableEntity {
   @Column("boolean", {
@@ -102,6 +110,16 @@ export class Coinage extends PostgresqlUpdatableEntity {
     default: 0.5,
   })
   judgeRating!: number;
+
+  @JoinColumn({ name: "last_sense_id" })
+  @ManyToOne(() => MorphemeSense, { nullable: true, onDelete: "SET NULL" })
+  lastSense?: Relation<MorphemeSense>;
+
+  @Column("uuid", {
+    comment: "The sense of the last affix with one, the list it ranks in",
+    nullable: true,
+  })
+  lastSenseId?: null | string;
 
   @Column({
     comment: "The judge's short label of the meaning, null until judged",

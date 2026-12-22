@@ -6,6 +6,10 @@ import { LibraryAuthorTexts } from "./library-author-texts";
 
 import type { LibraryAuthorRow } from "../../../../library-page.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("./components/library-text-tree/library-text-tree.constants", () => ({
   getLibraryWorks: vi
     .fn<() => Promise<never>>()

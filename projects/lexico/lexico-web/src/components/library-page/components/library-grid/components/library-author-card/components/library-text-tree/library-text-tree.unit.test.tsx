@@ -6,6 +6,10 @@ import { LibraryTextTree } from "./library-text-tree";
 
 import type { LibraryTextRow } from "../../../../../../library-page.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("./library-text-tree.constants", () => ({
   getLibraryChildren: async ({
     data,

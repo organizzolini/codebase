@@ -1,0 +1,1302 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { Star } from "lucide-react";
+import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+
+import { QueryBar } from "./query-bar";
+import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
+
+import type { QueryBarProperties } from "./query-bar";
+import type {
+  QueryCatalog,
+  QueryFilterRule,
+  QueryState,
+} from "./query-bar.types";
+import type { ReactNode } from "react";
+
+// 🔐 Private Constants
+
+/** Another strip folded beside each, which unfolding leaves. */
+const OTHER_STRIP = {
+  display: "sort",
+  filter: "sort",
+  group: "sort",
+  select: "sort",
+  sort: "filter",
+} as const;
+
+/** The full query, returned to page 1. */
+const FIRST_PAGE_QUERY: QueryState = {
+  ...FULL_QUERY,
+  pagination: { page: 1, size: 25 },
+};
+
+/** The strips' titles, in the order they are drawn. */
+const STRIP_TITLES = [
+  "Layout",
+  "Display",
+  "View",
+  "Select",
+  "Group",
+  "Sort",
+  "Filter",
+  "Page",
+];
+
+// 🔐 Private Functions
+
+/** The query the one change handed over. */
+function changed(onChange: (next: QueryState) => void): QueryState {
+  expect(onChange).toHaveBeenCalledTimes(1);
+
+  return nth(nth(vi.mocked(onChange).mock.calls, 0), 0);
+}
+
+/** Opens a facet's ellipsis and presses one of its options. */
+async function choose(
+  strip: string,
+  facet: string,
+  option: string,
+): Promise<void> {
+  await openOptions(strip, facet);
+  fireEvent.click(screen.getByRole("menuitem", { name: option }));
+}
+
+/** Whether a tree's row is disabled. */
+async function isDisabled(name: RegExp): Promise<boolean> {
+  const row = await screen.findByRole("treeitem", { name });
+
+  return row.getAttribute("aria-disabled") === "true";
+}
+
+/** The bar over a query it keeps, as a caller does. */
+function Kept(properties: Readonly<{ initial: QueryState }>): ReactNode {
+  const [value, setValue] = useState(properties.initial);
+
+  return (
+    <QueryBar
+      catalog={CATALOG}
+      onChange={setValue}
+      value={value}
+    />
+  );
+}
+
+/** The item at an index, which the test has already shown is there. */
+function nth<T>(items: readonly T[], index: number): T {
+  const item = items[index];
+
+  if (item === undefined) {
+    throw new Error(`Nothing at ${index}`);
+  }
+
+  return item;
+}
+
+/** Opens a facet's menu and returns its tree. */
+async function openFacet(strip: string, name: string): Promise<HTMLElement> {
+  pressButton(strip, name);
+
+  return screen.findByRole("tree");
+}
+
+/** Opens a strip's menu and returns its tree. */
+async function openMenu(strip: string): Promise<HTMLElement> {
+  fireEvent.click(
+    nth(
+      within(screen.getByRole("group", { name: strip })).getAllByRole("button"),
+      0,
+    ),
+  );
+
+  return screen.findByRole("tree");
+}
+
+/** Opens a facet's ellipsis menu. */
+async function openOptions(strip: string, facet: string): Promise<HTMLElement> {
+  pressButton(strip, `${facet} options`);
+
+  return screen.findByRole("menu");
+}
+
+/** Presses a row of an open tree, by the start of its name. */
+function press(tree: HTMLElement, name: RegExp | string): void {
+  fireEvent.click(within(tree).getByRole("treeitem", { name }));
+}
+
+/** Presses a button of a strip, by its name. */
+function pressButton(strip: string, name: string): void {
+  fireEvent.click(
+    within(screen.getByRole("group", { name: strip })).getByRole("button", {
+      name,
+    }),
+  );
+}
+
+/** Renders the bar over a query and returns what its changes call. */
+function renderBar(
+  value: QueryState,
+  { catalog = CATALOG }: { catalog?: QueryCatalog } = {},
+): (next: QueryState) => void {
+  const onChange = vi.fn<(next: QueryState) => void>();
+
+  render(
+    <QueryBar
+      catalog={catalog}
+      onChange={onChange}
+      value={value}
+    />,
+  );
+
+  return onChange;
+}
+
+const RULES: QueryState["filtering"] = {
+  rules: [
+    { filters: ["even"], group: "parity", operator: "any" },
+    { field: "digits" },
+  ],
+};
+
+describe(QueryBar, () => {
+  it("draws the eight strips in order", () => {
+    renderBar(EMPTY_QUERY);
+
+    expect(
+      screen
+        .getAllByTestId("query-strip")
+        .map((strip) => strip.getAttribute("aria-label")),
+    ).toStrictEqual(STRIP_TITLES);
+  });
+
+  describe("strip icons", () => {
+    /** The openers that draw an icon, of a bar with these icons. */
+    const drawnWith = (icons?: QueryBarProperties["icons"]): string[] => {
+      render(
+        <QueryBar
+          catalog={CATALOG}
+          icons={icons}
+          onChange={() => {}}
+          value={EMPTY_QUERY}
+        />,
+      );
+
+      return STRIP_TITLES.filter(
+        (name) =>
+          screen.getByRole("button", { name }).querySelector("svg") !== null,
+      );
+    };
+
+    it("draws one in every opener by default", () => {
+      expect(drawnWith()).toStrictEqual(STRIP_TITLES);
+    });
+
+    it("draws none when told so", () => {
+      expect(drawnWith(false)).toStrictEqual([]);
+    });
+
+    it("draws the one given in place of a strip's own, and none for null", () => {
+      expect(drawnWith({ group: Star, sort: null })).toStrictEqual(
+        STRIP_TITLES.filter((title) => title !== "Sort"),
+      );
+      expect(
+        screen
+          .getByRole("button", { name: "Group" })
+          .querySelector(".lucide-star"),
+      ).not.toBeNull();
+    });
+  });
+
+  it("names the view Custom while none is picked", async () => {
+    const onChange = renderBar(EMPTY_QUERY);
+
+    press(await openFacet("View", "Custom"), /^Custom/);
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("clears the picked view by picking Custom", async () => {
+    const onChange = renderBar(FULL_QUERY);
+    const { viewing: _viewing, ...withoutView } = FIRST_PAGE_QUERY;
+
+    press(await openMenu("View"), /^Custom/);
+
+    expect(changed(onChange)).toStrictEqual(withoutView);
+  });
+
+  describe("the default sort", () => {
+    const catalog: QueryCatalog = {
+      ...CATALOG,
+      defaultSort: { direction: "ASCENDING", slug: "digits" },
+    };
+    const renderSort = (
+      value: QueryState = EMPTY_QUERY,
+      offered: QueryCatalog = catalog,
+    ): ((next: QueryState) => void) => {
+      const onChange = vi.fn<(next: QueryState) => void>();
+
+      render(
+        <QueryBar
+          catalog={offered}
+          onChange={onChange}
+          value={value}
+        />,
+      );
+
+      return onChange;
+    };
+
+    it("is a facet while the query sorts by nothing, and cannot be removed", async () => {
+      renderSort();
+
+      expect(
+        screen.getByRole("button", { name: "Sorted by Digits, ascending" }),
+      ).toBeDefined();
+
+      fireEvent.click(screen.getByRole("button", { name: "Digits options" }));
+      const remove = await screen.findByRole("menuitem", { name: "Remove" });
+
+      expect(remove.getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("gives way to a sort of the query's own", () => {
+      renderSort({
+        ...EMPTY_QUERY,
+        sorting: { levels: [{ direction: "ASCENDING", slug: "parity" }] },
+      });
+
+      expect(
+        screen.queryByRole("button", { name: "Sorted by Digits, ascending" }),
+      ).toBeNull();
+    });
+
+    it("becomes the query's own when reversed", async () => {
+      const onChange = renderSort();
+
+      await choose("Sort", "Digits", "Descending");
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "DESCENDING", slug: "digits" },
+      ]);
+    });
+
+    it("is replaced by a pick from the menu, not sorted by before it", async () => {
+      const onChange = renderSort();
+
+      press(await openMenu("Sort"), /^Parity/);
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "ASCENDING", slug: "parity" },
+      ]);
+    });
+
+    it("is replaced from its facet", async () => {
+      const onChange = renderSort();
+
+      press(await openFacet("Sort", "Sorted by Digits, ascending"), /^Parity/);
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "ASCENDING", slug: "parity" },
+      ]);
+    });
+
+    describe("beside a sort that does not replace it", () => {
+      const beside: QueryCatalog = {
+        ...catalog,
+        exclusiveSorts: [["digits", "parity"]],
+        sorts: [{ name: "Count", slug: "count" }],
+      };
+      const counted: QueryState = {
+        ...EMPTY_QUERY,
+        sorting: { levels: [{ direction: "DESCENDING", slug: "count" }] },
+      };
+
+      it("stands, and is not written as the other is picked", async () => {
+        const onChange = renderSort(EMPTY_QUERY, beside);
+
+        press(await openMenu("Sort"), /^Count/);
+
+        expect(changed(onChange).sorting?.levels).toStrictEqual([
+          { direction: "ASCENDING", slug: "count" },
+        ]);
+      });
+
+      it("is drawn after it, and keeps it when reversed", async () => {
+        const onChange = renderSort(counted, beside);
+
+        expect(
+          within(screen.getByRole("group", { name: "Sort" }))
+            .getAllByRole("button", { name: /^Sorted by/ })
+            .map((button) => button.textContent),
+        ).toStrictEqual(["Count", "Digits"]);
+
+        await choose("Sort", "Digits", "Descending");
+
+        expect(changed(onChange).sorting?.levels).toStrictEqual([
+          { direction: "DESCENDING", slug: "count" },
+          { direction: "DESCENDING", slug: "digits" },
+        ]);
+      });
+
+      it("cannot be removed when the query names it", async () => {
+        renderSort(
+          {
+            ...EMPTY_QUERY,
+            sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
+          },
+          beside,
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: "Digits options" }));
+
+        const remove = await screen.findByRole("menuitem", { name: "Remove" });
+
+        expect(remove.getAttribute("aria-disabled")).toBe("true");
+      });
+    });
+
+    it("keeps a level equal to it that another precedes", () => {
+      renderSort({
+        ...EMPTY_QUERY,
+        sorting: {
+          levels: [
+            { direction: "ASCENDING", slug: "parity" },
+            { direction: "ASCENDING", slug: "digits" },
+          ],
+        },
+      });
+
+      expect(
+        screen.getByRole("button", { name: "Sorted by Digits, ascending" }),
+      ).toBeDefined();
+    });
+
+    it("changes nothing when unpicked", async () => {
+      const onChange = renderSort();
+
+      press(await openMenu("Sort"), /^Digits/);
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
+  });
+
+  it("emits the layout and leaves the other slices alone", async () => {
+    const onChange = renderBar(FULL_QUERY);
+
+    press(await openMenu("Layout"), "Cards");
+
+    expect(changed(onChange)).toStrictEqual({ ...FULL_QUERY, layout: "cards" });
+  });
+
+  it("emits a view, then clears it by picking it again", async () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    const { rerender } = render(
+      <QueryBar
+        catalog={CATALOG}
+        onChange={onChange}
+        value={EMPTY_QUERY}
+      />,
+    );
+
+    press(await openMenu("View"), "Detail");
+
+    expect(onChange).toHaveBeenLastCalledWith({
+      ...EMPTY_QUERY,
+      viewing: { view: "detail" },
+    });
+
+    rerender(
+      <QueryBar
+        catalog={CATALOG}
+        onChange={onChange}
+        value={{ ...EMPTY_QUERY, viewing: { view: "detail" } }}
+      />,
+    );
+    press(await openMenu("View"), "Detail");
+
+    expect(onChange).toHaveBeenLastCalledWith(EMPTY_QUERY);
+  });
+
+  it("clears the picked view", async () => {
+    const onChange = renderBar(FULL_QUERY);
+    const { viewing: _viewing, ...withoutView } = FIRST_PAGE_QUERY;
+
+    press(await openMenu("View"), "Overview");
+
+    expect(changed(onChange)).toStrictEqual(withoutView);
+  });
+
+  it("clears the view by picking it again from its facet", async () => {
+    const onChange = renderBar(FULL_QUERY);
+    const { viewing: _viewing, ...withoutView } = FIRST_PAGE_QUERY;
+
+    press(await openFacet("View", "Overview"), "Overview");
+
+    expect(changed(onChange)).toStrictEqual(withoutView);
+  });
+
+  it("changes the layout from its facet", async () => {
+    const onChange = renderBar(FULL_QUERY);
+
+    press(await openFacet("Layout", "Table"), "Cards");
+
+    expect(changed(onChange)).toStrictEqual({ ...FULL_QUERY, layout: "cards" });
+  });
+
+  it("gives the layout and view facets no ellipsis", () => {
+    renderBar(FULL_QUERY);
+
+    expect(screen.queryByRole("button", { name: "Table options" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Overview options" }),
+    ).toBeNull();
+  });
+
+  it("steps the page and keeps the size", () => {
+    const onChange = renderBar(FULL_QUERY);
+
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
+
+    expect(onChange).toHaveBeenNthCalledWith(1, {
+      ...FULL_QUERY,
+      pagination: { page: 4, size: 25 },
+    });
+    expect(onChange).toHaveBeenNthCalledWith(2, {
+      ...FULL_QUERY,
+      pagination: { page: 2, size: 25 },
+    });
+  });
+
+  it("starts at the first page, which has no page before it", () => {
+    renderBar(EMPTY_QUERY);
+
+    expect(
+      screen
+        .getByRole("button", { name: "Previous page" })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
+    expect(screen.getByText("Page 1")).toBeDefined();
+  });
+
+  it("shows the last page and the total, and has no page after the last", () => {
+    render(
+      <QueryBar
+        catalog={CATALOG}
+        onChange={vi.fn<(next: QueryState) => void>()}
+        total={60}
+        value={FULL_QUERY}
+      />,
+    );
+
+    // FULL_QUERY is on page 3 of 25 rows: 60 rows end on page 3.
+    expect(screen.getByText("51 to 60 of 60")).toBeDefined();
+    expect(
+      screen
+        .getByRole("button", { name: "Next page" })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
+  });
+
+  it("keeps the next page open while rows remain after this one", () => {
+    render(
+      <QueryBar
+        catalog={CATALOG}
+        onChange={vi.fn<(next: QueryState) => void>()}
+        total={76}
+        value={FULL_QUERY}
+      />,
+    );
+
+    expect(screen.getByText("51 to 75 of 76")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Next page" })).toHaveProperty(
+      "disabled",
+      false,
+    );
+  });
+
+  it("sets the page size and returns to the first page", async () => {
+    const onChange = renderBar(FULL_QUERY);
+
+    pressButton("Page", "Page");
+    fireEvent.click(await screen.findByRole("button", { name: "100" }));
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FULL_QUERY,
+      pagination: { page: 1, size: 100 },
+    });
+  });
+
+  it("selects fields and tags, keeping what is selected", async () => {
+    const onChange = renderBar(FULL_QUERY);
+    const tree = await openMenu("Select");
+
+    press(tree, /^Tags/);
+    press(tree, "Square");
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FULL_QUERY,
+      selecting: { fields: ["digits"], tags: ["prime", "square"] },
+    });
+  });
+
+  it("replaces a selected field from its facet, offering no other pick", async () => {
+    const onChange = renderBar(FULL_QUERY);
+    const tree = await openFacet("Select", "Digits");
+
+    press(tree, /^Fields/);
+    press(tree, /^Parity/);
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FULL_QUERY,
+      selecting: { fields: ["parity"], tags: ["prime"] },
+    });
+
+    cleanup();
+    renderBar({
+      ...FULL_QUERY,
+      selecting: { fields: ["digits", "parity"], tags: [] },
+    });
+    const other = await openFacet("Select", "Digits");
+
+    press(other, /^Fields/);
+
+    expect(
+      within(other).queryByRole("treeitem", { name: /^Parity/ }),
+    ).toBeNull();
+  });
+
+  it("replaces a selected tag with a field", async () => {
+    const onChange = renderBar(FULL_QUERY);
+    const tree = await openFacet("Select", "Prime");
+
+    press(tree, /^Fields/);
+    press(tree, /^Parity/);
+
+    expect(changed(onChange).selecting).toStrictEqual({
+      fields: ["digits", "parity"],
+      tags: [],
+    });
+  });
+
+  it("keeps an empty selection, meaning none, when the last pick is removed", async () => {
+    const onChange = renderBar({
+      ...FULL_QUERY,
+      selecting: { fields: ["digits"], tags: [] },
+    });
+
+    await choose("Select", "Digits", "Remove");
+
+    expect(changed(onChange).selecting).toStrictEqual({
+      fields: [],
+      tags: [],
+    });
+  });
+
+  it("keeps only one of the selected fields and tags", async () => {
+    const onChange = renderBar(FULL_QUERY);
+
+    await choose("Select", "Prime", "Only");
+
+    expect(changed(onChange).selecting).toStrictEqual({
+      fields: [],
+      tags: ["prime"],
+    });
+  });
+
+  it("moves a selected field among the fields only", async () => {
+    const onChange = renderBar({
+      ...FULL_QUERY,
+      selecting: { fields: ["digits", "parity"], tags: ["prime"] },
+    });
+
+    await openOptions("Select", "Parity");
+
+    expect(
+      screen
+        .getByRole("menuitem", { name: "Move right" })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
+
+    fireEvent.click(screen.getByRole("menuitem", { name: "Move left" }));
+
+    expect(changed(onChange).selecting).toStrictEqual({
+      fields: ["parity", "digits"],
+      tags: ["prime"],
+    });
+  });
+
+  describe("the metrics", () => {
+    const catalog: QueryCatalog = {
+      ...CATALOG,
+      metrics: [
+        { name: "Mean digits", slug: "mean" },
+        { name: "Most digits", slug: "most" },
+      ],
+    };
+    const selecting = {
+      fields: ["digits"],
+      metrics: ["mean", "most"],
+      tags: ["prime"],
+    };
+
+    it("offers none when the catalog holds none", async () => {
+      renderBar(EMPTY_QUERY);
+
+      expect(
+        within(await openMenu("Select")).queryByRole("treeitem", {
+          name: /^Metrics/,
+        }),
+      ).toBeNull();
+    });
+
+    it("selects one beside the fields and tags", async () => {
+      const onChange = renderBar(FULL_QUERY, { catalog });
+      const tree = await openMenu("Select");
+
+      press(tree, /^Metrics/);
+      press(tree, /^Mean digits/);
+
+      expect(changed(onChange)).toStrictEqual({
+        ...FULL_QUERY,
+        selecting: { ...selecting, metrics: ["mean"] },
+      });
+    });
+
+    it("moves one among the metrics only", async () => {
+      const onChange = renderBar({ ...FULL_QUERY, selecting }, { catalog });
+
+      await choose("Select", "Most digits", "Move left");
+
+      expect(changed(onChange).selecting).toStrictEqual({
+        ...selecting,
+        metrics: ["most", "mean"],
+      });
+    });
+
+    it("keeps them as a field is removed", async () => {
+      const onChange = renderBar({ ...FULL_QUERY, selecting }, { catalog });
+
+      await choose("Select", "Digits", "Remove");
+
+      expect(changed(onChange).selecting).toStrictEqual({
+        ...selecting,
+        fields: [],
+      });
+    });
+  });
+
+  it("draws no display strip when the catalog offers no displays", () => {
+    renderBar(EMPTY_QUERY, { catalog: { ...CATALOG, displays: [] } });
+
+    expect(screen.queryByRole("group", { name: "Display" })).toBeNull();
+  });
+
+  it("groups by the groups picked, outermost first", async () => {
+    const onChange = renderBar(FULL_QUERY);
+
+    const tree = await openMenu("Group");
+
+    fireEvent.click(
+      within(
+        within(tree).getByRole("treeitem", { name: /^Primes/ }),
+      ).getByTestId("query-option-box"),
+    );
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FIRST_PAGE_QUERY,
+      grouping: { levels: ["parity", "primes"] },
+    });
+  });
+
+  it("moves a group level from its ellipsis, returning to the first page", async () => {
+    const onChange = renderBar({
+      ...FULL_QUERY,
+      grouping: { levels: ["parity", "primes"] },
+    });
+
+    await choose("Group", "Parity", "Move right");
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FIRST_PAGE_QUERY,
+      grouping: { levels: ["primes", "parity"] },
+    });
+  });
+
+  it("removes one of two group levels from its ellipsis", async () => {
+    const onChange = renderBar({
+      ...FULL_QUERY,
+      grouping: { levels: ["parity", "primes"] },
+    });
+
+    await choose("Group", "Primes", "Remove");
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FIRST_PAGE_QUERY,
+      grouping: { levels: ["parity"] },
+    });
+  });
+
+  it("adds a sort level ascending after the ones it has", async () => {
+    const onChange = renderBar(FULL_QUERY);
+
+    press(await openMenu("Sort"), /^Parity/);
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FIRST_PAGE_QUERY,
+      sorting: {
+        levels: [
+          { direction: "ASCENDING", slug: "digits" },
+          { direction: "ASCENDING", slug: "parity" },
+        ],
+      },
+    });
+  });
+
+  it("replaces a sort level's slug from its facet, keeping its direction", async () => {
+    const onChange = renderBar({
+      ...FULL_QUERY,
+      sorting: { levels: [{ direction: "DESCENDING", slug: "digits" }] },
+    });
+
+    press(await openFacet("Sort", "Sorted by Digits, descending"), /^Parity/);
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FIRST_PAGE_QUERY,
+      sorting: { levels: [{ direction: "DESCENDING", slug: "parity" }] },
+    });
+  });
+
+  it("changes nothing when a facet's own pick is picked again", async () => {
+    const onChange = renderBar(FULL_QUERY);
+
+    press(await openFacet("Sort", "Sorted by Digits, ascending"), /^Digits/);
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("reverses only the sort level whose ellipsis asks", async () => {
+    const onChange = renderBar({
+      ...FULL_QUERY,
+      sorting: {
+        levels: [
+          { direction: "ASCENDING", slug: "digits" },
+          { direction: "DESCENDING", slug: "parity" },
+        ],
+      },
+    });
+
+    await choose("Sort", "Parity", "Ascending");
+
+    expect(changed(onChange).sorting?.levels).toStrictEqual([
+      { direction: "ASCENDING", slug: "digits" },
+      { direction: "ASCENDING", slug: "parity" },
+    ]);
+  });
+
+  it("removes a sort level, and drops an empty sort", async () => {
+    const onChange = renderBar(FULL_QUERY);
+    const { sorting: _sorting, ...withoutSorting } = FIRST_PAGE_QUERY;
+
+    await choose("Sort", "Digits", "Remove");
+
+    expect(changed(onChange)).toStrictEqual(withoutSorting);
+  });
+
+  it("offers the catalog's extra sorts, and names them once picked", async () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    const catalog = { ...CATALOG, sorts: [{ name: "Count", slug: "count" }] };
+    const { rerender } = render(
+      <QueryBar
+        catalog={catalog}
+        onChange={onChange}
+        value={EMPTY_QUERY}
+      />,
+    );
+
+    press(await openMenu("Sort"), /^Count/);
+
+    const sorting = {
+      levels: [{ direction: "ASCENDING" as const, slug: "count" }],
+    };
+
+    expect(onChange).toHaveBeenLastCalledWith({ ...EMPTY_QUERY, sorting });
+
+    rerender(
+      <QueryBar
+        catalog={catalog}
+        onChange={onChange}
+        value={{ ...EMPTY_QUERY, sorting }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Sorted by Count, ascending" }),
+    ).toBeDefined();
+  });
+
+  it("toggles display options", async () => {
+    const onChange = renderBar(FULL_QUERY);
+
+    press(await openMenu("Display"), "Compact");
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FULL_QUERY,
+      display: ["notes", "compact"],
+    });
+  });
+
+  it("replaces a display option from its facet", async () => {
+    const onChange = renderBar(FULL_QUERY);
+
+    press(await openFacet("Display", "Notes"), "Compact");
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FULL_QUERY,
+      display: ["compact"],
+    });
+  });
+
+  it("replaces one of two display options where it stands", async () => {
+    const onChange = renderBar({
+      ...FULL_QUERY,
+      display: ["compact", "other"],
+    });
+
+    press(await openFacet("Display", "other"), "Notes");
+
+    expect(changed(onChange).display).toStrictEqual(["compact", "notes"]);
+  });
+
+  it("removes a display option from its ellipsis", async () => {
+    const onChange = renderBar(FULL_QUERY);
+
+    await choose("Display", "Notes", "Remove");
+
+    expect(changed(onChange)).toStrictEqual({ ...FULL_QUERY, display: [] });
+  });
+
+  it("moves a selected tag among the tags only", async () => {
+    const onChange = renderBar({
+      ...FULL_QUERY,
+      selecting: { fields: ["digits"], tags: ["prime", "square"] },
+    });
+
+    await choose("Select", "Square", "Move left");
+
+    expect(changed(onChange).selecting).toStrictEqual({
+      fields: ["digits"],
+      tags: ["square", "prime"],
+    });
+  });
+
+  it("folds a strip from a facet, without returning to the first page", async () => {
+    const onChange = renderBar(FULL_QUERY);
+
+    await choose("Display", "Notes", "Fold");
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FULL_QUERY,
+      folded: ["display"],
+    });
+  });
+
+  it.each([
+    ["display", "Display"],
+    ["filter", "Filter"],
+    ["group", "Group"],
+    ["select", "Select"],
+    ["sort", "Sort"],
+  ] as const)("folds and unfolds the %s strip", (folded, title) => {
+    const onChange = renderBar({
+      ...FULL_QUERY,
+      folded: [folded, OTHER_STRIP[folded]],
+    });
+    const count = within(screen.getByRole("group", { name: title })).getByRole(
+      "button",
+      { name: new RegExp(`facets?, unfold ${title}$`) },
+    );
+
+    fireEvent.click(count);
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FULL_QUERY,
+      folded: [OTHER_STRIP[folded]],
+    });
+  });
+
+  it("shows an option's note and its links in its menu", async () => {
+    renderBar(EMPTY_QUERY);
+    const tree = await openMenu("Sort");
+    const link = within(tree).getByRole("link", { name: "A000040" });
+
+    expect(within(tree).getByText("How many digits")).toBeDefined();
+    expect(link.getAttribute("href")).toBe("https://oeis.org/A000040");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noreferrer");
+  });
+
+  it("keeps one row of the tree in the tab order and walks it with the arrow keys", async () => {
+    renderBar(EMPTY_QUERY);
+    const tree = await openMenu("Select");
+    const items = within(tree).getAllByRole("treeitem");
+    const fields = nth(items, 0);
+    const tags = nth(items, 1);
+
+    expect(fields.tabIndex).toBe(0);
+    expect(tags.tabIndex).toBe(-1);
+
+    fireEvent.keyDown(fields, { key: "ArrowDown" });
+
+    expect(document.activeElement).toBe(tags);
+    expect(fields.tabIndex).toBe(-1);
+    expect(tags.tabIndex).toBe(0);
+
+    fireEvent.keyDown(tags, { key: "ArrowUp" });
+
+    expect(document.activeElement).toBe(fields);
+  });
+
+  it("moves from the search box to the first row with Down", async () => {
+    renderBar(EMPTY_QUERY);
+    const tree = await openMenu("Select");
+
+    fireEvent.keyDown(screen.getByRole("textbox", { name: "Search Select" }), {
+      key: "ArrowDown",
+    });
+
+    expect(document.activeElement).toBe(
+      nth(within(tree).getAllByRole("treeitem"), 0),
+    );
+  });
+
+  it("opens a branch with Right, enters it with Right, and leaves it with Left", async () => {
+    renderBar(EMPTY_QUERY);
+    const tree = await openMenu("Select");
+    const fields = nth(within(tree).getAllByRole("treeitem"), 0);
+
+    fireEvent.keyDown(fields, { key: "ArrowRight" });
+
+    expect(fields.getAttribute("aria-expanded")).toBe("true");
+    expect(within(fields).getByRole("group")).toBeDefined();
+
+    fireEvent.keyDown(fields, { key: "ArrowRight" });
+    const digits = within(fields).getByRole("treeitem", { name: /^Digits/ });
+
+    expect(document.activeElement).toBe(digits);
+
+    fireEvent.keyDown(digits, { key: "ArrowLeft" });
+
+    expect(document.activeElement).toBe(fields);
+
+    fireEvent.keyDown(fields, { key: "ArrowLeft" });
+
+    expect(fields.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("picks the row it is on with Enter or Space, and ignores other keys", async () => {
+    const onChange = renderBar(EMPTY_QUERY);
+    const tree = await openMenu("Group");
+    const parity = nth(within(tree).getAllByRole("treeitem"), 0);
+
+    fireEvent.keyDown(parity, { key: "a" });
+    fireEvent.keyDown(parity, { key: "ArrowRight" });
+    fireEvent.keyDown(parity, { key: " " });
+
+    expect(changed(onChange)).toStrictEqual({
+      ...EMPTY_QUERY,
+      grouping: { levels: ["parity"] },
+    });
+  });
+
+  it("exposes picks as checked in a multi-pick tree and selected in a single-pick one", async () => {
+    renderBar(FULL_QUERY);
+    const multi = await openMenu("Group");
+
+    expect(multi.getAttribute("aria-multiselectable")).toBe("true");
+    expect(
+      within(multi)
+        .getByRole("treeitem", { name: /^Parity/ })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
+
+    cleanup();
+
+    renderBar(FULL_QUERY);
+    const single = await openMenu("Layout");
+
+    expect(single.getAttribute("aria-multiselectable")).toBeNull();
+    expect(
+      within(single)
+        .getByRole("treeitem", { name: "Table" })
+        .getAttribute("aria-selected"),
+    ).toBe("true");
+  });
+
+  describe("focus across changes", () => {
+    it.each([
+      {
+        initial: {
+          sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
+        },
+        next: "Sorted by Parity, ascending",
+        opener: "Sorted by Digits, ascending",
+        pick: ["treeitem", /^Parity/u],
+        strip: "Sort",
+      },
+      {
+        initial: { selecting: { fields: ["digits"], tags: [] } },
+        next: "Parity",
+        opener: "Digits",
+        pick: ["treeitem", /^Parity/u],
+        strip: "Select",
+      },
+      {
+        initial: { display: ["notes"] },
+        next: "Compact",
+        opener: "Notes",
+        pick: ["treeitem", /^Compact/u],
+        strip: "Display",
+      },
+      {
+        initial: { filtering: RULES },
+        next: "Primes",
+        opener: "Parity",
+        pick: ["treeitem", /^Primes/u],
+        strip: "Filter",
+      },
+      {
+        initial: { filtering: RULES },
+        next: "Parity options",
+        opener: "Parity options",
+        pick: ["menuitem", /Add another/u],
+        strip: "Filter",
+      },
+      {
+        initial: { filtering: RULES },
+        next: "Digits options",
+        opener: "Digits options",
+        pick: ["menuitem", /Move left/u],
+        strip: "Filter",
+      },
+    ] as const)(
+      "stays on the $strip facet through $opener",
+      async ({ initial, next, opener, pick, strip }) => {
+        render(<Kept initial={{ ...EMPTY_QUERY, ...initial }} />);
+        const group = screen.getByRole("group", { name: strip });
+        const button = within(group).getByRole("button", { name: opener });
+
+        button.focus();
+        fireEvent.click(button);
+        if (strip === "Select") {
+          fireEvent.click(
+            await screen.findByRole("treeitem", { name: /^Fields/u }),
+          );
+        }
+        const item = await screen.findByRole(pick[0], { name: pick[1] });
+        item.focus();
+        fireEvent.click(item);
+
+        await waitFor(() => {
+          expect(document.activeElement).toBe(
+            nth(within(group).getAllByRole("button", { name: next }), 0),
+          );
+        });
+      },
+    );
+  });
+
+  describe("at the query's limits", () => {
+    const catalog = { ...CATALOG, limits: { filterNodes: 4 } };
+
+    /** Draws the bar, filtered to four parts, and returns its filter strip. */
+    function renderFull(rules: readonly QueryFilterRule[]): HTMLElement {
+      render(
+        <QueryBar
+          catalog={catalog}
+          onChange={() => {}}
+          value={{ ...EMPTY_QUERY, filtering: { rules } }}
+        />,
+      );
+
+      return screen.getByRole("group", { name: "Filter" });
+    }
+
+    const full: QueryFilterRule[] = [
+      { filters: ["even", "odd"], group: "parity", operator: "any" },
+    ];
+
+    it("disables a value that no longer fits, saying why", async () => {
+      const onChange = vi.fn<(next: QueryState) => void>();
+
+      render(
+        <QueryBar
+          catalog={{ ...CATALOG, limits: { filterNodes: 3 } }}
+          onChange={onChange}
+          value={{
+            ...EMPTY_QUERY,
+            filtering: {
+              rules: [{ filters: ["even"], group: "parity", operator: "any" }],
+            },
+          }}
+        />,
+      );
+      pressButton("Filter", "Even");
+
+      await expect(isDisabled(/^Odd/u)).resolves.toBe(true);
+      await expect(isDisabled(/^Even/u)).resolves.toBe(false);
+      expect(screen.getByRole("status").textContent).toBe(
+        "Filter limit reached: 3 parts.",
+      );
+
+      fireEvent.click(screen.getByRole("treeitem", { name: /^Odd/u }));
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("says nothing while every value fits", async () => {
+      renderFull([{ filters: ["even"], group: "parity", operator: "any" }]);
+      pressButton("Filter", "Even");
+
+      await expect(isDisabled(/^Odd/u)).resolves.toBe(false);
+      expect(screen.queryByRole("status")).toBeNull();
+    });
+
+    it("disables the operator that would add a part", async () => {
+      const strip = renderFull([
+        { filters: ["even", "odd"], group: "parity", operator: "any" },
+      ]);
+
+      fireEvent.click(within(strip).getByRole("button", { name: "is any of" }));
+
+      await expect(isDisabled(/^is none of/u)).resolves.toBe(true);
+    });
+
+    it("applies no first bounds once the filter is full", async () => {
+      renderFull([...full, { field: "digits" }]);
+      pressButton("Filter", "any value");
+
+      await screen.findByTestId("range-panel");
+
+      expect(
+        screen.getByRole<HTMLButtonElement>("button", { name: "Apply" })
+          .disabled,
+      ).toBe(true);
+      expect(screen.getByRole("status").textContent).toBe(
+        "Filter limit reached: 4 parts.",
+      );
+    });
+
+    it("disables the filters that cannot narrow a grouping", async () => {
+      render(
+        <QueryBar
+          catalog={{ ...CATALOG, limits: { groupingFilters: 1 } }}
+          onChange={() => {}}
+          value={{
+            ...EMPTY_QUERY,
+            grouping: { filters: ["parity/even"], levels: ["parity"] },
+          }}
+        />,
+      );
+      pressButton("Group", "Parity: Even");
+
+      await expect(isDisabled(/^Odd/u)).resolves.toBe(true);
+      await expect(isDisabled(/^Even/u)).resolves.toBe(false);
+      expect(screen.getByRole("status").textContent).toBe(
+        "Filter limit reached for this grouping: 1.",
+      );
+    });
+  });
+
+  describe("exclusive sorts", () => {
+    const catalog = {
+      ...CATALOG,
+      exclusiveSorts: [["digits", "parity"]],
+      sorts: [{ name: "Count", slug: "count" }],
+    };
+    const value: QueryState = {
+      ...EMPTY_QUERY,
+      sorting: {
+        levels: [
+          { direction: "ASCENDING", slug: "count" },
+          { direction: "DESCENDING", slug: "digits" },
+        ],
+      },
+    };
+
+    it("replaces the earlier sort of a set as another is picked", async () => {
+      const onChange = vi.fn<(next: QueryState) => void>();
+
+      render(
+        <QueryBar
+          catalog={catalog}
+          onChange={onChange}
+          value={value}
+        />,
+      );
+      fireEvent.click(
+        within(await openMenu("Sort")).getByRole("treeitem", {
+          name: /^Parity/u,
+        }),
+      );
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "ASCENDING", slug: "count" },
+        { direction: "ASCENDING", slug: "parity" },
+      ]);
+    });
+
+    it("drops the sort a facet's replacement rules out", async () => {
+      const onChange = vi.fn<(next: QueryState) => void>();
+
+      render(
+        <QueryBar
+          catalog={catalog}
+          onChange={onChange}
+          value={value}
+        />,
+      );
+      fireEvent.click(
+        within(await openFacet("Sort", "Sorted by Count, ascending")).getByRole(
+          "treeitem",
+          { name: /^Parity/u },
+        ),
+      );
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "ASCENDING", slug: "parity" },
+      ]);
+    });
+  });
+
+  it("shows the bounds of a range replaced while its panel is open", async () => {
+    const bar = (start: number): ReactNode => (
+      <QueryBar
+        catalog={CATALOG}
+        onChange={() => {}}
+        value={{
+          ...EMPTY_QUERY,
+          filtering: { rules: [{ field: "digits", start }] },
+        }}
+      />
+    );
+    const { rerender } = render(bar(1));
+    pressButton("Filter", "from 1");
+    await screen.findByTestId("range-panel");
+
+    rerender(bar(5));
+
+    const from = await screen.findByRole<HTMLInputElement>("spinbutton", {
+      name: "From",
+    });
+
+    expect(from.value).toBe("5");
+  });
+});

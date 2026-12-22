@@ -153,6 +153,38 @@ describe(SkyfieldStrips, () => {
     }
   });
 
+  it("keeps the keyboard in the strip when Escape clears the focus from ×", async () => {
+    const { getSearch } = await renderStrips({ "skyfield.focus": "body:mars" });
+    const clearButton = focusStrip().getByRole("button", {
+      name: "Clear focus",
+    });
+
+    clearButton.focus();
+    pressEscape(clearButton);
+
+    await waitFor(() => {
+      expect(getSearch()["skyfield.focus"]).toBeUndefined();
+    });
+
+    expect(document.activeElement).toBe(
+      focusStrip().getByRole("button", { name: "Skyfield" }),
+    );
+  });
+
+  it("leaves the keyboard where it is when Escape clears the focus elsewhere", async () => {
+    const { getSearch } = await renderStrips({ "skyfield.focus": "body:mars" });
+    const elsewhere = screen.getByRole("button", { name: "Zoom in" });
+
+    elsewhere.focus();
+    pressEscape(elsewhere);
+
+    await waitFor(() => {
+      expect(getSearch()["skyfield.focus"]).toBeUndefined();
+    });
+
+    expect(document.activeElement).toBe(elsewhere);
+  });
+
   it("closes an open menu on Escape and keeps the focus", async () => {
     const { getSearch } = await renderStrips({ "skyfield.focus": "body:mars" });
 
@@ -232,6 +264,8 @@ describe(SkyfieldStrips, () => {
           },
         ],
       })),
+      drawnConstellations: new Set(["lyra", "orion"]),
+      drawnStars: new Set(),
       namedStars: [],
     });
     const { getSearch } = await renderStrips({
@@ -259,6 +293,33 @@ describe(SkyfieldStrips, () => {
     await waitFor(() => {
       expect(getSearch()["skyfield.focus"]).toBe("constellation:lyra");
     });
+  });
+
+  it("says in the menu why a star the loaded sky lacks cannot be picked", async () => {
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set([677]),
+      namedStars: [
+        {
+          declinationDegrees: -16.72,
+          hipparcosNumber: 32_349,
+          name: "Sirius",
+          rightAscensionHours: 6.752,
+        },
+      ],
+    });
+    await renderStrips();
+
+    await openMenu();
+    press(/^Stars/u);
+
+    expect(
+      within(screen.getByRole("dialog")).getByRole("treeitem", {
+        name: /^Sirius/u,
+      }).textContent,
+    ).toContain("Not drawn — check Stars in Display.");
   });
 
   it.each([
@@ -301,7 +362,20 @@ describe(SkyfieldStrips, () => {
       ],
     });
     publishSkyfieldDetails({
-      bodies: [],
+      bodies: [
+        {
+          color: "#fff",
+          declinationDegrees: 0,
+          eclipticLongitudeDegrees: 0,
+          glyph: "♂",
+          name: "Mars",
+          radius: 5,
+          rightAscensionHours: 0,
+          signDegrees: 4,
+          signName: "Aries",
+          slug: "mars",
+        },
+      ],
       constellations: [
         {
           designation: "Lyr",
@@ -320,6 +394,8 @@ describe(SkyfieldStrips, () => {
           ],
         },
       ],
+      drawnConstellations: new Set(["lyra"]),
+      drawnStars: new Set([32_349]),
       namedStars: [
         {
           declinationDegrees: -16.72,

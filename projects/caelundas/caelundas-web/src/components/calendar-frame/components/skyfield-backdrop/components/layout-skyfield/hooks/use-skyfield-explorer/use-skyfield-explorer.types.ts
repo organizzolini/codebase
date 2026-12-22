@@ -9,6 +9,8 @@ import type { PointerEvent, RefObject as ReferenceObject } from "react";
 /** A drag or scroll in progress, kept between events. */
 export interface SkyfieldExplorerState {
   commitTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Whether the press closed an open menu or dialog. */
+  dismissing: boolean;
   dragOrigin: null | {
     moved: boolean;
     pointerId: number;

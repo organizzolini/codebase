@@ -56,6 +56,7 @@ src/
         modules/postgresql-merge-sql/      # Builds the statements, reads nothing
       modules/postgresql-port-forward/  # Reads the project's role Secret and holds one kubectl port-forward open for every cluster database
       modules/postgresql-transfer/  # PostgresqlTransferService: resolves both ends, lists the tables, then merges or replaces them, dry run included
+    bitmap-query/                   # BitmapQueryService, BitmapQueryModule: a filter tree compiled to one roaring-bitmap SQL expression, grouped level counts, paged members; the adopter names the tables, and the member key may be integer or bigint, below 2^31
     graph-repository/               # createGraphRepository, GraphRepositoryModule.forFeature, GraphRepositoryService: TreeRepository-shaped walks of a @Graph node entity
     postgresql-utilities/           # pg_dump, pg_restore, truncate, and the table listing behind one service
       modules/postgresql-credentials/
@@ -110,7 +111,7 @@ the modules, so the roots carry no `moved` blocks.
 - **Never read an unprefixed `POSTGRES_*` variable.** They are the shared
   container's admin login, loaded by Nx into every task.
 - **Never let `synchronize` be configured on.** The schema changes only
-  through reviewed migrations, which Postgres runs as their own step.
+  through reviewed migrations.
 - **Never edit a migration that has run on any shared database.** TypeORM
   records it by name, so production skips the edit, and the missing column fails
   only when a query reads it. Add a new migration that checks for the old shape
@@ -136,8 +137,10 @@ the modules, so the roots carry no `moved` blocks.
   `ADD CONSTRAINT ... UNIQUE USING INDEX ... DEFERRABLE INITIALLY DEFERRED`
   (drop `DEFERRABLE` when the check need not wait for commit).
 - **Never name a schema in code.** It comes from `<PROJECT>_POSTGRES_SCHEMA`.
-- **Never run migrations from `PostgresqlModule.forRoot`.** It takes none;
-  `createDataSource` and `startPostgresContainer` do.
+- **Run migrations from `PostgresqlModule.forRoot` only when given.** Its
+  optional `migrations` apply at start under an advisory lock, as in
+  caelundas-db and enumerrans-db; `createDataSource` and
+  `startPostgresContainer` take them required. It never synchronizes.
 - **Keep Postgres testing helpers with this package.** Export them through
   `@codebase/persistence/testing`; they may use this package's own database
   APIs but must not depend on `@codebase/testing`.

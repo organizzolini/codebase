@@ -21,9 +21,9 @@ src/
   nestjs.ts         # @codebase/testing/nestjs: module builder, module assertions, Nx tree
   react.ts          # @codebase/testing/react: route render and stand-ins
   react-setup.ts    # @codebase/testing/react/setup: the shared jsdom setup
-  # @codebase/testing/test-server has no entry file (src/ is full): it is
-  # modules/browser-stand-ins/modules/test-server/test-server.utilities.ts, and /test-server/types its .types.ts
   modules/          # Domain modules and nested modules, each helper with its unit test
+    browser-stand-ins/modules/
+      test-server/  # @codebase/testing/test-server and /test-server/types, which have no entry file (src/ is full)
 testing/            # Shared fixtures and entry-level unit tests
 ```
 
@@ -79,3 +79,49 @@ nx run testing:type-coverage
 `route-render.utilities.tsx` is left out of type coverage, as each web
 application's own `render-route.tsx` was: TanStack Router's router types are
 built on `any`.
+
+## Shared Module Registry
+
+Every web application's unit tests (`*.unit.test.*`) run with `isolate: false`:
+one worker keeps its modules and globals from file to file. Other test files stay
+isolated. Every web application, generated ones included, takes this from
+`@codebase/configuration/vitest-react.config`, which lists
+`@codebase/testing/react/setup` before an application's own setup, so the
+application's stand-ins win. CI does not shuffle, so a leak shows up later as a
+flaky failure in some other file.
+
+- A unit test file that uses `vi.mock` or `vi.doMock` resets the registry, so
+  the mock reaches modules an earlier file loaded. ESLint names a file that
+  forgets. The shared setup sees the reset and empties the registry again after
+  the file:
+
+  ```ts
+  vi.hoisted(() => {
+    vi.resetModules();
+  });
+  ```
+
+- Restore whatever a file changes, never at the end of a test body, which a
+  failure skips: use `onTestFinished` inside a test, `afterEach`, `afterAll`, or a
+  cleanup returned from `beforeAll`. That covers stubbed globals
+  (`vi.unstubAllGlobals`), prototype properties, and module-level stores and
+  caches.
+- In a file that resets, a static import of a module the setup files also load,
+  such as `testing/viewport`, is a second copy, so state set through it never
+  reaches the setup's copy.
+- The shared setup runs the mock server registered with `registerTestServer`. A
+  reset drops the registration too, so one made only from an application's
+  `setup.ts` is lost in that file. A test that uses the API imports the helper
+  that registers the server, in its own module graph: for GraphQL,
+  `@codebase/interface/testing`, or the application's own helper that wraps it,
+  such as Caelundas's `testing/api/graphql-api.ts`.
+
+Check a new or changed unit test with a few shuffled runs from the application's
+folder:
+
+```bash
+pnpm exec vitest run --config configuration/vitest.config.ts --project unit --sequence.shuffle
+```
+
+A run prints its seed. Record a failing one, and replay it by adding
+`--sequence.seed=<seed>`.

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { stubAnimations } from "../../../../../../../testing/animations";
 import {
@@ -11,8 +11,6 @@ import { LibrarySort } from "./library-sort";
 
 import type { LibrarySortProperties } from "./library-sort";
 
-stubAnimations();
-
 const TITLE = {
   direction: LibrarySortDirection.Desc,
   field: LibrarySortField.TextTitle,
@@ -23,6 +21,8 @@ const ERA = {
 };
 
 describe(LibrarySort, () => {
+  beforeAll(stubAnimations);
+
   it("applies its class name", () => {
     render(
       <LibrarySort

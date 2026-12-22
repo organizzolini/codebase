@@ -1,0 +1,89 @@
+import {
+  LINE_END_ATTRIBUTE,
+  LINE_START_ATTRIBUTE,
+  STRIP_ITEM_SELECTOR,
+} from "./query-strip.constants";
+
+// 🌎 Public Functions
+
+/** Marks which items begin and end a line, again on changes, until unmounted. */
+export function observeStripLines(root: HTMLDivElement): () => void {
+  const update = (): void => {
+    markStripLines(root);
+  };
+  const resizeObserver = new ResizeObserver(update);
+  const mutationObserver = new MutationObserver(update);
+  const box = getBoxElement(root);
+
+  // Strips share the box's lines, so a change in any of them can move another's.
+  // The flags are attributes, which go unobserved, so marking cannot loop.
+  resizeObserver.observe(box);
+  mutationObserver.observe(box, {
+    characterData: true,
+    childList: true,
+    subtree: true,
+  });
+  markStripLines(root);
+
+  return () => {
+    resizeObserver.disconnect();
+    mutationObserver.disconnect();
+  };
+}
+
+// 🔏 Private Functions
+
+/** The nearest ancestor that draws a box, since the strip's own does not. */
+function getBoxElement(root: HTMLElement): HTMLElement {
+  let element = root;
+
+  while (
+    getComputedStyle(element).display === "contents" &&
+    element.parentElement !== null
+  ) {
+    element = element.parentElement;
+  }
+
+  return element;
+}
+
+/**
+ * Flags the items that open and close a line, until no opener moves: flagging
+ * one drops its join, which can push items down.
+ */
+function markStripLines(root: HTMLElement): void {
+  const items = [...root.querySelectorAll<HTMLElement>(STRIP_ITEM_SELECTOR)];
+
+  for (const item of items) {
+    item.removeAttribute(LINE_START_ATTRIBUTE);
+  }
+
+  for (let pass = 0; pass <= items.length; pass += 1) {
+    if (!setLineFlags(items)) {
+      return;
+    }
+  }
+}
+
+/** Writes each item's flags from its top edge; whether any opener changed. */
+function setLineFlags(items: readonly HTMLElement[]): boolean {
+  const tops: number[] = [];
+  let changed = false;
+
+  for (const item of items) {
+    tops.push(Math.round(item.offsetTop));
+  }
+
+  for (const [index, item] of items.entries()) {
+    const isStart = index > 0 && tops[index - 1] !== tops[index];
+
+    if (item.hasAttribute(LINE_START_ATTRIBUTE) !== isStart) {
+      item.toggleAttribute(LINE_START_ATTRIBUTE, isStart);
+      changed = true;
+    }
+
+    item.toggleAttribute(LINE_END_ATTRIBUTE, tops[index + 1] !== tops[index]);
+  }
+
+  return changed;
+}

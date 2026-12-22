@@ -13,7 +13,7 @@ The single issue template lives at `.github/ISSUE_TEMPLATE/issue.yml`, with requ
 
 - **Set the GitHub Issue Type by position in the hierarchy.** A root issue — one with no parent, whether a spec or a standalone report — is a **Feature**, a **Bug**, or a standalone **Task**. Every sub-issue, at any depth, is a **Task**. So a spec is a Feature, and the pull request issues and commit sub-issues beneath it are Tasks. Set it when creating (`gh issue create --type Feature`) or afterwards (`gh issue edit <n> --type Task`). The `compliance issue` check below enforces it, and it is independent of the `type:*` label, which still names the commit type.
 
-This is enforced two ways. First, the template's required dropdowns and disabled blank issues stop most drift at the source. Second, the 🦹 Continuous Compliance GitHub Actions workflow runs on an issue's `opened`/`edited`/`labeled`/`unlabeled` events as well as on a weekly scheduled cron (every Friday at 8:18 AM NYC time): the `compliance issue` command (`compliance`) validates issue labels, GitHub Issue Types (roots are Feature or Bug, sub-issues are Task), parent-child hierarchy depths (maximum 3 tiers: Spec → PR → Commit), a Priority issue field on every root issue, and release significance constraints across open issues. In addition, the scheduled matrix job runs `audit-files` (`compliance`) to enforce `.github/CODEOWNERS` validity and GitHub Actions workflow security policies. The same command also fails any pull request (Dependabot's, GitHub Actions', and drafts excepted) whose `closingIssuesReferences` is empty or names a non-compliant issue, on pull requests and in the merge queue. On `opened` the same command reconciles the labels a submitted form implies onto the issue first, so a freshly filed template issue already carries them before the check runs.
+This is enforced two ways. First, the template's required dropdowns and disabled blank issues stop most drift at the source. Second, the 🦹 Continuous Compliance GitHub Actions workflow runs on an issue's events as well as on a daily scheduled cron (8:18 AM New York time): the `compliance issue` command (`compliance`) validates issue labels, GitHub Issue Types (roots are Feature or Bug, sub-issues are Task), parent-child hierarchy depths (maximum 3 tiers: Spec → PR → Commit), a Priority issue field on every root issue, and release significance constraints across open issues. In addition, the scheduled matrix job runs `audit-files` (`compliance`) to enforce `.github/CODEOWNERS` validity and GitHub Actions workflow security policies. The same command also fails any pull request (Dependabot's, GitHub Actions', and drafts excepted) whose `closingIssuesReferences` is empty or names a non-compliant issue, on pull requests and in the merge queue. On `opened` the same command reconciles the labels a submitted form implies onto the issue first, so a freshly filed template issue already carries them before the check runs.
 
 The README's Continuous Compliance badge is this workflow's own status badge. It validates both issue metadata and repository governance policies across open issues and workflow configurations.
 
@@ -175,6 +175,13 @@ set_field <child> Status "In Progress"
 - **Drop `status:ready-for-agent` and `status:ready-for-human` in the same
   step.** Those say the ticket is waiting to be picked up, which stops being
   true the moment it is.
+- **Ancestors catch up by themselves.** When an issue moves to In progress,
+  Continuous Compliance moves its open ancestors out of Draft, Backlog and Todo.
+  One in review stays there, and a closed one is never reopened.
+- **Closing a parent closes everything open beneath it**, with a comment on
+  each: as completed when the parent was, otherwise as not planned. The daily
+  run does the same, so an issue reopened under a closed parent closes again.
+  Reopen the parent first, or move the issue out from under it.
 - **Closing the issue is the whole of finishing.** The board's built-in
   workflow marks a closed issue Done, so there is nothing to clear. Each layer
   closes at its own moment:

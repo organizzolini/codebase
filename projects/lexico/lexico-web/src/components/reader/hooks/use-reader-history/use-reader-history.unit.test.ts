@@ -1,11 +1,15 @@
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useReaderHistory } from "./use-reader-history";
 
 import type { ReaderText } from "../../reader.types";
 import type { HistoryEntry } from "../use-lookup-history/use-lookup-history.types";
 import type { UseReaderHistoryParameters } from "./use-reader-history.types";
+
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 const { navigate } = vi.hoisted(() => ({
   navigate: vi.fn<(options: unknown) => void>(),
@@ -34,6 +38,10 @@ describe(useReaderHistory, () => {
   beforeEach(() => {
     globalThis.localStorage.clear();
     navigate.mockReset();
+  });
+
+  afterAll(() => {
+    globalThis.localStorage.clear();
   });
 
   it("returns its result", () => {

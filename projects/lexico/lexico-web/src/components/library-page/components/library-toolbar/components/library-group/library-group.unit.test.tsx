@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { stubAnimations } from "../../../../../../../testing/animations";
 import { LibraryGroupField } from "../../../../../../graphql/generated/operations";
@@ -8,9 +8,9 @@ import { LibraryGroup } from "./library-group";
 
 import type { LibraryGroupProperties } from "./library-group";
 
-stubAnimations();
-
 describe(LibraryGroup, () => {
+  beforeAll(stubAnimations);
+
   it("applies its class name", () => {
     render(
       <LibraryGroup

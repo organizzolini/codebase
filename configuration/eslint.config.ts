@@ -92,7 +92,7 @@ const RESTRICTED_SYNTAX = [
   },
 ];
 
-/** One file shape per kind, for every React application's `src/`. */
+/** Every React application, by its project tags. */
 const WEB_APPLICATION_ROOTS = findProjectRoots([
   "framework:react",
   "type:application",
@@ -238,11 +238,6 @@ function defineWebApplicationFileShape(basePath: string): ConfigWithExtends[] {
     },
   ];
 }
-
-/** Web applications whose unit tests share one module registry. */
-const SHARED_REGISTRY_ROOTS = [
-  path.join(tsconfigRootDir, "projects/caelundas/caelundas-web"),
-];
 
 /**
  * Fails a unit test that mocks a module without resetting the shared registry,
@@ -724,7 +719,9 @@ export default [
       "**/CHANGELOG.md",
       "lint-staged.config.ts",
       // Shadcn generated components
-      "**/projects/common/presentation/src/components/**",
+      "**/projects/common/presentation/src/components/examples/**",
+      "**/projects/common/presentation/src/components/reui/**",
+      "**/projects/common/presentation/src/components/ui/**",
       "**/projects/common/presentation/src/lib/**",
       "**/projects/common/presentation/src/hooks/**",
       // Lock files and Helm templates use formats that can't be linted
@@ -1496,7 +1493,7 @@ export default [
 
   // 🔁 Shared Module Registry
   // A unit test that mocks a module resets the registry first.
-  ...SHARED_REGISTRY_ROOTS.map(defineSharedRegistryReset),
+  ...WEB_APPLICATION_ROOTS.map(defineSharedRegistryReset),
 
   // 🔷 TypeScript Strict Type-Checked
   // Enables strict + stylistic type-checked rule sets from typescript-eslint.

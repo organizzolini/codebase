@@ -10,21 +10,22 @@ import { ISSUE_AUDIT_RETRY_DELAY_MS } from "./issue.constants";
 import { IssueAssigningService } from "./modules/issue-assigning/issue-assigning.service";
 import { IssueAuditService } from "./modules/issue-audit/issue-audit.service";
 import { IssuePlanService } from "./modules/issue-audit/issue-plan.service";
+import { IssueHierarchyService } from "./modules/issue-hierarchy/issue-hierarchy.service";
 import { IssueLabelingService } from "./modules/issue-labels/issue-labeling.service";
 
 import type { IssueOutcome, IssuePlan } from "./issue.types";
 
 /**
- * CLI command that labels, assigns, and audits issues.
+ * CLI command that labels, assigns, repairs, and audits issues.
  *
- * A newly opened issue gets the labels its form implies and, if unassigned, the
- * owner. One issue, or every open issue with `--all`, is then audited. Writes happen
- * on workflow events, or locally with `write`. Exits 1 if anything failed.
+ * A new issue gets its form's labels and an owner. One issue, or every open one
+ * with `--all`, is repaired, then audited. Writes happen on workflow events, or
+ * locally with `write`. Exits 1 if anything failed.
  */
 @Command({
   arguments: "[number] [write]",
   description:
-    "Label, assign, and audit one issue or, with --all, every open issue",
+    "Label, assign, repair, and audit one issue or, with --all, every open issue",
   name: "issue",
 })
 @Injectable()
@@ -34,6 +35,7 @@ export class IssueCommand extends CommandRunner {
   constructor(
     private readonly issueAssigningService: IssueAssigningService,
     private readonly issueAuditService: IssueAuditService,
+    private readonly issueHierarchyService: IssueHierarchyService,
     private readonly issueLabelingService: IssueLabelingService,
     private readonly issuePlanService: IssuePlanService,
     private readonly issueReportService: IssueReportService,
@@ -65,7 +67,7 @@ export class IssueCommand extends CommandRunner {
     return this.issueAuditService.auditOne(issueNumber);
   }
 
-  /** Labels and assigns the one issue, when writing is allowed. */
+  /** Labels, assigns, and repairs the one issue, when writing is allowed. */
   private prepare(plan: IssuePlan): IssueOutcome[] {
     const outcomes: IssueOutcome[] = [];
 
@@ -88,6 +90,10 @@ export class IssueCommand extends CommandRunner {
       outcomes.push(this.issueAssigningService.assign(plan.number));
     }
 
+    if (plan.repairsHierarchy) {
+      outcomes.push(this.issueHierarchyService.repairOne(plan.number));
+    }
+
     return outcomes;
   }
 
@@ -95,7 +101,7 @@ export class IssueCommand extends CommandRunner {
 
   /** Option parser for acting on every open issue. */
   @Option({
-    description: "Assign and audit every open issue",
+    description: "Assign, repair, and audit every open issue",
     flags: "-a, --all",
   })
   public parseAllOption(): boolean {
@@ -117,12 +123,15 @@ export class IssueCommand extends CommandRunner {
       ? this.prepare(resolution.plan)
       : [{ failures: [resolution.failure], lines: [resolution.failure] }];
 
-    if (plan?.number !== undefined) {
+    if (plan?.number !== undefined && !plan.hierarchyOnly) {
       outcomes.push(await this.auditOne(plan.number, plan.newlyOpened));
     }
 
     if (plan?.allIssues && plan.writable) {
-      outcomes.push(this.issueAssigningService.assignAll());
+      outcomes.push(
+        this.issueHierarchyService.repairAll(),
+        this.issueAssigningService.assignAll(),
+      );
     }
 
     if (plan?.allIssues) {

@@ -11,8 +11,8 @@ skill files. It has five commands:
   issue references and labels (pull request events only), then validates title,
   body, labels, assignees, release significance, and the issues it closes
   together.
-- `issue` — labels and assigns a new issue, audits one issue, or audits every
-  open issue, chosen by event or arguments.
+- `issue` — labels and assigns a new issue, puts one issue or every open issue
+  in step with its parents, and audits it, chosen by event or arguments.
 - `audit-files` — CODEOWNERS and workflow security.
 - `organization-project` — adds issues and pull requests to the project.
 - `pull-request-template` — checks or writes the pull request template into the

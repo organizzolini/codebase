@@ -1,0 +1,17 @@
+query Number($value: Int!) {
+  number(value: $value) {
+    divisors
+    fields {
+      slug
+      value
+    }
+    partners
+    sequences {
+      ending
+      kind
+      terms
+    }
+    tags
+    value
+  }
+}

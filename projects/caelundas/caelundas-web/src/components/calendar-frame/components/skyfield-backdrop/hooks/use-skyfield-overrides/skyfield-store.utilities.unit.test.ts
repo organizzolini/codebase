@@ -43,6 +43,8 @@ describe("skyfield-store.utilities", () => {
     expect(getEmptySkyfieldDetails()).toStrictEqual({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
       namedStars: [],
     });
     expect(getEmptySkyfieldEvents()).toStrictEqual([]);
@@ -81,7 +83,13 @@ describe("skyfield-store.utilities", () => {
       },
     ];
 
-    publishSkyfieldDetails({ bodies: [], constellations: [], namedStars: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [],
+    });
     publishSkyfieldAlmanac(nextAlmanac);
     publishSkyfieldAlmanac(nextAlmanac);
     publishSkyfieldEvents(nextEvents);
@@ -98,6 +106,8 @@ describe("skyfield-store.utilities", () => {
     expect(getSkyfieldDetails()).toStrictEqual({
       bodies: [],
       constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
       namedStars: [],
     });
     expect(getSkyfieldAlmanac()).toBe(nextAlmanac);
@@ -179,21 +189,6 @@ describe("skyfield-store.utilities", () => {
     expect(vegaCard?.title).toBe("Vega");
     expect(vegaCard?.footer).toBe("Click to focus");
     expect(vegaCard?.tags).toStrictEqual(["HIP 91262", "Lyra"]);
-
-    const anonymousStar = formatSkyfieldHoverCard({
-      star: {
-        colorIndex: -0.1,
-        declinationDegrees: -12,
-        hipparcosNumber: 0,
-        magnitude: 4.5,
-        rightAscensionHours: 3.5,
-      },
-    });
-
-    expect(anonymousStar?.title).toBe("Catalog star");
-    // Without a Hipparcos number there is nothing to focus
-    expect(anonymousStar?.footer).toBeUndefined();
-    expect(anonymousStar?.tags).toStrictEqual([]);
 
     const zodiacCard = formatSkyfieldHoverCard({
       constellation: {
@@ -307,6 +302,8 @@ describe("skyfield-store.utilities", () => {
           stars: [vega],
         },
       ],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
       namedStars: [namedStar],
     });
     document.body.innerHTML =
@@ -321,6 +318,12 @@ describe("skyfield-store.utilities", () => {
     expect(findSkyfieldStar(3234)).toBeUndefined();
 
     document.body.innerHTML = "";
-    publishSkyfieldDetails({ bodies: [], constellations: [], namedStars: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnConstellations: new Set(),
+      drawnStars: new Set(),
+      namedStars: [],
+    });
   });
 });

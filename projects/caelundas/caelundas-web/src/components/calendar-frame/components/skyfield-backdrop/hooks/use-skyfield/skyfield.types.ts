@@ -159,6 +159,10 @@ export interface SkyfieldConstellationStarDetail {
 export interface SkyfieldDetailsSnapshot {
   bodies: readonly SkyfieldBodyDetail[];
   constellations: readonly SkyfieldConstellationDetail[];
+  /** Slugs of the figures in the sky's SVG. */
+  drawnConstellations: ReadonlySet<string>;
+  /** Hipparcos numbers in the sky's SVG. */
+  drawnStars: ReadonlySet<number>;
   namedStars: readonly SkyfieldNamedStar[];
 }
 
