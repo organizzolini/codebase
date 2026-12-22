@@ -137,6 +137,9 @@ and rewritten when a setting next changes.
   like the figures' keys, `ffffff`, `0.12` and `1` by default. It lies within
   23.44° of the celestial equator, so it shows only where the window reaches
   that far south; the default band holds its northern half.
+- In the Skyfield layout the nine named Pleiades stars are tinted and outlined.
+  Those fainter than `skyfield.maxMag` are not drawn, nor any with `skyfield.stars=false`;
+  `skyfield.starCards=true` names a star under the pointer.
 - `skyfield.debug=true` draws the zoomed-out tuning view.
 
 ## Stars and constellations

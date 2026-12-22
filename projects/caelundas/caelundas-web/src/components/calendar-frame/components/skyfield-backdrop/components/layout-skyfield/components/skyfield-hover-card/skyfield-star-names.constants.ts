@@ -2,8 +2,22 @@
 
 // 🔑 Public Constants
 
+/** IAU names of the highlighted Pleiades stars, keyed by Hipparcos number. */
+export const PLEIADES_STAR_NAMES: Readonly<Record<number, string>> = {
+  17_489: "Celaeno",
+  17_499: "Electra",
+  17_531: "Taygeta",
+  17_573: "Maia",
+  17_579: "Asterope",
+  17_608: "Merope",
+  17_702: "Alcyone",
+  17_847: "Atlas",
+  17_851: "Pleione",
+};
+
 /** Proper IAU names for bright and notable stars keyed by Hipparcos number. */
 export const SKYFIELD_STAR_NAMES: Readonly<Record<number, string>> = {
+  ...PLEIADES_STAR_NAMES,
   677: "Alpheratz",
   746: "Caph",
   1067: "Algenib",
@@ -20,7 +34,6 @@ export const SKYFIELD_STAR_NAMES: Readonly<Record<number, string>> = {
   14_135: "Menkar",
   14_576: "Algol",
   15_863: "Mirfak",
-  17_702: "Alcyone",
   18_543: "Zaurak",
   21_421: "Aldebaran",
   23_875: "Cursa",

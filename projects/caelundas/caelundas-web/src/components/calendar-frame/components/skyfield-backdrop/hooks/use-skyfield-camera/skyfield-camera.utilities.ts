@@ -1,3 +1,4 @@
+import { PLEIADES_STAR_NAMES } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-star-names.constants";
 import {
   getSkyfieldPlaybackBracket,
   getSkyfieldPlaybackClockMs,
@@ -8,7 +9,10 @@ import {
   EMPTY_SKYFIELD_ALMANAC,
 } from "../use-skyfield/skyfield.constants";
 
-import { RADIANS_PER_DEGREE } from "./use-skyfield-camera.constants";
+import {
+  PLEIADES_HIGHLIGHT_ATTRIBUTES,
+  RADIANS_PER_DEGREE,
+} from "./use-skyfield-camera.constants";
 
 import type {
   SkyfieldBodyPoint,
@@ -49,6 +53,17 @@ export function findSkyfieldGroups(
     spinGroup instanceof SVGElement
     ? { cameraGroup, spinGroup, svg }
     : undefined;
+}
+
+/** Tints and outlines each named Pleiades star the sky draws; one below the faintest magnitude is absent and skipped. */
+export function highlightPleiadesStars(spinGroup: SVGElement): void {
+  for (const hipparcosNumber of Object.keys(PLEIADES_STAR_NAMES)) {
+    const star = spinGroup.querySelector(`[data-star^="${hipparcosNumber}|"]`);
+
+    for (const [name, value] of Object.entries(PLEIADES_HIGHLIGHT_ATTRIBUTES)) {
+      star?.setAttribute(name, value);
+    }
+  }
 }
 
 /** Parses numeric scale, sidereal angle, and viewBox dimensions from SVG elements. */
@@ -195,6 +210,24 @@ export function updateAspectElements(
       );
     }
   }
+}
+
+/** Turns the sky toward a newly arrived SVG's sidereal angle, unless playback holds the dome's orientation. */
+export function updateTargetSidereal(
+  spinGroup: SVGElement,
+  motion: SkyfieldMotionState,
+  playback: Parameters<typeof shouldLockSidereal>[1],
+): void {
+  if (shouldLockSidereal(motion, playback)) {
+    return;
+  }
+
+  const nextSidereal = Number(spinGroup.dataset["skyfieldLst"]);
+
+  motion.lockedRangeStartMs = playback.rangeStartMs;
+  motion.targetSidereal = Number.isFinite(nextSidereal)
+    ? nextSidereal
+    : undefined;
 }
 
 /** Keeps body markers and zodiac glyphs upright and records `data-live-x`/`data-live-y` for hit-testing. */

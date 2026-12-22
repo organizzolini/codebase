@@ -12,6 +12,7 @@ import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 import {
   computeUprightSuffix,
   findSkyfieldGroups,
+  highlightPleiadesStars,
   parseCameraMetrics,
   readBodyTargets,
   resetMotionState,
@@ -20,6 +21,7 @@ import {
   updateAspectElements,
   updateUprightMarkers,
 } from "./skyfield-camera.utilities";
+import { PLEIADES_HIGHLIGHT_ATTRIBUTES } from "./use-skyfield-camera.constants";
 
 import type { SkyfieldMotionState } from "./use-skyfield-camera.types";
 
@@ -225,6 +227,39 @@ describe("skyfield-camera.utilities", () => {
         .querySelector('polyline[data-body-b="missing"]')
         ?.getAttribute("points"),
     ).toBe("9,9 8,8");
+  });
+
+  it("highlights each named Pleiades star the sky draws and leaves other stars alone", () => {
+    const spinGroup = document.createElementNS(
+      "http://www.w3.org/2000/svg",
+      "g",
+    );
+    const pleiades = [
+      17_489, 17_499, 17_531, 17_573, 17_579, 17_608, 17_702, 17_847, 17_851,
+    ];
+
+    // 1770 is a prefix of Alcyone's 17702, and Atlas (17847) is missing from the sky.
+    spinGroup.innerHTML = [...pleiades, 1770, 21_421]
+      .filter((hipparcosNumber) => hipparcosNumber !== 17_847)
+      .map(
+        (hipparcosNumber) =>
+          `<circle data-star="${String(hipparcosNumber)}|4.00|3.79|24.10|-0.09"></circle>`,
+      )
+      .join("");
+
+    highlightPleiadesStars(spinGroup);
+
+    const highlighted = Array.from(
+      spinGroup.querySelectorAll<SVGElement>("[data-star][stroke]"),
+      (star) => Number(star.dataset["star"]?.split("|")[0]),
+    );
+
+    expect(highlighted).toStrictEqual(
+      pleiades.filter((hipparcosNumber) => hipparcosNumber !== 17_847),
+    );
+    expect(spinGroup.firstElementChild?.getAttribute("fill")).toBe(
+      PLEIADES_HIGHLIGHT_ATTRIBUTES.fill,
+    );
   });
 
   it("computes upright suffixes, reads body targets, updates upright markers, and resets motion state", () => {

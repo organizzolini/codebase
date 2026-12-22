@@ -11,6 +11,7 @@ arcminutes
 arcsec
 arcsecond
 arcseconds
+Asterope
 astrology
 Astrom
 astrometric
@@ -72,6 +73,7 @@ mabon
 Matar
 meeus
 mercurian
+Merope
 midheaven
 moseph
 moshier
@@ -90,6 +92,7 @@ Phact
 pheno
 Pherkad
 Piscis
+Pleione
 prograde
 quincunx
 Sadalmelik
@@ -112,6 +115,7 @@ stellium
 stelliums
 sweph
 SWIEPH
+Taygeta
 topo
 topocentric
 TOPOCTR

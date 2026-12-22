@@ -26,6 +26,15 @@ export const MAXIMUM_ZOOM = 12;
 /** Threshold below which the camera animation snaps and stops. */
 export const SETTLE_EPSILON = 0.002;
 
+/** SVG highlight of a Pleiades star, see-through so overlapping ones read. */
+export const PLEIADES_HIGHLIGHT_ATTRIBUTES = {
+  fill: "#7dd3fc",
+  "fill-opacity": "0.5",
+  stroke: "#7dd3fc",
+  "stroke-width": "1.5",
+  "vector-effect": "non-scaling-stroke",
+} as const;
+
 /** Clean sans-serif stack for skyfield labels paired with glyph icons. */
 export const SKYFIELD_LABEL_FONT = "system-ui,sans-serif";
 
