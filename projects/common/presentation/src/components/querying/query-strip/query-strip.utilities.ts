@@ -2,25 +2,33 @@ import {
   LINE_END_ATTRIBUTE,
   LINE_START_ATTRIBUTE,
   STRIP_ITEM_SELECTOR,
-} from "./use-strip-lines.constants";
+} from "./query-strip.constants";
 
-import type { RefCallback as ReferenceCallback } from "react";
+// 🌎 Public Functions
 
-// 🔖 Type
+/** Marks which items begin and end a line, again on changes, until unmounted. */
+export function observeStripLines(root: HTMLDivElement): () => void {
+  const update = (): void => {
+    markStripLines(root);
+  };
+  const resizeObserver = new ResizeObserver(update);
+  const mutationObserver = new MutationObserver(update);
+  const box = getBoxElement(root);
 
-/** The reference to put on the strip's element. */
-export interface UseStripLinesResult {
-  reference: ReferenceCallback<HTMLDivElement>;
-}
+  // Strips share the box's lines, so a change in any of them can move another's.
+  // The flags are attributes, which go unobserved, so marking cannot loop.
+  resizeObserver.observe(box);
+  mutationObserver.observe(box, {
+    characterData: true,
+    childList: true,
+    subtree: true,
+  });
+  markStripLines(root);
 
-// 🧩 Hook
-
-/**
- * Marks which items of the strip begin and end a line as it wraps.
- */
-export function useStripLines(): UseStripLinesResult {
-  // 🎁 Result
-  return { reference: observeStripLines };
+  return () => {
+    resizeObserver.disconnect();
+    mutationObserver.disconnect();
+  };
 }
 
 // 🔏 Private Functions
@@ -55,31 +63,6 @@ function markStripLines(root: HTMLElement): void {
       return;
     }
   }
-}
-
-/** Marks the strip, and again as its box or contents change, until unmounted. */
-function observeStripLines(root: HTMLDivElement): () => void {
-  const update = (): void => {
-    markStripLines(root);
-  };
-  const resizeObserver = new ResizeObserver(update);
-  const mutationObserver = new MutationObserver(update);
-  const box = getBoxElement(root);
-
-  // Strips share the box's lines, so a change in any of them can move another's.
-  // The flags are attributes, which go unobserved, so marking cannot loop.
-  resizeObserver.observe(box);
-  mutationObserver.observe(box, {
-    characterData: true,
-    childList: true,
-    subtree: true,
-  });
-  markStripLines(root);
-
-  return () => {
-    resizeObserver.disconnect();
-    mutationObserver.disconnect();
-  };
 }
 
 /** Writes each item's flags from its top edge; whether any opener changed. */

@@ -6,12 +6,12 @@ import { ButtonGroup } from "../../ui/button-group";
 import { QueryFacetFoldedButton } from "./components/query-facet-folded-button/query-facet-folded-button";
 import { QueryFacet } from "./components/query-facet/query-facet";
 import { QueryMenuPopover } from "./components/query-menu-popover/query-menu-popover";
-import { useStripLines } from "./hooks/use-strip-lines/use-strip-lines";
 import { StripMenuContext } from "./hooks/use-strip-menu/use-strip-menu.constants";
 import {
   QUERY_FACET_PARTS_CLASS_NAME,
   QUERY_STRIP_CLASS_NAME,
 } from "./query-strip.constants";
+import { observeStripLines } from "./query-strip.utilities";
 
 import type {
   QueryFacetModel,
@@ -24,7 +24,7 @@ import type { ReactNode } from "react";
 
 /** A strip's model and its fold. */
 export interface QueryStripProperties {
-  className?: string;
+  className?: string | undefined;
   /**
    * How the strip folds; it does not when absent.
    */
@@ -45,7 +45,6 @@ export function QueryStrip(
 
   // 🪝 Hooks
   const [openId, setOpenId] = useState<string>();
-  const { reference } = useStripLines();
 
   // 🏗 Setup
   const folded = toFoldedStrip(fold, facets.length);
@@ -60,7 +59,7 @@ export function QueryStrip(
   // 🎨 Markup
   return (
     <div
-      ref={reference}
+      ref={observeStripLines}
       aria-label={title}
       className={className}
       data-testid="query-strip"

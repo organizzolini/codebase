@@ -1,23 +1,20 @@
 import { cn } from "cn";
 
-import { Button } from "../../../../../../ui/button";
-import { ButtonGroup } from "../../../../../../ui/button-group";
-import { QueryMenuPopover } from "../../../../../query-strip/components/query-menu-popover/query-menu-popover";
-import { QUERY_FACET_PARTS_CLASS_NAME } from "../../../../../query-strip/query-strip.constants";
+import { Button } from "../../ui/button";
+import { ButtonGroup } from "../../ui/button-group";
+import { QueryMenuPopover } from "../query-strip/components/query-menu-popover/query-menu-popover";
+import { QUERY_FACET_PARTS_CLASS_NAME } from "../query-strip/query-strip.constants";
 
 import { QueryPagerMenu } from "./components/query-pager-menu/query-pager-menu";
+import { COUNT_FORMAT } from "./query-pager.constants";
 
 import type { ReactElement, ReactNode } from "react";
-
-// 🔐 Private Constants
-
-const NUMBERS = new Intl.NumberFormat("en-US");
 
 // 🔖 Type
 
 /** The page shown, the rows there are, and how to move. */
 export interface QueryPagerProperties {
-  className?: string;
+  className?: string | undefined;
   onChange: (pagination: { page: number; size: number }) => void;
   page: number;
   size: number;
@@ -40,6 +37,8 @@ export function QueryPager(
   properties: Readonly<QueryPagerProperties>,
 ): ReactNode {
   const { className, onChange, page, size, title, total } = properties;
+
+  // 🪝 Hooks
 
   // 🏗 Setup
   const last =
@@ -76,6 +75,12 @@ export function QueryPager(
         {arrow}
       </Button>,
     );
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
 
   // 🎨 Markup
   return (
@@ -131,7 +136,7 @@ function toRange(
   total: number | undefined,
 ): string {
   if (total === undefined) {
-    return `Page ${NUMBERS.format(page)}`;
+    return `Page ${COUNT_FORMAT.format(page)}`;
   }
 
   if (total === 0) {
@@ -142,8 +147,8 @@ function toRange(
 
   // A stale page past the last shows no rows.
   if (first > total) {
-    return `0 of ${NUMBERS.format(total)}`;
+    return `0 of ${COUNT_FORMAT.format(total)}`;
   }
 
-  return `${NUMBERS.format(first)} to ${NUMBERS.format(Math.min(page * size, total))} of ${NUMBERS.format(total)}`;
+  return `${COUNT_FORMAT.format(first)} to ${COUNT_FORMAT.format(Math.min(page * size, total))} of ${COUNT_FORMAT.format(total)}`;
 }

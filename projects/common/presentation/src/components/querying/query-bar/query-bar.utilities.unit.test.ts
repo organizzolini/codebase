@@ -9,7 +9,6 @@ import {
   toListOptions,
   toLoadStatus,
   toNodes,
-  toPickFacets,
   toQueryInput,
   toReplaceMenu,
   toSingle,
@@ -173,24 +172,6 @@ describe("query-bar utilities", () => {
           value: "tag:prime",
         },
       ]);
-    });
-  });
-
-  describe(toPickFacets, () => {
-    it("makes a button per pick that removes it", () => {
-      const onChange = vi.fn<(values: string[]) => void>();
-      const [facet] = toPickFacets(
-        [
-          { name: "Digits", value: "digits" },
-          { name: "Parity", value: "parity" },
-        ],
-        onChange,
-      );
-
-      facet?.onPress?.();
-
-      expect(facet?.title).toBe("Remove Digits");
-      expect(onChange).toHaveBeenCalledExactlyOnceWith(["parity"]);
     });
   });
 

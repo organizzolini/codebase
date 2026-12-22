@@ -1,20 +1,18 @@
-import { Button } from "../../../../../../../../ui/button";
-import { ButtonGroup } from "../../../../../../../../ui/button-group";
-import { QueryMenuTree } from "../../../../../../../query-menu-tree/query-menu-tree";
-import { PAGE_SIZES } from "../../../../../../query-bar.constants";
-import { toSingle } from "../../../../../../query-bar.utilities";
+import { Button } from "../../../../ui/button";
+import { ButtonGroup } from "../../../../ui/button-group";
+import { PAGE_SIZES } from "../../../query-bar/query-bar.constants";
+import { toSingle } from "../../../query-bar/query-bar.utilities";
+import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
+import { COUNT_FORMAT } from "../../query-pager.constants";
 
-import type { QueryMenuNode } from "../../../../../../../query-menu-tree/query-menu-tree.types";
+import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type { ReactNode } from "react";
-
-// 🔐 Private Constants
-
-const NUMBERS = new Intl.NumberFormat("en-US");
 
 // 🔖 Type
 
 /** The page shown, the rows there are, and how to move. */
 export interface QueryPagerMenuProperties {
+  className?: string | undefined;
   onChange: (pagination: { page: number; size: number }) => void;
   /**
    * Closes what holds the menu.
@@ -34,7 +32,9 @@ export interface QueryPagerMenuProperties {
 export function QueryPagerMenu(
   properties: Readonly<QueryPagerMenuProperties>,
 ): ReactNode {
-  const { onChange, onClose, page, size, title, total } = properties;
+  const { className, onChange, onClose, page, size, title, total } = properties;
+
+  // 🪝 Hooks
 
   // 🏗 Setup
   const pages: QueryMenuNode[] = [];
@@ -43,7 +43,7 @@ export function QueryPagerMenu(
     const last = Math.min(first + size - 1, total ?? 0);
 
     pages.push({
-      label: `${NUMBERS.format(first)} to ${NUMBERS.format(last)}`,
+      label: `${COUNT_FORMAT.format(first)} to ${COUNT_FORMAT.format(last)}`,
       value: String(pages.length + 1),
     });
   }
@@ -57,9 +57,16 @@ export function QueryPagerMenu(
     }
   };
 
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
   // 🎨 Markup
   return (
-    <div data-testid="query-pager-menu">
+    <div
+      className={className}
+      data-testid="query-pager-menu"
+    >
       <div className="border-b p-2">
         <ButtonGroup aria-label="Rows per page">
           {PAGE_SIZES.map((rows) => (

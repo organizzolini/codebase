@@ -3,6 +3,7 @@
 /** What every strip takes: the catalog, the query and how it changes. */
 export interface QueryBarStripProperties {
   catalog: QueryCatalog;
+  className?: string | undefined;
   /**
    * Hands over the whole next query, with only this strip's slice changed.
    */

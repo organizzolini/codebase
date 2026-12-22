@@ -26,7 +26,9 @@ import type { ReactNode } from "react";
 export function SortStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, onChange, value } = properties;
+  const { catalog, className, onChange, value } = properties;
+
+  // 🪝 Hooks
 
   // 🏗 Setup
   const levels = value.sorting?.levels ?? [];
@@ -94,9 +96,14 @@ export function SortStrip(
     });
   }
 
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
   // 🎨 Markup
   return (
     <QueryStrip
+      className={className}
       fold={toFold(properties, "sort")}
       model={{
         facets,

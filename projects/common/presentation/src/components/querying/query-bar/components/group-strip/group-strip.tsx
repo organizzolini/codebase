@@ -49,6 +49,7 @@ export function GroupStrip(
 ): ReactNode {
   const {
     catalog,
+    className,
     failedGroups = [],
     onChange,
     onCollapseAll,
@@ -56,6 +57,8 @@ export function GroupStrip(
     onLoadFilters,
     value,
   } = properties;
+
+  // 🪝 Hooks
 
   // 🏗 Setup
   const levels = value.grouping?.levels ?? [];
@@ -113,9 +116,14 @@ export function GroupStrip(
     );
   }
 
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
   // 🎨 Markup
   return (
     <QueryStrip
+      className={className}
       fold={toFold(properties, "group")}
       model={{
         facets,

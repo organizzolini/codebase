@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 
 /** The box's name, value, and typing and Down handlers. */
 export interface QuerySearchProperties {
+  className?: string | undefined;
   label: string;
   onArrowDown: () => void;
   onChange: (query: string) => void;
@@ -26,11 +27,24 @@ export interface QuerySearchProperties {
 export function QuerySearch(
   properties: Readonly<QuerySearchProperties>,
 ): ReactNode {
-  const { label, onArrowDown, onChange, query } = properties;
+  const { className = "p-1", label, onArrowDown, onChange, query } = properties;
+
+  // 🪝 Hooks
+
+  // 🏗 Setup
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
 
   // 🎨 Markup
   return (
-    <div className="p-1">
+    <div
+      className={className}
+      data-testid="query-search"
+    >
       <InputGroup>
         <InputGroupAddon>
           <Search aria-hidden="true" />

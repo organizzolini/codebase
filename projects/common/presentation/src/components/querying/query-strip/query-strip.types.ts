@@ -37,18 +37,16 @@ export interface QueryFacetOptions {
 
 /** A button beside a facet's first, with what it may open. */
 export interface QueryFacetSegmentModel {
-  disabled?: boolean | undefined;
   key: string;
   label: string;
   /**
-   * The tree the button opens; the button presses plainly when absent.
+   * The tree the button opens.
    */
   menu?: QueryMenuModel | undefined;
   /**
    * Called as the menu or panel opens, such as to load it.
    */
   onOpen?: (() => void) | undefined;
-  onPress?: (() => void) | undefined;
   /**
    * What the button opens in place of a menu; it may close itself.
    */

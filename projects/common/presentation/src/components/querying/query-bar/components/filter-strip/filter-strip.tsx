@@ -52,11 +52,14 @@ export function FilterStrip(
 ): ReactNode {
   const {
     catalog,
+    className,
     failedGroups = [],
     onChange,
     onLoadFilters,
     value,
   } = properties;
+
+  // 🪝 Hooks
 
   // 🏗 Setup
   const rules = value.filtering?.rules ?? [];
@@ -124,9 +127,14 @@ export function FilterStrip(
     );
   }
 
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
   // 🎨 Markup
   return (
     <QueryStrip
+      className={className}
       fold={toFold(properties, "filter")}
       model={{
         facets,

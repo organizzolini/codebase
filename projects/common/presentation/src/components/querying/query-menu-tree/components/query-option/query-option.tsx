@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Check, ChevronDown, ChevronRight, Minus } from "lucide-react";
 import { useId } from "react";
 
@@ -6,38 +7,17 @@ import { toCounts } from "../../query-menu-tree.utilities";
 import type {
   QueryMenuNestedRow,
   QueryMenuRow,
+  QueryOptionTree,
 } from "../../query-menu-tree.types";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /** A row, its nested rows, and what the tree shares. */
 export interface QueryOptionProperties {
+  className?: string | undefined;
   nested: QueryMenuNestedRow;
   tree: QueryOptionTree;
-}
-
-/** Shared by every row: tab stop, picks, keys and presses. */
-export interface QueryOptionTree {
-  /**
-   * The value of the row holding the tree's one tab stop.
-   */
-  active: string | undefined;
-  /**
-   * Whether several leaves can be picked, so a box and a check, else a radio.
-   */
-  multiple: boolean;
-  /**
-   * Picks a checkable branch from its box.
-   */
-  onCheck: (row: QueryMenuRow) => void;
-  onFocus: (value: string) => void;
-  onKeyDown: (event: KeyboardEvent<HTMLElement>, row: QueryMenuRow) => void;
-  /**
-   * Picks a leaf, or opens and closes a branch.
-   */
-  onPress: (row: QueryMenuRow) => void;
-  picked: readonly string[];
 }
 
 // 🧩 Component
@@ -48,7 +28,7 @@ export interface QueryOptionTree {
 export function QueryOption(
   properties: Readonly<QueryOptionProperties>,
 ): ReactNode {
-  const { nested, tree } = properties;
+  const { className, nested, tree } = properties;
   const { children, row } = nested;
   const { node } = row;
 
@@ -77,7 +57,10 @@ export function QueryOption(
       aria-labelledby={labelId}
       aria-level={row.depth + 1}
       aria-selected={row.isBranch || tree.multiple ? undefined : isPicked}
-      className="[&:focus-visible>div:first-child]:ring-ring outline-none [&:focus-visible>div:first-child]:ring-2"
+      className={cn(
+        "[&:focus-visible>div:first-child]:ring-ring outline-none [&:focus-visible>div:first-child]:ring-2",
+        className,
+      )}
       data-testid="query-option"
       data-value={node.value}
       onClick={(event) => {

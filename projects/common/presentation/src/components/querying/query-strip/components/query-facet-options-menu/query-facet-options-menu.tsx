@@ -22,7 +22,7 @@ import {
 } from "../../../../ui/dropdown-menu";
 import { useStripMenu } from "../../hooks/use-strip-menu/use-strip-menu";
 
-import type { QueryFacetOptions as Options } from "../../query-strip.types";
+import type { QueryFacetOptions } from "../../query-strip.types";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants
@@ -36,9 +36,10 @@ const REVERSE = {
 // 🔖 Type
 
 /** The facet's name, and what its menu can do. */
-export interface QueryFacetOptionsProperties {
+export interface QueryFacetOptionsMenuProperties {
+  className?: string | undefined;
   label: string;
-  options: Options;
+  options: QueryFacetOptions;
 }
 
 // 🧩 Component
@@ -46,10 +47,10 @@ export interface QueryFacetOptionsProperties {
 /**
  * Renders the ellipsis button at a facet's right, opening a menu of what the facet can do.
  */
-export function QueryFacetOptions(
-  properties: Readonly<QueryFacetOptionsProperties>,
+export function QueryFacetOptionsMenu(
+  properties: Readonly<QueryFacetOptionsMenuProperties>,
 ): ReactNode {
-  const { label, options } = properties;
+  const { className = "contents", label, options } = properties;
 
   // 🪝 Hooks
   const { onOpenChange, open } = useStripMenu();
@@ -79,13 +80,19 @@ export function QueryFacetOptions(
     { icon: Trash2, label: "Remove", onSelect: options.onRemove },
   ];
 
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
   // 🎨 Markup
   return (
     <div
-      className="contents"
+      className={className}
       data-facet-part=""
       data-slot="query-facet-part"
-      data-testid="query-facet-options"
+      data-testid="query-facet-options-menu"
     >
       <DropdownMenu
         onOpenChange={onOpenChange}

@@ -1,9 +1,10 @@
+import { cn } from "cn";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
 import { Button } from "../../../../ui/button";
 import { ButtonGroup } from "../../../../ui/button-group";
 import { QUERY_FACET_PARTS_CLASS_NAME } from "../../query-strip.constants";
-import { QueryFacetOptions } from "../query-facet-options/query-facet-options";
+import { QueryFacetOptionsMenu } from "../query-facet-options-menu/query-facet-options-menu";
 import { QueryMenuPopover } from "../query-menu-popover/query-menu-popover";
 
 import type {
@@ -16,18 +17,19 @@ import type { ReactElement, ReactNode } from "react";
 
 /** The facet to draw. */
 export interface QueryFacetProperties {
+  className?: string | undefined;
   facet: QueryFacetModel;
 }
 
 // 🧩 Component
 
 /**
- * Renders one facet as joined buttons, each pressing or opening a menu, then its ellipsis.
+ * Renders one facet as joined buttons, each opening a menu, then its ellipsis.
  */
 export function QueryFacet(
   properties: Readonly<QueryFacetProperties>,
 ): ReactNode {
-  const { facet } = properties;
+  const { className, facet } = properties;
 
   // 🪝 Hooks
 
@@ -44,8 +46,6 @@ export function QueryFacet(
       <Button
         aria-label={segment.title ?? segment.label}
         className="bg-background dark:bg-input/30"
-        disabled={segment.disabled}
-        onClick={segment.onPress}
         size="sm"
         title={segment.title}
         variant="outline"
@@ -85,7 +85,7 @@ export function QueryFacet(
   // 🎨 Markup
   return (
     <ButtonGroup
-      className={QUERY_FACET_PARTS_CLASS_NAME}
+      className={cn(QUERY_FACET_PARTS_CLASS_NAME, className)}
       data-slot="query-facet"
       data-strip-item=""
       data-testid="query-facet"
@@ -102,7 +102,7 @@ export function QueryFacet(
       )}
       {facet.segments?.map((segment) => toButton(segment))}
       {facet.options === undefined ? null : (
-        <QueryFacetOptions
+        <QueryFacetOptionsMenu
           label={facet.label}
           options={facet.options}
         />

@@ -1,5 +1,4 @@
 // Querying
-export * from "./components/querying/query-bar/components/page-strip/components/query-pager/query-pager";
 export * from "./components/querying/query-bar/query-bar";
 export { DEFAULT_PAGE_SIZE } from "./components/querying/query-bar/query-bar.constants";
 export type {
@@ -15,6 +14,8 @@ export {
   setSlice,
   toQueryInput,
 } from "./components/querying/query-bar/query-bar.utilities";
+export * from "./components/querying/query-pager/query-pager";
+export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.constants";
 // ReUI Components
 export {
   Badge as PillBadge,

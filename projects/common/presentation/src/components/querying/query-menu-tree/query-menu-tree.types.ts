@@ -1,4 +1,5 @@
 import type { QueryCatalogLink } from "../query-bar/query-bar.types";
+import type { KeyboardEvent } from "react";
 
 // 🏷️ Types
 
@@ -49,4 +50,27 @@ export interface QueryMenuRow {
    * The value of the branch this row sits under, if any.
    */
   parent: string | undefined;
+}
+
+/** Shared by every row: tab stop, picks, keys and presses. */
+export interface QueryOptionTree {
+  /**
+   * The value of the row holding the tree's one tab stop.
+   */
+  active: string | undefined;
+  /**
+   * Whether several leaves can be picked, so a box and a check, else a radio.
+   */
+  multiple: boolean;
+  /**
+   * Picks a checkable branch from its box.
+   */
+  onCheck: (row: QueryMenuRow) => void;
+  onFocus: (value: string) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLElement>, row: QueryMenuRow) => void;
+  /**
+   * Picks a leaf, or opens and closes a branch.
+   */
+  onPress: (row: QueryMenuRow) => void;
+  picked: readonly string[];
 }

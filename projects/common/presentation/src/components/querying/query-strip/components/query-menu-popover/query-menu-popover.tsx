@@ -1,3 +1,5 @@
+import { cn } from "cn";
+
 import {
   Popover,
   PopoverContent,
@@ -13,6 +15,7 @@ import type { ReactElement, ReactNode } from "react";
 
 /** A menu or panel, its button, and whether a pick closes it. */
 export interface QueryMenuPopoverProperties {
+  className?: string | undefined;
   closeOnPick: boolean;
   menu?: QueryMenuModel | undefined;
   onOpen?: (() => void) | undefined;
@@ -32,7 +35,8 @@ export interface QueryMenuPopoverProperties {
 export function QueryMenuPopover(
   properties: Readonly<QueryMenuPopoverProperties>,
 ): ReactNode {
-  const { closeOnPick, menu, onOpen, panel, title, trigger } = properties;
+  const { className, closeOnPick, menu, onOpen, panel, title, trigger } =
+    properties;
 
   // 🪝 Hooks
   const { onOpenChange, open } = useStripMenu();
@@ -71,7 +75,10 @@ export function QueryMenuPopover(
       <PopoverContent
         align="start"
         aria-label={`${title} menu`}
-        className="w-[min(32rem,calc(100vw-2rem))] max-w-none p-0"
+        className={cn(
+          "w-[min(32rem,calc(100vw-2rem))] max-w-none p-0",
+          className,
+        )}
       >
         {panel?.(close)}
         {panel === undefined && menu !== undefined ? (

@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 
 /** The facets folded away, and how to unfold them. */
 export interface QueryFacetFoldedButtonProperties {
+  className?: string | undefined;
   /**
    * Listed by the tooltip and counted by the button.
    */
@@ -27,15 +28,23 @@ export interface QueryFacetFoldedButtonProperties {
 export function QueryFacetFoldedButton(
   properties: Readonly<QueryFacetFoldedButtonProperties>,
 ): ReactNode {
-  const { names, onUnfold, title } = properties;
+  const { className = "contents", names, onUnfold, title } = properties;
+
+  // 🪝 Hooks
 
   // 🏗 Setup
   const count = `${names.length} ${names.length === 1 ? "facet" : "facets"}`;
 
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
   // 🎨 Markup
   return (
     <div
-      className="contents"
+      className={className}
       data-testid="query-facet-folded-button"
     >
       <Button

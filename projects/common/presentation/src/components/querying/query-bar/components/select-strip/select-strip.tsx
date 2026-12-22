@@ -27,7 +27,9 @@ const TAG = "tag:";
 export function SelectStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, onChange, value } = properties;
+  const { catalog, className, onChange, value } = properties;
+
+  // 🪝 Hooks
 
   // 🏗 Setup
   const { fields, tags } = value.selecting ?? { fields: [], tags: [] };
@@ -100,9 +102,14 @@ export function SelectStrip(
     }
   }
 
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
   // 🎨 Markup
   return (
     <QueryStrip
+      className={className}
       fold={toFold(properties, "select")}
       model={{
         facets,

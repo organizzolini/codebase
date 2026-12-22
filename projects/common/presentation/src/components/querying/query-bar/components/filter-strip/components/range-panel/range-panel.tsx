@@ -11,6 +11,7 @@ import type { ReactNode, SubmitEvent } from "react";
 /** The range's bounds, and what writes new ones. */
 export interface RangePanelProperties {
   bounds: QueryRangeBounds;
+  className?: string | undefined;
   onApply: (bounds: QueryRangeBounds) => void;
 }
 
@@ -22,7 +23,7 @@ export interface RangePanelProperties {
 export function RangePanel(
   properties: Readonly<RangePanelProperties>,
 ): ReactNode {
-  const { bounds, onApply } = properties;
+  const { bounds, className = "flex flex-col gap-2 p-2", onApply } = properties;
 
   // 🪝 Hooks
   const [from, setFrom] = useState(String(bounds.start ?? ""));
@@ -48,10 +49,14 @@ export function RangePanel(
     }
   };
 
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
   // 🎨 Markup
   return (
     <form
-      className="flex flex-col gap-2 p-2"
+      className={className}
       data-testid="range-panel"
       onSubmit={handleSubmit}
     >

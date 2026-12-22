@@ -21,7 +21,9 @@ import type { ReactNode } from "react";
 export function DisplayStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, onChange, value } = properties;
+  const { catalog, className, onChange, value } = properties;
+
+  // 🪝 Hooks
 
   // 🏗 Setup
   const items = toNodes(catalog.displays);
@@ -48,9 +50,14 @@ export function DisplayStrip(
     });
   }
 
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
   // 🎨 Markup
   return (
     <QueryStrip
+      className={className}
       fold={toFold(properties, "display")}
       model={{
         facets,

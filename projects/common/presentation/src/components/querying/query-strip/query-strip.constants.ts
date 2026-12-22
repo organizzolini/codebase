@@ -26,3 +26,12 @@ export const QUERY_STRIP_CLASS_NAME = [
   "[&>[data-slot=query-facet]:has(~[data-slot=query-facet])>[data-facet-part]:not(:has(~[data-facet-part]))_:where(button)]:rounded-r-none!",
   "data-attached:[&>[data-strip-item]>[data-strip-trigger]>[data-facet-part]_:where(button)]:rounded-r-none!",
 ].join(" ");
+
+/** Set on an item that closes a line of the strip. */
+export const LINE_END_ATTRIBUTE = "data-line-end";
+
+/** Set on an item that opens a line of the strip. */
+export const LINE_START_ATTRIBUTE = "data-line-start";
+
+/** Matches the strip's items, in document order. */
+export const STRIP_ITEM_SELECTOR = "[data-strip-item]";

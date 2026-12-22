@@ -18,7 +18,9 @@ import type { ReactNode } from "react";
 export function ViewStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, onChange, value } = properties;
+  const { catalog, className, onChange, value } = properties;
+
+  // 🪝 Hooks
 
   // 🏗 Setup
   const view = value.viewing?.view;
@@ -37,9 +39,16 @@ export function ViewStrip(
       ? []
       : [{ key: view, label: nameOf(catalog.views, view), menu }];
 
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
   // 🎨 Markup
   return (
     <QueryStrip
+      className={className}
       model={{
         closeOnPick: true,
         facets,

@@ -2,7 +2,6 @@ import { DEFAULT_PAGE_SIZE, PAGE_KEEPING_SLICES } from "./query-bar.constants";
 
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
 import type {
-  QueryFacetModel,
   QueryFacetOptions,
   QueryMenuModel,
   QueryStripFold,
@@ -228,35 +227,6 @@ export function toNodes(
   }
 
   return nodes;
-}
-
-/** A button per pick that removes it, handing the others to a handler. */
-export function toPickFacets(
-  picks: readonly { name: string; value: string }[],
-  onChange: (values: string[]) => void,
-): QueryFacetModel[] {
-  const facets: QueryFacetModel[] = [];
-
-  for (const pick of picks) {
-    const others: string[] = [];
-
-    for (const other of picks) {
-      if (other.value !== pick.value) {
-        others.push(other.value);
-      }
-    }
-
-    facets.push({
-      key: pick.value,
-      label: pick.name,
-      onPress: () => {
-        onChange(others);
-      },
-      title: `Remove ${pick.name}`,
-    });
-  }
-
-  return facets;
 }
 
 /**

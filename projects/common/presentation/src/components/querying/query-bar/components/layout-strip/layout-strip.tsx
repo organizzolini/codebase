@@ -15,7 +15,9 @@ import type { ReactNode } from "react";
 export function LayoutStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, onChange, value } = properties;
+  const { catalog, className, onChange, value } = properties;
+
+  // 🪝 Hooks
 
   // 🏗 Setup
   const menu: QueryMenuModel = {
@@ -27,9 +29,16 @@ export function LayoutStrip(
     value: [value.layout],
   };
 
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
   // 🎨 Markup
   return (
     <QueryStrip
+      className={className}
       model={{
         closeOnPick: true,
         facets: [

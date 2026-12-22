@@ -2,7 +2,7 @@ import { render, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { useStripLines } from "./use-strip-lines";
+import { observeStripLines } from "./query-strip.utilities";
 
 import type { ReactNode } from "react";
 
@@ -33,11 +33,9 @@ function readFlags(container: HTMLElement): [boolean, boolean][] {
 
 /** A strip of items at the tops given, in a box the strip itself does not draw. */
 function Strip(properties: Readonly<{ tops: readonly number[] }>): ReactNode {
-  const { reference } = useStripLines();
-
   return createElement(
     "div",
-    { ref: reference, style: { display: "contents" } },
+    { ref: observeStripLines, style: { display: "contents" } },
     ...properties.tops.map((top, index) =>
       createElement("div", {
         "data-strip-item": "",
@@ -48,7 +46,7 @@ function Strip(properties: Readonly<{ tops: readonly number[] }>): ReactNode {
   );
 }
 
-describe(useStripLines, () => {
+describe(observeStripLines, () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });

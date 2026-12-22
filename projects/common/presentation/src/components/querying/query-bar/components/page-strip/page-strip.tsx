@@ -1,11 +1,10 @@
 import { Rows3 } from "lucide-react";
 
+import { QueryPagerMenu } from "../../../query-pager/components/query-pager-menu/query-pager-menu";
+import { QueryPager } from "../../../query-pager/query-pager";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { DEFAULT_PAGE_SIZE } from "../../query-bar.constants";
 import { setSlice } from "../../query-bar.utilities";
-
-import { QueryPagerMenu } from "./components/query-pager/components/query-pager-menu/query-pager-menu";
-import { QueryPager } from "./components/query-pager/query-pager";
 
 import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
@@ -25,7 +24,9 @@ export interface PageStripProperties extends QueryBarStripProperties {
 export function PageStrip(
   properties: Readonly<PageStripProperties>,
 ): ReactNode {
-  const { onChange, total, value } = properties;
+  const { className, onChange, total, value } = properties;
+
+  // 🪝 Hooks
 
   // 🏗 Setup
   const { page, size } = value.pagination ?? {
@@ -42,9 +43,16 @@ export function PageStrip(
     total,
   };
 
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
   // 🎨 Markup
   return (
     <QueryStrip
+      className={className}
       model={{
         extra: <QueryPager {...shared} />,
         facets: [],
