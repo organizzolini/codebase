@@ -10,13 +10,15 @@ When a change needs a screenshot, how to capture one, and how it reaches the des
 | `presentation`, an API, a database, or a CLI, when a page then looks or behaves differently | Yes, in one web project that shows it. Nothing checks this |
 | Nothing a person could see, and no `*-web` source                                           | No                                                         |
 
-A web change that is meant to look the same, such as a refactor, still needs one: capture the view it touches, which shows that it still works. Renaming an old capture does not count. If the capture is identical to the committed file, git sees no change, so capture another view or state that the change touches.
+A web change that is meant to look the same, such as a refactor, still needs one: capture the view it touches, which shows that it still works. Renaming or editing an old capture does not count.
 
 ## The File
 
 - **Folder**: `documentation/screenshots/` in the `*-web` project that shows the change, laid out as below.
 - **Format**: JPEG (`.jpg`) for a still. GIF (`.gif`) for motion, such as an animation, a drag, or playback.
-- **Name**: a kebab-case slug of the view. **It becomes the title**, in sentence case: `focus-menu.jpg` shows as "Focus menu". Name what it shows, never the pull request or issue.
+- **Name**: `<timestamp>_<view>`, then `_before` or `_after` for a pair.
+  - The **timestamp** is when it was captured, in UTC, as ISO 8601 without the colons Windows forbids: `20261222T174229Z`. `date -u +%Y%m%dT%H%M%SZ` prints it. It sorts the folder by time.
+  - The **view** is a kebab-case slug that **becomes the title**, in sentence case: `focus-menu` shows as "Focus menu". Name what it shows, never the pull request or issue, and reuse the slug and folder of an earlier capture of the same view.
 - **Size**: under 1 MB for a JPEG and 5 MB for a GIF. Crop to the part that changed, lower the quality, or shorten the clip.
 - **Contents**: seeded or public data only. This repository is public, so no account details, email addresses, or tokens.
 
@@ -24,28 +26,26 @@ A web change that is meant to look the same, such as a refactor, still needs one
 
 ```text
 documentation/screenshots/
-  focus-menu.jpg                 # A view on its own
-  display-menu_before.jpg        # A pair, with an underscore before the side
-  display-menu_after.jpg
-  layouts/                       # A folder may group views, one level deep
-    month_after.jpg              # An after needs no before
+  20261222T164425Z_focus-menu.jpg             # A view on its own
+  20261222T170102Z_display-menu_before.jpg    # A pair, with an underscore before the side
+  20261222T174229Z_display-menu_after.jpg
+  layouts/                                    # A folder may group views, one level deep
+    20261222T174501Z_month_after.jpg          # An after needs no before
 ```
 
-Comply checks the whole folder of every project, not only the files you changed. It fails on any other file, name, or depth, on a `_before` with no `_after` beside it, and on two files for one image, such as `month.jpg` with `month_after.jpg`.
+Comply checks the whole folder of every project, not only the files you changed. It fails on any other file, name, or depth, on a `_before` with no later capture of its view beside it, and on two files with one time and view.
 
 ### Before and After
 
-Continuous Integration finds the pair from the files, and puts it side by side in a table:
+Continuous Integration compares each new capture with the one before it of the same view, and puts the two side by side in a table:
 
-| You commit                                         | The description shows                                      |
-| -------------------------------------------------- | ---------------------------------------------------------- |
-| A new `focus-menu.jpg`                             | One image, with no table                                   |
-| A new version of an existing `focus-menu.jpg`      | A table: the file where the branch left `main`, then yours |
-| `focus-menu_before.jpg` and `focus-menu_after.jpg` | A table of the two                                         |
-| A new `focus-menu_after.jpg` alone                 | One image, titled "Focus menu"                             |
-| A new version of one half                          | A table of the two                                         |
+| You commit                                            | The description shows                 |
+| ----------------------------------------------------- | ------------------------------------- |
+| The first capture of a view, with or without `_after` | One image, with no table              |
+| A new capture of a view the folder already holds      | A table: the last capture, then yours |
+| A `_before` and an `_after`                           | A table of the two                    |
 
-Overwrite the existing file when a view changes. Commit a `_before` and `_after` pair only when `main` has no capture of a view whose old look matters.
+Never overwrite a capture: add a new one with its own time. The earlier ones may stay as history or be deleted, and the table works either way. Commit a `_before` only when the folder has no capture of a view whose old look matters.
 
 ## Capture It
 
@@ -75,7 +75,7 @@ Turn a recording into a GIF:
 ```bash
 ffmpeg -i /tmp/recording/<name>.webm \
   -vf "fps=12,scale=960:-1,split[a][b];[a]palettegen[p];[b][p]paletteuse" \
-  projects/<path>/documentation/screenshots/<view>.gif
+  projects/<path>/documentation/screenshots/<timestamp>_<view>.gif
 ```
 
 **Open every capture and look at it** before committing. A loading state, an error page, or an empty calendar is not a screenshot of the change.
@@ -91,13 +91,13 @@ Push the file. The 🧑‍⚖️ Comply job runs `integration:pull-request-scree
 
 **Focus menu**
 
-![Focus menu](https://github.com/organizzolini/codebase/blob/<head commit>/projects/caelundas/caelundas-web/documentation/screenshots/focus-menu.jpg?raw=true)
+![Focus menu](https://github.com/organizzolini/codebase/blob/<head commit>/projects/caelundas/caelundas-web/documentation/screenshots/20261222T164425Z_focus-menu.jpg?raw=true)
 
 **Display menu**
 
-| Before                                                                        | After                                                                       |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| ![Display menu before](https://github.com/…/display-menu_before.jpg?raw=true) | ![Display menu after](https://github.com/…/display-menu_after.jpg?raw=true) |
+| Before                                                                                         | After                                                                                        |
+| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| ![Display menu before](https://github.com/…/20261222T170102Z_display-menu_before.jpg?raw=true) | ![Display menu after](https://github.com/…/20261222T174229Z_display-menu_after.jpg?raw=true) |
 
 <!-- screenshots:end -->
 
