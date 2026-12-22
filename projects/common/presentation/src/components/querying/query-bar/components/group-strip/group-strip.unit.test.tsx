@@ -364,4 +364,30 @@ describe("group strip", () => {
     expect(screen.queryByRole("menuitem", { name: "Expand all" })).toBeNull();
     expect(screen.queryByRole("menuitem", { name: "Collapse all" })).toBeNull();
   });
+
+  it("shows a narrowed group mixed before its filters load", async () => {
+    render(
+      <Harness
+        initial={{
+          ...EMPTY_QUERY,
+          grouping: { filters: ["primes/two"], levels: ["primes"] },
+        }}
+      />,
+    );
+    const tree = await openGroups();
+
+    expect(row(tree, /^Primes/).getAttribute("aria-checked")).toBe("mixed");
+  });
+
+  it("says a level's filters are loading, not that there are none", async () => {
+    render(
+      <Harness
+        initial={{ ...EMPTY_QUERY, grouping: { levels: ["primes"] } }}
+      />,
+    );
+    fireEvent.click(button("Primes"));
+
+    await expect(screen.findByText("Loading…")).resolves.toBeDefined();
+    expect(screen.queryByText("No results")).toBeNull();
+  });
 });

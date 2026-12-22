@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toGrouping, toPicks } from "./group-strip.utilities";
+import { toGrouping, toPartialNodes, toPicks } from "./group-strip.utilities";
 
 describe("group strip utilities", () => {
   describe(toGrouping, () => {
@@ -15,6 +15,19 @@ describe("group strip utilities", () => {
         levels: ["parity"],
       });
       expect(toGrouping({ filters, levels: [] })).toBeUndefined();
+    });
+  });
+
+  describe(toPartialNodes, () => {
+    it("marks the groups a filter narrows", () => {
+      const groups = [
+        { label: "Parity", value: "parity" },
+        { label: "Primes", value: "primes" },
+      ];
+
+      expect(
+        toPartialNodes(groups, ["primes/two"]).map((node) => node.partial),
+      ).toStrictEqual([false, true]);
     });
   });
 

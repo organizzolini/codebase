@@ -136,7 +136,12 @@ function toRange(
     return "0 of 0";
   }
 
-  const first = Math.min((page - 1) * size + 1, total);
+  const first = (page - 1) * size + 1;
+
+  // A stale page past the last shows no rows.
+  if (first > total) {
+    return `0 of ${NUMBERS.format(total)}`;
+  }
 
   return `${NUMBERS.format(first)} to ${NUMBERS.format(Math.min(page * size, total))} of ${NUMBERS.format(total)}`;
 }

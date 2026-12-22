@@ -60,10 +60,9 @@ export function QueryOption(
   const leafCounts = tree.multiple ? toCounts(node, tree.picked) : undefined;
   const counts = row.isBranch ? leafCounts : undefined;
   // Only something beneath a checkable branch being picked leaves its box mixed.
+  const isPartial = node.partial === true || leafCounts !== undefined;
   const checked =
-    !isPicked && node.checkable === true && leafCounts !== undefined
-      ? "mixed"
-      : isPicked;
+    !isPicked && node.checkable === true && isPartial ? "mixed" : isPicked;
 
   // 💪 Handlers
 
@@ -193,7 +192,7 @@ function toLinks(links: QueryMenuRow["node"]["links"]): ReactNode {
   );
 }
 
-/** A branch's caret, then its box when checkable, else a leaf's radio or box. */
+/** A branch's caret, or a leaf's room for one, then any radio or box. */
 function toMark(
   row: QueryMenuRow,
   checked: "mixed" | boolean,
@@ -211,8 +210,17 @@ function toMark(
     </span>
   );
 
+  // A leaf keeps a caret's width, so that it sits deeper than its parent.
   if (!row.isBranch) {
-    return box;
+    return (
+      <>
+        <span
+          aria-hidden="true"
+          className="size-4 shrink-0"
+        />
+        {box}
+      </>
+    );
   }
 
   const Caret = row.isExpanded ? ChevronDown : ChevronRight;

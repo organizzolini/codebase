@@ -80,15 +80,7 @@ export function FilterStrip(
     const toggled = toToggled(picked, next);
 
     if (toggled !== undefined) {
-      const changed = toPickedRules(rules, toggled);
-
-      onChange(
-        setSlice(
-          value,
-          "filtering",
-          changed.length === 0 ? undefined : { rules: changed },
-        ),
-      );
+      handleRules(toPickedRules(rules, toggled));
     }
   };
   const facets: QueryFacetModel[] = [];

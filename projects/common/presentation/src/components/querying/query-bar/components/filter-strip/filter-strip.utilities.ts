@@ -33,7 +33,7 @@ export function toGroupFacet(
   const [first = "Any value"] = names;
 
   return {
-    key: `${index}:${rule.group}`,
+    key: `${rules.length}:${index}:${rule.group}`,
     label: nameOf(catalog.groups, rule.group),
     menu: toMoveMenu(rule, context),
     options: {
@@ -72,6 +72,7 @@ export function toGroupFacet(
         label: names.length > 1 ? `${first} +${names.length - 1}` : first,
         menu: {
           items: toNodes(group?.filters ?? [], `${rule.group}/`),
+          loading: group !== undefined && group.filters === undefined,
           multiple: true,
           onValueChange: (next) => {
             const toggled = toToggled(values, next);
@@ -158,7 +159,7 @@ export function toRangeFacet(
   }
 
   return {
-    key: `${index}:${field}`,
+    key: `${rules.length}:${index}:${field}`,
     label: nameOf(catalog.fields, field),
     menu: toMoveMenu(rule, context),
     options,

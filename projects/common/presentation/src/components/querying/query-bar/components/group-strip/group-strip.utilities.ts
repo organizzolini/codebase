@@ -1,5 +1,6 @@
 import { nameOf, toNodes, toToggled } from "../../query-bar.utilities";
 
+import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type { QueryState } from "../../query-bar.types";
 import type { LevelFacetContext, LevelPicks } from "./group-strip.types";
@@ -48,6 +49,7 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
     label,
     menu: {
       items: toNodes(group?.filters ?? [], `${level}/`),
+      loading: group !== undefined && group.filters === undefined,
       multiple: true,
       onValueChange: (next) => {
         onToggle(toToggled(chosen, next));
@@ -60,6 +62,26 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
     options,
     title: label,
   };
+}
+
+/** The opener's branches, each partial when a filter narrows it. */
+export function toPartialNodes(
+  groups: readonly QueryMenuNode[],
+  filters: readonly string[],
+): QueryMenuNode[] {
+  const nodes: QueryMenuNode[] = [];
+
+  for (const node of groups) {
+    let partial = false;
+
+    for (const filter of filters) {
+      partial ||= filter.startsWith(`${node.value}/`);
+    }
+
+    nodes.push({ ...node, partial });
+  }
+
+  return nodes;
 }
 
 /** The levels and filters after a `group/filter` or group box pick. */

@@ -308,4 +308,63 @@ describe(QueryMenuTree, () => {
       ]);
     });
   });
+
+  it("indents each depth under its parent, a leaf leaving room for a caret", () => {
+    renderTree([]);
+    fireEvent.click(row(/^Parity/));
+
+    const [branch, leaf] = [row(/^Parity/), row(/^Even/)].map((item) => {
+      const line = item.firstElementChild;
+
+      return {
+        head: line?.firstElementChild,
+        indent: line?.getAttribute("style"),
+      };
+    });
+
+    // The caret, or its room, leads both rows, so their boxes line up in turn.
+    for (const head of [branch?.head, leaf?.head]) {
+      expect(head?.classList.contains("size-4")).toBe(true);
+      expect(head).not.toHaveProperty("dataset.state");
+    }
+
+    expect(branch?.indent).toBe("padding-inline-start: 0.5rem;");
+    expect(leaf?.indent).toBe("padding-inline-start: 1.75rem;");
+  });
+
+  it("marks a partial branch mixed with nothing beneath it loaded", () => {
+    render(
+      <QueryMenuTree
+        items={[
+          {
+            checkable: true,
+            label: "Primes",
+            lazy: true,
+            partial: true,
+            value: "primes",
+          },
+        ]}
+        onValueChange={vi.fn<(value: string[]) => void>()}
+        value={[]}
+        multiple
+      />,
+    );
+
+    expect(row(/^Primes/).getAttribute("aria-checked")).toBe("mixed");
+  });
+
+  it("says it is loading in place of no results", () => {
+    render(
+      <QueryMenuTree
+        items={[]}
+        onValueChange={vi.fn<(value: string[]) => void>()}
+        value={[]}
+        loading
+        multiple
+      />,
+    );
+
+    expect(screen.getByText("Loading…")).toBeDefined();
+    expect(screen.queryByText("No results")).toBeNull();
+  });
 });

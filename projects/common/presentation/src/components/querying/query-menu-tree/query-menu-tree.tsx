@@ -23,6 +23,10 @@ export interface QueryMenuTreeProperties {
    */
   label?: string;
   /**
+   * Whether the options are still on their way.
+   */
+  loading?: boolean | undefined;
+  /**
    * Whether several leaves can be picked, else one.
    */
   multiple: boolean;
@@ -46,6 +50,7 @@ export function QueryMenuTree(
     className = "flex min-w-0 flex-col",
     items,
     label = "Search",
+    loading,
     multiple,
     onExpand,
     onValueChange,
@@ -142,7 +147,7 @@ export function QueryMenuTree(
       >
         {rows.length === 0 ? (
           <p className="text-muted-foreground px-2 py-1.5 text-sm">
-            No results
+            {loading === true ? "Loading…" : "No results"}
           </p>
         ) : null}
         {nestRows(rows).map((nested) => (

@@ -9,7 +9,12 @@ import {
   toToggled,
 } from "../../query-bar.utilities";
 
-import { toGrouping, toLevelFacet, toPicks } from "./group-strip.utilities";
+import {
+  toGrouping,
+  toLevelFacet,
+  toPartialNodes,
+  toPicks,
+} from "./group-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../query-bar.types";
@@ -110,7 +115,7 @@ export function GroupStrip(
         facets,
         icon: Layers,
         menu: {
-          items: toGroupNodes(catalog.groups, true),
+          items: toPartialNodes(toGroupNodes(catalog.groups, true), filters),
           multiple: true,
           onExpand: onLoadFilters,
           onValueChange: (next) => {

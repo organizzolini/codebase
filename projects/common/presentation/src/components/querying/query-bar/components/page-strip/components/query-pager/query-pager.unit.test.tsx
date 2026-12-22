@@ -33,6 +33,8 @@ describe(QueryPager, () => {
     [50, 2488, "2,451 to 2,488 of 2,488", true, false],
     [1, 0, "0 of 0", false, false],
     [3, undefined, "Page 3", true, true],
+    [10, 60, "0 of 60", true, false],
+    [3, 100, "0 of 100", true, false],
   ])(
     "draws page %i of %s rows as %s",
     (page, total, range, hasPrevious, hasNext) => {

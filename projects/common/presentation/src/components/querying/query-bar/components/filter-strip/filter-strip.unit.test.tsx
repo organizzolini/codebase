@@ -417,4 +417,27 @@ describe("filter strip", () => {
 
     expect(emitted).toStrictEqual([]);
   });
+
+  it("closes a removed rule's menu rather than handing it to the next", async () => {
+    const odd: QueryFilterRule = { ...EVEN, filters: ["odd"] };
+
+    render(<Harness initial={[EVEN, odd]} />);
+
+    press(await open("Even"), /^Even/);
+
+    expect(rules()).toStrictEqual([odd]);
+    await waitFor(() => {
+      expect(screen.queryByRole("tree")).toBeNull();
+    });
+  });
+
+  it("says a rule's filters are loading, not that there are none", async () => {
+    render(
+      <Harness initial={[{ filters: [], group: "primes", operator: "any" }]} />,
+    );
+    fireEvent.click(button("Any value"));
+
+    await expect(screen.findByText("Loading…")).resolves.toBeDefined();
+    expect(screen.queryByText("No results")).toBeNull();
+  });
 });

@@ -28,6 +28,10 @@ export interface QueryMenuNode {
   lazy?: boolean | undefined;
   links?: readonly QueryCatalogLink[] | undefined;
   note?: string | undefined;
+  /**
+   * A branch with something picked beneath that it may not list.
+   */
+  partial?: boolean | undefined;
   value: string;
 }
 
