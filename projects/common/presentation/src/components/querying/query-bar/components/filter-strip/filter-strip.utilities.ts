@@ -162,7 +162,7 @@ export function toOpener(
   };
 }
 
-/** The rules after the opener ticks or unticks a value. */
+/** The rules after the opener ticks a value, or clears its tick. */
 export function toPickedRules(
   rules: readonly QueryFilterRule[],
   toggled: string,

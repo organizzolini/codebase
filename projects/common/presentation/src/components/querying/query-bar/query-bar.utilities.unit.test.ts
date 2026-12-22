@@ -1,5 +1,7 @@
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
+import * as shared from "../../../index";
+
 import { EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 import {
   countFilterNodes,
@@ -380,9 +382,7 @@ describe("query-bar utilities", () => {
     });
   });
 
-  it("shares setSlice with a caller that pages beside the bar", async () => {
-    const shared = await import("../../../index");
-
+  it("shares setSlice with a caller that pages beside the bar", () => {
     expect(shared).toHaveProperty("setSlice", setSlice);
   });
 
