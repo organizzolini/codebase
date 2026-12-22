@@ -8,7 +8,6 @@ import { DevcontainerConfigurationCommand } from "./modules/devcontainer-configu
 import { DevcontainerConfigurationModule } from "./modules/devcontainer-configuration/devcontainer-configuration.module";
 import { LockfileCommand } from "./modules/lockfile/lockfile.command";
 import { LockfileModule } from "./modules/lockfile/lockfile.module";
-import { DependencyOverridesModule } from "./modules/lockfile/modules/dependency-overrides/dependency-overrides.module";
 import { PackageManifestsCommand } from "./modules/package-manifests/package-manifests.command";
 import { PackageManifestsModule } from "./modules/package-manifests/package-manifests.module";
 import { ProjectPortsModule } from "./modules/project-ports/project-ports.module";
@@ -33,8 +32,8 @@ import type { SynchronizableCommand } from "./synchronization.types";
 /**
  * Owns the contract every check and derivation shares, and the `start`
  * aggregate. To add a command to the aggregate, import its module and list it
- * in the `SYNCHRONIZABLE_COMMANDS` factory's `inject`. `project-ports` and
- * `dependency-overrides` are imported but left out of `inject`: they run only by name.
+ * in the `SYNCHRONIZABLE_COMMANDS` factory's `inject`. `project-ports` is
+ * imported but left out of `inject`: it runs only by name.
  */
 @Module({
   controllers: [],
@@ -43,7 +42,6 @@ import type { SynchronizableCommand } from "./synchronization.types";
     LoggerModule,
     AgentInstructionsModule,
     CatalogManifestsModule,
-    DependencyOverridesModule,
     LockfileModule,
     ReadmeProjectsModule,
     SkillDescriptionsModule,

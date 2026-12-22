@@ -10,7 +10,6 @@
     "nest-commander": "catalog:",
     "nx": "catalog:",
     "reflect-metadata": "catalog:",
-    "semver": "catalog:",
     "yaml": "catalog:",
     "zod": "catalog:"
   },
@@ -22,7 +21,6 @@
     "@swc/helpers": "catalog:",
     "@types/lodash": "catalog:",
     "@types/node": "catalog:",
-    "@types/semver": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
