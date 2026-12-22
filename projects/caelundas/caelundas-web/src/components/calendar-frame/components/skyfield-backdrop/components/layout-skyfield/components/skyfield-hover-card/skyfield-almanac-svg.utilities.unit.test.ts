@@ -188,13 +188,13 @@ describe(applySkyfieldAlmanacSvg, () => {
               eventId: "ev-bright",
               kind: "synodic",
               name: "Greatest Brilliancy",
-              slug: "brightest",
+              slug: "brightest_eastern-brightest",
             },
             {
               eventId: "ev-morn",
               kind: "synodic",
-              name: "Morning Star",
-              slug: "morning-star",
+              name: "Morning Widening",
+              slug: "widening_morning-widening",
             },
           ],
         ],
@@ -442,7 +442,7 @@ describe(applySkyfieldAlmanacSvg, () => {
     expect(bareSpin.querySelector('[data-layer="eclipses"]')).not.toBeNull();
   });
 
-  it("handles minor/specialty aspects, missing bodies, waning/quarter phases, apogee, aphelion, detriment, and evening synodic arcs", () => {
+  it("handles minor/specialty aspects, missing bodies, waning/quarter phases, apogee, aphelion, detriment, and synodic outlines", () => {
     const spinGroup = createSpinGroup();
 
     applySkyfieldAlmanacSvg(spinGroup, {
@@ -559,8 +559,8 @@ describe(applySkyfieldAlmanacSvg, () => {
               {
                 eventId: "ev-eve",
                 kind: "synodic",
-                name: "Evening Star",
-                slug: "evening-star",
+                name: "Evening Closing",
+                slug: "closing_evening-closing",
               },
             ],
           ],
@@ -630,9 +630,7 @@ describe(applySkyfieldAlmanacSvg, () => {
     expect(
       spinGroup.querySelector('[data-dignity="detriment"]'),
     ).not.toBeNull();
-    expect(
-      spinGroup.querySelector('[data-synodic="evening-star"]'),
-    ).not.toBeNull();
+    expect(spinGroup.querySelector('[data-synodic="closing"]')).not.toBeNull();
     expect(spinGroup.querySelector('[data-eclipse="lunar"]')).not.toBeNull();
 
     // Re-applying replaces an existing layer in place
