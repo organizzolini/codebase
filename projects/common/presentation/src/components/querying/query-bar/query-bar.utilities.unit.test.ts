@@ -52,6 +52,29 @@ describe("query-bar utilities", () => {
         "viewing",
       );
     });
+
+    it("returns to the first page when the results change, keeping the size", () => {
+      for (const key of [
+        "filtering",
+        "grouping",
+        "sorting",
+        "viewing",
+      ] as const) {
+        expect(setSlice(FULL_QUERY, key, undefined).pagination).toStrictEqual({
+          page: 1,
+          size: 25,
+        });
+      }
+    });
+
+    it("keeps the page when only the page or the fields shown change", () => {
+      expect(
+        setSlice(FULL_QUERY, "pagination", { page: 2, size: 25 }).pagination,
+      ).toStrictEqual({ page: 2, size: 25 });
+      expect(
+        setSlice(FULL_QUERY, "selecting", undefined).pagination,
+      ).toStrictEqual({ page: 3, size: 25 });
+    });
   });
 
   describe(toNodes, () => {

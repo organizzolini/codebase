@@ -13,6 +13,14 @@ import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 import type { QueryState } from "./query-bar.types";
 import type { ReactNode } from "react";
 
+// 🔐 Private Constants
+
+/** The full query once a change to its results returned it to page 1. */
+const FIRST_PAGE_QUERY: QueryState = {
+  ...FULL_QUERY,
+  pagination: { page: 1, size: 25 },
+};
+
 // 🔐 Private Functions
 
 /** The query the one change handed over. */
@@ -137,7 +145,7 @@ describe(QueryBar, () => {
 
   it("clears the picked view", async () => {
     const onChange = renderBar(FULL_QUERY);
-    const { viewing: _viewing, ...withoutView } = FULL_QUERY;
+    const { viewing: _viewing, ...withoutView } = FIRST_PAGE_QUERY;
 
     press(await openMenu("View"), "Overview");
 
@@ -146,7 +154,7 @@ describe(QueryBar, () => {
 
   it("clears the picked view from its button", () => {
     const onChange = renderBar(FULL_QUERY);
-    const { viewing: _viewing, ...withoutView } = FULL_QUERY;
+    const { viewing: _viewing, ...withoutView } = FIRST_PAGE_QUERY;
 
     fireEvent.click(screen.getByRole("button", { name: "Clear Overview" }));
 
@@ -255,14 +263,14 @@ describe(QueryBar, () => {
     press(await openMenu("Group"), "Primes");
 
     expect(changed(onChange)).toStrictEqual({
-      ...FULL_QUERY,
+      ...FIRST_PAGE_QUERY,
       grouping: { levels: ["parity", "primes"] },
     });
   });
 
   it("removes a group level from its button, and drops an empty grouping", () => {
     const onChange = renderBar(FULL_QUERY);
-    const { grouping: _grouping, ...withoutGrouping } = FULL_QUERY;
+    const { grouping: _grouping, ...withoutGrouping } = FIRST_PAGE_QUERY;
 
     pressButton("Group", "Remove Parity");
 
@@ -275,7 +283,7 @@ describe(QueryBar, () => {
     press(await openMenu("Sort"), /^Parity/);
 
     expect(changed(onChange)).toStrictEqual({
-      ...FULL_QUERY,
+      ...FIRST_PAGE_QUERY,
       sorting: {
         levels: [
           { direction: "ASCENDING", slug: "digits" },
@@ -287,13 +295,13 @@ describe(QueryBar, () => {
 
   it("flips a sort level's direction and removes it", () => {
     const onChange = renderBar(FULL_QUERY);
-    const { sorting: _sorting, ...withoutSorting } = FULL_QUERY;
+    const { sorting: _sorting, ...withoutSorting } = FIRST_PAGE_QUERY;
 
     pressButton("Sort", "Sorted by Digits, ascending");
     pressButton("Sort", "Remove Digits");
 
     expect(onChange).toHaveBeenNthCalledWith(1, {
-      ...FULL_QUERY,
+      ...FIRST_PAGE_QUERY,
       sorting: { levels: [{ direction: "DESCENDING", slug: "digits" }] },
     });
     expect(onChange).toHaveBeenNthCalledWith(2, withoutSorting);

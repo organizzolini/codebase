@@ -8,7 +8,10 @@ export type {
   QueryInputShape,
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";
-export { toQueryInput } from "./components/querying/query-bar/query-bar.utilities";
+export {
+  nameOf,
+  toQueryInput,
+} from "./components/querying/query-bar/query-bar.utilities";
 // ReUI Components
 export {
   Badge as PillBadge,

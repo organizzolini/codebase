@@ -1,4 +1,4 @@
-import { DEFAULT_PAGE_SIZE } from "./query-bar.constants";
+import { DEFAULT_PAGE_SIZE, PAGE_KEEPING_SLICES } from "./query-bar.constants";
 
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
 import type { QueryFacetModel } from "../query-strip/query-strip.types";
@@ -25,7 +25,10 @@ export function nameOf(
   return slug;
 }
 
-/** The query with one optional slice set, or removed when undefined. */
+/**
+ * The query with one optional slice set, or removed when undefined. A slice
+ * that changes the results returns to the first page.
+ */
 export function setSlice<K extends QuerySliceKey>(
   value: QueryState,
   key: K,
@@ -37,6 +40,10 @@ export function setSlice<K extends QuerySliceKey>(
     Reflect.deleteProperty(next, key);
   } else {
     next[key] = slice;
+  }
+
+  if (next.pagination !== undefined && !PAGE_KEEPING_SLICES.has(key)) {
+    next.pagination = { ...next.pagination, page: 1 };
   }
 
   return next;
