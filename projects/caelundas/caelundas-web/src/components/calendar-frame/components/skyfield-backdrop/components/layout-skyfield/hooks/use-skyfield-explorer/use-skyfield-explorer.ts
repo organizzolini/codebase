@@ -29,7 +29,9 @@ import { useSkyfieldPendingWrite } from "./hooks/use-skyfield-pending-write/use-
 import {
   cancelPendingWrite,
   toCameraPose,
+  writePending,
 } from "./hooks/use-skyfield-pending-write/use-skyfield-pending-write.utilities";
+import { useSkyfieldPinch } from "./hooks/use-skyfield-pinch/use-skyfield-pinch";
 import {
   EXPLORER_COMMIT_MILLISECONDS,
   POLE_FLIP_BLEND_PIXELS,
@@ -67,6 +69,7 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
     constellationCards: settings.constellationCards,
     starCards: settings.starCards,
   });
+  const pinch = useSkyfieldPinch();
   const surfaceReference = useReference<HTMLDivElement | null>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -75,13 +78,14 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
     () =>
       createPointerHandlers({
         hover,
+        pinch,
         setDragging,
         state: stateReference.current,
         surfaceReference,
         targeting,
         writeViewPosition,
       }),
-    [hover, targeting, writeViewPosition],
+    [hover, pinch, targeting, writeViewPosition],
   );
 
   // 💪 Handlers
@@ -89,7 +93,12 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
   // ♻️ Lifecycle
   useEffect(() => {
     // Noted on the way down: the press itself closes the menu.
-    const noteOverlay = (): void => {
+    const noteOverlay = (event: Event): void => {
+      // A second finger lands after the first has closed it.
+      if ("isPrimary" in event && event.isPrimary === false) {
+        return;
+      }
+
       stateReference.current.dismissing =
         document.querySelector(OPEN_OVERLAY_SELECTOR) !== null;
     };
@@ -229,6 +238,7 @@ function computePanPosition(
 function createPointerHandlers(
   context: Readonly<{
     hover: ReturnType<typeof useSkyfieldHover>;
+    pinch: ReturnType<typeof useSkyfieldPinch>;
     setDragging: (value: boolean) => void;
     state: SkyfieldExplorerState;
     surfaceReference: { current: HTMLDivElement | null };
@@ -241,8 +251,14 @@ function createPointerHandlers(
   onPointerDown: (event: PointerEvent<HTMLDivElement>) => void;
   onPointerMove: (event: PointerEvent<HTMLDivElement>) => void;
 } {
-  const { hover, state, surfaceReference, targeting, writeViewPosition } =
-    context;
+  const {
+    hover,
+    pinch,
+    state,
+    surfaceReference,
+    targeting,
+    writeViewPosition,
+  } = context;
 
   return {
     cancelDrag: (event) => {
@@ -259,8 +275,23 @@ function createPointerHandlers(
       }
     },
     onPointerDown: (event) => {
-      if (event.button === 0) {
-        event.currentTarget.setPointerCapture(event.pointerId);
+      if (event.button !== 0) {
+        return;
+      }
+
+      event.currentTarget.setPointerCapture(event.pointerId);
+
+      const pinching = pinch.press(
+        event,
+        () => readGestureStart(state).verticalFieldOfViewDegrees,
+      );
+
+      if (pinching) {
+        // A second finger ends the one-finger drag, which is then no click.
+        state.dragOrigin = null;
+        context.setDragging(false);
+        hover.clearHover();
+      } else {
         state.dragOrigin = {
           moved: false,
           pointerId: event.pointerId,
@@ -271,12 +302,18 @@ function createPointerHandlers(
       }
     },
     onPointerMove: (event) => {
-      handlePointerMove(event, {
-        hover,
-        state,
-        surface: surfaceReference.current,
-        writeViewPosition,
+      const pinching = pinch.move(event, (degrees) => {
+        previewZoom(degrees, { state, writeViewPosition });
       });
+
+      if (!pinching) {
+        handlePointerMove(event, {
+          hover,
+          state,
+          surface: surfaceReference.current,
+          writeViewPosition,
+        });
+      }
     },
   };
 }
@@ -285,24 +322,27 @@ function createPointerHandlers(
 function finishPointerDrag(
   event: PointerEvent<HTMLDivElement>,
   context: Readonly<{
+    pinch: ReturnType<typeof useSkyfieldPinch>;
     setDragging: (value: boolean) => void;
     state: SkyfieldExplorerState;
     writeViewPosition: WriteSkyfieldViewPosition;
   }>,
 ): SkyfieldExplorerState["dragOrigin"] {
-  const { setDragging, state, writeViewPosition } = context;
+  const { pinch, setDragging, state, writeViewPosition } = context;
+  const pinching = pinch.lift(event, () => {
+    writePending(state, writeViewPosition);
+  });
   const origin = state.dragOrigin;
 
-  if (origin?.pointerId !== event.pointerId) {
+  if (pinching || origin?.pointerId !== event.pointerId) {
     return null;
   }
 
   state.dragOrigin = null;
   setDragging(false);
 
-  if (origin.moved && state.commitTimer !== undefined) {
-    cancelPendingWrite(state);
-    writeViewPosition(state.pending, state.panned);
+  if (origin.moved) {
+    writePending(state, writeViewPosition);
   }
 
   return origin;
@@ -369,15 +409,10 @@ function handleWheelGesture(
   if (event.ctrlKey || event.metaKey) {
     const factor = Math.exp(event.deltaY * WHEEL_ZOOM_SENSITIVITY);
 
-    schedulePreview(
-      {
-        ...start,
-        verticalFieldOfViewDegrees: clampFieldOfView(
-          start.verticalFieldOfViewDegrees * factor,
-        ),
-      },
-      { panned: hasPendingPan(state), state, writeViewPosition },
-    );
+    previewZoom(start.verticalFieldOfViewDegrees * factor, {
+      state,
+      writeViewPosition,
+    });
 
     return;
   }
@@ -395,6 +430,25 @@ function handleWheelGesture(
 /** Whether a pan is previewed and not yet written. */
 function hasPendingPan(state: Readonly<SkyfieldExplorerState>): boolean {
   return state.commitTimer !== undefined && state.panned;
+}
+
+/** Previews a zoom about the center, which keeps the focus. */
+function previewZoom(
+  fieldOfViewDegrees: number,
+  context: Readonly<{
+    state: SkyfieldExplorerState;
+    writeViewPosition: WriteSkyfieldViewPosition;
+  }>,
+): void {
+  const { state } = context;
+
+  schedulePreview(
+    {
+      ...readGestureStart(state),
+      verticalFieldOfViewDegrees: clampFieldOfView(fieldOfViewDegrees),
+    },
+    { ...context, panned: hasPendingPan(state) },
+  );
 }
 
 /** Where a gesture moves from: an unwritten pan, else the pose on screen. */
