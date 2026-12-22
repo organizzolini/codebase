@@ -4,6 +4,7 @@ import { TagsModule } from "../../../tags/tags.module";
 
 import { GroupingService } from "./grouping.service";
 import { GroupingPeriodsModule } from "./modules/grouping-periods/grouping-periods.module";
+import { GroupingSqlModule } from "./modules/grouping-sql/grouping-sql.module";
 import { GroupingTreeModule } from "./modules/grouping-tree/grouping-tree.module";
 
 /**
@@ -12,8 +13,13 @@ import { GroupingTreeModule } from "./modules/grouping-tree/grouping-tree.module
  */
 @Module({
   controllers: [],
-  exports: [GroupingPeriodsModule, GroupingService],
-  imports: [GroupingPeriodsModule, GroupingTreeModule, TagsModule],
+  exports: [GroupingPeriodsModule, GroupingService, GroupingSqlModule],
+  imports: [
+    GroupingPeriodsModule,
+    GroupingSqlModule,
+    GroupingTreeModule,
+    TagsModule,
+  ],
   providers: [GroupingService],
 })
 export class GroupingModule {}

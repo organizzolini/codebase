@@ -84,6 +84,7 @@ export class EventFilterNumbersService {
     if (second !== undefined) {
       return {
         negated,
+        operands: [first, second],
         test: (value) => value >= first && value <= second,
       };
     }
@@ -94,7 +95,11 @@ export class EventFilterNumbersService {
 
     return compare === undefined
       ? null
-      : { negated, test: (value) => compare(value, first) };
+      : {
+          negated,
+          operands: [first],
+          test: (value) => compare(value, first),
+        };
   }
 
   /**
@@ -111,28 +116,10 @@ export class EventFilterNumbersService {
       return null;
     }
 
-    const rootId = index.idByKey.get(rootKey);
+    const ids = new Set(this.listTagNumberIds(rootKey, condition, index));
 
-    return (event) => {
-      let found = false;
-
-      for (const id of event.allTagIds) {
-        const number = this.readTagNumber(index.nodes.get(id)?.name);
-
-        if (
-          rootId !== undefined &&
-          (index.primary.get(id)?.rootId === rootId ||
-            index.ancestors.get(id)?.has(rootId) === true) &&
-          number !== null &&
-          condition.test(number)
-        ) {
-          found = true;
-          break;
-        }
-      }
-
-      return found !== condition.negated;
-    };
+    return (event) =>
+      [...event.allTagIds].some((id) => ids.has(id)) !== condition.negated;
   }
 
   /**
@@ -166,5 +153,33 @@ export class EventFilterNumbersService {
       operator === NUMBER_OPERATORS.between ||
       operator === NUMBER_OPERATORS.notBetween
     );
+  }
+
+  /**
+   * The tags at or beneath a root whose name ends in a number meeting the condition.
+   */
+  public listTagNumberIds(
+    rootKey: string,
+    condition: NumberCondition,
+    index: TagIndex,
+  ): string[] {
+    const rootId = index.idByKey.get(rootKey);
+
+    if (rootId === undefined) {
+      return [];
+    }
+
+    return [...index.nodes.values()]
+      .filter((node) => {
+        const number = this.readTagNumber(node.name);
+
+        return (
+          (index.primary.get(node.id)?.rootId === rootId ||
+            index.ancestors.get(node.id)?.has(rootId) === true) &&
+          number !== null &&
+          condition.test(number)
+        );
+      })
+      .map((node) => node.id);
   }
 }

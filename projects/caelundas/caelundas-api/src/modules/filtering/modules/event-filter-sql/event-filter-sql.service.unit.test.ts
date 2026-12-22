@@ -1,0 +1,206 @@
+import { describe, expect, it } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { createTagIndex } from "../../../../../testing/tags/tag-index";
+import { EventFilterTimeKeysService } from "../event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
+import { EventFilterNumbersService } from "../event-filter-numbers/event-filter-numbers.service";
+import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
+
+import { EventFilterSqlService } from "./event-filter-sql.service";
+
+import type { TagIndex } from "../../../tags/tags.types";
+import type { EventFilterGroup, EventFilterRule } from "../../filtering.types";
+
+const values = new EventFilterValuesService();
+const service = new EventFilterSqlService(
+  new EventFilterNumbersService(values),
+  new EventFilterTimeKeysService(values),
+  values,
+);
+
+const ROOT = "0199b1a0-0000-7000-8000-000000000001";
+const HARMONIC_6 = "0199b1a0-0000-7000-8000-000000000002";
+const HARMONIC_12 = "0199b1a0-0000-7000-8000-000000000003";
+
+const INDEX: Promise<TagIndex> = createTagIndex([
+  {
+    children: [
+      { id: HARMONIC_6, key: "series_harmonic-6", name: "Harmonic 6" },
+      { id: HARMONIC_12, key: "series_harmonic-12", name: "Harmonic 12" },
+    ],
+    id: ROOT,
+    key: "series",
+    name: "Series",
+  },
+]);
+
+/** The tag test every tag rule compiles to, given its placeholders. */
+const tagged = (placeholders: string): string =>
+  `e.id in (select l.calendar_event_id from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id where t.ancestor_id = ${placeholders})`;
+
+/** The condition and parameters a filter compiles to. */
+async function compile(
+  filter: EventFilterGroup | null,
+): Promise<{ parameters: unknown[]; sql: null | string }> {
+  const parameters: unknown[] = [];
+  const sql = service.compile(filter, await INDEX, parameters);
+
+  return { parameters, sql };
+}
+
+/** A filter of one rule group. */
+function filterOf(
+  rules: EventFilterRule[],
+  combinator: "and" | "or" = "and",
+  groups: EventFilterGroup[] = [],
+): EventFilterGroup {
+  return { combinator, groups, rules };
+}
+
+/** One rule, not negated. */
+function ruleOf(
+  path: string,
+  operator: string,
+  ruleValues: string[],
+  negated = false,
+): EventFilterRule {
+  return { negated, operator, path: path.split("."), values: ruleValues };
+}
+
+describe(EventFilterSqlService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(EventFilterSqlService, {
+      providers: [
+        EventFilterNumbersService,
+        EventFilterTimeKeysService,
+        EventFilterValuesService,
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(EventFilterSqlService);
+  });
+
+  it("compiles none for no filter or no finished rule", async () => {
+    expect.hasAssertions();
+
+    await expect(compile(null)).resolves.toStrictEqual({
+      parameters: [],
+      sql: null,
+    });
+    await expect(
+      compile(filterOf([ruleOf("date", "between", ["soon"])])),
+    ).resolves.toStrictEqual({ parameters: [], sql: null });
+  });
+
+  it("joins event tags to tag trees for a tag rule", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      compile(filterOf([ruleOf("", "has_any_of", ["series", "nobody"])])),
+    ).resolves.toStrictEqual({
+      parameters: [ROOT],
+      sql: `(${tagged("$1::uuid")} or false)`,
+    });
+  });
+
+  it("joins nested groups under their combinators, negating as asked", async () => {
+    expect.hasAssertions();
+
+    const { parameters, sql } = await compile(
+      filterOf([ruleOf("", "has_all_of", ["series"], true)], "or", [
+        filterOf([ruleOf("date", "between", ["2026-01-01", "2026-12-31"])]),
+      ]),
+    );
+
+    expect(sql).toBe(
+      `(not (${tagged("$1::uuid")}) or (e.end_local_day >= $2::date and e.start_local_day <= $3::date))`,
+    );
+    expect(parameters).toStrictEqual([ROOT, "2026-01-01", "2026-12-31"]);
+  });
+
+  it("compiles a number rule on a tag field to the tags that meet it", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      compile(filterOf([ruleOf("tag:series", "gt", ["6"])])),
+    ).resolves.toStrictEqual({
+      parameters: [HARMONIC_12],
+      sql: tagged("$1::uuid"),
+    });
+    await expect(
+      compile(filterOf([ruleOf("tag:series", "lt", ["1"])])),
+    ).resolves.toStrictEqual({ parameters: [], sql: "false" });
+  });
+
+  it("compiles time keys against their event edge", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      compile(
+        filterOf([
+          ruleOf("", "has_all_of", ["during_month_2026_03", "end_hour_05"]),
+        ]),
+      ),
+    ).resolves.toStrictEqual({
+      parameters: ["2026-03-01", "2026-03-31", 5],
+      sql: '((e.end_local_day >= $1::date and e.start_local_day <= $2::date) and extract(hour from timezone(e.timezone, e."end")) = $3::integer)',
+    });
+  });
+
+  it("compiles text, hour and duration rules", async () => {
+    expect.hasAssertions();
+
+    const { parameters, sql } = await compile(
+      filterOf([
+        ruleOf("text", "contains", ["Mars"]),
+        ruleOf("hour", "between", ["1", "3"]),
+        ruleOf("duration-minutes", "not_between", ["1", "2"]),
+      ]),
+    );
+
+    expect(sql).toBe(
+      '((strpos(lower(e.name), $1::text) > 0 or strpos(lower(e.note), $1::text) > 0) and (e.start_local_hour between $2::integer and $3::integer) and not (floor(extract(epoch from (e."end" - e."start")) / 60) between $4::double precision and $5::double precision))',
+    );
+    expect(parameters).toStrictEqual(["mars", 1, 3, 1, 2]);
+  });
+
+  it("drops every unfinished rule, whatever its kind", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      compile(
+        filterOf(
+          [
+            ruleOf("duration", "is_any_of", ["eons"]),
+            ruleOf("duration", "between", ["hours"]),
+            ruleOf("hour", "between", ["1"]),
+            ruleOf("hour", "gt", ["soon"]),
+            ruleOf("tag:series", "gt", ["soon"]),
+            ruleOf("text", "contains", [" "]),
+            ruleOf("weekday", "is_any_of", ["9"]),
+            ruleOf("weekday", "between", ["1"]),
+            ruleOf("date", "contains", ["2026-01-01", "2026-12-31"]),
+            ruleOf("month", "is_any_of", ["soon"]),
+            ruleOf("nothing", "is_any_of", ["series"]),
+          ],
+          "and",
+          [filterOf([])],
+        ),
+      ),
+    ).resolves.toStrictEqual({ parameters: [], sql: null });
+  });
+
+  it("keeps every event for a bare period, and buckets a duration key", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      compile(filterOf([ruleOf("", "has_any_of", ["year", "duration_hours"])])),
+    ).resolves.toStrictEqual({
+      parameters: [60, 1439],
+      sql: '(true or floor(extract(epoch from (e."end" - e."start")) / 60) between $1::double precision and $2::double precision)',
+    });
+  });
+});

@@ -85,6 +85,15 @@ export interface InsertedEvent {
 /** One event of the fixture, as the entities take it. */
 type SeedEvent = Required<InsertedEvent>;
 
+/** Copies the transactional rows into the analytical tables. */
+export async function ingestAnalyticalData(
+  database: DatabaseTestingModule,
+): Promise<void> {
+  await database.dataSource.query(
+    `call caelundas_analytical.ingest_analytical_data('caelundas', array['calendar_events', 'calendar_event_tags', 'tags', 'tag_edges', 'tag_trees'])`,
+  );
+}
+
 /**
  * Inserts an event with its tag links through the repositories. Call
  * {@link refreshTagViews} after the last one.

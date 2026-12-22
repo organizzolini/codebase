@@ -1,0 +1,192 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { queryAnalytical } from "@codebase/persistence";
+
+import {
+  DATABASE_TIMEOUT_MILLISECONDS,
+  ingestAnalyticalData,
+  insertCalendarEvent,
+  seedEvents,
+  seedFilterTags,
+  startEventsApplication,
+} from "../../../../../testing/events-application";
+import { EventsService } from "../../../events/events.service";
+import { TagsService } from "../../../tags/tags.service";
+import { FilteringService } from "../../filtering.service";
+
+import { EventFilterSqlService } from "./event-filter-sql.service";
+
+import type { EventsApplication } from "../../../../../testing/events-application";
+import type { TagIndex } from "../../../tags/tags.types";
+import type { FilterOperator } from "../filterable/event-filter-rule.entities";
+import type { EventFilterGroupInput } from "../filterable/filterable.types";
+
+/** A group of rules as a query sends it. */
+function group(
+  rules: NonNullable<EventFilterGroupInput["rules"]>,
+  combinator: "and" | "or" = "and",
+  groups: EventFilterGroupInput[] = [],
+): EventFilterGroupInput {
+  return { combinator, groups, rules };
+}
+
+/** One rule as a query sends it. */
+function rule(
+  path: string,
+  filterOperator: string,
+  values: string[],
+  negated = false,
+): NonNullable<EventFilterGroupInput["rules"]>[number] {
+  return {
+    filterOperator: filterOperator as FilterOperator,
+    negated,
+    path: path.split("."),
+    values,
+  };
+}
+
+describe(EventFilterSqlService, { timeout: 60_000 }, () => {
+  let application: EventsApplication;
+  let index: TagIndex;
+  let keys: Record<"aries" | "harmonic" | "planet" | "sign", string>;
+
+  beforeAll(async () => {
+    application = await startEventsApplication();
+    const { database } = application;
+    await seedEvents(database);
+    const tags = await seedFilterTags(database);
+    await insertCalendarEvent(database, {
+      end: "2026-04-14T10:00:00.000Z",
+      name: "Long Watch",
+      start: "2026-03-28T20:00:00.000Z",
+      tags: [tags.aries],
+    });
+    await ingestAnalyticalData(database);
+    index = await database.module.get(TagsService, { strict: false }).index();
+    const keyOf = (id: string): string => index.keyById.get(id) ?? "";
+    keys = {
+      aries: keyOf(tags.aries.id),
+      harmonic: keyOf(tags.harmonic.id),
+      planet: keyOf(tags.planet.id),
+      sign: keyOf(tags.sign.id),
+    };
+  }, DATABASE_TIMEOUT_MILLISECONDS);
+
+  afterAll(async () => {
+    await application.stop();
+  }, DATABASE_TIMEOUT_MILLISECONDS);
+
+  /** The event names the SQL and the in-memory filter each keep. */
+  async function both(
+    input: EventFilterGroupInput,
+  ): Promise<{ memory: string[]; sql: string[] }> {
+    const { dataSource, module } = application.database;
+    const filtering = module.get(FilteringService, { strict: false });
+    const { filter } = filtering.read(input, index);
+    const events = await module
+      .get(EventsService, { strict: false })
+      .findEvents({}, filter, { index });
+    const parameters: unknown[] = [];
+    const condition = module
+      .get(EventFilterSqlService, { strict: false })
+      .compile(filter, index, parameters);
+    const rows = await queryAnalytical<{ name: string }>(
+      dataSource,
+      `select e.name from calendar_events e where ${condition ?? "true"}`,
+      parameters,
+    );
+
+    return {
+      memory: events.map(({ name }) => name).toSorted(),
+      sql: rows.map(({ name }) => name).toSorted(),
+    };
+  }
+
+  it("keeps the events a tag filter keeps", async () => {
+    expect.hasAssertions();
+
+    const found = await both(group([rule("", "has_any_of", [keys.aries])]));
+
+    expect(found.sql).toStrictEqual([
+      "Equinox Watch",
+      "Long Watch",
+      "Sun Enters Aries",
+    ]);
+    expect(found.sql).toStrictEqual(found.memory);
+  });
+
+  it("keeps the events a time window keeps", async () => {
+    expect.hasAssertions();
+
+    const found = await both(
+      group([rule("date", "between", ["2026-03-10", "2026-03-20"])]),
+    );
+
+    expect(found.sql).toStrictEqual([
+      "Equinox Watch",
+      "Moon Conjunct Mars",
+      "Sun Enters Aries",
+    ]);
+    expect(found.sql).toStrictEqual(found.memory);
+  });
+
+  it("keeps the events a nested group keeps", async () => {
+    expect.hasAssertions();
+
+    const found = await both(
+      group([rule("date", "between", ["2026-03-01", "2026-03-31"])], "and", [
+        group([rule("", "has_all_of", [keys.sign, keys.planet])], "or", [
+          group([rule("", "is_none_of", [keys.sign])]),
+        ]),
+      ]),
+    );
+
+    expect(found.sql.length).toBeGreaterThan(0);
+    expect(found.sql).toStrictEqual(found.memory);
+  });
+
+  it("matches the in-memory filter for every kind of rule", async () => {
+    expect.hasAssertions();
+
+    const rules: [string, string, string[]][] = [
+      ["", "has_all_of", [keys.sign, keys.aries]],
+      ["", "is_none_of", [keys.planet]],
+      ["", "is_any_of", ["nobody"]],
+      ["", "has_any_of", ["month_2026_03", "during_week_2026_04_05"]],
+      ["", "has_all_of", ["end_month_2026_04"]],
+      ["", "has_any_of", ["year_2026", "day_2026_03_20"]],
+      ["", "has_any_of", ["end_hour_05", "hour_16"]],
+      ["", "has_any_of", ["weekday_5", "end_weekday_2"]],
+      ["", "has_any_of", ["duration_instant", "duration_weeks"]],
+      ["duration", "is_any_of", ["hours"]],
+      ["duration", "is_none_of", ["hours", "days"]],
+      ["weekday", "is_any_of", ["4", "5"]],
+      ["hour", "between", ["4", "16"]],
+      ["hour", "gt", ["5"]],
+      ["hour", "neq", ["5"]],
+      ["duration-minutes", "gte", ["90"]],
+      ["duration-minutes", "not_between", ["1", "200"]],
+      ["date", "not_between", ["2026-03-10", "2026-03-20"]],
+      ["text", "contains", ["MARS"]],
+      ["text", "not_contains", ["watch"]],
+      ["end_weekday", "is_none_of", ["weekday_2"]],
+      [`tag:${keys.harmonic}`, "eq", ["6"]],
+      [`tag:${keys.harmonic}`, "neq", ["6"]],
+      [`tag:${keys.harmonic}`, "between", ["2", "6"]],
+      [`tag:${keys.harmonic}`, "is_any_of", [keys.harmonic]],
+    ];
+
+    for (const [path, operator, values] of rules) {
+      for (const negated of [false, true]) {
+        const found = await both(
+          group([rule(path, operator, values, negated)]),
+        );
+
+        expect(
+          found.sql,
+          `${path} ${operator} ${values.join(",")}`,
+        ).toStrictEqual(found.memory);
+      }
+    }
+  });
+});

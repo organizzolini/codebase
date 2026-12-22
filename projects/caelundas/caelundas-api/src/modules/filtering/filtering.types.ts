@@ -30,6 +30,8 @@ export type EventPredicate = (event: EventRecord) => boolean;
 /** A number comparison; neq and not-between are negated, flipping it. */
 export interface NumberCondition {
   negated: boolean;
+  /** The one number compared with, or the range's two ends. */
+  operands: readonly [number, number] | readonly [number];
   test: (value: number) => boolean;
 }
 

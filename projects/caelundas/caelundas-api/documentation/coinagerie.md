@@ -59,6 +59,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hexagram**:
 - **hipparco**:
 - **horizon**: The line where the sky meets the ground; also the `astronomy-engine` function a unit test checks positions with.
+- **ingest**:
 - **instant**: An event whose start and end are equal, lasting zero minutes.
 - **j2000**: The standard astronomical epoch of 1 January 2000, whose Julian day the sidereal-time calculation counts from.
 - **jd**:
@@ -112,6 +113,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **saturn**:
 - **scorpius**: A constellation used as a fixture in the skyfield input tests.
 - **season**:
+- **shallower**:
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
 - **sky**: The night sky the API renders as an SVG of stars, constellation figures, and the ecliptic.
 - **skyfield**: The real stars drawn as an animated SVG backdrop, served by the skyfield query.
@@ -143,6 +145,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **vesta**:
 - **visible**: The period of days a calendar view shows, as opposed to the wider period read around it.
 - **weekday**: The day of the week an event starts on, numbered from Sunday as 0, a field to filter and group by.
+- **window**:
 - **wing**:
 - **yod**:
 - **zodiac**: The twelve constellations the ecliptic crosses, the default set of figures the night sky draws.
