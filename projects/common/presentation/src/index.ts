@@ -2,16 +2,21 @@
 export * from "./components/querying/query-bar/query-bar";
 export { DEFAULT_PAGE_SIZE } from "./components/querying/query-bar/query-bar.constants";
 export type {
+  QueryBarIcons,
   QueryCatalog,
   QueryCatalogOption,
   QueryFilterNode,
+  QueryFilterRule,
   QueryInputShape,
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";
 export {
   nameOf,
+  setSlice,
   toQueryInput,
 } from "./components/querying/query-bar/query-bar.utilities";
+export * from "./components/querying/query-pager/query-pager";
+export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.constants";
 // ReUI Components
 export {
   Badge as PillBadge,

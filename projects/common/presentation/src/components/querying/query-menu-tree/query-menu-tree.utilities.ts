@@ -7,8 +7,11 @@ import type {
 
 // 🌎 Public Functions
 
-/** The options at or beneath a node; a branch, loaded or not, is never one. */
-export function listLeaves(node: QueryMenuNode): QueryMenuNode[] {
+/** The options at or beneath a node, and checkable branches when asked. */
+export function listLeaves(
+  node: QueryMenuNode,
+  branches = false,
+): QueryMenuNode[] {
   const leaves: QueryMenuNode[] = [];
   const pending = [node];
 
@@ -16,6 +19,10 @@ export function listLeaves(node: QueryMenuNode): QueryMenuNode[] {
     if (next.children === undefined && next.lazy !== true) {
       leaves.push(next);
     } else {
+      if (branches && next.checkable === true) {
+        leaves.push(next);
+      }
+
       const children = next.children ?? [];
 
       for (let index = children.length - 1; index >= 0; index -= 1) {
@@ -52,7 +59,7 @@ export function listRows(
         }),
       );
     } else {
-      for (const node of listLeaves(item)) {
+      for (const node of listLeaves(item, true)) {
         if (`${node.label} ${node.note ?? ""}`.toLowerCase().includes(query)) {
           rows.push({
             depth: 0,
@@ -102,6 +109,10 @@ export function readKey(
 
   if (target !== undefined) {
     return { kind: "move", value: target };
+  }
+
+  if (key === " " && row.isBranch && row.node.checkable === true) {
+    return { kind: "check" };
   }
 
   return isPress(key, row) ? { kind: "press" } : undefined;

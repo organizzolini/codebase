@@ -30,4 +30,21 @@ describe(NumberSequence, () => {
 
     expect(screen.getByText("quasi-cycle")).toBeDefined();
   });
+
+  it("boxes each stored term, leaving one with no page plain", () => {
+    render(
+      <NumberSequence
+        sequence={{
+          ending: "beyond-range",
+          kind: "aliquot",
+          terms: [6, 20000],
+        }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    expect(
+      screen.getAllByTestId("number-link").map((box) => box.textContent),
+    ).toStrictEqual(["6"]);
+  });
 });

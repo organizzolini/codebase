@@ -54,6 +54,7 @@ The `QueryInput` shape every query API takes: `filtering` (a tree of `and`, `or`
 `query-inputs.constants.ts`: a filter tree nests 8 levels and holds 64 nodes, grouping
 and sorting hold 8 levels, a selection holds 64 fields and 64 tags, a level query asks
 for at most 8 `metrics`, a `path` holds 8 slugs, and a page holds at most 100 rows.
+`grouping.filters` names up to 64 filters, each of one of its levels, to keep as headings.
 
 ## Start
 

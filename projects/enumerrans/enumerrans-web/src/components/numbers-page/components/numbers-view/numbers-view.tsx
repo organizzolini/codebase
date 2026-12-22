@@ -1,17 +1,9 @@
-import { useEffect } from "react";
+import { LevelFooter } from "../level-footer/level-footer";
 
-import { Spinner } from "@codebase/presentation";
+import { NumbersEntries } from "./components/numbers-entries/numbers-entries";
+import { useNumbers } from "./hooks/use-numbers/use-numbers";
 
-import { NumbersDocument } from "../../../../graphql/generated/operations";
-import { useApiRead } from "../../hooks/use-api-read/use-api-read";
-import { useLevelPage } from "../../hooks/use-level-page/use-level-page";
-import { toApiQuery } from "../../numbers-page.utilities";
-import { LevelPageStrip } from "../level-page-strip/level-page-strip";
-import { QueryFailure } from "../query-failure/query-failure";
-
-import { NumbersList } from "./components/numbers-list/numbers-list";
-import { NumbersTable } from "./components/numbers-table/numbers-table";
-
+import type { NavigationOptions } from "../../numbers-page.types";
 import type { QueryCatalog, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -23,46 +15,85 @@ import type { ReactNode } from "react";
 export interface NumbersViewProperties {
   catalog: QueryCatalog;
   className?: string;
+  /** True while a level above awaits its page. */
+  isBusy?: boolean;
+  /** Whether numbers are table rows or cards. */
+  layout: "list" | "table";
+  onChange: (next: QueryState, options?: NavigationOptions) => void;
   /** Told the total once read, for the query bar's page strip. */
   onTotal?: (total: number) => void;
   /** The slugs of the headings opened to reach these numbers. */
   path: readonly string[];
+  /** The name of the heading opened to reach these numbers. */
+  title?: string;
   value: QueryState;
 }
 
 // 🧩 Component
 
 /**
- * Reads the numbers at a path, and draws them in the layout the query names.
+ * Reads the numbers at a path, and draws them as table rows or cards.
  */
 export function NumbersView(
   properties: Readonly<NumbersViewProperties>,
 ): ReactNode {
-  const { catalog, className, onTotal, path, value } = properties;
+  const {
+    catalog,
+    className = "flex flex-col gap-2",
+    isBusy = false,
+    layout,
+    onChange,
+    onTotal,
+    path,
+    title = "",
+    value,
+  } = properties;
 
   // 🪝 Hooks
-  const { page, query, setPage, size } = useLevelPage(value, path);
-  const { data, error } = useApiRead(NumbersDocument, {
-    query: toApiQuery(query, path),
+  const { error, isLoading, retry, rows, total } = useNumbers({
+    onTotal,
+    path,
+    value,
   });
-  const total = data?.numbers.pageInfo.total;
 
   // 🏗 Setup
+  const numbers =
+    rows === undefined ? null : (
+      <NumbersEntries
+        fields={catalog.fields}
+        isBusy={isBusy || isLoading}
+        layout={layout}
+        path={path}
+        rows={rows}
+        selecting={value.selecting}
+        tags={catalog.tags}
+      />
+    );
+  const footer = (
+    <LevelFooter
+      error={error}
+      isGrouped={path.length > 0}
+      layout={layout}
+      onChange={onChange}
+      onRetry={retry}
+      path={path}
+      title={title}
+      total={total}
+      value={value}
+    />
+  );
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  useEffect(() => {
-    if (total !== undefined) onTotal?.(total);
-  }, [onTotal, total]);
-
   // 🏁 Early Returns
-  if (error !== undefined) {
-    return <QueryFailure error={error} />;
-  }
-
-  if (data === undefined) {
-    return <Spinner aria-label="Loading" />;
+  if (layout === "table") {
+    return (
+      <>
+        {numbers}
+        {footer}
+      </>
+    );
   }
 
   // 🎨 Markup
@@ -71,29 +102,8 @@ export function NumbersView(
       className={className}
       data-testid="numbers-view"
     >
-      {path.length > 0 ? (
-        <LevelPageStrip
-          className="mb-2 flex items-center gap-2 text-sm"
-          onPageChange={setPage}
-          page={page}
-          size={size}
-          total={total}
-        />
-      ) : null}
-      {value.layout === "table" ? (
-        <NumbersTable
-          fields={catalog.fields}
-          rows={data.numbers.numbers}
-          selected={value.selecting?.fields ?? []}
-          tags={catalog.tags}
-        />
-      ) : (
-        <NumbersList
-          fields={catalog.fields}
-          rows={data.numbers.numbers}
-          tags={catalog.tags}
-        />
-      )}
+      {numbers}
+      {footer}
     </div>
   );
 }

@@ -27,7 +27,15 @@ query Catalog {
       grouping
       name
       note
+      selecting {
+        fields
+        tags
+      }
       slug
+      sorting {
+        direction
+        slug
+      }
     }
   }
 }

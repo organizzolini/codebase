@@ -2,86 +2,108 @@ import { ListChecks } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
-  nameOf,
-  setSlice,
-  toNodes,
-  toPickFacets,
+  toFold,
+  toListOptions,
+  toReplaceMenu,
 } from "../../query-bar.utilities";
 
+import { toSelectMenu } from "./select-strip.utilities";
+
+import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../query-bar.types";
+import type { SelectKind } from "./select-strip.types";
 import type { ReactNode } from "react";
-
-// 🔐 Private Constants
-
-const FIELD = "field:";
-const TAG = "tag:";
 
 // 🧩 Component
 
 /**
- * Renders the select strip: the fields and tags each item returns.
+ * Renders the select strip: the fields and tags each item returns, and the metrics each group does.
  */
 export function SelectStrip(
   properties: Readonly<QueryBarStripProperties>,
 ): ReactNode {
-  const { catalog, onChange, value } = properties;
+  const { catalog, className, icon = ListChecks, onChange, value } = properties;
+
+  // 🪝 Hooks
 
   // 🏗 Setup
-  const picked = [
-    ...(value.selecting?.fields ?? []).map((slug) => ({
-      name: nameOf(catalog.fields, slug),
-      value: `${FIELD}${slug}`,
-    })),
-    ...(value.selecting?.tags ?? []).map((slug) => ({
-      name: nameOf(catalog.tags, slug),
-      value: `${TAG}${slug}`,
-    })),
-  ];
+  const { items, kinds, values } = toSelectMenu(catalog, value.selecting);
 
   // 💪 Handlers
+  // Empty lists select nothing, where no selection selects everything.
+  // Selecting keeps the page, so this needs no `setSlice`.
   const handleChange = (next: readonly string[]): void => {
-    const fields: string[] = [];
-    const tags: string[] = [];
+    const picked: Record<SelectKind["key"], string[]> = {
+      fields: [],
+      metrics: [],
+      tags: [],
+    };
 
     for (const entry of next) {
-      if (entry.startsWith(FIELD)) {
-        fields.push(entry.slice(FIELD.length));
-      } else if (entry.startsWith(TAG)) {
-        tags.push(entry.slice(TAG.length));
+      for (const { key, prefix } of kinds) {
+        if (entry.startsWith(prefix)) {
+          picked[key].push(entry.slice(prefix.length));
+        }
       }
     }
 
-    onChange(
-      setSlice(
-        value,
-        "selecting",
-        fields.length + tags.length === 0 ? undefined : { fields, tags },
-      ),
-    );
+    const { metrics, ...selecting } = picked;
+
+    onChange({
+      ...value,
+      selecting: {
+        ...selecting,
+        ...(metrics.length === 0 ? {} : { metrics }),
+      },
+    });
   };
+  const facets: QueryFacetModel[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const { chosen } of kinds) {
+    const own = [...chosen.keys()];
+    const others = values.filter((entry) => !chosen.has(entry));
+
+    for (const [current, label] of chosen) {
+      // A pick moves among its own kind, since the kinds are listed in turn.
+      const moves = toListOptions(own, own.indexOf(current), (next) => {
+        handleChange([...others, ...next]);
+      });
+
+      facets.push({
+        key: current,
+        label,
+        menu: toReplaceMenu(items, { current, picked: values }, (next) => {
+          handleChange(
+            values.map((entry) => (entry === current ? next : entry)),
+          );
+        }),
+        options: {
+          ...toListOptions(values, values.indexOf(current), handleChange),
+          onMoveLeft: moves.onMoveLeft,
+          onMoveRight: moves.onMoveRight,
+        },
+      });
+    }
+  }
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
 
   // 🎨 Markup
   return (
     <QueryStrip
+      className={className}
+      fold={toFold(properties, "select")}
       model={{
-        facets: toPickFacets(picked, handleChange),
-        icon: ListChecks,
+        facets,
+        icon,
         menu: {
-          items: [
-            {
-              children: toNodes(catalog.fields, FIELD),
-              label: "Fields",
-              value: "fields",
-            },
-            {
-              children: toNodes(catalog.tags, TAG),
-              label: "Tags",
-              value: "tags",
-            },
-          ],
+          items,
           multiple: true,
           onValueChange: handleChange,
-          value: picked.map((pick) => pick.value),
+          value: values,
         },
         title: "Select",
       }}

@@ -48,7 +48,7 @@ overrides:
   cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   # shortcut: cheerio 1.2 needs exports domutils 4 dropped, so patches/ restores
-  # them. Remove both once cheerio releases on domutils 4.
+  # them. Remove both once cheerio and cheerio-select release on domutils 4.
   domutils@>=1.0.0 <=4.0.2: ^4.1.0
   fast-uri@>=3.0.0 <3.1.9: ^3.1.9
   fast-uri@>=4.0.0 <4.2.3: ^4.2.3
