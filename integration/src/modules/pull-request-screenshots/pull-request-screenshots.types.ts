@@ -30,14 +30,14 @@ export interface ScreenshotsState {
   readonly rewritten: string;
   readonly screenshots: readonly ChangedFile[];
   readonly shown: readonly ScreenshotView[];
-  readonly views: readonly ScreenshotView[];
+  /** Every file under a screenshots folder once the pull request merges. */
+  readonly tree: readonly string[];
 }
 
 /** One screen, and the addresses of its images. */
 export interface ScreenshotView {
   after?: string;
   before?: string;
-  isAmbiguous: boolean;
   readonly name: string;
   readonly path: string;
   previous?: string;

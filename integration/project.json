@@ -218,7 +218,7 @@
         }
       },
       "defaultConfiguration": "check",
-      "description": "Keeps a pull request's screenshots at the top of its Testing section. `write` posts every screenshot the pull request adds or changes, before and after side by side; `check` fails when they are not posted, when a `*-web` project changed without one, or when a file is misnamed. Reads PULL_REQUEST. Uncached because it reads GitHub.",
+      "description": "Keeps a pull request's screenshots at the top of its Testing section. `write` posts every screenshot the pull request adds or changes, before and after side by side; `check` fails when they are not posted, when a `*-web` project changed without one, or when any `documentation/screenshots/` folder holds a file out of place. Reads PULL_REQUEST. Uncached because it reads GitHub.",
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{workspaceRoot}"

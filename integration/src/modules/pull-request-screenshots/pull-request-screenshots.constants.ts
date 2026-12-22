@@ -21,11 +21,15 @@ export const pullRequestSchema = z.object({
   }),
   body: z.string().nullable(),
   head: z.object({ sha: z.string() }),
+  merge_commit_sha: z.string().nullable(),
 });
 
 export const comparisonSchema = z.object({
   merge_base_commit: z.object({ sha: z.string() }),
 });
+
+/** Every file path at one commit. */
+export const treeSchema = z.array(z.string());
 
 /** The section the screenshots open, as the template spells it. */
 export const TESTING_HEADING_PATTERN = /^## 🧪 Testing[ \t]*$/mu;
@@ -41,9 +45,19 @@ export const BLOCK_PATTERN =
 /** A file in a project's screenshots folder. */
 export const SCREENSHOT_PATTERN = /\/documentation\/screenshots\//u;
 
-/** A kebab-case slug, whether it shows before or after, and its format. */
+/** A view's slug, its side of a pair, and its format. */
 export const SCREENSHOT_NAME_PATTERN =
-  /^(?<slug>[a-z0-9]+(?:-[a-z0-9]+)*?)(?:-(?<stage>after|before))?\.(?:gif|jpg)$/u;
+  /^(?<slug>[a-z0-9]+(?:-[a-z0-9]+)*)(?:_(?<stage>after|before))?\.(?:gif|jpg)$/u;
+
+/** Where a screenshot may sit: in the folder, or one folder deeper. */
+export const SCREENSHOT_LAYOUT_PATTERN =
+  /\/documentation\/screenshots\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?[a-z0-9]+(?:-[a-z0-9]+)*(?<!-(?:after|before))(?:_(?:after|before))?\.(?:gif|jpg)$/u;
+
+/** A screenshot's format, at the end of its path. */
+export const FORMAT_PATTERN = /\.(?:gif|jpg)$/u;
+
+/** The side of a pair a path without its format names. */
+export const SIDE_PATTERN = /_(?:after|before)$/u;
 
 /** A file a web application serves or builds from, and its project. */
 export const WEB_FILE_PATTERN =
@@ -66,14 +80,14 @@ export const NOT_POSTED_MESSAGE =
 export const missingScreenshotMessage = (project: string): string =>
   `${project} changed with no screenshot: add one to ${project}/documentation/screenshots/`;
 
-/** Reports a screenshot whose file name cannot be posted. */
-export const badNameMessage = (path: string): string =>
-  `${path} must be a kebab-case name ending in .jpg, or .gif for motion`;
+/** Reports a file that breaks the screenshots folder's layout. */
+export const layoutMessage = (path: string): string =>
+  `${path} does not fit documentation/screenshots/: name it <view>, <view>_before or <view>_after in kebab-case, as .jpg or .gif, at most one folder deep`;
 
 /** Reports a view whose image two files claim. */
-export const ambiguousViewMessage = (path: string): string =>
+export const duplicateMessage = (path: string): string =>
   `${path} has more than one file for the same image: name each view apart`;
 
-/** Reports a before that has nothing to be compared with. */
+/** Reports a before with nothing to be compared with. */
 export const missingAfterMessage = (path: string): string =>
-  `${path}-before has no after: add ${path}-after or ${path}`;
+  `${path}_before has no ${path}_after beside it`;

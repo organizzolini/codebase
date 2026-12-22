@@ -6,22 +6,26 @@ import { ConfigService } from "@nestjs/config";
 import { ExecutionService } from "@codebase/processes";
 
 import {
-  ambiguousViewMessage,
-  badNameMessage,
   BLOCK_END,
   BLOCK_PATTERN,
   BLOCK_START,
   changedFilePagesSchema,
   comparisonSchema,
+  duplicateMessage,
+  FORMAT_PATTERN,
+  layoutMessage,
   missingAfterMessage,
   missingScreenshotMessage,
   NOT_POSTED_MESSAGE,
   PULL_REQUEST_UNSET_MESSAGE,
   pullRequestSchema,
   requestFailedMessage,
+  SCREENSHOT_LAYOUT_PATTERN,
   SCREENSHOT_NAME_PATTERN,
   SCREENSHOT_PATTERN,
+  SIDE_PATTERN,
   TESTING_HEADING_PATTERN,
+  treeSchema,
   UNSEEN_FILE_PATTERN,
   WEB_FILE_PATTERN,
 } from "./pull-request-screenshots.constants";
@@ -39,11 +43,10 @@ import type { z } from "zod";
 
 /**
  * Posts a pull request's screenshots at the top of its Testing section, and
- * checks that every web change has one.
+ * checks that every web change has one and each screenshots folder is tidy.
  *
- * The changed files decide which views show, and each one's name and before.
- * An overwritten screenshot's before is the same file where the branch left
- * `main`.
+ * The changed files decide which views show. An overwritten one's before is
+ * the same file where the branch left `main`.
  */
 @Injectable()
 export class PullRequestScreenshotsService {
@@ -107,20 +110,19 @@ export class PullRequestScreenshotsService {
 
       const viewPath = path.posix.join(path.posix.dirname(filename), slug);
       const view = views.get(viewPath) ?? {
-        isAmbiguous: false,
         name: this.nameOf(slug),
         path: viewPath,
       };
 
       views.set(viewPath, view);
 
-      this.placeImage(
-        view,
-        stage,
-        this.addressOf(pull, pull.head.sha, filename),
+      view[stage === "before" ? "before" : "after"] = this.addressOf(
+        pull,
+        pull.head.sha,
+        filename,
       );
 
-      if (status === "modified" && stage === undefined) {
+      if (status === "modified" && stage !== "before") {
         view.previous = this.addressOf(pull, mergeBase, filename);
       }
     }
@@ -135,25 +137,48 @@ export class PullRequestScreenshotsService {
 
   /** Everything about the files themselves that no edit to the body can fix. */
   private findFileProblems(state: ScreenshotsState): string[] {
-    const { screenshots, views } = state;
-
     return [
       ...this.findUnseenProjects(state).map((project) =>
         missingScreenshotMessage(project),
       ),
-      ...screenshots
-        .filter(
-          (file) =>
-            !SCREENSHOT_NAME_PATTERN.test(path.posix.basename(file.filename)),
-        )
-        .map((file) => badNameMessage(file.filename)),
-      ...views
-        .filter((view) => view.after === undefined)
-        .map((view) => missingAfterMessage(view.path)),
-      ...views
-        .filter((view) => view.isAmbiguous)
-        .map((view) => ambiguousViewMessage(view.path)),
+      ...this.findLayoutProblems(state.tree),
     ];
+  }
+
+  /** Files out of place, sharing an image, or a before with no after. */
+  private findLayoutProblems(tree: readonly string[]): string[] {
+    const problems = tree
+      .filter((file) => !SCREENSHOT_LAYOUT_PATTERN.test(file))
+      .map((file) => layoutMessage(file));
+    // An after's own name and its view's name stand for the same image.
+    const images = tree.map((file) =>
+      file.replace(FORMAT_PATTERN, "").replace(/_after$/u, ""),
+    );
+
+    for (const [index, image] of images.entries()) {
+      const view = image.replace(SIDE_PATTERN, "");
+
+      if (images.indexOf(image) !== index) {
+        problems.push(duplicateMessage(image));
+      }
+
+      if (!images.includes(view)) problems.push(missingAfterMessage(view));
+    }
+
+    return problems;
+  }
+
+  /** The unchanged halves of the pairs a pull request changes. */
+  private findOtherHalves(
+    screenshots: readonly ChangedFile[],
+    tree: readonly string[],
+  ): ChangedFile[] {
+    const changed = new Set(screenshots.map((file) => file.filename));
+    const pairs = new Set([...changed].map((file) => this.pairOf(file)));
+
+    return tree
+      .filter((file) => !changed.has(file) && pairs.has(this.pairOf(file)))
+      .map((filename) => ({ filename, status: "unchanged" }));
   }
 
   /** Web applications the pull request changes without showing the result. */
@@ -190,16 +215,9 @@ export class PullRequestScreenshotsService {
     return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
   }
 
-  /** Puts one image on its side of a view, noting a side already taken. */
-  private placeImage(
-    view: ScreenshotView,
-    stage: string | undefined,
-    address: string,
-  ): void {
-    const side = stage === "before" ? "before" : "after";
-
-    view.isAmbiguous ||= view[side] !== undefined;
-    view[side] = address;
+  /** The path both halves of a pair share. */
+  private pairOf(file: string): string {
+    return file.replace(FORMAT_PATTERN, "").replace(SIDE_PATTERN, "");
   }
 
   /** Posts the block when the description lacks it or holds an old one. */
@@ -235,13 +253,27 @@ export class PullRequestScreenshotsService {
       (file) =>
         file.status !== "removed" && SCREENSHOT_PATTERN.test(file.filename),
     );
-    const views = this.collectViews(screenshots, pull);
-    const shown = views.filter((view) => view.after !== undefined);
+    const tree = this.readTree(pull);
+    const shown = this.collectViews(
+      [...screenshots, ...this.findOtherHalves(screenshots, tree)],
+      pull,
+    ).filter((view) => view.after !== undefined);
     // GitHub's editor saves Windows line endings.
     const body = (pull.body ?? "").replaceAll("\r\n", "\n");
     const rewritten = this.rewriteBody(body, shown);
 
-    return { body, endpoint, files, rewritten, screenshots, shown, views };
+    return { body, endpoint, files, rewritten, screenshots, shown, tree };
+  }
+
+  /**
+   * Lists every screenshots folder's files as they will be on `main`, so a
+   * branch behind it is not blamed for what `main` already fixed.
+   */
+  private readTree(pull: PullRequest): string[] {
+    return this.request(treeSchema, [
+      `repos/{owner}/{repo}/git/trees/${pull.merge_commit_sha ?? pull.head.sha}?recursive=1`,
+      '--jq=[.tree[] | select(.type == "blob").path]',
+    ]).filter((file) => SCREENSHOT_PATTERN.test(file));
   }
 
   /** One view's name, and its image, or its two side by side. */

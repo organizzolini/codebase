@@ -21,6 +21,8 @@ const PULL = "gh api repos/{owner}/{repo}/pulls/7";
 const FILES =
   "gh api --paginate --slurp repos/{owner}/{repo}/pulls/7/files?per_page=100";
 const COMPARE = "gh api repos/{owner}/{repo}/compare/base1...head1";
+const TREE =
+  'gh api repos/{owner}/{repo}/git/trees/merge1?recursive=1 --jq=[.tree[] | select(.type == "blob").path]';
 const PATCH =
   "gh api --method=PATCH repos/{owner}/{repo}/pulls/7 --input=- --silent";
 const FOLDER = "projects/sky/sky-web/documentation/screenshots";
@@ -60,6 +62,7 @@ describe(PullRequestScreenshotsService, () => {
     readonly mode?: ScreenshotsMode;
     readonly pullRequest?: string;
     readonly script?: Record<string, Partial<ExecutionResult>>;
+    readonly tree?: readonly string[];
   }): Promise<{
     commands: readonly string[];
     outcome: ScreenshotsOutcome;
@@ -89,7 +92,17 @@ describe(PullRequestScreenshotsService, () => {
           },
           body: options.body === undefined ? TESTING : options.body,
           head: { sha: "head1" },
+          merge_commit_sha: "merge1",
         }),
+      ),
+      [TREE]: succeeded(
+        JSON.stringify([
+          "README.md",
+          ...(options.tree ??
+            (options.files ?? [])
+              .filter((file) => file.status !== "removed")
+              .map((file) => file.filename)),
+        ]),
       ),
       ...options.script,
     });
@@ -155,8 +168,8 @@ describe(PullRequestScreenshotsService, () => {
 
       const { written } = await synchronize({
         files: [
-          change(`${FOLDER}/focus-menu-after.jpg`),
-          change(`${FOLDER}/focus-menu-before.jpg`),
+          change(`${FOLDER}/focus-menu/focus-menu_after.jpg`),
+          change(`${FOLDER}/focus-menu/focus-menu_before.jpg`),
         ],
       });
 
@@ -166,7 +179,7 @@ describe(PullRequestScreenshotsService, () => {
           "",
           "| Before | After |",
           "| --- | --- |",
-          `| ![Focus menu before](${address("head1", `${FOLDER}/focus-menu-before.jpg`)}) | ![Focus menu after](${address("head1", `${FOLDER}/focus-menu-after.jpg`)}) |`,
+          `| ![Focus menu before](${address("head1", `${FOLDER}/focus-menu/focus-menu_before.jpg`)}) | ![Focus menu after](${address("head1", `${FOLDER}/focus-menu/focus-menu_after.jpg`)}) |`,
         ].join("\n"),
       );
     });
@@ -188,7 +201,7 @@ describe(PullRequestScreenshotsService, () => {
       expect.hasAssertions();
 
       const { written } = await synchronize({
-        files: [change(`${FOLDER}/focus-menu-after.jpg`)],
+        files: [change(`${FOLDER}/focus-menu/focus-menu_after.jpg`)],
       });
 
       expect(written).toContain("![Focus menu](");
@@ -223,16 +236,19 @@ describe(PullRequestScreenshotsService, () => {
       expect(written).toBe(quoted);
     });
 
-    it("prefers a committed before to the merge base's file", async () => {
+    it("completes a pair when only one half changed", async () => {
       expect.hasAssertions();
 
-      const before = `${FOLDER}/focus-menu-before.jpg`;
+      const after = `${FOLDER}/focus-menu/focus-menu_after.jpg`;
+      const before = `${FOLDER}/focus-menu/focus-menu_before.jpg`;
       const { written } = await synchronize({
-        files: [change(`${FOLDER}/focus-menu.jpg`, "modified"), change(before)],
+        files: [change(after, "modified")],
+        tree: [after, before],
       });
 
       expect(written).toContain(address("head1", before));
-      expect(written).not.toContain("/fork1/");
+      expect(written).toContain(address("head1", after));
+      expect(written).toContain("| Before | After |");
     });
 
     it("removes the block once the pull request has no screenshots", async () => {
@@ -352,20 +368,47 @@ describe(PullRequestScreenshotsService, () => {
       });
     });
 
-    it.each(["menu.png", "Focus Menu.jpg", "focus_menu.jpg", "menu.jpeg"])(
-      "fails a screenshot named %s",
-      async (name) => {
-        expect.hasAssertions();
+    it.each([
+      "menu.png",
+      "Focus Menu.jpg",
+      "focus_menu.jpg",
+      "menu.jpeg",
+      "menu-after.jpg",
+      "one/two/menu.jpg",
+      "README.md",
+    ])("fails %s, though the pull request never touched it", async (name) => {
+      expect.hasAssertions();
 
-        const { outcome } = await synchronize({
-          files: [change(`${FOLDER}/${name}`)],
-          mode: "check",
-        });
+      const { outcome } = await synchronize({
+        files: [],
+        mode: "check",
+        tree: [`${FOLDER}/${name}`],
+      });
 
-        expect(outcome.exitCode).toBe(1);
-        expect(outcome.lines.join("\n")).toContain(`${FOLDER}/${name}`);
-      },
-    );
+      expect(outcome.exitCode).toBe(1);
+      expect(outcome.lines.join("\n")).toContain(
+        `${FOLDER}/${name} does not fit`,
+      );
+    });
+
+    it("accepts single views, afters alone, pairs, and one level of folders", async () => {
+      expect.hasAssertions();
+
+      const { outcome } = await synchronize({
+        files: [],
+        mode: "check",
+        tree: [
+          `${FOLDER}/menu.jpg`,
+          `${FOLDER}/playback.gif`,
+          `${FOLDER}/sky/sky_after.jpg`,
+          `${FOLDER}/sky/sky_before.jpg`,
+          `${FOLDER}/layouts/month.jpg`,
+          `${FOLDER}/layouts/week_after.gif`,
+        ],
+      });
+
+      expect(outcome.exitCode).toBe(0);
+    });
 
     it("fails a web change whose only screenshot was renamed", async () => {
       expect.hasAssertions();
@@ -386,7 +429,7 @@ describe(PullRequestScreenshotsService, () => {
       const { outcome } = await synchronize({
         files: [
           change(`${FOLDER}/focus-menu.gif`),
-          change(`${FOLDER}/focus-menu.jpg`),
+          change(`${FOLDER}/focus-menu_after.jpg`),
         ],
         mode: "check",
       });
@@ -399,12 +442,12 @@ describe(PullRequestScreenshotsService, () => {
       expect.hasAssertions();
 
       const { outcome } = await synchronize({
-        files: [change(`${FOLDER}/focus-menu-before.jpg`)],
+        files: [change(`${FOLDER}/focus-menu_before.jpg`)],
         mode: "check",
       });
 
       expect(outcome.exitCode).toBe(1);
-      expect(outcome.lines.join("\n")).toContain("has no after");
+      expect(outcome.lines.join("\n")).toContain("focus-menu_after beside it");
     });
   });
 });
