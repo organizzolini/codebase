@@ -4,6 +4,7 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
+- **advisory**: A published vulnerability report from the registry `pnpm audit` reads. An advisory override is a `name@range` key in `pnpm-workspace.yaml` that exists only to answer one, and `DependencyOverridesService` removes it once none does.
 - **apart**: Distinguishable from one another. Only a test comment uses it, saying two validation failures were once told apart by message text and are now told apart by structured data; it names no code of its own.
 - **codeql**: GitHub's code scanning engine, whose default-setup workflow run and GitHub Advanced Security check run `VerifyCodeqlService` polls and verifies on pull requests.
 - **conclusion**: The terminal outcome reported by the GitHub Actions or Checks API for a completed run (such as `success`, `failure`, or `neutral`), evaluated by `VerifyCodeqlService`.
@@ -24,9 +25,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **occupy**: To hold a path as a regular file or directory, so `agent-instructions write` refuses to put a link there.
 - **overlong**: A skill description holding more words than the `skill-descriptions` check allows, which it names with its word count.
 - **pluto**: The Kubernetes API-version linter that scans the rendered Helm charts for deprecated or removed `apiVersion`s: a removed one fails the check, a deprecated one prints and passes. Defined as the `pluto` target in `nx.json` and applied to this project by its `name:integration` tag, reading what `deployment:helm-render` writes.
+- **prerelease**: A version with a suffix such as `-beta.1`, which an advisory's range may name and `DependencyOverridesService` therefore matches too.
 - **race**: Waiting for an upload or its time limit, whichever settles first.
 - **repro**: Short test identifier for a batch finding whose solo rerun exited zero (`batch-executor.unit.test.ts`).
 - **reproduce**: To emit the same finding when a failed project from a batched linter run is re-executed alone for its human-readable report (`explain` in the batch executors).
 - **screenshot**: An image or GIF of a web application committed under its `documentation/screenshots/`, which `pull-request-screenshots` posts at the top of a pull request's Testing section, named from its file.
+- **trial**: The resolution `DependencyOverridesService` makes with every advisory override removed, to audit what the dependency tree would be without them, before it puts the workspace file back.
+- **unpatched**: Patch files `DependencyOverridesService` stopped listing because nothing resolves to the version they patch once a stale override is gone.
+- **vulnerable**: Covered by at least one advisory in the audit of the trial resolution. An override whose range matches a vulnerable version stays.
 
 <!-- coinagerie:end -->

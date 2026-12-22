@@ -41,6 +41,8 @@ allowBuilds:
 minimumReleaseAge: 10080
 catalogMode: strict
 cleanupUnusedCatalogs: true
+# `pnpm-audit:write` removes a `name@range` override once no advisory needs it, so give one kept
+# for any other reason a bare `name` or `parent>name` key.
 overrides:
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   # shortcut: cheerio 1.2 needs exports domutils 4 dropped, so patches/ restores
@@ -123,6 +125,7 @@ catalog:
   "@types/prompts": ^2.4.9
   "@types/react": ^19.3.3
   "@types/react-dom": ^19.3.0
+  "@types/semver": ^7.8.0
   "@vitejs/plugin-react": ^6.3.0
   "@vitest/coverage-v8": ^5.1.2
   "@vitest/eslint-plugin": ^1.6.28
@@ -200,6 +203,7 @@ catalog:
   # Exact pin, kept version-aligned with @oxc-project/runtime above.
   rolldown: 1.5.0
   semantic-release: ^26.0.1
+  semver: ^7.8.6
   sonner: ^2.0.8
   squawk-cli: ^2.74.0
   sweph: ^2.10.4
