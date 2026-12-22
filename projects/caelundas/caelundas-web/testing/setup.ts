@@ -2,20 +2,7 @@ import "@codebase/testing/react/setup";
 import { configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 
-import {
-  resetGraphqlMockServer,
-  startGraphqlMockServer,
-  stopGraphqlMockServer,
-} from "@codebase/interface/testing";
-
-import {
-  CALENDAR_EVENTS_CACHE,
-  CONSTANTS_CACHE,
-  FACETS_CACHE,
-  PENDING_CALENDAR_BATCH,
-} from "../src/components/calendar-frame/events-api.constants";
-import { CATALOG_CACHE } from "../src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
-
+import { graphqlLifecycle } from "./api/graphql-lifecycle";
 import { installViewport } from "./viewport";
 
 // A loaded CI runner can take over a second, the default, to draw what a press loads; a wait that succeeds ends at once either way.
@@ -55,8 +42,9 @@ globalThis.ResizeObserver = class {
   unobserve = ignore;
 };
 
+// Empty for a file that never imports `graphql-api.ts`, which fills it.
 beforeAll(() => {
-  startGraphqlMockServer();
+  graphqlLifecycle.start?.();
 });
 
 beforeEach(() => {
@@ -64,17 +52,9 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
-  // First, as a response still on its way would fill the caches again.
-  await resetGraphqlMockServer();
-  // The constants files, not the loader's utilities, which would load the
-  // whole filter and grouping model into every test file's setup.
-  CALENDAR_EVENTS_CACHE.clear();
-  PENDING_CALENDAR_BATCH.current = undefined;
-  CONSTANTS_CACHE.clear();
-  FACETS_CACHE.clear();
-  CATALOG_CACHE.clear();
+  await graphqlLifecycle.reset?.();
 });
 
 afterAll(() => {
-  stopGraphqlMockServer();
+  graphqlLifecycle.stop?.();
 });
