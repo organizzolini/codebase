@@ -1,3 +1,9 @@
+// Loaded here so that a cold import on a busy runner is not charged to the
+// first test's timeout. `vi.resetModules` leaves installed packages loaded.
+import "@nestjs/common";
+import "@nestjs/config";
+import "@nestjs/core";
+import "zod";
 import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
