@@ -1,12 +1,13 @@
 // 🔐 Private Constants
 
 import { bodyDisplayName } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
-import { typedObjectKeys } from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
+import { asteroids } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
 
 import {
   ASTEROID_PLACEMENT,
   ASTEROID_SUBGROUPS,
+  POINT_NAMES,
   POINT_SUBGROUP_BY_POINT,
   POINT_SUBGROUPS,
 } from "./tag-dimensions.constants";
@@ -24,7 +25,8 @@ const SYNODIC_STAGES: readonly string[] = [
 ];
 
 /** Every minor planet's name and subgroup, in rank order. */
-const ASTEROIDS = typedObjectKeys(ASTEROID_PLACEMENT)
+const ASTEROIDS = asteroids
+  .filter((asteroid) => asteroid !== "lilith")
   .toSorted(
     (left, right) =>
       ASTEROID_PLACEMENT[left].rank - ASTEROID_PLACEMENT[right].rank,
@@ -35,7 +37,7 @@ const ASTEROIDS = typedObjectKeys(ASTEROID_PLACEMENT)
   }));
 
 /** Every point's name and subgroup, in rank order. */
-const POINTS = typedObjectKeys(POINT_SUBGROUP_BY_POINT).map((point) => ({
+const POINTS = POINT_NAMES.map((point) => ({
   name: bodyDisplayName(point),
   subgroup: POINT_SUBGROUP_BY_POINT[point],
 }));

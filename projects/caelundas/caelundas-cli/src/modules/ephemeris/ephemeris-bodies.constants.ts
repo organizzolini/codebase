@@ -1,12 +1,13 @@
 // 🔐 Private Constants
 
+import { z } from "zod";
+
 import {
   bodies,
   orbitalPoints,
   symbolByAsteroid,
   symbolByDeepSkyPoint,
 } from "./modules/ephemeris-constants/symbol-ephemeris.constants";
-import { typedRecord } from "./modules/ephemeris-constants/symbol-keys.utilities";
 
 import type { Asteroid, Body } from "./ephemeris.types";
 
@@ -139,17 +140,21 @@ export const UNBOUNDED_SPEED_DEGREES_PER_DAY = 40;
  * deep-sky points that only precess, the outer orbital points and the other
  * minor planets are slow; every remaining point is given a bound it never nears.
  */
-export const maximumSpeedByBody: Record<Body, number> = typedRecord(
-  bodies.map((body): [Body, number] => {
-    const named = speedByNamedBody[body];
-    if (named !== undefined) return [body, named];
-    if (body in symbolByDeepSkyPoint) return [body, 0.001];
-    const outer = speedByOuterOrbitalPoint.get(body);
-    if (outer !== undefined) return [body, outer];
+export const maximumSpeedByBody: Record<Body, number> = z
+  .record(z.enum(bodies), z.number())
+  .parse(
+    Object.fromEntries(
+      bodies.map((body): [Body, number] => {
+        const named = speedByNamedBody[body];
+        if (named !== undefined) return [body, named];
+        if (body in symbolByDeepSkyPoint) return [body, 0.001];
+        const outer = speedByOuterOrbitalPoint.get(body);
+        if (outer !== undefined) return [body, outer];
 
-    return [
-      body,
-      body in symbolByAsteroid ? 0.5 : UNBOUNDED_SPEED_DEGREES_PER_DAY,
-    ];
-  }),
-);
+        return [
+          body,
+          body in symbolByAsteroid ? 0.5 : UNBOUNDED_SPEED_DEGREES_PER_DAY,
+        ];
+      }),
+    ),
+  );

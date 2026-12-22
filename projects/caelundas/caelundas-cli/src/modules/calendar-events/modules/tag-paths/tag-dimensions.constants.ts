@@ -1,20 +1,20 @@
 // 🔐 Private Constants
 
+import { z } from "zod";
+
 import { MINUTES_PER_DAY } from "../../../../caelundas-cli.constants";
 import {
+  calculatedPoints,
+  deepSkyPoints,
+  namedCalculatedPoints,
+  orbitalPointNames,
   orbitalPoints,
-  symbolByDeepSkyPoint,
 } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import {
-  typedObjectKeys,
-  typedRecord,
-} from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 
 import type {
   Asteroid,
   Body,
   CalculatedPoint,
-  DeepSkyPoint,
   OrbitalPointKind,
   Sign,
 } from "../../../ephemeris/ephemeris.types";
@@ -232,7 +232,7 @@ export const POINT_SUBGROUPS: readonly PointSubgroup[] = [
   "Deep Sky",
 ];
 
-/** Where each point sits beneath Body / Point: its subgroup, in rank order. */
+/** Where each point sits beneath Body / Point: its subgroup. */
 export const POINT_SUBGROUP_BY_POINT: Record<
   "lilith" | CalculatedPoint,
   PointSubgroup
@@ -247,25 +247,39 @@ export const POINT_SUBGROUP_BY_POINT: Record<
   "mean lunar node": "Lunar",
   "north lunar node": "Lunar",
   "south lunar node": "Lunar",
-  ...typedRecord(
-    orbitalPoints.map(
-      ({ kind, name }) => [name, SUBGROUP_BY_ORBITAL_POINT_KIND[kind]] as const,
+  ...z
+    .record(z.enum(orbitalPointNames), z.enum(POINT_SUBGROUPS))
+    .parse(
+      Object.fromEntries(
+        orbitalPoints.map(({ kind, name }) => [
+          name,
+          SUBGROUP_BY_ORBITAL_POINT_KIND[kind],
+        ]),
+      ),
     ),
-  ),
-  ...typedRecord(
-    typedObjectKeys(symbolByDeepSkyPoint).map(
-      (point): readonly [DeepSkyPoint, PointSubgroup] => [point, "Deep Sky"],
+  ...z
+    .record(z.enum(deepSkyPoints), z.literal("Deep Sky"))
+    .parse(
+      Object.fromEntries(deepSkyPoints.map((point) => [point, "Deep Sky"])),
     ),
-  ),
 };
+
+/** Every point's name, in the order its subgroup ranks it. */
+export const POINT_NAMES = [
+  ...[...namedCalculatedPoints, "lilith" as const].toSorted(),
+  ...orbitalPointNames,
+  ...deepSkyPoints,
+];
 
 /** Where each body sits beneath Body: its class, and a planet's kind. */
 export const BODY_CLASS_BY_BODY: Record<Body, readonly string[]> = {
-  ...typedRecord(
-    typedObjectKeys(POINT_SUBGROUP_BY_POINT).map(
-      (point) => [point, ["Point"]] as const,
+  ...z
+    .record(z.enum(["lilith", ...calculatedPoints]), z.array(z.string()))
+    .parse(
+      Object.fromEntries(
+        ["lilith", ...calculatedPoints].map((point) => [point, ["Point"]]),
+      ),
     ),
-  ),
   astraea: ["Asteroid"],
   ceres: ["Asteroid"],
   chiron: ["Asteroid"],

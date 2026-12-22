@@ -6,13 +6,15 @@ import { LoggerService } from "@codebase/observability";
 import { EphemerisConstantsService } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { bodyDisplayName } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import { symbolByBody } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import { typedObjectKeys } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 import { ProgressiveUtilitiesService } from "../../../../../../../../../progressive-utilities/progressive-utilities.service";
 import {
   PHASE_WORD_PATTERN,
   aspectBodies as tripleAspectBodies,
 } from "../../../../../../aspects.constants";
-import { symbolByTripleAspect } from "../../../../../../symbol-aspects.constants";
+import {
+  symbolByTripleAspect,
+  tripleAspects,
+} from "../../../../../../symbol-aspects.constants";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { TRIPLE_ASPECT_NAMES } from "../../triple-aspects.constants";
 
@@ -139,7 +141,7 @@ export class TripleAspectsComposerService {
    */
   private resolveAspectType(aspectCapitalized: string): null | TripleAspect {
     return (
-      typedObjectKeys(symbolByTripleAspect).find(
+      tripleAspects.find(
         (aspect) => _.startCase(aspect) === aspectCapitalized,
       ) ?? null
     );

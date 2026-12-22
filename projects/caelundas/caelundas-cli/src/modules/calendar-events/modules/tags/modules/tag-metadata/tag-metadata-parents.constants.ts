@@ -2,8 +2,10 @@
 
 import _ from "lodash";
 
-import { signs } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import { typedObjectKeys } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
+import {
+  asteroids,
+  signs,
+} from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   aspectBodies,
   majorAspects,
@@ -17,6 +19,7 @@ import {
   KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT,
   NATURE_AND_HARMONIC_BY_ASPECT,
   NATURE_AND_HARMONIC_BY_PATTERN,
+  POINT_NAMES,
   POINT_SUBGROUP_BY_POINT,
 } from "../../../tag-paths/tag-dimensions.constants";
 import { COMPOUND_CLASSES } from "../../../tag-paths/tag-map.constants";
@@ -94,19 +97,21 @@ export const TAG_EXTRA_PARENTS: Readonly<
           parents,
         ]);
   }),
-  ...typedObjectKeys(ASTEROID_PLACEMENT).flatMap((asteroid) =>
-    bodyPaths(asteroid).map((path): [string, readonly TagPath[]] => [
-      path.join(" / "),
-      [
+  ...asteroids
+    .filter((asteroid) => asteroid !== "lilith")
+    .flatMap((asteroid) =>
+      bodyPaths(asteroid).map((path): [string, readonly TagPath[]] => [
+        path.join(" / "),
         [
-          TAG_ROOT.body,
-          "Asteroid",
-          ASTEROID_PLACEMENT[asteroid].subgroup,
-        ] as const,
-      ],
-    ]),
-  ),
-  ...typedObjectKeys(POINT_SUBGROUP_BY_POINT).flatMap((point) =>
+          [
+            TAG_ROOT.body,
+            "Asteroid",
+            ASTEROID_PLACEMENT[asteroid].subgroup,
+          ] as const,
+        ],
+      ]),
+    ),
+  ...POINT_NAMES.flatMap((point) =>
     bodyPaths(point).map((path): [string, readonly TagPath[]] => [
       path.join(" / "),
       [[TAG_ROOT.body, "Point", POINT_SUBGROUP_BY_POINT[point]] as const],

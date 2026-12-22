@@ -7,16 +7,18 @@ import {
   SLOW_PLANETS,
 } from "../../../ephemeris/ephemeris-bodies.constants";
 import {
+  deepSkyPoints,
   orbitalPoints,
-  symbolByDeepSkyPoint,
-  symbolByPlanet,
+  planets,
 } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import { typedObjectKeys } from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 
 import {
-  symbolByMajorAspect,
-  symbolByMinorAspect,
-  symbolBySpecialtyAspect,
+  majorAspectNames,
+  minorAspectNames,
+  specialtyAspectNames,
+  type symbolByMajorAspect,
+  type symbolByMinorAspect,
+  type symbolBySpecialtyAspect,
 } from "./symbol-aspects.constants";
 
 import type { Body } from "../../../ephemeris/ephemeris.types";
@@ -25,9 +27,7 @@ const PHYSICAL_BODIES: ReadonlySet<Body> = new Set(physicalBodies);
 
 const CORE_LUNAR_POINTS: ReadonlySet<Body> = new Set(coreLunarPoints);
 
-const PLANET_NAMES: ReadonlySet<Body> = new Set(
-  typedObjectKeys(symbolByPlanet),
-);
+const PLANET_NAMES: ReadonlySet<Body> = new Set(planets);
 
 /** Whether the tiers pair two bodies, in either order. */
 const isTrackedTier = (body1: Body, body2: Body): boolean => {
@@ -44,13 +44,6 @@ const isTrackedTier = (body1: Body, body2: Body): boolean => {
     (PLANET_NAMES.has(physical) || CORE_LUNAR_POINTS.has(point))
   );
 };
-
-/** Union of all supported aspect keys from the combined aspect symbol map. */
-const aspectSymbols = {
-  ...symbolByMajorAspect,
-  ...symbolByMinorAspect,
-  ...symbolBySpecialtyAspect,
-} as const;
 
 /**
  * Maps each major aspect to its exact angle in degrees.
@@ -161,7 +154,7 @@ export const SLOW_ASPECT_BODIES: ReadonlySet<Body> = new Set<Body>([
   ...orbitalPoints
     .filter(({ planet }) => SLOW_PLANETS.has(planet))
     .map(({ name }) => name),
-  ...typedObjectKeys(symbolByDeepSkyPoint),
+  ...deepSkyPoints,
 ]);
 
 export const SIMPLE_ASPECT_DETECTORS_TOKEN = "SIMPLE_ASPECT_DETECTORS_TOKEN";
@@ -197,34 +190,34 @@ export const COMPOUND_ASPECT_BODIES: readonly Body[] = [
 ];
 
 /** Major aspect names: the five Ptolemaic aspects. */
-export const majorAspects = typedObjectKeys(symbolByMajorAspect);
+export const majorAspects = majorAspectNames;
 
 /**
  * Array of minor aspect names.
  * Includes semi-sextile, semi-square, sesquiquadrate, quincunx.
  */
-export const minorAspects = typedObjectKeys(symbolByMinorAspect);
+export const minorAspects = minorAspectNames;
 
 /** Specialty aspect names, harmonic divisions by 5, 7, 9. */
-export const specialtyAspects = typedObjectKeys(symbolBySpecialtyAspect);
+export const specialtyAspects = specialtyAspectNames;
 
 /**
  * Array of all aspect names.
  * Combines major, minor, and specialty aspects.
  */
-export const aspects = typedObjectKeys(aspectSymbols);
+export const aspects = [...majorAspects, ...minorAspects, ...specialtyAspects];
 
 /**
  * Complete mapping of all aspects to their exact angles in degrees.
  */
-export const angleByAspect: Record<keyof typeof aspectSymbols, number> = {
+export const angleByAspect: Record<(typeof aspects)[number], number> = {
   ...angleByMajorAspect,
   ...angleByMinorAspect,
   ...angleBySpecialtyAspect,
 };
 
 /** Orb tolerance in degrees for every aspect, used in detection. */
-export const orbByAspect: Record<keyof typeof aspectSymbols, number> = {
+export const orbByAspect: Record<(typeof aspects)[number], number> = {
   ...orbByMajorAspect,
   ...orbByMinorAspect,
   ...orbBySpecialtyAspect,

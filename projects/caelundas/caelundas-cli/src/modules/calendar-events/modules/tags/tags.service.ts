@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import _ from "lodash";
 
 import { Tag } from "@codebase/caelundas-db";
 
-import { typedObjectKeys } from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 import { TagPathsService } from "../tag-paths/tag-paths.service";
 
 import { TagMetadataService } from "./modules/tag-metadata/tag-metadata.service";
@@ -232,12 +232,7 @@ export class TagsService {
       ...this.tagMetadataService.tagMetadata(node.path),
       rank: this.tagPathsService.tagRank(node.path),
     };
-    const stored = known.fields.get(node.id);
-
-    if (
-      stored === undefined ||
-      typedObjectKeys(wanted).some((field) => stored[field] !== wanted[field])
-    ) {
+    if (!_.isEqual(known.fields.get(node.id), wanted)) {
       await manager.getRepository(Tag).update(node.id, wanted);
       known.fields.set(node.id, wanted);
     }

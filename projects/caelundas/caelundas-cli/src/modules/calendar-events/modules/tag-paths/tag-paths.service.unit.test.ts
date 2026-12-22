@@ -7,12 +7,12 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { bodyDisplayName } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import { bodies } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import { typedObjectKeys } from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 import { aspects } from "../../../perfective/modules/aspects/aspects.constants";
 
 import {
   ASTEROID_PLACEMENT,
   BODY_CLASS_BY_BODY,
+  POINT_NAMES,
   POINT_SUBGROUP_BY_POINT,
 } from "./tag-dimensions.constants";
 import { bodyPaths } from "./tag-map.functions";
@@ -842,7 +842,7 @@ describe(TagPathsService, () => {
   });
   describe("point tag groups", () => {
     const subject = new TagPathsService(new EphemerisConstantsService());
-    const points = typedObjectKeys(POINT_SUBGROUP_BY_POINT);
+    const points = POINT_NAMES;
 
     it("classifies all 62 points beneath Body / Point", () => {
       expect(points).toHaveLength(62);
