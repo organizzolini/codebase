@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "projects/common/persistence",
   "tags": [
+    "container:image",
     "framework:nest-commander",
     "framework:nestjs",
     "generator:nestjs-service-project",
@@ -41,6 +42,7 @@
     },
     "dependency-cruiser": {},
     "deprecate-code": {},
+    "docker": {},
     "eslint": {},
     "format-code": {},
     "guard-code": {},
@@ -74,6 +76,29 @@
       "executor": "nx:run-commands",
       "options": {
         "command": "(test -f .env || cp .env.default .env) && docker compose -f {projectRoot}/infrastructure/docker/docker-compose.yml up --no-recreate --wait postgres",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "postgres-image": {
+      "cache": false,
+      "configurations": {
+        "build": {
+          "command": "docker build --target extension -t persistence:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker build --target local -t persistence-postgres:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
+        },
+        "ci": {
+          "command": "docker buildx build --target local --load -t persistence-postgres:local --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
+        },
+        "ci-cache": {
+          "command": "docker buildx build --target local --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache --cache-to type=registry,ref=ghcr.io/organizzolini/persistence:buildcache,mode=max -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker buildx build --target extension --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
+        },
+        "test": {
+          "command": "{projectRoot}/infrastructure/docker/test-postgres-image.sh persistence-postgres:local"
+        }
+      },
+      "defaultConfiguration": "build",
+      "description": "Build (`build`) the analytical Postgres extension image (pg_duckdb, pg_ducklake, pg_cron, pg_roaringbitmap) from this project's infrastructure/docker/Dockerfile: the `extension` target (the CloudNativePG image-volume layout) and the `local` target (official postgres plus the extensions and pgvector), for the host platform; `ci` builds only the `local` target into the Docker daemon from the GHCR registry cache, for the integration-test legs; `ci-cache` builds both targets and exports that cache, for CI's image job; or `test` the local image: it starts with the preload list and every extension is created. Never cached: a Docker build has no file outputs Nx could restore. The compile of the bundled query engine is slow without a warm layer cache.",
+      "executor": "nx:run-commands",
+      "options": {
         "cwd": "{workspaceRoot}"
       }
     },

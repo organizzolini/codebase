@@ -103,7 +103,9 @@ describe(CalendarEventsReadService, () => {
 
     const { instance: service } = await buildTestingModule(
       CalendarEventsReadService,
-      { providers: await createProviders() },
+      {
+        providers: await createProviders(),
+      },
     );
 
     await expect(service.read({})).resolves.toStrictEqual({
@@ -320,7 +322,8 @@ describe(CalendarEventsReadService, () => {
           depth: 2,
           id: "body_planet_venus",
           name: "Venus",
-          path: "Body / Planet / Venus",
+          names: ["Body", "Planet", "Venus"],
+          path: "body_planet_venus",
           slug: "venus",
         },
       ],
@@ -340,7 +343,8 @@ describe(CalendarEventsReadService, () => {
           depth: 2,
           id: "body_planet_mars",
           name: "Mars",
-          path: "Body / Planet / Mars",
+          names: ["Body", "Planet", "Mars"],
+          path: "body_planet_mars",
           slug: "mars",
         },
       ],
@@ -540,7 +544,9 @@ describe(CalendarEventsReadService, () => {
     );
     const { instance: service } = await buildTestingModule(
       CalendarEventsReadService,
-      { providers },
+      {
+        providers,
+      },
     );
 
     const answer = await service.read({});
@@ -604,7 +610,9 @@ describe(CalendarEventsReadService, () => {
     );
     const { instance: service } = await buildTestingModule(
       CalendarEventsReadService,
-      { providers },
+      {
+        providers,
+      },
     );
     const input = {
       pagination: { limit: 1, page: 1 },

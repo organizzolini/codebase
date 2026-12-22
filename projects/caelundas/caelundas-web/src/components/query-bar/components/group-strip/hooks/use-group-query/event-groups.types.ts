@@ -131,11 +131,6 @@ export interface EventGroupNode {
   label: string;
   level: number;
   /**
-   * The names from beneath the tag root down to the group's tag, for a tag
-   * group; just its label otherwise.
-   */
-  path: readonly string[];
-  /**
    * What an open group still awaits, drawn as placeholders.
    */
   pending?: PendingContents;
@@ -157,13 +152,17 @@ export interface GroupNodeOption {
   icon?: ReactNode;
   id: string;
   name: string;
+  /**
+   * The names from beneath the root down to the tag, for display.
+   */
+  names: readonly string[];
   note?: string;
   /**
    * The id of the tag above, or null for a tag directly beneath the root.
    */
   parentId: null | string;
   /**
-   * The names from beneath the root down to the tag, joined by " / ".
+   * The slugs from beneath the root down to the tag, joined by `_`.
    */
   path: string;
 }

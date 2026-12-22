@@ -20,7 +20,7 @@ const VENUS: TableColumn = {
   id: "venus",
   kind: "tag",
   label: "Venus",
-  prefix: "Venus",
+  prefix: "venus",
 };
 const NUMBER: TableColumn = { id: "number", kind: "number", label: "#" };
 const SORTS: QuerySortLevel[] = [

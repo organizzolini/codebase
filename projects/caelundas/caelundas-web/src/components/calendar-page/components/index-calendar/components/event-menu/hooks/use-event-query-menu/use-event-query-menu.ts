@@ -1,5 +1,9 @@
 import { createElement } from "react";
 
+import {
+  NAME_SEPARATOR,
+  PATH_SEPARATOR,
+} from "../../../../../../../calendar-frame/events-api.constants";
 import { TAG_FIELD_PREFIX } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { useCalendarDays } from "../../../../hooks/use-calendar-days/use-calendar-days";
 import { TagLead } from "../../../tag-lead/tag-lead";
@@ -95,12 +99,12 @@ function collectFieldTagIds(
 
   // Loops rather than callbacks keep the call stacks shallow.
   for (const tag of event.tags) {
-    const [root = "", ...beneath] = tag.path.split(" / ");
+    const [root = "", ...beneath] = tag.path.split(PATH_SEPARATOR);
 
-    if (root === field.label) {
+    if (root === field.id.slice(TAG_FIELD_PREFIX.length)) {
       ids ??= new Set<string>();
 
-      const path = beneath.join(" / ");
+      const path = beneath.join(PATH_SEPARATOR);
       const index = findValueIndex(field.values, tag.id, path);
 
       if (index !== -1) {
@@ -201,7 +205,7 @@ function toQueryTag(
     icon: createElement(TagLead, {
       icon: value.icon ?? undefined,
       id: value.id,
-      label: value.path,
+      label: value.names.join(NAME_SEPARATOR),
     }),
     id: value.id,
     name: value.name,

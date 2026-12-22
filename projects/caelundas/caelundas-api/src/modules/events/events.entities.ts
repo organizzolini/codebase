@@ -46,8 +46,13 @@ export class CalendarEventTagEntity {
   @Field(() => String, { description: "The tag's own label." })
   name!: string;
 
+  @Field(() => [String], {
+    description: "Every name from the root down to this tag, for display.",
+  })
+  names!: string[];
+
   @Field(() => String, {
-    description: "Every name from the root down to this tag, joined by ' / '.",
+    description: "Every slug from the root down to this tag, joined by `_`.",
   })
   path!: string;
 

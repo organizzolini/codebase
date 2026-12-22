@@ -49,6 +49,7 @@ export interface CalendarApiTree {
   ancestors: (id: string) => readonly string[];
   appearances: (id: string) => readonly {
     depth: number;
+    names: string[];
     parentId: null | string;
     path: string;
     rootId: string;
@@ -558,7 +559,7 @@ function countTagDistinct(
 ): number {
   const prefixes = tree
     .appearances(tagKey)
-    .map((appearance) => `${appearance.path} / `);
+    .map((appearance) => `${appearance.path}_`);
 
   if (prefixes.length === 0) {
     return 0;
@@ -1502,6 +1503,7 @@ function shapeEvent(
           depth: appearance.depth,
           id,
           name: tree.byId.get(id)?.name ?? id,
+          names: appearance.names,
           path: appearance.path,
         }));
       })
@@ -1509,7 +1511,7 @@ function shapeEvent(
         (tag) =>
           selectedPaths === undefined ||
           selectedPaths.some(
-            (path) => tag.path === path || tag.path.startsWith(`${path} / `),
+            (path) => tag.path === path || tag.path.startsWith(`${path}_`),
           ),
       )
       .toSorted((left, right) => left.path.localeCompare(right.path)),

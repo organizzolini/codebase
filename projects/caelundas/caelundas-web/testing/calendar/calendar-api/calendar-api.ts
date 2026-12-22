@@ -153,6 +153,7 @@ export interface CalendarApiOptions {
  */
 interface Appearance {
   depth: number;
+  names: string[];
   parentId: null | string;
   path: string;
   rootId: string;
@@ -722,22 +723,21 @@ function countFacets(
           left.appearance.path.localeCompare(right.appearance.path),
         )
         .map(({ appearance, tag }) => ({
-          alsoUnder: tree
-            .appearances(tag.id)
-            .filter((other) => other.parentId !== appearance.parentId)
-            .map((other) =>
-              other.path.slice(0, other.path.length - tag.name.length - 3),
-            ),
           count: counted.filter((event) =>
             listEventTags(event, tree).has(tag.id),
           ).length,
           depth: appearance.depth,
           icon: null,
           id: tag.id,
+          parents: tree
+            .appearances(tag.id)
+            .filter((other) => other.parentId !== appearance.parentId)
+            .map((other) => other.names.at(-2) ?? ""),
           ...toFlags(tag),
           name: tag.name,
+          names: appearance.names.slice(1),
           note: null,
-          path: appearance.path.slice(root.name.length + " / ".length),
+          path: appearance.path.slice(toSlug(root.name).length + 1),
         })),
     }));
 
@@ -766,13 +766,22 @@ function createTree(tags: readonly FixtureTag[]): Tree {
     const parents = parentsOf(id);
 
     return parents.length === 0
-      ? [{ depth: 0, parentId: null, path: name, rootId: id }]
+      ? [
+          {
+            depth: 0,
+            names: [name],
+            parentId: null,
+            path: toSlug(name),
+            rootId: id,
+          },
+        ]
       : parents
           .flatMap((parent) =>
             appearances(parent).map((above) => ({
               depth: above.depth + 1,
+              names: [...above.names, name],
               parentId: parent,
-              path: `${above.path} / ${name}`,
+              path: `${above.path}_${toSlug(name)}`,
               rootId: above.rootId,
             })),
           )
@@ -853,4 +862,11 @@ function toFlags(tag: FixtureTag): {
     isSelectable: !hidden.includes("select"),
     isSortable: !hidden.includes("sort"),
   };
+}
+
+/**
+ * A tag's name as the slug its path holds.
+ */
+function toSlug(name: string): string {
+  return name.toLowerCase().replaceAll(/[^a-z0-9]+/gu, "-");
 }

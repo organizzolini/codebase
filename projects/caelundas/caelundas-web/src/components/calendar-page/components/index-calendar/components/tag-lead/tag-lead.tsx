@@ -1,5 +1,6 @@
 import { use } from "react";
 
+import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
 import { TagIcon } from "../tag-icon/tag-icon";
@@ -68,7 +69,7 @@ export function TagLead(properties: Readonly<TagLeadProperties>): ReactNode {
       {mode === "glyphs" ? (
         <EventGlyphs
           glyphs={lead.value}
-          name={label.split(" / ").at(-1) ?? label}
+          name={label.split(NAME_SEPARATOR).at(-1) ?? label}
         />
       ) : null}
       {mode === "emoji" ? lead.value : null}

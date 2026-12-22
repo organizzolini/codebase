@@ -58,7 +58,6 @@ const GROUP: TableRowModel = {
     key: "aspect",
     label: "Aspect",
     level: 1,
-    path: ["Aspect"],
   },
 };
 

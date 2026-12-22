@@ -217,6 +217,5 @@ function toNode(group: LoadedGroup): EventGroupNode {
     key: group.key ?? group.label,
     label: group.label,
     level: group.level,
-    path: [group.label],
   };
 }

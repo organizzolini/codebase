@@ -4,10 +4,16 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import {
+  buildTagPathsService,
+  TAG_PATHS_PROVIDERS,
+} from "../../../../../testing/support/tag-paths";
 import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { bodies } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { aspects } from "../../../perfective/modules/aspects/aspects.constants";
 
+import { TagMapService } from "./modules/tag-map/tag-map.service";
+import { TagParentsService } from "./modules/tag-parents/tag-parents.service";
 import {
   ASTEROID_PLACEMENT,
   BODY_CLASS_BY_BODY,
@@ -23,7 +29,7 @@ const LATER = "2026-03-21T12:00:00Z";
 
 /** The paths an event with these raw tags is classified under. */
 function classify(tags: string[], end = AT): TagPath[] {
-  return new TagPathsService(new EphemerisConstantsService()).classifyEvent({
+  return buildTagPathsService().classifyEvent({
     end: moment.utc(end),
     start: moment.utc(AT),
     tags,
@@ -47,13 +53,15 @@ describe(TagPathsService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(TagPathsService, {
-      providers: [EphemerisConstantsService],
+      providers: TAG_PATHS_PROVIDERS,
     });
 
     expect(instance).toBeInstanceOf(TagPathsService);
   });
 
-  const subject = new TagPathsService(new EphemerisConstantsService());
+  const subject = buildTagPathsService();
+  const tagMapService = new TagMapService(new EphemerisConstantsService());
+  const tagParentsService = new TagParentsService(tagMapService);
 
   it("ranks every minor planet once, with no gap", () => {
     const ranks = Object.values(ASTEROID_PLACEMENT).map(({ rank }) => rank);
@@ -381,7 +389,7 @@ describe(TagPathsService, () => {
       [["Ingress", "Mars", "Aries"], AT],
       [["Ingress", "Mars", "Aries"], LATER],
     ])(
-      "files a whole-sign %j ending at %s under Sign / Transit / Full",
+      "files a whole-sign %j ending at %s under sign_transit_full",
       (tags, end) => {
         expect(under(classify(tags, end), "Sign")).toContainEqual([
           "Sign",
@@ -401,7 +409,7 @@ describe(TagPathsService, () => {
         ["Sign", "Transit", "Half", "First Half"],
       ],
     ])(
-      "files a decan or half stay %j only under %j, never Sign / Transit / Full",
+      "files a decan or half stay %j only under %j, never sign_transit_full",
       (tags, path) => {
         const paths = under(classify(tags, LATER), "Sign");
 
@@ -632,7 +640,7 @@ describe(TagPathsService, () => {
       ]);
     });
 
-    it("files a boundary moment under Perfective / Boundary, not under Perfective alone", () => {
+    it("files a boundary moment under perfective_boundary, not under Perfective alone", () => {
       expect(classify(["Ingress", "Boundary", "Moon"])).toContainEqual([
         "Temporality",
         "Perfective",
@@ -695,7 +703,7 @@ describe(TagPathsService, () => {
       expect(subject.tagRank(path)).toBe(rank);
     });
 
-    it("ranks the synodic stages in cycle order directly beneath Planetary / Synodic", () => {
+    it("ranks the synodic stages in cycle order directly beneath planetary_synodic", () => {
       const stages = [
         "Conjunction",
         "Rise and set",
@@ -729,7 +737,7 @@ describe(TagPathsService, () => {
         .map((path) => path[2]);
 
       expect(synodicChildren.toSorted()).toStrictEqual(
-        subject.childRanks["Planetary / Synodic"]?.toSorted(),
+        subject.childRanks["planetary_synodic"]?.toSorted(),
       );
     });
 
@@ -799,22 +807,6 @@ describe(TagPathsService, () => {
     });
   });
 
-  describe("tagSlug", () => {
-    it.each([
-      ["Aspect", "aspect"],
-      ["Sign Stay", "sign-stay"],
-      ["Sign / Sign", "sign-sign"],
-      ["  --Mars's  Retrograde!! ", "mars-s-retrograde"],
-      ["Decan 2", "decan-2"],
-    ])("slugs %s as %s", (name, slug) => {
-      expect(subject.tagSlug(name)).toBe(slug);
-    });
-
-    it("refuses a name with no letters or digits", () => {
-      expect(() => subject.tagSlug(" / ")).toThrow("no letters or digits");
-    });
-  });
-
   describe("asteroid tag groups", () => {
     it("keeps the primary path of each asteroid, so existing keys hold", () => {
       expect(subject.tagKey(["Body", "Asteroid", "Ceres"])).toBe(
@@ -827,21 +819,21 @@ describe(TagPathsService, () => {
 
     it("gives each asteroid its orbital group as an extra parent", () => {
       expect(
-        subject.tagExtraParents(["Body", "Asteroid", "Ceres"]),
+        tagParentsService.otherParents(["Body", "Asteroid", "Ceres"]),
       ).toContainEqual(["Body", "Asteroid", "Main Belt"]);
       expect(
-        subject.tagExtraParents(["Body", "Asteroid", "Eris"]),
+        tagParentsService.otherParents(["Body", "Asteroid", "Eris"]),
       ).toContainEqual(["Body", "Asteroid", "Trans-Neptunian"]);
       expect(
-        subject.tagExtraParents(["Body", "Asteroid", "Pholus"]),
+        tagParentsService.otherParents(["Body", "Asteroid", "Pholus"]),
       ).toContainEqual(["Body", "Asteroid", "Centaur"]);
     });
   });
   describe("point tag groups", () => {
-    const subject = new TagPathsService(new EphemerisConstantsService());
+    const subject = buildTagPathsService();
     const points = POINT_NAMES;
 
-    it("classifies all 62 points beneath Body / Point", () => {
+    it("classifies all 62 points beneath body_point", () => {
       expect(points).toHaveLength(62);
       expect(
         bodies.filter((body) => BODY_CLASS_BY_BODY[body][0] === "Point"),
@@ -860,7 +852,7 @@ describe(TagPathsService, () => {
       );
 
       for (const point of points) {
-        expect(subject.bodyPaths(point)).toStrictEqual([
+        expect(tagMapService.bodyPaths(point)).toStrictEqual([
           [
             "Body",
             "Point",
@@ -873,7 +865,7 @@ describe(TagPathsService, () => {
     it("gives each point its subgroup as an extra parent", () => {
       for (const point of points) {
         expect(
-          subject.tagExtraParents([
+          tagParentsService.otherParents([
             "Body",
             "Point",
             new EphemerisConstantsService().bodyDisplayName(point),
@@ -896,7 +888,7 @@ describe(TagPathsService, () => {
     });
 
     it("lists the six subgroups and every point in the rank tables", () => {
-      expect(subject.childRanks["Body / Point"]).toStrictEqual(
+      expect(subject.childRanks["body_point"]).toStrictEqual(
         expect.arrayContaining([
           "Lunar",
           "Solar Apsis",
@@ -909,18 +901,12 @@ describe(TagPathsService, () => {
           ),
         ]),
       );
-      expect(subject.childRanks["Body / Point / Planetary Node"]).toHaveLength(
-        16,
-      );
-      expect(subject.childRanks["Body / Point / Planetary Apsis"]).toHaveLength(
-        16,
-      );
-      expect(subject.childRanks["Body / Point / Planetary Focus"]).toHaveLength(
-        8,
-      );
-      expect(subject.childRanks["Body / Point / Deep Sky"]).toHaveLength(12);
-      expect(subject.childRanks["Body / Point / Solar Apsis"]).toHaveLength(2);
-      expect(subject.childRanks["Body / Point / Lunar"]).toHaveLength(8);
+      expect(subject.childRanks["body_point_planetary-node"]).toHaveLength(16);
+      expect(subject.childRanks["body_point_planetary-apsis"]).toHaveLength(16);
+      expect(subject.childRanks["body_point_planetary-focus"]).toHaveLength(8);
+      expect(subject.childRanks["body_point_deep-sky"]).toHaveLength(12);
+      expect(subject.childRanks["body_point_solar-apsis"]).toHaveLength(2);
+      expect(subject.childRanks["body_point_lunar"]).toHaveLength(8);
     });
   });
 });

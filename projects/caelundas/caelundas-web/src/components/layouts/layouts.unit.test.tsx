@@ -116,7 +116,9 @@ describe(Layouts, () => {
       ).toBeGreaterThanOrEqual(2);
       expect(
         readServedApi().requests.calendarEvents[0]?.selection,
-      ).toContainEqual({ metric: "events" });
+      ).toContainEqual({
+        metric: "events",
+      });
 
       await waitFor(() => {
         expect(
@@ -185,7 +187,8 @@ describe(Layouts, () => {
           depth: 2,
           id: "tag-zodiac-ingress",
           name: "Sign",
-          path: "Ingress / Stay / Full Sign",
+          names: ["Ingress", "Stay", "Full Sign"],
+          path: "ingress_stay_full-sign",
         },
       ],
       timezone: "America/New_York",

@@ -33,7 +33,7 @@ fragment FacetFields on EventTagRoot {
 }
 
 fragment FacetValueFields on EventFacetValue {
-  alsoUnder
+  parents
   count
   depth
   icon
@@ -44,6 +44,7 @@ fragment FacetValueFields on EventFacetValue {
   isSelectable
   isSortable
   name
+  names
   note
   path
 }

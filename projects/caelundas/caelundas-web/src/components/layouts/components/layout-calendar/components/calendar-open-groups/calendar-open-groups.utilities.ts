@@ -105,7 +105,6 @@ function toPlacedNode(
     key: group.key,
     label: group.label,
     level: group.level,
-    path: [group.label],
     ...(waiting === null ? {} : { pending: waiting }),
   };
 }

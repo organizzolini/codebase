@@ -28,5 +28,8 @@ export const TAG_PARENT_VALUE = `field${VALUE_SEPARATOR}tag:*`;
 /** The note a tag option carries. */
 export const TAG_NOTE = z.object({ note: z.string() });
 
-/** The other parents a tag listed under several carries. */
-export const TAG_ALSO_UNDER = z.object({ alsoUnder: z.array(z.string()) });
+/** A tag option's other parents, and its row's path. */
+export const TAG_PARENTS = z.object({
+  parents: z.array(z.string()),
+  path: z.string().optional(),
+});

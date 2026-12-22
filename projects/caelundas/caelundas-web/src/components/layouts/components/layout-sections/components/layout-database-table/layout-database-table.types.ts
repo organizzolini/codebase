@@ -56,7 +56,7 @@ export interface TableColumn {
    */
   name?: string;
   /**
-   * For a tag column, the path whose tags the cells name, a root's name or a tag's whole path.
+   * For a tag column, the path whose tags the cells name, a root's slug or a tag's whole path.
    */
   prefix?: string;
 }

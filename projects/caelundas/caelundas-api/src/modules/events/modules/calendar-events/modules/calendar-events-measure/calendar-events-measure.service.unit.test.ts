@@ -44,7 +44,9 @@ describe(CalendarEventsMeasureService, () => {
 
     const { instance } = await buildTestingModule(
       CalendarEventsMeasureService,
-      { providers: MEASURE_PROVIDERS },
+      {
+        providers: MEASURE_PROVIDERS,
+      },
     );
 
     expect(instance).toBeInstanceOf(CalendarEventsMeasureService);
@@ -114,7 +116,8 @@ describe(CalendarEventsMeasureService, () => {
           depth: 1,
           id: "body_mars",
           name: "Mars",
-          path: "Body / Mars",
+          names: ["Body", "Mars"],
+          path: "body_mars",
           slug: "mars",
         },
       ],
@@ -304,7 +307,7 @@ describe(CalendarEventsMeasureService, () => {
     ]);
   });
 
-  it("counts distinct sub-paths across all paths of a multi-parent alsoUnder tag", async () => {
+  it("counts distinct sub-paths across all paths of a multi-parent tag", async () => {
     expect.hasAssertions();
 
     const service = await create();
@@ -332,14 +335,16 @@ describe(CalendarEventsMeasureService, () => {
           depth: 2,
           id: "element_mars",
           name: "Mars",
-          path: "Body / Element / Mars",
+          names: ["Body", "Element", "Mars"],
+          path: "body_element_mars",
           slug: "mars",
         },
         {
           depth: 2,
           id: "element_mars",
           name: "Mars",
-          path: "Zodiac / Element / Mars",
+          names: ["Zodiac", "Element", "Mars"],
+          path: "zodiac_element_mars",
           slug: "mars",
         },
       ],
@@ -351,7 +356,8 @@ describe(CalendarEventsMeasureService, () => {
           depth: 2,
           id: "element_venus",
           name: "Venus",
-          path: "Zodiac / Element / Venus",
+          names: ["Zodiac", "Element", "Venus"],
+          path: "zodiac_element_venus",
           slug: "venus",
         },
       ],

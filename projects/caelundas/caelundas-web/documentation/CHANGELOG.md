@@ -1,3 +1,19 @@
+## 0.0.66 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ focus any skyfield object and keep it centered ([#3517](https://github.com/organizzolini/codebase/pull/3517), [#3498](https://github.com/organizzolini/codebase/issues/3498))
+
+## 0.0.65 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add 14 minor planets and 57 orbital and deep-sky points ([#3485](https://github.com/organizzolini/codebase/pull/3485), [#3378](https://github.com/organizzolini/codebase/issues/3378))
+
+### 🔥 Performance
+
+- **caelundas,integration:** ⚡️ speed up cold Caelundas test runs ([#3513](https://github.com/organizzolini/codebase/pull/3513), [#3426](https://github.com/organizzolini/codebase/issues/3426))
+
 ## 0.0.64 (2026-12-22)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.

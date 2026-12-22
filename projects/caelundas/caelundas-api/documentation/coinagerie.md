@@ -7,7 +7,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aggregator**:
 - **alioth**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **almanac**: The calendar markings laid along the ecliptic, namely the Wheel of the Year and the divisions of the zodiac signs. Drawn by `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`.
-- **also**:
 - **altitude**: Angle above the horizon in degrees; `bottomAltitudeDegrees` sets the lowest altitude the night sky draws.
 - **angle**: The rotation in degrees the night sky is drawn at, set by sidereal time and the observer's longitude.
 - **ap**: Short for apsis, an end of an orbit, as the plural in `nod_aps_ut`, the Swiss Ephemeris nodes-and-apsides function that places the lunar apogee and perigee in `SkyfieldBodiesService`.
@@ -94,7 +93,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **perihelion**: The point of Earth's orbit nearest the Sun, reached in early January, marked on the ecliptic by `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`. In `computeLunarApsis` of `skyfield-bodies.service.ts`, the Swiss Ephemeris field `perihelion` holds the lunar perigee.
 - **phase**: The tag root holding `Forming` and `Dissolving`, the stages of an aspect that event queries leave out.
 - **pie**: Full-sky meridian division mode (`signPie`) extending zodiac boundaries from the ecliptic poles across the map in `SkyfieldEclipticService`.
-- **planet**: The tag root whose paths name a body, as in `Planet / Mars / Retrograde`.
+- **planet**: The class of body tags under `body_planet`, such as Mars or Venus.
 - **planetary**: Between or about the plotted bodies, as in planetary aspects, which count the Sun, Moon, asteroids, and lunar points too. See `SKYFIELD_ASPECTS` in `skyfield.constants.ts`; the test fixtures also have a `Planetary` tag root.
 - **plot**:
 - **pluto**: The dwarf planet Pluto, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.

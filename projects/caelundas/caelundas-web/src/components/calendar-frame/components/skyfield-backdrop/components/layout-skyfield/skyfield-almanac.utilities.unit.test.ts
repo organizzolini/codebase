@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { scanSkyfieldCalendarEvents } from "./skyfield-almanac.utilities";
 
-import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type {
+  EventFilterNode,
+  EventFilterQuery,
+} from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { CalendarEventRecord } from "../../../../events-api.types";
 
 const NOON = Date.parse("2026-06-21T12:00:00.000Z");
@@ -25,6 +28,7 @@ function makeEvent(
       depth: 1,
       id: tagId,
       name: tagId,
+      names: [tagId],
       path: tagId,
     })),
     timezone: "UTC",
@@ -123,7 +127,7 @@ describe(scanSkyfieldCalendarEvents, () => {
       type: "group",
     };
 
-    const result = scanSkyfieldCalendarEvents([], NOON, filter);
+    const result = scanSkyfieldCalendarEvents([], NOON, { filter });
 
     expect(result.bodies).toContain("sun");
     expect(result.bodies).toContain("moon");
@@ -210,7 +214,7 @@ describe(scanSkyfieldCalendarEvents, () => {
       type: "group",
     };
 
-    const result = scanSkyfieldCalendarEvents(events, NOON, filter);
+    const result = scanSkyfieldCalendarEvents(events, NOON, { filter });
 
     expect(result.bodyEvents.get("mercury")).toHaveLength(1);
     expect(result.eclipses).toHaveLength(1);
@@ -256,7 +260,7 @@ describe(scanSkyfieldCalendarEvents, () => {
         ]),
       ],
       0,
-      edgeFilter,
+      { filter: edgeFilter },
     );
 
     expect(edge.bodies).toContain("sun");
@@ -301,7 +305,7 @@ describe(scanSkyfieldCalendarEvents, () => {
         ),
       ],
       NOON,
-      synodicFilter,
+      { filter: synodicFilter },
     );
 
     for (const slug of ["sun", "mercury", "venus", "mars", "saturn"]) {
@@ -351,7 +355,7 @@ describe(scanSkyfieldCalendarEvents, () => {
         ]),
       ],
       NOON,
-      bodyFilter,
+      { filter: bodyFilter },
     );
 
     expect(filtered.bodies).toContain("sun");
@@ -412,7 +416,7 @@ describe(scanSkyfieldCalendarEvents, () => {
         ]),
       ],
       NOON,
-      excludeFilter,
+      { filter: excludeFilter },
     );
 
     expect(excluded.bodies).toStrictEqual(["sun", "saturn"]);
@@ -422,5 +426,104 @@ describe(scanSkyfieldCalendarEvents, () => {
     expect(excluded.aspects.map((a) => a.eventId)).toStrictEqual([
       "sun-saturn",
     ]);
+  });
+
+  it("names every body of its own event on a chord two patterns share", () => {
+    const result = scanSkyfieldCalendarEvents(
+      [
+        makeEvent("trine", "Grand Trine", [
+          "body_luminary_sun",
+          "body_planet_jupiter",
+          "body_planet_saturn",
+          "aspect_compound_triple_grand-trine",
+        ]),
+        makeEvent("kite", "Kite", [
+          "body_luminary_sun",
+          "body_planet_jupiter",
+          "body_planet_mars",
+          "body_planet_venus",
+          "aspect_compound_quadruple_kite",
+        ]),
+      ],
+      NOON,
+    );
+    const shared = result.aspects.filter(
+      (aspect) => aspect.bodyASlug === "sun" && aspect.bodyBSlug === "jupiter",
+    );
+
+    expect(shared.map((aspect) => aspect.bodySlugs)).toStrictEqual([
+      ["sun", "jupiter", "mars", "venus"],
+    ]);
+    expect(
+      result.aspects.find((aspect) => aspect.bodyASlug === "saturn")?.bodySlugs,
+    ).toStrictEqual(["sun", "jupiter", "saturn"]);
+  });
+
+  it("names both bodies of a simple aspect", () => {
+    const result = scanSkyfieldCalendarEvents(
+      [
+        makeEvent("square", "Sun square Mars", [
+          "body_luminary_sun",
+          "body_planet_mars",
+          "aspect_simple_major_square",
+        ]),
+      ],
+      NOON,
+    );
+
+    expect(result.aspects.map((aspect) => aspect.bodySlugs)).toStrictEqual([
+      ["sun", "mars"],
+    ]);
+  });
+
+  it("takes a compound chord's pattern over its class and focal body", () => {
+    const result = scanSkyfieldCalendarEvents(
+      [
+        makeEvent("tsq", "T-Square", [
+          "body_luminary_sun",
+          "body_planet_jupiter",
+          "body_planet_saturn",
+          "aspect_compound_focal-body_saturn",
+          "aspect_compound_focal-body",
+          "aspect_compound_triple",
+          "aspect_compound_triple_t-square",
+        ]),
+      ],
+      NOON,
+    );
+
+    expect(
+      new Set(result.aspects.map((aspect) => aspect.compoundSlug)),
+    ).toStrictEqual(new Set(["t_square"]));
+  });
+
+  it("keeps a focused body plotted, but never against a filter", () => {
+    const rule = (
+      operator: "contains_any_of" | "is_none_of",
+      tag: string,
+    ): EventFilterNode => ({
+      id: tag,
+      operator,
+      path: ["tag:body"],
+      type: "rule" as const,
+      value: [tag],
+    });
+    const scan = (include: string, exclude?: string): readonly string[] =>
+      scanSkyfieldCalendarEvents([], NOON, {
+        filter: {
+          combinator: "and",
+          id: "focus",
+          rules: [
+            rule("contains_any_of", include),
+            ...(exclude === undefined ? [] : [rule("is_none_of", exclude)]),
+          ],
+          type: "group",
+        },
+        focusBodySlugs: ["mars"],
+      }).bodies;
+
+    expect(scan("aspect_major_square")).toContain("mars");
+    expect(scan("aspect_major_square", "body_planet")).not.toContain("mars");
+    expect(scan("body_luminary")).not.toContain("mars");
   });
 });

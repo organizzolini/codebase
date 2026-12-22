@@ -22,13 +22,30 @@ container and wait for it to be healthy. This creates a missing workspace `.env`
 from `.env.default`, preserves existing containers and volumes, and does not
 run migrations or ingest data. Docker must be running.
 
-The Compose init script creates each project's role, database, and schema, and
-it runs only when the `postgres_data` volume is first created. For a volume that
-already exists, first recreate the container on the new image with
-`docker compose up -d`, or `vector.control` is missing and `CREATE EXTENSION`
-fails. The swap moves the same data directory from Alpine (musl) to Debian
-(glibc) collation, so run `REINDEX DATABASE` per database or recreate the
-volume. Then add a new project by hand, naming only that project:
+The Compose init script creates each project's role, database, and schema, and it
+runs only when the `postgres_data` volume is first created. Only the projects
+listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas) get DuckLake: pg_duckdb and
+pg_ducklake in their database, and the `ducklake_superuser` grant to their role.
+pg_cron is created once, in the `cron` database (`cron.database_name` in the settings file).
+
+Limitation: in a DuckLake-enabled database, a restore that drops and recreates
+tables (`postgresql-import --clean --ddl`, `postgresql-sync --mode replace`)
+fails for a table the target lacks. The extensions' `ALTER TABLE` event triggers
+reject the `ALTER TABLE IF EXISTS <missing table>` it emits; tables that exist
+restore normally. The caelundas databases have DuckLake and are sync and import
+targets, so migrate the target first, then sync:
+
+```bash
+nx run caelundas-db:migration:run   # the local database
+nx run caelundas-db:sync -- --source production --target local
+```
+
+A volume that already exists predates
+the extensions and must be recreated once with
+`nx run persistence:postgres:recreate`, which removes its data. Reusing the
+volume instead needs `REINDEX DATABASE` per database, since the Debian image's
+glibc collation differs from the Alpine image's. Then add a new project by
+hand, naming only that project:
 
 ```bash
 docker exec -e POSTGRES_PROJECTS=sempientor -e POSTGRES_EXTENSIONS=sempientor:vector postgres sh /docker-entrypoint-initdb.d/databases.sh
@@ -64,6 +81,73 @@ Key exports and responsibilities:
   Postgres 18 container laid out like local Docker
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
+
+### Postgres extension image
+
+`infrastructure/docker/Dockerfile` builds pg_duckdb, pg_ducklake, pg_cron, and
+pg_roaringbitmap for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
+(`lib/` and `share/` at the root, for a CloudNativePG image volume) and `local`
+(the official `postgres` image plus the extensions and pgvector), tagged
+`persistence-postgres:local`. Compose builds the `local` target itself, and the
+Testcontainers harness starts that tag, so build it first on a machine that runs
+integration tests:
+
+```bash
+pnpm exec nx run persistence:postgres-image:build   # both targets, host platform
+pnpm exec nx run persistence:postgres-image:test    # start the local image, create each extension
+```
+
+Compiling the bundled query engine takes a long time on a cold layer cache.
+
+Each extension is pinned by commit in that Dockerfile, so bump one by hand:
+Dependabot does not watch them. `roaringbitmap` is not a trusted extension, so an
+admin creates it in the project's schema, as it does `vector`.
+
+The `extension` target is published as `ghcr.io/organizzolini/persistence`,
+for linux/amd64 only, through the project's `docker` target and its
+`infrastructure/docker-compose.yml`. The release's `push-images` step tags it with this
+package's version (`package.json`) and pushes it only when the registry lacks that
+version. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
+which exports every layer to the registry cache
+`ghcr.io/organizzolini/persistence:buildcache`. The test legs and the release's
+Compose build read it, so neither compiles DuckDB cold. The `ghcr-pull` Secret in
+the `organizzolini` namespace, which `infrastructure/terraform/postgres-pull-secret`
+writes, lets the cluster pull that image.
+
+`infrastructure/helm/postgres/files/analytical.conf` holds the settings the
+image needs, in `postgresql.conf` syntax: the preload list, DuckDB's memory and
+threads, pg_cron's database, and the DuckLake data path on the data volume.
+The memory setting, `duckdb.max_memory`, bounds pg_duckdb only. pg_ducklake has no
+memory setting, so a DuckLake query's DuckDB may use 80% of the container's memory. Compose
+passes each line to Postgres as a `-c` flag, the Testcontainers harness does the
+same, and the chart reads the same file. Change the settings there only.
+
+### DuckLake transactions and pg_cron
+
+`testing/postgres-container/postgres-container.ducklake.integration.test.ts` pins
+the behavior the analytical ingest relies on, against a container from the
+analytical image with fixture tables only:
+
+- Two DuckLake tables written in one transaction are invisible to a reader until
+  the commit, then both visible. A repeatable-read reader keeps one snapshot
+  across a commit that lands between its reads.
+- A read-committed reader can see a split across two statements. Plain tables
+  split the same way, so this is Postgres's per-statement snapshot, not DuckLake.
+- A `pg_cron` job scheduled with `cron.schedule_in_database` for the project's
+  role runs a DuckDB query against a DuckLake table and succeeds.
+
+First use of DuckDB on a fresh connection costs more than the second query on
+the same connection. Measured on Apple Silicon, in Testcontainers (Compose's
+limits do not apply), five fresh connections per run over three runs: the first
+query took 18.7–63.7 ms (median 32.9 ms), the second 1.1–5.8 ms (median 3.0 ms).
+Repeat it with:
+
+```bash
+cd projects/common/persistence
+pnpm exec vitest run --config configuration/vitest.config.ts --silent=false testing/postgres-container/postgres-container.ducklake.integration.test.ts
+```
+
+The timings print as `first DuckDB query per fresh connection (ms)`.
 
 ## Usage
 
@@ -282,9 +366,9 @@ generated column or view:
 
 ### Integration tests
 
-`@codebase/persistence/testing` starts a throwaway `pgvector/pgvector:0.8.7-pg18`,
-falling back to Google's mirror of Docker Hub, laid out the way the local container
-is: a `<project>_username` role owning a `<project>_testing` database with a
+`@codebase/persistence/testing` starts a throwaway `persistence-postgres:local`
+(built by `persistence:postgres-image:build`, never pulled), laid out the way the
+local container is: a `<project>_username` role owning a `<project>_testing` database with a
 `<project>` schema in it. It then builds the schema by running the project's
 real migrations, so every integration suite exercises them too.
 
@@ -510,14 +594,14 @@ pnpm exec nx run caelundas-db:sync -- --source local --target staging --mode rep
 pnpm exec nx run caelundas-db:sync -- --source staging --target production
 ```
 
-| Option                | Does                                                                                                            |
-| --------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                                |
-| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                               |
-| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`                  |
-| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                                   |
-| `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata`          |
-| `--dry-run`           | Connect and read, write nothing, and say what would change                                                      |
+| Option                | Does                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                       |
+| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                      |
+| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`         |
+| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                          |
+| `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
+| `--dry-run`           | Connect and read, write nothing, and say what would change                                             |
 
 `merge` inserts the rows the target lacks and updates the ones whose values
 differ, and never deletes. **The source always wins**: a row that differs is

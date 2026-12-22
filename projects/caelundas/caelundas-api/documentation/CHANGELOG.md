@@ -1,3 +1,17 @@
+## 0.0.59 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ focus any skyfield object and keep it centered ([#3517](https://github.com/organizzolini/codebase/pull/3517), [#3498](https://github.com/organizzolini/codebase/issues/3498))
+
+## 0.0.58 (2026-12-22)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
+## 0.0.57 (2026-12-22)
+
+This was a version bump only for caelundas-api to align it with other projects, there were no code changes.
+
 ## 0.0.56 (2026-12-22)
 
 This was a version bump only for caelundas-api to align it with other projects, there were no code changes.

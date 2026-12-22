@@ -1,3 +1,13 @@
+## 0.0.60 (2026-12-22)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.59 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add 14 minor planets and 57 orbital and deep-sky points ([#3485](https://github.com/organizzolini/codebase/pull/3485), [#3378](https://github.com/organizzolini/codebase/issues/3378))
+
 ## 0.0.58 (2026-12-22)
 
 ### 🚀 Features

@@ -37,7 +37,6 @@ describe("calendar reads", () => {
         id: string,
         path: string,
       ): {
-        alsoUnder: string[];
         count: number;
         depth: number;
         icon: null;
@@ -48,12 +47,13 @@ describe("calendar reads", () => {
         isSelectable: boolean;
         isSortable: boolean;
         name: string;
+        names: string[];
         note: null;
+        parents: string[];
         path: string;
       } => ({
-        alsoUnder: [],
         count: 1,
-        depth: path.split(" / ").length,
+        depth: path.split("_").length,
         icon: null,
         id,
         isDefaultGroup: false,
@@ -62,7 +62,9 @@ describe("calendar reads", () => {
         isSelectable: true,
         isSortable: true,
         name: id,
+        names: [id],
         note: null,
+        parents: [],
         path,
       });
       const facets = [
@@ -79,7 +81,7 @@ describe("calendar reads", () => {
           note: null,
           values: [
             {
-              ...value("sign_transit_full", "Transit / Full"),
+              ...value("sign_transit_full", "transit_full"),
               isSortable: false,
             },
           ],
@@ -95,7 +97,7 @@ describe("calendar reads", () => {
           isSortable: true,
           name: "Hidden Select",
           note: null,
-          values: [value("hidden_select_leaf", "Leaf")],
+          values: [value("hidden_select_leaf", "leaf")],
         },
       ];
       const search: CalendarSearch = {
@@ -254,7 +256,6 @@ describe("calendar reads", () => {
         path: string,
         isGroupable = true,
       ): {
-        alsoUnder: string[];
         count: number;
         depth: number;
         icon: null;
@@ -265,12 +266,13 @@ describe("calendar reads", () => {
         isSelectable: boolean;
         isSortable: boolean;
         name: string;
+        names: string[];
         note: null;
+        parents: string[];
         path: string;
       } => ({
-        alsoUnder: [],
         count: 1,
-        depth: path.split(" / ").length,
+        depth: path.split("_").length,
         icon: null,
         id,
         isDefaultGroup: false,
@@ -279,7 +281,9 @@ describe("calendar reads", () => {
         isSelectable: true,
         isSortable: true,
         name: id,
+        names: [id],
         note: null,
+        parents: [],
         path,
       });
       const facets = [
@@ -295,15 +299,11 @@ describe("calendar reads", () => {
           name: "Aspect",
           note: null,
           values: [
-            value("aspect_simple", "Simple", true),
-            value("aspect_simple_major", "Simple / Major", false),
-            value(
-              "aspect_harmonic_conjunct",
-              "Simple / Major / Conjunct",
-              true,
-            ),
-            value("aspect_compound", "Compound", true),
-            value("aspect_compound_trine", "Compound / Trine", true),
+            value("aspect_simple", "simple", true),
+            value("aspect_simple_major", "simple_major", false),
+            value("aspect_harmonic_conjunct", "simple_major_conjunct", true),
+            value("aspect_compound", "compound", true),
+            value("aspect_compound_trine", "compound_trine", true),
           ],
         },
         {
@@ -317,7 +317,7 @@ describe("calendar reads", () => {
           isSortable: true,
           name: "Hidden",
           note: null,
-          values: [value("hidden_child", "Child", true)],
+          values: [value("hidden_child", "child", true)],
         },
         {
           icon: null,
@@ -427,7 +427,10 @@ describe("calendar reads", () => {
       const read = await readEvents(
         { layout: "table", limit: 10 },
         tableQueries.selected,
-        { ...CONTEXT, grouping: [] },
+        {
+          ...CONTEXT,
+          grouping: [],
+        },
       );
 
       expect(api.requests.calendarEvents[0]?.selection).toStrictEqual([
@@ -439,7 +442,7 @@ describe("calendar reads", () => {
         read.events.every(
           (event) =>
             event.tags.length > 0 &&
-            event.tags.every((tag) => tag.path.startsWith("Body / ")),
+            event.tags.every((tag) => tag.path.startsWith("body_")),
         ),
       ).toBe(true);
     });

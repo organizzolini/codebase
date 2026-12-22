@@ -173,6 +173,16 @@ data (`use-display-strip.constants.ts`): checkbox, button group, slider or color
 picker, drawn by the query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
 
+**Focus.** `skyfield.focus` in the link (`body:mars`, `star:32349`,
+`aspect:trine:mars:venus`) is the only record of what the view is centered on;
+`use-skyfield-target` parses, names, writes and clears it. A click on the sky or
+a pick in the Focus strip sets it, and the camera then follows it each frame
+without writing the link. The strip names the target alone (`Skyfield` when
+there is none), marks one the filter hides, lists the aspects and eclipses held
+now, and clears it with × or Escape (an open menu or dialog, or a text field,
+takes Escape first). While focused the Altitude, Longitude and Zoom strips read
+the camera on screen and step from it: a pan releases the focus, a zoom keeps it.
+
 The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
 renders through that same function.
@@ -528,7 +538,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   from before tags could be picked still names a `depth`. A level may instead
   be a date group (see Date groups below). The menu lists them as During, Start and End
   folders in a Date row at the top of the menu (`useGroupStripItems`). They are computed
-  by the API, never tag links; how long an event lasts is the unit tags beneath Temporality / Progressive (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
+  by the API, never tag links; how long an event lasts is the unit tags beneath `temporality_progressive` (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
   `toCalendarEventsInput` in `calendar-events-api.utilities.ts` turns a grouping
   into `calendarEvents`'s `grouping` input (`[[String!]!]`), and the client computes each event's group keys
   locally via `readGroupKeys` and `readLevelGroupKeys` (`event-group-keys.utilities.ts`) for the hour grid and timeline bars; the groups themselves come from the loader's tree, which `useGroupLevels` draws. An event
@@ -660,7 +670,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   Filter menu, scoped to that field. Picking a parent selects that tag alone,
   not its descendants; a branch's ellipsis can pick its children, descendants,
   or leaves. Non-filterable folders have no checkbox. A tag under two parents
-  (the API lists it once a path, with the same key and count, and `alsoUnder`
+  (the API lists it once a path, with the same key and count, and `parents`
   naming its other parents) is a row under each, with "also Benefic" under its
   name; ticking it anywhere ticks it everywhere, and the rule's facet carries a
   link mark. Event pills show it once. The Filter menu's tree (`use-filter-cascader.ts`, under `useQueryMenuTree`) gives a shared tag `key@@path` row values, a click on any row ticking or clearing it everywhere. Like Group and Sort, each branch has an ellipsis menu to tick or clear its filterable descendants, children or leaves; a filterable tag root or parent has its own box, while a non-filterable folder has none. The Group menu lists the groupable tags, leaves too,

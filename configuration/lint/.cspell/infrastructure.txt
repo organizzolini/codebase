@@ -8,6 +8,7 @@ attisdropped
 attnotnull
 bitnami
 borchero
+buildcache
 buildkit
 buildx
 bullmq
@@ -28,11 +29,14 @@ dbname
 distroless
 dockerfiles
 dshm
+duckdb
+ducklake
 einvalidghtoken
 endgroup
 enochange
 ensurepath
 esockettimedout
+extversion
 fairwindsops
 fkey
 fluentbit
@@ -59,6 +63,7 @@ indnkeyatts
 indnullsnotdistinct
 indpred
 isready
+jobid
 kubeconfig
 kubeconform
 kubectl
@@ -105,10 +110,13 @@ readyz
 recordset
 regclass
 regconfig
+regtype
 reltuples
 resolv
 retag
 rhysd
+roaringbitmap
+runid
 ryuk
 schemaname
 SEARCHPATH

@@ -68,6 +68,7 @@ fragment EventTagFields on CalendarEventTag {
   depth
   id
   name
+  names
   path
 }
 
