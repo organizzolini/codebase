@@ -5,6 +5,7 @@ import { remark } from "remark";
 
 import {
   REQUIRED_HEADINGS,
+  SCREENSHOTS_BLOCK_PATTERN,
   SECTION_RULES,
   SECTION_SHAPE_DESCRIPTIONS,
   TEMPLATE_COMMENT_PATTERN,
@@ -157,12 +158,14 @@ export class PullRequestBodyService {
       .slice(0, TEMPLATE_COMMENT_PREFIX_LENGTH);
   }
 
-  /** The raw text under each required heading the description carries. */
+  /** The text under each required heading, less the posted screenshots. */
   private splitSections(body: string): Map<string, string> {
     const sectionLines = new Map<string, string[]>();
     let currentLines: string[] | undefined;
 
-    for (const rawLine of body.split("\n")) {
+    for (const rawLine of body
+      .replaceAll(SCREENSHOTS_BLOCK_PATTERN, "")
+      .split("\n")) {
       const trimmedLine = rawLine.trimEnd();
 
       if (REQUIRED_HEADINGS.includes(trimmedLine)) {
