@@ -1,3 +1,19 @@
+## 0.0.63 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ show dignity by color and synodic stage by shape in the skyfield ([#3552](https://github.com/organizzolini/codebase/pull/3552), [#3539](https://github.com/organizzolini/codebase/issues/3539))
+
+## 0.0.62 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ highlight the named Pleiades stars in the sky view ([#3509](https://github.com/organizzolini/codebase/pull/3509), [#3493](https://github.com/organizzolini/codebase/issues/3493))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.3
+
 ## 0.0.61 (2026-12-22)
 
 ### 💅 Refactors

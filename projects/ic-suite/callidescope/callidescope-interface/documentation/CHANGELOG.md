@@ -1,3 +1,7 @@
+## 0.0.134 (2026-12-22)
+
+This was a version bump only for callidescope-interface to align it with other projects, there were no code changes.
+
 ## 0.0.133 (2026-12-22)
 
 This was a version bump only for callidescope-interface to align it with other projects, there were no code changes.
