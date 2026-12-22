@@ -275,14 +275,15 @@ describe(AssaySurveyService, () => {
   }): Promise<void> {
     const { affix, baseId, form, prefix, score, wordId } = input;
     const [reading] = await database.dataSource.query<{ id: string }[]>(
-      `insert into coinages (survey_id, form, parts_key, score, word_id)
-       values ($1, $2, $3, $4, $5) returning id`,
+      `insert into coinages (survey_id, form, parts_key, score, word_id, last_sense_id)
+       values ($1, $2, $3, $4, $5, $6) returning id`,
       [
         surveyId,
         form,
         `${baseId}:|${affix.morphemeId}:${affix.senseId}`,
         score,
         wordId,
+        affix.senseId,
       ],
     );
     const parts = prefix
@@ -494,7 +495,7 @@ describe(AssaySurveyService, () => {
     },
   );
 
-  it("moves the score only of the readings the judge reached when one budget spans the phases", async () => {
+  it("carries a small budget's wave through every phase, moving only the scores it judged", async () => {
     expect.hasAssertions();
 
     const before = await readings();
@@ -504,29 +505,49 @@ describe(AssaySurveyService, () => {
       limit: 15,
       surveyId,
     });
+    const wave = JUDGING_ORDER.slice(0, 5);
 
     expect(summary).toMatchObject({
-      embedded: 7,
+      embedded: 5,
       finished: false,
-      judged: 1,
-      placed: 7,
+      judged: 5,
+      placed: 5,
       stoppedBy: "budget",
     });
-    expect(model.judged).toStrictEqual(["unfair"]);
+    expect(model.judged).toStrictEqual(wave);
 
     const after = await readings();
-
-    const rest = [...after.entries()].filter(([form]) => form !== "unfair");
+    const rest = [...after.entries()].filter(([form]) => !wave.includes(form));
 
     expect(after.get("unfair")?.judge_rating).toBe(0.9);
     expect(after.get("unfair")?.score).not.toBe(before.get("unfair")?.score);
-    expect(rest).toHaveLength(6);
+    expect(rest).toHaveLength(2);
     expect(rest.map(([form, { score }]) => [form, score])).toStrictEqual(
       rest.map(([form]) => [form, before.get(form)?.score]),
     );
     expect(
       rest.map(([, { meaning_verdict: verdict }]) => verdict),
     ).toStrictEqual(rest.map(() => null));
+  });
+
+  it("takes each next wave from where the last ended, every sense's best first, embedding none beyond it", async () => {
+    expect.hasAssertions();
+
+    const first = new JudgingModel();
+    const second = new JudgingModel();
+
+    await serviceWith(first).assaySurvey({ limit: 6, surveyId });
+    await serviceWith(second).assaySurvey({ limit: 6, surveyId });
+
+    const embedded = await database.dataSource.query<{ count: number }[]>(
+      `select count(*)::int as count from coinages
+        where survey_id = $1 and gloss_embedding is not null`,
+      [surveyId],
+    );
+
+    expect(first.judged).toStrictEqual(JUDGING_ORDER.slice(0, 2));
+    expect(second.judged).toStrictEqual(JUDGING_ORDER.slice(2, 4));
+    expect(embedded[0]?.count).toBe(4);
   });
 
   it("leaves a reading whose rating the reply garbled unjudged, offers it once, and finishes the rest", async () => {

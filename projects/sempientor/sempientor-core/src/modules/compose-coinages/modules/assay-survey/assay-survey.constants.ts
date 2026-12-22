@@ -6,8 +6,11 @@ import { DEFAULT_JUDGE_BATCH_SIZE } from "./modules/assay-phases/assay-phases.co
 
 // 🔑 Public Constants
 
-/** The assay's phases in order, each looping over its readings. */
-export const ASSAY_PHASES = ["embed", "nearest", "judge"] as const;
+/** The assay's phases in order: pick a wave, then embed, place and judge it; after judging comes the next wave. */
+export const ASSAY_PHASES = ["wave", "embed", "nearest", "judge"] as const;
+
+/** Phases a wave's coinages each pass through, and so count against the budget. */
+export const PHASES_PER_COINAGE = 3;
 
 /** What a survey assay is told; only the survey is required. */
 export const assaySurveyInputSchema = z.strictObject({

@@ -5,7 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **affix**: A prefix or suffix that several words share, stored as a `morphemes` row whose `word_count` is its number of real splits; `discover-affixes` finds it, and `induce` discovers its senses from the words that bear it.
-- **assay**: The three resumable phases that judge a survey's readings: embed the composed gloss, place it against the nearest existing word, then have the model rate it.
+- **assay**: Judging a survey's coinages a wave at a time, each wave through three resumable phases: embed the composed gloss, place it against the nearest existing word, then have the model rate it.
 - **backfill**: The command that reads a local pronunciation dictionary into pronunciations for the words the lexicon gave none, resuming after the last committed batch.
 - **biphone**: An adjacent pair of segments in a syllable, with ^ and $ for its edges, whose share the learn-phonotactics command stores per preceding segment.
 - **checkpointer**: The `@codebase/inference` service, `CheckpointerService`, that owns the one Postgres saver a project's graphs save their threads with; `GraphRunsService` in `graph-runs.service.ts` compiles every command graph with it so a stopped run can resume.

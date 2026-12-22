@@ -10,6 +10,7 @@ import { SURVEY_MARKER } from "../../../survey-phonotactic/survey-phonotactic.co
 import {
   ASSAY_PHASES,
   assaySurveyInputSchema,
+  PHASES_PER_COINAGE,
   SURVEY_MARKER_SQL,
 } from "./assay-survey.constants";
 import { AssayPhasesService } from "./modules/assay-phases/assay-phases.service";
@@ -25,10 +26,11 @@ import type {
 import type { BatchResult } from "@codebase/inference";
 
 /**
- * Fills a survey's meaning columns in three resumable phases: embed each
- * reading's gloss, place it at the nearest word, then have the model judge it.
+ * Fills a survey's meaning columns a wave at a time: picks the next best
+ * coinages of every affix sense, embeds their gloss, places them at the
+ * nearest word, then has the model judge them, before picking the next wave.
  *
- * One budget of readings spans the phases, so a rerun resumes where it stopped.
+ * One budget spans the phases, so a rerun resumes where it stopped.
  */
 @Injectable()
 export class AssaySurveyService {
@@ -50,10 +52,10 @@ export class AssaySurveyService {
   /** Embeds the next readings, or moves to the nearest phase when none is left. */
   private async embedBatch(
     state: AssayState,
-    { surveyId, tally }: AssayContext,
+    { tally }: AssayContext,
   ): Promise<BatchResult<AssayState>> {
     const count = await this.blockMeaning.embedGlosses(
-      surveyId,
+      state.wave,
       Math.min(EMBED_BATCH_SIZE, this.remainingOf(state)),
     );
 
@@ -65,19 +67,19 @@ export class AssaySurveyService {
       : { cursor: null, processed: state.processed + count };
   }
 
-  /** Judges the next readings in one request, or ends the run when none is left. */
+  /** Judges the wave's next coinages in one request, or moves to the next wave when none is left. */
   private async judgeBatch(
     state: AssayState,
     { judgeBatchSize, surveyId, tally }: AssayContext,
-  ): Promise<"done" | BatchResult<AssayState>> {
+  ): Promise<BatchResult<AssayState>> {
     const batch = await this.blockMeaning.judgeReadings(
-      surveyId,
+      { surveyId, wave: state.wave },
       Math.min(judgeBatchSize, this.remainingOf(state)),
       state.unrated,
     );
 
     if (batch.attempted === 0) {
-      return "done";
+      return this.advance(state);
     }
 
     tally.judged += batch.judged;
@@ -96,6 +98,10 @@ export class AssaySurveyService {
     state: AssayState,
     context: AssayContext,
   ): Promise<"done" | BatchResult<AssayState>> {
+    if (state.phase === "wave") {
+      return this.waveBatch(state, context);
+    }
+
     if (state.phase === "embed") {
       return this.embedBatch(state, context);
     }
@@ -108,10 +114,10 @@ export class AssaySurveyService {
   /** Places the next embedded readings after the cursor, or moves to the judge phase when none is left. */
   private async placeBatch(
     state: AssayState,
-    { surveyId, tally }: AssayContext,
+    { tally }: AssayContext,
   ): Promise<BatchResult<AssayState>> {
     const placed = await this.blockMeaning.placeReadings(
-      surveyId,
+      state.wave,
       state.cursor,
       Math.min(EMBED_BATCH_SIZE, this.remainingOf(state)),
     );
@@ -147,12 +153,26 @@ export class AssaySurveyService {
     }
   }
 
+  /** Picks the next wave, sized so the budget carries it through every phase, or ends the run when none is left. */
+  private async waveBatch(
+    state: AssayState,
+    { surveyId }: AssayContext,
+  ): Promise<"done" | BatchResult<AssayState>> {
+    const wave = await this.blockMeaning.nextWave(
+      surveyId,
+      state.unrated,
+      this.waveSize(state),
+    );
+
+    return wave.length === 0 ? "done" : { ...this.advance(state), wave };
+  }
+
   // 🌎 Public Methods
 
-  /** The state moved to the phase after its own, with no cursor and nothing yet processed in it. */
+  /** The state moved to the phase after its own, with no cursor; judging is followed by the next wave. */
   advance(state: AssayState): BatchResult<AssayState> {
     const next =
-      ASSAY_PHASES[ASSAY_PHASES.indexOf(state.phase) + 1] ?? state.phase;
+      ASSAY_PHASES[ASSAY_PHASES.indexOf(state.phase) + 1] ?? ASSAY_PHASES[0];
 
     return { cursor: null, phase: next, processed: state.processed };
   }
@@ -186,6 +206,7 @@ export class AssaySurveyService {
           phase: ASSAY_PHASES[0],
           processed: 0,
           unrated: [],
+          wave: [],
         },
       },
     );
@@ -207,5 +228,13 @@ export class AssaySurveyService {
   /** The readings the invocation may still process, unlimited when it has no budget. */
   remainingOf(state: AssayState): number {
     return state.budget ?? Number.POSITIVE_INFINITY;
+  }
+
+  /** Coinages in the next wave: one embedding request's worth, or what the budget can carry through every phase. */
+  waveSize(state: AssayState): number {
+    return Math.min(
+      EMBED_BATCH_SIZE,
+      Math.ceil(this.remainingOf(state) / PHASES_PER_COINAGE),
+    );
   }
 }

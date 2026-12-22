@@ -28,7 +28,14 @@ function stateIn(
   phase: AssayState["phase"],
   budget: null | number,
 ): AssayState {
-  return { budget, cursor: "last", phase, processed: 3, unrated: [] };
+  return {
+    budget,
+    cursor: "last",
+    phase,
+    processed: 3,
+    unrated: [],
+    wave: [],
+  };
 }
 
 describe(AssaySurveyService, () => {
@@ -60,6 +67,7 @@ describe(AssaySurveyService, () => {
   describe("assay survey utilities", () => {
     describe("advance", () => {
       it("moves each phase to the next with no cursor and the count kept", () => {
+        expect(service.advance(stateIn("wave", null)).phase).toBe("embed");
         expect(service.advance(stateIn("embed", null))).toStrictEqual({
           cursor: null,
           phase: "nearest",
@@ -68,8 +76,17 @@ describe(AssaySurveyService, () => {
         expect(service.advance(stateIn("nearest", null)).phase).toBe("judge");
       });
 
-      it("stays in the last phase", () => {
-        expect(service.advance(stateIn("judge", null)).phase).toBe("judge");
+      it("follows judging with the next wave", () => {
+        expect(service.advance(stateIn("judge", null)).phase).toBe("wave");
+      });
+    });
+
+    describe("waveSize", () => {
+      it("is one embedding request's worth, or a third of the budget, rounded up", () => {
+        expect(service.waveSize(stateIn("wave", null))).toBe(500);
+        expect(service.waveSize(stateIn("wave", 3000))).toBe(500);
+        expect(service.waveSize(stateIn("wave", 15))).toBe(5);
+        expect(service.waveSize(stateIn("wave", 1))).toBe(1);
       });
     });
 
