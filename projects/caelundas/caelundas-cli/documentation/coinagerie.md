@@ -133,6 +133,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ingest**: Load the star catalog and constellation figures into the database through the skyfield command.
 - **ingress**: Moment a body crosses a sign, decan, or 15-degree midpoint boundary, the event the ingresses module detects.
 - **instant**: Moment with equal start and end, such as a single-minute event, stored as the same timestamp in both columns.
+- **intp**: Swiss Ephemeris abbreviation for interpolated, in SE_INTP_APOG and SE_INTP_PERG, the interpolated lunar apogee and perigee.
 - **ixion**: The plutino Ixion, a trans-Neptunian body tracked with its own symbol.
 - **j2000**: The astronomical epoch of 1 January 2000 at noon, the reference for deep-sky positions and precession.
 - **jd**: Julian Day number, the continuous day count from the utc_to_jd function that Swiss Ephemeris uses for time.
@@ -192,6 +193,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pentagram**: Compound aspect of five bodies forming a five-pointed star configuration, shown with a star emoji.
 - **penumbral**: Eclipse type in which the Moon crosses only Earth's penumbra, with no umbral contact at all.
 - **peregrine**:
+- **perg**: Swiss Ephemeris abbreviation for perigee, in SE_INTP_PERG, the interpolated lunar perigee.
 - **perigee**: Point on the Moon's orbit nearest Earth, where its radial speed changes sign, detected as a lunar apsis.
 - **perihelion**: Solar apsis event at Earth's closest approach to the Sun, built by the annual solar cycle events service.
 - **personal**:
