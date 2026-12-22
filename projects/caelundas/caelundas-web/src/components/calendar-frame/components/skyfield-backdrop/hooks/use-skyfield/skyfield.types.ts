@@ -113,6 +113,7 @@ export interface SkyfieldBodyListing {
 /** The dignity a body glows with, and its synodic stage's outline. */
 export interface SkyfieldBodyOutline {
   dignity?: (SkyfieldDignityStyle & { slug: string }) | undefined;
+  hasMotion?: boolean | undefined;
   stage?: SkyfieldSynodicStyle | undefined;
 }
 

@@ -206,6 +206,8 @@ export function resolveSkyfieldOutline(
     if (kind === "synodic") {
       // A synodic slug is its stage, then the distinct phase beneath it.
       stages.add(slug.split("_")[0]);
+    } else if (kind === "motion") {
+      outline.hasMotion = true;
     } else if (kind === "dignity" && style !== undefined) {
       outline.dignity = { ...style, slug };
     }

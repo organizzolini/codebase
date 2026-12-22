@@ -258,10 +258,11 @@ export function formatMotionShape(radius: number, slug: string): string {
 /** Renders a body's dignity as a soft glow, and its synodic stage as a polygon of the same color. */
 export function formatOutlineShape(
   radius: number,
-  { dignity, stage }: Readonly<SkyfieldBodyOutline>,
+  { dignity, hasMotion, stage }: Readonly<SkyfieldBodyOutline>,
 ): string {
-  // Wide enough that even the diamond's sides clear the motion arrows.
-  const scale = (radius * 4) / SKYFIELD_OUTLINE_RADIUS;
+  // Even the diamond's sides clear the motion arrows, or just the glow when there are none.
+  const scale =
+    (radius * (hasMotion === true ? 4 : 3)) / SKYFIELD_OUTLINE_RADIUS;
   // The glow ends inside the motion arrows; bodies sharing a dignity repeat its gradient.
   const glow =
     dignity === undefined

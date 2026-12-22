@@ -114,6 +114,17 @@ describe("skyfield-body-shapes.utilities", () => {
     expect(outline).toContain('stroke="#4c7df0"');
   });
 
+  it("draws a stage's polygon tighter when no motion arrows are drawn", () => {
+    const stage = makeDetail("synodic", "conjunction_inferior-conjunction");
+    const [tight, wide] = [
+      makeOutline(stage),
+      makeOutline(stage, makeDetail("motion", "retrograde")),
+    ].map((outline) => Number(/scale\((?<scale>[\d.]+)\)/u.exec(outline)?.[1]));
+
+    expect(tight).toBe(1.5);
+    expect(wide).toBe(2);
+  });
+
   it("outlines a stage in the neutral color when no dignity is loaded", () => {
     const outline = makeOutline(
       makeDetail("synodic", "closing_evening-closing"),
