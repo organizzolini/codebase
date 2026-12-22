@@ -77,7 +77,7 @@ Every part of that line matters:
 | `?raw=true`                         | The address is a web page, not an image                                    |
 | Alternative text naming the view    | A screen reader has nothing to read                                        |
 
-Never put the image in backticks or a code block, and never list a bare file path in its place. Keep it out of 🌰 Summary, 📝 Details, and 🧪 Testing, whose shapes reject it, and out of 🔗 Related, where compliance appends issue links at the end.
+Never put the image in backticks or a code block, and never list a bare file path in its place, except [in a cloud session](#in-a-claude-code-cloud-session). Keep it out of 🌰 Summary, 📝 Details, and 🧪 Testing, whose shapes reject it, and out of 🔗 Related, where compliance appends issue links at the end.
 
 Get the SHA with `git log -1 --format=%H -- <file>`. After a rebase or a new capture, push and update the address.
 
@@ -93,7 +93,7 @@ When the change is easier to judge against the old look, put both in a table. Bo
 
 ## Check That It Shows
 
-Saving the description is not proof. Some tools drop the `!` on the way to GitHub, so count what GitHub rendered:
+Saving the description is not proof, so count what GitHub rendered:
 
 ```bash
 gh api repos/{owner}/{repo}/pulls/<number> -H 'Accept: application/vnd.github.full+json' --jq .body_html |
@@ -102,3 +102,10 @@ gh api repos/{owner}/{repo}/pulls/<number> -H 'Accept: application/vnd.github.fu
 ```
 
 Expect one line per image, each `200 image/jpeg` or `200 image/gif`. A missing line means that image rendered as a link or as text: compare the stored body with the line you wrote, fix it, and check again.
+
+### In a Claude Code Cloud Session
+
+A cloud session's GitHub access rewrites images in what an agent posts: it removes the `!` and puts the address in backticks, and it breaks a plain link to an image file the same way. The check above then prints nothing however the line was written. That is a safeguard. Do not look for a way around it with HTML, another encoding, or another tool. Instead:
+
+1. Post the section with each caption and its file path in backticks. This is the one case where a path stands in for the image. The Files changed tab shows the images themselves.
+2. Give the user the finished `## 📸 Screenshots` section, images included, in a code block in your closing message. Say that the pull request shows only paths until they paste it over the posted section.

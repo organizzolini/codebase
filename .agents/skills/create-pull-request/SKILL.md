@@ -138,7 +138,7 @@ Write each section from **facts in the diff** only — no speculation or plans. 
 
 - Commit a JPEG, or a GIF for motion, to `documentation/screenshots/` in the web project that shows the change.
 - Attach it as `![<what it shows>](https://github.com/{owner}/{repo}/blob/<full commit SHA>/<path>.jpg?raw=true)`. A path, a relative address, or a line without the `!` does not show an image.
-- Confirm that GitHub rendered it, with the check in that file.
+- Confirm that GitHub rendered it, with the check in that file. A Claude Code cloud session cannot post images: [post the paths and hand the user the section to paste](references/screenshots.md#in-a-claude-code-cloud-session).
 
 ## Labels and Assignee
 
@@ -204,7 +204,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 - [ ] The title follows `<type>(<scope>): <gitmoji> <subject>`: ≤ 128 characters (target ≤ 115), at most 3 scopes, imperative and lowercase after the gitmoji
 - [ ] The title's type is at least as significant as every commit, and names at least one scope they use
 - [ ] The body has all four sections in their shapes and limits, with no template comments left
-- [ ] A visible UI change has a 📸 Screenshots section, and GitHub renders each image in it
+- [ ] A visible UI change has a 📸 Screenshots section, and GitHub renders each image in it, or the user has the section to paste
 - [ ] Related opens with `Closes #N` for an issue that exists, and GitHub recorded the link
 - [ ] One `type:*`, one `scope:*` per title scope, one `source:*` label, and an assignee
 - [ ] [review-changes](../review-changes/SKILL.md) has run, or runs next once the pull request is open with Details updated after it, and Details names the views run
