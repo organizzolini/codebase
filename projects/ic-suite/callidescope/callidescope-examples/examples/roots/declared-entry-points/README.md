@@ -18,7 +18,7 @@ stacks this file heads. `DeclaredEntryPointsService.publish` is
 [`entry-points`](../entry-points/README.md) is about. `collect` has a caller,
 `publish`, so no rule promotes it and it would head no stack at all. It is a
 root because this package's
-[`callidescope.config.ts`](../../../callidescope.config.ts) names its address:
+[`callidescope.config.ts`](../../../configuration/callidescope.config.ts) names its address:
 
 ```ts
 entryPoints: {
