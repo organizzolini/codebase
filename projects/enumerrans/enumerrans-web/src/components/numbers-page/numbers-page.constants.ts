@@ -39,6 +39,15 @@ const filterNodeSchema: z.ZodType<QueryFilterNode> = z.lazy(() =>
 /** The sort level that orders headings by count. */
 export const COUNT_SORT = "count";
 
+/** The sort level that orders numbers by their own value. */
+export const VALUE_SORT = "value";
+
+/** The sorts the API takes beside the catalog's fields. */
+export const SORTS: readonly QueryCatalogOption[] = [
+  { name: "Count", note: "Orders headings by their count.", slug: COUNT_SORT },
+  { name: "Value", note: "Orders numbers by their value.", slug: VALUE_SORT },
+];
+
 /** The API's default GraphQL URL, when the build variable is unset. */
 export const DEFAULT_ENUMERRANS_API_URL = "http://localhost:1607/graphql";
 

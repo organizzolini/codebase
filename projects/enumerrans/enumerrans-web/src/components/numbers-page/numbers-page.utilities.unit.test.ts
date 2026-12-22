@@ -153,6 +153,22 @@ describe("numbers-page utilities", () => {
       ]);
     });
 
+    it("sends the value sort as the field level, the latest one chosen", () => {
+      const sorted: QueryState = {
+        ...state,
+        sorting: {
+          levels: [
+            { direction: "ASCENDING", slug: "digit-sum" },
+            { direction: "DESCENDING", slug: "value" },
+          ],
+        },
+      };
+
+      expect(toApiQuery(sorted, []).sorting?.levels).toStrictEqual([
+        { direction: "DESCENDING", slug: "value" },
+      ]);
+    });
+
     it("carries the path of the heading opened", () => {
       expect(toApiQuery(state, ["parity/even"]).path).toStrictEqual([
         "parity/even",
@@ -180,6 +196,10 @@ describe("numbers-page utilities", () => {
           numeric: true,
           slug: "ds",
         },
+      ]);
+      expect(catalog.sorts?.map((sort) => sort.slug)).toStrictEqual([
+        "count",
+        "value",
       ]);
       expect(catalog.groups[0]?.note).toBe("Even or odd");
       expect(catalog.displays[0]?.links).toStrictEqual([]);

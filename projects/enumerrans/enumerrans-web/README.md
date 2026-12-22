@@ -41,6 +41,11 @@ nested tag such as `primality/mersenne-prime` is not a heading, so the menu does
 offer it: the API still filters by it when the link names it, and a number's page
 shows it.
 
+## Sort menu
+
+The sort menu offers the catalog's fields, and two sorts that are not fields: `count`,
+which orders headings, and `value`, which orders numbers.
+
 ## Routes
 
 | Route             | Shows                                                                                                             |

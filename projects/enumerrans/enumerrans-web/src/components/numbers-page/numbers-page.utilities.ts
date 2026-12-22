@@ -14,6 +14,7 @@ import {
   MAX_FILTER_PAGES,
   responseSchema,
   searchSchema,
+  SORTS,
 } from "./numbers-page.constants";
 
 import type { QueryInput } from "../../graphql/generated/operations";
@@ -168,6 +169,7 @@ export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
     })),
     groups: catalog.groups.map((group) => toOption(group)),
     layouts: LAYOUTS,
+    sorts: SORTS,
     tags: catalog.tags.map((tag) => toOption(tag)),
     views: catalog.views.map((view) => ({
       ...toOption(view),
