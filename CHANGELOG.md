@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.9.0](https://github.com/organizzolini/codebase/compare/v7.8.0...v7.9.0) (2026-12-22)
+
+### ✨ Features
+
+* **inference,affirmancy,sempientor:** ✨ cap reasoning on every call from the environment ([#3442](https://github.com/organizzolini/codebase/issues/3442)) ([f4485ba](https://github.com/organizzolini/codebase/commit/f4485ba1775f79ed6995d72e671203c0814c5d40)), closes [#3435](https://github.com/organizzolini/codebase/issues/3435) [#3439](https://github.com/organizzolini/codebase/issues/3439) [#3206](https://github.com/organizzolini/codebase/issues/3206)
+
 ## [7.8.0](https://github.com/organizzolini/codebase/compare/v7.7.2...v7.8.0) (2026-12-21)
 
 ### ✨ Features
