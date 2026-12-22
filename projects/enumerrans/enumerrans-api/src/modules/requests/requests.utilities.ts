@@ -85,7 +85,13 @@ export async function guarded<Result>(
       error instanceof RangeError ||
       error instanceof ZodError
     ) {
-      throw new GraphQLError(error.message, {
+      // A ZodError's own message is its issues as JSON.
+      const message =
+        error instanceof ZodError
+          ? error.issues.map((issue) => issue.message).join(" ")
+          : error.message;
+
+      throw new GraphQLError(message, {
         extensions: { code: "BAD_USER_INPUT" },
       });
     }
@@ -130,7 +136,9 @@ export function toBitmapRequest(input: GraphQLData<QueryInput>): BitmapRequest {
         : {}),
       ...(present(query.grouping?.filters)
         ? {
-            headings: query.grouping.filters.map((slug) => referenceOf(slug)),
+            chosenHeadings: query.grouping.filters.map((slug) =>
+              referenceOf(slug),
+            ),
           }
         : {}),
       levels: query.grouping?.levels ?? [],

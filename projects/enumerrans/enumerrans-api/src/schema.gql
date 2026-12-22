@@ -5,6 +5,7 @@
 type Catalog {
   fields: [CatalogField!]!
   groups: [CatalogGroup!]!
+  limits: CatalogLimits!
   measures: [CatalogMeasure!]!
   metrics: [CatalogMetric!]!
   oeis: [CatalogOeis!]!
@@ -40,6 +41,14 @@ type CatalogGroup {
 
   """The bucket size of a range group."""
   width: Float
+}
+
+type CatalogLimits {
+  """Nodes of a filter tree, its root one."""
+  filterNodes: Int!
+
+  """Filters narrowing a grouping."""
+  groupingFilters: Int!
 }
 
 type CatalogMeasure {

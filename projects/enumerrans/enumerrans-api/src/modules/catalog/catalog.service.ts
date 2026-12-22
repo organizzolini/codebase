@@ -8,6 +8,10 @@ import {
   OEIS_SEQUENCES,
   TAGS,
 } from "@codebase/enumerrans-core";
+import {
+  FILTER_MAXIMUM_NODES,
+  GROUPING_MAXIMUM_FILTERS,
+} from "@codebase/interface";
 
 import { ViewsService } from "../views/views.service";
 
@@ -74,6 +78,10 @@ export class CatalogService {
           width: width ?? null,
         }),
       ),
+      limits: {
+        filterNodes: FILTER_MAXIMUM_NODES,
+        groupingFilters: GROUPING_MAXIMUM_FILTERS,
+      },
       measures: MEASURES.map(({ icon, name, note, rank, slug, unit }) => ({
         icon,
         name,
