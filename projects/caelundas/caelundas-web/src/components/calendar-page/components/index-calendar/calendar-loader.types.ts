@@ -2,6 +2,7 @@ import type { FacetFieldsFragment } from "../../../../graphql/generated/operatio
 import type {
   CalendarEventRecord,
   DateSpan,
+  EventFilterGroupInput,
   EventGroupLevelInput,
   EventsDataset,
   PageData,
@@ -76,6 +77,10 @@ export type CalendarEmptiness =
  */
 export interface EmptinessContext {
   dataset: EventsDataset | null;
+  /**
+   * The filter as the API reads it; null when none.
+   */
+  filter: EventFilterGroupInput | null;
   filtered: boolean;
   visible: DateSpan;
 }

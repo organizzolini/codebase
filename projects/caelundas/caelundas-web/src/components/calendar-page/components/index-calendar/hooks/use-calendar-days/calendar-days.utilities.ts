@@ -12,7 +12,10 @@ import {
   WEEK_DAYS,
 } from "./calendar-days.constants";
 
-import type { DateSpan } from "../../../../../calendar-frame/events-api.types";
+import type {
+  CalendarEventRecord,
+  DateSpan,
+} from "../../../../../calendar-frame/events-api.types";
 import type { MonthGrid } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.types";
 import type {
   GridLayoutName,
@@ -185,6 +188,20 @@ export function toDays(span: DateSpan): readonly [string, string] {
   return [
     span.start.toISOString().slice(0, DAY_LENGTH),
     new Date(span.end.getTime() - 1).toISOString().slice(0, DAY_LENGTH),
+  ];
+}
+
+/**
+ * The first and last local days an event covers: one ending at a midnight is last on the day before.
+ */
+export function toEventDays(
+  event: Pick<CalendarEventRecord, "end" | "start" | "timezone">,
+): [string, string] {
+  const lastInstant = Math.max(event.start.getTime(), event.end.getTime() - 1);
+
+  return [
+    formatCalendarDate(event.start, event.timezone),
+    formatCalendarDate(new Date(lastInstant), event.timezone),
   ];
 }
 

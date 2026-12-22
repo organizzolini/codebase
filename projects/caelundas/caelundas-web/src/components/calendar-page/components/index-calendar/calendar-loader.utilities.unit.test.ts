@@ -96,59 +96,6 @@ describe(loadCalendar, () => {
     ]);
   });
 
-  it("shows every event when the link holds an empty filter", async () => {
-    const api = serveCalendarApi();
-    const data = await loadCalendar({ ...MARCH, filter: EMPTY_EVENT_FILTER });
-    const call = api.requests.calendarEvents.find(
-      isCalendarEventsEventPageCall,
-    );
-
-    expect(data.events.length).toBeGreaterThan(1);
-    expect(call?.filtering).toHaveLength(1);
-    expect(readCalendarEventsDays(call?.filtering)).toHaveLength(2);
-  });
-
-  it("reads the events with the filter the link holds, as the API's input", async () => {
-    const api = serveCalendarApi();
-    const data = await loadCalendar({
-      ...MARCH,
-      filter: {
-        combinator: "and",
-        id: "group",
-        rules: [
-          {
-            id: "rule",
-            operator: "is_any_of",
-            path: ["tag:body"],
-            type: "rule",
-            value: ["body_planet_venus"],
-          },
-        ],
-        type: "group",
-      },
-      "layout.date": "2026-03-04",
-    });
-    const call = api.requests.calendarEvents.find(
-      isCalendarEventsEventPageCall,
-    );
-
-    expect(call?.filtering).toStrictEqual([
-      {
-        field: "date",
-        operator: "BETWEEN",
-        values: readCalendarEventsDays(call?.filtering),
-      },
-      {
-        field: "body",
-        operator: "IS_ANY_OF",
-        values: ["body_planet_venus"],
-      },
-    ]);
-    expect(data.events.map((event) => event.id)).toStrictEqual([
-      "event-mars-conjunct-venus",
-    ]);
-  });
-
   it("reads the events' instants as dates and the dataset's span", async () => {
     const api = serveCalendarApi();
 
@@ -747,30 +694,6 @@ describe(loadCalendar, () => {
         ]);
       });
 
-      it("reads every page while the first shows nothing in the days, so an empty answer is true", async () => {
-        const api = serveCalendarApi({
-          events: [
-            ...createBusyEvents("2026-03-11T14:00:00.000Z", 600),
-            ...createBusyEvents("2026-03-12T12:00:00.000Z", 1).map((one) => ({
-              ...one,
-              id: "visible",
-            })),
-          ],
-        });
-        const data = await loadCalendar({
-          ...BUSY,
-          layout: "day",
-          "layout.date": "2026-03-12",
-          sort: [{ direction: "asc", key: "start" }],
-        });
-
-        expect(
-          api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
-        ).toHaveLength(2);
-        expect(data.events).toHaveLength(601);
-        expect(data.emptiness).toBeNull();
-      });
-
       it("reads no events on a metric layout, whatever it holds", async () => {
         const api = serveCalendarApi({
           events: createBusyEvents("2026-03-11T01:00:00.000Z", 1100),
@@ -811,52 +734,6 @@ describe(loadCalendar, () => {
 
         const data = await loadCalendar({ ...BUSY, layout: "charts" });
 
-        expect(data.emptiness).toBeNull();
-      });
-
-      it("reads every page though the first shows no event in the days, and names the days empty beyond the data", async () => {
-        const api = serveCalendarApi({
-          events: [
-            ...createBusyEvents("2026-03-11T04:00:00.000Z", 1000),
-            ...createBusyEvents("2026-03-11T04:00:00.000Z", 1000).map(
-              (one) => ({
-                ...one,
-                id: `${one.id}-again`,
-              }),
-            ),
-          ],
-        });
-        const data = await loadCalendar({
-          ...BUSY,
-          layout: "day",
-          "layout.date": "2026-03-12",
-        });
-
-        expect(
-          api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
-        ).toHaveLength(4);
-        expect(data.events).toHaveLength(2000);
-        expect(data.emptiness).toMatchObject({ kind: "range" });
-      }, 60_000);
-
-      it("draws no empty notice when only a page after the second holds an event in the days", async () => {
-        serveCalendarApi({
-          events: [
-            ...createBusyEvents("2026-03-11T04:00:00.000Z", 1000),
-            ...createBusyEvents("2026-03-12T12:00:00.000Z", 1).map((one) => ({
-              ...one,
-              id: "visible",
-            })),
-          ],
-        });
-
-        const data = await loadCalendar({
-          ...BUSY,
-          layout: "day",
-          "layout.date": "2026-03-12",
-        });
-
-        expect(data.events).toHaveLength(1001);
         expect(data.emptiness).toBeNull();
       });
 

@@ -197,6 +197,8 @@ export interface EventSelectionInput {
  */
 export interface EventsReadQuery {
   days: readonly [string, string];
+  /** Only the events starting or ending on one of `days`. */
+  edgesOnly?: boolean | undefined;
   filter?: EventFilterGroupInput | null | undefined;
   grouping?: EventGroupingInput | null | undefined;
   select?: EventSelectionInput | null | undefined;

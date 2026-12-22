@@ -23,9 +23,15 @@ import {
   resolveEventGrouping,
 } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { DEFAULT_TIMELINE_SCALE } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
-import { isMetricLayout } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import {
+  isEdgesLayout,
+  isMetricLayout,
+} from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
-import { readEveryEvent } from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
+import {
+  keepEdgeEvents,
+  readEveryEvent,
+} from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 
 import { CALENDAR_PAGE_SIZE, DRAWN_PLACES } from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
@@ -93,6 +99,23 @@ export async function readEvents(
       days: toDays(context.visible),
       page: toPageQuery(search),
     });
+  }
+
+  // A week or day holds the events that start or end on its shown days; the events running through them are drawn by their groups.
+  if (isEdgesLayout(search.layout)) {
+    const days = toDays(context.visible);
+
+    return {
+      events: keepEdgeEvents(
+        await readEveryEvent(
+          { ...selected, days, edgesOnly: true },
+          CALENDAR_PAGE_SIZE,
+          context.signal,
+        ),
+        days,
+      ),
+      page: null,
+    };
   }
 
   return {

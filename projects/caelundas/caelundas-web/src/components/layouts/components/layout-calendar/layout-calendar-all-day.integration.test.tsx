@@ -55,10 +55,14 @@ const PAST_MIDNIGHT = mars(
   "2026-03-04T07:00:00.000Z",
 );
 
-/** The reads of an opened group's events or subgroups, which name the group. */
+/**
+ * The reads of an opened group's events or subgroups. A week's starts-or-ends read shares their shape, so its day keys are skipped.
+ */
 function listOpenReads(): unknown[] {
-  return readServedApi().requests.calendarEvents.filter(
-    (call) => readCalendarEventsOpenKeys(call.filtering).length > 0,
+  return readServedApi().requests.calendarEvents.filter((call) =>
+    readCalendarEventsOpenKeys(call.filtering).some(
+      (key) => !key.startsWith("day_") && !key.startsWith("end_day_"),
+    ),
   );
 }
 

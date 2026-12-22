@@ -96,7 +96,12 @@ export async function loadCalendar(
     describeLoad(
       search,
       { events, groups },
-      { dataset, filtered: queries.filter !== null, visible },
+      {
+        dataset,
+        filter: queries.filter,
+        filtered: queries.filter !== null,
+        visible,
+      },
     ),
   ]);
 

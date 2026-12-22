@@ -214,12 +214,12 @@ describe("calendar views", () => {
       link: "month&layout.date=2026-03-04",
     },
     {
-      // The hour grid's events a day either side, and the all-day row's groups on the days shown alone.
-      days: ["2026-02-28 to 2026-03-08", "2026-03-01 to 2026-03-07"],
+      // The hour grid's events starting or ending on the days shown, and the all-day row's groups on the same days.
+      days: ["2026-03-01 to 2026-03-07"],
       link: "week&layout.date=2026-03-04",
     },
     {
-      days: ["2026-03-03 to 2026-03-05", "2026-03-04 to 2026-03-04"],
+      days: ["2026-03-04 to 2026-03-04"],
       link: "day&layout.date=2026-03-04",
     },
     {

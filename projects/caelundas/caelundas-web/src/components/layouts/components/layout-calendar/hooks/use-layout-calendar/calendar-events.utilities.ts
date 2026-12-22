@@ -1,5 +1,7 @@
+import { DAY_MILLISECONDS } from "../../../../../calendar-frame/events-api.constants";
 import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
 import { toCalendarEventsInput } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+import { toEventDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { DERIVED_FIELD_IDS } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import type {
@@ -12,6 +14,27 @@ import type {
 // 🌎 Public Functions
 
 /**
+ * Keeps the events starting on one of `days`, or last on one: a midnight ending is last on the day before.
+ */
+export function keepEdgeEvents(
+  events: readonly CalendarEventRecord[],
+  days: readonly [string, string],
+): CalendarEventRecord[] {
+  const kept: CalendarEventRecord[] = [];
+
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const event of events) {
+    const [startDay, lastDay] = toEventDays(event);
+
+    if (isInDays(startDay, days) || isInDays(lastDay, days)) {
+      kept.push(event);
+    }
+  }
+
+  return kept;
+}
+
+/**
  * Reads every page of a query's events, flat; rejects, sending no more requests, once the signal is aborted.
  */
 export async function readEveryEvent(
@@ -20,6 +43,9 @@ export async function readEveryEvent(
   signal?: AbortSignal,
 ): Promise<CalendarEventRecord[]> {
   const events: CalendarEventRecord[] = [];
+  const read = query.edgesOnly
+    ? { ...query, filter: withEdgeFilter(query) }
+    : query;
   let count = 1;
 
   for (let page = 1; page <= count; page += 1) {
@@ -27,7 +53,7 @@ export async function readEveryEvent(
 
     const [answer] = await readCalendarEvents([
       toCalendarEventsInput({
-        ...query,
+        ...read,
         grouping: undefined,
         pagination: { limit, page },
       }),
@@ -78,6 +104,13 @@ export function toSpanningFilter(
 // 🔏 Private Functions
 
 /**
+ * Whether a `YYYY-MM-DD` day falls within `days`, both included.
+ */
+function isInDays(day: string, days: readonly [string, string]): boolean {
+  return day >= days[0] && day <= days[1];
+}
+
+/**
  * The rule an event meets when it overlaps a day.
  */
 function toDayRule(day = ""): EventFilterRuleInput {
@@ -86,4 +119,54 @@ function toDayRule(day = ""): EventFilterRuleInput {
     path: [DERIVED_FIELD_IDS.date],
     values: [day, day],
   };
+}
+
+/**
+ * The time keys of the events starting on a day of `days`, or ending on one through the day after its last.
+ */
+function toEdgeKeys(days: readonly [string, string]): string[] {
+  const firstMs = Date.parse(`${days[0]}T00:00:00Z`);
+  const lastMs = Date.parse(`${days[1]}T00:00:00Z`);
+  const keys: string[] = [];
+
+  // Loops rather than a mapping callback keep the call stacks shallow.
+  for (let at = firstMs; at <= lastMs; at += DAY_MILLISECONDS) {
+    keys.push(
+      `day_${new Date(at).toISOString().slice(0, 10).replaceAll("-", "_")}`,
+    );
+  }
+
+  for (
+    let at = firstMs;
+    at <= lastMs + DAY_MILLISECONDS;
+    at += DAY_MILLISECONDS
+  ) {
+    keys.push(
+      `end_day_${new Date(at).toISOString().slice(0, 10).replaceAll("-", "_")}`,
+    );
+  }
+
+  return keys;
+}
+
+/**
+ * The query's filter with the time keys of an edges read ANDed in, beside the filter the link holds.
+ */
+function withEdgeFilter(query: EventsReadQuery): EventFilterGroupInput {
+  const rule: EventFilterRuleInput = {
+    filterOperator: "HAS_ANY_OF",
+    path: [],
+    values: toEdgeKeys(query.days),
+  };
+  const filter = query.filter;
+
+  if (filter === null || filter === undefined) {
+    return { combinator: "AND", rules: [rule] };
+  }
+
+  if (filter.combinator === "AND") {
+    return { ...filter, rules: [rule, ...(filter.rules ?? [])] };
+  }
+
+  return { combinator: "AND", groups: [filter], rules: [rule] };
 }
