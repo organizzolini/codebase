@@ -42,6 +42,7 @@ function makeEvent(
       depth,
       id,
       name: id,
+      names: [id],
       path: id,
     })),
     timezone: "UTC",
@@ -52,7 +53,13 @@ function makeEvent(
 function makeTagField(
   id: string,
   label: string,
-  values: readonly { depth: number; id: string; name: string; path: string }[],
+  values: readonly {
+    depth: number;
+    id: string;
+    name: string;
+    names: string[];
+    path: string;
+  }[],
 ): EventGroupField {
   return {
     description: label,
@@ -68,7 +75,6 @@ function makeTagField(
     nodes: [],
     options: [],
     values: values.map((value) => ({
-      alsoUnder: [],
       count: 1,
       icon: null,
       isDefaultGroup: true,
@@ -78,6 +84,7 @@ function makeTagField(
       isSortable: true,
       label: value.name,
       note: null,
+      parents: [],
       ...value,
     })),
   };
@@ -94,26 +101,11 @@ describe("event group keys utilities", () => {
   });
 
   describe(createTagTree, () => {
-    it("stores full root-prefixed paths on descendants without double-prefixing", () => {
-      expect(TAGS.nodes.get("body")?.path).toBe("Body");
-      expect(TAGS.nodes.get("body_planet_mars")?.path).toBe("Body / Mars");
+    it("stores full root-prefixed paths on descendants", () => {
+      expect(TAGS.nodes.get("body")?.path).toBe("body");
+      expect(TAGS.nodes.get("body_planet_mars")?.path).toBe("body_mars");
       expect(TAGS.nodes.get("aspect_simple_major")?.path).toBe(
-        "Aspect / Simple / Major",
-      );
-
-      const alreadyPrefixed = createTagTree([
-        makeTagField("body", "Body", [
-          {
-            depth: 1,
-            id: "body_planet_mars",
-            name: "Mars",
-            path: "Body / Mars",
-          },
-        ]),
-      ]);
-
-      expect(alreadyPrefixed.nodes.get("body_planet_mars")?.path).toBe(
-        "Body / Mars",
+        "aspect_simple_major",
       );
     });
 
@@ -121,16 +113,10 @@ describe("event group keys utilities", () => {
       const venus = DAG_TAGS.nodes.get("body_planet_venus");
       const mars = DAG_TAGS.nodes.get("body_planet_mars");
 
-      expect(venus?.path).toBe("Body / Venus");
-      expect(venus?.paths).toStrictEqual([
-        "Body / Venus",
-        "Body / Benefic / Venus",
-      ]);
-      expect(mars?.path).toBe("Body / Mars");
-      expect(mars?.paths).toStrictEqual([
-        "Body / Mars",
-        "Body / Malefic / Mars",
-      ]);
+      expect(venus?.path).toBe("body_venus");
+      expect(venus?.paths).toStrictEqual(["body_venus", "body_benefic_venus"]);
+      expect(mars?.path).toBe("body_mars");
+      expect(mars?.paths).toStrictEqual(["body_mars", "body_malefic_mars"]);
     });
   });
 
@@ -409,13 +395,15 @@ describe("event group keys utilities", () => {
               depth: 1,
               id: "day_solstice",
               name: "Solstice",
-              path: "Solstice",
+              names: ["Solstice"],
+              path: "solstice",
             },
             {
               depth: 1,
               id: "duration_hours",
               name: "Hours Tag",
-              path: "Hours Tag",
+              names: ["Hours Tag"],
+              path: "hours-tag",
             },
           ]),
         ]);

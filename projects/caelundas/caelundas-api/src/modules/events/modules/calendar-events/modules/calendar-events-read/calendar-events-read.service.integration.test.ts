@@ -26,7 +26,7 @@ import type { EventsApplication } from "../../../../../../../testing/events-appl
 
 /**
  * A digest of every answer, recorded from the in-memory implementation at
- * `4e9a889c5`, with its covered-duration fix for nested events.
+ * `a6a7c71ecf`, with its covered-duration fix for nested events.
  * `RECORD_ANSWERS=<file>` writes the answers.
  */
 const ANSWERS = new URL(

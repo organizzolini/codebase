@@ -10,7 +10,6 @@ import { createRecord } from "../../../../../../../../../testing/calendar/calend
 import { CalendarMonthCell } from "./calendar-month-cell";
 
 import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api.types";
-import type { BandedGroups } from "../../../../layout-calendar.types";
 import type { DayOpener } from "../../../time-label/time-label.types";
 import type { ReactNode } from "react";
 
@@ -25,7 +24,8 @@ const GROUPS = [
   createLoadedGroup("Body", { days: { "2026-03-11": 3 } }),
 ];
 
-const NO_BANDS: BandedGroups = new Map();
+const MONTH = { first: "2026-03-01", last: "2026-03-31" };
+const WEEK = { first: "2026-03-08", last: "2026-03-14" };
 
 /**
  * Gives the cell the layout's shared groups.
@@ -49,13 +49,14 @@ function renderCell(
       open={properties.open ?? []}
     >
       <CalendarMonthCell
-        banded={NO_BANDS}
         day={DAY}
         groupColors={undefined}
         isOutside={properties.isOutside ?? false}
         isToday={properties.isToday ?? false}
+        month={MONTH}
         onOpenDay={properties.onOpenDay}
         timeZone="UTC"
+        week={WEEK}
       />
     </CalendarGroupsHarness>,
   );
@@ -65,13 +66,14 @@ describe(CalendarMonthCell, () => {
   it("applies its class name", () => {
     render(
       <CalendarMonthCell
-        banded={NO_BANDS}
         className="calendar-month-cell"
         day={DAY}
         groupColors={undefined}
         isOutside={false}
         isToday={false}
+        month={MONTH}
         timeZone="UTC"
+        week={WEEK}
       />,
       { wrapper: GroupsWrapper },
     );

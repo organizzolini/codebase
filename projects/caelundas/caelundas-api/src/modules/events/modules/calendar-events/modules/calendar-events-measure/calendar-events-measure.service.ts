@@ -15,6 +15,7 @@ import { SortingService } from "../../../sorting/sorting.service";
 import {
   COLUMN_METRIC_PREFIX,
   DAY_METRIC_PREFIX,
+  SPAN_METRIC_PREFIX,
   TAG_METRIC_PREFIX,
 } from "../../calendar-events.constants";
 
@@ -169,6 +170,9 @@ export class CalendarEventsMeasureService {
     const counts = [
       ...context.columns.map((column) => `${COLUMN_METRIC_PREFIX}${column}`),
       ...context.tags.map((tag) => `${TAG_METRIC_PREFIX}${tag}`),
+      ...context.spans.map(
+        ({ first, last }) => `${SPAN_METRIC_PREFIX}${first}:${last}`,
+      ),
     ].map((metric) => ({
       metric,
       previous: null,
@@ -225,7 +229,7 @@ export class CalendarEventsMeasureService {
     const measured = rows.filter((row) => row["part"] === "group");
     const whole = this.toMeasures(
       measured.find((row) => row["k"] === ""),
-      { ...context, columns: [], isSpanned: false, tags: [] },
+      { ...context, columns: [], isSpanned: false, spans: [], tags: [] },
     );
     const groups = new Map(
       measured

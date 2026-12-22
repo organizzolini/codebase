@@ -69,6 +69,8 @@ export interface UseGroupLevelsResult {
   error: Error | null;
   /** Reads every level beneath a parent at once; resolves to opened ids. */
   expandAll: (parent: string, depth: number) => Promise<string[]>;
+  /** The parents whose last read failed and is not being retried; cleared when the tree changes. */
+  failed: ReadonlySet<string>;
   /** The top level with the levels loaded beneath it; null without a tree. */
   groups: LoadedGroup[] | null;
   /** Reads the next page of the groups beneath a parent, the empty id for the top. */

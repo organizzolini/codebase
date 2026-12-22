@@ -6,6 +6,7 @@ import {
 } from "./hooks/use-group-level-store/calendar-group-store.utilities";
 import {
   expandDepth,
+  getPendingContents,
   keepBatch,
   listLoadedGroups,
   readOpened,
@@ -105,6 +106,7 @@ describe("use-group-levels utilities", () => {
             columnCounts: [2],
             dayCounts: [{ count: 1, day: "2026-03-01" }],
             previews: [],
+            spanCounts: [3, 0],
             values: [{ metric: "count", previous: null, value: 1 }],
           },
         ]),
@@ -114,6 +116,7 @@ describe("use-group-levels utilities", () => {
         columnCounts: [2],
         dayCounts: [{ count: 1, day: "2026-03-01" }],
         previews: [],
+        spanCounts: [3, 0],
         values: [{ metric: "count", previous: null, value: 1 }],
       });
     });
@@ -201,6 +204,48 @@ describe("use-group-levels utilities", () => {
   });
 
   describe(toGroupPages, () => {
+    it("reads each group's count of the events running through each span, in the order asked", () => {
+      const spans = [
+        { first: "2026-03-01", last: "2026-03-03" },
+        { first: "2026-03-02", last: "2026-03-04" },
+      ];
+      const [page] = toGroupPages(
+        [
+          {
+            eventPage: null,
+            groupPage: {
+              nodes: [
+                {
+                  key: "alpha",
+                  label: "Alpha",
+                  values: [
+                    {
+                      metric: "span:2026-03-02:2026-03-04",
+                      previous: null,
+                      value: 2,
+                    },
+                    { metric: "events", previous: null, value: 5 },
+                  ],
+                },
+              ],
+              page: { count: 1, limit: 100, page: 1, total: 1 },
+            },
+            timezone: "UTC",
+            values: [],
+          },
+        ],
+        [{ currentIndex: 0, parent: "" }],
+        {
+          days: ["2026-03-02", "2026-03-03"],
+          extras: { spans },
+          grouping: { levels: [{ field: "tag:body" }] },
+        },
+      );
+
+      expect(page?.nodes[0]?.spanCounts).toStrictEqual([0, 2]);
+      expect(page?.nodes[0]?.count).toBe(5);
+    });
+
     it("skips null group pages and appends trailing compare-only groups", () => {
       const pages = toGroupPages(
         [
@@ -392,6 +437,50 @@ describe("use-group-levels utilities", () => {
         { metric: "average-duration", previous: 40, value: null },
         { metric: "first-start", previous: 2000, value: null },
       ]);
+    });
+  });
+
+  describe(getPendingContents, () => {
+    const NONE = new Set<string>();
+    const OPEN = { count: 2, failed: NONE, isOpen: true };
+    const LEAF = { children: null, events: null, hasChildren: false, id: "g" };
+
+    it("draws nothing for a closed group", () => {
+      expect(getPendingContents(LEAF, { ...OPEN, isOpen: false })).toBeNull();
+    });
+
+    it("draws the events of an open leaf that has none read yet", () => {
+      expect(getPendingContents(LEAF, OPEN)).toStrictEqual({
+        kind: "events",
+      });
+    });
+
+    it("draws nothing for a leaf with no events to read", () => {
+      expect(getPendingContents(LEAF, { ...OPEN, count: 0 })).toBeNull();
+    });
+
+    it("draws groups for a group whose subgroups are not read yet", () => {
+      expect(
+        getPendingContents(
+          { children: null, events: null, hasChildren: true, id: "g" },
+          OPEN,
+        ),
+      ).toStrictEqual({ kind: "groups" });
+    });
+
+    it("draws nothing for a group whose subgroups are read and none", () => {
+      expect(
+        getPendingContents(
+          { children: [], events: null, hasChildren: true, id: "g" },
+          OPEN,
+        ),
+      ).toBeNull();
+    });
+
+    it("draws nothing for a group whose id failed and is not being retried", () => {
+      expect(
+        getPendingContents(LEAF, { ...OPEN, failed: new Set(["g"]) }),
+      ).toBeNull();
     });
   });
 });

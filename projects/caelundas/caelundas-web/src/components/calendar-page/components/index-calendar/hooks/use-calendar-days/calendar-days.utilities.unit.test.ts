@@ -7,6 +7,8 @@ import {
   getLayoutDays,
   getMonthGrid,
   parseCalendarDate,
+  toEventDays,
+  toLastInstant,
   toRangeDates,
 } from "./calendar-days.utilities";
 import { useCalendarDays } from "./use-calendar-days";
@@ -101,6 +103,36 @@ describe("calendar days", () => {
       expect(isWholeMonth("2028-02-01", "2028-02-29")).toBe(true);
       expect(isWholeMonth("2028-02-01", "2028-02-28")).toBe(false);
       expect(isWholeMonth("2028-02-02", "2028-02-29")).toBe(false);
+    });
+  });
+
+  describe(toLastInstant, () => {
+    it("stops a midnight ending short of that midnight, and keeps an instant's own", () => {
+      const start = new Date("2026-03-10T12:00:00Z");
+      const midnight = new Date("2026-03-11T00:00:00Z");
+
+      expect(toLastInstant({ end: midnight, start }).toISOString()).toBe(
+        "2026-03-10T23:59:59.999Z",
+      );
+      expect(toLastInstant({ end: start, start })).toStrictEqual(start);
+    });
+  });
+
+  describe(toEventDays, () => {
+    it("reads an event's days in the zone asked for", () => {
+      const event = {
+        end: new Date("2026-03-11T00:00:00Z"),
+        start: new Date("2026-03-10T02:00:00Z"),
+      };
+
+      expect(toEventDays(event, "UTC")).toStrictEqual([
+        "2026-03-10",
+        "2026-03-10",
+      ]);
+      expect(toEventDays(event, "America/New_York")).toStrictEqual([
+        "2026-03-09",
+        "2026-03-10",
+      ]);
     });
   });
 

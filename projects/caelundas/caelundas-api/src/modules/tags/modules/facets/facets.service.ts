@@ -60,14 +60,17 @@ export class FacetsService {
    */
   public toFacetValue(
     row: FacetRow,
-    parents: ReadonlyMap<string, string> | undefined,
+    parents: ReadonlyMap<string, readonly string[]> | undefined,
   ): GraphQLData<EventFacetValueEntity> {
     const otherParents = [...(parents ?? [])]
       .filter(([parentId]) => parentId !== row.parentId)
-      .map(([, parentPath]) => parentPath);
+      .map(([, names]) => names)
+      .toSorted((left, right) =>
+        left.join("\u0000") < right.join("\u0000") ? -1 : 1,
+      )
+      .flatMap((names) => names.slice(-1));
 
     return {
-      alsoUnder: otherParents.toSorted(),
       count: row.count,
       depth: row.depth,
       icon: row.icon,
@@ -78,7 +81,9 @@ export class FacetsService {
       isSelectable: row.isSelectable,
       isSortable: row.isSortable,
       name: row.label,
+      names: [...row.namesBelowRoot],
       note: row.note,
+      parents: otherParents,
       path: row.pathBelowRoot,
       slug: row.slug,
     };

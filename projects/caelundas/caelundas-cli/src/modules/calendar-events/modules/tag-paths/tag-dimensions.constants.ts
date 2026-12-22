@@ -108,7 +108,7 @@ export const HALF_NAME_BY_RAW_TAG: Readonly<Record<string, string>> = {
   "Before Peak": "First Half",
 };
 
-/** Signs each planet is dignified or debilitated in, strongest first. */
+/** Signs each planet is dignified or debilitated in, strongest first; the outer three by modern rulership, their exaltations being disputed. */
 export const SIGNS_BY_DIGNITY_BY_PLANET: Readonly<
   Record<string, readonly (readonly [string, readonly Sign[]])[]>
 > = {
@@ -136,6 +136,14 @@ export const SIGNS_BY_DIGNITY_BY_PLANET: Readonly<
     ["Detriment", ["capricorn"]],
     ["Fall", ["scorpio"]],
   ],
+  neptune: [
+    ["Domicile", ["pisces"]],
+    ["Detriment", ["virgo"]],
+  ],
+  pluto: [
+    ["Domicile", ["scorpio"]],
+    ["Detriment", ["taurus"]],
+  ],
   saturn: [
     ["Domicile", ["capricorn", "aquarius"]],
     ["Exaltation", ["libra"]],
@@ -147,6 +155,10 @@ export const SIGNS_BY_DIGNITY_BY_PLANET: Readonly<
     ["Exaltation", ["aries"]],
     ["Detriment", ["aquarius"]],
     ["Fall", ["libra"]],
+  ],
+  uranus: [
+    ["Domicile", ["aquarius"]],
+    ["Detriment", ["leo"]],
   ],
   venus: [
     ["Domicile", ["taurus", "libra"]],
@@ -186,7 +198,7 @@ export const SYNODIC_STAGE_BY_PHASE: Readonly<Record<string, string>> = {
   "western elongation": "Elongation",
 };
 
-/** The subgroups of Body / Asteroid, in rank order. */
+/** The subgroups of `body_asteroid`, in rank order. */
 export const ASTEROID_SUBGROUPS: readonly AsteroidSubgroup[] = [
   "Main Belt",
   "Centaur",
@@ -194,7 +206,7 @@ export const ASTEROID_SUBGROUPS: readonly AsteroidSubgroup[] = [
 ];
 
 /**
- * Where each minor planet sits beneath Body / Asteroid, and its rank there:
+ * Where each minor planet sits beneath `body_asteroid`, and its rank there:
  * the classical four, then discovery year.
  */
 export const ASTEROID_PLACEMENT: Record<
@@ -222,7 +234,7 @@ export const ASTEROID_PLACEMENT: Record<
   vesta: { rank: 3, subgroup: "Main Belt" },
 };
 
-/** The subgroups of Body / Point, in rank order. */
+/** The subgroups of `body_point`, in rank order. */
 export const POINT_SUBGROUPS: readonly PointSubgroup[] = [
   "Lunar",
   "Solar Apsis",
@@ -232,7 +244,7 @@ export const POINT_SUBGROUPS: readonly PointSubgroup[] = [
   "Deep Sky",
 ];
 
-/** Where each point sits beneath Body / Point: its subgroup. */
+/** Where each point sits beneath `body_point`: its subgroup. */
 export const POINT_SUBGROUP_BY_POINT: Record<
   "lilith" | CalculatedPoint,
   PointSubgroup

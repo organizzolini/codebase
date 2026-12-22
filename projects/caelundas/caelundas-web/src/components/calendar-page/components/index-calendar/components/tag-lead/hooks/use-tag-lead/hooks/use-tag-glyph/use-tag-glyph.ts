@@ -1,3 +1,4 @@
+import { NAME_SEPARATOR } from "../../../../../../../../../calendar-frame/events-api.constants";
 import { GLYPH_BY_TAG_NAME } from "../../../../tag-lead-icons.constants";
 
 import type { UseTagGlyphResult } from "./use-tag-glyph.types";
@@ -11,7 +12,7 @@ export function useTagGlyph(label: string): UseTagGlyphResult {
   // 🪝 Hooks
 
   // 🏗 Setup
-  const names = label.split(" / ");
+  const names = label.split(NAME_SEPARATOR);
   const name = names.at(-1) ?? label;
 
   // 💪 Handlers
@@ -21,7 +22,7 @@ export function useTagGlyph(label: string): UseTagGlyphResult {
   // 🎁 Result
   return {
     glyph:
-      GLYPH_BY_TAG_NAME[names.slice(-2).join(" / ")] ??
+      GLYPH_BY_TAG_NAME[names.slice(-2).join(NAME_SEPARATOR)] ??
       GLYPH_BY_TAG_NAME[name] ??
       GLYPH_BY_TAG_NAME[name.replace(/ Focal$/u, "")],
   };

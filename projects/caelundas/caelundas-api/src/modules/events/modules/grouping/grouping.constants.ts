@@ -30,9 +30,6 @@ export const LEGACY_DURING_FIELD_PREFIX = "during-";
 /** The periods a During field groups by, one key each. */
 export const COVERED_PERIODS = ["day", "month", "week", "year"] as const;
 
-/** Joins the names along a tag's path. */
-export const TAG_PATH_SEPARATOR = " / ";
-
 /** Hours on a twelve-hour clock. */
 export const HOURS_PER_HALF_DAY = 12;
 

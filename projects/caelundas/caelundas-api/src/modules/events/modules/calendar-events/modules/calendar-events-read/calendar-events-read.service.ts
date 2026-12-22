@@ -135,6 +135,7 @@ export class CalendarEventsReadService {
       parsed.page.limit === 1 &&
       parsed.selection.columns.length === 0 &&
       parsed.selection.tags.length === 0 &&
+      parsed.selection.spans.length === 0 &&
       parsed.selection.metrics.length > 0 &&
       parsed.selection.metrics.every((metric) =>
         this.datasetSummaryMetrics.has(metric.slug),
@@ -240,6 +241,7 @@ export class CalendarEventsReadService {
         end: Number(header?.["span_end"] ?? 0),
         start: Number(header?.["span_start"] ?? 0),
       },
+      spans: query.spans,
       statementColumns,
       tags: query.tags,
     };
@@ -282,6 +284,7 @@ export class CalendarEventsReadService {
       ranks,
       sort: parsed.sort.eventLevels,
       spanDates: parsed.overlapDates,
+      spans: level === undefined ? [] : parsed.selection.spans,
       tags: level === undefined ? [] : parsed.selection.tags,
       zone: this.isDatasetSummary(parsed) ? "primary" : "first",
     };

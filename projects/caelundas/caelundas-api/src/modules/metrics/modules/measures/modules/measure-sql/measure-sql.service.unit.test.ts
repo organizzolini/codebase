@@ -33,6 +33,7 @@ async function compile(
     index: await createTagIndex(roots),
     measures: [...createSeedCatalog().measures.values()],
     places: new Map(),
+    spans: [],
     tags: [],
     ...options,
   });
@@ -138,5 +139,24 @@ describe(MeasureSqlService, () => {
     const { sql } = await compile({ measures });
 
     expect(sql).toContain("extract(epoch from 1) / 86400");
+  });
+
+  it("counts each span in the plain grouping, once for one asked twice", async () => {
+    expect.hasAssertions();
+
+    const week = { first: "2026-03-08", last: "2026-03-14" };
+    const day = { first: "2026-03-08", last: "2026-03-08" };
+    const { columns, sql } = await compile({ spans: [week, day, week] });
+    const without = await compile();
+
+    expect(columns.has("span:2026-03-08:2026-03-14")).toBe(true);
+    expect(columns.has("span:2026-03-08:2026-03-08")).toBe(true);
+    expect(sql).toContain(
+      "e.start_local_day <= cast('2026-03-08' as date) and e.through_day >= cast('2026-03-14' as date)",
+    );
+    expect(sql.split("cast('2026-03-14' as date)")).toHaveLength(2);
+    expect(sql.split(" union all ")).toHaveLength(
+      without.sql.split(" union all ").length,
+    );
   });
 });

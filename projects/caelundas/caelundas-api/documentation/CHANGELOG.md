@@ -1,3 +1,36 @@
+## 0.0.62 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ show dignity by color and synodic stage by shape in the skyfield ([#3552](https://github.com/organizzolini/codebase/pull/3552), [#3539](https://github.com/organizzolini/codebase/issues/3539))
+
+## 0.0.61 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ highlight the named Pleiades stars in the sky view ([#3509](https://github.com/organizzolini/codebase/pull/3509), [#3493](https://github.com/organizzolini/codebase/issues/3493))
+- **caelundas:** ✨ show placeholders in opening groups and load closed groups without events ([#3516](https://github.com/organizzolini/codebase/pull/3516), [#3249](https://github.com/organizzolini/codebase/issues/3249), [#3250](https://github.com/organizzolini/codebase/issues/3250))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.3
+
+## 0.0.60 (2026-12-22)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ use slug paths instead of slash-separated tag paths ([#3512](https://github.com/organizzolini/codebase/pull/3512), [#3494](https://github.com/organizzolini/codebase/issues/3494))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.2
+
+## 0.0.59 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ focus any skyfield object and keep it centered ([#3517](https://github.com/organizzolini/codebase/pull/3517), [#3498](https://github.com/organizzolini/codebase/issues/3498))
+
 ## 0.0.58 (2026-12-22)
 
 This was a version bump only for caelundas-api to align it with other projects, there were no code changes.

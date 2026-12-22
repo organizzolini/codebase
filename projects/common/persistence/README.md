@@ -52,7 +52,9 @@ docker exec -e POSTGRES_PROJECTS=sempientor -e POSTGRES_EXTENSIONS=sempientor:ve
 ```
 
 The script fails if the project's role already exists, so run it once per
-project.
+project. `enumerrans` takes `POSTGRES_PROJECTS=enumerrans` and
+`POSTGRES_EXTENSIONS=enumerrans:roaringbitmap`: its extension is not trusted
+either, and only the rebuilt image carries it.
 
 `sempientor` also needs the `vector` extension in its schema. The extension is
 not trusted, so the project role cannot create it: the admin creates it after
@@ -88,10 +90,10 @@ Key exports and responsibilities:
 - `SET_DUCKLAKE_MEMORY_LIMIT_SQL`: Caps a session's DuckLake queries at
   `duckdb.max_memory`
 
-### Analytical Postgres extension image
+### Postgres extension image
 
-`infrastructure/docker/Dockerfile` builds pg_duckdb, pg_ducklake, and pg_cron
-for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
+`infrastructure/docker/Dockerfile` builds pg_duckdb, pg_ducklake, pg_cron, and
+pg_roaringbitmap for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
 (`lib/` and `share/` at the root, for a CloudNativePG image volume) and `local`
 (the official `postgres` image plus the extensions and pgvector), tagged
 `persistence-postgres:local`. Compose builds the `local` target itself, and the
@@ -104,6 +106,10 @@ pnpm exec nx run persistence:postgres-image:test    # start the local image, cre
 ```
 
 Compiling the bundled query engine takes a long time on a cold layer cache.
+
+Each extension is pinned by commit in that Dockerfile, so bump one by hand:
+Dependabot does not watch them. `roaringbitmap` is not a trusted extension, so an
+admin creates it in the project's schema, as it does `vector`.
 
 The `extension` target is published as `ghcr.io/organizzolini/persistence`,
 for linux/amd64 only, through the project's `docker` target and its

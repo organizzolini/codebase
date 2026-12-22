@@ -1,9 +1,6 @@
 import { useCallback } from "react";
 
-import { NO_GROUP } from "../../../use-layout-calendar-clusters/calendar-clusters.constants";
-
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ClusterOptions } from "../../../use-layout-calendar-clusters/calendar-clusters.types";
 import type {
   Runs,
@@ -46,7 +43,7 @@ export function useCollectRuns(
   );
 
   /**
-   * Puts an event in each of its groups' runs, or apart.
+   * Puts an event in its day's run, or apart.
    */
   const placeEvent = useCallback(
     (
@@ -55,46 +52,33 @@ export function useCollectRuns(
         runs: Runs;
       }>,
       event: CalendarEventRecord,
-      where: Readonly<{
-        day: null | string;
-        groups: readonly CalendarGroupReference[];
-      }>,
+      day: null | string,
     ): void => {
-      if (where.day === null) {
+      if (day === null) {
         places.kept.push(event);
 
         return;
       }
 
-      for (const group of where.groups) {
-        const key = `${group.id}|${where.day}`;
-        const run = places.runs.get(key);
+      const run = places.runs.get(day);
 
-        if (run === undefined) {
-          places.runs.set(key, { events: [event], group });
-        } else {
-          run.events.push(event);
-        }
+      if (run === undefined) {
+        places.runs.set(day, [event]);
+      } else {
+        run.push(event);
       }
     },
     [],
   );
 
   /**
-   * Sorts events into group-and-day runs, apart from those left as they are.
+   * Sorts events into day runs, apart from those left as they are.
    */
   const collectRuns = useCallback(
     (
       events: readonly CalendarEventRecord[],
-      context: Readonly<{
-        groupsOf: ReadonlyMap<
-          CalendarEventRecord,
-          readonly CalendarGroupReference[]
-        >;
-        options: ClusterOptions;
-      }>,
+      options: ClusterOptions,
     ): { kept: CalendarEventRecord[]; runs: Runs } => {
-      const { groupsOf, options } = context;
       const kept: CalendarEventRecord[] = [];
       const runs: Runs = new Map();
 
@@ -117,10 +101,7 @@ export function useCollectRuns(
             )
           : "";
 
-        placeEvent({ kept, runs }, event, {
-          day: getRunDay(startDay, endDay, options),
-          groups: groupsOf.get(event) ?? [NO_GROUP],
-        });
+        placeEvent({ kept, runs }, event, getRunDay(startDay, endDay, options));
       }
 
       return { kept, runs };

@@ -11,6 +11,8 @@ export interface MeasureSqlOptions {
   measures: readonly CatalogMeasure[];
   /** For each tag a sort reads, the column of each event's place under it. */
   places: ReadonlyMap<string, string>;
+  /** The day spans each group counts the events running through. */
+  spans: readonly Readonly<{ first: string; last: string }>[];
   /** The tags whose paths beneath each group counts. */
   tags: readonly string[];
 }

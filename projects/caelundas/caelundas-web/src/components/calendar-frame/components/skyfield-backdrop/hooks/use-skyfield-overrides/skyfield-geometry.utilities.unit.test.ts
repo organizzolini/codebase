@@ -3,17 +3,15 @@ import { describe, expect, it } from "vitest";
 import {
   clampCardPosition,
   clampNumber,
-  computeFocusTarget,
   eclipticToEquatorial,
   findToggledLeaf,
   normalizeSlug,
-  readBaseLocalSiderealDegrees,
   roundAngle,
   wrapLongitude,
 } from "./skyfield-geometry.utilities";
 
 describe("skyfield-geometry.utilities", () => {
-  it("converts ecliptic longitudes to equatorial coordinates and computes focus targets", () => {
+  it("converts ecliptic longitudes to equatorial coordinates", () => {
     const vernalEquinox = eclipticToEquatorial(0);
     const summerSolstice = eclipticToEquatorial(90);
 
@@ -21,14 +19,6 @@ describe("skyfield-geometry.utilities", () => {
     expect(vernalEquinox.declinationDegrees).toBeCloseTo(0, 3);
     expect(summerSolstice.rightAscensionHours).toBeCloseTo(6, 3);
     expect(summerSolstice.declinationDegrees).toBeCloseTo(23.44, 1);
-
-    expect(
-      computeFocusTarget(
-        { declinationDegrees: 13.5, rightAscensionHours: 10 },
-        50,
-        120,
-      ),
-    ).toStrictEqual({ altBottom: -31.5, lon: 136, vFov: 50 });
   });
 
   it("normalizes diacritics and whitespace into ASCII slugs and clamps/wraps numbers", () => {
@@ -77,21 +67,5 @@ describe("skyfield-geometry.utilities", () => {
     expect(findToggledLeaf(["a"], ["a", "b"])).toBe("b");
     expect(findToggledLeaf(["a", "b"], ["a"])).toBe("b");
     expect(findToggledLeaf(["a"], ["a"])).toBeUndefined();
-  });
-
-  it("reads base local sidereal degrees from the SVG or falls back to current time", () => {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-
-    svg.innerHTML = '<g data-skyfield-spin="" data-skyfield-lst="215.5"></g>';
-    document.body.append(svg);
-
-    expect(readBaseLocalSiderealDegrees()).toBe(215.5);
-
-    svg.remove();
-
-    const estimated = readBaseLocalSiderealDegrees();
-
-    expect(estimated).toBeGreaterThanOrEqual(0);
-    expect(estimated).toBeLessThan(360);
   });
 });

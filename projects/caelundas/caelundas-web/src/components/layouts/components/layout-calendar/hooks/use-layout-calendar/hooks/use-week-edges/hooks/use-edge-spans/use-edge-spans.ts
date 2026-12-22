@@ -1,98 +1,60 @@
 import { useCallback } from "react";
 
-import {
-  DAY_MILLISECONDS,
-  SECOND_FORMATS,
-  SECOND_MILLISECONDS,
-  SECONDS_PER_PART,
-} from "../../use-week-edges.constants";
-
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { UseCalendarDaysResult } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.types";
 import type { UseEdgeSpansResult } from "./use-edge-spans.types";
 
 // 🧩 Hook
 
 /**
- * Gives edge spans functions.
+ * Gives the spans of an event's first and last days, split at the zone's midnights.
  */
-export function useEdgeSpans(): UseEdgeSpansResult {
+export function useEdgeSpans(
+  getZonedMidnight: UseCalendarDaysResult["getZonedMidnight"],
+): UseEdgeSpansResult {
   // 🪝 Hooks
 
   // 🏗 Setup
 
   // 💪 Handlers
   /**
-   * A long event's last-day span: midnight to its real end.
+   * An event's last-day span: that day's own midnight to its real end.
    */
   const getEndEdge = useCallback(
     (
       event: CalendarEventRecord,
-      into: number,
+      timeZone: string,
+      lastDay: string,
     ): { end: Date; side: "end"; start: Date } => {
       return {
         end: event.end,
         side: "end",
-        start: new Date(event.end.getTime() - into),
+        start: getZonedMidnight(lastDay, timeZone),
       };
     },
-    [],
+    [getZonedMidnight],
   );
 
   /**
-   * The milliseconds from the zone's midnight to an instant.
-   */
-  const getMillisecondOfDay = useCallback(
-    (date: Date, timeZone: string): number => {
-      let format = SECOND_FORMATS.get(timeZone);
-
-      if (format === undefined) {
-        format = new Intl.DateTimeFormat("en-US", {
-          hour: "numeric",
-          hourCycle: "h23",
-          minute: "numeric",
-          second: "numeric",
-          timeZone,
-        });
-        SECOND_FORMATS.set(timeZone, format);
-      }
-
-      let seconds = 0;
-
-      for (const part of format.formatToParts(date)) {
-        const weight = SECONDS_PER_PART.get(part.type);
-
-        // A literal such as ":" is no number, and would make the whole sum one.
-        seconds += weight === undefined ? 0 : Number(part.value) * weight;
-      }
-
-      return (
-        seconds * SECOND_MILLISECONDS +
-        (((date.getTime() % SECOND_MILLISECONDS) + SECOND_MILLISECONDS) %
-          SECOND_MILLISECONDS)
-      );
-    },
-    [],
-  );
-
-  /**
-   * A long event's first-day span: its real start to midnight.
+   * An event's first-day span: its real start to the zone's next midnight.
    */
   const getStartEdge = useCallback(
     (
       event: CalendarEventRecord,
-      into: number,
+      timeZone: string,
+      nextDay: string,
     ): { end: Date; side: "start"; start: Date } => {
       return {
-        end: new Date(event.start.getTime() + DAY_MILLISECONDS - into),
+        end: getZonedMidnight(nextDay, timeZone),
         side: "start",
         start: event.start,
       };
     },
-    [],
+    [getZonedMidnight],
   );
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { getEndEdge, getMillisecondOfDay, getStartEdge };
+  return { getEndEdge, getStartEdge };
 }

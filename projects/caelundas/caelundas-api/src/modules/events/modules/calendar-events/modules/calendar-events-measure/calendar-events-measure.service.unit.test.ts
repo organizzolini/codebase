@@ -46,6 +46,7 @@ function context(fields: Partial<MeasureContext> = {}): MeasureContext {
     sortMetrics: [],
     sortTags: [],
     span: { end: DAY, start: 0 },
+    spans: [],
     statementColumns: new Map(),
     tags: [],
     ...fields,
@@ -212,6 +213,36 @@ describe(CalendarEventsMeasureService, () => {
       { metric: "day:2026-03-02", previous: null, value: 2 },
       { metric: "day:2026-03-10", previous: null, value: 1 },
     ]);
+  });
+
+  it("answers each group's span counts in the order asked, before its days", async () => {
+    expect.hasAssertions();
+
+    const service = await create();
+    const { groups, whole } = service.measure(
+      [
+        { c0: 2, c1: 1, events: 2, k: "=a", part: "group" },
+        { day: "during_day_2026_03_02", k: "=a", n: 2, part: "day" },
+      ],
+      context({
+        metrics: [],
+        spans: [
+          { first: "2026-03-08", last: "2026-03-14" },
+          { first: "2026-03-01", last: "2026-03-01" },
+        ],
+        statementColumns: new Map([
+          ["span:2026-03-01:2026-03-01", "c1"],
+          ["span:2026-03-08:2026-03-14", "c0"],
+        ]),
+      }),
+    );
+
+    expect(groups.get("a")?.values).toStrictEqual([
+      { metric: "span:2026-03-08:2026-03-14", previous: null, value: 2 },
+      { metric: "span:2026-03-01:2026-03-01", previous: null, value: 1 },
+      { metric: "day:2026-03-02", previous: null, value: 2 },
+    ]);
+    expect(whole.values).toStrictEqual([]);
   });
 
   it("orders groups by catalog metric, none last, then by standard levels", async () => {

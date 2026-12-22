@@ -70,7 +70,7 @@ export class VerifyCodeqlService {
       ) {
         return {
           kind: "fail",
-          message: `No CodeQL check run found for commit ${context.headSha}.`,
+          message: `No CodeQL check run found for commit ${context.headSha}. GitHub started no scan, and re-running this job will not start one: check GitHub's status page, then push the next commit.`,
         };
       }
 

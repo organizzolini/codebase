@@ -31,14 +31,16 @@ const FACETS = [
         depth: 1,
         id: "tag-aries",
         name: "Aries",
-        path: "Aries",
+        names: ["Aries"],
+        path: "aries",
       }),
       facetValue({
         count: 2,
         depth: 1,
         id: "tag-taurus",
         name: "Taurus",
-        path: "Taurus",
+        names: ["Taurus"],
+        path: "taurus",
       }),
     ],
   }),
@@ -77,7 +79,9 @@ async function setup(
   const harness = await createSearchWrapper(search);
   const hook = renderHook(
     () => useFilterStrip({ facets: FACETS, layout: "month", ...options }),
-    { wrapper: harness.wrapper },
+    {
+      wrapper: harness.wrapper,
+    },
   );
 
   await act(async () => {
@@ -92,7 +96,9 @@ describe(useFilterStrip, () => {
     const { wrapper } = await createSearchWrapper();
     const { result } = renderHook(
       () => useFilterStrip({ facets: FACETS, layout: "month" }),
-      { wrapper },
+      {
+        wrapper,
+      },
     );
 
     await act(async () => {
@@ -357,7 +363,8 @@ describe(useFilterStrip, () => {
             depth: 2,
             id: "planetary_direction_retrograde",
             name: "Retrograde",
-            path: "Direction / Retrograde",
+            names: ["Direction", "Retrograde"],
+            path: "direction_retrograde",
           }),
         ],
       }),
@@ -370,7 +377,8 @@ describe(useFilterStrip, () => {
             depth: 2,
             id: "daily_solar_rise",
             name: "Rise",
-            path: "Solar / Rise",
+            names: ["Solar", "Rise"],
+            path: "solar_rise",
           }),
         ],
       }),

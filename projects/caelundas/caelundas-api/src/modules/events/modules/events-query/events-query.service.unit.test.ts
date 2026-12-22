@@ -79,11 +79,12 @@ async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
     names: [],
     page: { limit: 10, page: 1 },
     ranks: {
-      prefixes: new Map([["planet", "Planet / "]]),
+      prefixes: new Map([["planet", "planet_"]]),
       ranks: new Map([["planet_mars", 0]]),
     },
     sort: [],
     spanDates: null,
+    spans: [],
     tags: [],
     zone: "first",
     ...fields,

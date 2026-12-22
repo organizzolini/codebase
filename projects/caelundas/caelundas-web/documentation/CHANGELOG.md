@@ -1,3 +1,33 @@
+## 0.0.69 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ show dignity by color and synodic stage by shape in the skyfield ([#3552](https://github.com/organizzolini/codebase/pull/3552), [#3539](https://github.com/organizzolini/codebase/issues/3539))
+
+## 0.0.68 (2026-12-22)
+
+### 🚀 Features
+
+- **integration,compliance,documentation:** ✨ post pull request screenshots and check their folders ([#3538](https://github.com/organizzolini/codebase/pull/3538), [#3537](https://github.com/organizzolini/codebase/issues/3537))
+- **caelundas:** ✨ highlight the named Pleiades stars in the sky view ([#3509](https://github.com/organizzolini/codebase/pull/3509), [#3493](https://github.com/organizzolini/codebase/issues/3493))
+- **caelundas:** ✨ show placeholders in opening groups and load closed groups without events ([#3516](https://github.com/organizzolini/codebase/pull/3516), [#3249](https://github.com/organizzolini/codebase/issues/3249), [#3250](https://github.com/organizzolini/codebase/issues/3250))
+
+### 🔥 Performance
+
+- **testing,interface,caelundas:** ⚡️ share the fast web test setup ([#3548](https://github.com/organizzolini/codebase/pull/3548), [#3519](https://github.com/organizzolini/codebase/issues/3519))
+
+## 0.0.67 (2026-12-22)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ use slug paths instead of slash-separated tag paths ([#3512](https://github.com/organizzolini/codebase/pull/3512), [#3494](https://github.com/organizzolini/codebase/issues/3494))
+
+## 0.0.66 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ focus any skyfield object and keep it centered ([#3517](https://github.com/organizzolini/codebase/pull/3517), [#3498](https://github.com/organizzolini/codebase/issues/3498))
+
 ## 0.0.65 (2026-12-22)
 
 ### 🚀 Features

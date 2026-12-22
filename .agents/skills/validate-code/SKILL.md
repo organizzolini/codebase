@@ -66,6 +66,12 @@ pnpm exec nx affected --target=codometer-limit,erd --configuration=check --base=
 
 The second command covers two CI legs the five targets leave out, so a pass of the first alone does not mean CI passes: `codometer-limit` (comment and directory budgets, which count the comments in tests and `testing/` too) and `erd` (the entity diagram of a project with entities; repair with `erd:write`).
 
+**Read what ran, not only the exit code.** A change only to Markdown that no project folder holds, such as a skill, the root `AGENTS.md`, or a file in `.github/`, selects none of the five targets. The command then prints `No tasks were run` and exits 0, having checked nothing. Name the targets that read the file:
+
+```bash
+pnpm exec nx affected --target=markdown-lint,oxfmt,spell-check,skill-descriptions --configuration=check --base=main
+```
+
 **All checks must pass before proceeding.** If any fail, triage each failure:
 
 - **Format/lint**: Fix the reported violations, then re-run.
@@ -84,7 +90,11 @@ See [triage-integration](../triage-integration/SKILL.md) for detailed per-tool f
 
 Run every [quality gate](#quality-gates) that applies to a project you touched.
 
-### Step 4 — Done
+### Step 4 — Try What a Person Sees
+
+For a change that alters a page, run the app and use what changed, then commit a screenshot. No target does this for you: see [Try It First](../create-pull-request/references/screenshots.md#try-it-first).
+
+### Step 5 — Done
 
 Once `write`, `check`, and every applicable gate pass, code quality is confirmed. Proceed to commit or hand off.
 

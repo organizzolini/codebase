@@ -34,17 +34,17 @@ describe(useEventGroupOrder, () => {
       ]);
     });
 
-    it("puts a parent before the names beneath it, and keeps them together", () => {
+    it("puts a parent before the tags beneath it, and keeps them together", () => {
       const paths = [
-        "Aspect Harmonic / Harmonic 10",
-        "Aspect Harmonic",
-        "Aspect Harmonic / Harmonic 2",
+        "aspect-harmonic_harmonic-10",
+        "aspect-harmonic",
+        "aspect-harmonic_harmonic-2",
       ];
 
       expect(paths.toSorted(compareNatural)).toStrictEqual([
-        "Aspect Harmonic",
-        "Aspect Harmonic / Harmonic 2",
-        "Aspect Harmonic / Harmonic 10",
+        "aspect-harmonic",
+        "aspect-harmonic_harmonic-2",
+        "aspect-harmonic_harmonic-10",
       ]);
     });
 
@@ -53,8 +53,8 @@ describe(useEventGroupOrder, () => {
     });
 
     it("puts a path after the parent it runs through", () => {
-      expect(compareNatural("A / B", "A")).toBe(1);
-      expect(compareNatural("A", "A / B")).toBe(-1);
+      expect(compareNatural("a_b", "a")).toBe(1);
+      expect(compareNatural("a", "a_b")).toBe(-1);
     });
 
     it("returns its result", () => {

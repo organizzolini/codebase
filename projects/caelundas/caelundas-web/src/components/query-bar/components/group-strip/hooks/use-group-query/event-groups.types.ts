@@ -2,6 +2,7 @@ import type { FacetValueFieldsFragment } from "../../../../../../graphql/generat
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
+  PendingContents,
   TagMenuFlag,
 } from "../../../../../calendar-frame/events-api.types";
 import type { EventFilterOption } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
@@ -130,10 +131,9 @@ export interface EventGroupNode {
   label: string;
   level: number;
   /**
-   * The names from beneath the tag root down to the group's tag, for a tag
-   * group; just its label otherwise.
+   * What an open group still awaits, drawn as placeholders.
    */
-  path: readonly string[];
+  pending?: PendingContents;
   /**
    * What sorts the group among its siblings: its tag's place in the tree, or its derived value.
    */
@@ -152,13 +152,17 @@ export interface GroupNodeOption {
   icon?: ReactNode;
   id: string;
   name: string;
+  /**
+   * The names from beneath the root down to the tag, for display.
+   */
+  names: readonly string[];
   note?: string;
   /**
    * The id of the tag above, or null for a tag directly beneath the root.
    */
   parentId: null | string;
   /**
-   * The names from beneath the root down to the tag, joined by " / ".
+   * The slugs from beneath the root down to the tag, joined by `_`.
    */
   path: string;
 }

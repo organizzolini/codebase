@@ -4,6 +4,7 @@ import type {
 } from "../../../filtering/filtering.types";
 import type { CatalogMeasure } from "../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../tags/tags.types";
+import type { DaySpan } from "../calendar-events/calendar-events.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { SortLevel, TagRanks } from "../sorting/sorting.types";
@@ -34,6 +35,8 @@ export interface EventsQuery {
   sort: readonly SortLevel[];
   /** The dates the measured span reads; none measures the matched days. */
   spanDates: DateRange | null;
+  /** The day spans each group counts the events running through. */
+  spans: readonly DaySpan[];
   /** The tags each group counts the paths beneath. */
   tags: readonly string[];
   /** Whether the zone is the first event's or the dataset's most common. */

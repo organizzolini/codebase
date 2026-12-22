@@ -43,4 +43,40 @@ describe(PillContent, () => {
 
     expect(container.querySelector("svg")).not.toBeNull();
   });
+
+  it("outlines the caret as it outlines the count, rounded to follow the pill's corners from 3px inside them", () => {
+    render(
+      <PillContent
+        count={3}
+        dense={false}
+        label="Type"
+        labelClassName="truncate"
+        isButton
+      />,
+    );
+    const caret = screen.getByTestId("pill-caret");
+    const count = screen.getByTestId("pill-count");
+
+    for (const box of [caret, count]) {
+      expect(box.classList).toContain("rounded-[calc(var(--radius-md)-3px)]");
+      expect(box.classList).toContain("border");
+      expect(box.classList).toContain("border-foreground/22");
+    }
+  });
+
+  it("sets the caret and the count as far in from the pill's ends as from its top", () => {
+    render(
+      <PillContent
+        count={3}
+        dense={false}
+        label="Type"
+        labelClassName="truncate"
+        isButton
+      />,
+    );
+
+    // The pill's 6px padding less 4px leaves the 2px gap above and below each box.
+    expect(screen.getByTestId("pill-caret").classList).toContain("-ms-1");
+    expect(screen.getByTestId("pill-count").classList).toContain("-me-1");
+  });
 });

@@ -28,7 +28,7 @@ export function useOpenGroupLoader(
   });
 
   // 🏗 Setup
-  const { clear, fail, held, pruneOpenGroups, readers } = input;
+  const { clear, fail, forgetFailed, held, pruneOpenGroups, readers } = input;
   const { readOpen } = readers;
   const { key, latest, openKey, store } = held;
 
@@ -73,6 +73,8 @@ export function useOpenGroupLoader(
 
     const allIds = [...parents, ...events];
 
+    // A group read again leaves the failed set, so it shows its placeholders while the read runs.
+    forgetFailed(key, allIds);
     settle(readOpen({ events, parents }), {
       clear,
       fail,
@@ -89,7 +91,17 @@ export function useOpenGroupLoader(
         }
       },
     });
-  }, [clear, fail, key, latest, openKey, pruneOpenGroups, readOpen, store]);
+  }, [
+    clear,
+    fail,
+    key,
+    latest,
+    openKey,
+    pruneOpenGroups,
+    readOpen,
+    store,
+    forgetFailed,
+  ]);
 
   // 🎁 Result
   return {};

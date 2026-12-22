@@ -108,6 +108,7 @@ export class EventsQueryService {
     const spanned = this.eventsSpanService.compileSpanned({
       clipped: query.spanDates !== null,
       isSpanned: query.group?.isSpanned === true,
+      isThrough: query.spans.length > 0,
     });
     const days = this.compileDays(query, parameters);
 
@@ -122,7 +123,9 @@ export class EventsQueryService {
   ): string[] {
     const columns = [...places.values()].map((column) => `, p.${column}`);
     const placed = places.size > 0 ? " left join placed p on p.id = e.id" : "";
-    const event = `e.id, e.name, e.start, e."end", e.start_local_day, e.end_local_day`;
+    // Only a span count reads each event's own zone.
+    const zoned = query.spans.length > 0 ? ", e.timezone" : "";
+    const event = `e.id, e.name, e.start, e."end", e.start_local_day, e.end_local_day${zoned}`;
     const whole = `select cast('' as text) as k, cast('' as text) as key, ${event}${[...places.values()].map((column) => `, cast(null as bigint) as ${column}`).join("")} from matched e`;
 
     if (query.group === null) {
@@ -340,6 +343,7 @@ export class EventsQueryService {
       index: query.index,
       measures: query.measures,
       places: query.group === null ? new Map() : places,
+      spans: query.spans,
       tags: query.tags,
     });
     const clauses = this.assemble(match, [

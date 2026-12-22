@@ -41,7 +41,11 @@ export async function findGroupPages(
   let wave = initExpandWave(query, options);
   const bases = {
     current: toCalendarEventsInput(wave.query),
-    leaf: toCalendarEventsInput({ ...wave.query, extras: undefined }),
+    leaf: toCalendarEventsInput({
+      ...wave.query,
+      extras: undefined,
+      ...wave.query.leaf,
+    }),
     previous: options.extras?.compareToPrevious
       ? toCalendarEventsInput({
           ...wave.query,
@@ -140,7 +144,11 @@ export async function readGroupBatch(
   const limit = query.pageSize ?? DEFAULT_PAGE_SIZE;
   const bases = {
     current: toCalendarEventsInput(query),
-    leaf: toCalendarEventsInput({ ...query, extras: undefined }),
+    leaf: toCalendarEventsInput({
+      ...query,
+      extras: undefined,
+      ...query.leaf,
+    }),
     previous: query.extras?.compareToPrevious
       ? toCalendarEventsInput({
           ...query,

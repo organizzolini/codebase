@@ -6,7 +6,8 @@ import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./integration.constants";
 import { CleanupCodebaseModule } from "./modules/cleanup-codebase/cleanup-codebase.module";
-import { CollectCodometerBaselineModule } from "./modules/collect-codometer-baseline/collect-codometer-baseline.module";
+import { PullRequestScreenshotsModule } from "./modules/pull-request-screenshots/pull-request-screenshots.module";
+import { CollectCodometerBaselineModule } from "./modules/report-codometer-changes/modules/collect-codometer-baseline/collect-codometer-baseline.module";
 import { ReportCodometerChangesModule } from "./modules/report-codometer-changes/report-codometer-changes.module";
 import { RunAffectedModule } from "./modules/run-affected/run-affected.module";
 import { BoundBaseToPushModule } from "./modules/setup-codebase/modules/bound-base-to-push/bound-base-to-push.module";
@@ -39,6 +40,7 @@ import { VerifyCodeqlModule } from "./modules/verify-codeql/verify-codeql.module
     KeepTaskDatabaseModule,
     LoggerModule,
     MergeTaskCacheModule,
+    PullRequestScreenshotsModule,
     ReportCodometerChangesModule,
     RunAffectedModule,
     SetupCodebaseModule,

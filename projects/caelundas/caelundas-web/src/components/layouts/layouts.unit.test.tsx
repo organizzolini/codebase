@@ -22,7 +22,6 @@ describe(Layouts, () => {
         grouping={[]}
         loadedMetrics={null}
         onDateChange={() => {}}
-        spanning={[]}
         timeZone="America/New_York"
         tree={null}
       />,
@@ -40,7 +39,6 @@ describe(Layouts, () => {
       grouping: [],
       loadedMetrics: null,
       onDateChange: () => {},
-      spanning: [],
       timeZone: "America/New_York",
       tree: null,
     };
@@ -100,7 +98,6 @@ describe(Layouts, () => {
           layout={layout}
           loadedMetrics={loadedMetrics}
           onDateChange={() => {}}
-          spanning={[]}
           timeZone="America/New_York"
           tree={tree}
           compare
@@ -119,7 +116,9 @@ describe(Layouts, () => {
       ).toBeGreaterThanOrEqual(2);
       expect(
         readServedApi().requests.calendarEvents[0]?.selection,
-      ).toContainEqual({ metric: "events" });
+      ).toContainEqual({
+        metric: "events",
+      });
 
       await waitFor(() => {
         expect(
@@ -159,7 +158,6 @@ describe(Layouts, () => {
           layout={layout}
           loadedMetrics={null}
           onDateChange={onDateChange}
-          spanning={[]}
           timeZone="America/New_York"
           tree={null}
         />,
@@ -189,7 +187,8 @@ describe(Layouts, () => {
           depth: 2,
           id: "tag-zodiac-ingress",
           name: "Sign",
-          path: "Ingress / Stay / Full Sign",
+          names: ["Ingress", "Stay", "Full Sign"],
+          path: "ingress_stay_full-sign",
         },
       ],
       timezone: "America/New_York",
@@ -206,7 +205,6 @@ describe(Layouts, () => {
           layout="week"
           loadedMetrics={null}
           onDateChange={() => {}}
-          spanning={[]}
           timeZone="America/New_York"
           tree={null}
         />,

@@ -27,6 +27,7 @@ import {
 } from "../../calendar-events.constants";
 
 import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
+import { CalendarEventsSpansService } from "./modules/calendar-events-spans/calendar-events-spans.service";
 
 import type {
   DateRange,
@@ -43,6 +44,7 @@ import type {
 } from "../../../grouping/grouping.types";
 import type { SortLevel } from "../../../sorting/sorting.types";
 import type {
+  EventSpanInputEntity,
   FilterItemInputEntity,
   SelectionItemInputEntity,
   SortLevelInputEntity,
@@ -67,6 +69,7 @@ export class CalendarEventsInputService {
   constructor(
     private readonly eventFilterCalendarFieldsService: EventFilterCalendarFieldsService,
     private readonly calendarEventsFilterService: CalendarEventsFilterService,
+    private readonly calendarEventsSpansService: CalendarEventsSpansService,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
@@ -115,6 +118,17 @@ export class CalendarEventsInputService {
   }
 
   /**
+   * Rejects a selection tag that is prefixed, or that the tag index does not know.
+   */
+  private assertKnownTag(raw: string, index: TagIndex): void {
+    this.assertBareTagKey(raw);
+
+    if (!index.idByKey.has(raw)) {
+      throw new BadRequestException(`Unknown tag "${raw}".`);
+    }
+  }
+
+  /**
    * Rejects a selection item that sets other than exactly one of its fields.
    */
   private assertOneField(fields: readonly unknown[]): void {
@@ -124,7 +138,7 @@ export class CalendarEventsInputService {
 
     if (chosen.length !== 1) {
       throw new BadRequestException(
-        "A selection item must set exactly one of column, tag, metric, or days.",
+        "A selection item must set exactly one of column, tag, metric, span, or days.",
       );
     }
   }
@@ -134,12 +148,23 @@ export class CalendarEventsInputService {
    */
   private collectSelectionItem(
     item: GraphQLData<SelectionItemInputEntity>,
-    buckets: { columns: string[]; metrics: string[]; tags: string[] },
+    buckets: {
+      columns: string[];
+      metrics: string[];
+      spans: GraphQLData<EventSpanInputEntity>[];
+      tags: string[];
+    },
     index: TagIndex,
   ): void {
-    const { column, days, metric, tag } = item;
+    const { column, days, metric, span, tag } = item;
     // A false `days` sets nothing.
-    this.assertOneField([column, tag, metric, days === true ? days : null]);
+    this.assertOneField([
+      column,
+      tag,
+      metric,
+      span,
+      days === true ? days : null,
+    ]);
 
     if (days === true) {
       return;
@@ -157,14 +182,15 @@ export class CalendarEventsInputService {
       return;
     }
 
-    const rawTag = String(tag);
+    if (span !== null && span !== undefined) {
+      buckets.spans.push(span);
 
-    this.assertBareTagKey(rawTag);
-
-    if (!index.idByKey.has(rawTag)) {
-      throw new BadRequestException(`Unknown tag "${rawTag}".`);
+      return;
     }
 
+    const rawTag = String(tag);
+
+    this.assertKnownTag(rawTag, index);
     buckets.tags.push(rawTag);
   }
 
@@ -189,9 +215,7 @@ export class CalendarEventsInputService {
     return options.catalog.metrics.has(slug) || !this.reservedMetrics.has(slug);
   }
 
-  /**
-   * Whether an entry names a known time period, time key, or tag key.
-   */
+  /** Whether an entry names a known time period, time key, or tag key. */
   private isValidGroupEntry(entry: string, index: TagIndex): boolean {
     return (
       this.timePeriods.has(this.groupingPeriodsService.normalizeField(entry)) ||
@@ -273,9 +297,7 @@ export class CalendarEventsInputService {
     return { field: ALL_TAGS_FIELD, tags: [...entries] };
   }
 
-  /**
-   * Converts a single-entry grouping level into an EventGroupLevelInput.
-   */
+  /** Converts a single-entry grouping level into an EventGroupLevelInput. */
   private toSingleEntryLevel(
     entry: string,
     index: TagIndex,
@@ -415,6 +437,7 @@ export class CalendarEventsInputService {
     const buckets = {
       columns: [] as string[],
       metrics: [] as string[],
+      spans: [] as GraphQLData<EventSpanInputEntity>[],
       tags: [] as string[],
     };
 
@@ -423,6 +446,8 @@ export class CalendarEventsInputService {
     for (const item of selection ?? []) {
       this.collectSelectionItem(item, buckets, index);
     }
+
+    const spans = this.calendarEventsSpansService.toDaySpans(buckets.spans);
 
     const columns = [...new Set(buckets.columns)];
     const tags = [...new Set(buckets.tags)];
@@ -438,7 +463,14 @@ export class CalendarEventsInputService {
         ? this.measuresService.resolveMetrics(catalog, buckets.metrics)
         : [];
 
-    return { columns, days, eventSelection, metrics, tags };
+    return {
+      columns,
+      days,
+      eventSelection,
+      metrics,
+      spans,
+      tags,
+    };
   }
 
   /**

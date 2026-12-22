@@ -30,5 +30,5 @@ export function useLayoutCalendarScale(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { geometry: scale.geometry, tuning: scale.tuning };
+  return { crowdingLimit: scale.crowdingLimit, geometry: scale.geometry };
 }

@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { applySkyfieldAlmanacSvg } from "./skyfield-almanac-svg.utilities";
 
-import type { SkyfieldBodyPoint } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.types";
 import type {
   SkyfieldAlmanacSnapshot,
   SkyfieldBodyDetail,
+  SkyfieldBodyPoint,
 } from "../../../../hooks/use-skyfield/skyfield.types";
 
 function createSpinGroup(): SVGElement {
@@ -89,6 +89,7 @@ describe(applySkyfieldAlmanacSvg, () => {
         {
           bodyASlug: "sun",
           bodyBSlug: "moon",
+          bodySlugs: ["sun", "moon"],
           color: "#f87171",
           eventId: "aspect-opp",
           glyph: "☍",
@@ -99,6 +100,7 @@ describe(applySkyfieldAlmanacSvg, () => {
         {
           bodyASlug: "sun",
           bodyBSlug: "venus",
+          bodySlugs: ["sun", "venus"],
           color: "#a78bfa",
           compoundSlug: "yod",
           eventId: "aspect-yod",
@@ -186,13 +188,13 @@ describe(applySkyfieldAlmanacSvg, () => {
               eventId: "ev-bright",
               kind: "synodic",
               name: "Greatest Brilliancy",
-              slug: "brightest",
+              slug: "brightest_eastern-brightest",
             },
             {
               eventId: "ev-morn",
               kind: "synodic",
-              name: "Morning Star",
-              slug: "morning-star",
+              name: "Morning Widening",
+              slug: "widening_morning-widening",
             },
           ],
         ],
@@ -298,6 +300,7 @@ describe(applySkyfieldAlmanacSvg, () => {
           {
             bodyASlug: "mercury",
             bodyBSlug: "venus",
+            bodySlugs: ["mercury", "venus"],
             color: "#38bdf8",
             eventId: "aspect-new",
             glyph: "⚹",
@@ -439,7 +442,7 @@ describe(applySkyfieldAlmanacSvg, () => {
     expect(bareSpin.querySelector('[data-layer="eclipses"]')).not.toBeNull();
   });
 
-  it("handles minor/specialty aspects, missing bodies, waning/quarter phases, apogee, aphelion, detriment, and evening synodic arcs", () => {
+  it("handles minor/specialty aspects, missing bodies, waning/quarter phases, apogee, aphelion, detriment, and synodic outlines", () => {
     const spinGroup = createSpinGroup();
 
     applySkyfieldAlmanacSvg(spinGroup, {
@@ -448,6 +451,7 @@ describe(applySkyfieldAlmanacSvg, () => {
           {
             bodyASlug: "sun",
             bodyBSlug: "mercury",
+            bodySlugs: ["sun", "mercury"],
             color: "#fb923c",
             eventId: "aspect-semi",
             glyph: "∠",
@@ -458,6 +462,7 @@ describe(applySkyfieldAlmanacSvg, () => {
           {
             bodyASlug: "mercury",
             bodyBSlug: "venus",
+            bodySlugs: ["mercury", "venus"],
             color: "#5eead4",
             eventId: "aspect-decile",
             glyph: "⊥",
@@ -468,6 +473,7 @@ describe(applySkyfieldAlmanacSvg, () => {
           {
             bodyASlug: "mars",
             bodyBSlug: "sun",
+            bodySlugs: ["mars", "sun"],
             color: "#f87171",
             eventId: "aspect-missing",
             glyph: "□",
@@ -553,8 +559,8 @@ describe(applySkyfieldAlmanacSvg, () => {
               {
                 eventId: "ev-eve",
                 kind: "synodic",
-                name: "Evening Star",
-                slug: "evening-star",
+                name: "Evening Closing",
+                slug: "closing_evening-closing",
               },
             ],
           ],
@@ -624,9 +630,7 @@ describe(applySkyfieldAlmanacSvg, () => {
     expect(
       spinGroup.querySelector('[data-dignity="detriment"]'),
     ).not.toBeNull();
-    expect(
-      spinGroup.querySelector('[data-synodic="evening-star"]'),
-    ).not.toBeNull();
+    expect(spinGroup.querySelector('[data-synodic="closing"]')).not.toBeNull();
     expect(spinGroup.querySelector('[data-eclipse="lunar"]')).not.toBeNull();
 
     // Re-applying replaces an existing layer in place

@@ -1,4 +1,7 @@
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
+import type {
+  EventSpanInput,
+  FacetFieldsFragment,
+} from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
@@ -14,9 +17,34 @@ import type { DayOpener } from "./components/time-label/time-label.types";
 // 🏷️ Types
 
 /**
- * The events the bars draw out of each group, by its id.
+ * What an all-day column draws the loaded groups with.
  */
-export type BandedGroups = ReadonlyMap<string, readonly CalendarEventRecord[]>;
+export interface AllDayColumnView extends Pick<
+  DayGroupsView,
+  "colorOf" | "colors" | "expanded" | "failed" | "timeZone"
+> {
+  day: string;
+  /** Which of each group's span counts is the column's day. */
+  spanIndex: number;
+}
+
+/**
+ * What a month or week bar's groups are drawn with.
+ */
+export interface BandGroupsView extends Pick<
+  DayGroupsView,
+  "colorOf" | "colors" | "expanded" | "failed" | "spans" | "timeZone"
+> {
+  kind: "month" | "week";
+  /**
+   * A span whose events another bar draws: a week's with its month.
+   */
+  leftOut?: EventSpanInput | undefined;
+  /**
+   * The month or week, whose events through all of it the bar draws.
+   */
+  span: EventSpanInput;
+}
 
 /**
  * The groups the cells draw, and what opens them in each place.
@@ -30,6 +58,10 @@ export interface CalendarGroupsValue {
    * The open groups, everywhere or in one place; `isOpenAt` reads them.
    */
   expanded: ReadonlySet<string>;
+  /**
+   * The groups whose last read failed; their cells draw no placeholders.
+   */
+  failed: ReadonlySet<string>;
   /**
    * The tag roots and derived fields the grouping names, which name the groups the loaded events fall in.
    */
@@ -54,6 +86,10 @@ export interface CalendarGroupsValue {
     isOpen: boolean,
     isFilling?: boolean,
   ) => void;
+  /**
+   * The spans the groups' `spanCounts` count, in order; none unless read.
+   */
+  spans: readonly EventSpanInput[] | undefined;
   /**
    * Opens a closed group in one place, or closes an open one there.
    */
@@ -95,13 +131,9 @@ export interface CalendarLayoutProperties {
    * Opens the view below a day: the month's day opens its week, the week's its day.
    */
   onOpenDay?: DayOpener | undefined;
-  /**
-   * Whole-week events the grouped month's bars draw.
-   */
-  spanning: readonly CalendarEventRecord[];
   timeZone: string;
   /**
-   * The groups the load read for the grouped month; none before it lands, and for the week and day.
+   * The groups the load read for the grouped month, week or day; none before it lands.
    */
   tree: GroupTree | null;
 }
@@ -111,17 +143,21 @@ export interface CalendarLayoutProperties {
  */
 export interface DayGroupsView extends Pick<
   CalendarGroupsValue,
-  "colorOf" | "expanded"
+  "colorOf" | "expanded" | "failed" | "spans"
 > {
-  /**
-   * The events a week or month band draws, by group, which the day's groups leave out.
-   */
-  banded: BandedGroups;
   /**
    * The groups' colors by tag id; none when colors are off.
    */
   colors: ReadonlyMap<string, string> | undefined;
+  /**
+   * The month, whose events through all of it its bar draws.
+   */
+  month: EventSpanInput;
   timeZone: string;
+  /**
+   * The day's week, whose events through all of it its bar draws.
+   */
+  week: EventSpanInput;
 }
 
 /**

@@ -11,6 +11,7 @@ arcminutes
 arcsec
 arcsecond
 arcseconds
+Asterope
 Astraea
 astrology
 Astrom
@@ -81,6 +82,7 @@ Makemake
 Matar
 meeus
 mercurian
+Merope
 midheaven
 moseph
 moshier
@@ -101,6 +103,7 @@ pheno
 Pherkad
 Pholus
 Piscis
+Pleione
 plutino
 prograde
 quincunx
@@ -129,6 +132,7 @@ Supergalactic
 supergalactic
 sweph
 SWIEPH
+Taygeta
 Tongva
 topo
 topocentric
@@ -140,6 +144,7 @@ trine
 trioctile
 undecile
 undecuple
+unproject
 unrefracted
 USNO
 Venatici

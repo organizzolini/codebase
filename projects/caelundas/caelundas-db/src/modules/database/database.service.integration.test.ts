@@ -3,6 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
+import { undoMigrationsThrough } from "../../../testing/undo-migrations";
+
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
@@ -227,14 +229,7 @@ describe(DatabaseService, () => {
 
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
+    await undoMigrationsThrough(database.dataSource, "1796400000000");
 
     await expect(naturalKeys()).resolves.toStrictEqual([
       "calendar_events_natural_key",
@@ -262,13 +257,7 @@ describe(DatabaseService, () => {
       );
     };
 
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
+    await undoMigrationsThrough(database.dataSource, "1796600000000");
     const sign = await tag("Sign", "sign");
     const zodiac = await tag("Zodiac", "zodiac");
     const element = await tag("Element", "element");
@@ -300,13 +289,10 @@ describe(DatabaseService, () => {
   it("refuses, naming the count, to key tags that share a key, and keeps the rows", async () => {
     expect.hasAssertions();
 
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
+    const reverted = await undoMigrationsThrough(
+      database.dataSource,
+      "1796600000000",
+    );
     await database.dataSource.query(
       `alter table tags disable trigger tags_root_guard`,
     );
@@ -329,6 +315,8 @@ describe(DatabaseService, () => {
       `alter table tags enable trigger tags_root_guard`,
     );
 
-    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(7);
+    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(
+      reverted,
+    );
   });
 });

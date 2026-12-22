@@ -26,9 +26,30 @@ const EVENT: GraphQLData<CalendarEventEntity> = {
   startLocalDay: "2026-03-01",
   startLocalHour: 0,
   tags: [
-    { depth: 1, id: "a", name: "Mars", path: "Planet / Mars", slug: "mars" },
-    { depth: 1, id: "b", name: "Aries", path: "Sign / Aries", slug: "aries" },
-    { depth: 1, id: "c", name: "Mars", path: "Planetary / Mars", slug: "mars" },
+    {
+      depth: 1,
+      id: "a",
+      name: "Mars",
+      names: ["Planet", "Mars"],
+      path: "planet_mars",
+      slug: "mars",
+    },
+    {
+      depth: 1,
+      id: "b",
+      name: "Aries",
+      names: ["Sign", "Aries"],
+      path: "sign_aries",
+      slug: "aries",
+    },
+    {
+      depth: 1,
+      id: "c",
+      name: "Mars",
+      names: ["Planetary", "Mars"],
+      path: "planetary_mars",
+      slug: "mars",
+    },
   ],
   timezone: "UTC",
 };
@@ -89,7 +110,10 @@ describe(SelectionService, () => {
 
       expect(
         service.sanitize({ columns: ["name", "start", "name"] }, index),
-      ).toStrictEqual({ columns: ["name", "start"], tagPaths: null });
+      ).toStrictEqual({
+        columns: ["name", "start"],
+        tagPaths: null,
+      });
     });
 
     it("rejects a column an event lacks", () => {
@@ -119,7 +143,7 @@ describe(SelectionService, () => {
         ),
       ).toStrictEqual({
         columns: null,
-        tagPaths: ["Sign / Aries"],
+        tagPaths: ["sign_aries"],
       });
     });
 
@@ -139,7 +163,10 @@ describe(SelectionService, () => {
 
       expect(
         service.sanitize({ tags: ["sign_zodiac_nowhere", TAG] }, index),
-      ).toStrictEqual({ columns: null, tagPaths: [] });
+      ).toStrictEqual({
+        columns: null,
+        tagPaths: [],
+      });
     });
 
     it("selects no tag when none named is an id", () => {
@@ -189,7 +216,7 @@ describe(SelectionService, () => {
     it("keeps only the tags beneath a selected tag", () => {
       const [event] = service.apply([EVENT], {
         columns: null,
-        tagPaths: ["Planet", "Sign"],
+        tagPaths: ["planet", "sign"],
       });
 
       expect(event?.tags.map((tag) => tag.id)).toStrictEqual(["a", "b"]);
@@ -199,7 +226,7 @@ describe(SelectionService, () => {
       const [none] = service.apply([EVENT], { columns: null, tagPaths: [] });
       const [itself] = service.apply([EVENT], {
         columns: null,
-        tagPaths: ["Planet / Mars"],
+        tagPaths: ["planet_mars"],
       });
 
       expect(none?.tags).toStrictEqual([]);

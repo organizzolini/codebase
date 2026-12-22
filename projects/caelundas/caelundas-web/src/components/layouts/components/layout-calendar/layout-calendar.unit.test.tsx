@@ -34,7 +34,6 @@ function renderGrid(
       onDateChange={vi.fn<(date: Date) => void>()}
       onNavigationChange={onNavigationChange}
       onOpenDay={properties.onOpenDay}
-      spanning={[]}
       timeZone="UTC"
       tree={null}
     />,
@@ -58,7 +57,6 @@ describe(LayoutCalendar, () => {
         layout="month"
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
-        spanning={[]}
         timeZone="America/New_York"
         tree={null}
       />,
@@ -138,13 +136,11 @@ describe(LayoutCalendar, () => {
     expect(document.body.textContent).not.toMatch(/[«»]/u);
   });
 
-  it("merges events of one group that run together into a pill that opens in place", () => {
+  it("merges events of one group that crowd the week into a pill that opens in place", () => {
     renderGrid({
-      events: [
-        createRecord("a", "2026-03-04T10:00:00Z"),
-        createRecord("b", "2026-03-04T10:05:00Z"),
-        createRecord("c", "2026-03-04T10:10:00Z"),
-      ],
+      events: ["00", "02", "05", "07", "10"].map((minute) =>
+        createRecord(`at-${minute}`, `2026-03-04T10:${minute}:00Z`),
+      ),
       layout: "week",
     });
 
@@ -152,7 +148,7 @@ describe(LayoutCalendar, () => {
 
     fireEvent.click(screen.getByTestId("calendar-group-pill"));
 
-    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(3);
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(5);
   });
 
   it("lists each event of an open group block with its own start and end", () => {
@@ -160,6 +156,10 @@ describe(LayoutCalendar, () => {
       events: [
         createRecord("a", "2026-03-04T10:00:00Z", "2026-03-04T11:00:00Z"),
         createRecord("b", "2026-03-04T10:30:00Z", "2026-03-04T12:15:00Z"),
+        // Three more side by side with both, so the week is crowded.
+        ...["c", "d", "e"].map((id) =>
+          createRecord(id, "2026-03-04T10:45:00Z"),
+        ),
       ],
       layout: "week",
     });

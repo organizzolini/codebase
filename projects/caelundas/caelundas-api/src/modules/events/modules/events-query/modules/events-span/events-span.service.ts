@@ -83,9 +83,17 @@ export class EventsSpanService {
    * their group is measured over; dates clip a During period to their own.
    */
   public compileSpanned(
-    options: Readonly<{ clipped: boolean; isSpanned: boolean }>,
+    options: Readonly<{
+      clipped: boolean;
+      isSpanned: boolean;
+      isThrough: boolean;
+    }>,
   ): string[] {
-    const { clipped, isSpanned } = options;
+    const { clipped, isSpanned, isThrough } = options;
+    // An event ending at its local midnight ends the day before.
+    const through = isThrough
+      ? `, cast(timezone(d.timezone, case when d."end" > d.start then d."end" - interval '1 millisecond' else d."end" end) as date) as through_day`
+      : "";
     const step = ["day", "week", "month", "year"]
       .map(
         (name) =>
@@ -110,7 +118,7 @@ export class EventsSpanService {
 
     return [
       `dated as (select k.*${firstDay} from keyed k)`,
-      `spanned as (select d.*, s.zone, ${this.toEpoch("d.start")} as f, ${this.toEpoch('d."end"')} as t, cast(floor(extract(epoch from (d."end" - d.start)) / 60) as bigint) as minutes, d.start < d."end" as lasting, ${ss} as ss, ${se} as se from dated d cross join scope s)`,
+      `spanned as (select d.*, s.zone, ${this.toEpoch("d.start")} as f, ${this.toEpoch('d."end"')} as t, cast(floor(extract(epoch from (d."end" - d.start)) / 60) as bigint) as minutes, d.start < d."end" as lasting, ${ss} as ss, ${se} as se${through} from dated d cross join scope s)`,
     ];
   }
 }

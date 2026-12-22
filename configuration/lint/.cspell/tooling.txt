@@ -59,6 +59,7 @@ effectful
 elipssis
 embla
 emotable
+enumerrans
 epubs
 esconfig
 eslint
@@ -165,6 +166,8 @@ oxlint
 oxlintignore
 oxlintrc
 pagehead
+palettegen
+paletteuse
 paolini
 paramtypes
 pbakaus

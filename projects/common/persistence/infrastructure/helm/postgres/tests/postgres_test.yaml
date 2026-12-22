@@ -24,7 +24,7 @@ tests:
     template: templates/databases.yaml
     asserts:
       - hasDocuments:
-          count: 2
+          count: 4
       - isKind:
           of: Database
         documentIndex: 0
@@ -60,6 +60,88 @@ tests:
           path: spec.schemas[0].name
           value: caelundas
         documentIndex: 1
+
+  - it: renders enumerrans databases that own the roaringbitmap extension
+    template: templates/databases.yaml
+    asserts:
+      - equal:
+          path: metadata.name
+          value: enumerrans-production
+        documentIndex: 2
+      - equal:
+          path: spec.name
+          value: enumerrans_production
+        documentIndex: 2
+      - equal:
+          path: spec.owner
+          value: enumerrans_username
+        documentIndex: 2
+      - contains:
+          path: spec.extensions
+          content:
+            name: roaringbitmap
+            ensure: present
+            schema: enumerrans
+        documentIndex: 2
+      - equal:
+          path: metadata.name
+          value: enumerrans-staging
+        documentIndex: 3
+      - equal:
+          path: spec.name
+          value: enumerrans_staging
+        documentIndex: 3
+      - equal:
+          path: spec.owner
+          value: enumerrans_username
+        documentIndex: 3
+      - contains:
+          path: spec.extensions
+          content:
+            name: roaringbitmap
+            ensure: present
+            schema: enumerrans
+        documentIndex: 3
+
+  - it: creates each project's own extensions only in its databases
+    template: templates/databases.yaml
+    asserts:
+      - notContains:
+          path: spec.extensions
+          content:
+            name: roaringbitmap
+          any: true
+        documentIndex: 0
+      - notContains:
+          path: spec.extensions
+          content:
+            name: roaringbitmap
+          any: true
+        documentIndex: 1
+
+  - it: keeps DuckLake out of a project that is not analytical
+    asserts:
+      - template: templates/databases.yaml
+        notContains:
+          path: spec.extensions
+          content:
+            name: pg_ducklake
+          any: true
+        documentIndex: 2
+      - template: templates/databases.yaml
+        notContains:
+          path: spec.extensions
+          content:
+            name: pg_duckdb
+          any: true
+        documentIndex: 3
+      - template: templates/cluster.yaml
+        equal:
+          path: spec.managed.roles[1].name
+          value: enumerrans_username
+      - template: templates/cluster.yaml
+        notExists:
+          path: spec.managed.roles[1].inRoles
 
   - it: archives WAL through the Barman Cloud plugin
     template: templates/cluster.yaml
@@ -227,7 +309,7 @@ tests:
       - notExists:
           path: spec.postgresql.parameters.shared_preload_libraries
 
-  - it: gives each project role ducklake_superuser
+  - it: gives an analytical project role ducklake_superuser
     template: templates/cluster.yaml
     asserts:
       - contains:
@@ -294,7 +376,7 @@ tests:
             - pg_ducklake
             - pg_cron
 
-  - it: adds the DuckLake extensions to each project database
+  - it: adds the DuckLake extensions to each analytical project database
     template: templates/databases.yaml
     asserts:
       - contains:

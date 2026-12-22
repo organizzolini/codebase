@@ -6,7 +6,7 @@ The measures catalog. Its `aggregate`, `expression` and `predicate` are no longe
 
 The 18 measures the migrations seed. Six of them merged across days and were stored
 by the facts (`events`, `perfective-events`, `progressive-events`, `duration`,
-`first-start` and `last-start`), but no table stores them since `1798000000000`; the
+`first-start` and `last-start`), but no table stores them since `1798200000000`; the
 others are computed from the events. The unit `instant` is a point in
 time, the start of an event, and is not an event kind.
 

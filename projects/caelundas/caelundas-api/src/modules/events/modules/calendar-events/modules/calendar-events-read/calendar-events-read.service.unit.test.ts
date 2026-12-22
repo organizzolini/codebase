@@ -29,6 +29,7 @@ import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
 import { CalendarEventsInputService } from "../calendar-events-input/calendar-events-input.service";
 import { CalendarEventsFilterService } from "../calendar-events-input/modules/calendar-events-filter/calendar-events-filter.service";
+import { CalendarEventsSpansService } from "../calendar-events-input/modules/calendar-events-spans/calendar-events-spans.service";
 import { CalendarEventsMeasureService } from "../calendar-events-measure/calendar-events-measure.service";
 
 import { CalendarEventsReadService } from "./calendar-events-read.service";
@@ -71,6 +72,7 @@ async function create(
   const providers: Provider[] = [
     ...TAGS_PROVIDERS,
     CalendarEventsFilterService,
+    CalendarEventsSpansService,
     CalendarEventsInputService,
     EventFilterCalendarFieldsService,
     EventFilterNumbersService,

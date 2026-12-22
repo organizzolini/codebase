@@ -1,3 +1,5 @@
+import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+
 // 🏷️ Types
 
 /**
@@ -22,6 +24,8 @@ export type ConstellationRegion =
 export interface SkyfieldAlmanacAspect {
   bodyASlug: string;
   bodyBSlug: string;
+  /** Every body of the event. */
+  bodySlugs: readonly string[];
   color: string;
   compoundSlug?: string | undefined;
   eventId: string;
@@ -38,6 +42,13 @@ export interface SkyfieldAlmanacEclipse {
   glyph: string;
   kind: "lunar" | "solar";
   name: string;
+}
+
+/** What narrows or widens an almanac scan. */
+export interface SkyfieldAlmanacScanOptions {
+  filter?: EventFilterQuery | undefined;
+  /** Bodies kept plotted past their events, unless filtered out. */
+  focusBodySlugs?: readonly string[] | undefined;
 }
 
 /** Mutable accumulator while scanning loaded `calendarEvents` for Skyfield layers. */
@@ -99,6 +110,22 @@ export interface SkyfieldBodyListing {
   slug: string;
 }
 
+/** The dignity a body glows with, and its synodic stage's outline. */
+export interface SkyfieldBodyOutline {
+  dignity?: (SkyfieldDignityStyle & { slug: string }) | undefined;
+  hasMotion?: boolean | undefined;
+  stage?: SkyfieldSynodicStyle | undefined;
+}
+
+/** Projected SVG coordinates for one celestial body. */
+export interface SkyfieldBodyPoint {
+  x: number;
+  y: number;
+}
+
+/** A preview lets go, zooms, or follows the target again. */
+export type SkyfieldCameraGesture = "follow" | "release" | "zoom";
+
 /** Live altitude, longitude, and zoom pose for the Skyfield camera preview. */
 export interface SkyfieldCameraPose {
   altitudeDegrees: number;
@@ -124,6 +151,7 @@ export interface SkyfieldConstellationStarDetail {
   declinationDegrees: number;
   hipparcosNumber: number;
   magnitude: number;
+  name?: null | string | undefined;
   rightAscensionHours: number;
 }
 
@@ -131,13 +159,27 @@ export interface SkyfieldConstellationStarDetail {
 export interface SkyfieldDetailsSnapshot {
   bodies: readonly SkyfieldBodyDetail[];
   constellations: readonly SkyfieldConstellationDetail[];
+  namedStars: readonly SkyfieldNamedStar[];
 }
 
-/** Camera parameters that center a target point in the viewport. */
-export interface SkyfieldFocusTarget {
-  altBottom: number;
-  lon: number;
-  vFov: number;
+/** How one dignity looks and reads. */
+export interface SkyfieldDignityStyle {
+  color: string;
+  name: string;
+  reason: string;
+}
+
+/** A point on the celestial sphere. */
+export interface SkyfieldEquatorialPoint {
+  declinationDegrees: number;
+  rightAscensionHours: number;
+}
+
+/** A hover card line keyed to a dignity's color or stage's shape. */
+export interface SkyfieldHoverCardAttribute {
+  color?: string | undefined;
+  points?: string | undefined;
+  text: string;
 }
 
 /** Input target for building a skyfield hover card view. */
@@ -157,6 +199,7 @@ export interface SkyfieldHoverCardTarget {
 
 /** Formatted display lines for a constellation, star, or body hover card. */
 export interface SkyfieldHoverCardView {
+  attributes: readonly SkyfieldHoverCardAttribute[];
   footer?: string | undefined;
   glyph?: string | undefined;
   glyphColor?: string | undefined;
@@ -171,6 +214,12 @@ export interface SkyfieldHoverCardView {
   tags: readonly string[];
   title: string;
   top: number;
+}
+
+/** One star with a proper name, drawn or not. */
+export interface SkyfieldNamedStar extends SkyfieldEquatorialPoint {
+  hipparcosNumber: number;
+  name?: null | string | undefined;
 }
 
 /** One sampled Skyfield ephemeris frame for constant-speed playback interpolation. */
@@ -198,6 +247,14 @@ export interface SkyfieldPlaybackState {
   rangeEndMs: number;
   rangeStartMs: number;
   speed: SkyfieldPlaybackSpeed;
+}
+
+/** How one synodic stage looks and reads. */
+export interface SkyfieldSynodicStyle {
+  name: string;
+  points: string;
+  reason: string;
+  slug: string;
 }
 
 /** Static listing for one tropical zodiac sign along the ecliptic. */

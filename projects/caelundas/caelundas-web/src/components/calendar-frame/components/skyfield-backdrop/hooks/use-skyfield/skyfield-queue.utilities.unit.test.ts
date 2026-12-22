@@ -42,7 +42,7 @@ describe("skyfield-queue.utilities", () => {
   afterEach(() => {
     setSkyfieldPlaybackRange(0, 0);
     clearSkyfieldPlaybackKeyframes();
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({ bodies: [], constellations: [], namedStars: [] });
   });
 
   it("discards stale in-flight responses when a newer base input supersedes the generation", async () => {
@@ -79,6 +79,14 @@ describe("skyfield-queue.utilities", () => {
                 topAltitudeDegrees: 90,
                 verticalFieldOfViewDegrees: 90,
               },
+              namedStars: [
+                {
+                  declinationDegrees: 24.29,
+                  hipparcosNumber: 17_489,
+                  name: "Celaeno",
+                  rightAscensionHours: 3.747,
+                },
+              ],
               svg: `<svg data-call="${String(calls)}"/>`,
             },
           },
@@ -109,6 +117,9 @@ describe("skyfield-queue.utilities", () => {
     await draining;
 
     expect(committed).toStrictEqual(['<svg data-call="2"/>']);
+    expect(getSkyfieldDetails().namedStars).toMatchObject([
+      { hipparcosNumber: 17_489, name: "Celaeno" },
+    ]);
   });
 
   it("buffers lookahead keyframes without overwriting live body details", async () => {
@@ -132,6 +143,7 @@ describe("skyfield-queue.utilities", () => {
         },
       ],
       constellations: [],
+      namedStars: [],
     });
 
     serveGraphqlApi(

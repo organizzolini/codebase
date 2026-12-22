@@ -6,10 +6,7 @@ import type { EventGroupField } from "../../../../../../../query-bar/components/
 import type { AllDayMode } from "../../../../components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "../../../../components/time-label/time-label.types";
 import type { UseLayoutCalendarClustersResult } from "../use-layout-calendar-clusters/use-layout-calendar-clusters.types";
-import type {
-  EventCalendarRenderEventProps,
-  EventCalendarSegment,
-} from "@codebase/presentation";
+import type { EventCalendarRenderEventProps } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -33,10 +30,7 @@ export interface UseCalendarGridRenderersProperties {
  * The functions the event calendar calls to draw its parts.
  */
 export interface UseCalendarGridRenderersResult {
-  renderAllDaySection: (section: {
-    days: Date[];
-    segments: EventCalendarSegment<CalendarEventRecord>[];
-  }) => ReactNode;
+  renderAllDaySection: (section: { days: Date[] }) => ReactNode;
   /**
    * A week's day heading as a button that opens the day; nothing for any other heading, which the calendar draws itself.
    */

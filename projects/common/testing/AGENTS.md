@@ -21,6 +21,8 @@ src/
   nestjs.ts         # @codebase/testing/nestjs: module builder, module assertions, Nx tree
   react.ts          # @codebase/testing/react: route render and stand-ins
   react-setup.ts    # @codebase/testing/react/setup: the shared jsdom setup
+  # @codebase/testing/test-server has no entry file (src/ is full): it is
+  # modules/browser-stand-ins/modules/test-server/test-server.utilities.ts, and /test-server/types its .types.ts
   modules/          # Domain modules and nested modules, each helper with its unit test
 testing/            # Shared fixtures and entry-level unit tests
 ```

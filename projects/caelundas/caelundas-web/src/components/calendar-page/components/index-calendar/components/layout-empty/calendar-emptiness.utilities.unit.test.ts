@@ -17,6 +17,7 @@ const SETTLE = {
     start: new Date("2026-03-01T00:00:00.000Z"),
     timezone: "UTC",
   },
+  filter: null,
   filtered: false,
   visible: {
     end: new Date("2026-03-21T00:00:00.000Z"),
@@ -24,6 +25,16 @@ const SETTLE = {
   },
 };
 const PAGE = { count: 1, limit: 500, page: 1 };
+// Starts before the shown days and ends after them, so no edge of a day holds it.
+const RUNS_THROUGH = {
+  end: "2026-03-31T12:00:00.000Z",
+  id: "event-runs-through",
+  name: "Runs through",
+  note: "",
+  start: "2026-03-01T12:00:00.000Z",
+  tagIds: [],
+  timezone: "America/New_York",
+};
 const INSIDE: CalendarEventRecord = {
   color: null,
   durationMinutes: 0,
@@ -98,7 +109,7 @@ describe(describeLoad, () => {
   });
 
   it("explains empty events from the events themselves when no tree is read", async () => {
-    serveCalendarApi();
+    serveCalendarApi({ events: [] });
 
     await expect(
       describeLoad(
@@ -135,6 +146,51 @@ describe(describeLoad, () => {
         SETTLE,
       ),
     ).resolves.toBeNull();
+  });
+
+  it("names nothing for a week whose only events run through its days, which its groups or overlap-read events show", async () => {
+    serveCalendarApi({ events: [RUNS_THROUGH] });
+
+    await expect(
+      describeLoad(
+        { layout: "week" },
+        {
+          events: Promise.resolve({ events: [] }),
+          groups: Promise.resolve(null),
+        },
+        SETTLE,
+      ),
+    ).resolves.toBeNull();
+  });
+
+  it("names nothing for an ungrouped day whose only event runs through it, read with no filter", async () => {
+    serveCalendarApi({ events: [RUNS_THROUGH] });
+
+    await expect(
+      describeLoad(
+        { layout: "day" },
+        {
+          events: Promise.resolve({ events: [] }),
+          groups: Promise.resolve(null),
+        },
+        { ...SETTLE, filter: null },
+      ),
+    ).resolves.toBeNull();
+  });
+
+  it("names a match for a day with no event of any kind, not even one running through it", async () => {
+    serveCalendarApi({ events: [] });
+
+    await expect(
+      describeLoad(
+        { layout: "day" },
+        {
+          events: Promise.resolve({ events: [] }),
+          groups: Promise.resolve(null),
+        },
+        SETTLE,
+      ),
+    ).resolves.toStrictEqual({ kind: "match" });
   });
 
   it("rejects when the events or the groups could not be read", async () => {

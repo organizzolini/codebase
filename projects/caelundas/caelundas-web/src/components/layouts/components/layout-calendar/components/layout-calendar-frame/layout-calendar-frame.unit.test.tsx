@@ -9,6 +9,7 @@ import type { UseLayoutCalendarProperties } from "../../hooks/use-layout-calenda
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
 const OPENING: UseLayoutCalendarProperties["opening"] = {
   expanded: new Set<string>(),
+  groups: null,
   toggle: (): void => {},
 };
 
@@ -27,7 +28,6 @@ describe(LayoutCalendarFrame, () => {
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
         opening={OPENING}
-        spanning={[]}
         timeZone="UTC"
         tree={null}
       />,
@@ -52,7 +52,6 @@ describe(LayoutCalendarFrame, () => {
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
         opening={OPENING}
-        spanning={[]}
         timeZone="UTC"
         tree={null}
       />,

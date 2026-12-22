@@ -18,8 +18,8 @@ import {
   TAG_OPTIONS_EDITOR,
 } from "../../../use-filter-query/event-filters.constants";
 import {
-  TAG_ALSO_UNDER,
   TAG_NOTE,
+  TAG_PARENTS,
 } from "../use-filter-cascader/use-filter-cascader.constants";
 
 import type { FacetFieldsFragment } from "../../../../../../../../graphql/generated/operations";
@@ -75,10 +75,8 @@ function createEventFilterFields(
  */
 function describeTagOption(option: EventFilterOption): string | undefined {
   const note = TAG_NOTE.safeParse(option.data).data?.note;
-  const parents = TAG_ALSO_UNDER.safeParse(option.data).data?.alsoUnder ?? [];
-  // Each parent's last name only: its path up to the last slash, at the start or after a comma, goes.
-  const names = parents.join(", ").replaceAll(/(?:^|(?<=, ))[^,]*\/ /gu, "");
-  const cue = parents.length === 0 ? undefined : `also ${names}`;
+  const parents = TAG_PARENTS.safeParse(option.data).data?.parents ?? [];
+  const cue = parents.length === 0 ? undefined : `also ${parents.join(", ")}`;
 
   return (
     [cue, note, option.description].filter(Boolean).join(" · ") || undefined

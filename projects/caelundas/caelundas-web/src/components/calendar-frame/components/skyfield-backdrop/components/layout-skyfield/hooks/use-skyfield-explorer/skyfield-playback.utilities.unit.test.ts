@@ -13,6 +13,7 @@ import {
   getSkyfieldPlayback,
   getSkyfieldPlaybackBracket,
   getSkyfieldPlaybackClockMs,
+  isEventActiveAt,
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   setSkyfieldPlaybackSpeed,
@@ -56,7 +57,33 @@ describe("skyfield-playback.utilities", () => {
     }
 
     clearSkyfieldPlaybackKeyframes();
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({ bodies: [], constellations: [], namedStars: [] });
+  });
+
+  it.each([
+    ["a span a minute past its end", 6, 12, 12 + 1 / 60, true],
+    ["a span an hour past its end", 6, 12, 13, false],
+    ["an instant twelve hours away", 0, 0, 12, true],
+    ["an instant thirteen hours away", 0, 0, 13, false],
+  ])("judges %s", (_case, startHour, endHour, activeHour, expected) => {
+    const toDate = (hour: number): Date => new Date(hour * 3_600_000);
+
+    expect(
+      isEventActiveAt(
+        {
+          color: null,
+          durationMinutes: 0,
+          end: toDate(endHour),
+          id: "event",
+          name: "Event",
+          note: "",
+          start: toDate(startHour),
+          tags: [],
+          timezone: "UTC",
+        },
+        toDate(activeHour).getTime(),
+      ),
+    ).toBe(expected);
   });
 
   it("advances smoothly across contiguous keyframes, interpolates live body details, and stalls cleanly at buffer gaps", () => {
@@ -121,8 +148,21 @@ describe("skyfield-playback.utilities", () => {
 
     expect(getSkyfieldPlaybackClockMs()).toBe(start + DAY_STEP);
 
-    // Pausing and resetting syncs live body details to rangeStart
+    const namedStars = [
+      {
+        declinationDegrees: -16.72,
+        hipparcosNumber: 32_349,
+        name: "Sirius",
+        rightAscensionHours: 6.752,
+      },
+    ];
+
+    publishSkyfieldDetails({ bodies: [], constellations: [], namedStars });
+
+    // Pausing and resetting syncs live body details to rangeStart, keeping the stars
     resetSkyfieldPlayback();
+
+    expect(getSkyfieldDetails().namedStars).toStrictEqual(namedStars);
 
     expect(getSkyfieldPlayback().playing).toBe(false);
     expect(

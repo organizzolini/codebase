@@ -17,7 +17,7 @@ const SYNODIC_STAGES: readonly string[] = [
 // 🔑 Public Constants
 
 /**
- * Each node's children in rank order, by parent path; roots under "". The
+ * Each node's ranked children, by parent slug path; roots under "". The
  * minor planets and points are ranked by `TagPathsService`.
  */
 export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
@@ -32,8 +32,8 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Eclipse",
     "Temporality",
   ],
-  Aspect: ["Simple", "Compound", "Nature", "Harmonic", "Phase"],
-  "Aspect / Compound": [
+  aspect: ["Simple", "Compound", "Nature", "Harmonic", "Phase"],
+  aspect_compound: [
     "Triple",
     "Quadruple",
     "Quintuple",
@@ -41,23 +41,17 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Stellium",
     "Focal Body",
   ],
-  "Aspect / Nature": ["Hard", "Soft", "Neutral"],
-  "Aspect / Phase": ["Forming", "Exact", "Dissolving"],
-  "Aspect / Simple": ["Major", "Minor", "Specialty"],
-  "Aspect / Simple / Major": [
-    "Conjunct",
-    "Sextile",
-    "Square",
-    "Trine",
-    "Opposite",
-  ],
-  "Aspect / Simple / Minor": [
+  aspect_nature: ["Hard", "Soft", "Neutral"],
+  aspect_phase: ["Forming", "Exact", "Dissolving"],
+  aspect_simple: ["Major", "Minor", "Specialty"],
+  aspect_simple_major: ["Conjunct", "Sextile", "Square", "Trine", "Opposite"],
+  aspect_simple_minor: [
     "Semisextile",
     "Semisquare",
     "Sesquiquadrate",
     "Quincunx",
   ],
-  "Aspect / Simple / Specialty": [
+  aspect_simple_specialty: [
     "Undecile",
     "Decile",
     "Novile",
@@ -66,10 +60,10 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Tredecile",
     "Biquintile",
   ],
-  Body: ["Luminary", "Planet", "Asteroid", "Point"],
-  "Body / Luminary": ["Sun", "Moon"],
+  body: ["Luminary", "Planet", "Asteroid", "Point"],
+  body_luminary: ["Sun", "Moon"],
   // A planet has one rank, whichever parent lists it, so each list holds the planets in their order: they come first, then the groups.
-  "Body / Planet": [
+  body_planet: [
     "Mercury",
     "Venus",
     "Mars",
@@ -82,16 +76,10 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Outer",
     "Polarity",
   ],
-  "Body / Planet / Inner": ["Personal", "Social"],
-  "Body / Planet / Inner / Personal": ["Mercury", "Venus", "Mars"],
-  "Body / Planet / Inner / Social": [
-    "Mercury",
-    "Venus",
-    "Mars",
-    "Jupiter",
-    "Saturn",
-  ],
-  "Body / Planet / Outer": [
+  body_planet_inner: ["Personal", "Social"],
+  body_planet_inner_personal: ["Mercury", "Venus", "Mars"],
+  body_planet_inner_social: ["Mercury", "Venus", "Mars", "Jupiter", "Saturn"],
+  body_planet_outer: [
     "Mercury",
     "Venus",
     "Mars",
@@ -101,13 +89,13 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Neptune",
     "Pluto",
   ],
-  "Body / Planet / Polarity": ["Benefic", "Malefic"],
-  "Body / Planet / Polarity / Benefic": ["Jupiter", "Venus"],
-  "Body / Planet / Polarity / Malefic": ["Saturn", "Mars"],
-  Daily: ["Solar", "Lunar", "Twilight"],
-  "Daily / Lunar": ["Rise", "Zenith", "Set", "Nadir", "Moon Up", "Moon Down"],
-  "Daily / Solar": ["Rise", "Zenith", "Set", "Nadir", "Daylight", "Night"],
-  "Daily / Twilight": [
+  body_planet_polarity: ["Benefic", "Malefic"],
+  body_planet_polarity_benefic: ["Jupiter", "Venus"],
+  body_planet_polarity_malefic: ["Saturn", "Mars"],
+  daily: ["Solar", "Lunar", "Twilight"],
+  daily_lunar: ["Rise", "Zenith", "Set", "Nadir", "Moon Up", "Moon Down"],
+  daily_solar: ["Rise", "Zenith", "Set", "Nadir", "Daylight", "Night"],
+  daily_twilight: [
     "Astronomical Dawn",
     "Nautical Dawn",
     "Civil Dawn",
@@ -117,14 +105,14 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Astronomical Twilight",
     "Nautical Twilight",
   ],
-  Eclipse: ["Solar", "Lunar", "Frame", "Phase"],
-  "Eclipse / Frame": ["Geocentric", "Topocentric"],
-  "Eclipse / Lunar": ["Total", "Partial"],
-  "Eclipse / Phase": ["Beginning", "Maximum", "Ending"],
-  "Eclipse / Solar": ["Total", "Annular", "Partial"],
-  Lunar: ["Phase", "Apsides"],
-  "Lunar / Apsides": ["Perigee", "Apogee", "Advancing", "Retreating"],
-  "Lunar / Phase": [
+  eclipse: ["Solar", "Lunar", "Frame", "Phase"],
+  eclipse_frame: ["Geocentric", "Topocentric"],
+  eclipse_lunar: ["Total", "Partial"],
+  eclipse_phase: ["Beginning", "Maximum", "Ending"],
+  eclipse_solar: ["Total", "Annular", "Partial"],
+  lunar: ["Phase", "Apsides"],
+  lunar_apsides: ["Perigee", "Apogee", "Advancing", "Retreating"],
+  lunar_phase: [
     "New",
     "Waxing Crescent",
     "First Quarter",
@@ -134,27 +122,16 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Last Quarter",
     "Waning Crescent",
   ],
-  Planetary: ["Direction", "Synodic"],
-  "Planetary / Direction": ["Retrograde", "Prograde", "Station"],
-  "Planetary / Direction / Station": ["Retrograde", "Prograde"],
-  "Planetary / Synodic": [
-    "Mercurian",
-    "Venusian",
-    "Martian",
-    ...SYNODIC_STAGES,
-  ],
-  Sign: ["Transit", "Zodiac", "Dignity"],
-  "Sign / Dignity": [
-    "Domicile",
-    "Exaltation",
-    "Detriment",
-    "Fall",
-    "Peregrine",
-  ],
-  "Sign / Transit": ["Full", "Decan", "Half"],
-  "Sign / Transit / Decan": ["First Decan", "Second Decan", "Third Decan"],
-  "Sign / Transit / Half": ["First Half", "Second Half"],
-  "Sign / Zodiac": [
+  planetary: ["Direction", "Synodic"],
+  planetary_direction: ["Retrograde", "Prograde", "Station"],
+  planetary_direction_station: ["Retrograde", "Prograde"],
+  planetary_synodic: ["Mercurian", "Venusian", "Martian", ...SYNODIC_STAGES],
+  sign: ["Transit", "Zodiac", "Dignity"],
+  sign_dignity: ["Domicile", "Exaltation", "Detriment", "Fall", "Peregrine"],
+  sign_transit: ["Full", "Decan", "Half"],
+  sign_transit_decan: ["First Decan", "Second Decan", "Third Decan"],
+  sign_transit_half: ["First Half", "Second Half"],
+  sign_zodiac: [
     "Aries",
     "Taurus",
     "Gemini",
@@ -171,12 +148,12 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Modality",
     "Polarity",
   ],
-  "Sign / Zodiac / Element": ["Fire", "Earth", "Air", "Water"],
-  "Sign / Zodiac / Modality": ["Cardinal", "Fixed", "Mutable"],
-  "Sign / Zodiac / Polarity": ["Positive", "Negative"],
-  Temporality: ["Perfective", "Progressive"],
-  "Temporality / Perfective": ["Boundary"],
-  "Temporality / Progressive": [
+  sign_zodiac_element: ["Fire", "Earth", "Air", "Water"],
+  sign_zodiac_modality: ["Cardinal", "Fixed", "Mutable"],
+  sign_zodiac_polarity: ["Positive", "Negative"],
+  temporality: ["Perfective", "Progressive"],
+  temporality_perfective: ["Boundary"],
+  temporality_progressive: [
     "Minutes",
     "Hours",
     "Days",
@@ -186,9 +163,9 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Decades",
     "Centuries",
   ],
-  Yearly: ["Quarters", "Eighths", "Hexadecan", "Interval", "Helios", "Season"],
-  "Yearly / Helios": ["Perihelion", "Aphelion", "Advancing", "Retreating"],
-  "Yearly / Interval": SOLAR_INTERVAL_NAMES,
-  "Yearly / Quarters": ["Solstice", "Equinox"],
-  "Yearly / Season": ["Spring", "Summer", "Autumn", "Winter"],
+  yearly: ["Quarters", "Eighths", "Hexadecan", "Interval", "Helios", "Season"],
+  yearly_helios: ["Perihelion", "Aphelion", "Advancing", "Retreating"],
+  yearly_interval: SOLAR_INTERVAL_NAMES,
+  yearly_quarters: ["Solstice", "Equinox"],
+  yearly_season: ["Spring", "Summer", "Autumn", "Winter"],
 };

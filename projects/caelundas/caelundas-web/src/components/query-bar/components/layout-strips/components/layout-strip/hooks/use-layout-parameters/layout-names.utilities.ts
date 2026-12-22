@@ -23,6 +23,13 @@ export function getDefaultLayout(isWide: boolean): LayoutName {
 }
 
 /**
+ * Whether a layout reads only its events starting or ending on shown days: the week and the day.
+ */
+export function isEdgesLayout(layout: LayoutName | undefined): boolean {
+  return layout === "week" || layout === "day";
+}
+
+/**
  * Whether a layout measures the events, drawing metrics and not the events.
  */
 export function isMetricLayout(

@@ -2,6 +2,7 @@ import type {
   CalendarEventsQueryVariables,
   CalendarGroupFieldsFragment,
   EventFilterCombinator,
+  EventSpanInput,
   EventTagFieldsFragment,
   FacetValueFieldsFragment,
   FilterItemInput,
@@ -195,6 +196,8 @@ export interface EventSelectionInput {
  */
 export interface EventsReadQuery {
   days: readonly [string, string];
+  /** Only the events starting or ending on one of `days`. */
+  edgesOnly?: boolean | undefined;
   filter?: EventFilterGroupInput | null | undefined;
   grouping?: EventGroupingInput | null | undefined;
   select?: EventSelectionInput | null | undefined;
@@ -219,6 +222,8 @@ export interface GroupExtras {
   metrics?: null | string[] | undefined;
   /** Groupable parent tag keys whose child tags Charts previews. */
   previews?: readonly string[] | undefined;
+  /** Spans whose running events each group counts. */
+  spans?: readonly EventSpanInput[] | undefined;
   tagRoot?: null | string | undefined;
   /** Metric slugs reading 0 over an empty compare side. */
   zeroIfEmpty?: readonly string[] | undefined;
@@ -239,6 +244,8 @@ export interface GroupNodeRead {
   label: string;
   level: number;
   previews?: MetricGroup[];
+  /** Events running through each span asked, in order. */
+  spanCounts?: readonly number[];
   values?: MetricValueFieldsFragment[];
 }
 
@@ -281,6 +288,8 @@ export interface LoadedGroup {
   label: string;
   level: number;
   previews?: MetricGroup[];
+  /** Events running through each span asked, in order. */
+  spanCounts?: readonly number[];
   values?: MetricValueFieldsFragment[];
 }
 
@@ -303,6 +312,8 @@ export interface MetricGroup {
   label: string;
   level: number;
   path: null | string;
+  /** What an open group still waits for, drawn as placeholders. */
+  pending?: PendingContents;
   /** The child tags its events carry, each measured. */
   previews?: readonly MetricGroup[];
   rank: null | string;
@@ -383,6 +394,13 @@ export interface PageQuery {
   flat?: boolean;
   limit: number;
   page: number;
+}
+
+/**
+ * What an open group awaits, drawn as one stand-in child.
+ */
+export interface PendingContents {
+  kind: "events" | "groups";
 }
 
 /**

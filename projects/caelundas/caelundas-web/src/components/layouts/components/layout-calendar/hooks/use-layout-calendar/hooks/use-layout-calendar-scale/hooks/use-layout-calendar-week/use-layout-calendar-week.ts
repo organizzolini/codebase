@@ -2,14 +2,14 @@ import {
   CONTAINED_GEOMETRY,
   SCROLLING_GEOMETRY,
 } from "../../../../../../layout-calendar.constants";
-import { CLUSTER_TUNING } from "../../../use-layout-calendar-clusters/use-layout-calendar-clusters.constants";
+import { CROWDING_LIMITS } from "../../../use-layout-calendar-clusters/use-layout-calendar-clusters.constants";
 
 import type { UseLayoutCalendarWeekResult } from "./use-layout-calendar-week.types";
 
 // 🧩 Hook
 
 /**
- * Gives how the week lays out: on a phone it scrolls sideways under a sticky hour column; its busy days merge into counted blocks.
+ * Gives how the week lays out: on a phone it scrolls sideways under a sticky hour column; its crowded times merge into counted blocks.
  */
 export function useLayoutCalendarWeek(
   compact: boolean,
@@ -24,7 +24,7 @@ export function useLayoutCalendarWeek(
 
   // 🎁 Result
   return {
+    crowdingLimit: CROWDING_LIMITS.week,
     geometry: compact ? SCROLLING_GEOMETRY : CONTAINED_GEOMETRY,
-    tuning: CLUSTER_TUNING.week,
   };
 }

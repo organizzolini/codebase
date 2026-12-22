@@ -44,9 +44,10 @@ const FACETS = [
   {
     id: "planet",
     name: "Planet",
+    slug: "planet",
     values: [
-      { id: "mars", path: "Mars" },
-      { id: "venus", path: "Venus" },
+      { id: "mars", path: "mars" },
+      { id: "venus", path: "venus" },
     ],
   },
 ] as unknown as EventFacetEntity[];
@@ -248,8 +249,8 @@ describe(SortingService, () => {
       expect(service.rank([]).ranks.size).toBe(0);
       expect(ranks.ranks.get("mars")).toBe(0);
       expect(ranks.ranks.get("venus")).toBe(1);
-      expect(ranks.prefixes.get("tag:planet")).toBe("Planet / ");
-      expect(ranks.prefixes.get("venus")).toBe("Planet / Venus / ");
+      expect(ranks.prefixes.get("tag:planet")).toBe("planet_");
+      expect(ranks.prefixes.get("venus")).toBe("planet_venus_");
     });
   });
 

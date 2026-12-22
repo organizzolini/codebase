@@ -22,7 +22,10 @@ function nested(id: string, sub: string): CalendarEventRecord {
 
   return {
     ...base,
-    tags: [...base.tags, { depth: 1, id: sub, name: sub, path: sub }],
+    tags: [
+      ...base.tags,
+      { depth: 1, id: sub, name: sub, names: [sub], path: sub },
+    ],
   };
 }
 

@@ -40,6 +40,12 @@ export type CalendarSortLevel =
       level: SortLevel;
     };
 
+/** An inclusive run of local days, first and last, each as YYYY-MM-DD. */
+export interface DaySpan {
+  first: string;
+  last: string;
+}
+
 /** What the measured rows of one statement are read with. */
 export interface MeasureContext {
   catalog: MetricCatalog;
@@ -52,6 +58,8 @@ export interface MeasureContext {
   sortTags: readonly string[];
   /** The whole measured span. */
   span: MeasuredSpan;
+  /** The day spans each group counts the events running through. */
+  spans: readonly DaySpan[];
   /** The column of each measured value in a `group` row. */
   statementColumns: ReadonlyMap<string, string>;
   tags: readonly string[];
@@ -83,12 +91,13 @@ export interface ParsedCalendarSort {
   sortMetrics: readonly CatalogMetric[];
 }
 
-/** Validated selection split into columns, tags, metrics, days and event shaping. */
+/** Validated selection split into columns, tags, metrics, spans, days and event shaping. */
 export interface ParsedSelection {
   columns: readonly string[];
   /** Whether each group's events are counted per day. */
   days: boolean;
   eventSelection: EventSelection;
   metrics: readonly CatalogMetric[];
+  spans: readonly DaySpan[];
   tags: readonly string[];
 }

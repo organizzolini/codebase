@@ -57,13 +57,14 @@ describe(TagsService, () => {
     expect(index.ancestors.get("deep")).toStrictEqual(new Set(["mid", "root"]));
     expect(index.children.get("sign")).toStrictEqual(["taurus", "aries"]);
     expect(index.paths.get("aries")?.map(({ path }) => path)).toStrictEqual([
-      "Sign / Aries",
-      "Zodiac / Aries",
+      "sign_aries",
+      "zodiac_aries",
     ]);
     expect(index.primary.get("deep")).toMatchObject({
       depth: 2,
-      path: "Root / Mid / Deep",
-      rankPath: "00004:Root / 00000:Mid / 00000:Deep",
+      names: ["Root", "Mid", "Deep"],
+      path: "root_mid_deep",
+      rankPath: "00004:root_00000:mid_00000:deep",
     });
     expect(index.nodes.get("sign")?.slug).toBe("sign");
   });
@@ -98,6 +99,18 @@ describe(TagsService, () => {
     );
   });
 
+  it("leaves out a path whose tag the index no longer holds", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([SIGN]);
+    const ariesId = index.idByKey.get("aries");
+    const nodes = new Map([...index.nodes].filter(([id]) => id !== ariesId));
+    const rows = instance.toFacetRows({ ...index, nodes });
+
+    expect(rows.map((row) => row.slug)).not.toContain("aries");
+    expect(rows.length).toBeGreaterThan(0);
+  });
+
   it("assembles each root with its tags in rank order, counting events", async () => {
     expect.hasAssertions();
 
@@ -108,13 +121,13 @@ describe(TagsService, () => {
 
     expect(facets.map((facet) => facet.name)).toStrictEqual(["Sign", "Zodiac"]);
     expect(facets[0]?.values.map((value) => value.path)).toStrictEqual([
-      "Aries",
-      "Taurus",
+      "aries",
+      "taurus",
     ]);
     expect(facets[0]?.values[0]).toMatchObject({
-      alsoUnder: ["Zodiac"],
       count: 3,
       depth: 1,
+      parents: ["Zodiac"],
     });
   });
 

@@ -320,6 +320,8 @@ export function listCalendarEventsRequests(
   ];
 
   return [
+    ...listSpanRequests(year, pagination),
+    ...listEdgeRequests(pagination),
     ...windows,
     ...groupings,
     ...sortedGroups,
@@ -340,6 +342,99 @@ export function listTagsRequests(): ComparisonRequest[] {
       `tags ${field} ${operator} ${values.join(",")}`,
       { filtering: [rule(field, operator, values)] },
     ]),
+  ];
+}
+
+/** The local days of March 2026 from one through another, as day keys. */
+function listDayKeys(prefix: string, first: number, last: number): string[] {
+  return Array.from(
+    { length: last - first + 1 },
+    (_, at) => `${prefix}_2026_03_${String(first + at).padStart(2, "0")}`,
+  );
+}
+
+/** Reads of only the events that start or end in a fortnight of March. */
+function listEdgeRequests(
+  pagination: Readonly<{ limit: number }>,
+): ComparisonRequest[] {
+  const filtering = [
+    rule("date", "BETWEEN", ["2026-03-08", "2026-03-21"]),
+    rule("", "IS_ANY_OF", [
+      ...listDayKeys("day", 8, 21),
+      ...listDayKeys("end_day", 8, 22),
+    ]),
+  ];
+  const selection = [{ metric: "events" }];
+
+  return [
+    ["starts or ends events", { filtering, pagination, selection }],
+    [
+      "starts or ends by sign",
+      { filtering, grouping: [["sign"]], pagination, selection },
+    ],
+  ];
+}
+
+/** Span counts, per group: days, weeks and months, and the most a read asks. */
+function listSpanRequests(
+  year: readonly unknown[],
+  pagination: Readonly<{ limit: number }>,
+): ComparisonRequest[] {
+  const spans = [
+    ["2026-03-01", "2026-03-31"],
+    ["2026-03-08", "2026-03-14"],
+    ["2026-03-08", "2026-03-08"],
+    ["2026-06-01", "2026-06-02"],
+  ].map(([first, last]) => ({ span: { first, last } }));
+  // Every first of a month across sixteen months, each for four lengths.
+  const most = Array.from({ length: 64 }, (_, at) => {
+    const month = Math.floor(at / 4);
+    const first = new Date(Date.UTC(2026, month, 1));
+    const last = new Date(Date.UTC(2026, month, 1 + (at % 4) * 3));
+
+    return {
+      span: {
+        first: first.toISOString().slice(0, 10),
+        last: last.toISOString().slice(0, 10),
+      },
+    };
+  });
+  const measured = [{ metric: "events" }, ...spans];
+
+  return [
+    ...["sign", "during_month", "during_day", "planet", "weekday"].map(
+      (level): ComparisonRequest => [
+        `spans by ${level}`,
+        {
+          filtering: year,
+          grouping: [[level]],
+          pagination,
+          selection: measured,
+        },
+      ],
+    ),
+    [
+      "spans with columns and tags",
+      {
+        filtering: year,
+        grouping: [["sign"]],
+        pagination,
+        selection: [...spans, { column: "name" }, { tag: "planet" }],
+      },
+    ],
+    [
+      "most spans over a century",
+      {
+        filtering: [rule("date", "BETWEEN", ["1950-01-01", "2049-12-31"])],
+        grouping: [["sign"]],
+        pagination,
+        selection: most,
+      },
+    ],
+    [
+      "spans ungrouped",
+      { filtering: year, pagination: { limit: 5 }, selection: spans },
+    ],
   ];
 }
 

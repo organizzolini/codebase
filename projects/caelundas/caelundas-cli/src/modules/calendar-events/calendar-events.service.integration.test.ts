@@ -22,14 +22,14 @@ import {
   startCaelundasDatabase,
 } from "../../../testing/support/database";
 import { findStoredEvents } from "../../../testing/support/stored-events/stored-events.utilities";
+import { buildTagPathsService } from "../../../testing/support/tag-paths";
 import { tagRepository } from "../../../testing/support/tag-repository";
-import { EphemerisConstantsService } from "../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 
 import { CALENDAR_EVENT_BATCH_SIZE } from "./calendar-events.constants";
 import { CalendarEventsModule } from "./calendar-events.module";
 import { CalendarEventsService } from "./calendar-events.service";
-import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
 import { TagsService } from "./modules/tags/tags.service";
+import { tagSlug } from "./modules/tags/tags.utilities";
 
 import type { DetectedCalendarEvent } from "./calendar-events.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -71,7 +71,7 @@ function tagged(
 /** Two minutes: one upsert of over a batch of events took 23 s on a loaded CI run (temporary). */
 const BULK_UPSERT_TIMEOUT_MILLISECONDS = 120_000;
 
-const tagPaths = new TagPathsService(new EphemerisConstantsService());
+const tagPaths = buildTagPathsService();
 
 /** Every upsert refreshes the tag trees, over twenty seconds on a loaded CI run. */
 const UPSERT_TIMEOUT_MILLISECONDS = 60_000;
@@ -418,7 +418,7 @@ describe(
           key,
           name,
           parent,
-          slug: tagPaths.tagSlug(name),
+          slug: tagSlug(name),
         });
       }
 
@@ -815,7 +815,9 @@ describe(
 
         await expect(
           tags.findOneByOrFail({ name: "Slug Me Please" }),
-        ).resolves.toMatchObject({ slug: "slug-me-please" });
+        ).resolves.toMatchObject({
+          slug: "slug-me-please",
+        });
       });
 
       it("stores each tag's menu flags and restores them when a rerun finds them changed", async () => {
@@ -845,7 +847,10 @@ describe(
 
         await expect(
           tags.findOneByOrFail({ name: "Element" }),
-        ).resolves.toMatchObject({ isFilterable: false, isSortable: true });
+        ).resolves.toMatchObject({
+          isFilterable: false,
+          isSortable: true,
+        });
       });
 
       it("refuses two siblings whose names slug alike", async () => {

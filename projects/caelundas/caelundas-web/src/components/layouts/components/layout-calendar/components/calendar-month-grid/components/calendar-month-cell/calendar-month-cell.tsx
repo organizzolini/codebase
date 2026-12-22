@@ -9,15 +9,16 @@ import {
 import { useEventFormat } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/use-event-format";
 import { CalendarGroupsContext } from "../../../../layout-calendar.constants";
 import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-groups";
+import { toPlacedGroups } from "../../../calendar-open-groups/calendar-open-groups.utilities";
 import {
   DAY_PILL_CLASS_NAME,
   MONTH_CELL_CLASS_NAME,
   MONTH_GROUP_CAP,
 } from "../../../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 import { TimeLabel } from "../../../time-label/time-label";
-import { toDayGroups } from "../../calendar-month-grid.utilities";
+import { toCellView } from "../../calendar-month-grid.utilities";
 
-import type { BandedGroups } from "../../../../layout-calendar.types";
+import type { EventSpanInput } from "../../../../../../../../graphql/generated/operations";
 import type { DayOpener } from "../../../time-label/time-label.types";
 import type { ReactNode } from "react";
 
@@ -27,17 +28,21 @@ import type { ReactNode } from "react";
  * One day of the month: its groups and whether it is today.
  */
 export interface CalendarMonthCellProperties {
-  /**
-   * The events a week or month bar draws, by group, which the cell leaves out of its groups.
-   */
-  banded: BandedGroups;
   className?: string;
   day: string;
   groupColors: ReadonlyMap<string, string> | undefined;
   isOutside: boolean;
   isToday: boolean;
+  /**
+   * The month, whose events through all of it its bar draws.
+   */
+  month: EventSpanInput;
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
+  /**
+   * The day's week, whose events through all of it its bar draws.
+   */
+  week: EventSpanInput;
 }
 
 // 🧩 Component
@@ -49,29 +54,53 @@ export function CalendarMonthCell(
   properties: Readonly<CalendarMonthCellProperties>,
 ): ReactNode {
   const {
-    banded,
     className = MONTH_CELL_CLASS_NAME,
     day,
     groupColors,
     isOutside,
     isToday,
+    month,
     onOpenDay,
     timeZone,
+    week,
   } = properties;
 
   // 🪝 Hooks
   const { formatDayHeading } = useEventFormat();
-  const { colorOf, expanded, groups: loaded } = use(CalendarGroupsContext);
+  const {
+    colorOf,
+    expanded,
+    failed,
+    groups: loaded,
+    spans,
+  } = use(CalendarGroupsContext);
   const groups = useMemo(
     () =>
-      toDayGroups(loaded ?? [], day, {
-        banded,
-        colorOf,
-        colors: groupColors,
-        expanded,
-        timeZone,
-      }),
-    [banded, colorOf, day, expanded, groupColors, loaded, timeZone],
+      toPlacedGroups(
+        loaded ?? [],
+        toCellView(day, {
+          colorOf,
+          colors: groupColors,
+          expanded,
+          failed,
+          month,
+          spans,
+          timeZone,
+          week,
+        }),
+      ),
+    [
+      colorOf,
+      day,
+      expanded,
+      failed,
+      groupColors,
+      loaded,
+      month,
+      spans,
+      timeZone,
+      week,
+    ],
   );
 
   // 🏗 Setup

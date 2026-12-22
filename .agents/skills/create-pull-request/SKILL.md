@@ -1,6 +1,6 @@
 ---
 name: create-pull-request
-description: "Create or update a pull request to this codebase's conventions: the title and its allowed types and scopes, the four-section body, labels, assignee, and the issue it closes. Use when opening a pull request, when its description no longer matches the branch, or when asked about pull request rules."
+description: "Create or update a pull request to this codebase's conventions: the title and its allowed types and scopes, the four-section body, screenshots, labels, assignee, and the issue it closes. Use when opening a pull request, when its description no longer matches the branch, or when asked about pull request rules."
 license: MIT
 ---
 
@@ -37,19 +37,19 @@ Generated from [conventional.config.cjs](../../../configuration/repository/conve
 
 <!-- types-start -->
 
-| Type | Description |
-| ---- | ----------- |
-| `feat` | A new feature or capability that adds value for users |
-| `fix` | A bug fix that addresses a specific issue or problem |
-| `docs` | Documentation, AGENTS.md, SKILL.md, README, and planning files |
-| `test` | Adding or correcting unit, integration, or end-to-end tests |
-| `refactor` | Code restructuring that neither fixes a bug nor adds a feature |
-| `style` | Formatting, whitespace, or code structure changes with no semantic effect |
-| `perf` | A code change that improves performance (caching, query optimization, etc.) |
-| `chore` | Housekeeping that doesn't modify src or test files (gitignore, editor config, etc.) |
-| `ci` | GitHub Actions workflows, composite actions, and CI/CD scripts |
-| `build` | Build system, Vite/Docker/Helm config, or external dependency integration |
-| `revert` | Reverts a previous commit |
+| Type       | Description                                                                         |
+| ---------- | ----------------------------------------------------------------------------------- |
+| `feat`     | A new feature or capability that adds value for users                               |
+| `fix`      | A bug fix that addresses a specific issue or problem                                |
+| `docs`     | Documentation, AGENTS.md, SKILL.md, README, and planning files                      |
+| `test`     | Adding or correcting unit, integration, or end-to-end tests                         |
+| `refactor` | Code restructuring that neither fixes a bug nor adds a feature                      |
+| `style`    | Formatting, whitespace, or code structure changes with no semantic effect           |
+| `perf`     | A code change that improves performance (caching, query optimization, etc.)         |
+| `chore`    | Housekeeping that doesn't modify src or test files (gitignore, editor config, etc.) |
+| `ci`       | GitHub Actions workflows, composite actions, and CI/CD scripts                      |
+| `build`    | Build system, Vite/Docker/Helm config, or external dependency integration           |
+| `revert`   | Reverts a previous commit                                                           |
 
 <!-- types-end -->
 
@@ -60,6 +60,7 @@ Generated from [conventional.config.cjs](../../../configuration/repository/conve
 | `ic-suite` | Code measurement and validation toolchains and their shared conventions |
 | `affirmancy` | NestJS CLI and Postgres schema that generate affirmations through OpenRouter |
 | `caelundas` | Node.js CLI for astronomical calendar generation (NASA JPL ephemeris) |
+| `enumerrans` | Number explorer: attributes of the positive integers through a core, CLI, database, API and web |
 | `configuration` | Workspace root config files (tsconfig, eslint, vitest, nx.json, etc.) |
 | `compliance` | GitHub issue and pull request metadata, repository governance, and external resource policies |
 | `conformetry` | Code generator templates and validation tests for generated instances |
@@ -121,16 +122,20 @@ The [PR template](../../../.github/PULL_REQUEST_TEMPLATE.md) is the structure, m
 
 ### Description Guidelines
 
-| Section    | Holds only                                                                                   | Word limit |
-| ---------- | -------------------------------------------------------------------------------------------- | ---------- |
-| 🌰 Summary | One plain paragraph saying what the PR does and why, readable at a glance                    | 48         |
-| 📝 Details | A bulleted list of changes using one marker throughout, nested bullets included              | 512        |
-| 🧪 Testing | An ordered list of verification steps; a step may hold a code block                          | —          |
-| 🔗 Related | A `-` list opening with `Closes #N`, then pull requests, specs, or docs; anything may follow | —          |
+| Section    | Holds only                                                                                                      | Word limit |
+| ---------- | --------------------------------------------------------------------------------------------------------------- | ---------- |
+| 🌰 Summary | One plain paragraph saying what the PR does and why, readable at a glance                                       | 48         |
+| 📝 Details | A bulleted list of changes using one marker throughout, nested bullets included                                 | 512        |
+| 🧪 Testing | An ordered list of verification steps, below any screenshots posted automatically; a step may hold a code block | —          |
+| 🔗 Related | A `-` list opening with `Closes #N`, then pull requests, specs, or docs; anything may follow                    | —          |
 
 > ⚠️ **Strict Validation:** CI validates that all 4 headings (`## 🌰 Summary`, `## 📝 Details`, `## 🧪 Testing`, `## 🔗 Related`) are present and non-empty, that each holds only the shape in the table above and stays within its word limit, and that no HTML template comments (`<!-- ... -->`) remain. Words are counted as `wc -w` would. In Summary, Details, and Testing, a paragraph, heading, or code block sitting beside the list fails the section: indent a code block under its Testing step instead. Details may use `-`, `*`, or `+`, but only one of them, as markdownlint's MD004 requires. Related only has to open with its `-` list; an attribution line or any other closing content may follow. The `compliance pull-request` check also reads GitHub's issue link. A pull request with no tracking issue gets one from the [link-issue skill](../link-issue/SKILL.md), never a documentation link in its place.
 
 Write each section from **facts in the diff** only — no speculation or plans. Summary synthesizes the purpose; Details names each meaningful change, present tense, with file or component names, including any departure from the issue; Testing lists the `nx run <project>:<target>` commands and manual steps that verify it. [examples.md](references/examples.md) has a feature, a fix, a docs change, and a dependency upgrade.
+
+### Screenshots
+
+**Try the change in the running app, and include a screenshot of it**, whenever a pull request changes a `*-web` project or alters a page from anywhere else. Nothing fails without one, so this is yours to remember. Commit a JPEG, or a GIF for motion, to that web project's `documentation/screenshots/`, named `<timestamp>_<view>`, such as `20261222T174229Z_focus-menu.jpg`. That is all: it is posted to the description automatically, so never add it there yourself. Read [screenshots.md](references/screenshots.md) before capturing one.
 
 ## Labels and Assignee
 
@@ -182,7 +187,7 @@ Use when the title or description no longer matches the branch — after signifi
 1. **Find it**: `gh api "repos/{owner}/{repo}/pulls?head={owner}:$(git branch --show-current)&state=open" --jq '.[0] | {number, title, body}'`. No pull request means [Create a Pull Request](#create-a-pull-request) instead.
 2. **Read the whole branch**: `git log origin/main..HEAD --oneline` and `git diff origin/main..HEAD --stat`, then the diff itself.
 3. **Keep the issue link.** Note the `Closes #N` the body already carries and keep it as the first Related bullet; with none, settle one with [link-issue](../link-issue/SKILL.md).
-4. **Rewrite the title and body** to the rules above, from the diff alone. Recheck the title's release significance against every commit and its scopes against the labels.
+4. **Rewrite the title and body** to the rules above, from the diff alone. Start from the body as it is on GitHub now, not a saved draft, and keep the block between `<!-- codometer-changes:start -->` and its end marker, which CI writes. Ignore the block between `<!-- screenshots:start -->` and its end marker, which is rewritten automatically, and [capture again](references/screenshots.md) when the look has changed. Recheck the title's release significance against every commit and its scopes against the labels.
 5. **Apply** with `gh api -X PATCH repos/{owner}/{repo}/pulls/<number> -f title="…" -F body=@/tmp/pr_body.md` (or `update_pull_request` over MCP), and update the `type:*` and `scope:*` labels if the title changed.
 6. **Verify** as in step 5 of creating one. A body that no longer prints `Closes #N` lost its link in the rewrite; restore it.
 
@@ -196,6 +201,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 - [ ] The title follows `<type>(<scope>): <gitmoji> <subject>`: ≤ 128 characters (target ≤ 115), at most 3 scopes, imperative and lowercase after the gitmoji
 - [ ] The title's type is at least as significant as every commit, and names at least one scope they use
 - [ ] The body has all four sections in their shapes and limits, with no template comments left
+- [ ] A change a person could see was tried in the running app and its screenshot is saved in the right folder with the right name
 - [ ] Related opens with `Closes #N` for an issue that exists, and GitHub recorded the link
 - [ ] One `type:*`, one `scope:*` per title scope, one `source:*` label, and an assignee
 - [ ] [review-changes](../review-changes/SKILL.md) has run, or runs next once the pull request is open with Details updated after it, and Details names the views run
@@ -204,6 +210,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 ## References
 
 - [examples.md](references/examples.md) — Example titles and bodies by kind of change
+- [screenshots.md](references/screenshots.md) — When a pull request needs screenshots, and how to capture, name, and save them
 - [ci-checks.md](references/ci-checks.md) — The checks every pull request must pass, and troubleshooting
 - [link-issue](../link-issue/SKILL.md) — Choosing, filing, or backfilling the issue
 - [commit-code](../commit-code/SKILL.md) — Title format, types, scopes, and release significance

@@ -32,7 +32,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **azalt**: Swiss Ephemeris azalt function that converts ecliptic positions to azimuth and altitude in the horizon ephemeris service.
 - **azimuth**: Compass bearing of a body along the horizon, one of the horizon ephemeris fields the calendar can carry.
 - **band**: Latitude band index used by the skyfield projection code to bin star vertices and find their neighbors.
-- **belt**: The asteroid belt between Mars and Jupiter, whose minor planets are grouped as Main Belt beneath Body / Asteroid.
+- **belt**: The asteroid belt between Mars and Jupiter, whose minor planets are grouped as Main Belt beneath `body_asteroid`.
 - **beltane**: The Beltane cross-quarter event, built by the annual solar cycle service on the day between the spring equinox and solstice.
 - **benefic**:
 - **biquintile**: Harmonic aspect of 144 degrees, defined in the caelundas constants and detected by the specialty aspects service.
@@ -45,7 +45,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **capricorn**: Zodiac sign Capricorn, the sign name the ingresses service returns for longitude 270 degrees in the end-to-end test.
 - **cardinal**:
 - **celestial**: From d3-celestial, the project whose constellation names, figures and borders the skyfield command downloads.
-- **centaur**: A minor planet whose orbit lies between Jupiter and Neptune, grouped as Centaur beneath Body / Asteroid.
+- **centaur**: A minor planet whose orbit lies between Jupiter and Neptune, grouped as Centaur beneath `body_asteroid`.
 - **century**:
 - **chiron**: The body Chiron, tracked alongside the planets in aspects and listed in the caelundas body constants.
 - **civil**: First of three twilight kinds, with nautical and astronomical, that the twilight module emits to mark dawn and dusk.
@@ -262,7 +262,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **station**: Stationary point where a planet's longitude speed passes zero, recorded as morning or evening station events by the retrogrades module.
 - **stellium**: Group of three or more bodies that are all in conjunction within the 8 degree orb, detected as maximal cliques by the stellium module.
 - **subgraph**:
-- **subgroup**: An asteroid's orbital group beneath Body / Asteroid: Main Belt, Centaur, or Trans-Neptunian.
+- **subgroup**: An asteroid's orbital group beneath `body_asteroid`: Main Belt, Centaur, or Trans-Neptunian.
 - **subtend**: Function that returns the angle a body of given radius subtends at a distance, used for parallax and semidiameter in eclipse test utilities.
 - **summer**: Season of the annual solar cycle from the summer solstice to the autumnal equinox, tagged on solstice and related events.
 - **sun**: The Sun body, the subject of solar events, and the reference body for twilight, sunrise, sunset, and eclipse geometry.

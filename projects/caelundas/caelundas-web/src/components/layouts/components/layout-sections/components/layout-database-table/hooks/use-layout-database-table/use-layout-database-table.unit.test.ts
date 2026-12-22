@@ -30,6 +30,7 @@ const { LEVELS } = vi.hoisted(() => ({
   LEVELS: {
     error: null,
     expandAll: vi.fn(),
+    failed: new Set<string>(),
     groups: [],
     loadMore: vi.fn(),
     loadMoreEvents: vi.fn(),
@@ -95,7 +96,8 @@ const FACETS = [
         depth: 1,
         id: "aspect",
         name: "Aspect",
-        path: "Aspect",
+        names: ["Aspect"],
+        path: "aspect",
       }),
     ],
   }),

@@ -5,7 +5,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { Migration1798000000000 } from "../../../migrations/1798000000000-migration";
+import { Migration1798200000000 } from "../../../migrations/1798200000000-migration";
+import { undoMigrationsThrough } from "../../../testing/undo-migrations";
 
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
@@ -127,11 +128,7 @@ describe(DatabaseModule, () => {
       return parentId ?? "";
     };
 
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
+    await undoMigrationsThrough(database.dataSource, "1797400000000");
     await addPath(
       [
         ["Planetary", "planetary"],
@@ -410,11 +407,7 @@ describe(DatabaseModule, () => {
         rank: 1,
       },
     ]);
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
+    await undoMigrationsThrough(database.dataSource, "1797400000000");
 
     const revertedKeys = await database.dataSource.query<{ key: string }[]>(
       `select "key" from tags order by "key"`,
@@ -455,11 +448,7 @@ describe(DatabaseModule, () => {
   it("moves sign dimensions beneath sign_zodiac and ranks them after the twelve signs", async () => {
     expect.hasAssertions();
 
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
+    await undoMigrationsThrough(database.dataSource, "1797400000000");
 
     const insertTag = async (
       key: string,
@@ -551,10 +540,7 @@ describe(DatabaseModule, () => {
   it("enables is_filterable on Minor, Specialty, and Compound child aspect parents", async () => {
     expect.hasAssertions();
 
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
-    await database.dataSource.undoLastMigration();
+    await undoMigrationsThrough(database.dataSource, "1797800000000");
 
     for (const [key, name, slug] of [
       ["aspect_simple_minor", "Minor", "minor"],
@@ -587,7 +573,7 @@ describe(DatabaseModule, () => {
   });
 
   /** Reverting the drop on its own, from the schema as it stood just before it. */
-  describe(Migration1798000000000, () => {
+  describe(Migration1798200000000, () => {
     let database: DatabaseTestingModule;
 
     /** Each function's whole catalog row, less the id a new one is given. */
@@ -600,7 +586,7 @@ describe(DatabaseModule, () => {
       database = await startDatabaseTestingModule({
         analytical: true,
         entities: [...DATABASE_ENTITIES],
-        // Every migration before 1798000000000.
+        // Every migration before 1798200000000.
         migrations: [
           path.join(
             import.meta.dirname,
@@ -618,7 +604,7 @@ describe(DatabaseModule, () => {
     it("restores the dropped functions as they stood, and drops them again", async () => {
       expect.hasAssertions();
 
-      const migration = new Migration1798000000000();
+      const migration = new Migration1798200000000();
       const queryRunner = database.dataSource.createQueryRunner();
       const before = await definitions();
 

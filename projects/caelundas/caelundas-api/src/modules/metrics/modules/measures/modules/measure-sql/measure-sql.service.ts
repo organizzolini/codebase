@@ -1,10 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
+import { TAG_PREFIX } from "../../../../../events/modules/grouping/grouping.constants";
 import {
-  TAG_PATH_SEPARATOR,
-  TAG_PREFIX,
-} from "../../../../../events/modules/grouping/grouping.constants";
-import { PROGRESSIVE_TAG_PATH } from "../../../../../tags/tags.constants";
+  PATH_SEPARATOR,
+  PROGRESSIVE_TAG_PATH,
+} from "../../../../../tags/tags.constants";
 import { PERIOD_AGGREGATES } from "../../measures.constants";
 
 import {
@@ -177,6 +177,29 @@ export class MeasureSqlService {
     return column.slice(1);
   }
 
+  /**
+   * Each span's events in a group, running from its first day through its
+   * last, counted in the groups' own grouping; a repeated span counts once.
+   */
+  private addSpans(
+    plan: MeasureSqlPlan,
+    spans: MeasureSqlOptions["spans"],
+  ): void {
+    const asked = new Map(
+      spans.map((span) => [`span:${span.first}:${span.last}`, span]),
+    );
+
+    for (const [key, { first, last }] of asked) {
+      const through = `e.start_local_day <= cast('${first}' as date) and e.through_day >= cast('${last}' as date)`;
+
+      this.addAggregate(
+        plan,
+        key,
+        `cast(count(case when ${through} then 1 end) as double precision)`,
+      );
+    }
+  }
+
   /** Each tag's distinct paths counted among each group's events. */
   private addTags(plan: MeasureSqlPlan, options: MeasureSqlOptions): void {
     for (const tag of options.tags) {
@@ -208,7 +231,7 @@ export class MeasureSqlService {
   ): (readonly [string, number])[] {
     const id = index.idByKey.get(tag.replace(TAG_PREFIX, ""));
     const prefixes = (id === undefined ? [] : (index.paths.get(id) ?? [])).map(
-      ({ path }) => `${path}${TAG_PATH_SEPARATOR}`,
+      ({ path }) => `${path}${PATH_SEPARATOR}`,
     );
     const numbers = new Map<string, number>();
     const pairs: (readonly [string, number])[] = [];
@@ -344,7 +367,7 @@ export class MeasureSqlService {
         paths.some(
           ({ path }) =>
             path === PROGRESSIVE_TAG_PATH ||
-            path.startsWith(`${PROGRESSIVE_TAG_PATH} / `),
+            path.startsWith(`${PROGRESSIVE_TAG_PATH}${PATH_SEPARATOR}`),
         ),
       )
       .map(([id]) => `l.tag_id = cast('${id}' as uuid)`);
@@ -407,6 +430,7 @@ export class MeasureSqlService {
     this.addTags(plan, options);
     this.addCounted(plan, options.index);
     this.addPlaces(plan, options.places);
+    this.addSpans(plan, options.spans);
 
     return this.toRelations(plan, options);
   }

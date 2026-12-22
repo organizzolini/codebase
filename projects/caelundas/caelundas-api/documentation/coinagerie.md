@@ -7,7 +7,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **admin**:
 - **alioth**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **almanac**: The calendar markings laid along the ecliptic, namely the Wheel of the Year and the divisions of the zodiac signs. Drawn by `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`.
-- **also**:
 - **altitude**: Angle above the horizon in degrees; `bottomAltitudeDegrees` sets the lowest altitude the night sky draws.
 - **analytical**:
 - **angle**: The rotation in degrees the night sky is drawn at, set by sidereal time and the observer's longitude.
@@ -58,7 +57,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **grand**: The first word of two closed aspect patterns: the grand trine, three bodies all in trine, and the grand cross, four bodies in two oppositions and four squares. Matched in `SkyfieldCompoundAspectsService` in `skyfield-compound-aspects.service.ts`.
 - **greenwich**: The prime meridian; Greenwich sidereal time plus the observer's longitude gives the sky's rotation.
 - **groupable**:
-- **halo**: Translucent circular glow drawn behind each plotted celestial body marker in `SkyfieldEclipticService.formatBodies`.
 - **harmonic**: A numbered aspect family, such as Harmonic 6, whose trailing number filters can compare.
 - **heavy**:
 - **helio**: From the Greek for Sun. The `helios` wheel token draws the markers for Earth's perihelion and aphelion, its nearest and farthest points from the Sun. See `formatHeliosPoints` in `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`.
@@ -100,7 +98,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **perihelion**: The point of Earth's orbit nearest the Sun, reached in early January, marked on the ecliptic by `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`. In `computeLunarApsis` of `skyfield-bodies.service.ts`, the Swiss Ephemeris field `perihelion` holds the lunar perigee.
 - **phase**: The tag root holding `Forming` and `Dissolving`, the stages of an aspect that event queries leave out.
 - **pie**: Full-sky meridian division mode (`signPie`) extending zodiac boundaries from the ecliptic poles across the map in `SkyfieldEclipticService`.
-- **planet**: The tag root whose paths name a body, as in `Planet / Mars / Retrograde`.
+- **planet**: The class of body tags under `body_planet`, such as Mars or Venus.
 - **planetary**: Between or about the plotted bodies, as in planetary aspects, which count the Sun, Moon, asteroids, and lunar points too. See `SKYFIELD_ASPECTS` in `skyfield.constants.ts`; the test fixtures also have a `Planetary` tag root.
 - **plot**:
 - **pluto**: The dwarf planet Pluto, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.
@@ -141,7 +139,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **tiny**:
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
 - **trine**: The 120-degree aspect between two bodies, the side of a grand trine. Defined in `SKYFIELD_ASPECTS` in `skyfield.constants.ts`.
-- **under**:
 - **unoffered**:
 - **unselectable**: A tag whose `isSelectable` flag is off, so selection queries reject it.
 - **unsortable**: A tag whose `isSortable` flag is off, so sorting queries reject it.
