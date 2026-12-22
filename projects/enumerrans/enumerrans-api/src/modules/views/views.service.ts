@@ -35,6 +35,7 @@ export class ViewsService {
           }
         : null,
       slug,
+      sorting: query.sorting ? [...query.sorting.levels] : null,
     }));
   }
 }

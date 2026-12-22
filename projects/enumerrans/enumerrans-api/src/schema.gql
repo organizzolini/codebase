@@ -299,6 +299,9 @@ type View {
 
   """The view's slug."""
   slug: String!
+
+  """What it sorts by, when it sorts by anything of its own."""
+  sorting: [ViewSortLevel!]
 }
 
 type ViewSelecting {
@@ -307,6 +310,14 @@ type ViewSelecting {
 
   """The tag slugs it selects."""
   tags: [String!]!
+}
+
+type ViewSortLevel {
+  """Which way it orders."""
+  direction: SortDirection!
+
+  """The slug it orders by."""
+  slug: String!
 }
 
 input ViewingInput {

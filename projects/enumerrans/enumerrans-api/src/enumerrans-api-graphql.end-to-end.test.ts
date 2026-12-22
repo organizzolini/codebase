@@ -104,11 +104,14 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
                   })
                   .nullable(),
                 slug: z.string(),
+                sorting: z
+                  .array(z.object({ direction: z.string(), slug: z.string() }))
+                  .nullable(),
               }),
             ),
           }),
         }),
-        `{ catalog { groups { slug note } fields { slug } metrics { slug } views { slug selecting { fields tags } } } }`,
+        `{ catalog { groups { slug note } fields { slug } metrics { slug } views { slug selecting { fields tags } sorting { direction slug } } } }`,
       );
 
       expect(catalog.groups.map(({ slug }) => slug).toSorted()).toStrictEqual(
@@ -121,6 +124,10 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       // No preset view selects anything of its own.
       expect(catalog.views.map(({ selecting }) => selecting)).toStrictEqual([
         null,
+        null,
+      ]);
+      expect(catalog.views.map(({ sorting }) => sorting)).toStrictEqual([
+        [{ direction: "DESCENDING", slug: "count" }],
         null,
       ]);
       expect(catalog.fields.length).toBeGreaterThan(0);

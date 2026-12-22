@@ -64,6 +64,17 @@ describe(ViewsService, () => {
     ]);
   });
 
+  it("tells what a view sorts by, and null for one that sorts by nothing", async () => {
+    const { instance } = await buildTestingModule(ViewsService);
+    const views = instance.list();
+
+    expect(views.map(({ sorting }) => sorting)).toStrictEqual([
+      [{ direction: "descending", slug: "count" }],
+      null,
+      null,
+    ]);
+  });
+
   describe("the view constants", () => {
     it.each(VIEWS.map((view) => [view.slug, view] as const))(
       "%s names only groups, fields and tags the catalog holds",
