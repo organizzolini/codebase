@@ -4,23 +4,23 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
-- **abundance**:
-- **abundant**:
-- **aliquot**:
-- **bitmap**:
-- **db**:
-- **denominator**:
-- **divisor**:
-- **filterable**:
-- **groupable**:
-- **ingest**:
-- **numerator**:
+- **abundance**: Whether s(n) is below, equal to or above n: the deficient, perfect or abundant classification. Not `abundancy`, the ratio.
+- **abundant**: An abundance tag: a number with s(n) > n, or sigma(n) > 2n.
+- **aliquot**: Relating to s(n), the sum of the proper divisors of n, as in the aliquot sum and the aliquot sequence n, s(n), s(s(n)).
+- **bitmap**: A roaringbitmap of numbers, one per filter, which persistence's `BitmapQueryService` intersects to count, sort and page.
+- **db**: Suffix of the enumerrans-db library, which owns the enumerrans entities, migrations and data source.
+- **denominator**: The bottom of the abundancy fraction in lowest terms.
+- **divisor**: A number that divides another with no remainder.
+- **filterable**: Whether the Filter menu offers the tag or group.
+- **groupable**: Whether the Group menu offers the tag or group.
+- **ingest**: The `enumerrans-cli` run that computes every number and fills the database the API reads.
+- **numerator**: The top of the abundancy fraction in lowest terms.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags, groups and fields.
-- **partner**:
-- **perfect**:
-- **primality**:
-- **prime**:
+- **partner**: Another member of the aliquot cycle that returns to the number, such as 284 for 220.
+- **perfect**: A number equal to its aliquot sum, such as 6 and 28.
+- **primality**: Whether a number is prime, composite or the unit 1; the root tag and group over those three.
+- **prime**: A number greater than 1 with no factors but 1 and itself.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
-- **roaringbitmap**:
+- **roaringbitmap**: A compressed bitmap of integers, the `pg_roaringbitmap` extension's type that enumerrans stores its sets of numbers in.
 
 <!-- coinagerie:end -->
