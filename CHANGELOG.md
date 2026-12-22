@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.14.1](https://github.com/organizzolini/codebase/compare/v7.14.0...v7.14.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **deployment:** 🐛 write release image tags without quotes ([#3533](https://github.com/organizzolini/codebase/issues/3533)) ([aecad47](https://github.com/organizzolini/codebase/commit/aecad472ff385b9a7489219e930c12d18eba7ec1)), closes [#3532](https://github.com/organizzolini/codebase/issues/3532)
+
+### 📝 Documentation
+
+* **documentation:** 📝 record the lessons from the cold Caelundas test work ([#3535](https://github.com/organizzolini/codebase/issues/3535)) ([ee1cd62](https://github.com/organizzolini/codebase/commit/ee1cd6218b03e55fb3a611a27403518232924396)), closes [#3529](https://github.com/organizzolini/codebase/issues/3529) [#3528](https://github.com/organizzolini/codebase/issues/3528) [#3513](https://github.com/organizzolini/codebase/issues/3513) [#3513](https://github.com/organizzolini/codebase/issues/3513) [#3412](https://github.com/organizzolini/codebase/issues/3412) [#3513](https://github.com/organizzolini/codebase/issues/3513) [#3518](https://github.com/organizzolini/codebase/issues/3518)
+
 ## [7.14.0](https://github.com/organizzolini/codebase/compare/v7.13.0...v7.14.0) (2026-12-22)
 
 ### ✨ Features
