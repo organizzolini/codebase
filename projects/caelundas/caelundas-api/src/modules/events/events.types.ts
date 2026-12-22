@@ -23,16 +23,21 @@ export interface EventRecord extends GraphQLData<CalendarEventEntity> {
   allTagIds: ReadonlySet<string>;
   /** The tags put directly on it. */
   directTagIds: readonly string[];
-  durationMinutes: number;
-  end: Date;
+  /** Whole minutes from start to end; null when either edge is open. */
+  durationMinutes: null | number;
+  /** When it ends; null when the span is open at the end. */
+  end: Date | null;
   /** The local day it ends on, as YYYY-MM-DD. */
   endLocalDay: string;
-  /** The hour it ends in, in its own zone. */
-  endLocalHour: number;
+  /** The hour it ends in, in its own zone; null when the end is open. */
+  endLocalHour: null | number;
   /** Group keys annotated per grouping level for tree construction. */
   groups: EventGroupKey[][];
   name: string;
-  start: Date;
+  /** When it starts; null when the span is open at the start. */
+  start: Date | null;
+  /** The hour it starts in, in its own zone; null when the start is open. */
+  startLocalHour: null | number;
 }
 
 /** The span and dominant timezone of the whole dataset. */

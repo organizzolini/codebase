@@ -62,6 +62,14 @@ export const WEEKDAY_NAMES: readonly string[] = [
   "Saturday",
 ];
 
+/** The shape of each dated period's raw key value. */
+export const DATE_VALUE_PATTERNS: ReadonlyMap<string, RegExp> = new Map([
+  ["day", /^\d{4}_\d{2}_\d{2}$/u],
+  ["month", /^\d{4}_\d{2}$/u],
+  ["week", /^\d{4}_\d{2}_\d{2}$/u],
+  ["year", /^\d{4}$/u],
+]);
+
 /** Where events with no value at a level sort: last. */
 export const NO_GROUP_RANK = "￿";
 
@@ -129,3 +137,6 @@ export const eventGroupingSchema = z.object({
     .nullish()
     .transform((levels) => levels ?? []),
 });
+
+/** A local day written as YYYY-MM-DD; an open edge's day is not one. */
+export const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;

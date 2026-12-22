@@ -486,9 +486,30 @@ describe(SortingService, () => {
       ).toStrictEqual(["a", "b"]);
       expect(
         service
-          .orderEvents([named, unnamed], [asc("duration")], ranks)
+          .orderEvents([named, unnamed], [asc("name")], ranks)
           .map((one) => one.id),
       ).toStrictEqual(["a", "b"]);
+    });
+
+    it("sorts an open duration last in both directions", async () => {
+      expect.hasAssertions();
+
+      const { service } = await create();
+      const ranks = service.rank(FACETS);
+      const open = { ...event({ id: "open" }), durationMinutes: null };
+      const short = event({ durationMinutes: 5, id: "short" });
+      const long = event({ durationMinutes: 50, id: "long" });
+
+      expect(
+        service
+          .orderEvents([open, long, short], [asc("duration")], ranks)
+          .map((one) => one.id),
+      ).toStrictEqual(["short", "long", "open"]);
+      expect(
+        service
+          .orderEvents([open, short, long], [desc("duration")], ranks)
+          .map((one) => one.id),
+      ).toStrictEqual(["long", "short", "open"]);
     });
   });
 

@@ -461,7 +461,7 @@ describe(MeasuresService, () => {
 
       const context = await contextOf();
       const events = [span("a", 1, 1), span("b", 3, 1)];
-      const read = (event: EventRecord): number => event.start.getTime();
+      const read = (event: EventRecord): number => event.start?.getTime() ?? 0;
 
       expect(
         service.aggregate(measureOf("minimum", { read }), events, context),
@@ -488,7 +488,7 @@ describe(MeasuresService, () => {
           start: new Date(START + ((index + 7) % count)),
         }),
       );
-      const read = (event: EventRecord): number => event.start.getTime();
+      const read = (event: EventRecord): number => event.start?.getTime() ?? 0;
 
       expect(
         service.aggregate(

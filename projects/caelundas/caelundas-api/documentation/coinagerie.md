@@ -70,6 +70,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lack**:
 - **latitude**: The observer's north-south position in degrees, which sets how high the pole sits in the night sky.
 - **lilith**: Black Moon Lilith, the mean apogee of the Moon's orbit, a calculated point and not a physical body. Listed in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`, computed as `SE_MEAN_APOG` in `skyfield-bodies.service.ts`.
+- **lineage**: The chain of parent tags above a tag, walked to attach each tag to its ancestors when the tag tree is built. Recorded by `recordLineage` in `TagsService` in `tags.service.ts`.
 - **longitude**: The observer's east-west position in degrees, which with sidereal time sets the sky's rotation.
 - **luminary**: The Sun or the Moon, the two bright lights of astrology. Used as a tag holding the Moon in the fixtures of `testing/events-application.ts`, and in the comment on `SKYFIELD_BODIES`.
 - **lunar**: Of the Moon, as in the lunar nodes, apogee, and perigee plotted beside the bodies. Listed in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.

@@ -23,6 +23,7 @@ import type {
   EventsReadOptions,
 } from "./events.types";
 import type { SortLevel } from "./modules/sorting/sorting.types";
+import type { CalendarInstant } from "@codebase/caelundas-db";
 import type { GraphQLData } from "@codebase/interface";
 import type { FindOptionsWhere } from "typeorm";
 
@@ -55,6 +56,17 @@ export class EventsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /**
+   * Orders two starts, an open start (null) before every date.
+   */
+  private compareStarts(left: Date | null, right: Date | null): number {
+    const leftTime = left === null ? Number.NEGATIVE_INFINITY : left.getTime();
+    const rightTime =
+      right === null ? Number.NEGATIVE_INFINITY : right.getTime();
+
+    return leftTime < rightTime ? -1 : leftTime > rightTime ? 1 : 0;
+  }
 
   /**
    * Counts distinct events carrying each tag or any descendant in SQL, avoiding full-table hydration.
@@ -147,10 +159,16 @@ export class EventsService {
       return false;
     }
 
-    if (filter.rules.length === 0) {
-      return true;
-    }
+    return filter.rules.length === 0 || this.isMatchingDateRule(filter, dates);
+  }
 
+  /**
+   * Whether the filter's only rule names exactly `dates`.
+   */
+  private isMatchingDateRule(
+    filter: EventFilterGroup,
+    dates: DateRange | null | undefined,
+  ): boolean {
     if (filter.rules.length !== 1 || dates === null || dates === undefined) {
       return false;
     }
@@ -215,6 +233,13 @@ export class EventsService {
   }
 
   /**
+   * A stored instant as a Date, or null for an open edge: the driver hands back `-Infinity` for a start before the ephemeris data and `Infinity` for an end after it.
+   */
+  private toInstant(value: CalendarInstant): Date | null {
+    return typeof value === "number" ? null : value.toDate();
+  }
+
+  /**
    * An event row with its tags, as the queries read it.
    */
   private toRecord(
@@ -222,8 +247,8 @@ export class EventsService {
     direct: readonly string[],
     index: TagIndex,
   ): EventRecord {
-    const start = row.start.toDate();
-    const end = row.end.toDate();
+    const start = this.toInstant(row.start);
+    const end = this.toInstant(row.end);
     const tags = direct
       .flatMap((id) => index.paths.get(id) ?? [])
       .toSorted((left, right) =>
@@ -241,12 +266,15 @@ export class EventsService {
     return {
       allTagIds: this.tagsService.closeIds(index, direct),
       directTagIds: direct,
-      durationMinutes: Math.floor(
-        (end.getTime() - start.getTime()) / MILLISECONDS_PER_MINUTE,
-      ),
+      durationMinutes:
+        start === null || end === null
+          ? null
+          : Math.floor(
+              (end.getTime() - start.getTime()) / MILLISECONDS_PER_MINUTE,
+            ),
       end,
       endLocalDay: row.endLocalDay,
-      endLocalHour: this.readHour(end, row.timezone),
+      endLocalHour: end === null ? null : this.readHour(end, row.timezone),
       groups: [],
       id: row.id,
       name: row.name,
@@ -312,7 +340,7 @@ export class EventsService {
       .filter((event) => test === null || test(event))
       .toSorted(
         (left, right) =>
-          left.start.getTime() - right.start.getTime() ||
+          this.compareStarts(left.start, right.start) ||
           this.naturalOrderService.compareText(left.name, right.name) ||
           this.naturalOrderService.compareText(left.id, right.id),
       );

@@ -84,21 +84,29 @@ export class EventFilterCalendarFieldsService {
       bucketValues.includes(bucket.value),
     );
 
-    return picked.length === 0
+    if (picked.length === 0) {
+      return null;
+    }
+
+    // An open span has no duration, so no duration rule keeps or drops it.
+    const test = this.choose(
+      operator,
+      {
+        negative: DISCRETE_OPERATORS.IS_NONE_OF,
+        positive: DISCRETE_OPERATORS.IS_ANY_OF,
+      },
+      (event) =>
+        picked.some(
+          (bucket) =>
+            event.durationMinutes !== null &&
+            event.durationMinutes >= bucket.minimum &&
+            event.durationMinutes <= bucket.maximum,
+        ),
+    );
+
+    return test === null
       ? null
-      : this.choose(
-          operator,
-          {
-            negative: DISCRETE_OPERATORS.IS_NONE_OF,
-            positive: DISCRETE_OPERATORS.IS_ANY_OF,
-          },
-          (event) =>
-            picked.some(
-              (bucket) =>
-                event.durationMinutes >= bucket.minimum &&
-                event.durationMinutes <= bucket.maximum,
-            ),
-        );
+      : (event) => event.durationMinutes !== null && test(event);
   }
 
   /** A range of hours the event starts in, as a test of an event. */
@@ -108,18 +116,26 @@ export class EventFilterCalendarFieldsService {
   ): EventPredicate | null {
     const range = this.eventFilterValuesService.readIntegerRange(values, HOURS);
 
-    return range === null
+    if (range === null) {
+      return null;
+    }
+
+    // An open start has no local hour, so no hour rule keeps or drops it.
+    const test = this.choose(
+      operator,
+      {
+        negative: NUMBER_OPERATORS.NOT_BETWEEN,
+        positive: NUMBER_OPERATORS.BETWEEN,
+      },
+      (event) =>
+        event.startLocalHour !== null &&
+        event.startLocalHour >= range[0] &&
+        event.startLocalHour <= range[1],
+    );
+
+    return test === null
       ? null
-      : this.choose(
-          operator,
-          {
-            negative: NUMBER_OPERATORS.NOT_BETWEEN,
-            positive: NUMBER_OPERATORS.BETWEEN,
-          },
-          (event) =>
-            event.startLocalHour >= range[0] &&
-            event.startLocalHour <= range[1],
-        );
+      : (event) => event.startLocalHour !== null && test(event);
   }
 
   /** Text found in an event's name or note, whatever its case. */

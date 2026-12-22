@@ -58,19 +58,29 @@ describe(CalendarTagsService, () => {
       slug: "planet",
       values: [],
     };
-    const parse = vi.fn().mockReturnValue(parsed);
-    const findFacets = vi.fn().mockResolvedValue([facet]);
+    const parse = vi
+      .fn<(...args: unknown[]) => unknown>()
+      .mockReturnValue(parsed);
+    const findFacets = vi
+      .fn<EventsService["findFacets"]>()
+      .mockResolvedValue([facet]);
     const { instance } = await buildTestingModule(CalendarTagsService, {
       providers: [
         { provide: CalendarEventsInputService, useValue: { parse } },
         { provide: EventsService, useValue: { findFacets } },
         {
           provide: MeasuresService,
-          useValue: { getCatalog: vi.fn().mockResolvedValue(catalog) },
+          useValue: {
+            getCatalog: vi
+              .fn<MeasuresService["getCatalog"]>()
+              .mockResolvedValue(catalog),
+          },
         },
         {
           provide: TagsService,
-          useValue: { index: vi.fn().mockResolvedValue(index) },
+          useValue: {
+            index: vi.fn<TagsService["index"]>().mockResolvedValue(index),
+          },
         },
       ],
     });
@@ -94,21 +104,29 @@ describe(CalendarTagsService, () => {
 
     const index = await createTagIndex([]);
     const catalog = createSeedCatalog();
-    const parse = vi.fn().mockImplementation(() => {
-      throw new BadRequestException("blocked tag");
-    });
-    const findFacets = vi.fn();
+    const parse = vi
+      .fn<(...args: unknown[]) => unknown>()
+      .mockImplementation(() => {
+        throw new BadRequestException("blocked tag");
+      });
+    const findFacets = vi.fn<EventsService["findFacets"]>();
     const { instance } = await buildTestingModule(CalendarTagsService, {
       providers: [
         { provide: CalendarEventsInputService, useValue: { parse } },
         { provide: EventsService, useValue: { findFacets } },
         {
           provide: MeasuresService,
-          useValue: { getCatalog: vi.fn().mockResolvedValue(catalog) },
+          useValue: {
+            getCatalog: vi
+              .fn<MeasuresService["getCatalog"]>()
+              .mockResolvedValue(catalog),
+          },
         },
         {
           provide: TagsService,
-          useValue: { index: vi.fn().mockResolvedValue(index) },
+          useValue: {
+            index: vi.fn<TagsService["index"]>().mockResolvedValue(index),
+          },
         },
       ],
     });

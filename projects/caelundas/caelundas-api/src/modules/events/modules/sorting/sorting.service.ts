@@ -48,6 +48,11 @@ export class SortingService {
 
   // 🔏 Private Methods
 
+  /** Orders two durations, an open one as none. */
+  private compareDurations(left: null | number, right: null | number): number {
+    return (left ?? 0) - (right ?? 0);
+  }
+
   /** How two events order under one level, before its direction. */
   private compareEvents(
     level: SortLevel,
@@ -58,42 +63,78 @@ export class SortingService {
     ranks: TagRanks,
   ): number {
     const [left, right] = pair;
-    const prefix = ranks.prefixes.get(level.tag ?? "");
 
     if (level.key === "name") {
       return NATURAL_COLLATOR.compare(left.name ?? "", right.name ?? "");
     }
 
     if (level.key === "tag") {
-      return (
-        this.placeTags(left.tags, prefix, ranks) -
-        this.placeTags(right.tags, prefix, ranks)
-      );
+      return this.compareTagPlaces(level, pair, ranks);
     }
 
     if (level.key === "duration") {
-      return (left.durationMinutes ?? 0) - (right.durationMinutes ?? 0);
+      return this.compareDurations(left.durationMinutes, right.durationMinutes);
     }
 
-    const [leftTime, rightTime] =
-      level.key === "end" ? [left.end, right.end] : [left.start, right.start];
+    return level.key === "end"
+      ? this.compareInstants(left.end, right.end, Number.POSITIVE_INFINITY)
+      : this.compareInstants(left.start, right.start, Number.NEGATIVE_INFINITY);
+  }
 
-    return new Date(leftTime).getTime() - new Date(rightTime).getTime();
+  /**
+   * Orders two instants where an open edge (null) stands for the infinity it
+   * is: an open start before every date, an open end after every date.
+   */
+  private compareInstants(
+    left: Date | null | string,
+    right: Date | null | string,
+    open: number,
+  ): number {
+    const leftTime = this.toTime(left, open);
+    const rightTime = this.toTime(right, open);
+
+    return leftTime < rightTime ? -1 : leftTime > rightTime ? 1 : 0;
+  }
+
+  /** Orders two events by where their tags fall beneath the sort's tag. */
+  private compareTagPlaces(
+    level: SortLevel,
+    pair: readonly [
+      GraphQLData<CalendarEventEntity>,
+      GraphQLData<CalendarEventEntity>,
+    ],
+    ranks: TagRanks,
+  ): number {
+    const [left, right] = pair;
+    const prefix = ranks.prefixes.get(level.tag ?? "");
+
+    return (
+      this.placeTags(left.tags, prefix, ranks) -
+      this.placeTags(right.tags, prefix, ranks)
+    );
   }
 
   /** A group's number for a key: its count, start or end, or total duration. */
   private measureGroup(key: SortLevel["key"], node: GroupNode): number {
     const first = node.events[0];
     const start = (): number =>
-      first === undefined ? 0 : new Date(first.start).getTime();
+      first === undefined
+        ? 0
+        : this.toTime(first.start, Number.NEGATIVE_INFINITY);
     const measures: Partial<Record<SortLevel["key"], () => number>> = {
       count: () => node.count,
       duration: () =>
-        node.events.reduce((sum, event) => sum + event.durationMinutes, 0),
+        node.events.reduce(
+          (sum, event) => sum + (event.durationMinutes ?? 0),
+          0,
+        ),
       end: () =>
         node.events.reduce(
-          (least, event) => Math.min(least, new Date(event.end).getTime()),
-          first === undefined ? 0 : new Date(first.end).getTime(),
+          (least, event) =>
+            Math.min(least, this.toTime(event.end, Number.POSITIVE_INFINITY)),
+          first === undefined
+            ? 0
+            : this.toTime(first.end, Number.POSITIVE_INFINITY),
         ),
       start,
     };
@@ -134,6 +175,11 @@ export class SortingService {
   /** A tag sort's key: the tag's order, or with no tag the groups' own tag order. */
   private readTagKey(tag: null | string | undefined): SortLevelKey {
     return tag === undefined || tag === null ? "order" : "tag";
+  }
+
+  /** An instant's time, or the given infinity for an open edge. */
+  private toTime(value: Date | null | string, open: number): number {
+    return value === null ? open : new Date(value).getTime();
   }
 
   // 🌎 Public Methods
@@ -196,6 +242,18 @@ export class SortingService {
 
     return events.toSorted((left, right) => {
       for (const level of applicable) {
+        // An open duration sorts last in either direction, so the sign does not apply.
+        if (
+          level.key === "duration" &&
+          (left.durationMinutes === null || right.durationMinutes === null)
+        ) {
+          if (left.durationMinutes !== right.durationMinutes) {
+            return left.durationMinutes === null ? 1 : -1;
+          }
+
+          continue;
+        }
+
         const result =
           SORT_SIGNS[level.direction] *
           this.compareEvents(level, [left, right], ranks);

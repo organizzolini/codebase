@@ -144,12 +144,12 @@ export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
   events: { aggregate: "sum", read: () => 1, unit: MetricUnit.COUNT },
   "first-start": {
     aggregate: "minimum",
-    read: (event) => event.start.getTime(),
+    read: (event) => event.start?.getTime() ?? null,
     unit: MetricUnit.INSTANT,
   },
   "last-start": {
     aggregate: "maximum",
-    read: (event) => event.start.getTime(),
+    read: (event) => event.start?.getTime() ?? null,
     unit: MetricUnit.INSTANT,
   },
   "longest-progressive-duration": {
@@ -163,7 +163,12 @@ export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
   },
   "perfective-events": {
     aggregate: "sum",
-    read: (event) => Number(event.start.getTime() === event.end.getTime()),
+    read: (event) =>
+      Number(
+        event.start !== null &&
+          event.end !== null &&
+          event.start.getTime() === event.end.getTime(),
+      ),
     unit: MetricUnit.COUNT,
   },
   "period-length": { aggregate: "period", unit: MetricUnit.DURATION },
@@ -179,7 +184,11 @@ export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
   },
   "progressive-events": {
     aggregate: "sum",
-    read: (event) => Number(event.start.getTime() < event.end.getTime()),
+    read: (event) =>
+      Number(
+        (event.start?.getTime() ?? Number.NEGATIVE_INFINITY) <
+          (event.end?.getTime() ?? Number.POSITIVE_INFINITY),
+      ),
     unit: MetricUnit.COUNT,
   },
   "shortest-progressive-duration": {

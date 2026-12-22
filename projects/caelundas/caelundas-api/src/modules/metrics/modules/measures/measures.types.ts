@@ -67,7 +67,8 @@ export interface CatalogMetric {
 export type EmptyValue = null | number;
 
 /** Reads the one value of an event a measure aggregates. */
-export type EventReader = (event: EventRecord) => number | string;
+/** Reads one event's value; null leaves the event out of an extreme, since an open edge has no instant to read. */
+export type EventReader = (event: EventRecord) => null | number | string;
 
 /** What a node is built against: children and slugs. */
 export interface ExpressionContext {

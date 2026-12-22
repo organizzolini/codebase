@@ -273,6 +273,35 @@ describe(EventsService, () => {
       ]);
     });
 
+    it("reads an open span as open edges, with no duration and no local hour at the open end", async () => {
+      expect.hasAssertions();
+
+      const { index, service } = await build(
+        [
+          {
+            end: "infinity",
+            id: "open",
+            name: "Great Attractor",
+            start: "-infinity",
+            startLocalDay: "-infinity",
+            startLocalHour: null,
+            timezone: "UTC",
+          },
+        ],
+        [],
+      );
+      const [event] = await service.findEvents({}, null, { index });
+
+      expect(event).toMatchObject({
+        durationMinutes: null,
+        end: null,
+        endLocalHour: null,
+        id: "open",
+        start: null,
+        startLocalHour: null,
+      });
+    });
+
     it("leaves out the tag a link names that the graph lacks", async () => {
       expect.hasAssertions();
 

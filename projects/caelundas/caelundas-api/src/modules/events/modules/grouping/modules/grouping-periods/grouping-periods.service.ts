@@ -1,8 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
+import { DURATION_BUCKETS } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import {
   ALL_TAGS_FIELD,
   COVERED_PERIODS,
+  DAY_PATTERN,
   DAYS_PER_WEEK,
   DURING_FIELD_PREFIX,
   END_FIELD_PREFIX,
@@ -12,6 +14,7 @@ import {
 } from "../../grouping.constants";
 
 import type { DateRange } from "../../../../../filtering/filtering.types";
+import type { EventRecord } from "../../../../events.types";
 import type { CoveredPeriod } from "../../grouping.types";
 
 /**
@@ -31,6 +34,25 @@ export class GroupingPeriodsService {
   // 🔏 Private Methods
 
   /**
+   * The time key of a local day's period, or empty for an open edge's day.
+   */
+  private dayKeyOf(period: string, day: string, prefix: string): string {
+    if (!DAY_PATTERN.test(day)) {
+      return "";
+    }
+
+    if (period === "weekday") {
+      return `${prefix}weekday_${String(new Date(this.readDay(day)).getUTCDay())}`;
+    }
+
+    const covered = COVERED_PERIODS.find((candidate) => candidate === period);
+
+    return covered === undefined
+      ? ""
+      : this.keyOf(covered, this.startOf(covered, day), prefix);
+  }
+
+  /**
    * The day a period's raw value begins on, as YYYY-MM-DD.
    */
   private dayOfValue(period: CoveredPeriod, value: string): string {
@@ -45,6 +67,30 @@ export class GroupingPeriodsService {
     }
 
     return dashed;
+  }
+
+  /**
+   * The duration bucket key of a length; an open span falls in none.
+   */
+  private durationKeyOf(minutes: null | number): string {
+    const bucket =
+      minutes === null
+        ? undefined
+        : DURATION_BUCKETS.find(
+            (candidate) =>
+              minutes >= candidate.minimum && minutes <= candidate.maximum,
+          )?.value;
+
+    return bucket === undefined ? "" : `duration_${bucket}`;
+  }
+
+  /**
+   * The hour key of an hour of the day, or empty for an open edge.
+   */
+  private hourKeyOf(hour: null | number, prefix: string): string {
+    return hour === null
+      ? ""
+      : `${prefix}hour_${String(hour).padStart(2, "0")}`;
   }
 
   /**
@@ -79,6 +125,16 @@ export class GroupingPeriodsService {
     const step = period === "week" ? DAYS_PER_WEEK : 1;
 
     return this.writeDay(this.readDay(start) + step * MILLISECONDS_PER_DAY);
+  }
+
+  /**
+   * The period a field's During key stands for; tag-wide levels read it from the key.
+   */
+  private periodOfFieldKey(field: string, key: string): CoveredPeriod | null {
+    return (
+      this.periodOf(field) ??
+      (field === "" || field === ALL_TAGS_FIELD ? this.periodOfKey(key) : null)
+    );
   }
 
   /**
@@ -207,9 +263,7 @@ export class GroupingPeriodsService {
    * non-During field or malformed key.
    */
   public toDays(field: string, key: string): DateRange | null {
-    const period =
-      this.periodOf(field) ??
-      (field === "" || field === ALL_TAGS_FIELD ? this.periodOfKey(key) : null);
+    const period = this.periodOfFieldKey(field, key);
 
     if (period === null) {
       return null;
@@ -240,5 +294,28 @@ export class GroupingPeriodsService {
         this.readDay(this.nextStart(period, start)) - MILLISECONDS_PER_DAY,
       ),
     ];
+  }
+
+  /**
+   * The one time key of a start or end field on an event, or empty when it has none.
+   */
+  public toTimeKey(field: string, event: EventRecord): string {
+    const ended = field.startsWith(END_FIELD_PREFIX);
+    const prefix = ended ? END_FIELD_PREFIX : "";
+    const period = field.slice(prefix.length);
+
+    if (period === "duration") {
+      return this.durationKeyOf(event.durationMinutes);
+    }
+
+    if (period === "hour") {
+      const hour = ended ? event.endLocalHour : event.startLocalHour;
+
+      return this.hourKeyOf(hour, prefix);
+    }
+
+    const day = ended ? event.endLocalDay : event.startLocalDay;
+
+    return this.dayKeyOf(period, day, prefix);
   }
 }

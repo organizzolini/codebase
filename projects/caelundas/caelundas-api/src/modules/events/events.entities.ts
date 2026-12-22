@@ -75,8 +75,12 @@ export class CalendarEventEntity {
   })
   durationMinutes!: null | number;
 
-  @Field(() => Date, { description: "When the event ends, as an instant." })
-  end!: Date | string;
+  @Field(() => Date, {
+    description:
+      "When the event ends, as an instant; null when the span runs past the ephemeris data, so it is open at the end.",
+    nullable: true,
+  })
+  end!: Date | null | string;
 
   @Field(() => ID)
   id!: string;
@@ -91,8 +95,12 @@ export class CalendarEventEntity {
   @Field(() => String, { description: "A sentence or so of detail about it." })
   note!: string;
 
-  @Field(() => Date, { description: "When the event starts, as an instant." })
-  start!: Date | string;
+  @Field(() => Date, {
+    description:
+      "When the event starts, as an instant; null when the span begins before the ephemeris data, so it is open at the start.",
+    nullable: true,
+  })
+  start!: Date | null | string;
 
   @Field(() => String, {
     description:
@@ -101,9 +109,11 @@ export class CalendarEventEntity {
   startLocalDay!: string;
 
   @Field(() => Int, {
-    description: "The hour from 0 to 23 the event starts in in its own zone.",
+    description:
+      "The hour from 0 to 23 the event starts in in its own zone; null when the start is open.",
+    nullable: true,
   })
-  startLocalHour!: number;
+  startLocalHour!: null | number;
 
   @Field(() => [CalendarEventTagEntity], {
     description:

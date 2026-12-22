@@ -1,9 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import {
-  DURATION_BUCKETS,
-  TAG_FIELD_PREFIX,
-} from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
+import { TAG_FIELD_PREFIX } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
 
@@ -11,7 +8,6 @@ import {
   ALL_TAGS_FIELD,
   CALENDAR_GROUP_IDS,
   DURING_FIELD_PREFIX,
-  END_FIELD_PREFIX,
   eventGroupingSchema,
   TAG_PREFIX,
 } from "./grouping.constants";
@@ -97,41 +93,18 @@ export class GroupingService {
     }
 
     const during = this.groupingPeriodsService.periodOf(id);
+    const keys =
+      during === null
+        ? [this.groupingPeriodsService.toTimeKey(id, event)]
+        : this.groupingPeriodsService.listKeys(
+            during,
+            this.coveredDays(event, dates),
+            DURING_FIELD_PREFIX,
+          );
 
-    if (during !== null) {
-      return this.groupingPeriodsService
-        .listKeys(during, this.coveredDays(event, dates), DURING_FIELD_PREFIX)
-        .map((key) => ({ key, label: null, path: null, rank: null }));
-    }
-
-    const ended = id.startsWith(END_FIELD_PREFIX);
-    const prefix = ended ? END_FIELD_PREFIX : "";
-    const day = ended ? event.endLocalDay : event.startLocalDay;
-    const hour = ended ? event.endLocalHour : event.startLocalHour;
-    const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
-    const period = ended ? id.slice(END_FIELD_PREFIX.length) : id;
-    const keys: Readonly<Record<string, () => string>> = {
-      day: () => `${prefix}day_${day.replaceAll("-", "_")}`,
-      duration: () => {
-        const bucket = DURATION_BUCKETS.find(
-          (candidate) =>
-            event.durationMinutes >= candidate.minimum &&
-            event.durationMinutes <= candidate.maximum,
-        )?.value;
-
-        return bucket === undefined ? "" : `duration_${bucket}`;
-      },
-      hour: () => `${prefix}hour_${String(hour).padStart(2, "0")}`,
-      month: () => `${prefix}month_${day.slice(0, 4)}_${day.slice(5, 7)}`,
-      week: () =>
-        this.groupingPeriodsService.listKeys("week", [day, day], prefix)[0] ??
-        "",
-      weekday: () => `${prefix}weekday_${String(weekday)}`,
-      year: () => `${prefix}year_${day.slice(0, 4)}`,
-    };
-    const key = keys[period]?.() ?? "";
-
-    return key === "" ? [] : [{ key, label: null, path: null, rank: null }];
+    return keys
+      .filter((key) => key !== "")
+      .map((key) => ({ key, label: null, path: null, rank: null }));
   }
 
   /** The calendar group id that owns a time key, or undefined for any other key. */
@@ -164,6 +137,17 @@ export class GroupingService {
     return CALENDAR_GROUP_IDS.some(
       (id) => normalized === id || value.startsWith(`${id}_`),
     );
+  }
+
+  /** The tag ids a level groups by: its picks, else its tag root. */
+  private listLevelTags(level: EventGroupLevelInput): readonly string[] {
+    if (level.tags && level.tags.length > 0) {
+      return level.tags;
+    }
+
+    return level.field.startsWith(TAG_FIELD_PREFIX)
+      ? [level.field.slice(TAG_FIELD_PREFIX.length)]
+      : [];
   }
 
   /** The paths of the event's tags that sit directly beneath a parent tag. */
@@ -282,33 +266,41 @@ export class GroupingService {
     );
   }
 
+  /** A level's field, a tag root's key mapped to its id. */
+  private resolveField(field: string, index: TagIndex): string {
+    if (!field.startsWith(TAG_FIELD_PREFIX) || field === ALL_TAGS_FIELD) {
+      return field;
+    }
+
+    const root = field.slice(TAG_FIELD_PREFIX.length);
+
+    return `${TAG_FIELD_PREFIX}${index.idByKey.get(root) ?? ""}`;
+  }
+
   /** Maps the tag keys a level names to their ids; an unknown key becomes empty. */
   private resolveLevel(
     level: EventGroupLevelInput,
     index: TagIndex,
   ): EventGroupLevelInput {
-    const field =
-      level.field.startsWith(TAG_FIELD_PREFIX) && level.field !== ALL_TAGS_FIELD
-        ? `${TAG_FIELD_PREFIX}${index.idByKey.get(level.field.slice(TAG_FIELD_PREFIX.length)) ?? ""}`
-        : level.field;
-    const parent =
-      level.parent === null || level.parent === undefined
-        ? level.parent
-        : (index.idByKey.get(level.parent) ?? "");
-    const tags =
-      level.tags === null || level.tags === undefined
-        ? level.tags
-        : level.tags.map(
-            (tag) =>
-              index.idByKey.get(tag) ?? (this.isTimeEntry(tag) ? tag : ""),
-          );
+    const { depth, parent, tags } = level;
 
     return {
-      ...(level.depth === undefined ? {} : { depth: level.depth }),
-      field,
-      ...(parent === undefined ? {} : { parent }),
-      ...(tags === undefined ? {} : { tags }),
+      ...(depth === undefined ? {} : { depth }),
+      field: this.resolveField(level.field, index),
+      ...(parent === undefined
+        ? {}
+        : { parent: parent && (index.idByKey.get(parent) ?? "") }),
+      ...(tags === undefined
+        ? {}
+        : { tags: tags && this.resolvePicks(tags, index) }),
     };
+  }
+
+  /** Maps picked tag keys to ids, keeping time entries as they are. */
+  private resolvePicks(tags: readonly string[], index: TagIndex): string[] {
+    return tags.map(
+      (tag) => index.idByKey.get(tag) ?? (this.isTimeEntry(tag) ? tag : ""),
+    );
   }
 
   /** The keys of a tag level: the tags the event carries that the level groups by. */
@@ -391,19 +383,7 @@ export class GroupingService {
       this.rejectBlocked(level.parent, keyById);
     }
 
-    if (level.tags && level.tags.length > 0) {
-      this.assertTagsAllowed(level.tags, blocked, keyById);
-
-      return level;
-    }
-
-    const root = level.field.startsWith(TAG_FIELD_PREFIX)
-      ? level.field.slice(TAG_FIELD_PREFIX.length)
-      : "";
-
-    if (blocked.has(root)) {
-      this.rejectBlocked(root, keyById);
-    }
+    this.assertTagsAllowed(this.listLevelTags(level), blocked, keyById);
 
     return level;
   }

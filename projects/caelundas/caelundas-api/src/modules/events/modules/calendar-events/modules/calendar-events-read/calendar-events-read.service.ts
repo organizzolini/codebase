@@ -134,18 +134,8 @@ export class CalendarEventsReadService {
    */
   private canSummarizeDataset(parsed: ParsedCalendarEventsInput): boolean {
     return (
-      !parsed.grouped &&
-      parsed.dates === null &&
-      parsed.filter === null &&
-      parsed.sort.eventLevels.length === 0 &&
-      parsed.page.page === 1 &&
-      parsed.page.limit === 1 &&
-      parsed.selection.columns.length === 0 &&
-      parsed.selection.tags.length === 0 &&
-      parsed.selection.metrics.length > 0 &&
-      parsed.selection.metrics.every((metric) =>
-        this.datasetSummaryMetrics.has(metric.slug),
-      )
+      this.readsOneUnfilteredEvent(parsed) &&
+      this.selectsOnlySummaryMetrics(parsed.selection)
     );
   }
 
@@ -272,6 +262,20 @@ export class CalendarEventsReadService {
   }
 
   /**
+   * Whether a query is ungrouped, unfiltered, unsorted and pages one event.
+   */
+  private readsOneUnfilteredEvent(parsed: ParsedCalendarEventsInput): boolean {
+    return (
+      !parsed.grouped &&
+      parsed.dates === null &&
+      parsed.filter === null &&
+      parsed.sort.eventLevels.length === 0 &&
+      parsed.page.page === 1 &&
+      parsed.page.limit === 1
+    );
+  }
+
+  /**
    * Reads the timezone from loaded events first, querying dataset metadata only when empty.
    */
   private async resolveTimezone(
@@ -286,6 +290,22 @@ export class CalendarEventsReadService {
     const dataset = await this.eventsService.describeDataset();
 
     return dataset?.timezone ?? DEFAULT_TIMEZONE;
+  }
+
+  /**
+   * Whether a query selects dataset span metrics and nothing else.
+   */
+  private selectsOnlySummaryMetrics(
+    selection: ParsedCalendarEventsInput["selection"],
+  ): boolean {
+    return (
+      selection.columns.length === 0 &&
+      selection.tags.length === 0 &&
+      selection.metrics.length > 0 &&
+      selection.metrics.every((metric) =>
+        this.datasetSummaryMetrics.has(metric.slug),
+      )
+    );
   }
 
   /**

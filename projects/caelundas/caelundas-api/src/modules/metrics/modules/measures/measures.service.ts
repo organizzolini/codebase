@@ -70,8 +70,8 @@ export class MeasuresService {
     span: MeasuredSpan,
   ): [number, number][] {
     return events.map((event) => [
-      Math.max(event.start.getTime(), span.start),
-      Math.min(event.end.getTime(), span.end),
+      Math.max(event.start?.getTime() ?? Number.NEGATIVE_INFINITY, span.start),
+      Math.min(event.end?.getTime() ?? Number.POSITIVE_INFINITY, span.end),
     ]);
   }
 
@@ -98,8 +98,12 @@ export class MeasuresService {
     let best: null | number = null;
 
     for (const event of events) {
-      const value = Number(reader(event));
-      best = best === null ? value : pick(best, value);
+      const value = reader(event);
+
+      if (value !== null) {
+        const number = Number(value);
+        best = best === null ? number : pick(best, number);
+      }
     }
 
     return best;
@@ -178,9 +182,15 @@ export class MeasuresService {
         this.sum(
           events.map((event) => Number(this.readerOf(measure.read)(event))),
         ),
+      // An open span has no measured minutes outside a window, so the union leaves it out.
       union: (events) =>
         this.unionMinutes(
-          events.map((event) => [event.start.getTime(), event.end.getTime()]),
+          events
+            .filter((event) => event.start !== null && event.end !== null)
+            .map((event) => [
+              event.start?.getTime() ?? 0,
+              event.end?.getTime() ?? 0,
+            ]),
         ),
     };
   }
@@ -188,8 +198,14 @@ export class MeasuresService {
   /** The durations of the events that last, ascending, in minutes. */
   private listDurations(events: readonly EventRecord[]): number[] {
     return events
-      .filter((event) => event.start.getTime() < event.end.getTime())
-      .map((event) => event.durationMinutes)
+      .filter(
+        (event) =>
+          event.durationMinutes !== null &&
+          (event.start === null ||
+            event.end === null ||
+            event.start.getTime() < event.end.getTime()),
+      )
+      .map((event) => event.durationMinutes ?? 0)
       .toSorted((left, right) => left - right);
   }
 

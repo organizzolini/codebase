@@ -146,23 +146,10 @@ export class CalendarEventsMeasureService {
     const distinct = new Set<string>();
 
     for (const event of node.events) {
-      switch (column) {
-        case DURATION_COLUMN_ID: {
-          distinct.add(String(event.durationMinutes));
+      const value = this.readColumnValue(event, column, format);
 
-          break;
-        }
-        case END_COLUMN_ID: {
-          distinct.add(format.format(event.end));
-
-          break;
-        }
-        case START_COLUMN_ID: {
-          distinct.add(format.format(event.start));
-
-          break;
-        }
-        // No default
+      if (value !== undefined) {
+        distinct.add(value);
       }
     }
 
@@ -309,6 +296,27 @@ export class CalendarEventsMeasureService {
     }
 
     return byId;
+  }
+
+  /**
+   * One event's value in a column, "open" for an open edge, or undefined for other columns.
+   */
+  private readColumnValue(
+    event: EventRecord,
+    column: string,
+    format: Intl.DateTimeFormat,
+  ): string | undefined {
+    if (column === DURATION_COLUMN_ID) {
+      return String(event.durationMinutes ?? "open");
+    }
+
+    if (column !== END_COLUMN_ID && column !== START_COLUMN_ID) {
+      return undefined;
+    }
+
+    const instant = column === END_COLUMN_ID ? event.end : event.start;
+
+    return instant === null ? "open" : format.format(instant);
   }
 
   /**
