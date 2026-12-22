@@ -986,4 +986,28 @@ describe(QueryBar, () => {
       ]);
     });
   });
+
+  it("shows the bounds of a range replaced while its panel is open", async () => {
+    const bar = (start: number): ReactNode => (
+      <QueryBar
+        catalog={CATALOG}
+        onChange={() => {}}
+        value={{
+          ...EMPTY_QUERY,
+          filtering: { rules: [{ field: "digits", start }] },
+        }}
+      />
+    );
+    const { rerender } = render(bar(1));
+    pressButton("Filter", "from 1");
+    await screen.findByTestId("range-panel");
+
+    rerender(bar(5));
+
+    const from = await screen.findByRole<HTMLInputElement>("spinbutton", {
+      name: "From",
+    });
+
+    expect(from.value).toBe("5");
+  });
 });

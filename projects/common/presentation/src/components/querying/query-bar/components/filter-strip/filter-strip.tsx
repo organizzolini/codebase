@@ -96,7 +96,9 @@ export function FilterStrip(
         blocked: string | undefined,
         onApply: (next: { end?: number; start?: number }) => void,
       ): ReactElement => (
+        // Typed bounds are of one rule; a replaced one starts from its own.
         <RangePanel
+          key={JSON.stringify(bounds)}
           blocked={blocked}
           bounds={bounds}
           onApply={onApply}

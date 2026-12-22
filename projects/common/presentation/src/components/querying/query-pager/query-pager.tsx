@@ -92,7 +92,12 @@ export function QueryPager(
       data-strip-item=""
       data-testid="query-pager"
     >
-      {toStep("Previous page", "‹", page > 1 ? page - 1 : undefined)}
+      {/* From a page past the last, a step back reaches the last. */}
+      {toStep(
+        "Previous page",
+        "‹",
+        page > 1 ? Math.min(page - 1, last ?? page) : undefined,
+      )}
       {toPart(
         <QueryMenuPopover
           closeOnPick={false}

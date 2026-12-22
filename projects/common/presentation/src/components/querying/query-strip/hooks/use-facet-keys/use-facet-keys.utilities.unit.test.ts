@@ -35,6 +35,15 @@ describe(toFacetKeys, () => {
     ]);
   });
 
+  it("keeps a facet's key when its twin before it is replaced", () => {
+    const repeated = toFacetKeys(["e", "e"], NO_FACET_KEYS);
+
+    expect(toFacetKeys(["x", "e"], repeated).keys).toStrictEqual([
+      "facet-1",
+      "facet-2",
+    ]);
+  });
+
   it("gives an added facet a new key, and drops a removed one's", () => {
     expect(toFacetKeys(["a", "c", "b"], first).keys).toStrictEqual([
       "facet-1",

@@ -7,22 +7,24 @@ export function toFacetKeys(
   ids: readonly string[],
   last: FacetKeys,
 ): FacetKeys {
-  const taken = new Set<number>();
   const own: (number | undefined)[] = [];
   const keys: string[] = [];
   let { used } = last;
 
-  // Names may repeat, so each takes the first of its own not yet taken.
-  for (const id of ids) {
-    let at = last.ids.indexOf(id);
+  // Names may repeat: each keeps its own place, else takes the first of its
+  // name that is neither taken nor still holding that name.
+  for (const [index, id] of ids.entries()) {
+    let at = last.ids[index] === id ? index : last.ids.indexOf(id);
 
-    while (at >= 0 && taken.has(at)) at = last.ids.indexOf(id, at + 1);
+    while (at !== index && at >= 0 && (own.includes(at) || ids[at] === id)) {
+      at = last.ids.indexOf(id, at + 1);
+    }
+
     own.push(at < 0 ? undefined : at);
-    taken.add(at);
   }
 
   for (const [index, at] of own.entries()) {
-    let key = last.keys[at ?? (taken.has(index) ? -1 : index)];
+    let key = last.keys[at ?? (own.includes(index) ? -1 : index)];
 
     if (key === undefined) {
       used += 1;

@@ -145,4 +145,12 @@ describe(QueryPager, () => {
       "data-disabled:pointer-events-none",
     );
   });
+
+  it("steps back from a page past the last to the last", () => {
+    const onChange = renderPager({ page: 999, size: 50, total: 60 });
+
+    fireEvent.click(button("Previous page"));
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ page: 2, size: 50 });
+  });
 });
