@@ -256,6 +256,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sextile**: The 60-degree aspect, a harmonic-six pattern, shown in event names with the star glyph.
 - **sextuple**: Stellium label for six bodies clustered together, mapped to its own PNG icon in the glyph set.
 - **sidereal**: Local sidereal rotation angle read from `[data-skyfield-spin]` by `readBaseLocalSiderealDegrees` and `useSkyfieldCamera`.
+- **sirius**: The brightest star in the night sky, `star:32349`, the example of a named star in skyfield tests.
 - **sizer**:
 - **sky**: The night-sky backdrop behind the calendar, also the old spelling of the skyfield link keys, which links still read.
 - **skyfield**: The prefix of every link key that sets the night-sky backdrop, such as skyfield.top, skyfield.lat and skyfield.lon.

@@ -94,14 +94,11 @@ export function useSkyfieldCamera(
   const { motionReference } = useSkyfieldMotion({ target });
 
   // 🏗 Setup
-
   // 💪 Handlers
-
   // ♻️ Lifecycle
   // Re-apply pose on new SVGs, sync glyph/emoji mode on mode changes, and reconcile almanac layers in place.
   const useSyncEffect =
     typeof document === "undefined" ? useEffect : useLayoutEffect;
-
   // Before the sky is read, so it follows what the link says now.
   useSyncEffect(() => {
     followLink(motionReference.current, target);
@@ -147,6 +144,9 @@ export function useSkyfieldCamera(
       ? subscribeLiveSkyfieldCamera((pose, gesture) => {
           applyLivePose(motion, pose, gesture);
           renderMotionFrame(contentReference.current, motion);
+          if (gesture === "follow") {
+            startMotionLoop(contentReference, motion);
+          }
         })
       : undefined;
     const offPlayback = target.active
@@ -196,24 +196,32 @@ export function useSkyfieldCamera(
 
 // 🔏 Private Functions
 
-/** Shows a live preview: a zoom stays on a followed target, anything else lets go of it. */
+/** A live preview: a zoom stays on the target, "follow" resumes it, anything else lets go. */
 function applyLivePose(
   motion: SkyfieldMotionState,
   pose: Readonly<SkyfieldCameraPose>,
   gesture: SkyfieldCameraGesture | undefined,
 ): void {
-  if (gesture === "zoom" && motion.focus !== undefined && !motion.released) {
-    motion.focusZoom = pose.zoom;
-    motion.camera = { ...motion.camera, zoom: pose.zoom };
-    motion.targetCamera = { ...motion.targetCamera, zoom: pose.zoom };
-    motion.followPose = motion.followPose && {
-      ...motion.followPose,
-      zoom: pose.zoom,
-    };
+  // Resumed after a release the link never saw, at the target's own zoom.
+  if (gesture === "follow") {
+    motion.focusZoom = undefined;
+    motion.released = false;
 
     return;
   }
 
+  if (gesture === "zoom" && motion.focus !== undefined && !motion.released) {
+    const zoom = clampNumber(pose.zoom, MINIMUM_ZOOM, MAXIMUM_ZOOM);
+
+    motion.focusZoom = zoom;
+    motion.camera = { ...motion.camera, zoom };
+    motion.targetCamera = { ...motion.targetCamera, zoom };
+    motion.followPose = motion.followPose && { ...motion.followPose, zoom };
+
+    return;
+  }
+
+  motion.followPose = undefined;
   motion.released = true;
   motion.camera = { ...pose, active: true };
   motion.targetCamera = motion.camera;
@@ -224,9 +232,15 @@ function followLink(
   motion: SkyfieldMotionState,
   link: Readonly<SkyfieldLinkCamera>,
 ): void {
-  motion.focus = link.active ? parseSkyfieldTarget(link.focus) : undefined;
+  const focus = link.active ? parseSkyfieldTarget(link.focus) : undefined;
+
+  // The same target keeps its last framing, so playback carries straight on.
+  if (JSON.stringify(focus) !== JSON.stringify(motion.focus)) {
+    motion.followPose = undefined;
+  }
+
+  motion.focus = focus;
   motion.focusZoom = link.focusZoom;
-  motion.followPose = undefined;
   motion.released = false;
 }
 

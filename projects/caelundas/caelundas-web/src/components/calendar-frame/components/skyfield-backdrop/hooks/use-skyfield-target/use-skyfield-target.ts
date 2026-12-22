@@ -2,7 +2,10 @@ import { useRouterState } from "@tanstack/react-router";
 import { useCallback } from "react";
 
 import { useSkyfieldParameters } from "../../../../../query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/hooks/use-skyfield-parameters/use-skyfield-parameters";
-import { getSkyfieldCameraPose } from "../use-skyfield-overrides/skyfield-store.utilities";
+import {
+  getSkyfieldCameraPose,
+  publishLiveSkyfieldCamera,
+} from "../use-skyfield-overrides/skyfield-store.utilities";
 
 import {
   formatSkyfieldTarget,
@@ -40,6 +43,17 @@ export function useSkyfieldTarget(): UseSkyfieldTargetResult {
   }, [change]);
   const focus = useCallback(
     (next: SkyfieldTarget): void => {
+      const pose = getSkyfieldCameraPose();
+
+      // The link will not change, so the camera is told directly.
+      if (
+        pose &&
+        target &&
+        formatSkyfieldTarget(next) === formatSkyfieldTarget(target)
+      ) {
+        publishLiveSkyfieldCamera(pose, "follow");
+      }
+
       change({
         "skyfield.altBottom": undefined,
         "skyfield.focus": formatSkyfieldTarget(next),
@@ -47,7 +61,7 @@ export function useSkyfieldTarget(): UseSkyfieldTargetResult {
         "skyfield.vFov": undefined,
       });
     },
-    [change],
+    [change, target],
   );
 
   // ♻️ Lifecycle

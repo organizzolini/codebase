@@ -255,6 +255,7 @@ function formatConstellationCard(
   }));
 
   return {
+    footer: "Click to focus",
     left: position.left,
     lineOne: `${String(constellation.starCount)} stars · ${String(constellation.edgeCount)} edges${magnitudeSuffix}`,
     stars,
@@ -291,6 +292,7 @@ function formatStarCard(
     lineOne: `Magnitude ${star.magnitude.toFixed(2)} · B−V ${formatSigned(star.colorIndex, 2)}`,
     lineTwo: `RA ${star.rightAscensionHours.toFixed(2)}h · Dec ${formatSigned(star.declinationDegrees, 1)}°`,
     stars: [],
+    ...(hipparcosLabel !== "" && { footer: "Click to focus" }),
     tags,
     title: properName ?? (hipparcosLabel || "Catalog star"),
     top: position.top,

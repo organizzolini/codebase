@@ -1,9 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
 import { validateCalendarSearch } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { publishSkyfieldCameraPose } from "../use-skyfield-overrides/skyfield-store.utilities";
+import {
+  publishSkyfieldCameraPose,
+  subscribeLiveSkyfieldCamera,
+} from "../use-skyfield-overrides/skyfield-store.utilities";
 import { SKYFIELD_DETAILS_STORE } from "../use-skyfield/skyfield.constants";
 
 import { useSkyfieldTarget } from "./use-skyfield-target";
@@ -142,5 +145,36 @@ describe(useSkyfieldTarget, () => {
       layout: "skyfield",
       "skyfield.vFov": 30,
     });
+  });
+
+  it("tells the camera to follow again when the link's own target is focused", async () => {
+    expect.hasAssertions();
+
+    const pose = { altitudeDegrees: 20, longitudeDegrees: 10, zoom: 2 };
+
+    publishSkyfieldCameraPose(pose);
+
+    const listener = vi.fn<(next: unknown, gesture?: string) => void>();
+    const unsubscribe = subscribeLiveSkyfieldCamera(listener);
+    const { result } = await renderTarget({
+      layout: "skyfield",
+      "skyfield.focus": "body:mars",
+    });
+
+    await act(async () => {
+      result.current.focus({ kind: "sign", slug: "leo" });
+      await Promise.resolve();
+    });
+
+    expect(listener).not.toHaveBeenCalled();
+
+    await act(async () => {
+      result.current.focus({ kind: "sign", slug: "leo" });
+      await Promise.resolve();
+    });
+
+    expect(listener).toHaveBeenCalledExactlyOnceWith(pose, "follow");
+
+    unsubscribe();
   });
 });

@@ -786,6 +786,91 @@ describe(useSkyfieldCamera, () => {
     expect(offCenter(container, "mars")).toBeLessThan(1);
   });
 
+  it("stays centered when a pinch is written during playback", () => {
+    const run = controlFrames();
+
+    router.search = focused("body:mars");
+
+    const { container, draw } = mountCamera(
+      buildFocusSvg({ mars: [300, 200] }),
+    );
+    const step = playBodies((day) => ({ mars: [2 + day, 10 + day] }));
+
+    for (let frame = 0; frame < 60; frame += 1) {
+      step();
+      run(1);
+    }
+
+    act(() => {
+      publishLiveSkyfieldCamera(
+        { altitudeDegrees: 0, longitudeDegrees: 0, zoom: 2 },
+        "zoom",
+      );
+    });
+    router.search = focused("body:mars", { "skyfield.vFov": 45 });
+    draw();
+
+    for (let frame = 0; frame < 10; frame += 1) {
+      step();
+      run(1);
+
+      expect(offCenter(container, "mars")).toBeLessThan(1);
+    }
+  });
+
+  it("keeps a previewed zoom within the camera's limits", () => {
+    const run = controlFrames();
+
+    router.search = focused("body:mars");
+
+    const { container } = mountCamera(buildFocusSvg({ mars: [300, 200] }));
+    const zoom = (value: number): void => {
+      act(() => {
+        publishLiveSkyfieldCamera(
+          { altitudeDegrees: 0, longitudeDegrees: 0, zoom: value },
+          "zoom",
+        );
+      });
+      run();
+    };
+
+    run();
+    zoom(40);
+
+    expect(cameraOf(container)).toContain("scale(12.0000)");
+
+    zoom(0.01);
+
+    expect(cameraOf(container)).toContain("scale(0.2000)");
+  });
+
+  it("takes up the target again when told to follow", () => {
+    const run = controlFrames();
+
+    router.search = focused("body:mars");
+
+    const { container } = mountCamera(buildFocusSvg({ mars: [300, 200] }));
+    const pose = { altitudeDegrees: 20, longitudeDegrees: -30, zoom: 1 };
+
+    run();
+    act(() => {
+      publishLiveSkyfieldCamera(pose, "zoom");
+      publishLiveSkyfieldCamera(pose, "release");
+    });
+    run();
+
+    expect(offCenter(container, "mars")).toBeGreaterThan(1);
+
+    act(() => {
+      publishLiveSkyfieldCamera(pose, "follow");
+    });
+    run();
+
+    expect(offCenter(container, "mars")).toBeLessThan(1);
+    // The target's own zoom, not the previewed one
+    expect(cameraOf(container)).toContain("scale(1.8000)");
+  });
+
   it("ignores the focus outside the Skyfield layout", () => {
     const run = controlFrames();
 

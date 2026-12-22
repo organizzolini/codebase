@@ -1,4 +1,4 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import {
   useCallback,
   useEffect,
@@ -7,17 +7,24 @@ import {
   useState,
 } from "react";
 
+import { useSkyfieldParameters } from "../../../../../../../query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/hooks/use-skyfield-parameters/use-skyfield-parameters";
 import {
   clampNumber,
-  computeFocusTarget,
   roundAngle,
   wrapLongitude,
 } from "../../../../hooks/use-skyfield-overrides/skyfield-geometry.utilities";
-import { publishLiveSkyfieldCamera } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import {
+  getSkyfieldCameraPose,
+  publishLiveSkyfieldCamera,
+} from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 import { useSkyfieldOverrides } from "../../../../hooks/use-skyfield-overrides/use-skyfield-overrides";
 import {
+  formatSkyfieldTarget,
+  toPoseSearch,
+} from "../../../../hooks/use-skyfield-target/skyfield-target.utilities";
+import { useSkyfieldTarget } from "../../../../hooks/use-skyfield-target/use-skyfield-target";
+import {
   CENTER_ALTITUDE_OFFSET_DEGREES,
-  DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
   MAXIMUM_ALTITUDE_OFFSET_DEGREES,
   MAXIMUM_FIELD_OF_VIEW_DEGREES,
@@ -32,9 +39,12 @@ import {
   WHEEL_ZOOM_SENSITIVITY,
 } from "./use-skyfield-explorer.constants";
 
+import type { SkyfieldCameraPose } from "../../../../hooks/use-skyfield/skyfield.types";
 import type {
+  SkyfieldExplorerState,
   SkyfieldViewPosition,
   UseSkyfieldExplorerResult,
+  WriteSkyfieldViewPosition,
 } from "./use-skyfield-explorer.types";
 import type { PointerEvent } from "react";
 
@@ -45,7 +55,8 @@ import type { PointerEvent } from "react";
  */
 export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
   // 🪝 Hooks
-  const navigate = useNavigate();
+  const { change } = useSkyfieldParameters();
+  const targeting = useSkyfieldTarget();
   const { readSkyfieldOverrides } = useSkyfieldOverrides();
   const settings = useRouterState({
     select: (state: {
@@ -54,30 +65,13 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
     structuralSharing: true,
   });
   const writeViewPosition = useCallback(
-    (position: Readonly<SkyfieldViewPosition>): void => {
-      void navigate({
-        replace: true,
-        search: (previous) => ({
-          ...previous,
-          "skyfield.altBottom":
-            position.bottomAltitudeDegrees ===
-            DEFAULT_OPTIONS.bottomAltitudeDegrees
-              ? undefined
-              : position.bottomAltitudeDegrees,
-          "skyfield.lon":
-            position.longitudeDegrees === DEFAULT_OBSERVER.longitudeDegrees
-              ? undefined
-              : position.longitudeDegrees,
-          "skyfield.vFov":
-            position.verticalFieldOfViewDegrees ===
-            DEFAULT_OPTIONS.verticalFieldOfViewDegrees
-              ? undefined
-              : position.verticalFieldOfViewDegrees,
-        }),
-        to: ".",
-      });
+    (position: Readonly<SkyfieldViewPosition>, panned: boolean): void => {
+      const search = toPoseSearch(toCameraPose(position));
+
+      // A zoom alone keeps the focus; anything naming the view releases it.
+      change(panned ? search : { "skyfield.vFov": search["skyfield.vFov"] });
     },
-    [navigate],
+    [change],
   );
   const hover = useSkyfieldHover({
     constellationCards: settings.constellationCards,
@@ -85,14 +79,10 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
   });
   const surfaceReference = useReference<HTMLDivElement | null>(null);
   const [dragging, setDragging] = useState(false);
-  const stateReference = useReference({
-    commitTimer: undefined as ReturnType<typeof setTimeout> | undefined,
-    dragOrigin: null as null | {
-      moved: boolean;
-      pointerId: number;
-      x: number;
-      y: number;
-    },
+  const stateReference = useReference<SkyfieldExplorerState>({
+    commitTimer: undefined,
+    dragOrigin: null,
+    panned: false,
     pending: {
       bottomAltitudeDegrees: settings.bottomAltitudeDegrees,
       longitudeDegrees: settings.longitudeDegrees,
@@ -108,9 +98,10 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
         setDragging,
         state: stateReference.current,
         surfaceReference,
+        targeting,
         writeViewPosition,
       }),
-    [hover, writeViewPosition],
+    [hover, targeting, writeViewPosition],
   );
 
   // 💪 Handlers
@@ -163,7 +154,7 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
   return {
     dragging,
     hovered: hover.hovered,
-    onPointerCancel: handlers.endDrag,
+    onPointerCancel: handlers.cancelDrag,
     onPointerDown: handlers.onPointerDown,
     onPointerLeave: hover.clearHover,
     onPointerMove: handlers.onPointerMove,
@@ -173,6 +164,52 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
 }
 
 // 🔏 Private Functions
+
+/** Drops the write a gesture is waiting to make. */
+function cancelPendingWrite(state: SkyfieldExplorerState): void {
+  clearTimeout(state.commitTimer);
+  state.commitTimer = undefined;
+}
+
+/** A field of view rounded for the link and kept within the zoom limits. */
+function clampFieldOfView(degrees: number): number {
+  return clampNumber(
+    roundAngle(degrees),
+    MINIMUM_FIELD_OF_VIEW_DEGREES,
+    MAXIMUM_FIELD_OF_VIEW_DEGREES,
+  );
+}
+
+/** Focuses what was clicked, or clears it when it already is the focus. */
+function clickTarget(
+  event: PointerEvent<HTMLDivElement>,
+  context: Readonly<{
+    hover: ReturnType<typeof useSkyfieldHover>;
+    state: SkyfieldExplorerState;
+    targeting: ReturnType<typeof useSkyfieldTarget>;
+  }>,
+): void {
+  const { hover, state, targeting } = context;
+  const found = hover.findClickedTarget(event.clientX, event.clientY);
+
+  if (found === undefined) {
+    return;
+  }
+
+  // A scroll not yet written has already let go, so this focuses again.
+  const focused =
+    !hasPendingPan(state) &&
+    targeting.target !== undefined &&
+    formatSkyfieldTarget(found) === formatSkyfieldTarget(targeting.target);
+
+  cancelPendingWrite(state);
+
+  if (focused) {
+    targeting.clear();
+  } else {
+    targeting.focus(found);
+  }
+}
 
 /** Computes a panned skyfield camera position from pixel deltas, reversing rotation above Polaris. */
 function computePanPosition(
@@ -209,40 +246,34 @@ function computePanPosition(
   };
 }
 
-/** Builds pointer down, move, and up/cancel handlers for the skyfield surface. */
+/** Builds pointer down, move, up and cancel handlers for the skyfield surface. */
 function createPointerHandlers(
   context: Readonly<{
     hover: ReturnType<typeof useSkyfieldHover>;
     setDragging: (value: boolean) => void;
-    state: {
-      commitTimer: ReturnType<typeof setTimeout> | undefined;
-      dragOrigin: null | {
-        moved: boolean;
-        pointerId: number;
-        x: number;
-        y: number;
-      };
-      pending: SkyfieldViewPosition;
-    };
+    state: SkyfieldExplorerState;
     surfaceReference: { current: HTMLDivElement | null };
-    writeViewPosition: (position: Readonly<SkyfieldViewPosition>) => void;
+    targeting: ReturnType<typeof useSkyfieldTarget>;
+    writeViewPosition: WriteSkyfieldViewPosition;
   }>,
 ): {
+  cancelDrag: (event: PointerEvent<HTMLDivElement>) => void;
   endDrag: (event: PointerEvent<HTMLDivElement>) => void;
   onPointerDown: (event: PointerEvent<HTMLDivElement>) => void;
   onPointerMove: (event: PointerEvent<HTMLDivElement>) => void;
 } {
-  const { hover, setDragging, state, surfaceReference, writeViewPosition } =
+  const { hover, state, surfaceReference, targeting, writeViewPosition } =
     context;
 
   return {
+    cancelDrag: (event) => {
+      finishPointerDrag(event, context);
+    },
     endDrag: (event) => {
-      finishPointerDrag(event, {
-        hover,
-        setDragging,
-        state,
-        writeViewPosition,
-      });
+      // A press that never moved is a click.
+      if (finishPointerDrag(event, context)?.moved === false) {
+        clickTarget(event, { hover, state, targeting });
+      }
     },
     onPointerDown: (event) => {
       if (event.button === 0) {
@@ -253,7 +284,7 @@ function createPointerHandlers(
           x: event.clientX,
           y: event.clientY,
         };
-        setDragging(true);
+        context.setDragging(true);
       }
     },
     onPointerMove: (event) => {
@@ -267,60 +298,31 @@ function createPointerHandlers(
   };
 }
 
-/** Completes a pointer drag or triggers click-to-focus on a celestial body. */
+/** Ends the pointer's drag, writing what it moved, and returns where it started. */
 function finishPointerDrag(
   event: PointerEvent<HTMLDivElement>,
   context: Readonly<{
-    hover: ReturnType<typeof useSkyfieldHover>;
     setDragging: (value: boolean) => void;
-    state: {
-      commitTimer: ReturnType<typeof setTimeout> | undefined;
-      dragOrigin: null | {
-        moved: boolean;
-        pointerId: number;
-        x: number;
-        y: number;
-      };
-      pending: SkyfieldViewPosition;
-    };
-    writeViewPosition: (position: Readonly<SkyfieldViewPosition>) => void;
+    state: SkyfieldExplorerState;
+    writeViewPosition: WriteSkyfieldViewPosition;
   }>,
-): void {
-  const { hover, setDragging, state, writeViewPosition } = context;
+): SkyfieldExplorerState["dragOrigin"] {
+  const { setDragging, state, writeViewPosition } = context;
   const origin = state.dragOrigin;
 
   if (origin?.pointerId !== event.pointerId) {
-    return;
+    return null;
   }
 
   state.dragOrigin = null;
   setDragging(false);
 
-  if (!origin.moved) {
-    const body = hover.findClickedBody(event.clientX, event.clientY);
-
-    if (body !== undefined) {
-      const focus = computeFocusTarget(
-        {
-          declinationDegrees: body.declinationDegrees,
-          rightAscensionHours: body.rightAscensionHours,
-        },
-        50,
-      );
-
-      writeViewPosition({
-        bottomAltitudeDegrees: focus.altBottom,
-        longitudeDegrees: focus.lon,
-        verticalFieldOfViewDegrees: focus.vFov,
-      });
-    }
+  if (origin.moved && state.commitTimer !== undefined) {
+    cancelPendingWrite(state);
+    writeViewPosition(state.pending, state.panned);
   }
 
-  if (state.commitTimer !== undefined) {
-    clearTimeout(state.commitTimer);
-    state.commitTimer = undefined;
-    writeViewPosition(state.pending);
-  }
+  return origin;
 }
 
 /** Handles pointer movement for dragging or hover hit-testing. */
@@ -328,18 +330,9 @@ function handlePointerMove(
   event: PointerEvent<HTMLDivElement>,
   context: Readonly<{
     hover: ReturnType<typeof useSkyfieldHover>;
-    state: {
-      commitTimer: ReturnType<typeof setTimeout> | undefined;
-      dragOrigin: null | {
-        moved: boolean;
-        pointerId: number;
-        x: number;
-        y: number;
-      };
-      pending: SkyfieldViewPosition;
-    };
+    state: SkyfieldExplorerState;
     surface: HTMLDivElement | null;
-    writeViewPosition: (position: Readonly<SkyfieldViewPosition>) => void;
+    writeViewPosition: WriteSkyfieldViewPosition;
   }>,
 ): void {
   const { hover, state, surface, writeViewPosition } = context;
@@ -364,11 +357,11 @@ function handlePointerMove(
     origin.y = event.clientY;
     schedulePreview(
       computePanPosition(
-        state.pending,
+        readGestureStart(state),
         { clientY: event.clientY, deltaX, deltaY },
         surface,
       ),
-      { state, writeViewPosition },
+      { panned: true, state, writeViewPosition },
     );
   }
 }
@@ -378,12 +371,9 @@ function handleWheelGesture(
   event: WheelEvent,
   context: Readonly<{
     hover: ReturnType<typeof useSkyfieldHover>;
-    state: {
-      commitTimer: ReturnType<typeof setTimeout> | undefined;
-      pending: SkyfieldViewPosition;
-    };
+    state: SkyfieldExplorerState;
     surface: HTMLDivElement | null;
-    writeViewPosition: (position: Readonly<SkyfieldViewPosition>) => void;
+    writeViewPosition: WriteSkyfieldViewPosition;
   }>,
 ): void {
   const { hover, state, surface, writeViewPosition } = context;
@@ -391,17 +381,19 @@ function handleWheelGesture(
   event.preventDefault();
   hover.clearHover();
 
+  const start = readGestureStart(state);
+
   if (event.ctrlKey || event.metaKey) {
     const factor = Math.exp(event.deltaY * WHEEL_ZOOM_SENSITIVITY);
-    const nextFov = clampNumber(
-      roundAngle(state.pending.verticalFieldOfViewDegrees * factor),
-      MINIMUM_FIELD_OF_VIEW_DEGREES,
-      MAXIMUM_FIELD_OF_VIEW_DEGREES,
-    );
 
     schedulePreview(
-      { ...state.pending, verticalFieldOfViewDegrees: nextFov },
-      { state, writeViewPosition },
+      {
+        ...start,
+        verticalFieldOfViewDegrees: clampFieldOfView(
+          start.verticalFieldOfViewDegrees * factor,
+        ),
+      },
+      { panned: hasPendingPan(state), state, writeViewPosition },
     );
 
     return;
@@ -409,43 +401,76 @@ function handleWheelGesture(
 
   schedulePreview(
     computePanPosition(
-      state.pending,
+      start,
       { clientY: event.clientY, deltaX: -event.deltaX, deltaY: -event.deltaY },
       surface,
     ),
-    { state, writeViewPosition },
+    { panned: true, state, writeViewPosition },
   );
+}
+
+/** Whether a pan is previewed and not yet written. */
+function hasPendingPan(state: Readonly<SkyfieldExplorerState>): boolean {
+  return state.commitTimer !== undefined && state.panned;
+}
+
+/** Where a gesture moves from: an unwritten pan, else the pose on screen. */
+function readGestureStart(
+  state: Readonly<SkyfieldExplorerState>,
+): SkyfieldViewPosition {
+  const pose = getSkyfieldCameraPose();
+
+  if (pose === undefined || hasPendingPan(state)) {
+    return state.pending;
+  }
+
+  return {
+    bottomAltitudeDegrees: clampNumber(
+      roundAngle(pose.altitudeDegrees - CENTER_ALTITUDE_OFFSET_DEGREES),
+      MINIMUM_ALTITUDE_OFFSET_DEGREES,
+      MAXIMUM_ALTITUDE_OFFSET_DEGREES,
+    ),
+    longitudeDegrees: wrapLongitude(pose.longitudeDegrees),
+    verticalFieldOfViewDegrees: clampFieldOfView(
+      DEFAULT_OPTIONS.verticalFieldOfViewDegrees / pose.zoom,
+    ),
+  };
 }
 
 /** Publishes a 60fps live camera preview and schedules a debounced URL commit. */
 function schedulePreview(
   position: Readonly<SkyfieldViewPosition>,
   context: Readonly<{
-    state: {
-      commitTimer: ReturnType<typeof setTimeout> | undefined;
-      pending: SkyfieldViewPosition;
-    };
-    writeViewPosition: (position: Readonly<SkyfieldViewPosition>) => void;
+    panned: boolean;
+    state: SkyfieldExplorerState;
+    writeViewPosition: WriteSkyfieldViewPosition;
   }>,
 ): void {
-  const { state, writeViewPosition } = context;
+  const { panned, state, writeViewPosition } = context;
 
+  state.panned = panned;
   state.pending = position;
-  publishLiveSkyfieldCamera({
+  publishLiveSkyfieldCamera(
+    toCameraPose(position),
+    panned ? "release" : "zoom",
+  );
+  clearTimeout(state.commitTimer);
+  state.commitTimer = setTimeout(() => {
+    state.commitTimer = undefined;
+    writeViewPosition(state.pending, state.panned);
+  }, EXPLORER_COMMIT_MILLISECONDS);
+}
+
+/** The camera pose showing a view position. */
+function toCameraPose(
+  position: Readonly<SkyfieldViewPosition>,
+): SkyfieldCameraPose {
+  return {
     altitudeDegrees:
       position.bottomAltitudeDegrees + CENTER_ALTITUDE_OFFSET_DEGREES,
     longitudeDegrees: position.longitudeDegrees,
     zoom:
       DEFAULT_OPTIONS.verticalFieldOfViewDegrees /
       position.verticalFieldOfViewDegrees,
-  });
-
-  if (state.commitTimer !== undefined) {
-    clearTimeout(state.commitTimer);
-  }
-
-  state.commitTimer = setTimeout(() => {
-    state.commitTimer = undefined;
-    writeViewPosition(state.pending);
-  }, EXPLORER_COMMIT_MILLISECONDS);
+  };
 }

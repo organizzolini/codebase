@@ -173,6 +173,7 @@ describe("skyfield-store.utilities", () => {
     });
 
     expect(vegaCard?.title).toBe("Vega");
+    expect(vegaCard?.footer).toBe("Click to focus");
     expect(vegaCard?.tags).toStrictEqual(["HIP 91262", "Lyra"]);
 
     const anonymousStar = formatSkyfieldHoverCard({
@@ -186,6 +187,8 @@ describe("skyfield-store.utilities", () => {
     });
 
     expect(anonymousStar?.title).toBe("Catalog star");
+    // Without a Hipparcos number there is nothing to focus
+    expect(anonymousStar?.footer).toBeUndefined();
     expect(anonymousStar?.tags).toStrictEqual([]);
 
     const zodiacCard = formatSkyfieldHoverCard({
@@ -208,6 +211,7 @@ describe("skyfield-store.utilities", () => {
     });
 
     expect(zodiacCard?.tags).toStrictEqual(["Ari", "Zodiac"]);
+    expect(zodiacCard?.footer).toBe("Click to focus");
     expect(zodiacCard?.stars[0]?.name).toBe("Hamal");
   });
 

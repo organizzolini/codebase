@@ -348,6 +348,31 @@ describe(useSkyfield, () => {
     expect(api.requests.skyfield[1]?.bodies).toContain("mars");
   });
 
+  it("asks for the bodies of a focused aspect whose event has ended", async () => {
+    const api = serveCalendarApi();
+
+    await renderSky({
+      filter: {
+        rules: [
+          {
+            field: "tags",
+            operator: "contains_any_of",
+            type: "rule",
+            value: ["aspect_major_square"],
+          },
+        ],
+        type: "group",
+      },
+      layout: "skyfield",
+      "layout.date": "2026-12-18",
+      "skyfield.focus": "aspect:trine:mars:venus",
+    });
+
+    expect(api.requests.skyfield[0]?.bodies).toStrictEqual(
+      expect.arrayContaining(["mars", "venus"]),
+    );
+  });
+
   it("publishes skyfield bodies and constellations metadata and ignores skyfield=off in Skyfield layout", async () => {
     serveGraphqlApi(
       caelundasApi.query(SkyfieldDocument, () =>

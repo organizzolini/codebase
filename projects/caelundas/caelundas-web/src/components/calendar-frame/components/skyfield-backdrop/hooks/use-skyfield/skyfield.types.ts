@@ -110,8 +110,8 @@ export interface SkyfieldBodyListing {
   slug: string;
 }
 
-/** A live preview lets go of the target, or zooms on it. */
-export type SkyfieldCameraGesture = "release" | "zoom";
+/** A preview lets go, zooms, or follows the target again. */
+export type SkyfieldCameraGesture = "follow" | "release" | "zoom";
 
 /** Live altitude, longitude, and zoom pose for the Skyfield camera preview. */
 export interface SkyfieldCameraPose {

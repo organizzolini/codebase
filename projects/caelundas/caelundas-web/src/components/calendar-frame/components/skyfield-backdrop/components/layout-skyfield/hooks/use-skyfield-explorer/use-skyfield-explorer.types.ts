@@ -6,6 +6,20 @@ import type { PointerEvent, RefObject as ReferenceObject } from "react";
 
 // 🏷️ Types
 
+/** A drag or scroll in progress, kept between events. */
+export interface SkyfieldExplorerState {
+  commitTimer: ReturnType<typeof setTimeout> | undefined;
+  dragOrigin: null | {
+    moved: boolean;
+    pointerId: number;
+    x: number;
+    y: number;
+  };
+  /** Whether the unwritten gesture moved the view, not only zoomed it. */
+  panned: boolean;
+  pending: SkyfieldViewPosition;
+}
+
 /** One planetary aspect line hovered on the interactive skyfield. */
 export interface SkyfieldHoveredAspect {
   actualAngleDegrees: number;
@@ -58,3 +72,9 @@ export interface UseSkyfieldExplorerResult {
   onPointerUp: (event: PointerEvent<HTMLDivElement>) => void;
   surfaceRef: ReferenceObject<HTMLDivElement | null>;
 }
+
+/** Writes where a gesture ended to the link. */
+export type WriteSkyfieldViewPosition = (
+  position: Readonly<SkyfieldViewPosition>,
+  panned: boolean,
+) => void;
