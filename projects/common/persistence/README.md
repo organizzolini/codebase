@@ -52,7 +52,9 @@ docker exec -e POSTGRES_PROJECTS=sempientor -e POSTGRES_EXTENSIONS=sempientor:ve
 ```
 
 The script fails if the project's role already exists, so run it once per
-project.
+project. `enumerrans` takes `POSTGRES_PROJECTS=enumerrans` and
+`POSTGRES_EXTENSIONS=enumerrans:roaringbitmap`: its extension is not trusted
+either, and only the rebuilt image carries it.
 
 `sempientor` also needs the `vector` extension in its schema. The extension is
 not trusted, so the project role cannot create it: the admin creates it after
@@ -82,10 +84,10 @@ Key exports and responsibilities:
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
 
-### Analytical Postgres extension image
+### Postgres extension image
 
-`infrastructure/docker/Dockerfile` builds pg_duckdb, pg_ducklake, and pg_cron
-for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
+`infrastructure/docker/Dockerfile` builds pg_duckdb, pg_ducklake, pg_cron, and
+pg_roaringbitmap for the cluster's Postgres minor on Debian trixie, as two targets: `extension`
 (`lib/` and `share/` at the root, for a CloudNativePG image volume) and `local`
 (the official `postgres` image plus the extensions and pgvector), tagged
 `persistence-postgres:local`. Compose builds the `local` target itself, and the
@@ -98,6 +100,10 @@ pnpm exec nx run persistence:postgres-image:test    # start the local image, cre
 ```
 
 Compiling the bundled query engine takes a long time on a cold layer cache.
+
+Each extension is pinned by commit in that Dockerfile, so bump one by hand:
+Dependabot does not watch them. `roaringbitmap` is not a trusted extension, so an
+admin creates it in the project's schema, as it does `vector`.
 
 The `extension` target is published as `ghcr.io/organizzolini/persistence`,
 for linux/amd64 only, through the project's `docker` target and its
@@ -590,14 +596,14 @@ pnpm exec nx run caelundas-db:sync -- --source local --target staging --mode rep
 pnpm exec nx run caelundas-db:sync -- --source staging --target production
 ```
 
-| Option                | Does                                                                                                            |
-| --------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                                |
-| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                               |
-| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`                  |
-| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                                   |
-| `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata`          |
-| `--dry-run`           | Connect and read, write nothing, and say what would change                                                      |
+| Option                | Does                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                       |
+| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                      |
+| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`         |
+| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                          |
+| `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
+| `--dry-run`           | Connect and read, write nothing, and say what would change                                             |
 
 `merge` inserts the rows the target lacks and updates the ones whose values
 differ, and never deletes. **The source always wins**: a row that differs is

@@ -180,6 +180,7 @@ function commitSkyfieldFrame(
     publishSkyfieldDetails({
       bodies: skyfield.bodies ?? [],
       constellations: skyfield.constellations ?? [],
+      namedStars: skyfield.namedStars ?? [],
     });
   }
 }

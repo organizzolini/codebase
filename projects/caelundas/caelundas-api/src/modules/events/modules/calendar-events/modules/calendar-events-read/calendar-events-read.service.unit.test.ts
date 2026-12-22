@@ -103,7 +103,9 @@ describe(CalendarEventsReadService, () => {
 
     const { instance: service } = await buildTestingModule(
       CalendarEventsReadService,
-      { providers: await createProviders() },
+      {
+        providers: await createProviders(),
+      },
     );
 
     await expect(service.read({})).resolves.toStrictEqual({
@@ -320,7 +322,8 @@ describe(CalendarEventsReadService, () => {
           depth: 2,
           id: "body_planet_venus",
           name: "Venus",
-          path: "Body / Planet / Venus",
+          names: ["Body", "Planet", "Venus"],
+          path: "body_planet_venus",
           slug: "venus",
         },
       ],
@@ -340,7 +343,8 @@ describe(CalendarEventsReadService, () => {
           depth: 2,
           id: "body_planet_mars",
           name: "Mars",
-          path: "Body / Planet / Mars",
+          names: ["Body", "Planet", "Mars"],
+          path: "body_planet_mars",
           slug: "mars",
         },
       ],
@@ -540,7 +544,9 @@ describe(CalendarEventsReadService, () => {
     );
     const { instance: service } = await buildTestingModule(
       CalendarEventsReadService,
-      { providers },
+      {
+        providers,
+      },
     );
 
     const answer = await service.read({});
@@ -604,7 +610,9 @@ describe(CalendarEventsReadService, () => {
     );
     const { instance: service } = await buildTestingModule(
       CalendarEventsReadService,
-      { providers },
+      {
+        providers,
+      },
     );
     const input = {
       pagination: { limit: 1, page: 1 },
@@ -654,5 +662,53 @@ describe(CalendarEventsReadService, () => {
       expect.any(Object),
     );
     expect(findEvents).not.toHaveBeenCalled();
+  });
+
+  it("does not answer a query that asks for spans from the dataset summary", async () => {
+    expect.hasAssertions();
+
+    const summarizeDataset = vi
+      .fn<() => Promise<null>>()
+      .mockResolvedValue(null);
+    const findEvents = vi
+      .fn<() => Promise<EventRecord[]>>()
+      .mockResolvedValue([]);
+    const baseProviders = await createProviders();
+    const providers = baseProviders.map((provider) =>
+      typeof provider === "object" &&
+      "provide" in provider &&
+      provider.provide === EventsService
+        ? {
+            provide: EventsService,
+            useValue: {
+              describeDataset: vi
+                .fn<() => Promise<null>>()
+                .mockResolvedValue(null),
+              findEvents,
+              orderEvents: vi.fn<() => EventRecord[]>().mockReturnValue([]),
+              rankFacets: vi.fn<() => never[]>().mockReturnValue([]),
+              summarizeDataset,
+            },
+          }
+        : provider,
+    );
+    const { instance: service } = await buildTestingModule(
+      CalendarEventsReadService,
+      { providers },
+    );
+
+    const answer = await service.read({
+      pagination: { limit: 1, page: 1 },
+      selection: [
+        { metric: "events" },
+        { span: { first: "2026-12-06", last: "2026-12-12" } },
+      ],
+    });
+
+    expect(summarizeDataset).not.toHaveBeenCalled();
+    expect(findEvents).toHaveBeenCalledTimes(1);
+    expect(answer.values).toStrictEqual([
+      { metric: "events", previous: null, value: 0 },
+    ]);
   });
 });

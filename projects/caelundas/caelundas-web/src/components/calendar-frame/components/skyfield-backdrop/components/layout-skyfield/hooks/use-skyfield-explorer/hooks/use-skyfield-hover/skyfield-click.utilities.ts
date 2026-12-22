@@ -1,5 +1,4 @@
 import { normalizeSlug } from "../../../../../../hooks/use-skyfield-overrides/skyfield-geometry.utilities";
-import { SKYFIELD_STAR_NAMES } from "../../../../../../hooks/use-skyfield-overrides/skyfield-star-names.constants";
 import {
   getSkyfieldAlmanac,
   getSkyfieldDetails,
@@ -202,10 +201,9 @@ function starFocus(node: SVGElement): string {
 
 /** A named or bright star is easier to click than the faint ones crowding it. */
 function starReach(node: SVGElement): number {
-  const [hipparcosNumber, magnitude] = (node.dataset["star"] ?? "").split("|");
+  const parts = (node.dataset["star"] ?? "").split("|");
 
-  return SKYFIELD_STAR_NAMES[Number(hipparcosNumber)] !== undefined ||
-    Number(magnitude) < BRIGHT_MAGNITUDE
+  return parts[5] !== undefined || Number(parts[1]) < BRIGHT_MAGNITUDE
     ? STAR_PIXELS
     : FAINT_STAR_PIXELS;
 }

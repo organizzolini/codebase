@@ -44,6 +44,7 @@ export function useLayoutCalendar(
   const scale = useLayoutCalendarScale({ compact, layout });
   const clustered = useLayoutCalendarClusters({
     anchor,
+    crowdingLimit: scale.crowdingLimit,
     events,
     groupColors,
     grouping,
@@ -51,7 +52,6 @@ export function useLayoutCalendar(
     opening,
     tags,
     timeZone,
-    tuning: scale.tuning,
   });
   const renderers = useCalendarGridRenderers({
     allDayMode,

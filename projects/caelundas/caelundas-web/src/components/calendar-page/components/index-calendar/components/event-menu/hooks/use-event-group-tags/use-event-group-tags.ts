@@ -1,5 +1,6 @@
 import { createElement } from "react";
 
+import { PATH_SEPARATOR } from "../../../../../../../calendar-frame/events-api.constants";
 import { TAG_FIELD_PREFIX } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { TagLead } from "../../../tag-lead/tag-lead";
 
@@ -46,21 +47,21 @@ function countTags(picked: number, beneath: number): string {
 }
 
 /**
- * The names the paths above the rows all begin with, from beneath the root, so no row is its own shared tag.
+ * The slugs the paths above the rows all begin with, from beneath the root, so no row is its own shared tag.
  */
 function findCommonPath(rows: readonly FacetValueFieldsFragment[]): string[] {
   const [first, ...rest] = rows;
   const common =
-    first === undefined ? [] : first.path.split(" / ").slice(0, -1);
+    first === undefined ? [] : first.path.split(PATH_SEPARATOR).slice(0, -1);
 
   for (const row of rest) {
-    const names = row.path.split(" / ").slice(0, -1);
+    const slugs = row.path.split(PATH_SEPARATOR).slice(0, -1);
     let shared = 0;
 
     while (
       shared < common.length &&
-      shared < names.length &&
-      common[shared] === names[shared]
+      shared < slugs.length &&
+      common[shared] === slugs[shared]
     ) {
       shared += 1;
     }
@@ -98,7 +99,7 @@ function labelRows(
   rows: readonly FacetValueFieldsFragment[],
 ): string {
   const leafIds = new Set(listLeafIds(field.values, ""));
-  const above = findCommonPath(rows).join(" / ");
+  const above = findCommonPath(rows).join(PATH_SEPARATOR);
   const parent = field.values.find((value) => value.path === above);
   const beneath = rows.every((row) => leafIds.has(row.id))
     ? listLeafIds(field.values, above).length
@@ -142,7 +143,7 @@ function listDescendantIds(
   const found = new Set<string>();
 
   for (const value of values) {
-    if (above === "" || value.path.startsWith(`${above} / `)) {
+    if (above === "" || value.path.startsWith(`${above}${PATH_SEPARATOR}`)) {
       found.add(value.id);
     }
   }
@@ -162,7 +163,7 @@ function listLeafIds(
   for (const [index, value] of values.entries()) {
     if (
       (values[index + 1]?.depth ?? 0) <= value.depth &&
-      (above === "" || value.path.startsWith(`${above} / `))
+      (above === "" || value.path.startsWith(`${above}${PATH_SEPARATOR}`))
     ) {
       leaves.add(value.id);
     }
@@ -182,7 +183,10 @@ function listParentRows(
 
   for (const value of values) {
     if (value.id === parent) {
-      rows.push({ depth: value.depth, prefix: `${value.path} / ` });
+      rows.push({
+        depth: value.depth,
+        prefix: `${value.path}${PATH_SEPARATOR}`,
+      });
     }
   }
 
@@ -199,7 +203,10 @@ function listSiblingIds(
   const siblings = new Set<string>();
 
   for (const row of rows) {
-    const above = row.path.split(" / ").slice(0, -1).join(" / ");
+    const above = row.path
+      .split(PATH_SEPARATOR)
+      .slice(0, -1)
+      .join(PATH_SEPARATOR);
     const parent = field.values.find((value) => value.path === above);
 
     for (const id of listChildTags(field, parent?.id)) {
@@ -269,7 +276,7 @@ function summarizeTags(
     });
   }
 
-  const above = findCommonPath(rows).join(" / ");
+  const above = findCommonPath(rows).join(PATH_SEPARATOR);
   const parent = field.values.find((value) => value.path === above);
 
   return includeRoot(field, ids, {

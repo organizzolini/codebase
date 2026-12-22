@@ -10,7 +10,11 @@ import type { ToolbarNavigation } from "../../../../../../hooks/use-layout-toolb
 import type { ReactNode } from "react";
 
 const ANCHOR = new Date("2026-03-04T12:00:00.000Z");
-const OPENING = { expanded: new Set<string>(), toggle: (): void => {} };
+const OPENING = {
+  expanded: new Set<string>(),
+  groups: null,
+  toggle: (): void => {},
+};
 const GROUPING: readonly EventGroupLevelInput[] = [];
 
 const calendar = renderHook(() =>
@@ -34,7 +38,6 @@ function Harness(): ReactNode {
       groupColors={undefined}
       onDateChange={vi.fn<(date: Date) => void>()}
       onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
-      spanning={[]}
       timeZone="UTC"
     />
   );
@@ -50,7 +53,6 @@ describe(LayoutCalendarMonth, () => {
         groupColors={undefined}
         onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
-        spanning={[]}
         timeZone="UTC"
       />,
     );

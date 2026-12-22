@@ -17,6 +17,7 @@ const VEGA: GraphQLData<Star> = {
   declinationDegrees: 38.8,
   hipparcosNumber: 91_262,
   magnitude: 0.03,
+  name: "Vega",
   rightAscensionHours: 18.6,
 };
 
@@ -25,6 +26,7 @@ const FAINT: GraphQLData<Star> = {
   declinationDegrees: 56.4,
   hipparcosNumber: 62_956,
   magnitude: 5.5,
+  name: null,
   rightAscensionHours: 12.9,
 };
 
@@ -36,6 +38,7 @@ const STARS: GraphQLData<Star>[] = [
     declinationDegrees: 19.2,
     hipparcosNumber: 69_673,
     magnitude: -0.05,
+    name: "Arcturus",
     rightAscensionHours: 14.26,
   },
   {
@@ -43,6 +46,7 @@ const STARS: GraphQLData<Star>[] = [
     declinationDegrees: 89.3,
     hipparcosNumber: 11_767,
     magnitude: 2,
+    name: "Polaris",
     rightAscensionHours: 2.5,
   },
   FAINT,

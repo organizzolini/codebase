@@ -1,16 +1,12 @@
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { CalendarGroupReference } from "../../../../../../../../hooks/use-pill/calendar-groups.types";
 import type { ClusterOptions } from "../../../use-layout-calendar-clusters/calendar-clusters.types";
 
 // 🏷️ Types
 
 /**
- * The events run together in each group and day, by their key.
+ * The events of each day, by the day.
  */
-export type Runs = Map<
-  string,
-  { events: CalendarEventRecord[]; group: CalendarGroupReference }
->;
+export type Runs = Map<string, CalendarEventRecord[]>;
 
 /**
  * What collect runs needs.
@@ -27,16 +23,10 @@ export interface UseCollectRunsProperties {
  */
 export interface UseCollectRunsResult {
   /**
-   * Sorts the events into the runs of each group and day, apart.
+   * Sorts the events into each day's run, apart.
    */
   collectRuns: (
     events: readonly CalendarEventRecord[],
-    context: Readonly<{
-      groupsOf: ReadonlyMap<
-        CalendarEventRecord,
-        readonly CalendarGroupReference[]
-      >;
-      options: ClusterOptions;
-    }>,
+    options: ClusterOptions,
   ) => { kept: CalendarEventRecord[]; runs: Runs };
 }

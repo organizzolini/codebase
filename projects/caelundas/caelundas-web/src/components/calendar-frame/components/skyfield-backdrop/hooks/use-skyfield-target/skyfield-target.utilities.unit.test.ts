@@ -73,7 +73,6 @@ describe("skyfield-target.utilities", () => {
       ["sign:leo", "Leo"],
       ["constellation:ursa_major", "Ursa Major"],
       ["constellation:bootes", "Boötes"],
-      ["star:32349", "Sirius"],
       ["star:12345", "HIP 12345"],
       ["aspect:trine:mars:venus", "Mars trine Venus"],
       ["aspect:grand_trine:jupiter:mars:venus", "Grand Trine"],
@@ -87,6 +86,13 @@ describe("skyfield-target.utilities", () => {
 
       expect(target && nameSkyfieldTarget(target)).toBe(name);
     });
+  });
+
+  it("names a star as the API does, and by number without a name", () => {
+    const sirius = { hipparcosNumber: 32_349, kind: "star" } as const;
+
+    expect(nameSkyfieldTarget(sirius, "Sirius")).toBe("Sirius");
+    expect(nameSkyfieldTarget(sirius, null)).toBe("HIP 32349");
   });
 
   describe(toPoseSearch, () => {

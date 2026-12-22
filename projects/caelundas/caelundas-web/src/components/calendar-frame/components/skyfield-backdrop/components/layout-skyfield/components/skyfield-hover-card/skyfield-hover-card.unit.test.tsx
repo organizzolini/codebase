@@ -50,6 +50,7 @@ describe(SkyfieldHoverCard, () => {
               declinationDegrees: 55.96,
               hipparcosNumber: 62_956,
               magnitude: 1.8,
+              name: "Alioth",
               rightAscensionHours: 12.9,
             },
             {
@@ -57,6 +58,7 @@ describe(SkyfieldHoverCard, () => {
               declinationDegrees: 61.75,
               hipparcosNumber: 54_061,
               magnitude: 1.8,
+              name: "Dubhe",
               rightAscensionHours: 11.06,
             },
             {
@@ -208,6 +210,7 @@ describe(SkyfieldHoverCard, () => {
           declinationDegrees: 38.78,
           hipparcosNumber: 91_262,
           magnitude: 0.03,
+          name: "Vega",
           rightAscensionHours: 18.62,
           screenX: 150,
           screenY: 160,

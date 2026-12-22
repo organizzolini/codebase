@@ -4,7 +4,6 @@ import {
   roundAngle,
   wrapLongitude,
 } from "../use-skyfield-overrides/skyfield-geometry.utilities";
-import { SKYFIELD_STAR_NAMES } from "../use-skyfield-overrides/skyfield-star-names.constants";
 import {
   CENTER_ALTITUDE_OFFSET_DEGREES,
   DEFAULT_OBSERVER,
@@ -65,13 +64,13 @@ export function mergeSkyfieldChange(
     : merged;
 }
 
-/** A target's name alone, such as `Mars` or `Mars trine Venus`. */
-export function nameSkyfieldTarget(target: SkyfieldTarget): string {
+/** A target's name alone, such as `Mars` or `Mars trine Venus`; a star needs the name the API gave it. */
+export function nameSkyfieldTarget(
+  target: SkyfieldTarget,
+  starName?: null | string,
+): string {
   if (target.kind === "star") {
-    return (
-      SKYFIELD_STAR_NAMES[target.hipparcosNumber] ??
-      `HIP ${String(target.hipparcosNumber)}`
-    );
+    return starName ?? `HIP ${String(target.hipparcosNumber)}`;
   }
 
   const style =

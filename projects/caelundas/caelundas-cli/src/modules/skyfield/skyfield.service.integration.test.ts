@@ -20,7 +20,7 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 const CATALOG = [
   '"id","hip","proper","ra","dec","mag","ci"',
   '54060,54061,"Dubhe",11.062130,61.751033,1.81,1.061',
-  '53909,53910,"Merak",11.030690,56.382427,2.34,0.033',
+  '53909,53910,"",11.030690,56.382427,2.34,0.033',
   "",
 ].join("\n");
 
@@ -99,11 +99,11 @@ describe(SkyfieldService, () => {
 
     await expect(
       database.dataSource.query(
-        `select hipparcos_number, magnitude from stars order by hipparcos_number`,
+        `select hipparcos_number, magnitude, name from stars order by hipparcos_number`,
       ),
     ).resolves.toStrictEqual([
-      { hipparcos_number: "53910", magnitude: 2.3 },
-      { hipparcos_number: "54061", magnitude: 1.8 },
+      { hipparcos_number: "53910", magnitude: 2.3, name: null },
+      { hipparcos_number: "54061", magnitude: 1.8, name: "Dubhe" },
     ]);
     await expect(
       database.dataSource.query(

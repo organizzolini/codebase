@@ -35,8 +35,20 @@ describe(TagPills, () => {
     render(
       <TagPills
         tags={[
-          { depth: 1, id: "a", name: "Aspect", path: "Aspect / Simple" },
-          { depth: 1, id: "b", name: "Leo", path: "Sign / Leo" },
+          {
+            depth: 1,
+            id: "a",
+            name: "Aspect",
+            names: ["Aspect", "Simple"],
+            path: "aspect_simple",
+          },
+          {
+            depth: 1,
+            id: "b",
+            name: "Leo",
+            names: ["Sign", "Leo"],
+            path: "sign_leo",
+          },
         ]}
       />,
     );
@@ -44,7 +56,7 @@ describe(TagPills, () => {
     const aspect = screen.getByText("Aspect").closest("li");
     const leo = screen.getByText("Leo").closest("li");
 
-    expect(aspect?.dataset["path"]).toBe("Aspect / Simple");
+    expect(aspect?.dataset["path"]).toBe("aspect_simple");
     expect(aspect?.style.background).not.toBe(leo?.style.background);
   });
 
@@ -52,7 +64,15 @@ describe(TagPills, () => {
     render(
       <TagIconsContext value={new Map([["a", "shapes"]])}>
         <TagPills
-          tags={[{ depth: 1, id: "a", name: "Aspect", path: "Aspect" }]}
+          tags={[
+            {
+              depth: 1,
+              id: "a",
+              name: "Aspect",
+              names: ["Aspect"],
+              path: "aspect",
+            },
+          ]}
         />
       </TagIconsContext>,
     );
@@ -73,15 +93,23 @@ describe(TagPills, () => {
             depth: 2,
             id: "venus",
             name: "Venus",
-            path: "Body / Benefic / Venus",
+            names: ["Body", "Benefic", "Venus"],
+            path: "body_benefic_venus",
           },
           {
             depth: 3,
             id: "venus",
             name: "Venus",
-            path: "Body / Planet / Personal / Venus",
+            names: ["Body", "Planet", "Personal", "Venus"],
+            path: "body_planet_personal_venus",
           },
-          { depth: 1, id: "sun", name: "Sun", path: "Body / Sun" },
+          {
+            depth: 1,
+            id: "sun",
+            name: "Sun",
+            names: ["Body", "Sun"],
+            path: "body_sun",
+          },
         ]}
       />,
     );

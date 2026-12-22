@@ -31,12 +31,12 @@ function createTree(...fields: string[]): GroupTree {
 function useLoader(
   tree: GroupTree | null,
   open: readonly string[],
-  rest: Omit<OpenGroupLoaderInput, "held" | "pruneOpenGroups">,
+  rest: Omit<OpenGroupLoaderInput, "forgetFailed" | "held" | "pruneOpenGroups">,
 ): void {
   const held = useGroupLevelStore(tree, new Set(open), undefined);
   const { pruneOpenGroups } = usePruneOpenGroups(held);
 
-  useOpenGroupLoader({ ...rest, held, pruneOpenGroups });
+  useOpenGroupLoader({ forgetFailed: vi.fn(), ...rest, held, pruneOpenGroups });
 }
 
 describe(useOpenGroupLoader, () => {
@@ -54,6 +54,7 @@ describe(useOpenGroupLoader, () => {
       useOpenGroupLoader({
         clear: vi.fn(),
         fail: vi.fn(),
+        forgetFailed: vi.fn(),
         held: useGroupLevelStore(null, new Set(), undefined),
         pruneOpenGroups: vi.fn(),
         readers: makeReaders(),
@@ -120,11 +121,14 @@ describe(useOpenGroupLoader, () => {
       );
 
       await waitFor(() => {
-        expect(fail).toHaveBeenCalledExactlyOnceWith(error, ["/0:tag-venus"], {
-          events: ["/0:tag-venus"],
-          kind: "open",
-          parents: [],
-        });
+        expect(fail).toHaveBeenCalledExactlyOnceWith(
+          expect.any(String),
+          error,
+          {
+            parents: ["/0:tag-venus"],
+            read: { events: ["/0:tag-venus"], kind: "open", parents: [] },
+          },
+        );
       });
     });
 
@@ -138,12 +142,11 @@ describe(useOpenGroupLoader, () => {
 
       await waitFor(() => {
         expect(fail).toHaveBeenCalledExactlyOnceWith(
+          expect.any(String),
           error,
-          expect.arrayContaining(["/0:a", "/0:b"]),
           {
-            events: [],
-            kind: "open",
-            parents: ["/0:a", "/0:b"],
+            parents: expect.arrayContaining(["/0:a", "/0:b"]),
+            read: { events: [], kind: "open", parents: ["/0:a", "/0:b"] },
           },
         );
       });
@@ -159,12 +162,15 @@ describe(useOpenGroupLoader, () => {
 
       await waitFor(() => {
         expect(fail).toHaveBeenCalledExactlyOnceWith(
+          expect.any(String),
           error,
-          ["/0:a", "/0:a/1:x", "/0:b/1:y"],
           {
-            events: ["/0:a/1:x", "/0:b/1:y"],
-            kind: "open",
-            parents: ["/0:a"],
+            parents: ["/0:a", "/0:a/1:x", "/0:b/1:y"],
+            read: {
+              events: ["/0:a/1:x", "/0:b/1:y"],
+              kind: "open",
+              parents: ["/0:a"],
+            },
           },
         );
       });

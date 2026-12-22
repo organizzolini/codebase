@@ -24,7 +24,8 @@ export function createRecord(
       depth: 0,
       id: `id-${root}`,
       name: root,
-      path: root,
+      names: [root],
+      path: root.toLowerCase(),
     })),
     timezone: "UTC",
   };

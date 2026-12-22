@@ -1,5 +1,3 @@
-import type { BandedGroups } from "../../../../layout-calendar.types";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -10,9 +8,6 @@ import type { BandedGroups } from "../../../../layout-calendar.types";
 export const MONTH_GROUP_CAP = 10;
 
 export const DAYS_PER_WEEK = 7;
-
-/** No events drawn by a bar, one map for every render. */
-export const NO_BANDED: BandedGroups = new Map();
 
 /**
  * The classes the month draws on, unless it is handed its own.

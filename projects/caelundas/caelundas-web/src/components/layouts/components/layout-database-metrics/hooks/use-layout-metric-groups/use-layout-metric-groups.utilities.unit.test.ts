@@ -21,6 +21,8 @@ function group(id: string, change: Partial<LoadedGroup> = {}): LoadedGroup {
   };
 }
 
+const VIEW = { expanded: new Set<string>(), failed: new Set<string>() };
+
 describe("use-layout-metric-groups utilities", () => {
   describe(toMetricGroups, () => {
     it("gives the groups in order, each level beneath its parent", () => {
@@ -31,7 +33,7 @@ describe("use-layout-metric-groups utilities", () => {
         }),
         group("b"),
       ];
-      const tree = toMetricGroups(loaded);
+      const tree = toMetricGroups(loaded, VIEW);
 
       expect(tree.map((node) => node.id)).toStrictEqual(["a", "b"]);
       expect(tree[0]?.children?.map((node) => node.id)).toStrictEqual([
@@ -41,16 +43,56 @@ describe("use-layout-metric-groups utilities", () => {
     });
 
     it("leaves the children out of a group whose level is not loaded, and keeps that it has some", () => {
-      const [node] = toMetricGroups([group("a", { hasChildren: true })]);
+      const [node] = toMetricGroups([group("a", { hasChildren: true })], VIEW);
 
       expect(node?.children).toBeUndefined();
       expect(node?.hasChildren).toBe(true);
     });
 
     it("gives a group with no values none to read, not a zero", () => {
-      const [node] = toMetricGroups([group("a")]);
+      const [node] = toMetricGroups([group("a")], VIEW);
 
       expect(node?.values).toStrictEqual([]);
+    });
+
+    it("says an open group waits for three subgroups while its level is unread", () => {
+      const [node] = toMetricGroups([group("a", { hasChildren: true })], {
+        expanded: new Set(["a"]),
+        failed: new Set(),
+      });
+
+      expect(node?.pending).toStrictEqual({ kind: "groups" });
+      expect(node?.children).toBeUndefined();
+    });
+
+    it("says nothing waits for a closed, loaded or failed group", () => {
+      const loaded = group("b", {
+        children: [group("b/x", { level: 1 })],
+        hasChildren: true,
+      });
+      const tree = toMetricGroups(
+        [
+          group("a", { hasChildren: true }),
+          loaded,
+          group("c", { hasChildren: true }),
+        ],
+        { expanded: new Set(["b", "c"]), failed: new Set(["c"]) },
+      );
+
+      expect(tree.map((node) => node.pending)).toStrictEqual([
+        undefined,
+        undefined,
+        undefined,
+      ]);
+    });
+
+    it("says nothing waits for an open group that has no subgroups to open into", () => {
+      const [node] = toMetricGroups([group("a")], {
+        expanded: new Set(["a"]),
+        failed: new Set(),
+      });
+
+      expect(node?.pending).toBeUndefined();
     });
 
     it("keeps a group's values and the previews of its child tags", () => {
@@ -65,9 +107,10 @@ describe("use-layout-metric-groups utilities", () => {
         values: [{ metric: "events", previous: null, value: 1 }],
       };
       const values = [{ metric: "events", previous: 2, value: 3 }];
-      const [node] = toMetricGroups([
-        group("a", { previews: [preview], values }),
-      ]);
+      const [node] = toMetricGroups(
+        [group("a", { previews: [preview], values })],
+        VIEW,
+      );
 
       expect(node?.values).toStrictEqual(values);
       expect(node?.previews).toStrictEqual([preview]);

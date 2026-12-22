@@ -23,14 +23,16 @@ const FACETS: FacetFieldsFragment[] = [
         depth: 1,
         id: "aspect",
         name: "Aspect",
-        path: "Aspect",
+        names: ["Aspect"],
+        path: "aspect",
       }),
       facetValue({
         count: 1,
         depth: 2,
         id: "major",
         name: "Major",
-        path: "Aspect / Major",
+        names: ["Aspect", "Major"],
+        path: "aspect_major",
       }),
     ],
   }),
@@ -47,7 +49,9 @@ async function renderStrip(
   const { getSearch, wrapper } = await createSearchWrapper(search);
   const { result } = renderHook(
     () => useSelectStrip({ facets: FACETS, fold, layout }),
-    { wrapper },
+    {
+      wrapper,
+    },
   );
 
   await act(async () => {
@@ -62,7 +66,9 @@ describe(useSelectStrip, () => {
     const { wrapper } = await createSearchWrapper();
     const { result } = renderHook(
       () => useSelectStrip({ facets: FACETS, layout: "table" }),
-      { wrapper },
+      {
+        wrapper,
+      },
     );
 
     await act(async () => {

@@ -130,10 +130,6 @@ export interface LayoutsProperties {
    * How the table and timeline order their groups; as the API gives them when absent.
    */
   sort?: readonly QuerySortLevel[] | undefined;
-  /**
-   * Whole-week events the grouped month's bars draw.
-   */
-  spanning: readonly CalendarEventRecord[];
   timeZone: string;
   /**
    * The groups the load read for the picked layout; none while the layout's own load is still to land.
@@ -252,7 +248,6 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
             layout={layout}
             onAllDayModeChange={properties.onAllDayModeChange}
             onOpenDay={properties.onDayOpen}
-            spanning={properties.spanning}
             tree={tree}
           />
         )}

@@ -22,10 +22,14 @@ const BODIES = [
 ] as const;
 
 /** Sirius alone, and the two stars of a Leo figure. */
-const SIRIUS = star(32_349, -1.46, { declination: -16.7, hours: 6.752 });
+const SIRIUS = star(32_349, -1.46, {
+  declination: -16.7,
+  hours: 6.752,
+  name: "Sirius",
+});
 const LEO = [
-  star(49_669, 1.35, { declination: 11.97, hours: 10.139 }),
-  star(57_632, 2.14, { declination: 14.57, hours: 11.818 }),
+  star(49_669, 1.35, { declination: 11.97, hours: 10.139, name: "Regulus" }),
+  star(57_632, 2.14, { declination: 14.57, hours: 11.818, name: "Denebola" }),
 ];
 
 /** An aspect and an eclipse on 2026-03-04. */
@@ -153,6 +157,7 @@ export function drawTargetSky(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
       topAltitudeDegrees: 90,
       verticalFieldOfViewDegrees: 90,
     },
+    namedStars: [SIRIUS, ...LEO].map((entry) => entry.detail),
     svg,
   };
 }
@@ -202,7 +207,7 @@ function place(point: Readonly<{ declination: number; hours: number }>): {
 function star(
   hipparcosNumber: number,
   magnitude: number,
-  position: Readonly<{ declination: number; hours: number }>,
+  position: Readonly<{ declination: number; hours: number; name: string }>,
 ): {
   data: string;
   detail: {
@@ -210,17 +215,19 @@ function star(
     declinationDegrees: number;
     hipparcosNumber: number;
     magnitude: number;
+    name: string;
     rightAscensionHours: number;
   };
   position: Readonly<{ declination: number; hours: number }>;
 } {
   return {
-    data: `${String(hipparcosNumber)}|${magnitude.toFixed(2)}|${position.hours.toFixed(3)}|${position.declination.toFixed(2)}|0.00`,
+    data: `${String(hipparcosNumber)}|${magnitude.toFixed(2)}|${position.hours.toFixed(3)}|${position.declination.toFixed(2)}|0.00|${position.name}`,
     detail: {
       colorIndex: 0,
       declinationDegrees: position.declination,
       hipparcosNumber,
       magnitude,
+      name: position.name,
       rightAscensionHours: position.hours,
     },
     position,

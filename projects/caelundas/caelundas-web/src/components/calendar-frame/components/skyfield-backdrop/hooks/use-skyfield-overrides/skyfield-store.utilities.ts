@@ -13,7 +13,6 @@ import {
   clampCardPosition,
   wrapLongitude,
 } from "./skyfield-geometry.utilities";
-import { SKYFIELD_STAR_NAMES } from "./skyfield-star-names.constants";
 
 import type { CalendarEventRecord } from "../../../../events-api.types";
 import type {
@@ -32,11 +31,13 @@ import type {
 
 // 🌎 Public Functions
 
-/** A star's position by Hipparcos number: constellation details first, then the drawn sky. */
+/** A star's position by Hipparcos number: constellation figures, named stars, then the drawn sky. */
 export function findSkyfieldStar(
   hipparcosNumber: number,
 ): SkyfieldEquatorialPoint | undefined {
-  for (const { stars } of SKYFIELD_DETAILS_STORE.snapshot.constellations) {
+  const { constellations, namedStars } = SKYFIELD_DETAILS_STORE.snapshot;
+
+  for (const { stars } of [...constellations, { stars: namedStars }]) {
     const star = stars.find(
       (entry) => entry.hipparcosNumber === hipparcosNumber,
     );
@@ -46,7 +47,7 @@ export function findSkyfieldStar(
     }
   }
 
-  // `data-star` is `hip|magnitude|right ascension|declination|color`.
+  // `data-star` is `hip|magnitude|right ascension|declination|color|name`.
   const drawn = document
     .querySelector<SVGElement>(`[data-star^="${String(hipparcosNumber)}|"]`)
     ?.dataset["star"]?.split("|");
@@ -302,7 +303,7 @@ function formatConstellationCard(
       : "";
   const stars = constellation.stars.map((entry) => ({
     ...entry,
-    name: SKYFIELD_STAR_NAMES[entry.hipparcosNumber],
+    name: entry.name ?? undefined,
   }));
 
   return {
@@ -324,16 +325,15 @@ function formatSigned(value: number, digits: number): string {
   return `${value >= 0 ? "+" : ""}${value.toFixed(digits)}`;
 }
 
-/** Formats a catalog star hover card view with its IAU proper name when known. */
+/** Formats a catalog star hover card view with its proper name when it has one. */
 function formatStarCard(
   star: NonNullable<SkyfieldHoverCardTarget["star"]>,
   position: Readonly<{ left: number; top: number }>,
 ): SkyfieldHoverCardView {
-  const properName = SKYFIELD_STAR_NAMES[star.hipparcosNumber];
   const hipparcosLabel =
     star.hipparcosNumber > 0 ? `HIP ${String(star.hipparcosNumber)}` : "";
   const tags = [
-    ...(properName !== undefined && hipparcosLabel !== ""
+    ...(typeof star.name === "string" && hipparcosLabel !== ""
       ? [hipparcosLabel]
       : []),
     ...(star.constellationName === undefined ? [] : [star.constellationName]),
@@ -347,7 +347,7 @@ function formatStarCard(
     stars: [],
     ...(hipparcosLabel !== "" && { footer: "Click to focus" }),
     tags,
-    title: properName ?? (hipparcosLabel || "Catalog star"),
+    title: star.name ?? (hipparcosLabel || "Catalog star"),
     top: position.top,
   };
 }

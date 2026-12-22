@@ -14,6 +14,7 @@ import type {
   CalendarEventsQueryVariables,
   CalendarEventsResultFieldsFragment,
   CalendarGroupFieldsFragment,
+  EventSpanInput,
   FilterItemInput,
   MetricValueFieldsFragment,
   SelectionItemInput,
@@ -48,6 +49,7 @@ export interface CalendarApiTree {
   ancestors: (id: string) => readonly string[];
   appearances: (id: string) => readonly {
     depth: number;
+    names: string[];
     parentId: null | string;
     path: string;
     rootId: string;
@@ -83,6 +85,7 @@ interface GroupBucket {
 interface ParsedSelection {
   columns: string[];
   metrics: string[];
+  spans: EventSpanInput[];
   tags: string[];
 }
 
@@ -556,7 +559,7 @@ function countTagDistinct(
 ): number {
   const prefixes = tree
     .appearances(tagKey)
-    .map((appearance) => `${appearance.path} / `);
+    .map((appearance) => `${appearance.path}_`);
 
   if (prefixes.length === 0) {
     return 0;
@@ -893,6 +896,28 @@ function measureGroupBucket(
     });
   }
 
+  // An event runs through a span when its local days hold both ends, its last
+  // being the day before a midnight it ends on.
+  for (const { first, last } of selection.spans) {
+    result.push({
+      metric: `span:${first}:${last}`,
+      previous: null,
+      value: bucket.events.filter(
+        (event) =>
+          readLocalDay(event.start, event.timezone) <= first &&
+          readLocalDay(
+            new Date(
+              Math.max(
+                new Date(event.start).getTime(),
+                new Date(event.end).getTime() - 1,
+              ),
+            ).toISOString(),
+            event.timezone,
+          ) >= last,
+      ).length,
+    });
+  }
+
   for (const tag of selection.tags) {
     result.push({
       metric: `tag:${tag}`,
@@ -1127,7 +1152,7 @@ function parseDuringKeyDays(
 }
 
 /**
- * Validates and splits `SelectionItemInput[]` into columns, tags, and metrics.
+ * Validates and splits `SelectionItemInput[]` into columns, tags, metrics, and spans.
  */
 function parseSelection(
   items: readonly SelectionItemInput[],
@@ -1135,6 +1160,7 @@ function parseSelection(
 ): ParsedSelection {
   const columns: string[] = [];
   const metrics: string[] = [];
+  const spans: EventSpanInput[] = [];
   const tags: string[] = [];
 
   for (const item of items) {
@@ -1142,6 +1168,8 @@ function parseSelection(
       columns.push(item.column);
     } else if (item.metric !== undefined && item.metric !== null) {
       metrics.push(item.metric);
+    } else if (item.span !== undefined && item.span !== null) {
+      spans.push(item.span);
     } else if (item.tag !== undefined && item.tag !== null) {
       if (item.tag.startsWith("tag:")) {
         throw new Error(
@@ -1168,6 +1196,7 @@ function parseSelection(
   return {
     columns: [...new Set(columns)],
     metrics: [...new Set(metrics)],
+    spans,
     tags: [...new Set(tags)],
   };
 }
@@ -1474,6 +1503,7 @@ function shapeEvent(
           depth: appearance.depth,
           id,
           name: tree.byId.get(id)?.name ?? id,
+          names: appearance.names,
           path: appearance.path,
         }));
       })
@@ -1481,7 +1511,7 @@ function shapeEvent(
         (tag) =>
           selectedPaths === undefined ||
           selectedPaths.some(
-            (path) => tag.path === path || tag.path.startsWith(`${path} / `),
+            (path) => tag.path === path || tag.path.startsWith(`${path}_`),
           ),
       )
       .toSorted((left, right) => left.path.localeCompare(right.path)),

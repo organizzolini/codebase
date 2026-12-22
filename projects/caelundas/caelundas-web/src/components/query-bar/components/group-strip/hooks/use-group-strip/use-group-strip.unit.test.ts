@@ -23,7 +23,8 @@ const FACETS = [
         depth: 1,
         id: "aspect",
         name: "Aspect",
-        path: "Aspect",
+        names: ["Aspect"],
+        path: "aspect",
       }),
     ],
   }),
@@ -55,7 +56,9 @@ describe(useGroupStrip, () => {
     const { wrapper } = await createSearchWrapper();
     const { result } = renderHook(
       () => useGroupStrip({ facets: FACETS, layout: "timeline" }),
-      { wrapper },
+      {
+        wrapper,
+      },
     );
 
     await act(async () => {

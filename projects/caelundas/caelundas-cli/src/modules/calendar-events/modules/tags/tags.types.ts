@@ -1,7 +1,7 @@
 // 🏷️ Types
 import type { DetectedCalendarEvent } from "../../calendar-events.types";
 
-/** The orbital group an asteroid sits in beneath Body / Asteroid. */
+/** The orbital group an asteroid sits in beneath `body_asteroid`. */
 export type AsteroidSubgroup = "Centaur" | "Main Belt" | "Trans-Neptunian";
 
 /** What classifying an event reads: raw tags, start and end. */
@@ -24,7 +24,7 @@ export interface KnownTags {
   slugs: Map<string, string>;
 }
 
-/** The group a point sits in beneath Body / Point. */
+/** The group a point sits in beneath `body_point`. */
 export type PointSubgroup =
   | "Deep Sky"
   | "Lunar"

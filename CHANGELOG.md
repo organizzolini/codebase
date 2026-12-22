@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.16.3](https://github.com/organizzolini/codebase/compare/v7.16.2...v7.16.3) (2026-12-22)
+
+### ♻️ Code Refactoring
+
+* **infrastructure:** 🔥 delete the applied cluster rename block from terraform ([#3551](https://github.com/organizzolini/codebase/issues/3551)) ([ea5a5ab](https://github.com/organizzolini/codebase/commit/ea5a5abd3697d343a892913b596e0623ec7d0654)), closes [#3547](https://github.com/organizzolini/codebase/issues/3547) [#3547](https://github.com/organizzolini/codebase/issues/3547) [#3547](https://github.com/organizzolini/codebase/issues/3547) [#3550](https://github.com/organizzolini/codebase/issues/3550) [#3547](https://github.com/organizzolini/codebase/issues/3547)
+
+## [7.16.2](https://github.com/organizzolini/codebase/compare/v7.16.1...v7.16.2) (2026-12-22)
+
+### ♻️ Code Refactoring
+
+* **infrastructure:** ♻️ rename the cluster back to organizzolini in terraform ([#3547](https://github.com/organizzolini/codebase/issues/3547)) ([89eebf4](https://github.com/organizzolini/codebase/commit/89eebf42bdfcabeb9a9c2d4caaaadc4aea4c9894)), closes [#3536](https://github.com/organizzolini/codebase/issues/3536) [#3536](https://github.com/organizzolini/codebase/issues/3536) [#3551](https://github.com/organizzolini/codebase/issues/3551) [#3536](https://github.com/organizzolini/codebase/issues/3536) [#3546](https://github.com/organizzolini/codebase/issues/3546) [#3536](https://github.com/organizzolini/codebase/issues/3536)
+
+## [7.16.1](https://github.com/organizzolini/codebase/compare/v7.16.0...v7.16.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **infrastructure,integration:** 🐛 correct the cluster's saved node pool and explain missing codeql scans ([#3536](https://github.com/organizzolini/codebase/issues/3536)) ([a42c86d](https://github.com/organizzolini/codebase/commit/a42c86d341d0de0fff5b3d4dc7845b75e3025623)), closes [#3437](https://github.com/organizzolini/codebase/issues/3437) [#3547](https://github.com/organizzolini/codebase/issues/3547) [#3529](https://github.com/organizzolini/codebase/issues/3529) [#3547](https://github.com/organizzolini/codebase/issues/3547)
+
+## [7.16.0](https://github.com/organizzolini/codebase/compare/v7.15.0...v7.16.0) (2026-12-22)
+
+### ✨ Features
+
+* **persistence,infrastructure:** ✨ ship pg_roaringbitmap 1.3.0 for Postgres 18 ([#3137](https://github.com/organizzolini/codebase/issues/3137)) ([f3512f9](https://github.com/organizzolini/codebase/commit/f3512f9a11ed8c724cd7b19b637387f4683f1d54)), closes [#3437](https://github.com/organizzolini/codebase/issues/3437) [#3443](https://github.com/organizzolini/codebase/issues/3443) [#3062](https://github.com/organizzolini/codebase/issues/3062) [#3061](https://github.com/organizzolini/codebase/issues/3061) [#3063](https://github.com/organizzolini/codebase/issues/3063) [#3064](https://github.com/organizzolini/codebase/issues/3064) [#3437](https://github.com/organizzolini/codebase/issues/3437) [#3443](https://github.com/organizzolini/codebase/issues/3443) [#3444](https://github.com/organizzolini/codebase/issues/3444) [#3461](https://github.com/organizzolini/codebase/issues/3461)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ use slug paths instead of slash-separated tag paths ([#3512](https://github.com/organizzolini/codebase/issues/3512)) ([04c93fd](https://github.com/organizzolini/codebase/commit/04c93fd6d895b591d70b1099a233e6fd8766d105)), closes [#3494](https://github.com/organizzolini/codebase/issues/3494) [#3485](https://github.com/organizzolini/codebase/issues/3485) [#3378](https://github.com/organizzolini/codebase/issues/3378) [#3377](https://github.com/organizzolini/codebase/issues/3377) [#3510](https://github.com/organizzolini/codebase/issues/3510)
+
 ## [7.15.0](https://github.com/organizzolini/codebase/compare/v7.14.1...v7.15.0) (2026-12-22)
 
 ### ✨ Features

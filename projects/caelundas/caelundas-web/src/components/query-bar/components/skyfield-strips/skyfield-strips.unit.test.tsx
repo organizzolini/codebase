@@ -232,6 +232,7 @@ describe(SkyfieldStrips, () => {
           },
         ],
       })),
+      namedStars: [],
     });
     const { getSearch } = await renderStrips({
       "skyfield.focus": "constellation:orion",
@@ -317,6 +318,14 @@ describe(SkyfieldStrips, () => {
               rightAscensionHours: 0,
             },
           ],
+        },
+      ],
+      namedStars: [
+        {
+          declinationDegrees: -16.72,
+          hipparcosNumber: 32_349,
+          name: "Sirius",
+          rightAscensionHours: 6.752,
         },
       ],
     });

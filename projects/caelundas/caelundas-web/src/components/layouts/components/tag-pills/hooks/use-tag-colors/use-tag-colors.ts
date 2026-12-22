@@ -1,8 +1,6 @@
+import { PATH_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
 import { COLOR_PALETTE } from "../../../../hooks/use-group-colorings/calendar-color-schemes.constants";
-import {
-  PATH_SEPARATOR,
-  TAG_ROOT_ORDER,
-} from "../../calendar-tag-colors.constants";
+import { TAG_ROOT_ORDER } from "../../calendar-tag-colors.constants";
 
 import type { EventTagFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type { UseTagColorsResult } from "./use-tag-colors.types";

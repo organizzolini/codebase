@@ -58,7 +58,6 @@ const GROUP: TableRowModel = {
     key: "aspect",
     label: "Aspect",
     level: 1,
-    path: ["Aspect"],
   },
 };
 
@@ -185,5 +184,29 @@ describe(TableBodyRows, () => {
     fireEvent.click(screen.getByRole("button"));
 
     expect(more).toHaveBeenCalledWith("group-id", 25);
+  });
+
+  it("draws a placeholder row spanning every column, announced as loading", () => {
+    render(
+      <TableBodyRows
+        columns={COLUMNS}
+        rows={[
+          {
+            contents: "groups",
+            depth: 1,
+            id: "group-id|placeholder",
+            kind: "placeholder",
+          },
+        ]}
+        timeZone="UTC"
+      />,
+    );
+
+    const status = screen.getByRole("status", { name: "Loading" });
+
+    expect(status.closest("td")?.getAttribute("colspan")).toBe(
+      String(COLUMNS.length),
+    );
+    expect(status.querySelectorAll("[data-slot=skeleton]")).toHaveLength(1);
   });
 });
