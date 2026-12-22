@@ -48,6 +48,34 @@ const runNxCache = (root: string, step: "put" | "read"): string =>
     { encoding: "utf8" },
   );
 
+/** Nx's timestamp format, which `listCacheHits` compares as text. */
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/u;
+
+/** The raw timestamp columns of each entry, by hash. */
+const readTimestamps = (
+  data: string,
+): Record<string, { accessed: unknown; created: unknown }> => {
+  const names = fs.readdirSync(data).filter((name) => name.endsWith(".db"));
+  const rows = names.flatMap((name) => {
+    const connection = new DatabaseSync(path.join(data, name));
+
+    try {
+      return connection
+        .prepare("SELECT hash, created_at, accessed_at FROM cache_outputs")
+        .all();
+    } finally {
+      connection.close();
+    }
+  });
+
+  return Object.fromEntries(
+    rows.map((row) => [
+      String(row["hash"]),
+      { accessed: row["accessed_at"], created: row["created_at"] },
+    ]),
+  );
+};
+
 /** Dates every entry an hour back, as one an earlier run cached. */
 const age = (data: string): void => {
   const names = fs.readdirSync(data).filter((name) => name.endsWith(".db"));
@@ -76,10 +104,24 @@ describe(TaskDatabaseService, () => {
     overrideEnvironment({ NX_WORKSPACE_DATA_DIRECTORY: data });
 
     runNxCache(root, "put");
+    const written = Object.values(readTimestamps(data));
+
+    expect(written).toHaveLength(3);
+
+    for (const { accessed, created } of written) {
+      expect(created).toMatch(TIMESTAMP);
+      expect(accessed).toMatch(TIMESTAMP);
+    }
+
     age(data);
     const since = Date.now();
 
     expect(runNxCache(root, "read")).toBe("2");
+
+    const read = readTimestamps(data);
+
+    expect(read["read-alone"]?.accessed).toMatch(TIMESTAMP);
+    expect(read["read-in-a-batch"]?.accessed).toMatch(TIMESTAMP);
 
     const { instance } = await buildTestingModule(TaskDatabaseService, {
       providers: [{ provide: ConfigService, useValue: new ConfigService() }],
