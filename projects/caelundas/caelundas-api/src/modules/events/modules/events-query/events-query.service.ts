@@ -157,9 +157,9 @@ export class EventsQueryService {
     places: ReadonlyMap<string, string>,
   ): { cte: string; order: string } {
     // A grouped read orders no events, only the one giving its zone.
-    const { joins, keys } = this.sortingService.compileOrder(
+    const keys = this.sortingService.compileOrder(
       query.group === null ? query.sort : [],
-      { names: query.names, places },
+      places,
     );
     const placed = places.size > 0 && query.group === null;
     const selected = [
@@ -177,7 +177,7 @@ export class EventsQueryService {
     ].join(", ");
 
     return {
-      cte: `ordered as (select ${selected.join(", ")} from matched m${placed ? " left join placed p on p.id = m.id" : ""}${joins.map((join) => ` ${join}`).join("")})`,
+      cte: `ordered as (select ${selected.join(", ")} from matched m${placed ? " left join placed p on p.id = m.id" : ""})`,
       order,
     };
   }

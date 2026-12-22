@@ -173,7 +173,7 @@ export class CalendarEventsReadService {
   ): Promise<CalendarEventsAnswer> {
     const { index } = context;
     const ranks = this.rankTags(index);
-    const query = await this.toQuery(parsed, context, ranks);
+    const query = this.toQuery(parsed, context, ranks);
     const { columns, rows } = await this.runStatement(query);
     const header = rows.find((row) => row["part"] === "header");
     const { groups, whole } = this.calendarEventsMeasureService.measure(
@@ -247,20 +247,14 @@ export class CalendarEventsReadService {
     };
   }
 
-  /**
-   * What the one statement compiles from. A grouped read counts and sorts its
-   * groups; an ungrouped one reads every name only to sort events by it.
-   */
-  private async toQuery(
+  /** What the one statement compiles from. */
+  private toQuery(
     parsed: ParsedCalendarEventsInput,
     context: Readonly<{ catalog: MetricCatalog; index: TagIndex }>,
     ranks: TagRanks,
-  ): Promise<EventsQuery> {
+  ): EventsQuery {
     const { catalog, index } = context;
     const [level] = parsed.firstLevel;
-    const byName = parsed.sort.eventLevels.some(({ key }) => key === "name");
-    const names =
-      level === undefined && byName ? await this.eventsService.listNames() : [];
 
     return {
       columns: level === undefined ? [] : parsed.selection.columns,
@@ -279,7 +273,6 @@ export class CalendarEventsReadService {
         [...parsed.selection.metrics, ...parsed.sort.sortMetrics],
         catalog,
       ),
-      names,
       page: parsed.page,
       ranks,
       sort: parsed.sort.eventLevels,

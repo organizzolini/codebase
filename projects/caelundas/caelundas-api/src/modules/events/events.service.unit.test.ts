@@ -112,35 +112,6 @@ describe(EventsService, () => {
     expect(instance).toBeInstanceOf(EventsService);
   });
 
-  describe("listNames", () => {
-    it("reads each event name once", async () => {
-      expect.hasAssertions();
-
-      const builder = {
-        distinct: vi.fn<() => unknown>().mockReturnThis(),
-        getRawMany: vi
-          .fn<() => Promise<object[]>>()
-          .mockResolvedValue([{ name: "Watch" }]),
-        select: vi.fn<() => unknown>().mockReturnThis(),
-      };
-      const { instance } = await buildTestingModule(EventsService, {
-        providers: [
-          NaturalOrderService,
-          { provide: TagsService, useValue: {} },
-          { provide: EventsQueryService, useValue: {} },
-          {
-            provide: getRepositoryToken(CalendarEvent),
-            useValue: { createQueryBuilder: () => builder },
-          },
-          { provide: getRepositoryToken(CalendarEventTag), useValue: {} },
-        ],
-      });
-
-      await expect(instance.listNames()).resolves.toStrictEqual(["Watch"]);
-      expect(builder.distinct).toHaveBeenCalledExactlyOnceWith(true);
-    });
-  });
-
   describe("findRecords", () => {
     it("loads the events in the order of the ids, with their tags and ancestors", async () => {
       expect.hasAssertions();

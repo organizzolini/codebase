@@ -256,16 +256,10 @@ describe(SortingService, () => {
 
   describe("compileOrder", () => {
     /** The order of events `levels` compile to. */
-    async function compile(
-      levels: SortLevel[],
-      names: string[] = [],
-    ): Promise<SortOrder> {
+    async function compile(levels: SortLevel[]): Promise<SortOrder[]> {
       const { service } = await create();
 
-      return service.compileOrder(levels, {
-        names,
-        places: new Map([["sign", "p0"]]),
-      });
+      return service.compileOrder(levels, new Map([["sign", "p0"]]));
     }
 
     it("orders by start, end and duration, leaving group keys out", async () => {
@@ -273,57 +267,38 @@ describe(SortingService, () => {
 
       await expect(
         compile([desc("start"), asc("end"), asc("duration"), asc("count")]),
-      ).resolves.toStrictEqual({
-        joins: [],
-        keys: [
-          { direction: "desc", expression: "m.start" },
-          { direction: "asc", expression: 'm."end"' },
-          {
-            direction: "asc",
-            expression: 'floor(extract(epoch from (m."end" - m.start)) / 60)',
-          },
-        ],
-      });
+      ).resolves.toStrictEqual([
+        { direction: "desc", expression: "m.start" },
+        { direction: "asc", expression: 'm."end"' },
+        {
+          direction: "asc",
+          expression: 'floor(extract(epoch from (m."end" - m.start)) / 60)',
+        },
+      ]);
     });
 
-    it("places names with digits as numbers, quotes escaped", async () => {
+    it("orders by the name column itself", async () => {
       expect.hasAssertions();
 
-      await expect(
-        compile([asc("name")], ["Watch 10", "Sun's", "Watch 9", "watch 9"]),
-      ).resolves.toStrictEqual({
-        joins: [
-          "left join (values ('Sun''s', 0), ('watch 9', 1), ('Watch 9', 2), ('Watch 10', 3)) as s0(name, place) on s0.name = m.name",
-        ],
-        keys: [
-          {
-            direction: "asc",
-            expression: "coalesce(s0.place, 9007199254740991)",
-          },
-        ],
-      });
+      await expect(compile([desc("name")])).resolves.toStrictEqual([
+        { direction: "desc", expression: "m.name" },
+      ]);
     });
 
     it("orders by a tag's placed column, none last", async () => {
       expect.hasAssertions();
 
-      await expect(compile([desc("tag", "sign")])).resolves.toStrictEqual({
-        joins: [],
-        keys: [
-          {
-            direction: "desc",
-            expression: "coalesce(p.p0, 9007199254740991)",
-          },
-        ],
-      });
+      await expect(compile([desc("tag", "sign")])).resolves.toStrictEqual([
+        { direction: "desc", expression: "coalesce(p.p0, 9007199254740991)" },
+      ]);
     });
 
-    it("leaves out a sort by name of no events, and a tag with no places", async () => {
+    it("leaves out a tag with no places", async () => {
       expect.hasAssertions();
 
       await expect(
-        compile([asc("name"), asc("tag", "nobody"), asc("tag")]),
-      ).resolves.toStrictEqual({ joins: [], keys: [] });
+        compile([asc("tag", "nobody"), asc("tag")]),
+      ).resolves.toStrictEqual([]);
     });
   });
 

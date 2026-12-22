@@ -28,8 +28,6 @@ export interface EventsQuery {
   group: EventsQueryGroup | null;
   index: TagIndex;
   measures: readonly CatalogMeasure[];
-  /** Every event name, read only by a sort of events by name. */
-  names: readonly string[];
   page: Page;
   ranks: TagRanks;
   sort: readonly SortLevel[];

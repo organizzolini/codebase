@@ -19,7 +19,7 @@ import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Runs the calendar's statements over the analytical tables, and reads tag
- * facets, names and event records.
+ * facets and event records.
  */
 @Injectable()
 export class EventsService {
@@ -158,20 +158,6 @@ export class EventsService {
         ? []
         : [this.toRecord(row, tagsOf.get(id) ?? [], index)];
     });
-  }
-
-  /**
-   * Every event name once, from the transactional tables: what a sort by name
-   * ranks.
-   */
-  public async listNames(): Promise<string[]> {
-    const rows = await this.calendarEventRepository
-      .createQueryBuilder("event")
-      .select("event.name", "name")
-      .distinct(true)
-      .getRawMany<{ name: string }>();
-
-    return rows.map(({ name }) => name);
   }
 
   /**

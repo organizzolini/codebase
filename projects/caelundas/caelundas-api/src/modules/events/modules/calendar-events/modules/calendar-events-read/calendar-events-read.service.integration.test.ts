@@ -4,6 +4,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+import { CalendarEvent } from "@codebase/caelundas-db";
+
 import {
   seedComparison,
   seedDays,
@@ -27,6 +29,7 @@ import type { EventsApplication } from "../../../../../../../testing/events-appl
 /**
  * A digest of every answer, recorded from the in-memory implementation at
  * `a6a7c71ecf`, with its covered-duration fix for nested events.
+ * Sorts by name are recorded from the statement, which orders by code point.
  * `RECORD_ANSWERS=<file>` writes the answers.
  */
 const ANSWERS = new URL(
@@ -68,6 +71,13 @@ const groupsSchema = z.object({
         }),
       ),
     }),
+  }),
+});
+
+/** The events of an ungrouped answer. */
+const eventsSchema = z.object({
+  calendarEvents: z.object({
+    eventPage: z.object({ nodes: z.array(z.object({ start: z.string() })) }),
   }),
 });
 
@@ -174,13 +184,44 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     expect(digests).toStrictEqual(JSON.parse(await readFile(ANSWERS, "utf8")));
   });
 
-  it("reads each answer with one analytical statement", async () => {
+  it("sorts by the name the last ingest read, not a later rename", async () => {
+    expect.hasAssertions();
+
+    const events = application.database.repository(CalendarEvent);
+    const read = async (): Promise<string[]> => {
+      const body = await application.query(CALENDAR_EVENTS, {
+        pagination: { limit: 1000 },
+        sorting: [{ metric: "name", sortKey: "METRIC" }],
+      });
+
+      return eventsSchema
+        .parse(body.data)
+        .calendarEvents.eventPage.nodes.map(({ start }) => start);
+    };
+    const before = await read();
+    const { id, name } = await events.findOneByOrFail({
+      name: "Mars Retrograde",
+    });
+
+    await events.update({ id }, { name: "zz renamed" });
+    const after = await read();
+    await events.update({ id }, { name });
+
+    expect(after).toStrictEqual(before);
+  });
+
+  it("reads each answer with one analytical statement and no names", async () => {
     expect.hasAssertions();
 
     const events = application.database.module.get(EventsService, {
       strict: false,
     });
     const statements = vi.spyOn(events, "query");
+    // Only a read of a column of every event, such as its name, builds one.
+    const columnReads = vi.spyOn(
+      application.database.repository(CalendarEvent),
+      "createQueryBuilder",
+    );
     const counts: [string, number][] = [];
 
     for (const [name, variables] of requests) {
@@ -197,6 +238,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
 
     statements.mockRestore();
 
+    expect(columnReads).not.toHaveBeenCalled();
     expect(counts.length).toBeGreaterThan(200);
     expect(counts.filter(([, count]) => count !== 1)).toStrictEqual([]);
   });

@@ -60,7 +60,6 @@ async function create(
 
   const events = {
     findRecords: vi.fn<() => unknown>().mockResolvedValue([]),
-    listNames: vi.fn<() => unknown>().mockResolvedValue(["Watch"]),
     query: vi.fn<() => unknown>().mockResolvedValue(options.rows ?? []),
     rankFacets: vi.fn<() => unknown>().mockReturnValue([]),
   };
@@ -172,14 +171,14 @@ describe(CalendarEventsReadService, () => {
       expect.any(Object),
     );
     expect(compile).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ names: ["Watch"], zone: "first" }),
+      expect.objectContaining({ zone: "first" }),
     );
   });
 
   it("reads a dataset summary in the dataset's busiest zone", async () => {
     expect.hasAssertions();
 
-    const { compile, events, service } = await create();
+    const { compile, service } = await create();
 
     await service.read({
       pagination: { limit: 1, page: 1 },
@@ -189,7 +188,6 @@ describe(CalendarEventsReadService, () => {
     expect(compile).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ zone: "primary" }),
     );
-    expect(events["listNames"]).not.toHaveBeenCalled();
   });
 
   it("describes and pages the measured groups in place of events", async () => {
@@ -220,10 +218,8 @@ describe(CalendarEventsReadService, () => {
       expect.objectContaining({
         columns: ["start"],
         group: expect.objectContaining({ days: true }) as unknown,
-        names: [],
       }),
     );
     expect(events["findRecords"]).not.toHaveBeenCalled();
-    expect(events["listNames"]).not.toHaveBeenCalled();
   });
 });

@@ -1,11 +1,7 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
-import {
-  NATURAL_COLLATOR,
-  PATH_SEPARATOR,
-  TAG_ROOT_PREFIX,
-} from "../../../tags/tags.constants";
+import { PATH_SEPARATOR, TAG_ROOT_PREFIX } from "../../../tags/tags.constants";
 import { TagsService } from "../../../tags/tags.service";
 
 import {
@@ -51,63 +47,31 @@ export class SortingService {
   /** The order of one level over `matched m`, none when it orders nothing. */
   private compileLevel(
     level: SortLevel,
-    alias: string,
-    options: Readonly<{
-      names: readonly string[];
-      places: ReadonlyMap<string, string>;
-    }>,
-  ): null | { expression: string; join?: string } {
-    if (level.key === "name") {
-      return options.names.length === 0
-        ? null
-        : this.toNameOrder(alias, options.names);
-    }
-
+    places: ReadonlyMap<string, string>,
+  ): null | string {
     if (level.key === "tag") {
-      const column = options.places.get(level.tag ?? "");
+      const column = places.get(level.tag ?? "");
 
       return column === undefined
         ? null
-        : { expression: `coalesce(p.${column}, ${String(NO_PLACE)})` };
+        : `coalesce(p.${column}, ${String(NO_PLACE)})`;
     }
 
     if (level.key === "duration") {
-      return {
-        expression: `floor(extract(epoch from (m."end" - m.start)) / 60)`,
-      };
+      return `floor(extract(epoch from (m."end" - m.start)) / 60)`;
     }
 
-    return { expression: level.key === "end" ? `m."end"` : "m.start" };
+    // By code point, as the analytical engine orders text.
+    if (level.key === "name") {
+      return "m.name";
+    }
+
+    return level.key === "end" ? `m."end"` : "m.start";
   }
 
   /** A tag sort's key: the tag's order, or with no tag the groups' own tag order. */
   private readTagKey(tag: null | string | undefined): SortLevelKey {
     return tag === undefined || tag === null ? "order" : "tag";
-  }
-
-  /** Orders by name, digits as numbers: each distinct name's place, joined. */
-  private toNameOrder(
-    alias: string,
-    names: readonly string[],
-  ): { expression: string; join: string } {
-    const sorted = names.toSorted((left, right) =>
-      NATURAL_COLLATOR.compare(left, right),
-    );
-    let place = 0;
-    const rows = sorted.map((name, index) => {
-      place += Number(
-        index > 0 &&
-          NATURAL_COLLATOR.compare(sorted[index - 1] ?? "", name) !== 0,
-      );
-
-      return `('${name.replaceAll("'", "''")}', ${String(place)})`;
-    });
-
-    return {
-      expression: `coalesce(${alias}.place, ${String(NO_PLACE)})`,
-      // Left, so an event named since the names were read still shows.
-      join: `left join (values ${rows.join(", ")}) as ${alias}(name, place) on ${alias}.name = m.name`,
-    };
   }
 
   // 🌎 Public Methods
@@ -153,41 +117,22 @@ export class SortingService {
   }
 
   /**
-   * The joins and keys that order `matched m` by the levels that order events,
-   * later keys breaking ties; `places` names each sort tag's column in `p`.
+   * The keys that order `matched m` by the levels that order events, later
+   * keys breaking ties; `places` names each sort tag's column in `p`.
    */
   public compileOrder(
     levels: readonly SortLevel[],
-    options: Readonly<{
-      names: readonly string[];
-      places: ReadonlyMap<string, string>;
-    }>,
-  ): SortOrder {
-    const joins: string[] = [];
-    const keys: SortOrder["keys"] = [];
+    places: ReadonlyMap<string, string>,
+  ): SortOrder[] {
+    return levels
+      .filter(({ key }) => EVENT_SORT_KEYS.has(key))
+      .flatMap((level) => {
+        const expression = this.compileLevel(level, places);
 
-    for (const level of levels.filter(({ key }) => EVENT_SORT_KEYS.has(key))) {
-      const order = this.compileLevel(
-        level,
-        `s${String(keys.length)}`,
-        options,
-      );
-
-      if (order === null) {
-        continue;
-      }
-
-      if (order.join !== undefined) {
-        joins.push(order.join);
-      }
-
-      keys.push({
-        direction: level.direction,
-        expression: order.expression,
+        return expression === null
+          ? []
+          : [{ direction: level.direction, expression }];
       });
-    }
-
-    return { joins, keys };
   }
 
   /**
