@@ -59,12 +59,14 @@ export const reviewDecisionKinds = Object.values(reviewDecisionKind);
   name: "coinages",
 })
 @Index("coinages_survey_score", ["surveyId", "score"])
-@Index("coinages_survey_last_sense_score", [
-  "surveyId",
-  "lastSenseId",
-  "score",
-  "id",
-])
+@Index(
+  "coinages_survey_last_sense_score",
+  ["surveyId", "lastSenseId", "score", "id"],
+  { where: `"meaning_verdict" IS NULL` },
+)
+@Index("coinages_survey_last_sense_judged", ["surveyId", "lastSenseId"], {
+  where: `"meaning_verdict" IS NOT NULL`,
+})
 @Unique("coinages_survey_form_parts_key", ["surveyId", "form", "partsKey"])
 export class Coinage extends PostgresqlUpdatableEntity {
   @Column("boolean", {
