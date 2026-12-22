@@ -8,6 +8,7 @@ import { ConfigService } from "@nestjs/config";
 import {
   adoptedMessage,
   ATTACH_QUERY,
+  CACHE_HITS_QUERY,
   CACHED_RESULTS_QUERY,
   COMPANION_SUFFIXES,
   CORRUPT_REASON,
@@ -35,6 +36,7 @@ import { schemaOf } from "./task-database.utilities";
 import type { Environment } from "../../integration.types";
 import type {
   AdoptionPlan,
+  CacheHit,
   MergePlan,
   MergeSource,
   TaskDatabaseReport,
@@ -390,6 +392,34 @@ export class TaskDatabaseService {
         ),
       ],
     };
+  }
+
+  /**
+   * Lists the cache entries created before `since`, in epoch milliseconds, and
+   * read since. Throws when a database cannot be read.
+   */
+  public listCacheHits(since: number): CacheHit[] {
+    // Nx writes both columns as UTC `YYYY-MM-DD HH:MM:SS`.
+    const started = new Date(since)
+      .toISOString()
+      .slice(0, 19)
+      .replace("T", " ");
+
+    return this.list().flatMap((database) => {
+      const connection = new DatabaseSync(database, { readOnly: true });
+
+      try {
+        return connection
+          .prepare(CACHE_HITS_QUERY)
+          .all(started, started)
+          .map((row) => ({
+            code: Number(row["code"]),
+            hash: String(row["hash"]),
+          }));
+      } finally {
+        connection.close();
+      }
+    });
   }
 
   /**

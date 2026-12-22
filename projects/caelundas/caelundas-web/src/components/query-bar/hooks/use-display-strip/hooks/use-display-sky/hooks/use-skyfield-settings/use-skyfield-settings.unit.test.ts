@@ -5,6 +5,10 @@ import { useSkyfieldSettings } from "./use-skyfield-settings";
 
 import type { SkyfieldParameters } from "./hooks/use-skyfield-parameters/use-skyfield-parameters.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 /**
  * The link the router reads, and the navigation the hook makes.
  */

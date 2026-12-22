@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useLayoutParameters } from "./use-layout-parameters";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock(import("@tanstack/react-router"), () => ({
   useNavigate: () => vi.fn<() => Promise<void>>(),
   useSearch: ((options: {
