@@ -114,8 +114,16 @@ once per project pays its start-up once per project.
 
 | Executor      | Replaces                                    | Source                      |
 | ------------- | ------------------------------------------- | --------------------------- |
+| `eslint`      | `eslint .`, once per project                | `src/executors/eslint`      |
 | `knip`        | `knip --workspace <root>`, once per project | `src/executors/knip`        |
 | `spell-check` | `cspell '<root>/**'`, once per project      | `src/executors/spell-check` |
+
+`eslint` lints every batched task in a few persistent workers. A worker sets its
+`argv[1]` to ESLint's binary, because `@nx/eslint-plugin` otherwise takes it for
+an editor and re-reads the whole project graph for every file, which made
+`caelundas-web` three times slower. `eslint.constants.ts` sets each worker's heap
+limit and the memory budget that decides how many run: raise them together, or
+the largest projects run out of memory.
 
 `knip` runs one `knip --reporter json --workspace <root> --workspace <root> …` for
 every task Nx batches, reads which workspace each issue's file sits in, and fails

@@ -11,8 +11,11 @@ export const DEFAULT_CONFIGURATION = "configuration/eslint.config.ts";
 /** ESLint's binary in the workspace `node_modules`, used for single and `--fix` runs. */
 export const ESLINT_BINARY = "node_modules/.bin/eslint";
 
-/** Memory budget per persistent ESLint worker (in GiB). */
-export const GIGABYTES_PER_WORKER = 2.5;
+/** Memory budget per worker (in GiB): its heap limit and some room. */
+export const GIGABYTES_PER_WORKER = 4;
+
+/** Heap limit per worker (in MiB); the largest project needs 2.5 GiB. */
+export const WORKER_HEAP_MEGABYTES = 3072;
 
 /** Upper bound on concurrent persistent ESLint workers in one batch. */
 export const MAXIMUM_WORKERS = 6;
