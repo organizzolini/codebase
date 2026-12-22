@@ -1,5 +1,4 @@
 import type { LayoutCalendarGeometry } from "../../../../../../layout-calendar.types";
-import type { ClusterTuning } from "../../../use-layout-calendar-clusters/calendar-clusters.types";
 
 // 🏷️ Types
 
@@ -8,11 +7,11 @@ import type { ClusterTuning } from "../../../use-layout-calendar-clusters/calend
  */
 export interface UseLayoutCalendarWeekResult {
   /**
+   * The most events side by side before they merge.
+   */
+  crowdingLimit: number | undefined;
+  /**
    * How the scale's calendar is framed and scrolls.
    */
   geometry: LayoutCalendarGeometry;
-  /**
-   * How events merge into clusters; none when the scale merges nothing.
-   */
-  tuning: ClusterTuning | undefined;
 }

@@ -104,8 +104,6 @@ describe(useCalendarGridRenderers, () => {
     expect(
       renderers.renderMoreContent({ day: new Date("2026-03-04T00:00:00Z") }),
     ).toBeDefined();
-    expect(
-      renderers.renderAllDaySection({ days: [], segments: [] }),
-    ).toBeDefined();
+    expect(renderers.renderAllDaySection({ days: [] })).toBeDefined();
   });
 });

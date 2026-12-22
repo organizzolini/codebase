@@ -146,6 +146,7 @@ export function ChartPlot(
                     bars[shape.index]?.segments[position]?.color,
                     plain,
                   )}
+                  className={chartTools.findBarClassName(bars[shape.index])}
                 />
               )}
               stackId="current"

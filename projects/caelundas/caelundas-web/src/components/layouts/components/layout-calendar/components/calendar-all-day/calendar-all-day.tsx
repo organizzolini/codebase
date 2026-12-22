@@ -1,10 +1,6 @@
-import { use, useMemo } from "react";
-
-import { toPlace } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
-import { useCalendarDays } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
-import { toKeyedGroups } from "../../hooks/use-layout-calendar-groups/use-layout-calendar-groups.utilities";
+import { PENDING_GROUP_COUNT } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+import { LayoutGroupPlaceholder } from "../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
 import { usePlaceMode } from "../../hooks/use-place-mode/use-place-mode";
-import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { CalendarOpenGroups } from "../calendar-open-groups/calendar-open-groups";
 
 import {
@@ -13,17 +9,16 @@ import {
 } from "./calendar-all-day.constants";
 import { CalendarAllDayControl } from "./components/calendar-all-day-control/calendar-all-day-control";
 import { CalendarAllDayIcons } from "./components/calendar-all-day-icons/calendar-all-day-icons";
+import { useAllDayColumns } from "./hooks/use-all-day-columns/use-all-day-columns";
 import { useAllDay } from "./hooks/use-all-day/use-all-day";
 
-import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
-import type { AllDayColumn, AllDayMode } from "./calendar-all-day.types";
-import type { EventCalendarSegment } from "@codebase/presentation";
+import type { AllDayMode } from "./calendar-all-day.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * The all-day row's days, their events, and how much to show.
+ * The all-day row's days, and how much to show.
  */
 export interface CalendarAllDayProperties {
   className?: string;
@@ -31,7 +26,6 @@ export interface CalendarAllDayProperties {
   groupColors: ReadonlyMap<string, string> | undefined;
   mode: AllDayMode;
   onModeChange: (mode: AllDayMode) => void;
-  segments: readonly EventCalendarSegment<CalendarEventRecord>[];
   timeZone: string;
 }
 
@@ -49,47 +43,12 @@ export function CalendarAllDay(
     groupColors,
     mode,
     onModeChange,
-    segments,
     timeZone,
   } = properties;
 
   // 🪝 Hooks
-  const { formatCalendarDate } = useCalendarDays();
-  const { formatAllDayLabel, getAllDayRecords } = useAllDay();
-  const { colorOf, fields, grouping } = use(CalendarGroupsContext);
-  const columns = useMemo(() => {
-    const byDay = getAllDayRecords(segments);
-    const built: AllDayColumn[] = [];
-
-    // A loop rather than a mapping callback keeps the call stack shallow.
-    for (const day of days) {
-      const formatted = formatCalendarDate(day, timeZone);
-
-      built.push({
-        day: formatted,
-        groups: toKeyedGroups(byDay.get(day.getTime()) ?? [], {
-          colorOf,
-          colors: groupColors,
-          fields,
-          grouping,
-        }),
-        place: toPlace("all-day", formatted),
-        time: day.getTime(),
-      });
-    }
-
-    return built;
-  }, [
-    colorOf,
-    days,
-    fields,
-    formatCalendarDate,
-    getAllDayRecords,
-    groupColors,
-    grouping,
-    segments,
-    timeZone,
-  ]);
+  const { formatAllDayLabel } = useAllDay();
+  const { columns } = useAllDayColumns({ days, groupColors, timeZone });
   const { changeMode } = usePlaceMode({
     mode,
     onModeChange,
@@ -134,7 +93,13 @@ export function CalendarAllDay(
             className="min-w-0 border-e p-1 last:border-e-transparent"
             data-slot="event-calendar-all-day-cell"
           >
-            {mode === "contracted" ? (
+            {column.groups === null ? (
+              <LayoutGroupPlaceholder
+                className="flex min-w-0 flex-wrap gap-1"
+                count={PENDING_GROUP_COUNT}
+                shape="pill"
+              />
+            ) : mode === "contracted" ? (
               <CalendarAllDayIcons
                 groups={column.groups}
                 place={column.place}

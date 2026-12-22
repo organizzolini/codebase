@@ -30,10 +30,6 @@ export interface LayoutCalendarMonthProperties {
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: ToolbarNavigation) => void;
   onOpenDay?: DayOpener | undefined;
-  /**
-   * Whole-week events the bars draw.
-   */
-  spanning: readonly CalendarEventRecord[];
   timeZone: string;
 }
 
@@ -54,7 +50,6 @@ export function LayoutCalendarMonth(
     onDateChange,
     onNavigationChange,
     onOpenDay,
-    spanning,
     timeZone,
   } = properties;
 
@@ -88,7 +83,6 @@ export function LayoutCalendarMonth(
             groupColors={groupColors}
             mode={mode}
             onOpenDay={onOpenDay}
-            spanning={spanning}
             timeZone={timeZone}
           />
         </EventCalendarContent>

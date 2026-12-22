@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useMonthBands } from "./use-month-bands";
 
-const WEEKS = new Map([["2026-03-08", []]]);
+const WEEKS = [["2026-03-08"]];
 
 describe(useMonthBands, () => {
   it("returns its result", () => {

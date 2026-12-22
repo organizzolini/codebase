@@ -5,7 +5,7 @@ import {
   CONTAINED_GEOMETRY,
   SCROLLING_GEOMETRY,
 } from "../../../../../../layout-calendar.constants";
-import { CLUSTER_TUNING } from "../../../use-layout-calendar-clusters/use-layout-calendar-clusters.constants";
+import { CROWDING_LIMITS } from "../../../use-layout-calendar-clusters/use-layout-calendar-clusters.constants";
 
 import { useLayoutCalendarWeek } from "./use-layout-calendar-week";
 
@@ -14,8 +14,8 @@ describe(useLayoutCalendarWeek, () => {
     const { result } = renderHook(() => useLayoutCalendarWeek(false));
 
     expect(result.current).toStrictEqual({
+      crowdingLimit: CROWDING_LIMITS.week,
       geometry: CONTAINED_GEOMETRY,
-      tuning: CLUSTER_TUNING.week,
     });
   });
 

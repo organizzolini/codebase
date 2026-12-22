@@ -82,6 +82,7 @@ export function useChartBars(
           id: node.group.id,
           isExpandable: node.isExpandable,
           label: node.group.label,
+          pending: node.group.pending !== undefined,
           previous,
           previousText:
             previous === null ? "" : options.format(metric, previous),

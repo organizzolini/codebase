@@ -17,7 +17,8 @@ import type {
 export function useLayoutTimelineRows(
   options: Readonly<UseLayoutTimelineRowsOptions>,
 ): UseLayoutTimelineRowsResult {
-  const { colorOf, events, expanded, groupColors, grouping, groups } = options;
+  const { colorOf, events, expanded, failed, groupColors, grouping, groups } =
+    options;
 
   // 🪝 Hooks
   // The groups last read stay drawn while a changed query reads its top level again, so the Gantt keeps its place.
@@ -26,7 +27,7 @@ export function useLayoutTimelineRows(
   const isGrouped = grouping.length > 0;
   const { columns, rows } = useMemo(() => {
     const laid = toTimelineRows(
-      { events, expanded, groups: shown, isGrouped },
+      { events, expanded, failed, groups: shown, isGrouped },
       { colorOf, tagColors: groupColors },
     );
 
@@ -35,6 +36,7 @@ export function useLayoutTimelineRows(
     colorOf,
     events,
     expanded,
+    failed,
     groupColors,
     isGrouped,
     shown,

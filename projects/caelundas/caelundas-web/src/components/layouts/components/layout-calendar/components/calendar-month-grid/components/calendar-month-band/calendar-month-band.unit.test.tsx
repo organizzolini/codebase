@@ -1,43 +1,58 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { CalendarGroupsHarness } from "../../../../../../../../../testing/calendar/calendar-groups";
-import { createRecord } from "../../../../../../../../../testing/calendar/calendar-records";
+import {
+  CalendarGroupsHarness,
+  createLoadedGroup,
+} from "../../../../../../../../../testing/calendar/calendar-groups";
 
 import { CalendarMonthBand } from "./calendar-month-band";
 
+import type { LoadedGroup } from "../../../../../../../calendar-frame/events-api.types";
 import type { CalendarMonthBandProperties } from "./calendar-month-band";
 import type { ReactNode } from "react";
 
 const GROUPING = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
-const EVENTS = [
-  createRecord("a", "2026-03-10T10:00:00Z"),
-  createRecord("b", "2026-03-10T11:00:00Z"),
-];
+const MONTH = { first: "2026-03-01", last: "2026-03-31" };
+const GROUPS = [createLoadedGroup("Aspect", { events: [], spanCounts: [2] })];
 
-/** The band under the layout's shared groups, which name its events' groups. */
-function Band(properties: Readonly<CalendarMonthBandProperties>): ReactNode {
+/** The band under the layout's shared groups, which count its span. */
+function Band(
+  properties: Readonly<
+    CalendarMonthBandProperties & {
+      grouping?: typeof GROUPING;
+      groups?: null | readonly LoadedGroup[];
+    }
+  >,
+): ReactNode {
+  const { grouping = GROUPING, groups = GROUPS, ...band } = properties;
+
   return (
     <CalendarGroupsHarness
-      grouping={GROUPING}
-      groups={[]}
+      grouping={grouping}
+      groups={groups}
+      spans={[MONTH]}
     >
-      <CalendarMonthBand {...properties} />
+      <CalendarMonthBand {...band} />
     </CalendarGroupsHarness>
   );
+}
+
+/** How many placeholder pills the bar holds. */
+function countPlaceholders(): number | undefined {
+  return screen.queryByTestId("layout-group-placeholder")?.children.length;
 }
 
 function createProperties(
   overrides: Partial<CalendarMonthBandProperties> = {},
 ): CalendarMonthBandProperties {
   return {
-    day: "2026-03-01",
-    events: EVENTS,
     groupColors: undefined,
     kind: "month",
     label: "March",
     mode: "contracted",
     onModeChange: vi.fn<CalendarMonthBandProperties["onModeChange"]>(),
+    span: MONTH,
     timeZone: "UTC",
     ...overrides,
   };
@@ -50,7 +65,8 @@ function GroupsWrapper({
   return (
     <CalendarGroupsHarness
       grouping={GROUPING}
-      groups={[]}
+      groups={GROUPS}
+      spans={[MONTH]}
     >
       {children}
     </CalendarGroupsHarness>
@@ -89,8 +105,49 @@ describe(CalendarMonthBand, () => {
     expect(bar.dataset["mode"]).toBe("grouped");
   });
 
-  it("draws nothing when no event runs through its span", () => {
-    render(<Band {...createProperties({ events: [] })} />);
+  it("draws nothing when nothing runs through its span", () => {
+    render(
+      <Band
+        {...createProperties()}
+        groups={[createLoadedGroup("Aspect", { spanCounts: [0] })]}
+      />,
+    );
+
+    expect(screen.queryByTestId("calendar-all-month-bar")).toBeNull();
+  });
+
+  it("holds three placeholder pills while the groups are unread", () => {
+    render(
+      <Band
+        {...createProperties()}
+        groups={null}
+      />,
+    );
+
+    expect(screen.getByTestId("calendar-all-month-bar")).toBeDefined();
+    expect(countPlaceholders()).toBe(3);
+  });
+
+  it("holds placeholder pills while the groups read count other spans", () => {
+    render(
+      <Band
+        {...createProperties({
+          span: { first: "2026-04-01", last: "2026-04-30" },
+        })}
+      />,
+    );
+
+    expect(countPlaceholders()).toBe(3);
+  });
+
+  it("draws nothing without a grouping, which reads no groups", () => {
+    render(
+      <Band
+        {...createProperties()}
+        grouping={[]}
+        groups={null}
+      />,
+    );
 
     expect(screen.queryByTestId("calendar-all-month-bar")).toBeNull();
   });
@@ -111,7 +168,8 @@ describe(CalendarMonthBand, () => {
     render(
       <CalendarGroupsHarness
         grouping={GROUPING}
-        groups={[]}
+        groups={GROUPS}
+        spans={[MONTH]}
       >
         <CalendarMonthBand {...createProperties({ mode: "grouped" })} />
         <CalendarMonthBand
@@ -145,27 +203,6 @@ describe(CalendarMonthBand, () => {
         .getByRole("button", { name: "Aspect, 2 events" })
         .getAttribute("aria-expanded"),
     ).toBe("false");
-  });
-
-  it("draws an event that carries two roots in the group of each", () => {
-    render(
-      <Band
-        {...createProperties({
-          events: [
-            createRecord("a", "2026-03-10T10:00:00Z", undefined, [
-              "Aspect",
-              "Sign",
-            ]),
-          ],
-        })}
-      />,
-    );
-
-    expect(
-      screen
-        .getAllByTestId("calendar-group-pill")
-        .map((pill) => pill.ariaLabel),
-    ).toStrictEqual(["Aspect, 1 events", "Sign, 1 events"]);
   });
 
   it("asks for the next state when its button is clicked", () => {

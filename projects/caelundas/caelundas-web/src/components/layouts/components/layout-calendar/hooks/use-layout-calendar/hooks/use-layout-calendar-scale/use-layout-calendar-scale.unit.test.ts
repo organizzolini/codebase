@@ -5,7 +5,7 @@ import {
   CONTAINED_GEOMETRY,
   SCROLLING_GEOMETRY,
 } from "../../../../layout-calendar.constants";
-import { CLUSTER_TUNING } from "../use-layout-calendar-clusters/use-layout-calendar-clusters.constants";
+import { CROWDING_LIMITS } from "../use-layout-calendar-clusters/use-layout-calendar-clusters.constants";
 
 import { useLayoutCalendarScale } from "./use-layout-calendar-scale";
 
@@ -16,8 +16,8 @@ describe(useLayoutCalendarScale, () => {
     );
 
     expect(result.current).toStrictEqual({
+      crowdingLimit: CROWDING_LIMITS.week,
       geometry: CONTAINED_GEOMETRY,
-      tuning: CLUSTER_TUNING.week,
     });
   });
 
@@ -30,7 +30,7 @@ describe(useLayoutCalendarScale, () => {
     rerender();
 
     expect(result.current.geometry).toBe(first.geometry);
-    expect(result.current.tuning).toBe(first.tuning);
+    expect(result.current.crowdingLimit).toBe(first.crowdingLimit);
   });
 
   it("merges nothing in the month, and as the week does in a phone's day", () => {
@@ -41,8 +41,8 @@ describe(useLayoutCalendarScale, () => {
       useLayoutCalendarScale({ compact: true, layout: "day" }),
     );
 
-    expect(month.result.current.tuning).toBeUndefined();
-    expect(day.result.current.tuning).toBe(CLUSTER_TUNING.week);
+    expect(month.result.current.crowdingLimit).toBeUndefined();
+    expect(day.result.current.crowdingLimit).toBe(CROWDING_LIMITS.week);
     expect(
       renderHook(() =>
         useLayoutCalendarScale({ compact: true, layout: "week" }),

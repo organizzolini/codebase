@@ -1,8 +1,10 @@
-import { CALENDAR_EVENT_COLUMNS } from "../../../../../../../calendar-frame/events-api.constants";
 import { NATURAL_COLLATOR } from "../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
-import { TAG_FIELD_PREFIX } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { ALL_TAGS_FIELD } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 
+import {
+  readColumnCountsEntry,
+  readEventCounts,
+} from "./calendar-events-api.utilities";
 import {
   emptyStore,
   mergeEvents,
@@ -20,6 +22,7 @@ import type {
   GroupPageRead,
   LoadedGroup,
   PageData,
+  PendingContents,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   GroupLevelsQuery,
@@ -48,6 +51,28 @@ export function createEmptyMetricMap(
 /** Depth opening every level beneath a parent down to the last level's first events. */
 export function expandDepth(levelCount: number, parentId: string): number {
   return levelCount - (parentId.match(/\/\d+:/gu)?.length ?? 0) + 1;
+}
+
+/**
+ * What an open group still waits for, or null when it is closed, failed, or has what it needs read.
+ */
+export function getPendingContents(
+  group: Pick<LoadedGroup, "children" | "events" | "hasChildren" | "id">,
+  view: Readonly<{
+    count: number;
+    failed: ReadonlySet<string>;
+    isOpen: boolean;
+  }>,
+): null | PendingContents {
+  if (!view.isOpen || view.failed.has(group.id)) {
+    return null;
+  }
+
+  if (group.hasChildren) {
+    return group.children === null ? { kind: "groups" } : null;
+  }
+
+  return group.events === null && view.count > 0 ? { kind: "events" } : null;
 }
 
 /** What is kept with both pages and leaf event pages added from a batch. */
@@ -172,7 +197,7 @@ export function toGroupPages(
 
       for (const raw of groupPage.nodes) {
         nodes.push({
-          count: readEventsCount(raw.values),
+          ...readEventCounts(raw.values, query.extras),
           events: null,
           hasChildren: nodeHasChildren(raw.key, level, query),
           id: `${slot.parent}/${String(level)}:${raw.key ?? ""}`,
@@ -337,47 +362,6 @@ function nodeHasChildren(
   );
 }
 
-/** Reads `{ columnCounts }` in the exact order of `extras.columns`, or `{}`. */
-function readColumnCountsEntry(
-  values: readonly MetricValueFieldsFragment[],
-  extras: GroupLevelsQuery["extras"],
-): Pick<GroupNodeRead, "columnCounts"> {
-  const columns = extras?.columns ?? [];
-
-  if (columns.length === 0) {
-    return {};
-  }
-
-  const byMetric = new Map<string, number>();
-
-  for (const item of values) {
-    byMetric.set(item.metric, Number(item.value));
-  }
-
-  const columnCounts: number[] = [];
-
-  for (const column of columns) {
-    const metricKey = CALENDAR_EVENT_COLUMNS.has(column)
-      ? `column:${column}`
-      : `tag:${column.replace(TAG_FIELD_PREFIX, "")}`;
-
-    columnCounts.push(byMetric.get(metricKey) ?? 0);
-  }
-
-  return { columnCounts };
-}
-
-/** Reads the `events` count from a group node's metric values. */
-function readEventsCount(values: readonly MetricValueFieldsFragment[]): number {
-  for (const item of values) {
-    if (item.metric === "events") {
-      return item.value ?? 0;
-    }
-  }
-
-  return 0;
-}
-
 /** Reads `{ values }` for a current node, merging optional previous values. */
 function readMetricValuesEntry(
   raw: CalendarGroupFieldsFragment,
@@ -472,6 +456,7 @@ function toLoadedGroup(
       : { columnCounts: node.columnCounts }),
     ...(node.dayCounts === undefined ? {} : { dayCounts: node.dayCounts }),
     ...(node.previews === undefined ? {} : { previews: node.previews }),
+    ...(node.spanCounts === undefined ? {} : { spanCounts: node.spanCounts }),
     ...(node.values === undefined ? {} : { values: node.values }),
   };
 }

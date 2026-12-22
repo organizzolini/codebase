@@ -3,6 +3,14 @@ import type { UseGroupLevelStoreResult } from "../use-group-level-store/use-grou
 // 🏷️ Types
 
 /**
+ * The parents a failed read named, and what it asked.
+ */
+export interface FailedParents {
+  parents: readonly string[];
+  read?: FailedRead;
+}
+
+/**
  * The read that failed, and what it asked.
  */
 export type FailedRead =
@@ -21,7 +29,7 @@ export interface GroupLevelFailure {
   error: Error;
   key: string;
   parents: readonly string[];
-  read: FailedRead | undefined;
+  read?: FailedRead;
 }
 
 /**
@@ -44,27 +52,36 @@ export interface GroupLevelRetries {
 }
 
 /**
- * What the failure follows: the latest render.
+ * A query's failure and the parents whose read failed for it.
+ */
+export interface KeptFailure {
+  failed: ReadonlySet<string>;
+  failure: GroupLevelFailure | null;
+  key: string;
+}
+
+/**
+ * What the failure follows: the query drawn, and the latest render.
  */
 export type UseGroupLevelFailureOptions = Pick<
   UseGroupLevelStoreResult,
-  "latest"
+  "key" | "latest"
 >;
 
 /**
- * The failure the levels hold, and its noting, ending and retry.
+ * Failure state and its operations: fail, clear, forget and retry.
  */
 export interface UseGroupLevelFailureResult {
   /** Ends the failure the parents' answer covers, for the query asked. */
   clear: (asked: string, parents: readonly string[]) => void;
   /** Notes that a read of these parents failed. */
-  fail: (
-    reason: unknown,
-    parents?: readonly string[],
-    read?: FailedRead,
-  ) => void;
+  fail: (asked: string, reason: unknown, failed: FailedParents) => void;
+  /** The parents whose last read failed and is not being retried, for the query drawn. */
+  failed: ReadonlySet<string>;
   /** The failure held, if any. */
   failure: GroupLevelFailure | null;
+  /** Forgets the failure of parents about to be read again, for the query asked. */
+  forgetFailed: (asked: string, parents: readonly string[]) => void;
   /** Reads again what failed, for the parents still open, and names them. */
   retry: (reads: GroupLevelRetries) => string[];
 }

@@ -503,6 +503,7 @@ describe(useCharts, () => {
       buildChartBars: expect.any(Function),
       colorMetricGroups: expect.any(Function),
       cycleMetricSort: expect.any(Function),
+      findBarClassName: expect.any(Function),
       findChartSegment: expect.any(Function),
       findMetricSortDirection: expect.any(Function),
       findPreviousPaint: expect.any(Function),

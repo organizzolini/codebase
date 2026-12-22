@@ -100,6 +100,10 @@ describe(FacetsService, () => {
       "C",
       "B",
     ]);
+    // Whatever order the parents were read in.
+    expect(
+      service.toFacetValue(tag, new Map([...parents].toReversed())).parents,
+    ).toStrictEqual(["C", "B"]);
     expect(service.toFacetValue(tag, undefined)).toMatchObject({
       names: ["A", "T"],
       parents: [],

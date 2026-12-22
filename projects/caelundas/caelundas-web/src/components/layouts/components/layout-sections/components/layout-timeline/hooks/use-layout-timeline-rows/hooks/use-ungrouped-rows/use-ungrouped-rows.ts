@@ -41,6 +41,7 @@ export function useUngroupedRows(
         counts: new Map([[ALL_EVENTS_ROW.id, events.length]]),
         events: bars,
         groups: new Map(),
+        placeholders: new Set(),
         resources: [{ ...ALL_EVENTS_ROW }],
       };
     },

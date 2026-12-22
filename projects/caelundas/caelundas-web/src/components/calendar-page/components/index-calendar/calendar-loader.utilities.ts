@@ -67,7 +67,6 @@ export async function loadCalendar(
       ? Promise.resolve(null)
       : readGroupTree(plan.query, { ...plan.options, signal });
   const events = readEvents(search, queries.selected, {
-    anchor,
     grouping: queries.grouping,
     signal,
     visible,
@@ -97,7 +96,12 @@ export async function loadCalendar(
     describeLoad(
       search,
       { events, groups },
-      { dataset, filtered: queries.filter !== null, visible },
+      {
+        dataset,
+        filter: queries.filter,
+        filtered: queries.filter !== null,
+        visible,
+      },
     ),
   ]);
 
@@ -113,7 +117,6 @@ export async function loadCalendar(
     layout: search.layout,
     metrics: metricRead,
     page: eventRead.page,
-    spanning: eventRead.spanning,
   };
 }
 

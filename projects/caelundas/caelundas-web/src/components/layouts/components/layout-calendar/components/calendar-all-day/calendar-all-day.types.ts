@@ -8,7 +8,8 @@ import type { ALL_DAY_MODES } from "./calendar-all-day.constants";
  */
 export interface AllDayColumn {
   day: string;
-  groups: EventGroupNode[];
+  /** Its groups; null while its day's are still to be read. */
+  groups: EventGroupNode[] | null;
   /**
    * Where its groups open, as `toPlace` names it.
    */
