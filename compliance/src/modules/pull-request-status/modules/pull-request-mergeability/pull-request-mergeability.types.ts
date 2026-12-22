@@ -1,5 +1,5 @@
 import type { PullRequestStatus } from "../../pull-request-status.types";
-import type { pullRequestReadinessSchema } from "./pull-request-readiness.constants";
+import type { pullRequestMergeabilitySchema } from "./pull-request-mergeability.constants";
 import type { z } from "zod";
 
 // 🏷️ Types
@@ -7,8 +7,15 @@ import type { z } from "zod";
 /** What the checks say together. */
 export type ChecksVerdict = "failed" | "passed" | "pending";
 
+/** A verdict, and whether another look could change it. */
+export interface MergeabilityVerdict {
+  readonly reason: string;
+  readonly settled: boolean;
+  readonly status: PullRequestStatus | undefined;
+}
+
 /** The status a pull request has earned. */
-export interface PullRequestReadiness {
+export interface PullRequestMergeability {
   readonly body: string;
   /** Why, to follow "since". */
   readonly reason: string;
@@ -17,11 +24,4 @@ export interface PullRequestReadiness {
 }
 
 /** One pull request, as GitHub describes it now. */
-export type PullRequestSnapshot = z.infer<typeof pullRequestReadinessSchema>;
-
-/** A verdict, and whether another look could change it. */
-export interface ReadinessVerdict {
-  readonly reason: string;
-  readonly settled: boolean;
-  readonly status: PullRequestStatus | undefined;
-}
+export type PullRequestSnapshot = z.infer<typeof pullRequestMergeabilitySchema>;

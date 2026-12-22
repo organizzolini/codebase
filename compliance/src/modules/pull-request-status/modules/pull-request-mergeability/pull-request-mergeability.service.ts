@@ -13,22 +13,22 @@ import {
 
 import {
   checkRunPagesSchema,
+  MERGEABILITY_ATTEMPTS,
+  MERGEABILITY_INTERVAL_MILLISECONDS,
   PASSING_CONCLUSIONS,
-  PULL_REQUEST_READINESS_QUERY,
-  pullRequestReadinessSchema,
-  READINESS_ATTEMPTS,
-  READINESS_INTERVAL_MILLISECONDS,
+  PULL_REQUEST_MERGEABILITY_QUERY,
+  pullRequestMergeabilitySchema,
   STATUS_CHECK_NAME,
-} from "./pull-request-readiness.constants";
+} from "./pull-request-mergeability.constants";
 
 import type { GithubCliResult } from "../../../pull-request/modules/pull-request-github/pull-request-github.types";
 import type { PullRequestResult } from "../../../pull-request/pull-request.types";
 import type {
   ChecksVerdict,
-  PullRequestReadiness,
+  MergeabilityVerdict,
+  PullRequestMergeability,
   PullRequestSnapshot,
-  ReadinessVerdict,
-} from "./pull-request-readiness.types";
+} from "./pull-request-mergeability.types";
 
 /**
  * Decides which status a pull request has earned, from its state now.
@@ -37,7 +37,7 @@ import type {
  * give the right answer.
  */
 @Injectable()
-export class PullRequestReadinessService {
+export class PullRequestMergeabilityService {
   // 🏗 Dependency Injection
 
   constructor(
@@ -52,7 +52,7 @@ export class PullRequestReadinessService {
   // 🔏 Private Methods
 
   /** Judges one snapshot, reading the checks only when they decide it. */
-  private judge(snapshot: PullRequestSnapshot): ReadinessVerdict {
+  private judge(snapshot: PullRequestSnapshot): MergeabilityVerdict {
     if (snapshot.state !== "open") {
       return snapshot.merged
         ? { reason: "it is merged", settled: true, status: undefined }
@@ -149,31 +149,31 @@ export class PullRequestReadinessService {
    */
   public async evaluate(
     number: number,
-  ): Promise<PullRequestResult<PullRequestReadiness>> {
+  ): Promise<PullRequestResult<PullRequestMergeability>> {
     try {
       for (let attempt = 1; ; attempt += 1) {
-        const snapshot = pullRequestReadinessSchema.parse(
+        const snapshot = pullRequestMergeabilitySchema.parse(
           JSON.parse(
             this.unwrap(
               this.pullRequestGithubService.run([
                 "api",
                 `repos/{owner}/{repo}/pulls/${String(number)}`,
                 "--jq",
-                PULL_REQUEST_READINESS_QUERY,
+                PULL_REQUEST_MERGEABILITY_QUERY,
               ]),
             ),
           ),
         );
         const { reason, settled, status } = this.judge(snapshot);
 
-        if (settled || attempt === READINESS_ATTEMPTS) {
+        if (settled || attempt === MERGEABILITY_ATTEMPTS) {
           return {
             ok: true,
             value: { body: snapshot.body, reason, status },
           };
         }
 
-        await setTimeout(READINESS_INTERVAL_MILLISECONDS);
+        await setTimeout(MERGEABILITY_INTERVAL_MILLISECONDS);
       }
     } catch (error) {
       return {

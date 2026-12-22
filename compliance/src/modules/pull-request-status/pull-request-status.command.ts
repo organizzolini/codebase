@@ -8,7 +8,7 @@ import { PullRequestBodyLinksService } from "../pull-request/modules/pull-reques
 import { PullRequestContextService } from "../pull-request/modules/pull-request-context/pull-request-context.service";
 import { PullRequestReportService } from "../pull-request/pull-request-report.service";
 
-import { PullRequestReadinessService } from "./modules/pull-request-readiness/pull-request-readiness.service";
+import { PullRequestMergeabilityService } from "./modules/pull-request-mergeability/pull-request-mergeability.service";
 
 /**
  * CLI command that moves the issues one pull request closes: In progress while
@@ -29,7 +29,7 @@ export class PullRequestStatusCommand extends CommandRunner {
     private readonly issueHierarchyService: IssueHierarchyService,
     private readonly pullRequestBodyLinksService: PullRequestBodyLinksService,
     private readonly pullRequestContextService: PullRequestContextService,
-    private readonly pullRequestReadinessService: PullRequestReadinessService,
+    private readonly pullRequestMergeabilityService: PullRequestMergeabilityService,
     private readonly pullRequestReportService: PullRequestReportService,
     private readonly logger: LoggerService,
   ) {
@@ -65,15 +65,15 @@ export class PullRequestStatusCommand extends CommandRunner {
 
     const { number, writable } = invocation.value;
     // As a number, so no text from outside reaches a command line.
-    const readiness = await this.pullRequestReadinessService.evaluate(
+    const mergeability = await this.pullRequestMergeabilityService.evaluate(
       Number(number),
     );
 
-    if (!readiness.ok) {
-      this.abort(readiness.failure);
+    if (!mergeability.ok) {
+      this.abort(mergeability.failure);
     }
 
-    const { body, reason, status } = readiness.value;
+    const { body, reason, status } = mergeability.value;
 
     if (status === undefined || !writable) {
       this.pullRequestReportService.publish([

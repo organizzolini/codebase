@@ -18,11 +18,11 @@ import { PullRequestContextService } from "../pull-request/modules/pull-request-
 import { PullRequestGithubService } from "../pull-request/modules/pull-request-github/pull-request-github.service";
 import { PullRequestReportService } from "../pull-request/pull-request-report.service";
 
-import { PullRequestReadinessService } from "./modules/pull-request-readiness/pull-request-readiness.service";
+import { PullRequestMergeabilityService } from "./modules/pull-request-mergeability/pull-request-mergeability.service";
 import { PullRequestStatusCommand } from "./pull-request-status.command";
 import { PullRequestStatusModule } from "./pull-request-status.module";
 
-import type { PullRequestReadiness } from "./modules/pull-request-readiness/pull-request-readiness.types";
+import type { PullRequestMergeability } from "./modules/pull-request-mergeability/pull-request-mergeability.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** What PullRequestStatusCommand is built with. */
@@ -30,7 +30,7 @@ const DEPENDENCIES = {
   mocks: [
     IssueHierarchyService,
     PullRequestGithubService,
-    PullRequestReadinessService,
+    PullRequestMergeabilityService,
   ],
   providers: [
     PullRequestBodyLinksService,
@@ -39,7 +39,7 @@ const DEPENDENCIES = {
   ],
 } satisfies TestingModuleOptions;
 
-const readiness: PullRequestReadiness = {
+const mergeability: PullRequestMergeability = {
   body: "- Closes #7\n- Closes #8",
   reason: "every check passed",
   status: "In review",
@@ -48,7 +48,7 @@ const readiness: PullRequestReadiness = {
 describe(PullRequestStatusCommand, () => {
   let command: PullRequestStatusCommand;
   let issues: IssueHierarchyService;
-  let readinessService: PullRequestReadinessService;
+  let mergeabilityService: PullRequestMergeabilityService;
 
   beforeAll(async () => {
     const built = await buildTestingModule(
@@ -58,7 +58,7 @@ describe(PullRequestStatusCommand, () => {
 
     command = built.instance;
     issues = built.mock(IssueHierarchyService);
-    readinessService = built.mock(PullRequestReadinessService);
+    mergeabilityService = built.mock(PullRequestMergeabilityService);
   });
 
   beforeEach(() => {
@@ -70,9 +70,9 @@ describe(PullRequestStatusCommand, () => {
       PULL_REQUEST_NUMBER: "12",
     });
     vi.spyOn(console, "info").mockImplementation(() => {});
-    vi.mocked(readinessService.evaluate).mockResolvedValue({
+    vi.mocked(mergeabilityService.evaluate).mockResolvedValue({
       ok: true,
-      value: readiness,
+      value: mergeability,
     });
     vi.mocked(issues.move).mockReturnValue({ failures: [], lines: ["moved"] });
   });
@@ -105,7 +105,7 @@ describe(PullRequestStatusCommand, () => {
   it("moves every issue the event's pull request closes", async () => {
     await command.run([]);
 
-    expect(readinessService.evaluate).toHaveBeenCalledWith(12);
+    expect(mergeabilityService.evaluate).toHaveBeenCalledWith(12);
     expect(vi.mocked(issues.move).mock.calls).toStrictEqual([
       ["7", "In review"],
       ["8", "In review"],
@@ -123,9 +123,9 @@ describe(PullRequestStatusCommand, () => {
   });
 
   it("sets nothing when no status was earned", async () => {
-    vi.mocked(readinessService.evaluate).mockResolvedValue({
+    vi.mocked(mergeabilityService.evaluate).mockResolvedValue({
       ok: true,
-      value: { ...readiness, reason: "it is closed", status: undefined },
+      value: { ...mergeability, reason: "it is closed", status: undefined },
     });
 
     await command.run([]);
@@ -148,11 +148,11 @@ describe(PullRequestStatusCommand, () => {
 
   it("exits 1 before any write on an unusable number", async () => {
     await expect(command.run(["twelve"])).rejects.toThrow("process.exit:1");
-    expect(readinessService.evaluate).not.toHaveBeenCalled();
+    expect(mergeabilityService.evaluate).not.toHaveBeenCalled();
   });
 
   it("exits 1 before any write when the pull request cannot be evaluated", async () => {
-    vi.mocked(readinessService.evaluate).mockResolvedValue({
+    vi.mocked(mergeabilityService.evaluate).mockResolvedValue({
       failure: "no",
       ok: false,
     });

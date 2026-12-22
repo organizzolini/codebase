@@ -10,10 +10,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { PullRequestGithubService } from "../../../pull-request/modules/pull-request-github/pull-request-github.service";
 
 import {
-  READINESS_ATTEMPTS,
+  MERGEABILITY_ATTEMPTS,
   STATUS_CHECK_NAME,
-} from "./pull-request-readiness.constants";
-import { PullRequestReadinessService } from "./pull-request-readiness.service";
+} from "./pull-request-mergeability.constants";
+import { PullRequestMergeabilityService } from "./pull-request-mergeability.service";
 
 import type { GithubCliResult } from "../../../pull-request/modules/pull-request-github/pull-request-github.types";
 
@@ -21,8 +21,8 @@ vi.mock("node:timers/promises", () => ({
   setTimeout: vi.fn<() => Promise<void>>(),
 }));
 
-describe(PullRequestReadinessService, () => {
-  let service: PullRequestReadinessService;
+describe(PullRequestMergeabilityService, () => {
+  let service: PullRequestMergeabilityService;
   let github: PullRequestGithubService;
 
   /** One successful `gh` result holding this document. */
@@ -69,7 +69,7 @@ describe(PullRequestReadinessService, () => {
   beforeEach(async () => {
     vi.clearAllMocks();
 
-    const built = await buildTestingModule(PullRequestReadinessService, {
+    const built = await buildTestingModule(PullRequestMergeabilityService, {
       mocks: [PullRequestGithubService],
       providers: [ExecutionService],
     });
@@ -80,12 +80,15 @@ describe(PullRequestReadinessService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PullRequestReadinessService, {
-      mocks: [PullRequestGithubService],
-      providers: [ExecutionService],
-    });
+    const { instance } = await buildTestingModule(
+      PullRequestMergeabilityService,
+      {
+        mocks: [PullRequestGithubService],
+        providers: [ExecutionService],
+      },
+    );
 
-    expect(instance).toBeInstanceOf(PullRequestReadinessService);
+    expect(instance).toBeInstanceOf(PullRequestMergeabilityService);
   });
 
   it.each(["continuous-compliance", "continuous-integration"])(
@@ -170,14 +173,14 @@ describe(PullRequestReadinessService, () => {
     );
 
     await expect(evaluate()).resolves.toBe("In progress");
-    expect(setTimeout).toHaveBeenCalledTimes(READINESS_ATTEMPTS - 1);
+    expect(setTimeout).toHaveBeenCalledTimes(MERGEABILITY_ATTEMPTS - 1);
   });
 
   it("earns no status when mergeability stays unknown, as in the merge queue", async () => {
     vi.mocked(github.run).mockReturnValue(pullRequest({ mergeable: null }));
 
     await expect(evaluate()).resolves.toBeUndefined();
-    expect(github.run).toHaveBeenCalledTimes(READINESS_ATTEMPTS);
+    expect(github.run).toHaveBeenCalledTimes(MERGEABILITY_ATTEMPTS);
   });
 
   it.each([

@@ -4,13 +4,13 @@ import { ProcessesModule } from "@codebase/processes";
 
 import { PullRequestGithubModule } from "../../../pull-request/modules/pull-request-github/pull-request-github.module";
 
-import { PullRequestReadinessService } from "./pull-request-readiness.service";
+import { PullRequestMergeabilityService } from "./pull-request-mergeability.service";
 
 /** Owns the decision of which status a pull request has earned. */
 @Module({
   controllers: [],
-  exports: [PullRequestReadinessService],
+  exports: [PullRequestMergeabilityService],
   imports: [ProcessesModule, PullRequestGithubModule],
-  providers: [PullRequestReadinessService],
+  providers: [PullRequestMergeabilityService],
 })
-export class PullRequestReadinessModule {}
+export class PullRequestMergeabilityModule {}

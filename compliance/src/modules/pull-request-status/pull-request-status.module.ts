@@ -7,7 +7,7 @@ import { PullRequestBodyModule } from "../pull-request/modules/pull-request-body
 import { PullRequestContextModule } from "../pull-request/modules/pull-request-context/pull-request-context.module";
 import { PullRequestModule } from "../pull-request/pull-request.module";
 
-import { PullRequestReadinessModule } from "./modules/pull-request-readiness/pull-request-readiness.module";
+import { PullRequestMergeabilityModule } from "./modules/pull-request-mergeability/pull-request-mergeability.module";
 import { PullRequestStatusCommand } from "./pull-request-status.command";
 
 /** Owns moving the issues a pull request closes along with it. */
@@ -20,7 +20,7 @@ import { PullRequestStatusCommand } from "./pull-request-status.command";
     PullRequestBodyModule,
     PullRequestContextModule,
     PullRequestModule,
-    PullRequestReadinessModule,
+    PullRequestMergeabilityModule,
   ],
   providers: [PullRequestStatusCommand],
 })

@@ -7,10 +7,10 @@ import { z } from "zod";
 // Not `mergeable_state`: the workflow's token reads `blocked` there on a pull
 // request that a person's token can merge.
 /** Reads what decides one pull request's status. */
-export const PULL_REQUEST_READINESS_QUERY =
+export const PULL_REQUEST_MERGEABILITY_QUERY =
   '{body: (.body // ""), draft, mergeable, merged, sha: .head.sha, state}';
 
-export const pullRequestReadinessSchema = z.object({
+export const pullRequestMergeabilitySchema = z.object({
   body: z.string(),
   draft: z.boolean(),
   mergeable: z.boolean().nullable(),
@@ -43,7 +43,7 @@ export const STATUS_CHECK_NAME = "🚥 Status";
 
 // Codecov has finished up to 90 seconds after the last test job.
 /** How many times to look while the answer is still settling. */
-export const READINESS_ATTEMPTS = 13;
+export const MERGEABILITY_ATTEMPTS = 13;
 
 /** How long to wait between looks. */
-export const READINESS_INTERVAL_MILLISECONDS = 10_000;
+export const MERGEABILITY_INTERVAL_MILLISECONDS = 10_000;
