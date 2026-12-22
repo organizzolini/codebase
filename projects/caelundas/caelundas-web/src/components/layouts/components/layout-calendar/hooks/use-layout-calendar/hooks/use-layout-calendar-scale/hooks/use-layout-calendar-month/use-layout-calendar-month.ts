@@ -17,5 +17,5 @@ export function useLayoutCalendarMonth(): UseLayoutCalendarMonthResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { geometry: CONTAINED_GEOMETRY, tuning: undefined };
+  return { crowdingLimit: undefined, geometry: CONTAINED_GEOMETRY };
 }

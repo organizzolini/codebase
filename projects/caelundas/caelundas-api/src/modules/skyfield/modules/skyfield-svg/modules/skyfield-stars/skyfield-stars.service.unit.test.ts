@@ -83,19 +83,23 @@ describe(SkyfieldStarsService, () => {
       expect(rendered).toHaveLength(1);
     });
 
-    it("attaches data-star metadata in full-dome mode with optional Hipparcos numbers", () => {
+    it("attaches data-star metadata in full-dome mode with optional Hipparcos numbers and names", () => {
       expect.hasAssertions();
 
       const { rendered } = service.select(GEOMETRY, {
         ...optionsFor([
-          [3, 55, 1, 0.6, 54_061],
+          [3, 55, 1, 0.6, 54_061, "Dubhe"],
           [3, 55, 2, 0.3],
         ]),
         fullDome: true,
       });
 
-      expect(rendered[0]?.circle).toContain('data-star="54061|1.00|');
-      expect(rendered[1]?.circle).toContain('data-star="0|2.00|');
+      expect(rendered[0]?.circle).toContain(
+        'data-star="54061|1.00|3.000|55.00|0.60|Dubhe"',
+      );
+      expect(rendered[1]?.circle).toContain(
+        'data-star="0|2.00|3.000|55.00|0.30"',
+      );
     });
   });
 

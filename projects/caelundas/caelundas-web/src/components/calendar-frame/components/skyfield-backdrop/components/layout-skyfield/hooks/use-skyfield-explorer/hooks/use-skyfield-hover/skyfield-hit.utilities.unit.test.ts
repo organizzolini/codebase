@@ -60,6 +60,7 @@ const SEARCHES = [
       findNearestBody(hit, {
         bodies: ["mars", "venus"].map((slug) => ({ slug }) as never),
         constellations: [],
+        namedStars: [],
       })?.slug,
     keys: ["mars", "venus"],
     kind: "body",
@@ -69,7 +70,7 @@ const SEARCHES = [
     find: (hit: SkyfieldSpinHit) =>
       findNearestStar(
         hit,
-        { bodies: [], constellations: [] },
+        { bodies: [], constellations: [], namedStars: [] },
         true,
       )?.hipparcosNumber.toString(),
     keys: ["11", "22"],
@@ -83,6 +84,7 @@ const SEARCHES = [
         {
           bodies: [],
           constellations: [ORION, { ...ORION, designation: "Lyr" }],
+          namedStars: [],
         },
         true,
       )?.designation,
@@ -116,14 +118,20 @@ describe("the hover searches", () => {
       "finds the constellation a figure names %s",
       (key) => {
         expect(
-          findConstellation({ bodies: [], constellations: [ORION] }, key),
+          findConstellation(
+            { bodies: [], constellations: [ORION], namedStars: [] },
+            key,
+          ),
         ).toBe(ORION);
       },
     );
 
     it("finds nothing for a name the details lack", () => {
       expect(
-        findConstellation({ bodies: [], constellations: [ORION] }, "Lyra"),
+        findConstellation(
+          { bodies: [], constellations: [ORION], namedStars: [] },
+          "Lyra",
+        ),
       ).toBeUndefined();
     });
   });

@@ -36,7 +36,6 @@ export function LayoutCalendarFrame(
     onDateChange,
     onNavigationChange,
     onOpenDay,
-    spanning,
     timeZone,
   } = properties;
 
@@ -66,7 +65,6 @@ export function LayoutCalendarFrame(
           onDateChange={onDateChange}
           onNavigationChange={onNavigationChange}
           onOpenDay={onOpenDay}
-          spanning={spanning}
           timeZone={timeZone}
         />
       ) : (

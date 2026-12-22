@@ -6,7 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **configmap**: Kubernetes object that holds non-secret text, here the dotenv file a job mounts for the CLI.
 - **dimension**: Length of an embedding vector, here the 4096 native dimensions of the sempientor embedding model, which the pgvector column must match.
-- **encryption**: The Linode node pool's disk encryption, stated as the live pool has it so an apply never replaces the nodes.
+- **encryption**: Whether a node pool's local disks are encrypted; the provider replaces the pool when this differs from the live value.
 - **iad**:
 - **ingress**: Tunnel rule list that maps a hostname and path to a service; the last rule answers 404.
 - **me**:

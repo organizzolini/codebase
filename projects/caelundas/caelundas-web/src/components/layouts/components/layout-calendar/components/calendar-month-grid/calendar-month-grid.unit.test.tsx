@@ -5,14 +5,19 @@ import {
   CalendarGroupsHarness,
   createLoadedGroup,
 } from "../../../../../../../testing/calendar/calendar-groups";
-import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
+import { getMonthGrid } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import { CalendarMonthGrid } from "./calendar-month-grid";
+import { toMonthSpans } from "./calendar-month-grid.utilities";
 
 import type { DayOpener } from "../time-label/time-label.types";
 import type { ReactNode } from "react";
 
 const MARCH = new Date("2026-03-10T12:00:00Z");
+const SPANS = toMonthSpans(getMonthGrid(MARCH));
+const GROUPING = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
+// One event through March, and one through its second week: the month, each week, then the spans reaching April.
+const SPAN_COUNTS = [1, 1, 2, 1, 1, 0, 0, 0, 0, 0];
 
 /**
  * Gives the grid the layout's shared groups.
@@ -30,7 +35,6 @@ function renderMonth(onOpenDay?: DayOpener): void {
         anchor={MARCH}
         groupColors={undefined}
         onOpenDay={onOpenDay}
-        spanning={[]}
         timeZone="UTC"
       />
     </CalendarGroupsHarness>,
@@ -44,7 +48,6 @@ describe(CalendarMonthGrid, () => {
         anchor={MARCH}
         className="calendar-month-grid"
         groupColors={undefined}
-        spanning={[]}
         timeZone="UTC"
       />,
       { wrapper: GroupsWrapper },
@@ -99,32 +102,22 @@ describe(CalendarMonthGrid, () => {
     expect(onOpenDay).toHaveBeenCalledWith("week", "2026-03-12");
   });
 
-  it("draws an event through a week in its week's bar, and one through the month in the month's, with every group closed", () => {
+  it("draws what the API counted through a week in its bar, through the month in the month's, and leaves a day neither", () => {
     render(
       <CalendarGroupsHarness
-        grouping={[{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }]}
+        grouping={GROUPING}
         groups={[
-          createLoadedGroup("id-Aspect", {
+          createLoadedGroup("Aspect", {
             days: { "2026-03-10": 2, "2026-03-17": 2 },
+            spanCounts: SPAN_COUNTS,
           }),
         ]}
+        spans={SPANS}
       >
         <CalendarMonthGrid
           anchor={MARCH}
           groupColors={undefined}
           mode="expanded"
-          spanning={[
-            createRecord(
-              "week",
-              "2026-03-08T00:00:00Z",
-              "2026-03-17T23:00:00Z",
-            ),
-            createRecord(
-              "month",
-              "2026-03-01T00:00:00Z",
-              "2026-03-31T23:00:00Z",
-            ),
-          ]}
           timeZone="UTC"
         />
       </CalendarGroupsHarness>,
@@ -144,30 +137,45 @@ describe(CalendarMonthGrid, () => {
         ),
       );
 
-    expect(pills).toStrictEqual([["2026-03-17", "id-Aspect, 1 events"]]);
+    expect(pills).toStrictEqual([["2026-03-17", "Aspect, 1 events"]]);
+  });
+
+  it("draws every bar, holding placeholder pills, while the month's counts are unread", () => {
+    render(
+      <CalendarGroupsHarness
+        grouping={GROUPING}
+        groups={null}
+      >
+        <CalendarMonthGrid
+          anchor={MARCH}
+          groupColors={undefined}
+          timeZone="UTC"
+        />
+      </CalendarGroupsHarness>,
+    );
+
+    expect(
+      screen
+        .getAllByTestId("layout-group-placeholder")
+        .map((placeholder) => placeholder.children.length),
+    ).toStrictEqual([3, 3, 3, 3, 3, 3]);
   });
 
   it("sets every bar from the menu, a group opened by hand closing with the rest", () => {
     render(
       <CalendarGroupsHarness
-        grouping={[{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }]}
-        groups={[]}
+        grouping={GROUPING}
+        groups={[
+          createLoadedGroup("Aspect", {
+            events: [],
+            spanCounts: SPAN_COUNTS,
+          }),
+        ]}
+        spans={SPANS}
       >
         <CalendarMonthGrid
           anchor={MARCH}
           groupColors={undefined}
-          spanning={[
-            createRecord(
-              "week",
-              "2026-03-08T00:00:00Z",
-              "2026-03-17T23:00:00Z",
-            ),
-            createRecord(
-              "month",
-              "2026-03-01T00:00:00Z",
-              "2026-03-31T23:00:00Z",
-            ),
-          ]}
           timeZone="UTC"
         />
       </CalendarGroupsHarness>,

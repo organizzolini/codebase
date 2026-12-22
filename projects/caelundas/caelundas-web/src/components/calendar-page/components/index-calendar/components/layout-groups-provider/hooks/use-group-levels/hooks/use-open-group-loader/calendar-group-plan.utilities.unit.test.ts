@@ -206,20 +206,36 @@ describe(planGroupTree, () => {
   });
 
   it.each(["week", "day"] as const)(
-    "reads no tree for the %s",
+    "reads the %s's tree by the calendar's query, to the last page",
     async (layout) => {
-      await expect(plan({ ...MARCH, layout })).resolves.toBeNull();
+      const planned = await plan({ ...MARCH, layout });
+
+      expect(planned?.query).toStrictEqual(
+        toCalendarInputQuery({
+          anchor: ANCHOR,
+          groupableParents: undefined,
+          grouping: GROUPING,
+          layout,
+          sort: [],
+        }),
+      );
+      expect(planned?.options).toStrictEqual({ isEveryPage: true, open: [] });
     },
   );
 
-  it.each(["month", "timeline", "table", "charts", "totals"] as const)(
-    "reads no tree for the %s without a grouping",
-    async (layout) => {
-      await expect(
-        plan({ ...MARCH, layout }, { grouping: [] }),
-      ).resolves.toBeNull();
-    },
-  );
+  it.each([
+    "month",
+    "week",
+    "day",
+    "timeline",
+    "table",
+    "charts",
+    "totals",
+  ] as const)("reads no tree for the %s without a grouping", async (layout) => {
+    await expect(
+      plan({ ...MARCH, layout }, { grouping: [] }),
+    ).resolves.toBeNull();
+  });
 
   describe("the open groups", () => {
     const OPEN = ["/0:2026", "2026-03-04/0:2026/1:2026-03"];
@@ -236,6 +252,19 @@ describe(planGroupTree, () => {
       expect(table?.options.open).toStrictEqual(["/0:2026"]);
       expect(timeline?.options.open).toStrictEqual(["/0:2026"]);
     });
+
+    it.each(["week", "day"] as const)(
+      "holds for the %s the groups open in an all-day column, and none open only in an hour-grid block",
+      async (layout) => {
+        const planned = await plan({
+          ...MARCH,
+          layout,
+          open: ["a2026-03-15/0:2026", "2026-03-04/0:2025", "b1/0:2024"],
+        });
+
+        expect(planned?.options.open).toStrictEqual(["/0:2026"]);
+      },
+    );
 
     it("leaves out a group whose parent the link does not hold open, which the page never seeds", async () => {
       const planned = await plan({

@@ -7,12 +7,16 @@ import {
 
 import type { TreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.types";
 import type { CalendarSearch } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type {
+  GridLayoutName,
+  LayoutName,
+} from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { GroupTreePlan } from "../use-group-level-store/calendar-group-tree.types";
 
 // 🌎 Public Functions
 
 /**
- * The tree a layout reads, by the query that layout builds; none for the week, the day, or no grouping.
+ * The tree a layout reads, by the query that layout builds; none for the skyfield or no grouping.
  */
 export function planGroupTree(
   search: CalendarSearch,
@@ -37,7 +41,9 @@ export function planGroupTree(
     return null;
   }
 
-  if (layout === "month") {
+  const gridLayout = readGridLayout(layout);
+
+  if (gridLayout !== undefined) {
     return {
       options: { isEveryPage: true, open },
       query: toCalendarInputQuery({
@@ -45,7 +51,7 @@ export function planGroupTree(
         filter,
         groupableParents,
         grouping,
-        layout,
+        layout: gridLayout,
         sort,
       }),
     };
@@ -101,3 +107,12 @@ export function planGroupTree(
 }
 
 // 🔏 Private Functions
+
+/** The layout when it is a calendar grid, whose groups are all read one way. */
+function readGridLayout(
+  layout: LayoutName | undefined,
+): GridLayoutName | undefined {
+  return layout === "month" || layout === "week" || layout === "day"
+    ? layout
+    : undefined;
+}

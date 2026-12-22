@@ -30,12 +30,23 @@ export function useLayoutMetricGroups(
   // 🪝 Hooks
   const { groups: loaded } = useKeptGroups(levels.groups);
   const { flattenMetricGroups, sortMetricGroups } = useMetricTree();
+  const { failed } = levels;
+  const { expanded } = shared.state;
+  // Groups kept while a new tree is read show no placeholders: what waits is known only from the answer itself.
+  const answered = levels.groups !== null;
   // Every group the API returns, empty ones too: none is ever left out.
   const groups = useMemo(
-    () => sortMetricGroups(toMetricGroups(loaded ?? []), toMetricSort(sort)),
-    [loaded, sort, sortMetricGroups],
+    () =>
+      sortMetricGroups(
+        toMetricGroups(loaded ?? [], {
+          expanded: answered ? expanded : new Set<string>(),
+          failed,
+        }),
+        toMetricSort(sort),
+      ),
+    [answered, expanded, failed, loaded, sort, sortMetricGroups],
   );
-  const { expanded, open, toggle } = useMetricExpansion(groups, shared);
+  const { open, toggle } = useMetricExpansion(groups, shared);
   const { rows } = useMetricGroupRows(groups, expanded, flattenMetricGroups);
 
   // 🏗 Setup
