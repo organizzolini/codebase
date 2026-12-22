@@ -22,10 +22,9 @@ nx run caelundas-db:migration:run   # optional: the same, by hand
 # 4. Detect the events and store them
 nx run caelundas-cli:start
 
-# 5. Ingest the stars and constellation figures the web calendar's skyfield
-#    draws (see "Skyfield" below for the three files it reads)
-nx run caelundas-cli:start:skyfield --stars hygdata_v41.csv \
-  --constellations constellations.json --lines constellations.lines.json
+# 5. Ingest the stars, constellation figures and borders the web calendar's
+#    skyfield draws, downloading them (see "Skyfield" below)
+nx run caelundas-cli:start:skyfield
 ```
 
 The result lands in the `calendar_events` table. The CLI writes nothing to disk
@@ -82,7 +81,7 @@ aspect is in orb, the weeks a planet is retrograde.
 | Aspects             | Major (conjunct, opposite, sextile, square, trine), minor, and harmonic aspects between the Sun, Moon, planets, Chiron, Lilith, four asteroids, the north lunar node, and the lunar apogee; exact moments, and the span from forming to dissolving, through both edges of the window                                       |
 | Compound aspects    | Triple (grand trine, hammer, T-square, yod), quadruple (boomerang, butterfly, cradle, grand cross, hourglass, kite, mystic rectangle), pentagram, hexagram, and stelliums of three or more bodies, each beginning when the last of its aspects forms and ending when the first dissolves, through both edges of the window |
 | Monthly lunar cycle | The eight Moon phases, each as the span until the next                                                                                                                                                                                                                                                                     |
-| Planetary phases    | Mercury, Venus, and Mars: rise and set, for Mercury and Venus the greatest elongation and brightest, and for Mars its opposition, with each apparition split into a widening half and a closing half (the brightest instants are the ones stored)                                                                          |
+| Planetary phases    | Mercury, Venus, and Mars: rise and set, their conjunctions with the Sun, for Mercury and Venus the greatest elongation and brightest, and for Mars its opposition, with each apparition split into a widening half and a closing half (the brightest instants are the ones stored)                                         |
 | Eclipses            | Solar and lunar: the span from begin to end, and the maximum                                                                                                                                                                                                                                                               |
 | Retrogrades         | The retrograde and direct periods between the stations, through both edges of the window                                                                                                                                                                                                                                   |
 | Ingresses           | Each body's stay in a sign, in a decan, and in a half of a sign, through both edges of the window                                                                                                                                                                                                                          |
@@ -372,11 +371,15 @@ Cardinal` and `Sign / Polarity / Positive` side by side:
 | `Eclipse`     | `Solar` and `Lunar` by type (`Total`, `Partial`, `Annular`), with their `Frame` (`Geocentric` or `Topocentric`) and `Phase`                                                                                                                                                                                                   |
 | `Temporality` | `Perfective`, an instant in time, or `Progressive`, progressing over a duration of time, holding `Minutes`, `Hours`, `Days`, `Weeks`, `Months`, `Years`, `Decades` and `Centuries`: the largest unit a span reaches (1 minute, 60 minutes, 24 hours, 7 days, 30 days, 365 days, 3,650 days, 36,500 days), none for an instant |
 
-Mars is full at opposition rather than at a superior conjunction, so its full
-and opposition events take an `Opposition` synodic stage of their own; a phase
-named like its stage, such as Mars's conjunction, is typed as `Martian
-Conjunction`, and a focal body as `Sun Focal`, so no event carries one name
-twice.
+Every passage of a planet past the Sun is filed under `Conjunction`, by its
+canonical name: Mercury's and Venus's `Inferior Conjunction` (crossing from
+east of the Sun to west, between it and the Earth) and `Superior Conjunction`
+(west to east, behind it), and Mars's `Solar Conjunction` (east to west, behind
+it). Mars's `Solar Opposition` sits under `Opposition` the same way. These are
+synodic events of their own, beside the Sun's conjunction and opposition
+aspects. Mars is brightest near opposition, so it has no `Brightest` phase.
+
+A focal body is typed as `Sun Focal`, so no event carries one name twice.
 
 Each node also has an optional `note`, a sentence saying what it means, and
 an `icon`, the slug of a lucide icon, both from `calendar-events/modules/tags/modules/tag-metadata/tag-metadata.constants.ts`,
@@ -434,18 +437,29 @@ writes
 ## Skyfield
 
 The `skyfield` command fills the tables the skyfield behind `caelundas-web`
-is drawn from, `stars`, `constellations` and `constellation_edges`, in the same
+is drawn from, `stars`, `constellations`, `constellation_edges` and `constellation_boundaries`, in the same
 database, which the API reads. `caelundas-api` reads them once at startup, so run the command before
-starting the API, or restart the API after it. Without it the sky has no stars,
-replacing what an earlier run wrote, in one transaction. It reads three files downloaded beforehand, never
-committed:
+starting the API, or restart the API after it. Without it the sky has no stars.
+The command replaces what an earlier run wrote, in one transaction:
 
 ```bash
-curl -LO https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv
-curl -LO https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.json
-curl -LO https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.lines.json
-nx run caelundas-cli:start:skyfield --stars hygdata_v41.csv \
-  --constellations constellations.json --lines constellations.lines.json
+nx run caelundas-cli:start:skyfield
+```
+
+It downloads its four source files, each pinned to a commit in
+`SKYFIELD_SOURCE_URLS`, and holds them in memory without writing them to disk.
+To read a local copy or another version instead, pass its path or URL:
+`--stars` for the HYG CSV, and `--constellations`, `--lines` and `--borders`
+for d3-celestial's `constellations.json`, `constellations.lines.json` and
+`constellations.borders.json`.
+
+On the cluster, run the `caelundas-cli` workflow, which needs no sync from your
+own machine. It waits for the Job, and the production run then restarts
+`caelundas-api` so it reads the new sky:
+
+```bash
+gh workflow run caelundas-cli.yml -f ingestion="skyfield into caelundas_staging"
+gh workflow run caelundas-cli.yml -f ingestion="skyfield into caelundas_production"
 ```
 
 It stores the stars to magnitude 6.5 at declination -45 degrees or north,
@@ -453,13 +467,17 @@ keyed by Hipparcos number, plus any fainter star a figure joins; the 88 IAU
 constellations, the twelve of the zodiac flagged (`is_zodiac`); and each figure's segments
 between two stored stars. d3-celestial draws its figures by position, so each
 vertex is matched to the catalog star within 0.05 degrees of it, and a segment
-south of the stored sky is left out.
+south of the stored sky is left out. Each border between two constellations
+is stored as a polyline in `constellation_boundaries`, its pair sorted
+alphabetically and its borders numbered by `sequence`, with every declination
+kept, so the borders reach the whole sphere.
 
 The stars are the [HYG star database](https://github.com/astronexus/HYG-Database)
 v4.1, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), David
 Nash and the HYG contributors; the stored catalog is a derived work under the same license. The constellations and figures are
 [d3-celestial](https://github.com/ofrohn/d3-celestial)'s, BSD-3-Clause, Olaf
-Frohn, after the IAU's constellation charts.
+Frohn, after the IAU's constellation charts, and so are the borders, from
+`constellations.borders.json`.
 
 ## Image
 
@@ -470,7 +488,7 @@ nx run caelundas-cli:docker:push                  # tags it with package.json ve
 
 The image is `ghcr.io/organizzolini/caelundas-cli:<IMAGE_TAG>` for `linux/amd64`, built from the workspace root with the [application/cli.Dockerfile](../../../infrastructure/docker/application/cli.Dockerfile), through this project's own [docker-compose.yml](infrastructure/docker-compose.yml), which the shared `docker` target in `nx.json` runs. Its Helm values live beside it in [helm-values.yaml](infrastructure/helm-values.yaml), layered over the shared chart's base values. It runs as UID 10001 under `tini` as `node main.js`, which takes the `caelundas` subcommand as its argument (the Job's `args`), the way `nx run caelundas-cli:start` does, reading the environment and writing events to Postgres. It writes nothing to disk, so it runs with a read-only root filesystem. The CLI applies the pending `caelundas-db` migrations when it starts, under a Postgres advisory lock, so a fresh database needs nothing first and a restart applies nothing. The Swiss Ephemeris files are baked in at build time, so a run never downloads them. The image declares no `HEALTHCHECK`: an ingestion Job runs to completion and serves nothing. Set `IMAGE_CA_BUNDLE` to a PEM file to trust a TLS-inspecting proxy during the build.
 
-On the cluster, the `caelundas-cli` workflow runs the image as one Job. Its one input is the dotenv text this CLI reads from `configuration/.env` (pre-filled with the Environment section of [.env.default](configuration/.env.default)); the chart mounts it there and the CLI validates every line. The ConfigMap that carries it is not for secrets, and the Actions string box is a single line, so for several lines run `gh workflow run caelundas-cli.yml -f environment="$(cat my.env)"`. Split a long range into several runs.
+On the cluster, the `caelundas-cli` workflow runs the image as one Job. Its `ingestion` input picks the command and the database it writes to: `caelundas into caelundas_staging` (the default), `skyfield into caelundas_staging`, or `skyfield into caelundas_production`. Its `environment` input is the dotenv text this CLI reads from `configuration/.env` (pre-filled with the Environment section of [.env.default](configuration/.env.default)); the chart mounts it there and the CLI validates every line. The ConfigMap that carries it is not for secrets, and the Actions string box is a single line, so for several lines run `gh workflow run caelundas-cli.yml -f environment="$(cat my.env)"`. Split a long range into several runs.
 
 Size: 310 MB (310,239,522 bytes; 68 MB compressed) on `gcr.io/distroless/nodejs26-debian13`, down from 506 MB on `node:26.13.1-trixie-slim` and 2.12 GB before the pruning. The build stage bundles the ingest and the ephemeris download with rolldown (`nx run caelundas-cli:bundle`, to `dist/<project>` at the workspace root), one file per module at its source path so the migrations stay files, and the image ships only that output, `tini` and no shell, the ephemeris files, and a `node_modules` of the production packages it imports, `sweph` included and cut to its compiled binding, with no source maps, declarations, or documentation: no transpiler, TypeScript, or test tooling. See [container-images.md](../../../infrastructure/documentation/container-images.md) for where the bytes are.
 

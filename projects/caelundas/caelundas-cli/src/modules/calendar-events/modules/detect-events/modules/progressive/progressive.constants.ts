@@ -48,7 +48,7 @@ export const SPAN_BOUNDARY_RULES: readonly SpanBoundaryRule[] = [
       "Morning Set",
       "Eastern Elongation",
       "Western Elongation",
-      "Opposition",
+      "Solar Opposition",
     ],
     name: "planetary rise, set, elongation, opposition",
     spans: ["Planetary Phase"],

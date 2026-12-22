@@ -65,7 +65,7 @@ describe("group pages api", () => {
   });
 
   describe(toOpenGroupCall, () => {
-    it("removes one level per opened tag step, adds HAS_ANY_OF filters, and ensures events metric", () => {
+    it("removes one level per opened tag step, adds IS_ANY_OF filters, and ensures events metric", () => {
       const call = openCall(
         {
           days: ["2026-03-01", "2026-03-31"],
@@ -84,7 +84,7 @@ describe("group pages api", () => {
             values: ["2026-03-01", "2026-03-31"],
           },
           {
-            operator: "HAS_ANY_OF",
+            operator: "IS_ANY_OF",
             values: ["aspect_simple"],
           },
         ],
@@ -120,9 +120,9 @@ describe("group pages api", () => {
             operator: "BETWEEN",
             values: ["2026-03-01", "2026-03-31"],
           },
-          { operator: "HAS_ANY_OF", values: ["month_2026_03"] },
-          { operator: "HAS_ANY_OF", values: ["end_day_2026_03_04"] },
-          { operator: "HAS_ANY_OF", values: ["during_month_2026_03"] },
+          { operator: "IS_ANY_OF", values: ["month_2026_03"] },
+          { operator: "IS_ANY_OF", values: ["end_day_2026_03_04"] },
+          { operator: "IS_ANY_OF", values: ["during_month_2026_03"] },
         ],
         grouping: [["body"]],
         selection: [{ metric: "events" }],
@@ -148,7 +148,7 @@ describe("group pages api", () => {
         },
         {
           negated: true,
-          operator: "HAS_ANY_OF",
+          operator: "IS_ANY_OF",
           values: ["aspect"],
         },
       ]);
@@ -177,7 +177,7 @@ describe("group pages api", () => {
         },
         {
           negated: true,
-          operator: "HAS_ANY_OF",
+          operator: "IS_ANY_OF",
           values: ["body_planet_mars", "body_luminary_sun"],
         },
       ]);
@@ -205,8 +205,8 @@ describe("group pages api", () => {
             operator: "BETWEEN",
             values: ["2026-03-01", "2026-03-31"],
           },
-          { operator: "HAS_ANY_OF", values: ["aspect_simple"] },
-          { operator: "HAS_ANY_OF", values: ["body_planet_mars"] },
+          { operator: "IS_ANY_OF", values: ["aspect_simple"] },
+          { operator: "IS_ANY_OF", values: ["body_planet_mars"] },
         ],
         pagination: { limit: 25, page: 2 },
         selection: [{ column: "name" }, { column: "start" }],
@@ -253,7 +253,7 @@ describe("group pages api", () => {
             operator: "BETWEEN",
             values: ["2026-03-01", "2026-03-31"],
           },
-          { operator: "HAS_ANY_OF", values: ["aspect"] },
+          { operator: "IS_ANY_OF", values: ["aspect"] },
         ],
         grouping: [["aspect"]],
         selection: [{ metric: "events" }],
@@ -276,8 +276,8 @@ describe("group pages api", () => {
             operator: "BETWEEN",
             values: ["2026-03-01", "2026-03-31"],
           },
-          { operator: "HAS_ANY_OF", values: ["temporality"] },
-          { operator: "HAS_ANY_OF", values: ["temporality_perfective"] },
+          { operator: "IS_ANY_OF", values: ["temporality"] },
+          { operator: "IS_ANY_OF", values: ["temporality_perfective"] },
         ],
         selection: [{ column: "name" }],
       });
@@ -300,7 +300,7 @@ describe("group pages api", () => {
           },
           {
             negated: true,
-            operator: "HAS_ANY_OF",
+            operator: "IS_ANY_OF",
             values: ["aspect", "body", "temporality"],
           },
         ],

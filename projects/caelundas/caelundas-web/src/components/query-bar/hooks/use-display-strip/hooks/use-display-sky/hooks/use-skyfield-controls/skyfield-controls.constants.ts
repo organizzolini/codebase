@@ -127,6 +127,30 @@ export const LINE_SLIDERS: readonly SkySliderControl[] = [
 ];
 
 /**
+ * How the constellation boundaries are stroked.
+ */
+export const BOUNDARY_SLIDERS: readonly SkySliderControl[] = [
+  {
+    field: "boundaryOpacity",
+    key: "skyfield.boundaryOpacity",
+    label: "Constellation boundary opacity",
+    maximum: LINE_OPACITY_RANGE.maximum,
+    minimum: LINE_OPACITY_RANGE.minimum,
+    step: 0.01,
+    unit: "",
+  },
+  {
+    field: "boundaryWidth",
+    key: "skyfield.boundaryWidth",
+    label: "Constellation boundary width",
+    maximum: 4,
+    minimum: 0,
+    step: 0.1,
+    unit: " pixels",
+  },
+];
+
+/**
  * How the ecliptic's dashed path is stroked.
  */
 export const ECLIPTIC_SLIDERS: readonly SkySliderControl[] = [
@@ -158,6 +182,7 @@ export const SKY_SLIDERS: readonly SkySliderControl[] = [
   OPACITY_SLIDER,
   ...STAR_SLIDERS,
   ...LINE_SLIDERS,
+  ...BOUNDARY_SLIDERS,
   ...ECLIPTIC_SLIDERS,
 ];
 
@@ -187,6 +212,15 @@ export const LINE_COLOR: SkyColorControl = {
 };
 
 /**
+ * The color of the constellation boundaries.
+ */
+export const BOUNDARY_COLOR: SkyColorControl = {
+  field: "boundaryColor",
+  key: "skyfield.boundaryColor",
+  label: "Constellation boundary color",
+};
+
+/**
  * The color of the ecliptic's dashed path.
  */
 export const ECLIPTIC_COLOR: SkyColorControl = {
@@ -201,6 +235,7 @@ export const ECLIPTIC_COLOR: SkyColorControl = {
 export const SKY_COLORS: readonly SkyColorControl[] = [
   ...BACKGROUND_COLORS,
   LINE_COLOR,
+  BOUNDARY_COLOR,
   ECLIPTIC_COLOR,
 ];
 
@@ -212,6 +247,9 @@ export const SKY_DEFAULTS: Readonly<
 > = {
   "skyfield.altBottom": DEFAULT_OPTIONS.bottomAltitudeDegrees,
   "skyfield.bottom": DEFAULT_OPTIONS.backgroundBottomColor,
+  "skyfield.boundaryColor": DEFAULT_OPTIONS.boundaryColor,
+  "skyfield.boundaryOpacity": DEFAULT_OPTIONS.boundaryOpacity,
+  "skyfield.boundaryWidth": DEFAULT_OPTIONS.boundaryWidth,
   "skyfield.eclipticColor": DEFAULT_OPTIONS.eclipticColor,
   "skyfield.eclipticOpacity": DEFAULT_OPTIONS.eclipticOpacity,
   "skyfield.eclipticWidth": DEFAULT_OPTIONS.eclipticWidth,
@@ -233,8 +271,10 @@ export const SKY_DEFAULTS: Readonly<
  */
 export const RESET_SKY_KEYS: readonly SkyParameterKey[] = [
   "skyfield",
+  "skyfield.boundaries",
   "skyfield.constellations",
   "skyfield.ecliptic",
+  "skyfield.lines",
   ...SKY_SLIDERS.map((slider) => slider.key),
   ...SKY_COLORS.map((color) => color.key),
 ];

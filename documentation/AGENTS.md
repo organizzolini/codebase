@@ -5,7 +5,7 @@ Refreshes the repository documentation from code. Its one command, `refresh-docu
 ## What it holds
 
 - `openwiki/` — the generated pages, reached through the root `openwiki` symlink.
-- `agents/` — the settings the vendored skills read: the issue tracker, handoffs, and OpenWiki.
+- `agents/` — the settings the vendored skills read: the issue tracker and OpenWiki.
 - `documentation/` — the generated toolchain reports for callidescope, codependix, codometer, and coinagerie.
 - `codebase/` — the whole repository's callidescope, codependix, and codometer reports.
 

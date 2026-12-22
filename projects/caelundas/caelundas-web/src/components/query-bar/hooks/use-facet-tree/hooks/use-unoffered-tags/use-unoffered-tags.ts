@@ -4,10 +4,6 @@ import type {
   EventGroupLevelInput,
   TagMenuFlag,
 } from "../../../../../calendar-frame/events-api.types";
-import type {
-  EventFilterQuery,
-  EventFilterRule,
-} from "../../../../components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
 import type { UrlSort } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type { QueryParameters } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
@@ -16,7 +12,7 @@ import type { UseUnofferedTagsResult } from "./use-unoffered-tags.types";
 // 🧩 Hook
 
 /**
- * Gives the link without the tags a menu leaves out: its columns, filter, grouping and sorts, and what the link changes to drop them.
+ * Gives the link without the tags a menu leaves out: its columns, grouping and sorts, and what the link changes to drop them.
  */
 export function useUnofferedTags(): UseUnofferedTagsResult {
   // 🪝 Hooks
@@ -30,7 +26,6 @@ export function useUnofferedTags(): UseUnofferedTagsResult {
   // 🎁 Result
   return {
     cleanColumns,
-    cleanFilter,
     cleanGrouping,
     cleanSorts,
     dropUnofferedTags,
@@ -59,22 +54,6 @@ function cleanColumns(
   }
 
   return kept.length === 0 ? undefined : kept;
-}
-
-/**
- * The filter without the unoffered tags its rules pick, a rule left with none dropped; the same filter when none was left out.
- */
-function cleanFilter(
-  filter: EventFilterQuery | undefined,
-  unoffered: ReadonlySet<string>,
-): EventFilterQuery | undefined {
-  if (filter === undefined) {
-    return filter;
-  }
-
-  const rules = keepNodes(filter.rules, unoffered);
-
-  return isSame(rules, filter.rules) ? filter : { ...filter, rules };
 }
 
 /**
@@ -127,7 +106,6 @@ function dropUnofferedTags(
   fields: readonly EventGroupField[],
 ): Partial<QueryParameters> | undefined {
   const clean = {
-    filter: cleanFilter(search.filter, listUnoffered(fields, "isFilterable")),
     group: cleanGrouping(search.group, listUnoffered(fields, "isGroupable")),
     "select.columns": cleanColumns(
       search["select.columns"],
@@ -137,7 +115,7 @@ function dropUnofferedTags(
   };
   const change: Partial<QueryParameters> = {};
 
-  for (const key of ["select.columns", "filter", "group", "sort"] as const) {
+  for (const key of ["select.columns", "group", "sort"] as const) {
     if (clean[key] !== search[key]) {
       Object.assign(change, { [key]: clean[key] });
     }
@@ -201,34 +179,6 @@ function keepLevel(
 }
 
 /**
- * The nodes without unoffered picks; a rule or group left empty goes.
- */
-function keepNodes(
-  nodes: EventFilterQuery["rules"],
-  unoffered: ReadonlySet<string>,
-): EventFilterQuery["rules"] {
-  const kept: EventFilterQuery["rules"][number][] = [];
-
-  for (const node of nodes) {
-    if (node.type === "group") {
-      const rules = keepNodes(node.rules, unoffered);
-
-      if (rules.length > 0 || node.rules.length === 0) {
-        kept.push(isSame(rules, node.rules) ? node : { ...node, rules });
-      }
-    } else {
-      const rule = keepRule(node, unoffered);
-
-      if (rule !== undefined) {
-        kept.push(rule);
-      }
-    }
-  }
-
-  return kept;
-}
-
-/**
  * The picks without the unoffered ones; the same list when none was left out.
  */
 function keepPicks<Pick extends null | number | string>(
@@ -244,26 +194,6 @@ function keepPicks<Pick extends null | number | string>(
   }
 
   return kept.length === picks.length ? picks : kept;
-}
-
-/**
- * A rule without the unoffered tags it picks, or nothing when it had picks and none are left.
- */
-function keepRule(
-  rule: EventFilterRule,
-  unoffered: ReadonlySet<string>,
-): EventFilterRule | undefined {
-  if (!Array.isArray(rule.value)) {
-    return rule;
-  }
-
-  const value = keepPicks<null | number | string>(rule.value, unoffered);
-
-  if (value.length === 0 && rule.value.length > 0) {
-    return undefined;
-  }
-
-  return value === rule.value ? rule : { ...rule, value: [...value] };
 }
 
 /**

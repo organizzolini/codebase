@@ -8,13 +8,20 @@ import { ProgressiveUtilitiesService } from "../../../../../../../progressive-ut
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { AspectPhaseEmojiService } from "../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
 import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
+import { CompoundShapesService } from "../compound-shapes/compound-shapes.service";
 
 import { QuadrupleAspectsBaseService } from "./modules/quadruple-aspects-base/quadruple-aspects-base.service";
 import { QuadrupleAspectsComposerService } from "./modules/quadruple-aspects-composer/quadruple-aspects-composer.service";
+import { QUADRUPLE_SHAPES } from "./quadruple-aspects.constants";
 import { QuadrupleAspectsService } from "./quadruple-aspects.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
-import type { AspectBodies, AspectPhase } from "../../../../aspects.types";
+import type { Body } from "../../../../../../../ephemeris/ephemeris.types";
+import type {
+  AspectBodies,
+  AspectPhase,
+  QuadrupleAspect,
+} from "../../../../aspects.types";
 
 /** Moon–Mars–Jupiter grand trine; Venus opposes Moon, sextiles the others. */
 const kiteEdges: AspectBodies[] = [
@@ -81,6 +88,7 @@ describe(QuadrupleAspectsService, () => {
     providers: [
       ProgressiveUtilitiesService,
       CompoundPhaseService,
+      CompoundShapesService,
       AspectGraphService,
       AspectPhaseEmojiService,
       QuadrupleAspectsBaseService,
@@ -1258,6 +1266,76 @@ describe(QuadrupleAspectsService, () => {
           quadrupleAspect: "grand cross",
         }),
       ).not.toContain("Sun Focal");
+    });
+  });
+
+  describe("declared shapes", () => {
+    const formingMinute = moment.utc("2026-10-20T12:00:00.000Z");
+    const dissolvingMinute = moment.utc("2026-10-20T18:00:00.000Z");
+    const shapeBodies: readonly Body[] = ["sun", "moon", "mars", "venus"];
+
+    /** A shape's edges, its positions filled by the Sun, Moon, Mars and Venus. */
+    function edgesOf(name: QuadrupleAspect): AspectBodies[] {
+      const shape = QUADRUPLE_SHAPES.find(
+        (candidate) => candidate.name === name,
+      );
+      return (shape?.edges ?? []).flatMap(([from, to, aspect]) => {
+        const first = shapeBodies[from];
+        const second = shapeBodies[to];
+        return first && second ? [{ aspect, bodies: [first, second] }] : [];
+      });
+    }
+
+    it.each([
+      ["boomerang", "Boomerang", "🪃", "Mars Focal"],
+      ["butterfly", "Butterfly", "🦋", undefined],
+      ["cradle", "Cradle", "🛏", undefined],
+      ["hourglass", "Hourglass", "⏳", undefined],
+      ["mystic rectangle", "Mystic Rectangle", "🚪", undefined],
+    ] as const)(
+      "emits a forming %s once, tagged %s",
+      (name, tag, symbol, focalTag) => {
+        const edges = edgesOf(name);
+        const events = service.detect({
+          currentAspectBodies: edges,
+          minute: formingMinute,
+          previousAspectBodies: edges.slice(1),
+        });
+
+        expect(events).toHaveLength(1);
+        expect(events[0]?.summary.startsWith(symbol)).toBe(true);
+        expect(events[0]?.tags).toStrictEqual(
+          expect.arrayContaining(["Quadruple Aspect", tag, "Forming"]),
+        );
+        expect(
+          events[0]?.tags.filter((eventTag) => eventTag.endsWith(" Focal")),
+        ).toStrictEqual(focalTag ? [focalTag] : []);
+      },
+    );
+
+    it.each([
+      ["boomerang", "Boomerang"],
+      ["mystic rectangle", "Mystic Rectangle"],
+    ] as const)("pairs a %s's boundaries into one span", (name, tag) => {
+      const edges = edgesOf(name);
+      const boundaries = [
+        ...service.detect({
+          currentAspectBodies: edges,
+          minute: formingMinute,
+          previousAspectBodies: edges.slice(1),
+        }),
+        ...service.detect({
+          currentAspectBodies: edges.slice(1),
+          minute: dissolvingMinute,
+          previousAspectBodies: edges,
+        }),
+      ];
+      const spans = service.detectProgressive(boundaries);
+
+      expect(spans).toHaveLength(1);
+      expect(spans[0]?.start).toStrictEqual(formingMinute);
+      expect(spans[0]?.end).toStrictEqual(dissolvingMinute);
+      expect(spans[0]?.tags).toContain(tag);
     });
   });
 });

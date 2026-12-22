@@ -26,14 +26,27 @@ describe("caelundas-cli workflow", () => {
   ) as {
     on: {
       workflow_dispatch: {
-        inputs: Record<string, { default: string; description: string }>;
+        inputs: Record<
+          string,
+          { default: string; description: string; options?: string[] }
+        >;
       };
     };
   };
-  const { environment, ...otherInputs } = workflow.on.workflow_dispatch.inputs;
+  const { environment, ingestion, ...otherInputs } =
+    workflow.on.workflow_dispatch.inputs;
 
-  it("takes only the environment text as input", () => {
+  it("takes only the ingestion and the environment text as input", () => {
     expect(Object.keys(otherInputs)).toStrictEqual([]);
+  });
+
+  it("writes calendar events to staging alone, and the sky to either database", () => {
+    expect(ingestion?.default).toBe("caelundas into caelundas_staging");
+    expect(ingestion?.options).toStrictEqual([
+      "caelundas into caelundas_staging",
+      "skyfield into caelundas_staging",
+      "skyfield into caelundas_production",
+    ]);
   });
 
   it("defaults the environment to the Environment section of .env.default", () => {

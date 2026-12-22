@@ -47,7 +47,7 @@ describe("calendar events api", () => {
                     values: ["tag:body_planet_mars"],
                   },
                   {
-                    filterOperator: "HAS_ANY_OF",
+                    filterOperator: "IS_ANY_OF",
                     path: ["end-month"],
                     values: ["end-month_2026_03"],
                   },
@@ -71,7 +71,7 @@ describe("calendar events api", () => {
                 values: ["ingress"],
               },
               {
-                filterOperator: "HAS_ALL_OF",
+                filterOperator: "IS_ANY_OF",
                 path: ["during-day"],
                 values: ["during-day_2026_03_20"],
               },
@@ -97,7 +97,7 @@ describe("calendar events api", () => {
           },
           {
             field: "during_day",
-            operator: "HAS_ALL_OF",
+            operator: "IS_ANY_OF",
             values: ["during_day_2026_03_20"],
           },
           {
@@ -111,7 +111,7 @@ describe("calendar events api", () => {
               },
               {
                 field: "end_month",
-                operator: "HAS_ANY_OF",
+                operator: "IS_ANY_OF",
                 values: ["end_month_2026_03"],
               },
             ],
@@ -287,7 +287,7 @@ describe("calendar events api", () => {
             combinator: "AND",
             rules: [
               {
-                filterOperator: "HAS_ANY_OF",
+                filterOperator: "IS_ANY_OF",
                 path: ["*"],
                 values: null,
               },
@@ -296,7 +296,7 @@ describe("calendar events api", () => {
           sort: [{ sortKey: "ORDER" }],
         }),
       ).toStrictEqual({
-        filtering: [{ operator: "HAS_ANY_OF" }],
+        filtering: [{ operator: "IS_ANY_OF" }],
         sorting: [{ sortKey: "TAG" }],
       });
     });

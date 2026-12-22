@@ -15,6 +15,27 @@ const WITHOUT_BOUNDARIES: EventFilterRule = {
   value: ["temporality_perfective_boundary"],
 };
 
+// Negative on purpose: an aspect carries a tag for each of its bodies, so an
+// any-of rule naming Mars would keep Moon Conjunct Mars.
+/** Aspects between the Sun and planets only: Moon, asteroids and points dropped. */
+const ONLY_SUN_AND_PLANETS: EventFilterRule = {
+  id: "view-aspects-omit-bodies",
+  operator: "is_none_of",
+  path: ["tag:body"],
+  type: "rule",
+  value: [
+    "body_luminary_moon",
+    "body_asteroid_ceres",
+    "body_asteroid_pallas",
+    "body_asteroid_juno",
+    "body_asteroid_vesta",
+    "body_asteroid_chiron",
+    "body_point_lilith",
+    "body_point_north-lunar-node",
+    "body_point_lunar-apogee",
+  ],
+};
+
 /** Every body key in rank order, one group each. */
 const BODY_KEYS: string[] = [
   "body_luminary_sun",
@@ -104,7 +125,7 @@ export const CUSTOM_VIEW_ICON = "pencil-ruler";
 export const VIEWS: readonly ViewLink[] = [
   {
     description:
-      "Every aspect pattern, major, minor, specialty and compound, by pattern and then by each body it involves.",
+      "Every aspect pattern, major, minor, specialty and compound, by pattern, without the Moon, asteroids or points.",
     icon: "triangle",
     id: "aspects",
     name: "Aspects",
@@ -114,26 +135,13 @@ export const VIEWS: readonly ViewLink[] = [
         id: "view-aspects",
         rules: [
           {
-            combinator: "or",
             id: "view-aspects-kept",
-            rules: [
-              {
-                id: "view-aspects-0",
-                operator: "is_any_of",
-                path: ["tag:aspect"],
-                type: "rule",
-                value: ["aspect_simple"],
-              },
-              {
-                id: "view-aspects-1",
-                operator: "is_any_of",
-                path: ["tag:aspect"],
-                type: "rule",
-                value: ["aspect_compound"],
-              },
-            ],
-            type: "group",
+            operator: "is_any_of",
+            path: ["tag:aspect"],
+            type: "rule",
+            value: ["aspect_simple", "aspect_compound"],
           },
+          ONLY_SUN_AND_PLANETS,
           WITHOUT_BOUNDARIES,
         ],
         type: "group",
@@ -159,10 +167,16 @@ export const VIEWS: readonly ViewLink[] = [
             "aspect_harmonic_harmonic-10_tredecile",
             "aspect_harmonic_harmonic-5_biquintile",
             "aspect_compound_triple_grand-trine",
+            "aspect_compound_triple_hammer",
             "aspect_compound_triple_t-square",
             "aspect_compound_triple_yod",
+            "aspect_compound_quadruple_boomerang",
+            "aspect_compound_quadruple_butterfly",
+            "aspect_compound_quadruple_cradle",
             "aspect_compound_quadruple_grand-cross",
+            "aspect_compound_quadruple_hourglass",
             "aspect_compound_quadruple_kite",
+            "aspect_compound_quadruple_mystic-rectangle",
             "aspect_compound_quintuple_pentagram",
             "aspect_compound_sextuple_hexagram",
             "aspect_compound_stellium_3-body",
@@ -177,7 +191,6 @@ export const VIEWS: readonly ViewLink[] = [
             "aspect_compound_stellium_12-body",
           ],
         },
-        { field: "tag:body", tags: BODY_KEYS },
       ],
       sort: [
         { direction: "asc", key: "tag", tag: "tag:aspect" },
@@ -230,46 +243,17 @@ export const VIEWS: readonly ViewLink[] = [
         id: "view-solar",
         rules: [
           {
-            combinator: "or",
             id: "view-solar-kept",
-            rules: [
-              {
-                id: "view-solar-0",
-                operator: "is_any_of",
-                path: ["tag:yearly"],
-                type: "rule",
-                value: ["yearly_quarters"],
-              },
-              {
-                id: "view-solar-1",
-                operator: "is_any_of",
-                path: ["tag:yearly"],
-                type: "rule",
-                value: ["yearly_eighths"],
-              },
-              {
-                id: "view-solar-2",
-                operator: "is_any_of",
-                path: ["tag:yearly"],
-                type: "rule",
-                value: ["yearly_hexadecan"],
-              },
-              {
-                id: "view-solar-3",
-                operator: "is_any_of",
-                path: ["tag:yearly"],
-                type: "rule",
-                value: ["yearly_interval"],
-              },
-              {
-                id: "view-solar-4",
-                operator: "is_any_of",
-                path: ["tag:yearly"],
-                type: "rule",
-                value: ["yearly_helios"],
-              },
+            operator: "is_any_of",
+            path: ["tag:yearly"],
+            type: "rule",
+            value: [
+              "yearly_quarters",
+              "yearly_eighths",
+              "yearly_hexadecan",
+              "yearly_interval",
+              "yearly_helios",
             ],
-            type: "group",
           },
           WITHOUT_BOUNDARIES,
         ],
@@ -290,32 +274,11 @@ export const VIEWS: readonly ViewLink[] = [
         id: "view-terrestrial",
         rules: [
           {
-            combinator: "or",
             id: "view-terrestrial-kept",
-            rules: [
-              {
-                id: "view-terrestrial-0",
-                operator: "is_any_of",
-                path: ["tag:daily"],
-                type: "rule",
-                value: ["daily_solar"],
-              },
-              {
-                id: "view-terrestrial-1",
-                operator: "is_any_of",
-                path: ["tag:daily"],
-                type: "rule",
-                value: ["daily_lunar"],
-              },
-              {
-                id: "view-terrestrial-2",
-                operator: "is_any_of",
-                path: ["tag:daily"],
-                type: "rule",
-                value: ["daily_twilight"],
-              },
-            ],
-            type: "group",
+            operator: "is_any_of",
+            path: ["tag:daily"],
+            type: "rule",
+            value: ["daily_solar", "daily_lunar", "daily_twilight"],
           },
           WITHOUT_BOUNDARIES,
         ],
@@ -337,25 +300,11 @@ export const VIEWS: readonly ViewLink[] = [
         id: "view-lunar",
         rules: [
           {
-            combinator: "or",
             id: "view-lunar-kept",
-            rules: [
-              {
-                id: "view-lunar-0",
-                operator: "is_any_of",
-                path: ["tag:lunar"],
-                type: "rule",
-                value: ["lunar_phase"],
-              },
-              {
-                id: "view-lunar-1",
-                operator: "is_any_of",
-                path: ["tag:lunar"],
-                type: "rule",
-                value: ["lunar_apsides"],
-              },
-            ],
-            type: "group",
+            operator: "is_any_of",
+            path: ["tag:lunar"],
+            type: "rule",
+            value: ["lunar_phase", "lunar_apsides"],
           },
           WITHOUT_BOUNDARIES,
         ],
@@ -367,7 +316,7 @@ export const VIEWS: readonly ViewLink[] = [
   },
   {
     description:
-      "Mercury's, Venus's and Mars's synodic cycles, by stage: rise and set, visibility, elongation, brightest.",
+      "Mercury's, Venus's and Mars's synodic cycles, by stage: conjunction, rise and set, visibility, elongation, brightest, opposition.",
     icon: "refresh-cw",
     id: "synodic",
     name: "Synodic",
@@ -391,6 +340,7 @@ export const VIEWS: readonly ViewLink[] = [
         {
           field: "tag:planetary",
           tags: [
+            "planetary_synodic_conjunction",
             "planetary_synodic_rise-and-set",
             "planetary_synodic_visibility",
             "planetary_synodic_widening",
@@ -419,25 +369,11 @@ export const VIEWS: readonly ViewLink[] = [
         id: "view-eclipses",
         rules: [
           {
-            combinator: "or",
             id: "view-eclipses-kept",
-            rules: [
-              {
-                id: "view-eclipses-0",
-                operator: "is_any_of",
-                path: ["tag:eclipse"],
-                type: "rule",
-                value: ["eclipse_solar"],
-              },
-              {
-                id: "view-eclipses-1",
-                operator: "is_any_of",
-                path: ["tag:eclipse"],
-                type: "rule",
-                value: ["eclipse_lunar"],
-              },
-            ],
-            type: "group",
+            operator: "is_any_of",
+            path: ["tag:eclipse"],
+            type: "rule",
+            value: ["eclipse_solar", "eclipse_lunar"],
           },
           WITHOUT_BOUNDARIES,
         ],

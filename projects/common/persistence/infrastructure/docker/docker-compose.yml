@@ -51,8 +51,12 @@ services:
         mode: "0555"
       - source: analytical-settings
         target: /etc/postgresql/analytical.conf
+    # An init process reaps a healthcheck Docker killed on timeout; without
+    # it Postgres, as process 1, takes that for a crashed backend and resets.
+    init: true
     healthcheck:
-      test: [CMD-SHELL, "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      # `$$` leaves the variables to the container, where env_file sets them.
+      test: [CMD-SHELL, pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB]
       interval: 10s
       timeout: 5s
       retries: 5

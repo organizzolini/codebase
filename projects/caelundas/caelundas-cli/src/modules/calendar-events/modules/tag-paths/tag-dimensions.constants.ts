@@ -143,12 +143,15 @@ export const SYNODIC_STAGE_BY_PHASE: Readonly<Record<string, string>> = {
   "evening set": "Rise and set",
   "evening visibility": "Visibility",
   "evening widening": "Widening",
+  "inferior conjunction": "Conjunction",
   "morning closing": "Closing",
   "morning rise": "Rise and set",
   "morning set": "Rise and set",
   "morning visibility": "Visibility",
   "morning widening": "Widening",
-  opposition: "Opposition",
+  "solar conjunction": "Conjunction",
+  "solar opposition": "Opposition",
+  "superior conjunction": "Conjunction",
   "western brightest": "Brightest",
   "western elongation": "Elongation",
 };
@@ -206,10 +209,16 @@ export const NATURE_AND_HARMONIC_BY_ASPECT: Record<
 export const NATURE_AND_HARMONIC_BY_PATTERN: Readonly<
   Record<string, readonly [string, number]>
 > = {
+  Boomerang: ["Neutral", 12],
+  Butterfly: ["Hard", 12],
+  Cradle: ["Soft", 6],
   "Grand Cross": ["Hard", 4],
   "Grand Trine": ["Soft", 3],
+  Hammer: ["Hard", 8],
   Hexagram: ["Soft", 6],
+  Hourglass: ["Hard", 8],
   Kite: ["Soft", 6],
+  "Mystic Rectangle": ["Soft", 6],
   Pentagram: ["Soft", 5],
   Stellium: ["Neutral", 1],
   "T Square": ["Hard", 4],

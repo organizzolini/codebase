@@ -1,7 +1,6 @@
 // 🏷️ Types
 
 import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
-import type { EventFilterQuery } from "../../../../components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
 import type { UrlSort } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type { QueryParameters } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
@@ -17,13 +16,6 @@ export interface UseUnofferedTagsResult {
     columns: readonly string[] | undefined,
     unoffered: ReadonlySet<string>,
   ) => readonly string[] | undefined;
-  /**
-   * The filter without the unoffered tags its rules pick.
-   */
-  cleanFilter: (
-    filter: EventFilterQuery | undefined,
-    unoffered: ReadonlySet<string>,
-  ) => EventFilterQuery | undefined;
   /**
    * The grouping without the levels that name an unoffered tag.
    */

@@ -60,6 +60,12 @@ const configurePhaseCalculationServiceMock = (
   vi.mocked(phaseCalculationService.isEveningSet).mockReturnValue(false);
   vi.mocked(phaseCalculationService.isMorningRise).mockReturnValue(false);
   vi.mocked(phaseCalculationService.isMorningSet).mockReturnValue(false);
+  vi.mocked(phaseCalculationService.isEastwardConjunction).mockReturnValue(
+    false,
+  );
+  vi.mocked(phaseCalculationService.isWestwardConjunction).mockReturnValue(
+    false,
+  );
   vi.mocked(phaseCalculationService.isWesternBrightest).mockReturnValue(false);
   vi.mocked(phaseCalculationService.isWesternElongation).mockReturnValue(false);
 };
@@ -167,6 +173,33 @@ describe(MercurianPhaseService, () => {
           "Mercury Evening Set",
         ]),
       );
+    });
+
+    it("emits the superior and inferior conjunctions as Mercury crosses the Sun", () => {
+      phaseCalculationService.isMorningRise.mockReturnValue(false);
+      phaseCalculationService.isWesternBrightest.mockReturnValue(false);
+      phaseCalculationService.isWesternElongation.mockReturnValue(false);
+      phaseCalculationService.isMorningSet.mockReturnValue(false);
+      phaseCalculationService.isEveningRise.mockReturnValue(false);
+      phaseCalculationService.isEasternElongation.mockReturnValue(false);
+      phaseCalculationService.isEasternBrightest.mockReturnValue(false);
+      phaseCalculationService.isEveningSet.mockReturnValue(false);
+      phaseCalculationService.isEastwardConjunction.mockReturnValueOnce(true);
+      phaseCalculationService.isWestwardConjunction.mockReturnValueOnce(true);
+
+      const events = service.getMercurianPhaseEvents({
+        mercuryCoordinateEphemeris: {},
+        mercuryIlluminationEphemeris: {},
+        minute: createTimestamp(),
+        sunCoordinateEphemeris: {},
+      });
+
+      expect(
+        events.map(({ summary, tags }) => [summary, tags.at(-1)]),
+      ).toStrictEqual([
+        ["☿🌑☌ Mercury Inferior Conjunction", "Inferior Conjunction"],
+        ["☿🌕☌ Mercury Superior Conjunction", "Superior Conjunction"],
+      ]);
     });
 
     it("emits only morning rise when only morning rise is true", () => {
