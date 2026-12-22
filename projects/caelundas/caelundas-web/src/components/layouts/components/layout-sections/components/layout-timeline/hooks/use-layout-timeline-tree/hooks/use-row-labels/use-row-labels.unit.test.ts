@@ -69,6 +69,19 @@ describe(useRowLabels, () => {
     );
   });
 
+  it("stretches a placeholder row's label across its cell, which is a flex row", () => {
+    const { result } = renderHook(() =>
+      useRowLabels(ROWS, [], { getLevelIcons, onToggle: vi.fn() }),
+    );
+    const label = result.current.renderLabel({
+      collapsed: false,
+      isGroup: false,
+      resource: { id: "/0:a:placeholder:0", title: "" },
+    }) as ReactElement<{ className: string }>;
+
+    expect(label.props.className).toBe("w-full");
+  });
+
   it("announces only a group's first placeholder row", () => {
     const { result } = renderHook(() =>
       useRowLabels(ROWS, [], { getLevelIcons, onToggle: vi.fn() }),

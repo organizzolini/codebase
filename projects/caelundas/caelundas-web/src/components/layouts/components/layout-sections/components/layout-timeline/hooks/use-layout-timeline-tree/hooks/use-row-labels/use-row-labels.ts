@@ -78,6 +78,8 @@ export function useRowLabels(
     return (properties: Parameters<typeof drawRow>[0]): ReactNode =>
       rows.placeholders.has(properties.resource.id)
         ? createElement(LayoutGroupPlaceholder, {
+            // The label cell is a flex row, which would shrink an unsized box to nothing.
+            className: "w-full",
             count: 1,
             // One status for each group, whose placeholder rows are numbered from zero.
             isAnnounced: properties.resource.id.endsWith(":placeholder:0"),
