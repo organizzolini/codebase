@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { useGanttEvents } from "../use-gantt-events/use-gantt-events";
 
@@ -7,6 +7,12 @@ import { useUngroupedRows } from "./use-ungrouped-rows";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { EventLabel } from "../../../use-event-label/use-event-label.types";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 const replaced = vi.hoisted(() => ({
   getEventLabel: undefined as
@@ -57,6 +63,11 @@ function record(): CalendarEventRecord {
 describe(useUngroupedRows, () => {
   afterEach(() => {
     replaced.getEventLabel = undefined;
+  });
+
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
   });
 
   it("returns its result", () => {

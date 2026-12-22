@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { HttpResponse } from "msw";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { caelundasApi } from "../../../../../../../testing/api/caelundas-api";
 import { serveGraphqlApi } from "../../../../../../../testing/api/graphql-api";
@@ -14,6 +14,12 @@ import {
 } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 
 import { useSkyfield } from "./use-skyfield";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 /**
  * The router's mocked link state, set by each test.
@@ -71,6 +77,11 @@ describe(useSkyfield, () => {
     setSkyfieldPlaybackRange(0, 0);
     resetSkyfieldPlayback();
     vi.restoreAllMocks();
+  });
+
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
   });
 
   it("returns its result", () => {

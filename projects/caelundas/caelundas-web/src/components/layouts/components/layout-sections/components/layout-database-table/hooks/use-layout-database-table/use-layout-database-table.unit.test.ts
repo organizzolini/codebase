@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import {
   facet,
@@ -21,6 +21,12 @@ import type {
   UseLayoutDatabaseTableData,
   UseLayoutDatabaseTableOptions,
 } from "./use-layout-database-table.types";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 const { LEVELS } = vi.hoisted(() => ({
   LEVELS: {
@@ -115,6 +121,11 @@ function renderTable(
 }
 
 describe(useLayoutDatabaseTable, () => {
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
+  });
+
   it("returns its result", () => {
     const options = {
       anchor: new Date("2026-03-01T12:00:00.000Z"),

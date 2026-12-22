@@ -1,7 +1,13 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { useTableGroupRow } from "./use-table-group-row";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 const replaced = vi.hoisted(() => ({
   deriveChildColor: undefined as (() => string) | undefined,
@@ -37,6 +43,11 @@ const {
 } = renderHook(() => useTableGroupRow()).result.current;
 
 describe(useTableGroupRow, () => {
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
+  });
+
   describe(createNodeColors, () => {
     const make = (
       id: string,

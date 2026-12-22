@@ -1,9 +1,11 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   getSkyfieldPlayback,
   setSkyfieldPlaybackRange,
+  setSkyfieldPlaybackSpeed,
+  toggleSkyfieldPlaybackLoop,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
   DEFAULT_OBSERVER,
@@ -51,6 +53,16 @@ const BASE_SETTINGS = {
 };
 
 describe(useSkyfieldNavigation, () => {
+  // The playback store is module-level, so it would reach later test files.
+  afterEach(() => {
+    setSkyfieldPlaybackRange(0, 0);
+    setSkyfieldPlaybackSpeed("1d");
+
+    if (!getSkyfieldPlayback().loop) {
+      toggleSkyfieldPlaybackLoop();
+    }
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() =>
       useSkyfieldNavigation({

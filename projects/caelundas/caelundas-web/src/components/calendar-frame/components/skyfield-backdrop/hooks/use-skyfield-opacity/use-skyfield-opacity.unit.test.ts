@@ -1,7 +1,13 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { useSkyfieldOpacity } from "./use-skyfield-opacity";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 /**
  * The link the router reads, which each test sets.
@@ -17,6 +23,11 @@ vi.mock(import("@tanstack/react-router"), () => ({
 }));
 
 describe(useSkyfieldOpacity, () => {
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
+  });
+
   it("returns its result", () => {
     router.search = {};
 

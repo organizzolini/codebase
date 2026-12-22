@@ -14,6 +14,15 @@ configure({ asyncUtilTimeout: 10_000 });
 // they hide their scrollbars, all of which do nothing here.
 const ignore = (): void => {};
 
+// `cleanup` leaves what the code itself adds to the body, such as the span
+// Recharts measures text in, for the worker's later test files.
+document.body.replaceChildren();
+
+// Test files share a worker's `HTMLElement`, so drop what an earlier one set
+// there, which would shadow a later file's stand-in. jsdom defines neither.
+Reflect.deleteProperty(HTMLElement.prototype, "clientHeight");
+Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+
 Element.prototype.scrollTo = ignore;
 globalThis.scrollTo = ignore;
 Element.prototype.getAnimations = (): Animation[] => [];

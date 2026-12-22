@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   applyPages,
@@ -19,6 +19,12 @@ import type {
   GroupLevelsQuery,
   GroupTree,
 } from "./hooks/use-group-level-store/calendar-group-tree.types";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 const { findGroupPages, readGroupBatch } = vi.hoisted(() => ({
   findGroupPages: vi.fn<typeof GroupPagesApi.findGroupPages>(),
@@ -156,6 +162,11 @@ describe(useGroupLevels, () => {
     findGroupPages.mockReset();
     readGroupBatch.mockReset();
     readGroupBatch.mockResolvedValue({ events: [], levels: [] });
+  });
+
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
   });
 
   it("returns its result", () => {

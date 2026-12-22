@@ -1,9 +1,15 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { useSkyfieldSettings } from "./use-skyfield-settings";
 
 import type { SkyfieldParameters } from "./hooks/use-skyfield-parameters/use-skyfield-parameters.types";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 /**
  * The link the router reads, and the navigation the hook makes.
@@ -29,6 +35,11 @@ vi.mock(import("@tanstack/react-router"), () => ({
 }));
 
 describe(useSkyfieldSettings, () => {
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
+  });
+
   it("returns its result", () => {
     router.search = { "skyfield.lat": 51.5 };
 

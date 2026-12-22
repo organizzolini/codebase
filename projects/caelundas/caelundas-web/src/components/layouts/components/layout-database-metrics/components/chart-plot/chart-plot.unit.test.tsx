@@ -1,5 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import {
   createChartBar,
@@ -12,6 +20,12 @@ import { ChartPlot } from "./chart-plot";
 
 import type { ChartBar } from "../layout-database-charts/layout-database-charts.types";
 import type { TooltipContentProps } from "recharts";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 // The pointer cannot hover in jsdom, so the chart's tooltip is handed the props a hover would give it.
 vi.mock("@codebase/presentation", async () => {
@@ -51,6 +65,11 @@ describe(ChartPlot, () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
   });
 
   it("applies its class name", () => {

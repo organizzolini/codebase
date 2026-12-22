@@ -1,5 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import { createChartBar } from "../../../../../../../../../testing/metrics/chart-bars";
 import { stubChartSize } from "../../../../../../../../../testing/metrics/chart-size";
@@ -8,6 +16,12 @@ import { getMetric } from "../../../../../../../../../testing/metrics/metric-cat
 import { MetricChart } from "./metric-chart";
 
 import type { MetricChartProperties } from "./metric-chart";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 vi.mock("@codebase/presentation", async () => {
   const sizing =
@@ -35,6 +49,11 @@ describe(MetricChart, () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
   });
 
   it("applies its class name", () => {

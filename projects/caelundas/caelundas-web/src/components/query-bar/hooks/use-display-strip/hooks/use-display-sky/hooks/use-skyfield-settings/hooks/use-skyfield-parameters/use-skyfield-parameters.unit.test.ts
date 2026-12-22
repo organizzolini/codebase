@@ -1,9 +1,15 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { useSkyfieldParameters } from "./use-skyfield-parameters";
 
 import type { SkyfieldParameters } from "./use-skyfield-parameters.types";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 const navigate = vi.hoisted(() =>
   vi.fn<
@@ -19,6 +25,11 @@ vi.mock(import("@tanstack/react-router"), () => ({
 }));
 
 describe(useSkyfieldParameters, () => {
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useSkyfieldParameters());
 

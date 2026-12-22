@@ -1,9 +1,15 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { useDateFiltering } from "./use-date-filtering";
 
 import type { LayoutParameters } from "../../use-layout-parameters.types";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 const navigate = vi.hoisted(() =>
   vi.fn<
@@ -36,6 +42,11 @@ function readWritten(previous: LayoutParameters = {}): {
 }
 
 describe(useDateFiltering, () => {
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useDateFiltering("UTC"));
 

@@ -1,7 +1,13 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { CalendarFrame } from "./calendar-frame";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 vi.mock(
   import("./components/skyfield-backdrop/hooks/use-skyfield/use-skyfield"),
@@ -25,6 +31,11 @@ vi.mock(
 );
 
 describe(CalendarFrame, () => {
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
+  });
+
   it("applies its class name", () => {
     render(<CalendarFrame className="calendar-frame" />);
 

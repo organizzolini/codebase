@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { use } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   facet,
@@ -22,6 +22,12 @@ import type { useGroupLevels as UseGroupLevels } from "../../../../../calendar-p
 import type { UseGroupLevelsResult } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { LayoutGroupsValue } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/use-layout-group-expansion.types";
 import type { ReactNode } from "react";
+
+// Test files share a module registry: empty it so this file's mocks reach
+// modules already loaded.
+vi.hoisted(() => {
+  vi.resetModules();
+});
 
 const { useGroupLevels } = vi.hoisted(() => ({
   useGroupLevels: vi.fn<typeof UseGroupLevels>(),
@@ -178,6 +184,11 @@ describe(LayoutDatabaseTable, () => {
     useGroupLevels.mockReturnValue(
       levels([leaf("/0:aspect", [FIRST, SECOND]), leaf("/0:ingress", [THIRD])]),
     );
+  });
+
+  // Later test files share the registry, so drop the mocked modules.
+  afterAll(() => {
+    vi.resetModules();
   });
 
   it("applies its class name", () => {
