@@ -80,7 +80,6 @@ export function toLevelRows(
 
     if (waiting !== null) {
       rows.push({
-        count: waiting.count,
         depth: depth + 1,
         id: `${group.id}|placeholder`,
         kind: "placeholder",

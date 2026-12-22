@@ -16,8 +16,6 @@ export interface LayoutGroupPlaceholderProperties {
   className?: string;
   /** How many stand-ins to draw. */
   count: number;
-  /** Whether screen readers hear it loading; they do by default. */
-  isAnnounced?: boolean;
   /** The shape each stand-in takes: a card, a pill or a table row. */
   shape: LayoutGroupPlaceholderShape;
 }
@@ -25,12 +23,12 @@ export interface LayoutGroupPlaceholderProperties {
 // 🧩 Component
 
 /**
- * Draws `count` skeletons of a shape while a group's contents load, announced as a loading status unless `isAnnounced` is false.
+ * Draws `count` skeletons of a shape while a group's contents load, announced as a loading status.
  */
 export function LayoutGroupPlaceholder(
   properties: Readonly<LayoutGroupPlaceholderProperties>,
 ): ReactNode {
-  const { className, count, isAnnounced = true, shape } = properties;
+  const { className, count, shape } = properties;
 
   // 🪝 Hooks
   const { keys } = useListKeys(`placeholder-${shape}`, count);
@@ -46,10 +44,10 @@ export function LayoutGroupPlaceholder(
   // 🎨 Markup
   return (
     <div
-      aria-label={isAnnounced ? "Loading" : undefined}
+      aria-label="Loading"
       className={className}
       data-testid="layout-group-placeholder"
-      role={isAnnounced ? "status" : undefined}
+      role="status"
     >
       {keys.map((key) => (
         <Skeleton

@@ -10,11 +10,7 @@ import {
   mergeEvents,
   mergePages,
 } from "./hooks/use-group-level-store/calendar-group-store.utilities";
-import {
-  PENDING_EVENT_LIMIT,
-  PENDING_GROUP_COUNT,
-  TOP_LEVEL,
-} from "./hooks/use-group-level-store/calendar-group-tree.constants";
+import { TOP_LEVEL } from "./hooks/use-group-level-store/calendar-group-tree.constants";
 
 import type {
   CalendarGroupFieldsFragment,
@@ -73,14 +69,10 @@ export function getPendingContents(
   }
 
   if (group.hasChildren) {
-    return group.children === null
-      ? { count: PENDING_GROUP_COUNT, kind: "groups" }
-      : null;
+    return group.children === null ? { kind: "groups" } : null;
   }
 
-  const count = Math.min(view.count, PENDING_EVENT_LIMIT);
-
-  return group.events === null && count > 0 ? { count, kind: "events" } : null;
+  return group.events === null && view.count > 0 ? { kind: "events" } : null;
 }
 
 /** What is kept with both pages and leaf event pages added from a batch. */

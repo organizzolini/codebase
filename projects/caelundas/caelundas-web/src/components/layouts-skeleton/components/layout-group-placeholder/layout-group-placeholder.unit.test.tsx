@@ -51,36 +51,23 @@ describe(LayoutGroupPlaceholder, () => {
     );
   });
 
-  it("draws hidden skeletons with no status when not announced", () => {
+  it.each([
+    ["card", ["h-12", "rounded-md"]],
+    ["pill", ["h-6", "rounded-md"]],
+    ["row", ["h-9"]],
+  ] as const)("sizes a %s as the child it stands for", (shape, classes) => {
     render(
       <LayoutGroupPlaceholder
         count={1}
-        isAnnounced={false}
-        shape="row"
+        shape={shape}
       />,
     );
+    const skeleton = screen
+      .getByTestId("layout-group-placeholder")
+      .querySelector("[data-slot=skeleton]");
 
-    expect(screen.queryByRole("status")).toBeNull();
-    expect(
-      screen
-        .getByTestId("layout-group-placeholder")
-        .querySelector("[data-slot=skeleton]")
-        ?.getAttribute("aria-hidden"),
-    ).toBe("true");
-  });
-
-  it("draws the shape it is given", () => {
-    render(
-      <LayoutGroupPlaceholder
-        count={1}
-        shape="card"
-      />,
+    expect([...(skeleton?.classList ?? [])]).toStrictEqual(
+      expect.arrayContaining([...classes]),
     );
-
-    expect(
-      screen
-        .getByTestId("layout-group-placeholder")
-        .querySelector("[data-slot=skeleton]")?.className,
-    ).toContain("rounded-lg");
   });
 });

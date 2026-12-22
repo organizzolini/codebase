@@ -175,7 +175,7 @@ describe("calendar month grid utilities", () => {
 
       expect(node).toMatchObject({
         children: [],
-        pending: { count: 3, kind: "groups" },
+        pending: { kind: "groups" },
       });
     });
 
@@ -188,7 +188,7 @@ describe("calendar month grid utilities", () => {
 
       expect(node).toMatchObject({
         count: 2,
-        pending: { count: 2, kind: "events" },
+        pending: { kind: "events" },
       });
     });
 
@@ -199,7 +199,7 @@ describe("calendar month grid utilities", () => {
         OPEN,
       );
 
-      expect(node?.pending).toStrictEqual({ count: 5, kind: "events" });
+      expect(node?.pending).toStrictEqual({ kind: "events" });
     });
 
     it("gives a loaded open leaf no pending contents", () => {
@@ -305,7 +305,7 @@ describe("calendar month grid utilities", () => {
         OPEN,
       );
 
-      expect(node?.pending).toStrictEqual({ count: 2, kind: "events" });
+      expect(node?.pending).toStrictEqual({ kind: "events" });
     });
 
     it("leaves a day outside the month the events through both, which the month's bar draws", () => {

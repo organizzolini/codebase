@@ -324,7 +324,6 @@ describe(useLayoutMetricGroups, () => {
     });
 
     expect(result.current.groups[0]?.pending).toStrictEqual({
-      count: 3,
       kind: "groups",
     });
 
@@ -346,7 +345,6 @@ describe(useLayoutMetricGroups, () => {
     rerender({ levels: unread() });
 
     expect(result.current.groups[0]?.pending).toStrictEqual({
-      count: 3,
       kind: "groups",
     });
   });

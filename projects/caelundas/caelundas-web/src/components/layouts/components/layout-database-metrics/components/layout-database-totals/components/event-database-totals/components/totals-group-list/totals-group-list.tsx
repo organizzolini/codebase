@@ -99,7 +99,7 @@ export function TotalsGroupList(
                 />
               ) : (
                 <LayoutGroupPlaceholder
-                  count={group.pending.count}
+                  count={1}
                   shape="card"
                 />
               )}

@@ -116,24 +116,17 @@ describe(useGanttEvents, () => {
     const pending: LoadedGroup = { ...node("a", []), count: 2, events: null };
 
     placeGroupRow({ group: pending, parent: { children, id: "" } }, layout, {
-      count: 2,
       kind: "events",
     });
 
     expect(children).toStrictEqual([
       {
-        children: [
-          { children: [], id: "a:placeholder:0", title: "" },
-          { children: [], id: "a:placeholder:1", title: "" },
-        ],
+        children: [{ children: [], id: "a:placeholder", title: "" }],
         id: "a",
         title: "A",
       },
     ]);
-    expect([...layout.placeholders]).toStrictEqual([
-      "a:placeholder:0",
-      "a:placeholder:1",
-    ]);
+    expect([...layout.placeholders]).toStrictEqual(["a:placeholder"]);
   });
 
   it("reads no event for a pending leaf, so its placeholder rows draw no bar", () => {
@@ -149,7 +142,6 @@ describe(useGanttEvents, () => {
     const pending: LoadedGroup = { ...node("a", []), count: 2, events: null };
 
     placeGroupRow({ group: pending, parent: { children, id: "" } }, layout, {
-      count: 2,
       kind: "events",
     });
 

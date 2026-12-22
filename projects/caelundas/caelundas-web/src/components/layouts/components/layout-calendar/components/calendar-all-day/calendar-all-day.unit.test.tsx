@@ -211,7 +211,7 @@ describe(CalendarAllDay, () => {
     );
   });
 
-  it("draws an opened group's placeholders until its events are read", () => {
+  it("draws an opened group's one child placeholder until its events are read", () => {
     render(
       ui({
         groups: [createLoadedGroup("Aspect", { spanCounts: [2, 0] })],
@@ -220,7 +220,7 @@ describe(CalendarAllDay, () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
 
-    expect(readPlaceholders()).toStrictEqual([2]);
+    expect(readPlaceholders()).toStrictEqual([1]);
   });
 
   it.each(["contracted", "grouped", "expanded"] as const)(

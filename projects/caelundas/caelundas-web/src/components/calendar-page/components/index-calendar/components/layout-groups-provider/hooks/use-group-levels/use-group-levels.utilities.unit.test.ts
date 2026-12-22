@@ -451,14 +451,12 @@ describe("use-group-levels utilities", () => {
 
     it("draws the events of an open leaf that has none read yet", () => {
       expect(getPendingContents(LEAF, OPEN)).toStrictEqual({
-        count: 2,
         kind: "events",
       });
     });
 
     it("caps the events it draws at five", () => {
       expect(getPendingContents(LEAF, { ...OPEN, count: 40 })).toStrictEqual({
-        count: 5,
         kind: "events",
       });
     });
@@ -473,7 +471,7 @@ describe("use-group-levels utilities", () => {
           { children: null, events: null, hasChildren: true, id: "g" },
           OPEN,
         ),
-      ).toStrictEqual({ count: 3, kind: "groups" });
+      ).toStrictEqual({ kind: "groups" });
     });
 
     it("draws nothing for a group whose subgroups are read and none", () => {

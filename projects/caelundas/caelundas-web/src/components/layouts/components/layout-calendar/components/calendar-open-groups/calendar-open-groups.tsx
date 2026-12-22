@@ -121,7 +121,7 @@ export function CalendarOpenGroups(
               )
             ) : (
               <LayoutGroupPlaceholder
-                count={group.pending.count}
+                count={1}
                 shape="pill"
               />
             )}

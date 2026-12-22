@@ -49,7 +49,7 @@ describe(toPlacedGroups, () => {
       OPEN,
     );
 
-    expect(node?.pending).toStrictEqual({ count: 2, kind: "events" });
+    expect(node?.pending).toStrictEqual({ kind: "events" });
   });
 
   it("holds an open group's subgroups that have events in the place", () => {

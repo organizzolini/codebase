@@ -192,11 +192,11 @@ describe(TotalsGroupList, () => {
     expect(container.innerHTML).not.toContain("border-l");
   });
 
-  it("opens an expanded group whose subgroups are unread with three card placeholders", () => {
+  it("opens an expanded group whose subgroups are unread with one card placeholder", () => {
     const waiting: MetricGroup = {
       ...createGroup("a", 6),
       hasChildren: true,
-      pending: { count: 3, kind: "groups" },
+      pending: { kind: "groups" },
     };
 
     render(
@@ -210,14 +210,14 @@ describe(TotalsGroupList, () => {
     ).toBe("true");
     expect(
       screen.getByTestId("layout-group-placeholder").children,
-    ).toHaveLength(3);
+    ).toHaveLength(1);
   });
 
   it("gives the placeholders way to the subgroups once they are read", () => {
     const waiting: MetricGroup = {
       ...createGroup("a", 6),
       hasChildren: true,
-      pending: { count: 3, kind: "groups" },
+      pending: { kind: "groups" },
     };
     const { rerender } = render(
       <TotalsGroupList

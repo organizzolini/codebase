@@ -8,11 +8,6 @@
 export const TOP_LEVEL = "";
 
 /**
- * Most placeholder rows drawn for a group's events while they load.
- */
-export const PENDING_EVENT_LIMIT = 5;
-
-/**
- * Placeholder rows drawn for a group's subgroups while they load.
+ * Placeholder pills a calendar row draws while its top level loads.
  */
 export const PENDING_GROUP_COUNT = 3;

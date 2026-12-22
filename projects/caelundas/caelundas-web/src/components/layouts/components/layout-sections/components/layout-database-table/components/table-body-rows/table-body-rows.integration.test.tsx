@@ -23,7 +23,7 @@ function levelsLink(open: readonly string[] = []): string {
 }
 
 describe("placeholders while a group loads", () => {
-  it("shows placeholder rows while a group's subgroups load, then the subgroups and no placeholders", async () => {
+  it("shows one placeholder row while a group's subgroups load, then the subgroups and no placeholder", async () => {
     const api = serveCalendarApi();
 
     await renderCalendarRoute(levelsLink(), { api });
@@ -41,7 +41,7 @@ describe("placeholders while a group loads", () => {
       name: "Loading",
     });
 
-    expect(loading.querySelectorAll("[data-slot=skeleton]")).toHaveLength(3);
+    expect(loading.querySelectorAll("[data-slot=skeleton]")).toHaveLength(1);
 
     held.release();
 

@@ -160,7 +160,7 @@ describe("the month's bars draw the groups the API counted", () => {
       within(readBars("month")[0] ?? document.body).getByTestId(
         "layout-group-placeholder",
       ).children,
-    ).toHaveLength(2);
+    ).toHaveLength(1);
 
     held.release();
 

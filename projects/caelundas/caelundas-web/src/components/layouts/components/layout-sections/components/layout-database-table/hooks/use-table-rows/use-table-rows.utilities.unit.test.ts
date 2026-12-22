@@ -159,7 +159,6 @@ describe("use-table-rows utilities", () => {
         "placeholder",
       ]);
       expect(rows[1]).toStrictEqual({
-        count: 3,
         depth: 1,
         id: "a|placeholder",
         kind: "placeholder",
@@ -180,13 +179,15 @@ describe("use-table-rows utilities", () => {
       expect(rows.map((row) => row.kind)).toStrictEqual(["group", "group"]);
     });
 
-    it("draws an event group's pending events as placeholders, up to five", () => {
+    it("draws one placeholder row for an event group's pending events, however many", () => {
       const rows = toLevelRows([group("leaf", { count: 40 })], {
         ...view,
         expanded: new Set(["leaf"]),
       });
 
-      expect(rows[1]).toMatchObject({ count: 5, kind: "placeholder" });
+      expect(rows.slice(1)).toStrictEqual([
+        { depth: 1, id: "leaf|placeholder", kind: "placeholder" },
+      ]);
     });
 
     it("draws no placeholder for a group that is closed", () => {

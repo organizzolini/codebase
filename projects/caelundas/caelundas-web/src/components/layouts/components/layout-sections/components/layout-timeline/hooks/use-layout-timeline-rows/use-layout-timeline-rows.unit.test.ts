@@ -86,9 +86,7 @@ describe(useLayoutTimelineRows, () => {
     ).result.current.rows;
 
     expect(loading.resources[0]?.children?.map((row) => row.id)).toStrictEqual([
-      "moon:placeholder:0",
-      "moon:placeholder:1",
-      "moon:placeholder:2",
+      "moon:placeholder",
     ]);
     expect(failed.resources[0]?.children?.map((row) => row.id)).toStrictEqual([
       "moon:children",

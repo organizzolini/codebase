@@ -44,13 +44,10 @@ export function useGanttEvents(): UseGanttEventsResult {
       });
 
       if (waiting !== null) {
-        // A loop rather than a mapping callback keeps the call stacks shallow.
-        for (let index = 0; index < waiting.count; index += 1) {
-          const id = `${loaded.id}:placeholder:${String(index)}`;
+        const id = `${loaded.id}:placeholder`;
 
-          row.children.push({ children: [], id, title: "" });
-          layout.placeholders.add(id);
-        }
+        row.children.push({ children: [], id, title: "" });
+        layout.placeholders.add(id);
       } else if (!loaded.hasChildren || loaded.children === null) {
         row.children.push({ children: [], id: nestedId, title: "" });
       }

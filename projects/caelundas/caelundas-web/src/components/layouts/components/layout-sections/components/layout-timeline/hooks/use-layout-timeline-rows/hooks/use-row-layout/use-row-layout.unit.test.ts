@@ -283,13 +283,11 @@ describe(useRowLayout, () => {
       );
 
       expect(idsBeneath(drawn.resources[0])).toStrictEqual([
-        "moon:placeholder:0",
-        "moon:placeholder:1",
-        "moon:placeholder:2",
+        "moon:placeholder",
       ]);
     });
 
-    it("draws a placeholder row for each event an open leaf has unread, up to five", () => {
+    it("draws one placeholder row for an open leaf's unread events, however many", () => {
       const drawn = toTimelineRows(
         {
           events: [],
@@ -302,10 +300,11 @@ describe(useRowLayout, () => {
       );
 
       expect(idsBeneath(drawn.resources[0])).toStrictEqual([
-        "lean:placeholder:0",
-        "lean:placeholder:1",
+        "lean:placeholder",
       ]);
-      expect(idsBeneath(drawn.resources[1])).toHaveLength(5);
+      expect(idsBeneath(drawn.resources[1])).toStrictEqual([
+        "lots:placeholder",
+      ]);
     });
 
     it("keeps a closed group's one blank row under the id it had", () => {
@@ -337,11 +336,7 @@ describe(useRowLayout, () => {
       );
 
       expect(idsBeneath(drawn.resources[0])).toStrictEqual(["moon:children"]);
-      expect(idsBeneath(drawn.resources[1])).toStrictEqual([
-        "sun:placeholder:0",
-        "sun:placeholder:1",
-        "sun:placeholder:2",
-      ]);
+      expect(idsBeneath(drawn.resources[1])).toStrictEqual(["sun:placeholder"]);
     });
 
     it("marks each placeholder row, with no count, bar or group of its own", () => {
@@ -356,9 +351,9 @@ describe(useRowLayout, () => {
         {},
       );
 
-      expect([...drawn.placeholders]).toStrictEqual(["lean:placeholder:0"]);
-      expect(drawn.counts.has("lean:placeholder:0")).toBe(false);
-      expect(drawn.groups.has("lean:placeholder:0")).toBe(false);
+      expect([...drawn.placeholders]).toStrictEqual(["lean:placeholder"]);
+      expect(drawn.counts.has("lean:placeholder")).toBe(false);
+      expect(drawn.groups.has("lean:placeholder")).toBe(false);
       expect(drawn.events).toStrictEqual([]);
     });
   });

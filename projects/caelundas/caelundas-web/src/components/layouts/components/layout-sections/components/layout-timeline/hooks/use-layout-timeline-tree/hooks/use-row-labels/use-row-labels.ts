@@ -81,8 +81,6 @@ export function useRowLabels(
             // The label cell is a flex row, which would shrink an unsized box to nothing.
             className: "w-full",
             count: 1,
-            // One status for each group, whose placeholder rows are numbered from zero.
-            isAnnounced: properties.resource.id.endsWith(":placeholder:0"),
             shape: "row",
           })
         : drawRow(properties);

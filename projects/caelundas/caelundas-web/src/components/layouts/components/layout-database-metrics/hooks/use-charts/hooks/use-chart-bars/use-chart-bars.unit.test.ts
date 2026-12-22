@@ -106,7 +106,7 @@ describe(useChartBars, () => {
       [
         {
           ...waiting,
-          group: { ...waiting.group, pending: { count: 3, kind: "groups" } },
+          group: { ...waiting.group, pending: { kind: "groups" } },
         },
         createNode("b", 2),
       ],

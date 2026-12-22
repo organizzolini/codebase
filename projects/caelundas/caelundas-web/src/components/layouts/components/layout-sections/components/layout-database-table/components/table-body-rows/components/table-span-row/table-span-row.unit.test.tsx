@@ -9,7 +9,6 @@ describe(TableSpanRow, () => {
       <TableSpanRow
         className="table-span-row"
         row={{
-          count: 3,
           depth: 1,
           id: "group-id|placeholder",
           kind: "placeholder",
@@ -22,11 +21,10 @@ describe(TableSpanRow, () => {
     );
   });
 
-  it("draws the placeholders of a group still loading", () => {
+  it("draws one row placeholder for a group still loading", () => {
     render(
       <TableSpanRow
         row={{
-          count: 3,
           depth: 1,
           id: "group-id|placeholder",
           kind: "placeholder",
@@ -38,7 +36,7 @@ describe(TableSpanRow, () => {
       screen
         .getByRole("status", { name: "Loading" })
         .querySelectorAll("[data-slot=skeleton]"),
-    ).toHaveLength(3);
+    ).toHaveLength(1);
   });
 
   it("draws the button that loads more and hands a press to its handler", () => {

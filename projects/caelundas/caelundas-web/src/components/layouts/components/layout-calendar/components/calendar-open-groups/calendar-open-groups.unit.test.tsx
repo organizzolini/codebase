@@ -166,7 +166,7 @@ describe(CalendarOpenGroups, () => {
     expect(screen.queryByText("7")).toBeNull();
   });
 
-  it("draws a pill placeholder per pending event inside an open group whose events are unread", () => {
+  it("draws one pill placeholder, sized as a child, inside an open group whose events are unread", () => {
     renderGroups(
       [createLoadedGroup("Aspect", { days: { [DAY]: 2 } })],
       ["/0:Aspect"],
@@ -174,7 +174,7 @@ describe(CalendarOpenGroups, () => {
 
     const placeholder = screen.getByTestId("layout-group-placeholder");
 
-    expect(placeholder.children).toHaveLength(2);
+    expect(placeholder.children).toHaveLength(1);
     expect(placeholder.children[0]?.className).toContain(
       SHAPE_CLASS_NAMES.pill,
     );

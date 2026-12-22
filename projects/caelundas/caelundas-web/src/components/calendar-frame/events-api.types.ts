@@ -397,10 +397,9 @@ export interface PageQuery {
 }
 
 /**
- * What an open group awaits, and placeholders standing in for it.
+ * What an open group awaits, drawn as one stand-in for its first child.
  */
 export interface PendingContents {
-  count: number;
   kind: "events" | "groups";
 }
 

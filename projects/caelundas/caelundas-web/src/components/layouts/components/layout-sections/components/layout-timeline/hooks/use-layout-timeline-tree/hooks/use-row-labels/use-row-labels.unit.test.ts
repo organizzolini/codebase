@@ -11,7 +11,7 @@ import type { ReactElement } from "react";
 
 const ROWS: Pick<TimelineRows, "groups" | "placeholders"> = {
   groups: new Map([["/0:a", { fallback: false, key: "a", level: 0 }]]),
-  placeholders: new Set(["/0:a:placeholder:0", "/0:a:placeholder:1"]),
+  placeholders: new Set(["/0:a:placeholder"]),
 };
 
 const getLevelIcons = (): (string | undefined)[] => [];
@@ -60,7 +60,7 @@ describe(useRowLabels, () => {
     const label = result.current.renderLabel({
       collapsed: false,
       isGroup: false,
-      resource: { id: "/0:a:placeholder:0", title: "" },
+      resource: { id: "/0:a:placeholder", title: "" },
     }) as ReactElement<{ count: number; shape: string }>;
 
     expect(label.type).toBe(LayoutGroupPlaceholder);
@@ -76,28 +76,9 @@ describe(useRowLabels, () => {
     const label = result.current.renderLabel({
       collapsed: false,
       isGroup: false,
-      resource: { id: "/0:a:placeholder:0", title: "" },
+      resource: { id: "/0:a:placeholder", title: "" },
     }) as ReactElement<{ className: string }>;
 
     expect(label.props.className).toBe("w-full");
-  });
-
-  it("announces only a group's first placeholder row", () => {
-    const { result } = renderHook(() =>
-      useRowLabels(ROWS, [], { getLevelIcons, onToggle: vi.fn() }),
-    );
-    const announced: boolean[] = [];
-
-    for (const id of ROWS.placeholders) {
-      const label = result.current.renderLabel({
-        collapsed: false,
-        isGroup: false,
-        resource: { id, title: "" },
-      }) as ReactElement<{ isAnnounced: boolean }>;
-
-      announced.push(label.props.isAnnounced);
-    }
-
-    expect(announced).toStrictEqual([true, false]);
   });
 });

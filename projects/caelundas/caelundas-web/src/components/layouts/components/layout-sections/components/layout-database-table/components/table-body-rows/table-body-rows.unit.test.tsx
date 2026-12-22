@@ -193,7 +193,6 @@ describe(TableBodyRows, () => {
         columns={COLUMNS}
         rows={[
           {
-            count: 3,
             depth: 1,
             id: "group-id|placeholder",
             kind: "placeholder",
@@ -208,6 +207,6 @@ describe(TableBodyRows, () => {
     expect(status.closest("td")?.getAttribute("colspan")).toBe(
       String(COLUMNS.length),
     );
-    expect(status.querySelectorAll("[data-slot=skeleton]")).toHaveLength(3);
+    expect(status.querySelectorAll("[data-slot=skeleton]")).toHaveLength(1);
   });
 });

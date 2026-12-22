@@ -473,14 +473,14 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   live in `LayoutGroupsContext`, shared by every layout (`useLayoutOpen`). A failed client read is
   kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
   what is drawn. The failed parents are `failed`, which a retry or a re-ask of the group clears (a new tree starts with none), and
-  an open group whose contents are still unread shows placeholder rows (`getPendingContents`, then
-  `LayoutGroupPlaceholder`): three for subgroups, up to five for events, none for a failed read.
+  an open group whose contents are still unread shows one placeholder sized as its first child would be
+  (`getPendingContents`, then `LayoutGroupPlaceholder`): a row, a pill or a card, none for a failed read.
   A month cell and an all-day column draw the same for an open group (`toPlacedGroups` sets `pending` on the place's node,
-  before its fallbacks, from the place's own count, a cell's net of what the bars draw): pill placeholders inside the open card, one per
-  pending event up to five, or three for unread subgroups. Placeholders are part of their node, so they never
+  before its fallbacks, from the place's own count, a cell's net of what the bars draw): one pill placeholder inside the open card,
+  for its unread events or subgroups. An opened card's title stays where its closed pill drew it. Placeholders are part of their node, so they never
   add to the `MONTH_GROUP_CAP` "+N more" count.
   Totals and Charts draw the same from `toMetricGroups`, which sets `pending` on each metric group the same way:
-  an open totals card shows three card placeholders for unread subgroups and none for a failed read, while a chart
+  an open totals card shows one card placeholder for unread subgroups and none for a failed read, while a chart
   keeps an open group's own bar and pulses it (`findBarClassName`, `animate-pulse`) until its subgroups replace it.
   The top level's page is the Page strip's (`findPagePlace`).
 - **The route loader reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
@@ -592,8 +592,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   A grouped timeline's rows come from the loader's tree, which reads every page of every level over
   the span the scale shows and no flat page: a closed group is its title and count with no bars, and
   an open leaf's events are all read before the load lands. While an open group's subgroups or events
-  are still unread, its row beneath is placeholder rows in place of the blank one (`placeGroupRow` with
-  `getPendingContents`, three for subgroups, up to five for events, each drawn by `LayoutGroupPlaceholder`
+  are still unread, its row beneath is one placeholder row in place of the blank one (`placeGroupRow` with
+  `getPendingContents`, drawn by `LayoutGroupPlaceholder`
   in the label cell, with no count, menu or bar); a failed group keeps its blank row.
   Instants are drawn as circles, and a cluster of them as a circle holding its count, at their moment, spans as bars of their
   true length, and markers closer than one marker's width at the scale and

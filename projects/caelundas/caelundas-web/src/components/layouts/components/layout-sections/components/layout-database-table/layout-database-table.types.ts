@@ -114,10 +114,6 @@ export type TableRowModel =
       node: EventGroupNode;
     }
   | {
-      /**
-       * How many placeholders stand in for what the group is still loading.
-       */
-      count: number;
       depth: number;
       /**
        * The group's id with `|placeholder`.

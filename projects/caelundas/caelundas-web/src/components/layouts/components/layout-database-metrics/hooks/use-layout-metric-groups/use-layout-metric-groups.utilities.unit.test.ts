@@ -61,7 +61,7 @@ describe("use-layout-metric-groups utilities", () => {
         failed: new Set(),
       });
 
-      expect(node?.pending).toStrictEqual({ count: 3, kind: "groups" });
+      expect(node?.pending).toStrictEqual({ kind: "groups" });
       expect(node?.children).toBeUndefined();
     });
 

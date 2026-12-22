@@ -49,7 +49,7 @@ export function TableSpanRow(
         />
       ) : (
         <LayoutGroupPlaceholder
-          count={row.count}
+          count={1}
           shape="row"
         />
       )}
