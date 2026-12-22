@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.16.3](https://github.com/organizzolini/codebase/compare/v7.16.2...v7.16.3) (2026-12-22)
+
+### ♻️ Code Refactoring
+
+* **infrastructure:** 🔥 delete the applied cluster rename block from terraform ([#3551](https://github.com/organizzolini/codebase/issues/3551)) ([ea5a5ab](https://github.com/organizzolini/codebase/commit/ea5a5abd3697d343a892913b596e0623ec7d0654)), closes [#3547](https://github.com/organizzolini/codebase/issues/3547) [#3547](https://github.com/organizzolini/codebase/issues/3547) [#3547](https://github.com/organizzolini/codebase/issues/3547) [#3550](https://github.com/organizzolini/codebase/issues/3550) [#3547](https://github.com/organizzolini/codebase/issues/3547)
+
 ## [7.16.2](https://github.com/organizzolini/codebase/compare/v7.16.1...v7.16.2) (2026-12-22)
 
 ### ♻️ Code Refactoring
