@@ -84,6 +84,25 @@ describe("the bitmap query compiler", () => {
       expect(parameters[1]).toStrictEqual(["even"]);
     });
 
+    it("keeps only the opened level's headings when both levels name some", () => {
+      const { parameters, text } = compileLevel(
+        TABLES,
+        {
+          ...QUERY,
+          headings: [
+            { group: "parity", slug: "even" },
+            { group: "size", slug: "small" },
+          ],
+          levels: ["parity", "size"],
+        },
+        { page: PAGE, path: [{ group: "parity", slug: "even" }] },
+      );
+
+      expect(text.match(/= any\(/g)).toHaveLength(1);
+      expect(parameters).toContainEqual(["small"]);
+      expect(parameters).not.toContainEqual(["even"]);
+    });
+
     it.each([
       ["no headings", []],
       ["headings of another group", [{ group: "size", slug: "small" }]],
