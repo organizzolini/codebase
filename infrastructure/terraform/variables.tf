@@ -178,13 +178,16 @@ variable "sempientor_models" {
 }
 
 variable "sempientor_guardrail_allowed_models" {
-  description = "Models the sempientor guardrail permits, as the dated slugs OpenRouter stores: its text models, the free embedding model nvidia/nemotron-3.5-embed-8b:free (4096 native dimensions), the 1b embedding model, and gemma-4-26b. A superset of `sempientor_models`, so the preset's choices stay allowed."
+  description = "Models the sempientor guardrail permits beside sempientor_models: the dated slugs of its text models, the free embedding model nvidia/nemotron-3.5-embed-8b:free (4096 native dimensions), the 1b embedding model, and gemma-4-26b, in dated and undated slugs."
   type        = list(string)
   default = [
     "google/gemma-4-31b-it-20260402:free",
     "nvidia/nemotron-3-ultra-550b-a55b-20260604:free",
+    "nvidia/nemotron-3.5-embed-8b:free",
     "nvidia/nemotron-3.5-embed-8b-20261021:free",
+    "nvidia/nemotron-3.5-embed-1b:free",
     "nvidia/nemotron-3.5-embed-1b-20261021:free",
+    "google/gemma-4-26b-a4b-it:free",
     "google/gemma-4-26b-a4b-it-20260403:free",
   ]
 
@@ -201,7 +204,7 @@ variable "sempientor_limit_usd" {
 }
 
 variable "sempientor_embedding_model" {
-  description = "Free embedding model sempientor calls through /api/v1/embeddings. Its dated slug must be in sempientor_guardrail_allowed_models, or the guardrail answers 404 model-ignored-by-guardrail."
+  description = "Free embedding model sempientor calls through /api/v1/embeddings. It must be in sempientor_guardrail_allowed_models, or the guardrail answers 404 model-ignored-by-guardrail."
   type        = string
   default     = "nvidia/nemotron-3.5-embed-8b:free"
 
