@@ -1,6 +1,6 @@
 # Screenshots in a Pull Request
 
-When a change needs a screenshot, how to capture one, and how it reaches the description. **You commit the file; Continuous Integration writes the markdown.** Never write or edit it yourself.
+When a change needs a screenshot, how to capture one, and where to save it. **Your part ends when the file is committed in the right folder with the right name.** It is then posted to the pull request description automatically, so never add it there, or to a comment, yourself.
 
 ## When to Include Them
 
@@ -49,9 +49,9 @@ Comply checks the whole folder of every project, not only the files you changed.
 
 ### Before and After
 
-A `_before` and an `_after` that a pull request adds in one folder with the same view are a pair, whatever their timestamps. Continuous Integration puts them side by side in a table:
+A `_before` and an `_after` that a pull request adds in one folder with the same view are a pair, whatever their timestamps. They are posted side by side in a table:
 
-| You commit                                  | The description shows    |
+| You save                                    | What is posted           |
 | ------------------------------------------- | ------------------------ |
 | A `_before` and an `_after` of one view     | A table of the two       |
 | An `_after` alone, or a view with no suffix | One image, with no table |
@@ -90,49 +90,3 @@ ffmpeg -i /tmp/recording/<name>.webm \
 ```
 
 **Open every capture and look at it** before committing. A loading state, an error page, or an empty calendar is not a screenshot of the change.
-
-## How It Is Posted
-
-Push the file. The 🧑‍⚖️ Comply job runs `integration:pull-request-screenshots:write`, then `:check`. The block goes at the top of 🧪 Testing, above the steps:
-
-```markdown
-## 🧪 Testing
-
-<!-- screenshots:start -->
-
-**Focus menu**
-
-![Focus menu](https://github.com/organizzolini/codebase/blob/<head commit>/projects/caelundas/caelundas-web/documentation/screenshots/20261222T164425Z_focus-menu.jpg?raw=true)
-
-**Display menu**
-
-| Before                                                                                         | After                                                                                        |
-| ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| ![Display menu before](https://github.com/…/20261222T170102Z_display-menu_before.jpg?raw=true) | ![Display menu after](https://github.com/…/20261222T174229Z_display-menu_after.jpg?raw=true) |
-
-<!-- screenshots:end -->
-
-1. Open the calendar …
-```
-
-The leading `!` is what makes GitHub show an image instead of a link, `?raw=true` is what makes the address an image instead of a web page, and the commit is what keeps it working after the branch is deleted.
-
-Every push and every edit to the description rewrites the block, so a stale or damaged one repairs itself. A Claude Code cloud session damages it: its GitHub access strips the `!` from what an agent posts. That is a safeguard, so leave it alone and let Continuous Integration write the images.
-
-## Check That It Shows
-
-Once Comply has finished, count what GitHub rendered:
-
-```bash
-gh api repos/{owner}/{repo}/pulls/<number> -H 'Accept: application/vnd.github.full+json' --jq .body_html |
-  grep -oE '<img [^>]*documentation/screenshots/[^>]*>' | grep -oE 'src="[^"]+"' | cut -d'"' -f2 |
-  while read -r address; do curl -sL -o /dev/null -w '%{http_code} %{content_type} ' "$address"; echo "$address"; done
-```
-
-Expect one line per image, each `200 image/jpeg` or `200 image/gif`. When one is missing, read the job's 📸 steps.
-
-A fork's token cannot edit the description, so a maintainer posts its screenshots from their own machine:
-
-```bash
-PULL_REQUEST=<number> pnpm exec nx run integration:pull-request-screenshots:write
-```

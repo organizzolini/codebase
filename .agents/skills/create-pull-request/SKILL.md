@@ -121,12 +121,12 @@ The [PR template](../../../.github/PULL_REQUEST_TEMPLATE.md) is the structure, m
 
 ### Description Guidelines
 
-| Section    | Holds only                                                                                          | Word limit |
-| ---------- | --------------------------------------------------------------------------------------------------- | ---------- |
-| 🌰 Summary | One plain paragraph saying what the PR does and why, readable at a glance                           | 48         |
-| 📝 Details | A bulleted list of changes using one marker throughout, nested bullets included                     | 512        |
-| 🧪 Testing | An ordered list of verification steps, below any screenshots CI posts; a step may hold a code block | —          |
-| 🔗 Related | A `-` list opening with `Closes #N`, then pull requests, specs, or docs; anything may follow        | —          |
+| Section    | Holds only                                                                                                      | Word limit |
+| ---------- | --------------------------------------------------------------------------------------------------------------- | ---------- |
+| 🌰 Summary | One plain paragraph saying what the PR does and why, readable at a glance                                       | 48         |
+| 📝 Details | A bulleted list of changes using one marker throughout, nested bullets included                                 | 512        |
+| 🧪 Testing | An ordered list of verification steps, below any screenshots posted automatically; a step may hold a code block | —          |
+| 🔗 Related | A `-` list opening with `Closes #N`, then pull requests, specs, or docs; anything may follow                    | —          |
 
 > ⚠️ **Strict Validation:** CI validates that all 4 headings (`## 🌰 Summary`, `## 📝 Details`, `## 🧪 Testing`, `## 🔗 Related`) are present and non-empty, that each holds only the shape in the table above and stays within its word limit, and that no HTML template comments (`<!-- ... -->`) remain. Words are counted as `wc -w` would. In Summary, Details, and Testing, a paragraph, heading, or code block sitting beside the list fails the section: indent a code block under its Testing step instead. Details may use `-`, `*`, or `+`, but only one of them, as markdownlint's MD004 requires. Related only has to open with its `-` list; an attribution line or any other closing content may follow. The `compliance pull-request` check also reads GitHub's issue link. A pull request with no tracking issue gets one from the [link-issue skill](../link-issue/SKILL.md), never a documentation link in its place.
 
@@ -134,7 +134,7 @@ Write each section from **facts in the diff** only — no speculation or plans. 
 
 ### Screenshots
 
-**Try the change in the running app, and include a screenshot of it**, whenever a pull request changes a `*-web` project or alters a page from anywhere else. Nothing fails without one, so this is yours to remember. Commit a JPEG, or a GIF for motion, to that web project's `documentation/screenshots/`, named `<timestamp>_<view>`, such as `20261222T174229Z_focus-menu.jpg`. Continuous Integration posts it at the top of 🧪 Testing, titled from the view, with a `_before` and an `_after` of one view side by side in a table. Never write the image markdown yourself. Read [screenshots.md](references/screenshots.md) before capturing one.
+**Try the change in the running app, and include a screenshot of it**, whenever a pull request changes a `*-web` project or alters a page from anywhere else. Nothing fails without one, so this is yours to remember. Commit a JPEG, or a GIF for motion, to that web project's `documentation/screenshots/`, named `<timestamp>_<view>`, such as `20261222T174229Z_focus-menu.jpg`. That is all: it is posted to the description automatically, so never add it there yourself. Read [screenshots.md](references/screenshots.md) before capturing one.
 
 ## Labels and Assignee
 
@@ -186,7 +186,7 @@ Use when the title or description no longer matches the branch — after signifi
 1. **Find it**: `gh api "repos/{owner}/{repo}/pulls?head={owner}:$(git branch --show-current)&state=open" --jq '.[0] | {number, title, body}'`. No pull request means [Create a Pull Request](#create-a-pull-request) instead.
 2. **Read the whole branch**: `git log origin/main..HEAD --oneline` and `git diff origin/main..HEAD --stat`, then the diff itself.
 3. **Keep the issue link.** Note the `Closes #N` the body already carries and keep it as the first Related bullet; with none, settle one with [link-issue](../link-issue/SKILL.md).
-4. **Rewrite the title and body** to the rules above, from the diff alone. Start from the body as it is on GitHub now, not a saved draft, and keep the block between `<!-- codometer-changes:start -->` and its end marker, which CI writes. Leave the block between `<!-- screenshots:start -->` and its end marker to CI too, and [capture again](references/screenshots.md) when the look has changed. Recheck the title's release significance against every commit and its scopes against the labels.
+4. **Rewrite the title and body** to the rules above, from the diff alone. Start from the body as it is on GitHub now, not a saved draft, and keep the block between `<!-- codometer-changes:start -->` and its end marker, which CI writes. Ignore the block between `<!-- screenshots:start -->` and its end marker, which is rewritten automatically, and [capture again](references/screenshots.md) when the look has changed. Recheck the title's release significance against every commit and its scopes against the labels.
 5. **Apply** with `gh api -X PATCH repos/{owner}/{repo}/pulls/<number> -f title="…" -F body=@/tmp/pr_body.md` (or `update_pull_request` over MCP), and update the `type:*` and `scope:*` labels if the title changed.
 6. **Verify** as in step 5 of creating one. A body that no longer prints `Closes #N` lost its link in the rewrite; restore it.
 
@@ -200,7 +200,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 - [ ] The title follows `<type>(<scope>): <gitmoji> <subject>`: ≤ 128 characters (target ≤ 115), at most 3 scopes, imperative and lowercase after the gitmoji
 - [ ] The title's type is at least as significant as every commit, and names at least one scope they use
 - [ ] The body has all four sections in their shapes and limits, with no template comments left
-- [ ] A change a person could see was tried in the running app and commits a screenshot, which GitHub shows at the top of 🧪 Testing once Comply has run
+- [ ] A change a person could see was tried in the running app and its screenshot is saved in the right folder with the right name
 - [ ] Related opens with `Closes #N` for an issue that exists, and GitHub recorded the link
 - [ ] One `type:*`, one `scope:*` per title scope, one `source:*` label, and an assignee
 - [ ] [review-changes](../review-changes/SKILL.md) has run, or runs next once the pull request is open with Details updated after it, and Details names the views run
@@ -209,7 +209,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 ## References
 
 - [examples.md](references/examples.md) — Example titles and bodies by kind of change
-- [screenshots.md](references/screenshots.md) — When a pull request needs screenshots, and how to capture, name, and check them
+- [screenshots.md](references/screenshots.md) — When a pull request needs screenshots, and how to capture, name, and save them
 - [ci-checks.md](references/ci-checks.md) — The checks every pull request must pass, and troubleshooting
 - [link-issue](../link-issue/SKILL.md) — Choosing, filing, or backfilling the issue
 - [commit-code](../commit-code/SKILL.md) — Title format, types, scopes, and release significance

@@ -111,11 +111,12 @@ validate again before pushing the fixes.
 **Try every change a person could see, and show it.** Before opening the pull
 request, run the app, use what changed in a browser, and commit a screenshot, or
 a GIF for motion, to the web project's `documentation/screenshots/`. This covers
-`*-web` changes and any change elsewhere that alters a page. Continuous
-Integration posts the files in the description. It does not fail without them,
-so nothing else will remind you: when you could not run the app, say so in the
-closing message. See
-[screenshots.md](.agents/skills/create-pull-request/references/screenshots.md).
+`*-web` changes and any change elsewhere that alters a page. Save the file with
+the folder and name
+[screenshots.md](.agents/skills/create-pull-request/references/screenshots.md)
+gives, and stop there: it is posted to the description automatically, so never
+post it yourself. No check fails without one, so nothing else will remind you.
+When you could not run the app, say so in the closing message.
 
 ### Shipping
 
