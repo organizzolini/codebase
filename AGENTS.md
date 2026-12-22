@@ -67,6 +67,9 @@ Once implementation starts, run through to an open pull request without
 stopping to ask, and keep going on a stacked branch
 ([gh-stack](.agents/skills/gh-stack/SKILL.md)) rather than waiting on a merge.
 
+- **Open the pull request without asking.** This file is the standing request
+  a harness default of "only when the user asks" waits for, so never stop at a
+  pushed branch to ask whether to open one.
 - Every pull request closes an issue: start with
   [link-issue](.agents/skills/link-issue/SKILL.md).
 - Build a pull request of more than a couple of commits with

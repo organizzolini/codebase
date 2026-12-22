@@ -106,7 +106,9 @@ export class InferenceService {
   }
 
   /** Builds the model for each tier and reasoning limit once, on first use. */
-  private model(tier: InferenceTier, reasoningTokens?: number): ChatOpenRouter {
+  private model(tier: InferenceTier, requestTokens?: number): ChatOpenRouter {
+    const reasoningTokens =
+      requestTokens ?? this.configuration.get("OPENROUTER_REASONING_TOKENS");
     const key = `${tier}/${reasoningTokens ?? "default"}`;
     const existing = this.models.get(key);
 

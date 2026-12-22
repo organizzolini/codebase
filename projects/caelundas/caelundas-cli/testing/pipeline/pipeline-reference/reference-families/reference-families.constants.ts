@@ -19,7 +19,7 @@ export const familyBySummaryPattern: readonly (readonly [
   [/Equinox|Solstice|Aphelion|Perihelion/u, "solarCycle"],
   [/Elongation|Brightest|Evening (?:Set|Rise)|Morning (?:Set|Rise)/u, "phases"],
   [
-    /conjunct|opposite|trine|square|sextile|quincunx|yod|grand|kite|stellium|hexagram|perfective/iu,
+    /conjunct|opposite|trine|square|sextile|quincunx|yod|grand|kite|hammer|boomerang|butterfly|cradle|hourglass|rectangle|stellium|hexagram|perfective/iu,
     "aspects",
   ],
 ];

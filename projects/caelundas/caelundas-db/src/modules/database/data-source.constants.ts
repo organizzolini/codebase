@@ -25,6 +25,7 @@ import { Measure } from "./modules/measures/measures.entities";
 import { Metric, MetricExpression } from "./modules/metrics/metrics.entities";
 import {
   Constellation,
+  ConstellationBoundary,
   ConstellationEdge,
   Star,
 } from "./modules/skyfield/skyfield.entities";
@@ -47,6 +48,7 @@ export const DATABASE_ENTITIES = [
   Metric,
   MetricExpression,
   Constellation,
+  ConstellationBoundary,
   ConstellationEdge,
   Star,
   Tag,

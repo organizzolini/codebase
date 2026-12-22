@@ -31,9 +31,9 @@ export class TagsService {
   // 🏗 Dependency Injection
 
   constructor(
-    @InjectRepository(Tag) private readonly tags: GraphRepository<Tag>,
-    private readonly facets: FacetsService,
-    private readonly naturalOrder: NaturalOrderService,
+    @InjectRepository(Tag) private readonly tagRepository: GraphRepository<Tag>,
+    private readonly facetsService: FacetsService,
+    private readonly naturalOrderService: NaturalOrderService,
   ) {}
 
   // 🔐 Private Fields
@@ -173,7 +173,6 @@ export class TagsService {
   ): void {
     const rank = String(node.rank).padStart(RANK_WIDTH, "0");
     const path: TagPath = {
-      branchId: parent === null ? null : (parent.branchId ?? node.id),
       depth: parent === null ? 0 : parent.depth + 1,
       ids: parent === null ? [node.id] : [...parent.ids, node.id],
       name: node.name,
@@ -268,7 +267,7 @@ export class TagsService {
    * Reads the whole tag graph: each root with the tags beneath it, then every path, ancestor and child.
    */
   public async index(): Promise<TagIndex> {
-    const roots = await this.tags.getRoots();
+    const roots = await this.tagRepository.getRoots();
     const found = {
       ancestors: new Map<string, Set<string>>(),
       children: new Map<string, Set<string>>(),
@@ -279,7 +278,10 @@ export class TagsService {
     };
 
     for (const root of roots) {
-      this.recordTree(await this.tags.findDescendantsTree(root), found);
+      this.recordTree(
+        await this.tagRepository.findDescendantsTree(root),
+        found,
+      );
     }
 
     const primary = new Map<string, TagPath>();
@@ -288,7 +290,7 @@ export class TagsService {
       const [first] = paths.toSorted(
         (left, right) =>
           left.depth - right.depth ||
-          this.naturalOrder.compareText(left.rankPath, right.rankPath),
+          this.naturalOrderService.compareText(left.rankPath, right.rankPath),
       );
 
       if (first !== undefined) {
@@ -369,7 +371,7 @@ export class TagsService {
       const leftPath = `${left.rootId}${left.pathBelowRoot}`;
       const rightPath = `${right.rootId}${right.pathBelowRoot}`;
 
-      return this.naturalOrder.compareText(leftPath, rightPath);
+      return this.naturalOrderService.compareText(leftPath, rightPath);
     });
   }
 
@@ -380,27 +382,31 @@ export class TagsService {
     const facets = new Map<string, GraphQLData<EventFacetEntity>>();
     const levelsByPath = new Map<string, RankedName[]>();
     const parentPaths = this.collectParents(rows);
-    const roots = this.facets.rankRoots(rows.filter((row) => row.depth === 0));
+    const roots = this.facetsService.rankRoots(
+      rows.filter((row) => row.depth === 0),
+    );
 
     for (const root of roots) {
-      facets.set(root.id, this.facets.toFacetRoot(root));
+      facets.set(root.id, this.facetsService.toFacetRoot(root));
     }
 
     for (const row of rows) {
       if (row.depth !== 0) {
         levelsByPath.set(
           `${row.key}\u0000${row.pathBelowRoot}`,
-          this.naturalOrder.toRankedLevels(row.tagRank),
+          this.naturalOrderService.toRankedLevels(row.tagRank),
         );
         facets
           .get(row.rootId)
-          ?.values.push(this.facets.toFacetValue(row, parentPaths.get(row.id)));
+          ?.values.push(
+            this.facetsService.toFacetValue(row, parentPaths.get(row.id)),
+          );
       }
     }
 
     for (const facet of facets.values()) {
       facet.values.sort((left, right) =>
-        this.naturalOrder.compareRankedPaths(
+        this.naturalOrderService.compareRankedPaths(
           levelsByPath.get(`${left.id}\u0000${left.path}`) ?? [],
           levelsByPath.get(`${right.id}\u0000${right.path}`) ?? [],
         ),

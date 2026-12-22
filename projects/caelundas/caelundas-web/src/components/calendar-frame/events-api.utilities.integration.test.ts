@@ -333,7 +333,7 @@ describe("events api", () => {
           ],
         },
       ]),
-    ).rejects.toThrow("isFilterable and isGroupable flags are off");
+    ).resolves.toHaveLength(1);
 
     await expect(
       readCalendarEvents([
@@ -352,7 +352,7 @@ describe("events api", () => {
           ],
         },
       ]),
-    ).rejects.toThrow("isFilterable and isGroupable flags are off");
+    ).resolves.toHaveLength(1);
   });
 
   it("validates filtering, grouping, and selection rules up front even on empty event sets", async () => {
@@ -383,7 +383,7 @@ describe("events api", () => {
       ],
     });
 
-    // Finding 1: blocked field, blocked value on empty-field rule, tag: prefix, and unknown tag on empty events
+    // Finding 1: non-filterable field and value are accepted; tag: prefix and unknown tag still fail on empty events
     await expect(
       readCalendarEvents([
         {
@@ -401,7 +401,7 @@ describe("events api", () => {
           ],
         },
       ]),
-    ).rejects.toThrow("isFilterable and isGroupable flags are off");
+    ).resolves.toHaveLength(1);
 
     await expect(
       readCalendarEvents([
@@ -414,9 +414,7 @@ describe("events api", () => {
           ],
         },
       ]),
-    ).rejects.toThrow(
-      "The tag hidden_filter_tag cannot be filtered by: its isFilterable and isGroupable flags are off.",
-    );
+    ).resolves.toHaveLength(1);
 
     await expect(
       readCalendarEvents([
@@ -463,7 +461,7 @@ describe("events api", () => {
           ],
         },
       ]),
-    ).rejects.toThrow("isFilterable and isGroupable flags are off");
+    ).resolves.toHaveLength(1);
 
     await expect(
       readCalendarEvents([
@@ -573,7 +571,7 @@ describe("events api", () => {
           filtering: [
             {
               field: "during_week",
-              operator: "HAS_ANY_OF",
+              operator: "IS_ANY_OF",
               values: ["during_week_2026_03_01"],
             },
           ],

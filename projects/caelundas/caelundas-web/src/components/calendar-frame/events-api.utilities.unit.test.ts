@@ -35,8 +35,6 @@ const API_OPERATORS: Readonly<Record<FilterOperator, true>> = {
   EQ: true,
   GT: true,
   GTE: true,
-  HAS_ALL_OF: true,
-  HAS_ANY_OF: true,
   IS_ANY_OF: true,
   IS_NONE_OF: true,
   LT: true,
@@ -308,19 +306,19 @@ describe("events api", () => {
       expect(toEventFilterInput(undefined)).toBeNull();
     });
 
-    it("writes one has-any-of rule over two branches of a root, unsplit", () => {
+    it("writes one is-any-of rule over two branches of a root", () => {
       expect(
         toEventFilterInput(
           filterGroup(
             "and",
-            tagRule("body", "has_any_of", ["body_planet", "body_asteroid"]),
+            tagRule("body", "is_any_of", ["body_planet", "body_asteroid"]),
           ),
         ),
       ).toStrictEqual({
         combinator: "AND",
         rules: [
           {
-            filterOperator: "HAS_ANY_OF",
+            filterOperator: "IS_ANY_OF",
             path: ["tag:body"],
             values: ["body_planet", "body_asteroid"],
           },

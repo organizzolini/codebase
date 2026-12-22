@@ -271,7 +271,7 @@ export function readCalendarEventsMetrics(
 }
 
 /**
- * The open-group filter keys (`HAS_ANY_OF` without a field) a `calendarEvents` call carries.
+ * The open-group filter keys (`IS_ANY_OF` without a field) a `calendarEvents` call carries.
  */
 export function readCalendarEventsOpenKeys(
   filtering: CalendarEventsQueryVariables["filtering"],
@@ -288,7 +288,7 @@ export function readCalendarEventsOpenKeys(
         (item.field === undefined ||
           item.field === null ||
           item.field === "") &&
-        item.operator === "HAS_ANY_OF" &&
+        item.operator === "IS_ANY_OF" &&
         item.negated !== true,
     )
     .flatMap((item) => item.values ?? []);
@@ -613,7 +613,7 @@ function answerMetricCalendarEvents(
         (item.field === undefined ||
           item.field === null ||
           item.field === "") &&
-        item.operator === "HAS_ANY_OF" &&
+        item.operator === "IS_ANY_OF" &&
         item.negated !== true,
     )
     .flatMap((item) => item.values ?? []);

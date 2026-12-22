@@ -31,9 +31,9 @@ export class DetectEventsCommand extends CommandRunner {
     @Inject(InputService)
     private readonly inputService: InputService,
     @Inject(PerfectiveService)
-    private readonly perfectiveEventsService: PerfectiveService,
+    private readonly perfectiveService: PerfectiveService,
     @Inject(ProgressiveService)
-    private readonly progressiveEventsService: ProgressiveService,
+    private readonly progressiveService: ProgressiveService,
     @Inject(CalendarEventsService)
     private readonly calendarEventsService: CalendarEventsService,
     @Inject(EphemerisService)
@@ -60,7 +60,7 @@ export class DetectEventsCommand extends CommandRunner {
     progressiveEvents: readonly DetectedCalendarEvent[],
     store: (events: DetectedCalendarEvent[]) => Promise<void>,
   ): Promise<void> {
-    const boundaryEvents = this.progressiveEventsService.tagSpanBoundaries(
+    const boundaryEvents = this.progressiveService.tagSpanBoundaries(
       perfectiveEvents,
       progressiveEvents,
     );
@@ -76,7 +76,7 @@ export class DetectEventsCommand extends CommandRunner {
     store: (events: DetectedCalendarEvent[]) => Promise<void>,
   ): Promise<DetectedCalendarEvent[]> {
     const perfectiveEvents: DetectedCalendarEvent[] = [];
-    for (const dayEvents of this.perfectiveEventsService.detectByDay(input)) {
+    for (const dayEvents of this.perfectiveService.detectByDay(input)) {
       perfectiveEvents.push(...dayEvents);
       await store(dayEvents);
     }
@@ -126,7 +126,7 @@ export class DetectEventsCommand extends CommandRunner {
       count: perfectiveEvents.length,
     });
 
-    const progressiveEvents = this.progressiveEventsService.detect(
+    const progressiveEvents = this.progressiveService.detect(
       perfectiveEvents,
       input,
     );

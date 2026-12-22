@@ -120,22 +120,16 @@ describe(EventFilterTimeKeysService, () => {
     expect(service.compileTimeKey("month_2026_13")).toBeNull();
 
     expect(
-      service.compileTimeRule("has_any_of", [
+      service.compileTimeRule("is_any_of", [
         "month_2026_03",
         "month_2026_13",
       ])?.(lateMarch),
     ).toBe(true);
-    expect(
-      service.compileTimeRule("has_all_of", [
-        "month_2026_03",
-        "month_2026_13",
-      ])?.(lateMarch),
-    ).toBe(false);
     expect(
       service.compileTimeRule("is_none_of", ["month_2026_03"])?.(earlyMarch),
     ).toBe(true);
-    expect(service.compileTimeRule("has_any_of", [])).toBeNull();
-    expect(service.compileTimeRule("has_any_of", ["month_2026_13"])).toBeNull();
+    expect(service.compileTimeRule("is_any_of", [])).toBeNull();
+    expect(service.compileTimeRule("is_any_of", ["month_2026_13"])).toBeNull();
   });
 
   it("extracts bounding date ranges from positive time-key rules", () => {
@@ -143,28 +137,20 @@ describe(EventFilterTimeKeysService, () => {
 
     expect(
       service.readTimeKeyDateRange(
-        rule("month", "has_all_of", "month_2026_03", "weekday_1"),
-      ),
-    ).toStrictEqual(["2026-03-01", "2026-03-31"]);
-    expect(
-      service.readTimeKeyDateRange(
-        rule("month", "has_any_of", "month_2026_03", "day_2026_04_05"),
+        rule("month", "is_any_of", "month_2026_03", "day_2026_04_05"),
       ),
     ).toStrictEqual(["2026-03-01", "2026-04-05"]);
     expect(
       service.readTimeKeyDateRange(
-        rule("during_month", "has_any_of", "during_month_2026_03"),
+        rule("during_month", "is_any_of", "during_month_2026_03"),
         true,
       ),
     ).toStrictEqual(["2026-03-01", "2026-03-31"]);
     expect(
       service.readTimeKeyDateRange(
-        rule("month", "has_any_of", "month_2026_03"),
+        rule("month", "is_any_of", "month_2026_03"),
         true,
       ),
-    ).toBeNull();
-    expect(
-      service.readTimeKeyDateRange(rule("month", "has_all_of", "weekday_1")),
     ).toBeNull();
     expect(
       service.readTimeKeyDateRange(
@@ -172,10 +158,8 @@ describe(EventFilterTimeKeysService, () => {
       ),
     ).toBeNull();
     expect(
-      service.readTimeKeyDateRange(rule("text", "has_any_of", "month_2026_03")),
+      service.readTimeKeyDateRange(rule("text", "is_any_of", "month_2026_03")),
     ).toBeNull();
-    expect(
-      service.readTimeKeyDateRange(rule("month", "has_any_of")),
-    ).toBeNull();
+    expect(service.readTimeKeyDateRange(rule("month", "is_any_of"))).toBeNull();
   });
 });

@@ -1,3 +1,16 @@
+## 0.0.63 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ add IAU constellation region boundaries to the skyfield ([#3425](https://github.com/organizzolini/codebase/pull/3425), [#3386](https://github.com/organizzolini/codebase/issues/3386))
+
+## 0.0.62 (2026-12-22)
+
+### 🚀 Features
+
+- **caelundas:** ✨ make is any of a flat union and drop has any of and has all of ([#3422](https://github.com/organizzolini/codebase/pull/3422), [#3419](https://github.com/organizzolini/codebase/issues/3419))
+- **caelundas:** ✨ detect six compound aspect patterns by declared shape ([#3438](https://github.com/organizzolini/codebase/pull/3438), [#3394](https://github.com/organizzolini/codebase/issues/3394))
+
 ## 0.0.61 (2026-12-21)
 
 ### 🚀 Features

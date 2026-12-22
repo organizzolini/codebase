@@ -13,7 +13,9 @@ import type { GraphQLData } from "@codebase/interface";
 export class SkyfieldResolver {
   // 🏗 Dependency Injection
 
-  constructor(private readonly skyfieldService: SkyfieldCatalogService) {}
+  constructor(
+    private readonly skyfieldCatalogService: SkyfieldCatalogService,
+  ) {}
 
   // 🔎 Queries
 
@@ -29,7 +31,7 @@ export class SkyfieldResolver {
     @Arguments("input", { type: () => SkyfieldInput })
     input: GraphQLData<SkyfieldInput>,
   ): GraphQLData<SkyfieldEntity> {
-    return this.skyfieldService.build(input);
+    return this.skyfieldCatalogService.build(input);
   }
 
   // 🖋️ Mutations

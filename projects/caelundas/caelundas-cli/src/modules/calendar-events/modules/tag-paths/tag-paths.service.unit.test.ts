@@ -719,7 +719,7 @@ describe(TagPathsService, () => {
       );
     });
 
-    it("lists every known taxonomy path without never-emitted tags", () => {
+    it("lists every known taxonomy path, every compound pattern included, without never-emitted tags", () => {
       const paths = subject.knownTagPaths();
       const keys = new Set(paths.map((path) => subject.tagKey(path)));
 
@@ -731,12 +731,12 @@ describe(TagPathsService, () => {
       expect(keys).toContain("body_point_north-lunar-node");
       expect(keys).not.toContain("body_point_south-lunar-node");
       expect(keys).not.toContain("body_point_lunar-perigee");
-      expect(keys).not.toContain("aspect_compound_triple_hammer");
-      expect(keys).not.toContain("aspect_compound_quadruple_boomerang");
-      expect(keys).not.toContain("aspect_compound_quadruple_butterfly");
-      expect(keys).not.toContain("aspect_compound_quadruple_cradle");
-      expect(keys).not.toContain("aspect_compound_quadruple_hourglass");
-      expect(keys).not.toContain("aspect_compound_quadruple_mystic-rectangle");
+      expect(keys).toContain("aspect_compound_triple_hammer");
+      expect(keys).toContain("aspect_compound_quadruple_boomerang");
+      expect(keys).toContain("aspect_compound_quadruple_butterfly");
+      expect(keys).toContain("aspect_compound_quadruple_cradle");
+      expect(keys).toContain("aspect_compound_quadruple_hourglass");
+      expect(keys).toContain("aspect_compound_quadruple_mystic-rectangle");
       expect(keys).toContain(
         "planetary_synodic_conjunction_inferior-conjunction",
       );

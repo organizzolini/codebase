@@ -28,6 +28,7 @@ function optionsFor(stars: readonly StarRow[]): ResolvedSkyfieldOptions {
     ...DEFAULT_OPTIONS,
     aspects: [],
     bodies: [],
+    constellationBoundaries: [],
     constellationSegments: [],
     height: 700,
     latitudeDegrees: 40,

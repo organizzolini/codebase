@@ -13,7 +13,6 @@ import { EventFilterCalendarFieldsService } from "../../../filtering/modules/eve
 import { EventFilterTimeKeysService } from "../../../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../../../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../../../filtering/modules/event-filter-values/event-filter-values.service";
-import { FilterableService } from "../../../filtering/modules/filterable/filterable.service";
 import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../tags/tags.service";
 
@@ -202,14 +201,12 @@ describe(GroupingService, () => {
       expect.hasAssertions();
 
       const index = await INDEX;
-      const { service: tags } = await createTags([]);
       const values = new EventFilterValuesService();
       const filtering = new FilteringService(
         new EventFilterCalendarFieldsService(
           new EventFilterTimeKeysService(values),
           values,
         ),
-        new FilterableService(naturalOrder, tags),
         new EventFilterNumbersService(values),
         values,
       );
@@ -247,7 +244,7 @@ describe(GroupingService, () => {
             rules: [
               {
                 negated: false,
-                operator: "has_any_of",
+                operator: "is_any_of",
                 path: [],
                 values: [node.key ?? ""],
               },
@@ -568,7 +565,7 @@ describe(GroupingService, () => {
       ]);
     });
 
-    it("puts unmatched events for single-entry, multi-entry, and time-key levels into Other and matches them with negated has_any_of", async () => {
+    it("puts unmatched events for single-entry, multi-entry, and time-key levels into Other and matches them with negated is_any_of", async () => {
       expect.hasAssertions();
 
       const bodyId = "0199b1a0-0000-7000-8000-000000000010";
@@ -605,14 +602,12 @@ describe(GroupingService, () => {
           name: "Body",
         },
       ]);
-      const { service: tags } = await createTags([]);
       const values = new EventFilterValuesService();
       const filtering = new FilteringService(
         new EventFilterCalendarFieldsService(
           new EventFilterTimeKeysService(values),
           values,
         ),
-        new FilterableService(naturalOrder, tags),
         new EventFilterNumbersService(values),
         values,
       );
@@ -652,7 +647,7 @@ describe(GroupingService, () => {
             rules: [
               {
                 negated: true,
-                operator: "has_any_of",
+                operator: "is_any_of",
                 path,
                 values: ruleValues,
               },

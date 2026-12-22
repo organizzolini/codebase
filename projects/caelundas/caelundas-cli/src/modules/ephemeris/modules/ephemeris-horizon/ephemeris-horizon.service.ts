@@ -24,8 +24,8 @@ export class EphemerisHorizonService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly coordinate: EphemerisCoordinateService,
-    private readonly time: EphemerisTimeService,
+    private readonly ephemerisCoordinateService: EphemerisCoordinateService,
+    private readonly ephemerisTimeService: EphemerisTimeService,
   ) {}
 
   // 🔐 Private Fields
@@ -49,9 +49,9 @@ export class EphemerisHorizonService {
   }): AzimuthElevationEphemeris {
     const { body, end, observerLatitude, observerLongitude, start } = args;
     const ephemeris: AzimuthElevationEphemeris = {};
-    for (const date of this.time.generateMinutes(start, end)) {
+    for (const date of this.ephemerisTimeService.generateMinutes(start, end)) {
       const { julianDayEphemerisTime, julianDayUniversalTime } =
-        this.time.dateToJulianDays(date);
+        this.ephemerisTimeService.dateToJulianDays(date);
       ephemeris[date.toISOString()] = this.computeAzimuthElevationForMinute({
         body,
         julianDayEphemerisTime,
@@ -82,7 +82,7 @@ export class EphemerisHorizonService {
       observerLongitude,
     } = args;
     const { distance, latitude, longitude } =
-      this.coordinate.getTopocentricBodyCoordinates({
+      this.ephemerisCoordinateService.getTopocentricBodyCoordinates({
         body,
         julianDayEphemerisTime,
         observerLatitude,

@@ -1,26 +1,26 @@
 import { Injectable } from "@nestjs/common";
 
+import {
+  DISCRETE_OPERATORS,
+  NUMBER_OPERATORS,
+} from "./event-filter-rule.entities";
 import { eventFilterGroupSchema } from "./filtering.constants";
 import {
   CALENDAR_FIELD_IDS,
-  CALENDAR_OPERATORS,
   TAG_FIELD_PREFIX,
-  TAG_OPERATOR_NAMES,
-  TAG_OPERATORS,
 } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "./modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
-import { FilterableService } from "./modules/filterable/filterable.service";
 
 import type { TagIndex } from "../tags/tags.types";
 import type {
   DateRange,
   EventFilterGroup,
+  EventFilterGroupInput,
   EventFilterRule,
   EventPredicate,
 } from "./filtering.types";
-import type { EventFilterGroupInput } from "./modules/filterable/filterable.types";
 
 /**
  * Validates the filter a query was given and turns it into a test of an
@@ -31,13 +31,16 @@ export class FilteringService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly calendarFieldsService: EventFilterCalendarFieldsService,
-    private readonly filterableService: FilterableService,
-    private readonly numbersService: EventFilterNumbersService,
-    private readonly valuesService: EventFilterValuesService,
+    private readonly eventFilterCalendarFieldsService: EventFilterCalendarFieldsService,
+    private readonly eventFilterNumbersService: EventFilterNumbersService,
+    private readonly eventFilterValuesService: EventFilterValuesService,
   ) {}
 
   // 🔐 Private Fields
+
+  private readonly discreteOperators = new Set<string>(
+    Object.values(DISCRETE_OPERATORS),
+  );
 
   // 🔑 Public Fields
 
@@ -94,24 +97,27 @@ export class FilteringService {
     if (fieldId.startsWith(TAG_FIELD_PREFIX) || fieldId === "") {
       compiled =
         fieldId.startsWith(TAG_FIELD_PREFIX) &&
-        this.numbersService.isNumberOperator(rule.operator)
-          ? this.numbersService.compileTagNumberRule(
+        this.eventFilterNumbersService.isNumberOperator(rule.operator)
+          ? this.eventFilterNumbersService.compileTagNumberRule(
               fieldId.slice(TAG_FIELD_PREFIX.length),
               rule,
               index,
             )
           : this.compileTagRule(
               rule.operator,
-              this.valuesService.readTexts(rule.values),
+              this.eventFilterValuesService.readTexts(rule.values),
               index,
             );
     } else {
-      compiled = this.numbersService.isCalendarNumberRule(
+      compiled = this.eventFilterNumbersService.isCalendarNumberRule(
         fieldId,
         rule.operator,
       )
-        ? this.numbersService.compileCalendarNumberRule(rule, fieldId)
-        : this.calendarFieldsService.compileCalendarRule(rule);
+        ? this.eventFilterNumbersService.compileCalendarNumberRule(
+            rule,
+            fieldId,
+          )
+        : this.eventFilterCalendarFieldsService.compileCalendarRule(rule);
     }
 
     if (compiled === null || !rule.negated) {
@@ -132,14 +138,15 @@ export class FilteringService {
     tagKeys: readonly string[],
     index: TagIndex,
   ): EventPredicate | null {
-    if (tagKeys.length === 0 || !TAG_OPERATOR_NAMES.includes(operator)) {
+    if (tagKeys.length === 0 || !this.discreteOperators.has(operator)) {
       return null;
     }
 
     const tests: EventPredicate[] = [];
 
     for (const key of tagKeys) {
-      const timeTest = this.calendarFieldsService.compileTimeKey(key);
+      const timeTest =
+        this.eventFilterCalendarFieldsService.compileTimeKey(key);
 
       if (timeTest !== null) {
         tests.push(timeTest);
@@ -153,12 +160,7 @@ export class FilteringService {
       );
     }
 
-    if (operator === TAG_OPERATORS.hasAllOf) {
-      return (event) => tests.every((test) => test(event));
-    }
-
-    return operator === TAG_OPERATORS.isAnyOf ||
-      operator === TAG_OPERATORS.hasAnyOf
+    return operator === DISCRETE_OPERATORS.IS_ANY_OF
       ? (event) => tests.some((test) => test(event))
       : (event) => !tests.some((test) => test(event));
   }
@@ -188,19 +190,14 @@ export class FilteringService {
   }
 
   /**
-   * Sanitizes, parses, and reads the bounding and overlap date ranges of a filter.
+   * Parses and reads the bounding and overlap date ranges of a filter.
    */
-  public read(
-    rawFilter: EventFilterGroupInput | null | undefined,
-    index: TagIndex,
-  ): {
+  public read(rawFilter: EventFilterGroupInput | null | undefined): {
     dates: DateRange | null;
     filter: EventFilterGroup | null;
     overlapDates: DateRange | null;
   } {
-    const filter = this.parse(
-      this.filterableService.sanitize(rawFilter, index),
-    );
+    const filter = this.parse(rawFilter);
 
     return {
       dates: this.readBoundingDateRange(filter),
@@ -223,7 +220,8 @@ export class FilteringService {
     }
 
     for (const rule of filter.rules) {
-      const range = this.calendarFieldsService.readTimeKeyDateRange(rule);
+      const range =
+        this.eventFilterCalendarFieldsService.readTimeKeyDateRange(rule);
 
       if (range !== null) {
         return range;
@@ -245,10 +243,10 @@ export class FilteringService {
     for (const rule of filter.rules) {
       if (
         !rule.negated &&
-        rule.operator === CALENDAR_OPERATORS.between &&
+        rule.operator === NUMBER_OPERATORS.BETWEEN &&
         rule.path.join(".") === CALENDAR_FIELD_IDS.date
       ) {
-        const range = this.valuesService.readDateRange(rule.values);
+        const range = this.eventFilterValuesService.readDateRange(rule.values);
 
         if (range !== null) {
           return range;
@@ -273,7 +271,10 @@ export class FilteringService {
     }
 
     for (const rule of filter.rules) {
-      const range = this.calendarFieldsService.readTimeKeyDateRange(rule, true);
+      const range = this.eventFilterCalendarFieldsService.readTimeKeyDateRange(
+        rule,
+        true,
+      );
 
       if (range !== null) {
         return range;

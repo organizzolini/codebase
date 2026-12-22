@@ -20,7 +20,9 @@ import type {
 export class SkyfieldAspectsService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly compound: SkyfieldCompoundAspectsService) {}
+  constructor(
+    private readonly skyfieldCompoundAspectsService: SkyfieldCompoundAspectsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -173,7 +175,7 @@ export class SkyfieldAspectsService {
     }
 
     if (this.wantsCompound(wanted)) {
-      for (const [key, placement] of this.compound.detect(
+      for (const [key, placement] of this.skyfieldCompoundAspectsService.detect(
         bodies,
         this.buildEdgeIndex(bodies),
         wanted,

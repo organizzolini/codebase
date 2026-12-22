@@ -96,13 +96,13 @@ describe(EventFilterCalendarFieldsService, () => {
     });
 
     const startMonth = service.compileCalendarRule(
-      rule("month", "has_any_of", "month_2026_03"),
+      rule("month", "is_any_of", "month_2026_03"),
     );
     const endMonth = service.compileCalendarRule(
-      rule("end_month", "has_any_of", "end_month_2026_03"),
+      rule("end_month", "is_any_of", "end_month_2026_03"),
     );
     const duringMonth = service.compileCalendarRule(
-      rule("during_month", "has_any_of", "during_month_2026_03"),
+      rule("during_month", "is_any_of", "during_month_2026_03"),
     );
 
     expect(startMonth?.(lateMarch)).toBe(true);
@@ -113,67 +113,62 @@ describe(EventFilterCalendarFieldsService, () => {
     expect(duringMonth?.(earlyMarch)).toBe(true);
 
     expect(
-      service.compileCalendarRule(rule("year", "has_any_of", "year_2026"))?.(
+      service.compileCalendarRule(rule("year", "is_any_of", "year_2026"))?.(
         lateMarch,
       ),
     ).toBe(true);
     expect(
       service.compileCalendarRule(
-        rule("week", "has_any_of", "week_2026_03_29"),
+        rule("week", "is_any_of", "week_2026_03_29"),
       )?.(lateMarch),
     ).toBe(true);
     expect(
-      service.compileCalendarRule(
-        rule("day", "has_any_of", "day_2026_03_31"),
-      )?.(lateMarch),
+      service.compileCalendarRule(rule("day", "is_any_of", "day_2026_03_31"))?.(
+        lateMarch,
+      ),
     ).toBe(true);
     expect(
-      service.compileCalendarRule(rule("weekday", "has_any_of", "weekday_2"))?.(
+      service.compileCalendarRule(rule("weekday", "is_any_of", "weekday_2"))?.(
         lateMarch,
       ),
     ).toBe(true);
     expect(
       service.compileCalendarRule(
-        rule("end_weekday", "has_any_of", "end_weekday_4"),
+        rule("end_weekday", "is_any_of", "end_weekday_4"),
       )?.(lateMarch),
     ).toBe(true);
     expect(
-      service.compileCalendarRule(rule("hour", "has_any_of", "hour_09"))?.(
+      service.compileCalendarRule(rule("hour", "is_any_of", "hour_09"))?.(
         lateMarch,
       ),
     ).toBe(true);
     expect(
       service.compileCalendarRule(
-        rule("end_hour", "has_any_of", "end_hour_07"),
+        rule("end_hour", "is_any_of", "end_hour_07"),
       )?.(lateMarch),
     ).toBe(true);
     expect(
       service.compileCalendarRule(
-        rule("duration", "has_any_of", "duration_hours"),
+        rule("duration", "is_any_of", "duration_hours"),
       )?.(lateMarch),
     ).toBe(true);
     expect(
       service.compileCalendarRule(
-        rule("duration", "has_any_of", "duration_instant"),
+        rule("duration", "is_any_of", "duration_instant"),
       )?.(earlyMarch),
     ).toBe(true);
     expect(
-      service.compileCalendarRule(rule("month", "has_any_of", "month_2026_13")),
+      service.compileCalendarRule(rule("month", "is_any_of", "month_2026_13")),
     ).toBeNull();
     expect(
       service.compileCalendarRule(
-        rule("month", "has_any_of", "month_2026_03", "month_2026_13"),
+        rule("month", "is_any_of", "month_2026_03", "month_2026_13"),
       )?.(lateMarch),
     ).toBe(true);
     expect(
       service.compileCalendarRule(
-        rule("month", "has_any_of", "month_2026_03", "month_2026_13"),
+        rule("month", "is_any_of", "month_2026_03", "month_2026_13"),
       )?.(earlyMarch),
-    ).toBe(false);
-    expect(
-      service.compileCalendarRule(
-        rule("month", "has_all_of", "month_2026_03", "month_2026_13"),
-      )?.(lateMarch),
     ).toBe(false);
     expect(
       service.compileCalendarRule(
@@ -181,26 +176,19 @@ describe(EventFilterCalendarFieldsService, () => {
       )?.(earlyMarch),
     ).toBe(true);
     expect(
-      service.compileCalendarRule(
-        rule("week", "has_any_of", "week_2026_03_30"),
-      ),
+      service.compileCalendarRule(rule("week", "is_any_of", "week_2026_03_30")),
     ).toBeNull();
     expect(
       service.compileCalendarRule(
-        rule("during_hour", "has_any_of", "during_hour_09"),
+        rule("during_hour", "is_any_of", "during_hour_09"),
       ),
     ).toBeNull();
-    expect(
-      service.compileCalendarRule(
-        rule("end-month", "has_all_of", "end_month_2026_03", "weekday_6"),
-      )?.(earlyMarch),
-    ).toBe(true);
     expect(
       service.compileCalendarRule(
         rule("during-month", "is_none_of", "during_month_2026_03"),
       )?.(earlyMarch),
     ).toBe(false);
-    expect(service.compileCalendarRule(rule("month", "has_any_of"))).toBeNull();
+    expect(service.compileCalendarRule(rule("month", "is_any_of"))).toBeNull();
     expect(service.parseTimeKey("year_bad")).toBeNull();
     expect(service.parseTimeKey("day_2026_02_30")).toBeNull();
     expect(service.parseTimeKey("hour_25")).toBeNull();
@@ -209,22 +197,12 @@ describe(EventFilterCalendarFieldsService, () => {
     expect(service.parseTimeKey("plain")).toBeNull();
     expect(
       service.readTimeKeyDateRange(
-        rule("month", "has_all_of", "month_2026_03", "weekday_1"),
-      ),
-    ).toStrictEqual(["2026-03-01", "2026-03-31"]);
-    expect(
-      service.readTimeKeyDateRange(rule("month", "has_all_of", "weekday_1")),
-    ).toBeNull();
-    expect(
-      service.readTimeKeyDateRange(
         rule("month", "is_none_of", "month_2026_03"),
       ),
     ).toBeNull();
     expect(
-      service.readTimeKeyDateRange(rule("text", "has_any_of", "month_2026_03")),
+      service.readTimeKeyDateRange(rule("text", "is_any_of", "month_2026_03")),
     ).toBeNull();
-    expect(
-      service.readTimeKeyDateRange(rule("month", "has_any_of")),
-    ).toBeNull();
+    expect(service.readTimeKeyDateRange(rule("month", "is_any_of"))).toBeNull();
   });
 });
