@@ -175,6 +175,9 @@ set_field <child> Status "In Progress"
 - **Drop `status:ready-for-agent` and `status:ready-for-human` in the same
   step.** Those say the ticket is waiting to be picked up, which stops being
   true the moment it is.
+- **An open pull request moves its issues by itself.** Continuous Compliance sets
+  each open issue it closes, and its own card, to In progress, then to In review
+  once every check passes and it can merge. A later failure moves them back.
 - **Closing the issue is the whole of finishing.** The board's built-in
   workflow marks a closed issue Done, so there is nothing to clear. Each layer
   closes at its own moment:
