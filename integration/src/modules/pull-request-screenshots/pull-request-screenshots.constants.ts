@@ -56,7 +56,7 @@ export const requestFailedMessage = (request: string, reason: string): string =>
   `❌ GitHub request failed: ${request}: ${reason}`;
 
 export const NOT_POSTED_MESSAGE =
-  "The description does not show the pull request's screenshots at the top of 🧪 Testing. CI posts them; to do it by hand, run: PULL_REQUEST=<number> pnpm exec nx run integration:pull-request-screenshots:write";
+  "The description does not show the pull request's screenshots. The Comply job posts them: re-run it, and do not add them by hand";
 
 /** Reports a file that breaks the screenshots folder's layout. */
 export const layoutMessage = (path: string): string =>

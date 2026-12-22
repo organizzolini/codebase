@@ -341,9 +341,7 @@ describe(PullRequestScreenshotsService, () => {
       });
 
       expect(outcome.exitCode).toBe(1);
-      expect(outcome.lines.join("\n")).toContain(
-        "integration:pull-request-screenshots:write",
-      );
+      expect(outcome.lines.join("\n")).toContain("do not add them by hand");
     });
 
     it("lets a web change through with no screenshot", async () => {
