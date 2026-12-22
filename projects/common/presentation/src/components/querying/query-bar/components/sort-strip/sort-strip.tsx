@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
 // 🧩 Component
 
 /**
- * Renders the sort strip: the fields the results order by, most significant first, each with its direction.
+ * Renders the sort strip: what the results order by, most significant first, each with its direction.
  */
 export function SortStrip(
   properties: Readonly<QueryBarStripProperties>,
@@ -21,6 +21,7 @@ export function SortStrip(
 
   // 🏗 Setup
   const levels = value.sorting?.levels ?? [];
+  const options = [...(catalog.sorts ?? []), ...catalog.fields];
 
   // 💪 Handlers
   const handleLevels = (next: readonly QuerySortLevel[]): void => {
@@ -49,7 +50,7 @@ export function SortStrip(
     <QueryStrip
       model={{
         facets: levels.map((level) => {
-          const name = nameOf(catalog.fields, level.slug);
+          const name = nameOf(options, level.slug);
 
           return {
             direction: level.direction,
@@ -84,7 +85,7 @@ export function SortStrip(
         }),
         icon: ArrowUpDown,
         menu: {
-          items: toNodes(catalog.fields),
+          items: toNodes(options),
           multiple: true,
           onValueChange: handlePick,
           value: levels.map((level) => level.slug),

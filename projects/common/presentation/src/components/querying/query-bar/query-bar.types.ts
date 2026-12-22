@@ -16,6 +16,10 @@ export interface QueryCatalog {
   fields: readonly QueryCatalogField[];
   groups: readonly QueryCatalogGroup[];
   layouts: readonly QueryCatalogOption[];
+  /**
+   * Sorts the API takes beside the fields.
+   */
+  sorts?: readonly QueryCatalogOption[] | undefined;
   tags: readonly QueryCatalogOption[];
   views: readonly QueryCatalogOption[];
 }

@@ -320,6 +320,38 @@ describe(QueryBar, () => {
     ]);
   });
 
+  it("offers the catalog's extra sorts, and names them once picked", async () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    const catalog = { ...CATALOG, sorts: [{ name: "Count", slug: "count" }] };
+    const { rerender } = render(
+      <QueryBar
+        catalog={catalog}
+        onChange={onChange}
+        value={EMPTY_QUERY}
+      />,
+    );
+
+    press(await openMenu("Sort"), /^Count/);
+
+    const sorting = {
+      levels: [{ direction: "ASCENDING" as const, slug: "count" }],
+    };
+
+    expect(onChange).toHaveBeenLastCalledWith({ ...EMPTY_QUERY, sorting });
+
+    rerender(
+      <QueryBar
+        catalog={catalog}
+        onChange={onChange}
+        value={{ ...EMPTY_QUERY, sorting }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Sorted by Count, ascending" }),
+    ).toBeDefined();
+  });
+
   it("toggles display options", async () => {
     const onChange = renderBar(FULL_QUERY);
 
