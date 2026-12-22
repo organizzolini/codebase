@@ -19,8 +19,8 @@ import {
   SKYFIELD_TARGET_FIELDS_OF_VIEW,
 } from "./use-skyfield-target.constants";
 
-import type { SkyfieldBodyPoint } from "../use-skyfield-camera/use-skyfield-camera.types";
 import type {
+  SkyfieldBodyPoint,
   SkyfieldCameraPose,
   SkyfieldEquatorialPoint,
 } from "../use-skyfield/skyfield.types";

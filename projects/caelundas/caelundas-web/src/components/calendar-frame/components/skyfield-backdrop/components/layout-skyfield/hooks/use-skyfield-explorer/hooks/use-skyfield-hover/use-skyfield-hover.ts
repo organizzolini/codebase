@@ -13,7 +13,6 @@ import {
 } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import {
-  findClickedTarget,
   findNearestAspect,
   findNearestBody,
   findNearestConstellation,
@@ -121,7 +120,7 @@ export function useSkyfieldHover(
   }, []);
 
   // 🎁 Result
-  return { clearHover, findClickedTarget, hovered, updateHover };
+  return { clearHover, hovered, updateHover };
 }
 
 // 🔏 Private Functions

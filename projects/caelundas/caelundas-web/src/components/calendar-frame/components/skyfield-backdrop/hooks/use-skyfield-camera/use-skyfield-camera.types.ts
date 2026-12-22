@@ -1,13 +1,8 @@
 import type { SkyfieldTarget } from "../use-skyfield-target/use-skyfield-target.types";
+import type { SkyfieldBodyPoint } from "../use-skyfield/skyfield.types";
 import type { RefObject as ReferenceObject } from "react";
 
 // 🏷️ Types
-
-/** Projected SVG coordinates for one celestial body. */
-export interface SkyfieldBodyPoint {
-  x: number;
-  y: number;
-}
 
 /** Mounted SVG camera and spin group elements. */
 export interface SkyfieldCameraGroups {

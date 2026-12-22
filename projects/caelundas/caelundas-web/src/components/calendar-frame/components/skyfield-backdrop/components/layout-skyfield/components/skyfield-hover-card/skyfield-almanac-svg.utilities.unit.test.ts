@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { applySkyfieldAlmanacSvg } from "./skyfield-almanac-svg.utilities";
 
-import type { SkyfieldBodyPoint } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.types";
 import type {
   SkyfieldAlmanacSnapshot,
   SkyfieldBodyDetail,
+  SkyfieldBodyPoint,
 } from "../../../../hooks/use-skyfield/skyfield.types";
 
 function createSpinGroup(): SVGElement {

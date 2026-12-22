@@ -1,4 +1,3 @@
-import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
 import type { SkyfieldHoverTarget } from "../../use-skyfield-explorer.types";
 
 // 🏷️ Types
@@ -34,7 +33,6 @@ export interface UseSkyfieldHoverParameters {
 /** Hover target state and pointer-hit helpers for the interactive skyfield. */
 export interface UseSkyfieldHoverResult {
   clearHover: () => void;
-  findClickedTarget: (x: number, y: number) => SkyfieldTarget | undefined;
   hovered: SkyfieldHoverTarget | undefined;
   updateHover: (x: number, y: number) => void;
 }

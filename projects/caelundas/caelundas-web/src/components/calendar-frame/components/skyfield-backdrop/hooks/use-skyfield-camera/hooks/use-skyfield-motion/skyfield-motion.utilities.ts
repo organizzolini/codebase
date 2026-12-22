@@ -34,9 +34,11 @@ import type {
   SkyfieldFramingContext,
   SkyfieldTarget,
 } from "../../../use-skyfield-target/use-skyfield-target.types";
-import type { SkyfieldCameraPose } from "../../../use-skyfield/skyfield.types";
 import type {
   SkyfieldBodyPoint,
+  SkyfieldCameraPose,
+} from "../../../use-skyfield/skyfield.types";
+import type {
   SkyfieldCameraState,
   SkyfieldMotionState,
 } from "../../use-skyfield-camera.types";

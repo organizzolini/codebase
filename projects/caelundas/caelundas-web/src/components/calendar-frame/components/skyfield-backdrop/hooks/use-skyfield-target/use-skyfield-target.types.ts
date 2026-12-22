@@ -1,5 +1,5 @@
-import type { SkyfieldBodyPoint } from "../use-skyfield-camera/use-skyfield-camera.types";
 import type {
+  SkyfieldBodyPoint,
   SkyfieldConstellationDetail,
   SkyfieldEquatorialPoint,
 } from "../use-skyfield/skyfield.types";

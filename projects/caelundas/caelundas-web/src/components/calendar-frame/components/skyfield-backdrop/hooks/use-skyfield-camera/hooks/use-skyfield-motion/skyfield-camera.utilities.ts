@@ -9,8 +9,8 @@ import {
 } from "../../../use-skyfield/skyfield.constants";
 import { RADIANS_PER_DEGREE } from "../../use-skyfield-camera.constants";
 
+import type { SkyfieldBodyPoint } from "../../../use-skyfield/skyfield.types";
 import type {
-  SkyfieldBodyPoint,
   SkyfieldCameraGroups,
   SkyfieldCameraMetrics,
   SkyfieldMotionState,

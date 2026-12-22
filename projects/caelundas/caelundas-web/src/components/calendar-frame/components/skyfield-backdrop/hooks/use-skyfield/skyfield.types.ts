@@ -110,6 +110,12 @@ export interface SkyfieldBodyListing {
   slug: string;
 }
 
+/** Projected SVG coordinates for one celestial body. */
+export interface SkyfieldBodyPoint {
+  x: number;
+  y: number;
+}
+
 /** A preview lets go, zooms, or follows the target again. */
 export type SkyfieldCameraGesture = "follow" | "release" | "zoom";
 

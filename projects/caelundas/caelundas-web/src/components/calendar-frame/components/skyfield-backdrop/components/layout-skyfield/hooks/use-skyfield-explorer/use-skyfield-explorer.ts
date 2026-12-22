@@ -22,6 +22,7 @@ import {
   MINIMUM_FIELD_OF_VIEW_DEGREES,
 } from "../../../../hooks/use-skyfield/skyfield.constants";
 
+import { findClickedTarget } from "./hooks/use-skyfield-hover/skyfield-click.utilities";
 import { useSkyfieldHover } from "./hooks/use-skyfield-hover/use-skyfield-hover";
 import { useSkyfieldPendingWrite } from "./hooks/use-skyfield-pending-write/use-skyfield-pending-write";
 import {
@@ -148,13 +149,12 @@ function clampFieldOfView(degrees: number): number {
 function clickTarget(
   event: PointerEvent<HTMLDivElement>,
   context: Readonly<{
-    hover: ReturnType<typeof useSkyfieldHover>;
     state: SkyfieldExplorerState;
     targeting: ReturnType<typeof useSkyfieldTarget>;
   }>,
 ): void {
-  const { hover, state, targeting } = context;
-  const found = hover.findClickedTarget(event.clientX, event.clientY);
+  const { state, targeting } = context;
+  const found = findClickedTarget(event.clientX, event.clientY);
 
   if (found === undefined) {
     return;
@@ -238,7 +238,7 @@ function createPointerHandlers(
       const secondFinger = event.pointerType === "touch" && !event.isPrimary;
 
       if (finishPointerDrag(event, context)?.moved === false && !secondFinger) {
-        clickTarget(event, { hover, state, targeting });
+        clickTarget(event, { state, targeting });
       }
     },
     onPointerDown: (event) => {

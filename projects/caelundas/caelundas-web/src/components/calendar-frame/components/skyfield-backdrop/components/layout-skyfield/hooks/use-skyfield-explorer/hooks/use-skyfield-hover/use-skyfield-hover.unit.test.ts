@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { publishSkyfieldDetails } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
+import { findClickedTarget } from "./skyfield-click.utilities";
 import { useSkyfieldHover } from "./use-skyfield-hover";
 
 const IDENTITY_MATRIX = {
@@ -68,7 +69,6 @@ describe(useSkyfieldHover, () => {
 
     expect(result.current).toStrictEqual({
       clearHover: expect.any(Function) as unknown,
-      findClickedTarget: expect.any(Function) as unknown,
       hovered: undefined,
       updateHover: expect.any(Function) as unknown,
     });
@@ -241,7 +241,7 @@ describe(useSkyfieldHover, () => {
       });
     }
 
-    expect(result.current.findClickedTarget(100, 100)).toBeUndefined();
+    expect(findClickedTarget(100, 100)).toBeUndefined();
 
     act(() => {
       result.current.updateHover(100, 100);
@@ -260,11 +260,11 @@ describe(useSkyfieldHover, () => {
     );
 
     // A click finds them all the same
-    expect(result.current.findClickedTarget(200, 200)).toStrictEqual({
+    expect(findClickedTarget(200, 200)).toStrictEqual({
       hipparcosNumber: 54_061,
       kind: "star",
     });
-    expect(result.current.findClickedTarget(420, 400)).toStrictEqual({
+    expect(findClickedTarget(420, 400)).toStrictEqual({
       kind: "constellation",
       slug: "orion",
     });
