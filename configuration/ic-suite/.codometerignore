@@ -105,6 +105,7 @@ projects/ic-suite/codometer/codometer-examples/examples/corpus/
 .agents/skills/table-state/
 .agents/skills/test-driven-development/
 .agents/skills/using-git-worktrees/
+.agents/skills/using-superpowers/
 .agents/skills/verification-before-completion/
 .agents/skills/wayfinder/
 .agents/skills/write-connector/

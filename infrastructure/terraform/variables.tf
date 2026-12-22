@@ -130,7 +130,7 @@ variable "models" {
 }
 
 variable "guardrail_allowed_models" {
-  description = "Models the refresh-documentation guardrail permits, as OpenRouter now stores them: dated slugs and the free embedding models it added. A superset of `models`, so the preset's choices stay allowed."
+  description = "Models the refresh-documentation guardrail permits, as OpenRouter now stores them: dated slugs, the free embedding models it added, and the free models affirmancy-cli calls by name. A superset of `models`, so the preset's choices stay allowed."
   type        = list(string)
   default = [
     "google/gemma-4-31b-it-20260402:free",
@@ -139,6 +139,7 @@ variable "guardrail_allowed_models" {
     "nvidia/nemotron-3.5-embed-1b-20261021:free",
     "nvidia/nemotron-3.5-embed-8b-20261021:free",
     "google/gemma-4-26b-a4b-it-20260403:free",
+    "nvidia/nemotron-3.5-super-vl-20261015:free",
   ]
 
   validation {

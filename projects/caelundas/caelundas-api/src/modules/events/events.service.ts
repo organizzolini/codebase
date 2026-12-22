@@ -57,6 +57,45 @@ export class EventsService {
   // 🔏 Private Methods
 
   /**
+   * Counts distinct events carrying each tag or any descendant in SQL, avoiding full-table hydration.
+   */
+  private async countTagFacets(
+    dates: DateRange | null | undefined,
+  ): Promise<Map<string, number>> {
+    const { schema } = this.links.metadata;
+    const table = (name: string): string =>
+      schema === undefined ? `"${name}"` : `"${schema}"."${name}"`;
+    const closure = `WITH RECURSIVE tag_closure(ancestor_id, descendant_id) AS (
+      SELECT id, id FROM ${table("tags")}
+      UNION
+      SELECT edge.source_node, closure.descendant_id
+      FROM ${table("tag_edges")} edge
+      JOIN tag_closure closure ON closure.ancestor_id = edge.target_node
+    )`;
+    const rows: { count: string; tagId: string }[] =
+      dates === null || dates === undefined
+        ? await this.links.query(
+            `${closure}
+            SELECT closure.ancestor_id AS "tagId", COUNT(DISTINCT link.calendar_event_id)::text AS "count"
+            FROM ${table("calendar_event_tags")} link
+            JOIN tag_closure closure ON closure.descendant_id = link.tag_id
+            GROUP BY closure.ancestor_id`,
+          )
+        : await this.links.query(
+            `${closure}
+            SELECT closure.ancestor_id AS "tagId", COUNT(DISTINCT link.calendar_event_id)::text AS "count"
+            FROM ${table("calendar_event_tags")} link
+            JOIN ${table("calendar_events")} event ON event.id = link.calendar_event_id
+            JOIN tag_closure closure ON closure.descendant_id = link.tag_id
+            WHERE event.end_local_day >= $1 AND event.start_local_day <= $2
+            GROUP BY closure.ancestor_id`,
+            [dates[0], dates[1]],
+          );
+
+    return new Map(rows.map(({ count, tagId }) => [tagId, Number(count)]));
+  }
+
+  /**
    * The primary timezone across stored events, or undefined when none exist.
    */
   private async findPrimaryTimezone(): Promise<string | undefined> {
@@ -91,6 +130,38 @@ export class EventsService {
     }
 
     return tagsOf;
+  }
+
+  /**
+   * Whether `filter` adds no constraints beyond `dates` (empty or a single matching `date between` rule).
+   */
+  private isDateOnlyFilter(
+    filter: EventFilterGroup | null | undefined,
+    dates: DateRange | null | undefined,
+  ): boolean {
+    if (filter === null || filter === undefined) {
+      return true;
+    }
+
+    if (filter.combinator !== "and" || filter.groups.length > 0) {
+      return false;
+    }
+
+    if (filter.rules.length === 0) {
+      return true;
+    }
+
+    if (filter.rules.length !== 1 || dates === null || dates === undefined) {
+      return false;
+    }
+
+    const filterRange = this.filteringService.readDateRange(filter);
+
+    return (
+      filterRange !== null &&
+      filterRange[0] === dates[0] &&
+      filterRange[1] === dates[1]
+    );
   }
 
   /**
@@ -259,10 +330,14 @@ export class EventsService {
     filter: EventFilterGroup | null | undefined,
     index: TagIndex,
   ): Promise<GraphQLData<EventFacetEntity>[]> {
-    const events = await this.findEvents(range, filter, { index });
+    const counts = this.isDateOnlyFilter(filter, range.dates)
+      ? await this.countTagFacets(range.dates)
+      : this.tagsService.countEvents(
+          await this.findEvents(range, filter, { index }),
+        );
 
     return this.tagsService.toFacets(
-      this.tagsService.toFacetRows(index, this.tagsService.countEvents(events)),
+      this.tagsService.toFacetRows(index, counts),
     );
   }
 

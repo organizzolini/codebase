@@ -4,6 +4,7 @@ import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/orbital-events
 
 /** A planet's synodic stages, in the order its cycle with the Sun reaches them. */
 const SYNODIC_STAGES: readonly string[] = [
+  "Conjunction",
   "Rise and set",
   "Visibility",
   "Widening",

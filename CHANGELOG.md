@@ -2,6 +2,41 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.8.0](https://github.com/organizzolini/codebase/compare/v7.7.2...v7.8.0) (2026-12-21)
+
+### ✨ Features
+
+* **caelundas:** ✨ add synodic conjunctions and align planetary synodic phase names ([#3434](https://github.com/organizzolini/codebase/issues/3434)) ([e86f6b5](https://github.com/organizzolini/codebase/commit/e86f6b50ca4e36c41a5cb6d1594c9ccfb862f269)), closes [#3395](https://github.com/organizzolini/codebase/issues/3395) [#3393](https://github.com/organizzolini/codebase/issues/3393)
+* **inference,sempientor:** ✨ limit reasoning tokens so definition requests stop timing out ([#3435](https://github.com/organizzolini/codebase/issues/3435)) ([745dcd0](https://github.com/organizzolini/codebase/commit/745dcd027b0ddd70bcffea81c1e1eec9f956ba60)), closes [#3325](https://github.com/organizzolini/codebase/issues/3325) [#3424](https://github.com/organizzolini/codebase/issues/3424) [#3278](https://github.com/organizzolini/codebase/issues/3278)
+
+## [7.7.2](https://github.com/organizzolini/codebase/compare/v7.7.1...v7.7.2) (2026-12-21)
+
+### 📝 Documentation
+
+* **documentation:** 📝 slim the agent workflow and require a review-changes pass ([#3418](https://github.com/organizzolini/codebase/issues/3418)) ([59cdfdd](https://github.com/organizzolini/codebase/commit/59cdfddde89d754a99903f4f96587b146dd94019)), closes [#3417](https://github.com/organizzolini/codebase/issues/3417) [AGENTS.md#agent-workflow](https://github.com/organizzolini/AGENTS.md/issues/agent-workflow)
+
+### 📦 Build System
+
+* **infrastructure:** 📦️ allow nemotron 3.5 super in the openrouter guardrail ([#3424](https://github.com/organizzolini/codebase/issues/3424)) ([7ea9d19](https://github.com/organizzolini/codebase/commit/7ea9d19289c90585345de69339553f991590e3d4)), closes [#3423](https://github.com/organizzolini/codebase/issues/3423) [#3206](https://github.com/organizzolini/codebase/issues/3206)
+
+## [7.7.1](https://github.com/organizzolini/codebase/compare/v7.7.0...v7.7.1) (2026-12-21)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ name the Aspects body rule for what it keeps and say why it is negative ([#3415](https://github.com/organizzolini/codebase/issues/3415)) ([643ee2f](https://github.com/organizzolini/codebase/commit/643ee2f72ad739aab7489a2b3583a498b4e76a7f)), closes [#3414](https://github.com/organizzolini/codebase/issues/3414) [#3357](https://github.com/organizzolini/codebase/issues/3357) [organizzolini/codebase#3413](https://github.com/organizzolini/codebase/issues/3413)
+
+## [7.7.0](https://github.com/organizzolini/codebase/compare/v7.6.1...v7.7.0) (2026-12-21)
+
+### ✨ Features
+
+* **caelundas:** ✨ exclude the Moon, asteroids and points from the Aspects view ([#3413](https://github.com/organizzolini/codebase/issues/3413)) ([e816cb7](https://github.com/organizzolini/codebase/commit/e816cb7e23fd9c036a3f3fe27768db117aae499c)), closes [#3358](https://github.com/organizzolini/codebase/issues/3358) [#3357](https://github.com/organizzolini/codebase/issues/3357) [#3359](https://github.com/organizzolini/codebase/issues/3359)
+
+## [7.6.1](https://github.com/organizzolini/codebase/compare/v7.6.0...v7.6.1) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 avoid loading all events in memory when counting tag facets ([#3411](https://github.com/organizzolini/codebase/issues/3411)) ([f820262](https://github.com/organizzolini/codebase/commit/f820262d028d1873cd0d436fb10054e0ba87ef57)), closes [#3410](https://github.com/organizzolini/codebase/issues/3410) [#3362](https://github.com/organizzolini/codebase/issues/3362)
+
 ## [7.6.0](https://github.com/organizzolini/codebase/compare/v7.5.1...v7.6.0) (2026-12-21)
 
 ### ✨ Features
