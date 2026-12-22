@@ -22,10 +22,10 @@ import {
   END_HOUR_SQL,
 } from "./event-filter-sql.constants";
 
-import type { TagIndex } from "../../../tags/tags.types";
 import type {
   EventFilterGroup,
   EventFilterRule,
+  FilterScope,
   ParsedTimeKey,
 } from "../../filtering.types";
 
@@ -148,7 +148,7 @@ export class EventFilterSqlService {
   /** Joins a group's conditions under its combinator; none when it holds none. */
   private compileGroup(
     group: EventFilterGroup,
-    index: TagIndex,
+    scope: FilterScope,
     parameters: unknown[],
   ): null | string {
     const parts: string[] = [];
@@ -156,7 +156,7 @@ export class EventFilterSqlService {
     // Loops rather than mapping callbacks, which would count as one more
     // frame on every nested group's call stack.
     for (const rule of group.rules) {
-      const part = this.compileRule(rule, index, parameters);
+      const part = this.compileRule(rule, scope, parameters);
 
       if (part !== null) {
         parts.push(part);
@@ -164,7 +164,7 @@ export class EventFilterSqlService {
     }
 
     for (const child of group.groups) {
-      const part = this.compileGroup(child, index, parameters);
+      const part = this.compileGroup(child, scope, parameters);
 
       if (part !== null) {
         parts.push(part);
@@ -229,7 +229,7 @@ export class EventFilterSqlService {
   /** Compiles one rule by its field, flipping it when the rule is negated. */
   private compileRule(
     rule: EventFilterRule,
-    index: TagIndex,
+    scope: FilterScope,
     parameters: unknown[],
   ): null | string {
     const fieldId = rule.path.join(".");
@@ -239,8 +239,8 @@ export class EventFilterSqlService {
       compiled =
         fieldId.startsWith(TAG_FIELD_PREFIX) &&
         this.eventFilterNumbersService.isNumberOperator(rule.operator)
-          ? this.compileTagNumberRule(rule, index, parameters)
-          : this.compileTagRule(rule, parameters, index);
+          ? this.compileTagNumberRule(rule, scope, parameters)
+          : this.compileTagRule(rule, parameters, scope);
     } else {
       compiled = this.eventFilterNumbersService.isCalendarNumberRule(
         fieldId,
@@ -256,7 +256,7 @@ export class EventFilterSqlService {
   /** Some tag the event carries beneath the root has a number meeting it. */
   private compileTagNumberRule(
     rule: EventFilterRule,
-    index: TagIndex,
+    { index, window }: FilterScope,
     parameters: unknown[],
   ): null | string {
     const condition =
@@ -272,17 +272,20 @@ export class EventFilterSqlService {
       index,
     );
 
-    return this.negate(this.toTagged(ids, parameters), condition.negated);
+    return this.negate(
+      this.toTagged(ids, parameters, window),
+      condition.negated,
+    );
   }
 
   /**
-   * One flat union of time keys and tag keys, or its opposite. Without a tag index the keys
+   * One flat union of time keys and tag keys, or its opposite. Without a tag scope the keys
    * are a time period's, and the rule is none unless one of them is valid.
    */
   private compileTagRule(
     rule: EventFilterRule,
     parameters: unknown[],
-    index?: TagIndex,
+    scope?: FilterScope,
   ): null | string {
     const { operator } = rule;
     const keys = this.eventFilterValuesService.readTexts(rule.values);
@@ -290,23 +293,13 @@ export class EventFilterSqlService {
     if (
       keys.length === 0 ||
       !this.discreteOperators.has(operator) ||
-      (index === undefined && !keys.some((key) => this.isTimeKey(key)))
+      (scope === undefined && !keys.some((key) => this.isTimeKey(key)))
     ) {
       return null;
     }
 
-    const tests = keys.map((key) => {
-      if (this.isTimeKey(key)) {
-        return this.toTimeKey(key, parameters);
-      }
-
-      const id = index?.idByKey.get(key);
-
-      return this.toTagged(id === undefined ? [] : [id], parameters);
-    });
-
     return this.negate(
-      this.join(tests, "or"),
+      this.join(this.toKeyTests(keys, parameters, scope), "or"),
       operator === DISCRETE_OPERATORS.IS_NONE_OF,
     );
   }
@@ -405,8 +398,39 @@ export class EventFilterSqlService {
     return `${DURATION_MINUTES_SQL} between ${minimum} and ${maximum}`;
   }
 
-  /** The event carries one of the tags, or one beneath it. */
-  private toTagged(ids: readonly string[], parameters: unknown[]): string {
+  /** One test for a rule's tag keys together, then one per time key. */
+  private toKeyTests(
+    keys: readonly string[],
+    parameters: unknown[],
+    scope?: FilterScope,
+  ): string[] {
+    const tagKeys = keys.filter((key) => !this.isTimeKey(key));
+    const tests: string[] = [];
+
+    // All tags at once: each call scans the tag links.
+    if (tagKeys.length > 0) {
+      const ids = tagKeys.flatMap((key) => scope?.index.idByKey.get(key) ?? []);
+      tests.push(this.toTagged(ids, parameters, scope?.window));
+    }
+
+    for (const key of keys) {
+      if (this.isTimeKey(key)) {
+        tests.push(this.toTimeKey(key, parameters));
+      }
+    }
+
+    return tests;
+  }
+
+  /**
+   * The event carries one of the tags, or one beneath it. A window bounds
+   * the links scanned to its events' starts.
+   */
+  private toTagged(
+    ids: readonly string[],
+    parameters: unknown[],
+    window?: string,
+  ): string {
     if (ids.length === 0) {
       return "false";
     }
@@ -416,7 +440,16 @@ export class EventFilterSqlService {
       (id) => `t.ancestor_id = ${this.bind(parameters, id, "uuid")}`,
     );
 
-    return `e.id in (select l.calendar_event_id from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id where ${this.join(picked, "or")})`;
+    const conditions =
+      window === undefined
+        ? []
+        : [
+            `l.start >= (select min(b.start) from calendar_events b where ${window})`,
+            `l.start <= (select max(b.start) from calendar_events b where ${window})`,
+          ];
+    conditions.push(this.join(picked, "or"));
+
+    return `e.id in (select l.calendar_event_id from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id where ${conditions.join(" and ")})`;
   }
 
   /** A time key as a condition; a bare period id keeps every event. */
@@ -464,15 +497,15 @@ export class EventFilterSqlService {
 
   /**
    * The filter as a condition, pushing its values onto `parameters`; null when
-   * it keeps every event.
+   * it keeps every event. AND it with the scope's window.
    */
   public compile(
     filter: EventFilterGroup | null | undefined,
-    index: TagIndex,
+    scope: FilterScope,
     parameters: unknown[],
   ): null | string {
     return filter === null || filter === undefined
       ? null
-      : this.compileGroup(filter, index, parameters);
+      : this.compileGroup(filter, scope, parameters);
   }
 }

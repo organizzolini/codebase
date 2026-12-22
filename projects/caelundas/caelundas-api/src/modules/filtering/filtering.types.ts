@@ -1,3 +1,4 @@
+import type { TagIndex } from "../tags/tags.types";
 import type { EventFilterCombinator } from "./event-filter-combinator.entities";
 import type { FilterOperator } from "./event-filter-rule.entities";
 
@@ -38,6 +39,13 @@ export interface EventFilterRuleInput {
   negated?: boolean | null;
   path: string[];
   values?: null | string[];
+}
+
+/** What tag rules compile against. */
+export interface FilterScope {
+  readonly index: TagIndex;
+  /** A condition on `calendar_events b`, ANDed with the filter. */
+  readonly window?: string;
 }
 
 /** A number comparison; neq and not-between are negated, flipping it. */

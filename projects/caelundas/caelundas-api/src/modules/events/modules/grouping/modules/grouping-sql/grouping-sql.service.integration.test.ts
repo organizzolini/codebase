@@ -246,7 +246,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     });
     const condition = module
       .get(EventFilterSqlService, { strict: false })
-      .compile(filter, index, parameters);
+      .compile(filter, { index }, parameters);
     const [sign, month] = module
       .get(GroupingSqlService, { strict: false })
       .compile(levels, { index }, parameters);

@@ -10,6 +10,7 @@ import {
   seedFilterTags,
   startEventsApplication,
 } from "../../../../../testing/events-application";
+import { EventsService } from "../../../events/events.service";
 import { TagsService } from "../../../tags/tags.service";
 import { FilteringService } from "../../filtering.service";
 
@@ -47,6 +48,7 @@ function rule(
 describe(EventFilterSqlService, { timeout: 60_000 }, () => {
   let application: EventsApplication;
   let index: TagIndex;
+  let aries: Awaited<ReturnType<typeof seedFilterTags>>["aries"];
   let keys: Record<"aries" | "harmonic" | "planet" | "sign", string>;
 
   beforeAll(async () => {
@@ -61,6 +63,7 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
       tags: [tags.aries],
     });
     await ingestAnalyticalData(database);
+    ({ aries } = tags);
     index = await database.module.get(TagsService, { strict: false }).index();
     const keyOf = (id: string): string => index.keyById.get(id) ?? "";
     keys = {
@@ -85,7 +88,7 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
     const parameters: unknown[] = [];
     const condition = module
       .get(EventFilterSqlService, { strict: false })
-      .compile(filter, index, parameters);
+      .compile(filter, { index }, parameters);
     const rows = await queryAnalytical<{ name: string }>(
       dataSource,
       `select e.name from calendar_events e where ${condition ?? "true"}`,
@@ -269,5 +272,66 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
         "not tag:harmonic is_any_of harmonic: Long Watch, Mars Retrograde",
       ]
     `);
+  });
+
+  // Last: it adds an event, which the snapshots above do not expect.
+  it("answers a queried window as without its bound on the tag links", async () => {
+    expect.hasAssertions();
+
+    const { database } = application;
+    await insertCalendarEvent(database, {
+      end: "2026-03-15T00:00:00.000Z",
+      name: "Ancient Watch",
+      start: "2019-01-01T00:00:00.000Z",
+      tags: [aries],
+    });
+    await ingestAnalyticalData(database);
+
+    const events = database.module.get(EventsService, { strict: false });
+    const filtering = database.module.get(FilteringService, { strict: false });
+    const dates = ["2026-03-10", "2026-03-20"] as const;
+    const within = rule("date", "between", [...dates]);
+
+    /** The names a filter keeps in the window. */
+    const answer = async (input: EventFilterGroupInput): Promise<string[]> => {
+      const { filter } = filtering.read(input);
+      const matched = events.match(dates, filter, index);
+      const rows = await events.query<{ name: string }>(
+        matched.sql,
+        matched.parameters,
+      );
+
+      expect(matched.sql).toContain("select min(b.start)");
+
+      return rows.map(({ name }) => name).toSorted();
+    };
+
+    const filters: EventFilterGroupInput[] = [
+      group([rule("", "is_any_of", [keys.aries, keys.planet])]),
+      group([rule("", "is_none_of", [keys.aries, keys.planet])]),
+      group([rule("", "is_any_of", [keys.aries], true)]),
+      group([rule("", "is_any_of", [keys.sign, "nobody", "hour_16"])]),
+      group([rule(`tag:${keys.harmonic}`, "eq", ["6"])]),
+      group([rule("", "is_any_of", [keys.planet])], "or", [
+        group([
+          rule("", "is_any_of", [keys.aries]),
+          rule("", "is_none_of", [keys.sign, "during_month_2026_04"]),
+        ]),
+      ]),
+    ];
+
+    for (const input of filters) {
+      const unbounded = await keep(group([within], "and", [input]));
+
+      await expect(answer(input)).resolves.toStrictEqual(unbounded.names);
+    }
+
+    await expect(answer(filters[0] ?? group([]))).resolves.toContain(
+      "Ancient Watch",
+    );
+
+    const all = events.match(null, filtering.read(filters[0]).filter, index);
+
+    expect(all.sql).not.toContain("select min(b.start)");
   });
 });

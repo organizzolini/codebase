@@ -35,16 +35,33 @@ const INDEX: Promise<TagIndex> = createTagIndex([
   },
 ]);
 
-/** The tag test every tag rule compiles to, given its placeholders. */
-const tagged = (placeholders: string): string =>
-  `e.id in (select l.calendar_event_id from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id where t.ancestor_id = ${placeholders})`;
+/** A date window, as `match` words it. */
+const WINDOW = "b.end_local_day >= $1::date and b.start_local_day <= $2::date";
+
+/** The tag links every tag rule reads. */
+const LINKS =
+  "e.id in (select l.calendar_event_id from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id where";
+
+/** The tag test of a rule, given its tags' placeholders. */
+const tagged = (...placeholders: string[]): string => {
+  const picked = placeholders
+    .map((placeholder) => `t.ancestor_id = ${placeholder}`)
+    .join(" or ");
+
+  return `${LINKS} ${placeholders.length === 1 ? picked : `(${picked})`})`;
+};
 
 /** The condition and parameters a filter compiles to. */
 async function compile(
   filter: EventFilterGroup | null,
+  window?: string,
+  parameters: unknown[] = [],
 ): Promise<{ parameters: unknown[]; sql: null | string }> {
-  const parameters: unknown[] = [];
-  const sql = service.compile(filter, await INDEX, parameters);
+  const sql = service.compile(
+    filter,
+    { index: await INDEX, ...(window !== undefined && { window }) },
+    parameters,
+  );
 
   return { parameters, sql };
 }
@@ -102,11 +119,48 @@ describe(EventFilterSqlService, () => {
       compile(filterOf([ruleOf("", "is_any_of", ["series", "nobody"])])),
     ).resolves.toStrictEqual({
       parameters: [ROOT],
-      sql: `(${tagged("$1::uuid")} or false)`,
+      sql: tagged("$1::uuid"),
     });
   });
 
-  it("flattens the values of one rule into a union", async () => {
+  it("keeps a rule of only unknown tags false, and true under none of", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      compile(
+        filterOf([
+          ruleOf("", "is_any_of", ["nobody", "no_one"]),
+          ruleOf("", "is_none_of", ["nobody"]),
+        ]),
+        WINDOW,
+      ),
+    ).resolves.toStrictEqual({
+      parameters: [],
+      sql: "(false and not (false))",
+    });
+  });
+
+  it("bounds the tag links by the start of the events in the window", async () => {
+    expect.hasAssertions();
+
+    const bounded = (placeholder: string): string =>
+      `${LINKS} l.start >= (select min(b.start) from calendar_events b where ${WINDOW}) and l.start <= (select max(b.start) from calendar_events b where ${WINDOW}) and t.ancestor_id = ${placeholder})`;
+
+    await expect(
+      compile(
+        filterOf([ruleOf("", "is_any_of", ["series"])], "or", [
+          filterOf([ruleOf("tag:series", "gt", ["6"])]),
+        ]),
+        WINDOW,
+        ["2026-01-01", "2026-12-31"],
+      ),
+    ).resolves.toStrictEqual({
+      parameters: ["2026-01-01", "2026-12-31", ROOT, HARMONIC_12],
+      sql: `(${bounded("$3::uuid")} or ${bounded("$4::uuid")})`,
+    });
+  });
+
+  it("reads the tag links once for all the tags of a rule", async () => {
     expect.hasAssertions();
 
     await expect(
@@ -114,14 +168,15 @@ describe(EventFilterSqlService, () => {
         filterOf([
           ruleOf("", "is_any_of", [
             "series_harmonic-6",
-            "series_harmonic-12",
             "weekday_1",
+            "nobody",
+            "series_harmonic-12",
           ]),
         ]),
       ),
     ).resolves.toStrictEqual({
       parameters: [HARMONIC_6, HARMONIC_12, 1],
-      sql: `(${tagged("$1::uuid")} or ${tagged("$2::uuid")} or extract(dow from e.start_local_day) = $3::integer)`,
+      sql: `(${tagged("$1::uuid", "$2::uuid")} or extract(dow from e.start_local_day) = $3::integer)`,
     });
   });
 
@@ -137,7 +192,7 @@ describe(EventFilterSqlService, () => {
       ),
     ).resolves.toStrictEqual({
       parameters: [HARMONIC_6, ROOT, HARMONIC_12, ROOT],
-      sql: `((${tagged("$1::uuid")} or ${tagged("$2::uuid")}) and not ((${tagged("$3::uuid")} or ${tagged("$4::uuid")})))`,
+      sql: `(${tagged("$1::uuid", "$2::uuid")} and not (${tagged("$3::uuid", "$4::uuid")}))`,
     });
   });
 

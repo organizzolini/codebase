@@ -266,17 +266,19 @@ export class EventsService {
   ): MatchedEvents {
     const parameters: unknown[] = [];
     const conditions: string[] = [];
+    let window: string | undefined;
 
     if (dates !== null) {
       parameters.push(dates[0], dates[1]);
-      conditions.push(
-        "e.end_local_day >= $1::date and e.start_local_day <= $2::date",
-      );
+      const overlaps = (alias: string): string =>
+        `${alias}.end_local_day >= $1::date and ${alias}.start_local_day <= $2::date`;
+      conditions.push(overlaps("e"));
+      window = overlaps("b");
     }
 
     const condition = this.eventFilterSqlService.compile(
       filter,
-      index,
+      { index, ...(window !== undefined && { window }) },
       parameters,
     );
 
