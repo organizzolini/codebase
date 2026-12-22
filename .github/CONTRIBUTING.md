@@ -247,7 +247,7 @@ No project in this workspace is Python today. The `uv` workspace in `configurati
 
 ### The Gates
 
-Every pull request runs two workflows, 🧑‍🎤 Continuous Integration and 🦹 Continuous Compliance, and each check below is one job of one of them. GitHub shows each with its emoji prefix. All of them are required on `main`: the ruleset in [infrastructure/terraform/modules/github/main.tf](../infrastructure/terraform/modules/github/main.tf) (`local.required_checks`) is the list, and the merge queue runs them again on the merge result. Each maps to targets you can run locally before pushing.
+Every pull request runs three workflows: 🧑‍🎤 Continuous Integration, 🦹 Continuous Compliance, and 🔎 CodeQL. Each check below is one job of the first two. GitHub shows each with its emoji prefix. All of them are required on `main`: the ruleset in [infrastructure/terraform/modules/github/main.tf](../infrastructure/terraform/modules/github/main.tf) (`local.required_checks`) is the list, and the merge queue runs them again on the merge result. Each maps to targets you can run locally before pushing.
 
 | Check                    | Runs                                                                                                                                                                                                          | Local equivalent                                                                       |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
