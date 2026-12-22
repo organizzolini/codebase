@@ -28,7 +28,6 @@ interface TagRootAnswer {
   note: null | string;
   slug: string;
   values: {
-    alsoUnder: string[];
     count: number;
     depth: number;
     icon: null | string;
@@ -39,7 +38,9 @@ interface TagRootAnswer {
     isSelectable: boolean;
     isSortable: boolean;
     name: string;
+    names: string[];
     note: null | string;
+    parents: string[];
     path: string;
     slug: string;
   }[];
@@ -58,7 +59,7 @@ const EVENT_TAG_ROOT_FIELDS = `
   note
   slug
   values {
-    alsoUnder
+    parents
     count
     depth
     icon
@@ -69,6 +70,7 @@ const EVENT_TAG_ROOT_FIELDS = `
     isSelectable
     isSortable
     name
+    names
     note
     path
     slug
@@ -254,9 +256,12 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
     const marsBodyRoot = marsTags.find((root) => root.id === "body");
 
     expect(
-      marsBodyRoot?.values.find((value) => value.id === "body_planet_mars")
-        ?.count,
-    ).toBe(2);
+      marsBodyRoot?.values.find((value) => value.id === "body_planet_mars"),
+    ).toMatchObject({
+      count: 2,
+      names: ["Planet", "Mars"],
+      path: "planet_mars",
+    });
     expect(
       marsBodyRoot?.values.find((value) => value.id === "body_planet_venus")
         ?.count,

@@ -1,5 +1,9 @@
 import { useCallback } from "react";
 
+import {
+  NAME_SEPARATOR,
+  PATH_SEPARATOR,
+} from "../../../../../../../../../calendar-frame/events-api.constants";
 import { TIME_FORMATS } from "../../../../layout-database-table.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -34,16 +38,20 @@ export function useTableCells(): UseTableCellsResult {
     return format.format(date);
   }, []);
 
-  // The tags an event has beneath a path, each once, with their ids and paths past it.
+  // The tags an event has beneath a path, each once, with their ids and names past it.
   const getTagCellEntries = useCallback(
     (record: CalendarEventRecord, prefix: string): TagCellEntry[] => {
       const entries: TagCellEntry[] = [];
       const seen = new Set<string>();
+      const depth = prefix.split(PATH_SEPARATOR).length;
 
       for (const tag of record.tags) {
-        const label = tag.path.slice(prefix.length + 3);
+        const label = tag.names.slice(depth).join(NAME_SEPARATOR);
 
-        if (tag.path.startsWith(`${prefix} / `) && !seen.has(label)) {
+        if (
+          tag.path.startsWith(`${prefix}${PATH_SEPARATOR}`) &&
+          !seen.has(label)
+        ) {
           seen.add(label);
           entries.push({ id: tag.id, label });
         }
@@ -54,7 +62,7 @@ export function useTableCells(): UseTableCellsResult {
     [],
   );
 
-  // The names of the tags an event has at or beneath a path, a tag beneath it by its path past the prefix.
+  // The names of the tags an event has at or beneath a path, a tag beneath it by its names past the prefix.
   const getTagCellText = useCallback(
     (record: CalendarEventRecord, prefix: string): string => {
       const names = new Set<string>();

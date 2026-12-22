@@ -59,7 +59,7 @@ function toRowValues(
 
   for (const field of fields) {
     for (const value of field.values) {
-      if (ids.includes(value.id) && value.alsoUnder.length > 0) {
+      if (ids.includes(value.id) && value.parents.length > 0) {
         shared.add(value.id);
         values.push(`${value.id}${SHARED_SEPARATOR}${value.path}`);
       }

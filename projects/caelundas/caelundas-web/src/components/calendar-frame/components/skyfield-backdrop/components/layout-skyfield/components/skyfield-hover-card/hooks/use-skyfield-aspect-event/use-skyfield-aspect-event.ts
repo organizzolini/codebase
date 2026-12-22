@@ -154,10 +154,10 @@ function formatCalendarDay(timeMs: number, timeZone: string): string {
   }
 }
 
-/** Whether a tag list includes any `Aspect /` or `Eclipse /` tag. */
+/** Whether a tag list includes any `aspect_` or `eclipse_` tag. */
 function hasAspectOrEclipseTag(tags: readonly { path: string }[]): boolean {
   for (const tag of tags) {
-    if (tag.path.startsWith("Aspect /") || tag.path.startsWith("Eclipse /")) {
+    if (tag.path.startsWith("aspect_") || tag.path.startsWith("eclipse_")) {
       return true;
     }
   }
@@ -180,11 +180,11 @@ function inspectEventTags(
       .toLowerCase()
       .replaceAll(/[\s-]+/gu, "_");
 
-    if (tag.path.startsWith("Body /")) {
+    if (tag.path.startsWith("body_")) {
       bodies.add(slug);
     } else if (
-      (tag.path.startsWith("Aspect /") || tag.path.startsWith("Eclipse /")) &&
-      (slug === targetSlug || tag.path.toLowerCase().includes(targetSlug))
+      (tag.path.startsWith("aspect_") || tag.path.startsWith("eclipse_")) &&
+      (slug === targetSlug || tag.path.includes(targetSlug))
     ) {
       matchesTarget = true;
     }

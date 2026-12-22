@@ -172,9 +172,6 @@ locals {
     "🧑‍🔬 Test IC Suite",
     "🧑‍🔬 Test Lexico",
     "🧑‍🔬 Test Meanderaw",
-    "Analyze (actions)",
-    "Analyze (javascript-typescript)",
-    "Analyze (python)",
   ]
 }
 

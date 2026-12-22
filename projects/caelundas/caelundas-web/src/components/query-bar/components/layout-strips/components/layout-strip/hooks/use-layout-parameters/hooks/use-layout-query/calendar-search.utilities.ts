@@ -1,5 +1,6 @@
 import { createElement } from "react";
 
+import { NAME_SEPARATOR } from "../../../../../../../../../calendar-frame/events-api.constants";
 import { TagIcon } from "../../../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { TagLead } from "../../../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import {
@@ -116,19 +117,20 @@ export function createTagOptions(
     // call on every stack beneath.
     options.push({
       data: {
-        alsoUnder: value.alsoUnder,
         depth: value.depth - 1,
         folder,
         name: value.name,
+        parents: value.parents,
         ...(typeof value.note === "string" ? { note: value.note } : {}),
+        path: value.path,
       },
       description: `${String(value.count)} ${EVENT_COUNT_NOUNS[EVENT_COUNT_FORMAT.select(value.count)]}`,
       icon: createElement(TagLead, {
         icon: value.icon ?? undefined,
         id: value.id,
-        label: value.path,
+        label: value.names.join(NAME_SEPARATOR),
       }),
-      keywords: [value.name, value.path],
+      keywords: [value.name, value.names.join(NAME_SEPARATOR)],
       label: value.name,
       value: value.id,
     });
@@ -396,10 +398,11 @@ function listGroupNodes(
         icon: createElement(TagLead, {
           icon: value.icon ?? undefined,
           id: value.id,
-          label: value.path,
+          label: value.names.join(NAME_SEPARATOR),
         }),
         id: value.id,
         name: value.name,
+        names: value.names,
         ...(typeof value.note === "string" ? { note: value.note } : {}),
         parentId: above[value.depth - 1] ?? null,
         path: value.path,

@@ -17,9 +17,11 @@ export interface FacetRow {
   key: string;
   label: string;
   name: string;
+  /** Every name from beneath the root down. */
+  namesBelowRoot: readonly string[];
   note: null | string;
   parentId: null | string;
-  parentPath: null | string;
+  parentNames: readonly string[];
   pathBelowRoot: string;
   rank: number;
   rootId: string;
@@ -68,10 +70,12 @@ export interface TagPath {
   /** Each tag id from the root down to this tag. */
   ids: readonly string[];
   name: string;
+  /** Every name from the root down. */
+  names: readonly string[];
   parentId: null | string;
-  /** Every name from the root down, joined by ' / '. */
+  /** Every slug from the root down, joined by `_`. */
   path: string;
-  /** Each level's rank, zero-padded, then its name, joined by ' / '. */
+  /** Each level's rank, zero-padded, then its slug, joined by `_`. */
   rankPath: string;
   rootId: string;
   rootKey: string;

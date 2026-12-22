@@ -22,27 +22,27 @@ export class NaturalOrderService {
   // 🌎 Public Methods
 
   /**
-   * Orders text a name at a time along a ' / ' path, digits as numbers, so a parent precedes its children.
+   * Orders text a slug at a time along a `_` path, digits as numbers, so a parent precedes its children.
    */
   public compareNaturalPaths(left: string, right: string): number {
-    const leftNames = left.split(PATH_SEPARATOR);
-    const rightNames = right.split(PATH_SEPARATOR);
+    const leftSlugs = left.split(PATH_SEPARATOR);
+    const rightSlugs = right.split(PATH_SEPARATOR);
 
-    for (const [index, name] of leftNames.entries()) {
-      const other = rightNames[index];
+    for (const [index, slug] of leftSlugs.entries()) {
+      const other = rightSlugs[index];
 
       if (other === undefined) {
         return 1;
       }
 
-      const result = NATURAL_COLLATOR.compare(name, other);
+      const result = NATURAL_COLLATOR.compare(slug, other);
 
       if (result !== 0) {
         return result;
       }
     }
 
-    return leftNames.length === rightNames.length ? 0 : -1;
+    return leftSlugs.length === rightSlugs.length ? 0 : -1;
   }
 
   /**

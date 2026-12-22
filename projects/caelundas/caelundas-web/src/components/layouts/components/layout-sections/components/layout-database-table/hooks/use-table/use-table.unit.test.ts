@@ -81,13 +81,26 @@ function record(id: string, start: string): CalendarEventRecord {
     note: "",
     start: at,
     tags: [
-      { depth: 0, id: "aspect", name: "Aspect", path: "Aspect" },
-      { depth: 1, id: "simple", name: "Simple", path: "Aspect / Simple" },
+      {
+        depth: 0,
+        id: "aspect",
+        name: "Aspect",
+        names: ["Aspect"],
+        path: "aspect",
+      },
+      {
+        depth: 1,
+        id: "simple",
+        name: "Simple",
+        names: ["Aspect", "Simple"],
+        path: "aspect_simple",
+      },
       {
         depth: 2,
         id: "major",
         name: "Major",
-        path: "Aspect / Simple / Major",
+        names: ["Aspect", "Simple", "Major"],
+        path: "aspect_simple_major",
       },
     ],
     timezone: "UTC",
@@ -107,8 +120,9 @@ const FIELDS: EventGroupField[] = [
         depth: 1,
         id: "simple",
         name: "Simple",
+        names: ["Simple"],
         parentId: null,
-        path: "Simple",
+        path: "simple",
       },
     ],
     options: [],
@@ -119,7 +133,7 @@ const TAG_COLUMN: TableColumn = {
   id: "tag:aspect",
   kind: "tag",
   label: "Aspect",
-  prefix: "Aspect",
+  prefix: "aspect",
 };
 
 describe(useTable, () => {
@@ -177,12 +191,12 @@ describe(useTable, () => {
         "Simple, Simple / Major",
       );
       expect(
-        getCellText(event, { ...TAG_COLUMN, prefix: "Aspect / Simple" }, "UTC"),
+        getCellText(event, { ...TAG_COLUMN, prefix: "aspect_simple" }, "UTC"),
       ).toBe("Major");
     });
 
     it("shows nothing when the event has no tag there", () => {
-      expect(getCellText(event, { ...TAG_COLUMN, prefix: "Body" }, "UTC")).toBe(
+      expect(getCellText(event, { ...TAG_COLUMN, prefix: "body" }, "UTC")).toBe(
         "",
       );
     });
@@ -207,7 +221,7 @@ describe(useTable, () => {
           kind: "tag",
           label: "Aspect › Simple",
           name: "Simple",
-          prefix: "Aspect / Simple",
+          prefix: "aspect_simple",
         },
         TAG_COLUMN,
         {
