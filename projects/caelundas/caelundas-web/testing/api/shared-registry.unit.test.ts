@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const MOCKS = /\bvi\.(?:mock|doMock)\(/u;
-// The reset must come before the hoisted callback closes.
-const RESETS = /\bvi\.hoisted\((?:(?!\n\}\);)[^])*?\bvi\.resetModules\(\)/u;
+// Only the documented hoisted block counts: one holding just the reset call.
+const RESETS = /^vi\.hoisted\(\(\) => \{\s*vi\.resetModules\(\);\s*\}\);/mu;
 
 describe("the unit tests' shared module registry", () => {
   it("is reset by every unit test file that mocks a module", () => {
