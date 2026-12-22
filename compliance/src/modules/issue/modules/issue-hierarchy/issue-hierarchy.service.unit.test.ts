@@ -166,6 +166,37 @@ describe(IssueHierarchyService, () => {
       expect(writes).toStrictEqual(["status=Todo 2"]);
     });
 
+    it.each([
+      ["In progress", ["In progress", "In progress", "In review"]],
+      ["In review", ["In review", "In review", "In review"]],
+      ["Todo", ["Todo", "Todo", "Todo"]],
+    ])("brings its open descendants along to %s", (status, expected) => {
+      storeTree(
+        issue(1),
+        issue(2, 1, { status: "Todo" }),
+        issue(3, 2, { status: "In progress" }),
+        issue(4, 1, { status: "In review" }),
+        issue(5, 1, closed),
+      );
+
+      expect(service.move("1", status).failures).toStrictEqual([]);
+      expect([1, 2, 3, 4, 5].map((id) => tree.get(id)?.status)).toStrictEqual([
+        status,
+        ...expected,
+        "Done",
+      ]);
+    });
+
+    it("still moves the issue when its sub-issues cannot be read", () => {
+      storeTree(issue(1), issue(2, 1));
+      failOn("sub_issues");
+
+      expect(service.move("1", "In review").failures).toStrictEqual([
+        "❌ Unable to read the sub-issues of issue 1: HTTP 403",
+      ]);
+      expect(writes).toStrictEqual(["status=In review 1"]);
+    });
+
     it("does not repeat a status the issue has", () => {
       storeTree(issue(1, undefined, { status: "In review" }));
 

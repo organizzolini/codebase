@@ -5,6 +5,7 @@ import { IssueGithubService } from "../issue-github/issue-github.service";
 
 import {
   COMPLETED_REASON,
+  DESCENDANT_STATUSES,
   ISSUE_NODE_QUERY,
   ISSUE_NODES_QUERY,
   issueNodeSchema,
@@ -230,6 +231,19 @@ export class IssueHierarchyService {
       : { node, ok: true };
   }
 
+  /** Gives one issue a status. */
+  private setStatus(node: IssueNode, status: string): IssueOutcome {
+    const number = String(node.number);
+
+    return this.write({
+      action: `move issue ${number}`,
+      done: `Moved issue ${number} to ${status}`,
+      endpoint: `repos/{owner}/{repo}/issues/${number}`,
+      fields: [`status=${status}`],
+      method: "PATCH",
+    });
+  }
+
   /** Starts every waiting ancestor, up to the first closed one. */
   private startAncestors(node: IssueNode): IssueOutcome {
     const outcomes: IssueOutcome[] = [];
@@ -294,7 +308,10 @@ export class IssueHierarchyService {
 
   // 🌎 Public Methods
 
-  /** Gives one open issue a status, and starts its ancestors unless it waits. */
+  /**
+   * Gives one open issue a status, and brings its open descendants along.
+   * Starts its ancestors too, unless it goes back to waiting.
+   */
   public move(issueNumber: string, status: string): IssueOutcome {
     const issue = this.readOne(issueNumber);
 
@@ -307,18 +324,19 @@ export class IssueHierarchyService {
       return { failures: [], lines: [] };
     }
 
+    // The issue itself comes first among these.
+    const { descendants, failures } = this.findOpenDescendants(issue.node);
+    const moving = descendants
+      .map(({ node }) => node)
+      .filter((node) =>
+        node.number === issue.node.number
+          ? node.status !== status
+          : DESCENDANT_STATUSES.get(status)?.has(node.status),
+      );
+
     return this.merge([
-      ...(issue.node.status === status
-        ? []
-        : [
-            this.write({
-              action: `move issue ${issueNumber}`,
-              done: `Moved issue ${issueNumber} to ${status}`,
-              endpoint: `repos/{owner}/{repo}/issues/${issueNumber}`,
-              fields: [`status=${status}`],
-              method: "PATCH",
-            }),
-          ]),
+      ...failures.map((failure) => this.fail(failure)),
+      ...moving.map((node) => this.setStatus(node, status)),
       ...(WAITING_STATUSES.has(status)
         ? []
         : [this.startAncestors(issue.node)]),

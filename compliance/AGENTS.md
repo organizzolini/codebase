@@ -25,8 +25,8 @@ This project owns six commands, each backed by one service per concern:
 - `pull-request-status` (`src/modules/pull-request-status/`): moves the issues a
   pull request closes to In progress, or to In review once every check
   passed and nothing conflicts, or back to Todo if it closed unmerged, through
-  `issue-hierarchy`. Continuous Compliance and
-  Continuous Integration both end with it, because `workflow_run` fails zizmor.
+  `issue-hierarchy`, which brings open sub-issues along. Continuous Compliance
+  and Continuous Integration both end with it, because `workflow_run` fails zizmor.
   It ignores `mergeable_state`, which the workflow's token reads as `blocked`.
   It leaves the status alone while mergeability is unknown, as it is in the
   merge queue.
