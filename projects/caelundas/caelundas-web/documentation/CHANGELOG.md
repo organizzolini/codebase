@@ -1,3 +1,15 @@
+## 0.0.68 (2026-12-22)
+
+### 🚀 Features
+
+- **integration,compliance,documentation:** ✨ post pull request screenshots and check their folders ([#3538](https://github.com/organizzolini/codebase/pull/3538), [#3537](https://github.com/organizzolini/codebase/issues/3537))
+- **caelundas:** ✨ highlight the named Pleiades stars in the sky view ([#3509](https://github.com/organizzolini/codebase/pull/3509), [#3493](https://github.com/organizzolini/codebase/issues/3493))
+- **caelundas:** ✨ show placeholders in opening groups and load closed groups without events ([#3516](https://github.com/organizzolini/codebase/pull/3516), [#3249](https://github.com/organizzolini/codebase/issues/3249), [#3250](https://github.com/organizzolini/codebase/issues/3250))
+
+### 🔥 Performance
+
+- **testing,interface,caelundas:** ⚡️ share the fast web test setup ([#3548](https://github.com/organizzolini/codebase/pull/3548), [#3519](https://github.com/organizzolini/codebase/issues/3519))
+
 ## 0.0.67 (2026-12-22)
 
 ### 💅 Refactors
