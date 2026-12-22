@@ -11,6 +11,7 @@ import type {
   EdgeEventsFinder,
   SweepWindow,
 } from "../../../../../../../boundary-search/boundary-search.types";
+import type { AzimuthElevationEphemeris } from "../../../../../../../ephemeris/ephemeris.types";
 import type { Input } from "../../../../../../../input/input.types";
 import type { DetectedCalendarEvent } from "../../../../../../calendar-events.types";
 import type { Moment } from "moment-timezone";
@@ -45,14 +46,17 @@ export class TwilightsEdgesService implements EdgeEventsFinder {
     input: Input,
     minute: Moment,
     margin: number,
-  ): ReturnType<EphemerisService["getAzimuthElevationEphemerisByBody"]>["sun"] {
-    return this.ephemerisService.getAzimuthElevationEphemerisByBody({
-      bodies: ["sun"],
-      coordinates: [input.longitude, input.latitude],
-      end: minute.clone().add(margin, "minutes"),
-      start: minute.clone().subtract(margin, "minutes"),
-      timezone: "UTC",
-    }).sun;
+  ): AzimuthElevationEphemeris {
+    return EphemerisService.getBodyEphemeris(
+      this.ephemerisService.getAzimuthElevationEphemerisByBody({
+        bodies: ["sun"],
+        coordinates: [input.longitude, input.latitude],
+        end: minute.clone().add(margin, "minutes"),
+        start: minute.clone().subtract(margin, "minutes"),
+        timezone: "UTC",
+      }),
+      "sun",
+    );
   }
 
   /**

@@ -4,11 +4,15 @@ import { LoggerService } from "@codebase/observability";
 
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
+import {
+  maximumSpeedByBody,
+  maximumSpeedFromSunByBody,
+} from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { bodies } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   ASPECT_SEARCH_FAST_STEP_MINUTES,
   ASPECT_SEARCH_SLOW_STEP_MINUTES,
+  aspectBodies,
   aspects,
   CLIPPED_NEIGHBOR_OFFSETS_DEGREES,
   SIMPLE_ASPECT_DETECTORS_TOKEN,
@@ -69,14 +73,15 @@ export class AspectEdgesService {
     edge: AspectEdge,
   ): DetectedCalendarEvent | undefined {
     const { isClipped, minute } = edge;
-    const around = this.getEphemerisAround(minute);
+    const pair = aspectBodies.filter((body) => group.bodies.includes(body));
+    const around = this.getEphemerisAround(minute, pair);
     const coordinateEphemerisByBody = isClipped
       ? this.clipEphemeris({ boundary, ephemeris: around, group, minute })
       : around;
     const label = boundary === "forming" ? "Forming" : "Dissolving";
     const event = this.simpleAspectDetectors
       .flatMap((detector) =>
-        detector.detect({ coordinateEphemerisByBody, minute }),
+        detector.detect({ bodies: pair, coordinateEphemerisByBody, minute }),
       )
       .find((candidate) => {
         const parsed = this.parseBoundary(candidate);
@@ -106,19 +111,20 @@ export class AspectEdgesService {
    */
   private clipEphemeris(args: {
     boundary: Boundary;
-    ephemeris: Record<Body, CoordinateEphemeris>;
+    ephemeris: Partial<Record<Body, CoordinateEphemeris>>;
     group: AspectGroup;
     minute: Moment;
-  }): Record<Body, CoordinateEphemeris> {
+  }): Partial<Record<Body, CoordinateEphemeris>> {
     const { boundary, ephemeris, group, minute } = args;
     const [body1, body2] = group.bodies;
     const neighbor = minute
       .clone()
       .add(boundary === "forming" ? -1 : 1, "minute")
       .toISOString();
-    const own = ephemeris[body1][neighbor];
+    const clipped = EphemerisService.getBodyEphemeris(ephemeris, body1);
+    const own = clipped[neighbor];
     const partner = this.ephemerisService.getCoordinateFromEphemeris(
-      ephemeris[body2],
+      EphemerisService.getBodyEphemeris(ephemeris, body2),
       minute.toISOString(),
       "longitude",
     );
@@ -139,7 +145,7 @@ export class AspectEdgesService {
     return {
       ...ephemeris,
       [body1]: {
-        ...ephemeris[body1],
+        ...clipped,
         [neighbor]: { latitude: own?.latitude ?? 0, longitude },
       },
     };
@@ -188,15 +194,18 @@ export class AspectEdgesService {
     if (!this.isInOrb(group, from)) {
       return undefined;
     }
-    const slow = group.bodies.every((body) =>
-      SLOW_ASPECT_BODIES.includes(body),
-    );
+    const slow = group.bodies.every((body) => SLOW_ASPECT_BODIES.has(body));
+    const [body1, body2] = group.bodies;
+    const relativeSpeed = this.getRelativeSpeed(body1, body2);
     const limit = this.boundarySearchService.getLimit(search, from);
     const bracket = this.boundarySearchService.find({
       direction: search,
       from,
-      isInside: (minute) => this.isInOrb(group, minute),
+      isInside: (_minute, margin) => margin >= 0,
+      leapMinutes: (_minute, margin) =>
+        this.boundarySearchService.getLeapMinutes(margin, relativeSpeed),
       limit,
+      measure: (minute) => this.getOrbMarginAt(group, minute),
       stepMinutes: slow
         ? ASPECT_SEARCH_SLOW_STEP_MINUTES
         : ASPECT_SEARCH_FAST_STEP_MINUTES,
@@ -208,18 +217,54 @@ export class AspectEdgesService {
   }
 
   /**
-   * Every body's coordinates at a minute and its neighbors, which is what the
+   * The bodies' coordinates at a minute and its neighbors, which is what the
    * detectors read.
    */
   private getEphemerisAround(
     minute: Moment,
-  ): Record<Body, CoordinateEphemeris> {
+    wanted: readonly Body[],
+  ): Partial<Record<Body, CoordinateEphemeris>> {
     return this.ephemerisService.getCoordinateEphemerisByBody({
-      bodies: [...bodies],
+      bodies: [...wanted],
       end: minute.clone().add(1, "minute"),
       start: minute.clone().subtract(1, "minute"),
       timezone: "UTC",
     });
+  }
+
+  /** Degrees a pair can still close on its orb's edge at one minute. */
+  private getOrbMarginAt(group: AspectGroup, minute: Moment): number {
+    const [body1, body2] = group.bodies;
+    const ephemeris = this.ephemerisService.getCoordinateEphemerisByBody({
+      bodies: [body1, body2],
+      end: minute,
+      start: minute,
+      timezone: "UTC",
+    });
+    const longitude = (body: Body): number =>
+      this.ephemerisService.getCoordinateFromEphemeris(
+        EphemerisService.getBodyEphemeris(ephemeris, body),
+        minute.toISOString(),
+        "longitude",
+      );
+
+    return this.aspectsUtilitiesService.getOrbMargin({
+      aspect: group.aspect,
+      longitudeBody1: longitude(body1),
+      longitudeBody2: longitude(body2),
+    });
+  }
+
+  /** The most degrees a day two bodies can close on each other. */
+  private getRelativeSpeed(body1: Body, body2: Body): number {
+    const fromSun =
+      body1 === "sun"
+        ? maximumSpeedFromSunByBody[body2]
+        : body2 === "sun"
+          ? maximumSpeedFromSunByBody[body1]
+          : undefined;
+
+    return fromSun ?? maximumSpeedByBody[body1] + maximumSpeedByBody[body2];
   }
 
   /**
@@ -263,25 +308,7 @@ export class AspectEdgesService {
 
   /** Whether a pair is within orb of the aspect at one minute. */
   private isInOrb(group: AspectGroup, minute: Moment): boolean {
-    const [body1, body2] = group.bodies;
-    const ephemeris = this.ephemerisService.getCoordinateEphemerisByBody({
-      bodies: [body1, body2],
-      end: minute,
-      start: minute,
-      timezone: "UTC",
-    });
-    const longitude = (body: Body): number =>
-      this.ephemerisService.getCoordinateFromEphemeris(
-        ephemeris[body],
-        minute.toISOString(),
-        "longitude",
-      );
-
-    return this.aspectsUtilitiesService.isAspect({
-      aspect: group.aspect,
-      longitudeBody1: longitude(body1),
-      longitudeBody2: longitude(body2),
-    });
+    return this.getOrbMarginAt(group, minute) >= 0;
   }
 
   /** A key shared by an aspect's events whatever order its bodies came in. */
@@ -335,7 +362,10 @@ export class AspectEdgesService {
     window: SweepWindow,
   ): DetectedCalendarEvent[] {
     const minute = window.start;
-    const coordinateEphemerisByBody = this.getEphemerisAround(minute);
+    const coordinateEphemerisByBody = this.getEphemerisAround(
+      minute,
+      aspectBodies,
+    );
     const active = this.simpleAspectDetectors.flatMap((detector) =>
       detector.detectActive({ coordinateEphemerisByBody, minute }),
     );

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { FilterFacetDateRange } from "./filter-facet-date-range";
 
@@ -31,6 +31,10 @@ describe(FilterFacetDateRange, () => {
   // The tree scrolls its active row into view, which jsdom cannot do.
   beforeAll(() => {
     globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
+  });
+
+  afterAll(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
   });
 
   it("applies its class name", () => {

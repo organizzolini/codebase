@@ -22,6 +22,10 @@ import type {
   UseLayoutDatabaseTableOptions,
 } from "./use-layout-database-table.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const { LEVELS } = vi.hoisted(() => ({
   LEVELS: {
     error: null,

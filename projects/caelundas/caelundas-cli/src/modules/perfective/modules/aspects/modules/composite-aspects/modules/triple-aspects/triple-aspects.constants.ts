@@ -1,7 +1,6 @@
 import _ from "lodash";
 
-import { typedObjectKeys } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
-import { symbolByTripleAspect } from "../../../../symbol-aspects.constants";
+import { tripleAspects } from "../../../../symbol-aspects.constants";
 
 import type { TripleAspect } from "../../../../aspects.types";
 import type { CompoundShape } from "../compound-shapes/compound-shapes.types";
@@ -11,9 +10,9 @@ import type { CompoundShape } from "../compound-shapes/compound-shapes.types";
 // 🔑 Public Constants
 
 /** Each triple pattern's name, as its events tag it. */
-export const TRIPLE_ASPECT_NAMES: readonly string[] = typedObjectKeys(
-  symbolByTripleAspect,
-).map((aspect) => _.startCase(aspect));
+export const TRIPLE_ASPECT_NAMES: readonly string[] = tripleAspects.map(
+  (aspect) => _.startCase(aspect),
+);
 
 /** The triple patterns found by shape: the hammer, focal at position 2. */
 export const TRIPLE_SHAPES: readonly CompoundShape<TripleAspect>[] = [
