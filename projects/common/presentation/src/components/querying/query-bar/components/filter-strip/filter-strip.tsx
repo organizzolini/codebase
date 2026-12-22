@@ -2,7 +2,7 @@ import { Filter } from "lucide-react";
 import { useRef as useReference, useState } from "react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
-import { setSlice, toNodes } from "../../query-bar.utilities";
+import { setSlice, toFold, toNodes } from "../../query-bar.utilities";
 
 import { FilterNode } from "./components/filter-node/filter-node";
 import {
@@ -110,6 +110,7 @@ export function FilterStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      fold={toFold(properties, "filter")}
       model={{
         closeOnPick: true,
         extra:

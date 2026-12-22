@@ -1,8 +1,15 @@
 import { SlidersHorizontal } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
-import { nameOf, toNodes, toPickFacets } from "../../query-bar.utilities";
+import {
+  nameOf,
+  toFold,
+  toListOptions,
+  toNodes,
+  toReplaceMenu,
+} from "../../query-bar.utilities";
 
+import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
@@ -16,26 +23,42 @@ export function DisplayStrip(
 ): ReactNode {
   const { catalog, onChange, value } = properties;
 
+  // 🏗 Setup
+  const items = toNodes(catalog.displays);
+
+  // 💪 Handlers
+  const handleChange = (display: readonly string[]): void => {
+    onChange({ ...value, display });
+  };
+  const facets: QueryFacetModel[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const [index, slug] of value.display.entries()) {
+    const picks = { current: slug, picked: value.display };
+
+    facets.push({
+      key: slug,
+      label: nameOf(catalog.displays, slug),
+      menu: toReplaceMenu(items, picks, (next) => {
+        handleChange(
+          value.display.map((entry) => (entry === slug ? next : entry)),
+        );
+      }),
+      options: toListOptions(value.display, index, handleChange),
+    });
+  }
+
   // 🎨 Markup
   return (
     <QueryStrip
+      fold={toFold(properties, "display")}
       model={{
-        facets: toPickFacets(
-          value.display.map((slug) => ({
-            name: nameOf(catalog.displays, slug),
-            value: slug,
-          })),
-          (display) => {
-            onChange({ ...value, display });
-          },
-        ),
+        facets,
         icon: SlidersHorizontal,
         menu: {
-          items: toNodes(catalog.displays),
+          items,
           multiple: true,
-          onValueChange: (display) => {
-            onChange({ ...value, display });
-          },
+          onValueChange: handleChange,
           value: value.display,
         },
         title: "Display",

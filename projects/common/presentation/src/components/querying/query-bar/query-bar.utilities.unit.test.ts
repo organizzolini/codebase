@@ -4,9 +4,12 @@ import { EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 import {
   nameOf,
   setSlice,
+  toFold,
+  toListOptions,
   toNodes,
   toPickFacets,
   toQueryInput,
+  toReplaceMenu,
   toSingle,
 } from "./query-bar.utilities";
 
@@ -148,6 +151,104 @@ describe("query-bar utilities", () => {
         keyof InterfaceQueryInput
       >();
       expectTypeOf(toQueryInput(FULL_QUERY)).toExtend<InterfaceQueryInput>();
+    });
+  });
+
+  describe(toFold, () => {
+    it("folds and unfolds one strip, leaving the others and the page", () => {
+      const onChange = vi.fn<(next: typeof FULL_QUERY) => void>();
+      const value = { ...FULL_QUERY, folded: ["group" as const] };
+      const fold = toFold({ onChange, value }, "sort");
+
+      expect(fold.isFolded).toBe(false);
+      expect(toFold({ onChange, value }, "group").isFolded).toBe(true);
+
+      fold.onFold();
+
+      expect(onChange).toHaveBeenLastCalledWith({
+        ...value,
+        folded: ["group", "sort"],
+      });
+
+      toFold({ onChange, value }, "group").onUnfold();
+
+      expect(onChange).toHaveBeenLastCalledWith({ ...value, folded: [] });
+    });
+  });
+
+  describe(toListOptions, () => {
+    /** What each handler of one item hands on, by name. */
+    function run(items: readonly string[], index: number): unknown {
+      const results: Record<string, unknown> = {};
+      let key = "";
+      const options = toListOptions(items, index, (next) => {
+        results[key] = next;
+      });
+
+      for (const [name, handler] of Object.entries(options)) {
+        key = name;
+        handler?.();
+      }
+
+      return results;
+    }
+
+    it("moves, keeps only and removes an item in the middle", () => {
+      expect(run(["a", "b", "c"], 1)).toStrictEqual({
+        onMoveLeft: ["b", "a", "c"],
+        onMoveRight: ["a", "c", "b"],
+        onOnly: ["b"],
+        onRemove: ["a", "c"],
+      });
+    });
+
+    it("cannot move past either end", () => {
+      expect(toListOptions(["a", "b"], 0, () => {}).onMoveLeft).toBeUndefined();
+      expect(
+        toListOptions(["a", "b"], 1, () => {}).onMoveRight,
+      ).toBeUndefined();
+    });
+
+    it("can only remove the one item of a list", () => {
+      expect(run(["a"], 0)).toStrictEqual({ onRemove: [] });
+    });
+  });
+
+  describe(toReplaceMenu, () => {
+    const items = [
+      {
+        children: [
+          { label: "Digits", value: "digits" },
+          { label: "Parity", value: "parity" },
+        ],
+        label: "Fields",
+        value: "fields",
+      },
+      { label: "Count", value: "count" },
+    ];
+
+    it("offers no other pick, and ignores picking the current one", () => {
+      const onReplace = vi.fn<(next: string) => void>();
+      const menu = toReplaceMenu(
+        items,
+        { current: "digits", picked: ["digits", "parity"] },
+        onReplace,
+      );
+
+      expect(menu.value).toStrictEqual(["digits"]);
+      expect(menu.items[0]?.children).toStrictEqual([
+        { label: "Digits", value: "digits" },
+      ]);
+      expect(menu.items[1]?.children).toBeUndefined();
+
+      menu.onValueChange(["digits"]);
+
+      expect(menu.items[1]?.children).toBeUndefined();
+      expect(onReplace).not.toHaveBeenCalled();
+
+      menu.onValueChange(["count"]);
+
+      expect(onReplace).toHaveBeenCalledExactlyOnceWith("count");
     });
   });
 });

@@ -1,0 +1,99 @@
+import {
+  LINE_END_ATTRIBUTE,
+  LINE_START_ATTRIBUTE,
+  STRIP_ITEM_SELECTOR,
+} from "./use-strip-lines.constants";
+
+import type { RefCallback as ReferenceCallback } from "react";
+
+// 🔖 Type
+
+/** The reference to put on the strip's element. */
+export interface UseStripLinesResult {
+  reference: ReferenceCallback<HTMLDivElement>;
+}
+
+// 🧩 Hook
+
+/**
+ * Marks which items of the strip begin and end a line as it wraps.
+ */
+export function useStripLines(): UseStripLinesResult {
+  // 🎁 Result
+  return { reference: observeStripLines };
+}
+
+// 🔏 Private Functions
+
+/** The nearest ancestor that draws a box, since the strip's own does not. */
+function getBoxElement(root: HTMLElement): HTMLElement {
+  let element = root;
+
+  while (
+    getComputedStyle(element).display === "contents" &&
+    element.parentElement !== null
+  ) {
+    element = element.parentElement;
+  }
+
+  return element;
+}
+
+/**
+ * Flags the items that open and close a line, until no opener moves: flagging
+ * one drops its join, which can push items down.
+ */
+function markStripLines(root: HTMLElement): void {
+  const items = [...root.querySelectorAll<HTMLElement>(STRIP_ITEM_SELECTOR)];
+
+  for (const item of items) {
+    item.removeAttribute(LINE_START_ATTRIBUTE);
+  }
+
+  for (let pass = 0; pass <= items.length; pass += 1) {
+    if (!setLineFlags(items)) {
+      return;
+    }
+  }
+}
+
+/** Marks the strip, and again as its box or items change, until unmounted. */
+function observeStripLines(root: HTMLDivElement): () => void {
+  const update = (): void => {
+    markStripLines(root);
+  };
+  const resizeObserver = new ResizeObserver(update);
+  const mutationObserver = new MutationObserver(update);
+
+  resizeObserver.observe(getBoxElement(root));
+  mutationObserver.observe(root, { childList: true, subtree: true });
+  markStripLines(root);
+
+  return () => {
+    resizeObserver.disconnect();
+    mutationObserver.disconnect();
+  };
+}
+
+/** Writes each item's flags from its top edge; whether any opener changed. */
+function setLineFlags(items: readonly HTMLElement[]): boolean {
+  const tops: number[] = [];
+  let changed = false;
+
+  for (const item of items) {
+    tops.push(Math.round(item.offsetTop));
+  }
+
+  for (const [index, item] of items.entries()) {
+    const isStart = index > 0 && tops[index - 1] !== tops[index];
+
+    if (item.hasAttribute(LINE_START_ATTRIBUTE) !== isStart) {
+      item.toggleAttribute(LINE_START_ATTRIBUTE, isStart);
+      changed = true;
+    }
+
+    item.toggleAttribute(LINE_END_ATTRIBUTE, tops[index + 1] !== tops[index]);
+  }
+
+  return changed;
+}

@@ -17,7 +17,7 @@ subpath exports.
 | `@codebase/testing/file-system` | The `mockFileSystem` factory helper, kept free of `node:fs` imports                                          | nothing in the workspace         |
 | `@codebase/testing/nestjs`      | The testing-module builder, the module boot, and the Nx workspace tree                                       | `@codebase/observability`        |
 | `@codebase/testing/react`       | The route-render helper and the `createServerFn` and `matchMedia` stand-ins                                  | TanStack Router                  |
-| `@codebase/testing/react/setup` | The shared jsdom setup                                                                                       | Testing Library                  |
+| `@codebase/testing/react/setup` | The shared jsdom setup: `matchMedia` and `ResizeObserver` stand-ins, cleanup                                 | Testing Library                  |
 
 ## Usage
 
@@ -248,7 +248,7 @@ page alone, so no test has to mock `__root`. A web application points
   mocks; it is the package's only workspace dependency.
 - `@codebase/observability/testing` imports `/nestjs` back. The module-boundary
   rule allows that one cycle, and observability's `implicitDependencies:
-["!testing"]` keeps it out of the task graph: this package's build waits on
+  ["!testing"]` keeps it out of the task graph: this package's build waits on
   observability's, never the reverse. Observability lists this package's
   source as a `testing-source` named input, so its cached tasks still rerun
   when the builder changes.

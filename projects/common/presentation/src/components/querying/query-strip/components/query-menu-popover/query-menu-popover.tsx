@@ -1,21 +1,24 @@
-import { useState } from "react";
-
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "../../../../ui/popover";
 import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
+import { useStripMenu } from "../../hooks/use-strip-menu/use-strip-menu";
 
 import type { QueryMenuModel } from "../../query-strip.types";
 import type { ReactElement, ReactNode } from "react";
 
 // 🔖 Type
 
-/** A menu, its button, and whether a pick closes it. */
+/** A menu or panel, its button, and whether a pick closes it. */
 export interface QueryMenuPopoverProperties {
   closeOnPick: boolean;
-  menu: QueryMenuModel;
+  menu?: QueryMenuModel | undefined;
+  /**
+   * Drawn in place of the menu; it may close the popover.
+   */
+  panel?: ((close: () => void) => ReactNode) | undefined;
   title: string;
   trigger: ReactElement;
 }
@@ -23,24 +26,27 @@ export interface QueryMenuPopoverProperties {
 // 🧩 Component
 
 /**
- * Renders a trigger that opens a tree in a popover.
+ * Renders a trigger that opens a tree, or a panel, in a popover.
  */
 export function QueryMenuPopover(
   properties: Readonly<QueryMenuPopoverProperties>,
 ): ReactNode {
-  const { closeOnPick, menu, title, trigger } = properties;
+  const { closeOnPick, menu, panel, title, trigger } = properties;
 
   // 🪝 Hooks
-  const [open, setOpen] = useState(false);
+  const { onOpenChange, open } = useStripMenu();
 
   // 🏗 Setup
 
   // 💪 Handlers
+  const close = (): void => {
+    onOpenChange(false);
+  };
   const handleValueChange = (next: string[]): void => {
-    menu.onValueChange(next);
+    menu?.onValueChange(next);
 
     if (closeOnPick) {
-      setOpen(false);
+      close();
     }
   };
 
@@ -51,7 +57,7 @@ export function QueryMenuPopover(
   // 🎨 Markup
   return (
     <Popover
-      onOpenChange={setOpen}
+      onOpenChange={onOpenChange}
       open={open}
     >
       <PopoverTrigger render={trigger} />
@@ -60,11 +66,14 @@ export function QueryMenuPopover(
         aria-label={`${title} menu`}
         className="w-[min(32rem,calc(100vw-2rem))] max-w-none p-0"
       >
-        <QueryMenuTree
-          {...menu}
-          label={`Search ${title}`}
-          onValueChange={handleValueChange}
-        />
+        {panel?.(close)}
+        {panel === undefined && menu !== undefined ? (
+          <QueryMenuTree
+            {...menu}
+            label={`Search ${title}`}
+            onValueChange={handleValueChange}
+          />
+        ) : null}
       </PopoverContent>
     </Popover>
   );

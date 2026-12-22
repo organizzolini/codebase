@@ -6,12 +6,12 @@ A collection of accessible, customizable UI components for the codebase, providi
 
 The interface half of the [Lexico](../lexico/lexico-web/README.md) suite:
 
-| Project | Role |
-| ------- | ---- |
-| 🐺 [lexico-web](../lexico/lexico-web/README.md) | The SSR web application |
-| 🎨 [presentation](README.md) | This package — shared React components |
-| 📖 [lexico-db](../lexico/lexico-db/README.md) | TypeORM entities and migrations |
-| 🚰 [lexico-cli](../lexico/lexico-cli/README.md) | Dictionary and literature ingestion |
+| Project                                         | Role                                   |
+| ----------------------------------------------- | -------------------------------------- |
+| 🐺 [lexico-web](../lexico/lexico-web/README.md) | The SSR web application                |
+| 🎨 [presentation](README.md)                    | This package — shared React components |
+| 📖 [lexico-db](../lexico/lexico-db/README.md)   | TypeORM entities and migrations        |
+| 🚰 [lexico-cli](../lexico/lexico-cli/README.md) | Dictionary and literature ingestion    |
 
 ## Features
 
@@ -116,6 +116,11 @@ with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50).
 
 The sort strip offers the catalog's fields, and first any extra `sorts` the catalog
 lists, for orders the API takes that are not fields.
+
+Each strip is one joined shape: its opener, then a button per facet. A display,
+select, group or sort facet also has an options menu (move, only, fold, remove,
+and for a sort, reverse). A folded strip, kept in `QueryState.folded` and never
+sent to the API, shows only a count of its facets.
 
 ## Adding Components
 
@@ -374,10 +379,7 @@ function UserMenu() {
 Extends shared Tailwind configuration with component-specific patterns:
 
 ```js
-content: [
-  "./src/**/*.{ts,tsx}",
-  "../components/src/**/*.{ts,tsx}",
-];
+content: ["./src/**/*.{ts,tsx}", "../components/src/**/*.{ts,tsx}"];
 ```
 
 ## Accessibility
@@ -414,9 +416,7 @@ Verify TypeScript path mapping in `configuration/tsconfig.json`:
 {
   "compilerOptions": {
     "paths": {
-      "@codebase/presentation": [
-        "../components/src/index.ts"
-      ]
+      "@codebase/presentation": ["../components/src/index.ts"]
     }
   }
 }

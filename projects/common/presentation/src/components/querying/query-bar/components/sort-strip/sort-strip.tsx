@@ -1,10 +1,19 @@
 import { ArrowUpDown } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
-import { nameOf, setSlice, toNodes } from "../../query-bar.utilities";
+import {
+  nameOf,
+  setSlice,
+  toFold,
+  toListOptions,
+  toNodes,
+  toReplaceMenu,
+} from "../../query-bar.utilities";
 
+import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
   QueryBarStripProperties,
+  QuerySortDirection,
   QuerySortLevel,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
@@ -45,50 +54,58 @@ export function SortStrip(
     );
   };
 
+  const items = toNodes(options);
+  const slugs = levels.map((level) => level.slug);
+  const facets: QueryFacetModel[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const [index, level] of levels.entries()) {
+    const direction: QuerySortDirection =
+      level.direction === "ASCENDING" ? "DESCENDING" : "ASCENDING";
+    const picks = { current: level.slug, picked: slugs };
+
+    facets.push({
+      direction: level.direction,
+      key: level.slug,
+      label: nameOf(options, level.slug),
+      menu: toReplaceMenu(items, picks, (slug) => {
+        // Replacing never empties the list, so no need of `handleLevels`.
+        onChange(
+          setSlice(value, "sorting", {
+            levels: levels.map((entry) =>
+              entry === level ? { ...level, slug } : entry,
+            ),
+          }),
+        );
+      }),
+      options: {
+        ...toListOptions(levels, index, handleLevels),
+        onReverse: () => {
+          onChange(
+            setSlice(value, "sorting", {
+              levels: levels.map((entry) =>
+                entry === level ? { ...level, direction } : entry,
+              ),
+            }),
+          );
+        },
+        reverseTo: direction,
+      },
+    });
+  }
+
   // 🎨 Markup
   return (
     <QueryStrip
+      fold={toFold(properties, "sort")}
       model={{
-        facets: levels.map((level) => {
-          const name = nameOf(options, level.slug);
-
-          return {
-            direction: level.direction,
-            key: level.slug,
-            label: name,
-            onPress: () => {
-              handleLevels(
-                levels.map((entry) =>
-                  entry === level
-                    ? {
-                        ...entry,
-                        direction:
-                          entry.direction === "ASCENDING"
-                            ? "DESCENDING"
-                            : "ASCENDING",
-                      }
-                    : entry,
-                ),
-              );
-            },
-            segments: [
-              {
-                key: "remove",
-                label: "×",
-                onPress: () => {
-                  handleLevels(levels.filter((entry) => entry !== level));
-                },
-                title: `Remove ${name}`,
-              },
-            ],
-          };
-        }),
+        facets,
         icon: ArrowUpDown,
         menu: {
-          items: toNodes(options),
+          items,
           multiple: true,
           onValueChange: handlePick,
-          value: levels.map((level) => level.slug),
+          value: slugs,
         },
         title: "Sort",
       }}

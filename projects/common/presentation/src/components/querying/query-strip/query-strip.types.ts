@@ -15,10 +15,31 @@ export interface QueryFacetModel extends QueryFacetSegmentModel {
    * A sort's direction, drawn as an arrow.
    */
   direction?: QuerySortDirection | undefined;
+  /**
+   * The ellipsis menu; the facet has none when absent.
+   */
+  options?: QueryFacetOptions | undefined;
   segments?: readonly QueryFacetSegmentModel[] | undefined;
 }
 
-/** A button beside a facet's first, with the tree it may open. */
+/** What a facet's ellipsis can do; some options show only with handlers. */
+export interface QueryFacetOptions {
+  onAnother?: (() => void) | undefined;
+  onCollapseAll?: (() => void) | undefined;
+  onExpandAll?: (() => void) | undefined;
+  onFold?: (() => void) | undefined;
+  onMoveLeft?: (() => void) | undefined;
+  onMoveRight?: (() => void) | undefined;
+  onOnly?: (() => void) | undefined;
+  onRemove?: (() => void) | undefined;
+  onReverse?: (() => void) | undefined;
+  /**
+   * The direction reversing goes to, which names the option.
+   */
+  reverseTo?: QuerySortDirection | undefined;
+}
+
+/** A button beside a facet's first, with what it may open. */
 export interface QueryFacetSegmentModel {
   disabled?: boolean | undefined;
   key: string;
@@ -29,6 +50,10 @@ export interface QueryFacetSegmentModel {
   menu?: QueryMenuModel | undefined;
   onPress?: (() => void) | undefined;
   /**
+   * What the button opens in place of a menu; it may close itself.
+   */
+  panel?: ((close: () => void) => ReactNode) | undefined;
+  /**
    * The full text, for the tooltip and a screen reader.
    */
   title?: string | undefined;
@@ -36,6 +61,13 @@ export interface QueryFacetSegmentModel {
 
 /** A tree's props, minus how it is drawn. */
 export type QueryMenuModel = Omit<QueryMenuTreeProperties, "className">;
+
+/** Whether a strip is folded, and how it folds and unfolds. */
+export interface QueryStripFold {
+  isFolded: boolean;
+  onFold: () => void;
+  onUnfold: () => void;
+}
 
 /** What a strip's component gives, which the view only renders. */
 export interface QueryStripModel {

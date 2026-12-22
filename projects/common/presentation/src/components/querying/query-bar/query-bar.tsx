@@ -27,7 +27,7 @@ export interface QueryBarProperties extends QueryBarStripProperties {
 // 🧩 Component
 
 /**
- * Renders the query bar: layout, view, page, select, group, sort, filter and display strips over one controlled query.
+ * Renders the query bar: layout, display, view, select, group, sort, filter and page strips over one controlled query.
  */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const {
@@ -57,11 +57,8 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       data-testid="query-bar"
     >
       <LayoutStrip {...strip} />
+      <DisplayStrip {...strip} />
       <ViewStrip {...strip} />
-      <PageStrip
-        {...strip}
-        total={total}
-      />
       <SelectStrip {...strip} />
       <GroupStrip {...strip} />
       <SortStrip {...strip} />
@@ -69,7 +66,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         {...strip}
         onLoadFilters={onLoadFilters}
       />
-      <DisplayStrip {...strip} />
+      <PageStrip
+        {...strip}
+        total={total}
+      />
     </div>
   );
 }

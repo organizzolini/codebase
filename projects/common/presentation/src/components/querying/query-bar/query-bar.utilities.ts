@@ -1,9 +1,16 @@
 import { DEFAULT_PAGE_SIZE, PAGE_KEEPING_SLICES } from "./query-bar.constants";
 
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
-import type { QueryFacetModel } from "../query-strip/query-strip.types";
 import type {
+  QueryFacetModel,
+  QueryFacetOptions,
+  QueryMenuModel,
+  QueryStripFold,
+} from "../query-strip/query-strip.types";
+import type {
+  QueryBarStripProperties,
   QueryCatalogOption,
+  QueryFoldableStrip,
   QueryInputShape,
   QuerySliceKey,
   QueryState,
@@ -47,6 +54,62 @@ export function setSlice<K extends QuerySliceKey>(
   }
 
   return next;
+}
+
+/** One strip's fold, which the query keeps and no page resets. */
+export function toFold(
+  properties: Readonly<Pick<QueryBarStripProperties, "onChange" | "value">>,
+  strip: QueryFoldableStrip,
+): QueryStripFold {
+  const { onChange, value } = properties;
+  const others = (value.folded ?? []).filter((other) => other !== strip);
+
+  return {
+    isFolded: value.folded?.includes(strip) === true,
+    onFold: () => {
+      onChange({ ...value, folded: [...others, strip] });
+    },
+    onUnfold: () => {
+      onChange({ ...value, folded: others });
+    },
+  };
+}
+
+/**
+ * The move, only and remove handlers of one item of a list, each undefined
+ * where it can do nothing.
+ */
+export function toListOptions<T>(
+  items: readonly T[],
+  index: number,
+  onChange: (next: T[]) => void,
+): Pick<
+  QueryFacetOptions,
+  "onMoveLeft" | "onMoveRight" | "onOnly" | "onRemove"
+> {
+  const moveTo = (target: number): (() => void) | undefined =>
+    target < 0 || target >= items.length
+      ? undefined
+      : () => {
+          const next = [...items];
+
+          next.splice(target, 0, ...next.splice(index, 1));
+          onChange(next);
+        };
+
+  return {
+    onMoveLeft: moveTo(index - 1),
+    onMoveRight: moveTo(index + 1),
+    onOnly:
+      items.length > 1
+        ? () => {
+            onChange(items.slice(index, index + 1));
+          }
+        : undefined,
+    onRemove: () => {
+      onChange(items.filter((_item, other) => other !== index));
+    },
+  };
 }
 
 /** A menu's tree of the options, a leaf each, valued by `${prefix}${slug}`. */
@@ -122,6 +185,42 @@ export function toQueryInput(state: QueryState): QueryInputShape {
       ? {}
       : { sorting: { levels: [...sorting.levels] } }),
     ...(viewing === undefined ? {} : { viewing }),
+  };
+}
+
+/**
+ * The single-pick menu that replaces one pick: it offers no other pick, and
+ * picking the current one again changes nothing.
+ */
+export function toReplaceMenu(
+  items: readonly QueryMenuNode[],
+  picks: Readonly<{ current: string; picked: readonly string[] }>,
+  onReplace: (next: string) => void,
+): QueryMenuModel {
+  const { current, picked } = picks;
+  const others = new Set(picked);
+  const free: QueryMenuNode[] = [];
+  others.delete(current);
+
+  // A loop rather than nested callbacks keeps the call stacks shallow.
+  for (const node of items) {
+    if (!others.has(node.value)) {
+      free.push({
+        ...node,
+        children: node.children?.filter((leaf) => !others.has(leaf.value)),
+      });
+    }
+  }
+
+  return {
+    items: free,
+    multiple: false,
+    onValueChange: toSingle((next) => {
+      if (next !== current) {
+        onReplace(next);
+      }
+    }),
+    value: [current],
   };
 }
 

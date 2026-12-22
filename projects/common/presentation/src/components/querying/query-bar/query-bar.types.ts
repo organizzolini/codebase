@@ -65,6 +65,14 @@ export type QueryFilterNode =
   | { or: QueryFilterNode[] }
   | { range: QueryRangeBounds & { field: string } };
 
+/** A strip that can fold its facets into a count. */
+export type QueryFoldableStrip =
+  | "display"
+  | "filter"
+  | "group"
+  | "select"
+  | "sort";
+
 // Plain types, so this package does not import the decorated interface classes.
 /** The query as the API takes it, with the page named. */
 export interface QueryInputShape {
@@ -104,6 +112,10 @@ export interface QuerySortLevel {
 export interface QueryState {
   display: readonly string[];
   filtering?: undefined | { root: QueryFilterNode };
+  /**
+   * The strips folded into a count, which only the client keeps.
+   */
+  folded?: readonly QueryFoldableStrip[] | undefined;
   grouping?: undefined | { levels: readonly string[] };
   layout: string;
   pagination?: undefined | { page: number; size: number };

@@ -2,6 +2,8 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 
 import { Button } from "../../../../ui/button";
 import { ButtonGroup } from "../../../../ui/button-group";
+import { QUERY_FACET_PARTS_CLASS_NAME } from "../../query-strip.constants";
+import { QueryFacetOptions } from "../query-facet-options/query-facet-options";
 import { QueryMenuPopover } from "../query-menu-popover/query-menu-popover";
 
 import type {
@@ -24,7 +26,7 @@ export interface QueryFacetProperties {
 // 🧩 Component
 
 /**
- * Renders one facet as joined buttons, each pressing or opening a menu, with its children nested beneath.
+ * Renders one facet as joined buttons, each pressing or opening a menu, then its ellipsis, with its children nested beneath.
  */
 export function QueryFacet(
   properties: Readonly<QueryFacetProperties>,
@@ -38,7 +40,10 @@ export function QueryFacet(
   const name = facet.direction === "ASCENDING" ? "ascending" : "descending";
 
   // 💪 Handlers
-  const toButton = (segment: QueryFacetSegmentModel): ReactElement => {
+  const toButton = (
+    segment: QueryFacetSegmentModel,
+    arrow?: ReactNode,
+  ): ReactElement => {
     const trigger = (
       <Button
         aria-label={segment.title ?? segment.label}
@@ -50,19 +55,29 @@ export function QueryFacet(
         variant="outline"
       >
         {segment.label}
+        {arrow}
       </Button>
     );
 
-    return segment.menu === undefined ? (
-      <span key={segment.key}>{trigger}</span>
-    ) : (
-      <QueryMenuPopover
+    return (
+      <div
         key={segment.key}
-        menu={segment.menu}
-        title={segment.title ?? segment.label}
-        trigger={trigger}
-        closeOnPick
-      />
+        className="contents"
+        data-facet-part=""
+        data-slot="query-facet-part"
+      >
+        {segment.menu === undefined && segment.panel === undefined ? (
+          trigger
+        ) : (
+          <QueryMenuPopover
+            menu={segment.menu}
+            panel={segment.panel}
+            title={segment.title ?? segment.label}
+            trigger={trigger}
+            closeOnPick
+          />
+        )}
+      </div>
     );
   };
 
@@ -73,22 +88,30 @@ export function QueryFacet(
   // 🎨 Markup
   return (
     <>
-      <ButtonGroup data-testid="query-facet">
-        {toButton({
-          ...facet,
-          title:
-            facet.direction === undefined
-              ? facet.title
-              : `Sorted by ${facet.label}, ${name}`,
-        })}
-        {facet.direction === undefined ? null : (
-          <Arrow
-            aria-hidden="true"
-            className="size-3.5 self-center"
-          />
+      <ButtonGroup
+        className={QUERY_FACET_PARTS_CLASS_NAME}
+        data-slot="query-facet"
+        data-strip-item=""
+        data-testid="query-facet"
+      >
+        {toButton(
+          {
+            ...facet,
+            title:
+              facet.direction === undefined
+                ? facet.title
+                : `Sorted by ${facet.label}, ${name}`,
+          },
+          facet.direction === undefined ? null : <Arrow aria-hidden="true" />,
         )}
         {facet.segments?.map((segment) => toButton(segment))}
         {facet.content}
+        {facet.options === undefined ? null : (
+          <QueryFacetOptions
+            label={facet.label}
+            options={facet.options}
+          />
+        )}
       </ButtonGroup>
       {children === undefined ? null : (
         <div className="border-border flex flex-wrap items-center gap-2 border-l pl-2">

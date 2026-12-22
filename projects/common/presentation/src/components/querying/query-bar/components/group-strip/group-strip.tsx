@@ -4,6 +4,8 @@ import { QueryStrip } from "../../../query-strip/query-strip";
 import {
   nameOf,
   setSlice,
+  toFold,
+  toListOptions,
   toNodes,
   toPickFacets,
 } from "../../query-bar.utilities";
@@ -35,17 +37,28 @@ export function GroupStrip(
     );
   };
 
+  const facets = toPickFacets(
+    levels.map((slug) => ({
+      name: nameOf(catalog.groups, slug),
+      value: slug,
+    })),
+    handleChange,
+  );
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const [index, facet] of facets.entries()) {
+    facets[index] = {
+      ...facet,
+      options: toListOptions(levels, index, handleChange),
+    };
+  }
+
   // 🎨 Markup
   return (
     <QueryStrip
+      fold={toFold(properties, "group")}
       model={{
-        facets: toPickFacets(
-          levels.map((slug) => ({
-            name: nameOf(catalog.groups, slug),
-            value: slug,
-          })),
-          handleChange,
-        ),
+        facets,
         icon: Layers,
         menu: {
           items: toNodes(catalog.groups),

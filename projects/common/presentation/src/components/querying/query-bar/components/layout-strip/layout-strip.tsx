@@ -3,6 +3,7 @@ import { LayoutDashboard } from "lucide-react";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { nameOf, toNodes, toSingle } from "../../query-bar.utilities";
 
+import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
@@ -16,6 +17,16 @@ export function LayoutStrip(
 ): ReactNode {
   const { catalog, onChange, value } = properties;
 
+  // 🏗 Setup
+  const menu: QueryMenuModel = {
+    items: toNodes(catalog.layouts),
+    multiple: false,
+    onValueChange: toSingle((layout) => {
+      onChange({ ...value, layout });
+    }),
+    value: [value.layout],
+  };
+
   // 🎨 Markup
   return (
     <QueryStrip
@@ -25,17 +36,11 @@ export function LayoutStrip(
           {
             key: value.layout,
             label: nameOf(catalog.layouts, value.layout),
+            menu,
           },
         ],
         icon: LayoutDashboard,
-        menu: {
-          items: toNodes(catalog.layouts),
-          multiple: false,
-          onValueChange: toSingle((layout) => {
-            onChange({ ...value, layout });
-          }),
-          value: [value.layout],
-        },
+        menu,
         title: "Layout",
       }}
     />
