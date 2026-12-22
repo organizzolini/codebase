@@ -44,11 +44,11 @@ export class SkyfieldCatalogService implements OnModuleInit {
     private readonly constellationRepository: Repository<Constellation>,
     @InjectRepository(ConstellationBoundary)
     private readonly constellationBoundaryRepository: Repository<ConstellationBoundary>,
-    private readonly aspects: SkyfieldAspectsService,
-    private readonly bodies: SkyfieldBodiesService,
-    private readonly input: SkyfieldInputService,
-    private readonly siderealTime: SkyfieldSiderealTimeService,
-    private readonly svg: SkyfieldSvgService,
+    private readonly skyfieldAspectsService: SkyfieldAspectsService,
+    private readonly skyfieldBodiesService: SkyfieldBodiesService,
+    private readonly skyfieldInputService: SkyfieldInputService,
+    private readonly skyfieldSiderealTimeService: SkyfieldSiderealTimeService,
+    private readonly skyfieldSvgService: SkyfieldSvgService,
   ) {}
 
   // 🔐 Private Fields
@@ -78,28 +78,31 @@ export class SkyfieldCatalogService implements OnModuleInit {
       wheel: requestedWheel,
       ...options
     } = input;
-    const plottedBodies = this.bodies.compute(time, requestedBodies);
-    const plottedAspects = this.aspects.compute(
+    const plottedBodies = this.skyfieldBodiesService.compute(
+      time,
+      requestedBodies,
+    );
+    const plottedAspects = this.skyfieldAspectsService.compute(
       plottedBodies,
       requestedAspects,
     );
-    const built = this.svg.build({
+    const built = this.skyfieldSvgService.build({
       ...options,
       aspects: plottedAspects,
       bodies: plottedBodies,
       constellationBoundaries: boundaries
-        ? this.input.selectConstellationBoundaries(
+        ? this.skyfieldInputService.selectConstellationBoundaries(
             this.catalog.boundaries,
             constellations,
           )
         : [],
       constellationSegments: lines
-        ? this.input.selectConstellationSegments(
+        ? this.skyfieldInputService.selectConstellationSegments(
             this.catalog.segments,
             constellations,
           )
         : [],
-      localSiderealDegrees: this.siderealTime.startingDegrees(
+      localSiderealDegrees: this.skyfieldSiderealTimeService.startingDegrees(
         time,
         options.longitudeDegrees,
       ),
@@ -163,7 +166,9 @@ export class SkyfieldCatalogService implements OnModuleInit {
    * Builds the sky for a query from memory, caching by snapped input.
    */
   public build(input: GraphQLData<SkyfieldInput>): Skyfield {
-    const snapped = this.input.snap(this.input.parse(input));
+    const snapped = this.skyfieldInputService.snap(
+      this.skyfieldInputService.parse(input),
+    );
     const key = JSON.stringify(snapped);
     const cached = this.cache.get(key);
 

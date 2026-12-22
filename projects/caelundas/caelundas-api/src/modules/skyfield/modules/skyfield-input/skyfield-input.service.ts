@@ -24,7 +24,7 @@ import type {
 export class SkyfieldInputService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly colors: SkyfieldColorsService) {}
+  constructor(private readonly skyfieldColorsService: SkyfieldColorsService) {}
 
   // 🔐 Private Fields
 
@@ -40,7 +40,9 @@ export class SkyfieldInputService {
       .string()
       .regex(COLOR_DIGITS_PATTERN)
       .optional()
-      .transform((value) => this.colors.readColor(value, fallback));
+      .transform((value) =>
+        this.skyfieldColorsService.readColor(value, fallback),
+      );
   }
 
   /**
