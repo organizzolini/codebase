@@ -57,16 +57,23 @@ function markStripLines(root: HTMLElement): void {
   }
 }
 
-/** Marks the strip, and again as its box or items change, until unmounted. */
+/** Marks the strip, and again as its box or contents change, until unmounted. */
 function observeStripLines(root: HTMLDivElement): () => void {
   const update = (): void => {
     markStripLines(root);
   };
   const resizeObserver = new ResizeObserver(update);
   const mutationObserver = new MutationObserver(update);
+  const box = getBoxElement(root);
 
-  resizeObserver.observe(getBoxElement(root));
-  mutationObserver.observe(root, { childList: true, subtree: true });
+  // Strips share the box's lines, so a change in any of them can move another's.
+  // The flags are attributes, which go unobserved, so marking cannot loop.
+  resizeObserver.observe(box);
+  mutationObserver.observe(box, {
+    characterData: true,
+    childList: true,
+    subtree: true,
+  });
   markStripLines(root);
 
   return () => {

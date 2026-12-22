@@ -392,6 +392,34 @@ describe(QueryBar, () => {
     expect(changed(onChange)).toStrictEqual(withoutGrouping);
   });
 
+  it("moves a group level from its ellipsis, returning to the first page", async () => {
+    const onChange = renderBar({
+      ...FULL_QUERY,
+      grouping: { levels: ["parity", "primes"] },
+    });
+
+    await choose("Group", "Parity", "Move right");
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FIRST_PAGE_QUERY,
+      grouping: { levels: ["primes", "parity"] },
+    });
+  });
+
+  it("removes one of two group levels from its ellipsis", async () => {
+    const onChange = renderBar({
+      ...FULL_QUERY,
+      grouping: { levels: ["parity", "primes"] },
+    });
+
+    await choose("Group", "Primes", "Remove");
+
+    expect(changed(onChange)).toStrictEqual({
+      ...FIRST_PAGE_QUERY,
+      grouping: { levels: ["parity"] },
+    });
+  });
+
   it("adds a sort level ascending after the ones it has", async () => {
     const onChange = renderBar(FULL_QUERY);
 

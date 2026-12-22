@@ -91,4 +91,30 @@ describe(useStripLines, () => {
       ]);
     });
   });
+
+  it("marks again when something outside the strip moves its items", async () => {
+    let shift = 0;
+    vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(
+      function read(this: HTMLElement) {
+        return this.dataset["top"] === "1" ? shift : 0;
+      },
+    );
+    const { container } = render(createElement(Strip, { tops: [0, 1] }));
+
+    expect(readFlags(container)).toStrictEqual([
+      [false, false],
+      [false, true],
+    ]);
+
+    // As when an earlier strip gains a facet and pushes this one's down a line.
+    shift = 36;
+    container.append(document.createElement("button"));
+
+    await waitFor(() => {
+      expect(readFlags(container)).toStrictEqual([
+        [false, true],
+        [true, true],
+      ]);
+    });
+  });
 });
