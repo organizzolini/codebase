@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { OPEN_ISSUES_ENDPOINT } from "../issue-assigning/issue-assignees.constants";
+import { OPEN_ISSUES_ENDPOINT } from "../issue-github/issue-github.constants";
 import { IssueGithubService } from "../issue-github/issue-github.service";
 
 import {
@@ -245,7 +245,8 @@ export class IssueHierarchyService {
         return this.merge([...outcomes, this.fail(ancestor.failure)]);
       }
 
-      // Setting a status on a closed issue would reopen it.
+      // shortcut: an issue closed between this read and the write below is
+      // reopened, since REST has no conditional write; revisit if it gains one.
       if (ancestor.node.state === "closed") {
         break;
       }

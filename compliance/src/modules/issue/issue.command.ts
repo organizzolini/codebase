@@ -18,9 +18,9 @@ import type { IssueOutcome, IssuePlan } from "./issue.types";
 /**
  * CLI command that labels, assigns, repairs, and audits issues.
  *
- * A new issue gets its form's labels and, if unassigned, the owner. One issue,
- * or every open one with `--all`, is put in step with its parents, then audited. Writes happen
- * on workflow events, or locally with `write`. Exits 1 if anything failed.
+ * A new issue gets its form's labels and an owner. One issue, or every open one
+ * with `--all`, is repaired, then audited. Writes happen on workflow events, or
+ * locally with `write`. Exits 1 if anything failed.
  */
 @Command({
   arguments: "[number] [write]",
@@ -90,7 +90,9 @@ export class IssueCommand extends CommandRunner {
       outcomes.push(this.issueAssigningService.assign(plan.number));
     }
 
-    outcomes.push(this.issueHierarchyService.repairOne(plan.number));
+    if (plan.repairsHierarchy) {
+      outcomes.push(this.issueHierarchyService.repairOne(plan.number));
+    }
 
     return outcomes;
   }

@@ -120,6 +120,8 @@ export class IssuePlanService {
           eventName === ISSUES_EVENT &&
           environment["ISSUE_ACTION"] === ISSUE_OPENED_ACTION,
         ...(allIssues || number === undefined ? {} : { number }),
+        // One event per change repairs, so two runs never close the same children.
+        repairsHierarchy: eventName !== ISSUES_EVENT || hierarchyOnly,
         writable,
       },
     };

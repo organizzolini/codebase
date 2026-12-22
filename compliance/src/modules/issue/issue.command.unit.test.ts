@@ -38,6 +38,7 @@ const plan: IssuePlan = {
   needsAssignee: true,
   newlyOpened: true,
   number: "7",
+  repairsHierarchy: true,
   writable: true,
 };
 const outcome = { failures: [], lines: ["x"] };
@@ -250,6 +251,18 @@ describe(IssueCommand, () => {
 
     expect(hierarchy.repairOne).toHaveBeenCalledExactlyOnceWith("7");
     expect(audit.auditOne).not.toHaveBeenCalled();
+  });
+
+  it("leaves the tree alone on an event that did not change it", async () => {
+    vi.mocked(planning.resolve).mockReturnValue({
+      ok: true,
+      plan: { ...plan, repairsHierarchy: false },
+    });
+
+    await command.run([]);
+
+    expect(hierarchy.repairOne).not.toHaveBeenCalled();
+    expect(audit.auditOne).toHaveBeenCalledExactlyOnceWith("7");
   });
 
   it("exits 1 when a phase failed", async () => {

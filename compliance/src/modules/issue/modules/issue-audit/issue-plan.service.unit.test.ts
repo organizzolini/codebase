@@ -31,7 +31,10 @@ describe(IssuePlanService, () => {
   it("is writable when `write` is given", () => {
     const resolution = service.resolve(["12", "write"], undefined, {});
 
-    expect(resolution).toMatchObject({ ok: true, plan: { writable: true } });
+    expect(resolution).toMatchObject({
+      ok: true,
+      plan: { repairsHierarchy: true, writable: true },
+    });
   });
 
   it("sweeps every issue for the all option or flag", () => {
@@ -57,7 +60,12 @@ describe(IssuePlanService, () => {
 
       expect(resolution).toMatchObject({
         ok: true,
-        plan: { hierarchyOnly: true, needsAssignee: false, writable: true },
+        plan: {
+          hierarchyOnly: true,
+          needsAssignee: false,
+          repairsHierarchy: true,
+          writable: true,
+        },
       });
     },
   );
@@ -93,6 +101,7 @@ describe(IssuePlanService, () => {
         needsAssignee: true,
         newlyOpened: true,
         number: "7",
+        repairsHierarchy: false,
         writable: true,
       },
     });

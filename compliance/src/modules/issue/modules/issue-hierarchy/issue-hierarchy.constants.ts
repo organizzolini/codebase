@@ -2,17 +2,14 @@ import { z } from "zod";
 
 // 🔐 Private Constants
 
-/** The fields of an issue that place it in the tree. */
-const ISSUE_NODE_FIELDS =
-  "{number, parent: .parent_issue_url, reason: .state_reason, repository: .repository_url, state, status: .status.name}";
-
 // 🔑 Public Constants
 
 /** Reads one issue as a node. */
-export const ISSUE_NODE_QUERY = ISSUE_NODE_FIELDS;
+export const ISSUE_NODE_QUERY =
+  "{number, parent: .parent_issue_url, reason: .state_reason, repository: .repository_url, state, status: .status.name}";
 
-/** Reads a page of issues as one node per line, pull requests aside. */
-export const ISSUE_NODES_QUERY = `.[] | select(.pull_request == null) | ${ISSUE_NODE_FIELDS}`;
+/** Reads a page of issues as nodes, pull requests aside. */
+export const ISSUE_NODES_QUERY = `.[] | select(.pull_request == null) | ${ISSUE_NODE_QUERY}`;
 
 /** The status of an issue being worked on. */
 export const STARTED_STATUS = "In progress";

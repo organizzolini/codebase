@@ -22,6 +22,8 @@ export interface IssuePlan {
   readonly newlyOpened: boolean;
   /** The one issue to act on, when there is one. */
   readonly number?: string;
+  /** Whether the one issue's tree is repaired, when `writable`. */
+  readonly repairsHierarchy: boolean;
   /** Whether this run may change anything. */
   readonly writable: boolean;
 }

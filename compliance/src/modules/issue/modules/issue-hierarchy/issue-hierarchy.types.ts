@@ -6,12 +6,12 @@ import type { z } from "zod";
 /** One issue, as its place in the tree. */
 export type IssueNode = z.infer<typeof issueNodeSchema>;
 
-/** One issue read, or the one line saying why it could not be. */
+/** One issue read, or why it could not be. */
 export type IssueNodeResult =
   | { readonly failure: string; readonly ok: false }
   | { readonly node: IssueNode; readonly ok: true };
 
-/** The issues read, or the one line saying why they could not be. */
+/** The issues read, or why they could not be. */
 export type IssueNodesResult =
   | { readonly failure: string; readonly ok: false }
   | { readonly nodes: readonly IssueNode[]; readonly ok: true };
@@ -27,7 +27,7 @@ export interface IssueWrite {
   readonly method: "PATCH" | "POST";
 }
 
-/** An open issue to close, and the closed ancestor that calls for it. */
+/** An open issue to close, and the closed ancestor behind it. */
 export interface OpenDescendant {
   readonly cause: IssueNode;
   readonly node: IssueNode;
