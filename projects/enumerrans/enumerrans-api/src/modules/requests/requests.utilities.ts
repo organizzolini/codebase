@@ -128,6 +128,11 @@ export function toBitmapRequest(input: GraphQLData<QueryInput>): BitmapRequest {
       ...(present(query.filtering)
         ? { filter: filterNodeOf(query.filtering.root) }
         : {}),
+      ...(present(query.grouping?.filters)
+        ? {
+            headings: query.grouping.filters.map((slug) => referenceOf(slug)),
+          }
+        : {}),
       levels: query.grouping?.levels ?? [],
       order: HEADING_ORDER,
       sort: headings,

@@ -79,6 +79,16 @@ describe("enumerrans-api query mapping", () => {
       });
     });
 
+    it("keeps the grouping's chosen filters as headings", () => {
+      const { query } = requestOf({
+        grouping: { filters: ["abundance/perfect"], levels: ["abundance"] },
+      });
+
+      expect(query.headings).toStrictEqual([
+        { group: "abundance", slug: "perfect" },
+      ]);
+    });
+
     it("keys a range leaf by its field's column and drops open bounds", () => {
       const { query } = requestOf({
         filtering: { root: { range: { field: "divisor-sum", start: 10 } } },

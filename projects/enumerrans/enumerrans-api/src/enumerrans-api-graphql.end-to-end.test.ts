@@ -232,6 +232,21 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(headings.every(({ name }) => /^\d+$/.test(name))).toBe(true);
     });
 
+    it("keeps only the chosen headings of a grouping", async () => {
+      const { headings, pageInfo } = await level({
+        grouping: {
+          filters: ["abundance/perfect", "abundance/abundant"],
+          levels: ["abundance"],
+        },
+      });
+
+      expect(headings.map(({ filter }) => filter).toSorted()).toStrictEqual([
+        "abundance/abundant",
+        "abundance/perfect",
+      ]);
+      expect(pageInfo.total).toBe(2);
+    });
+
     it("returns the mean-divisor-sum metric computed from the heading's rows", async () => {
       const { headings } = await level(
         { grouping: { levels: ["primality"] } },
@@ -345,6 +360,16 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
           filtering: { root: { range: { field: "no-such-field", start: 1 } } },
         },
         "no-such-field",
+      ],
+      [
+        "a grouping filter",
+        {
+          grouping: {
+            filters: ["abundance/no-such-heading"],
+            levels: ["abundance"],
+          },
+        },
+        "no-such-heading",
       ],
       ["a view", { viewing: { view: "no-such-view" } }, "no-such-view"],
       [

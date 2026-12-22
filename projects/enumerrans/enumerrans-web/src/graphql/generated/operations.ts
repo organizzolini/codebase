@@ -22,6 +22,8 @@ export type FilteringInput = {
 };
 
 export type GroupingInput = {
+  /** Filter slugs to keep as headings, as group/filter; a level naming none keeps all. */
+  filters?: Array<string> | null | undefined;
   /** Group slugs, outermost first; at most 8. */
   levels: Array<string>;
 };
