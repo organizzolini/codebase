@@ -25,7 +25,7 @@ export interface LayoutGroupPlaceholderProperties {
 // 🧩 Component
 
 /**
- * Draws `count` skeletons of a shape while a group's contents load, announced once as a loading status.
+ * Draws `count` skeletons of a shape while a group's contents load, announced as a loading status unless `isAnnounced` is false.
  */
 export function LayoutGroupPlaceholder(
   properties: Readonly<LayoutGroupPlaceholderProperties>,
