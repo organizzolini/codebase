@@ -78,7 +78,7 @@ set_field() {
   gh project item-edit --id "$item" --project-id "$project" \
     --field-id "$(jq -r --arg f "$field" '.fields[] | select(.name == $f) | .id' <<<"$fields")" \
     --single-select-option-id "$(jq -r --arg f "$field" --arg o "$option" \
-      '.fields[] | select(.name == $f) | .options[] | select(.name == $o) | .id' <<<"$fields")"
+      '.fields[] | select(.name == $f) | .options[] | select((.name | ascii_downcase) == ($o | ascii_downcase)) | .id' <<<"$fields")"
 }
 ```
 
