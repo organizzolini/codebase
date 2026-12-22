@@ -163,7 +163,7 @@ export function CalendarMonthCell(
           </PopoverTrigger>
           <PopoverContent
             align="start"
-            className="w-80"
+            className="max-h-(--available-height) w-80 overflow-y-auto"
           >
             <CalendarOpenGroups
               groups={groups.slice(MONTH_GROUP_CAP)}
