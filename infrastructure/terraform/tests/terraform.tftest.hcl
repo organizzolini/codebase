@@ -13,7 +13,7 @@ mock_provider "openrouter" {}
 # The Kubernetes and Helm providers are configured from the cluster's kubeconfig, so the
 # mocked cluster carries a valid one: base64 of a minimal YAML kubeconfig.
 override_resource {
-  target          = module.linode.linode_lke_cluster.organizzolini
+  target          = module.linode.linode_lke_cluster.main
   override_during = plan
   values = {
     kubeconfig = "Y2x1c3RlcnM6CiAgLSBjbHVzdGVyOgogICAgICBzZXJ2ZXI6IGh0dHBzOi8vY2x1c3Rlci5leGFtcGxlLmNvbQogICAgICBjZXJ0aWZpY2F0ZS1hdXRob3JpdHktZGF0YTogYlc5amF5MWpZUT09CnVzZXJzOgogIC0gdXNlcjoKICAgICAgdG9rZW46IG1vY2stdG9rZW4K"

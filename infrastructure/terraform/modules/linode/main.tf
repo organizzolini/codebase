@@ -11,7 +11,7 @@ terraform {
 
 # ☸️ LKE Cluster
 
-resource "linode_lke_cluster" "organizzolini" {
+resource "linode_lke_cluster" "main" {
   label  = "organizzolini"
   region = var.region
   # Bump deliberately, with the Kubernetes version kubeconform and pluto check against
@@ -26,6 +26,9 @@ resource "linode_lke_cluster" "organizzolini" {
   # would read every scale-up as drift.
   pool {
     type = var.node_type
+    # Must match the live pool: the provider replaces the pool, and its only node,
+    # when this differs, and it can read an unset value as a difference.
+    disk_encryption = "disabled"
 
     autoscaler {
       min = 1
@@ -37,12 +40,12 @@ resource "linode_lke_cluster" "organizzolini" {
 # Writes the kubeconfig to a 0600 temp file and waits for the API. Every Kubernetes and
 # Helm resource depends on it, so none reaches an API that is still starting.
 resource "terraform_data" "cluster_ready" {
-  triggers_replace = linode_lke_cluster.organizzolini.id
+  triggers_replace = linode_lke_cluster.main.id
 
   # The kubeconfig goes through the environment, which keeps it out of the logged command.
   provisioner "local-exec" {
     environment = {
-      KUBECONFIG_B64 = linode_lke_cluster.organizzolini.kubeconfig
+      KUBECONFIG_B64 = linode_lke_cluster.main.kubeconfig
     }
 
     command = <<-EOT
