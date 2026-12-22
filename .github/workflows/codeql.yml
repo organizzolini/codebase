@@ -7,8 +7,10 @@ on:
   push:
     branches:
       - main
-  # Every base branch: Guard needs a scan on a stacked pull request too.
+  # The ruleset requires every Analyze job, so the merge queue runs them too. No
+  # base filter, since a stacked pull request can reach `main` with no new commit.
   pull_request:
+  merge_group:
   schedule:
     - cron: 41 10 * * 2 # Weekly Tuesday 6:41am NYC (EDT: 10:41 UTC / EST: 11:41 UTC)
 
