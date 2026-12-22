@@ -8,8 +8,11 @@ import { TaskDatabaseService } from "../../../task-database/task-database.servic
 
 import {
   NO_CACHE_HITS_MESSAGE,
+  OUT_OF_TIME,
+  outOfTimeMessage,
   REMOTE_CACHE_FACTORY,
   sharedMessage,
+  SHARING_BUDGET_MILLISECONDS,
   TERMINAL_OUTPUTS_DIRECTORY,
 } from "./share-cache-hits.constants";
 
@@ -68,6 +71,49 @@ export class ShareCacheHitsService {
     }
   }
 
+  /** Uploads one at a time, to bound memory, within one shared budget. */
+  private async uploadAll(
+    remoteCache: RemoteCache,
+    hits: readonly CacheHit[],
+    cacheDirectory: string,
+  ): Promise<ShareCacheHitsReport> {
+    const deadline = Date.now() + SHARING_BUDGET_MILLISECONDS;
+    const outcomes: (string | undefined)[] = [];
+    let pending = false;
+
+    for (const hit of hits) {
+      const remaining = deadline - Date.now();
+
+      if (remaining <= 0) {
+        break;
+      }
+
+      const outcome = await this.within(
+        remaining,
+        this.upload(remoteCache, hit, cacheDirectory),
+      );
+
+      if (outcome === OUT_OF_TIME) {
+        pending = true;
+        break;
+      }
+
+      outcomes.push(outcome);
+    }
+
+    const warnings = outcomes.filter((outcome) => outcome !== undefined);
+    const left = hits.length - outcomes.length;
+
+    return {
+      lines: [
+        sharedMessage(outcomes.length - warnings.length),
+        ...warnings,
+        ...(left > 0 ? [outOfTimeMessage(left)] : []),
+      ],
+      pending,
+    };
+  }
+
   /** One warning line for a failure, never showing the access token. */
   private warning(subject: string, error: unknown): string {
     const token = this.configService.get(
@@ -81,40 +127,49 @@ export class ShareCacheHitsService {
     return `⚠️ Could not share ${subject}: ${reason.replaceAll(/\s+/g, " ")}`;
   }
 
+  /** What the work resolves with, or `OUT_OF_TIME` if it takes too long. */
+  private async within<Result>(
+    milliseconds: number,
+    work: Promise<Result>,
+  ): Promise<Result | typeof OUT_OF_TIME> {
+    let timer: NodeJS.Timeout | undefined;
+    const timeout = new Promise<typeof OUT_OF_TIME>((resolve) => {
+      timer = setTimeout(resolve, milliseconds, OUT_OF_TIME);
+    });
+
+    try {
+      return await Promise.race([work, timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   // 🌎 Public Methods
 
   /**
-   * Uploads each entry read since `since`, in epoch milliseconds. Never throws.
+   * Uploads each entry read since `since`, in epoch milliseconds, within the
+   * time budget. Never throws.
    */
   public async share(since: number): Promise<ShareCacheHitsReport> {
     try {
       const hits = this.taskDatabase.listCacheHits(since);
 
       if (hits.length === 0) {
-        return { lines: [NO_CACHE_HITS_MESSAGE] };
+        return { lines: [NO_CACHE_HITS_MESSAGE], pending: false };
       }
 
       const cacheDirectory = this.configService.getOrThrow(
         "NX_CACHE_DIRECTORY",
         { infer: true },
       );
-      const remoteCache = this.createRemoteCache();
-      const warnings: string[] = [];
+      const remoteCache = await this.createRemoteCache();
 
-      // One at a time: each upload holds its whole archive in memory.
-      for (const hit of hits) {
-        const warning = await this.upload(remoteCache, hit, cacheDirectory);
-
-        if (warning !== undefined) {
-          warnings.push(warning);
-        }
-      }
-
-      return {
-        lines: [sharedMessage(hits.length - warnings.length), ...warnings],
-      };
+      return await this.uploadAll(remoteCache, hits, cacheDirectory);
     } catch (error) {
-      return { lines: [this.warning("the cache hits", error)] };
+      return {
+        lines: [this.warning("the cache hits", error)],
+        pending: false,
+      };
     }
   }
 }

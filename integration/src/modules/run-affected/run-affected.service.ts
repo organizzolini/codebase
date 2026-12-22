@@ -8,7 +8,6 @@ import {
   INCLUDE_TEMPLATES_VALUE,
   REVISIONS_UNSET_MESSAGE,
   SHARING_EVENT_NAME,
-  SHARING_FAILED_MESSAGE,
   TARGET_UNSET_MESSAGE,
   TEMPLATE_PATTERN,
   TEMPLATE_SELECTOR,
@@ -130,17 +129,6 @@ export class RunAffectedService {
     ];
   }
 
-  /** Shares the entries read since a time. A failure never ends the job. */
-  private async share(since: number): Promise<readonly string[]> {
-    try {
-      const report = await this.shareCacheHits.share(since);
-
-      return report.lines;
-    } catch {
-      return [SHARING_FAILED_MESSAGE];
-    }
-  }
-
   /** Whether this is a merge group with a shared cache to upload to. */
   private sharesCacheHits(): boolean {
     const event = this.configService.get("GITHUB_EVENT_NAME", { infer: true });
@@ -177,14 +165,17 @@ export class RunAffectedService {
 
   /**
    * Makes the planned runs, then shares their cache hits in a merge group.
-   * @returns The exit code, and the lines sharing reported.
+   * @returns The exit code, and what sharing reported.
    */
   public async execute(plan: RunAffectedPlan): Promise<RunAffectedResult> {
     const since = this.sharesCacheHits() ? Date.now() : undefined;
     const exitCode = this.runAll(plan);
-    const lines = since === undefined ? [] : await this.share(since);
+    const report =
+      since === undefined
+        ? { lines: [], pending: false }
+        : await this.shareCacheHits.share(since);
 
-    return { exitCode, lines };
+    return { ...report, exitCode };
   }
 
   /**

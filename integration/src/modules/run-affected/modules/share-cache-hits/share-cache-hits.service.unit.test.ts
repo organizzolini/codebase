@@ -3,8 +3,17 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 import { createMock } from "@golevelup/ts-vitest";
-import { ConfigService } from "@nestjs/config";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ConfigModule, ConfigService } from "@nestjs/config";
+import { Test } from "@nestjs/testing";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 
 import {
   createTemporaryDirectory,
@@ -15,10 +24,17 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TaskDatabaseService } from "../../../task-database/task-database.service";
 
-import { REMOTE_CACHE_FACTORY } from "./share-cache-hits.constants";
+import {
+  REMOTE_CACHE_FACTORY,
+  SHARING_BUDGET_MILLISECONDS,
+} from "./share-cache-hits.constants";
 import { ShareCacheHitsService } from "./share-cache-hits.service";
 
-import type { RemoteCache, RemoteCacheFactory } from "./share-cache-hits.types";
+import type {
+  RemoteCache,
+  RemoteCacheFactory,
+  ShareCacheHitsReport,
+} from "./share-cache-hits.types";
 
 /** Half a second into a second, as Nx records whole seconds. */
 const SINCE = Date.UTC(2026, 0, 1, 12, 0, 0, 500);
@@ -64,8 +80,7 @@ describe(ShareCacheHitsService, () => {
     connection.close();
   };
 
-  /** Shares the hits since the run started, and returns the lines. */
-  const share = async (): Promise<string[]> => {
+  const build = async (): Promise<ShareCacheHitsService> => {
     const { instance } = await buildTestingModule(ShareCacheHitsService, {
       providers: [
         TaskDatabaseService,
@@ -73,7 +88,20 @@ describe(ShareCacheHitsService, () => {
         { provide: REMOTE_CACHE_FACTORY, useValue: createRemoteCache },
       ],
     });
-    const report = await instance.share(SINCE);
+
+    return instance;
+  };
+
+  /** Shares the hits since the run started. */
+  const shareReport = async (): Promise<ShareCacheHitsReport> => {
+    const service = await build();
+
+    return service.share(SINCE);
+  };
+
+  /** The lines sharing reports. */
+  const share = async (): Promise<string[]> => {
+    const report = await shareReport();
 
     return report.lines;
   };
@@ -95,7 +123,7 @@ describe(ShareCacheHitsService, () => {
     store.mockReset().mockResolvedValue(true);
     createRemoteCache
       .mockReset()
-      .mockReturnValue(createMock<RemoteCache>({ store }));
+      .mockResolvedValue(createMock<RemoteCache>({ store }));
   });
 
   it("resolves with its dependencies", async () => {
@@ -230,5 +258,117 @@ describe(ShareCacheHitsService, () => {
       expect.stringContaining("⚠️ Could not share the cache hits: "),
     ]);
     expect(store).not.toHaveBeenCalled();
+  });
+
+  describe("the time budget", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date", "clearTimeout", "setTimeout"] });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("stops waiting on a silent upload, and counts only the finished ones", async () => {
+      expect.hasAssertions();
+
+      seed([{ hash: "a" }, { hash: "b" }, { hash: "c" }, { hash: "d" }]);
+      store
+        .mockRejectedValueOnce(new Error("refused"))
+        .mockResolvedValueOnce(true)
+        // An executor that never resolves: a server that never answers.
+        .mockReturnValueOnce(new Promise<boolean>(vi.fn<() => void>()));
+
+      const service = await build();
+      const report = service.share(SINCE);
+      await vi.advanceTimersByTimeAsync(SHARING_BUDGET_MILLISECONDS);
+
+      await expect(report).resolves.toStrictEqual({
+        lines: [
+          "📤 Shared 1 cache hits with the shared cache",
+          "⚠️ Could not share a: Error: refused",
+          "⚠️ Out of time: 2 cache hits were not shared",
+        ],
+        pending: true,
+      });
+      expect(uploaded()).toStrictEqual(["a", "b", "c"]);
+    });
+
+    it("gives all the uploads one budget between them", async () => {
+      expect.hasAssertions();
+
+      seed([{ hash: "a" }, { hash: "b" }, { hash: "c" }]);
+      store.mockImplementation(async () => {
+        await new Promise((resolve) => {
+          setTimeout(resolve, SHARING_BUDGET_MILLISECONDS * 0.4);
+        });
+
+        return true;
+      });
+
+      const service = await build();
+      const report = service.share(SINCE);
+      await vi.advanceTimersByTimeAsync(SHARING_BUDGET_MILLISECONDS);
+
+      await expect(report).resolves.toStrictEqual({
+        lines: [
+          "📤 Shared 2 cache hits with the shared cache",
+          "⚠️ Out of time: 1 cache hits were not shared",
+        ],
+        pending: true,
+      });
+    });
+
+    it("starts no upload once the budget is spent", async () => {
+      expect.hasAssertions();
+
+      seed([{ hash: "a" }, { hash: "b" }, { hash: "c" }]);
+      store.mockImplementation(async () => {
+        vi.setSystemTime(Date.now() + SHARING_BUDGET_MILLISECONDS);
+        await Promise.resolve();
+
+        return true;
+      });
+
+      await expect(shareReport()).resolves.toStrictEqual({
+        lines: [
+          "📤 Shared 1 cache hits with the shared cache",
+          "⚠️ Out of time: 2 cache hits were not shared",
+        ],
+        pending: false,
+      });
+      expect(uploaded()).toStrictEqual(["a"]);
+    });
+  });
+
+  it("loads Nx's native binding only to upload, and warns when it cannot", async () => {
+    expect.hasAssertions();
+
+    const load = vi.fn<() => void>();
+    vi.doMock("nx/src/native", () => {
+      load();
+      throw new Error("no binding");
+    });
+    onTestFinished(() => {
+      vi.doUnmock("nx/src/native");
+    });
+
+    const { ShareCacheHitsModule } = await import("./share-cache-hits.module");
+
+    expect(load).not.toHaveBeenCalled();
+
+    const module = await Test.createTestingModule({
+      imports: [
+        ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true }),
+        ShareCacheHitsModule,
+      ],
+    }).compile();
+    seed([{ hash: "a" }]);
+    const report = await module.get(ShareCacheHitsService).share(SINCE);
+
+    expect(load).toHaveBeenCalledTimes(1);
+    expect(report.lines).toStrictEqual([
+      expect.stringContaining("⚠️ Could not share the cache hits: "),
+    ]);
   });
 });

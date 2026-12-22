@@ -83,8 +83,11 @@ templates from Nx.
 
 In a merge group, `run-affected` then uploads each cache entry the runs read to
 the shared cache, because Nx never uploads a hit and a merge group saves no
-Actions cache. A failed upload only warns. A bucket error shows only in the
-shared cache server's log, since the server still accepts the entry.
+Actions cache. A failed upload only warns. A bucket error is not visible in the
+job: the local server logs it and still accepts the entry, so "Shared N" means
+that server accepted N entries, not that the bucket holds them. All uploads
+share a two-minute budget; past it the rest are dropped with a warning and the
+process exits with Nx's code, since Nx's uploader cannot be cancelled.
 
 Child processes run through `@codebase/processes`: `execute` captures the output,
 `output: "inherit"` streams it, `output: { file }` writes it to a file, and

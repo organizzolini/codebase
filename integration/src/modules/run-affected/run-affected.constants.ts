@@ -15,8 +15,6 @@ export const INCLUDE_TEMPLATES_VALUE = "true";
 /** The only event that shares: it saves no Actions cache. */
 export const SHARING_EVENT_NAME = "merge_group";
 
-export const SHARING_FAILED_MESSAGE = "⚠️ Could not share the cache hits";
-
 export const TARGET_UNSET_MESSAGE =
   "❌ TARGET is unset; name the Nx target to run";
 

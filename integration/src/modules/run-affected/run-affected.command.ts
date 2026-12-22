@@ -34,6 +34,17 @@ export class RunAffectedCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
+  /** Ends the process now, which a pending upload would keep alive. */
+  private async exit(exitCode: number): Promise<void> {
+    // Writes complete in order, so this one's callback means all are flushed.
+    await new Promise<void>((resolve) => {
+      process.stdout.write("", () => {
+        resolve();
+      });
+    });
+    process.exit(exitCode);
+  }
+
   /** Prints a heading, then each file under it, when there are any. */
   private report(heading: string, files: readonly string[]): void {
     if (files.length === 0) {
@@ -61,10 +72,15 @@ export class RunAffectedCommand extends CommandRunner {
 
     this.report(templateFilesHeading(outcome.target), outcome.templateFiles);
 
-    const { exitCode, lines } = await this.runAffectedService.execute(outcome);
+    const { exitCode, lines, pending } =
+      await this.runAffectedService.execute(outcome);
 
     for (const line of lines) {
       console.info(line);
+    }
+
+    if (pending) {
+      await this.exit(exitCode);
     }
 
     process.exitCode = exitCode;

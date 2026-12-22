@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { createProcessesFake } from "@codebase/processes/testing";
-import { failed, succeeded } from "@codebase/testing";
+import { failed, mockProcessExit, succeeded } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { scriptLines } from "../../../testing/mocks";
@@ -86,7 +86,7 @@ describe(RunAffectedCommand, () => {
 
   beforeEach(() => {
     process.exitCode = undefined;
-    share.mockReset().mockResolvedValue({ lines: ["shared"] });
+    share.mockReset().mockResolvedValue({ lines: ["shared"], pending: false });
     reportLines = [];
     vi.spyOn(console, "info").mockImplementation((line: unknown): void => {
       reportLines.push(String(line));
@@ -97,6 +97,7 @@ describe(RunAffectedCommand, () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllEnvs();
     process.exitCode = originalExitCode;
   });
@@ -328,11 +329,10 @@ describe(RunAffectedCommand, () => {
         await Promise.resolve();
         reportLines.push(`after ${streamedLines(fake).length} runs`);
 
-        return { lines: ["shared"] };
+        return { lines: ["shared"], pending: false };
       });
 
       await runCommand(fake, { ...mergeGroup, INCLUDE_TEMPLATES: "true" });
-      vi.useRealTimers();
 
       // The two git commands that plan the runs come first.
       expect(share).toHaveBeenCalledExactlyOnceWith(3000);
@@ -352,22 +352,33 @@ describe(RunAffectedCommand, () => {
     });
 
     it.each([0, 3])(
-      "exits with Nx's code %i when sharing fails",
+      "ends the process with Nx's code %i while an upload is pending",
       async (status) => {
         expect.hasAssertions();
 
+        const exit = mockProcessExit();
         const fake = createProcessesFake();
 
         scriptLines(fake, { [RUN]: { status } });
-        share.mockRejectedValue(new Error("boom"));
-        await runCommand(fake, mergeGroup);
+        share.mockResolvedValue({ lines: ["out of time"], pending: true });
 
-        expect(process.exitCode).toBe(status);
-        expect(reportLines).toStrictEqual([
-          "⚠️ Could not share the cache hits",
-        ]);
+        await expect(runCommand(fake, mergeGroup)).rejects.toThrow(
+          `process.exit:${status}`,
+        );
+        expect(exit).toHaveBeenCalledExactlyOnceWith(status);
+        expect(reportLines).toStrictEqual(["out of time"]);
       },
     );
+
+    it("leaves the process to end by itself when every upload answered", async () => {
+      expect.hasAssertions();
+
+      const exit = mockProcessExit();
+
+      await runCommand(createProcessesFake(), mergeGroup);
+
+      expect(exit).not.toHaveBeenCalled();
+    });
 
     it.each([
       [{ ...mergeGroup, GITHUB_EVENT_NAME: "pull_request" }],

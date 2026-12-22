@@ -1,5 +1,4 @@
 import { Module } from "@nestjs/common";
-import { HttpRemoteCache } from "nx/src/native";
 
 import { TaskDatabaseModule } from "../../../task-database/task-database.module";
 
@@ -16,8 +15,12 @@ import type { RemoteCacheFactory } from "./share-cache-hits.types";
   providers: [
     {
       provide: REMOTE_CACHE_FACTORY,
-      useValue: ((): HttpRemoteCache =>
-        new HttpRemoteCache()) satisfies RemoteCacheFactory,
+      // Imported here, so no other command loads Nx's native binding.
+      useValue: (async () => {
+        const { HttpRemoteCache } = await import("nx/src/native");
+
+        return new HttpRemoteCache();
+      }) satisfies RemoteCacheFactory,
     },
     ShareCacheHitsService,
   ],

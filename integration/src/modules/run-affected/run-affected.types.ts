@@ -35,4 +35,6 @@ export interface RunAffectedResult {
   /** The first failing run's exit code, or 0. */
   exitCode: number;
   lines: readonly string[];
+  /** Whether an upload is still pending, keeping the process alive. */
+  pending: boolean;
 }
