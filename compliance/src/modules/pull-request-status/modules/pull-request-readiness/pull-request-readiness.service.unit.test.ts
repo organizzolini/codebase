@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { setTimeout } from "node:timers/promises";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -7,7 +9,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PullRequestGithubService } from "../../../pull-request/modules/pull-request-github/pull-request-github.service";
 
-import { READINESS_ATTEMPTS } from "./pull-request-readiness.constants";
+import {
+  READINESS_ATTEMPTS,
+  STATUS_CHECK_NAME,
+} from "./pull-request-readiness.constants";
 import { PullRequestReadinessService } from "./pull-request-readiness.service";
 
 import type { GithubCliResult } from "../../../pull-request/modules/pull-request-github/pull-request-github.types";
@@ -82,6 +87,23 @@ describe(PullRequestReadinessService, () => {
 
     expect(instance).toBeInstanceOf(PullRequestReadinessService);
   });
+
+  it.each(["continuous-compliance", "continuous-integration"])(
+    "ignores the status job by the name %s gives it",
+    (workflow) => {
+      const content = readFileSync(
+        path.join(
+          import.meta.dirname,
+          `../../../../../../.github/workflows/${workflow}.yml`,
+        ),
+        "utf8",
+      );
+
+      expect(content).toContain(
+        `\n  status:\n    name: ${STATUS_CHECK_NAME}\n`,
+      );
+    },
+  );
 
   it("is in review when every other check passed and it can merge", async () => {
     vi.mocked(github.run)

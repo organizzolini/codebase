@@ -51,8 +51,9 @@ export const PASSING_CONCLUSIONS: ReadonlySet<string> = new Set([
 /** The job that runs this, which cannot wait for itself. */
 export const STATUS_CHECK_NAME = "🚥 Status";
 
+// Codecov has finished up to 90 seconds after the last test job.
 /** How many times to look while the answer is still settling. */
-export const READINESS_ATTEMPTS = 7;
+export const READINESS_ATTEMPTS = 13;
 
 /** How long to wait between looks. */
 export const READINESS_INTERVAL_MILLISECONDS = 10_000;
