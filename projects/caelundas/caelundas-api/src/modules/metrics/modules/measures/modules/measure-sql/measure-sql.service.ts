@@ -159,7 +159,7 @@ export class MeasureSqlService {
 
     const instant = column === "end" ? 'e."end"' : "e.start";
 
-    return `date_trunc('minute', timezone('${timezone}', ${instant}))`;
+    return `date_trunc('minute', timezone('${timezone.replaceAll("'", "''")}', ${instant}))`;
   }
 
   /** The minutes a group's events cover, overlaps once, by gaps and islands. */
@@ -241,7 +241,8 @@ export class MeasureSqlService {
       .map(([id]) => `l.tag_id = cast('${id}' as uuid)`);
     const where = ids.length === 0 ? "false" : ids.join(" or ");
 
-    return `select distinct l.calendar_event_id as id from calendar_event_tags l where ${where}`;
+    // Within the matched starts, so DuckLake skips the other years' files.
+    return `select distinct l.calendar_event_id as id from calendar_event_tags l where (${where}) and l."start" >= (select min(start) from matched) and l."start" <= (select max(start) from matched)`;
   }
 
   /** The planned statements over `spanned`, the grouped aggregates first. */

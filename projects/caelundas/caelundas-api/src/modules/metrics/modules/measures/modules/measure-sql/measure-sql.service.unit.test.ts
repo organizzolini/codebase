@@ -72,12 +72,12 @@ describe(MeasureSqlService, () => {
     const sql = statements.join("\n");
 
     expect(sql).toContain(
-      "l.tag_id = cast('progressive' as uuid) or l.tag_id = cast('exact' as uuid)",
+      `(l.tag_id = cast('progressive' as uuid) or l.tag_id = cast('exact' as uuid)) and l."start" >= (select min(start) from matched) and l."start" <= (select max(start) from matched)`,
     );
 
     const without = await compile({}, []);
 
-    expect(without.statements.join("\n")).toContain("where false");
+    expect(without.statements.join("\n")).toContain("where (false)");
   });
 
   it("counts distinct columns, tags beneath a tag and places, each apart", async () => {
@@ -105,6 +105,18 @@ describe(MeasureSqlService, () => {
       "place:planet",
     ]);
     expect(statements.join("\n")).toContain("timezone('Europe/London'");
+  });
+
+  it("doubles a quote in the zone", async () => {
+    expect.hasAssertions();
+
+    const { statements } = await compile({
+      columns: ["start"],
+      measures: [],
+      timezone: "Nowhere/O'Hare",
+    });
+
+    expect(statements.join("\n")).toContain("timezone('Nowhere/O''Hare'");
   });
 
   it("takes the median where a percentile names no argument", async () => {

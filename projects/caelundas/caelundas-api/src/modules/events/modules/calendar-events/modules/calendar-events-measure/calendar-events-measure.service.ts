@@ -287,11 +287,12 @@ export class CalendarEventsMeasureService {
           `when starts_with(d.k, '${DURING_FIELD_PREFIX}${name}_') then d.first_day + interval '${name === "week" ? "7 days" : `1 ${name}`}'`,
       )
       .join(" ");
+    const zone = timezone.replaceAll("'", "''");
     const rawStart = this.toEpoch(
-      `timezone('${timezone}', cast(d.first_day as timestamp))`,
+      `timezone('${zone}', cast(d.first_day as timestamp))`,
     );
     const rawEnd = this.toEpoch(
-      `timezone('${timezone}', cast(case ${step} end as timestamp))`,
+      `timezone('${zone}', cast(case ${step} end as timestamp))`,
     );
     const [first, last] = spanInfo.clipped
       ? [

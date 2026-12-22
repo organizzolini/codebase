@@ -104,8 +104,9 @@ export class SortingService {
     });
 
     return {
-      join: `join (values ${this.toValues(rows)}) as ${alias}(name, place) on ${alias}.name = m.name`,
-      term: `${alias}.place`,
+      // Left, so an event named since the names were read still shows.
+      join: `left join (values ${this.toValues(rows)}) as ${alias}(name, place) on ${alias}.name = m.name`,
+      term: `coalesce(${alias}.place, ${String(NO_PLACE)})`,
     };
   }
 

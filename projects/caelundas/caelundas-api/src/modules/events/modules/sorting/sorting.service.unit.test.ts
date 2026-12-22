@@ -291,9 +291,9 @@ describe(SortingService, () => {
         compile([asc("name")], ["Watch 10", "Sun's", "Watch 9", "watch 9"]),
       ).resolves.toStrictEqual({
         joins: [
-          "join (values ('Sun''s', 0), ('watch 9', 1), ('Watch 9', 2), ('Watch 10', 3)) as s0(name, place) on s0.name = m.name",
+          "left join (values ('Sun''s', 0), ('watch 9', 1), ('Watch 9', 2), ('Watch 10', 3)) as s0(name, place) on s0.name = m.name",
         ],
-        terms: ["s0.place asc"],
+        terms: ["coalesce(s0.place, 9007199254740991) asc"],
       });
     });
 

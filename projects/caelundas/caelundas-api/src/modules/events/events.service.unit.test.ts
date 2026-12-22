@@ -158,7 +158,9 @@ describe(EventsService, () => {
         timezone: "America/New_York",
       });
       expect(query).toHaveBeenLastCalledWith(
-        expect.stringContaining("order by s0.place asc, m.start, m.name, m.id"),
+        expect.stringContaining(
+          "order by coalesce(s0.place, 9007199254740991) asc, m.start, m.name, m.id",
+        ),
         MATCHED.parameters,
       );
     });

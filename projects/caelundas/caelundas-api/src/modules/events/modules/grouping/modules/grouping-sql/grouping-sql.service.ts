@@ -14,6 +14,7 @@ import {
   DURATION_KEY_SQL,
   EMPTY_RELATION_SQL,
   TAGGED_SQL,
+  WITHIN_STARTS_SQL,
 } from "./grouping-sql.constants";
 
 import type { DateRange } from "../../../../../filtering/filtering.types";
@@ -22,7 +23,7 @@ import type { CoveredPeriod, EventGroupLevel } from "../../grouping.types";
 
 /**
  * Compiles each grouping level to a relation of `event_id` and `group_key` over
- * the analytical tables, holding the keys `GroupingService.annotate` reads.
+ * the analytical tables, holding the keys `GroupingService.describe` reads.
  */
 @Injectable()
 export class GroupingSqlService {
@@ -191,7 +192,7 @@ export class GroupingSqlService {
       picked
         .map((id) => `${column} = ${this.bind(parameters, id, "uuid")}`)
         .join(" or ");
-    const relation = `${TAGGED_SQL} where ${anyOf("t.ancestor_id", ids)} group by l.calendar_event_id, g.id, g.key`;
+    const relation = `${TAGGED_SQL} where (${anyOf("t.ancestor_id", ids)}) and ${WITHIN_STARTS_SQL} group by l.calendar_event_id, g.id, g.key`;
 
     if (leaves.length === 0) {
       return relation;

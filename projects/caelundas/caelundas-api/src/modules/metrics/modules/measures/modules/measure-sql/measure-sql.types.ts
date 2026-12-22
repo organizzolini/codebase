@@ -11,7 +11,7 @@ export interface MeasureSqlOptions {
   measures: readonly CatalogMeasure[];
   /** For each tag a sort reads, each tag's place under it. */
   places: ReadonlyMap<string, readonly (readonly [string, number])[]>;
-  /** The CTEs up to `spanned`: an event a row, with its group `k` and span. */
+  /** CTEs `matched` and `sourced`, an event a row with `k` and span. */
   source: string;
   /** For each tag a group counts, the number of each path beneath it. */
   suffixes: ReadonlyMap<string, readonly (readonly [string, number])[]>;

@@ -102,7 +102,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pluto**: The dwarf planet Pluto, plotted as a celestial body in `SKYFIELD_BODIES` and `SkyfieldService`.
 - **polar**: Measured from the celestial pole, as in the polar distance of the top and bottom of the view.
 - **pole**: The north celestial pole, the point the night sky rotates around.
-- **predicate**:
 - **progressive**:
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **psql**:

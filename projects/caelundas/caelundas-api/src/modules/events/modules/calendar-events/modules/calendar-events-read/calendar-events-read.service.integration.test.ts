@@ -24,7 +24,8 @@ import type { EventsApplication } from "../../../../../../../testing/events-appl
 
 /**
  * A digest of every answer, recorded from the in-memory implementation this
- * one replaced (commit e1d9d1a15). `RECORD_ANSWERS=<file>` writes the answers.
+ * one replaced, after its covered-duration fix for nested events.
+ * `RECORD_ANSWERS=<file>` writes the answers.
  */
 const ANSWERS = new URL(
   "../../../../../../../testing/comparison/answers.json",
