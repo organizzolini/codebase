@@ -29,17 +29,18 @@ import {
 import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
 import type {
   SkyfieldCandidate,
+  SkyfieldClickHit,
   SkyfieldClickRule,
   SkyfieldSpinHit,
 } from "./use-skyfield-hover.types";
 
 // 🌎 Public Functions
 
-/** What a click at a screen point lands on: bodies, then labels, stars, aspects and figures. */
-export function findClickedTarget(
+/** The drawn node a click at a screen point lands on, which the hover card reads. */
+export function findClickedHit(
   x: number,
   y: number,
-): SkyfieldTarget | undefined {
+): SkyfieldClickHit | undefined {
   const hit = readSpinHitContext(x, y);
 
   if (hit === undefined) {
@@ -47,7 +48,7 @@ export function findClickedTarget(
   }
 
   for (const rule of listClickRules()) {
-    const candidates: SkyfieldCandidate<SkyfieldTarget>[] = [];
+    const candidates: SkyfieldCandidate<SkyfieldClickHit>[] = [];
 
     for (const node of hit.spinGroup.querySelectorAll<SVGElement>(
       rule.selector,
@@ -59,7 +60,7 @@ export function findClickedTarget(
         const target = parseSkyfieldTarget(rule.focus(node));
 
         if (target !== undefined) {
-          candidates.push({ distance, found: target });
+          candidates.push({ distance, found: { hit, node, target } });
         }
       }
     }
@@ -73,6 +74,14 @@ export function findClickedTarget(
   }
 
   return undefined;
+}
+
+/** What a click at a screen point lands on: bodies, then labels, stars, aspects and figures. */
+export function findClickedTarget(
+  x: number,
+  y: number,
+): SkyfieldTarget | undefined {
+  return findClickedHit(x, y)?.target;
 }
 
 // 🔏 Private Functions

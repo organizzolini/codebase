@@ -1,3 +1,4 @@
+import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
 import type { SkyfieldHoverTarget } from "../../use-skyfield-explorer.types";
 
 // 🏷️ Types
@@ -6,6 +7,16 @@ import type { SkyfieldHoverTarget } from "../../use-skyfield-explorer.types";
 export interface SkyfieldCandidate<Found> {
   distance: number;
   found: Found;
+}
+
+/** What a hover card shows, before it is placed. */
+export type SkyfieldCard = Omit<SkyfieldHoverTarget, "x" | "y">;
+
+/** The drawn node that wins a point, and the target it names. */
+export interface SkyfieldClickHit {
+  hit: SkyfieldSpinHit;
+  node: SVGElement;
+  target: SkyfieldTarget;
 }
 
 /** One kind of thing a click can land on. */

@@ -279,23 +279,20 @@ function formatStarCard(
   position: Readonly<{ left: number; top: number }>,
 ): SkyfieldHoverCardView {
   const properName = SKYFIELD_STAR_NAMES[star.hipparcosNumber];
-  const hipparcosLabel =
-    star.hipparcosNumber > 0 ? `HIP ${String(star.hipparcosNumber)}` : "";
+  const hipparcosLabel = `HIP ${String(star.hipparcosNumber)}`;
   const tags = [
-    ...(properName !== undefined && hipparcosLabel !== ""
-      ? [hipparcosLabel]
-      : []),
+    ...(properName === undefined ? [] : [hipparcosLabel]),
     ...(star.constellationName === undefined ? [] : [star.constellationName]),
   ];
 
   return {
+    footer: "Click to focus",
     left: position.left,
     lineOne: `Magnitude ${star.magnitude.toFixed(2)} · B−V ${formatSigned(star.colorIndex, 2)}`,
     lineTwo: `RA ${star.rightAscensionHours.toFixed(2)}h · Dec ${formatSigned(star.declinationDegrees, 1)}°`,
     stars: [],
-    ...(hipparcosLabel !== "" && { footer: "Click to focus" }),
     tags,
-    title: properName ?? (hipparcosLabel || "Catalog star"),
+    title: properName ?? hipparcosLabel,
     top: position.top,
   };
 }

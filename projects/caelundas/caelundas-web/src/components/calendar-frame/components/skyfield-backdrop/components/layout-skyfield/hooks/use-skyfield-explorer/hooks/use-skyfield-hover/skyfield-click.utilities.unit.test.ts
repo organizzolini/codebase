@@ -1,3 +1,4 @@
+import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -7,12 +8,10 @@ import {
 import { EMPTY_SKYFIELD_ALMANAC } from "../../../../../../hooks/use-skyfield/skyfield.constants";
 
 import { findClickedTarget } from "./skyfield-click.utilities";
-import {
-  findNearestAspect,
-  readSpinHitContext,
-} from "./skyfield-hit.utilities";
+import { useSkyfieldHover } from "./use-skyfield-hover";
 
-import type { SkyfieldSpinHit } from "./use-skyfield-hover.types";
+import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
+import type { SkyfieldHoverTarget } from "../../use-skyfield-explorer.types";
 
 const IDENTITY_MATRIX = {
   a: 1,
@@ -32,6 +31,58 @@ const ASPECT =
   '<g data-layer="aspects"><polyline data-aspect="trine" data-body-a="venus" data-body-b="mars" points="80,100 120,100"></polyline></g>';
 const CONSTELLATION =
   '<g data-constellation="Ori"><polyline points="80,100 120,100"></polyline></g>';
+
+/** The target a hover card is about. */
+function carded(
+  hovered: SkyfieldHoverTarget | undefined,
+): SkyfieldTarget | undefined {
+  const { aspect, body, constellation, star: hoveredStar } = hovered ?? {};
+
+  if (body !== undefined) {
+    return { kind: "body", slug: body.slug };
+  }
+
+  if (hoveredStar !== undefined) {
+    return { hipparcosNumber: hoveredStar.hipparcosNumber, kind: "star" };
+  }
+
+  if (constellation !== undefined) {
+    return { kind: "constellation", slug: constellation.name.toLowerCase() };
+  }
+
+  if (aspect === undefined) {
+    return undefined;
+  }
+
+  return aspect.aspectSlug === "solar"
+    ? { kind: "eclipse", slug: "solar" }
+    : {
+        bodySlugs: [aspect.bodyASlug, aspect.bodyBSlug].toSorted(),
+        kind: "aspect",
+        slug: aspect.aspectSlug,
+      };
+}
+
+/** What hovering a point puts on the card. */
+function hover(
+  x: number,
+  y: number,
+  starCards = true,
+): SkyfieldHoverTarget | undefined {
+  const { result, unmount } = renderHook(() =>
+    useSkyfieldHover({ constellationCards: true, starCards }),
+  );
+
+  act(() => {
+    result.current.updateHover(x, y);
+  });
+
+  const { hovered } = result.current;
+
+  unmount();
+
+  return hovered;
+}
 
 /** Mounts a sky; labels named in `boxes` get that screen box, as jsdom lays nothing out. */
 function mountSky(
@@ -75,6 +126,23 @@ function mountSky(
   return spin;
 }
 
+/** Details naming the body and the figure the mounted skies draw. */
+function publishDetails(): void {
+  publishSkyfieldDetails({
+    bodies: [{ slug: "mars" } as never],
+    constellations: [
+      {
+        designation: "Ori",
+        edgeCount: 1,
+        isZodiac: false,
+        name: "Orion",
+        starCount: 0,
+        stars: [],
+      },
+    ],
+  });
+}
+
 /** The almanac with one compound pattern's edge. */
 function publishGrandTrine(): void {
   publishSkyfieldAlmanac({
@@ -94,17 +162,6 @@ function publishGrandTrine(): void {
       },
     ],
   });
-}
-
-/** The mounted sky at a point, which every mounted sky has. */
-function requireHit(x: number, y: number): SkyfieldSpinHit {
-  const hit = readSpinHitContext(x, y);
-
-  if (hit === undefined) {
-    throw new Error("No sky is mounted");
-  }
-
-  return hit;
 }
 
 /** A star circle at a point. */
@@ -303,11 +360,6 @@ describe(findClickedTarget, () => {
     expect(along.map(({ x, y }) => findClickedTarget(x + 3, y))).toStrictEqual(
       along.map(() => ({ kind: "eclipse", slug: "lunar" })),
     );
-    expect(
-      along.map(
-        ({ x, y }) => findNearestAspect(requireHit(x + 3, y))?.aspectSlug,
-      ),
-    ).toStrictEqual(along.map(() => "lunar"));
   });
 
   it("keeps the nearer of two bodies when the one on top is clearly farther", () => {
@@ -357,5 +409,65 @@ describe(findClickedTarget, () => {
     });
 
     expect(findClickedTarget(100, 100)?.kind).toBe(kind);
+  });
+
+  describe("the hover card and the click", () => {
+    afterEach(() => {
+      document.body.innerHTML = "";
+      publishSkyfieldDetails({ bodies: [], constellations: [] });
+    });
+
+    it.each([
+      ["a body", BODY],
+      ["a star", star(SIRIUS)],
+      ["an aspect", ASPECT],
+      [
+        "an eclipse",
+        '<g data-layer="eclipses"><polyline data-eclipse="solar" data-body-a="sun" data-body-b="moon" points="80,100 120,100"></polyline></g>',
+      ],
+      ["a constellation", CONSTELLATION],
+      ["a star on an aspect line", ASPECT + star(SIRIUS)],
+    ])("name the same target for %s", (_name, markup) => {
+      mountSky(markup);
+      publishDetails();
+
+      const target = findClickedTarget(100, 100);
+
+      expect(target).toBeDefined();
+      expect(carded(hover(100, 100))).toStrictEqual(target);
+    });
+
+    it("shows no card for a sign label over a constellation line", () => {
+      mountSky(`<g data-sign="leo"></g>${CONSTELLATION}`, {
+        "[data-sign]": [100, 100],
+      });
+      publishDetails();
+
+      expect(hover(100, 100)).toBeUndefined();
+    });
+
+    it("shows the constellation where a faint star is out of the click's reach", () => {
+      mountSky(star("888888|6.00|1|2|0", 100, 107) + CONSTELLATION);
+      publishDetails();
+
+      expect(hover(100, 100)?.constellation?.name).toBe("Orion");
+    });
+
+    it("shows nothing behind a star whose cards are off, which still clicks", () => {
+      mountSky(star(SIRIUS) + CONSTELLATION);
+      publishDetails();
+
+      expect(hover(100, 100, false)).toBeUndefined();
+      expect(findClickedTarget(100, 100)).toStrictEqual({
+        hipparcosNumber: 32_349,
+        kind: "star",
+      });
+    });
+
+    it("shows no card for a star without a Hipparcos number", () => {
+      mountSky(star("0|1.00|1|2|0"));
+
+      expect(hover(100, 100)).toBeUndefined();
+    });
   });
 });

@@ -12,19 +12,22 @@ import {
   subscribeSkyfieldDetails,
 } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
+import { findClickedHit } from "./skyfield-click.utilities";
 import {
-  findNearestAspect,
-  findNearestBody,
-  findNearestConstellation,
-  findNearestStar,
-  readSpinHitContext,
+  findConstellation,
+  readAspectDataset,
+  readStarDataset,
 } from "./skyfield-hit.utilities";
 
+import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
+import type { SkyfieldDetailsSnapshot } from "../../../../../../hooks/use-skyfield/skyfield.types";
 import type {
   SkyfieldHoveredAspect,
   SkyfieldHoverTarget,
 } from "../../use-skyfield-explorer.types";
 import type {
+  SkyfieldCard,
+  SkyfieldClickHit,
   UseSkyfieldHoverParameters,
   UseSkyfieldHoverResult,
 } from "./use-skyfield-hover.types";
@@ -73,40 +76,11 @@ export function useSkyfieldHover(
 
   const updateHover = useCallback(
     (x: number, y: number): void => {
-      const hit = readSpinHitContext(x, y);
+      const found = findClickedHit(x, y);
+      const card =
+        found && readCard(found, details, { constellationCards, starCards });
 
-      if (hit === undefined) {
-        commitHover();
-
-        return;
-      }
-
-      const body = findNearestBody(hit, details);
-      const aspect = body === undefined ? findNearestAspect(hit) : undefined;
-
-      if (body !== undefined || aspect !== undefined) {
-        commitHover(body === undefined ? { aspect, x, y } : { body, x, y });
-
-        return;
-      }
-
-      const star = findNearestStar(hit, details, starCards);
-
-      if (star !== undefined) {
-        commitHover({ star, x, y });
-
-        return;
-      }
-
-      const constellation = findNearestConstellation(
-        hit,
-        details,
-        constellationCards,
-      );
-
-      commitHover(
-        constellation === undefined ? undefined : { constellation, x, y },
-      );
+      commitHover(card && { ...card, x, y });
     },
     [commitHover, constellationCards, details, starCards],
   );
@@ -157,4 +131,48 @@ function highlightSvgElement(
       nextNode.style.strokeWidth = isAspect ? "2.8" : "2.2";
     }
   }
+}
+
+/**
+ * The card for what a click would focus: none for a label or a kind switched off.
+ */
+function readCard(
+  { hit, node, target }: Readonly<SkyfieldClickHit>,
+  details: Readonly<SkyfieldDetailsSnapshot>,
+  { constellationCards, starCards }: Readonly<UseSkyfieldHoverParameters>,
+): SkyfieldCard | undefined {
+  const readLine = (): SkyfieldCard | undefined => {
+    const aspect = readAspectDataset(node);
+
+    return aspect && { aspect };
+  };
+  // Only the kinds with a card are listed.
+  const readers: Partial<
+    Record<SkyfieldTarget["kind"], () => SkyfieldCard | undefined>
+  > = {
+    aspect: readLine,
+    body: () => {
+      const body = details.bodies.find(
+        (entry) => entry.slug === node.dataset["body"],
+      );
+
+      return body && { body };
+    },
+    constellation: () => {
+      const key = node.parentElement?.dataset["constellation"] ?? "";
+      const constellation = constellationCards
+        ? findConstellation(details, key)
+        : undefined;
+
+      return constellation && { constellation };
+    },
+    eclipse: readLine,
+    star: () => {
+      const star = starCards ? readStarDataset(node, hit, details) : undefined;
+
+      return star && { star };
+    },
+  };
+
+  return readers[target.kind]?.();
 }
