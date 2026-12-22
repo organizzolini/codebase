@@ -737,6 +737,28 @@ describe(useSkyfieldCamera, () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
+  it("draws the camera with its bodies in each playback frame", () => {
+    const frames = controlFrames();
+
+    router.search = focused("body:moon");
+
+    const { container } = mountCamera(buildFocusSvg({ moon: [100, 0] }));
+    const advance = playBodies((day) => ({ moon: [day, 3 * day] }));
+
+    advance();
+    frames();
+
+    // The almanac redraws discs and lines here, before another frame can run.
+    for (let step = 0; step < 5; step += 1) {
+      const before = cameraOf(container);
+
+      advance();
+
+      expect(cameraOf(container)).not.toBe(before);
+      expect(offCenter(container, "moon")).toBeLessThan(0.5);
+    }
+  });
+
   it("keeps every body of an aspect in the viewport through playback", () => {
     const run = controlFrames();
 

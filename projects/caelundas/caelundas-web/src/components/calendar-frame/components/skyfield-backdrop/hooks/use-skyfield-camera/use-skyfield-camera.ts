@@ -31,10 +31,9 @@ import {
 import {
   computeUprightSuffix,
   findSkyfieldGroups,
-  sampleAndApplyPlaybackFrame,
 } from "./hooks/use-skyfield-motion/skyfield-camera.utilities";
 import {
-  followedTarget,
+  createPlaybackListener,
   prefersReducedMotion,
   renderMotionFrame,
   startMotionLoop,
@@ -150,16 +149,9 @@ export function useSkyfieldCamera(
         })
       : undefined;
     const offPlayback = target.active
-      ? subscribeSkyfieldPlaybackFrame(() => {
-          if (sampleAndApplyPlaybackFrame(contentReference.current, motion)) {
-            // A followed target is framed and drawn together, by the loop.
-            if (followedTarget(motion) === undefined) {
-              renderMotionFrame(contentReference.current, motion);
-            } else {
-              startMotionLoop(contentReference, motion);
-            }
-          }
-        })
+      ? subscribeSkyfieldPlaybackFrame(
+          createPlaybackListener(contentReference, motion),
+        )
       : undefined;
 
     return () => {

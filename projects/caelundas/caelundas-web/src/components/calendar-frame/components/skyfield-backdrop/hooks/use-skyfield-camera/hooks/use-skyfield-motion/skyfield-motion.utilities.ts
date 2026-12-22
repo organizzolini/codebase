@@ -25,6 +25,7 @@ import {
   parseCameraMetrics,
   readBodyTargets,
   resetMotionState,
+  sampleAndApplyPlaybackFrame,
   shouldLockSidereal,
   updateAspectElements,
   updateUprightMarkers,
@@ -64,6 +65,36 @@ export function createInitialMotionState(
     targetBodies: new Map(),
     targetCamera: target,
     targetSidereal: undefined,
+  };
+}
+
+/** Draws each playback frame whole, before the almanac redraws its discs. */
+export function createPlaybackListener(
+  contentReference: Readonly<{ current: HTMLDivElement | null }>,
+  motion: SkyfieldMotionState,
+): () => void {
+  return () => {
+    if (!sampleAndApplyPlaybackFrame(contentReference.current, motion)) {
+      return;
+    }
+
+    const followed = readFollowed(contentReference.current, motion);
+
+    if (followed !== undefined) {
+      applyFramedPose(
+        motion,
+        frameSkyfieldTarget(followed.focus, followed.context),
+      );
+    }
+
+    renderMotionFrame(contentReference.current, motion);
+
+    if (
+      followed !== undefined &&
+      !isCameraSettled(motion.camera, motion.targetCamera)
+    ) {
+      startMotionLoop(contentReference, motion);
+    }
   };
 }
 
@@ -138,12 +169,14 @@ export function startMotionLoop(
     const cameraAlpha = 1 - Math.exp(-CAMERA_DAMPING_RATE * dt);
     const bodyAlpha = 1 - Math.exp(-BODY_MOTION_DAMPING_RATE * dt);
     const skyDone = advanceSky(motion, bodyAlpha);
-    const context = readFramingContext(contentReference.current, motion);
-    const focus = followedTarget(motion);
+    const followed = readFollowed(contentReference.current, motion);
 
-    // Framed only here: every painted frame has the camera its bodies ask for.
-    if (context !== undefined && focus !== undefined) {
-      applyFramedPose(motion, frameSkyfieldTarget(focus, context));
+    // No shared helper: another call would pass the call depth limit.
+    if (followed !== undefined) {
+      applyFramedPose(
+        motion,
+        frameSkyfieldTarget(followed.focus, followed.context),
+      );
     }
 
     const nextCamera = interpolateCamera(
@@ -356,26 +389,32 @@ function isCameraSettled(
   );
 }
 
-/** What framing a target needs, from the sky as drawn now. */
-function readFramingContext(
+/** The followed target, if any, and the drawn sky that frames it. */
+function readFollowed(
   container: HTMLDivElement | null,
   motion: Readonly<SkyfieldMotionState>,
-): SkyfieldFramingContext | undefined {
+): undefined | { context: SkyfieldFramingContext; focus: SkyfieldTarget } {
+  const focus = followedTarget(motion);
   const groups = findSkyfieldGroups(container);
   const metrics =
     groups &&
     parseCameraMetrics(groups.svg, groups.cameraGroup, groups.spinGroup);
 
-  return (
-    metrics && {
+  if (focus === undefined || metrics === undefined) {
+    return undefined;
+  }
+
+  return {
+    context: {
       bodies: motion.currentBodies,
       constellations: getSkyfieldDetails().constellations,
       findStar: findSkyfieldStar,
       referenceScale: metrics.referenceScale,
       siderealDegrees: motion.currentSidereal ?? metrics.baseSidereal,
       viewport: metrics,
-    }
-  );
+    },
+    focus,
+  };
 }
 
 /** Seeds newly plotted bodies at their target coordinates and prunes bodies removed by filters. */
