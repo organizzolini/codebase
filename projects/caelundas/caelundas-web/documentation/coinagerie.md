@@ -104,7 +104,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **explorer**: Interactive drag, wheel, zoom, and hover controller (`useSkyfieldExplorer`) mounted by `LayoutSkyfield`.
 - **face**:
 - **family**:
-- **farther**:
+- **farther**: How many more pixels from the pointer the top object may be than the nearest one and still be picked, in the hit tests.
 - **few**:
 - **filterable**:
 - **finger**: One touch of a gesture on the sky, reported as its own pointer.
