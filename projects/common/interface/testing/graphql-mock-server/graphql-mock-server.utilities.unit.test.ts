@@ -1,10 +1,22 @@
 import { HttpResponse } from "msw";
 import { graphql } from "msw/graphql";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+} from "vitest";
 
-import { graphqlMockServer } from "./graphql-mock-server.constants";
+import {
+  graphqlMockServer,
+  PENDING_REQUESTS,
+  REQUEST_EVENTS,
+} from "./graphql-mock-server.constants";
 import {
   resetGraphqlMockServer,
+  serveGraphqlApi,
   settleGraphqlMockServer,
   startGraphqlMockServer,
   stopGraphqlMockServer,
@@ -14,6 +26,19 @@ import {
 
 const ENDPOINT = "https://api.example.com/graphql";
 const api = graphql.link(ENDPOINT);
+
+/** How many request events the server's listeners saw of one answered query. */
+async function eventsCounted(): Promise<number> {
+  graphqlMockServer.use(
+    api.query("Greeting", () => HttpResponse.json({ data: null })),
+  );
+  const seen = REQUEST_EVENTS.count;
+
+  await query("Greeting");
+  await settleGraphqlMockServer();
+
+  return REQUEST_EVENTS.count - seen;
+}
 
 /**
  * Returns why a request failed, read from the cause msw 3 wraps in a generic
@@ -64,6 +89,70 @@ describe("the GraphQL mock server", () => {
       body: JSON.stringify({ data: { greeting: "salve" } }),
       status: 200,
     });
+  });
+
+  it("answers a query with the handler a test served", async () => {
+    serveGraphqlApi(
+      api.query("Greeting", () =>
+        HttpResponse.json({ data: { greeting: "ave" } }),
+      ),
+    );
+
+    await expect(query("Greeting")).resolves.toStrictEqual({
+      body: JSON.stringify({ data: { greeting: "ave" } }),
+      status: 200,
+    });
+  });
+
+  it("hears a request's start and end once each after a stop and a start", async () => {
+    stopGraphqlMockServer();
+    startGraphqlMockServer();
+
+    await expect(eventsCounted()).resolves.toBe(2);
+  });
+
+  it("leaves no request listener behind once stopped", async () => {
+    onTestFinished(() => {
+      graphqlMockServer.close();
+      startGraphqlMockServer();
+    });
+
+    stopGraphqlMockServer();
+    // Listening directly, so only listeners that outlived the stop can count.
+    graphqlMockServer.listen();
+
+    await expect(eventsCounted()).resolves.toBe(0);
+  });
+
+  it("starts once when a second owner starts it", async () => {
+    expect(startGraphqlMockServer).not.toThrow();
+    await expect(eventsCounted()).resolves.toBe(2);
+  });
+
+  it("stays stopped when a second owner stops it", () => {
+    onTestFinished(startGraphqlMockServer);
+
+    stopGraphqlMockServer();
+
+    expect(stopGraphqlMockServer).not.toThrow();
+    expect(Boolean(graphqlMockServer.readyState)).toBe(false);
+  });
+
+  it("forgets a request still unanswered when stopped", async () => {
+    graphqlMockServer.use(
+      api.query("Greeting", async () => {
+        await new Promise(() => {});
+
+        return HttpResponse.json({ data: null });
+      }),
+    );
+    void query("Greeting").catch(() => {});
+    await expect.poll(() => PENDING_REQUESTS.size).toBe(1);
+
+    stopGraphqlMockServer();
+    startGraphqlMockServer();
+
+    expect(PENDING_REQUESTS.size).toBe(0);
   });
 
   it("forgets a test's handlers once reset, so the request goes unhandled", async () => {

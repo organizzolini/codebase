@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "@codebase/observability": "workspace:*",
+    "@codebase/testing": "workspace:*",
     "@graphql-codegen/cli": "catalog:",
     "@nestjs/common": "catalog:ic-suite",
     "@nestjs/config": "catalog:",
