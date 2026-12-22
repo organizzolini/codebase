@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { PostgresConnection } from "../../../postgresql/postgresql.types";
+import type { PostgresConnection } from "../../../../postgresql.types";
 
 /** The database an ingest writes to. */
 export type IngestRunEnvironment = "local" | "production" | "staging";

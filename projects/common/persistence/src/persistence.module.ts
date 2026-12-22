@@ -3,7 +3,7 @@ import { DiscoveryModule } from "@nestjs/core";
 
 import { LoggerModule } from "@codebase/observability";
 
-import { IngestAnalyticalDataModule } from "./modules/ingest-analytical-data/ingest-analytical-data.module";
+import { IngestAnalyticalDataModule } from "./modules/postgresql/modules/ingest-analytical-data/ingest-analytical-data.module";
 import { PostgresqlErdModule } from "./modules/postgresql-erd/postgresql-erd.module";
 import { PostgresqlSyncModule } from "./modules/postgresql-sync/postgresql-sync.module";
 import { PostgresqlExportModule } from "./modules/postgresql-utilities/modules/postgresql-export/postgresql-export.module";

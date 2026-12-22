@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { PostgresqlPortForwardModule } from "../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.module";
+import { PostgresqlPortForwardModule } from "../../../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.module";
 
 import { IngestRunService } from "./ingest-run.service";
 

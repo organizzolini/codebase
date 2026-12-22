@@ -3,7 +3,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { postgresConnection } from "../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
+import { postgresConnection } from "../postgresql-connection/postgresql-connection.utilities";
 
 import {
   INGEST_ANALYTICAL_DATA_DESCRIPTION,
@@ -12,7 +12,7 @@ import {
 } from "./ingest-analytical-data.constants";
 import { IngestRunService } from "./modules/ingest-run/ingest-run.service";
 
-import type { PostgresConnection } from "../postgresql/postgresql.types";
+import type { PostgresConnection } from "../../postgresql.types";
 import type { IngestAnalyticalDataCommandOptions } from "./ingest-analytical-data.types";
 import type { IngestRunPlan } from "./modules/ingest-run/ingest-run.types";
 

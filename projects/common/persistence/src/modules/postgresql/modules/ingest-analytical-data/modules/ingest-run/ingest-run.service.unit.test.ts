@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PostgresqlPortForwardService } from "../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service";
+import { PostgresqlPortForwardService } from "../../../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service";
 
 import { IngestRunService } from "./ingest-run.service";
 

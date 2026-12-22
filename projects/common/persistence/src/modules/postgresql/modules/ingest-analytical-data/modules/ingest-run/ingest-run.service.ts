@@ -3,8 +3,8 @@ import { DataSource } from "typeorm";
 
 import { LoggerService } from "@codebase/observability";
 
-import { PostgresqlPortForwardService } from "../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service";
-import { postgresDataSourceOptions } from "../../../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
+import { PostgresqlPortForwardService } from "../../../../../postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service";
+import { postgresDataSourceOptions } from "../../../postgresql-connection/postgresql-connection.utilities";
 
 import {
   ingestDoneMessage,
