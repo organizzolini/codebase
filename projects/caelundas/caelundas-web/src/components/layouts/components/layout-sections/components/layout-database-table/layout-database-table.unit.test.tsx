@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { use } from "react";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   facet,
@@ -24,7 +24,7 @@ import type { LayoutGroupsValue } from "../../../../../calendar-page/components/
 import type { ReactNode } from "react";
 
 // Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded.
+// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });
@@ -184,11 +184,6 @@ describe(LayoutDatabaseTable, () => {
     useGroupLevels.mockReturnValue(
       levels([leaf("/0:aspect", [FIRST, SECOND]), leaf("/0:ingress", [THIRD])]),
     );
-  });
-
-  // Later test files share the registry, so drop the mocked modules.
-  afterAll(() => {
-    vi.resetModules();
   });
 
   it("applies its class name", () => {

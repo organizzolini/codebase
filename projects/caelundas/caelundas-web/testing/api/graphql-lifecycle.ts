@@ -13,5 +13,6 @@ declare global {
   var caelundasGraphqlLifecycle: GraphqlLifecycle | undefined;
 }
 
+/** The worker's mock server lifecycle, which the setup hooks call. */
 export const graphqlLifecycle: GraphqlLifecycle =
   (globalThis.caelundasGraphqlLifecycle ??= {});

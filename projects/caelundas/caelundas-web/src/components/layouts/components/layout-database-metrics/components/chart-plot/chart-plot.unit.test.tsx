@@ -1,13 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createChartBar,
@@ -22,7 +14,7 @@ import type { ChartBar } from "../layout-database-charts/layout-database-charts.
 import type { TooltipContentProps } from "recharts";
 
 // Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded.
+// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });
@@ -65,11 +57,6 @@ describe(ChartPlot, () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-  });
-
-  // Later test files share the registry, so drop the mocked modules.
-  afterAll(() => {
-    vi.resetModules();
   });
 
   it("applies its class name", () => {

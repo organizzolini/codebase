@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   advanceSkyfieldPlayback,
@@ -18,7 +18,7 @@ import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 import { useSkyfieldCamera } from "./use-skyfield-camera";
 
 // Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded.
+// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });
@@ -54,11 +54,6 @@ describe(useSkyfieldCamera, () => {
     resetSkyfieldPlayback();
     clearSkyfieldPlaybackKeyframes();
     vi.restoreAllMocks();
-  });
-
-  // Later test files share the registry, so drop the mocked modules.
-  afterAll(() => {
-    vi.resetModules();
   });
 
   it("returns its result", () => {

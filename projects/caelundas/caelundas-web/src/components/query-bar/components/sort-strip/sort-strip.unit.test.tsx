@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   facet,
@@ -57,6 +57,10 @@ describe(SortStrip, () => {
   // The list scrolls its active item into view, which jsdom cannot do.
   beforeAll(() => {
     globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
+  });
+
+  afterAll(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
   });
 
   it("applies its class name", async () => {

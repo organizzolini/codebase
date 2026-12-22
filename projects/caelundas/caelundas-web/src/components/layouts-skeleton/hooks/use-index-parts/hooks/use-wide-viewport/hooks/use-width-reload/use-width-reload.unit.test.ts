@@ -1,10 +1,10 @@
 import { renderHook } from "@testing-library/react";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { useWidthReload } from "./use-width-reload";
 
 // Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded.
+// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });
@@ -18,11 +18,6 @@ vi.mock(import("@tanstack/react-router"), async (importOriginal) => {
 });
 
 describe(useWidthReload, () => {
-  // Later test files share the registry, so drop the mocked modules.
-  afterAll(() => {
-    vi.resetModules();
-  });
-
   it("returns its result", () => {
     const { result } = renderHook(() =>
       useWidthReload({ isLayoutNamed: false, isWide: false }),

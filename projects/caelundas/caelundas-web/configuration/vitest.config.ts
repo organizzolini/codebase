@@ -41,15 +41,14 @@ export default mergeConfig(
        * merge queue at five.
        */
       testTimeout: 15_000,
-      // Unit tests share one module registry per worker; integration tests stay isolated.
+      // Unit tests share a module registry per worker; all others are isolated.
       // Vitest concatenates `include` arrays when it merges a project over the
-      // root, so the unit project excludes the integration files rather than
-      // narrowing `include`.
+      // root, so each project excludes the other's files instead.
       projects: [
         {
           extends: true,
           test: {
-            exclude: ["**/*.integration.test.{ts,tsx}"],
+            exclude: ["**/!(*.unit).test.{js,jsx,ts,tsx}"],
             isolate: false,
             name: "unit",
           },
@@ -57,7 +56,7 @@ export default mergeConfig(
         {
           extends: true,
           test: {
-            exclude: ["**/*.unit.test.{ts,tsx}"],
+            exclude: ["**/*.unit.test.{js,jsx,ts,tsx}"],
             name: "integration",
           },
         },

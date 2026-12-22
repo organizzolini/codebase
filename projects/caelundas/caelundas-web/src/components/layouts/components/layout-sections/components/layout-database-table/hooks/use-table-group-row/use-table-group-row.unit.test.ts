@@ -1,10 +1,10 @@
 import { renderHook } from "@testing-library/react";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { useTableGroupRow } from "./use-table-group-row";
 
 // Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded.
+// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });
@@ -43,11 +43,6 @@ const {
 } = renderHook(() => useTableGroupRow()).result.current;
 
 describe(useTableGroupRow, () => {
-  // Later test files share the registry, so drop the mocked modules.
-  afterAll(() => {
-    vi.resetModules();
-  });
-
   describe(createNodeColors, () => {
     const make = (
       id: string,

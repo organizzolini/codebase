@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { useTable } from "./use-table";
 
@@ -8,7 +8,7 @@ import type { EventGroupField } from "../../../../../../../query-bar/components/
 import type { TableColumn } from "../../layout-database-table.types";
 
 // Test files share a module registry: empty it so this file's mocks reach
-// modules already loaded.
+// modules already loaded. `testing/setup.ts` empties it again after the file.
 vi.hoisted(() => {
   vi.resetModules();
 });
@@ -125,11 +125,6 @@ const TAG_COLUMN: TableColumn = {
 };
 
 describe(useTable, () => {
-  // Later test files share the registry, so drop the mocked modules.
-  afterAll(() => {
-    vi.resetModules();
-  });
-
   describe(getCellText, () => {
     const event = record("a", "2026-03-04T10:00:00.000Z");
 

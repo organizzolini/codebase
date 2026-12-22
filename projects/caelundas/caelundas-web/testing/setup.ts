@@ -1,9 +1,9 @@
 import "@codebase/testing/react/setup";
 import { configure } from "@testing-library/react";
-import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 
 import { graphqlLifecycle } from "./api/graphql-lifecycle";
-import { installViewport } from "./viewport";
+import * as viewport from "./viewport";
 
 // A loaded CI runner can take over a second, the default, to draw what a press loads; a wait that succeeds ends at once either way.
 configure({ asyncUtilTimeout: 10_000 });
@@ -17,11 +17,6 @@ const ignore = (): void => {};
 // `cleanup` leaves what the code itself adds to the body, such as the span
 // Recharts measures text in, for the worker's later test files.
 document.body.replaceChildren();
-
-// Test files share a worker's `HTMLElement`, so drop what an earlier one set
-// there, which would shadow a later file's stand-in. jsdom defines neither.
-Reflect.deleteProperty(HTMLElement.prototype, "clientHeight");
-Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
 
 Element.prototype.scrollTo = ignore;
 globalThis.scrollTo = ignore;
@@ -58,13 +53,20 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
-  installViewport();
+  viewport.installViewport();
 });
 
 afterEach(async () => {
   await graphqlLifecycle.reset?.();
 });
 
-afterAll(() => {
+afterAll(async () => {
   graphqlLifecycle.stop?.();
+
+  // A file that calls `vi.resetModules()`, so that its `vi.mock` reaches
+  // modules already loaded, leaves mocked ones behind. `viewport` coming back
+  // as a new module shows the reset, and another drops them for the next file.
+  if ((await import("./viewport")) !== viewport) {
+    vi.resetModules();
+  }
 });
