@@ -153,3 +153,33 @@ create unique index calendar_event_tag_sets_calendar_event_id on calendar_event_
 (calendar_event_id); create index calendar_event_tag_sets_tag_ids on calendar_event_tag_sets using gin
 (tag_ids); create index calendar_event_tag_sets_ancestor_tag_ids on calendar_event_tag_sets using gin
 (ancestor_tag_ids);
+
+create or replace function expand_keys(keys text[]) returns table (
+    key text
+) language plpgsql immutable parallel safe rows 2 as
+' BEGIN IF cardinality(keys) = 0 THEN key := NULL; RETURN NEXT; ELSE RETURN QUERY SELECT '
+'unnest(keys); END IF; END ';
+
+create or replace function expand_tags(ids uuid[]) returns table (
+    id uuid
+) language plpgsql immutable parallel safe rows 6 as $$ BEGIN RETURN QUERY SELECT unnest(ids); END $$;
+
+create or replace function window_events(p_start timestamptz, p_end timestamptz) returns table (
+    calendar_event_id uuid,
+    "name" text,
+    note text,
+    timezone text,
+    "start" timestamptz,
+    "end" timestamptz,
+    "day" date,
+    end_local_day date,
+    "hour" smallint,
+    duration_minutes integer,
+    tag_ids uuid[],
+    ancestor_tag_ids uuid[]
+) language plpgsql stable parallel safe rows 1500 as
+' #variable_conflict use_column BEGIN RETURN QUERY SELECT c.id, c."name", c.note, c.timezone, '
+'c."start", c."end", c.start_local_day, c.end_local_day, c.start_local_hour, floor(extract(epoch '
+'from c."end" - c."start") / 60)::integer, s.tag_ids, s.ancestor_tag_ids FROM calendar_events c JOIN '
+'calendar_event_tag_sets s ON s.calendar_event_id = c.id WHERE c."start" < p_end AND c."end" >= '
+'p_start; END ';

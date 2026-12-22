@@ -1,7 +1,11 @@
+import path from "node:path";
+
 import moment from "moment-timezone";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+
+import { Migration1798000000000 } from "../../../migrations/1798000000000-migration";
 
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
@@ -53,7 +57,7 @@ describe(DatabaseModule, () => {
     await database.close();
   });
 
-  it("drops the metrics facts, filters, groups, dimensions and tag sets, and keeps the functions, tag trees, measures and metrics", async () => {
+  it("drops the metrics facts, filters, groups, dimensions and tag sets, and functions, and keeps the tag trees, measures and metrics", async () => {
     expect.hasAssertions();
 
     const relations = await database.dataSource.query<{ name: string }[]>(
@@ -74,9 +78,9 @@ describe(DatabaseModule, () => {
     expect(relations.map(({ name }) => name)).not.toContain("filters");
     expect(relations.map(({ name }) => name)).not.toContain("group_dimensions");
     expect(relations.map(({ name }) => name)).not.toContain("groups");
-    expect(functions.map(({ name }) => name)).toStrictEqual(
-      expect.arrayContaining(["expand_keys", "expand_tags", "window_events"]),
-    );
+    expect(functions.map(({ name }) => name)).not.toContain("expand_keys");
+    expect(functions.map(({ name }) => name)).not.toContain("expand_tags");
+    expect(functions.map(({ name }) => name)).not.toContain("window_events");
     expect(relations.map(({ name }) => name)).toStrictEqual(
       expect.arrayContaining(["measures", "metrics", "tag_trees", "tags"]),
     );
@@ -576,5 +580,59 @@ describe(DatabaseModule, () => {
     ]);
 
     await database.dataSource.query(`delete from tags`);
+  });
+
+  /** Reverting the drop on its own, from the schema as it stood just before it. */
+  describe(Migration1798000000000, () => {
+    let database: DatabaseTestingModule;
+
+    /** Each function's whole catalog row, less the id a new one is given. */
+    const definitions = async (): Promise<{ definition: unknown }[]> =>
+      database.dataSource.query(
+        `select to_jsonb(f) - 'oid' as definition from pg_proc as f where f.oid in (select substring(specific_name from '[0-9]+$')::oid from information_schema.routines where routine_schema = current_schema() and routine_name in ('expand_keys', 'expand_tags', 'window_events')) order by 1`,
+      );
+
+    beforeAll(async () => {
+      database = await startDatabaseTestingModule({
+        analytical: true,
+        entities: [...DATABASE_ENTITIES],
+        // Every migration before 1798000000000.
+        migrations: [
+          path.join(
+            import.meta.dirname,
+            "../../../migrations/179[5-7]*-migration.ts",
+          ),
+        ],
+        project: "caelundas",
+      });
+    }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+    afterAll(async () => {
+      await database.close();
+    });
+
+    it("restores the dropped functions as they stood, and drops them again", async () => {
+      expect.hasAssertions();
+
+      const migration = new Migration1798000000000();
+      const queryRunner = database.dataSource.createQueryRunner();
+      const before = await definitions();
+
+      await migration.up(queryRunner);
+
+      await expect(definitions()).resolves.toStrictEqual([]);
+
+      await migration.down(queryRunner);
+
+      await expect(definitions()).resolves.toStrictEqual(before);
+
+      await migration.up(queryRunner);
+
+      await expect(definitions()).resolves.toStrictEqual([]);
+
+      await queryRunner.release();
+
+      expect(before).toHaveLength(3);
+    });
   });
 });

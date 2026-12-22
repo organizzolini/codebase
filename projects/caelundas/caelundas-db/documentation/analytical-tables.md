@@ -49,6 +49,10 @@ with 384 MB. The cap is set with `ALTER DATABASE` on the throwaway database, sin
 `analytical.conf` passes its settings as command-line flags, which outrank
 `ALTER SYSTEM`. The API reads the cap for every DuckLake session.
 
+**A is the shipped setup:** the 1 GB pod and the 96 MB `duckdb.max_memory` in
+`analytical.conf`. A century `heavy` or `heavy-grouped` request still runs out of
+memory there.
+
 **Method.** Each request is the whole GraphQL round trip, timed by `curl`. The cold
 run is the first request to a freshly started API; then 10 warm runs. The table gives
 the cold time and the warm median and p95 (nearest rank). Windows: year 2030, decade
@@ -109,9 +113,9 @@ median, and 116 and 119 ms at p95. Every other decade shape is over: `group-2` 1
 shapes fail every run. At B, the century `heavy-grouped` shape fails every run, with
 DuckDB at 366 MB of its 384 MB. Task 6's memory table put distinct start and end minutes
 per group at 384 MB, and this shape selects both. The century `heavy` shape ran at B,
-but needed more than A's 96 MB. At the current `analytical.conf` setting of 24 MB, a
+but needed more than A's 96 MB. At 24 MB, the `analytical.conf` setting then, a
 single decade `group-1` request also failed out of memory (22.8 MiB used), in a check
-made before the timed runs.
+made before the timed runs. 96 MB ships since.
 
 **Where the time went.** The captured decade `group-1` statement read every
 `calendar_event_tags` row through `tag_trees` and `tags`, and only then left-joined the
