@@ -7,11 +7,15 @@ import {
 } from "@nestjs/graphql";
 
 import {
+  CONDITION_MAXIMUM_LENGTH,
+  CONDITION_MAXIMUM_VALUES,
+  CONDITION_OPERATORS,
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_LEVELS,
   PAGE_MAXIMUM_SIZE,
   PATH_MAXIMUM_LENGTH,
+  SELECTING_MAXIMUM_ATTRIBUTES,
   SELECTING_MAXIMUM_FIELDS,
   SELECTING_MAXIMUM_TAGS,
   SORTING_MAXIMUM_LEVELS,
@@ -34,7 +38,36 @@ registerEnumType(SortLevelDirection, {
   name: "SortLevelDirection",
 });
 
+/** How a filter condition compares its field with its values. */
+export const ConditionOperator = CONDITION_OPERATORS;
+
+/** One operator of {@link ConditionOperator}. */
+export type ConditionOperator =
+  (typeof ConditionOperator)[keyof typeof ConditionOperator];
+
+registerEnumType(ConditionOperator, {
+  description: "How a filter condition compares its field with its values.",
+  name: "ConditionOperator",
+});
+
 // 📥 Inputs
+
+/**
+ * One comparison of a field with values, any of which may match.
+ */
+@InputType("FilterConditionInput")
+export class FilterConditionInput {
+  @Field(() => String, { description: "The field's slug." })
+  field!: string;
+
+  @Field(() => ConditionOperator, { description: "How to compare." })
+  operator!: ConditionOperator;
+
+  @Field(() => [String], {
+    description: `At most ${CONDITION_MAXIMUM_VALUES}, each of at most ${CONDITION_MAXIMUM_LENGTH} characters. BETWEEN takes a start, inclusive, and an end, exclusive, an empty one left open.`,
+  })
+  values!: string[];
+}
 
 /**
  * A range of a numeric field: start inclusive, end exclusive.
@@ -67,6 +100,12 @@ export class FilterNodeInput {
     nullable: true,
   })
   and?: FilterNodeInput[] | null;
+
+  @Field(() => FilterConditionInput, {
+    description: "A comparison of a field.",
+    nullable: true,
+  })
+  condition?: FilterConditionInput | null;
 
   @Field(() => String, {
     description: "A filter's slug, as group/filter.",
@@ -138,19 +177,27 @@ export class PaginationInput {
 }
 
 /**
- * The fields and tags a query returns for each item.
+ * The attributes, fields and tags a query returns for each item.
  */
 @InputType("SelectingInput")
 export class SelectingInput {
   @Field(() => [String], {
-    description: `Field slugs to return; at most ${SELECTING_MAXIMUM_FIELDS}.`,
+    description: `Attribute slugs to return; at most ${SELECTING_MAXIMUM_ATTRIBUTES}.`,
+    nullable: true,
   })
-  fields!: string[];
+  attributes?: null | string[];
+
+  @Field(() => [String], {
+    description: `Field slugs to return; at most ${SELECTING_MAXIMUM_FIELDS}.`,
+    nullable: true,
+  })
+  fields?: null | string[];
 
   @Field(() => [String], {
     description: `Tag slugs to return; at most ${SELECTING_MAXIMUM_TAGS}.`,
+    nullable: true,
   })
-  tags!: string[];
+  tags?: null | string[];
 }
 
 /**

@@ -8,9 +8,34 @@ import type {
 
 /** How many of a filter node's keys it sets. */
 export function countSetKeys(node: FilterNodeValue): number {
-  return [node.and, node.or, node.not, node.filter, node.range].filter(
-    (value) => isSet(value),
-  ).length;
+  return [
+    node.and,
+    node.or,
+    node.not,
+    node.condition,
+    node.filter,
+    node.range,
+  ].filter((value) => isSet(value)).length;
+}
+
+/** Why a BETWEEN's start and end are refused; an empty side is open. */
+export function findBetweenProblem(
+  values: readonly string[],
+): string | undefined {
+  if (values.length !== 2) return "BETWEEN takes a start and an end.";
+
+  const bounds = values
+    .filter((value) => value !== "")
+    .map((value) => (value.trim() === "" ? Number.NaN : Number(value)));
+
+  if (bounds.length === 0) return "BETWEEN needs a start, an end, or both.";
+  if (!bounds.every((bound) => Number.isFinite(bound))) {
+    return "BETWEEN's values must be numbers.";
+  }
+
+  const [start = 0, end = start] = bounds;
+
+  return start > end ? "BETWEEN's start must not be after its end." : undefined;
 }
 
 /** Whether a value is present, neither null nor undefined. */

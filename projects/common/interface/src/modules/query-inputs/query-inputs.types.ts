@@ -1,11 +1,20 @@
 // 🏷️ Types
 
 import type { queryInputSchema } from "./query-inputs.constants";
+import type { ConditionOperator } from "./query-inputs.entities";
 import type { z } from "zod";
 
 /** One filter node as a query gives it, written by hand. */
 export interface FilterNodeValue {
   and?: FilterNodeValue[] | null | undefined;
+  condition?:
+    | null
+    | undefined
+    | {
+        field: string;
+        operator: ConditionOperator;
+        values: string[];
+      };
   filter?: null | string | undefined;
   not?: FilterNodeValue | null | undefined;
   or?: FilterNodeValue[] | null | undefined;

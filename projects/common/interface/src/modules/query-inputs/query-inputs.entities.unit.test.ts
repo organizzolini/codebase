@@ -27,6 +27,7 @@ describe("query inputs schema", () => {
     const sdl = await new GraphqlSchemaService().print(QueryInputsTestModule);
 
     for (const name of [
+      "FilterConditionInput",
       "FilterNodeInput",
       "FilteringInput",
       "GroupingInput",
@@ -41,5 +42,22 @@ describe("query inputs schema", () => {
       expect(sdl).toContain(`input ${name} {`);
     }
     expect(sdl).toContain("enum SortLevelDirection {");
+    for (const operator of [
+      "BETWEEN",
+      "CONTAINS",
+      "IS",
+      "MATCHES",
+      "MEANS",
+      "SIMILAR_TO",
+      "STARTS_WITH",
+    ]) {
+      expect(sdl).toMatch(
+        new RegExp(String.raw`enum ConditionOperator \{[^}]*${operator}`),
+      );
+    }
+    const selecting = /input SelectingInput \{([^}]*)\}/.exec(sdl)?.[1];
+    for (const key of ["attributes", "fields", "tags"]) {
+      expect(selecting).toContain(`${key}: [String!]\n`);
+    }
   });
 });

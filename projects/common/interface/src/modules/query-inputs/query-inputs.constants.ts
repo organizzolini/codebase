@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   countSetKeys,
+  findBetweenProblem,
   isSet,
   isWithinFilterTreeLimits,
   readRoot,
@@ -18,6 +19,23 @@ const KEBAB_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FILTER_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 // 🔑 Public Constants
+
+/** How a filter condition compares its field with its values. */
+export const CONDITION_OPERATORS = {
+  BETWEEN: "between",
+  CONTAINS: "contains",
+  IS: "is",
+  MATCHES: "matches",
+  MEANS: "means",
+  SIMILAR_TO: "similar-to",
+  STARTS_WITH: "starts-with",
+} as const;
+
+/** The most values one filter condition holds. */
+export const CONDITION_MAXIMUM_VALUES = 64;
+
+/** The most characters one value of a filter condition holds. */
+export const CONDITION_MAXIMUM_LENGTH = 256;
 
 /** The most levels a filter tree nests, a leaf counting one. */
 export const FILTER_MAXIMUM_DEPTH = 8;
@@ -39,6 +57,9 @@ export const SELECTING_MAXIMUM_FIELDS = 64;
 
 /** The most tags a selection holds. */
 export const SELECTING_MAXIMUM_TAGS = 64;
+
+/** The most attributes a selection holds. */
+export const SELECTING_MAXIMUM_ATTRIBUTES = 128;
 
 /** The most metrics one level query asks for. */
 export const METRICS_MAXIMUM_LENGTH = 8;
@@ -74,17 +95,49 @@ const rangeSchema = z
     }
   });
 
+const conditionSchema = z
+  .object({
+    field: kebabSlugSchema,
+    operator: z.enum(CONDITION_OPERATORS),
+    values: z
+      .array(z.string().max(CONDITION_MAXIMUM_LENGTH))
+      .min(1)
+      .max(CONDITION_MAXIMUM_VALUES),
+  })
+  .superRefine(({ operator, values }, context) => {
+    if (operator === CONDITION_OPERATORS.BETWEEN) {
+      const message = findBetweenProblem(values);
+      if (message !== undefined) {
+        context.addIssue({ code: "custom", message });
+      }
+    } else if (operator === CONDITION_OPERATORS.IS) {
+      if (!values.every((value) => KEBAB_SLUG.test(value))) {
+        context.addIssue({
+          code: "custom",
+          message: "IS takes option slugs.",
+        });
+      }
+    } else if (values.some((value) => value.trim() === "")) {
+      context.addIssue({
+        code: "custom",
+        message: "A text condition's values must not be blank.",
+      });
+    }
+  });
+
 const filterNodeSchema: z.ZodType<FilterNodeValue> = z.lazy(() =>
   z
     .object({
       and: z.array(filterNodeSchema).min(1).nullish(),
+      condition: conditionSchema.nullish(),
       filter: filterSlugSchema.nullish(),
       not: filterNodeSchema.nullish(),
       or: z.array(filterNodeSchema).min(1).nullish(),
       range: rangeSchema.nullish(),
     })
     .refine((node) => countSetKeys(node) === 1, {
-      error: "A filter node sets exactly one of and, or, not, filter or range.",
+      error:
+        "A filter node sets exactly one of and, or, not, condition, filter or range.",
     }),
 );
 
@@ -132,9 +185,22 @@ const sortingSchema = z.object({
     .max(SORTING_MAXIMUM_LEVELS),
 });
 
+/** Left-out fields or tags read as none. */
 const selectingSchema = z.object({
-  fields: z.array(kebabSlugSchema).max(SELECTING_MAXIMUM_FIELDS),
-  tags: z.array(kebabSlugSchema).max(SELECTING_MAXIMUM_TAGS),
+  attributes: z
+    .array(kebabSlugSchema)
+    .max(SELECTING_MAXIMUM_ATTRIBUTES)
+    .nullish(),
+  fields: z
+    .array(kebabSlugSchema)
+    .max(SELECTING_MAXIMUM_FIELDS)
+    .nullish()
+    .transform((slugs) => slugs ?? []),
+  tags: z
+    .array(kebabSlugSchema)
+    .max(SELECTING_MAXIMUM_TAGS)
+    .nullish()
+    .transform((slugs) => slugs ?? []),
 });
 
 /** The metric slugs a level query asks for. */
