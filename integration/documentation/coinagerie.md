@@ -5,14 +5,18 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **apart**: Distinguishable from one another. Only a test comment uses it, saying two validation failures were once told apart by message text and are now told apart by structured data; it names no code of its own.
+- **codeql**: GitHub's code scanning engine, whose default-setup workflow run and GitHub Advanced Security check run `VerifyCodeqlService` polls and verifies on pull requests.
+- **conclusion**: The terminal outcome reported by the GitHub Actions or Checks API for a completed run (such as `success`, `failure`, or `neutral`), evaluated by `VerifyCodeqlService`.
 - **crash**: An abnormal non-zero exit of a child tool or persistent worker process before it returns a structured verdict, reported as a task failure by the batch executors in `oxlint/batch-executor.ts` and `dependency-cruiser/batch-executor.ts`.
 - **crlf**: Carriage-return plus line-feed, the Windows line ending. The ESLint worker's line reader sets `crlfDelay` to infinity so a CRLF pair always counts as one line break in the messages it exchanges with the runner, in `eslint.worker.ts`.
 - **db**: The file extension of an Nx task database, such as the `other-v3.db` a test writes beside the cache.
 - **derivation**: A command that computes a generated file or block from other files in the repository, so its `check` finds drift and its `write` repairs it.
 - **drive**: To feed one persistent ESLint worker project after project and collect each verdict, as `driveWorker` does in `eslint.runner.ts`; everyday "drive" suggests steering, here it is a loop over a work queue.
+- **elapse**: The cumulative polling time (`elapsedMilliseconds`) spent waiting for CodeQL runs and checks to settle before hitting the startup or maximum wait timeout in `VerifyCodeqlService`.
 - **fatal**: An ESLint result severity above an ordinary error, such as a file that could not be parsed. The worker counts `fatalErrorCount` beside `errorCount` and fails a project on either, in `eslint.worker.ts`.
 - **gc**: The garbage collector, exposed to a persistent ESLint worker by `--expose-gc` so it can free a finished project's TypeScript program before starting the next; called as `globalThis.gc` in `eslint.worker.ts`.
 - **gigabyte**: The unit of the memory budget for one persistent ESLint worker, `GIGABYTES_PER_WORKER` in `eslint.constants.ts`, which with the CPU count bounds the worker pool size in `chooseWorkerCount`.
+- **grace**: The initial startup window (`STARTUP_GRACE_MILLISECONDS`) during which `VerifyCodeqlService` waits for GitHub to create a CodeQL run or check run before failing for a missing check.
 - **heaviest**: First in the scheduling order: the projects whose roots match `HEAVY_ROOT_PATTERNS` run before the rest so a large project never straggles at the tail, by `orderTasksHeaviestFirst` in `eslint.utilities.ts`.
 - **heavy**: Large to lint, as the roots listed in `HEAVY_ROOT_PATTERNS` in `eslint.constants.ts` are; they are handed to a worker first.
 - **occupy**: To hold a path as a regular file or directory, so `agent-instructions write` refuses to put a link there.
