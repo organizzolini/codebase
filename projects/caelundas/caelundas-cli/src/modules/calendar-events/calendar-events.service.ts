@@ -15,6 +15,8 @@ import {
   CALENDAR_EVENT_TAG_BATCH_SIZE,
   CALENDAR_EVENT_UPDATE_COLUMNS,
   COORDINATE_DECIMAL_PLACES,
+  EARLIEST_START,
+  LATEST_END,
 } from "./calendar-events.constants";
 import { FactsService } from "./modules/facts/facts.service";
 import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
@@ -25,6 +27,7 @@ import type {
   CalendarEventTagLink,
   DetectedCalendarEvent,
   Observer,
+  StoredCalendarEvent,
   UpsertOptions,
   WrittenCalendarEvent,
 } from "./calendar-events.types";
@@ -96,7 +99,7 @@ export class CalendarEventsService {
 
   /** The row an event becomes for one observer. */
   private toRow(
-    event: DetectedCalendarEvent,
+    event: StoredCalendarEvent,
     observer: Observer,
   ): CalendarEventRow {
     return {
@@ -186,6 +189,21 @@ export class CalendarEventsService {
     return ids;
   }
 
+  /**
+   * The event with each edge at or past an ephemeris limit made infinite, so every window that meets a span stores it alike. An instant keeps its minute.
+   */
+  openEdges(event: DetectedCalendarEvent): StoredCalendarEvent {
+    const { end, start } = event;
+
+    return start.isSame(end)
+      ? event
+      : {
+          ...event,
+          end: end.isBefore(LATEST_END) ? end : Infinity,
+          start: start.isAfter(EARLIEST_START) ? start : -Infinity,
+        };
+  }
+
   /** Rebuilds the read model from the stored events: the views, then the facts. */
   async refreshMetrics(): Promise<void> {
     await this.caelundasDatabaseService.refreshViews(
@@ -261,11 +279,11 @@ export class CalendarEventsService {
     const { refreshMetrics = true } = options;
     const eventsByKey = new Map<string, ClassifiedCalendarEvent>();
     for (const detected of events) {
-      const event = {
+      const event = this.openEdges({
         ...detected,
         description: this.tidyText(detected.description),
         summary: this.tidyText(detected.summary),
-      };
+      });
       eventsByKey.set(
         this.calendarEventKey(event.summary, event.start, event.end),
         {
