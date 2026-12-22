@@ -1,11 +1,13 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
-import { settleGraphqlMockServer } from "@codebase/interface/testing";
+import {
+  serveGraphqlApi,
+  settleGraphqlMockServer,
+} from "@codebase/interface/testing";
 
 import { enumerransApi } from "../../../../../testing/api/enumerrans-api";
-import { serveGraphqlApi } from "../../../../../testing/api/graphql-api";
 import {
   FIXTURE_CATALOG,
   serveNumbersApi,
@@ -113,13 +115,15 @@ describe(useApiRead, () => {
 
   it("holds an error that is not one as one", async () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue("offline");
+    onTestFinished(() => {
+      vi.restoreAllMocks();
+    });
 
     const { result } = renderHook(() => useApiRead(CatalogDocument, {}));
 
     await waitFor(() => {
       expect(result.current.error?.message).toBe("offline");
     });
-    vi.restoreAllMocks();
   });
 
   it("draws a settled answer of its cache on the first render", async () => {

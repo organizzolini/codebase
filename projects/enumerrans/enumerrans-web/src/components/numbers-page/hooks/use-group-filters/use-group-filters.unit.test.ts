@@ -2,10 +2,12 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
-import { settleGraphqlMockServer } from "@codebase/interface/testing";
+import {
+  serveGraphqlApi,
+  settleGraphqlMockServer,
+} from "@codebase/interface/testing";
 
 import { enumerransApi } from "../../../../../testing/api/enumerrans-api";
-import { serveGraphqlApi } from "../../../../../testing/api/graphql-api";
 import { LevelDocument } from "../../../../graphql/generated/operations";
 
 import { useGroupFilters } from "./use-group-filters";

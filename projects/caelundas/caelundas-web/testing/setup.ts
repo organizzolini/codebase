@@ -1,4 +1,3 @@
-import "@codebase/testing/react/setup";
 import { configure } from "@testing-library/react";
 import { beforeEach } from "vitest";
 

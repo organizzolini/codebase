@@ -11,6 +11,10 @@ interface NavigateOptions {
   search: (previous: object) => object;
 }
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock(import("@tanstack/react-router"), () => ({
   useNavigate: vi.fn<() => unknown>() as unknown as typeof useNavigate,
   useSearch: vi.fn<() => unknown>() as unknown as typeof useSearch,

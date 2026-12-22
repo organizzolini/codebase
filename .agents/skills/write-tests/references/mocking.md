@@ -6,6 +6,8 @@ Mock what the test cannot run for real, through the shared helper for it. The [t
 
 `vi.mock` is hoisted above the imports, so its factory must load what it needs itself. Load a shared helper with `vi.importActual` and a type-only import — never a dynamic `import()`, which makes `@nx/enforce-module-boundaries` reject every static import of the package in that project.
 
+In a web application's unit test, also add `vi.hoisted(() => { vi.resetModules(); });`, as those files [share a module registry](../../../../projects/common/testing/AGENTS.md#shared-module-registry).
+
 ```ts
 import type * as Testing from "@codebase/testing";
 
