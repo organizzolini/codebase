@@ -18,6 +18,7 @@ function toParameters(
     clear: vi.fn<() => void>(),
     focus: vi.fn<UseSkyfieldFocusParameters["focus"]>(),
     items: [],
+    namedStars: [],
     target: parseSkyfieldTarget(focused),
     ...overrides,
   };
@@ -33,6 +34,25 @@ describe(useSkyfieldFocus, () => {
         title: "Focus",
       }) as unknown,
     });
+  });
+
+  it("shows a focused star by the name the API gave it", () => {
+    const { result } = renderHook(() =>
+      useSkyfieldFocus(
+        toParameters("star:32349", {
+          namedStars: [
+            {
+              declinationDegrees: -16.72,
+              hipparcosNumber: 32_349,
+              name: "Sirius",
+              rightAscensionHours: 6.752,
+            },
+          ],
+        }),
+      ),
+    );
+
+    expect(result.current.focus.names).toStrictEqual(["Sirius"]);
   });
 
   it("offers Skyfield, with no way to clear, when nothing is focused", () => {

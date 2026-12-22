@@ -58,7 +58,12 @@ export function useSkyfieldStrips(): UseSkyfieldStripsResult {
       buildSkyfieldFocusMenu({ almanac, details, target: targeting.target }),
     [almanac, details, targeting.target],
   );
-  const { focus } = useSkyfieldFocus({ ...targeting, almanac, items });
+  const { focus } = useSkyfieldFocus({
+    ...targeting,
+    almanac,
+    items,
+    namedStars: details.namedStars,
+  });
   const { viewed } = useSkyfieldViewedSettings(
     settings,
     targeting.target !== undefined,

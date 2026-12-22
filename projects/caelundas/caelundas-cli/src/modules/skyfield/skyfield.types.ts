@@ -6,6 +6,8 @@ export interface CatalogStar {
   declinationDegrees: number;
   hipparcosNumber: number;
   magnitude: number;
+  /** The proper name; null for a star without one. */
+  name: null | string;
   rightAscensionHours: number;
 }
 

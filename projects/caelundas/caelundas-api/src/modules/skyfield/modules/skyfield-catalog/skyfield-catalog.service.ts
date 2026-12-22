@@ -116,6 +116,7 @@ export class SkyfieldCatalogService implements OnModuleInit {
     return {
       ...built,
       constellations: this.catalog.constellations,
+      namedStars: this.catalog.namedStars,
     };
   }
 
@@ -221,6 +222,7 @@ export class SkyfieldCatalogService implements OnModuleInit {
                 declinationDegrees: endpoint.declinationDegrees,
                 hipparcosNumber: endpoint.hipparcosNumber,
                 magnitude: endpoint.magnitude,
+                name: endpoint.name,
                 rightAscensionHours: endpoint.rightAscensionHours,
               });
             }
@@ -256,6 +258,9 @@ export class SkyfieldCatalogService implements OnModuleInit {
         },
       ),
       constellations: summaries,
+      namedStars: stars
+        .filter(({ name }) => name !== null)
+        .toSorted((a, b) => a.magnitude - b.magnitude),
       segments: constellations.flatMap(
         ({ designation, edges = [], isZodiac, name }) =>
           edges.flatMap(({ source, target }) =>
@@ -282,6 +287,7 @@ export class SkyfieldCatalogService implements OnModuleInit {
           star.magnitude,
           star.colorIndex,
           star.hipparcosNumber,
+          star.name,
         ])
         .toSorted((a, b) => a[2] - b[2]),
     };
