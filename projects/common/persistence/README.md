@@ -417,7 +417,9 @@ with a letter, so it can prefix a variable and name a database unquoted.
 ## Generating an entity relationship diagram
 
 `postgresql-erd` reads TypeORM entity files and writes the model as JSON,
-Mermaid ER diagram Markdown, or both. Each `--entities` glob is repeatable.
+Mermaid ER diagram Markdown, or both. `--entities` is repeatable:
+a glob that matches nothing beside one that matches fails, and when none matches the
+diagram is empty, as for a new project with no entities.
 Relative globs and output paths resolve from the persistence project directory:
 
 ```bash

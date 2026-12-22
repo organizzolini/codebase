@@ -424,15 +424,17 @@ function rangeBitmap(
     }
   }
 
-  // Postgres types a parameter as its column, so an integer column rejects 1.5.
-  // A rounded bound keeps the index; the exact one then filters as numeric.
+  // An untyped parameter takes its column's type, so a smallint one rejects 1.5
+  // and 99999. A rounded bigint bound keeps the index; numeric is then exact.
   const bound = (
     operator: "<" | ">=",
     value: number,
     round: (value: number) => number,
   ): string[] => [
-    `${column} ${operator} ${bind(round(value))}`,
-    ...(Number.isInteger(value)
+    ...(Number.isSafeInteger(round(value))
+      ? [`${column} ${operator} ${bind(round(value))}::bigint`]
+      : []),
+    ...(Number.isSafeInteger(value)
       ? []
       : [`${column} ${operator} ${bind(value)}::numeric`]),
   ];

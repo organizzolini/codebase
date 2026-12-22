@@ -251,6 +251,9 @@ describe(BitmapQueryService, () => {
           [2, 6.5],
           [1.5, 7],
           [-0.5, 0.5],
+          // Past every integer type, and past smallint alone.
+          [-1e300, 1e300],
+          [-99_999, 99_999],
         ] as const) {
           const { members } = await service.members(
             { ...TABLES, members: { key: "key", table: "mixed_items" } },
