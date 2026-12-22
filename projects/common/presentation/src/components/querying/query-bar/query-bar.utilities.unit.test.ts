@@ -393,4 +393,10 @@ describe("query-bar utilities", () => {
       expect(toLoadStatus(undefined, [])).toBeUndefined();
     });
   });
+
+  it("shares setSlice with a caller that pages beside the bar", async () => {
+    const shared = await import("../../../index");
+
+    expect(shared).toHaveProperty("setSlice", setSlice);
+  });
 });

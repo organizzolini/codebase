@@ -12,6 +12,7 @@ export type {
 } from "./components/querying/query-bar/query-bar.types";
 export {
   nameOf,
+  setSlice,
   toQueryInput,
 } from "./components/querying/query-bar/query-bar.utilities";
 // ReUI Components
