@@ -1,6 +1,6 @@
 output "kubeconfig_base64" {
   description = "Base64-encoded kubeconfig of the LKE cluster."
-  value       = linode_lke_cluster.main.kubeconfig
+  value       = linode_lke_cluster.organizzolini.kubeconfig
   sensitive   = true
 }
 
