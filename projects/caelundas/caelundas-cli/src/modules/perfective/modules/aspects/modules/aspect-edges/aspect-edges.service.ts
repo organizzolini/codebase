@@ -195,28 +195,15 @@ export class AspectEdgesService {
     const slow = group.bodies.every((body) => SLOW_ASPECT_BODIES.has(body));
     const [body1, body2] = group.bodies;
     const relativeSpeed = this.getRelativeSpeed(body1, body2);
-    // Each probe asks for the margin twice, to test it and to leap from it.
-    const margins = new Map<number, number>();
-    const marginAt = (minute: Moment): number => {
-      const key = minute.valueOf();
-      const known = margins.get(key);
-      if (known !== undefined) return known;
-      margins.clear();
-      const margin = this.getOrbMargin(group, minute);
-      margins.set(key, margin);
-      return margin;
-    };
     const limit = this.boundarySearchService.getLimit(search, from);
     const bracket = this.boundarySearchService.find({
       direction: search,
       from,
-      isInside: (minute) => marginAt(minute) >= 0,
-      leapMinutes: (minute) =>
-        this.boundarySearchService.getLeapMinutes(
-          marginAt(minute),
-          relativeSpeed,
-        ),
+      isInside: (_minute, margin) => margin >= 0,
+      leapMinutes: (_minute, margin) =>
+        this.boundarySearchService.getLeapMinutes(margin, relativeSpeed),
       limit,
+      measure: (minute) => this.getOrbMarginAt(group, minute),
       stepMinutes: slow
         ? ASPECT_SEARCH_SLOW_STEP_MINUTES
         : ASPECT_SEARCH_FAST_STEP_MINUTES,
@@ -243,7 +230,7 @@ export class AspectEdgesService {
   }
 
   /** Degrees a pair can still close on its orb's edge at one minute. */
-  private getOrbMargin(group: AspectGroup, minute: Moment): number {
+  private getOrbMarginAt(group: AspectGroup, minute: Moment): number {
     const [body1, body2] = group.bodies;
     const ephemeris = this.ephemerisService.getCoordinateEphemerisByBody({
       bodies: [body1, body2],
@@ -318,7 +305,7 @@ export class AspectEdgesService {
 
   /** Whether a pair is within orb of the aspect at one minute. */
   private isInOrb(group: AspectGroup, minute: Moment): boolean {
-    return this.getOrbMargin(group, minute) >= 0;
+    return this.getOrbMarginAt(group, minute) >= 0;
   }
 
   /** A key shared by an aspect's events whatever order its bodies came in. */

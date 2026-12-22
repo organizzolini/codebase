@@ -73,14 +73,15 @@ export class BoundarySearchService {
     args: BoundarySearchArguments,
     bracket: { inside: number; outside: number },
   ): BoundaryBracket {
-    const { isInside, resolutionMinutes = 1 } = args;
+    const { isInside, measure, resolutionMinutes = 1 } = args;
     const resolution = resolutionMinutes * MILLISECONDS_PER_MINUTE;
     let { inside, outside } = bracket;
 
     while (Math.abs(outside - inside) > resolution) {
       const half = Math.trunc((outside - inside) / 2 / MILLISECONDS_PER_MINUTE);
       const middle = inside + half * MILLISECONDS_PER_MINUTE;
-      if (isInside(moment.utc(middle))) {
+      const minute = moment.utc(middle);
+      if (isInside(minute, measure?.(minute) ?? Number.NaN)) {
         inside = middle;
       } else {
         outside = middle;
@@ -119,12 +120,22 @@ export class BoundarySearchService {
    * minutes the change falls between; undefined at the limit.
    */
   find(args: BoundarySearchArguments): BoundaryBracket | undefined {
-    const { direction, from, isInside, leapMinutes, limit, stepMinutes } = args;
+    const {
+      direction,
+      from,
+      isInside,
+      leapMinutes,
+      limit,
+      measure,
+      stepMinutes,
+    } = args;
     const end = limit.valueOf();
+    const read = (minute: Moment): number => measure?.(minute) ?? Number.NaN;
     let inside = from.valueOf();
+    let measured = read(from);
 
     while (direction * (end - inside) > 0) {
-      const leap = leapMinutes?.(moment.utc(inside)) ?? 0;
+      const leap = leapMinutes?.(moment.utc(inside), measured) ?? 0;
       const step =
         direction *
         Math.max(stepMinutes, Math.floor(leap)) *
@@ -133,7 +144,9 @@ export class BoundarySearchService {
         direction === 1
           ? Math.min(inside + step, end)
           : Math.max(inside + step, end);
-      if (!isInside(moment.utc(probe))) {
+      const probed = moment.utc(probe);
+      measured = read(probed);
+      if (!isInside(probed, measured)) {
         return this.narrow(args, { inside, outside: probe });
       }
       inside = probe;

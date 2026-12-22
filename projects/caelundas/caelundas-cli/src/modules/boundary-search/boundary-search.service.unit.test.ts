@@ -63,7 +63,9 @@ describe(BoundarySearchService, () => {
 
   it("probes the limit itself before giving up", async () => {
     const { instance } = await buildTestingModule(BoundarySearchService);
-    const isInside = vi.fn<(minute: Moment) => boolean>(holdsThrough(499));
+    const isInside = vi.fn<(minute: Moment, measured: number) => boolean>(
+      holdsThrough(499),
+    );
 
     const bracket = instance.find({
       direction: 1,
@@ -73,7 +75,7 @@ describe(BoundarySearchService, () => {
       stepMinutes: 1440,
     });
 
-    expect(isInside).toHaveBeenCalledWith(at(500));
+    expect(isInside).toHaveBeenCalledWith(at(500), Number.NaN);
     expect(bracket?.inside.toISOString()).toBe(at(499).toISOString());
   });
 
@@ -105,6 +107,30 @@ describe(BoundarySearchService, () => {
 
     expect(bracket?.inside.toISOString()).toBe(at(1440).toISOString());
     expect(bracket?.outside.toISOString()).toBe(at(2880).toISOString());
+  });
+
+  it("measures each probed minute once for the state test and the leap", async () => {
+    const { instance } = await buildTestingModule(BoundarySearchService);
+    const measure = vi.fn<(minute: Moment) => number>((minute) =>
+      minute.diff(at(0), "minutes"),
+    );
+
+    const bracket = instance.find({
+      direction: 1,
+      from: at(0),
+      isInside: (_minute, minutes) => minutes <= 4321,
+      leapMinutes: (_minute, minutes) => (minutes < 4000 ? 1000 : 0),
+      limit: at(10_000),
+      measure,
+      stepMinutes: 60,
+    });
+
+    expect(bracket?.inside.valueOf()).toBe(at(4321).valueOf());
+    const minutes = measure.mock.calls.map(([minute]) => minute.valueOf());
+    expect(new Set(minutes).size).toBeGreaterThan(0);
+    expect(minutes.filter((minute) => minute === at(0).valueOf())).toHaveLength(
+      1,
+    );
   });
 
   describe("leaping by body speed", () => {

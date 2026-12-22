@@ -56,25 +56,12 @@ export class SignTransitsService {
     zone: number;
   }): BoundaryBracket | undefined {
     const { body, direction, edge, from, size, zone } = args;
-    // Each probe asks for the longitude twice, to test it and to leap from it.
-    let last: undefined | { longitude: number; minute: number };
-    const longitudeAt = (minute: Moment): number => {
-      if (last?.minute !== minute.valueOf()) {
-        last = {
-          longitude: this.getLongitudeAt(body, minute),
-          minute: minute.valueOf(),
-        };
-      }
-
-      return last.longitude;
-    };
-
     return this.boundarySearchService.find({
       direction,
       from,
-      isInside: (minute) => Math.floor(longitudeAt(minute) / size) === zone,
-      leapMinutes: (minute) => {
-        const into = longitudeAt(minute) % size;
+      isInside: (_minute, longitude) => Math.floor(longitude / size) === zone,
+      leapMinutes: (_minute, longitude) => {
+        const into = longitude % size;
 
         return this.boundarySearchService.getLeapMinutes(
           Math.min(into, size - into),
@@ -82,6 +69,7 @@ export class SignTransitsService {
         );
       },
       limit: this.boundarySearchService.getLimit(direction, edge),
+      measure: (minute) => this.getLongitudeAt(body, minute),
       stepMinutes: SIGN_SEARCH_STEP_MINUTES,
     });
   }

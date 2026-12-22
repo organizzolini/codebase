@@ -18,15 +18,17 @@ export interface BoundarySearchArguments {
   direction: -1 | 1;
   /** A minute the state holds at, where the walk begins. */
   from: Moment;
-  /** Whether the state holds at a minute. */
-  isInside: (minute: Moment) => boolean;
+  /** Whether the state holds at a minute; `measured` is what `measure` read there. */
+  isInside: (minute: Moment, measured: number) => boolean;
   /**
    * Minutes the state surely still holds from a minute it holds at; a probe
    * leaps at least that far, never less than the step.
    */
-  leapMinutes?: (minute: Moment) => number;
+  leapMinutes?: (minute: Moment, measured: number) => number;
   /** The last minute the walk may probe. */
   limit: Moment;
+  /** Reads a minute once for `isInside` and `leapMinutes` to share; NaN is passed without it. */
+  measure?: (minute: Moment) => number;
   /** Width the bracket narrows to, in minutes; one when omitted. */
   resolutionMinutes?: number;
   /** Minutes between one probe and the next. */
