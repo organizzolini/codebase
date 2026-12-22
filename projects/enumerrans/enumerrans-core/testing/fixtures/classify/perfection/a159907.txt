@@ -1,0 +1,2 @@
+# OEIS A159907, values up to 10000, from https://oeis.org/A159907/b159907.txt
+2 24 4320 4680

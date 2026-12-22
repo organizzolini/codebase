@@ -8,15 +8,15 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
-  OPEN_ISSUES_ENDPOINT,
-  OPEN_ISSUES_QUERY,
-} from "../issue-assigning/issue-assignees.constants";
-import {
   ISSUE_FIELD_NAMES_QUERY,
   OPEN_ISSUE_FIELDS_QUERY,
 } from "../issue-fields/issue-fields.constants";
 import { GITHUB_CLI_BINARY } from "../issue-metadata/issue-metadata.constants";
 
+import {
+  OPEN_ISSUES_ENDPOINT,
+  OPEN_ISSUES_QUERY,
+} from "./issue-github.constants";
 import { IssueGithubService } from "./issue-github.service";
 
 import type { Command, ExecutionResult } from "@codebase/processes";

@@ -20,6 +20,7 @@ import { ISSUE_AUDIT_RETRY_DELAY_MS } from "./issue.constants";
 import { IssueAssigningService } from "./modules/issue-assigning/issue-assigning.service";
 import { IssueAuditService } from "./modules/issue-audit/issue-audit.service";
 import { IssuePlanService } from "./modules/issue-audit/issue-plan.service";
+import { IssueHierarchyService } from "./modules/issue-hierarchy/issue-hierarchy.service";
 import { IssueLabelingService } from "./modules/issue-labels/issue-labeling.service";
 
 import type { IssuePlan } from "./issue.types";
@@ -32,10 +33,12 @@ vi.mock("node:timers/promises", () => ({
 const plan: IssuePlan = {
   allIssues: false,
   body: "b",
+  hierarchyOnly: false,
   labelNames: [],
   needsAssignee: true,
   newlyOpened: true,
   number: "7",
+  repairsHierarchy: true,
   writable: true,
 };
 const outcome = { failures: [], lines: ["x"] };
@@ -45,6 +48,7 @@ const DEPENDENCIES = {
   mocks: [
     IssueAssigningService,
     IssueAuditService,
+    IssueHierarchyService,
     IssueLabelingService,
     IssuePlanService,
     IssueReportService,
@@ -55,6 +59,7 @@ describe(IssueCommand, () => {
   let command: IssueCommand;
   let assigning: IssueAssigningService;
   let audit: IssueAuditService;
+  let hierarchy: IssueHierarchyService;
   let labeling: IssueLabelingService;
   let planning: IssuePlanService;
   let report: IssueReportService;
@@ -65,6 +70,7 @@ describe(IssueCommand, () => {
     command = built.instance;
     assigning = built.mock(IssueAssigningService);
     audit = built.mock(IssueAuditService);
+    hierarchy = built.mock(IssueHierarchyService);
     labeling = built.mock(IssueLabelingService);
     planning = built.mock(IssuePlanService);
     report = built.mock(IssueReportService);
@@ -79,6 +85,8 @@ describe(IssueCommand, () => {
     vi.mocked(assigning.assignAll).mockReturnValue(outcome);
     vi.mocked(audit.auditOne).mockReturnValue(outcome);
     vi.mocked(audit.auditAll).mockReturnValue(outcome);
+    vi.mocked(hierarchy.repairOne).mockReturnValue(outcome);
+    vi.mocked(hierarchy.repairAll).mockReturnValue(outcome);
     vi.mocked(report.compose).mockReturnValue({
       failureCount: 0,
       lines: ["r"],
@@ -112,6 +120,7 @@ describe(IssueCommand, () => {
       issueNumber: "7",
     });
     expect(assigning.assign).toHaveBeenCalledWith("7");
+    expect(hierarchy.repairOne).toHaveBeenCalledExactlyOnceWith("7");
     expect(audit.auditOne).toHaveBeenCalledWith("7");
     expect(audit.auditAll).not.toHaveBeenCalled();
     expect(report.publish).toHaveBeenCalledWith(["r"]);
@@ -181,6 +190,7 @@ describe(IssueCommand, () => {
 
     expect(labeling.label).not.toHaveBeenCalled();
     expect(assigning.assign).not.toHaveBeenCalled();
+    expect(hierarchy.repairOne).not.toHaveBeenCalled();
     expect(audit.auditOne).toHaveBeenCalledExactlyOnceWith("7");
   });
 
@@ -208,6 +218,7 @@ describe(IssueCommand, () => {
 
     await command.run([], { all: true });
 
+    expect(hierarchy.repairAll).toHaveBeenCalledTimes(1);
     expect(assigning.assignAll).toHaveBeenCalledTimes(1);
     expect(audit.auditAll).toHaveBeenCalledTimes(1);
   });
@@ -220,8 +231,38 @@ describe(IssueCommand, () => {
 
     await command.run([], { all: true });
 
+    expect(hierarchy.repairAll).not.toHaveBeenCalled();
     expect(assigning.assignAll).not.toHaveBeenCalled();
     expect(audit.auditAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("repairs without auditing when only the tree changed", async () => {
+    vi.mocked(planning.resolve).mockReturnValue({
+      ok: true,
+      plan: {
+        ...plan,
+        hierarchyOnly: true,
+        needsAssignee: false,
+        newlyOpened: false,
+      },
+    });
+
+    await command.run([]);
+
+    expect(hierarchy.repairOne).toHaveBeenCalledExactlyOnceWith("7");
+    expect(audit.auditOne).not.toHaveBeenCalled();
+  });
+
+  it("leaves the tree alone on an event that did not change it", async () => {
+    vi.mocked(planning.resolve).mockReturnValue({
+      ok: true,
+      plan: { ...plan, repairsHierarchy: false },
+    });
+
+    await command.run([]);
+
+    expect(hierarchy.repairOne).not.toHaveBeenCalled();
+    expect(audit.auditOne).toHaveBeenCalledExactlyOnceWith("7");
   });
 
   it("exits 1 when a phase failed", async () => {

@@ -10,6 +10,12 @@ export const ISSUES_EVENT = "issues";
 /** The action of the event that files a new issue. */
 export const ISSUE_OPENED_ACTION = "opened";
 
+/** The event's actions that change only the issue's place in its tree. */
+export const HIERARCHY_ACTIONS: readonly string[] = [
+  "closed",
+  "status_changed",
+];
+
 /** How long a new issue's audit waits for its labels. */
 export const ISSUE_AUDIT_RETRY_DELAY_MS = 15_000;
 

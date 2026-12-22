@@ -16,8 +16,12 @@ This project owns five commands, each backed by one service per concern:
   the issue audit; the issue it is built for has an Effort, and that issue's
   root has a Priority). Merge groups never write. Locally
   it is read-only unless `write` is given.
-- `issue` (`src/modules/issue/`): labels and assigns a new issue, audits one
-  issue, or audits every open issue (`--all`), chosen by event or arguments.
+- `issue` (`src/modules/issue/`): labels and assigns a new issue, puts one
+  issue or every open issue (`--all`) in step with its parents, and audits it,
+  chosen by event or arguments. `issue-hierarchy` closes what is open under a
+  closed issue and starts the waiting ancestors of one in progress. It walks
+  the whole tree in one run, since a write with the workflow's token triggers
+  no other run. A `closed` or `status_changed` event repairs without auditing.
 - `audit-files`: repository governance checks.
 - `organization-project`: manual synchronization of repository issues and pull
   requests into the organization project.

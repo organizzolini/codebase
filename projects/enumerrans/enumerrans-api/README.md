@@ -1,0 +1,60 @@
+# 🧮 enumerrans-api
+
+**The GraphQL API over the numbers `enumerrans-cli` ingested.**
+
+It reads the Enumerrans Postgres and answers four queries. `enumerrans-web` is its
+client. It never writes the numbers.
+
+## Start
+
+Fill the database first with `nx run enumerrans-cli:start --args="ingest --max 1000"`. Then
+start the API, which starts the local Postgres, creates `configuration/.env` from the
+defaults, migrates the schema, and serves on port 1607:
+
+```bash
+nx run enumerrans-api:start
+```
+
+`nx run enumerrans-api:stop` frees the port.
+
+## Operations
+
+| Query                   | Answers                                                                                                                                                                                                               |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `catalog`               | The groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from `level`.                                                                            |
+| `level(query, metrics)` | One page of headings: the filters of the group the path opens, counted within the query, with the metrics asked for. Headings order by count when a count sort is asked, else by value, start or tag rank, then slug. |
+| `numbers(query)`        | One page of the numbers at the query's path, in value order or ordered by a field, with the fields and tags selected.                                                                                                 |
+| `number(value)`         | One number's page: fields, tags, divisors, aliquot and quasi-aliquot sequences, and partners.                                                                                                                         |
+
+An integer range heading is named by its inclusive bounds (`1–9`); a fractional one, such as
+abundancy, by its `[start, end)` bounds (`1–2`).
+
+`QueryInput` comes from `@codebase/interface`, whose schema caps every list: levels,
+fields, tags, path and filter tree at their documented maximums, metrics at eight, and a
+sorting at one count level and one field level. A bad query fails with `BAD_USER_INPUT`
+and an unknown slug with `NOT_FOUND`.
+
+## Environment
+
+| Variable                        | Default                                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------- |
+| `ENUMERRANS_API_PORT`           | `3000`; the local `.env.default` sets 1607                                            |
+| `ENUMERRANS_API_LIGHTSHIP_PORT` | `9000`; the local file sets 9001                                                      |
+| `ENUMERRANS_API_CORS_ORIGINS`   | Empty, which allows no browser origin; the local file allows the web app on port 4401 |
+| `ENUMERRANS_POSTGRES_*`         | The local Docker Postgres, as `.env.default` lists                                    |
+
+The file lists each port twice, a generator default and then the local override, and the
+last value wins. The deployed API reads `enumerrans_production`.
+
+## Test
+
+```bash
+nx run enumerrans-api:vitest
+```
+
+The end-to-end suite starts a real Postgres with the roaringbitmap extension, runs the
+real `ingest` through 300, and queries the API over HTTP.
+
+## 👔 Conformetry
+
+This project was generated from the [nestjs-graphql-application](../../../configuration/ic-suite/conformetry-templates/nestjs-graphql-application) conformetry template.

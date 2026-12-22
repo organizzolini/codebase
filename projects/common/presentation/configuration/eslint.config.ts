@@ -7,7 +7,13 @@ export default [
   // 🚫 Project Ignores
   // Exclude shadcn/ui generated components (auto-generated, not hand-authored)
   {
-    ignores: ["src/components/**", "src/lib/**", "src/hooks/**"],
+    ignores: [
+      "src/components/examples/**",
+      "src/components/reui/**",
+      "src/components/ui/**",
+      "src/hooks/**",
+      "src/lib/**",
+    ],
   },
 
   // 🧭 Self-referential path alias

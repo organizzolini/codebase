@@ -12,3 +12,8 @@ variable "hostname" {
   description = "Public host the tunnel serves."
   type        = string
 }
+
+variable "enumerrans_hostname" {
+  description = "Public host the tunnel serves Enumerrans on."
+  type        = string
+}

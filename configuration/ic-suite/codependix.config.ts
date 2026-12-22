@@ -921,6 +921,14 @@ const codependixConfiguration: CodependixConfiguration = {
         export: "MainModule",
         file: "src/conformetry-nx.module.ts",
       },
+      "enumerrans-api": {
+        export: "EnumerransApiModule",
+        file: "src/enumerrans-api.module.ts",
+      },
+      "enumerrans-cli": {
+        export: "EnumerransCliModule",
+        file: "src/enumerrans-cli.module.ts",
+      },
       "lexico-cli": { export: "MainModule", file: "src/lexico-cli.module.ts" },
       "meanderaw-cli": {
         export: "MainModule",
