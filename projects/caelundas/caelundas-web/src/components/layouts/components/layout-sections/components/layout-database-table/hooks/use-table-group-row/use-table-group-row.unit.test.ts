@@ -54,7 +54,6 @@ describe(useTableGroupRow, () => {
       key,
       label: id,
       level: 0,
-      path: [id],
     });
 
     it("colors a tag from the legend and the groups beneath it near it", () => {
@@ -102,7 +101,6 @@ describe(useTableGroupRow, () => {
       key: "a",
       label: "A",
       level: 0,
-      path: ["A"],
     };
 
     it("tints a group whose key has a color", () => {
@@ -153,7 +151,6 @@ describe(useTableGroupRow, () => {
       key: "c",
       label: "c",
       level: 1,
-      path: ["c"],
     };
     const root = { ...child, children: [child], id: "p", key: "p" };
 

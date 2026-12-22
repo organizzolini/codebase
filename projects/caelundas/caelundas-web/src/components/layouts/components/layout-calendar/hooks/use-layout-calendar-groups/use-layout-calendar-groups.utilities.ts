@@ -1,4 +1,4 @@
-import { TAG_FIELD_PREFIX } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { PATH_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
 import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import {
   createTagTree,
@@ -9,7 +9,6 @@ import { formatTimeKey } from "./event-group-time.utilities";
 import {
   NATURAL_COLLATOR,
   NO_GROUP_RANK,
-  PATH_SEPARATOR,
 } from "./use-layout-calendar-groups.constants";
 
 import type {
@@ -19,7 +18,6 @@ import type {
 import type {
   EventGroupNode,
   TagTree,
-  TagTreeNode,
 } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type {
   KeyedBucket,
@@ -52,10 +50,7 @@ export function toKeyedGroups(
     for (const event of events) {
       metaByEvent.set(
         event,
-        describeKeys(readLevelGroupKeys(event, current, tags), event, {
-          current,
-          tags,
-        }),
+        describeKeys(readLevelGroupKeys(event, current, tags), event, tags),
       );
     }
 
@@ -200,9 +195,8 @@ function colorEvents(
 function describeKeys(
   keys: readonly string[],
   event: CalendarEventRecord,
-  context: Readonly<{ current: EventGroupLevelInput; tags: TagTree }>,
+  tags: TagTree,
 ): KeyedGroupMeta[] {
-  const { current, tags } = context;
   const tagById = indexEventTagPaths(event);
   const resolved: KeyedGroupMeta[] = [];
 
@@ -213,7 +207,7 @@ function describeKeys(
       resolved.push({
         key,
         label: node.label,
-        path: selectNodePath(node, current, tags),
+        path: node.path,
         paths: node.paths,
         rank: node.rank,
       });
@@ -237,56 +231,6 @@ function describeKeys(
   }
 
   return resolved;
-}
-
-/**
- * Finds the placement path matching a single-root depth level, or undefined.
- */
-function findDepthNodePath(
-  node: TagTreeNode,
-  current: EventGroupLevelInput,
-): string | undefined {
-  if (
-    !current.field.startsWith(TAG_FIELD_PREFIX) ||
-    current.field === ALL_TAGS_FIELD
-  ) {
-    return undefined;
-  }
-
-  const root = current.field.slice(TAG_FIELD_PREFIX.length);
-
-  for (const place of node.places) {
-    if (place.root === root && place.depth === current.depth) {
-      return place.path;
-    }
-  }
-
-  return undefined;
-}
-
-/**
- * Finds the path on `node` sitting beneath `parentId`, or undefined.
- */
-function findParentNodePath(
-  node: TagTreeNode,
-  parentId: string,
-  tags: TagTree,
-): string | undefined {
-  const parentPath = tags.nodes.get(parentId)?.path;
-
-  if (parentPath === undefined) {
-    return undefined;
-  }
-
-  const prefix = `${parentPath}${PATH_SEPARATOR}`;
-
-  for (const candidate of node.paths) {
-    if (candidate.startsWith(prefix)) {
-      return candidate;
-    }
-  }
-
-  return undefined;
 }
 
 /**
@@ -360,36 +304,6 @@ function linkKeyed(
 }
 
 /**
- * The path a group shows: its key's below the root, or its label alone.
- */
-function pathKeyed(key: KeyedGroupMeta | null, label: string): string[] {
-  return key?.path?.split(PATH_SEPARATOR).slice(1).filter(Boolean) ?? [label];
-}
-
-/**
- * Picks the path for `node` matching `current`'s parent or depth scope, else its primary path.
- */
-function selectNodePath(
-  node: TagTreeNode,
-  current: EventGroupLevelInput,
-  tags: TagTree,
-): string {
-  if (typeof current.parent === "string") {
-    return findParentNodePath(node, current.parent, tags) ?? node.path;
-  }
-
-  if ((current.tags?.length ?? 0) > 0) {
-    return node.path;
-  }
-
-  if (typeof current.depth === "number") {
-    return findDepthNodePath(node, current) ?? node.path;
-  }
-
-  return node.path;
-}
-
-/**
  * Splits a parent's events into the groups of a level, adding them to the parent; none when the level leaves it whole.
  */
 function splitKeyed(
@@ -460,7 +374,6 @@ function toKeyedNode(
       key,
       label,
       level,
-      path: pathKeyed(bucket.key, label),
       rank,
     },
     rank,

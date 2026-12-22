@@ -18,30 +18,34 @@ const BODY: FacetValueFieldsFragment[] = [
     depth: 1,
     id: "planet",
     name: "Planet",
-    path: "Planet",
+    names: ["Planet"],
+    path: "planet",
   }),
   facetValue({
-    alsoUnder: ["Body / Benefic"],
     count: 1,
     depth: 2,
     id: "venus",
     name: "Venus",
-    path: "Planet / Venus",
+    names: ["Planet", "Venus"],
+    parents: ["Benefic"],
+    path: "planet_venus",
   }),
   facetValue({
     count: 1,
     depth: 1,
     id: "benefic",
     name: "Benefic",
-    path: "Benefic",
+    names: ["Benefic"],
+    path: "benefic",
   }),
   facetValue({
-    alsoUnder: ["Body / Planet"],
     count: 1,
     depth: 2,
     id: "venus",
     name: "Venus",
-    path: "Benefic / Venus",
+    names: ["Benefic", "Venus"],
+    parents: ["Planet"],
+    path: "benefic_venus",
   }),
 ];
 const NO_NODE: CascaderNode = { label: "", value: "" };
@@ -71,7 +75,7 @@ describe(useGroupStripItems, () => {
   });
 
   describe(toTaggedIds, () => {
-    const both = ["venus@@Planet / Venus", "venus@@Benefic / Venus"];
+    const both = ["venus@@planet_venus", "venus@@benefic_venus"];
 
     it("ticks a shared tag everywhere when one of its rows is ticked", () => {
       expect(toTaggedIds([both[0] ?? ""], [])).toStrictEqual(["venus"]);
@@ -93,8 +97,8 @@ describe(useGroupStripItems, () => {
   describe(toRowValues, () => {
     it("gives a shared tag a row value for each parent", () => {
       expect(toRowValues(["venus"], [{ values: BODY }])).toStrictEqual([
-        "venus@@Planet / Venus",
-        "venus@@Benefic / Venus",
+        "venus@@planet_venus",
+        "venus@@benefic_venus",
       ]);
     });
 

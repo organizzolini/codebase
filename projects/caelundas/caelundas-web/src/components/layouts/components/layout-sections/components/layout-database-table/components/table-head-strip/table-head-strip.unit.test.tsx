@@ -9,7 +9,7 @@ import type { TableColumn } from "../../layout-database-table.types";
 const COLUMNS: TableColumn[] = [
   { icon: "hash", id: "number", kind: "number", label: "#" },
   { icon: "text", id: "name", kind: "name", label: "Name" },
-  { id: "tag", kind: "tag", label: "Venus", prefix: "Venus" },
+  { id: "tag", kind: "tag", label: "Venus", prefix: "venus" },
 ];
 
 describe(TableHeadStrip, () => {

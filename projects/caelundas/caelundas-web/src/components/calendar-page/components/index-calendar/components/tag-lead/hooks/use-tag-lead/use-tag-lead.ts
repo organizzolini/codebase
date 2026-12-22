@@ -1,3 +1,4 @@
+import { NAME_SEPARATOR } from "../../../../../../../calendar-frame/events-api.constants";
 import { useIconName } from "../../../tag-icon/hooks/use-icon-name/use-icon-name";
 import {
   GENERIC_TAG_ICON,
@@ -23,7 +24,7 @@ export function useTagLead(
   const { iconName } = useIconName(icon);
 
   // 🏗 Setup
-  const named = ICON_BY_TAG_NAME[label.split(" / ").at(-1) ?? label];
+  const named = ICON_BY_TAG_NAME[label.split(NAME_SEPARATOR).at(-1) ?? label];
   let lead: TagLead = { kind: "icon", value: iconName ?? GENERIC_TAG_ICON };
 
   if (glyph !== undefined) {

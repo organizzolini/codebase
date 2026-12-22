@@ -77,12 +77,20 @@ describe(EventDatabase, () => {
   it("draws a tag column's tags as pills", () => {
     render(
       <EventDatabase
-        column={{ id: "tag:body", kind: "tag", label: "Body", prefix: "Body" }}
+        column={{ id: "tag:body", kind: "tag", label: "Body", prefix: "body" }}
         row={{
           ...ROW,
           record: {
             ...ROW.record,
-            tags: [{ depth: 1, id: "sun", name: "Sun", path: "Body / Sun" }],
+            tags: [
+              {
+                depth: 1,
+                id: "sun",
+                name: "Sun",
+                names: ["Body", "Sun"],
+                path: "body_sun",
+              },
+            ],
           },
         }}
         timeZone="UTC"

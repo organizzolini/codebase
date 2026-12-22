@@ -61,7 +61,6 @@ export function toDayGroups(
         key: group.key,
         label: group.label,
         level: group.level,
-        path: [group.label],
       };
 
       into.push(node);
