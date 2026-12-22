@@ -38,7 +38,8 @@ Every ic-suite CLI requires `--config` and every Nx plugin requires its
 `configurationPath` option: there is no default file, filename search, or upward
 walk for the main configuration. This repository names
 `configuration/<tool>.config.ts` in `nx.json` and in the targets here,
-and each project's codometer target names its own `codometer.config.ts`.
+and each project's codometer targets name its own `codometer.config.ts`, or
+`ic-suite/codometer.project.config.ts` when it holds none.
 
 ## Pass every config and ignore file explicitly
 

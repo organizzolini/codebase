@@ -94,7 +94,14 @@
       "plugin": "@codependix/nx"
     },
     {
+      "exclude": [
+        "configuration/package.json",
+        "configuration/project.json",
+        "package.json",
+        "projects/ic-suite/*/*-examples/examples/**"
+      ],
       "options": {
+        "defaultConfigurationPath": "configuration/ic-suite/codometer.project.config.ts",
         "inputs": [
           "{workspaceRoot}/.gitignore",
           "{workspaceRoot}/configuration/ic-suite/.codometerignore",

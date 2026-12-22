@@ -277,9 +277,9 @@ const workspaceConfiguration = {
  * What codometer resolves for the repository itself, and for any folder here
  * that is not a project — `configuration/`, `scripts/` — which then gets the
  * exclusions and README destination that belong to the repository alone. A
- * project declares its own `codometer.config.ts` and spreads the named
- * `codometerConfiguration` export above instead, the same way each project's
- * `eslint.config.ts` spreads the base config beside this file.
+ * project is measured with `codometer.project.config.ts` beside this file, or
+ * declares its own `codometer.config.ts` spreading the named
+ * `codometerConfiguration` export above.
  *
  * @see [`projects/ic-suite/codometer/codometer-examples/README.md`](../ic-suite/codometer/codometer-examples/README.md)
  * for the guided tour, and

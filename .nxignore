@@ -5,7 +5,6 @@ configuration/ic-suite/conformetry-templates/**/pyproject.toml
 configuration/ic-suite/conformetry-templates/**/vite.config.*
 configuration/ic-suite/conformetry-templates/**/vitest.config.*
 configuration/ic-suite/conformetry-templates/**/eslint.config.*
-configuration/ic-suite/conformetry-templates/**/codometer.config.*
 configuration/ic-suite/conformetry-templates/**/coinagerie.config.*
 configuration/ic-suite/conformetry-templates/**/callidescope.config.*
 .claude/worktrees

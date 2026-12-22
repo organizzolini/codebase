@@ -12,6 +12,7 @@ const config: KnipConfig = {
     "**/callidescope.config.ts",
     "**/codependix.config.ts",
     "**/codometer.config.ts",
+    "**/codometer.project.config.ts",
     "**/coinagerie.config.ts",
     "notepads/**",
   ],
@@ -276,7 +277,7 @@ const config: KnipConfig = {
     // coinagerie command line over them. The fixtures are read for their
     // words, never imported, so knip is told where the entry points really are.
     "projects/ic-suite/coinagerie/coinagerie-examples": {
-      entry: ["configuration/codometer.config.ts", "testing/**/*.ts"],
+      entry: ["testing/**/*.ts"],
       ignore: ["examples/**"],
       project: ["testing/**/*.ts"],
     },
