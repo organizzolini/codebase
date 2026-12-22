@@ -5,12 +5,14 @@ import {
   nameOf,
   setSlice,
   toFold,
+  toGroupNodes,
   toListOptions,
   toNodes,
   toPickFacets,
   toQueryInput,
   toReplaceMenu,
   toSingle,
+  toToggled,
 } from "./query-bar.utilities";
 
 import type { QueryInputShape } from "./query-bar.types";
@@ -26,7 +28,7 @@ interface InterfaceFilterNodeInput {
 
 interface InterfaceQueryInput {
   filtering?: null | { root: InterfaceFilterNodeInput };
-  grouping?: null | { levels: string[] };
+  grouping?: null | { filters?: null | string[]; levels: string[] };
   pagination: { page: number; size: number };
   path?: null | string[];
   selecting?: null | { fields: string[]; tags: string[] };
@@ -80,6 +82,81 @@ describe("query-bar utilities", () => {
     });
   });
 
+  describe("setSlice with opened headings", () => {
+    const opened = { ...FULL_QUERY, open: { even: 2, "even>two": 3 } };
+
+    it.each(["grouping", "viewing"] as const)("closes them for %s", (key) => {
+      expect(setSlice(opened, key, undefined)).not.toHaveProperty("open");
+    });
+
+    it.each(["filtering", "sorting"] as const)(
+      "returns them to page 1 for %s",
+      (key) => {
+        expect(setSlice(opened, key, undefined).open).toStrictEqual({
+          even: 1,
+          "even>two": 1,
+        });
+      },
+    );
+
+    it("returns them to page 1 for a new page size only", () => {
+      expect(
+        setSlice(opened, "pagination", { page: 1, size: 100 }).open,
+      ).toStrictEqual({ even: 1, "even>two": 1 });
+      expect(
+        setSlice(opened, "pagination", { page: 4, size: 25 }).open,
+      ).toStrictEqual(opened.open);
+      expect(setSlice(opened, "selecting", undefined).open).toStrictEqual(
+        opened.open,
+      );
+    });
+
+    it("compares a size with the default when the query names none", () => {
+      const bare = { ...EMPTY_QUERY, open: { even: 2 } };
+
+      expect(
+        setSlice(bare, "pagination", { page: 2, size: 50 }).open,
+      ).toStrictEqual({ even: 2 });
+      expect(
+        setSlice(bare, "pagination", { page: 1, size: 25 }).open,
+      ).toStrictEqual({ even: 1 });
+    });
+  });
+
+  describe(toToggled, () => {
+    it("is the one value added or taken away", () => {
+      expect(toToggled(["a"], ["a", "b"])).toBe("b");
+      expect(toToggled(["a", "b"], ["b"])).toBe("a");
+      expect(toToggled(["a"], ["a"])).toBeUndefined();
+    });
+  });
+
+  describe(toGroupNodes, () => {
+    it("lists a group's filters beneath it, else loads them on opening", () => {
+      expect(
+        toGroupNodes(
+          [
+            {
+              filters: [{ name: "Even", slug: "even" }],
+              name: "Parity",
+              slug: "parity",
+            },
+            { name: "Primes", slug: "primes" },
+          ],
+          true,
+        ),
+      ).toMatchObject([
+        {
+          checkable: true,
+          children: [{ label: "Even", value: "parity/even" }],
+          lazy: false,
+          value: "parity",
+        },
+        { children: undefined, lazy: true, value: "primes" },
+      ]);
+    });
+  });
+
   describe(toNodes, () => {
     it("makes a leaf per option, valued with the prefix", () => {
       expect(
@@ -130,13 +207,66 @@ describe("query-bar utilities", () => {
   describe(toQueryInput, () => {
     it("drops the layout and display and keeps every other slice", () => {
       expect(toQueryInput(FULL_QUERY)).toStrictEqual({
-        filtering: FULL_QUERY.filtering,
+        filtering: { root: { and: [{ or: [{ filter: "parity/even" }] }] } },
         grouping: { levels: ["parity"] },
         pagination: { page: 3, size: 25 },
         selecting: { fields: ["digits"], tags: ["prime"] },
         sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
         viewing: { view: "overview" },
       });
+    });
+
+    it("compiles the rules, OR within one and AND between them", () => {
+      expect(
+        toQueryInput({
+          ...EMPTY_QUERY,
+          filtering: {
+            rules: [
+              { filters: ["even", "odd"], group: "parity", operator: "any" },
+              { filters: ["two"], group: "primes", operator: "none" },
+              { end: 100, field: "digits", start: 40 },
+              { field: "digits", start: 0 },
+            ],
+          },
+        }).filtering,
+      ).toStrictEqual({
+        root: {
+          and: [
+            { or: [{ filter: "parity/even" }, { filter: "parity/odd" }] },
+            { not: { or: [{ filter: "primes/two" }] } },
+            { range: { end: 100, field: "digits", start: 40 } },
+            { range: { field: "digits", start: 0 } },
+          ],
+        },
+      });
+    });
+
+    it("leaves out a rule with no filters or no bound, and then filtering", () => {
+      expect(
+        toQueryInput({
+          ...EMPTY_QUERY,
+          filtering: {
+            rules: [
+              { filters: [], group: "parity", operator: "none" },
+              { field: "digits" },
+            ],
+          },
+        }),
+      ).not.toHaveProperty("filtering");
+    });
+
+    it("sends the group filters, and never the opened headings", () => {
+      const input = toQueryInput({
+        ...EMPTY_QUERY,
+        grouping: { filters: ["parity/even"], levels: ["parity"] },
+        open: { even: 2 },
+      });
+
+      expect(input.grouping).toStrictEqual({
+        filters: ["parity/even"],
+        levels: ["parity"],
+      });
+      expect(input).not.toHaveProperty("open");
     });
 
     it("names the first page of fifty when the query names none, and leaves absent slices out", () => {

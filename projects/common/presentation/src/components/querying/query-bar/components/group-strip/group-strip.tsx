@@ -2,55 +2,104 @@ import { Layers } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
-  nameOf,
   setSlice,
   toFold,
+  toGroupNodes,
   toListOptions,
-  toNodes,
-  toPickFacets,
+  toToggled,
 } from "../../query-bar.utilities";
 
+import { toGrouping, toLevelFacet, toPicks } from "./group-strip.utilities";
+
+import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/** The strip's properties, what loads filters, and what opens headings. */
+export interface GroupStripProperties extends QueryBarStripProperties {
+  /**
+   * Given a level, counted from 0, the outermost.
+   */
+  onCollapseAll?: ((level: number) => void) | undefined;
+  onExpandAll?: ((level: number) => void) | undefined;
+  /**
+   * Called with a group's slug as a menu opens needing its filters.
+   */
+  onLoadFilters?: ((group: string) => void) | undefined;
+}
 
 // 🧩 Component
 
 /**
- * Renders the group strip: the groups the results nest by, outermost first.
+ * Renders the group strip: the groups the results nest by, outermost first, each with all its headings or chosen ones.
  */
 export function GroupStrip(
-  properties: Readonly<QueryBarStripProperties>,
+  properties: Readonly<GroupStripProperties>,
 ): ReactNode {
-  const { catalog, onChange, value } = properties;
+  const {
+    catalog,
+    onChange,
+    onCollapseAll,
+    onExpandAll,
+    onLoadFilters,
+    value,
+  } = properties;
 
   // 🏗 Setup
   const levels = value.grouping?.levels ?? [];
+  const filters = value.grouping?.filters ?? [];
+  // The opener ticks each unrestricted level, and each narrowed level's filters.
+  const picked: string[] = [...filters];
+
+  for (const level of levels) {
+    if (!filters.some((filter) => filter.startsWith(`${level}/`))) {
+      picked.push(level);
+    }
+  }
 
   // 💪 Handlers
-  const handleChange = (next: readonly string[]): void => {
+  const handleLevels = (next: readonly string[]): void => {
     onChange(
-      setSlice(
-        value,
-        "grouping",
-        next.length === 0 ? undefined : { levels: next },
-      ),
+      setSlice(value, "grouping", toGrouping({ filters, levels: next })),
     );
   };
+  const handleToggle = (toggled: string | undefined): void => {
+    if (toggled !== undefined) {
+      const picks = toPicks({ filters, levels }, toggled);
 
-  const facets = toPickFacets(
-    levels.map((slug) => ({
-      name: nameOf(catalog.groups, slug),
-      value: slug,
-    })),
-    handleChange,
-  );
+      onChange(setSlice(value, "grouping", toGrouping(picks)));
+    }
+  };
+  const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const [index, facet] of facets.entries()) {
-    facets[index] = {
-      ...facet,
-      options: toListOptions(levels, index, handleChange),
+  for (const [index, level] of levels.entries()) {
+    const options = {
+      ...toListOptions(levels, index, handleLevels),
+      onCollapseAll:
+        onCollapseAll &&
+        (() => {
+          onCollapseAll(index);
+        }),
+      onExpandAll:
+        onExpandAll &&
+        (() => {
+          onExpandAll(index);
+        }),
     };
+
+    facets.push(
+      toLevelFacet({
+        catalog,
+        filters,
+        level,
+        onLoadFilters,
+        onToggle: handleToggle,
+        options,
+      }),
+    );
   }
 
   // 🎨 Markup
@@ -61,10 +110,13 @@ export function GroupStrip(
         facets,
         icon: Layers,
         menu: {
-          items: toNodes(catalog.groups),
+          items: toGroupNodes(catalog.groups, true),
           multiple: true,
-          onValueChange: handleChange,
-          value: levels,
+          onExpand: onLoadFilters,
+          onValueChange: (next) => {
+            handleToggle(toToggled(picked, next));
+          },
+          value: picked,
         },
         title: "Group",
       }}

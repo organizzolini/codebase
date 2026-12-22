@@ -18,6 +18,56 @@ const ITEMS: readonly QueryMenuNode[] = [
   { label: "Later", lazy: true, value: "later" },
 ];
 
+const CHECKABLE: readonly QueryMenuNode[] = [
+  {
+    checkable: true,
+    children: [
+      { label: "Even", value: "parity/even" },
+      { label: "Odd", value: "parity/odd" },
+    ],
+    label: "Parity",
+    value: "parity",
+  },
+  { checkable: true, label: "Primes", lazy: true, value: "primes" },
+];
+
+/** A branch row's box, its first. */
+function box(name: RegExp): HTMLElement {
+  const [found] = within(row(name)).getAllByTestId("query-option-box");
+
+  if (found === undefined) {
+    throw new Error(`No box beside ${name.source}`);
+  }
+
+  return found;
+}
+
+/** Renders the checkable tree and returns its handlers. */
+function renderTree(value: readonly string[]): {
+  onExpand: (value: string) => void;
+  onValueChange: (value: string[]) => void;
+} {
+  const onExpand = vi.fn<(value: string) => void>();
+  const onValueChange = vi.fn<(value: string[]) => void>();
+
+  render(
+    <QueryMenuTree
+      items={CHECKABLE}
+      onExpand={onExpand}
+      onValueChange={onValueChange}
+      value={value}
+      multiple
+    />,
+  );
+
+  return { onExpand, onValueChange };
+}
+
+/** A row by the start of its name. */
+function row(name: RegExp): HTMLElement {
+  return screen.getByRole("treeitem", { name });
+}
+
 describe(QueryMenuTree, () => {
   it("applies its class name", () => {
     render(
@@ -186,5 +236,76 @@ describe(QueryMenuTree, () => {
     });
 
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  describe("checkable branches", () => {
+    it("picks the branch from its box without opening it", () => {
+      const { onExpand, onValueChange } = renderTree([]);
+
+      fireEvent.click(box(/^Primes/));
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["primes"]);
+      expect(onExpand).not.toHaveBeenCalled();
+      expect(row(/^Primes/).getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it("only opens and closes from a press elsewhere, Enter, Right and Left", () => {
+      const { onValueChange } = renderTree([]);
+      const parity = row(/^Parity/);
+
+      fireEvent.click(parity);
+
+      expect(parity.getAttribute("aria-expanded")).toBe("true");
+
+      fireEvent.keyDown(parity, { key: "Enter" });
+
+      expect(parity.getAttribute("aria-expanded")).toBe("false");
+
+      fireEvent.keyDown(parity, { key: "ArrowRight" });
+      fireEvent.keyDown(parity, { key: "ArrowLeft" });
+
+      expect(parity.getAttribute("aria-expanded")).toBe("false");
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("picks the branch with Space", () => {
+      const { onValueChange } = renderTree(["parity"]);
+
+      fireEvent.keyDown(row(/^Parity/), { key: " " });
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith([]);
+      expect(row(/^Parity/).getAttribute("aria-expanded")).toBe("false");
+    });
+
+    it.each([
+      [[], "false", "unchecked"],
+      [["parity"], "true", "checked"],
+      [["parity/even"], "mixed", "indeterminate"],
+    ])("draws the box for %j", (value, checked, state) => {
+      renderTree(value);
+
+      expect(row(/^Parity/).getAttribute("aria-checked")).toBe(checked);
+      expect(box(/^Parity/).firstElementChild).toHaveProperty(
+        "dataset.state",
+        state,
+      );
+    });
+
+    it("finds a checkable branch by searching, and picks it", () => {
+      const { onValueChange } = renderTree(["parity/even"]);
+
+      fireEvent.change(screen.getByRole("textbox"), {
+        target: { value: "Parity" },
+      });
+
+      expect(row(/^Parity/).getAttribute("aria-checked")).toBe("mixed");
+
+      fireEvent.click(row(/^Parity/));
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith([
+        "parity/even",
+        "parity",
+      ]);
+    });
   });
 });

@@ -49,13 +49,13 @@ describe(useStripMenu, () => {
     expect(open()).toStrictEqual([false, false]);
   });
 
-  it("stays closed outside a strip", () => {
+  it("keeps its own state outside a strip", () => {
     const { result } = renderHook(() => useStripMenu());
 
     act(() => {
       result.current.onOpenChange(true);
     });
 
-    expect(result.current.open).toBe(false);
+    expect(result.current.open).toBe(true);
   });
 });

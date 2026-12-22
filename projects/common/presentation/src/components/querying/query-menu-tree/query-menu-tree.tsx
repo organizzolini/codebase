@@ -67,8 +67,8 @@ export function QueryMenuTree(
     : rows[0]?.node.value;
 
   // 💪 Handlers
-  const handlePress = (row: QueryMenuRow): void => {
-    if (!row.isBranch) {
+  const handlePress = (row: QueryMenuRow, isCheck = false): void => {
+    if (isCheck || !row.isBranch) {
       onValueChange(
         multiple ? toggleValue(value, row.node.value) : [row.node.value],
       );
@@ -101,7 +101,7 @@ export function QueryMenuTree(
     if (action.kind === "move") {
       moveTo(action.value);
     } else {
-      handlePress(row);
+      handlePress(row, action.kind === "check");
     }
   };
 
@@ -152,6 +152,9 @@ export function QueryMenuTree(
             tree={{
               active: activeValue,
               multiple,
+              onCheck: (checked) => {
+                handlePress(checked, true);
+              },
               onFocus: setActive,
               onKeyDown: handleKeyDown,
               onPress: handlePress,

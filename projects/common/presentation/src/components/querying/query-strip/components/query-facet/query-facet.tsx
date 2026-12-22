@@ -16,22 +16,18 @@ import type { ReactElement, ReactNode } from "react";
 
 /** The facet to draw. */
 export interface QueryFacetProperties {
-  /**
-   * Facets drawn beneath this one, as a filter's children.
-   */
-  children?: ReactNode;
   facet: QueryFacetModel;
 }
 
 // 🧩 Component
 
 /**
- * Renders one facet as joined buttons, each pressing or opening a menu, then its ellipsis, with its children nested beneath.
+ * Renders one facet as joined buttons, each pressing or opening a menu, then its ellipsis.
  */
 export function QueryFacet(
   properties: Readonly<QueryFacetProperties>,
 ): ReactNode {
-  const { children, facet } = properties;
+  const { facet } = properties;
 
   // 🪝 Hooks
 
@@ -54,7 +50,7 @@ export function QueryFacet(
         title={segment.title}
         variant="outline"
       >
-        {segment.label}
+        <span className="max-w-64 truncate">{segment.label}</span>
         {arrow}
       </Button>
     );
@@ -70,11 +66,12 @@ export function QueryFacet(
           trigger
         ) : (
           <QueryMenuPopover
+            closeOnPick={segment.menu?.multiple !== true}
             menu={segment.menu}
+            onOpen={segment.onOpen}
             panel={segment.panel}
             title={segment.title ?? segment.label}
             trigger={trigger}
-            closeOnPick
           />
         )}
       </div>
@@ -87,37 +84,29 @@ export function QueryFacet(
 
   // 🎨 Markup
   return (
-    <>
-      <ButtonGroup
-        className={QUERY_FACET_PARTS_CLASS_NAME}
-        data-slot="query-facet"
-        data-strip-item=""
-        data-testid="query-facet"
-      >
-        {toButton(
-          {
-            ...facet,
-            title:
-              facet.direction === undefined
-                ? facet.title
-                : `Sorted by ${facet.label}, ${name}`,
-          },
-          facet.direction === undefined ? null : <Arrow aria-hidden="true" />,
-        )}
-        {facet.segments?.map((segment) => toButton(segment))}
-        {facet.content}
-        {facet.options === undefined ? null : (
-          <QueryFacetOptions
-            label={facet.label}
-            options={facet.options}
-          />
-        )}
-      </ButtonGroup>
-      {children === undefined ? null : (
-        <div className="border-border flex flex-wrap items-center gap-2 border-l pl-2">
-          {children}
-        </div>
+    <ButtonGroup
+      className={QUERY_FACET_PARTS_CLASS_NAME}
+      data-slot="query-facet"
+      data-strip-item=""
+      data-testid="query-facet"
+    >
+      {toButton(
+        {
+          ...facet,
+          title:
+            facet.direction === undefined
+              ? facet.title
+              : `Sorted by ${facet.label}, ${name}`,
+        },
+        facet.direction === undefined ? null : <Arrow aria-hidden="true" />,
       )}
-    </>
+      {facet.segments?.map((segment) => toButton(segment))}
+      {facet.options === undefined ? null : (
+        <QueryFacetOptions
+          label={facet.label}
+          options={facet.options}
+        />
+      )}
+    </ButtonGroup>
   );
 }

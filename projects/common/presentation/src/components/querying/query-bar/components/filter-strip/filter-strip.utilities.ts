@@ -1,0 +1,267 @@
+import { nameOf, toNodes, toToggled } from "../../query-bar.utilities";
+
+import { OPERATOR_NAMES, RANGE_PREFIX } from "./filter-strip.constants";
+
+import type {
+  QueryFacetModel,
+  QueryMenuModel,
+} from "../../../query-strip/query-strip.types";
+import type { QueryFilterRule, QueryRangeBounds } from "../../query-bar.types";
+import type {
+  FilterFacetContext,
+  GroupFilterRule,
+  RangeFilterRule,
+} from "./filter-strip.types";
+
+// 🌎 Public Functions
+
+/** A group rule's facet: its group, operator and values buttons. */
+export function toGroupFacet(
+  rule: GroupFilterRule,
+  context: FilterFacetContext,
+): QueryFacetModel {
+  const { catalog, index, onLoadFilters, onRules, options, rules } = context;
+  const group = catalog.groups.find((entry) => entry.slug === rule.group);
+  const names: string[] = [];
+  const values: string[] = [];
+
+  for (const slug of rule.filters) {
+    names.push(nameOf(group?.filters ?? [], slug));
+    values.push(`${rule.group}/${slug}`);
+  }
+
+  const [first = "Any value"] = names;
+
+  return {
+    key: `${index}:${rule.group}`,
+    label: nameOf(catalog.groups, rule.group),
+    menu: toMoveMenu(rule, context),
+    options: {
+      ...options,
+      onAnother: () => {
+        const next: QueryFilterRule[] = [...rules];
+
+        next.splice(index + 1, 0, {
+          filters: [],
+          group: rule.group,
+          operator: "any",
+        });
+        onRules(next);
+      },
+    },
+    segments: [
+      {
+        key: "operator",
+        label: OPERATOR_NAMES[rule.operator],
+        menu: {
+          items: [
+            { label: OPERATOR_NAMES.any, value: "any" },
+            { label: OPERATOR_NAMES.none, value: "none" },
+          ],
+          multiple: false,
+          onValueChange: ([next]) => {
+            const operator = next === "none" ? "none" : "any";
+
+            onRules(toReplacedRules(rules, index, { ...rule, operator }));
+          },
+          value: [rule.operator],
+        },
+      },
+      {
+        key: "values",
+        label: names.length > 1 ? `${first} +${names.length - 1}` : first,
+        menu: {
+          items: toNodes(group?.filters ?? [], `${rule.group}/`),
+          multiple: true,
+          onValueChange: (next) => {
+            const toggled = toToggled(values, next);
+
+            if (toggled !== undefined) {
+              const slug = toggled.slice(rule.group.length + 1);
+
+              onRules(toToggledRules(rules, index, slug));
+            }
+          },
+          value: values,
+        },
+        onOpen: () => {
+          onLoadFilters?.(rule.group);
+        },
+        title: names.length > 1 ? names.join(", ") : undefined,
+      },
+    ],
+  };
+}
+
+/** The rules after the opener ticks or unticks a value. */
+export function toPickedRules(
+  rules: readonly QueryFilterRule[],
+  toggled: string,
+): QueryFilterRule[] {
+  if (toggled.startsWith(RANGE_PREFIX)) {
+    const field = toggled.slice(RANGE_PREFIX.length);
+    const others: QueryFilterRule[] = [];
+
+    for (const rule of rules) {
+      if (!("field" in rule && rule.field === field)) {
+        others.push(rule);
+      }
+    }
+
+    return others.length === rules.length ? [...rules, { field }] : others;
+  }
+
+  const [group = "", slug = ""] = toggled.split("/");
+
+  for (const [index, rule] of rules.entries()) {
+    if ("group" in rule && rule.group === group && rule.operator === "any") {
+      return toToggledRules(rules, index, slug);
+    }
+  }
+
+  return [...rules, { filters: [slug], group, operator: "any" }];
+}
+
+/** What the opener ticks: each field's range and group's first "any" rule. */
+export function toPickedValues(rules: readonly QueryFilterRule[]): string[] {
+  const picked: string[] = [];
+  const ticked = new Set<string>();
+
+  for (const rule of rules) {
+    if ("field" in rule) {
+      picked.push(`${RANGE_PREFIX}${rule.field}`);
+    } else if (rule.operator === "any" && !ticked.has(rule.group)) {
+      ticked.add(rule.group);
+
+      for (const slug of rule.filters) {
+        picked.push(`${rule.group}/${slug}`);
+      }
+    }
+  }
+
+  return picked;
+}
+
+/** A range rule's facet: its field and bounds buttons. */
+export function toRangeFacet(
+  rule: RangeFilterRule,
+  context: FilterFacetContext,
+): QueryFacetModel {
+  const { catalog, index, onRules, options, renderPanel, rules } = context;
+  const { field, ...bounds } = rule;
+  const { end, start } = bounds;
+  let label = end === undefined ? "any value" : `below ${end}`;
+
+  if (start !== undefined) {
+    label =
+      end === undefined ? `from ${start}` : `from ${start} to below ${end}`;
+  }
+
+  return {
+    key: `${index}:${field}`,
+    label: nameOf(catalog.fields, field),
+    menu: toMoveMenu(rule, context),
+    options,
+    segments: [
+      {
+        key: "bounds",
+        label,
+        panel: (close) =>
+          renderPanel(bounds, (next: QueryRangeBounds) => {
+            close();
+
+            const isBounded =
+              next.start !== undefined || next.end !== undefined;
+            const wasBounded = start !== undefined || end !== undefined;
+            const replaced = [...rules];
+
+            // Clearing the last bound removes the rule; an unbounded one stays.
+            if (isBounded || wasBounded) {
+              replaced.splice(
+                index,
+                1,
+                ...(isBounded ? [{ ...next, field }] : []),
+              );
+              onRules(replaced);
+            }
+          }),
+      },
+    ],
+  };
+}
+
+// 🔏 Private Functions
+
+/** The menu that moves a rule to another group or field, valueless. */
+function toMoveMenu(
+  rule: QueryFilterRule,
+  context: FilterFacetContext,
+): QueryMenuModel {
+  const { index, onRules, rules, targets } = context;
+  const current = "field" in rule ? `${RANGE_PREFIX}${rule.field}` : rule.group;
+
+  return {
+    items: targets,
+    multiple: false,
+    onValueChange: ([next]) => {
+      if (next === undefined || next === current) {
+        return;
+      }
+
+      const replaced = [...rules];
+
+      replaced.splice(
+        index,
+        1,
+        next.startsWith(RANGE_PREFIX)
+          ? { field: next.slice(RANGE_PREFIX.length) }
+          : {
+              filters: [],
+              group: next,
+              operator: "operator" in rule ? rule.operator : "any",
+            },
+      );
+      onRules(replaced);
+    },
+    value: [current],
+  };
+}
+
+/** The rules with the one at an index replaced. */
+function toReplacedRules(
+  rules: readonly QueryFilterRule[],
+  index: number,
+  rule: QueryFilterRule,
+): QueryFilterRule[] {
+  const next = [...rules];
+
+  next.splice(index, 1, rule);
+
+  return next;
+}
+
+/** The rules with one filter toggled, less a rule left with none. */
+function toToggledRules(
+  rules: readonly QueryFilterRule[],
+  index: number,
+  slug: string,
+): QueryFilterRule[] {
+  const rule = rules[index];
+  const next = [...rules];
+
+  if (rule !== undefined && "group" in rule) {
+    const filters = new Set(rule.filters);
+
+    if (!filters.delete(slug)) {
+      filters.add(slug);
+    }
+
+    next.splice(
+      index,
+      1,
+      ...(filters.size === 0 ? [] : [{ ...rule, filters: [...filters] }]),
+    );
+  }
+
+  return next;
+}

@@ -243,13 +243,12 @@ describe("numbers-page utilities", () => {
       const search = {
         display: ["mean"],
         filtering: {
-          root: {
-            and: [
-              { filter: "parity/even" },
-              { not: { or: [{ range: { end: 9, field: "digit-sum" } }] } },
-            ],
-          },
+          rules: [
+            { filters: ["even"], group: "parity", operator: "none" },
+            { end: 9, field: "digit-sum" },
+          ],
         },
+        grouping: { filters: ["parity/even"], levels: ["parity"] },
         layout: "table",
         pagination: { page: 2, size: 25 },
         selecting: { fields: ["digit-sum"], tags: ["prime"] },

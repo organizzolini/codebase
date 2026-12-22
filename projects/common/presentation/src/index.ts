@@ -1,10 +1,12 @@
 // Querying
+export * from "./components/querying/query-bar/components/page-strip/components/query-pager/query-pager";
 export * from "./components/querying/query-bar/query-bar";
 export { DEFAULT_PAGE_SIZE } from "./components/querying/query-bar/query-bar.constants";
 export type {
   QueryCatalog,
   QueryCatalogOption,
   QueryFilterNode,
+  QueryFilterRule,
   QueryInputShape,
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";

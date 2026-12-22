@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type {
   QueryCatalogOption,
-  QueryFilterNode,
+  QueryFilterRule,
 } from "@codebase/presentation";
 
 // 🔐 Private Constants
@@ -18,21 +18,18 @@ const lenient = <TSchema extends z.ZodType>(
     .transform((value) => schema.safeParse(value).data)
     .optional();
 
-const filterNodeSchema: z.ZodType<QueryFilterNode> = z.lazy(() =>
-  z.union([
-    z.object({ and: z.array(filterNodeSchema) }),
-    z.object({ filter: z.string() }),
-    z.object({ not: filterNodeSchema }),
-    z.object({ or: z.array(filterNodeSchema) }),
-    z.object({
-      range: z.object({
-        end: z.number().exactOptional(),
-        field: z.string(),
-        start: z.number().exactOptional(),
-      }),
-    }),
-  ]),
-);
+const filterRuleSchema: z.ZodType<QueryFilterRule> = z.union([
+  z.object({
+    filters: z.array(z.string()),
+    group: z.string(),
+    operator: z.enum(["any", "none"]),
+  }),
+  z.object({
+    end: z.number().exactOptional(),
+    field: z.string(),
+    start: z.number().exactOptional(),
+  }),
+]);
 
 // 🔑 Public Constants
 
@@ -85,8 +82,13 @@ export const responseSchema = z.object({
 /** The link's search as a query, invalid parts defaulted. */
 export const searchSchema = z.object({
   display: z.array(z.string()).catch([]),
-  filtering: lenient(z.object({ root: filterNodeSchema })),
-  grouping: lenient(z.object({ levels: z.array(z.string()) })),
+  filtering: lenient(z.object({ rules: z.array(filterRuleSchema) })),
+  grouping: lenient(
+    z.object({
+      filters: z.array(z.string()).exactOptional(),
+      levels: z.array(z.string()),
+    }),
+  ),
   layout: z.string().catch(DEFAULT_LAYOUT),
   pagination: lenient(
     z.object({

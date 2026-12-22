@@ -1,0 +1,142 @@
+import { cn } from "cn";
+
+import { Button } from "../../../../../../ui/button";
+import { ButtonGroup } from "../../../../../../ui/button-group";
+import { QueryMenuPopover } from "../../../../../query-strip/components/query-menu-popover/query-menu-popover";
+import { QUERY_FACET_PARTS_CLASS_NAME } from "../../../../../query-strip/query-strip.constants";
+
+import { QueryPagerMenu } from "./components/query-pager-menu/query-pager-menu";
+
+import type { ReactElement, ReactNode } from "react";
+
+// 🔐 Private Constants
+
+const NUMBERS = new Intl.NumberFormat("en-US");
+
+// 🔖 Type
+
+/** The page shown, the rows there are, and how to move. */
+export interface QueryPagerProperties {
+  className?: string;
+  onChange: (pagination: { page: number; size: number }) => void;
+  page: number;
+  size: number;
+  /**
+   * What is paged, which names the pager.
+   */
+  title: string;
+  /**
+   * How many rows there are; unknown, the pager cannot tell the last page.
+   */
+  total: number | undefined;
+}
+
+// 🧩 Component
+
+/**
+ * Renders a pager as one facet: a step back, the rows shown, opening the sizes and pages, and a step on.
+ */
+export function QueryPager(
+  properties: Readonly<QueryPagerProperties>,
+): ReactNode {
+  const { className, onChange, page, size, title, total } = properties;
+
+  // 🏗 Setup
+  const last =
+    total === undefined ? undefined : Math.max(1, Math.ceil(total / size));
+  const range = toRange(page, size, total);
+  const toPart = (button: ReactElement): ReactElement => (
+    <div
+      className="contents"
+      data-facet-part=""
+      data-slot="query-facet-part"
+    >
+      {button}
+    </div>
+  );
+  const toStep = (
+    name: string,
+    arrow: string,
+    next: number | undefined,
+  ): ReactElement =>
+    toPart(
+      <Button
+        aria-label={name}
+        className="bg-background dark:bg-input/30"
+        disabled={next === undefined}
+        onClick={() => {
+          onChange({ page: next ?? page, size });
+        }}
+        size="sm"
+        title={name}
+        variant="outline"
+      >
+        {arrow}
+      </Button>,
+    );
+
+  // 🎨 Markup
+  return (
+    <ButtonGroup
+      aria-label={`${title} pager`}
+      className={cn(QUERY_FACET_PARTS_CLASS_NAME, className)}
+      data-slot="query-facet"
+      data-strip-item=""
+      data-testid="query-pager"
+    >
+      {toStep("Previous page", "‹", page > 1 ? page - 1 : undefined)}
+      {toPart(
+        <QueryMenuPopover
+          closeOnPick={false}
+          panel={(close) => (
+            <QueryPagerMenu
+              onChange={onChange}
+              onClose={close}
+              page={page}
+              size={size}
+              title={title}
+              total={total}
+            />
+          )}
+          title={title}
+          trigger={
+            <Button
+              aria-label={`${title} ${range}`}
+              className="bg-background dark:bg-input/30 tabular-nums"
+              size="sm"
+              variant="outline"
+            >
+              {range}
+            </Button>
+          }
+        />,
+      )}
+      {toStep(
+        "Next page",
+        "›",
+        last === undefined || page < last ? page + 1 : undefined,
+      )}
+    </ButtonGroup>
+  );
+}
+
+// 🔏 Private Functions
+
+/** The rows shown, as "1 to 50 of 2,488", else the page alone. */
+function toRange(
+  page: number,
+  size: number,
+  total: number | undefined,
+): string {
+  if (total === undefined) {
+    return `Page ${NUMBERS.format(page)}`;
+  }
+
+  if (total === 0) {
+    return "0 of 0";
+  }
+
+  const first = Math.min((page - 1) * size + 1, total);
+
+  return `${NUMBERS.format(first)} to ${NUMBERS.format(Math.min(page * size, total))} of ${NUMBERS.format(total)}`;
+}

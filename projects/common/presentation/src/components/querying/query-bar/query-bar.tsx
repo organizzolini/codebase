@@ -1,3 +1,5 @@
+import { useEffect, useRef as useReference } from "react";
+
 import { DisplayStrip } from "./components/display-strip/display-strip";
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
@@ -6,6 +8,7 @@ import { PageStrip } from "./components/page-strip/page-strip";
 import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
+import { listNamedGroups } from "./query-bar.utilities";
 
 import type { QueryBarStripProperties } from "./query-bar.types";
 import type { ReactNode } from "react";
@@ -16,7 +19,15 @@ import type { ReactNode } from "react";
 export interface QueryBarProperties extends QueryBarStripProperties {
   className?: string;
   /**
-   * Called when the filter menu opens a group without filters;
+   * Closes every heading of a grouping level, counted from 0.
+   */
+  onCollapseAll?: ((level: number) => void) | undefined;
+  /**
+   * Opens every drawn heading of a grouping level, counted from 0.
+   */
+  onExpandAll?: ((level: number) => void) | undefined;
+  /**
+   * Called when a group's filters are needed and absent;
    * the caller fetches them and redraws the catalog.
    */
   onLoadFilters?: ((group: string) => void) | undefined;
@@ -34,19 +45,49 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     catalog,
     className = "flex flex-wrap items-center gap-2",
     onChange,
+    onCollapseAll,
+    onExpandAll,
     onLoadFilters,
     total,
     value,
   } = properties;
 
   // 🪝 Hooks
+  const requested = useReference(new Set<string>());
 
   // 🏗 Setup
   const strip = { catalog, onChange, value };
 
+  // A group whose filters arrived is answered; one still without may be asked again.
+  for (const group of catalog.groups) {
+    if (group.filters !== undefined) {
+      requested.current.delete(group.slug);
+    }
+  }
+
   // 💪 Handlers
+  // Once per group: asking again while the first answer is awaited helps no one.
+  const handleLoadFilters = (slug: string): void => {
+    // Only a group of the catalog's, still without filters, is asked for.
+    for (const group of catalog.groups) {
+      if (
+        group.slug === slug &&
+        group.filters === undefined &&
+        !requested.current.has(slug)
+      ) {
+        requested.current.add(slug);
+        onLoadFilters?.(slug);
+      }
+    }
+  };
 
   // ♻️ Lifecycle
+  // A shared link names filters, whose names need their group loaded.
+  useEffect(() => {
+    for (const slug of listNamedGroups(value)) {
+      handleLoadFilters(slug);
+    }
+  });
 
   // 🏁 Early Returns
 
@@ -60,11 +101,16 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       <DisplayStrip {...strip} />
       <ViewStrip {...strip} />
       <SelectStrip {...strip} />
-      <GroupStrip {...strip} />
+      <GroupStrip
+        {...strip}
+        onCollapseAll={onCollapseAll}
+        onExpandAll={onExpandAll}
+        onLoadFilters={handleLoadFilters}
+      />
       <SortStrip {...strip} />
       <FilterStrip
         {...strip}
-        onLoadFilters={onLoadFilters}
+        onLoadFilters={handleLoadFilters}
       />
       <PageStrip
         {...strip}

@@ -1,24 +1,37 @@
-import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
-import type { QueryCatalog, QueryFilterNode } from "../../query-bar.types";
+import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
+import type { QueryFacetOptions } from "../../../query-strip/query-strip.types";
+import type {
+  QueryCatalog,
+  QueryFilterRule,
+  QueryRangeBounds,
+} from "../../query-bar.types";
+import type { ReactElement } from "react";
 
 // 🏷️ Types
 
-/** What every node reads of the strip to edit the tree. */
-export interface FilterContext {
+/** What one rule's facet reads, and how it writes rules. */
+export interface FilterFacetContext {
   catalog: QueryCatalog;
-  edit: (
-    path: readonly number[],
-    replace: (found: QueryFilterNode) => QueryFilterNode | undefined,
-  ) => void;
+  index: number;
+  onLoadFilters: ((group: string) => void) | undefined;
+  onRules: (rules: readonly QueryFilterRule[]) => void;
   /**
-   * The add menu, which a group narrows to its own pick.
+   * The ellipsis options every facet has.
    */
-  menu: QueryMenuModel;
+  options: QueryFacetOptions;
+  renderPanel: (
+    bounds: QueryRangeBounds,
+    onApply: (bounds: QueryRangeBounds) => void,
+  ) => ReactElement;
+  rules: readonly QueryFilterRule[];
+  /**
+   * The groups and fields a rule can move to.
+   */
+  targets: readonly QueryMenuNode[];
 }
 
-/** A node's context, path and whether a NOT holds it. */
-export interface FilterSite {
-  context: FilterContext;
-  parentIsNot: boolean;
-  path: readonly number[];
-}
+/** A rule on a group's filters. */
+export type GroupFilterRule = Extract<QueryFilterRule, { group: string }>;
+
+/** A rule on a field's range. */
+export type RangeFilterRule = Extract<QueryFilterRule, { field: string }>;

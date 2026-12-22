@@ -1,0 +1,367 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { useState } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { QueryBar } from "../../query-bar";
+import { CATALOG, EMPTY_QUERY } from "../../query-bar.fixtures";
+
+import type { QueryBarProperties } from "../../query-bar";
+import type { QueryCatalog, QueryState } from "../../query-bar.types";
+import type { ReactNode } from "react";
+
+// 🔐 Private Constants
+
+/** The catalog once the Primes filters arrived. */
+const LOADED: QueryCatalog = {
+  ...CATALOG,
+  groups: CATALOG.groups.map((group) =>
+    group.slug === "primes"
+      ? { ...group, filters: [{ name: "Two", slug: "two" }] }
+      : group,
+  ),
+};
+
+// 🔐 Private Functions
+
+/** Every query the bar handed over, in order. */
+const emitted: QueryState[] = [];
+
+/** A button of the Group strip, by its name. */
+function button(name: RegExp | string): HTMLElement {
+  return within(screen.getByRole("group", { name: "Group" })).getByRole(
+    "button",
+    { name },
+  );
+}
+
+/** The grouping last handed over. */
+function grouping(): QueryState["grouping"] {
+  return emitted.at(-1)?.grouping;
+}
+
+/** The bar over a query it keeps. */
+function Harness(
+  properties: Readonly<
+    Partial<QueryBarProperties> & { initial?: QueryState | undefined }
+  >,
+): ReactNode {
+  const { catalog = CATALOG, initial = EMPTY_QUERY, ...rest } = properties;
+  const [value, setValue] = useState<QueryState>(initial);
+
+  return (
+    <QueryBar
+      {...rest}
+      catalog={catalog}
+      onChange={(next) => {
+        emitted.push(next);
+        setValue(next);
+      }}
+      value={value}
+    />
+  );
+}
+
+/** Opens the Group strip's menu. */
+async function openGroups(): Promise<HTMLElement> {
+  fireEvent.click(button("Group"));
+
+  return screen.findByRole("tree");
+}
+
+/** A row of a tree, by the start of its name. */
+function row(tree: HTMLElement, name: RegExp): HTMLElement {
+  return within(tree).getByRole("treeitem", { name });
+}
+
+/** Ticks the box of a branch row. */
+function tick(tree: HTMLElement, name: RegExp): void {
+  const [box] = within(row(tree, name)).getAllByTestId("query-option-box");
+
+  if (box === undefined) {
+    throw new Error(`No box beside ${name.source}`);
+  }
+
+  fireEvent.click(box);
+}
+
+describe("group strip", () => {
+  beforeEach(() => {
+    emitted.length = 0;
+  });
+
+  it("offers each group with a box, over its filters", async () => {
+    render(<Harness />);
+    const tree = await openGroups();
+
+    expect(row(tree, /^Parity/).getAttribute("aria-checked")).toBe("false");
+
+    fireEvent.click(row(tree, /^Parity/));
+
+    expect(row(tree, /^Even/)).toBeDefined();
+    expect(emitted).toStrictEqual([]);
+  });
+
+  it("loads a group's filters when it first opens", async () => {
+    const onLoadFilters = vi.fn<(group: string) => void>();
+
+    render(<Harness onLoadFilters={onLoadFilters} />);
+    const tree = await openGroups();
+
+    fireEvent.click(row(tree, /^Parity/));
+    tick(tree, /^Primes/);
+
+    expect(onLoadFilters).not.toHaveBeenCalled();
+
+    fireEvent.click(row(tree, /^Primes/));
+    fireEvent.click(row(tree, /^Primes/));
+    fireEvent.click(row(tree, /^Primes/));
+
+    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
+  });
+
+  it("asks again when the filters came and went", async () => {
+    const onLoadFilters = vi.fn<(group: string) => void>();
+    const { rerender } = render(<Harness onLoadFilters={onLoadFilters} />);
+    const tree = await openGroups();
+
+    fireEvent.click(row(tree, /^Primes/));
+    rerender(
+      <Harness
+        catalog={LOADED}
+        onLoadFilters={onLoadFilters}
+      />,
+    );
+    rerender(<Harness onLoadFilters={onLoadFilters} />);
+    fireEvent.click(row(tree, /^Primes/));
+    fireEvent.click(row(tree, /^Primes/));
+
+    expect(onLoadFilters).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not fail when no one loads filters", async () => {
+    render(<Harness />);
+    const tree = await openGroups();
+
+    fireEvent.click(row(tree, /^Primes/));
+
+    expect(row(tree, /^Primes/)).toBeDefined();
+  });
+
+  it("adds a level with all its headings, then removes it", async () => {
+    render(<Harness />);
+    const tree = await openGroups();
+
+    tick(tree, /^Parity/);
+
+    expect(grouping()).toStrictEqual({ levels: ["parity"] });
+
+    tick(tree, /^Parity/);
+
+    expect(grouping()).toBeUndefined();
+  });
+
+  it("adds a level narrowed to a filter, narrows and widens it", async () => {
+    render(<Harness />);
+    const tree = await openGroups();
+
+    fireEvent.click(row(tree, /^Parity/));
+    fireEvent.click(row(tree, /^Even/));
+
+    expect(grouping()).toStrictEqual({
+      filters: ["parity/even"],
+      levels: ["parity"],
+    });
+    expect(row(tree, /^Parity/).getAttribute("aria-checked")).toBe("mixed");
+
+    fireEvent.click(row(tree, /^Odd/));
+
+    expect(grouping()?.filters).toStrictEqual(["parity/even", "parity/odd"]);
+
+    tick(tree, /^Parity/);
+
+    expect(grouping()).toStrictEqual({ levels: ["parity"] });
+  });
+
+  it("widens a level whose last filter is cleared, and narrows an unrestricted one", async () => {
+    render(
+      <Harness
+        initial={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+      />,
+    );
+    const tree = await openGroups();
+
+    fireEvent.click(row(tree, /^Parity/));
+    fireEvent.click(row(tree, /^Even/));
+
+    expect(grouping()?.filters).toStrictEqual(["parity/even"]);
+
+    fireEvent.click(row(tree, /^Even/));
+
+    expect(grouping()).toStrictEqual({ levels: ["parity"] });
+  });
+
+  it("labels a narrowed level with its filters, in full in the title", () => {
+    render(
+      <Harness
+        initial={{
+          ...EMPTY_QUERY,
+          grouping: {
+            filters: ["parity/even", "parity/odd"],
+            levels: ["parity"],
+          },
+        }}
+      />,
+    );
+    const facet = button("Parity: Even, Odd");
+
+    expect(facet.getAttribute("title")).toBe("Parity: Even, Odd");
+    expect(facet.firstElementChild?.className).toContain("truncate");
+
+    cleanup();
+    render(
+      <Harness
+        initial={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+      />,
+    );
+
+    expect(button("Parity")).toBeDefined();
+  });
+
+  it("opens one group's filters from its facet, keeping the menu open", async () => {
+    render(
+      <Harness
+        initial={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+      />,
+    );
+    fireEvent.click(button("Parity"));
+    const tree = await screen.findByRole("tree");
+
+    expect(
+      within(tree)
+        .getAllByRole("treeitem")
+        .map((item) => item.textContent),
+    ).toStrictEqual(["Even", "Odd"]);
+
+    fireEvent.click(row(tree, /^Even/));
+    fireEvent.click(row(tree, /^Odd/));
+
+    expect(grouping()?.filters).toStrictEqual(["parity/even", "parity/odd"]);
+    expect(screen.getByRole("tree")).toBe(tree);
+  });
+
+  it("loads a facet's filters when it opens", async () => {
+    const onLoadFilters = vi.fn<(group: string) => void>();
+
+    render(
+      <Harness
+        initial={{ ...EMPTY_QUERY, grouping: { levels: ["primes"] } }}
+        onLoadFilters={onLoadFilters}
+      />,
+    );
+
+    expect(onLoadFilters).not.toHaveBeenCalled();
+
+    fireEvent.click(button("Primes"));
+    await screen.findByRole("tree");
+
+    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
+  });
+
+  it("asks once for the filters a link names, and then names them", () => {
+    const onLoadFilters = vi.fn<(group: string) => void>();
+    const initial = {
+      ...EMPTY_QUERY,
+      grouping: {
+        filters: ["primes/two", "unknown/one"],
+        levels: ["primes", "unknown"],
+      },
+    };
+    const { rerender } = render(
+      <Harness
+        initial={initial}
+        onLoadFilters={onLoadFilters}
+      />,
+    );
+    rerender(
+      <Harness
+        initial={initial}
+        onLoadFilters={onLoadFilters}
+      />,
+    );
+
+    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
+    expect(button("Primes: two")).toBeDefined();
+
+    rerender(
+      <Harness
+        catalog={LOADED}
+        initial={initial}
+        onLoadFilters={onLoadFilters}
+      />,
+    );
+
+    expect(button("Primes: Two")).toBeDefined();
+  });
+
+  it("drops the filters of a removed level", async () => {
+    render(
+      <Harness
+        initial={{
+          ...EMPTY_QUERY,
+          grouping: {
+            filters: ["parity/even"],
+            levels: ["parity", "primes"],
+          },
+        }}
+      />,
+    );
+    fireEvent.click(button("Parity: Even options"));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+
+    expect(grouping()).toStrictEqual({ levels: ["primes"] });
+  });
+
+  it.each(["Collapse all", "Expand all"])(
+    "gives a level's facet %s for its level",
+    async (option) => {
+      const onCollapseAll = vi.fn<(level: number) => void>();
+      const onExpandAll = vi.fn<(level: number) => void>();
+
+      render(
+        <Harness
+          initial={{
+            ...EMPTY_QUERY,
+            grouping: { levels: ["parity", "primes"] },
+          }}
+          onCollapseAll={onCollapseAll}
+          onExpandAll={onExpandAll}
+        />,
+      );
+      fireEvent.click(button("Primes options"));
+      fireEvent.click(await screen.findByRole("menuitem", { name: option }));
+
+      expect(
+        option === "Expand all" ? onExpandAll : onCollapseAll,
+      ).toHaveBeenCalledExactlyOnceWith(1);
+    },
+  );
+
+  it("offers neither without a handler", async () => {
+    render(
+      <Harness
+        initial={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+      />,
+    );
+    fireEvent.click(button("Parity options"));
+    await screen.findByRole("menu");
+
+    expect(screen.queryByRole("menuitem", { name: "Expand all" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Collapse all" })).toBeNull();
+  });
+});

@@ -65,6 +65,15 @@ export type QueryFilterNode =
   | { or: QueryFilterNode[] }
   | { range: QueryRangeBounds & { field: string } };
 
+/** One filter facet: a group's filters, or a field's range. */
+export type QueryFilterRule =
+  | (QueryRangeBounds & { field: string })
+  | {
+      filters: readonly string[];
+      group: string;
+      operator: "any" | "none";
+    };
+
 /** A strip that can fold its facets into a count. */
 export type QueryFoldableStrip =
   | "display"
@@ -77,7 +86,7 @@ export type QueryFoldableStrip =
 /** The query as the API takes it, with the page named. */
 export interface QueryInputShape {
   filtering?: { root: QueryFilterNode };
-  grouping?: { levels: string[] };
+  grouping?: { filters?: string[]; levels: string[] };
   pagination: { page: number; size: number };
   selecting?: { fields: string[]; tags: string[] };
   sorting?: { levels: QuerySortLevel[] };
@@ -111,13 +120,22 @@ export interface QuerySortLevel {
 /** The API query, plus the layout and display the client keeps. */
 export interface QueryState {
   display: readonly string[];
-  filtering?: undefined | { root: QueryFilterNode };
+  filtering?: undefined | { rules: readonly QueryFilterRule[] };
   /**
    * The strips folded into a count, which only the client keeps.
    */
   folded?: readonly QueryFoldableStrip[] | undefined;
-  grouping?: undefined | { levels: readonly string[] };
+  /**
+   * The levels, and the `group/filter` references narrowing any of them.
+   */
+  grouping?:
+    | undefined
+    | { filters?: readonly string[]; levels: readonly string[] };
   layout: string;
+  /**
+   * Each opened heading's page, by its `>`-joined path; never sent.
+   */
+  open?: Readonly<Record<string, number>> | undefined;
   pagination?: undefined | { page: number; size: number };
   selecting?:
     | undefined

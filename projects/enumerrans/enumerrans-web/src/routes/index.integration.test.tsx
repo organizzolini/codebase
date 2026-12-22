@@ -89,10 +89,10 @@ describe("index", () => {
       },
     );
 
-    await screen.findByText("Page 2 of 3 (60 total)");
+    await screen.findByText("26 to 50 of 60");
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
 
-    await screen.findByText("Page 3 of 3 (60 total)");
+    await screen.findByText("51 to 60 of 60");
     expect(screen.getByRole("button", { name: "Next page" })).toHaveProperty(
       "disabled",
       true,
@@ -263,7 +263,6 @@ describe("index", () => {
 
     const tree = await screen.findByRole("tree");
 
-    fireEvent.click(within(tree).getByRole("treeitem", { name: /^Filter/u }));
     fireEvent.click(within(tree).getByRole("treeitem", { name: /^Parity/u }));
 
     await expect(

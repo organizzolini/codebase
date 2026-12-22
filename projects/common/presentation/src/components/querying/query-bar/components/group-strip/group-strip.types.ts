@@ -1,0 +1,20 @@
+import type { QueryFacetOptions } from "../../../query-strip/query-strip.types";
+import type { QueryCatalog } from "../../query-bar.types";
+
+// 🏷️ Types
+
+/** What one level's facet reads, and what a pick calls. */
+export interface LevelFacetContext {
+  catalog: QueryCatalog;
+  filters: readonly string[];
+  level: string;
+  onLoadFilters: ((group: string) => void) | undefined;
+  onToggle: (toggled: string | undefined) => void;
+  options: QueryFacetOptions;
+}
+
+/** The grouping's levels and the filters narrowing them. */
+export interface LevelPicks {
+  filters: readonly string[];
+  levels: readonly string[];
+}

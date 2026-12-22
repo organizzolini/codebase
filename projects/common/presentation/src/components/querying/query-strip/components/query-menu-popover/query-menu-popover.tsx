@@ -15,6 +15,7 @@ import type { ReactElement, ReactNode } from "react";
 export interface QueryMenuPopoverProperties {
   closeOnPick: boolean;
   menu?: QueryMenuModel | undefined;
+  onOpen?: (() => void) | undefined;
   /**
    * Drawn in place of the menu; it may close the popover.
    */
@@ -31,7 +32,7 @@ export interface QueryMenuPopoverProperties {
 export function QueryMenuPopover(
   properties: Readonly<QueryMenuPopoverProperties>,
 ): ReactNode {
-  const { closeOnPick, menu, panel, title, trigger } = properties;
+  const { closeOnPick, menu, onOpen, panel, title, trigger } = properties;
 
   // 🪝 Hooks
   const { onOpenChange, open } = useStripMenu();
@@ -57,7 +58,13 @@ export function QueryMenuPopover(
   // 🎨 Markup
   return (
     <Popover
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => {
+        if (next) {
+          onOpen?.();
+        }
+
+        onOpenChange(next);
+      }}
       open={open}
     >
       <PopoverTrigger render={trigger} />

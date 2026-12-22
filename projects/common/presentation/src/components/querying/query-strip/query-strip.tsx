@@ -41,7 +41,7 @@ export function QueryStrip(
   properties: Readonly<QueryStripProperties>,
 ): ReactNode {
   const { className = "contents", fold, model } = properties;
-  const { closeOnPick, extra, facets, icon: Icon, menu, title } = model;
+  const { closeOnPick, extra, facets, icon: Icon, menu, panel, title } = model;
 
   // 🪝 Hooks
   const [openId, setOpenId] = useState<string>();
@@ -86,6 +86,7 @@ export function QueryStrip(
                 <QueryMenuPopover
                   closeOnPick={closeOnPick === true}
                   menu={menu}
+                  panel={panel}
                   title={title}
                   trigger={
                     <Button
@@ -103,6 +104,7 @@ export function QueryStrip(
               <QueryFacetFoldedButton
                 names={facets.map((facet) => facet.label)}
                 onUnfold={folded.onUnfold}
+                title={title}
               />
             )}
           </div>

@@ -11,9 +11,17 @@ import { QueryBar } from "./query-bar";
 import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 
 import type { QueryState } from "./query-bar.types";
-import type { ReactNode } from "react";
 
 // 🔐 Private Constants
+
+/** Another strip folded beside each, which unfolding leaves. */
+const OTHER_STRIP = {
+  display: "sort",
+  filter: "sort",
+  group: "sort",
+  select: "sort",
+  sort: "filter",
+} as const;
 
 /** The full query, returned to page 1. */
 const FIRST_PAGE_QUERY: QueryState = {
@@ -92,17 +100,13 @@ function pressButton(strip: string, name: string): void {
 }
 
 /** Renders the bar over a query and returns what its changes call. */
-function renderBar(
-  value: QueryState,
-  onLoadFilters?: (group: string) => void,
-): (next: QueryState) => void {
+function renderBar(value: QueryState): (next: QueryState) => void {
   const onChange = vi.fn<(next: QueryState) => void>();
 
   render(
     <QueryBar
       catalog={CATALOG}
       onChange={onChange}
-      onLoadFilters={onLoadFilters}
       value={value}
     />,
   );
@@ -238,7 +242,7 @@ describe(QueryBar, () => {
     );
 
     // FULL_QUERY is on page 3 of 25 rows: 60 rows end on page 3.
-    expect(screen.getByText("Page 3 of 3 (60 total)")).toBeDefined();
+    expect(screen.getByText("51 to 60 of 60")).toBeDefined();
     expect(screen.getByRole("button", { name: "Next page" })).toHaveProperty(
       "disabled",
       true,
@@ -255,7 +259,7 @@ describe(QueryBar, () => {
       />,
     );
 
-    expect(screen.getByText("Page 3 of 4 (76 total)")).toBeDefined();
+    expect(screen.getByText("51 to 75 of 76")).toBeDefined();
     expect(screen.getByRole("button", { name: "Next page" })).toHaveProperty(
       "disabled",
       false,
@@ -265,7 +269,8 @@ describe(QueryBar, () => {
   it("sets the page size and returns to the first page", async () => {
     const onChange = renderBar(FULL_QUERY);
 
-    press(await openMenu("Page"), "100 per page");
+    pressButton("Page", "Page");
+    fireEvent.click(await screen.findByRole("button", { name: "100" }));
 
     expect(changed(onChange)).toStrictEqual({
       ...FULL_QUERY,
@@ -375,21 +380,18 @@ describe(QueryBar, () => {
   it("groups by the groups picked, outermost first", async () => {
     const onChange = renderBar(FULL_QUERY);
 
-    press(await openMenu("Group"), "Primes");
+    const tree = await openMenu("Group");
+
+    fireEvent.click(
+      within(
+        within(tree).getByRole("treeitem", { name: /^Primes/ }),
+      ).getByTestId("query-option-box"),
+    );
 
     expect(changed(onChange)).toStrictEqual({
       ...FIRST_PAGE_QUERY,
       grouping: { levels: ["parity", "primes"] },
     });
-  });
-
-  it("removes a group level from its button, and drops an empty grouping", () => {
-    const onChange = renderBar(FULL_QUERY);
-    const { grouping: _grouping, ...withoutGrouping } = FIRST_PAGE_QUERY;
-
-    pressButton("Group", "Remove Parity");
-
-    expect(changed(onChange)).toStrictEqual(withoutGrouping);
   });
 
   it("moves a group level from its ellipsis, returning to the first page", async () => {
@@ -586,21 +588,25 @@ describe(QueryBar, () => {
 
   it.each([
     ["display", "Display"],
+    ["filter", "Filter"],
     ["group", "Group"],
     ["select", "Select"],
     ["sort", "Sort"],
   ] as const)("folds and unfolds the %s strip", (folded, title) => {
-    const onChange = renderBar({ ...FULL_QUERY, folded: [folded, "filter"] });
+    const onChange = renderBar({
+      ...FULL_QUERY,
+      folded: [folded, OTHER_STRIP[folded]],
+    });
     const count = within(screen.getByRole("group", { name: title })).getByRole(
       "button",
-      { name: /facets?$/ },
+      { name: new RegExp(`facets?, unfold ${title}$`) },
     );
 
     fireEvent.click(count);
 
     expect(changed(onChange)).toStrictEqual({
       ...FULL_QUERY,
-      folded: ["filter"],
+      folded: [OTHER_STRIP[folded]],
     });
   });
 
@@ -613,91 +619,6 @@ describe(QueryBar, () => {
     expect(link.getAttribute("href")).toBe("https://oeis.org/A000040");
     expect(link.getAttribute("target")).toBe("_blank");
     expect(link.getAttribute("rel")).toBe("noreferrer");
-  });
-
-  it("asks for the filters of a group that has none when it opens", async () => {
-    const onLoadFilters = vi.fn<(group: string) => void>();
-
-    renderBar(EMPTY_QUERY, onLoadFilters);
-    const tree = await openMenu("Filter");
-
-    press(tree, /^Filter/);
-    press(tree, /^Parity/);
-
-    expect(onLoadFilters).not.toHaveBeenCalled();
-
-    press(tree, /^Primes/);
-
-    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
-  });
-
-  it("asks for a group's filters once while they are still loading", async () => {
-    const onLoadFilters = vi.fn<(group: string) => void>();
-
-    renderBar(EMPTY_QUERY, onLoadFilters);
-    const tree = await openMenu("Filter");
-
-    press(tree, /^Filter/);
-    press(tree, /^Primes/);
-    press(tree, /^Primes/);
-    press(tree, /^Primes/);
-
-    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
-  });
-
-  it("asks again for a group's filters when an earlier answer never came", async () => {
-    const onLoadFilters = vi.fn<(group: string) => void>();
-    const toBar = (catalog: typeof CATALOG): ReactNode => (
-      <QueryBar
-        catalog={catalog}
-        onChange={() => {}}
-        onLoadFilters={onLoadFilters}
-        value={EMPTY_QUERY}
-      />
-    );
-    const loaded = {
-      ...CATALOG,
-      groups: CATALOG.groups.map((group) =>
-        group.slug === "primes"
-          ? { ...group, filters: [{ name: "Two", slug: "two" }] }
-          : group,
-      ),
-    };
-    const { rerender } = render(toBar(CATALOG));
-    const tree = await openMenu("Filter");
-
-    press(tree, /^Filter/);
-    press(tree, /^Primes/);
-    rerender(toBar(loaded));
-    rerender(toBar(CATALOG));
-    press(tree, /^Primes/);
-    press(tree, /^Primes/);
-
-    expect(onLoadFilters).toHaveBeenCalledTimes(2);
-  });
-
-  it("does not offer a group whose filters are not loaded as a pick when searching", async () => {
-    renderBar(EMPTY_QUERY);
-    const tree = await openMenu("Filter");
-
-    fireEvent.change(screen.getByRole("textbox", { name: "Search Filter" }), {
-      target: { value: "Primes" },
-    });
-
-    expect(within(tree).queryByRole("treeitem")).toBeNull();
-    expect(within(tree).getByText("No results")).toBeDefined();
-  });
-
-  it("does not fail when no one loads filters", async () => {
-    renderBar(EMPTY_QUERY);
-    const tree = await openMenu("Filter");
-
-    press(tree, /^Filter/);
-    press(tree, /^Primes/);
-
-    expect(
-      within(tree).getByRole("treeitem", { name: /^Primes/ }),
-    ).toBeDefined();
   });
 
   it("keeps one row of the tree in the tab order and walks it with the arrow keys", async () => {
@@ -765,7 +686,7 @@ describe(QueryBar, () => {
 
     fireEvent.keyDown(parity, { key: "a" });
     fireEvent.keyDown(parity, { key: "ArrowRight" });
-    fireEvent.keyDown(parity, { key: "Enter" });
+    fireEvent.keyDown(parity, { key: " " });
 
     expect(changed(onChange)).toStrictEqual({
       ...EMPTY_QUERY,

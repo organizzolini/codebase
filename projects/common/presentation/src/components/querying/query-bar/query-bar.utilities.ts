@@ -9,7 +9,10 @@ import type {
 } from "../query-strip/query-strip.types";
 import type {
   QueryBarStripProperties,
+  QueryCatalogGroup,
   QueryCatalogOption,
+  QueryFilterNode,
+  QueryFilterRule,
   QueryFoldableStrip,
   QueryInputShape,
   QuerySliceKey,
@@ -17,6 +20,23 @@ import type {
 } from "./query-bar.types";
 
 // 🌎 Public Functions
+
+/** The groups a query names filters of, whose names need loading. */
+export function listNamedGroups(value: QueryState): string[] {
+  const named = new Set<string>();
+
+  for (const reference of value.grouping?.filters ?? []) {
+    named.add(reference.slice(0, reference.indexOf("/")));
+  }
+
+  for (const rule of value.filtering?.rules ?? []) {
+    if ("group" in rule && rule.filters.length > 0) {
+      named.add(rule.group);
+    }
+  }
+
+  return [...named];
+}
 
 /** The name of the option with a slug, else the slug itself. */
 export function nameOf(
@@ -33,8 +53,8 @@ export function nameOf(
 }
 
 /**
- * The query with one optional slice set, or removed when undefined. A slice
- * that changes the results returns to the first page.
+ * The query with one slice set or removed, returning pages to the first and
+ * closing headings the change redraws.
  */
 export function setSlice<K extends QuerySliceKey>(
   value: QueryState,
@@ -51,6 +71,27 @@ export function setSlice<K extends QuerySliceKey>(
 
   if (next.pagination !== undefined && !PAGE_KEEPING_SLICES.has(key)) {
     next.pagination = { ...next.pagination, page: 1 };
+  }
+
+  if (next.open === undefined) {
+    return next;
+  }
+
+  const resized =
+    key === "pagination" &&
+    (value.pagination?.size ?? DEFAULT_PAGE_SIZE) !==
+      (next.pagination?.size ?? DEFAULT_PAGE_SIZE);
+
+  if (key === "grouping" || key === "viewing") {
+    delete next.open;
+  } else if (key === "filtering" || key === "sorting" || resized) {
+    const open: Record<string, number> = {};
+
+    for (const path of Object.keys(next.open)) {
+      open[path] = 1;
+    }
+
+    next.open = open;
   }
 
   return next;
@@ -73,6 +114,31 @@ export function toFold(
       onChange({ ...value, folded: others });
     },
   };
+}
+
+/** A menu's branch per group over its filters, loaded on opening. */
+export function toGroupNodes(
+  groups: readonly QueryCatalogGroup[],
+  checkable: boolean,
+): QueryMenuNode[] {
+  const nodes: QueryMenuNode[] = [];
+
+  for (const group of groups) {
+    nodes.push({
+      checkable,
+      children:
+        group.filters === undefined
+          ? undefined
+          : toNodes(group.filters, `${group.slug}/`),
+      label: group.name,
+      lazy: group.filters === undefined,
+      links: group.links,
+      note: group.note,
+      value: group.slug,
+    });
+  }
+
+  return nodes;
 }
 
 /**
@@ -166,12 +232,24 @@ export function toPickFacets(
  */
 export function toQueryInput(state: QueryState): QueryInputShape {
   const { filtering, grouping, selecting, sorting, viewing } = state;
+  const clauses: QueryFilterNode[] = [];
+
+  for (const rule of filtering?.rules ?? []) {
+    clauses.push(...toClauses(rule));
+  }
 
   return {
-    ...(filtering === undefined ? {} : { filtering }),
+    ...(clauses.length === 0 ? {} : { filtering: { root: { and: clauses } } }),
     ...(grouping === undefined
       ? {}
-      : { grouping: { levels: [...grouping.levels] } }),
+      : {
+          grouping: {
+            ...(grouping.filters === undefined
+              ? {}
+              : { filters: [...grouping.filters] }),
+            levels: [...grouping.levels],
+          },
+        }),
     pagination: state.pagination ?? { page: 1, size: DEFAULT_PAGE_SIZE },
     ...(selecting === undefined
       ? {}
@@ -235,4 +313,34 @@ export function toSingle(
   };
 }
 
+/** The one value a pick added or took away, if any. */
+export function toToggled(
+  previous: readonly string[],
+  next: readonly string[],
+): string | undefined {
+  return (
+    next.find((value) => !previous.includes(value)) ??
+    previous.find((value) => !next.includes(value))
+  );
+}
+
 // 🔏 Private Functions
+
+/** A rule as the API's nodes: none while it names no filter or bound. */
+function toClauses(rule: QueryFilterRule): QueryFilterNode[] {
+  if ("field" in rule) {
+    return rule.start === undefined && rule.end === undefined
+      ? []
+      : [{ range: { ...rule } }];
+  }
+
+  const filters = rule.filters.map((slug) => ({
+    filter: `${rule.group}/${slug}`,
+  }));
+
+  if (filters.length === 0) {
+    return [];
+  }
+
+  return [rule.operator === "any" ? { or: filters } : { not: { or: filters } }];
+}

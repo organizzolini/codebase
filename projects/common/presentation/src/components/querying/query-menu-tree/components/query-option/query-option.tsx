@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronRight } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Minus } from "lucide-react";
 import { useId } from "react";
 
 import { toCounts } from "../../query-menu-tree.utilities";
@@ -27,6 +27,10 @@ export interface QueryOptionTree {
    * Whether several leaves can be picked, so a box and a check, else a radio.
    */
   multiple: boolean;
+  /**
+   * Picks a checkable branch from its box.
+   */
+  onCheck: (row: QueryMenuRow) => void;
   onFocus: (value: string) => void;
   onKeyDown: (event: KeyboardEvent<HTMLElement>, row: QueryMenuRow) => void;
   /**
@@ -53,8 +57,13 @@ export function QueryOption(
 
   // 🏗 Setup
   const isPicked = tree.picked.includes(node.value);
-  const counts =
-    row.isBranch && tree.multiple ? toCounts(node, tree.picked) : undefined;
+  const leafCounts = tree.multiple ? toCounts(node, tree.picked) : undefined;
+  const counts = row.isBranch ? leafCounts : undefined;
+  // Only something beneath a checkable branch being picked leaves its box mixed.
+  const checked =
+    !isPicked && node.checkable === true && leafCounts !== undefined
+      ? "mixed"
+      : isPicked;
 
   // 💪 Handlers
 
@@ -65,7 +74,7 @@ export function QueryOption(
   // 🎨 Markup
   return (
     <div
-      {...toAria(row, isPicked, tree.multiple)}
+      {...toAria(row, checked, tree.multiple)}
       aria-labelledby={labelId}
       aria-level={row.depth + 1}
       aria-selected={row.isBranch || tree.multiple ? undefined : isPicked}
@@ -78,7 +87,11 @@ export function QueryOption(
           event.target instanceof Element &&
           event.target.closest('[role="treeitem"]') === event.currentTarget
         ) {
-          tree.onPress(row);
+          if (event.target.closest('[data-slot="query-option-box"]')) {
+            tree.onCheck(row);
+          } else {
+            tree.onPress(row);
+          }
         }
       }}
       onFocus={(event) => {
@@ -100,7 +113,7 @@ export function QueryOption(
         className="hover:bg-accent group-focus-visible/option:ring-ring flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-sm select-none group-focus-visible/option:ring-2"
         style={{ paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` }}
       >
-        {toMark(row, isPicked, tree.multiple)}
+        {toMark(row, checked, tree.multiple)}
         <span className="flex min-w-0 flex-1 flex-col">
           <span
             className="min-w-0 truncate"
@@ -144,17 +157,18 @@ export function QueryOption(
 
 // 🔏 Private Functions
 
-/** The ARIA state of a row besides `aria-selected`: a branch opens, a leaf in a multi-pick tree is checked. */
+/** The ARIA state of a row besides `aria-selected`: a branch opens, a box is checked. */
 function toAria(
   row: QueryMenuRow,
-  isPicked: boolean,
+  checked: "mixed" | boolean,
   multiple: boolean,
-): Record<string, boolean> {
-  if (row.isBranch) {
-    return { "aria-expanded": row.isExpanded };
-  }
+): Record<string, "mixed" | boolean> {
+  const box =
+    multiple && (!row.isBranch || row.node.checkable === true)
+      ? { "aria-checked": checked }
+      : {};
 
-  return multiple ? { "aria-checked": isPicked } : {};
+  return row.isBranch ? { "aria-expanded": row.isExpanded, ...box } : box;
 }
 
 /** A row's links, which open apart from picking the row. */
@@ -179,30 +193,55 @@ function toLinks(links: QueryMenuRow["node"]["links"]): ReactNode {
   );
 }
 
-/** A branch's caret, or a leaf's radio or box. */
+/** A branch's caret, then its box when checkable, else a leaf's radio or box. */
 function toMark(
   row: QueryMenuRow,
-  isPicked: boolean,
+  checked: "mixed" | boolean,
   multiple: boolean,
 ): ReactNode {
-  if (row.isBranch) {
-    const Caret = row.isExpanded ? ChevronDown : ChevronRight;
+  const isFilled = checked !== false;
+  const Tick = checked === "mixed" ? Minus : Check;
+  const box = (
+    <span
+      aria-hidden="true"
+      className={`border-input flex size-4 shrink-0 items-center justify-center border ${multiple ? "rounded-sm" : "rounded-full"} ${isFilled ? "bg-primary text-primary-foreground" : ""}`}
+      data-state={toState(checked)}
+    >
+      {isFilled ? <Tick className="size-3" /> : null}
+    </span>
+  );
 
-    return (
+  if (!row.isBranch) {
+    return box;
+  }
+
+  const Caret = row.isExpanded ? ChevronDown : ChevronRight;
+
+  return (
+    <>
       <Caret
         aria-hidden="true"
         className="text-muted-foreground size-4 shrink-0"
       />
-    );
+      {row.node.checkable === true ? (
+        // The padding widens what a finger can hit.
+        <span
+          className="-m-2 flex shrink-0 cursor-pointer p-2"
+          data-slot="query-option-box"
+          data-testid="query-option-box"
+        >
+          {box}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+/** What a box's state is named. */
+function toState(checked: "mixed" | boolean): string {
+  if (checked === "mixed") {
+    return "indeterminate";
   }
 
-  return (
-    <span
-      aria-hidden="true"
-      className={`border-input flex size-4 shrink-0 items-center justify-center border ${multiple ? "rounded-sm" : "rounded-full"} ${isPicked ? "bg-primary text-primary-foreground" : ""}`}
-      data-state={isPicked ? "checked" : "unchecked"}
-    >
-      {isPicked ? <Check className="size-3" /> : null}
-    </span>
-  );
+  return checked ? "checked" : "unchecked";
 }

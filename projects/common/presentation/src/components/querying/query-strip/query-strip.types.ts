@@ -5,12 +5,8 @@ import type { ReactNode } from "react";
 
 // 🏷️ Types
 
-/** One facet: its button, joined buttons and nested facets. */
+/** One facet: its button and joined buttons. */
 export interface QueryFacetModel extends QueryFacetSegmentModel {
-  /**
-   * Drawn after the buttons, such as a range's inputs.
-   */
-  content?: ReactNode;
   /**
    * A sort's direction, drawn as an arrow.
    */
@@ -48,6 +44,10 @@ export interface QueryFacetSegmentModel {
    * The tree the button opens; the button presses plainly when absent.
    */
   menu?: QueryMenuModel | undefined;
+  /**
+   * Called as the menu or panel opens, such as to load it.
+   */
+  onOpen?: (() => void) | undefined;
   onPress?: (() => void) | undefined;
   /**
    * What the button opens in place of a menu; it may close itself.
@@ -76,11 +76,15 @@ export interface QueryStripModel {
    */
   closeOnPick?: boolean;
   /**
-   * Drawn after the facets, such as a filter's tree of nodes.
+   * Drawn after the facets, such as a pager.
    */
   extra?: ReactNode;
   facets: readonly QueryFacetModel[];
   icon: LucideIcon;
-  menu: QueryMenuModel;
+  menu?: QueryMenuModel | undefined;
+  /**
+   * What the opener opens in place of a menu.
+   */
+  panel?: ((close: () => void) => ReactNode) | undefined;
   title: string;
 }

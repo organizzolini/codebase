@@ -13,6 +13,10 @@ export interface QueryFacetFoldedButtonProperties {
    */
   names: readonly string[];
   onUnfold: () => void;
+  /**
+   * The strip the button unfolds, which its accessible name says.
+   */
+  title: string;
 }
 
 // 🧩 Component
@@ -23,7 +27,10 @@ export interface QueryFacetFoldedButtonProperties {
 export function QueryFacetFoldedButton(
   properties: Readonly<QueryFacetFoldedButtonProperties>,
 ): ReactNode {
-  const { names, onUnfold } = properties;
+  const { names, onUnfold, title } = properties;
+
+  // 🏗 Setup
+  const count = `${names.length} ${names.length === 1 ? "facet" : "facets"}`;
 
   // 🎨 Markup
   return (
@@ -33,6 +40,7 @@ export function QueryFacetFoldedButton(
     >
       <Button
         aria-expanded="false"
+        aria-label={`${count}, unfold ${title}`}
         className="rounded-l-none rounded-r-lg border-l-0"
         onClick={onUnfold}
         size="sm"
@@ -40,7 +48,7 @@ export function QueryFacetFoldedButton(
         variant="outline"
       >
         <UnfoldHorizontal aria-hidden="true" />
-        {`${names.length} ${names.length === 1 ? "facet" : "facets"}`}
+        {count}
       </Button>
     </div>
   );

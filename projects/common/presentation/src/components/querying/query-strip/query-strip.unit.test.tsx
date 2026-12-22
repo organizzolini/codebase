@@ -149,7 +149,9 @@ describe(QueryStrip, () => {
       ],
       fold,
     );
-    const count = screen.getByRole("button", { name: "2 facets" });
+    const count = screen.getByRole("button", {
+      name: "2 facets, unfold Group",
+    });
 
     expect(count.getAttribute("title")).toBe("Parity, Primes");
     expect(screen.queryByRole("button", { name: "Parity" })).toBeNull();
@@ -162,7 +164,9 @@ describe(QueryStrip, () => {
   it("counts one folded facet in the singular", () => {
     renderStrip([{ key: "a", label: "Parity" }], toFold(true));
 
-    expect(screen.getByRole("button", { name: "1 facet" })).toBeDefined();
+    expect(
+      screen.getByRole("button", { name: "1 facet, unfold Group" }),
+    ).toBeDefined();
   });
 
   it("stays plain when folded with no facets", () => {

@@ -2,8 +2,9 @@ import type { QueryCatalogLink } from "../query-bar/query-bar.types";
 
 // 🏷️ Types
 
-/** A key moves to a row or presses the current one. */
+/** A key moves to a row, ticks its box or presses it. */
 export type QueryMenuKeyAction =
+  | { kind: "check" }
   | { kind: "move"; value: string }
   | { kind: "press" };
 
@@ -15,6 +16,10 @@ export interface QueryMenuNestedRow {
 
 /** One menu row; children or lazy make it a branch. */
 export interface QueryMenuNode {
+  /**
+   * A branch with its own box, which picks the branch's value.
+   */
+  checkable?: boolean | undefined;
   children?: readonly QueryMenuNode[] | undefined;
   label: string;
   /**
