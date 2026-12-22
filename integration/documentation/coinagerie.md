@@ -25,5 +25,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **race**: Waiting for an upload or its time limit, whichever settles first.
 - **repro**: Short test identifier for a batch finding whose solo rerun exited zero (`batch-executor.unit.test.ts`).
 - **reproduce**: To emit the same finding when a failed project from a batched linter run is re-executed alone for its human-readable report (`explain` in the batch executors).
+- **screenshot**: An image or GIF of a web application committed under its `documentation/screenshots/`, which `pull-request-screenshots` posts at the top of a pull request's Testing section, named from its file.
+- **unseen**: Of a web project's change, not shown by any screenshot; of a file, one such as a test or generated code that never changes what a page shows.
 
 <!-- coinagerie:end -->
