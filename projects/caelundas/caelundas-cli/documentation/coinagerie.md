@@ -52,6 +52,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **conjunction**: The zero-degree alignment of two bodies, the aspect that every pair in a stellium must satisfy within the orb.
 - **constellation**: A star-chart region stored in the constellation table with its designation and zodiac, loaded by the skyfield command.
 - **coordinate**: A longitude, latitude, or azimuth pair for a body or observer, validated as the LATITUDE and LONGITUDE inputs.
+- **cosine**:
 - **crab**: The Crab Nebula, M1, tracked as a deep-sky point in the ephemeris and the tag tree.
 - **cradle**: Quadruple pattern in QUADRUPLE_SHAPES: three sextiles in a row whose ends oppose, spanned by two trines.
 - **crescent**: Moon phase span of 45 degrees of elongation from new Moon toward first quarter, one of the eight phases the caelundas times.
@@ -133,12 +134,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ingest**: Load the star catalog and constellation figures into the database through the skyfield command.
 - **ingress**: Moment a body crosses a sign, decan, or 15-degree midpoint boundary, the event the ingresses module detects.
 - **instant**: Moment with equal start and end, such as a single-minute event, stored as the same timestamp in both columns.
+- **intp**:
 - **ixion**: The plutino Ixion, a trans-Neptunian body tracked with its own symbol.
 - **j2000**: The astronomical epoch of 1 January 2000 at noon, the reference for deep-sky positions and precession.
 - **jd**: Julian Day number, the continuous day count from the utc_to_jd function that Swiss Ephemeris uses for time.
 - **jpl**: NASA Jet Propulsion Laboratory, whose DE431 planetary ephemeris data files and Horizons service supply reference positions.
 - **julian**: Continuous day count that Swiss Ephemeris time conversions turn UTC moments into, as a Julian Day number.
-- **juno**: Minor planet numbered 3, one of four asteroids tracked for aspects and ephemeris positions alongside Ceres, Pallas, and Vesta.
+- **juno**: Minor planet numbered 3, a Main Belt asteroid tracked for aspects and ephemeris positions alongside Ceres, Pallas, and Vesta.
 - **jupiter**: Fifth planet from the Sun, the largest body in the ephemeris, tracked for aspects, retrogrades, and ingresses like the others.
 - **kite**: Quadruple aspect pattern: a grand trine with a fourth body opposite one trine body, named in calendar event summaries.
 - **knot**: A fixed (day, longitude) point a test body's motion is drawn between in a straight line, to stand in for an ephemeris.
@@ -175,7 +177,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **nessus**: The centaur Nessus, tracked as a body in the ephemeris and the tag tree.
 - **nonuple**: Stellium of nine mutually conjunct bodies, named in the stellium constants and mapped to a symbol.
 - **north**: Osculating lunar node where the Moon's orbit crosses the ecliptic northward, tracked as a body in aspects.
-- **northward**:
 - **novile**: Harmonic aspect at 40 degrees, a ninth-harmonic angle with a tight 1 degree orb in the specialty aspect table.
 - **obliquity**: The tilt of the Earth's axis to its orbit, which turns equatorial coordinates into ecliptic ones.
 - **observer**: Location from which positions and rises are computed, set by the LATITUDE and LONGITUDE environment variables.
@@ -186,13 +187,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **orcus**: The plutino Orcus, a trans-Neptunian body tracked as a body in the ephemeris and the tag tree.
 - **orion**: The Orion Nebula, M42, tracked as a deep-sky point in the ephemeris and the tag tree.
 - **osculate**: Verb describing an orbit's instantaneous values, which the lunar apogee follows rather than the mean apogee.
-- **pallas**: One of the four asteroids in the body list, tracked for aspects and ingresses.
+- **pallas**: Minor planet numbered 2, a Main Belt asteroid in the body list, tracked for aspects and ingresses.
 - **parallax**: Shift in a body's apparent position from the observer's surface, used in daily-cycle and eclipse topocentric timing.
 - **park**: Keep a test body at one longitude for good, so it never changes sign and its stay falls back to the window edge.
 - **partner**: The other body of an aspect pair, whose longitude the first body is measured against when an edge is clipped at the ephemeris range.
 - **pentagram**: Compound aspect of five bodies forming a five-pointed star configuration, shown with a star emoji.
 - **penumbral**: Eclipse type in which the Moon crosses only Earth's penumbra, with no umbral contact at all.
 - **peregrine**:
+- **perg**:
 - **perigee**: Point on the Moon's orbit nearest Earth, where its radial speed changes sign, detected as a lunar apsis.
 - **perihelion**: Solar apsis event at Earth's closest approach to the Sun, built by the annual solar cycle events service.
 - **personal**:
@@ -297,7 +299,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **verb**: Label in event metadata that maps each aspect phase to its lowercase form, such as forming, dissolving, or perfective.
 - **vernal**: Describes the vernal equinox, the spring point of the annual solar cycle that the event service emits as an event.
 - **vertex**: Corner point of a constellation figure, matched to a catalog star within 0.05 degrees by the skyfield utilities.
-- **vesta**: One of four asteroids tracked as a body in aspects and positions, and usable as a vertex in sextuple hexagram composition.
+- **vesta**: A Main Belt asteroid tracked as a body in aspects and positions, and usable as a vertex in sextuple hexagram composition.
 - **virgo**: The sixth zodiac sign, spanning 150 to 180 degrees of longitude, mapped to the Earth element and its symbol.
 - **visibility**: Morning or evening star visibility span of Mercury or Venus, the time a planet is seen before sunrise or after sunset.
 - **visible**: Adjective for a solar eclipse seen from the observer's location, which keeps its local type while the Sun is above horizon.

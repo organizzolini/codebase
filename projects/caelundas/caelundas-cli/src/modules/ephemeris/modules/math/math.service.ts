@@ -153,10 +153,10 @@ export class MathService {
       (5029.0966 * t + 1.111_13 * t ** 2 - 0.000_006 * t ** 3) *
       RADIANS_PER_ARCSECOND;
     const fromNode = nodeLongitude - longitudeJ2000;
-    const eastward =
+    const sineFromNode =
       Math.cos(eclipticTilt) * Math.cos(latitudeJ2000) * Math.sin(fromNode) -
       Math.sin(eclipticTilt) * Math.sin(latitudeJ2000);
-    const northward = Math.cos(latitudeJ2000) * Math.cos(fromNode);
+    const cosineFromNode = Math.cos(latitudeJ2000) * Math.cos(fromNode);
     const sineLatitude =
       Math.cos(eclipticTilt) * Math.sin(latitudeJ2000) +
       Math.sin(eclipticTilt) * Math.cos(latitudeJ2000) * Math.sin(fromNode);
@@ -164,7 +164,9 @@ export class MathService {
     return {
       latitude: Math.asin(sineLatitude) / RADIANS_PER_DEGREE,
       longitude: this.normalizeDegrees(
-        (generalPrecession + nodeLongitude - Math.atan2(eastward, northward)) /
+        (generalPrecession +
+          nodeLongitude -
+          Math.atan2(sineFromNode, cosineFromNode)) /
           RADIANS_PER_DEGREE,
       ),
     };
