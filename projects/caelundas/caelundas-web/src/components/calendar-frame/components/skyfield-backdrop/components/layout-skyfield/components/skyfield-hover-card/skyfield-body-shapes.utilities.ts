@@ -256,29 +256,31 @@ export function formatMotionShape(radius: number, slug: string): string {
   );
 }
 
-/** Renders the one outline whose color is a body's dignity and whose shape is its synodic stage. */
+/** Renders a body's dignity as a soft glow, and its synodic stage as a polygon of the same color. */
 export function formatOutlineShape(
   radius: number,
   { dignity, stage }: Readonly<SkyfieldBodyOutline>,
 ): string {
-  if (dignity === undefined && stage === undefined) {
-    return "";
-  }
-
   // Wide enough that even the triangle's sides clear the motion rings.
   const scale = (radius * 4.4) / SKYFIELD_OUTLINE_RADIUS;
-  const shape =
+  const transform = `transform="scale(${scale.toFixed(2)})"`;
+  // Bodies that share a dignity repeat its gradient, which is identical each time.
+  const glow =
+    dignity === undefined
+      ? ""
+      : `<g data-dignity="${dignity.slug}" ${transform}>` +
+        `<radialGradient id="skyfield-dignity-${dignity.slug}">` +
+        `<stop offset="0.35" stop-color="${dignity.color}" stop-opacity="0.65"/>` +
+        `<stop offset="1" stop-color="${dignity.color}" stop-opacity="0"/></radialGradient>` +
+        `<circle r="${String(SKYFIELD_OUTLINE_RADIUS * 1.15)}" fill="url(#skyfield-dignity-${dignity.slug})"/></g>`;
+  const polygon =
     stage === undefined
-      ? `<circle r="${String(SKYFIELD_OUTLINE_RADIUS)}" `
-      : `<polygon data-synodic="${stage.slug}" points="${stage.points}" `;
+      ? ""
+      : `<polygon data-synodic="${stage.slug}" points="${stage.points}" fill="none" ` +
+        `stroke="${dignity?.color ?? SKYFIELD_NEUTRAL_OUTLINE_COLOR}" stroke-opacity="0.9" ` +
+        `stroke-width="${(1.4 / scale).toFixed(2)}" stroke-linejoin="round" ${transform}/>`;
 
-  return (
-    `${
-      shape + (dignity === undefined ? "" : `data-dignity="${dignity.slug}" `)
-    }fill="none" stroke="${dignity?.color ?? SKYFIELD_NEUTRAL_OUTLINE_COLOR}" ` +
-    `stroke-opacity="0.9" stroke-width="${(1.4 / scale).toFixed(2)}" stroke-linejoin="round" ` +
-    `transform="scale(${scale.toFixed(2)})"/>`
-  );
+  return glow + polygon;
 }
 
 // 🔏 Private Functions

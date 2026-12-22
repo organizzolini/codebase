@@ -14,7 +14,7 @@ export interface SkyfieldHoverAttributesProperties {
 // 🧩 Component
 
 /**
- * Names each attribute of a body's outline: its dignity beside a dot of its color, and its phase beside an outline of its shape.
+ * Names a body's skyfield attributes: its dignity beside a dot of its color, and its phase beside an outline of its shape.
  */
 export function SkyfieldHoverAttributes(
   properties: Readonly<SkyfieldHoverAttributesProperties>,

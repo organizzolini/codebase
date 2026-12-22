@@ -110,7 +110,7 @@ export interface SkyfieldBodyListing {
   slug: string;
 }
 
-/** The dignity and synodic stage one outline around a body shows. */
+/** The dignity a body glows with, and its synodic stage's outline. */
 export interface SkyfieldBodyOutline {
   dignity?: (SkyfieldDignityStyle & { slug: string }) | undefined;
   stage?: SkyfieldSynodicStyle | undefined;
@@ -172,7 +172,7 @@ export interface SkyfieldEquatorialPoint {
   rightAscensionHours: number;
 }
 
-/** A hover card line keyed to the outline's color or shape. */
+/** A hover card line keyed to a dignity's color or stage's shape. */
 export interface SkyfieldHoverCardAttribute {
   color?: string | undefined;
   points?: string | undefined;

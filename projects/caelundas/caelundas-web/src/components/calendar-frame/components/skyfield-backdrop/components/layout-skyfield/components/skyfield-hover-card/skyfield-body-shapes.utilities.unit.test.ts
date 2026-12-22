@@ -39,7 +39,7 @@ describe("skyfield-body-shapes.utilities", () => {
     );
   });
 
-  it("gives each dignity its own color, on a circle when there is no phase", () => {
+  it("glows in each dignity's own color, with no outline when there is no stage", () => {
     const outlines = [
       "detriment",
       "fall",
@@ -48,12 +48,10 @@ describe("skyfield-body-shapes.utilities", () => {
       "domicile",
     ].map((slug) => makeOutline(makeDetail("dignity", slug)));
     const colors = outlines.map(
-      (outline) => / stroke="(?<color>[^"]+)"/u.exec(outline)?.[1],
+      (outline) => / stop-color="(?<color>[^"]+)"/u.exec(outline)?.[1],
     );
 
-    expect(outlines.every((outline) => outline.startsWith("<circle"))).toBe(
-      true,
-    );
+    expect(outlines.join("")).not.toContain("stroke=");
     expect(colors).toStrictEqual([
       "#ef4444",
       "#fb923c",
@@ -79,16 +77,25 @@ describe("skyfield-body-shapes.utilities", () => {
     expect(points?.split(" ")).toHaveLength(sides);
   });
 
-  it("carries dignity and phase on one outline", () => {
+  it("colors the stage's polygon by the dignity, over its glow", () => {
     const outline = makeOutline(
       makeDetail("synodic", "brightest_eastern-brightest"),
       makeDetail("dignity", "domicile"),
     );
 
-    expect(outline).toMatch(/^<polygon [^>]+>$/u);
-    expect(outline).toContain('data-dignity="domicile"');
-    expect(outline).toContain('data-synodic="brightest"');
+    expect(outline).toMatch(
+      /^<g data-dignity="domicile".+<polygon data-synodic="brightest"/u,
+    );
     expect(outline).toContain('stroke="#60a5fa"');
+  });
+
+  it("outlines a stage in the neutral color when no dignity is loaded", () => {
+    const outline = makeOutline(
+      makeDetail("synodic", "closing_evening-closing"),
+    );
+
+    expect(outline).toMatch(/^<polygon /u);
+    expect(outline).toContain('stroke="#e2e8f0"');
   });
 
   it("draws the momentary phase over the span it falls in", () => {
