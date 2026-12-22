@@ -6,6 +6,7 @@ import { ButtonGroup } from "../../ui/button-group";
 import { QueryFacetFoldedButton } from "./components/query-facet-folded-button/query-facet-folded-button";
 import { QueryFacet } from "./components/query-facet/query-facet";
 import { QueryMenuPopover } from "./components/query-menu-popover/query-menu-popover";
+import { useFacetKeys } from "./hooks/use-facet-keys/use-facet-keys";
 import { StripMenuContext } from "./hooks/use-strip-menu/use-strip-menu.constants";
 import {
   QUERY_FACET_PARTS_CLASS_NAME,
@@ -45,6 +46,7 @@ export function QueryStrip(
 
   // 🪝 Hooks
   const [openId, setOpenId] = useState<string>();
+  const { keys } = useFacetKeys(facets.map((facet) => facet.key));
 
   // 🏗 Setup
   const folded = toFoldedStrip(fold, facets.length);
@@ -109,9 +111,9 @@ export function QueryStrip(
           </div>
           {folded === undefined ? (
             <>
-              {facets.map((facet) => (
+              {facets.map((facet, index) => (
                 <QueryFacet
-                  key={facet.key}
+                  key={keys[index]}
                   facet={withFold(facet, fold)}
                 />
               ))}

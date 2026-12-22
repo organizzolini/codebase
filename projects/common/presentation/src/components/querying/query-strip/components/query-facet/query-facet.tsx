@@ -36,6 +36,13 @@ export function QueryFacet(
   // 🏗 Setup
   const Arrow = facet.direction === "ASCENDING" ? ArrowUp : ArrowDown;
   const name = facet.direction === "ASCENDING" ? "ascending" : "descending";
+  const first = {
+    ...facet,
+    title:
+      facet.direction === undefined
+        ? facet.title
+        : `Sorted by ${facet.label}, ${name}`,
+  };
 
   // 💪 Handlers
   const toButton = (
@@ -57,7 +64,7 @@ export function QueryFacet(
 
     return (
       <div
-        key={segment.key}
+        key={segment === first ? "label" : segment.key}
         className="contents"
         data-facet-part=""
         data-slot="query-facet-part"
@@ -91,13 +98,7 @@ export function QueryFacet(
       data-testid="query-facet"
     >
       {toButton(
-        {
-          ...facet,
-          title:
-            facet.direction === undefined
-              ? facet.title
-              : `Sorted by ${facet.label}, ${name}`,
-        },
+        first,
         facet.direction === undefined ? null : <Arrow aria-hidden="true" />,
       )}
       {facet.segments?.map((segment) => toButton(segment))}

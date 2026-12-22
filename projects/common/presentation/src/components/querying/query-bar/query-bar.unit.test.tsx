@@ -3,14 +3,17 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { QueryBar } from "./query-bar";
 import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 
 import type { QueryState } from "./query-bar.types";
+import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
@@ -46,6 +49,19 @@ async function choose(
 ): Promise<void> {
   await openOptions(strip, facet);
   fireEvent.click(screen.getByRole("menuitem", { name: option }));
+}
+
+/** The bar over a query it keeps, as a caller does. */
+function Kept(properties: Readonly<{ initial: QueryState }>): ReactNode {
+  const [value, setValue] = useState(properties.initial);
+
+  return (
+    <QueryBar
+      catalog={CATALOG}
+      onChange={setValue}
+      value={value}
+    />
+  );
 }
 
 /** The item at an index, which the test has already shown is there. */
@@ -113,6 +129,13 @@ function renderBar(value: QueryState): (next: QueryState) => void {
 
   return onChange;
 }
+
+const RULES: QueryState["filtering"] = {
+  rules: [
+    { filters: ["even"], group: "parity", operator: "any" },
+    { field: "digits" },
+  ],
+};
 
 describe(QueryBar, () => {
   it("draws the eight strips in order", () => {
@@ -719,5 +742,78 @@ describe(QueryBar, () => {
         .getByRole("treeitem", { name: "Table" })
         .getAttribute("aria-selected"),
     ).toBe("true");
+  });
+
+  describe("focus across changes", () => {
+    it.each([
+      {
+        initial: {
+          sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
+        },
+        next: "Sorted by Parity, ascending",
+        opener: "Sorted by Digits, ascending",
+        pick: ["treeitem", /^Parity/u],
+        strip: "Sort",
+      },
+      {
+        initial: { selecting: { fields: ["digits"], tags: [] } },
+        next: "Parity",
+        opener: "Digits",
+        pick: ["treeitem", /^Parity/u],
+        strip: "Select",
+      },
+      {
+        initial: { display: ["notes"] },
+        next: "Compact",
+        opener: "Notes",
+        pick: ["treeitem", /^Compact/u],
+        strip: "Display",
+      },
+      {
+        initial: { filtering: RULES },
+        next: "Primes",
+        opener: "Parity",
+        pick: ["treeitem", /^Primes/u],
+        strip: "Filter",
+      },
+      {
+        initial: { filtering: RULES },
+        next: "Parity options",
+        opener: "Parity options",
+        pick: ["menuitem", /Add another/u],
+        strip: "Filter",
+      },
+      {
+        initial: { filtering: RULES },
+        next: "Digits options",
+        opener: "Digits options",
+        pick: ["menuitem", /Move left/u],
+        strip: "Filter",
+      },
+    ] as const)(
+      "stays on the $strip facet through $opener",
+      async ({ initial, next, opener, pick, strip }) => {
+        render(<Kept initial={{ ...EMPTY_QUERY, ...initial }} />);
+        const group = screen.getByRole("group", { name: strip });
+        const button = within(group).getByRole("button", { name: opener });
+
+        button.focus();
+        fireEvent.click(button);
+        if (strip === "Select") {
+          fireEvent.click(
+            await screen.findByRole("treeitem", { name: /^Fields/u }),
+          );
+        }
+        const item = await screen.findByRole(pick[0], { name: pick[1] });
+        item.focus();
+        fireEvent.click(item);
+
+        await waitFor(() => {
+          expect(document.activeElement).toBe(
+            nth(within(group).getAllByRole("button", { name: next }), 0),
+          );
+        });
+      },
+    );
   });
 });

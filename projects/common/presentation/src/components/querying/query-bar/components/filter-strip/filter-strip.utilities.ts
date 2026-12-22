@@ -38,7 +38,7 @@ export function toGroupFacet(
   const [first = "Any value"] = names;
 
   return {
-    key: `${rules.length}:${index}:${rule.group}`,
+    key: JSON.stringify(rule),
     label: nameOf(catalog.groups, rule.group),
     menu: toMoveMenu(rule, context),
     options: {
@@ -164,7 +164,7 @@ export function toRangeFacet(
   }
 
   return {
-    key: `${rules.length}:${index}:${field}`,
+    key: JSON.stringify(rule),
     label: nameOf(catalog.fields, field),
     menu: toMoveMenu(rule, context),
     options,
