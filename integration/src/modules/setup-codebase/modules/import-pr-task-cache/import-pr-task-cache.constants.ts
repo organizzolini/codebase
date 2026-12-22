@@ -10,6 +10,9 @@ export const MERGE_GROUP_REF =
 export const PULL_REQUEST_QUERY =
   '[.head.sha, (.head.repo.full_name // "none"), .base.repo.full_name] | join(" ")';
 
+/** The one file in the artifact, as the `cleanup-codebase` action names it. */
+export const CACHE_TAR_NAME = "nx-cache.tar";
+
 /** How the work directory's name starts, under `RUNNER_TEMP` or the system's. */
 export const WORK_DIRECTORY_PREFIX = "nx-cache-import-";
 

@@ -1,0 +1,147 @@
+import { useState } from "react";
+
+import { Button } from "../../ui/button";
+import { ButtonGroup } from "../../ui/button-group";
+
+import { QueryFacetFoldedButton } from "./components/query-facet-folded-button/query-facet-folded-button";
+import { QueryFacet } from "./components/query-facet/query-facet";
+import { QueryMenuPopover } from "./components/query-menu-popover/query-menu-popover";
+import { useFacetKeys } from "./hooks/use-facet-keys/use-facet-keys";
+import { StripMenuContext } from "./hooks/use-strip-menu/use-strip-menu.constants";
+import {
+  QUERY_FACET_PARTS_CLASS_NAME,
+  QUERY_STRIP_CLASS_NAME,
+} from "./query-strip.constants";
+import { observeStripLines } from "./query-strip.utilities";
+
+import type {
+  QueryFacetModel,
+  QueryStripFold,
+  QueryStripModel,
+} from "./query-strip.types";
+import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/** A strip's model and its fold. */
+export interface QueryStripProperties {
+  className?: string | undefined;
+  /**
+   * How the strip folds; it does not when absent.
+   */
+  fold?: QueryStripFold | undefined;
+  model: QueryStripModel;
+}
+
+// 🧩 Component
+
+/**
+ * Renders a strip: an opener with its menu, joined to a button per facet or, once folded, to their count.
+ */
+export function QueryStrip(
+  properties: Readonly<QueryStripProperties>,
+): ReactNode {
+  const { className = "contents", fold, model } = properties;
+  const { closeOnPick, extra, facets, icon: Icon, menu, panel, title } = model;
+
+  // 🪝 Hooks
+  const [openId, setOpenId] = useState<string>();
+  const { keys } = useFacetKeys(facets.map((facet) => facet.key));
+
+  // 🏗 Setup
+  const folded = toFoldedStrip(fold, facets.length);
+  const isAttached = facets.length > 0 || Boolean(extra);
+
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+
+  // 🎨 Markup
+  return (
+    <div
+      ref={observeStripLines}
+      aria-label={title}
+      className={className}
+      data-testid="query-strip"
+      role="group"
+    >
+      <StripMenuContext value={{ openId, setOpenId }}>
+        <div
+          className={QUERY_STRIP_CLASS_NAME}
+          data-attached={isAttached ? "" : undefined}
+        >
+          <div
+            className="flex shrink-0"
+            data-strip-item=""
+          >
+            <ButtonGroup
+              className={QUERY_FACET_PARTS_CLASS_NAME}
+              data-strip-trigger=""
+            >
+              <div
+                className="contents"
+                data-facet-part=""
+              >
+                <QueryMenuPopover
+                  closeOnPick={closeOnPick === true}
+                  menu={menu}
+                  panel={panel}
+                  title={title}
+                  trigger={
+                    <Button
+                      size="sm"
+                      variant="outline"
+                    >
+                      {Icon === null ? null : <Icon aria-hidden="true" />}
+                      {title}
+                    </Button>
+                  }
+                />
+              </div>
+            </ButtonGroup>
+            {folded === undefined ? null : (
+              <QueryFacetFoldedButton
+                names={facets.map((facet) => facet.label)}
+                onUnfold={folded.onUnfold}
+                title={title}
+              />
+            )}
+          </div>
+          {folded === undefined ? (
+            <>
+              {facets.map((facet, index) => (
+                <QueryFacet
+                  key={keys[index]}
+                  facet={withFold(facet, fold)}
+                />
+              ))}
+              {extra}
+            </>
+          ) : null}
+        </div>
+      </StripMenuContext>
+    </div>
+  );
+}
+
+// 🔏 Private Functions
+
+/** The fold in effect: none unless folded with a facet to count. */
+function toFoldedStrip(
+  fold: QueryStripFold | undefined,
+  count: number,
+): QueryStripFold | undefined {
+  return fold?.isFolded === true && count > 0 ? fold : undefined;
+}
+
+/** The facet, its ellipsis able to fold the strip when the strip folds. */
+function withFold(
+  facet: QueryFacetModel,
+  fold: QueryStripFold | undefined,
+): QueryFacetModel {
+  return facet.options === undefined
+    ? facet
+    : { ...facet, options: { onFold: fold?.onFold, ...facet.options } };
+}

@@ -1,0 +1,2 @@
+# OEIS A002827, values up to 10000, from https://oeis.org/A002827/b002827.txt
+6 60 90

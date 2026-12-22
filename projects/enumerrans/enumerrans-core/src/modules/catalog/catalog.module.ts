@@ -1,0 +1,16 @@
+import { Module } from "@nestjs/common";
+
+import { CatalogService } from "./catalog.service";
+import { GroupsModule } from "./modules/groups/groups.module";
+import { TagsModule } from "./modules/tags/tags.module";
+
+/**
+ * Hosts the reference catalog of tags, groups, fields, measures, metrics and OEIS sequences.
+ */
+@Module({
+  controllers: [],
+  exports: [CatalogService],
+  imports: [GroupsModule, TagsModule],
+  providers: [CatalogService],
+})
+export class CatalogModule {}

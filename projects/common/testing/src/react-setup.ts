@@ -10,10 +10,10 @@ import type {
 } from "./modules/browser-stand-ins/modules/test-server/test-server.types";
 
 /**
- * The Vitest setup every React project's jsdom tests share: an empty page, a
- * `matchMedia` that components can read on render, the rendered tree unmounted
- * after each test, and the registered test server run around a file's tests. A
- * project lists it in `setupFiles` after its own setup.
+ * The Vitest setup React jsdom tests share: an empty page, `matchMedia` and
+ * `ResizeObserver` stand-ins, the rendered tree unmounted after each test, and
+ * the registered test server run around a file's tests. `vitest-react.config`
+ * lists it before an application's own, whose stand-ins win.
  */
 
 /** The server these hooks started, if they are the ones that did. */
@@ -24,6 +24,19 @@ let started: undefined | { holder: TestServerHolder; server: TestServer };
 document.body.replaceChildren();
 
 vi.stubGlobal("matchMedia", matchMediaStandIn);
+
+// jsdom has no layout, so a size watcher has nothing to see. A project's own
+// setup runs first, so what it installed stays. Assigned rather than stubbed,
+// so `vi.unstubAllGlobals` cannot remove it.
+if (!("ResizeObserver" in globalThis)) {
+  Object.assign(globalThis, {
+    ResizeObserver: class {
+      public disconnect = vi.fn<() => void>();
+      public observe = vi.fn<() => void>();
+      public unobserve = vi.fn<() => void>();
+    },
+  });
+}
 
 beforeAll(async () => {
   const { CURRENT_TEST_SERVER: holder } = await importHolderModule();

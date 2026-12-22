@@ -114,7 +114,7 @@ export class TaskDatabaseService {
   }
 
   /**
-   * Copies every output file the source has and this cache lacks, keeping its
+   * Copies every output the source has and this cache lacks, keeping its
    * modification time. A file this cache already has wins.
    */
   private copyMissingOutputs(from: string, to: string): void {
@@ -124,14 +124,13 @@ export class TaskDatabaseService {
     });
 
     for (const entry of entries) {
-      if (!entry.isFile()) {
-        continue;
-      }
-
       const file = path.join(entry.parentPath, entry.name);
       const destination = path.join(to, path.relative(from, file));
 
-      if (!fs.existsSync(destination)) {
+      // Nx calls a result without its folder a miss, and a check's is empty.
+      if (entry.isDirectory()) {
+        fs.mkdirSync(destination, { recursive: true });
+      } else if (entry.isFile() && !fs.existsSync(destination)) {
         fs.mkdirSync(path.dirname(destination), { recursive: true });
         fs.cpSync(file, destination, { preserveTimestamps: true });
       }

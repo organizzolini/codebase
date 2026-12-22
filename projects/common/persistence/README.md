@@ -197,7 +197,8 @@ alias. It connects through `PostgresqlModule.forRoot`, beside a global
 export class MeanderawDatabaseModule {}
 ```
 
-`forRoot` takes no migrations: the runtime never runs them. Beside the
+`forRoot` takes `migrations` optionally: given, it applies the pending ones at
+start under an advisory lock; omitted, the runtime runs none. Beside the
 module, at `src/modules/<project>-database/data-source.constants.ts`, export
 the command-line data source from the same options, with the migrations. A
 constants file allows no default export, so name it after the project; the
@@ -211,8 +212,9 @@ export const meanderawDataSource = createDataSource({
 });
 ```
 
-Neither ever synchronizes or runs migrations on start: the schema changes
-only through migrations, run on their own. Every table is named in
+Neither ever synchronizes: the schema changes only through migrations, which
+the command line runs on their own and `forRoot` applies at start only when
+given. Every table is named in
 plural snake case (`CalendarEvent` is `calendar_events`), and a many-to-many join
 table from both plural names sorted alphabetically (`lexemes_words`).
 
@@ -233,6 +235,54 @@ GraphQL adds its `@Field` decorators in a thin layer of its own. Nothing
 fills the `*By` columns but the application, so a command-line writer with
 no user identity leaves them empty. No entity names a schema: it comes from
 `<PROJECT>_POSTGRES_SCHEMA`.
+
+### Querying roaring bitmaps
+
+`BitmapQueryService` (with `BitmapQueryModule`) answers a filter tree, grouped level
+counts, and paged members from `roaringbitmap` columns. The adopter names its tables
+and columns in `BitmapTables`; each must be a lowercase identifier, and every slug,
+bound, and page number reaches Postgres as a bind parameter.
+
+```ts
+const tables: BitmapTables = {
+  filters: {
+    bitmap: "numbers",
+    count: "count",
+    group: "group_id",
+    slug: "slug",
+    table: "filters",
+  },
+  groups: { id: "id", slug: "slug", table: "groups" },
+  members: { key: "value", table: "numbers" },
+};
+await service.level(
+  tables,
+  { levels: ["parity"], sort: {} },
+  { page, path: [] },
+);
+await service.members(tables, query, { page, path, sort: { column: "size" } });
+```
+
+- **The member key is `integer` or `bigint`, with values below 2^31.** Roaring bitmaps hold
+  32-bit integers, so the compiler casts the key `::integer` wherever it reaches a
+  `rb_*` function; a larger value is a Postgres error. Keys come back as `bigint`.
+- `query.sort` orders headings (a filters column, or the count when omitted), unless
+  it names no column or direction and `query.order` lists filters columns: then the first
+  non-null of them orders headings, nulls last, then by slug. `tables.ranks`, when named,
+  supplies a last value for them: the rank of the row a filter references. `position.sort`
+  orders members (a members column, or the key when omitted). Each method ignores the other.
+- `query.chosenHeadings` keeps only the filters it names as headings, and `total` counts those. A
+  level whose group it names none of keeps all, and `members` ignores it.
+- `query.measures` asks for totals over each heading's own numbers: `{ name, aggregate:
+  "count" | "max" | "min" | "sum", column? }`, a `column` of the members table for all but
+  `count`. Each heading returns `measures`, `{ [name]: number | null }` (`{}` when none were
+  asked); an empty set gives `0` for count and `null` for the others. They are computed inside
+  the level statement as a lateral aggregate over the heading's set, restriction and path.
+  Names and columns must be lowercase identifiers; the names reach SQL as bind parameters.
+- `limit` and `offset` must be non-negative integers and a range bound finite, or a
+  `RangeError` is thrown before any SQL runs; an unknown slug throws `UnknownSlugError`.
+- A range is `[start, end)` on integer and floating columns, fractional bounds included: a
+  rounded bound reaches the column's index, and the exact one filters as `numeric`.
 
 ### Walking a graph
 
@@ -319,7 +369,8 @@ conventional paths from:
 | `nx run <project>:migration:extract-sql-latest` | Extracts the latest migration's SQL for sqlfluff and squawk     |
 | `nx run <project>:migration:extract-sql-all`    | Extracts every migration's SQL                                  |
 
-Migrations never run on application start; running them is its own step.
+The command line runs migrations as their own step; the module applies them at
+start only when `forRoot` is given some.
 The extraction runs through this project's `typeorm-migration-sql` command, which
 the two `extract-sql-*` targets run in `write` mode. Run it alone with
 `nx run persistence:typeorm-migration-sql`: `check` by default reports drift, comparing
@@ -449,7 +500,9 @@ with a letter, so it can prefix a variable and name a database unquoted.
 ## Generating an entity relationship diagram
 
 `postgresql-erd` reads TypeORM entity files and writes the model as JSON,
-Mermaid ER diagram Markdown, or both. Each `--entities` glob is repeatable.
+Mermaid ER diagram Markdown, or both. `--entities` is repeatable:
+a glob that matches nothing beside one that matches fails, and when none matches the
+diagram is empty, as for a new project with no entities.
 Relative globs and output paths resolve from the persistence project directory:
 
 ```bash

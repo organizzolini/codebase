@@ -5,6 +5,10 @@ import { WordDetail } from "./word-detail";
 
 import type { WordCandidate } from "../../word-card.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: Readonly<{ children: string }>) => (
     <a href="/">{children}</a>

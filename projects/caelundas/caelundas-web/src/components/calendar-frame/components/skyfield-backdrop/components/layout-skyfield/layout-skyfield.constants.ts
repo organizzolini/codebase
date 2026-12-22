@@ -222,6 +222,20 @@ export const SKYFIELD_DIGNITY_STYLES: Readonly<
 /** Radius of the circle the synodic polygons are sized to match. */
 export const SKYFIELD_OUTLINE_RADIUS = 10;
 
+/** Outline sizes, in body radii, clearing the arrows or the glow. */
+export const SKYFIELD_OUTLINE_SIZES = { arrows: 4, glow: 3 } as const;
+
+/** Farthest each event kind's shape reaches, in body radii. */
+export const SKYFIELD_SHAPE_REACHES = {
+  dignity: 0,
+  helios: 3.1,
+  lunar_apsis: 3.5,
+  lunar_phase: 3.3,
+  motion: 3.4,
+  // Outlines are sized by what they surround.
+  synodic: 0,
+} as const;
+
 /** Outline color of a phase whose planet has no dignity loaded. */
 export const SKYFIELD_NEUTRAL_OUTLINE_COLOR = "#e2e8f0";
 

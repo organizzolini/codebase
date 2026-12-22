@@ -123,11 +123,11 @@ jobs:
             shard: ""
             postgres-client: false
           # A lockfile change lints every project in one eslint batch, which caches
-          # nothing until it ends; cold with 76 projects it ran past 24.
+          # nothing until it ends, so a cold run must fit the limit whole.
           - target: lint-code
             name: Lint
             emoji: 🧶
-            timeout-minutes: 36
+            timeout-minutes: 24
           # Own leg so Static stays within its limit. Keep `targets` equal to
           # `guard-code`'s `dependsOn` in `nx.json`, minus the dedicated legs
           # below. Also verifies CodeQL on pull requests, so 18m leaves room.
@@ -538,7 +538,7 @@ jobs:
           - target: test-code
             name: Test Codebase
             emoji: 🧑‍🔬
-            exclude: projects/affirmancy/**,projects/caelundas/**,projects/ic-suite/**,projects/lexico/**,projects/meanderaw/**,projects/common/**
+            exclude: projects/affirmancy/**,projects/caelundas/**,projects/enumerrans/**,projects/ic-suite/**,projects/lexico/**,projects/meanderaw/**,projects/common/**
             shard: codebase
             # Blank: declares, for actionlint, a key the shared steps read.
             targets: ""
@@ -559,6 +559,11 @@ jobs:
             emoji: 🧑‍🔬
             exclude: "*,!projects/caelundas/**"
             shard: caelundas
+          - target: test-code
+            name: Test Enumerrans
+            emoji: 🧑‍🔬
+            exclude: "*,!projects/enumerrans/**"
+            shard: enumerrans
           - target: test-code
             name: Test IC Suite
             emoji: 🧑‍🔬

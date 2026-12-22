@@ -141,13 +141,14 @@ export const customStatistics: CodometerCustomStatistic[] = [
   ...commentBudgets,
 ];
 
-/** Folders the tree ceilings never judge: generated migrations, assets, and vendored UI. */
+/** Folders the tree ceilings never judge: generated, accumulated, or vendored files. */
 const TREE_EXCLUSIONS = [
   "**/assets",
   "**/components/reui",
   "**/components/ui",
   "configuration",
   "**/migrations",
+  "**/screenshots",
 ];
 
 /** Maximum entries any folder may hold directly. */

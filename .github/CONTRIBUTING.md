@@ -323,7 +323,7 @@ When a file nears 512 lines, split it along the module file suffixes instead of 
 - **Test coverage: 96%** for branches, functions, lines, and statements, from [configuration/typescript/vitest.config.ts](configuration/typescript/vitest.config.ts). New code needs tests in the same change.
 - **Type coverage** is per project, declared as `typeCoverage.atLeast` in that project's `package.json` — most packages sit at 100 with `strict: true`; the workspace root requires 95. Passing `typecheck` proves nothing about this gate, so run both.
 - **Compiled size** is per project, declared in that project's `codometer.config.ts` and gated by its `codometer` target. A breach fails 👷 Build and names the project.
-- **Comment budgets and directory ceilings** (12 entries, 9 levels) need no build, so ⏲️ Codometer Limit gates them first, through each project's `codometer-limit` target.
+- **Comment budgets and directory ceilings** (8 entries, 12 levels) need no build, so ⏲️ Codometer Limit gates them first, through each project's `codometer-limit` target.
 
 Lowering a threshold to make a change pass is not an option — fix the code.
 

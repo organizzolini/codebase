@@ -7,6 +7,10 @@ import { getHistoryLexeme } from "./history-lexeme.constants";
 import type { LexemeResult } from "../../../../../../../lexeme-card/lexeme-card.types";
 import type { LookupEntry } from "../../../../../../hooks/use-lookup-history/use-lookup-history.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("./history-lexeme.constants", () => ({
   getHistoryLexeme: vi.fn<() => Promise<LexemeResult | null>>(),
   HISTORY_LEXEME_STATUS: {

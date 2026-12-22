@@ -11,6 +11,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **border**: The border styling utility that frames cards, inputs, and cells, the most used class family in the presentation package.
 - **br**: The HTML line-break element, used in code-block output to render an empty line with no tokens.
 - **brightness**: The colour-picker brightness channel, one of the axes the picker exposes alongside hue and saturation.
+- **checkable**: A menu branch with a box of its own, which picks the branch while the rest of its row opens or closes it.
 - **coordinate**: Pointer or screen coordinate used by drag-and-drop in data-grid, calendar, and gantt to place drop indicators.
 - **crosshair**:
 - **cut**: Cell-selection action that clears the source cells after a copy, applied as a clear-or-cut batch in data-grid.
@@ -30,6 +31,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **magnitude**: Size of a relative date offset in the filters date editor, parsed from counted text and signed by past or future direction.
 - **modifier**: Composable transform in meanderaw's motif library that adjusts how a Greek meander motif is drawn.
 - **observer**: Browser instance created to react when DOM children or subtrees change, used to re-measure layout after updates.
+- **pager**: The joined step back, rows shown and step on that move through pages, opening the page sizes and every page.
+- **parity**: Whether a count is odd or even, the filter group and grouping that the query bar's test fixtures stand in for.
 - **qualifier**: Adjective such as last or next in a relative date phrase, parsed from weekday text by the filters date parser.
 - **quarter**: A three-month calendar period, one of the period choices for date filters and the quarter string value.
 - **radius**: Corner rounding value, such as rounded-lg in the shadcn components, which the theme tokens scale per style variant.

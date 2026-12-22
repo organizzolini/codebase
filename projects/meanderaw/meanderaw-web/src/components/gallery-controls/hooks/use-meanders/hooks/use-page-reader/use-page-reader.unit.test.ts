@@ -7,6 +7,10 @@ import { usePageReader } from "./use-page-reader";
 
 import type { MeandersPage, PagingState } from "../../use-meanders.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("../../use-meanders.utilities", () => ({
   findMeanders: vi.fn<typeof findMeanders>(),
 }));

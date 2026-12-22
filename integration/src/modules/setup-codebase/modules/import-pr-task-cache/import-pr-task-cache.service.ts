@@ -11,6 +11,7 @@ import { TaskDatabaseService } from "../../../task-database/task-database.servic
 
 import {
   artifactQuery,
+  CACHE_TAR_NAME,
   couldNotImportMessage,
   importingMessage,
   MERGE_GROUP_REF,
@@ -77,16 +78,16 @@ export class ImportPrTaskCacheService {
     }
 
     fs.mkdirSync(unpacked);
-    const unzipped = this.execution.execute([
-      "unzip",
-      "-q",
-      archive,
-      "-d",
-      unpacked,
-    ]);
 
-    if (unzipped.status !== 0) {
-      throw new Error(this.execution.stderrOf(unzipped));
+    for (const command of [
+      ["unzip", "-q", archive, "-d", work],
+      ["tar", "-xf", path.join(work, CACHE_TAR_NAME), "-C", unpacked],
+    ] as const) {
+      const result = this.execution.execute(command);
+
+      if (result.status !== 0) {
+        throw new Error(this.execution.stderrOf(result));
+      }
     }
 
     return unpacked;

@@ -6,12 +6,12 @@ A collection of accessible, customizable UI components for the codebase, providi
 
 The interface half of the [Lexico](../lexico/lexico-web/README.md) suite:
 
-| Project | Role |
-| ------- | ---- |
-| 🐺 [lexico-web](../lexico/lexico-web/README.md) | The SSR web application |
-| 🎨 [presentation](README.md) | This package — shared React components |
-| 📖 [lexico-db](../lexico/lexico-db/README.md) | TypeORM entities and migrations |
-| 🚰 [lexico-cli](../lexico/lexico-cli/README.md) | Dictionary and literature ingestion |
+| Project                                         | Role                                   |
+| ----------------------------------------------- | -------------------------------------- |
+| 🐺 [lexico-web](../lexico/lexico-web/README.md) | The SSR web application                |
+| 🎨 [presentation](README.md)                    | This package — shared React components |
+| 📖 [lexico-db](../lexico/lexico-db/README.md)   | TypeORM entities and migrations        |
+| 🚰 [lexico-cli](../lexico/lexico-cli/README.md) | Dictionary and literature ingestion    |
 
 ## Features
 
@@ -105,6 +105,38 @@ import "@codebase/presentation/styles/globals.css";
 - **Popover**: Floating content containers
 - **Tooltip**: Hover hints and descriptions
 - **Hover Card**: Rich hover previews
+
+## Query bar
+
+`QueryBar` edits a `QueryState` (grouping, filtering, sorting, selecting, display,
+layout and pagination) against a `QueryCatalog`, and `toQueryInput` turns the state
+into the API's query input. Its page strip shows the current page and, when given
+the `total` of rows, the last page too, and bounds the next button by it. A query
+with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50).
+
+The sort strip offers the catalog's fields, and first any extra `sorts` the catalog
+lists, for orders the API takes that are not fields. Of each set in the catalog's
+`exclusiveSorts`, picking one replaces another. The strip shows the
+catalog's `defaultSort` until a sort replaces it: one exclusive with it, or any when no
+set holds it.
+
+The select strip offers the catalog's fields and tags, and its `metrics` when there are
+any: they are worked out for each group, so `toQueryInput` leaves them out for the caller
+to send. The display strip is for how results are presented, and is not drawn when the
+catalog has no `displays`.
+
+The view strip says "Custom" while no preset view is picked; picking Custom clears one.
+
+Each opener draws an icon. `icons` replaces some, by strip (`null` draws none), and
+`icons={false}` draws none at all.
+
+The catalog's `limits` cap what the API takes: the nodes of a filter tree and the
+filters narrowing a grouping. A pick that would pass one is disabled, saying why.
+
+Each strip is one joined shape: its opener, then a button per facet. A display,
+select, group or sort facet also has an options menu (move, only, fold, remove,
+and for a sort, reverse). A folded strip, kept in `QueryState.folded` and never
+sent to the API, shows only a count of its facets.
 
 ## Adding Components
 
@@ -363,10 +395,7 @@ function UserMenu() {
 Extends shared Tailwind configuration with component-specific patterns:
 
 ```js
-content: [
-  "./src/**/*.{ts,tsx}",
-  "../components/src/**/*.{ts,tsx}",
-];
+content: ["./src/**/*.{ts,tsx}", "../components/src/**/*.{ts,tsx}"];
 ```
 
 ## Accessibility
@@ -403,9 +432,7 @@ Verify TypeScript path mapping in `configuration/tsconfig.json`:
 {
   "compilerOptions": {
     "paths": {
-      "@codebase/presentation": [
-        "../components/src/index.ts"
-      ]
+      "@codebase/presentation": ["../components/src/index.ts"]
     }
   }
 }

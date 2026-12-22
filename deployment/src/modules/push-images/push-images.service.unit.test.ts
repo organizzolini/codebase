@@ -21,7 +21,7 @@ import {
 } from "../../../testing/mocks";
 import { MainTipService } from "../main-tip/main-tip.service";
 
-import { VALUES_GLOB } from "./push-images.constants";
+import { IMAGE_PROJECT_TAG, VALUES_GLOB } from "./push-images.constants";
 import { PushImagesService } from "./push-images.service";
 
 import type { CommandCall } from "../../../testing/mocks";
@@ -500,5 +500,35 @@ describe(PushImagesService, () => {
     );
 
     expect(config).toContain(`"${VALUES_GLOB}"`);
+  });
+
+  it("commits the version and changelog of every project it reads a tag from", () => {
+    expect.hasAssertions();
+
+    const root = path.join(import.meta.dirname, "../../../..");
+    const config = fs.readFileSync(
+      path.join(root, "configuration/repository/release.config.cjs"),
+      "utf8",
+    );
+    const assets = [...config.matchAll(/"(?<glob>projects\/[^"]+)"/gv)].map(
+      ({ groups }) => groups?.["glob"] ?? "",
+    );
+    const projects = fs
+      .globSync(VALUES_GLOB, { cwd: root })
+      .map((file) => path.dirname(path.dirname(file)))
+      .filter((project) =>
+        fs
+          .readFileSync(path.join(root, project, "project.json"), "utf8")
+          .includes(`"${IMAGE_PROJECT_TAG}"`),
+      );
+    const missing = projects
+      .flatMap((project) => [
+        `${project}/package.json`,
+        `${project}/documentation/CHANGELOG.md`,
+      ])
+      .filter((file) => !assets.some((glob) => path.matchesGlob(file, glob)));
+
+    expect(projects).toContain("projects/common/persistence");
+    expect(missing).toStrictEqual([]);
   });
 });
