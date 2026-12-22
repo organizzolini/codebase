@@ -79,9 +79,6 @@ export interface BitmapQuery {
 
   readonly filter?: FilterNode;
 
-  /** The old name of `chosenHeadings`, kept until callers move. */
-  readonly headings?: readonly FilterReference[];
-
   /** Group slugs, top level first; `path` opens them one at a time. */
   readonly levels: readonly GroupReference[];
 
