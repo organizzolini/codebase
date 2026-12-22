@@ -213,7 +213,11 @@ export class QuintupleAspectsComposerService {
     const bodies = this.collectQuintileBodies(quintiles);
     if (bodies.length < 5) return [];
     return this.processPentagramCombinations({
-      combinations: this.mathService.getCombinations(bodies, 5),
+      combinations: this.aspectGraphService.keepChangedCombinations({
+        combinations: this.mathService.getCombinations(bodies, 5),
+        currentAspectBodies,
+        previousAspectBodies,
+      }),
       currentAspectBodies,
       minute,
       previousAspectBodies,

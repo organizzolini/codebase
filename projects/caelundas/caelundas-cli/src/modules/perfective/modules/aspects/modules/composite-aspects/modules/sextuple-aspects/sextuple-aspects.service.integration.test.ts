@@ -37,6 +37,7 @@ const service = new SextupleAspectsService(
   new MathService(),
   new CompoundPhaseService(),
   new ProgressiveUtilitiesService(new LoggerService()),
+  new AspectGraphService(),
 );
 
 describe("sextuple-aspects.events integration", () => {
