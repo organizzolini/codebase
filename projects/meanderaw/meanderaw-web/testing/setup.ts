@@ -1,4 +1,3 @@
-import "@codebase/testing/react/setup";
 import { beforeEach } from "vitest";
 
 import { installViewport } from "./viewport";

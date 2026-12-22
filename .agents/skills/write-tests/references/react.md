@@ -1,6 +1,6 @@
 # React Tests
 
-Use Vitest and React Testing Library, beside the file under test. A web application's `testing/setup.ts` imports `@codebase/testing/react/setup`, the shared jsdom setup.
+Use Vitest and React Testing Library, beside the file under test. A web application's `vitest.config.ts` extends `@codebase/configuration/vitest-react.config`, which lists the shared jsdom setup.
 
 | File                      | Test                                | Shape                                                   |
 | ------------------------- | ----------------------------------- | ------------------------------------------------------- |

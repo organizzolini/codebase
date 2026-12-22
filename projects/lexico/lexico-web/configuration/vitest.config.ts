@@ -1,32 +1,12 @@
 import { defineConfig, mergeConfig } from "vitest/config";
 
-import vitestConfig from "@codebase/configuration/vitest.config";
+import vitestReactConfig from "@codebase/configuration/vitest-react.config";
 
-// Not merged with `vite.config.mts`: the TanStack Start plugin lazy-splits
-// route components, which a test would have to suspend on. Server function
-// files are excluded from coverage because `createServerFn` only runs inside
-// Start; their logic is tested in each module's `.utilities.ts`.
 export default mergeConfig(
-  vitestConfig,
+  vitestReactConfig,
   defineConfig({
-    resolve: {
-      alias: {
-        "@": `${import.meta.dirname}/../../../../projects/common/presentation/src`,
-      },
-    },
     test: {
       coverage: {
-        exclude: [
-          "src/**/*.test.ts",
-          "src/**/*.test.tsx",
-          "src/**/*.functions.ts",
-          "src/graphql/generated/**",
-          "src/client.tsx",
-          "src/routeTree.gen.ts",
-          "src/router.tsx",
-          "src/routes/__root.tsx",
-        ],
-        include: ["src/**/*.ts", "src/**/*.tsx"],
         // Restore lexico coverage thresholds after the current regression work lands.
         thresholds: {
           branches: 0,
@@ -35,31 +15,7 @@ export default mergeConfig(
           statements: 0,
         },
       },
-      environment: "jsdom",
-      // Run after the shared setup the base config lists. Vitest re-evaluates
-      // each listed file for every test file, but not what a file imports, so
-      // the React setup is listed too, or its cleanup would run for one file.
-      setupFiles: ["./testing/setup.ts", "@codebase/testing/react/setup"],
-      // Unit tests share a module registry per worker; all others are isolated.
-      // Vitest concatenates `include` arrays when it merges a project over the
-      // root, so each project excludes the other's files instead.
-      projects: [
-        {
-          extends: true,
-          test: {
-            exclude: ["**/!(*.unit).test.{js,jsx,ts,tsx}"],
-            isolate: false,
-            name: "unit",
-          },
-        },
-        {
-          extends: true,
-          test: {
-            exclude: ["**/*.unit.test.{js,jsx,ts,tsx}"],
-            name: "integration",
-          },
-        },
-      ],
+      setupFiles: ["./testing/setup.ts"],
     },
   }),
 );

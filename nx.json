@@ -1501,6 +1501,7 @@
           "json": "{workspaceRoot}/projects/common/testing/configuration/tsconfig.json"
         },
         "{workspaceRoot}/configuration/typescript/vitest.config.ts",
+        "{workspaceRoot}/configuration/typescript/vitest-react.config.ts",
         "{workspaceRoot}/projects/common/testing/src/setup.ts",
         {
           "env": "CI"

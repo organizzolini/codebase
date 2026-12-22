@@ -13,7 +13,7 @@ import type {
  * The Vitest setup every React project's jsdom tests share: an empty page, a
  * `matchMedia` that components can read on render, the rendered tree unmounted
  * after each test, and the registered test server run around a file's tests. A
- * project lists it in `setupFiles` after its own setup.
+ * project lists it in `setupFiles` before its own setup, whose stand-ins win.
  */
 
 /** The server these hooks started, if they are the ones that did. */

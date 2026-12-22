@@ -1,5 +1,3 @@
-import "@codebase/testing/react/setup";
-
 import { vi } from "vitest";
 
 import { createServerFunctionStandIn } from "@codebase/testing/react";
