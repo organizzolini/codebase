@@ -209,7 +209,7 @@ what a project may say about itself:
 
 | Example | What it declares | What that changed |
 | ------- | ---------------- | ----------------- |
-| [`declared-entry-points`](examples/roots/declared-entry-points) | `entryPoints.addresses`, in [`callidescope.config.ts`](callidescope.config.ts) at this package's root | A callable with a caller heads a stack of its own, under the `declared` kind |
+| [`declared-entry-points`](examples/roots/declared-entry-points) | `entryPoints.addresses`, in [`callidescope.config.ts`](configuration/callidescope.config.ts) of this package | A callable with a caller heads a stack of its own, under the `declared` kind |
 | [`project-depth-limit`](examples/limits/project-depth-limit) | `limits.maximumCallableDepth`, in the same file | A six-frame chain is a finding at five and would pass at the six the run supplies |
 | [`gated-leaf`](examples/limits/gated-leaf) | Both fields, plus `limits.maximumCallableBreadth` and `exclude`, in its own nested project | Four frames and three direct callees become findings that no limit above them would ever have reported, and one generated file goes untraced |
 
