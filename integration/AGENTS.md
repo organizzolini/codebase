@@ -127,6 +127,25 @@ the largest projects run out of memory. Between projects a worker asks V8 for a
 `last-resort` collection, since a plain `gc()` keeps the last project's types. A
 project in `HEAVY_ROOT_PATTERNS` gets a worker to itself.
 
+A passing `eslint` task also keeps each TypeScript file's result in
+`.eslintcache/<project>.json`, an Nx output, so it travels wherever Nx's cache
+does: the shared cache, a job's saved cache, and the artifact a merge group
+imports from its pull request. When Nx has no hit for a project, the worker
+combines every such file it finds, in `.eslintcache/` and under `.nx/cache/`, and
+lints only the files none of them covers. A result is found by a fingerprint of
+all it depends on: the file, whatever it gets types from, global and added types,
+the lint configuration, installed packages, compiler options, and the project
+graph that boundary rules read. ESLint's own cache looks only at the file itself,
+so it misses a type that changed in an import. Three rules keep this safe:
+
+- **A lint rule that reads something new needs it in the fingerprint**
+  (`worker/eslint.fingerprint.ts`). Raise `FINGERPRINT_VERSION` when the
+  meaning of a fingerprint changes.
+- **An `enforceExistence` in `codebase-structure.json` that names a real file is
+  not covered.** Today each names a path that never exists, to forbid a folder.
+- **A failed run stores nothing**, because `folder-structure` reports a bad folder
+  on only one of its files.
+
 `knip` runs one `knip --reporter json --workspace <root> --workspace <root> …` for
 every task Nx batches, reads which workspace each issue's file sits in, and fails
 a task only when an issue is in its own workspace. A failed task is run again by

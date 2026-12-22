@@ -5,16 +5,25 @@ import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 
-import { ESLINT_BINARY } from "./eslint.constants";
+import _ from "lodash";
 
-import type { EslintWorkerRequest, EslintWorkerResponse } from "./eslint.types";
+import { ESLINT_BINARY } from "../eslint.constants";
+
+import { reuseResults } from "./eslint.results";
+
+import type {
+  EslintWorkerRequest,
+  EslintWorkerResponse,
+  LintResult,
+} from "../eslint.types";
 
 /** Minimal shape of ESLint's Node API used inside the persistent worker. */
 type EslintConstructor = new (options: {
-  readonly cache: boolean;
-  readonly cacheLocation?: string | undefined;
-  readonly cacheStrategy?: "content" | "metadata" | undefined;
   readonly cwd: string;
+  readonly errorOnUnmatchedPattern: boolean;
+  readonly overrideConfig: {
+    readonly ignores: ((file: string) => boolean)[];
+  };
   readonly overrideConfigFile: string;
 }) => EslintInstance;
 
@@ -26,18 +35,12 @@ interface EslintInstance {
   }>;
 }
 
-/** Minimal shape of one linted file result. */
-interface LintResult {
-  readonly errorCount: number;
-  readonly fatalErrorCount: number;
-}
-
 /** Minimal shape of `@typescript-eslint/parser` for releasing TypeScript programs. */
 interface TypeScriptParserModule {
   readonly clearCaches: () => void;
 }
 
-/** Lints one project in-process and releases its TypeScript program cache. */
+/** Lints the files of one project that no earlier result covers, in-process. */
 export async function lintProject(
   ESLint: EslintConstructor,
   tsParser: TypeScriptParserModule,
@@ -47,29 +50,28 @@ export async function lintProject(
     request.workspaceRoot,
     request.projectRoot,
   );
-  const configFile = path.join(projectDirectory, request.configuration);
 
   try {
+    const { reused, store } = reuseResults(request);
     const eslint = new ESLint({
-      cache: request.cache,
-      ...(request.cache
-        ? {
-            cacheLocation: path.join(
-              request.workspaceRoot,
-              request.cacheLocation,
-            ),
-            cacheStrategy: "content",
-          }
-        : {}),
       cwd: projectDirectory,
-      overrideConfigFile: configFile,
+      errorOnUnmatchedPattern: reused.size === 0,
+      overrideConfig: { ignores: [(file) => reused.has(file)] },
+      overrideConfigFile: path.join(projectDirectory, request.configuration),
     });
-    const results = await eslint.lintFiles(["."]);
+    const linted = await eslint.lintFiles(["."]);
+    const results = _.sortBy([...linted, ...reused.values()], "filePath");
     const formatter = await eslint.loadFormatter("stylish");
     const formatted = await formatter.format(results);
     const hasErrors = results.some(
       (result) => result.errorCount > 0 || result.fatalErrorCount > 0,
     );
+
+    // `folder-structure` blames a bad folder on one of its files, so a failed
+    // run would pass the others off as clean.
+    if (!hasErrors) {
+      store(results);
+    }
 
     return {
       id: request.id,

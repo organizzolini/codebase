@@ -1,8 +1,9 @@
 // 🛠️ Utilities
 
 import {
+  describeBoundaries,
   resolveEslintOptions,
-  runEslintAlone,
+  runEslintFix,
   runEslintPool,
 } from "./eslint.utilities";
 
@@ -32,22 +33,22 @@ export default async function eslintBatchExecutor(
         terminalOutput: `The project graph has no project named ${task.target.project}.`,
       };
     } else if (resolved.fix) {
-      const alone = await runEslintAlone({
-        ...resolved,
+      results[id] = await runEslintFix({
+        configuration: resolved.configuration,
         projectRoot: root,
         workspaceRoot: context.root,
       });
-
-      results[id] = {
-        success: alone.status === 0,
-        terminalOutput: `${alone.stdout}${alone.stderr}`.trim(),
-      };
     } else {
       batched.push({
+        boundaries: describeBoundaries(
+          context.projectGraph,
+          task.target.project,
+        ),
         cache: resolved.cache,
         cacheLocation: resolved.cacheLocation,
         configuration: resolved.configuration,
         id,
+        project: task.target.project,
         root,
       });
     }
