@@ -1,5 +1,5 @@
 import { DataSource } from "typeorm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { startPostgresContainer } from "../../../../../testing/postgres-container/postgres-container.utilities";
 import { postgresDataSourceOptions } from "../postgresql-connection/postgresql-connection.utilities";
@@ -497,6 +497,59 @@ describe("analytical ingest", () => {
       await expect(
         queryAnalytical(session, "SELECT count(*)::int AS n FROM event"),
       ).resolves.toStrictEqual([{ n: 300 }]);
+      await session.destroy();
+    });
+
+    /** A data source on the lake whose pool holds `poolSize` connections. */
+    async function openSmall(poolSize: number): Promise<DataSource> {
+      return new DataSource({
+        ...postgresDataSourceOptions(lakeContainer.connection, {
+          entities: [],
+          migrations: [],
+        }),
+        poolSize,
+      }).initialize();
+    }
+
+    it("cancels a query DuckDB is still running, freeing its place and session", async () => {
+      const session = await openSmall(2);
+      // Trillions of rows to read, far past the limit.
+      const slow =
+        "SELECT count(*) FROM event a, event b, event c, event d, event e WHERE (a.amount + b.amount + c.amount + d.amount + e.amount) % 7 = 0";
+
+      const results = await Promise.allSettled(
+        [slow, slow, "SELECT count(*)::int AS n FROM event"].map(async (sql) =>
+          queryAnalytical(session, sql),
+        ),
+      );
+
+      expect(results).toMatchObject([
+        { reason: { message: /statement timeout/ }, status: "rejected" },
+        { reason: { message: /statement timeout/ }, status: "rejected" },
+        { status: "fulfilled", value: [{ n: 300 }] },
+      ]);
+
+      await session.destroy();
+    });
+
+    it("does not reuse a session it could not roll back", async () => {
+      const session = await openSmall(1);
+      const create = session.createQueryRunner.bind(session);
+      vi.spyOn(session, "createQueryRunner").mockImplementationOnce(() => {
+        const runner = create();
+        vi.spyOn(runner, "rollbackTransaction").mockRejectedValue(
+          new Error("no rollback"),
+        );
+        return runner;
+      });
+
+      await expect(
+        queryAnalytical(session, "SELECT region::integer FROM event"),
+      ).rejects.toThrow("Could not convert string");
+      await expect(
+        queryAnalytical(session, "SELECT count(*)::int AS n FROM event"),
+      ).resolves.toStrictEqual([{ n: 300 }]);
+
       await session.destroy();
     });
 

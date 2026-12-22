@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
+import { LoggerService } from "@codebase/observability";
+
 import { ANALYTICAL_SETTINGS_URL } from "../../../../../testing/postgres-container/postgres-container.constants";
 import { analyticalSettingValue } from "../../../../../testing/postgres-container/postgres-container.utilities";
 
@@ -139,6 +141,51 @@ describe("analytical-ingest utilities", () => {
       "bad cast",
     );
     expect(repairs).toStrictEqual(["call ducklake.recycle_ddb()"]);
+  });
+
+  it("bounds each statement's time, inside the transaction", async () => {
+    const runner = createMock<QueryRunner>({ isTransactionActive: true });
+    runner.query.mockResolvedValue([]);
+    const dataSource = createMock<DataSource>({
+      createQueryRunner: () => runner,
+      options: { schema: "fixture", type: "postgres" },
+    });
+
+    await queryAnalytical(dataSource, "query");
+
+    expect(runner.query).toHaveBeenCalledWith(
+      "SET LOCAL statement_timeout = '30s'",
+    );
+  });
+
+  it("recycles when the rollback fails, then logs and destroys the session", async () => {
+    const end = vi.fn<() => Promise<void>>().mockResolvedValue();
+    const logged = vi
+      .spyOn(LoggerService.prototype, "error")
+      .mockImplementation(() => {});
+    const runner = createMock<QueryRunner>({ isTransactionActive: true });
+    runner.connect.mockResolvedValue({ end });
+    runner.rollbackTransaction.mockRejectedValue(new Error("server gone"));
+    runner.query.mockImplementation(async (sql: string) =>
+      sql === "query bad" ? Promise.reject(new Error("bad cast")) : [],
+    );
+    const dataSource = createMock<DataSource>({
+      createQueryRunner: () => runner,
+      options: { schema: "fixture", type: "postgres" },
+    });
+
+    await expect(queryAnalytical(dataSource, "query bad")).rejects.toThrow(
+      "bad cast",
+    );
+    expect(runner.query).toHaveBeenCalledWith("call ducklake.recycle_ddb()");
+    expect(logged).toHaveBeenCalledExactlyOnceWith(
+      "💥 Failed repairing an analytical session",
+      undefined,
+      { failures: ["Error: server gone"] },
+    );
+    expect(end).toHaveBeenCalledExactlyOnceWith();
+
+    logged.mockRestore();
   });
 
   it("refuses a query without a schema on a Postgres data source", async () => {

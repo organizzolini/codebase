@@ -1,5 +1,7 @@
 import { DataSource } from "typeorm";
 
+import { LoggerService } from "@codebase/observability";
+
 import { postgresSetLocalSearchPath } from "../postgresql-connection/postgresql-connection.utilities";
 
 import {
@@ -9,6 +11,7 @@ import {
   INGEST_PROCEDURE_SQL,
   MAX_CONCURRENT_ANALYTICAL_QUERIES,
   RECYCLE_DUCKLAKE_SQL,
+  SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL,
   SET_DUCKLAKE_MEMORY_LIMIT_SQL,
   SET_DUCKLAKE_SPILL_DIRECTORY_SQL,
 } from "./analytical-ingest.constants";
@@ -190,6 +193,8 @@ async function queryInTransaction<Row extends object>(
     await runner.startTransaction();
     // Local to the transaction, so the pooled connection keeps its search path.
     await runner.query(postgresSetLocalSearchPath(analytical));
+    // So a hung query fails and frees its place.
+    await runner.query(SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL);
     const rows = await queryCapped<Row>(runner, sql, parameters);
     await runner.commitTransaction();
     return rows;
@@ -201,16 +206,33 @@ async function queryInTransaction<Row extends object>(
   }
 }
 
-/** Rolls back, then recycles DuckDB outside the transaction. */
+/** Rolls back, then recycles DuckDB; a session either fails on is destroyed. */
 async function repairSession(runner: QueryRunner): Promise<void> {
-  try {
-    if (runner.isTransactionActive) {
-      await runner.rollbackTransaction();
+  const failures: string[] = [];
+  const attempt = async (step: () => Promise<unknown>): Promise<void> => {
+    try {
+      await step();
+    } catch (error) {
+      failures.push(String(error));
     }
-    await runner.query(RECYCLE_DUCKLAKE_SQL);
-  } catch {
-    // The caller throws the query's own error, which says why.
+  };
+
+  if (runner.isTransactionActive) {
+    await attempt(async () => runner.rollbackTransaction());
   }
+  await attempt(async () => runner.query(RECYCLE_DUCKLAKE_SQL));
+  if (failures.length === 0) return;
+
+  // The pool drops an ended connection on release, rather than reusing it.
+  await attempt(async () => {
+    const connection = (await runner.connect()) as { end(): Promise<void> };
+    await connection.end();
+  });
+  const logger = new LoggerService();
+  logger.setContext("queryAnalytical");
+  logger.error("💥 Failed repairing an analytical session", undefined, {
+    failures,
+  });
 }
 
 /** Throws unless every name can go into SQL unquoted. */

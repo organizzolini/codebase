@@ -33,6 +33,12 @@ export const ANALYTICAL_QUERY_QUEUE: {
   waiting: (() => void)[];
 } = { running: 0, waiting: [] };
 
+/** How long one analytical statement may run; the slowest takes 13 s. */
+export const ANALYTICAL_STATEMENT_TIMEOUT = "30s";
+
+/** Bounds each statement of the query's transaction. */
+export const SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL = `SET LOCAL statement_timeout = '${ANALYTICAL_STATEMENT_TIMEOUT}'`;
+
 /** Reloads DuckLake's catalogue, which a rollback can wipe from the session. */
 export const RECYCLE_DUCKLAKE_SQL = "call ducklake.recycle_ddb()";
 
