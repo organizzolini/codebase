@@ -184,7 +184,7 @@ describe(EphemerisAggregationService, () => {
       });
     });
 
-    it("accumulates non-node coordinate and requested feature entries", () => {
+    it("accumulates non-CalculatedPoint coordinate and requested feature entries", () => {
       const allEntries = service.buildEphemerisEntries();
       const featureSets = service.buildEphemerisFeatureSets({
         azimuthElevationBodies: ["sun"],

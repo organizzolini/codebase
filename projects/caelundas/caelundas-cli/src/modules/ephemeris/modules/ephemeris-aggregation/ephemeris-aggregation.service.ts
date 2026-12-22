@@ -46,7 +46,7 @@ export class EphemerisAggregationService {
   // 🔏 Private Methods
 
   /**
-   * Computes minute-by-minute ephemeris for a single non-node body.
+   * Computes minute-by-minute ephemeris for a single non-CalculatedPoint body.
    * Performs single-pass aggregation of coordinate, azimuth, and illumination data.
    */
   private computeNonCalculatedPointBodyMinutes(args: {
@@ -94,7 +94,7 @@ export class EphemerisAggregationService {
   }
 
   /**
-   * Processes a single minute of non-node body data.
+   * Processes a single minute of non-CalculatedPoint body data.
    * Computes coordinates, distance, azimuth/elevation, and illumination as requested.
    */
   private processNonCalculatedPointBodyMinute(
@@ -149,7 +149,7 @@ export class EphemerisAggregationService {
 
   /**
    * Accumulates one body's ephemeris across the date range into the shared
-   * entries, dispatching on node or non-node.
+   * entries, dispatching on CalculatedPoint or not.
    */
   public accumulateBodyEphemeris(args: {
     allEntries: EphemerisEntries;

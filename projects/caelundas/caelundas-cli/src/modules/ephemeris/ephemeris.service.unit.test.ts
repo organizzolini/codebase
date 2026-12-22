@@ -538,7 +538,7 @@ describe(EphemerisService, () => {
       expect(result.sun).toBeDefined();
     });
 
-    it("handles both node and non-node coordinate paths", () => {
+    it("handles both CalculatedPoint and non-CalculatedPoint coordinate paths", () => {
       const result = service.getCoordinateEphemerisByBody({
         bodies: ["north lunar node", "sun"],
         end: moment.utc("2024-03-21T00:01:00.000Z"),
