@@ -4,14 +4,12 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { bodyDisplayName } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import { bodies } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   ASTEROID_SUBGROUPS,
   BODY_CLASS_BY_BODY,
 } from "../../../tag-paths/tag-dimensions.constants";
 import { TagPathsService } from "../../../tag-paths/tag-paths.service";
-import { TAG_CHILD_RANKS } from "../../../tag-paths/tag-rank.constants";
 
 import {
   GROUPABLE_TAGS,
@@ -32,12 +30,15 @@ describe(TagMetadataService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(TagMetadataService);
+    const { instance } = await buildTestingModule(TagMetadataService, {
+      providers: [EphemerisConstantsService],
+    });
 
     expect(instance).toBeInstanceOf(TagMetadataService);
   });
 
-  const subject = new TagMetadataService();
+  const subject = new TagMetadataService(new EphemerisConstantsService());
+  const { childRanks } = tagPaths;
 
   describe("tagMenuFlags", () => {
     it("offers a tag an event carries in Filter and Group, not Sort", () => {
@@ -292,7 +293,7 @@ describe(TagMetadataService, () => {
     });
 
     it("ranks the groups, then the classical asteroids, then centaurs and outer minor planets by discovery", () => {
-      expect(TAG_CHILD_RANKS["Body / Asteroid"]).toStrictEqual([
+      expect(childRanks["Body / Asteroid"]).toStrictEqual([
         ...ASTEROID_SUBGROUPS,
         "Ceres",
         "Pallas",
@@ -314,7 +315,7 @@ describe(TagMetadataService, () => {
         "Makemake",
         "Gonggong",
       ]);
-      expect(TAG_CHILD_RANKS["Body / Asteroid / Centaur"]).toStrictEqual([
+      expect(childRanks["Body / Asteroid / Centaur"]).toStrictEqual([
         "Chiron",
         "Pholus",
         "Nessus",
@@ -348,7 +349,7 @@ describe(TagMetadataService, () => {
 
     it("ranks the groups beneath Body / Point", () => {
       for (const group of groups) {
-        expect(TAG_CHILD_RANKS["Body / Point"]).toContain(
+        expect(childRanks["Body / Point"]).toContain(
           group.replace("Body / Point / ", ""),
         );
       }
@@ -363,7 +364,7 @@ describe(TagMetadataService, () => {
         const metadata = subject.tagMetadata([
           "Body",
           "Point",
-          bodyDisplayName(point),
+          new EphemerisConstantsService().bodyDisplayName(point),
         ]);
 
         expect(metadata.note).not.toBeNull();

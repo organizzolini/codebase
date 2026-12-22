@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { AspectPhaseEmojiService } from "../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
@@ -86,6 +87,7 @@ describe(QuadrupleAspectsService, () => {
 
   const testingModuleOptions = {
     providers: [
+      EphemerisConstantsService,
       ProgressiveUtilitiesService,
       CompoundPhaseService,
       CompoundShapesService,

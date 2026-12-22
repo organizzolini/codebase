@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { symbolByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
 import {
@@ -39,6 +39,7 @@ export class StelliumService {
     private readonly aspectGraphService: AspectGraphService,
     private readonly progressiveCompoundEventService: ProgressiveCompoundEventService,
     private readonly progressiveUtilitiesService: ProgressiveUtilitiesService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {}
 
   // 🔐 Private Fields
@@ -109,7 +110,9 @@ export class StelliumService {
     timestamp: Moment;
   }): DetectedCalendarEvent {
     const { bodies, phase, timestamp } = parameters;
-    const bodiesCapitalized = bodies.map((b) => bodyDisplayName(b));
+    const bodiesCapitalized = bodies.map((b) =>
+      this.ephemerisConstantsService.bodyDisplayName(b),
+    );
     const bodySymbols = bodies.map((b) => symbolByBody[b]);
     const namedSize = Math.min(bodies.length, LARGEST_NAMED_STELLIUM);
     const stelliumType = `${namedSize}-body`;
@@ -242,7 +245,9 @@ export class StelliumService {
   private stelliumGroupKey(event: DetectedCalendarEvent): string {
     const planets = _.sortBy(
       event.tags.filter((tag) =>
-        stelliumBodies.map((b) => bodyDisplayName(b)).includes(tag),
+        stelliumBodies
+          .map((b) => this.ephemerisConstantsService.bodyDisplayName(b))
+          .includes(tag),
       ),
     );
     const stelliumType = event.tags.find(

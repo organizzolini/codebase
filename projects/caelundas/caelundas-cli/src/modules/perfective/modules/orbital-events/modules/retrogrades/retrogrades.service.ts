@@ -6,7 +6,7 @@ import { LoggerService } from "@codebase/observability";
 
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
-import { bodyDisplayName } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { symbolByBody } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
@@ -47,6 +47,7 @@ export class RetrogradesService {
     private readonly ephemerisService: EphemerisService,
     private readonly mathService: MathService,
     private readonly progressiveUtilitiesService: ProgressiveUtilitiesService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {
     this.logger.setContext(RetrogradesService.name);
   }
@@ -121,7 +122,8 @@ export class RetrogradesService {
     endingEvent: DetectedCalendarEvent,
     planet: RetrogradeBody,
   ): DetectedCalendarEvent {
-    const planetCapitalized = bodyDisplayName(planet);
+    const planetCapitalized =
+      this.ephemerisConstantsService.bodyDisplayName(planet);
 
     return {
       description: `${planetCapitalized} Direct`,
@@ -213,7 +215,8 @@ export class RetrogradesService {
     const start = beginningEvent.start;
     const end = endingEvent.start;
 
-    const planetCapitalized = bodyDisplayName(planet);
+    const planetCapitalized =
+      this.ephemerisConstantsService.bodyDisplayName(planet);
 
     const symbol = symbolByBody[planet];
 
@@ -259,7 +262,8 @@ export class RetrogradesService {
     timestamp: Moment;
   }): DetectedCalendarEvent {
     const { body, direction, timestamp } = args;
-    const bodyCapitalized = bodyDisplayName(body);
+    const bodyCapitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body);
     const description = `${bodyCapitalized} Stationary ${_.upperFirst(direction)}`;
 
     return {
@@ -446,7 +450,8 @@ export class RetrogradesService {
     const stations = events.filter((event) => event.tags.includes("Direction"));
 
     return retrogradeBodies.flatMap((planet) => {
-      const planetCapitalized = bodyDisplayName(planet);
+      const planetCapitalized =
+        this.ephemerisConstantsService.bodyDisplayName(planet);
       const planetStations = [
         ...stations,
         ...(window === undefined ? [] : this.getEdgeStations(planet, window)),

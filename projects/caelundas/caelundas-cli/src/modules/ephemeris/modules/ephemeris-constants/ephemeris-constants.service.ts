@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import _ from "lodash";
 import { constants } from "sweph";
 
 import {
@@ -9,7 +10,6 @@ import {
   swissEphemerisConstantByPlanet,
 } from "../../ephemeris.constants";
 
-import { bodyDisplayName } from "./ephemeris-constants.utilities";
 import {
   bodies,
   calculatedPoints,
@@ -40,7 +40,7 @@ export class EphemerisConstantsService {
   // 🔐 Private Fields
 
   private readonly bodyByDisplayName: ReadonlyMap<string, Body> = new Map(
-    bodies.map((body) => [bodyDisplayName(body), body]),
+    bodies.map((body) => [this.bodyDisplayName(body), body]),
   );
   private readonly calculatedPointSet: ReadonlySet<string> = new Set<string>(
     calculatedPoints,
@@ -76,6 +76,14 @@ export class EphemerisConstantsService {
     ) {
       throw new EphemerisUnavailableError(subject, result.error);
     }
+  }
+
+  /**
+   * Names a body as every summary, description and tag does, via lodash start
+   * case.
+   */
+  public bodyDisplayName(body: string): string {
+    return _.startCase(body);
   }
 
   /**

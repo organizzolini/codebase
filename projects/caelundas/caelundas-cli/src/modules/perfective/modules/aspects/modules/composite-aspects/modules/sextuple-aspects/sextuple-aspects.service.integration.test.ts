@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../../../../../ephemeris/modules/math/math.service";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
@@ -29,8 +30,9 @@ import type { AspectBodies } from "../../../../aspects.types";
 
 const service = new SextupleAspectsService(
   new SextupleAspectsComposerService(
-    new ProgressiveCompoundEventService(),
+    new ProgressiveCompoundEventService(new EphemerisConstantsService()),
     new AspectGraphService(),
+    new EphemerisConstantsService(),
   ),
   new MathService(),
   new CompoundPhaseService(),

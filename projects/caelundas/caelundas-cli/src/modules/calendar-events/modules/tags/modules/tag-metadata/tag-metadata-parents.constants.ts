@@ -2,29 +2,19 @@
 
 import _ from "lodash";
 
+import { signs } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
-  asteroids,
-  signs,
-} from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import {
-  aspectBodies,
   majorAspects,
   minorAspects,
   specialtyAspects,
 } from "../../../../../perfective/modules/aspects/aspects.constants";
 import {
-  ASTEROID_PLACEMENT,
-  BODY_CLASS_BY_BODY,
-  FORTUNE_BY_PLANET,
   KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT,
   NATURE_AND_HARMONIC_BY_ASPECT,
   NATURE_AND_HARMONIC_BY_PATTERN,
-  POINT_NAMES,
-  POINT_SUBGROUP_BY_POINT,
 } from "../../../tag-paths/tag-dimensions.constants";
 import { COMPOUND_CLASSES } from "../../../tag-paths/tag-map.constants";
 import {
-  bodyPaths,
   natureAndHarmonicPaths,
   signPaths,
 } from "../../../tag-paths/tag-map.functions";
@@ -62,7 +52,7 @@ const PATTERN_ENTRIES = COMPOUND_CLASSES.flatMap(
 // 🔑 Public Constants
 
 /**
- * Other parents of a tag, by its path, each as a path; events carry the child, so a group counts through it.
+ * Other parents of a tag that is no body, by its path, each as a path; events carry the child, so a group counts through it.
  */
 export const TAG_EXTRA_PARENTS: Readonly<
   Record<string, readonly (readonly [string, ...string[]])[]>
@@ -79,44 +69,6 @@ export const TAG_EXTRA_PARENTS: Readonly<
     ]),
   ),
   ...PATTERN_ENTRIES,
-  ...aspectBodies.flatMap((body) => {
-    const fortune = FORTUNE_BY_PLANET[body];
-    const parents: TagPath[] = [
-      ...(BODY_CLASS_BY_BODY[body][0] === "Planet"
-        ? [[TAG_ROOT.body, "Planet"] as const]
-        : []),
-      ...(fortune === undefined
-        ? []
-        : [[TAG_ROOT.body, "Planet", "Polarity", fortune] as const]),
-    ];
-
-    return parents.length === 0
-      ? []
-      : bodyPaths(body).map((path): [string, readonly TagPath[]] => [
-          path.join(" / "),
-          parents,
-        ]);
-  }),
-  ...asteroids
-    .filter((asteroid) => asteroid !== "lilith")
-    .flatMap((asteroid) =>
-      bodyPaths(asteroid).map((path): [string, readonly TagPath[]] => [
-        path.join(" / "),
-        [
-          [
-            TAG_ROOT.body,
-            "Asteroid",
-            ASTEROID_PLACEMENT[asteroid].subgroup,
-          ] as const,
-        ],
-      ]),
-    ),
-  ...POINT_NAMES.flatMap((point) =>
-    bodyPaths(point).map((path): [string, readonly TagPath[]] => [
-      path.join(" / "),
-      [[TAG_ROOT.body, "Point", POINT_SUBGROUP_BY_POINT[point]] as const],
-    ]),
-  ),
   ...Object.entries(KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT).map(
     ([name, [kind, season]]): [string, readonly TagPath[]] => [
       [TAG_ROOT.yearly, ...kind, name].join(" / "),

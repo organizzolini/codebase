@@ -1,10 +1,6 @@
 // 🔐 Private Constants
 
-import { bodyDisplayName } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
-import {
-  orbitalPoints,
-  signs,
-} from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+import { signs } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { SOLAR_INTERVAL_NAMES } from "../../../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
 import {
   ELEMENT_BY_SIGN,
@@ -165,7 +161,7 @@ const POINT_NOTES: Readonly<Record<string, string>> = {
 };
 
 /** What each kind of planetary orbital point is, for a planet. */
-const ORBITAL_POINT_NOTES: Readonly<
+export const ORBITAL_POINT_NOTES: Readonly<
   Record<OrbitalPointKind, (planet: string) => string>
 > = {
   aphelion: (planet) =>
@@ -432,15 +428,6 @@ export const TAG_NOTES: Readonly<Record<string, string>> = {
   ...Object.fromEntries(
     Object.entries(POINT_NOTES).map(
       ([name, note]) => [`Body / Point / ${name}`, note] as const,
-    ),
-  ),
-  ...Object.fromEntries(
-    orbitalPoints.map(
-      ({ kind, name, planet }) =>
-        [
-          `Body / Point / ${bodyDisplayName(name)}`,
-          ORBITAL_POINT_NOTES[kind](bodyDisplayName(planet)),
-        ] as const,
     ),
   ),
   ...Object.fromEntries(

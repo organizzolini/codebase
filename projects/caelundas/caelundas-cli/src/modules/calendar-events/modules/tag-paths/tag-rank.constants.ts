@@ -1,16 +1,6 @@
 // 🔐 Private Constants
 
-import { bodyDisplayName } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
-import { asteroids } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
-
-import {
-  ASTEROID_PLACEMENT,
-  ASTEROID_SUBGROUPS,
-  POINT_NAMES,
-  POINT_SUBGROUP_BY_POINT,
-  POINT_SUBGROUPS,
-} from "./tag-dimensions.constants";
 
 /** A planet's synodic stages, in the order its cycle with the Sun reaches them. */
 const SYNODIC_STAGES: readonly string[] = [
@@ -24,28 +14,11 @@ const SYNODIC_STAGES: readonly string[] = [
   "Closing",
 ];
 
-/** Every minor planet's name and subgroup, in rank order. */
-const ASTEROIDS = asteroids
-  .filter((asteroid) => asteroid !== "lilith")
-  .toSorted(
-    (left, right) =>
-      ASTEROID_PLACEMENT[left].rank - ASTEROID_PLACEMENT[right].rank,
-  )
-  .map((asteroid) => ({
-    name: bodyDisplayName(asteroid),
-    subgroup: ASTEROID_PLACEMENT[asteroid].subgroup,
-  }));
-
-/** Every point's name and subgroup, in rank order. */
-const POINTS = POINT_NAMES.map((point) => ({
-  name: bodyDisplayName(point),
-  subgroup: POINT_SUBGROUP_BY_POINT[point],
-}));
-
 // 🔑 Public Constants
 
 /**
- * Each node's children in rank order, by parent path; roots under "".
+ * Each node's children in rank order, by parent path; roots under "". The
+ * minor planets and points are ranked by `TagPathsService`.
  */
 export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
   "": [
@@ -94,18 +67,6 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Biquintile",
   ],
   Body: ["Luminary", "Planet", "Asteroid", "Point"],
-  "Body / Asteroid": [
-    ...ASTEROID_SUBGROUPS,
-    ...ASTEROIDS.map(({ name }) => name),
-  ],
-  ...Object.fromEntries(
-    ASTEROID_SUBGROUPS.map((subgroup): [string, readonly string[]] => [
-      `Body / Asteroid / ${subgroup}`,
-      ASTEROIDS.filter((asteroid) => asteroid.subgroup === subgroup).map(
-        ({ name }) => name,
-      ),
-    ]),
-  ),
   "Body / Luminary": ["Sun", "Moon"],
   // A planet has one rank, whichever parent lists it, so each list holds the planets in their order: they come first, then the groups.
   "Body / Planet": [
@@ -143,15 +104,6 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
   "Body / Planet / Polarity": ["Benefic", "Malefic"],
   "Body / Planet / Polarity / Benefic": ["Jupiter", "Venus"],
   "Body / Planet / Polarity / Malefic": ["Saturn", "Mars"],
-  "Body / Point": [...POINT_SUBGROUPS, ...POINTS.map(({ name }) => name)],
-  ...Object.fromEntries(
-    POINT_SUBGROUPS.map((subgroup): [string, readonly string[]] => [
-      `Body / Point / ${subgroup}`,
-      POINTS.filter((point) => point.subgroup === subgroup).map(
-        ({ name }) => name,
-      ),
-    ]),
-  ),
   Daily: ["Solar", "Lunar", "Twilight"],
   "Daily / Lunar": ["Rise", "Zenith", "Set", "Nadir", "Moon Up", "Moon Down"],
   "Daily / Solar": ["Rise", "Zenith", "Set", "Nadir", "Daylight", "Night"],

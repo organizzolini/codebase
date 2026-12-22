@@ -6,7 +6,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { EphemerisUnavailableError } from "../../ephemeris.constants";
 
 import { EphemerisConstantsService } from "./ephemeris-constants.service";
-import { bodyDisplayName } from "./ephemeris-constants.utilities";
 import { bodies } from "./symbol-ephemeris.constants";
 
 describe(EphemerisConstantsService, () => {
@@ -30,10 +29,21 @@ describe(EphemerisConstantsService, () => {
     });
   });
 
+  describe("bodyDisplayName", () => {
+    it("names a body in start case", () => {
+      expect(service.bodyDisplayName("north lunar node")).toBe(
+        "North Lunar Node",
+      );
+      expect(service.bodyDisplayName("moon")).toBe("Moon");
+    });
+  });
+
   describe("bodyFromDisplayName", () => {
     it("inverts bodyDisplayName for every body", () => {
       for (const body of bodies) {
-        expect(service.bodyFromDisplayName(bodyDisplayName(body))).toBe(body);
+        expect(service.bodyFromDisplayName(service.bodyDisplayName(body))).toBe(
+          body,
+        );
       }
     });
 

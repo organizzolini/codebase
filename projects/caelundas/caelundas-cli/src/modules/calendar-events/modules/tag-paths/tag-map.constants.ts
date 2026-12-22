@@ -2,15 +2,12 @@
 
 import _ from "lodash";
 
-import { bodyDisplayName } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import {
   lunarPhases,
   signs,
 } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
-  aspectBodies,
   aspects,
-  COMPOUND_ASPECT_BODIES,
   majorAspects,
   minorAspects,
   specialtyAspects,
@@ -40,23 +37,17 @@ import {
   NATURE_AND_HARMONIC_BY_PATTERN,
 } from "./tag-dimensions.constants";
 import {
-  bodyPaths,
   mapClasses,
   mapEach,
   mapNone,
-  mapPlanetaryPhases,
   mergeTagMaps,
   natureAndHarmonicPaths,
   one,
   signPaths,
 } from "./tag-map.functions";
 
+import type { Body } from "../../../ephemeris/ephemeris.types";
 import type { TagMap, TagPath } from "../tags/tags.types";
-
-/** Every compound body's display name, the only focal bodies detectors tag. */
-const FOCAL_BODY_NAMES = COMPOUND_ASPECT_BODIES.map((body) =>
-  bodyDisplayName(body),
-);
 
 /** The largest stellium the detector names: one past the smallest per size. */
 const MAXIMUM_STELLIUM_BODIES =
@@ -191,34 +182,38 @@ const ELONGATION_PHASES = [
 /** The halves of Mars's apparition: widening to opposition, then closing. */
 const MARTIAN_SPAN_PHASES = ["evening closing", "morning widening"];
 
-/** Mercury, Venus, and Mars synodic events, by planet and phase. */
-const PLANETARY_PHASE_TAG_MAPS: Readonly<Record<string, TagMap>> = {
-  Martian: mapPlanetaryPhases({
+// 🔑 Public Constants
+
+/** The planets whose phase events are tagged, with their cycle markers. */
+export const PLANETARY_PHASE_CYCLES: readonly {
+  marker: string;
+  phases: readonly string[];
+  planet: Body;
+}[] = [
+  {
     marker: "Martian",
     phases: [...Object.keys(symbolByMartianPhase), ...MARTIAN_SPAN_PHASES],
-    planetPaths: bodyPaths("mars"),
-  }),
-  Mercurian: mapPlanetaryPhases({
+    planet: "mars",
+  },
+  {
     marker: "Mercurian",
     phases: [
       ...Object.keys(symbolByMercurianPhase),
       ...VISIBILITY_PHASES,
       ...ELONGATION_PHASES,
     ],
-    planetPaths: bodyPaths("mercury"),
-  }),
-  Venusian: mapPlanetaryPhases({
+    planet: "mercury",
+  },
+  {
     marker: "Venusian",
     phases: [
       ...Object.keys(symbolByVenusianPhase),
       ...VISIBILITY_PHASES,
       ...ELONGATION_PHASES,
     ],
-    planetPaths: bodyPaths("venus"),
-  }),
-};
-
-// 🔑 Public Constants
+    planet: "venus",
+  },
+];
 
 /** The class of compound aspect each compound pattern name belongs to. */
 export const COMPOUND_CLASSES = COMPOUND_CLASS_ENTRIES;
@@ -226,15 +221,9 @@ export const COMPOUND_CLASSES = COMPOUND_CLASS_ENTRIES;
 /** The kinds of eclipse, as the eclipse detector tags them. */
 export const ECLIPSE_TYPE_NAMES = Object.values(eclipseTypeLabelByType);
 
-/** Raw tags with one meaning everywhere, such as bodies. */
+/** Raw tags with one meaning everywhere, bar the bodies. */
 export const SHARED_TAG_MAP: TagMap = {
   ...mapNone(UNCLASSIFIED_RAW_TAGS),
-  ...Object.fromEntries(
-    aspectBodies.map((body): [string, readonly TagPath[]] => [
-      bodyDisplayName(body),
-      bodyPaths(body),
-    ]),
-  ),
   ...Object.fromEntries(
     signs.map((sign): [string, readonly TagPath[]] => [
       _.startCase(sign),
@@ -255,17 +244,12 @@ export const SHARED_TAG_MAP: TagMap = {
       ],
     ),
   ),
-  ...mapEach(
-    FOCAL_BODY_NAMES.map((name) => `${name} Focal`),
-    (name) => [...COMPOUND_ASPECT, "Focal Body", name],
-  ),
   // Which sphere an event is in is its root's job now, not a tag's.
   ...mapNone(["Lunar", "Solar"]),
 };
 
-/** Raw tags whose meaning depends on event kind. */
+/** Raw tags whose meaning depends on event kind, bar planetary phases. */
 export const CONTEXT_TAG_MAPS: Readonly<Record<string, TagMap>> = {
-  ...PLANETARY_PHASE_TAG_MAPS,
   "Compound Aspect": COMPOUND_ASPECT_TAG_MAP,
   // A moment a span starts or ends on, or a station: stored, but left out of the built-in views.
   Boundary: {

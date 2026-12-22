@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
 import { aspectBodies } from "../../../../aspects.constants";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
@@ -19,6 +20,7 @@ describe(StelliumService, () => {
 
   const testingModuleOptions = {
     providers: [
+      EphemerisConstantsService,
       AspectGraphService,
       ProgressiveCompoundEventService,
       ProgressiveUtilitiesService,

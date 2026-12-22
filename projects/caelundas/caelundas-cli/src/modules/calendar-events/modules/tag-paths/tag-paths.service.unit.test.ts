@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { bodyDisplayName } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import { bodies } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { aspects } from "../../../perfective/modules/aspects/aspects.constants";
 
@@ -15,9 +14,7 @@ import {
   POINT_NAMES,
   POINT_SUBGROUP_BY_POINT,
 } from "./tag-dimensions.constants";
-import { bodyPaths } from "./tag-map.functions";
 import { TagPathsService } from "./tag-paths.service";
-import { TAG_CHILD_RANKS } from "./tag-rank.constants";
 
 import type { TagPath } from "../tags/tags.types";
 
@@ -732,7 +729,7 @@ describe(TagPathsService, () => {
         .map((path) => path[2]);
 
       expect(synodicChildren.toSorted()).toStrictEqual(
-        TAG_CHILD_RANKS["Planetary / Synodic"]?.toSorted(),
+        subject.childRanks["Planetary / Synodic"]?.toSorted(),
       );
     });
 
@@ -863,8 +860,12 @@ describe(TagPathsService, () => {
       );
 
       for (const point of points) {
-        expect(bodyPaths(point)).toStrictEqual([
-          ["Body", "Point", bodyDisplayName(point)],
+        expect(subject.bodyPaths(point)).toStrictEqual([
+          [
+            "Body",
+            "Point",
+            new EphemerisConstantsService().bodyDisplayName(point),
+          ],
         ]);
       }
     });
@@ -872,7 +873,11 @@ describe(TagPathsService, () => {
     it("gives each point its subgroup as an extra parent", () => {
       for (const point of points) {
         expect(
-          subject.tagExtraParents(["Body", "Point", bodyDisplayName(point)]),
+          subject.tagExtraParents([
+            "Body",
+            "Point",
+            new EphemerisConstantsService().bodyDisplayName(point),
+          ]),
         ).toContainEqual(["Body", "Point", POINT_SUBGROUP_BY_POINT[point]]);
       }
     });
@@ -891,7 +896,7 @@ describe(TagPathsService, () => {
     });
 
     it("lists the six subgroups and every point in the rank tables", () => {
-      expect(TAG_CHILD_RANKS["Body / Point"]).toStrictEqual(
+      expect(subject.childRanks["Body / Point"]).toStrictEqual(
         expect.arrayContaining([
           "Lunar",
           "Solar Apsis",
@@ -899,17 +904,23 @@ describe(TagPathsService, () => {
           "Planetary Apsis",
           "Planetary Focus",
           "Deep Sky",
-          ...points.map((point) => bodyDisplayName(point)),
+          ...points.map((point) =>
+            new EphemerisConstantsService().bodyDisplayName(point),
+          ),
         ]),
       );
-      expect(TAG_CHILD_RANKS["Body / Point / Planetary Node"]).toHaveLength(16);
-      expect(TAG_CHILD_RANKS["Body / Point / Planetary Apsis"]).toHaveLength(
+      expect(subject.childRanks["Body / Point / Planetary Node"]).toHaveLength(
         16,
       );
-      expect(TAG_CHILD_RANKS["Body / Point / Planetary Focus"]).toHaveLength(8);
-      expect(TAG_CHILD_RANKS["Body / Point / Deep Sky"]).toHaveLength(12);
-      expect(TAG_CHILD_RANKS["Body / Point / Solar Apsis"]).toHaveLength(2);
-      expect(TAG_CHILD_RANKS["Body / Point / Lunar"]).toHaveLength(8);
+      expect(subject.childRanks["Body / Point / Planetary Apsis"]).toHaveLength(
+        16,
+      );
+      expect(subject.childRanks["Body / Point / Planetary Focus"]).toHaveLength(
+        8,
+      );
+      expect(subject.childRanks["Body / Point / Deep Sky"]).toHaveLength(12);
+      expect(subject.childRanks["Body / Point / Solar Apsis"]).toHaveLength(2);
+      expect(subject.childRanks["Body / Point / Lunar"]).toHaveLength(8);
     });
   });
 });

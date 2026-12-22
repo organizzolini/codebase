@@ -62,10 +62,9 @@ describe(TagsService, () => {
       ],
     });
     const paths = new TagPathsService(new EphemerisConstantsService());
-    const { icon, note } = new TagMetadataService().tagMetadata([
-      "Body",
-      "Asteroid",
-    ]);
+    const { icon, note } = new TagMetadataService(
+      new EphemerisConstantsService(),
+    ).tagMetadata(["Body", "Asteroid"]);
     const manager = { getRepository: () => ({ update }) };
 
     await instance.resolve(manager as never, [["Body", "Asteroid"]]);

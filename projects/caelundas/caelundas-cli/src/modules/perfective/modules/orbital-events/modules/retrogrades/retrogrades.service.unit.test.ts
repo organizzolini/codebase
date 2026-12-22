@@ -15,6 +15,7 @@ import { BoundarySearchModule } from "../../../../../boundary-search/boundary-se
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
 import { EphemerisModule } from "../../../../../ephemeris/ephemeris.module";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
+import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
 import { ProgressiveUtilitiesService } from "../../../../../progressive-utilities/progressive-utilities.service";
 import {
@@ -38,7 +39,11 @@ describe(RetrogradesService, () => {
 
   const testingModuleOptions = {
     imports: [BoundarySearchModule, EphemerisModule],
-    providers: [MathService, ProgressiveUtilitiesService],
+    providers: [
+      EphemerisConstantsService,
+      MathService,
+      ProgressiveUtilitiesService,
+    ],
   };
 
   beforeAll(async () => {
