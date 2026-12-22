@@ -175,6 +175,37 @@ function createRandom(): (limit: number) => number {
  */
 const SPREAD_YEARS = [1950, 1969, 1999, 2030, 2049];
 
+/**
+ * Events of March 2102: multi-day ones, some crossing the month's edges, one
+ * beneath both Planet and Aspect, and ones beneath neither.
+ */
+export async function seedDays(
+  database: DatabaseTestingModule,
+  tags: Readonly<Record<string, Tag>>,
+): Promise<void> {
+  const events: [string, string, string[]][] = [
+    ["2102-03-02", "2102-03-05", ["retrograde"]],
+    ["2102-02-25", "2102-03-02", ["moon", "conjunct"]],
+    ["2102-03-30", "2102-04-03", ["conjunct"]],
+    ["2102-03-02", "2102-03-02", ["moon"]],
+    ["2102-03-02", "2102-03-02", []],
+    ["2102-02-01", "2102-05-01", []],
+    ["2102-04-02", "2102-04-03", ["retrograde"]],
+  ];
+
+  for (const [order, [first, last, names]] of events.entries()) {
+    await insertCalendarEvent(database, {
+      end: `${last}T18:00:00.000Z`,
+      name: `Days ${String(order)}`,
+      start: `${first}T12:00:00.000Z`,
+      tags: names.flatMap((name) => tags[name] ?? []),
+      timezone: "America/New_York",
+    });
+  }
+
+  await refreshTagViews(database);
+}
+
 /** Starts clustered in 2026, the rest spread over a century. */
 function startOf(random: (limit: number) => number, order: number): number {
   const year =

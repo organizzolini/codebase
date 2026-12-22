@@ -3,6 +3,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import {
   TAG_FIELD_PREFIX,
+  TIME_MILLISECONDS_PER_DAY,
   TIME_PERIOD_IDS,
 } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
@@ -20,10 +21,17 @@ import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { RESERVED_METRIC_SLUGS } from "../../../sorting/sorting.constants";
 import { SortingService } from "../../../sorting/sorting.service";
+import {
+  DAYS_RANGE_MESSAGE,
+  MAXIMUM_COUNTED_DAYS,
+} from "../../calendar-events.constants";
 
 import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
 
-import type { EventFilterGroupInput } from "../../../../../filtering/filtering.types";
+import type {
+  DateRange,
+  EventFilterGroupInput,
+} from "../../../../../filtering/filtering.types";
 import type {
   CatalogMetric,
   MetricCatalog,
@@ -90,6 +98,38 @@ export class CalendarEventsInputService {
   }
 
   /**
+   * Rejects day counts without a date filter, or over too long a one: the
+   * answer grows by groups times days.
+   */
+  private assertDaysRange(dates: DateRange | null): void {
+    const days =
+      dates === null
+        ? Number.POSITIVE_INFINITY
+        : (Date.parse(dates[1]) - Date.parse(dates[0])) /
+            TIME_MILLISECONDS_PER_DAY +
+          1;
+
+    if (days > MAXIMUM_COUNTED_DAYS) {
+      throw new BadRequestException(DAYS_RANGE_MESSAGE);
+    }
+  }
+
+  /**
+   * Rejects a selection item that sets other than exactly one of its fields.
+   */
+  private assertOneField(fields: readonly unknown[]): void {
+    const chosen = fields.filter(
+      (value) => value !== null && value !== undefined,
+    );
+
+    if (chosen.length !== 1) {
+      throw new BadRequestException(
+        "A selection item must set exactly one of column, tag, metric, or days.",
+      );
+    }
+  }
+
+  /**
    * Validates one SelectionItemInput and appends it to its matching bucket.
    */
   private collectSelectionItem(
@@ -97,15 +137,12 @@ export class CalendarEventsInputService {
     buckets: { columns: string[]; metrics: string[]; tags: string[] },
     index: TagIndex,
   ): void {
-    const { column, metric, tag } = item;
-    const chosen = [column, tag, metric].filter(
-      (value): value is string => typeof value === "string",
-    );
+    const { column, days, metric, tag } = item;
+    // A false `days` sets nothing.
+    this.assertOneField([column, tag, metric, days === true ? days : null]);
 
-    if (chosen.length !== 1) {
-      throw new BadRequestException(
-        "A selection item must set exactly one of column, tag, or metric.",
-      );
+    if (days === true) {
+      return;
     }
 
     if (column !== null && column !== undefined) {
@@ -310,6 +347,11 @@ export class CalendarEventsInputService {
     const grouped = firstLevel.length > 0;
     const selection = this.toSelection(input.selection, index, catalog);
     const sort = this.toSort(input.sorting, { catalog, grouped, index });
+
+    if (grouped && selection.days) {
+      this.assertDaysRange(overlapDates);
+    }
+
     const page = this.paginationService.sanitize(input.pagination);
 
     return {
@@ -376,6 +418,8 @@ export class CalendarEventsInputService {
       tags: [] as string[],
     };
 
+    const days = (selection ?? []).some((item) => item.days === true);
+
     for (const item of selection ?? []) {
       this.collectSelectionItem(item, buckets, index);
     }
@@ -394,7 +438,7 @@ export class CalendarEventsInputService {
         ? this.measuresService.resolveMetrics(catalog, buckets.metrics)
         : [];
 
-    return { columns, eventSelection, metrics, tags };
+    return { columns, days, eventSelection, metrics, tags };
   }
 
   /**

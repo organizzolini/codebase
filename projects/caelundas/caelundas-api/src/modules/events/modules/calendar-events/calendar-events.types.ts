@@ -43,6 +43,8 @@ export type CalendarSortLevel =
 export interface MeasureContext {
   catalog: MetricCatalog;
   columns: readonly string[];
+  /** The `during_day` relation counting each group's days; none counts none. */
+  days: null | { parameters: readonly unknown[]; sql: string };
   index: TagIndex;
   /** Whether During keys are measured over their own periods. */
   isSpanned: boolean;
@@ -80,9 +82,11 @@ export interface ParsedCalendarSort {
   sortMetrics: readonly CatalogMetric[];
 }
 
-/** Validated selection split into columns, tags, metrics and event shaping. */
+/** Validated selection split into columns, tags, metrics, days and event shaping. */
 export interface ParsedSelection {
   columns: readonly string[];
+  /** Whether each group's events are counted per day. */
+  days: boolean;
   eventSelection: EventSelection;
   metrics: readonly CatalogMetric[];
   tags: readonly string[];

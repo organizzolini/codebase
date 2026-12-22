@@ -18,6 +18,7 @@ import { SORT_SIGNS } from "../../../sorting/sorting.constants";
 import { SortingService } from "../../../sorting/sorting.service";
 import {
   COLUMN_METRIC_PREFIX,
+  DAY_METRIC_PREFIX,
   TAG_METRIC_PREFIX,
 } from "../../calendar-events.constants";
 
@@ -69,6 +70,40 @@ export class CalendarEventsMeasureService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /**
+   * Appends to each group its events per day, in day order, from one hash
+   * aggregate of the groups joined to their days.
+   */
+  private async appendDays(
+    measured: ReadonlyMap<string, GroupMeasures>,
+    context: MeasureContext,
+  ): Promise<void> {
+    if (context.days === null) {
+      return;
+    }
+
+    const { parameters, sql } = context.days;
+    const rows = await this.eventsService.query<{
+      day: string;
+      k: string;
+      value: string;
+    }>(
+      `with ${this.toSource(context).source}, days as (with calendar_events as (select * from matched) ${sql}) select s.k as k, days.group_key as day, count(*) as value from keyed s join days on days.event_id = s.id group by 1, 2`,
+      parameters,
+    );
+    const prefix = `${DURING_FIELD_PREFIX}day_`;
+
+    for (const { day, k: index, value } of rows.toSorted((left, right) =>
+      left.day.localeCompare(right.day),
+    )) {
+      measured.get(index)?.values.push({
+        metric: `${DAY_METRIC_PREFIX}${day.slice(prefix.length).replaceAll("_", "-")}`,
+        previous: null,
+        value: Number(value),
+      });
+    }
+  }
 
   /**
    * Compares two groups across mixed catalog-metric and standard sort levels.
@@ -373,6 +408,8 @@ export class CalendarEventsMeasureService {
     if (relation === null && !measured.has("")) {
       measured.set("", this.toMeasures(undefined, statement, context));
     }
+
+    await this.appendDays(measured, context);
 
     return measured;
   }

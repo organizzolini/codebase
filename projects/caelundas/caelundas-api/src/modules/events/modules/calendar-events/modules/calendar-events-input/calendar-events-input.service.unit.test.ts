@@ -24,6 +24,7 @@ import { GroupingPeriodsService } from "../../../grouping/modules/grouping-perio
 import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
+import { DAYS_RANGE_MESSAGE } from "../../calendar-events.constants";
 
 import { CalendarEventsInputService } from "./calendar-events-input.service";
 import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
@@ -515,6 +516,54 @@ describe(CalendarEventsInputService, () => {
       expect(() =>
         service.toSelection([{ metric: "bogus" }], index, catalog),
       ).toThrow(/Unknown metric/u);
+    });
+
+    it("reads days as an item of its own, rejecting a false one", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const index = await createTagIndex(TAGS);
+      const catalog = createSeedCatalog();
+
+      expect(service.toSelection([{ days: true }], index, catalog).days).toBe(
+        true,
+      );
+      expect(service.toSelection([], index, catalog).days).toBe(false);
+      expect(() =>
+        service.toSelection([{ days: false }], index, catalog),
+      ).toThrow(/exactly one/u);
+      expect(() =>
+        service.toSelection([{ days: true, metric: "events" }], index, catalog),
+      ).toThrow(/exactly one/u);
+    });
+
+    it("counts days only over a date filter of at most 366 days, and only when grouped", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const index = await createTagIndex(TAGS);
+      const catalog = createSeedCatalog();
+      const between = (first: string, last: string): object => ({
+        field: "date",
+        operator: FilterOperator.BETWEEN,
+        values: [first, last],
+      });
+      const parse = (
+        filtering: object[],
+        grouping: string[][] = [["month"]],
+      ): unknown =>
+        service.parse(
+          { filtering, grouping, selection: [{ days: true }] },
+          index,
+          catalog,
+        );
+
+      expect(() => parse([between("2028-01-01", "2028-12-31")])).not.toThrow();
+      expect(() => parse([between("2026-01-01", "2027-01-02")])).toThrow(
+        DAYS_RANGE_MESSAGE,
+      );
+      expect(() => parse([])).toThrow(DAYS_RANGE_MESSAGE);
+      expect(() => parse([], [])).not.toThrow();
     });
 
     it("keeps eventSelection unconstrained when only metrics are selected", async () => {

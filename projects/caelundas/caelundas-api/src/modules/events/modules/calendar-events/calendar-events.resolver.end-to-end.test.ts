@@ -302,6 +302,26 @@ describe(
       ]);
     });
 
+    it("counts each group's events on every day of the date filter", async () => {
+      expect.hasAssertions();
+
+      const answer = await read({
+        filtering: [MARCH_RULE],
+        grouping: [["body_planet"]],
+        selection: [{ days: true }],
+      });
+      const mars = answer.groupPage?.nodes.find(
+        ({ key }) => key === "body_planet_mars",
+      );
+
+      // The retrograde runs past midnight UTC: two days in New York.
+      expect(mars?.values).toStrictEqual([
+        { metric: "day:2026-03-04", previous: null, value: 1 },
+        { metric: "day:2026-03-05", previous: null, value: 1 },
+        { metric: "day:2026-03-10", previous: null, value: 1 },
+      ]);
+    });
+
     it("opens tag, group-only tag, time edge and Other groups via filtering", async () => {
       expect.hasAssertions();
 

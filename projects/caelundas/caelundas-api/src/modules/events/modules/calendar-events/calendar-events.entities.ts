@@ -83,7 +83,7 @@ export class PaginationInputEntity extends NumberedPageInput {}
  */
 @InputType("SelectionItemInput", {
   description:
-    "Selects exactly one event column, tag key, or catalog metric slug.",
+    "Selects exactly one event column, tag key, catalog metric slug, or days.",
 })
 export class SelectionItemInputEntity {
   @Field(() => String, {
@@ -91,6 +91,13 @@ export class SelectionItemInputEntity {
     nullable: true,
   })
   column?: null | string;
+
+  @Field(() => Boolean, {
+    description:
+      "Counts each group's events on every local day of the date filter they touch.",
+    nullable: true,
+  })
+  days?: boolean | null;
 
   @Field(() => String, {
     description: "Catalog metric slug to measure.",
@@ -201,7 +208,7 @@ export class CalendarGroupEntity {
 
   @Field(() => [MetricValueEntity], {
     description:
-      "Selected metric values over the group's events, followed by selected column and tag distinct counts.",
+      "Selected metric values over the group's events, followed by selected column and tag distinct counts and day counts.",
   })
   values!: MetricValueEntity[];
 }

@@ -45,6 +45,7 @@ async function context(
   return {
     catalog,
     columns: [],
+    days: null,
     index: await createTagIndex([
       {
         children: [{ id: "mars", key: "body_mars", name: "Mars" }],
@@ -281,5 +282,36 @@ describe(CalendarEventsMeasureService, () => {
     );
 
     expect(sorted.map(({ key }) => key)).toStrictEqual(["b", "a"]);
+  });
+
+  it("ends each group's values with its days, counted in one more statement", async () => {
+    expect.hasAssertions();
+
+    // The group statement first, then the one day statement.
+    const query = vi
+      .fn<Query>()
+      .mockResolvedValueOnce([{ events: 2, k: "a" }])
+      .mockResolvedValueOnce([
+        { day: "during_day_2026_03_10", k: "a", value: "1" },
+        { day: "during_day_2026_03_02", k: "a", value: "2" },
+      ]);
+    const service = await create(query);
+    const measured = await service.measure(
+      await context({
+        days: { parameters: ["day"], sql: "select days" },
+        metrics: [],
+        relation: "select grouped",
+      }),
+    );
+
+    expect(measured.get("a")?.values).toStrictEqual([
+      { metric: "day:2026-03-02", previous: null, value: 2 },
+      { metric: "day:2026-03-10", previous: null, value: 1 },
+    ]);
+    expect(query).toHaveBeenCalledTimes(2);
+    expect(query).toHaveBeenLastCalledWith(
+      expect.stringContaining("select days"),
+      ["day"],
+    );
   });
 });

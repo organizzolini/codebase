@@ -2,9 +2,11 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import {
   seedComparison,
+  seedDays,
   seedDiamond,
 } from "../../../../../../../testing/comparison/fixture";
 import {
@@ -48,6 +50,30 @@ const TAGS = `
   }
 `;
 
+/** The groups of a grouped answer. */
+const groupsSchema = z.object({
+  calendarEvents: z.object({
+    groupPage: z.object({
+      nodes: z.array(
+        z.object({
+          key: z.string().nullable(),
+          values: z.array(
+            z.object({
+              metric: z.string(),
+              previous: z.number().nullable(),
+              value: z.number(),
+            }),
+          ),
+        }),
+      ),
+    }),
+  }),
+});
+
+type GroupAnswer = z.infer<
+  typeof groupsSchema
+>["calendarEvents"]["groupPage"]["nodes"][number];
+
 /** Rounds every number, so floating sums compare equal. */
 function round(_key: string, value: unknown): unknown {
   // Nudged off the halves, which float sums fall on either side of.
@@ -63,10 +89,11 @@ function round(_key: string, value: unknown): unknown {
 describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   let application: EventsApplication;
   let requests: (ComparisonRequest & { document?: string })[];
+  let tags: Awaited<ReturnType<typeof seedComparison>>;
 
   beforeAll(async () => {
     application = await startEventsApplication();
-    await seedComparison(application.database);
+    tags = await seedComparison(application.database);
     const catalog = await application.query("{ metrics { metrics { slug } } }");
     const { metrics } = (
       catalog.data as { metrics: { metrics: { slug: string }[] } }
@@ -144,6 +171,63 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     }
 
     expect(digests).toStrictEqual(JSON.parse(await readFile(ANSWERS, "utf8")));
+  });
+
+  // Its events sit in their own year, so no answer above reads them.
+  it("counts each group's days as opening the group by during_day does", async () => {
+    expect.hasAssertions();
+
+    await seedDays(application.database, tags);
+
+    const window = {
+      field: "date",
+      operator: "BETWEEN",
+      values: ["2102-03-01", "2102-03-31"],
+    };
+    const read = async (
+      variables: Record<string, unknown>,
+    ): Promise<GroupAnswer[]> => {
+      const body = await application.query(CALENDAR_EVENTS, variables);
+
+      return groupsSchema.parse(body.data).calendarEvents.groupPage.nodes;
+    };
+
+    for (const level of [["planet"], ["planet", "aspect"]]) {
+      const groups = await read({
+        filtering: [window],
+        grouping: [level],
+        selection: [{ days: true }],
+      });
+      const entries = groups.flatMap(({ key }) => (key === null ? [] : [key]));
+
+      // Every level's groups and its Other one.
+      expect(groups.map(({ key }) => key)).toContain(null);
+      expect(entries).toHaveLength(2);
+
+      for (const { key, values } of groups) {
+        const opened = await read({
+          filtering: [
+            window,
+            {
+              negated: key === null,
+              operator: "IS_ANY_OF",
+              values: key === null ? level : [key],
+            },
+          ],
+          grouping: [["during_day"]],
+          selection: [{ metric: "events" }],
+        });
+
+        expect(values.length).toBeGreaterThan(0);
+        expect(values).toStrictEqual(
+          opened.map((day) => ({
+            metric: `day:${String(day.key).slice("during_day_".length).replaceAll("_", "-")}`,
+            previous: null,
+            value: day.values[0]?.value,
+          })),
+        );
+      }
+    }
   });
 
   // Last: its events would change the answers above.

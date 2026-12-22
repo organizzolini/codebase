@@ -4,6 +4,7 @@ import { MeasuresService } from "../../../../../metrics/modules/measures/measure
 import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../../../tags/tags.service";
 import { EventsService } from "../../../../events.service";
+import { DURING_FIELD_PREFIX } from "../../../grouping/grouping.constants";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { GroupingSqlService } from "../../../grouping/modules/grouping-sql/grouping-sql.service";
 import { PaginationService } from "../../../pagination/pagination.service";
@@ -122,6 +123,24 @@ export class CalendarEventsReadService {
   }
 
   /**
+   * The relation of each event's days, its parameters after the grouping's,
+   * which the other statements must not be bound.
+   */
+  private compileDays(
+    window: Parameters<GroupingSqlService["compile"]>[1],
+    grouped: readonly unknown[],
+  ): MeasureContext["days"] {
+    const parameters = [...grouped];
+    const [sql = ""] = this.groupingSqlService.compile(
+      [{ field: `${DURING_FIELD_PREFIX}day`, tags: [] }],
+      window,
+      parameters,
+    );
+
+    return { parameters, sql };
+  }
+
+  /**
    * Whether a query asks only for unfiltered dataset span metrics on page 1
    * with limit 1, which reads in the dataset's most common zone.
    */
@@ -207,6 +226,7 @@ export class CalendarEventsReadService {
       measureContext: {
         catalog,
         columns: [],
+        days: null,
         index,
         isSpanned: false,
         matched,
@@ -261,9 +281,10 @@ export class CalendarEventsReadService {
       this.eventsService.rankFacets(index),
     );
     const parameters = [...matched.parameters];
+    const window = { dates: parsed.overlapDates, index };
     const [relation = null] = this.groupingSqlService.compile(
       [level],
-      { dates: parsed.overlapDates, index },
+      window,
       parameters,
     );
 
@@ -271,6 +292,9 @@ export class CalendarEventsReadService {
       {
         ...measureContext,
         columns: parsed.selection.columns,
+        days: parsed.selection.days
+          ? this.compileDays(window, parameters)
+          : null,
         isSpanned: this.calendarEventsMeasureService.isSpanned(level),
         matched: { ...matched, parameters },
         places: this.listSortPlaces(parsed, index, ranks),
