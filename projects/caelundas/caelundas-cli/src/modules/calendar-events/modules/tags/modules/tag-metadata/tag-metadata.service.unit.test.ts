@@ -293,6 +293,24 @@ describe(TagMetadataService, () => {
         expect.arrayContaining(["Main Belt", "Centaur", "Trans-Neptunian"]),
       );
     });
+
+    it("ranks the classical asteroids first, then centaurs and outer minor planets by discovery", () => {
+      expect(TAG_CHILD_RANKS["Body / Asteroid"]?.slice(3, 10)).toStrictEqual([
+        "Ceres",
+        "Pallas",
+        "Juno",
+        "Vesta",
+        "Astraea",
+        "Hebe",
+        "Hygiea",
+      ]);
+      expect(TAG_CHILD_RANKS["Body / Asteroid / Centaur"]).toStrictEqual([
+        "Chiron",
+        "Pholus",
+        "Nessus",
+        "Typhon",
+      ]);
+    });
   });
   describe("point tag groups", () => {
     const groups = [

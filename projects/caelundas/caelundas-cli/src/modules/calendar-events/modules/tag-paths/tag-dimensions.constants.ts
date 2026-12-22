@@ -1,5 +1,6 @@
 // 🔐 Private Constants
 
+import { MINUTES_PER_DAY } from "../../../boundary-search/boundary-search.constants";
 import {
   orbitalPoints,
   symbolByDeepSkyPoint,
@@ -8,7 +9,6 @@ import {
   typedObjectKeys,
   typedRecord,
 } from "../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
-import { MINUTES_PER_DAY } from "../../../boundary-search/boundary-search.constants";
 
 import type {
   Asteroid,
@@ -193,30 +193,33 @@ export const ASTEROID_SUBGROUPS: readonly AsteroidSubgroup[] = [
   "Trans-Neptunian",
 ];
 
-/** Where each minor planet sits beneath Body / Asteroid: its orbital group. */
-export const ASTEROID_SUBGROUP_BY_ASTEROID: Record<
+/**
+ * Where each minor planet sits beneath Body / Asteroid, and its rank there:
+ * the classical four, then discovery year.
+ */
+export const ASTEROID_PLACEMENT: Record<
   Exclude<Asteroid, "lilith">,
-  AsteroidSubgroup
+  { rank: number; subgroup: AsteroidSubgroup }
 > = {
-  astraea: "Main Belt",
-  ceres: "Main Belt",
-  chiron: "Centaur",
-  eris: "Trans-Neptunian",
-  gonggong: "Trans-Neptunian",
-  haumea: "Trans-Neptunian",
-  hebe: "Main Belt",
-  hygiea: "Main Belt",
-  ixion: "Trans-Neptunian",
-  juno: "Main Belt",
-  makemake: "Trans-Neptunian",
-  nessus: "Centaur",
-  orcus: "Trans-Neptunian",
-  pallas: "Main Belt",
-  pholus: "Centaur",
-  quaoar: "Trans-Neptunian",
-  sedna: "Trans-Neptunian",
-  typhon: "Centaur",
-  vesta: "Main Belt",
+  astraea: { rank: 4, subgroup: "Main Belt" },
+  ceres: { rank: 0, subgroup: "Main Belt" },
+  chiron: { rank: 7, subgroup: "Centaur" },
+  eris: { rank: 16, subgroup: "Trans-Neptunian" },
+  gonggong: { rank: 18, subgroup: "Trans-Neptunian" },
+  haumea: { rank: 15, subgroup: "Trans-Neptunian" },
+  hebe: { rank: 5, subgroup: "Main Belt" },
+  hygiea: { rank: 6, subgroup: "Main Belt" },
+  ixion: { rank: 11, subgroup: "Trans-Neptunian" },
+  juno: { rank: 2, subgroup: "Main Belt" },
+  makemake: { rank: 17, subgroup: "Trans-Neptunian" },
+  nessus: { rank: 9, subgroup: "Centaur" },
+  orcus: { rank: 14, subgroup: "Trans-Neptunian" },
+  pallas: { rank: 1, subgroup: "Main Belt" },
+  pholus: { rank: 8, subgroup: "Centaur" },
+  quaoar: { rank: 12, subgroup: "Trans-Neptunian" },
+  sedna: { rank: 13, subgroup: "Trans-Neptunian" },
+  typhon: { rank: 10, subgroup: "Centaur" },
+  vesta: { rank: 3, subgroup: "Main Belt" },
 };
 
 /** The subgroups of Body / Point, in rank order. */

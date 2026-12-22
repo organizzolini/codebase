@@ -11,7 +11,7 @@ import {
   specialtyAspects,
 } from "../../../../../perfective/modules/aspects/aspects.constants";
 import {
-  ASTEROID_SUBGROUP_BY_ASTEROID,
+  ASTEROID_PLACEMENT,
   BODY_CLASS_BY_BODY,
   FORTUNE_BY_PLANET,
   KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT,
@@ -94,14 +94,14 @@ export const TAG_EXTRA_PARENTS: Readonly<
           parents,
         ]);
   }),
-  ...typedObjectKeys(ASTEROID_SUBGROUP_BY_ASTEROID).flatMap((asteroid) =>
+  ...typedObjectKeys(ASTEROID_PLACEMENT).flatMap((asteroid) =>
     bodyPaths(asteroid).map((path): [string, readonly TagPath[]] => [
       path.join(" / "),
       [
         [
           TAG_ROOT.body,
           "Asteroid",
-          ASTEROID_SUBGROUP_BY_ASTEROID[asteroid],
+          ASTEROID_PLACEMENT[asteroid].subgroup,
         ] as const,
       ],
     ]),

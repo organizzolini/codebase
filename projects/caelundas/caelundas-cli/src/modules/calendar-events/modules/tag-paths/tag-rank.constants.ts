@@ -5,7 +5,7 @@ import { typedObjectKeys } from "../../../ephemeris/modules/ephemeris-constants/
 import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
 
 import {
-  ASTEROID_SUBGROUP_BY_ASTEROID,
+  ASTEROID_PLACEMENT,
   ASTEROID_SUBGROUPS,
   POINT_SUBGROUP_BY_POINT,
   POINT_SUBGROUPS,
@@ -24,12 +24,12 @@ const SYNODIC_STAGES: readonly string[] = [
 ];
 
 /** Every minor planet's name and subgroup, in rank order. */
-const ASTEROIDS = typedObjectKeys(ASTEROID_SUBGROUP_BY_ASTEROID).map(
-  (asteroid) => ({
+const ASTEROIDS = Object.entries(ASTEROID_PLACEMENT)
+  .toSorted(([, left], [, right]) => left.rank - right.rank)
+  .map(([asteroid, { subgroup }]) => ({
     name: bodyDisplayName(asteroid),
-    subgroup: ASTEROID_SUBGROUP_BY_ASTEROID[asteroid],
-  }),
-);
+    subgroup,
+  }));
 
 /** Every point's name and subgroup, in rank order. */
 const POINTS = typedObjectKeys(POINT_SUBGROUP_BY_POINT).map((point) => ({
