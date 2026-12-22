@@ -15,7 +15,7 @@ import type { ReactNode } from "react";
 
 // 🔐 Private Constants
 
-/** The full query once a change to its results returned it to page 1. */
+/** The full query, returned to page 1. */
 const FIRST_PAGE_QUERY: QueryState = {
   ...FULL_QUERY,
   pagination: { page: 1, size: 25 },
