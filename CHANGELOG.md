@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.18.1](https://github.com/organizzolini/codebase/compare/v7.18.0...v7.18.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🔒️ override domutils to its patched release ([#3561](https://github.com/organizzolini/codebase/issues/3561)) ([0a67587](https://github.com/organizzolini/codebase/commit/0a67587598faad6cc7b84eb70b81d970e4d0cf54)), closes [#3514](https://github.com/organizzolini/codebase/issues/3514) [#3560](https://github.com/organizzolini/codebase/issues/3560) [#3444](https://github.com/organizzolini/codebase/issues/3444)
+
 ## [7.18.0](https://github.com/organizzolini/codebase/compare/v7.17.0...v7.18.0) (2026-12-22)
 
 ### ✨ Features
