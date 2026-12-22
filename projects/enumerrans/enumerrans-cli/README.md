@@ -26,7 +26,8 @@ One transaction rebuilds the catalog (groups, tags, fields, measures, metrics an
 OEIS sequences), the `numbers` table with its divisor and aliquot edges, and every
 filter's roaring bitmap, then runs `analyze` on the tables it refilled. A rerun keeps
 every catalog id, because the catalog is upserted by slug. A slug retired from the
-catalog stays until someone deletes its row by hand.
+catalog stays until someone deletes its row by hand. The edges between
+catalog rows are rewritten each run, so one the catalog reverses is replaced.
 
 ## `--max` and its cap
 

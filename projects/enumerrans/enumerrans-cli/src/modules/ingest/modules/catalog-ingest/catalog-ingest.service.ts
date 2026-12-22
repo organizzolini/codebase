@@ -65,8 +65,9 @@ export class CatalogIngestService {
   }
 
   /**
-   * Inserts each pair the table lacks and deletes the rows no pair names, so a
-   * pair that stays keeps its row.
+   * Deletes the rows no pair names, then inserts each pair the table lacks, so a
+   * pair that stays keeps its row. Deleting first lets a reversed edge pass the
+   * cycle trigger.
    */
   private async syncPairs(
     manager: EntityManager,
@@ -84,11 +85,11 @@ export class CatalogIngestService {
     const rightValues = pairs.map(([, second]) => second);
 
     await manager.query(
-      `insert into ${table} (${left}, ${right}) select * from unnest($1::${leftType}[], $2::${rightType}[]) on conflict (${left}, ${right}) do nothing`,
+      `delete from ${table} where (${left}, ${right}) not in (select * from unnest($1::${leftType}[], $2::${rightType}[]))`,
       [leftValues, rightValues],
     );
     await manager.query(
-      `delete from ${table} where (${left}, ${right}) not in (select * from unnest($1::${leftType}[], $2::${rightType}[]))`,
+      `insert into ${table} (${left}, ${right}) select * from unnest($1::${leftType}[], $2::${rightType}[]) on conflict (${left}, ${right}) do nothing`,
       [leftValues, rightValues],
     );
   }
