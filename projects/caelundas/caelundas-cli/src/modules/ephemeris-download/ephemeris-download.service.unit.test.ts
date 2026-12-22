@@ -12,8 +12,10 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
+  ASTEROID_EPHEMERIS_BASE_URL,
   EPHEMERIS_BASE_URL,
   EPHEMERIS_FILENAMES,
+  EPHEMERIS_FILES,
   EphemerisFilesMissingError,
 } from "./ephemeris-download.constants";
 import { EphemerisDownloadService } from "./ephemeris-download.service";
@@ -27,9 +29,13 @@ describe(EphemerisDownloadService, () => {
     path.join(workingDirectory, "data", "ephemeris");
   const dataFile = (filename: string): string =>
     path.join(dataDirectory(), filename);
+  /** Every file under the data directory, relative to it, nested ones included. */
   const listing = (): string[] =>
     fs.existsSync(dataDirectory())
-      ? fs.readdirSync(dataDirectory()).toSorted()
+      ? fs
+          .readdirSync(dataDirectory(), { encoding: "utf8", recursive: true })
+          .filter((name) => fs.statSync(dataFile(name)).isFile())
+          .toSorted()
       : [];
 
   /** Serves `content` for every file, whatever is asked for. */
@@ -67,14 +73,54 @@ describe(EphemerisDownloadService, () => {
     await service.download();
 
     expect(fetchMock.mock.calls.map(([url]) => url)).toStrictEqual(
-      EPHEMERIS_FILENAMES.map(
-        (filename) => `${EPHEMERIS_BASE_URL}/${filename}`,
-      ),
+      EPHEMERIS_FILES.map(({ baseUrl, filename }) => `${baseUrl}/${filename}`),
     );
     expect(listing()).toStrictEqual([...EPHEMERIS_FILENAMES].toSorted());
     expect(fs.readFileSync(dataFile(EPHEMERIS_FILENAMES[0]), "utf8")).toBe(
       "swiss",
     );
+  });
+
+  it("lists the three core files and the thirteen long asteroid files", () => {
+    expect(EPHEMERIS_FILENAMES).toStrictEqual([
+      "seas_18.se1",
+      "sepl_18.se1",
+      "semo_18.se1",
+      "ast0/se00005.se1",
+      "ast0/se00006.se1",
+      "ast0/se00010.se1",
+      "ast7/se07066.se1",
+      "ast28/se28978.se1",
+      "ast42/se42355.se1",
+      "ast50/se50000.se1",
+      "ast90/se90377.se1",
+      "ast90/se90482.se1",
+      "ast136/s136108.se1",
+      "ast136/s136199.se1",
+      "ast136/s136472.se1",
+      "ast225/s225088.se1",
+    ]);
+  });
+
+  it("fetches core files from the core host and asteroid files from the asteroid host", async () => {
+    serve();
+
+    await service.download();
+
+    expect(fetchMock).toHaveBeenCalledTimes(EPHEMERIS_FILENAMES.length);
+    expect(fetchMock).toHaveBeenCalledWith(`${EPHEMERIS_BASE_URL}/seas_18.se1`);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${ASTEROID_EPHEMERIS_BASE_URL}/ast136/s136108.se1`,
+    );
+  });
+
+  it("writes asteroid files under their nested ast<thousands>/ directories", async () => {
+    serve();
+
+    await service.download();
+
+    expect(fs.statSync(dataFile("ast136/s136108.se1")).isFile()).toBe(true);
+    expect(fs.statSync(dataFile("ast0/se00005.se1")).isFile()).toBe(true);
   });
 
   it("leaves no partial file behind once it finishes", async () => {
@@ -102,9 +148,8 @@ describe(EphemerisDownloadService, () => {
 
   it("downloads nothing when every file is already there", async () => {
     serve();
-    fs.mkdirSync(dataDirectory(), { recursive: true });
-
     for (const filename of EPHEMERIS_FILENAMES) {
+      fs.mkdirSync(path.dirname(dataFile(filename)), { recursive: true });
       fs.writeFileSync(dataFile(filename), "kept");
     }
 
@@ -182,6 +227,9 @@ describe(EphemerisDownloadService, () => {
     /** Writes every data file, or the first `count` of them, with content. */
     const writeFiles = (count: number = EPHEMERIS_FILENAMES.length): void => {
       for (const filename of EPHEMERIS_FILENAMES.slice(0, count)) {
+        fs.mkdirSync(path.dirname(path.join(directory, filename)), {
+          recursive: true,
+        });
         fs.writeFileSync(path.join(directory, filename), "data");
       }
     };
@@ -242,9 +290,19 @@ describe(EphemerisDownloadService, () => {
         writeFiles(1);
         fs.writeFileSync(path.join(directory, EPHEMERIS_FILENAMES[1]), "");
 
+        expect(service.findMissingEphemerisFiles(directory)).toStrictEqual(
+          EPHEMERIS_FILENAMES.slice(1),
+        );
+      });
+
+      it("finds an absent or empty asteroid file under ast*/ as missing", () => {
+        writeFiles();
+        fs.writeFileSync(path.join(directory, "ast136/s136108.se1"), "");
+        fs.rmSync(path.join(directory, "ast225/s225088.se1"));
+
         expect(service.findMissingEphemerisFiles(directory)).toStrictEqual([
-          EPHEMERIS_FILENAMES[1],
-          EPHEMERIS_FILENAMES[2],
+          "ast136/s136108.se1",
+          "ast225/s225088.se1",
         ]);
       });
 
@@ -273,8 +331,17 @@ describe(EphemerisDownloadService, () => {
         expect(() => {
           service.assertEphemerisFilesPresent(directory);
         }).toThrow(
-          `${directory}: ${EPHEMERIS_FILENAMES[1]}, ${EPHEMERIS_FILENAMES[2]}. Download them with \`nx run caelundas-cli:download-ephemeris\`.`,
+          `${directory}: ${EPHEMERIS_FILENAMES.slice(1).join(", ")}. Download them with \`nx run caelundas-cli:download-ephemeris\`.`,
         );
+      });
+
+      it("throws naming an empty asteroid file under ast*/", () => {
+        writeFiles();
+        fs.writeFileSync(path.join(directory, "ast0/se00005.se1"), "");
+
+        expect(() => {
+          service.assertEphemerisFilesPresent(directory);
+        }).toThrow("ast0/se00005.se1");
       });
 
       it("checks the data directory under the working directory by default", () => {

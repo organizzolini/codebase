@@ -445,7 +445,7 @@ describe(IngressesService, () => {
         ]);
 
       const events = service.detect({
-        coordinateEphemerisByBody: {} as Record<Body, CoordinateEphemeris>,
+        coordinateEphemerisByBody: {},
         minute,
       });
 

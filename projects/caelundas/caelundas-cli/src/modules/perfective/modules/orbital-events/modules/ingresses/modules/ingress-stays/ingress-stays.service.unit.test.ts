@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { LoggerService } from "@codebase/observability";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { ingressBodies } from "../../../../../../perfective.constants";
 import { SignTransitsService } from "../sign-transits/sign-transits.service";
 
@@ -39,7 +39,11 @@ function buildService(args: {
       args.zoneAt[`${String(size)}@${minute.toISOString()}`] ?? 0,
   );
 
-  return new IngressStaysService(new LoggerService(), signTransits);
+  return new IngressStaysService(
+    new LoggerService(),
+    signTransits,
+    new EphemerisConstantsService(),
+  );
 }
 
 /** An ingress event as the sweep emits it: an instant tagged for one body. */
@@ -86,6 +90,7 @@ describe(IngressStaysService, () => {
 
     const { instance } = await buildTestingModule(IngressStaysService, {
       mocks: [SignTransitsService],
+      providers: [EphemerisConstantsService],
     });
 
     expect(instance).toBeInstanceOf(IngressStaysService);
@@ -97,7 +102,7 @@ describe(IngressStaysService, () => {
     const events = service.detect([], window);
 
     for (const body of ingressBodies) {
-      const name = bodyDisplayName(body);
+      const name = new EphemerisConstantsService().bodyDisplayName(body);
 
       expect(staysOf(events, name, "Decan")).toHaveLength(1);
       expect(staysOf(events, name, "Peak")).toHaveLength(1);
@@ -257,6 +262,7 @@ describe(IngressStaysService, () => {
     const clippedService = new IngressStaysService(
       new LoggerService(),
       signTransits,
+      new EphemerisConstantsService(),
     );
 
     const events = clippedService.detect(

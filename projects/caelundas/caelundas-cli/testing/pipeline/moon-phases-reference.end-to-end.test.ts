@@ -74,8 +74,14 @@ describe("every 2026 primary Moon phase", () => {
     ).flatMap((minute) =>
       monthlyLunarCycleService.detect({
         minute,
-        moonCoordinateEphemeris: coordinateEphemerisByBody.moon,
-        sunCoordinateEphemeris: coordinateEphemerisByBody.sun,
+        moonCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "moon",
+        ),
+        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          "sun",
+        ),
       }),
     );
   }

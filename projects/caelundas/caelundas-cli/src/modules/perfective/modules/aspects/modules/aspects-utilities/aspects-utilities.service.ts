@@ -9,6 +9,7 @@ import {
   minorAspects,
   orbByAspect,
   specialtyAspects,
+  TRACKED_PARTNERS_BY_BODY,
 } from "../../aspects.constants";
 
 import type { Body } from "../../../../../ephemeris/ephemeris.types";
@@ -39,6 +40,11 @@ export class AspectsUtilitiesService {
   constructor(private readonly mathService: MathService) {}
 
   // 🔐 Private Fields
+
+  private static readonly trackedPairsByBodies = new WeakMap<
+    readonly Body[],
+    readonly { body1: Body; body2: Body }[]
+  >();
 
   // 🔑 Public Fields
 
@@ -71,8 +77,34 @@ export class AspectsUtilitiesService {
     });
   }
 
+  /** Whether the tiers let two bodies aspect each other; symmetric. */
+  static isTrackedAspectPair(body1: Body, body2: Body): boolean {
+    return TRACKED_PARTNERS_BY_BODY.get(body1)?.has(body2) ?? false;
+  }
+
   /**
-   * Iterates each unique unordered body pair exactly once and collects callback results.
+   * The tracked pairs of each list of bodies, listed once: a sweep scans the
+   * same list at every minute.
+   */
+  private static listTrackedPairs(
+    bodies: readonly Body[],
+  ): readonly { body1: Body; body2: Body }[] {
+    const listed = AspectsUtilitiesService.trackedPairsByBodies.get(bodies);
+    if (listed) return listed;
+    const pairs = bodies.flatMap((body1, index) =>
+      bodies
+        .slice(index + 1)
+        .filter((body2) =>
+          AspectsUtilitiesService.isTrackedAspectPair(body1, body2),
+        )
+        .map((body2) => ({ body1, body2 })),
+    );
+    AspectsUtilitiesService.trackedPairsByBodies.set(bodies, pairs);
+    return pairs;
+  }
+
+  /**
+   * Iterates each tracked unordered body pair exactly once and collects callback results.
    */
   static scanUniqueBodyPairs<Result>(args: {
     bodies: readonly Body[];
@@ -81,17 +113,10 @@ export class AspectsUtilitiesService {
     const { bodies, getValue } = args;
     const values: Result[] = [];
 
-    for (const body1 of bodies) {
-      const index = bodies.indexOf(body1);
-      for (const body2 of bodies.slice(index + 1)) {
-        if (body1 === body2) {
-          continue;
-        }
-
-        const value = getValue({ body1, body2 });
-        if (value !== null) {
-          values.push(value);
-        }
+    for (const pair of AspectsUtilitiesService.listTrackedPairs(bodies)) {
+      const value = getValue(pair);
+      if (value !== null) {
+        values.push(value);
       }
     }
 
@@ -323,6 +348,20 @@ export class AspectsUtilitiesService {
       }
       return null;
     };
+  }
+
+  /**
+   * Degrees of separation a pair can still change by before leaving the aspect's
+   * orb; negative once outside it.
+   */
+  getOrbMargin(args: {
+    aspect: Aspect;
+    longitudeBody1: number;
+    longitudeBody2: number;
+  }): number {
+    const { aspect, longitudeBody1, longitudeBody2 } = args;
+    const angle = this.mathService.getAngle(longitudeBody1, longitudeBody2);
+    return orbByAspect[aspect] - Math.abs(angle - angleByAspect[aspect]);
   }
 
   /**

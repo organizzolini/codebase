@@ -4,7 +4,6 @@ import _ from "lodash";
 import { LoggerService } from "@codebase/observability";
 
 import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import { symbolByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
 import {
@@ -58,8 +57,10 @@ export class MinorAspectsComposerService {
     args: AssembleMinorAspectEventArguments,
   ): DetectedCalendarEvent {
     const { body1, body2, minorAspect, phase, timestamp } = args;
-    const body1Capitalized = bodyDisplayName(body1);
-    const body2Capitalized = bodyDisplayName(body2);
+    const body1Capitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body1);
+    const body2Capitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body2);
     const baseTags = [
       "Astronomy",
       "Astrology",
@@ -97,7 +98,9 @@ export class MinorAspectsComposerService {
     const bodiesCapitalized = _.sortBy(
       event.tags.filter((tag) =>
         minorAspectBodies
-          .map((minorAspectBody) => bodyDisplayName(minorAspectBody))
+          .map((minorAspectBody) =>
+            this.ephemerisConstantsService.bodyDisplayName(minorAspectBody),
+          )
           .includes(tag),
       ),
     );
@@ -142,7 +145,9 @@ export class MinorAspectsComposerService {
   extractAspectComponents(tags: string[]): ExtractAspectComponentsResult {
     const bodiesCapitalized = tags
       .filter((c: string) =>
-        minorAspectBodies.map((b: string) => bodyDisplayName(b)).includes(c),
+        minorAspectBodies
+          .map((b: string) => this.ephemerisConstantsService.bodyDisplayName(b))
+          .includes(c),
       )
       .toSorted();
     const aspectCapitalized = tags.find((c: string) =>
@@ -173,7 +178,7 @@ export class MinorAspectsComposerService {
    */
   getLongitudesWindowForBody(args: {
     body: Body;
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
     nextMinute: Moment;
     previousMinute: Moment;

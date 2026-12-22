@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { MathService } from "../../../../../../../ephemeris/modules/math/math.service";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
+import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
 
 import { SextupleAspectsComposerService } from "./sextuple-aspects-composer.service";
@@ -24,6 +25,7 @@ export class SextupleAspectsService {
     private readonly mathService: MathService,
     private readonly compoundPhaseService: CompoundPhaseService,
     private readonly progressiveUtilitiesService: ProgressiveUtilitiesService,
+    private readonly aspectGraphService: AspectGraphService,
   ) {}
 
   // 🔐 Private Fields
@@ -50,7 +52,11 @@ export class SextupleAspectsService {
     );
     if (bodies.length < 6) return [];
     return this.processHexagramCombinations({
-      combinations: this.mathService.getCombinations(bodies, 6),
+      combinations: this.aspectGraphService.keepChangedCombinations({
+        combinations: this.mathService.getCombinations(bodies, 6),
+        currentAspectBodies,
+        previousAspectBodies,
+      }),
       currentAspectBodies,
       minute,
       previousAspectBodies,

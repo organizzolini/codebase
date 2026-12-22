@@ -98,8 +98,10 @@ describe(
           });
         const aspectsUtilitiesService = context.get(AspectsUtilitiesService);
         const longitudeBefore = (body: Body): number => {
-          const coordinate =
-            coordinateEphemerisByBody[body][previousMinute.toISOString()];
+          const coordinate = EphemerisService.getBodyEphemeris(
+            coordinateEphemerisByBody,
+            body,
+          )[previousMinute.toISOString()];
           if (!coordinate) {
             throw new Error(
               `No ${body} longitude at ${previousMinute.toISOString()}`,

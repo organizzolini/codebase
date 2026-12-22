@@ -1,5 +1,11 @@
 // 🔐 Private Constants
 
+import {
+  activePoints,
+  minorPlanets,
+  physicalBodies,
+} from "../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
+
 import type { FamilyEphemerisNeeds } from "../ephemeris/ephemeris.types";
 
 // 🔑 Public Constants
@@ -58,29 +64,11 @@ export const retrogradeBodies = [
   "pallas",
   "juno",
   "vesta",
+  ...minorPlanets,
 ] as const;
 
-/** Bodies tracked for sign and decan ingress events. */
-export const ingressBodies = [
-  "sun",
-  "moon",
-  "mercury",
-  "venus",
-  "mars",
-  "jupiter",
-  "saturn",
-  "uranus",
-  "neptune",
-  "pluto",
-  "chiron",
-  "lilith",
-  "ceres",
-  "pallas",
-  "juno",
-  "vesta",
-  "north lunar node",
-  "lunar apogee",
-] as const;
+/** Bodies tracked for sign and decan ingress events: 29 physical, 60 points. */
+export const ingressBodies = [...physicalBodies, ...activePoints] as const;
 
 /**
  * Margin in minutes added before/after date ranges for ephemeris queries (30).

@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { EphemerisConstantsModule } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.module";
+
 import { ProgressiveCompoundEventService } from "./progressive-compound-event.service";
 
 /**
@@ -8,7 +10,7 @@ import { ProgressiveCompoundEventService } from "./progressive-compound-event.se
 @Module({
   controllers: [],
   exports: [ProgressiveCompoundEventService],
-  imports: [],
+  imports: [EphemerisConstantsModule],
   providers: [ProgressiveCompoundEventService],
 })
 export class ProgressiveCompoundEventModule {}

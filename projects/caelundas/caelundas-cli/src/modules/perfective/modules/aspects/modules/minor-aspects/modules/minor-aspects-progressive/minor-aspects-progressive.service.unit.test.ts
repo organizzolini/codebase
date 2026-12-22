@@ -32,7 +32,10 @@ describe(MinorAspectsProgressiveService, () => {
       vi.fn<ProgressiveUtilitiesService["pairProgressiveEvents"]>(),
   };
   const mockService = new MinorAspectsProgressiveService(
-    new ProgressiveAspectService(createMock<LoggerService>()),
+    new ProgressiveAspectService(
+      createMock<LoggerService>(),
+      new EphemerisConstantsService(),
+    ),
     progressiveUtilitiesService as never,
     new EphemerisConstantsService(),
     new AspectsUtilitiesService(new MathService()),

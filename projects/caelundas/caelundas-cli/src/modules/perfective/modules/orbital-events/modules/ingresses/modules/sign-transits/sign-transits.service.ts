@@ -4,6 +4,7 @@ import { LoggerService } from "@codebase/observability";
 
 import { BoundarySearchService } from "../../../../../../../boundary-search/boundary-search.service";
 import { EphemerisService } from "../../../../../../../ephemeris/ephemeris.service";
+import { maximumSpeedByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
 import {
   DEGREES_PER_SIGN,
   SIGN_SEARCH_STEP_MINUTES,
@@ -55,12 +56,20 @@ export class SignTransitsService {
     zone: number;
   }): BoundaryBracket | undefined {
     const { body, direction, edge, from, size, zone } = args;
-
     return this.boundarySearchService.find({
       direction,
       from,
-      isInside: (minute) => this.getZoneAt(body, minute, size) === zone,
+      isInside: (_minute, longitude) => Math.floor(longitude / size) === zone,
+      leapMinutes: (_minute, longitude) => {
+        const into = longitude % size;
+
+        return this.boundarySearchService.getLeapMinutes(
+          Math.min(into, size - into),
+          maximumSpeedByBody[body],
+        );
+      },
       limit: this.boundarySearchService.getLimit(direction, edge),
+      measure: (minute) => this.getLongitudeAt(body, minute),
       stepMinutes: SIGN_SEARCH_STEP_MINUTES,
     });
   }
@@ -105,12 +114,15 @@ export class SignTransitsService {
    * ephemeris.
    */
   getLongitudeAt(body: Body, minute: Moment): number {
-    const ephemeris = this.ephemerisService.getCoordinateEphemerisByBody({
-      bodies: [body],
-      end: minute,
-      start: minute,
-      timezone: "UTC",
-    })[body];
+    const ephemeris = EphemerisService.getBodyEphemeris(
+      this.ephemerisService.getCoordinateEphemerisByBody({
+        bodies: [body],
+        end: minute,
+        start: minute,
+        timezone: "UTC",
+      }),
+      body,
+    );
 
     return this.ephemerisService.getCoordinateFromEphemeris(
       ephemeris,
