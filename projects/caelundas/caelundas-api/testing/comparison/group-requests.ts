@@ -58,6 +58,16 @@ const LEVELS = [
   ],
 ];
 
+/** Time labels of many years, which order by their numbers in turn. */
+const CENTURY_GROUPINGS = [
+  ["month"],
+  ["week"],
+  ["day"],
+  ["end_day"],
+  ["during_month"],
+  ["month_2026_03", "year_1999", "planet", "weekday_4", "hour_12"],
+];
+
 /** The group sorts and pages the comparison runs. */
 export function listGroupRequests(): ComparisonRequest[] {
   const read = (
@@ -126,5 +136,15 @@ export function listGroupRequests(): ComparisonRequest[] {
     sorting: [byCount],
   });
 
-  return [...sorted, ...twice, ...paged, none];
+  const centuries = CENTURY_GROUPINGS.flatMap((level) =>
+    DIRECTIONS.map((sortDirection) =>
+      read(`groups ${level.join("+")} of every year by name ${sortDirection}`, {
+        filtering: [],
+        grouping: [level],
+        sorting: [{ metric: "name", sortDirection, sortKey: "METRIC" }],
+      }),
+    ),
+  );
+
+  return [...sorted, ...centuries, ...twice, ...paged, none];
 }
