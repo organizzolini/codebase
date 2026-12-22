@@ -105,6 +105,7 @@ describe(DatabaseModule, () => {
 
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
     await addPath(
       [
         ["Planetary", "planetary"],
@@ -406,6 +407,7 @@ describe(DatabaseModule, () => {
 
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
 
     const revertedKeys = await database.dataSource.query<{ key: string }[]>(
       `select "key" from tags order by "key"`,
@@ -450,6 +452,7 @@ describe(DatabaseModule, () => {
   it("moves sign dimensions beneath sign_zodiac and ranks them after the twelve signs", async () => {
     expect.hasAssertions();
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
 
@@ -543,6 +546,7 @@ describe(DatabaseModule, () => {
   it("enables is_filterable on Minor, Specialty, and Compound child aspect parents", async () => {
     expect.hasAssertions();
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
 
     for (const [key, name, slug] of [

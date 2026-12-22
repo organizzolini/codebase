@@ -204,6 +204,22 @@ describe("caelundas api skyfield end-to-end suite", () => {
     expect(ecliptic).toContain('stroke="#00ff00"');
   });
 
+  it("draws borders on request, with or without the figures", async () => {
+    expect.hasAssertions();
+
+    const plain = await skyOf(
+      'width: 800, height: 600, constellations: ["all"]',
+    );
+    const bordered = await skyOf(
+      'width: 800, height: 600, constellations: ["all"], lines: false, boundaries: true, boundaryColor: "#00ffff", boundaryOpacity: 0.5, boundaryWidth: 2',
+    );
+
+    expect(plain).not.toContain('data-layer="boundaries"');
+    expect(bordered).toContain('data-layer="boundaries"');
+    expect(bordered).toContain('stroke="#00ffff"');
+    expect(bordered).not.toContain('stroke="#ffffff" stroke-opacity="0.24"');
+  });
+
   it("changes the view with the field of view, bottom altitude and speed", async () => {
     expect.hasAssertions();
 

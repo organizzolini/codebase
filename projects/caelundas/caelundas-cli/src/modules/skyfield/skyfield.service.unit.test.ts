@@ -5,7 +5,11 @@ import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { Constellation, Star } from "@codebase/caelundas-db";
+import {
+  Constellation,
+  ConstellationBoundary,
+  Star,
+} from "@codebase/caelundas-db";
 import { useTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -29,7 +33,26 @@ const CATALOG = [
 ].join("\n");
 
 const CONSTELLATIONS = JSON.stringify({
-  features: [{ id: "UMa", properties: { name: "Ursa Major" } }],
+  features: [
+    { id: "UMa", properties: { name: "Ursa Major" } },
+    { id: "Leo", properties: { name: "Leo" } },
+  ],
+});
+
+const BORDERS = JSON.stringify({
+  features: [
+    {
+      geometry: {
+        coordinates: [
+          [
+            [165.9319, 61.751],
+            [165.4604, 56.3824],
+          ],
+        ],
+      },
+      ids: "Leo,UMa",
+    },
+  ],
 });
 
 const LINES = JSON.stringify({
@@ -105,10 +128,12 @@ describe(SkyfieldService, () => {
   beforeAll(async () => {
     const directory = getDirectory();
     files = {
+      borders: path.join(directory, "constellations.borders.json"),
       constellations: path.join(directory, "constellations.json"),
       lines: path.join(directory, "constellations.lines.json"),
       stars: path.join(directory, "hyg.csv"),
     };
+    fs.writeFileSync(files.borders, BORDERS);
     fs.writeFileSync(files.constellations, CONSTELLATIONS);
     fs.writeFileSync(files.lines, LINES);
     fs.writeFileSync(files.stars, CATALOG);
@@ -128,18 +153,16 @@ describe(SkyfieldService, () => {
     expect(instance).toBeInstanceOf(SkyfieldService);
   });
 
-  it("empties the constellations, whose edges cascade, then the stars, then writes the stars before the constellations that join them", async () => {
+  it("empties the boundaries, then the constellations whose edges cascade, then the stars, and writes the boundaries after the constellations they join", async () => {
     const rows = await service.ingest(files);
     const deletion = manager.createQueryBuilder().delete();
 
     expect(rows.stars).toHaveLength(2);
-    expect(deletion.from).toHaveBeenNthCalledWith(1, Constellation);
-    expect(deletion.from).toHaveBeenNthCalledWith(2, Star);
-    expect(deletion.from).toHaveBeenCalledTimes(2);
-    expect(manager.insert).toHaveBeenCalledExactlyOnceWith(
-      Star,
-      expect.any(Array),
-    );
+    expect(deletion.from).toHaveBeenNthCalledWith(1, ConstellationBoundary);
+    expect(deletion.from).toHaveBeenNthCalledWith(2, Constellation);
+    expect(deletion.from).toHaveBeenNthCalledWith(3, Star);
+    expect(deletion.from).toHaveBeenCalledTimes(3);
+    expect(manager.insert).toHaveBeenNthCalledWith(1, Star, expect.any(Array));
     expect(manager.save).toHaveBeenCalledExactlyOnceWith(
       Constellation,
       [
@@ -149,9 +172,22 @@ describe(SkyfieldService, () => {
           isZodiac: false,
           name: "Ursa Major",
         },
+        { designation: "Leo", edges: [], isZodiac: true, name: "Leo" },
       ],
       { chunk: CONSTELLATION_SAVE_CHUNK_SIZE },
     );
+    expect(manager.insert).toHaveBeenNthCalledWith(2, ConstellationBoundary, [
+      {
+        firstConstellationId: "Leo",
+        points: [
+          [11.0621, 61.751],
+          [11.0307, 56.382],
+        ],
+        secondConstellationId: "UMa",
+        sequence: 0,
+      },
+    ]);
+    expect(manager.insert).toHaveBeenCalledTimes(2);
   });
 
   it("splits a catalog wider than one statement allows into batches under the parameter limit", async () => {
@@ -261,6 +297,162 @@ describe(SkyfieldService, () => {
       });
     });
 
+    describe("parseConstellationBoundaries", () => {
+      const known: ReadonlySet<string> = new Set(["Cen", "Mus", "Oph", "Ser"]);
+
+      it("normalizes right ascension into [0, 24) hours and keeps every declination", () => {
+        const file = JSON.stringify({
+          features: [
+            {
+              geometry: {
+                coordinates: [
+                  [
+                    [-15, -60],
+                    [375, 10],
+                  ],
+                ],
+              },
+              ids: "Cen,Mus",
+            },
+          ],
+        });
+
+        expect(subject.parseConstellationBoundaries(file, known)).toStrictEqual(
+          [
+            {
+              firstConstellationId: "Cen",
+              points: [
+                [23, -60],
+                [1, 10],
+              ],
+              secondConstellationId: "Mus",
+              sequence: 0,
+            },
+          ],
+        );
+      });
+
+      it("sorts each pair alphabetically and numbers its borders from 0 across features", () => {
+        const file = JSON.stringify({
+          features: [
+            {
+              geometry: {
+                coordinates: [
+                  [
+                    [15, 0],
+                    [30, 0],
+                  ],
+                  [
+                    [45, 1],
+                    [60, 1],
+                  ],
+                ],
+              },
+              ids: "Mus,Cen",
+            },
+            {
+              geometry: {
+                coordinates: [
+                  [
+                    [75, 2],
+                    [90, 2],
+                  ],
+                ],
+              },
+              ids: "Cen,Mus",
+            },
+            {
+              geometry: {
+                coordinates: [
+                  [
+                    [105, 3],
+                    [120, 3],
+                  ],
+                ],
+              },
+              ids: "Ser,Oph",
+            },
+          ],
+        });
+
+        expect(
+          subject
+            .parseConstellationBoundaries(file, known)
+            .map(
+              ({ firstConstellationId, secondConstellationId, sequence }) => [
+                firstConstellationId,
+                secondConstellationId,
+                sequence,
+              ],
+            ),
+        ).toStrictEqual([
+          ["Cen", "Mus", 0],
+          ["Cen", "Mus", 1],
+          ["Cen", "Mus", 2],
+          ["Oph", "Ser", 0],
+        ]);
+      });
+
+      it("refuses a border naming a constellation it does not know", () => {
+        const file = JSON.stringify({
+          features: [
+            {
+              geometry: {
+                coordinates: [
+                  [
+                    [15, 0],
+                    [30, 0],
+                  ],
+                ],
+              },
+              ids: "Cen,Xxx",
+            },
+          ],
+        });
+
+        expect(() => subject.parseConstellationBoundaries(file, known)).toThrow(
+          SkyfieldSourceError,
+        );
+      });
+
+      it("refuses a border that does not name exactly two constellations", () => {
+        const file = JSON.stringify({
+          features: [
+            {
+              geometry: {
+                coordinates: [
+                  [
+                    [15, 0],
+                    [30, 0],
+                  ],
+                ],
+              },
+              ids: "Cen",
+            },
+          ],
+        });
+
+        expect(() => subject.parseConstellationBoundaries(file, known)).toThrow(
+          SkyfieldSourceError,
+        );
+      });
+
+      it("refuses a polyline with fewer than two vertices", () => {
+        const file = JSON.stringify({
+          features: [
+            {
+              geometry: { coordinates: [[[15, 0]]] },
+              ids: "Cen,Mus",
+            },
+          ],
+        });
+
+        expect(() => subject.parseConstellationBoundaries(file, known)).toThrow(
+          SkyfieldSourceError,
+        );
+      });
+    });
+
     describe("traceConstellationEdges", () => {
       const index = subject.indexStars([DUBHE, MERAK]);
 
@@ -295,6 +487,7 @@ describe(SkyfieldService, () => {
     describe("buildSkyfieldRows", () => {
       it("stores the stars bright enough or in a figure, and each constellation with its figure's edges", () => {
         const rows = subject.buildSkyfieldRows({
+          borders: JSON.stringify({ features: [] }),
           constellations: JSON.stringify({
             features: [{ id: "UMa", properties: { name: "Ursa Major" } }],
           }),
@@ -321,6 +514,7 @@ describe(SkyfieldService, () => {
         });
 
         expect(rows).toStrictEqual({
+          boundaries: [],
           constellations: [
             {
               designation: "UMa",

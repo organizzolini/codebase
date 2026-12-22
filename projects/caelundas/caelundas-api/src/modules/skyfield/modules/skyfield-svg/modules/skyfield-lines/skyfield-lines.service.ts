@@ -26,8 +26,8 @@ export class SkyfieldLinesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly colors: SkyfieldColorsService,
-    private readonly projection: SkyfieldProjectionService,
+    private readonly skyfieldColorsService: SkyfieldColorsService,
+    private readonly skyfieldProjectionService: SkyfieldProjectionService,
   ) {}
 
   // 🔐 Private Fields
@@ -41,7 +41,7 @@ export class SkyfieldLinesService {
    * and written as `#rrggbb`, so nothing else can reach the markup.
    */
   private formatStroke(style: LineStyle): string {
-    const color = this.colors.readColor(
+    const color = this.skyfieldColorsService.readColor(
       style.lineColor,
       DEFAULT_OPTIONS.lineColor,
     );
@@ -111,7 +111,7 @@ export class SkyfieldLinesService {
     const interactive = style.interactive ?? false;
     const entries = segments
       .map((segment) => ({
-        runs: this.projection.splitIntoRuns(
+        runs: this.skyfieldProjectionService.splitIntoRuns(
           geometry,
           this.interpolate(segment),
         ),
@@ -127,7 +127,7 @@ export class SkyfieldLinesService {
       return {
         markup: `<g ${this.formatStroke(style)} ${CONSTELLATION_LINE_ATTRIBUTES}>${entries
           .flatMap((entry) => entry.runs)
-          .map((run) => this.projection.formatPolyline(run))
+          .map((run) => this.skyfieldProjectionService.formatPolyline(run))
           .join("")}</g>`,
         segmentsDrawn: entries.length,
       };
@@ -140,7 +140,7 @@ export class SkyfieldLinesService {
       const list = grouped.get(key) ?? [];
 
       for (const run of entry.runs) {
-        list.push(this.projection.formatPolyline(run));
+        list.push(this.skyfieldProjectionService.formatPolyline(run));
       }
 
       grouped.set(key, list);

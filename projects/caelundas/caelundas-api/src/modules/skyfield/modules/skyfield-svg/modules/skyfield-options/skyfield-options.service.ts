@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { DEFAULT_OPTIONS } from "../../../../skyfield.constants";
 
 import type {
+  BoundaryStyle,
   EclipticStyle,
   LineStyle,
   ResolvedSkyfieldOptions,
@@ -50,6 +51,22 @@ export class SkyfieldOptionsService {
   }
 
   /**
+   * Fills the options that draw the constellation borders, and how, with
+   * their defaults.
+   */
+  private fillBoundaries(
+    options: SkyfieldOptions,
+  ): BoundaryStyle & { boundaries: boolean } {
+    return {
+      boundaries: options.boundaries ?? DEFAULT_OPTIONS.boundaries,
+      boundaryColor: options.boundaryColor ?? DEFAULT_OPTIONS.boundaryColor,
+      boundaryOpacity:
+        options.boundaryOpacity ?? DEFAULT_OPTIONS.boundaryOpacity,
+      boundaryWidth: options.boundaryWidth ?? DEFAULT_OPTIONS.boundaryWidth,
+    };
+  }
+
+  /**
    * Fills the options that draw the ecliptic, and how, with their defaults.
    */
   private fillEcliptic(
@@ -68,10 +85,13 @@ export class SkyfieldOptionsService {
    * Fills the options that set how the figures are stroked with their
    * defaults.
    */
-  private fillLineStyle(options: SkyfieldOptions): LineStyle {
+  private fillLineStyle(
+    options: SkyfieldOptions,
+  ): LineStyle & { lines: boolean } {
     return {
       lineColor: options.lineColor ?? DEFAULT_OPTIONS.lineColor,
       lineOpacity: options.lineOpacity ?? DEFAULT_OPTIONS.lineOpacity,
+      lines: options.lines ?? DEFAULT_OPTIONS.lines,
       lineWidth: options.lineWidth ?? DEFAULT_OPTIONS.lineWidth,
     };
   }
@@ -112,10 +132,12 @@ export class SkyfieldOptionsService {
     return {
       ...this.fillAppearance(options),
       ...this.fillView(options),
+      ...this.fillBoundaries(options),
       ...this.fillLineStyle(options),
       ...this.fillEcliptic(options),
       aspects: options.aspects ?? [],
       bodies: options.bodies ?? [],
+      constellationBoundaries: options.constellationBoundaries ?? [],
       constellationSegments: options.constellationSegments ?? [],
       height: options.height,
       latitudeDegrees: options.latitudeDegrees,

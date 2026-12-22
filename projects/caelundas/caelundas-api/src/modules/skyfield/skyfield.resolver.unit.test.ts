@@ -1,7 +1,11 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { Constellation, Star } from "@codebase/caelundas-db";
+import {
+  Constellation,
+  ConstellationBoundary,
+  Star,
+} from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SkyfieldCompoundAspectsService } from "./modules/skyfield-aspects/modules/skyfield-compound-aspects/skyfield-compound-aspects.service";
@@ -12,6 +16,7 @@ import { SkyfieldColorsService } from "./modules/skyfield-colors/skyfield-colors
 import { SkyfieldInputService } from "./modules/skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "./modules/skyfield-sidereal-time/skyfield-sidereal-time.service";
 import { SkyfieldAlmanacService } from "./modules/skyfield-svg/modules/skyfield-almanac/skyfield-almanac.service";
+import { SkyfieldBoundariesService } from "./modules/skyfield-svg/modules/skyfield-boundaries/skyfield-boundaries.service";
 import { SkyfieldEclipticService } from "./modules/skyfield-svg/modules/skyfield-ecliptic/skyfield-ecliptic.service";
 import { SkyfieldLinesService } from "./modules/skyfield-svg/modules/skyfield-lines/skyfield-lines.service";
 import { SkyfieldOptionsService } from "./modules/skyfield-svg/modules/skyfield-options/skyfield-options.service";
@@ -22,10 +27,12 @@ import { SkyfieldSvgService } from "./modules/skyfield-svg/skyfield-svg.service"
 import { SkyfieldResolver } from "./skyfield.resolver";
 
 /** No stars in the database; only the ecliptic is drawn. */
-const EMPTY_DATABASE = [Star, Constellation].map((entity) => ({
-  provide: getRepositoryToken(entity),
-  useValue: { find: vi.fn<() => Promise<unknown[]>>().mockResolvedValue([]) },
-}));
+const EMPTY_DATABASE = [Star, Constellation, ConstellationBoundary].map(
+  (entity) => ({
+    provide: getRepositoryToken(entity),
+    useValue: { find: vi.fn<() => Promise<unknown[]>>().mockResolvedValue([]) },
+  }),
+);
 
 const PROVIDERS = [
   SkyfieldAlmanacService,
@@ -33,6 +40,7 @@ const PROVIDERS = [
   SkyfieldBodiesService,
   SkyfieldCompoundAspectsService,
   SkyfieldColorsService,
+  SkyfieldBoundariesService,
   SkyfieldEclipticService,
   SkyfieldInputService,
   SkyfieldLinesService,
