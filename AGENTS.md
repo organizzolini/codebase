@@ -108,10 +108,13 @@ feedback with
 [receiving-code-review](.agents/skills/receiving-code-review/SKILL.md), and
 validate again before pushing the fixes.
 
-**Every change to a `*-web` project needs a screenshot**, and so does a change
-elsewhere that alters a page. Commit a JPEG, or a GIF for motion, to the web
-project's `documentation/screenshots/`; Continuous Integration posts it in the
-description and fails without it. See
+**Try every change a person could see, and show it.** Before opening the pull
+request, run the app, use what changed in a browser, and commit a screenshot, or
+a GIF for motion, to the web project's `documentation/screenshots/`. This covers
+`*-web` changes and any change elsewhere that alters a page. Continuous
+Integration posts the files in the description. It does not fail without them,
+so nothing else will remind you: when you could not run the app, say so in the
+closing message. See
 [screenshots.md](.agents/skills/create-pull-request/references/screenshots.md).
 
 ### Shipping

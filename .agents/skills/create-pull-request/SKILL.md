@@ -134,7 +134,7 @@ Write each section from **facts in the diff** only — no speculation or plans. 
 
 ### Screenshots
 
-**A pull request that changes a `*-web` project must include a screenshot**, and one that changes a page from anywhere else should. Commit a JPEG, or a GIF for motion, to that web project's `documentation/screenshots/`, named `<timestamp>_<view>`, such as `20261222T174229Z_focus-menu.jpg`. Continuous Integration posts it at the top of 🧪 Testing, titled from the view, with a `_before` and an `_after` of one view side by side in a table. Never write the image markdown yourself. Read [screenshots.md](references/screenshots.md) before capturing one.
+**Try the change in the running app, and include a screenshot of it**, whenever a pull request changes a `*-web` project or alters a page from anywhere else. Nothing fails without one, so this is yours to remember. Commit a JPEG, or a GIF for motion, to that web project's `documentation/screenshots/`, named `<timestamp>_<view>`, such as `20261222T174229Z_focus-menu.jpg`. Continuous Integration posts it at the top of 🧪 Testing, titled from the view, with a `_before` and an `_after` of one view side by side in a table. Never write the image markdown yourself. Read [screenshots.md](references/screenshots.md) before capturing one.
 
 ## Labels and Assignee
 
@@ -200,7 +200,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 - [ ] The title follows `<type>(<scope>): <gitmoji> <subject>`: ≤ 128 characters (target ≤ 115), at most 3 scopes, imperative and lowercase after the gitmoji
 - [ ] The title's type is at least as significant as every commit, and names at least one scope they use
 - [ ] The body has all four sections in their shapes and limits, with no template comments left
-- [ ] A web change commits a screenshot, and GitHub shows it at the top of 🧪 Testing once Comply has run
+- [ ] A change a person could see was tried in the running app and commits a screenshot, which GitHub shows at the top of 🧪 Testing once Comply has run
 - [ ] Related opens with `Closes #N` for an issue that exists, and GitHub recorded the link
 - [ ] One `type:*`, one `scope:*` per title scope, one `source:*` label, and an assignee
 - [ ] [review-changes](../review-changes/SKILL.md) has run, or runs next once the pull request is open with Details updated after it, and Details names the views run

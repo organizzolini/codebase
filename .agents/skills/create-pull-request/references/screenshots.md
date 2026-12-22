@@ -2,15 +2,27 @@
 
 When a change needs a screenshot, how to capture one, and how it reaches the description. **You commit the file; Continuous Integration writes the markdown.** Never write or edit it yourself.
 
-## When a Pull Request Needs Them
+## When to Include Them
 
-| Change                                                                                      | Screenshots                                                |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Any file in a `*-web` project's `src/` or `public/`, apart from tests and generated files   | **Required.** 🧑‍⚖️ Comply fails without one in that project  |
-| `presentation`, an API, a database, or a CLI, when a page then looks or behaves differently | Yes, in one web project that shows it. Nothing checks this |
-| Nothing a person could see, and no `*-web` source                                           | No                                                         |
+Include one whenever a person could see the change:
 
-A web change that is meant to look the same, such as a refactor, still needs one: capture the view it touches, which shows that it still works. Renaming or editing an old capture does not count.
+- a `*-web` project looks or behaves differently
+- `presentation`, an API, a database, or a CLI changes what a page shows; capture it in one web project that shows it
+- a web refactor is meant to change nothing on screen; a capture of the view it touches shows that it still works
+
+Continuous Integration does not fail without one. It is still expected, because a reviewer cannot see a page in a diff.
+
+## Try It First
+
+A screenshot is the record of a manual test, not a substitute for one. Tests check what you thought of; using the page finds what you did not.
+
+1. Start the app with its `start` target, on seeded data.
+2. Do what the change is for, as a person would: click it, type in it, follow the link it writes.
+3. Try the edges it touches: empty, loading and failed data, a phone's width, dark and light, and the keyboard.
+4. Watch the browser's console for errors, and fix what you find before capturing.
+5. Capture the result, and write the steps you took under 🧪 Testing so a reviewer can repeat them.
+
+When the app cannot run where you are, say so in your closing message, and never commit a capture of anything else in its place.
 
 ## The File
 
