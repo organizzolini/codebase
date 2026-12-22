@@ -125,6 +125,18 @@ describe(MergeTaskCacheCommand, () => {
     ]);
   });
 
+  it("copies the empty folder of a task without outputs, which Nx needs for a hit", async () => {
+    expect.hasAssertions();
+
+    writeTaskDatabase(path.join(workspace.directory, "runner1-v3.db"), []);
+    writeTaskDatabase(sourceDatabase("other-v3.db"), ["theirs"]);
+    fs.mkdirSync(path.join(source, "cache/theirs"), { recursive: true });
+
+    await runCommand(source);
+
+    expect(fs.readdirSync(path.join(cache, "theirs"))).toStrictEqual([]);
+  });
+
   it("keeps the outputs' modification times", async () => {
     expect.hasAssertions();
 

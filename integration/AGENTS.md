@@ -74,7 +74,9 @@ would put the import's call stack over the depth limit. They read `NX_CACHE`
 (and, for `setup-codebase`, `NX_SHAS`, `NX_BASE_SOURCE`, and `GITHUB_EVENT_NAME`)
 to skip what the job did not ask for. The cache restores and saves, and the
 artifact uploads, stay in the composite actions: they are actions, with no
-command to replace them.
+command to replace them. `cleanup-codebase` packs the merge group's artifact as
+a tar, because an artifact drops empty folders: a task that writes no file, as
+every check does, has an empty `.nx/cache/<hash>/`, and Nx misses without it.
 
 `run-affected` no longer drops spelling files: Nx's task-based affected
 (`NX_LEGACY_AFFECTED=false`, set by `setup-codebase`) selects by each task's own

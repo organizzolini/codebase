@@ -53,9 +53,23 @@ runs:
     # `.nx/cache` and the task-result database hold every task that finished before a
     # cancellation. Saving that partial state lets a retry start from real progress.
 
+    # Packed as a tar because an artifact drops empty folders, and Nx calls a result
+    # without its folder a miss: every check that writes no file was lost that way.
+    - name: 📦 Pack Nx Cache For The Merge Group
+      if: |
+        always() && inputs.nx-cache == 'true' && inputs.nx-cache-artifact ==
+        'true' && inputs.nx-cache-scope != '' && hashFiles('.nx/workspace-data/*.db') != ''
+      shell: bash
+      run: |
+        cd .nx
+        if ! tar -cf "${RUNNER_TEMP}/nx-cache.tar" cache workspace-data/*.db*; then
+          echo "::warning::Could not pack the Nx cache; the merge group runs cold"
+          rm -f "${RUNNER_TEMP}/nx-cache.tar"
+        fi
+
     # `always()` is redundant with the calling step, but cheap insurance on cancellation.
     # The merge group cannot read the pull request's caches, so the `import-pr-task-cache`
-    # command of the `deployment` project downloads this artifact instead. Three days cover the queue.
+    # command of the `integration` project downloads this artifact instead. Three days cover the queue.
     - name: 📤 Share Nx Cache With The Merge Group
       if: |
         always() && inputs.nx-cache == 'true' && inputs.nx-cache-artifact ==
@@ -63,10 +77,7 @@ runs:
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: nx-cache-${{ inputs.nx-cache-scope }}-${{ github.event.pull_request.head.sha }}
-        path: |
-          .nx/cache
-          .nx/workspace-data/*.db*
-        include-hidden-files: true
+        path: ${{ runner.temp }}/nx-cache.tar
         if-no-files-found: ignore
         overwrite: true
         retention-days: 3
