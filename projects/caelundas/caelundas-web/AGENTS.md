@@ -367,7 +367,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   are the API's `spanCounts`, one span per day shown (`toCalendarInputQuery`, `toColumnView`), and a closed group
   reads no events. An open one reads those overlapping both ends of a span (the query's `leaf` filter), and each column keeps its
   own day's. The read covers groups open everywhere or in a column, never those open only in an hour-grid block.
-  While the top level is unread each column draws three placeholder pills, and an open group's card draws them for its
+  While the top level is unread each column draws three placeholder pills, and an open group's card draws one for its
   unread contents, as a month cell does.
   The row
   has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of

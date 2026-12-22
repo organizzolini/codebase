@@ -23,7 +23,7 @@ export function useGanttEvents(): UseGanttEventsResult {
   // 🪝 Hooks
 
   // 🏗 Setup
-  // Adds the group's row under its parent; a nested row `<id>:children` or `<id>:events` is where its level or events draw, or placeholder rows while they load.
+  // Adds the group's row under its parent; a nested row `<id>:children` or `<id>:events` is where its level or events draw, or a placeholder row while they load.
   const placeGroupRow = useCallback(
     (
       group: PendingGroup,

@@ -455,17 +455,11 @@ describe("use-group-levels utilities", () => {
       });
     });
 
-    it("caps the events it draws at five", () => {
-      expect(getPendingContents(LEAF, { ...OPEN, count: 40 })).toStrictEqual({
-        kind: "events",
-      });
-    });
-
     it("draws nothing for a leaf with no events to read", () => {
       expect(getPendingContents(LEAF, { ...OPEN, count: 0 })).toBeNull();
     });
 
-    it("draws three groups for a group whose subgroups are not read yet", () => {
+    it("draws groups for a group whose subgroups are not read yet", () => {
       expect(
         getPendingContents(
           { children: null, events: null, hasChildren: true, id: "g" },

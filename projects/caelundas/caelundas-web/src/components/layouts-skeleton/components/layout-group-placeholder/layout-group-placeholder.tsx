@@ -16,7 +16,7 @@ export interface LayoutGroupPlaceholderProperties {
   className?: string;
   /** How many stand-ins to draw. */
   count: number;
-  /** The shape each stand-in takes: a card, a pill or a table row. */
+  /** The shape each stand-in takes. */
   shape: LayoutGroupPlaceholderShape;
 }
 

@@ -18,7 +18,7 @@ import type { GanttEvent } from "@codebase/presentation";
  */
 export interface UseGanttEventsResult {
   /**
-   * Adds the group's own row under its parent, with its placeholder rows or its blank nested row.
+   * Adds the group's own row under its parent, with its placeholder row or its blank nested row.
    */
   placeGroupRow: (
     group: PendingGroup,
