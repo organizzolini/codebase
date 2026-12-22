@@ -1,7 +1,6 @@
-import {
-  POINT_SUBGROUP_METADATA,
-  POINT_SUBGROUPS,
-} from "../../../tag-paths/tag-dimensions.constants";
+import { POINT_SUBGROUPS } from "../../../tag-paths/tag-dimensions.constants";
+
+import { POINT_SUBGROUP_METADATA } from "./tag-metadata-notes.constants";
 
 import type { TagMenuFlag } from "../../tags.types";
 

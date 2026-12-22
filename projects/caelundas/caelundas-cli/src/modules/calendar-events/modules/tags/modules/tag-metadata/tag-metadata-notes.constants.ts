@@ -16,6 +16,7 @@ import type {
   OrbitalPointKind,
   Sign,
 } from "../../../../../ephemeris/ephemeris.types";
+import type { PointSubgroup } from "../../tags.types";
 
 /** The animal or figure each sign is drawn as, by sign. */
 const SIGN_FIGURES: Readonly<Record<Sign, string>> = {
@@ -316,6 +317,31 @@ const PATH_NOTES: Readonly<Record<string, string>> = {
 };
 
 // 🔑 Public Constants
+
+/** The icon slug and note of each subgroup of Body / Point. */
+export const POINT_SUBGROUP_METADATA: Record<
+  PointSubgroup,
+  readonly [icon: string, note: string]
+> = {
+  "Deep Sky": ["sparkles", "Fixed places in the deep sky, precessed to date."],
+  Lunar: [
+    "moon-star",
+    "Points of the Moon's orbit, mean, true and osculating.",
+  ],
+  "Planetary Apsis": [
+    "orbit",
+    "Where each planet comes nearest the Sun and lies farthest from it.",
+  ],
+  "Planetary Focus": ["focus", "The empty focus of each planet's orbit."],
+  "Planetary Node": [
+    "waypoints",
+    "Where each planet's orbit crosses the ecliptic.",
+  ],
+  "Solar Apsis": [
+    "sun",
+    "Where the Earth comes nearest the Sun and lies farthest.",
+  ],
+};
 
 /** A leaf's note when it has no metadata entry, by path. */
 export const TAG_NOTES: Readonly<Record<string, string>> = {
