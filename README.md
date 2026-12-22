@@ -11,74 +11,39 @@
 [![pnpm](https://img.shields.io/badge/pnpm-Workspace-F69220?logo=pnpm)](https://pnpm.io/)
 [![Node.js](https://img.shields.io/badge/Node.js-26-5FA04E?logo=nodedotjs)](https://nodejs.org/)
 
-💽 **[projects](projects)**
-
-<details>
-<summary><a href="projects/lexico"><img align="left" width="19" height="24" alt="├" src="documentation/assets/readme-tree/branch.svg"></a> 🐺 <strong><a href="projects/lexico">lexico</a></strong> — Latin-English dictionary and literature collection</summary>
-
+💽 **[projects](projects)**\
+`├` 🐺 **[lexico](projects/lexico)** — Latin-English dictionary and literature collection\
 `│├` **[lexico-web](projects/lexico/lexico-web)** - Browses and searches a Latin-English dictionary\
 `│├` **[lexico-api](projects/lexico/lexico-api)** - Serves dictionary entries and literature\
 `│├` **[lexico-cli](projects/lexico/lexico-cli)** - Collects and loads dictionary and literature data\
-`│└` **[lexico-db](projects/lexico/lexico-db)** - Stores dictionary and literature data
-
-</details>
-
-<details>
-<summary><a href="projects/caelundas"><img align="left" width="19" height="24" alt="├" src="documentation/assets/readme-tree/branch.svg"></a> 🔭 <strong><a href="projects/caelundas">caelundas</a></strong> — Finds astronomical events and creates calendars</summary>
-
+`│└` **[lexico-db](projects/lexico/lexico-db)** - Stores dictionary and literature data\
+`├` 🔭 **[caelundas](projects/caelundas)** — Finds astronomical events and creates calendars\
 `│├` **[caelundas-web](projects/caelundas/caelundas-web)** - Browses astronomical events\
 `│├` **[caelundas-api](projects/caelundas/caelundas-api)** - Serves astronomical events\
 `│├` **[caelundas-cli](projects/caelundas/caelundas-cli)** - Finds astronomical events and produces calendars\
-`│└` **[caelundas-db](projects/caelundas/caelundas-db)** - Stores astronomical events for calendar applications
-
-</details>
-
-<details>
-<summary><a href="projects/meanderaw"><img align="left" width="19" height="24" alt="├" src="documentation/assets/readme-tree/branch.svg"></a> 🏺 <strong><a href="projects/meanderaw">meanderaw</a></strong> — Enumerates and explores Greek meander patterns</summary>
-
+`│└` **[caelundas-db](projects/caelundas/caelundas-db)** - Stores astronomical events for calendar applications\
+`├` 🏺 **[meanderaw](projects/meanderaw)** — Enumerates and explores Greek meander patterns\
 `│├` **[meanderaw-web](projects/meanderaw/meanderaw-web)** - Explores Greek meander patterns\
 `│├` **[meanderaw-api](projects/meanderaw/meanderaw-api)** - Serves meanders, drawings, and their characteristics\
 `│├` **[meanderaw-cli](projects/meanderaw/meanderaw-cli)** - Enumerates, measures, and classifies Greek meanders\
 `│├` **[meanderaw-core](projects/meanderaw/meanderaw-core)** - Draws and analyzes Greek meander patterns\
-`│└` **[meanderaw-db](projects/meanderaw/meanderaw-db)** - Stores meanders and their characteristics
-
-</details>
-
-<details>
-<summary><a href="projects/sempientor"><img align="left" width="19" height="24" alt="├" src="documentation/assets/readme-tree/branch.svg"></a> 💬 <strong><a href="projects/sempientor">sempientor</a></strong> — Ingests attested English words, senses and pronunciations</summary>
-
+`│└` **[meanderaw-db](projects/meanderaw/meanderaw-db)** - Stores meanders and their characteristics\
+`├` 💬 **[sempientor](projects/sempientor)** — Ingests attested English words, senses and pronunciations\
 `│├` **[sempientor-cli](projects/sempientor/sempientor-cli)** - Runs ingestion and pronunciation backfill from the terminal\
 `│├` **[sempientor-core](projects/sempientor/sempientor-core)** - Ingests a lexicon stream and backfills pronunciations\
-`│└` **[sempientor-db](projects/sempientor/sempientor-db)** - Stores the attested words, senses and pronunciations
-
-</details>
-
-<details>
-<summary><a href="projects/enumerrans"><img align="left" width="19" height="24" alt="├" src="documentation/assets/readme-tree/branch.svg"></a> 🧮 <strong><a href="projects/enumerrans">enumerrans</a></strong> — Explores the positive integers and their attributes</summary>
-
+`│└` **[sempientor-db](projects/sempientor/sempientor-db)** - Stores the attested words, senses and pronunciations\
+`├` 🧮 **[enumerrans](projects/enumerrans)** — Explores the positive integers and their attributes\
 `│├` **[enumerrans-api](projects/enumerrans/enumerrans-api)** - Serves the numbers, their groups and their pages\
 `│├` **[enumerrans-cli](projects/enumerrans/enumerrans-cli)** - Ingests the numbers and their attributes into the database\
 `│├` **[enumerrans-core](projects/enumerrans/enumerrans-core)** - Computes the divisor arithmetic of the numbers\
 `│├` **[enumerrans-db](projects/enumerrans/enumerrans-db)** - Stores the numbers and their attributes\
-`│└` **[enumerrans-web](projects/enumerrans/enumerrans-web)** - Browses the numbers in lists and tables
-
-</details>
-
-<details>
-<summary><a href="projects/affirmancy"><img align="left" width="19" height="24" alt="├" src="documentation/assets/readme-tree/branch.svg"></a> 🔮 <strong><a href="projects/affirmancy">affirmancy</a></strong> — NestJS CLI that generates affirmations with OpenRouter and stores them in Postgres</summary>
-
+`│└` **[enumerrans-web](projects/enumerrans/enumerrans-web)** - Browses the numbers in lists and tables\
+`├` 🔮 **[affirmancy](projects/affirmancy)** - NestJS CLI that generates affirmations with OpenRouter and stores them in Postgres\
 `│├` **[affirmancy-cli](projects/affirmancy/affirmancy-cli)** - Command-line app that seeds the database and generates affirmations\
 `│├` **[affirmancy-core](projects/affirmancy/affirmancy-core)** - LangGraph.js pipeline: prompts, answer schemas, research, and the graphs\
-`│└` **[affirmancy-db](projects/affirmancy/affirmancy-db)** - TypeORM entities and migrations for the affirmancy Postgres schema
-
-</details>
-
-<details>
-<summary><a href="projects/ic-suite"><img align="left" width="19" height="24" alt="├" src="documentation/assets/readme-tree/branch.svg"></a> 👁️ <strong><a href="projects/ic-suite">ic-suite</a></strong> — Measures and validates codebases with five toolchains</summary>
-
-<details>
-<summary><a href="projects/ic-suite/conformetry"><img align="left" width="27" height="24" alt="│├" src="documentation/assets/readme-tree/nested-branch.svg"></a> 👔 <strong><a href="projects/ic-suite/conformetry">conformetry</a></strong> — Generates code and checks template conformance</summary>
-
+`│└` **[affirmancy-db](projects/affirmancy/affirmancy-db)** - TypeORM entities and migrations for the affirmancy Postgres schema\
+`├` 👁️ **[ic-suite](projects/ic-suite)** — Measures and validates codebases with five toolchains\
+`│├` 👔 **[conformetry](projects/ic-suite/conformetry)** — Generates code and checks template conformance\
 `││├` **[conformetry-nx](projects/ic-suite/conformetry/conformetry-nx)** - Adds generation tools to workspace projects [![npm](https://img.shields.io/npm/v/@conformetry/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/nx)\
 `││├` **[conformetry-cli](projects/ic-suite/conformetry/conformetry-cli)** - Runs code generation and conformance checks [![npm](https://img.shields.io/npm/v/@conformetry/cli?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/cli)\
 `││├` **[conformetry-input](projects/ic-suite/conformetry/conformetry-input)** - Resolves generation and check settings [![npm](https://img.shields.io/npm/v/@conformetry/input?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/input)\
@@ -86,13 +51,8 @@
 `││├` **[conformetry-core](projects/ic-suite/conformetry/conformetry-core)** - Renders templates and compares files against them [![npm](https://img.shields.io/npm/v/@conformetry/core?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/core)\
 `││├` **[conformetry-interface](projects/ic-suite/conformetry/conformetry-interface)** - Shared generation and conformance contracts [![npm](https://img.shields.io/npm/v/@conformetry/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@conformetry/interface)\
 `││├` **[conformetry-agents](projects/ic-suite/conformetry/conformetry-agents)** - Guidance for using generation and conformance tools\
-`││└` **[conformetry-examples](projects/ic-suite/conformetry/conformetry-examples)** - Examples of generation and conformance features
-
-</details>
-
-<details>
-<summary><a href="projects/ic-suite/callidescope"><img align="left" width="27" height="24" alt="│├" src="documentation/assets/readme-tree/nested-branch.svg"></a> 🔬 <strong><a href="projects/ic-suite/callidescope">callidescope</a></strong> — Traces call stacks and measures their depth and breadth</summary>
-
+`││└` **[conformetry-examples](projects/ic-suite/conformetry/conformetry-examples)** - Examples of generation and conformance features\
+`│├` 🔬 **[callidescope](projects/ic-suite/callidescope)** — Traces call stacks and measures their depth and breadth\
 `││├` **[callidescope-nx](projects/ic-suite/callidescope/callidescope-nx)** - Adds call stack checks to workspace projects [![npm](https://img.shields.io/npm/v/@callidescope/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/nx)\
 `││├` **[callidescope-cli](projects/ic-suite/callidescope/callidescope-cli)** - Traces call stacks and reports their depth [![npm](https://img.shields.io/npm/v/@callidescope/cli?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/cli)\
 `││├` **[callidescope-input](projects/ic-suite/callidescope/callidescope-input)** - Resolves tracing limits and output [![npm](https://img.shields.io/npm/v/@callidescope/input?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/input)\
@@ -100,13 +60,8 @@
 `││├` **[callidescope-core](projects/ic-suite/callidescope/callidescope-core)** - Builds call graphs and measures them [![npm](https://img.shields.io/npm/v/@callidescope/core?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/core)\
 `││├` **[callidescope-interface](projects/ic-suite/callidescope/callidescope-interface)** - Shared call graph and finding definitions [![npm](https://img.shields.io/npm/v/@callidescope/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@callidescope/interface)\
 `││├` **[callidescope-agents](projects/ic-suite/callidescope/callidescope-agents)** - Guidance for using call stack tracing tools\
-`││└` **[callidescope-examples](projects/ic-suite/callidescope/callidescope-examples)** - Examples of call stack tracing features
-
-</details>
-
-<details>
-<summary><a href="projects/ic-suite/codometer"><img align="left" width="27" height="24" alt="│├" src="documentation/assets/readme-tree/nested-branch.svg"></a> ⏲️ <strong><a href="projects/ic-suite/codometer">codometer</a></strong> — Measures codebases and checks configured limits</summary>
-
+`││└` **[callidescope-examples](projects/ic-suite/callidescope/callidescope-examples)** - Examples of call stack tracing features\
+`│├` ⏲️ **[codometer](projects/ic-suite/codometer)** — Measures codebases and checks configured limits\
 `││├` **[codometer-nx](projects/ic-suite/codometer/codometer-nx)** - Adds measurement checks to workspace projects [![npm](https://img.shields.io/npm/v/@codometer/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/nx)\
 `││├` **[codometer-cli](projects/ic-suite/codometer/codometer-cli)** - Measures codebases and reports the results [![npm](https://img.shields.io/npm/v/@codometer/cli?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/cli)\
 `││├` **[codometer-input](projects/ic-suite/codometer/codometer-input)** - Resolves measurement and output settings [![npm](https://img.shields.io/npm/v/@codometer/input?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/input)\
@@ -114,13 +69,8 @@
 `││├` **[codometer-core](projects/ic-suite/codometer/codometer-core)** - Analyzes languages and measures files against limits [![npm](https://img.shields.io/npm/v/@codometer/core?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/core)\
 `││├` **[codometer-interface](projects/ic-suite/codometer/codometer-interface)** - Shared measurement contracts and errors [![npm](https://img.shields.io/npm/v/@codometer/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@codometer/interface)\
 `││├` **[codometer-agents](projects/ic-suite/codometer/codometer-agents)** - Guidance for using code measurement tools\
-`││└` **[codometer-examples](projects/ic-suite/codometer/codometer-examples)** - Examples of code measurement features
-
-</details>
-
-<details>
-<summary><a href="projects/ic-suite/codependix"><img align="left" width="27" height="24" alt="│├" src="documentation/assets/readme-tree/nested-branch.svg"></a> 🕸️ <strong><a href="projects/ic-suite/codependix">codependix</a></strong> — Maps dependencies and checks architectural boundaries</summary>
-
+`││└` **[codometer-examples](projects/ic-suite/codometer/codometer-examples)** - Examples of code measurement features\
+`│├` 🕸️ **[codependix](projects/ic-suite/codependix)** — Maps dependencies and checks architectural boundaries\
 `││├` **[codependix-nx](projects/ic-suite/codependix/codependix-nx)** - Adds boundary checks to workspace projects [![npm](https://img.shields.io/npm/v/@codependix/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@codependix/nx)\
 `││├` **[codependix-cli](projects/ic-suite/codependix/codependix-cli)** - Exports dependency graphs and checks boundaries [![npm](https://img.shields.io/npm/v/@codependix/cli?logo=npm&label=npm)](https://www.npmjs.com/package/@codependix/cli)\
 `││├` **[codependix-input](projects/ic-suite/codependix/codependix-input)** - Resolves dependency graph settings [![npm](https://img.shields.io/npm/v/@codependix/input?logo=npm&label=npm)](https://www.npmjs.com/package/@codependix/input)\
@@ -128,13 +78,8 @@
 `││├` **[codependix-core](projects/ic-suite/codependix/codependix-core)** - Builds dependency graphs and checks them against boundary rules [![npm](https://img.shields.io/npm/v/@codependix/core?logo=npm&label=npm)](https://www.npmjs.com/package/@codependix/core)\
 `││├` **[codependix-interface](projects/ic-suite/codependix/codependix-interface)** - Shared dependency graph contracts and results [![npm](https://img.shields.io/npm/v/@codependix/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@codependix/interface)\
 `││├` **[codependix-agents](projects/ic-suite/codependix/codependix-agents)** - Guidance for using dependency graph tools\
-`││└` **[codependix-examples](projects/ic-suite/codependix/codependix-examples)** - Examples of dependency graph features
-
-</details>
-
-<details>
-<summary><a href="projects/ic-suite/coinagerie"><img align="left" width="27" height="24" alt="│└" src="documentation/assets/readme-tree/nested-end.svg"></a> 🪙 <strong><a href="projects/ic-suite/coinagerie">coinagerie</a></strong> — Collects codebase vocabulary and maintains glossaries</summary>
-
+`││└` **[codependix-examples](projects/ic-suite/codependix/codependix-examples)** - Examples of dependency graph features\
+`│└` 🪙 **[coinagerie](projects/ic-suite/coinagerie)** — Collects codebase vocabulary and maintains glossaries\
 `│ ├` **[coinagerie-nx](projects/ic-suite/coinagerie/coinagerie-nx)** - Adds glossary checks to workspace projects [![npm](https://img.shields.io/npm/v/@coinagerie/nx?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/nx)\
 `│ ├` **[coinagerie-cli](projects/ic-suite/coinagerie/coinagerie-cli)** - Collects vocabulary and keeps glossaries current [![npm](https://img.shields.io/npm/v/@coinagerie/cli?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/cli)\
 `│ ├` **[coinagerie-input](projects/ic-suite/coinagerie/coinagerie-input)** - Resolves vocabulary collection settings [![npm](https://img.shields.io/npm/v/@coinagerie/input?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/input)\
@@ -142,25 +87,15 @@
 `│ ├` **[coinagerie-core](projects/ic-suite/coinagerie/coinagerie-core)** - Collects vocabulary from source files [![npm](https://img.shields.io/npm/v/@coinagerie/core?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/core)\
 `│ ├` **[coinagerie-interface](projects/ic-suite/coinagerie/coinagerie-interface)** - Shared vocabulary and glossary contracts [![npm](https://img.shields.io/npm/v/@coinagerie/interface?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/interface)\
 `│ ├` **[coinagerie-agents](projects/ic-suite/coinagerie/coinagerie-agents)** - Guidance for using vocabulary tools\
-`│ └` **[coinagerie-examples](projects/ic-suite/coinagerie/coinagerie-examples)** - Examples of vocabulary collection features
-
-</details>
-
-</details>
-
-<details>
-<summary><a href="projects/common"><img align="left" width="19" height="24" alt="├" src="documentation/assets/readme-tree/branch.svg"></a> 🤝 <strong><a href="projects/common">common</a></strong> — Shared utilities across projects</summary>
-
+`│ └` **[coinagerie-examples](projects/ic-suite/coinagerie/coinagerie-examples)** - Examples of vocabulary collection features\
+`├` 🤝 **[common](projects/common)** — Shared utilities across projects\
 `│├` **🐘 [persistence](projects/common/persistence)** - Shared Postgres connections and migrations, plus table copy and graph commands\
 `│├` **✉️ [interface](projects/common/interface)** - Shared GraphQL package for APIs and their clients, in server and client modules\
 `│├` **🎨 [presentation](projects/common/presentation)** - Shared React component library built on shadcn/ui, Base UI, and Tailwind CSS\
 `│├` **👀 [observability](projects/common/observability)** - Shared NestJS logging on pino: JSON in production, readable output in development\
 `│├` **🦜 [inference](projects/common/inference)** - Shared OpenRouter chat model with temperature tiers and retries\
 `│├` **⚙️ [processes](projects/common/processes)** - Shared NestJS service that runs child processes safely\
-`│└` **🧪 [testing](projects/common/testing)** - Shared test setup, temporary directories, mocks, and packed-package runners
-
-</details>
-
+`│└` **🧪 [testing](projects/common/testing)** - Shared test setup, temporary directories, mocks, and packed-package runners\
 `└` **🧔‍♂️ [identity](projects/identity)** - Personal GitHub profile README\
 **💾 [installation](installation)** - Sets up developer machines, devcontainers, and sessions, and checks each new session\
 **🛠️ [configuration](configuration)** - Workspace tool configuration for linting, formatting, and types, run through Nx\
