@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.15.0](https://github.com/organizzolini/codebase/compare/v7.14.1...v7.15.0) (2026-12-22)
+
+### ✨ Features
+
+* **caelundas:** ✨ focus any skyfield object and keep it centered ([#3517](https://github.com/organizzolini/codebase/issues/3517)) ([93b1421](https://github.com/organizzolini/codebase/commit/93b142185af58a8180c88b86e073a15cd448ecef)), closes [#3498](https://github.com/organizzolini/codebase/issues/3498) [#3495](https://github.com/organizzolini/codebase/issues/3495) [#3496](https://github.com/organizzolini/codebase/issues/3496) [#3400](https://github.com/organizzolini/codebase/issues/3400)
+
 ## [7.14.1](https://github.com/organizzolini/codebase/compare/v7.14.0...v7.14.1) (2026-12-22)
 
 ### 🐛 Bug Fixes

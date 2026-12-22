@@ -16,8 +16,8 @@ import {
   ADD_FIELD_PREFIX,
   COMBINATOR,
   OPTION_DEPTH,
-  TAG_ALSO_UNDER,
   TAG_PARENT_VALUE,
+  TAG_PARENTS,
   VALUE_SEPARATOR,
 } from "./use-filter-cascader.constants";
 
@@ -413,11 +413,9 @@ function toRowValue(
   field: EventFilterField,
   option: EventFilterOption,
 ): string {
-  const shared =
-    (TAG_ALSO_UNDER.safeParse(option.data).data?.alsoUnder ?? []).length > 0;
-  const path = option.keywords?.[1];
+  const { parents = [], path } = TAG_PARENTS.safeParse(option.data).data ?? {};
 
   return `${field.id}${VALUE_SEPARATOR}${option.value}${
-    shared && path !== undefined ? `${SHARED_SEPARATOR}${path}` : ""
+    parents.length > 0 && path !== undefined ? `${SHARED_SEPARATOR}${path}` : ""
   }`;
 }

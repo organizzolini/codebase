@@ -28,6 +28,7 @@ function makeEvent(
       depth: 1,
       id: tagId,
       name: tagId,
+      names: [tagId],
       path: tagId,
     })),
     timezone: "UTC",

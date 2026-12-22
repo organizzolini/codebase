@@ -22,7 +22,7 @@ const TAG: TableColumn = {
   id: "venus",
   kind: "tag",
   label: "Venus",
-  prefix: "Venus",
+  prefix: "venus",
 };
 
 const formatDurationSpan = vi.fn(() => "");

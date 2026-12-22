@@ -19,9 +19,16 @@ function createValue(
   id: string,
   name: string,
   depth: number,
-  path: string,
+  names: readonly string[],
 ): FacetValueFieldsFragment {
-  return facetValue({ count: 1, depth, id, name, path });
+  return facetValue({
+    count: 1,
+    depth,
+    id,
+    name,
+    names: [...names],
+    path: names.join("_").toLowerCase(),
+  });
 }
 
 /** Two tag roots: Body with two planets, Aspect down to Conjunct. */
@@ -30,22 +37,21 @@ export const QUERY_FACETS: readonly FacetFieldsFragment[] = [
     id: "body",
     name: "Body",
     values: [
-      createValue("body_luminary_sun", "Sun", 1, "Sun"),
-      createValue("body_planet_mars", "Mars", 1, "Mars"),
+      createValue("body_luminary_sun", "Sun", 1, ["Sun"]),
+      createValue("body_planet_mars", "Mars", 1, ["Mars"]),
     ],
   }),
   facet({
     id: "aspect",
     name: "Aspect",
     values: [
-      createValue("aspect_simple", "Simple", 1, "Simple"),
-      createValue("aspect_simple_major", "Major", 2, "Simple / Major"),
-      createValue(
-        "aspect_harmonic_harmonic-1_conjunct",
+      createValue("aspect_simple", "Simple", 1, ["Simple"]),
+      createValue("aspect_simple_major", "Major", 2, ["Simple", "Major"]),
+      createValue("aspect_harmonic_harmonic-1_conjunct", "Conjunct", 3, [
+        "Simple",
+        "Major",
         "Conjunct",
-        3,
-        "Simple / Major / Conjunct",
-      ),
+      ]),
     ],
   }),
 ];
@@ -64,9 +70,16 @@ export const QUERY_EVENT: CalendarEventRecord = {
       depth: 3,
       id: "aspect_harmonic_harmonic-1_conjunct",
       name: "Conjunct",
-      path: "Aspect / Simple / Major / Conjunct",
+      names: ["Aspect", "Simple", "Major", "Conjunct"],
+      path: "aspect_simple_major_conjunct",
     },
-    { depth: 1, id: "body_planet_mars", name: "Mars", path: "Body / Mars" },
+    {
+      depth: 1,
+      id: "body_planet_mars",
+      name: "Mars",
+      names: ["Body", "Mars"],
+      path: "body_mars",
+    },
   ],
   timezone: "America/New_York",
 };
