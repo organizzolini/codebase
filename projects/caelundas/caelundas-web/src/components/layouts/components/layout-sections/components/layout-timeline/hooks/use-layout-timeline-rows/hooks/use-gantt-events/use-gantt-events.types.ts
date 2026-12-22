@@ -2,6 +2,7 @@ import type {
   CalendarEventRecord,
   LoadedGroup,
 } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { PendingContents } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
 import type {
   PendingGroup,
@@ -17,11 +18,12 @@ import type { GanttEvent } from "@codebase/presentation";
  */
 export interface UseGanttEventsResult {
   /**
-   * Adds the group's own row under its parent, and gives the row its nested row's id.
+   * Adds the group's own row under its parent, with its placeholder rows or its blank nested row.
    */
   placeGroupRow: (
     group: PendingGroup,
     layout: RowLayout,
+    waiting: null | PendingContents,
   ) => { nestedId: string; row: PendingGroup["parent"] };
   /**
    * The events an open leaf group has read.

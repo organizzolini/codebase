@@ -28,6 +28,10 @@ export interface RowLayout {
    */
   counts: Map<string, number>;
   groups: Map<string, TimelineGroup>;
+  /**
+   * The rows standing in for a group's contents while they load.
+   */
+  placeholders: Set<string>;
 }
 
 /**
@@ -56,5 +60,9 @@ export interface TimelineRows {
    * The group rows by id; the rows holding bars, lanes and the one ungrouped row are not here.
    */
   groups: ReadonlyMap<string, TimelineGroup>;
+  /**
+   * The placeholder rows' ids: no count, group or bar of their own.
+   */
+  placeholders: ReadonlySet<string>;
   resources: GanttResource[];
 }

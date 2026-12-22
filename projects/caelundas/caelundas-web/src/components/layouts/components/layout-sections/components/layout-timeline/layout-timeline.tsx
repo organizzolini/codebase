@@ -115,6 +115,7 @@ export function LayoutTimeline(
     colorOf,
     events,
     expanded: open.state.expanded,
+    failed: levels.failed,
     groupColors,
     grouping,
     groups: levels.groups,

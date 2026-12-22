@@ -12,6 +12,7 @@ const ROWS: TimelineRows = {
   counts: new Map(),
   events: [],
   groups: new Map([["/0:a", { fallback: false, key: "a", level: 0 }]]),
+  placeholders: new Set(),
   resources: [{ children: [], id: "/0:a", title: "a" }],
 };
 

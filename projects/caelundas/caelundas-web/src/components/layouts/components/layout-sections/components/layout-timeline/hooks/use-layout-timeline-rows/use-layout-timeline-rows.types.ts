@@ -22,6 +22,10 @@ export interface UseLayoutTimelineRowsOptions {
    */
   expanded: ReadonlySet<string>;
   /**
+   * The parents whose last read failed, which draw their blank row rather than placeholders.
+   */
+  failed: ReadonlySet<string>;
+  /**
    * The colors of the groups by tag id; absent when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;

@@ -14,6 +14,7 @@ const ROWS: TimelineRows = {
     ["/0:a", { fallback: false, key: "a", level: 0 }],
     ["/0:b", { fallback: false, key: "b", level: 0 }],
   ]),
+  placeholders: new Set(),
   resources: [
     {
       children: [{ children: [], id: "/0:a:events", title: "" }],
@@ -64,6 +65,7 @@ describe(useGanttGroups, () => {
         ["/0:a/1:x", { fallback: false, key: "x", level: 1 }],
         ["/0:b", { fallback: false, key: "b", level: 0 }],
       ]),
+      placeholders: new Set(),
       resources: [
         {
           children: [
@@ -95,6 +97,7 @@ describe(useGanttGroups, () => {
       counts: new Map(),
       events: [],
       groups: new Map(),
+      placeholders: new Set(),
       resources: [{ id: "all", title: "All events" }],
     };
     const { result } = renderHook(() =>

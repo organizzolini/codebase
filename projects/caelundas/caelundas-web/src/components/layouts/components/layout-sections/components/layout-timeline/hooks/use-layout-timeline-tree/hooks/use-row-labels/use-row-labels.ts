@@ -1,10 +1,14 @@
 import { createElement, useCallback, useMemo } from "react";
 
+import { LayoutGroupPlaceholder } from "../../../../../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
 import { EventGroupTimeline } from "../../../../components/event-group-timeline/event-group-timeline";
 
 import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { UseLevelIconsResult } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-level-icons/use-level-icons.types";
-import type { TimelineGroup } from "../../../../layout-timeline.types";
+import type {
+  TimelineGroup,
+  TimelineRows,
+} from "../../../../layout-timeline.types";
 import type { UseRowLabelsResult } from "./use-row-labels.types";
 import type { GanttResource } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -15,7 +19,7 @@ import type { ReactNode } from "react";
  * Gives the renderer of the rows' names, each led by its icon, tinted with its group's color, and a group's a caret toggle.
  */
 export function useRowLabels(
-  groups: ReadonlyMap<string, TimelineGroup>,
+  rows: Pick<TimelineRows, "groups" | "placeholders">,
   grouping: readonly EventGroupLevelInput[],
   controls: Readonly<{
     getLevelIcons: UseLevelIconsResult["getLevelIcons"];
@@ -63,10 +67,26 @@ export function useRowLabels(
   );
 
   // ♻️ Lifecycle
-  const renderLabel = useMemo(
-    () => createRowLabelRenderer(groups, getLevelIcons(fieldsKey), onToggle),
-    [createRowLabelRenderer, fieldsKey, getLevelIcons, groups, onToggle],
-  );
+  const renderLabel = useMemo(() => {
+    const drawRow = createRowLabelRenderer(
+      rows.groups,
+      getLevelIcons(fieldsKey),
+      onToggle,
+    );
+
+    // A placeholder stands for a group's contents, never for a group's name.
+    return (properties: Parameters<typeof drawRow>[0]): ReactNode =>
+      rows.placeholders.has(properties.resource.id)
+        ? createElement(LayoutGroupPlaceholder, { count: 1, shape: "row" })
+        : drawRow(properties);
+  }, [
+    createRowLabelRenderer,
+    fieldsKey,
+    getLevelIcons,
+    onToggle,
+    rows.groups,
+    rows.placeholders,
+  ]);
 
   // 🎁 Result
   return { renderLabel };

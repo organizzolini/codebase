@@ -1,5 +1,6 @@
 import { createElement, useCallback } from "react";
 
+import { getPendingContents } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.utilities";
 import { useEventColors } from "../../../../../../../../hooks/use-group-colorings/hooks/use-event-colors/use-event-colors";
 import { useTableGroupRow } from "../../../../../layout-database-table/hooks/use-table-group-row/use-table-group-row";
 import {
@@ -66,7 +67,7 @@ export function useRowLayout(): UseRowLayoutResult {
   );
   const toTimelineRows = useCallback(
     (
-      { events, expanded, groups, isGrouped }: Readonly<TimelineLoaded>,
+      { events, expanded, failed, groups, isGrouped }: Readonly<TimelineLoaded>,
       { colorOf, tagColors }: Readonly<TimelineRowsOptions>,
     ): TimelineRows => {
       if (!isGrouped) {
@@ -81,6 +82,7 @@ export function useRowLayout(): UseRowLayoutResult {
             : createNodeColors(loadedGroups, tagColors),
         counts: new Map(),
         groups: new Map(),
+        placeholders: new Set(),
       };
       const resources: GanttResource[] = [];
       const bars: GanttEvent<TimelineBar>[] = [];
@@ -89,7 +91,16 @@ export function useRowLayout(): UseRowLayoutResult {
 
       for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
         const { group } = item;
-        const placed = placeGroupRow(item, layout);
+        // Placeholders stand in for what an open group still waits for, until it is read or fails.
+        const placed = placeGroupRow(
+          item,
+          layout,
+          getPendingContents(group, {
+            count: group.count,
+            failed,
+            isOpen: expanded.has(group.id),
+          }),
+        );
 
         if (group.children !== null) {
           pending.push(...toPending(group.children, placed.row));
@@ -113,6 +124,7 @@ export function useRowLayout(): UseRowLayoutResult {
         counts: layout.counts,
         events: bars,
         groups: layout.groups,
+        placeholders: layout.placeholders,
         resources,
       };
     },

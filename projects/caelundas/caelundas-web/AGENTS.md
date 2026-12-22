@@ -566,7 +566,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   apart) to a year in months, and a load reads only the span the scale shows.
   A grouped timeline's rows come from the loader's tree, which reads every page of every level over
   the span the scale shows and no flat page: a closed group is its title and count with no bars, and
-  an open leaf's events are all read before the load lands.
+  an open leaf's events are all read before the load lands. While an open group's subgroups or events
+  are still unread, its row beneath is placeholder rows in place of the blank one (`placeGroupRow` with
+  `getPendingContents`, three for subgroups, up to five for events, each drawn by `LayoutGroupPlaceholder`
+  in the label cell, with no count, menu or bar); a failed group keeps its blank row.
   Instants are drawn as circles, and a cluster of them as a circle holding its count, at their moment, spans as bars of their
   true length, and markers closer than one marker's width at the scale and
   zoom shown are clustered into a count

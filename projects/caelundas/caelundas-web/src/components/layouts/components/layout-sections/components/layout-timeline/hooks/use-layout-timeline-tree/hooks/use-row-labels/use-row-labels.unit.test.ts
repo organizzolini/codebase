@@ -2,20 +2,24 @@ import { renderHook } from "@testing-library/react";
 import { isValidElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { LayoutGroupPlaceholder } from "../../../../../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
+
 import { useRowLabels } from "./use-row-labels";
 
-import type { TimelineGroup } from "../../../../layout-timeline.types";
+import type { TimelineRows } from "../../../../layout-timeline.types";
+import type { ReactElement } from "react";
 
-const GROUPS: ReadonlyMap<string, TimelineGroup> = new Map([
-  ["/0:a", { fallback: false, key: "a", level: 0 }],
-]);
+const ROWS: Pick<TimelineRows, "groups" | "placeholders"> = {
+  groups: new Map([["/0:a", { fallback: false, key: "a", level: 0 }]]),
+  placeholders: new Set(["/0:a:placeholder:0"]),
+};
 
 const getLevelIcons = (): (string | undefined)[] => [];
 
 describe(useRowLabels, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useRowLabels(GROUPS, [], { getLevelIcons, onToggle: vi.fn() }),
+      useRowLabels(ROWS, [], { getLevelIcons, onToggle: vi.fn() }),
     );
 
     expect(result.current).toStrictEqual({ renderLabel: expect.any(Function) });
@@ -24,7 +28,7 @@ describe(useRowLabels, () => {
   it("returns the same renderer across a rerender", () => {
     const controls = { getLevelIcons, onToggle: vi.fn() };
     const { rerender, result } = renderHook(() =>
-      useRowLabels(GROUPS, [], controls),
+      useRowLabels(ROWS, [], controls),
     );
     const first = result.current;
 
@@ -35,7 +39,7 @@ describe(useRowLabels, () => {
 
   it("draws a row's name as an element", () => {
     const { result } = renderHook(() =>
-      useRowLabels(GROUPS, [], { getLevelIcons, onToggle: vi.fn() }),
+      useRowLabels(ROWS, [], { getLevelIcons, onToggle: vi.fn() }),
     );
 
     expect(
@@ -47,5 +51,21 @@ describe(useRowLabels, () => {
         }),
       ),
     ).toBe(true);
+  });
+
+  it("draws a placeholder row's label as a placeholder, never as a group's name", () => {
+    const { result } = renderHook(() =>
+      useRowLabels(ROWS, [], { getLevelIcons, onToggle: vi.fn() }),
+    );
+    const label = result.current.renderLabel({
+      collapsed: false,
+      isGroup: false,
+      resource: { id: "/0:a:placeholder:0", title: "" },
+    }) as ReactElement<{ count: number; shape: string }>;
+
+    expect(label.type).toBe(LayoutGroupPlaceholder);
+    expect(label.props).toStrictEqual(
+      expect.objectContaining({ count: 1, shape: "row" }),
+    );
   });
 });

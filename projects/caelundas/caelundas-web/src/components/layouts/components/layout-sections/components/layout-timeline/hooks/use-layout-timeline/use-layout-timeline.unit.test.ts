@@ -27,6 +27,7 @@ const EVENTS: CalendarEventRecord[] = ["a", "b"].map((id) => ({
 const ROWS_OPTIONS = {
   events: EVENTS,
   expanded: new Set<string>(),
+  failed: new Set<string>(),
   grouping: [],
   groups: null,
 };

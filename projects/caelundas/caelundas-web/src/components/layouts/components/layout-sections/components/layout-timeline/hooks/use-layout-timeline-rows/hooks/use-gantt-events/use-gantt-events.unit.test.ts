@@ -78,11 +78,13 @@ describe(useGanttEvents, () => {
       colors: new Map([["a", "#fff"]]),
       counts: new Map<string, number>(),
       groups: new Map(),
+      placeholders: new Set<string>(),
     };
 
     const placed = placeGroupRow(
       { group: node("a", [record(null)]), parent: { children, id: "" } },
       layout,
+      null,
     );
 
     expect(placed.nestedId).toBe("a:events");
@@ -100,6 +102,58 @@ describe(useGanttEvents, () => {
       key: "a",
       level: 0,
     });
+  });
+
+  it("adds placeholder rows in place of the blank row while the contents are pending", () => {
+    const { placeGroupRow } = renderHook(() => useGanttEvents()).result.current;
+    const children: GanttResource[] = [];
+    const layout = {
+      colors: new Map<string, string>(),
+      counts: new Map<string, number>(),
+      groups: new Map(),
+      placeholders: new Set<string>(),
+    };
+    const pending: LoadedGroup = { ...node("a", []), count: 2, events: null };
+
+    placeGroupRow({ group: pending, parent: { children, id: "" } }, layout, {
+      count: 2,
+      kind: "events",
+    });
+
+    expect(children).toStrictEqual([
+      {
+        children: [
+          { children: [], id: "a:placeholder:0", title: "" },
+          { children: [], id: "a:placeholder:1", title: "" },
+        ],
+        id: "a",
+        title: "A",
+      },
+    ]);
+    expect([...layout.placeholders]).toStrictEqual([
+      "a:placeholder:0",
+      "a:placeholder:1",
+    ]);
+  });
+
+  it("reads no event for a pending leaf, so its placeholder rows draw no bar", () => {
+    const { placeGroupRow, readLeafEvents } = renderHook(() => useGanttEvents())
+      .result.current;
+    const children: GanttResource[] = [];
+    const layout = {
+      colors: new Map<string, string>(),
+      counts: new Map<string, number>(),
+      groups: new Map(),
+      placeholders: new Set<string>(),
+    };
+    const pending: LoadedGroup = { ...node("a", []), count: 2, events: null };
+
+    placeGroupRow({ group: pending, parent: { children, id: "" } }, layout, {
+      count: 2,
+      kind: "events",
+    });
+
+    expect(readLeafEvents(pending, new Set(["a"]))).toStrictEqual([]);
   });
 
   it("reads the events of an open leaf only", () => {

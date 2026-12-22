@@ -26,7 +26,7 @@ export function useGanttGroups(
   const groupIds = useMemo(() => [...rows.groups.keys()], [rows.groups]);
   const { collapsedGroups, onCollapsedGroupsChange, toggle } =
     useCollapsedGroups(groupIds, state.expanded, dispatch);
-  const { renderLabel } = useRowLabels(rows.groups, grouping, {
+  const { renderLabel } = useRowLabels(rows, grouping, {
     getLevelIcons,
     onToggle: toggle,
   });

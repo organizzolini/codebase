@@ -19,12 +19,15 @@ const EVERY_ID = new Set([
   "closed",
   "empty",
   "full",
-  "hollow",
+  "lean",
+  "lots",
   "moon",
   "none",
   "read",
   "sun",
 ]);
+
+const NONE = new Set<string>();
 
 /**
  * The titles of the rows the timeline draws for groups, each with the titles nested beneath it.
@@ -34,11 +37,16 @@ function drawGroups(groups: LoadedGroup[]): {
   rows: unknown[];
 } {
   const drawn = toTimelineRows(
-    { events: [], expanded: EVERY_ID, groups, isGrouped: true },
+    { events: [], expanded: EVERY_ID, failed: NONE, groups, isGrouped: true },
     {},
   );
 
   return { groups: drawn.groups, rows: toTitles(drawn.resources) };
+}
+
+// The ids of the rows nested beneath a row, in the order drawn.
+function idsBeneath(resource: GanttResource | undefined): string[] {
+  return (resource?.children ?? []).map((child) => child.id);
 }
 
 /**
@@ -150,6 +158,7 @@ describe(useRowLayout, () => {
         {
           events: [],
           expanded: EVERY_ID,
+          failed: NONE,
           groups: [leaf("read", [record(0), record(1)]), leaf("closed", null)],
           isGrouped: true,
         },
@@ -167,6 +176,7 @@ describe(useRowLayout, () => {
         {
           events: [],
           expanded: new Set(["open"]),
+          failed: NONE,
           groups: [leaf("open", [record(0)]), leaf("shut", [record(1)])],
           isGrouped: true,
         },
@@ -183,6 +193,7 @@ describe(useRowLayout, () => {
         {
           events: [],
           expanded: EVERY_ID,
+          failed: NONE,
           groups: [leaf("big", [record(0)], 400)],
           isGrouped: true,
         },
@@ -218,6 +229,7 @@ describe(useRowLayout, () => {
         {
           events: [],
           expanded: EVERY_ID,
+          failed: NONE,
           groups: [leaf("a", [record(0)])],
           isGrouped: true,
         },
@@ -229,7 +241,13 @@ describe(useRowLayout, () => {
 
     it("draws no row while the groups are unread", () => {
       const drawn = toTimelineRows(
-        { events: [], expanded: EVERY_ID, groups: null, isGrouped: true },
+        {
+          events: [],
+          expanded: EVERY_ID,
+          failed: NONE,
+          groups: null,
+          isGrouped: true,
+        },
         {},
       );
 
@@ -241,6 +259,7 @@ describe(useRowLayout, () => {
         {
           events: [record(0)],
           expanded: EVERY_ID,
+          failed: NONE,
           groups: null,
           isGrouped: false,
         },
@@ -249,6 +268,98 @@ describe(useRowLayout, () => {
 
       expect(rows.resources).toHaveLength(1);
       expect(rows.events).toHaveLength(1);
+    });
+
+    it("draws three placeholder rows beneath an open group whose subgroups are unread, in place of its blank row", () => {
+      const drawn = toTimelineRows(
+        {
+          events: [],
+          expanded: EVERY_ID,
+          failed: NONE,
+          groups: [parent("moon", null)],
+          isGrouped: true,
+        },
+        {},
+      );
+
+      expect(idsBeneath(drawn.resources[0])).toStrictEqual([
+        "moon:placeholder:0",
+        "moon:placeholder:1",
+        "moon:placeholder:2",
+      ]);
+    });
+
+    it("draws a placeholder row for each event an open leaf has unread, up to five", () => {
+      const drawn = toTimelineRows(
+        {
+          events: [],
+          expanded: EVERY_ID,
+          failed: NONE,
+          groups: [leaf("lean", null, 2), leaf("lots", null, 9)],
+          isGrouped: true,
+        },
+        {},
+      );
+
+      expect(idsBeneath(drawn.resources[0])).toStrictEqual([
+        "lean:placeholder:0",
+        "lean:placeholder:1",
+      ]);
+      expect(idsBeneath(drawn.resources[1])).toHaveLength(5);
+    });
+
+    it("keeps a closed group's one blank row under the id it had", () => {
+      const drawn = toTimelineRows(
+        {
+          events: [],
+          expanded: new Set<string>(),
+          failed: NONE,
+          groups: [parent("moon", null), leaf("lean", null, 2)],
+          isGrouped: true,
+        },
+        {},
+      );
+
+      expect(idsBeneath(drawn.resources[0])).toStrictEqual(["moon:children"]);
+      expect(idsBeneath(drawn.resources[1])).toStrictEqual(["lean:events"]);
+    });
+
+    it("keeps a failed group's blank row, while another open group still shows placeholders", () => {
+      const drawn = toTimelineRows(
+        {
+          events: [],
+          expanded: EVERY_ID,
+          failed: new Set(["moon"]),
+          groups: [parent("moon", null), parent("sun", null)],
+          isGrouped: true,
+        },
+        {},
+      );
+
+      expect(idsBeneath(drawn.resources[0])).toStrictEqual(["moon:children"]);
+      expect(idsBeneath(drawn.resources[1])).toStrictEqual([
+        "sun:placeholder:0",
+        "sun:placeholder:1",
+        "sun:placeholder:2",
+      ]);
+    });
+
+    it("marks each placeholder row, with no count, bar or group of its own", () => {
+      const drawn = toTimelineRows(
+        {
+          events: [],
+          expanded: EVERY_ID,
+          failed: NONE,
+          groups: [leaf("lean", null, 1)],
+          isGrouped: true,
+        },
+        {},
+      );
+
+      expect([...drawn.placeholders]).toStrictEqual(["lean:placeholder:0"]);
+      expect(drawn.counts.has("lean:placeholder:0")).toBe(false);
+      expect(drawn.groups.has("lean:placeholder:0")).toBe(false);
+      expect(drawn.events).toStrictEqual([]);
     });
   });
 });

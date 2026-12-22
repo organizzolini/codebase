@@ -4,6 +4,7 @@ import type {
   CalendarEventRecord,
   LoadedGroup,
 } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { PendingContents } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/use-group-levels.types";
 import type { TimelineBar } from "../../../../components/event-timeline/event-timeline.types";
 import type {
   PendingGroup,
@@ -22,11 +23,12 @@ export function useGanttEvents(): UseGanttEventsResult {
   // 🪝 Hooks
 
   // 🏗 Setup
-  // Adds the group's row under its parent; a nested row `<id>:children` or `<id>:events` is where its level or events draw.
+  // Adds the group's row under its parent; a nested row `<id>:children` or `<id>:events` is where its level or events draw, or placeholder rows while they load.
   const placeGroupRow = useCallback(
     (
       group: PendingGroup,
       layout: RowLayout,
+      waiting: null | PendingContents,
     ): { nestedId: string; row: PendingGroup["parent"] } => {
       const { group: loaded, parent } = group;
       const row: PendingGroup["parent"] = { children: [], id: loaded.id };
@@ -41,7 +43,15 @@ export function useGanttEvents(): UseGanttEventsResult {
         level: loaded.level,
       });
 
-      if (!loaded.hasChildren || loaded.children === null) {
+      if (waiting !== null) {
+        // A loop rather than a mapping callback keeps the call stacks shallow.
+        for (let index = 0; index < waiting.count; index += 1) {
+          const id = `${loaded.id}:placeholder:${String(index)}`;
+
+          row.children.push({ children: [], id, title: "" });
+          layout.placeholders.add(id);
+        }
+      } else if (!loaded.hasChildren || loaded.children === null) {
         row.children.push({ children: [], id: nestedId, title: "" });
       }
 
