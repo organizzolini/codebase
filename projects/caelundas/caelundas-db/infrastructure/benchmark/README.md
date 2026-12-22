@@ -98,9 +98,10 @@ timings), but the full table was not measured again on them.
   54 ms p95. The events-join variant is the one that cannot reach the target.
 - **Partition grain: year**, as the spec proposes. A decade grain was not measured;
   the year windows already prune to one or two partitions.
-- **`duckdb.max_memory`: 24 MB, for pg_duckdb only.** This benchmark does not
-  support a value. pg_ducklake has no memory setting, so nothing here bounds a
-  DuckLake query's memory, and its 80% default applies per pooled backend.
+- **`duckdb.max_memory`: 96 MB, for pg_duckdb only.** The maintainer chose 96 MB
+  to keep the pod at 1Gi. This benchmark does not support a value. pg_ducklake has
+  no memory setting, so nothing here bounds a DuckLake query's memory, and its 80%
+  default applies per pooled backend.
 - **Threads: 2**, as `duckdb.threads` and `ducklake.threads`, matching the pod
   size measured here (2 CPUs). The pod has no CPU limit and its node has 4 CPUs.
   The sweep did not compare 2 threads with 4.
