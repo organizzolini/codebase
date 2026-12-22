@@ -16,7 +16,7 @@ import type {
 export function useLayoutCalendarGroups(
   properties: Readonly<UseLayoutCalendarGroupsProperties>,
 ): UseLayoutCalendarGroupsResult {
-  const { colorOf, dispatch, expanded, facets, groupColors, grouping } =
+  const { colorOf, dispatch, expanded, facets, failed, groupColors, grouping } =
     properties;
 
   // 🪝 Hooks
@@ -39,6 +39,7 @@ export function useLayoutCalendarGroups(
     () => ({
       colorOf,
       expanded,
+      failed,
       fields,
       groupColors,
       grouping,
@@ -49,6 +50,7 @@ export function useLayoutCalendarGroups(
     [
       colorOf,
       expanded,
+      failed,
       fields,
       groupColors,
       grouping,

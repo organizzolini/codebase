@@ -13,6 +13,7 @@ const VIEW = {
   colorOf: undefined,
   colors: undefined,
   expanded: new Set<string>(),
+  failed: new Set<string>(),
   timeZone: "UTC",
 };
 
@@ -128,6 +129,96 @@ describe("calendar month grid utilities", () => {
       expect(
         toDayGroups([createLoadedGroup("Aspect")], DAY, VIEW),
       ).toStrictEqual([]);
+    });
+  });
+
+  describe("toDayGroups pending contents", () => {
+    const OPEN = { ...VIEW, expanded: new Set(["/0:Aspect"]) };
+
+    it("gives an open group whose subgroups are unread three pending groups", () => {
+      const [node] = toDayGroups(
+        [
+          {
+            ...createLoadedGroup("Aspect", { days: { [DAY]: 2 } }),
+            hasChildren: true,
+          },
+        ],
+        DAY,
+        OPEN,
+      );
+
+      expect(node).toMatchObject({
+        children: [],
+        pending: { count: 3, kind: "groups" },
+      });
+    });
+
+    it("gives an open leaf with no events read as many pending events as it has that day, not its whole count", () => {
+      const [node] = toDayGroups(
+        [createLoadedGroup("Aspect", { days: { "2026-03-11": 5, [DAY]: 2 } })],
+        DAY,
+        OPEN,
+      );
+
+      expect(node).toMatchObject({
+        count: 2,
+        pending: { count: 2, kind: "events" },
+      });
+    });
+
+    it("caps an open leaf's pending events at five", () => {
+      const [node] = toDayGroups(
+        [createLoadedGroup("Aspect", { days: { [DAY]: 9 } })],
+        DAY,
+        OPEN,
+      );
+
+      expect(node?.pending).toStrictEqual({ count: 5, kind: "events" });
+    });
+
+    it("gives a loaded open leaf no pending contents", () => {
+      const [node] = toDayGroups(
+        [
+          createLoadedGroup("Aspect", {
+            days: { [DAY]: 1 },
+            events: [createRecord("a", "2026-03-10T10:00:00Z")],
+          }),
+        ],
+        DAY,
+        OPEN,
+      );
+
+      expect(node).not.toHaveProperty("pending");
+    });
+
+    it("gives a closed group no pending contents", () => {
+      const [node] = toDayGroups(
+        [createLoadedGroup("Aspect", { days: { [DAY]: 2 } })],
+        DAY,
+        VIEW,
+      );
+
+      expect(node).not.toHaveProperty("pending");
+    });
+
+    it("gives a failed open group no pending contents", () => {
+      const [node] = toDayGroups(
+        [createLoadedGroup("Aspect", { days: { [DAY]: 2 } })],
+        DAY,
+        { ...OPEN, failed: new Set(["/0:Aspect"]) },
+      );
+
+      expect(node).not.toHaveProperty("pending");
+    });
+
+    it("adds no node for a placeholder, which is drawn inside its group", () => {
+      expect(
+        toDayGroups(
+          [createLoadedGroup("Aspect", { days: { [DAY]: 2 } })],
+          DAY,
+          OPEN,
+        ),
+      ).toHaveLength(1);
     });
   });
 

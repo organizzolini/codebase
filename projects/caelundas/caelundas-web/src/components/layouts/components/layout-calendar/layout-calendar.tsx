@@ -57,6 +57,7 @@ export function LayoutCalendar(
     dispatch: open.dispatch,
     expanded: open.state.expanded,
     facets,
+    failed: levels.failed,
     groupColors,
     grouping,
     groups: levels.groups,

@@ -31,6 +31,10 @@ export interface CalendarGroupsValue {
    */
   expanded: ReadonlySet<string>;
   /**
+   * The groups whose last read failed; their cells draw no placeholders.
+   */
+  failed: ReadonlySet<string>;
+  /**
    * The tag roots and derived fields the grouping names, which name the groups the loaded events fall in.
    */
   fields: readonly EventGroupField[];
@@ -111,7 +115,7 @@ export interface CalendarLayoutProperties {
  */
 export interface DayGroupsView extends Pick<
   CalendarGroupsValue,
-  "colorOf" | "expanded"
+  "colorOf" | "expanded" | "failed"
 > {
   /**
    * The events a week or month band draws, by group, which the day's groups leave out.

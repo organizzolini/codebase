@@ -15,6 +15,7 @@ import type {
 import type { EventGroupField } from "../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { ReactNode } from "react";
 
+const NO_FAILED: ReadonlySet<string> = new Set();
 const NO_FIELDS: readonly EventGroupField[] = [];
 const NO_GROUPING: readonly EventGroupLevelInput[] = [];
 
@@ -69,6 +70,7 @@ export function CalendarGroupsHarness(
     () => ({
       colorOf: undefined,
       expanded,
+      failed: NO_FAILED,
       fields,
       groupColors: undefined,
       grouping,

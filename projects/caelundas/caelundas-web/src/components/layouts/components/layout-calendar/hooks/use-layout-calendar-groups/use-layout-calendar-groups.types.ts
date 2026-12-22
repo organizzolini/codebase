@@ -77,6 +77,7 @@ export interface UseLayoutCalendarGroupsProperties {
   dispatch: UseLayoutOpenResult["dispatch"];
   expanded: CalendarGroupsValue["expanded"];
   facets: readonly FacetFieldsFragment[];
+  failed: CalendarGroupsValue["failed"];
   groupColors: CalendarGroupsValue["groupColors"];
   grouping: CalendarGroupsValue["grouping"];
   groups: CalendarGroupsValue["groups"];

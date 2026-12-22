@@ -63,6 +63,7 @@ export const NO_GROUPING: readonly EventGroupLevelInput[] = [];
 export const CalendarGroupsContext = createContext<CalendarGroupsValue>({
   colorOf: undefined,
   expanded: new Set(),
+  failed: new Set(),
   fields: [],
   groupColors: undefined,
   grouping: [],

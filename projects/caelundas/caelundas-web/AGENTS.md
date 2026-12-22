@@ -454,6 +454,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   what is drawn. The failed parents are `failed`, which a retry or a re-ask of the group clears, and
   an open group whose contents are still unread shows placeholder rows (`getPendingContents`, then
   `LayoutGroupPlaceholder`): three for subgroups, up to five for events, none for a failed read.
+  A month cell draws the same for an open group on its day (`toDayGroups` sets `pending` on the day's node,
+  before its fallbacks, from that day's count net of bands): pill placeholders inside the open card, one per
+  pending event up to five, or three for unread subgroups. Placeholders are part of their node, so they never
+  add to the `MONTH_GROUP_CAP` "+N more" count.
   The top level's page is the Page strip's (`findPagePlace`).
 - **The route loader reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
   read (caching constants and facets through `src/components/calendar-page/calendar-cache.utilities.ts`), reading `tags` facets, dataset span (`describeDataset` via `calendarEvents` with `events`, `first-start`, and `last-start`), and the `metrics` catalog beside them, and reads, for

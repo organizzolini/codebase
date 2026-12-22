@@ -7,6 +7,7 @@ import {
   createLoadedGroup,
 } from "../../../../../../../testing/calendar/calendar-groups";
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
+import { SHAPE_CLASS_NAMES } from "../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder.constants";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { toDayGroups } from "../calendar-month-grid/calendar-month-grid.utilities";
 
@@ -67,6 +68,7 @@ function renderGroups(
           colorOf: undefined,
           colors: undefined,
           expanded,
+          failed: new Set(),
           timeZone: "UTC",
         })}
         place={DAY}
@@ -156,6 +158,36 @@ describe(CalendarOpenGroups, () => {
 
     expect(screen.getByText("2")).toBeDefined();
     expect(screen.queryByText("7")).toBeNull();
+  });
+
+  it("draws a pill placeholder per pending event inside an open group whose events are unread", () => {
+    renderGroups(
+      [createLoadedGroup("Aspect", { days: { [DAY]: 2 } })],
+      ["/0:Aspect"],
+    );
+
+    const placeholder = screen.getByTestId("layout-group-placeholder");
+
+    expect(placeholder.children).toHaveLength(2);
+    expect(placeholder.children[0]?.className).toContain(
+      SHAPE_CLASS_NAMES.pill,
+    );
+    expect(screen.queryAllByTestId("calendar-event-pill")).toHaveLength(0);
+  });
+
+  it("draws no placeholder once the open group's events are read", () => {
+    renderGroups(
+      [
+        createLoadedGroup("Aspect", {
+          days: { [DAY]: 2 },
+          events: EVENTS.slice(0, 2),
+        }),
+      ],
+      ["/0:Aspect"],
+    );
+
+    expect(screen.queryByTestId("layout-group-placeholder")).toBeNull();
+    expect(screen.getAllByTestId("calendar-event-pill")).toHaveLength(2);
   });
 
   it("closes an open group from its header", () => {

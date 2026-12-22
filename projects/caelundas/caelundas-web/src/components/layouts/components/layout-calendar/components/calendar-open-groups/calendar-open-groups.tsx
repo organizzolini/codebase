@@ -1,6 +1,7 @@
 import { use } from "react";
 
 import { isOpenAt } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
+import { LayoutGroupPlaceholder } from "../../../../../layouts-skeleton/components/layout-group-placeholder/layout-group-placeholder";
 import { CalendarGroupsContext } from "../../layout-calendar.constants";
 import { EventGroupCalendar } from "../event-group-calendar/event-group-calendar";
 
@@ -100,21 +101,28 @@ export function CalendarOpenGroups(
               variant: "card",
             }}
           >
-            {group.children.length > 0 ? (
-              <CalendarOpenGroups
-                groups={group.children}
-                place={place}
-                showRange={showRange}
-                showTime={showTime}
-                timeZone={timeZone}
-                nested
-              />
+            {group.pending === undefined ? (
+              group.children.length > 0 ? (
+                <CalendarOpenGroups
+                  groups={group.children}
+                  place={place}
+                  showRange={showRange}
+                  showTime={showTime}
+                  timeZone={timeZone}
+                  nested
+                />
+              ) : (
+                <CalendarGroupList
+                  events={group.events}
+                  showRange={showRange}
+                  showTime={showTime}
+                  timeZone={timeZone}
+                />
+              )
             ) : (
-              <CalendarGroupList
-                events={group.events}
-                showRange={showRange}
-                showTime={showTime}
-                timeZone={timeZone}
+              <LayoutGroupPlaceholder
+                count={group.pending.count}
+                shape="pill"
               />
             )}
           </EventGroupCalendar>

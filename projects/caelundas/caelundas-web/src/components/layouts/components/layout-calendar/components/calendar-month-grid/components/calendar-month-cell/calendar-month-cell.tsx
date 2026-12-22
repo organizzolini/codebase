@@ -61,7 +61,12 @@ export function CalendarMonthCell(
 
   // 🪝 Hooks
   const { formatDayHeading } = useEventFormat();
-  const { colorOf, expanded, groups: loaded } = use(CalendarGroupsContext);
+  const {
+    colorOf,
+    expanded,
+    failed,
+    groups: loaded,
+  } = use(CalendarGroupsContext);
   const groups = useMemo(
     () =>
       toDayGroups(loaded ?? [], day, {
@@ -69,9 +74,10 @@ export function CalendarMonthCell(
         colorOf,
         colors: groupColors,
         expanded,
+        failed,
         timeZone,
       }),
-    [banded, colorOf, day, expanded, groupColors, loaded, timeZone],
+    [banded, colorOf, day, expanded, failed, groupColors, loaded, timeZone],
   );
 
   // 🏗 Setup

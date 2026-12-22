@@ -8,6 +8,7 @@ const OPTIONS = {
   dispatch: vi.fn(),
   expanded: new Set<string>(),
   facets: [],
+  failed: new Set<string>(["/0:Lost"]),
   groupColors: undefined,
   grouping: [],
   groups: null,
@@ -21,6 +22,7 @@ describe(useLayoutCalendarGroups, () => {
       value: {
         colorOf: undefined,
         expanded: OPTIONS.expanded,
+        failed: OPTIONS.failed,
         fields: [],
         groupColors: undefined,
         grouping: [],
