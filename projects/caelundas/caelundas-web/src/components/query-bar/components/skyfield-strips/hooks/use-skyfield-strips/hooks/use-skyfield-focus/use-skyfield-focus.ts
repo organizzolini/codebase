@@ -12,6 +12,7 @@ import { TagLead } from "../../../../../../../calendar-page/components/index-cal
 import { LAYOUT_ICONS } from "../../../../../layout-strips/components/layout-strip/layout-strip.constants";
 
 import {
+  CLEAR_LABEL,
   OPEN_OVERLAY_SELECTOR,
   SKYFIELD_TARGET_ICONS,
   TEXT_FIELD_SELECTOR,
@@ -61,6 +62,19 @@ export function useSkyfieldFocus(
   };
 
   // 💪 Handlers
+  const pressClear = (): void => {
+    const pressed = document.activeElement;
+
+    // The button goes with the focus, so the strip's first takes the keyboard.
+    if (pressed?.getAttribute("aria-label") === CLEAR_LABEL) {
+      pressed
+        .closest('[data-slot="query-facet"]')
+        ?.querySelector("button")
+        ?.focus();
+    }
+
+    clear();
+  };
   const menu: QueryMenuModel = {
     cascade: false,
     items,
@@ -125,8 +139,8 @@ export function useSkyfieldFocus(
                   icon: createElement(X, { "aria-hidden": "true" }),
                   iconOnly: true,
                   key: "clear",
-                  label: "Clear focus",
-                  onPress: clear,
+                  label: CLEAR_LABEL,
+                  onPress: pressClear,
                 },
               ]
             : [],

@@ -1,4 +1,10 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -302,6 +308,29 @@ describe("skyfield focus", () => {
     expect(readFocus().button).toBe("Mars");
     expect(measureOffCenter(findPoint('[data-body="mars"]'))).toBeLessThan(1);
   });
+
+  it.each([true, false])(
+    "keeps the keyboard in the strip after its clear button, which held it %s",
+    async (held) => {
+      await renderSky(`${SKY_LINK}&skyfield.focus=body:mars`);
+      await settleCamera();
+
+      const strip = within(screen.getByRole("group", { name: "Focus" }));
+      const clear = strip.getByRole("button", { name: "Clear focus" });
+      const [, target] = strip.getAllByRole("button");
+
+      if (held) {
+        clear.focus();
+      }
+      fireEvent.click(clear);
+
+      await waitFor(() => {
+        expect(readFocus().focus).toBeUndefined();
+      });
+
+      expect(document.activeElement).toBe(held ? target : document.body);
+    },
+  );
 
   it("ignores a focus it cannot read", async () => {
     await renderSky(SKY_LINK);

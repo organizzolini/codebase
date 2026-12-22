@@ -37,3 +37,6 @@ export const OPEN_OVERLAY_SELECTOR =
 /** Elements that take Escape for their own text. */
 export const TEXT_FIELD_SELECTOR =
   'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+
+/** Names the strip's clear button. */
+export const CLEAR_LABEL = "Clear focus";
