@@ -16,6 +16,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **interrupt**: To stop a graph before a named node with `interruptBefore`; the thread tests use it to leave an `incomplete` thread.
 - **invoke**: To run a compiled graph once: `GraphRunsService.run` invokes the batch loop with a fresh state on a new thread, or with `null` to continue the saved one.
 - **jitter**: Randomness taken off each embedding retry delay (down to half of it) so concurrent callers do not retry in step; chat retries use none.
+- **kwarg**: A request-body field passed straight through the model's constructor with `modelKwargs`; `InferenceService` uses it to send OpenRouter's `reasoning` limit.
 - **langgraph**: The graph library, `@langchain/langgraph`, whose state graphs the checkpointer saves; `ThreadService` reads the channels and pending writes it records.
 - **pace**: To make chat and embedding requests wait for a free slot in `RateLimiterService` before they go out, so a run stays inside the free-model ceilings.
 - **pause**: To wait out the delay before a retry; it ends early when the caller's abort signal fires.

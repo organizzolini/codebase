@@ -1,10 +1,14 @@
 import { Injectable } from "@nestjs/common";
 
+import {
+  DISCRETE_OPERATORS,
+  NUMBER_OPERATORS,
+  TEXT_OPERATORS,
+} from "../../event-filter-rule.entities";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
 import {
   CALENDAR_FIELD_IDS,
-  CALENDAR_OPERATORS,
   DURATION_BUCKETS,
   HOURS,
   WEEKDAYS,
@@ -27,8 +31,8 @@ export class EventFilterCalendarFieldsService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly timeKeysService: EventFilterTimeKeysService,
-    private readonly valuesService: EventFilterValuesService,
+    private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
+    private readonly eventFilterValuesService: EventFilterValuesService,
   ) {}
 
   // 🔐 Private Fields
@@ -55,15 +59,15 @@ export class EventFilterCalendarFieldsService {
     operator: string,
     values: readonly string[],
   ): EventPredicate | null {
-    const range = this.valuesService.readDateRange(values);
+    const range = this.eventFilterValuesService.readDateRange(values);
 
     return range === null
       ? null
       : this.choose(
           operator,
           {
-            negative: CALENDAR_OPERATORS.notBetween,
-            positive: CALENDAR_OPERATORS.between,
+            negative: NUMBER_OPERATORS.NOT_BETWEEN,
+            positive: NUMBER_OPERATORS.BETWEEN,
           },
           (event) =>
             event.endLocalDay >= range[0] && event.startLocalDay <= range[1],
@@ -75,7 +79,7 @@ export class EventFilterCalendarFieldsService {
     operator: string,
     values: readonly string[],
   ): EventPredicate | null {
-    const bucketValues = this.valuesService.readTexts(values);
+    const bucketValues = this.eventFilterValuesService.readTexts(values);
     const picked = DURATION_BUCKETS.filter((bucket) =>
       bucketValues.includes(bucket.value),
     );
@@ -85,8 +89,8 @@ export class EventFilterCalendarFieldsService {
       : this.choose(
           operator,
           {
-            negative: CALENDAR_OPERATORS.isNoneOf,
-            positive: CALENDAR_OPERATORS.isAnyOf,
+            negative: DISCRETE_OPERATORS.IS_NONE_OF,
+            positive: DISCRETE_OPERATORS.IS_ANY_OF,
           },
           (event) =>
             picked.some(
@@ -102,15 +106,15 @@ export class EventFilterCalendarFieldsService {
     operator: string,
     values: readonly string[],
   ): EventPredicate | null {
-    const range = this.valuesService.readIntegerRange(values, HOURS);
+    const range = this.eventFilterValuesService.readIntegerRange(values, HOURS);
 
     return range === null
       ? null
       : this.choose(
           operator,
           {
-            negative: CALENDAR_OPERATORS.notBetween,
-            positive: CALENDAR_OPERATORS.between,
+            negative: NUMBER_OPERATORS.NOT_BETWEEN,
+            positive: NUMBER_OPERATORS.BETWEEN,
           },
           (event) =>
             event.startLocalHour >= range[0] &&
@@ -134,8 +138,8 @@ export class EventFilterCalendarFieldsService {
     return this.choose(
       operator,
       {
-        negative: CALENDAR_OPERATORS.notContains,
-        positive: CALENDAR_OPERATORS.contains,
+        negative: TEXT_OPERATORS.NOT_CONTAINS,
+        positive: TEXT_OPERATORS.CONTAINS,
       },
       (event) =>
         event.name.toLowerCase().includes(needle) ||
@@ -148,15 +152,18 @@ export class EventFilterCalendarFieldsService {
     operator: string,
     values: readonly string[],
   ): EventPredicate | null {
-    const weekdays = this.valuesService.readIntegers(values, WEEKDAYS);
+    const weekdays = this.eventFilterValuesService.readIntegers(
+      values,
+      WEEKDAYS,
+    );
 
     return weekdays.length === 0
       ? null
       : this.choose(
           operator,
           {
-            negative: CALENDAR_OPERATORS.isNoneOf,
-            positive: CALENDAR_OPERATORS.isAnyOf,
+            negative: DISCRETE_OPERATORS.IS_NONE_OF,
+            positive: DISCRETE_OPERATORS.IS_ANY_OF,
           },
           (event) =>
             weekdays.includes(
@@ -172,8 +179,11 @@ export class EventFilterCalendarFieldsService {
     const { operator, values } = rule;
     const fieldId = rule.path.join(".");
 
-    if (this.timeKeysService.isTimePeriod(fieldId)) {
-      const compiled = this.timeKeysService.compileTimeRule(operator, values);
+    if (this.eventFilterTimeKeysService.isTimePeriod(fieldId)) {
+      const compiled = this.eventFilterTimeKeysService.compileTimeRule(
+        operator,
+        values,
+      );
 
       if (compiled !== null) {
         return compiled;
@@ -200,12 +210,12 @@ export class EventFilterCalendarFieldsService {
 
   /** Turns one time key or bare time period id into a test of an event, or null. */
   public compileTimeKey(key: string): EventPredicate | null {
-    return this.timeKeysService.compileTimeKey(key);
+    return this.eventFilterTimeKeysService.compileTimeKey(key);
   }
 
   /** Parses a time key (`<period>_<value>`, `end_<period>_<value>`, `during_<period>_<value>`), or null. */
   public parseTimeKey(key: string): null | ParsedTimeKey {
-    return this.timeKeysService.parseTimeKey(key);
+    return this.eventFilterTimeKeysService.parseTimeKey(key);
   }
 
   /** The bounding local days of a positive time-key rule, or null when it does not bound dates. */
@@ -213,6 +223,9 @@ export class EventFilterCalendarFieldsService {
     rule: EventFilterRule,
     duringOnly = false,
   ): DateRange | null {
-    return this.timeKeysService.readTimeKeyDateRange(rule, duringOnly);
+    return this.eventFilterTimeKeysService.readTimeKeyDateRange(
+      rule,
+      duringOnly,
+    );
   }
 }

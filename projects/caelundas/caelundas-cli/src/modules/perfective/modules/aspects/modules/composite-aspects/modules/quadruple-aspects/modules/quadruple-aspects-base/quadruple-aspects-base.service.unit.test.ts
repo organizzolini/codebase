@@ -169,4 +169,15 @@ describe(QuadrupleAspectsBaseService, () => {
       }),
     ).toBe("Mars, Moon, Sun, Venus kite dissolving (Venus focal)");
   });
+
+  it("builds no shape event from a boundary short of four bodies", () => {
+    expect(
+      service.buildShapeEvents({
+        bodies: ["sun", "moon", "mars"],
+        name: "cradle",
+        phase: "forming",
+        timestamp: moment.utc("2026-02-22T22:25:00Z"),
+      }),
+    ).toStrictEqual([]);
+  });
 });

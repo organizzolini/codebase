@@ -11,13 +11,8 @@ import { useUnofferedTags } from "./use-unoffered-tags";
 
 import type { EventFilterQuery } from "../../../../components/filter-strip/hooks/use-filter-query/event-filters.types";
 
-const {
-  cleanColumns,
-  cleanFilter,
-  cleanGrouping,
-  cleanSorts,
-  dropUnofferedTags,
-} = renderHook(() => useUnofferedTags()).result.current;
+const { cleanColumns, cleanGrouping, cleanSorts, dropUnofferedTags } =
+  renderHook(() => useUnofferedTags()).result.current;
 
 const FIELDS = createEventGroupFields([
   facet({
@@ -46,7 +41,6 @@ const FIELDS = createEventGroupFields([
     ],
   }),
 ]);
-const NONE = new Set<string>();
 const HIDDEN = new Set(["hidden"]);
 
 /** A one-rule filter picking the given values. */
@@ -73,36 +67,9 @@ describe(useUnofferedTags, () => {
 
     expect(result.current).toStrictEqual({
       cleanColumns: expect.any(Function),
-      cleanFilter: expect.any(Function),
       cleanGrouping: expect.any(Function),
       cleanSorts: expect.any(Function),
       dropUnofferedTags: expect.any(Function),
-    });
-  });
-
-  describe(cleanFilter, () => {
-    it("drops an unoffered pick and keeps the others", () => {
-      expect(cleanFilter(filterOf("hidden", "shown"), HIDDEN)).toStrictEqual(
-        filterOf("shown"),
-      );
-    });
-
-    it("drops a rule left with no pick, and a group left with no rule", () => {
-      const nested = {
-        ...filterOf("shown"),
-        rules: [{ ...filterOf("hidden"), id: "inner" }],
-      } as unknown as EventFilterQuery;
-
-      expect(cleanFilter(filterOf("hidden"), HIDDEN)?.rules).toStrictEqual([]);
-      expect(cleanFilter(nested, HIDDEN)?.rules).toStrictEqual([]);
-    });
-
-    it("returns the same filter when nothing was left out, and for no filter", () => {
-      const filter = filterOf("shown");
-
-      expect(cleanFilter(filter, HIDDEN)).toBe(filter);
-      expect(cleanFilter(filter, NONE)).toBe(filter);
-      expect(cleanFilter(undefined, HIDDEN)).toBeUndefined();
     });
   });
 
@@ -158,7 +125,43 @@ describe(useUnofferedTags, () => {
   });
 
   describe(dropUnofferedTags, () => {
-    it("keeps offered children of a blocked root and removes the blocked root pick", () => {
+    it("keeps the owned group filter rule of a groupable tag the Filter menu leaves out", () => {
+      const fields = createEventGroupFields([
+        facet({
+          id: "root",
+          name: "Root",
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "hidden",
+              isFilterable: false,
+              name: "Hidden",
+              path: "Hidden",
+            }),
+          ],
+        }),
+      ]);
+      const filter = filterOf("hidden");
+
+      expect(
+        dropUnofferedTags(
+          {
+            filter: {
+              ...filter,
+              rules: filter.rules.map((rule) => ({
+                ...rule,
+                id: "group:tag:root",
+              })),
+            },
+            group: [{ field: "tag:root", tags: ["hidden"] }],
+          },
+          fields,
+        ),
+      ).toBeUndefined();
+    });
+
+    it("keeps offered children of a blocked root and removes its group pick", () => {
       const fields = createEventGroupFields([
         facet({
           id: "root",
@@ -181,11 +184,11 @@ describe(useUnofferedTags, () => {
         dropUnofferedTags(
           {
             filter: filterOf("root", "shown"),
-            group: [{ field: "tag:root", tags: ["shown"] }],
+            group: [{ field: "tag:root", tags: ["root", "shown"] }],
           },
           fields,
         ),
-      ).toStrictEqual({ filter: filterOf("shown") });
+      ).toStrictEqual({ group: [{ field: "tag:root", tags: ["shown"] }] });
     });
 
     it("names only what changed, by each menu's flag", () => {
@@ -200,7 +203,6 @@ describe(useUnofferedTags, () => {
           FIELDS,
         ),
       ).toStrictEqual({
-        filter: { ...filterOf("hidden"), rules: [] },
         group: [],
         "select.columns": ["name"],
         sort: undefined,

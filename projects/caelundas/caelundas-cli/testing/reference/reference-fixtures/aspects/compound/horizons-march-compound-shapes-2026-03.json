@@ -1,0 +1,70 @@
+{
+  "counts": {
+    "🔨⚳⚵🌙 Ceres, Juno, Moon hammer (Moon focal)": 3,
+    "🚪♃☿🌙⚵ Juno, Jupiter, Mercury, Moon mystic rectangle": 3,
+    "🪃🌙♀️⚳⚶ Ceres, Moon, Venus, Vesta boomerang (Moon focal)": 3
+  },
+  "events": [
+    {
+      "note": "Query: COMMAND '1;' (Ceres), '3;' (Juno), '301' (Moon) over 2026-03-03 03:00-05:30 UT. Forms when its last leg, the Ceres-Moon sesquiquadrate, enters orb: Ceres-Moon sesquiquadrate 132.9921, 0.0079 outside the 2 degree orb at 03:44 UT; at 03:45 UT Horizons has Ceres 25.5173, Juno 292.1210, Moon 158.5184, every leg in orb: Ceres-Juno square 93.3962, 2.6038 inside the 6 degree orb; Ceres-Moon sesquiquadrate 133.0012, 0.0012 inside the 2 degree orb; Juno-Moon sesquiquadrate 133.6026, 0.6026 inside the 2 degree orb. Ceres squares Juno and both are sesquiquadrate the Moon, so the Moon is the focal body.",
+      "start": "2026-03-03T03:45:00Z",
+      "summary": "🔨⚳⚵🌙 Ceres, Juno, Moon hammer (Moon focal)"
+    },
+    {
+      "end": "2026-03-03T04:51:00Z",
+      "note": "Ends on the last minute the Juno-Moon sesquiquadrate is in orb: Juno-Moon sesquiquadrate 133.0044, 0.0044 inside the 2 degree orb at 04:51 UT; Juno-Moon sesquiquadrate 132.9953, 0.0047 outside the 2 degree orb at 04:52 UT. Horizons holds all 3 legs in orb on each of the 67 minutes between.",
+      "start": "2026-03-03T03:45:00Z",
+      "summary": "🔨⚳⚵🌙 Ceres, Juno, Moon hammer (Moon focal)"
+    },
+    {
+      "note": "The dissolving boundary of the span above, stamped at the dissolving leg's last minute in orb.",
+      "start": "2026-03-03T04:51:00Z",
+      "summary": "🔨⚳⚵🌙 Ceres, Juno, Moon hammer (Moon focal)"
+    },
+    {
+      "note": "Query: COMMAND '3;' (Juno), '599' (Jupiter), '199' (Mercury), '301' (Moon) over 2026-03-03 17:00-23:40 UT. Forms when its last leg, the Juno-Moon trine, enters orb: Juno-Moon trine 126.0033, 0.0033 outside the 6 degree orb at 17:48 UT; at 17:49 UT Horizons has Juno 292.3093, Jupiter 105.1770, Mercury 350.2941, Moon 166.3149, every leg in orb: Juno-Jupiter opposite 172.8677, 0.8677 inside the 8 degree orb; Juno-Mercury sextile 57.9848, 1.9848 inside the 4 degree orb; Mercury-Moon opposite 176.0208, 4.0208 inside the 8 degree orb; Jupiter-Moon sextile 61.1380, 2.8620 inside the 4 degree orb; Mercury-Jupiter trine 114.8829, 0.8829 inside the 6 degree orb; Juno-Moon trine 125.9943, 0.0057 inside the 6 degree orb.",
+      "start": "2026-03-03T17:49:00Z",
+      "summary": "🚪♃☿🌙⚵ Juno, Jupiter, Mercury, Moon mystic rectangle"
+    },
+    {
+      "end": "2026-03-03T23:00:00Z",
+      "note": "Ends on the last minute the Jupiter-Moon sextile is in orb: Jupiter-Moon sextile 63.9926, 0.0074 inside the 4 degree orb at 23:00 UT; Jupiter-Moon sextile 64.0018, 0.0018 outside the 4 degree orb at 23:01 UT. Horizons holds all 6 legs in orb on each of the 312 minutes between.",
+      "start": "2026-03-03T17:49:00Z",
+      "summary": "🚪♃☿🌙⚵ Juno, Jupiter, Mercury, Moon mystic rectangle"
+    },
+    {
+      "note": "The dissolving boundary of the span above, stamped at the dissolving leg's last minute in orb.",
+      "start": "2026-03-03T23:00:00Z",
+      "summary": "🚪♃☿🌙⚵ Juno, Jupiter, Mercury, Moon mystic rectangle"
+    },
+    {
+      "note": "Query: COMMAND '1;' (Ceres), '301' (Moon), '299' (Venus), '4;' (Vesta) over 2026-03-04 06:30-18:00 UT. Forms when its last leg, the Vesta-Moon quincunx, enters orb: Vesta-Moon quincunx 153.0041, 0.0041 outside the 3 degree orb at 07:15 UT; at 07:16 UT Horizons has Ceres 25.9357, Moon 173.6823, Venus 357.3293, Vesta 326.6777, every leg in orb: Ceres-Vesta sextile 59.2579, 3.2579 inside the 4 degree orb; Ceres-Moon quincunx 147.7466, 0.7466 inside the 3 degree orb; Vesta-Moon quincunx 152.9954, 0.0046 inside the 3 degree orb; Moon-Venus opposite 176.3530, 4.3530 inside the 8 degree orb; Ceres-Venus semisextile 28.6064, 0.6064 inside the 2 degree orb; Vesta-Venus semisextile 30.6515, 1.3485 inside the 2 degree orb. Ceres and Vesta in sextile are both quincunx the Moon, the yod's apex and so the focal body, and Venus opposes it.",
+      "start": "2026-03-04T07:16:00Z",
+      "summary": "🪃🌙♀️⚳⚶ Ceres, Moon, Venus, Vesta boomerang (Moon focal)"
+    },
+    {
+      "end": "2026-03-04T17:14:00Z",
+      "note": "Ends on the last minute the Ceres-Moon quincunx is in orb: Ceres-Moon quincunx 152.9976, 0.0024 inside the 3 degree orb at 17:14 UT; Ceres-Moon quincunx 153.0063, 0.0063 outside the 3 degree orb at 17:15 UT. Horizons holds all 6 legs in orb on each of the 599 minutes between.",
+      "start": "2026-03-04T07:16:00Z",
+      "summary": "🪃🌙♀️⚳⚶ Ceres, Moon, Venus, Vesta boomerang (Moon focal)"
+    },
+    {
+      "note": "The dissolving boundary of the span above, stamped at the dissolving leg's last minute in orb.",
+      "start": "2026-03-04T17:14:00Z",
+      "summary": "🪃🌙♀️⚳⚶ Ceres, Moon, Venus, Vesta boomerang (Moon focal)"
+    }
+  ],
+  "name": "The Ceres, Juno and Moon hammer, the Juno, Jupiter, Mercury and Moon mystic rectangle, and the Ceres, Moon, Venus and Vesta boomerang of 2-4 March 2026",
+  "retrieved": "2026-12-21",
+  "source": {
+    "name": "NASA JPL Horizons API: observer table, CENTER='500@399', QUANTITIES='31' (apparent ecliptic longitude), EXTRA_PREC='YES', STEP_SIZE='1 m', UT",
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api"
+  },
+  "toleranceMinutes": 1,
+  "window": {
+    "endDate": "2026-03-04",
+    "latitude": 39.949309,
+    "longitude": -75.17169,
+    "startDate": "2026-03-02"
+  }
+}

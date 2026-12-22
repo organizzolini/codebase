@@ -142,9 +142,7 @@ function describeValue(
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const value of values) {
-    names.push(
-      options.find((option) => option.value === value)?.label ?? value,
-    );
+    names.push(nameValue(field, value));
   }
 
   const icon = findIcon(options, values, isRange);
@@ -184,6 +182,15 @@ function labelValue(
   return isRange || names.length === 1
     ? names.join(" – ")
     : `${String(names.length)} selected`;
+}
+
+/**
+ * One value's name: its option's, else its tag's when the menu leaves it out, else itself.
+ */
+function nameValue(field: Readonly<EventFilterField>, value: string): string {
+  const option = field.options?.find((candidate) => candidate.value === value);
+
+  return option?.label ?? field.valueNames?.get(value) ?? value;
 }
 
 /**

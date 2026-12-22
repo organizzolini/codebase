@@ -38,8 +38,8 @@ export class CalendarEventsReadService {
   constructor(
     private readonly eventsService: EventsService,
     private readonly groupingService: GroupingService,
-    private readonly inputService: CalendarEventsInputService,
-    private readonly measureService: CalendarEventsMeasureService,
+    private readonly calendarEventsInputService: CalendarEventsInputService,
+    private readonly calendarEventsMeasureService: CalendarEventsMeasureService,
     private readonly measuresService: MeasuresService,
     private readonly paginationService: PaginationService,
     private readonly selectionService: SelectionService,
@@ -98,7 +98,7 @@ export class CalendarEventsReadService {
     const ranks = this.sortingService.rank(
       this.eventsService.rankFacets(index),
     );
-    const ordered = this.measureService.orderGroups(tree, {
+    const ordered = this.calendarEventsMeasureService.orderGroups(tree, {
       catalog,
       clipped: spanInfo.clipped,
       index,
@@ -113,7 +113,7 @@ export class CalendarEventsReadService {
       nodes: cut.rows.map((node) => ({
         key: node.key,
         label: node.label,
-        values: this.measureService.measureGroup(node, {
+        values: this.calendarEventsMeasureService.measureGroup(node, {
           catalog,
           clipped: spanInfo.clipped,
           columns: parsed.selection.columns,
@@ -238,12 +238,12 @@ export class CalendarEventsReadService {
     const { catalog, index } = context;
     const events = await this.loadEvents(parsed, index);
     const timezone = await this.resolveTimezone(events);
-    const spanInfo = this.measureService.resolveSpan(
+    const spanInfo = this.calendarEventsMeasureService.resolveSpan(
       parsed.overlapDates,
       events,
       timezone,
     );
-    const values = this.measureService.measureEvents(events, {
+    const values = this.calendarEventsMeasureService.measureEvents(events, {
       catalog,
       index,
       metrics: parsed.selection.metrics,
@@ -327,7 +327,7 @@ export class CalendarEventsReadService {
    */
   public async read(input: CalendarEventsInput): Promise<CalendarEventsAnswer> {
     const context = await this.loadContext();
-    const parsed = this.inputService.parse(
+    const parsed = this.calendarEventsInputService.parse(
       input,
       context.index,
       context.catalog,

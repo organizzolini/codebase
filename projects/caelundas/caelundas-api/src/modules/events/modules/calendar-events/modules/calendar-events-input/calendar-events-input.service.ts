@@ -23,7 +23,7 @@ import { SortingService } from "../../../sorting/sorting.service";
 
 import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
 
-import type { EventFilterGroupInput } from "../../../../../filtering/modules/filterable/filterable.types";
+import type { EventFilterGroupInput } from "../../../../../filtering/filtering.types";
 import type {
   CatalogMetric,
   MetricCatalog,
@@ -57,13 +57,13 @@ export class CalendarEventsInputService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly calendarFieldsService: EventFilterCalendarFieldsService,
-    private readonly filterService: CalendarEventsFilterService,
+    private readonly eventFilterCalendarFieldsService: EventFilterCalendarFieldsService,
+    private readonly calendarEventsFilterService: CalendarEventsFilterService,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
     private readonly paginationService: PaginationService,
-    private readonly periodsService: GroupingPeriodsService,
+    private readonly groupingPeriodsService: GroupingPeriodsService,
     private readonly selectionService: SelectionService,
     private readonly sortingService: SortingService,
   ) {}
@@ -157,8 +157,8 @@ export class CalendarEventsInputService {
    */
   private isValidGroupEntry(entry: string, index: TagIndex): boolean {
     return (
-      this.timePeriods.has(this.periodsService.normalizeField(entry)) ||
-      this.calendarFieldsService.parseTimeKey(entry) !== null ||
+      this.timePeriods.has(this.groupingPeriodsService.normalizeField(entry)) ||
+      this.eventFilterCalendarFieldsService.parseTimeKey(entry) !== null ||
       index.idByKey.has(entry)
     );
   }
@@ -245,13 +245,13 @@ export class CalendarEventsInputService {
   ): EventGroupLevelInput {
     this.assertBareTagKey(entry);
 
-    const normalized = this.periodsService.normalizeField(entry);
+    const normalized = this.groupingPeriodsService.normalizeField(entry);
 
     if (this.timePeriods.has(normalized)) {
       return { field: normalized };
     }
 
-    if (this.calendarFieldsService.parseTimeKey(entry) !== null) {
+    if (this.eventFilterCalendarFieldsService.parseTimeKey(entry) !== null) {
       return { field: ALL_TAGS_FIELD, tags: [entry] };
     }
 
@@ -300,14 +300,12 @@ export class CalendarEventsInputService {
     index: TagIndex,
     catalog: MetricCatalog,
   ): ParsedCalendarEventsInput {
-    const filterGroup = this.filterService.toFilterGroup(
+    const filterGroup = this.calendarEventsFilterService.toFilterGroup(
       input.filtering,
       index,
     );
-    const { dates, filter, overlapDates } = this.filteringService.read(
-      filterGroup,
-      index,
-    );
+    const { dates, filter, overlapDates } =
+      this.filteringService.read(filterGroup);
     const firstLevel = this.toGrouping(input.grouping, index);
     const grouped = firstLevel.length > 0;
     const selection = this.toSelection(input.selection, index, catalog);
@@ -333,7 +331,7 @@ export class CalendarEventsInputService {
     items: null | readonly GraphQLData<FilterItemInputEntity>[] | undefined,
     index: TagIndex,
   ): EventFilterGroupInput | null {
-    return this.filterService.toFilterGroup(items, index);
+    return this.calendarEventsFilterService.toFilterGroup(items, index);
   }
 
   /**

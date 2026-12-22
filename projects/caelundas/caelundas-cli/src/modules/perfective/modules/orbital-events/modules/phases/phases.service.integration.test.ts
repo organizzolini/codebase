@@ -421,4 +421,69 @@ describe("phases.events integration", () => {
       expect(events).toHaveLength(0);
     });
   });
+
+  describe("conjunctions", () => {
+    const currentMinute = moment.utc("2025-03-23T01:00:00.000Z");
+    // Each planet meets the Sun at 100° on the minute, from the side its step sets.
+    const sunEphemeris = createMockEphemeris(currentMinute, {
+      distance: 1,
+      illumination: 100,
+      longitude: 100,
+      step: 0.1,
+    });
+    const crossing = (step: number): ReturnType<typeof createMockEphemeris> =>
+      createMockEphemeris(currentMinute, {
+        distance: 0.3,
+        illumination: 1,
+        longitude: 100,
+        step,
+      });
+    const summaries = (events: { summary: string }[]): string[] =>
+      events.map(({ summary }) => summary);
+
+    it("detects Venus's inferior conjunction as it retrogrades west across the Sun", () => {
+      const venusEphemeris = crossing(-0.05);
+
+      expect(
+        summaries(
+          service.getVenusianPhaseEvents({
+            minute: currentMinute,
+            sunCoordinateEphemeris: sunEphemeris,
+            venusCoordinateEphemeris: venusEphemeris,
+            venusIlluminationEphemeris: venusEphemeris,
+          }),
+        ),
+      ).toStrictEqual(["♀️🌑☌ Venus Inferior Conjunction"]);
+    });
+
+    it("detects Mercury's superior conjunction as it passes east behind the Sun", () => {
+      const mercuryEphemeris = crossing(0.3);
+
+      expect(
+        summaries(
+          service.getMercurianPhaseEvents({
+            mercuryCoordinateEphemeris: mercuryEphemeris,
+            mercuryIlluminationEphemeris: mercuryEphemeris,
+            minute: currentMinute,
+            sunCoordinateEphemeris: sunEphemeris,
+          }),
+        ),
+      ).toStrictEqual(["☿🌕☌ Mercury Superior Conjunction"]);
+    });
+
+    it("detects Mars's solar conjunction as the Sun overtakes it", () => {
+      const marsEphemeris = crossing(0.03);
+
+      expect(
+        summaries(
+          service.getMartianPhaseEvents({
+            marsCoordinateEphemeris: marsEphemeris,
+            marsIlluminationEphemeris: marsEphemeris,
+            minute: currentMinute,
+            sunCoordinateEphemeris: sunEphemeris,
+          }),
+        ),
+      ).toStrictEqual(["♂️🌕☌ Mars Solar Conjunction"]);
+    });
+  });
 });

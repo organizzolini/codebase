@@ -6,7 +6,10 @@ import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.servic
 
 import { SkyfieldInputService } from "./skyfield-input.service";
 
-import type { ConstellationSegment } from "../../skyfield.types";
+import type {
+  ConstellationBoundaryLine,
+  ConstellationSegment,
+} from "../../skyfield.types";
 
 const URSA_MAJOR: ConstellationSegment = {
   from: [11.0621, 61.751],
@@ -20,6 +23,24 @@ const SCORPIUS: ConstellationSegment = {
   name: "Scorpius",
   to: [16.0056, -22.622],
   zodiac: true,
+};
+
+const URSA_BORDER: ConstellationBoundaryLine = {
+  first: { name: "Ursa Major", zodiac: false },
+  points: [
+    [11, 60],
+    [12, 60],
+  ],
+  second: { name: "Draco", zodiac: false },
+};
+
+const SCORPIUS_BORDER: ConstellationBoundaryLine = {
+  first: { name: "Scorpius", zodiac: true },
+  points: [
+    [16, -20],
+    [17, -20],
+  ],
+  second: { name: "Ophiuchus", zodiac: false },
 };
 
 describe(SkyfieldInputService, () => {
@@ -54,6 +75,40 @@ describe(SkyfieldInputService, () => {
         latitudeDegrees: 90,
         longitudeDegrees: -74,
         verticalFieldOfViewDegrees: 90,
+      });
+    });
+
+    it("fills the figure and border toggles and strokes with their defaults", () => {
+      expect.hasAssertions();
+
+      expect(service.parse({ height: 600, width: 800 })).toMatchObject({
+        boundaries: false,
+        boundaryColor: "#ffffff",
+        boundaryOpacity: 0.24,
+        boundaryWidth: 0.8,
+        lines: true,
+      });
+    });
+
+    it("keeps the toggles and strokes it is given", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.parse({
+          boundaries: true,
+          boundaryColor: "F00",
+          boundaryOpacity: 0.5,
+          boundaryWidth: 2,
+          height: 600,
+          lines: false,
+          width: 800,
+        }),
+      ).toMatchObject({
+        boundaries: true,
+        boundaryColor: "#ff0000",
+        boundaryOpacity: 0.5,
+        boundaryWidth: 2,
+        lines: false,
       });
     });
 
@@ -125,6 +180,9 @@ describe(SkyfieldInputService, () => {
         "backgroundTopColor",
       ],
       [{ height: 600, pixelsPerSecond: 0, width: 800 }, "pixelsPerSecond"],
+      [{ boundaryColor: "red", height: 600, width: 800 }, "boundaryColor"],
+      [{ boundaryOpacity: 2, height: 600, width: 800 }, "boundaryOpacity"],
+      [{ boundaryWidth: 11, height: 600, width: 800 }, "boundaryWidth"],
     ])("rejects %j", (input, field) => {
       expect.hasAssertions();
 
@@ -171,6 +229,24 @@ describe(SkyfieldInputService, () => {
     });
   });
 
+  describe("snap with toggles", () => {
+    it("keeps the toggles and strokes so they split the cache", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.snap(
+          service.parse({
+            boundaries: true,
+            boundaryWidth: 3,
+            height: 600,
+            lines: false,
+            width: 800,
+          }),
+        ),
+      ).toMatchObject({ boundaries: true, boundaryWidth: 3, lines: false });
+    });
+  });
+
   describe("toSlug", () => {
     it("lower-cases and joins words with underscores", () => {
       expect.hasAssertions();
@@ -196,6 +272,45 @@ describe(SkyfieldInputService, () => {
         service.selectConstellationSegments(segments, ["zodiac", "ursa_major"]),
       ).toStrictEqual(segments);
       expect(service.selectConstellationSegments(segments, [])).toStrictEqual(
+        [],
+      );
+    });
+  });
+
+  describe("selectConstellationBoundaries", () => {
+    const borders = [URSA_BORDER, SCORPIUS_BORDER];
+
+    it("selects every border for all", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.selectConstellationBoundaries(borders, ["all"]),
+      ).toStrictEqual(borders);
+    });
+
+    it("selects the borders touching a zodiac constellation for zodiac", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.selectConstellationBoundaries(borders, ["zodiac"]),
+      ).toStrictEqual([SCORPIUS_BORDER]);
+    });
+
+    it("selects a border by the constellation on either side", () => {
+      expect.hasAssertions();
+
+      expect(
+        service.selectConstellationBoundaries(borders, ["ursa_major"]),
+      ).toStrictEqual([URSA_BORDER]);
+      expect(
+        service.selectConstellationBoundaries(borders, ["ophiuchus"]),
+      ).toStrictEqual([SCORPIUS_BORDER]);
+    });
+
+    it("selects nothing when nothing is named", () => {
+      expect.hasAssertions();
+
+      expect(service.selectConstellationBoundaries(borders, [])).toStrictEqual(
         [],
       );
     });

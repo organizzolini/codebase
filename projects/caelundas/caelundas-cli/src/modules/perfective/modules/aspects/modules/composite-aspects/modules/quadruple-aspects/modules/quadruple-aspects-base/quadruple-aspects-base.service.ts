@@ -10,6 +10,7 @@ import {
 import { symbolByQuadrupleAspect } from "../../../../../../symbol-aspects.constants";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { AspectPhaseEmojiService } from "../../../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
+import { QUADRUPLE_ASPECT_NAMES } from "../../quadruple-aspects.constants";
 
 import type { DetectedCalendarEvent } from "../../../../../../../../../calendar-events/calendar-events.types";
 import type { Body } from "../../../../../../../../../ephemeris/ephemeris.types";
@@ -19,6 +20,7 @@ import type {
   AspectPhase,
   QuadrupleAspect,
 } from "../../../../../../aspects.types";
+import type { ShapeBoundary } from "../../../compound-shapes/compound-shapes.types";
 import type { GetQuadrupleAspectEventArguments } from "../../quadruple-aspects.types";
 
 /** Primitive helper methods for quadruple-aspect pattern detection and event shaping. */
@@ -90,6 +92,30 @@ export class QuadrupleAspectsBaseService {
     return focalOrApexBody
       ? `${base} (${bodyDisplayName(focalOrApexBody)} focal)`
       : base;
+  }
+
+  /** Builds a declared shape's boundary event. */
+  buildShapeEvents(
+    boundary: ShapeBoundary<QuadrupleAspect>,
+  ): DetectedCalendarEvent[] {
+    const { bodies, focalBody, name, phase, timestamp } = boundary;
+    const [body1, body2, body3, body4] = bodies;
+    if (!body1 || !body2 || !body3 || !body4) {
+      return [];
+    }
+
+    return [
+      this.getQuadrupleAspectEvent({
+        body1,
+        body2,
+        body3,
+        body4,
+        ...(focalBody ? { focalOrApexBody: focalBody } : {}),
+        phase,
+        quadrupleAspect: name,
+        timestamp,
+      }),
+    ];
   }
 
   /**
@@ -355,7 +381,7 @@ export class QuadrupleAspectsBaseService {
       ),
     );
     const aspect = event.tags.find((tag) =>
-      ["Grand Cross", "Kite"].includes(tag),
+      QUADRUPLE_ASPECT_NAMES.includes(tag),
     );
     return `${planets.join("-")}_${aspect}`;
   }

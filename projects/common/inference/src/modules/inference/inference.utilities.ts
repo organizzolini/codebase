@@ -141,6 +141,13 @@ export async function pause(
   });
 }
 
+/** OpenRouter's reasoning field for a token limit, where 0 turns it off. */
+export function reasoningSetting(
+  tokens: number,
+): { effort: "none" } | { max_tokens: number } {
+  return tokens === 0 ? { effort: "none" } : { max_tokens: tokens };
+}
+
 // 🔏 Private Functions
 
 /** Whether the error's code or name says the network or a timeout failed. */

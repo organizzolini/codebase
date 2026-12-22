@@ -1,0 +1,36 @@
+{
+  "counts": {
+    "🛏♃🌙♀️⚵ Juno, Jupiter, Moon, Venus cradle": 3
+  },
+  "events": [
+    {
+      "note": "Query: COMMAND '3;' (Juno), '599' (Jupiter), '301' (Moon), '299' (Venus) over 2026-02-22 21:30-09:30 UT. Forms when its last leg, the Juno-Moon trine, enters orb: Juno-Moon trine 113.9940, 0.0060 outside the 6 degree orb at 22:24 UT; at 22:25 UT Horizons has Juno 289.4344, Jupiter 105.5153, Moon 43.4380, Venus 345.6447, every leg in orb: Juno-Venus sextile 56.2103, 0.2103 inside the 4 degree orb; Venus-Moon sextile 57.7932, 1.7932 inside the 4 degree orb; Moon-Jupiter sextile 62.0773, 1.9227 inside the 4 degree orb; Juno-Moon trine 114.0036, 0.0036 inside the 6 degree orb; Venus-Jupiter trine 119.8706, 5.8706 inside the 6 degree orb; Juno-Jupiter opposite 176.0809, 4.0809 inside the 8 degree orb.",
+      "start": "2026-02-22T22:25:00Z",
+      "summary": "🛏♃🌙♀️⚵ Juno, Jupiter, Moon, Venus cradle"
+    },
+    {
+      "end": "2026-02-23T08:41:00Z",
+      "note": "Ends on the last minute the Moon-Jupiter sextile is in orb: Moon-Jupiter sextile 56.0058, 0.0058 inside the 4 degree orb at 08:41 UT; Moon-Jupiter sextile 55.9959, 0.0041 outside the 4 degree orb at 08:42 UT. Horizons holds all 6 legs in orb on each of the 617 minutes between.",
+      "start": "2026-02-22T22:25:00Z",
+      "summary": "🛏♃🌙♀️⚵ Juno, Jupiter, Moon, Venus cradle"
+    },
+    {
+      "note": "The dissolving boundary of the span above, stamped at the dissolving leg's last minute in orb.",
+      "start": "2026-02-23T08:41:00Z",
+      "summary": "🛏♃🌙♀️⚵ Juno, Jupiter, Moon, Venus cradle"
+    }
+  ],
+  "name": "The one Juno, Jupiter, Moon and Venus cradle of 22-23 February 2026",
+  "retrieved": "2026-12-21",
+  "source": {
+    "name": "NASA JPL Horizons API: observer table, CENTER='500@399', QUANTITIES='31' (apparent ecliptic longitude), EXTRA_PREC='YES', STEP_SIZE='1 m', UT",
+    "url": "https://ssd.jpl.nasa.gov/api/horizons.api"
+  },
+  "toleranceMinutes": 1,
+  "window": {
+    "endDate": "2026-02-23",
+    "latitude": 39.949309,
+    "longitude": -75.17169,
+    "startDate": "2026-02-22"
+  }
+}

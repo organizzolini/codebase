@@ -4,9 +4,6 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** Constellations saved per chunk, edges included. */
-export const CONSTELLATION_SAVE_CHUNK_SIZE = 40;
-
 /** Faintest magnitude stored, the naked-eye limit from a dark site. */
 export const MAXIMUM_MAGNITUDE = 6.5;
 
@@ -58,6 +55,18 @@ export const constellationsFileSchema = z.object({
   ),
 });
 
+/** d3-celestial's `constellations.borders.json`: the borders of a pair of constellations, RA in degrees. */
+export const bordersFileSchema = z.object({
+  features: z.array(
+    z.object({
+      geometry: z.object({
+        coordinates: z.array(z.array(z.tuple([z.number(), z.number()]))),
+      }),
+      ids: z.string().min(1),
+    }),
+  ),
+});
+
 /** d3-celestial's `constellations.lines.json`: figures as polylines, RA in degrees. */
 export const linesFileSchema = z.object({
   features: z.array(
@@ -69,11 +78,3 @@ export const linesFileSchema = z.object({
     }),
   ),
 });
-
-/**
- * Thrown when the command is not given a file it reads, or the HYG CSV lacks
- * a column it reads.
- */
-export class SkyfieldSourceError extends Error {
-  override name = "SkyfieldSourceError";
-}
