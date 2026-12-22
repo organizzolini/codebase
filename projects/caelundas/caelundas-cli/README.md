@@ -400,9 +400,10 @@ statement. The entities, the one migration, and the read model come from the
 `caelundas-db` library: apply the migration with
 `nx run caelundas-db:migration:run` or let the first run apply it when it starts
 (`migration:generate` creates the next one). Every run ends by refreshing the read model
-(the `tag_trees` view the API queries) with `CaelundasDatabaseService.refreshViews`, in
-the same transaction that wrote the events, so a failed refresh stores nothing and
-there is no separate build step.
+(the `tag_trees` view the API queries) with `CaelundasDatabaseService.refreshViews`, after
+the transaction that wrote the events has committed. A failed refresh keeps the events,
+and the next run's refresh repairs `tag_trees`. The analytical copies follow through
+pg_cron, or `nx run caelundas-db:ingest` from a shell.
 
 Postgres takes concurrent writers, but two runs that insert the same missing
 tag at once make the second fail on the tag's unique name; run it again.

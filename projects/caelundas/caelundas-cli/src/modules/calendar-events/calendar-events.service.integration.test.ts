@@ -73,7 +73,7 @@ const BULK_UPSERT_TIMEOUT_MILLISECONDS = 120_000;
 
 const tagPaths = new TagPathsService(new EphemerisConstantsService());
 
-/** Every upsert refreshes the views and facts, over twenty seconds on a loaded CI run. */
+/** Every upsert refreshes the tag trees, over twenty seconds on a loaded CI run. */
 const UPSERT_TIMEOUT_MILLISECONDS = 60_000;
 
 describe(
@@ -401,7 +401,7 @@ describe(
             .getCount(),
         ).resolves.toBe(BULK_COUNT);
 
-        // Later upserts refresh the metrics facts, whose cost grows with the rows.
+        // Later upserts refresh the tag trees, whose cost grows with the rows.
         await repository.delete({ name: Like("Bulk %") });
       },
       BULK_UPSERT_TIMEOUT_MILLISECONDS,
