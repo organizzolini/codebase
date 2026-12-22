@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { Badge, nameOf } from "@codebase/presentation";
 
+import { NumberLink } from "../number-link/number-link";
 import { DEFAULT_LAYOUT } from "../numbers-page/numbers-page.constants";
 import { formatValue } from "../numbers-page/numbers-page.utilities";
 
@@ -63,7 +64,7 @@ export function NumberPage(
           {catalog.fields.map((field) => (
             <div key={field.slug}>
               <dt className="font-medium">{field.name}</dt>
-              <dd>
+              <dd className="tabular-nums">
                 <span>
                   {formatValue(
                     page.fields.find((option) => option.slug === field.slug)
@@ -95,7 +96,13 @@ export function NumberPage(
         className="flex flex-col gap-2"
       >
         <h2 className="font-medium">Divisors</h2>
-        <p>{page.divisors.join(", ")}</p>
+        <ul className="flex flex-wrap gap-1">
+          {page.divisors.map((divisor) => (
+            <li key={divisor}>
+              <NumberLink value={divisor} />
+            </li>
+          ))}
+        </ul>
       </section>
       <section
         aria-label="Sequences"
@@ -117,12 +124,7 @@ export function NumberPage(
         <ul className="flex flex-wrap gap-1">
           {page.partners.map((partner) => (
             <li key={partner}>
-              <Link
-                params={{ value: String(partner) }}
-                to="/numbers/$value"
-              >
-                {partner}
-              </Link>
+              <NumberLink value={partner} />
             </li>
           ))}
         </ul>

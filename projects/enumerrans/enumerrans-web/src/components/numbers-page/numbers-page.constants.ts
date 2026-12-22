@@ -1,5 +1,7 @@
+import { createContext } from "react";
 import { z } from "zod";
 
+import type { Results } from "./numbers-page.types";
 import type {
   QueryCatalogOption,
   QueryFilterRule,
@@ -51,6 +53,12 @@ export const DECIMAL_PLACES = 4;
 /** The API's default GraphQL URL, when the build variable is unset. */
 export const DEFAULT_ENUMERRANS_API_URL = "http://localhost:1607/graphql";
 
+/** What a query that names no selection selects. */
+export const DEFAULT_SELECTING = {
+  fields: ["divisor-count", "divisor-sum", "aliquot-sum"],
+  tags: [],
+};
+
 /** The layout a link names none for. */
 export const DEFAULT_LAYOUT = "list";
 
@@ -60,11 +68,17 @@ export const FILTER_PAGE_SIZE = 100;
 /** Most pages read for a group: 10,000 filters, or it fails. */
 export const MAX_FILTER_PAGES = 100;
 
+/** Joins a heading's filters into its key in `open`. */
+export const PATH_SEPARATOR = ">";
+
 /** The layouts the results can be drawn in. */
 export const LAYOUTS: readonly QueryCatalogOption[] = [
   { name: "List", slug: "list" },
   { name: "Table", slug: "table" },
 ];
+
+/** What one page of results remembers; absent, nothing is. */
+export const ResultsContext = createContext<Results | undefined>(undefined);
 
 /** Validates a GraphQL response envelope: data and errors. */
 export const responseSchema = z.object({
@@ -83,6 +97,9 @@ export const responseSchema = z.object({
 export const searchSchema = z.object({
   display: z.array(z.string()).catch([]),
   filtering: lenient(z.object({ rules: z.array(filterRuleSchema) })),
+  folded: lenient(
+    z.array(z.enum(["display", "filter", "group", "select", "sort"])),
+  ),
   grouping: lenient(
     z.object({
       filters: z.array(z.string()).exactOptional(),
@@ -90,6 +107,7 @@ export const searchSchema = z.object({
     }),
   ),
   layout: z.string().catch(DEFAULT_LAYOUT),
+  open: lenient(z.record(z.string(), z.number().int().min(1))),
   pagination: lenient(
     z.object({
       page: z.number().int().min(1),

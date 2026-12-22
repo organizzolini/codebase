@@ -1,17 +1,12 @@
-import { useEffect } from "react";
+import { Fragment } from "react";
 
-import { Spinner } from "@codebase/presentation";
-
-import { LevelDocument } from "../../../../graphql/generated/operations";
-import { useApiRead } from "../../hooks/use-api-read/use-api-read";
-import { useLevelPage } from "../../hooks/use-level-page/use-level-page";
-import { toApiQuery } from "../../numbers-page.utilities";
-import { LevelPageStrip } from "../level-page-strip/level-page-strip";
+import { LevelFooter } from "../level-footer/level-footer";
 import { NumbersView } from "../numbers-view/numbers-view";
-import { QueryFailure } from "../query-failure/query-failure";
 
 import { HeadingItem } from "./components/heading-item/heading-item";
+import { useHeadings } from "./hooks/use-headings/use-headings";
 
+import type { NavigationOptions } from "../../numbers-page.types";
 import type { QueryCatalog, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -25,48 +20,109 @@ export interface HeadingLevelProperties {
   className?: string;
   /** How many levels headings nest by, the query's or its view's. */
   depth: number;
+  /** Whether headings are table rows or cards. */
+  layout: "list" | "table";
+  onChange: (next: QueryState, options?: NavigationOptions) => void;
   /** Told the total once read, for the query bar's page strip. */
   onTotal?: (total: number) => void;
   /** The slugs of the headings opened to reach this level, outermost first. */
   path: readonly string[];
+  /** The name of the heading opened to reach this level. */
+  title?: string;
   value: QueryState;
 }
 
 // 🧩 Component
 
 /**
- * Renders the headings of one grouping level, each closed; opening one draws the next level, or the numbers at the last.
+ * Renders the headings of one grouping level; an open one draws the next level, or the numbers at the last.
  */
 export function HeadingLevel(
   properties: Readonly<HeadingLevelProperties>,
 ): ReactNode {
-  const { catalog, className, depth, onTotal, path, value } = properties;
+  const {
+    catalog,
+    className = "flex flex-col gap-2",
+    depth,
+    layout,
+    onChange,
+    onTotal,
+    path,
+    title = "",
+    value,
+  } = properties;
 
   // 🪝 Hooks
-  const { page, query, setPage, size } = useLevelPage(value, path);
-  const { data, error } = useApiRead(LevelDocument, {
-    metrics: [...value.display],
-    query: toApiQuery(query, path),
+  const { error, headings, total } = useHeadings({
+    onChange,
+    onTotal,
+    path,
+    value,
   });
-  const total = data?.level.pageInfo.total;
 
   // 🏗 Setup
   const isLast = path.length + 1 >= depth;
+  const items = headings.map((entry) => {
+    const next = {
+      catalog,
+      layout,
+      onChange,
+      path: entry.path,
+      title: entry.heading.name,
+      value,
+    };
+
+    return {
+      key: entry.heading.filter,
+      node: (
+        <HeadingItem
+          depth={path.length}
+          displays={catalog.displays}
+          heading={entry.heading}
+          isOpen={entry.isOpen}
+          layout={layout}
+          onOpenChange={entry.onOpenChange}
+          renderOpen={() =>
+            isLast ? (
+              <NumbersView {...next} />
+            ) : (
+              <HeadingLevel
+                {...next}
+                depth={depth}
+              />
+            )
+          }
+          selecting={value.selecting}
+        />
+      ),
+    };
+  });
+  const footer = (
+    <LevelFooter
+      error={error}
+      layout={layout}
+      onChange={onChange}
+      path={path}
+      title={title}
+      total={total}
+      value={value}
+    />
+  );
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  useEffect(() => {
-    if (total !== undefined) onTotal?.(total);
-  }, [onTotal, total]);
 
   // 🏁 Early Returns
-  if (error !== undefined) {
-    return <QueryFailure error={error} />;
-  }
-
-  if (data === undefined) {
-    return <Spinner aria-label="Loading" />;
+  if (layout === "table") {
+    return (
+      <>
+        {items.map(({ key, node }) => (
+          <Fragment key={key}>{node}</Fragment>
+        ))}
+        {footer}
+      </>
+    );
   }
 
   // 🎨 Markup
@@ -75,41 +131,12 @@ export function HeadingLevel(
       className={className}
       data-testid="heading-level"
     >
-      {path.length > 0 ? (
-        <LevelPageStrip
-          className="mb-2 flex items-center gap-2 text-sm"
-          onPageChange={setPage}
-          page={page}
-          size={size}
-          total={total}
-        />
-      ) : null}
       <ul className="flex flex-col gap-2">
-        {data.level.headings.map((heading) => (
-          <li key={heading.filter}>
-            <HeadingItem
-              displays={catalog.displays}
-              heading={heading}
-              renderOpen={() =>
-                isLast ? (
-                  <NumbersView
-                    catalog={catalog}
-                    path={[...path, heading.filter]}
-                    value={value}
-                  />
-                ) : (
-                  <HeadingLevel
-                    catalog={catalog}
-                    depth={depth}
-                    path={[...path, heading.filter]}
-                    value={value}
-                  />
-                )
-              }
-            />
-          </li>
+        {items.map(({ key, node }) => (
+          <li key={key}>{node}</li>
         ))}
       </ul>
+      {footer}
     </div>
   );
 }

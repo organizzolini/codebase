@@ -34,6 +34,21 @@ VITE_ENUMERRANS_API_URL=https://api.example.test/graphql nx run enumerrans-web:b
 The browser calls the API directly, so the API's `ENUMERRANS_API_CORS_ORIGINS` must allow this
 app's origin.
 
+## Results
+
+The results are one table, or nested cards, by the layout. A grouped query draws headings;
+opening one draws the next level, or its numbers, inside it. A heading with more than one
+page ends with its own pager. Every number is drawn in a box that links to its page;
+attribute values are plain text.
+
+A query that names no selection shows divisor count, divisor sum and aliquot sum. A preset
+view's own selection is not in the catalog the app reads, so the default applies to a view
+too; no view sets one today.
+
+The link keeps the whole query, including which headings are open and their pages (`open`,
+keyed by the headings' filters joined by `>`) and which strips are folded (`folded`).
+Defaults are left out of it.
+
 ## Filter menu
 
 The filter menu lists a group's headings, as the API's `level` query returns them. A
@@ -48,10 +63,10 @@ which orders headings, and `value`, which orders numbers.
 
 ## Routes
 
-| Route             | Shows                                                                                                         |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- |
-| `/`               | The query bar, headings by its grouping (else its view's), and the numbers beneath. The query is in the link. |
-| `/numbers/$value` | One number's page. A value outside 1 to 10,000 is not found.                                                  |
+| Route             | Shows                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| `/`               | The query bar over the results: headings by its grouping (else its view's) with numbers beneath. |
+| `/numbers/$value` | One number's page. A value outside 1 to 10,000 is not found.                                     |
 
 ## Generate the API client
 

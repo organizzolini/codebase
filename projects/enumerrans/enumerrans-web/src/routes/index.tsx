@@ -1,6 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  stripSearchParams as stripSearchParameters,
+} from "@tanstack/react-router";
 
 import { NumbersPage } from "../components/numbers-page/numbers-page";
+import {
+  DEFAULT_LAYOUT,
+  DEFAULT_SELECTING,
+} from "../components/numbers-page/numbers-page.constants";
 import {
   queryApi,
   toQueryCatalog,
@@ -9,6 +16,7 @@ import {
 import { RouteFailure } from "../components/route-failure/route-failure";
 import { CatalogDocument } from "../graphql/generated/operations";
 
+import type { NavigationOptions } from "../components/numbers-page/numbers-page.types";
 import type { QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -27,7 +35,18 @@ export const Route = createFileRoute("/")({
 
     return toQueryCatalog(catalog);
   },
+  search: {
+    middlewares: [
+      stripSearchParameters({
+        display: [],
+        layout: DEFAULT_LAYOUT,
+        selecting: DEFAULT_SELECTING,
+      }),
+    ],
+  },
   ssr: false,
+  // The catalog does not change, and every query change navigates.
+  staleTime: Number.POSITIVE_INFINITY,
   validateSearch: validateNumbersSearch,
 });
 
@@ -45,8 +64,11 @@ function IndexPage(): ReactNode {
   // 🏗 Setup
 
   // 💪 Handlers
-  const handleChange = (next: QueryState): void => {
-    void navigate({ search: next });
+  const handleChange = (
+    next: QueryState,
+    options?: NavigationOptions,
+  ): void => {
+    void navigate({ ...options, search: next });
   };
 
   // ♻️ Lifecycle
@@ -55,8 +77,9 @@ function IndexPage(): ReactNode {
 
   // 🎨 Markup
   return (
-    <section className="flex flex-col gap-4 p-4">
-      <h1 className="text-xl font-semibold">Enumerrans</h1>
+    <section className="p-4">
+      {/* For screen readers only: nothing is seen above the query bar. */}
+      <h1 className="sr-only">Enumerrans</h1>
       <NumbersPage
         catalog={catalog}
         onChange={handleChange}

@@ -1,17 +1,14 @@
 import { useEffect } from "react";
 
-import { Spinner } from "@codebase/presentation";
-
 import { NumbersDocument } from "../../../../graphql/generated/operations";
 import { useApiRead } from "../../hooks/use-api-read/use-api-read";
 import { useLevelPage } from "../../hooks/use-level-page/use-level-page";
 import { toApiQuery } from "../../numbers-page.utilities";
-import { LevelPageStrip } from "../level-page-strip/level-page-strip";
-import { QueryFailure } from "../query-failure/query-failure";
+import { LevelFooter } from "../level-footer/level-footer";
 
 import { NumbersList } from "./components/numbers-list/numbers-list";
-import { NumbersTable } from "./components/numbers-table/numbers-table";
 
+import type { NavigationOptions } from "../../numbers-page.types";
 import type { QueryCatalog, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -23,31 +20,67 @@ import type { ReactNode } from "react";
 export interface NumbersViewProperties {
   catalog: QueryCatalog;
   className?: string;
+  /** Whether numbers are table rows or cards. */
+  layout: "list" | "table";
+  onChange: (next: QueryState, options?: NavigationOptions) => void;
   /** Told the total once read, for the query bar's page strip. */
   onTotal?: (total: number) => void;
   /** The slugs of the headings opened to reach these numbers. */
   path: readonly string[];
+  /** The name of the heading opened to reach these numbers. */
+  title?: string;
   value: QueryState;
 }
 
 // 🧩 Component
 
 /**
- * Reads the numbers at a path, and draws them in the layout the query names.
+ * Reads the numbers at a path, and draws them as table rows or cards.
  */
 export function NumbersView(
   properties: Readonly<NumbersViewProperties>,
 ): ReactNode {
-  const { catalog, className, onTotal, path, value } = properties;
+  const {
+    catalog,
+    className = "flex flex-col gap-2",
+    layout,
+    onChange,
+    onTotal,
+    path,
+    title = "",
+    value,
+  } = properties;
 
   // 🪝 Hooks
-  const { page, query, setPage, size } = useLevelPage(value, path);
+  const { query } = useLevelPage(value, path);
   const { data, error } = useApiRead(NumbersDocument, {
     query: toApiQuery(query, path),
   });
   const total = data?.numbers.pageInfo.total;
 
   // 🏗 Setup
+  const numbers =
+    data === undefined ? null : (
+      <NumbersList
+        fields={catalog.fields}
+        layout={layout}
+        path={path}
+        rows={data.numbers.numbers}
+        selecting={value.selecting}
+        tags={catalog.tags}
+      />
+    );
+  const footer = (
+    <LevelFooter
+      error={error}
+      layout={layout}
+      onChange={onChange}
+      path={path}
+      title={title}
+      total={total}
+      value={value}
+    />
+  );
 
   // 💪 Handlers
 
@@ -57,12 +90,13 @@ export function NumbersView(
   }, [onTotal, total]);
 
   // 🏁 Early Returns
-  if (error !== undefined) {
-    return <QueryFailure error={error} />;
-  }
-
-  if (data === undefined) {
-    return <Spinner aria-label="Loading" />;
+  if (layout === "table") {
+    return (
+      <>
+        {numbers}
+        {footer}
+      </>
+    );
   }
 
   // 🎨 Markup
@@ -71,29 +105,8 @@ export function NumbersView(
       className={className}
       data-testid="numbers-view"
     >
-      {path.length > 0 ? (
-        <LevelPageStrip
-          className="mb-2 flex items-center gap-2 text-sm"
-          onPageChange={setPage}
-          page={page}
-          size={size}
-          total={total}
-        />
-      ) : null}
-      {value.layout === "table" ? (
-        <NumbersTable
-          fields={catalog.fields}
-          rows={data.numbers.numbers}
-          selected={value.selecting?.fields ?? []}
-          tags={catalog.tags}
-        />
-      ) : (
-        <NumbersList
-          fields={catalog.fields}
-          rows={data.numbers.numbers}
-          tags={catalog.tags}
-        />
-      )}
+      {numbers}
+      {footer}
     </div>
   );
 }

@@ -20,6 +20,8 @@ import type {
 
 /** A mock API: its reads, and a way to fail them. */
 export interface NumbersApi {
+  /** How many times the catalog was read. */
+  catalogRequests: number;
   /** Answers the reads of levels and numbers with the error, not the catalog's. */
   fail: (message: string, code: string) => void;
   /** Answers the catalog's read with the error. */
@@ -161,6 +163,7 @@ export function serveNumbersApi(): NumbersApi {
   let catalogFailure: undefined | { code: string; message: string };
   let numberFailure: undefined | { code: string; message: string };
   const api: NumbersApi = {
+    catalogRequests: 0,
     fail: (message, code) => {
       failure = { code, message };
     },
@@ -191,11 +194,13 @@ export function serveNumbersApi(): NumbersApi {
     });
 
   serveGraphqlApi(
-    enumerransApi.query(CatalogDocument, () =>
-      catalogFailure === undefined
+    enumerransApi.query(CatalogDocument, () => {
+      api.catalogRequests += 1;
+
+      return catalogFailure === undefined
         ? HttpResponse.json({ data: { catalog: FIXTURE_CATALOG } })
-        : refuse(catalogFailure),
-    ),
+        : refuse(catalogFailure);
+    }),
     enumerransApi.query(LevelDocument, ({ variables }) => {
       api.levelRequests.push(variables);
 
@@ -253,7 +258,11 @@ export function serveNumbersApi(): NumbersApi {
                   fields: (variables.query.selecting?.fields ?? []).map(
                     (slug) => ({ slug, value: value * 2 }),
                   ),
-                  tags: value === 4 ? [] : ["prime"],
+                  // Like the API, a selection naming no tag returns none.
+                  tags:
+                    value === 4 || variables.query.selecting?.tags.length === 0
+                      ? []
+                      : ["prime"],
                   value,
                 })),
                 pageInfo: {

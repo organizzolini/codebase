@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { serveNumbersApi } from "../../../../../testing/api/numbers-api";
 import { CATALOG } from "../../../../../testing/numbers-catalog";
@@ -23,6 +23,8 @@ describe(HeadingLevel, () => {
         catalog={CATALOG}
         className="heading-level"
         depth={1}
+        layout="list"
+        onChange={vi.fn<() => void>()}
         path={[]}
         value={GROUPED}
       />,
@@ -40,6 +42,8 @@ describe(HeadingLevel, () => {
       <HeadingLevel
         catalog={CATALOG}
         depth={1}
+        layout="list"
+        onChange={vi.fn<() => void>()}
         path={[]}
         value={GROUPED}
       />,
@@ -60,6 +64,8 @@ describe(HeadingLevel, () => {
       <HeadingLevel
         catalog={CATALOG}
         depth={1}
+        layout="list"
+        onChange={vi.fn<() => void>()}
         path={[]}
         value={GROUPED}
       />,
@@ -75,6 +81,8 @@ describe(HeadingLevel, () => {
       <HeadingLevel
         catalog={CATALOG}
         depth={1}
+        layout="list"
+        onChange={vi.fn<() => void>()}
         path={[]}
         value={{ display: [], layout: "list" }}
       />,

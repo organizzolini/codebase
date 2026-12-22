@@ -1,5 +1,8 @@
-import { useEffect, useRef as useReference, useState } from "react";
+import { print } from "graphql";
+import { use, useEffect, useRef as useReference, useState } from "react";
+import { z } from "zod";
 
+import { ResultsContext } from "../../numbers-page.constants";
 import { queryApi, toError } from "../../numbers-page.utilities";
 
 import type { UseApiReadResult } from "./use-api-read.types";
@@ -8,7 +11,7 @@ import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 // 🧩 Hook
 
 /**
- * Reads a typed document once for its variables, and again when they change.
+ * Reads a typed document once for its variables, and again when they change. A page of results remembers its reads.
  */
 export function useApiRead<TResult, TVariables extends Record<string, unknown>>(
   document: TypedDocumentNode<TResult, TVariables>,
@@ -24,6 +27,7 @@ export function useApiRead<TResult, TVariables extends Record<string, unknown>>(
 
   // The latest variables, which the read takes once their key has changed.
   const latest = useReference(variables);
+  const reads = use(ResultsContext)?.reads;
 
   // 🏗 Setup
   const key = JSON.stringify(variables);
@@ -38,11 +42,20 @@ export function useApiRead<TResult, TVariables extends Record<string, unknown>>(
   useEffect(() => {
     let isWanted = true;
 
-    queryApi(document, latest.current).then(
+    const name = `${print(document)}${key}`;
+    const read = reads?.get(name) ?? queryApi(document, latest.current);
+
+    reads?.set(name, read);
+    read.then(
       (data) => {
-        if (isWanted) setAnswer({ data, key });
+        if (isWanted) {
+          setAnswer({ data: z.custom<TResult>().parse(data), key });
+        }
       },
       (error: unknown) => {
+        // A failed read is forgotten, so that it is asked again.
+        reads?.delete(name);
+
         if (isWanted) {
           setAnswer({ error: toError(error), key });
         }
@@ -52,7 +65,7 @@ export function useApiRead<TResult, TVariables extends Record<string, unknown>>(
     return () => {
       isWanted = false;
     };
-  }, [document, key]);
+  }, [document, key, reads]);
 
   // 🎁 Result
   return {

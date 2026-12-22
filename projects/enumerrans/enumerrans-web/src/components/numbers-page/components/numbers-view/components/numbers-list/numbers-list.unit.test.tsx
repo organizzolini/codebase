@@ -11,6 +11,8 @@ describe(NumbersList, () => {
       <NumbersList
         className="numbers-list"
         fields={[]}
+        layout="list"
+        path={[]}
         rows={[]}
         tags={[]}
       />,
@@ -24,6 +26,8 @@ describe(NumbersList, () => {
     render(
       <NumbersList
         fields={[{ name: "Digit sum", slug: "digit-sum" }]}
+        layout="list"
+        path={[]}
         rows={[
           {
             fields: [
@@ -44,5 +48,29 @@ describe(NumbersList, () => {
     expect(screen.getByText("—")).toBeDefined();
     expect(screen.getByText("Prime")).toBeDefined();
     expect(screen.getByText("other-tag")).toBeDefined();
+    expect(screen.getByTestId("number-link").textContent).toBe("5");
+  });
+
+  it("draws a row for each number in a table, a cell per selected field", () => {
+    render(
+      <table>
+        <tbody>
+          <NumbersList
+            fields={[]}
+            layout="table"
+            path={["parity/odd"]}
+            rows={[{ fields: [], tags: ["prime"], value: 5 }]}
+            selecting={{ fields: ["digit-sum"], tags: ["prime"] }}
+            tags={[{ name: "Prime", slug: "prime" }]}
+          />
+        </tbody>
+      </table>,
+      { wrapper: RouterWrapper },
+    );
+
+    expect(screen.getByRole("rowheader").style.paddingInlineStart).toBe("2rem");
+    expect(
+      screen.getAllByRole("cell").map((cell) => cell.textContent),
+    ).toStrictEqual(["—", "Prime"]);
   });
 });

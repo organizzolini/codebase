@@ -35,6 +35,89 @@ describe("index", () => {
     expect(Route.fullPath).toBe("/");
   });
 
+  it("shows nothing above the query bar, and keeps its title", async () => {
+    const { router } = await renderNumbersRoute("/");
+
+    await screen.findByTestId("query-bar");
+    expect(screen.getByRole("heading").className).toBe("sr-only");
+    expect(router.state.matches.at(-1)?.meta).toContainEqual({
+      title: "Enumerrans",
+    });
+  });
+
+  it("keeps open and folded in the link, replacing history as headings open", async () => {
+    const { api, router } = await renderNumbersRoute(
+      link({ folded: ["sort"], grouping: { levels: ["parity"] } }),
+    );
+    const even = await screen.findByRole("button", { name: /^even /u });
+    const entries = router.history.length;
+
+    fireEvent.click(even);
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({
+        folded: ["sort"],
+        open: { "parity/even": 1 },
+      });
+    });
+    await screen.findByRole("link", { name: "4" });
+
+    fireEvent.click(screen.getByRole("button", { name: /^even /u }));
+    await waitFor(() => {
+      expect(router.state.location.search).not.toHaveProperty("open");
+    });
+    expect(router.history).toHaveLength(entries);
+    await settleGraphqlMockServer();
+    expect(api.catalogRequests).toBe(1);
+  });
+
+  it("draws the headings a shared link opens", async () => {
+    const { api } = await renderNumbersRoute(
+      link({
+        grouping: { levels: ["parity"] },
+        open: { "parity/odd": 1 },
+      }),
+    );
+
+    await screen.findByRole("link", { name: "4" });
+    expect(api.numbersRequests[0]?.query.path).toStrictEqual(["parity/odd"]);
+  });
+
+  it("keeps the defaults out of the link", async () => {
+    const { router } = await renderNumbersRoute("/");
+
+    await screen.findByRole("link", { name: "4" });
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "Layout" })).getByRole(
+        "button",
+        { name: /Layout/u },
+      ),
+    );
+    fireEvent.click(await screen.findByRole("treeitem", { name: "Table" }));
+
+    await screen.findByRole("table");
+    expect({ ...router.state.location.search }).toStrictEqual({
+      layout: "table",
+    });
+  });
+
+  it("keeps an emptied selection in the link", async () => {
+    const { router } = await renderNumbersRoute(
+      link({ selecting: { fields: ["digit-sum"], tags: [] } }),
+    );
+    const strip = await screen.findByRole("group", { name: "Select" });
+
+    fireEvent.click(
+      within(strip).getByRole("button", { name: "Digit sum options" }),
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({
+        selecting: { fields: [], tags: [] },
+      });
+    });
+  });
+
   it("round-trips the query state through the URL", async () => {
     const state = {
       display: ["mean-digit-sum"],
@@ -53,11 +136,10 @@ describe("index", () => {
     fireEvent.click(within(layout).getByRole("button", { name: /Layout/u }));
     fireEvent.click(await screen.findByRole("treeitem", { name: "List" }));
 
+    const { layout: _layout, ...rest } = state;
+
     await waitFor(() => {
-      expect({ ...router.state.location.search }).toStrictEqual({
-        ...state,
-        layout: "list",
-      });
+      expect({ ...router.state.location.search }).toStrictEqual(rest);
     });
   });
 
@@ -114,12 +196,11 @@ describe("index", () => {
     );
 
     fireEvent.click(await screen.findByRole("button", { name: /even/u }));
-    await screen.findByText("Page 1 of 3 (60 total)");
-    fireEvent.click(
-      screen.getByRole("button", { name: "Next page of this heading" }),
-    );
+    const pager = await screen.findByRole("group", { name: "even pager" });
 
-    await screen.findByText("Page 2 of 3 (60 total)");
+    fireEvent.click(within(pager).getByRole("button", { name: "Next page" }));
+
+    await screen.findByRole("button", { name: "even 26 to 50 of 60" });
     expect(api.numbersRequests.at(-1)?.query).toMatchObject({
       pagination: { page: 2, size: 25 },
       path: ["parity/even"],
@@ -155,11 +236,13 @@ describe("index", () => {
 
     const table = await screen.findByRole("table");
 
+    await within(table).findByRole("rowheader", { name: "4" });
+
     expect(
       within(table)
         .getAllByRole("columnheader")
         .map((header) => header.textContent),
-    ).toStrictEqual(["Number", "Divisor count", "Digit sum", "Tags"]);
+    ).toStrictEqual(["Number", "Divisor count", "Digit sum"]);
     expect(within(table).getAllByRole("row")).toHaveLength(4);
   });
 
@@ -219,10 +302,7 @@ describe("index", () => {
     fireEvent.click(screen.getByRole("link", { name: "Back to the defaults" }));
 
     await waitFor(() => {
-      expect({ ...router.state.location.search }).toStrictEqual({
-        display: [],
-        layout: "list",
-      });
+      expect({ ...router.state.location.search }).toStrictEqual({});
     });
   });
 

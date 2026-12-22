@@ -1,7 +1,11 @@
 import { print } from "graphql";
 import { z } from "zod";
 
-import { toQueryInput } from "@codebase/presentation";
+import {
+  DEFAULT_PAGE_SIZE,
+  setSlice,
+  toQueryInput,
+} from "@codebase/presentation";
 
 import { LevelDocument } from "../../graphql/generated/operations";
 
@@ -13,6 +17,7 @@ import {
   FILTER_PAGE_SIZE,
   LAYOUTS,
   MAX_FILTER_PAGES,
+  PATH_SEPARATOR,
   responseSchema,
   searchSchema,
   SORTS,
@@ -28,6 +33,52 @@ import type {
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
+
+/** Closes every heading of a level, counted from 0, and what they hold. */
+export function collapseLevel(value: QueryState, level: number): QueryState {
+  return withOpenPaths(
+    value,
+    Object.entries(value.open ?? {}).filter(
+      ([key]) => key.split(PATH_SEPARATOR).length <= level,
+    ),
+  );
+}
+
+/** Opens the drawn headings of a level, each keeping any page it was on. */
+export function expandLevel(
+  value: QueryState,
+  drawn: readonly string[],
+  level: number,
+): QueryState {
+  const open = { ...value.open };
+
+  for (const key of drawn) {
+    if (key.split(PATH_SEPARATOR).length === level + 1) open[key] ??= 1;
+  }
+
+  return withOpenPaths(value, Object.entries(open));
+}
+
+/**
+ * The first slug the query names that the catalog lacks, as the API's
+ * error, so that no read is made for it.
+ */
+export function findUnknownSlug(
+  catalog: QueryCatalog,
+  value: QueryState,
+): ApiError | undefined {
+  for (const { kind, known, slugs } of listNamedSlugs(catalog, value)) {
+    const unknown = slugs.find(
+      (slug) => !known.some((option) => option.slug === slug),
+    );
+
+    if (unknown !== undefined) {
+      return new ApiError(`No ${kind} is named ${unknown}.`, "NOT_FOUND");
+    }
+  }
+
+  return undefined;
+}
 
 /** A value as text, a decimal rounded, or a dash when it is not known. */
 export function formatValue(value: null | number | undefined): string {
@@ -131,6 +182,13 @@ export function toApiQuery(
   };
 }
 
+/** How many columns a table of this selection has. */
+export function toColumnCount(selecting: QueryState["selecting"]): number {
+  const { fields = [], tags = [] } = selecting ?? {};
+
+  return 1 + fields.length + (tags.length > 0 ? 1 : 0);
+}
+
 /** What was thrown, as an Error. */
 export function toError(thrown: unknown): Error {
   return thrown instanceof Error ? thrown : new Error(String(thrown));
@@ -167,6 +225,16 @@ export function toGroupName(catalog: QueryCatalog, slug: string): string {
   return catalog.groups.find((group) => group.slug === slug)?.name ?? slug;
 }
 
+/** The indent of a table row's first cell at a depth. */
+export function toIndent(depth: number): { paddingInlineStart: string } {
+  return { paddingInlineStart: `${0.5 + depth * 1.5}rem` };
+}
+
+/** The name a heading's path goes by in the query's `open`. */
+export function toPathKey(path: readonly string[]): string {
+  return path.join(PATH_SEPARATOR);
+}
+
 /** The query bar's catalog: metrics as displays, fields as ranges. */
 export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
   return {
@@ -195,6 +263,35 @@ export function validateNumbersSearch(
   return searchSchema.parse(search);
 }
 
+/**
+ * The query with an opened heading on another page, or every level at another size.
+ */
+export function withHeadingPagination(
+  value: QueryState,
+  path: readonly string[],
+  pagination: { page: number; size: number },
+): QueryState {
+  return pagination.size === (value.pagination?.size ?? DEFAULT_PAGE_SIZE)
+    ? { ...value, open: { ...value.open, [toPathKey(path)]: pagination.page } }
+    : setSlice(value, "pagination", pagination);
+}
+
+/**
+ * Opens a heading at its first page, or closes it and what it holds.
+ */
+export function withOpen(
+  value: QueryState,
+  path: readonly string[],
+  isOpen: boolean,
+): QueryState {
+  const key = toPathKey(path);
+  const others = Object.entries(value.open ?? {}).filter(
+    ([other]) => other !== key && !other.startsWith(`${key}${PATH_SEPARATOR}`),
+  );
+
+  return withOpenPaths(value, isOpen ? [...others, [key, 1]] : others);
+}
+
 // 🔏 Private Functions
 
 /** The sort levels the API takes: only the latest chosen count level and field level. */
@@ -207,6 +304,71 @@ function latestSortLevels<TLevel extends { slug: string }>(
   return levels.filter(
     (_level, index) => index === lastCount || index === lastField,
   );
+}
+
+/** The fields and groups the filter rules name. */
+function listFilterSlugs(value: QueryState): {
+  grouped: string[];
+  ranged: string[];
+} {
+  const grouped: string[] = [];
+  const ranged: string[] = [];
+
+  for (const rule of value.filtering?.rules ?? []) {
+    if ("field" in rule) ranged.push(rule.field);
+    else grouped.push(rule.group);
+  }
+
+  return { grouped, ranged };
+}
+
+/** The groups a grouping's levels and chosen headings name. */
+function listGroupingSlugs({
+  filters = [],
+  levels = [],
+}:
+  | NonNullable<QueryState["grouping"]>
+  | { filters?: never; levels?: never }): string[] {
+  const slugs = [...levels];
+
+  for (const reference of filters) {
+    slugs.push(reference.slice(0, reference.indexOf("/")));
+  }
+
+  return slugs;
+}
+
+/** Every slug the query names, by the kind of catalog option it must be. */
+function listNamedSlugs(
+  catalog: QueryCatalog,
+  value: QueryState,
+): {
+  kind: string;
+  known: readonly QueryCatalogOption[];
+  slugs: readonly string[];
+}[] {
+  const { grouped, ranged } = listFilterSlugs(value);
+  const selected = value.selecting ?? { fields: [], tags: [] };
+  const sorted = (value.sorting?.levels ?? []).map(({ slug }) => slug);
+
+  return [
+    {
+      kind: "field",
+      known: catalog.fields,
+      slugs: [...selected.fields, ...ranged],
+    },
+    {
+      kind: "field",
+      known: [...catalog.fields, ...(catalog.sorts ?? [])],
+      slugs: sorted,
+    },
+    {
+      kind: "group",
+      known: catalog.groups,
+      slugs: [...listGroupingSlugs(value.grouping ?? {}), ...grouped],
+    },
+    { kind: "tag", known: catalog.tags, slugs: selected.tags },
+  ];
 }
 
 /** An option, linking each OEIS sequence it cites. */
@@ -226,4 +388,16 @@ function toOption(
     note: note === "" ? undefined : note,
     slug,
   };
+}
+
+/** The query with these headings open; none leaves no `open` behind. */
+function withOpenPaths(
+  value: QueryState,
+  entries: readonly (readonly [string, number])[],
+): QueryState {
+  const { open: _open, ...rest } = value;
+
+  return entries.length === 0
+    ? rest
+    : { ...rest, open: Object.fromEntries(entries) };
 }

@@ -1,5 +1,3 @@
-import { Link } from "@tanstack/react-router";
-
 import {
   Badge,
   Card,
@@ -7,12 +5,15 @@ import {
   CardHeader,
   CardTitle,
   nameOf,
+  TableCell,
+  TableRow,
 } from "@codebase/presentation";
 
-import { formatValue } from "../../../../numbers-page.utilities";
+import { NumberLink } from "../../../../../number-link/number-link";
+import { formatValue, toIndent } from "../../../../numbers-page.utilities";
 
 import type { NumbersQuery } from "../../../../../../graphql/generated/operations";
-import type { QueryCatalogOption } from "@codebase/presentation";
+import type { QueryCatalogOption, QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -24,7 +25,12 @@ export interface NumbersListProperties {
   className?: string;
   /** The fields a slug is named by. */
   fields: readonly QueryCatalogOption[];
+  layout: "list" | "table";
+  /** The slugs of the headings opened to reach these numbers. */
+  path: readonly string[];
   rows: NumbersQuery["numbers"]["numbers"];
+  /** What is selected, which is a table's columns. */
+  selecting?: QueryState["selecting"];
   /** The tags a slug is named by. */
   tags: readonly QueryCatalogOption[];
 }
@@ -32,12 +38,12 @@ export interface NumbersListProperties {
 // 🧩 Component
 
 /**
- * Renders the numbers as cards, each with its fields and its tags.
+ * Renders the numbers as table rows, or as cards, each with its fields and its tags.
  */
 export function NumbersList(
   properties: Readonly<NumbersListProperties>,
 ): ReactNode {
-  const { className, fields, rows, tags } = properties;
+  const { className, fields, layout, path, rows, selecting, tags } = properties;
 
   // 🪝 Hooks
 
@@ -48,6 +54,43 @@ export function NumbersList(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (layout === "table") {
+    return rows.map((row) => (
+      <TableRow key={row.value}>
+        <th
+          className="p-2 text-left"
+          scope="row"
+          style={toIndent(path.length)}
+        >
+          <NumberLink value={row.value} />
+        </th>
+        {selecting?.fields.map((slug) => (
+          <TableCell
+            key={slug}
+            className="tabular-nums"
+          >
+            {formatValue(
+              row.fields.find((field) => field.slug === slug)?.value,
+            )}
+          </TableCell>
+        ))}
+        {selecting?.tags.length ? (
+          <TableCell>
+            <div className="flex gap-1">
+              {row.tags.map((tag) => (
+                <Badge
+                  key={tag}
+                  variant="secondary"
+                >
+                  {nameOf(tags, tag)}
+                </Badge>
+              ))}
+            </div>
+          </TableCell>
+        ) : null}
+      </TableRow>
+    ));
+  }
 
   // 🎨 Markup
   return (
@@ -55,21 +98,16 @@ export function NumbersList(
       className={className}
       data-testid="numbers-list"
     >
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-2">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(12rem,100%),1fr))] gap-2">
         {rows.map((row) => (
           <li key={row.value}>
             <Card size="sm">
               <CardHeader>
                 <CardTitle>
-                  <Link
-                    params={{ value: String(row.value) }}
-                    to="/numbers/$value"
-                  >
-                    {row.value}
-                  </Link>
+                  <NumberLink value={row.value} />
                 </CardTitle>
               </CardHeader>
-              <CardContent className="flex flex-col gap-1 text-sm">
+              <CardContent className="flex flex-col gap-1 text-sm tabular-nums">
                 {row.fields.map((field) => (
                   <p key={field.slug}>
                     <span className="text-muted-foreground">
