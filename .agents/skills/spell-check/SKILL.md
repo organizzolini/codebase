@@ -29,13 +29,7 @@ Most unknown words are typos or coinages. Fix the spelling, or reword the senten
 
 ### 1. Reproduce
 
-Run full spell-check across projects:
-
-```bash
-pnpm exec nx run-many --target=spell-check
-```
-
-For focused checks, run one project:
+CI checks every project. Here, run the one that failed:
 
 ```bash
 pnpm exec nx run <project>:spell-check
@@ -98,7 +92,7 @@ If you create a new dictionary:
 1. Re-run:
 
 ```bash
-pnpm exec nx run-many --target=spell-check
+pnpm exec nx run <project>:spell-check
 ```
 
 Editing a skill doc needs no synchronization run of its own — the command that regenerated a skills table of contents was retired with the table. The one exception is the generated types and scopes tables that the commit-code skill and CONTRIBUTING.md carry between marker comments: those come from [configuration/repository/conventional.config.cjs](../../../configuration/repository/conventional.config.cjs), so if a word landed inside one, change the config and regenerate rather than editing the table.
@@ -117,17 +111,16 @@ pnpm exec nx run integration:conventional-config:check
 
 ### 5. Validate
 
-Re-run the exact failing scope first, then the full target:
+Re-run the project that failed, and leave the rest to CI:
 
 ```bash
 pnpm exec nx run <project>:spell-check
-pnpm exec nx run-many --target=spell-check
 ```
 
 Success criteria:
 
 - No `Unknown word` errors remain.
-- `nx run-many --target=spell-check` succeeds for all projects.
+- CI's Static check passes.
 
 ## Troubleshooting
 
