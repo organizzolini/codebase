@@ -3,4 +3,4 @@
 chart: postgres
 image:
   repository: ghcr.io/organizzolini/persistence
-  tag: 0.0.3
+  tag: 0.0.1
