@@ -30,7 +30,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **repro**: Short test identifier for a batch finding whose solo rerun exited zero (`batch-executor.unit.test.ts`).
 - **reproduce**: To emit the same finding when a failed project from a batched linter run is re-executed alone for its human-readable report (`explain` in the batch executors).
 - **screenshot**: An image or GIF of a web application committed under its `documentation/screenshots/`, which `pull-request-screenshots` posts at the top of a pull request's Testing section, named from its file.
-- **trial**: The resolution `DependencyOverridesService` makes with every advisory override removed, to audit what the dependency tree would be without them, before it puts the workspace file back.
+- **trial**: The resolution `DependencyOverridesService` makes with every advisory override removed, to audit what the dependency tree would be without them. It then restores the lockfile and removes only the stale ones.
 - **unpatched**: Patch files `DependencyOverridesService` stopped listing because nothing resolves to the version they patch once a stale override is gone.
 - **vulnerable**: Covered by at least one advisory in the audit of the trial resolution. An override whose range matches a vulnerable version stays.
 
