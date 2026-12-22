@@ -26,7 +26,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ecb**:
 - **filetree**: The Mermaid diagram that draws the tag tree as nested, indented entries like a directory listing, chosen with `--diagram filetree` instead of the default flowchart.
 - **filterable**:
-- **fire**: One of the four sign elements, a tag under `Sign / Zodiac / Element`; the migration tests verify its path `sign_zodiac_element_fire`.
+- **fire**: One of the four sign elements, a tag under `sign_zodiac_element`; the migration tests verify its path `sign_zodiac_element_fire`.
 - **groupable**:
 - **hipparco**: Stem of Hipparcos, the star catalog whose numbers are `Star.hipparcosNumber`, the key constellation edges refer to.
 - **immutable**:
@@ -36,11 +36,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **latitude**: The observer's north-south position in degrees, part of the natural key of `calendar_events`.
 - **longitude**: The observer's east-west position in degrees, part of the natural key of `calendar_events`.
 - **magnitude**: A star's apparent visual brightness, where a lower number is brighter, stored on the `Star` entity.
-- **modality**: Zodiac sign modality tag branch (`sign_zodiac_modality`) migrated beneath `Sign / Zodiac` (`1797400000000-migration.ts`).
+- **modality**: Zodiac sign modality tag branch (`sign_zodiac_modality`) migrated beneath `sign_zodiac` (`1797400000000-migration.ts`).
 - **ne**:
 - **phase**: A named step of a body's cycle, stored as a child `Tag` beneath a merged synodic stage (`database.module.integration.test.ts`).
 - **plpgsql**:
-- **polarity**: Zodiac sign polarity tag branch (`sign_zodiac_polarity`) migrated beneath `Sign / Zodiac` (`1797400000000-migration.ts`).
+- **polarity**: Zodiac sign polarity tag branch (`sign_zodiac_polarity`) migrated beneath `sign_zodiac` (`1797400000000-migration.ts`).
 - **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **progressive**:
 - **psql**:

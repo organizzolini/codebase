@@ -100,7 +100,8 @@ describe(useClusterInput, () => {
           depth: 3,
           id: "aspect_harmonic_harmonic-1_conjunct",
           name: "Conjunct",
-          path: "Aspect / Simple / Major / Conjunct",
+          names: ["Aspect", "Simple", "Major", "Conjunct"],
+          path: "aspect_simple_major_conjunct",
         },
       ],
     };

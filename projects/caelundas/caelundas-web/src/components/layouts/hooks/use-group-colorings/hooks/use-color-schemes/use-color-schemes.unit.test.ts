@@ -36,6 +36,7 @@ function event(
       depth,
       id,
       name: id,
+      names: [id],
       path: id,
     })),
     timezone: "UTC",
@@ -184,7 +185,15 @@ describe(useColorSchemes, () => {
     const scheme = createColorScheme([{ depth: 1, field: "tag:body" }], FIELDS);
     const ingress = {
       ...event(["other"]),
-      tags: [{ depth: 2, id: "ingress", name: "Stay", path: "Ingress / Stay" }],
+      tags: [
+        {
+          depth: 2,
+          id: "ingress",
+          name: "Stay",
+          names: ["Ingress", "Stay"],
+          path: "ingress_stay",
+        },
+      ],
     };
 
     expect(scheme.colorOf(ingress)).toBe("#10b981");

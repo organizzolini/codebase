@@ -23,13 +23,26 @@ const EVENT: CalendarEventRecord = {
   note: "",
   start: AT,
   tags: [
-    { depth: 0, id: "aspect", name: "Aspect", path: "Aspect" },
-    { depth: 1, id: "simple", name: "Simple", path: "Aspect / Simple" },
+    {
+      depth: 0,
+      id: "aspect",
+      name: "Aspect",
+      names: ["Aspect"],
+      path: "aspect",
+    },
+    {
+      depth: 1,
+      id: "simple",
+      name: "Simple",
+      names: ["Aspect", "Simple"],
+      path: "aspect_simple",
+    },
     {
       depth: 2,
       id: "major",
       name: "Major",
-      path: "Aspect / Simple / Major",
+      names: ["Aspect", "Simple", "Major"],
+      path: "aspect_simple_major",
     },
   ],
   timezone: "UTC",
@@ -54,19 +67,19 @@ describe(useTableCells, () => {
 
   describe(getTagCellEntries, () => {
     it("lists the tags beneath a path, not the tag at it", () => {
-      expect(getTagCellEntries(EVENT, "Aspect / Simple")).toStrictEqual([
+      expect(getTagCellEntries(EVENT, "aspect_simple")).toStrictEqual([
         { id: "major", label: "Major" },
       ]);
     });
 
     it("is empty when no tag lies beneath the path", () => {
-      expect(getTagCellEntries(EVENT, "Body")).toStrictEqual([]);
+      expect(getTagCellEntries(EVENT, "body")).toStrictEqual([]);
     });
   });
 
   describe(getTagCellText, () => {
     it("names the tags beneath a path by their path past it", () => {
-      expect(getTagCellText(EVENT, "Aspect")).toBe("Simple, Simple / Major");
+      expect(getTagCellText(EVENT, "aspect")).toBe("Simple, Simple / Major");
     });
   });
 

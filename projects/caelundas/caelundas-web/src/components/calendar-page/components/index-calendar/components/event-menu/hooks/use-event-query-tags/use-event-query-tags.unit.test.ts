@@ -37,40 +37,58 @@ const value = (
   id: string,
   name: string,
   depth: number,
-  path: string,
-): FacetValueFieldsFragment => facetValue({ count: 1, depth, id, name, path });
+  names: string[],
+): FacetValueFieldsFragment =>
+  facetValue({
+    count: 1,
+    depth,
+    id,
+    name,
+    names,
+    path: names.join("_").toLowerCase(),
+  });
 
 const SIGN_FACET: FacetFieldsFragment = facet({
-  id: "root-sign",
+  id: "sign",
   name: "Sign",
   values: [
-    value("transit", "Transit", 1, "Transit"),
-    value("full", "Full", 2, "Transit / Full"),
-    value("zodiac", "Zodiac", 1, "Zodiac"),
-    value("leo", "Leo", 2, "Zodiac / Leo"),
-    value("element", "Element", 2, "Zodiac / Element"),
-    value("fire", "Fire", 3, "Zodiac / Element / Fire"),
-    value("modality", "Modality", 2, "Zodiac / Modality"),
-    value("fixed", "Fixed", 3, "Zodiac / Modality / Fixed"),
-    value("polarity", "Polarity", 2, "Zodiac / Polarity"),
-    value("positive", "Positive", 3, "Zodiac / Polarity / Positive"),
+    value("transit", "Transit", 1, ["Transit"]),
+    value("full", "Full", 2, ["Transit", "Full"]),
+    value("zodiac", "Zodiac", 1, ["Zodiac"]),
+    value("leo", "Leo", 2, ["Zodiac", "Leo"]),
+    value("element", "Element", 2, ["Zodiac", "Element"]),
+    value("fire", "Fire", 3, ["Zodiac", "Element", "Fire"]),
+    value("modality", "Modality", 2, ["Zodiac", "Modality"]),
+    value("fixed", "Fixed", 3, ["Zodiac", "Modality", "Fixed"]),
+    value("polarity", "Polarity", 2, ["Zodiac", "Polarity"]),
+    value("positive", "Positive", 3, ["Zodiac", "Polarity", "Positive"]),
   ],
 });
 
 const SIGN_EVENT: CalendarEventRecord = {
   ...QUERY_EVENT,
   tags: [
-    ["full", "Full", 2, "Sign / Transit / Full"],
-    ["leo", "Leo", 2, "Sign / Zodiac / Leo"],
-    ["fire", "Fire", 3, "Sign / Zodiac / Element / Fire"],
-    ["fixed", "Fixed", 3, "Sign / Zodiac / Modality / Fixed"],
-    ["positive", "Positive", 3, "Sign / Zodiac / Polarity / Positive"],
-  ].map(([id, name, depth, path]) => ({
-    depth: Number(depth),
-    id: String(id),
-    name: String(name),
-    path: String(path),
-  })),
+    { depth: 2, id: "full", name: "Full", names: ["Sign", "Transit", "Full"] },
+    { depth: 2, id: "leo", name: "Leo", names: ["Sign", "Zodiac", "Leo"] },
+    {
+      depth: 3,
+      id: "fire",
+      name: "Fire",
+      names: ["Sign", "Zodiac", "Element", "Fire"],
+    },
+    {
+      depth: 3,
+      id: "fixed",
+      name: "Fixed",
+      names: ["Sign", "Zodiac", "Modality", "Fixed"],
+    },
+    {
+      depth: 3,
+      id: "positive",
+      name: "Positive",
+      names: ["Sign", "Zodiac", "Polarity", "Positive"],
+    },
+  ].map((tag) => ({ ...tag, path: tag.names.join("_").toLowerCase() })),
 };
 
 describe(useEventQueryTags, () => {
@@ -132,7 +150,7 @@ describe(useEventQueryTags, () => {
     it("draws disambiguated API tag names on menu items while keeping root names unchanged", () => {
       const fields = createEventGroupFields([
         facet({
-          id: "root-aspect",
+          id: "aspect",
           name: "Aspect",
           values: [
             facetValue({
@@ -140,14 +158,16 @@ describe(useEventQueryTags, () => {
               depth: 1,
               id: "tag-major",
               name: "Major",
-              path: "Major",
+              names: ["Major"],
+              path: "major",
             }),
             facetValue({
               count: 1,
               depth: 2,
               id: "tag-conjunction",
               name: "Major Conjunction",
-              path: "Major / Conjunction",
+              names: ["Major", "Conjunction"],
+              path: "major_conjunction",
             }),
           ],
         }),
@@ -159,7 +179,8 @@ describe(useEventQueryTags, () => {
             depth: 2,
             id: "tag-conjunction",
             name: "Conjunction",
-            path: "Aspect / Major / Conjunction",
+            names: ["Aspect", "Major", "Conjunction"],
+            path: "aspect_major_conjunction",
           },
         ],
       };

@@ -69,12 +69,6 @@ class EventFacetNodeEntity {
  */
 @ObjectType("EventFacetValue")
 export class EventFacetValueEntity extends EventFacetNodeEntity {
-  @Field(() => [String], {
-    description:
-      "The other parents the tag sits under, as paths from the root, when it has several; empty for a tag with one. Each parent lists the tag as a value of its own, with this id.",
-  })
-  alsoUnder!: string[];
-
   @Field(() => Int, {
     description:
       "The events that carry the tag or any tag beneath it, among those that touch the days of the date filter, or all of them with none.",
@@ -87,9 +81,21 @@ export class EventFacetValueEntity extends EventFacetNodeEntity {
   })
   depth!: number;
 
+  @Field(() => [String], {
+    description:
+      "The names from beneath the root down to this tag along `path`, for display.",
+  })
+  names!: string[];
+
+  @Field(() => [String], {
+    description:
+      "The names of the other parents the tag sits under, for display, when it has several; empty for a tag with one. Each parent lists the tag as a value of its own, with this id.",
+  })
+  parents!: string[];
+
   @Field(() => String, {
     description:
-      "The names from beneath the root down to this tag by one of its paths, joined by ' / '; a tag with several parents is listed once a path.",
+      "The slugs from beneath the root down to this tag by one of its paths, joined by `_`; a tag with several parents is listed once a path.",
   })
   path!: string;
 }

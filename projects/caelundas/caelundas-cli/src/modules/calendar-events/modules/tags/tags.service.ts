@@ -4,10 +4,12 @@ import _ from "lodash";
 
 import { Tag } from "@codebase/caelundas-db";
 
+import { TagParentsService } from "../tag-paths/modules/tag-parents/tag-parents.service";
 import { TagPathsService } from "../tag-paths/tag-paths.service";
 
 import { TagMetadataService } from "./modules/tag-metadata/tag-metadata.service";
 import { TAG_EDGE_ENTITY } from "./tags.constants";
+import { tagSlug } from "./tags.utilities";
 
 import type { KnownTags, TagEdgeRow, TagPath } from "./tags.types";
 import type {
@@ -28,6 +30,7 @@ export class TagsService {
   constructor(
     @InjectRepository(Tag) private readonly tagRepository: GraphRepository<Tag>,
     private readonly tagMetadataService: TagMetadataService,
+    private readonly tagParentsService: TagParentsService,
     private readonly tagPathsService: TagPathsService,
   ) {}
 
@@ -69,7 +72,7 @@ export class TagsService {
     parentId: null | string,
     name: string,
   ): string {
-    const slug = this.tagPathsService.tagSlug(name);
+    const slug = tagSlug(name);
     const key = this.tagPathsService.tagNodeKey(parentId, slug);
     const sibling = slugs.get(key);
 
@@ -91,7 +94,7 @@ export class TagsService {
     node: { id: string; name: string; path: TagPath },
     known: KnownTags,
   ): Promise<void> {
-    for (const parentPath of this.tagPathsService.tagExtraParents(node.path)) {
+    for (const parentPath of this.tagParentsService.otherParents(node.path)) {
       const parentId = await this.ensurePath(manager, parentPath, known);
 
       if (

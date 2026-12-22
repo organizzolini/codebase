@@ -1,5 +1,6 @@
 import { createElement, useMemo } from "react";
 
+import { NAME_SEPARATOR } from "../../../calendar-frame/events-api.constants";
 import { getSelectedColumnIds } from "../../../calendar-frame/events-api.utilities";
 import { TagIcon } from "../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { TagLead } from "../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
@@ -194,17 +195,13 @@ function describeTagItems(offered: readonly OfferedValue[]): string[] {
   const descriptions: string[] = [];
 
   for (const { value } of offered) {
-    const parents: string[] = [];
-
-    for (const path of value.alsoUnder) {
-      parents.push(path.split(" / ").at(-1) ?? path);
-    }
-
     descriptions.push(
       [
         ...(typeof value.note === "string" ? [value.note] : []),
         `${String(value.count)} ${EVENT_COUNT_NOUNS[EVENT_COUNT_FORMAT.select(value.count)]}`,
-        ...(parents.length === 0 ? [] : [`also ${parents.join(", ")}`]),
+        ...(value.parents.length === 0
+          ? []
+          : [`also ${value.parents.join(", ")}`]),
       ].join(" · "),
     );
   }
@@ -392,7 +389,7 @@ function toTagItemRows(
   const rows: TagItemRow[] = [];
 
   for (const [index, { folder, value }] of offered.entries()) {
-    const isShared = shared && value.alsoUnder.length > 0;
+    const isShared = shared && value.parents.length > 0;
 
     rows.push({
       depth: value.depth,
@@ -403,9 +400,9 @@ function toTagItemRows(
         icon: createElement(TagLead, {
           icon: value.icon ?? undefined,
           id: value.id,
-          label: value.path,
+          label: value.names.join(NAME_SEPARATOR),
         }),
-        keywords: [value.name, value.path],
+        keywords: [value.name, value.names.join(NAME_SEPARATOR)],
         label: value.name,
         value: isShared
           ? `${value.id}${SHARED_SEPARATOR}${value.path}`

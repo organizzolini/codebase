@@ -14,7 +14,8 @@ describe(useEventRowHeight, () => {
       depth: 1,
       id: String(index),
       name: "Harmonic 4",
-      path: "Type / Harmonic 4",
+      names: ["Type", "Harmonic 4"],
+      path: "type_harmonic-4",
     }),
   );
 

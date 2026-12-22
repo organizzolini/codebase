@@ -79,7 +79,13 @@ describe(EventRow, () => {
         record={{
           ...symbolic,
           tags: [
-            { depth: 1, id: "aspect", name: "Aspect", path: "Aspect / Simple" },
+            {
+              depth: 1,
+              id: "aspect",
+              name: "Aspect",
+              names: ["Aspect", "Simple"],
+              path: "aspect_simple",
+            },
           ],
         }}
         timeZone="America/New_York"
@@ -87,7 +93,7 @@ describe(EventRow, () => {
     );
 
     expect(screen.getByText("Aspect").closest("li")?.dataset["path"]).toBe(
-      "Aspect / Simple",
+      "aspect_simple",
     );
     expect(screen.getByText("Instant").textContent).toBe("Instant");
   });

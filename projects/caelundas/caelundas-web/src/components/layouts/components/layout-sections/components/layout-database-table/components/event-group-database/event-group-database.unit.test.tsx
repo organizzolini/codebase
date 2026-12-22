@@ -26,7 +26,8 @@ function event(id: string, start: string, tags: string[]): CalendarEventRecord {
       depth: 1,
       id: name,
       name,
-      path: `Body / ${name}`,
+      names: ["Body", name],
+      path: `body_${name.toLowerCase()}`,
     })),
     timezone: "UTC",
   };
@@ -41,8 +42,8 @@ const COLUMNS: TableColumn[] = [
   { id: "group", kind: "group", label: "Group" },
   { id: "name", kind: "name", label: "Name" },
   { id: "start", kind: "start", label: "Start" },
-  { id: "tag", kind: "tag", label: "Body", prefix: "Body" },
-  { id: "empty", kind: "tag", label: "Zodiac", prefix: "Zodiac" },
+  { id: "tag", kind: "tag", label: "Body", prefix: "body" },
+  { id: "empty", kind: "tag", label: "Zodiac", prefix: "zodiac" },
 ];
 const ROW: GroupRow = {
   // The API's count of the distinct values of each column, group column first.
@@ -59,7 +60,6 @@ const ROW: GroupRow = {
     key: "aspect",
     label: "Aspect",
     level: 1,
-    path: ["Aspect"],
   },
 };
 
