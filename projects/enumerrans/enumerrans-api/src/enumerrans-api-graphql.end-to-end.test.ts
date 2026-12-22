@@ -138,6 +138,18 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(pageInfo).toStrictEqual({ page: 1, size: 100, total: 3 });
     });
 
+    it("orders a tag group's headings by their tags' catalog ranks", async () => {
+      const { headings } = await level({
+        grouping: { levels: ["primality"] },
+      });
+
+      expect(headings.map(({ filter }) => filter)).toStrictEqual([
+        "primality/prime",
+        "primality/composite",
+        "primality/unit",
+      ]);
+    });
+
     it("keeps a nested tag out of its group's headings, yet filters by it", async () => {
       const { headings } = await level({
         filtering: {

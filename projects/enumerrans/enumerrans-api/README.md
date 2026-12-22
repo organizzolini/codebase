@@ -22,7 +22,7 @@ nx run enumerrans-api:start
 | Query                   | Answers                                                                                                                                                                                                                  |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `catalog`               | The groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from `level`.                                                                               |
-| `level(query, metrics)` | One page of headings: the filters of the group the path opens, counted within the query, with the metrics asked for. Headings order by count when a count sort is asked, else by the filter's value or start, then slug. |
+| `level(query, metrics)` | One page of headings: the filters of the group the path opens, counted within the query, with the metrics asked for. Headings order by count when a count sort is asked, else by value, start or tag rank, then slug.    |
 | `numbers(query)`        | One page of the numbers at the query's path, in value order or ordered by a field, with the fields and tags selected.                                                                                                    |
 | `number(value)`         | One number's page: fields, tags, divisors, aliquot and quasi-aliquot sequences, and partners.                                                                                                                            |
 
