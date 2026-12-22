@@ -83,6 +83,8 @@ Key exports and responsibilities:
   testing module connected to such a container
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
   [analytical tables](#analytical-ingest) in step with its transactional ones
+- `queryAnalytical`: Reads the analytical tables at the memory cap, two queries
+  at once per process, and repairs the session when one fails
 - `SET_DUCKLAKE_MEMORY_LIMIT_SQL`: Caps a session's DuckLake queries at
   `duckdb.max_memory`
 

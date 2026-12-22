@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ANALYTICAL_SETTINGS_URL } from "../../../../../testing/postgres-container/postgres-container.constants";
 import { analyticalSettingValue } from "../../../../../testing/postgres-container/postgres-container.utilities";
@@ -9,10 +9,27 @@ import { analyticalSettingValue } from "../../../../../testing/postgres-containe
 import { CRON_DATABASE } from "./analytical-ingest.constants";
 import {
   installAnalyticalIngest,
+  queryAnalytical,
   uninstallAnalyticalIngest,
 } from "./analytical-ingest.utilities";
 
-import type { QueryRunner } from "typeorm";
+import type { DataSource, QueryRunner } from "typeorm";
+
+// 🧩 Helpers
+
+/** A data source whose queries, and repairs, run `answer`. */
+function fakeDataSource(answer: (sql: string) => unknown): DataSource {
+  return createMock<DataSource>({
+    createQueryRunner: () => {
+      const runner = createMock<QueryRunner>({ isTransactionActive: true });
+      runner.query.mockImplementation(async (sql: string) =>
+        /^(?:query|call) /.test(sql) ? await answer(sql) : [],
+      );
+      return runner;
+    },
+    options: { schema: "fixture", type: "postgres" },
+  });
+}
 
 // 🧪 Tests
 
@@ -48,5 +65,102 @@ describe("analytical-ingest utilities", () => {
     await expect(
       uninstallAnalyticalIngest(queryRunner, "fixture"),
     ).rejects.toThrow("needs a Postgres data source");
+  });
+
+  it("runs two analytical queries at once, and the rest in arrival order", async () => {
+    const started: string[] = [];
+    const finish: (() => void)[] = [];
+    const dataSource = fakeDataSource(async (sql) => {
+      started.push(sql);
+      await new Promise<void>((resolve) => {
+        finish.push(resolve);
+      });
+      return [];
+    });
+
+    const queries = ["query 1", "query 2", "query 3", "query 4", "query 5"].map(
+      async (sql) => queryAnalytical(dataSource, sql),
+    );
+
+    for (const count of [2, 3, 4, 5]) {
+      await vi.waitFor(() => {
+        expect(started).toHaveLength(count);
+      });
+      // Time for any query past the limit to start.
+      await new Promise((resolve) => {
+        setImmediate(resolve);
+      });
+
+      expect(started).toHaveLength(count);
+
+      finish[count - 2]?.();
+    }
+
+    finish[4]?.();
+    await Promise.all(queries);
+
+    expect(started).toStrictEqual([
+      "query 1",
+      "query 2",
+      "query 3",
+      "query 4",
+      "query 5",
+    ]);
+  });
+
+  it("frees the place of a query that fails", async () => {
+    const dataSource = fakeDataSource((sql) => {
+      if (sql === "query bad") throw new Error("bad cast");
+      return [];
+    });
+
+    const results = await Promise.allSettled(
+      ["query bad", "query bad", "query good"].map(async (sql) =>
+        queryAnalytical(dataSource, sql),
+      ),
+    );
+
+    expect(results.map(({ status }) => status)).toStrictEqual([
+      "rejected",
+      "rejected",
+      "fulfilled",
+    ]);
+  });
+
+  it("throws the query's error when the session cannot be repaired", async () => {
+    const repairs: string[] = [];
+    const dataSource = fakeDataSource((sql) => {
+      if (!sql.startsWith("call ")) throw new Error("bad cast");
+      repairs.push(sql);
+      throw new Error("server gone");
+    });
+
+    await expect(queryAnalytical(dataSource, "query bad")).rejects.toThrow(
+      "bad cast",
+    );
+    expect(repairs).toStrictEqual(["call ducklake.recycle_ddb()"]);
+  });
+
+  it("refuses a query without a schema on a Postgres data source", async () => {
+    const dataSource = createMock<DataSource>({
+      options: { type: "mysql" },
+    });
+
+    await expect(queryAnalytical(dataSource, "query")).rejects.toThrow(
+      "needs a schema on a Postgres data source",
+    );
+  });
+
+  it("throws the error that stopped the transaction from starting", async () => {
+    const runner = createMock<QueryRunner>({ isTransactionActive: false });
+    runner.startTransaction.mockRejectedValue(new Error("no connection"));
+    const dataSource = createMock<DataSource>({
+      createQueryRunner: () => runner,
+      options: { schema: "fixture", type: "postgres" },
+    });
+
+    await expect(queryAnalytical(dataSource, "query")).rejects.toThrow(
+      "no connection",
+    );
   });
 });

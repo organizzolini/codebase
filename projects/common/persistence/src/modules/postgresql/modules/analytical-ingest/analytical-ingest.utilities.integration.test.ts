@@ -480,6 +480,26 @@ describe("analytical ingest", () => {
       ]);
     });
 
+    it("answers on a connection whose first query failed inside DuckDB", async () => {
+      const session = new DataSource({
+        ...postgresDataSourceOptions(lakeContainer.connection, {
+          entities: [],
+          migrations: [],
+        }),
+        // So the second query gets the failed one's connection.
+        poolSize: 1,
+      });
+      await session.initialize();
+
+      await expect(
+        queryAnalytical(session, "SELECT region::integer FROM event"),
+      ).rejects.toThrow("Could not convert string");
+      await expect(
+        queryAnalytical(session, "SELECT count(*)::int AS n FROM event"),
+      ).resolves.toStrictEqual([{ n: 300 }]);
+      await session.destroy();
+    });
+
     it("runs the query at the configured memory cap, on the session it runs in", async () => {
       await expect(
         queryAnalytical<{ memory: string }>(

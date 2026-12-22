@@ -24,6 +24,18 @@ const setDuckLakeSpillDirectory = `SELECT configured['directory']::text INTO spi
 /** pg_cron's database; `cron.database_name` is superuser-only. */
 export const CRON_DATABASE = "cron";
 
+/** Each query may use `duckdb.max_memory` of the shared 1 GB Postgres. */
+export const MAX_CONCURRENT_ANALYTICAL_QUERIES = 2;
+
+/** This process's places for analytical queries, and who waits, in order. */
+export const ANALYTICAL_QUERY_QUEUE: {
+  running: number;
+  waiting: (() => void)[];
+} = { running: 0, waiting: [] };
+
+/** Reloads DuckLake's catalogue, which a rollback can wipe from the session. */
+export const RECYCLE_DUCKLAKE_SQL = "call ducklake.recycle_ddb()";
+
 /** Caps a session's DuckLake queries at `duckdb.max_memory`. */
 export const SET_DUCKLAKE_MEMORY_LIMIT_SQL = `SELECT ${setDuckLakeMemoryLimit("current_setting('duckdb.max_memory')")}`;
 
