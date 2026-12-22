@@ -6,7 +6,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { bodyDisplayName } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import { bodies } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import { BODY_CLASS_BY_BODY } from "../../../tag-paths/tag-dimensions.constants";
+import {
+  ASTEROID_SUBGROUPS,
+  BODY_CLASS_BY_BODY,
+} from "../../../tag-paths/tag-dimensions.constants";
 import { TagPathsService } from "../../../tag-paths/tag-paths.service";
 import { TAG_CHILD_RANKS } from "../../../tag-paths/tag-rank.constants";
 
@@ -288,14 +291,9 @@ describe(TagMetadataService, () => {
       }
     });
 
-    it("ranks the groups beneath Body / Asteroid", () => {
-      expect(TAG_CHILD_RANKS["Body / Asteroid"]).toStrictEqual(
-        expect.arrayContaining(["Main Belt", "Centaur", "Trans-Neptunian"]),
-      );
-    });
-
-    it("ranks the classical asteroids first, then centaurs and outer minor planets by discovery", () => {
-      expect(TAG_CHILD_RANKS["Body / Asteroid"]?.slice(3, 10)).toStrictEqual([
+    it("ranks the groups, then the classical asteroids, then centaurs and outer minor planets by discovery", () => {
+      expect(TAG_CHILD_RANKS["Body / Asteroid"]).toStrictEqual([
+        ...ASTEROID_SUBGROUPS,
         "Ceres",
         "Pallas",
         "Juno",
@@ -303,6 +301,18 @@ describe(TagMetadataService, () => {
         "Astraea",
         "Hebe",
         "Hygiea",
+        "Chiron",
+        "Pholus",
+        "Nessus",
+        "Typhon",
+        "Ixion",
+        "Quaoar",
+        "Sedna",
+        "Orcus",
+        "Haumea",
+        "Eris",
+        "Makemake",
+        "Gonggong",
       ]);
       expect(TAG_CHILD_RANKS["Body / Asteroid / Centaur"]).toStrictEqual([
         "Chiron",

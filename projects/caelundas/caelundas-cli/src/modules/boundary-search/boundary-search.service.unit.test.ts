@@ -127,6 +127,7 @@ describe(BoundarySearchService, () => {
 
     expect(bracket?.inside.valueOf()).toBe(at(4321).valueOf());
     const minutes = measure.mock.calls.map(([minute]) => minute.valueOf());
+    expect(minutes.length).toBeGreaterThan(0);
     expect(minutes).toHaveLength(new Set(minutes).size);
   });
 

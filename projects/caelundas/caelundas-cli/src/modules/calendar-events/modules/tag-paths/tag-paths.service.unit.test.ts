@@ -11,6 +11,7 @@ import { typedObjectKeys } from "../../../ephemeris/modules/ephemeris-constants/
 import { aspects } from "../../../perfective/modules/aspects/aspects.constants";
 
 import {
+  ASTEROID_PLACEMENT,
   BODY_CLASS_BY_BODY,
   POINT_SUBGROUP_BY_POINT,
 } from "./tag-dimensions.constants";
@@ -56,6 +57,14 @@ describe(TagPathsService, () => {
   });
 
   const subject = new TagPathsService(new EphemerisConstantsService());
+
+  it("ranks every minor planet once, with no gap", () => {
+    const ranks = Object.values(ASTEROID_PLACEMENT).map(({ rank }) => rank);
+
+    expect(ranks.toSorted((left, right) => left - right)).toStrictEqual(
+      ranks.map((_rank, index) => index),
+    );
+  });
 
   describe("classifyEvent", () => {
     it.each([

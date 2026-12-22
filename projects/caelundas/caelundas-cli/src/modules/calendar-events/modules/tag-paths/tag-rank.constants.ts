@@ -24,11 +24,14 @@ const SYNODIC_STAGES: readonly string[] = [
 ];
 
 /** Every minor planet's name and subgroup, in rank order. */
-const ASTEROIDS = Object.entries(ASTEROID_PLACEMENT)
-  .toSorted(([, left], [, right]) => left.rank - right.rank)
-  .map(([asteroid, { subgroup }]) => ({
+const ASTEROIDS = typedObjectKeys(ASTEROID_PLACEMENT)
+  .toSorted(
+    (left, right) =>
+      ASTEROID_PLACEMENT[left].rank - ASTEROID_PLACEMENT[right].rank,
+  )
+  .map((asteroid) => ({
     name: bodyDisplayName(asteroid),
-    subgroup,
+    subgroup: ASTEROID_PLACEMENT[asteroid].subgroup,
   }));
 
 /** Every point's name and subgroup, in rank order. */
