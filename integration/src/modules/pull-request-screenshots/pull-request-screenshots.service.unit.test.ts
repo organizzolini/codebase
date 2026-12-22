@@ -84,7 +84,6 @@ describe(PullRequestScreenshotsService, () => {
         JSON.stringify({
           base: {
             repo: { html_url: "https://github.test/owner/repository" },
-            sha: "base1",
           },
           body: options.body === undefined ? TESTING : options.body,
           head: { sha: "head1" },
@@ -180,29 +179,34 @@ describe(PullRequestScreenshotsService, () => {
       );
     });
 
-    it.each([
-      { files: [], name: "kept", tree: true },
-      { files: ["removed"], name: "deleted", tree: false },
-    ])(
-      "compares a new capture with the view's last one, $name",
-      async ({ files, tree }) => {
+    it("pairs by name alone, whatever the timestamps say", async () => {
+      expect.hasAssertions();
+
+      const after = `${FOLDER}/20261222T090000Z_focus-menu_after.jpg`;
+      const before = `${FOLDER}/20261222T100000Z_focus-menu_before.jpg`;
+      const { written } = await synchronize({
+        files: [change(before), change(after)],
+      });
+
+      expect(written).toContain(
+        `| ![Focus menu before](${address("head1", before)}) | ![Focus menu after](${address("head1", after)}) |`,
+      );
+    });
+
+    it.each(["focus-menu.jpg", "focus-menu_after.jpg"])(
+      "shows a new %s alone, whatever the folder already holds",
+      async (name) => {
         expect.hasAssertions();
 
-        const oldest = `${FOLDER}/20251001T000000Z_focus-menu.jpg`;
-        const old = `${FOLDER}/20261001T000000Z_focus-menu_after.jpg`;
-        const recent = `${FOLDER}/20261222T110000Z_focus-menu.gif`;
+        const old = `${FOLDER}/20251001T000000Z_focus-menu.jpg`;
+        const recent = `${FOLDER}/20261222T110000Z_${name}`;
         const { written } = await synchronize({
-          files: [
-            change(recent),
-            ...files.map((status) => change(old, status)),
-          ],
-          tree: [recent, oldest, ...(tree ? [old] : [])],
+          files: [change(recent)],
+          tree: [old, recent],
         });
 
-        expect(written).toContain(
-          `| ![Focus menu before](${address("base1", old)}) | ![Focus menu after](${address("head1", recent)}) |`,
-        );
-        expect(written).not.toContain(oldest);
+        expect(written).toContain(`![Focus menu](${address("head1", recent)})`);
+        expect(written).not.toContain("| Before");
       },
     );
 
@@ -258,20 +262,6 @@ describe(PullRequestScreenshotsService, () => {
       });
 
       expect(written).toBe(quoted);
-    });
-
-    it("shows the pair when only its before is new", async () => {
-      expect.hasAssertions();
-
-      const after = `${FOLDER}/20261222T110000Z_focus-menu_after.jpg`;
-      const before = `${FOLDER}/20261222T100000Z_focus-menu_before.jpg`;
-      const { written } = await synchronize({
-        files: [change(before)],
-        tree: [after, before],
-      });
-
-      expect(written).toContain(address("head1", before));
-      expect(written).toContain(address("base1", after));
     });
 
     it("removes the block once the pull request has no screenshots", async () => {
@@ -462,31 +452,43 @@ describe(PullRequestScreenshotsService, () => {
       },
     );
 
-    it("fails two files for one capture of a view", async () => {
+    it("fails a second file for one side of a view", async () => {
       expect.hasAssertions();
 
       const { outcome } = await synchronize({
         files: [
-          change(`${FOLDER}/20261222T110000Z_focus-menu.gif`),
+          change(`${FOLDER}/20261222T100000Z_focus-menu_after.jpg`),
           change(`${FOLDER}/20261222T110000Z_focus-menu_after.jpg`),
         ],
         mode: "check",
       });
 
       expect(outcome.exitCode).toBe(1);
-      expect(outcome.lines.join("\n")).toContain("repeats another file");
+      expect(outcome.lines.join("\n")).toContain("a second file for one side");
     });
 
-    it("fails a before with no after", async () => {
+    it.each([
+      { name: "a pull request", tree: undefined },
+      {
+        name: "a pull request whose folder holds an older after",
+        tree: [
+          `${FOLDER}/20251001T000000Z_focus-menu_after.jpg`,
+          `${FOLDER}/20261222T100000Z_focus-menu_before.jpg`,
+        ],
+      },
+    ])("fails a before with no after in $name", async ({ tree }) => {
       expect.hasAssertions();
 
       const { outcome } = await synchronize({
         files: [change(`${FOLDER}/20261222T100000Z_focus-menu_before.jpg`)],
         mode: "check",
+        ...(tree === undefined ? {} : { tree }),
       });
 
       expect(outcome.exitCode).toBe(1);
-      expect(outcome.lines.join("\n")).toContain("no later capture");
+      expect(
+        outcome.lines.filter((line) => line.includes("has no _after")),
+      ).toHaveLength(1);
     });
   });
 });

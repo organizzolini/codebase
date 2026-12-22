@@ -9,12 +9,11 @@ import type { z } from "zod";
 
 /** One file in a screenshots folder, read from its path. */
 export interface Capture {
-  readonly isBefore: boolean;
   readonly name: string;
-  /** Sorts captures by time, a before ahead of an after of the same time. */
-  readonly order: string;
   readonly path: string;
-  /** The folder and slug every capture of the view shares. */
+  /** Which half of a pair it is; a view on its own has none. */
+  readonly side: string | undefined;
+  /** The folder and slug that pair a before with its after. */
   readonly view: string;
 }
 
@@ -36,10 +35,10 @@ export interface ScreenshotsOutcome {
 /** A pull request's screenshots, and the description they call for. */
 export interface ScreenshotsState {
   readonly body: string;
+  readonly captures: readonly Capture[];
   readonly endpoint: string;
   readonly files: readonly ChangedFile[];
   readonly rewritten: string;
-  readonly screenshots: readonly ChangedFile[];
   readonly shown: readonly ScreenshotView[];
   /** Every file under a screenshots folder once the pull request merges. */
   readonly tree: readonly string[];

@@ -17,7 +17,6 @@ export const changedFilePagesSchema = z.array(z.array(changedFileSchema));
 export const pullRequestSchema = z.object({
   base: z.object({
     repo: z.object({ html_url: z.string() }),
-    sha: z.string(),
   }),
   body: z.string().nullable(),
   head: z.object({ sha: z.string() }),
@@ -74,10 +73,10 @@ export const missingScreenshotMessage = (project: string): string =>
 export const layoutMessage = (path: string): string =>
   `${path} does not fit documentation/screenshots/: name it <timestamp>_<view>, then _before or _after for a pair, such as 20261222T174229Z_focus-menu_after.jpg, as .jpg or .gif, at most one folder deep`;
 
-/** Reports a second file for one capture of a view. */
-export const duplicateMessage = (path: string): string =>
-  `${path} repeats another file's time and view: name each capture apart`;
+/** Reports half of a pair that a pull request adds twice. */
+export const repeatedSideMessage = (path: string): string =>
+  `${path} is a second file for one side of its view: a pull request pairs one _before with one _after by name`;
 
 /** Reports a before with nothing to be compared with. */
 export const missingAfterMessage = (path: string): string =>
-  `${path} has no later capture of its view beside it`;
+  `${path} has no _after of the same view beside it`;
