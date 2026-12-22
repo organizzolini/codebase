@@ -206,7 +206,7 @@ jobs:
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
             compliance/src/compliance.main.ts pull-request
 
-      # Fails a web change with no screenshot. Runs after a failure above too, so
+      # Fails a misplaced screenshot, or one not posted. Runs after a failure above too, so
       # one run reports everything.
       - name: 📸 Comply Screenshots
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
