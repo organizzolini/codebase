@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.16.3](https://github.com/organizzolini/codebase/compare/v7.16.2...v7.16.3) (2026-12-22)
+
+### ♻️ Code Refactoring
+
+* **infrastructure:** 🔥 delete the applied cluster rename block from terraform ([#3551](https://github.com/organizzolini/codebase/issues/3551)) ([ea5a5ab](https://github.com/organizzolini/codebase/commit/ea5a5abd3697d343a892913b596e0623ec7d0654)), closes [#3547](https://github.com/organizzolini/codebase/issues/3547) [#3547](https://github.com/organizzolini/codebase/issues/3547) [#3547](https://github.com/organizzolini/codebase/issues/3547) [#3550](https://github.com/organizzolini/codebase/issues/3550) [#3547](https://github.com/organizzolini/codebase/issues/3547)
+
+## [7.16.2](https://github.com/organizzolini/codebase/compare/v7.16.1...v7.16.2) (2026-12-22)
+
+### ♻️ Code Refactoring
+
+* **infrastructure:** ♻️ rename the cluster back to organizzolini in terraform ([#3547](https://github.com/organizzolini/codebase/issues/3547)) ([89eebf4](https://github.com/organizzolini/codebase/commit/89eebf42bdfcabeb9a9c2d4caaaadc4aea4c9894)), closes [#3536](https://github.com/organizzolini/codebase/issues/3536) [#3536](https://github.com/organizzolini/codebase/issues/3536) [#3551](https://github.com/organizzolini/codebase/issues/3551) [#3536](https://github.com/organizzolini/codebase/issues/3536) [#3546](https://github.com/organizzolini/codebase/issues/3546) [#3536](https://github.com/organizzolini/codebase/issues/3536)
+
+## [7.16.1](https://github.com/organizzolini/codebase/compare/v7.16.0...v7.16.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **infrastructure,integration:** 🐛 correct the cluster's saved node pool and explain missing codeql scans ([#3536](https://github.com/organizzolini/codebase/issues/3536)) ([a42c86d](https://github.com/organizzolini/codebase/commit/a42c86d341d0de0fff5b3d4dc7845b75e3025623)), closes [#3437](https://github.com/organizzolini/codebase/issues/3437) [#3547](https://github.com/organizzolini/codebase/issues/3547) [#3529](https://github.com/organizzolini/codebase/issues/3529) [#3547](https://github.com/organizzolini/codebase/issues/3547)
+
 ## [7.16.0](https://github.com/organizzolini/codebase/compare/v7.15.0...v7.16.0) (2026-12-22)
 
 ### ✨ Features
