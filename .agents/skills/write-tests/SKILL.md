@@ -6,7 +6,7 @@ license: MIT
 
 # Write Tests
 
-What a test looks like here. The **process** — red, green, refactor — is the [test-driven-development skill](../test-driven-development/SKILL.md); read its `npm test` as `nx run <project>:vitest:<kind>`. The **gates** a change must clear — coverage, type coverage, compiled size — are in [validate-code](../validate-code/SKILL.md#quality-gates).
+What a test looks like here. The **process** — red, green, refactor — is the [test-driven-development skill](../test-driven-development/SKILL.md); read its `npm test` as `nx run <project>:vitest:<kind>`. The **gates** a change must clear — coverage, type coverage, compiled size — are in [local-validation](../triage-integration/references/local-validation.md#quality-gates).
 
 ## Test Kinds
 

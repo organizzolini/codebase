@@ -12,5 +12,4 @@ Practices that keep it passing:
 - Give a service with dense branching a test file of its own for those branches, so its intent survives a refactor.
 - Fix clocks and random sources (`mockDates`) for time- or math-heavy logic, so a branch test stays deterministic.
 - For orchestration services, pair focused unit tests with a few integration tests of cross-service error propagation and empty data.
-- After restructuring tests — renaming, regrouping, extracting a helper — re-run coverage before committing.
-- Before opening a pull request, run the CI-shaped command: `nx affected --target=vitest --configuration=coverage --base=main`.
+- After restructuring tests — renaming, regrouping, extracting a helper — re-run that project's coverage.

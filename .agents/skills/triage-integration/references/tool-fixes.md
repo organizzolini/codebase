@@ -22,7 +22,7 @@ Read the tool's configuration before proposing a fix, and fix the cause: never a
 | `lockfile`                                                        | `pnpm-lock.yaml` against every manifest                                                                                                                                                                       | `pnpm install`                        |
 | `commitlint`                                                      | [commitlint.config.ts](../../../../configuration/repository/commitlint.config.ts)                                                                                                                             | No: amend the message                 |
 
-There is no `lint`, `format`, or `clean` target, and `nx affected --target=lint` passes by running nothing. Name a leaf target or one of the five aggregators in [validate-code](../../validate-code/SKILL.md#what-the-five-targets-cover).
+There is no `lint`, `format`, or `clean` target, and `nx affected --target=lint` passes by running nothing. Name a leaf target or one of the five aggregators in [local-validation.md](local-validation.md#what-the-five-targets-cover).
 
 ## Manual Fixes
 

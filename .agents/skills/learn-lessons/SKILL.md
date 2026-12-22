@@ -125,7 +125,7 @@ Before looking for gaps, explicitly identify **patterns worth reinforcing and re
 | #   | Pattern                                  | Signal to Look For                                                   |
 | --- | ---------------------------------------- | -------------------------------------------------------------------- |
 | 9   | **Skill loaded proactively**             | Read the relevant SKILL.md before starting work, not after a mistake |
-| 10  | **Validation before completion**         | Ran `validate-code` or tests without being prompted                  |
+| 10  | **Validation before completion**         | Ran the tests of what changed, and triaged CI, unprompted            |
 | 11  | **Scope respected**                      | Stayed within the stated project/task scope, no unrelated changes    |
 | 12  | **Context gathered before implementing** | Read existing code or config before writing new code                 |
 
@@ -157,7 +157,7 @@ Analyze the evidence for patterns that were missing, applied incorrectly, or cor
 | #   | Gap                                 | Signal to Look For                                                       |
 | --- | ----------------------------------- | ------------------------------------------------------------------------ |
 | 9   | **Skill not consulted**             | Jumped to implementation without reading the relevant skill or AGENTS.md |
-| 10  | **Missing validation**              | Did not run `validate-code` before declaring completion; skipped tests   |
+| 10  | **Missing validation**              | Skipped the tests of what changed, or left a red CI check alone          |
 | 11  | **Repeated retries**                | Same command or file edit attempted 2+ times with minor variation        |
 | 12  | **Unsafe operation without backup** | Ran destructive git commands without using the `backup-code` skill first |
 
@@ -186,7 +186,7 @@ For each finding classified in Phase 4, make the change.
 
 Every lesson lands as a rule the next agent can apply cold. Before writing one:
 
-1. **Find its owner.** Each fact has one home: commit format in `commit-code`, pull request shape in `create-pull-request`, test mechanics in `write-tests`, gates in `validate-code`, a project's quirks in its `AGENTS.md`. Write it there, and link to it from anywhere else that needs it — never copy it. A skill listed in `skills-lock.json` is an installed copy that the next update overwrites: edit the source in its `*-agents` package and reinstall it, as [install-skills](../install-skills/SKILL.md) describes, or leave it alone when another repository owns it.
+1. **Find its owner.** Each fact has one home: commit format in `commit-code`, pull request shape in `create-pull-request`, test mechanics in `write-tests`, gates in `triage-integration`, a project's quirks in its `AGENTS.md`. Write it there, and link to it from anywhere else that needs it — never copy it. A skill listed in `skills-lock.json` is an installed copy that the next update overwrites: edit the source in its `*-agents` package and reinstall it, as [install-skills](../install-skills/SKILL.md) describes, or leave it alone when another repository owns it.
 2. **Search before adding.** `grep -rn` the owner and its `references/` for the topic. If the rule exists, sharpen or correct it in place; if a stale rule contradicts it, replace that rule. Appending a second version beside the first is how skills rot.
 3. **Write it timeless.** State the rule and the reason, not the story: "Fix clocks with `mockDates` for date math, so branch tests stay deterministic", never "In the recent 96% coverage work we found…". No dates, session references, or pull request numbers in a rule.
 4. **Keep it the size of the lesson.** One or two sentences, with a short before/after snippet only when the rule is about code shape.
@@ -231,7 +231,7 @@ Every lesson lands as a rule the next agent can apply cold. Before writing one:
 
 #### 6.1 Validate
 
-Run the [validate-code skill](../validate-code/SKILL.md) on every changed file: it covers markdownlint, cspell, and the skill-description check. Follow each relative link you added, and confirm each touched `SKILL.md` stays under 512 lines (`wc -l`).
+CI covers markdownlint, cspell, and the skill-description check; fix what it reports with [triage-integration](../triage-integration/SKILL.md). Follow each relative link you added, and confirm each touched `SKILL.md` stays under 512 lines (`wc -l`).
 
 #### 6.2 Produce a summary
 
@@ -282,7 +282,7 @@ When in doubt, prefer a **memory note** over a skill update — it is lower over
 ## References
 
 - [agent-skills instructions](../../../.github/instructions/agent-skills.instructions.md) — Template and quality rules for SKILL.md files
-- [validate-code](../validate-code/SKILL.md) — Full validation workflow before committing
+- [triage-integration](../triage-integration/SKILL.md) — Fixing what CI reports
 - [spell-check](../spell-check/SKILL.md) — Fix cspell errors in modified files
 - [submit-changes](../submit-changes/SKILL.md) — Branch, commit, and PR workflow for the updates
 - [backup-code](../backup-code/SKILL.md) — Safety backup before destructive git operations

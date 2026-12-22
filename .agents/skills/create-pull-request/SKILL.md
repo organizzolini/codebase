@@ -144,7 +144,7 @@ Comply checks that labels agree with the title: exactly one `type:*` label match
 ## Create a Pull Request
 
 1. **Settle the issue** with [link-issue](../link-issue/SKILL.md), and make sure the branch is pushed and named per [checkout-branch](../checkout-branch/SKILL.md).
-2. **Validate the work** with [validate-code](../validate-code/SKILL.md) — the five targets and the quality gates.
+2. **Test what you changed**: the affected tests and `typecheck` of each project you touched, as [AGENTS.md](../../../AGENTS.md#code-quality--conventions) says. CI runs the rest.
 3. **Draft the body** to a file:
 
    ```bash
@@ -153,7 +153,7 @@ Comply checks that labels agree with the title: exactly one `type:*` label match
    EOF
    ```
 
-4. **Open it, then set labels and the assignee.** `gh pr create` runs GraphQL, which Claude Code sessions block, so use [repo-scoped REST](../../../documentation/agents/issue-tracker.md#repo-scoped-rest-instead-of-graphql):
+4. **Open it ready for review, since CI skips drafts, then set labels and the assignee.** `gh pr create` runs GraphQL, which Claude Code sessions block, so use [repo-scoped REST](../../../documentation/agents/issue-tracker.md#repo-scoped-rest-instead-of-graphql):
 
    ```bash
    pr_number="$(gh api repos/{owner}/{repo}/pulls \
@@ -205,7 +205,7 @@ Merge `origin/main` into the branch rather than rebasing: a rebase rewrites sign
 - [ ] Related opens with `Closes #N` for an issue that exists, and GitHub recorded the link
 - [ ] One `type:*`, one `scope:*` per title scope, one `source:*` label, and an assignee
 - [ ] [review-changes](../review-changes/SKILL.md) has run, or runs next once the pull request is open with Details updated after it, and Details names the views run
-- [ ] [validate-code](../validate-code/SKILL.md) passes, and the compliance check reports nothing
+- [ ] The tests of what changed pass, and the compliance check reports nothing
 
 ## References
 

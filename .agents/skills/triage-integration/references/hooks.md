@@ -16,7 +16,7 @@ cat last-lint-staged-output.log
 | `**/package.json`                       | `nx run-many --projects=integration --targets=catalog-manifests`, then `--projects=configuration --targets=sherif,syncpack` |
 | `*` (every staged path)                 | `nx affected --target=typecheck,oxlint,oxfmt,coinagerie-check --configuration=check --base=HEAD --head=<staged-commit>`     |
 
-The commit gate is deliberately light: **ESLint, spelling, markdownlint, dead-code checks, and `guard-code` run only in CI.** A clean commit therefore proves little — run the [validate-code skill](../../validate-code/SKILL.md) before committing to catch what CI will.
+The commit gate is deliberately light: **ESLint, spelling, markdownlint, dead-code checks, and `guard-code` run only in CI.** A clean commit therefore proves little: CI is the verdict.
 
 `<staged-commit>` is a throwaway commit of the index on top of `HEAD`, so Nx diffs `package.json` and `pnpm-lock.yaml` field by field the way CI does. To reproduce the run by hand, stage the files and pass `--head=$(git commit-tree "$(git write-tree)" -p HEAD --no-gpg-sign -m staged)`. A staged conformetry template adds `--files=configuration/ic-suite/conformetry.config.ts`, since `nx affected` cannot always see a template's instances; a repository with no `HEAD` falls back to one `--files=` flag per staged path.
 
