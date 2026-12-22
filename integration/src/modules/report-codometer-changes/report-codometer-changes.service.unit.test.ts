@@ -30,6 +30,8 @@ const DOWNLOAD =
   "gh run download 4242 --name=codometer-reports-main --dir=codometer-baseline";
 const MEASURE = "pnpm exec nx run codometer-cli:start -- changes";
 const VIEW = "gh pr view 7 --json=body --jq=.body";
+const CHANGES =
+  "<!-- codometer-changes:start -->\nnew\n<!-- codometer-changes:end -->";
 
 describe(ReportCodometerChangesService, () => {
   const moduleOptions = {
@@ -95,6 +97,14 @@ describe(ReportCodometerChangesService, () => {
     });
 
     const options = recordOptions(fake);
+    const nx = module.get(NxService);
+    const run = nx.run.bind(nx);
+
+    vi.spyOn(nx, "run").mockImplementation((...call) => {
+      fs.writeFileSync(bodyFile, CHANGES);
+
+      return run(...call);
+    });
 
     return { bodyFile, fake, options, outcome: subject.report() };
   };
@@ -134,9 +144,32 @@ describe(ReportCodometerChangesService, () => {
     ).toStrictEqual([measure]);
     expect(options.get(measure)).toStrictEqual({ output: "inherit" });
     expect(options.get(VIEW)).toStrictEqual({});
-    expect(fs.readFileSync(bodyFile, "utf8")).toBe("## Body\n");
+    expect(fs.readFileSync(bodyFile, "utf8")).toContain("## Body\n");
     expect(fake.commands.at(-1)).toBe(`gh pr edit 7 --body-file=${bodyFile}`);
   });
+
+  it.each([
+    { expected: `## Body\n\n${CHANGES}\n`, stdout: "## Body\n" },
+    {
+      expected: `## Body\n\n${CHANGES}\n\nFooter\n`,
+      stdout: `## Body\n\n${CHANGES.replace("new", "old")}\n\nFooter\n`,
+    },
+  ])(
+    "reads the body only after measuring, and replaces only its own block",
+    async ({ expected, stdout }) => {
+      expect.hasAssertions();
+
+      const { bodyFile, fake } = await report({
+        [LIST]: succeeded(""),
+        [VIEW]: succeeded(stdout),
+      });
+
+      expect(fs.readFileSync(bodyFile, "utf8")).toBe(expected);
+      expect(
+        fake.commands.findIndex((line) => line.startsWith(MEASURE)),
+      ).toBeLessThan(fake.commands.indexOf(VIEW));
+    },
+  );
 
   it("reports without a baseline when no run on main succeeded yet", async () => {
     expect.hasAssertions();

@@ -20,6 +20,7 @@ import {
   baselineFoundMessage,
   baselineSkippedMessage,
   BODY_FILE_NAME,
+  CHANGES_PATTERN,
   failedMessage,
   NO_BASELINE_MESSAGE,
   PULL_REQUEST_UNSET_MESSAGE,
@@ -104,8 +105,8 @@ export class ReportCodometerChangesService {
   }
 
   /**
-   * Writes the pull request body, has `codometer-cli` rewrite it with the
-   * changes, and saves it back.
+   * Has `codometer-cli` write the changes to a file, then puts them in the
+   * pull request body. Measuring first keeps other writers' edits.
    */
   private rewriteBody(
     pullRequest: string,
@@ -116,29 +117,7 @@ export class ReportCodometerChangesService {
       this.configService.get("RUNNER_TEMP", { infer: true }) || os.tmpdir(),
       BODY_FILE_NAME,
     );
-    const body = this.execution.execute([
-      "gh",
-      "pr",
-      "view",
-      pullRequest,
-      "--json=body",
-      "--jq=.body",
-    ]);
-
-    if (body.status !== 0) {
-      return {
-        exitCode: body.status,
-        lines: [
-          ...lines,
-          failedMessage(
-            "Reading the pull request",
-            this.execution.stderrOf(body).trim(),
-          ),
-        ],
-      };
-    }
-
-    fs.writeFileSync(bodyFile, body.stdout);
+    fs.writeFileSync(bodyFile, "");
 
     const { status } = this.nx.run(
       [
@@ -163,6 +142,36 @@ export class ReportCodometerChangesService {
         lines: [...lines, failedMessage("Measuring the changes", "")],
       };
     }
+
+    const changes = fs.readFileSync(bodyFile, "utf8").trim();
+    const body = this.execution.execute([
+      "gh",
+      "pr",
+      "view",
+      pullRequest,
+      "--json=body",
+      "--jq=.body",
+    ]);
+
+    if (body.status !== 0) {
+      return {
+        exitCode: body.status,
+        lines: [
+          ...lines,
+          failedMessage(
+            "Reading the pull request",
+            this.execution.stderrOf(body).trim(),
+          ),
+        ],
+      };
+    }
+
+    fs.writeFileSync(
+      bodyFile,
+      CHANGES_PATTERN.test(body.stdout)
+        ? body.stdout.replace(CHANGES_PATTERN, () => changes)
+        : `${body.stdout.trimEnd()}\n\n${changes}\n`,
+    );
 
     const edited = this.execution.execute([
       "gh",
