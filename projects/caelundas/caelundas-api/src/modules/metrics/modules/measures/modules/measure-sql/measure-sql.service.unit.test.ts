@@ -22,23 +22,22 @@ const TEMPORALITY: TagSpec = {
   name: "Temporality",
 };
 
-/** The statements of every seeded measure, over the given tag graph. */
+/** The CTEs of every seeded measure, over the given tag graph. */
 async function compile(
   options: Partial<MeasureSqlOptions> = {},
   roots: readonly TagSpec[] = [TEMPORALITY],
-): Promise<ReturnType<MeasureSqlService["compile"]>> {
+): Promise<ReturnType<MeasureSqlService["compile"]> & { sql: string }> {
   const { instance } = await buildTestingModule(MeasureSqlService);
-
-  return instance.compile({
+  const relations = instance.compile({
     columns: [],
     index: await createTagIndex(roots),
     measures: [...createSeedCatalog().measures.values()],
     places: new Map(),
-    source: "sourced as (select 1)",
-    suffixes: new Map(),
-    timezone: "Europe/London",
+    tags: [],
     ...options,
   });
+
+  return { ...relations, sql: relations.clauses.join(", ") };
 }
 
 describe(MeasureSqlService, () => {
@@ -50,17 +49,16 @@ describe(MeasureSqlService, () => {
     expect(instance).toBeInstanceOf(MeasureSqlService);
   });
 
-  it("gives every measure a column of one of its statements", async () => {
+  it("gives every measure a column of `measured`", async () => {
     expect.hasAssertions();
 
-    const { columns, statements } = await compile();
-    const sql = statements.join("\n");
-
+    const { columns, sql, values } = await compile();
     const slugs = [...createSeedCatalog().measures.keys()];
 
     expect(slugs.filter((slug) => !columns.has(slug))).toStrictEqual([]);
 
     for (const column of columns.values()) {
+      expect(values).toContain(column);
       expect(sql).toContain(column);
     }
   });
@@ -68,55 +66,56 @@ describe(MeasureSqlService, () => {
   it("narrows progressive measures to the Progressive tag and those beneath", async () => {
     expect.hasAssertions();
 
-    const { statements } = await compile();
-    const sql = statements.join("\n");
+    const { sql } = await compile();
 
     expect(sql).toContain(
-      `(l.tag_id = cast('progressive' as uuid) or l.tag_id = cast('exact' as uuid)) and l."start" >= (select min(start) from matched) and l."start" <= (select max(start) from matched)`,
+      "l.tag_id = cast('progressive' as uuid) or l.tag_id = cast('exact' as uuid)",
     );
 
     const without = await compile({}, []);
 
-    expect(without.statements.join("\n")).toContain("where (false)");
+    expect(without.sql).toContain("where (false)");
   });
 
-  it("counts distinct columns, tags beneath a tag and places, each apart", async () => {
+  it("counts every column, tag and distinct measure in one grouping", async () => {
     expect.hasAssertions();
 
-    const { columns, statements } = await compile({
+    const { columns, sql } = await compile({
       columns: ["name", "start", "end", "duration"],
-      measures: [],
-      places: new Map([
-        ["nothing", []],
-        ["planet", [["mars", 1]] as const],
-      ]),
-      suffixes: new Map([
-        ["nothing", []],
-        ["planet", [["mars", 0]] as const],
-      ]),
+      places: new Map([["planet", "p0"]]),
+      tags: ["temporality", "nothing"],
     });
 
-    expect([...columns.keys()]).toStrictEqual([
-      "column:name",
-      "column:start",
-      "column:end",
-      "column:duration",
-      "tag:planet",
-      "place:planet",
-    ]);
-    expect(statements.join("\n")).toContain("timezone('Europe/London'");
+    expect(columns.has("column:name")).toBe(true);
+    expect(columns.has("tag:temporality")).toBe(true);
+    expect(columns.has("tag:nothing")).toBe(false);
+    expect(columns.has("place:planet")).toBe(true);
+    expect(sql.split("group by u.k, u.slot, u.x")).toHaveLength(2);
+    expect(sql).toContain("min(e.p0)");
   });
 
-  it("doubles a quote in the zone", async () => {
+  it("measures covered minutes through one window", async () => {
     expect.hasAssertions();
 
-    const { statements } = await compile({
-      columns: ["start"],
-      measures: [],
-      timezone: "Nowhere/O'Hare",
-    });
+    const { sql } = await compile();
 
-    expect(statements.join("\n")).toContain("timezone('Nowhere/O''Hare'");
+    expect(sql.split(" over (partition by s.k, s.slot")).toHaveLength(2);
+    expect(sql).toContain("where e.progressive or not c.progressive");
+
+    const measures = [...createSeedCatalog().measures.values()].filter(
+      ({ slug }) => slug === "covered-duration",
+    );
+    const plain = await compile({ measures });
+
+    expect(plain.sql).not.toContain("e.progressive");
+  });
+
+  it("joins nothing to counted values when no measure needs any", async () => {
+    expect.hasAssertions();
+
+    const { sql } = await compile({ measures: [] });
+
+    expect(sql).not.toContain("pivoted");
   });
 
   it("takes the median where a percentile names no argument", async () => {
@@ -125,9 +124,9 @@ describe(MeasureSqlService, () => {
     const measures = [...createSeedCatalog().measures.values()]
       .filter(({ aggregate }) => aggregate === "progressive-percentile")
       .map((measure) => ({ ...measure, argument: null }));
-    const { statements } = await compile({ measures });
+    const { sql } = await compile({ measures });
 
-    expect(statements.join("\n")).toContain("percentile_cont(0.5)");
+    expect(sql).toContain("percentile_cont(0.5)");
   });
 
   it("counts events where a measure names no reading", async () => {
@@ -136,8 +135,8 @@ describe(MeasureSqlService, () => {
     const measures = [...createSeedCatalog().measures.values()]
       .filter(({ aggregate }) => aggregate === "count-distinct")
       .map((measure) => ({ ...measure, read: null }));
-    const { statements } = await compile({ measures });
+    const { sql } = await compile({ measures });
 
-    expect(statements.join("\n")).toContain("select e.k, 1 as x from spanned");
+    expect(sql).toContain("extract(epoch from 1) / 86400");
   });
 });

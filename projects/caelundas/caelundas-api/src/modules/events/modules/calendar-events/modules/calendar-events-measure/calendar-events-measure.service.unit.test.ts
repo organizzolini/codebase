@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -7,18 +7,12 @@ import {
   createSeedCatalog,
   seedMetrics,
 } from "../../../../../../../testing/metrics/metric-catalog";
-import {
-  createTagIndex,
-  TAGS_PROVIDERS,
-} from "../../../../../../../testing/tags/tag-index";
+import { TAGS_PROVIDERS } from "../../../../../../../testing/tags/tag-index";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
-import { MeasureSqlService } from "../../../../../metrics/modules/measures/modules/measure-sql/measure-sql.service";
-import { EventsService } from "../../../../events.service";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { SortingService } from "../../../sorting/sorting.service";
 
 import { CalendarEventsMeasureService } from "./calendar-events-measure.service";
-import { ZonedDaysService } from "./modules/zoned-days/zoned-days.service";
 
 import type {
   EventGroupLevel,
@@ -30,65 +24,41 @@ import type {
 } from "../../calendar-events.types";
 import type { Provider } from "@nestjs/common";
 
+const PROVIDERS: Provider[] = [
+  ...TAGS_PROVIDERS,
+  { provide: MeasuresService, useValue: createMeasuresService() },
+  GroupingPeriodsService,
+  SortingService,
+];
+
 const RANKS = { prefixes: new Map(), ranks: new Map() };
 const DAY = 86_400_000;
 
-/** The SQL runner, its rows untyped. */
-type Query = (sql: string) => Promise<object[]>;
-
-/** What a test measures: two seeded metrics over one matched relation. */
-async function context(
-  fields: Partial<MeasureContext> = {},
-): Promise<MeasureContext> {
+/** What a test measures: two seeded metrics, their columns in the rows. */
+function context(fields: Partial<MeasureContext> = {}): MeasureContext {
   const catalog = createSeedCatalog();
 
   return {
     catalog,
     columns: [],
-    days: null,
-    index: await createTagIndex([
-      {
-        children: [{ id: "mars", key: "body_mars", name: "Mars" }],
-        id: "body",
-        key: "body",
-        name: "Body",
-      },
-    ]),
     isSpanned: false,
-    matched: { narrowed: false, parameters: [], sql: "select matched" },
     metrics: seedMetrics(catalog, "events", "total-time-percent"),
-    places: new Map(),
-    relation: null,
     sortMetrics: [],
-    spanInfo: { clipped: false, span: { end: DAY, start: 0 } },
+    sortTags: [],
+    span: { end: DAY, start: 0 },
+    statementColumns: new Map(),
     tags: [],
-    timezone: "UTC",
     ...fields,
   };
 }
 
-/** The service over SQL answered by `query`. */
-async function create(
-  query = vi.fn<Query>().mockResolvedValue([]),
-): Promise<CalendarEventsMeasureService> {
+/** The service under test. */
+async function create(): Promise<CalendarEventsMeasureService> {
   const { instance } = await buildTestingModule(CalendarEventsMeasureService, {
-    providers: createProviders(query),
+    providers: [...PROVIDERS],
   });
 
   return instance;
-}
-
-/** The service's providers, its SQL answered by `query`. */
-function createProviders(query: Query): Provider[] {
-  return [
-    ...TAGS_PROVIDERS,
-    { provide: EventsService, useValue: { query } },
-    { provide: MeasuresService, useValue: createMeasuresService() },
-    GroupingPeriodsService,
-    MeasureSqlService,
-    SortingService,
-    ZonedDaysService,
-  ];
 }
 
 /** One level with no picks. */
@@ -119,7 +89,7 @@ describe(CalendarEventsMeasureService, () => {
 
     const { instance } = await buildTestingModule(
       CalendarEventsMeasureService,
-      { providers: createProviders(vi.fn<Query>()) },
+      { providers: [...PROVIDERS] },
     );
 
     expect(instance).toBeInstanceOf(CalendarEventsMeasureService);
@@ -139,84 +109,109 @@ describe(CalendarEventsMeasureService, () => {
     expect(service.isSpanned(level("month", "during_month"))).toBe(false);
   });
 
-  it("resolves a span from the filter dates, the matched days, or nothing", async () => {
-    expect.hasAssertions();
-
-    const service = await create();
-
-    expect(service.resolveSpan(null, null, "UTC")).toStrictEqual({
-      clipped: false,
-      span: { end: 0, start: 0 },
-    });
-
-    const bounded = service.resolveSpan(
-      ["2026-03-01", "2026-03-02"],
-      ["2026-01-01", "2026-12-31"],
-      "UTC",
-    );
-
-    expect(bounded.clipped).toBe(true);
-    expect(bounded.span.end - bounded.span.start).toBe(2 * DAY);
-
-    const inferred = service.resolveSpan(
-      null,
-      ["2026-03-02", "2026-03-06"],
-      "UTC",
-    );
-
-    expect(inferred.clipped).toBe(false);
-    expect(inferred.span.end - inferred.span.start).toBe(5 * DAY);
-  });
-
   it("measures the whole set as one group, empty when no event matched", async () => {
     expect.hasAssertions();
 
-    const query = vi.fn<Query>().mockResolvedValue([]);
-    const service = await create(query);
-    const measured = await service.measure(
-      await context({ columns: ["name"], tags: ["body", "unknown"] }),
+    const service = await create();
+    const { groups, whole } = service.measure(
+      [],
+      context({ columns: ["name"], tags: ["body"] }),
     );
 
-    expect(query.mock.calls.length).toBeGreaterThan(0);
-    expect([...measured.keys()]).toStrictEqual([""]);
-    expect(measured.get("")).toMatchObject({
+    expect([...groups.keys()]).toStrictEqual([]);
+    expect(whole).toMatchObject({
       count: 0,
       values: [
         { metric: "events", value: 0 },
         { metric: "total-time-percent", value: 0 },
-        { metric: "column:name", value: 0 },
-        { metric: "tag:body", value: 0 },
-        { metric: "tag:unknown", value: 0 },
       ],
     });
   });
 
-  it("merges the rows of its statements by group, placing each sort's tag", async () => {
+  it("reads each group's numbers and places from its row", async () => {
     expect.hasAssertions();
 
-    const base = [
-      { events: 2, first_end: 20, first_start: 10, k: "a", minutes: 30 },
+    const service = await create();
+    const rows = [
+      {
+        c0: 0,
+        c1: 3,
+        events: 2,
+        first_end: 20,
+        first_start: 10,
+        k: "=a",
+        minutes: 30,
+        part: "group",
+      },
+      { k: "", part: "group" },
     ];
-    const query = vi
-      .fn<Query>()
-      .mockResolvedValueOnce(base)
-      .mockResolvedValue([]);
-    const service = await create(query);
-    const measured = await service.measure(
-      await context({
-        places: new Map([["body", [["mars", 0]] as const]]),
-        relation: "select grouped",
+    const { groups } = service.measure(
+      rows,
+      context({
+        sortTags: ["body", "unplaced"],
+        statementColumns: new Map([
+          ["place:body", "c0"],
+          ["tag:body", "c1"],
+        ]),
+        tags: ["body"],
       }),
     );
 
-    expect([...measured.keys()]).toStrictEqual(["a"]);
-    expect(measured.get("a")).toMatchObject({
+    expect([...groups.keys()]).toStrictEqual(["a"]);
+    expect(groups.get("a")).toMatchObject({
       count: 2,
       duration: 30,
       end: 20,
-      places: new Map(),
+      places: new Map([["body", 0]]),
       start: 10,
     });
+    expect(groups.get("a")?.values).toContainEqual({
+      metric: "tag:body",
+      previous: null,
+      value: 3,
+    });
+  });
+
+  it("measures a During group over its own period", async () => {
+    expect.hasAssertions();
+
+    const service = await create();
+    const [metric] = seedMetrics(createSeedCatalog(), "covered-percent");
+
+    if (metric === undefined) {
+      throw new Error("Missing covered-percent metric");
+    }
+
+    const { groups, whole } = service.measure(
+      [{ c0: 60, k: "=during_day_2026_03_01", part: "group" }],
+      context({
+        isSpanned: true,
+        metrics: [metric],
+        statementColumns: new Map([["period:covered-duration", "c0"]]),
+      }),
+    );
+
+    expect(groups.get("during_day_2026_03_01")?.values).toHaveLength(1);
+    expect(whole.values).toHaveLength(1);
+  });
+
+  it("ends each group's values with its days, in day order", async () => {
+    expect.hasAssertions();
+
+    const service = await create();
+    const { groups } = service.measure(
+      [
+        { events: 2, k: "=a", part: "group" },
+        { day: "during_day_2026_03_10", k: "=a", n: 1, part: "day" },
+        { day: "during_day_2026_03_02", k: "=a", n: 2, part: "day" },
+      ],
+      context({ metrics: [] }),
+    );
+
+    expect(groups.get("a")?.values).toStrictEqual([
+      { metric: "day:2026-03-02", previous: null, value: 2 },
+      { metric: "day:2026-03-10", previous: null, value: 1 },
+    ]);
   });
 
   it("orders groups by catalog metric, none last, then by standard levels", async () => {
@@ -282,36 +277,5 @@ describe(CalendarEventsMeasureService, () => {
     );
 
     expect(sorted.map(({ key }) => key)).toStrictEqual(["b", "a"]);
-  });
-
-  it("ends each group's values with its days, counted in one more statement", async () => {
-    expect.hasAssertions();
-
-    // The group statement first, then the one day statement.
-    const query = vi
-      .fn<Query>()
-      .mockResolvedValueOnce([{ events: 2, k: "a" }])
-      .mockResolvedValueOnce([
-        { day: "during_day_2026_03_10", k: "a", value: "1" },
-        { day: "during_day_2026_03_02", k: "a", value: "2" },
-      ]);
-    const service = await create(query);
-    const measured = await service.measure(
-      await context({
-        days: { parameters: ["day"], sql: "select days" },
-        metrics: [],
-        relation: "select grouped",
-      }),
-    );
-
-    expect(measured.get("a")?.values).toStrictEqual([
-      { metric: "day:2026-03-02", previous: null, value: 2 },
-      { metric: "day:2026-03-10", previous: null, value: 1 },
-    ]);
-    expect(query).toHaveBeenCalledTimes(2);
-    expect(query).toHaveBeenLastCalledWith(
-      expect.stringContaining("select days"),
-      ["day"],
-    );
   });
 });

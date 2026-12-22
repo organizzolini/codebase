@@ -25,10 +25,10 @@ export interface SortLevel {
 /** What a validated sort level orders by. */
 export type SortLevelKey = (typeof SORT_LEVEL_KEYS)[number];
 
-/** The joins and `order by` terms a sort compiles to. */
+/** The joins and order keys a sort compiles to. */
 export interface SortOrder {
   joins: string[];
-  terms: string[];
+  keys: { direction: SortDirection; expression: string }[];
 }
 
 /** How tags rank when sorting by a tag. */

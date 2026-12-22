@@ -2,10 +2,7 @@
 
 // 🔑 Public Constants
 
-/** Zone used when the dataset holds no event. */
-export const DEFAULT_TIMEZONE = "UTC";
-
-/** Metric slugs answered directly by the SQL dataset summary path. */
+/** Metric slugs of a dataset summary, read in the most common zone. */
 export const DATASET_SUMMARY_METRIC_SLUGS = [
   "events",
   "first-start",

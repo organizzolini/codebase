@@ -254,18 +254,16 @@ describe(SortingService, () => {
   });
 
   describe("compileOrder", () => {
-    /** The order of events `levels` compile to, over the test graph. */
+    /** The order of events `levels` compile to. */
     async function compile(
       levels: SortLevel[],
       names: string[] = [],
     ): Promise<SortOrder> {
       const { service } = await create();
-      const index = await createTagIndex([SIGN]);
 
       return service.compileOrder(levels, {
-        index,
         names,
-        ranks: service.rank(FACETS),
+        places: new Map([["sign", "p0"]]),
       });
     }
 
@@ -276,10 +274,13 @@ describe(SortingService, () => {
         compile([desc("start"), asc("end"), asc("duration"), asc("count")]),
       ).resolves.toStrictEqual({
         joins: [],
-        terms: [
-          "m.start desc",
-          'm."end" asc',
-          'floor(extract(epoch from (m."end" - m.start)) / 60) asc',
+        keys: [
+          { direction: "desc", expression: "m.start" },
+          { direction: "asc", expression: 'm."end"' },
+          {
+            direction: "asc",
+            expression: 'floor(extract(epoch from (m."end" - m.start)) / 60)',
+          },
         ],
       });
     });
@@ -293,7 +294,26 @@ describe(SortingService, () => {
         joins: [
           "left join (values ('Sun''s', 0), ('watch 9', 1), ('Watch 9', 2), ('Watch 10', 3)) as s0(name, place) on s0.name = m.name",
         ],
-        terms: ["coalesce(s0.place, 9007199254740991) asc"],
+        keys: [
+          {
+            direction: "asc",
+            expression: "coalesce(s0.place, 9007199254740991)",
+          },
+        ],
+      });
+    });
+
+    it("orders by a tag's placed column, none last", async () => {
+      expect.hasAssertions();
+
+      await expect(compile([desc("tag", "sign")])).resolves.toStrictEqual({
+        joins: [],
+        keys: [
+          {
+            direction: "desc",
+            expression: "coalesce(p.p0, 9007199254740991)",
+          },
+        ],
       });
     });
 
@@ -301,17 +321,8 @@ describe(SortingService, () => {
       expect.hasAssertions();
 
       await expect(
-        compile([asc("name"), asc("tag", "nobody")]),
-      ).resolves.toStrictEqual({ joins: [], terms: [] });
-    });
-
-    it("leaves out a tag sort that names no tag", async () => {
-      expect.hasAssertions();
-
-      await expect(compile([asc("tag")])).resolves.toStrictEqual({
-        joins: [],
-        terms: [],
-      });
+        compile([asc("name"), asc("tag", "nobody"), asc("tag")]),
+      ).resolves.toStrictEqual({ joins: [], keys: [] });
     });
   });
 

@@ -7,9 +7,10 @@ import type {
   MeasuredSpan,
   MetricCatalog,
 } from "../../../metrics/modules/measures/measures.types";
-import type { TagIndex } from "../../../tags/tags.types";
-import type { MatchedEvents } from "../../events.types";
-import type { EventGroupLevel } from "../grouping/grouping.types";
+import type {
+  EventGroupLevel,
+  GroupMeasures,
+} from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { EventSelection } from "../selection/selection.types";
 import type { SortDirection, SortLevel } from "../sorting/sorting.types";
@@ -39,29 +40,29 @@ export type CalendarSortLevel =
       level: SortLevel;
     };
 
-/** What one statement measures: the matched events, grouped or whole. */
+/** What the measured rows of one statement are read with. */
 export interface MeasureContext {
   catalog: MetricCatalog;
   columns: readonly string[];
-  /** The `during_day` relation counting each group's days; none counts none. */
-  days: null | { parameters: readonly unknown[]; sql: string };
-  index: TagIndex;
   /** Whether During keys are measured over their own periods. */
   isSpanned: boolean;
-  matched: MatchedEvents;
   metrics: readonly CatalogMetric[];
-  /** For each tag a sort reads, each tag's place under it. */
-  places: ReadonlyMap<string, readonly (readonly [string, number])[]>;
-  /** The grouping's `event_id`, `group_key` relation; none measures the whole. */
-  relation: null | string;
   sortMetrics: readonly CatalogMetric[];
-  spanInfo: ResolvedSpan;
+  /** The tags a group sort reads the events' places under. */
+  sortTags: readonly string[];
+  /** The whole measured span. */
+  span: MeasuredSpan;
+  /** The column of each measured value in a `group` row. */
+  statementColumns: ReadonlyMap<string, string>;
   tags: readonly string[];
-  timezone: string;
 }
 
-/** A row of a measure statement, by column name. */
-export type MeasureRow = Readonly<Record<string, null | number | string>>;
+/** The measured rows of one statement, read. */
+export interface MeasuredRows {
+  /** Each first-level group's numbers by its key. */
+  groups: ReadonlyMap<string, GroupMeasures>;
+  whole: GroupMeasures;
+}
 
 /** All validated calendarEvents inputs ready for execution. */
 export interface ParsedCalendarEventsInput {
@@ -90,10 +91,4 @@ export interface ParsedSelection {
   eventSelection: EventSelection;
   metrics: readonly CatalogMetric[];
   tags: readonly string[];
-}
-
-/** Span resolved for a query and whether a date filter bounds it. */
-export interface ResolvedSpan {
-  clipped: boolean;
-  span: MeasuredSpan;
 }

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import {
@@ -17,6 +17,7 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startEventsApplication,
 } from "../../../../../../../testing/events-application";
+import { EventsService } from "../../../../events.service";
 
 import { CalendarEventsReadService } from "./calendar-events-read.service";
 
@@ -171,6 +172,33 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     }
 
     expect(digests).toStrictEqual(JSON.parse(await readFile(ANSWERS, "utf8")));
+  });
+
+  it("reads each answer with one analytical statement", async () => {
+    expect.hasAssertions();
+
+    const events = application.database.module.get(EventsService, {
+      strict: false,
+    });
+    const statements = vi.spyOn(events, "query");
+    const counts: [string, number][] = [];
+
+    for (const [name, variables] of requests) {
+      statements.mockClear();
+      const body = await application.query(
+        name.startsWith("tags ") ? TAGS : CALENDAR_EVENTS,
+        variables,
+      );
+
+      if (body.errors === undefined) {
+        counts.push([name, statements.mock.calls.length]);
+      }
+    }
+
+    statements.mockRestore();
+
+    expect(counts.length).toBeGreaterThan(200);
+    expect(counts.filter(([, count]) => count !== 1)).toStrictEqual([]);
   });
 
   // Its events sit in their own year, so no answer above reads them.

@@ -66,7 +66,7 @@ describe(GroupingSqlService, () => {
     ]);
 
     expect(relations).toStrictEqual([
-      'select l.calendar_event_id as event_id, g.key as group_key from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id join tags g on g.id = t.ancestor_id where (t.ancestor_id = $1::uuid) and l."start" >= (select min(start) from calendar_events) and l."start" <= (select max(start) from calendar_events) group by l.calendar_event_id, g.id, g.key',
+      "select l.calendar_event_id as event_id, g.key as group_key from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id join tags g on g.id = t.ancestor_id where (t.ancestor_id = $1::uuid) group by l.calendar_event_id, g.id, g.key",
     ]);
     expect(parameters).toStrictEqual([MARS]);
   });

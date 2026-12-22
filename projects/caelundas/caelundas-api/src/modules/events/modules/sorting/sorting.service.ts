@@ -52,11 +52,10 @@ export class SortingService {
     level: SortLevel,
     alias: string,
     options: Readonly<{
-      index: TagIndex;
       names: readonly string[];
-      ranks: TagRanks;
+      places: ReadonlyMap<string, string>;
     }>,
-  ): null | { join?: string; term: string } {
+  ): null | { expression: string; join?: string } {
     if (level.key === "name") {
       return options.names.length === 0
         ? null
@@ -64,20 +63,20 @@ export class SortingService {
     }
 
     if (level.key === "tag") {
-      const places = this.listPlaces(
-        level.tag ?? "",
-        options.index,
-        options.ranks,
-      );
+      const column = options.places.get(level.tag ?? "");
 
-      return places.length === 0 ? null : this.toTagOrder(alias, places);
+      return column === undefined
+        ? null
+        : { expression: `coalesce(p.${column}, ${String(NO_PLACE)})` };
     }
 
     if (level.key === "duration") {
-      return { term: `floor(extract(epoch from (m."end" - m.start)) / 60)` };
+      return {
+        expression: `floor(extract(epoch from (m."end" - m.start)) / 60)`,
+      };
     }
 
-    return { term: level.key === "end" ? `m."end"` : "m.start" };
+    return { expression: level.key === "end" ? `m."end"` : "m.start" };
   }
 
   /** A tag sort's key: the tag's order, or with no tag the groups' own tag order. */
@@ -89,7 +88,7 @@ export class SortingService {
   private toNameOrder(
     alias: string,
     names: readonly string[],
-  ): { join: string; term: string } {
+  ): { expression: string; join: string } {
     const sorted = names.toSorted((left, right) =>
       NATURAL_COLLATOR.compare(left, right),
     );
@@ -100,34 +99,14 @@ export class SortingService {
           NATURAL_COLLATOR.compare(sorted[index - 1] ?? "", name) !== 0,
       );
 
-      return [`'${name.replaceAll("'", "''")}'`, place] as const;
+      return `('${name.replaceAll("'", "''")}', ${String(place)})`;
     });
 
     return {
+      expression: `coalesce(${alias}.place, ${String(NO_PLACE)})`,
       // Left, so an event named since the names were read still shows.
-      join: `left join (values ${this.toValues(rows)}) as ${alias}(name, place) on ${alias}.name = m.name`,
-      term: `coalesce(${alias}.place, ${String(NO_PLACE)})`,
+      join: `left join (values ${rows.join(", ")}) as ${alias}(name, place) on ${alias}.name = m.name`,
     };
-  }
-
-  /** Orders by the lowest place of a tag each event carries. */
-  private toTagOrder(
-    alias: string,
-    places: readonly (readonly [string, number])[],
-  ): { join: string; term: string } {
-    const rows = places.map(
-      ([id, place]) => [`cast('${id}' as uuid)`, place] as const,
-    );
-
-    return {
-      join: `left join (select l.calendar_event_id as id, min(v.place) as place from calendar_event_tags l join (values ${this.toValues(rows)}) as v(tag_id, place) on v.tag_id = l.tag_id group by l.calendar_event_id) as ${alias} on ${alias}.id = m.id`,
-      term: `coalesce(${alias}.place, ${String(NO_PLACE)})`,
-    };
-  }
-
-  /** A `values` list of pairs, for a join on the first column. */
-  private toValues(rows: readonly (readonly [string, number])[]): string {
-    return rows.map(([key, n]) => `(${key}, ${String(n)})`).join(", ");
   }
 
   // 🌎 Public Methods
@@ -173,25 +152,23 @@ export class SortingService {
   }
 
   /**
-   * The joins and `order by` terms that order `matched m` by the levels that
-   * order events, later levels breaking ties. `names` are the matched events'
-   * distinct names, read only by a sort by name.
+   * The joins and keys that order `matched m` by the levels that order events,
+   * later keys breaking ties; `places` names each sort tag's column in `p`.
    */
   public compileOrder(
     levels: readonly SortLevel[],
     options: Readonly<{
-      index: TagIndex;
       names: readonly string[];
-      ranks: TagRanks;
+      places: ReadonlyMap<string, string>;
     }>,
   ): SortOrder {
     const joins: string[] = [];
-    const terms: string[] = [];
+    const keys: SortOrder["keys"] = [];
 
     for (const level of levels.filter(({ key }) => EVENT_SORT_KEYS.has(key))) {
       const order = this.compileLevel(
         level,
-        `s${String(terms.length)}`,
+        `s${String(keys.length)}`,
         options,
       );
 
@@ -203,10 +180,13 @@ export class SortingService {
         joins.push(order.join);
       }
 
-      terms.push(`${order.term} ${level.direction}`);
+      keys.push({
+        direction: level.direction,
+        expression: order.expression,
+      });
     }
 
-    return { joins, terms };
+    return { joins, keys };
   }
 
   /**

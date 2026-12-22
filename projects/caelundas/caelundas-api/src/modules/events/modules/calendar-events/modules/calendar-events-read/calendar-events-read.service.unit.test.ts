@@ -10,6 +10,7 @@ import {
   createTagIndex,
   TAGS_PROVIDERS,
 } from "../../../../../../../testing/tags/tag-index";
+import { FilterOperator } from "../../../../../filtering/event-filter-rule.entities";
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterTimeKeysService } from "../../../../../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
@@ -18,10 +19,11 @@ import { EventFilterValuesService } from "../../../../../filtering/modules/event
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../../../tags/tags.service";
+import { SortKey } from "../../../../events.entities";
 import { EventsService } from "../../../../events.service";
+import { EventsQueryService } from "../../../events-query/events-query.service";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
-import { GroupingSqlService } from "../../../grouping/modules/grouping-sql/grouping-sql.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
@@ -31,20 +33,22 @@ import { CalendarEventsMeasureService } from "../calendar-events-measure/calenda
 
 import { CalendarEventsReadService } from "./calendar-events-read.service";
 
+import type {
+  EventsQuery,
+  EventsRow,
+} from "../../../events-query/events-query.types";
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { Provider } from "@nestjs/common";
 
-/** The service under test, its SQL services faked. */
+/** The service under test, its one statement faked. */
 async function create(
   options: Readonly<{
-    count?: number;
     groups?: Map<string, Partial<GroupNode>>;
-    primary?: string;
-    timezone?: string;
+    rows?: EventsRow[];
   }> = {},
 ): Promise<{
+  compile: ReturnType<typeof vi.fn<(query: EventsQuery) => unknown>>;
   events: Record<string, ReturnType<typeof vi.fn>>;
-  measure: ReturnType<typeof vi.fn>;
   providers: Provider[];
   service: CalendarEventsReadService;
 }> {
@@ -54,27 +58,16 @@ async function create(
   vi.spyOn(measures, "getCatalog").mockResolvedValue(createSeedCatalog());
 
   const events = {
-    describeMatched: vi.fn<() => unknown>().mockResolvedValue({
-      count: options.count ?? 0,
-      days: null,
-      timezone: options.timezone,
-    }),
-    findPageIds: vi.fn<() => unknown>().mockResolvedValue(["a"]),
-    findPrimaryTimezone: vi
-      .fn<() => unknown>()
-      .mockResolvedValue(options.primary),
     findRecords: vi.fn<() => unknown>().mockResolvedValue([]),
-    match: vi.fn<() => unknown>().mockReturnValue({
-      narrowed: false,
-      parameters: [],
-      sql: "select matched",
-    }),
+    listNames: vi.fn<() => unknown>().mockResolvedValue(["Watch"]),
+    query: vi.fn<() => unknown>().mockResolvedValue(options.rows ?? []),
     rankFacets: vi.fn<() => unknown>().mockReturnValue([]),
   };
-  const measure = vi
-    .fn<() => Promise<unknown>>()
-    .mockResolvedValueOnce(new Map())
-    .mockResolvedValue(options.groups ?? new Map());
+  const compile = vi.fn<(query: EventsQuery) => unknown>(() => ({
+    columns: new Map(),
+    parameters: [],
+    sql: "select one",
+  }));
   const providers: Provider[] = [
     ...TAGS_PROVIDERS,
     CalendarEventsFilterService,
@@ -94,16 +87,15 @@ async function create(
       provide: CalendarEventsMeasureService,
       useValue: {
         isSpanned: () => false,
-        measure,
+        measure: () => ({
+          groups: options.groups ?? new Map(),
+          whole: { values: [] },
+        }),
         orderGroups: (nodes: readonly GroupNode[]) => [...nodes],
-        resolveSpan: () => ({ clipped: false, span: { end: 0, start: 0 } }),
       },
     },
+    { provide: EventsQueryService, useValue: { compile } },
     { provide: EventsService, useValue: events },
-    {
-      provide: GroupingSqlService,
-      useValue: { compile: () => ["select grouped"] },
-    },
     { provide: MeasuresService, useValue: measures },
     {
       provide: TagsService,
@@ -117,7 +109,7 @@ async function create(
     providers,
   });
 
-  return { events, measure, providers, service: instance };
+  return { compile, events, providers, service: instance };
 }
 
 describe(CalendarEventsReadService, () => {
@@ -132,10 +124,12 @@ describe(CalendarEventsReadService, () => {
     expect(instance).toBeInstanceOf(CalendarEventsReadService);
   });
 
-  it("answers an empty page in UTC when no event matched", async () => {
+  it("answers an empty page in the header's zone with one statement", async () => {
     expect.hasAssertions();
 
-    const { service } = await create();
+    const { events, service } = await create({
+      rows: [{ part: "header", total: 0, zone: "UTC" }],
+    });
 
     await expect(service.read({})).resolves.toStrictEqual({
       eventPage: {
@@ -147,16 +141,23 @@ describe(CalendarEventsReadService, () => {
       timezone: "UTC",
       values: [],
     });
+    expect(events["query"]).toHaveBeenCalledExactlyOnceWith("select one", []);
   });
 
-  it("reads records for the ids of the asked page alone, in the matched zone", async () => {
+  it("reads records for the ids of the event rows, in their order", async () => {
     expect.hasAssertions();
 
-    const { events, service } = await create({
-      count: 12,
-      timezone: "America/New_York",
+    const { compile, events, service } = await create({
+      rows: [
+        { id: "b", n: 2, part: "event" },
+        { id: "a", n: 1, part: "event" },
+        { part: "header", total: 12, zone: "America/New_York" },
+      ],
     });
-    const answer = await service.read({ pagination: { limit: 5, page: 2 } });
+    const answer = await service.read({
+      pagination: { limit: 5, page: 2 },
+      sorting: [{ metric: "name", sortKey: SortKey.METRIC }],
+    });
 
     expect(answer.timezone).toBe("America/New_York");
     expect(answer.eventPage?.pageInfo).toStrictEqual({
@@ -164,51 +165,63 @@ describe(CalendarEventsReadService, () => {
       limit: 5,
       page: 2,
     });
-    expect(events["findPageIds"]).toHaveBeenCalledExactlyOnceWith(
-      expect.any(Object),
-      expect.objectContaining({ limit: 5, offset: 5 }),
-    );
     expect(events["findRecords"]).toHaveBeenCalledExactlyOnceWith(
-      ["a"],
+      ["a", "b"],
       expect.any(Object),
     );
-    expect(events["findPrimaryTimezone"]).not.toHaveBeenCalled();
+    expect(compile).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ names: ["Watch"], zone: "first" }),
+    );
   });
 
   it("reads a dataset summary in the dataset's busiest zone", async () => {
     expect.hasAssertions();
 
-    const { service } = await create({
-      primary: "Asia/Tokyo",
-      timezone: "America/New_York",
-    });
-    const answer = await service.read({
+    const { compile, events, service } = await create();
+
+    await service.read({
       pagination: { limit: 1, page: 1 },
       selection: [{ metric: "events" }, { metric: "first-start" }],
     });
 
-    expect(answer.timezone).toBe("Asia/Tokyo");
+    expect(compile).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ zone: "primary" }),
+    );
+    expect(events["listNames"]).not.toHaveBeenCalled();
   });
 
   it("describes and pages the measured groups in place of events", async () => {
     expect.hasAssertions();
 
-    const { events, measure, service } = await create({
-      groups: new Map([
-        ["", { values: [] }],
-        ["month_2026_03", { values: [] }],
-      ]),
+    const { compile, events, service } = await create({
+      groups: new Map([["month_2026_03", { values: [] }]]),
+      rows: [{ part: "header", total: 1, zone: "UTC" }],
     });
-    const answer = await service.read({ grouping: [["month"]] });
+    const answer = await service.read({
+      filtering: [
+        {
+          field: "date",
+          operator: FilterOperator.BETWEEN,
+          values: ["2026-03-01", "2026-03-31"],
+        },
+      ],
+      grouping: [["month"]],
+      selection: [{ column: "start" }, { days: true }],
+      sorting: [{ metric: "name", sortKey: SortKey.METRIC }],
+    });
 
     expect(answer.eventPage).toBeNull();
     expect(answer.groupPage?.nodes).toStrictEqual([
       { key: "month_2026_03", label: "March 2026", values: [] },
-      { key: null, label: "Other", values: [] },
     ]);
-    expect(measure).toHaveBeenLastCalledWith(
-      expect.objectContaining({ relation: "select grouped" }),
+    expect(compile).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        columns: ["start"],
+        group: expect.objectContaining({ days: true }) as unknown,
+        names: [],
+      }),
     );
     expect(events["findRecords"]).not.toHaveBeenCalled();
+    expect(events["listNames"]).not.toHaveBeenCalled();
   });
 });

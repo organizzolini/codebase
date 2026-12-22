@@ -4,8 +4,8 @@ import { MeasuresModule } from "../../../../../metrics/modules/measures/measures
 import { NaturalOrderModule } from "../../../../../tags/modules/natural-order/natural-order.module";
 import { TagsModule } from "../../../../../tags/tags.module";
 import { EventsModule } from "../../../../events.module";
+import { EventsQueryModule } from "../../../events-query/events-query.module";
 import { GroupingModule } from "../../../grouping/grouping.module";
-import { GroupingSqlModule } from "../../../grouping/modules/grouping-sql/grouping-sql.module";
 import { PaginationModule } from "../../../pagination/pagination.module";
 import { SelectionModule } from "../../../selection/selection.module";
 import { SortingModule } from "../../../sorting/sorting.module";
@@ -25,8 +25,8 @@ import { CalendarEventsReadService } from "./calendar-events-read.service";
     CalendarEventsInputModule,
     CalendarEventsMeasureModule,
     EventsModule,
+    EventsQueryModule,
     GroupingModule,
-    GroupingSqlModule,
     MeasuresModule,
     NaturalOrderModule,
     PaginationModule,

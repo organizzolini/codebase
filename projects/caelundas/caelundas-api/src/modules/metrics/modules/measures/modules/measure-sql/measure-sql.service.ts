@@ -1,21 +1,30 @@
 import { Injectable } from "@nestjs/common";
 
+import {
+  TAG_PATH_SEPARATOR,
+  TAG_PREFIX,
+} from "../../../../../events/modules/grouping/grouping.constants";
 import { PROGRESSIVE_TAG_PATH } from "../../../../../tags/tags.constants";
 import { PERIOD_AGGREGATES } from "../../measures.constants";
 
-import { BASE_AGGREGATES, DISTINCT_TAGS_SQL } from "./measure-sql.constants";
+import {
+  BASE_AGGREGATES,
+  BASE_COLUMNS,
+  NAME_VALUE,
+} from "./measure-sql.constants";
 
 import type { TagIndex } from "../../../../../tags/tags.types";
 import type { AggregateKind, CatalogMeasure } from "../../measures.types";
 import type {
   MeasureSqlOptions,
   MeasureSqlPlan,
-  MeasureSqlStatements,
+  MeasureSqlRelations,
 } from "./measure-sql.types";
 
 /**
- * Compiles measures and distinct counts to statements over `spanned`, an event
- * a row, each giving a row a group.
+ * Compiles measures and distinct counts to CTEs over `spanned`, an event a row
+ * under its group `k`, joined into `measured`, a row a group. Every aggregate
+ * shares one of three groupings, so the statement fits the memory cap.
  */
 @Injectable()
 export class MeasureSqlService {
@@ -29,26 +38,13 @@ export class MeasureSqlService {
 
   // 🔏 Private Methods
 
-  /**
-   * Gives an aggregate a column: a percentile holds its group's values in
-   * memory, so it is a statement of its own.
-   */
+  /** Adds an aggregate of a group's rows. */
   private addAggregate(
     plan: MeasureSqlPlan,
     key: string,
-    options: Readonly<{ aggregate: string; progressive?: boolean }>,
+    aggregate: string,
   ): void {
-    const { aggregate, progressive = false } = options;
-
-    if (aggregate.includes("percentile")) {
-      const sql = `select e.k, ${aggregate} as v from spanned e group by e.k`;
-
-      this.addStatement(plan, key, { progressive, sql });
-    } else {
-      plan.plain
-        .get(progressive)
-        ?.push(`${aggregate} as ${this.addColumn(plan, key)}`);
-    }
+    plan.plain.push(`${aggregate} as ${this.addColumn(plan, key)}`);
   }
 
   /** The column named for a key, the next one. */
@@ -66,166 +62,279 @@ export class MeasureSqlService {
       const key = `column:${column}`;
 
       if (column === "name") {
-        const aggregate = "cast(count(*) as double precision)";
-
-        this.addAggregate(plan, key, { aggregate });
+        this.addAggregate(plan, key, "cast(count(*) as double precision)");
       } else {
-        const value = this.toColumnValue(column, options.timezone);
+        this.addValue(plan, key, this.toColumnValue(column));
+      }
+    }
+  }
 
-        this.addStatement(plan, key, { sql: this.toDistinct(value) });
+  /** Each tag counted by `unique-tags`, one number each. */
+  private addCounted(plan: MeasureSqlPlan, index: TagIndex): void {
+    for (const slot of plan.counted) {
+      [...index.paths.keys()].forEach((id, n) => {
+        plan.tagged.push(`(cast('${id}' as uuid), ${slot}, ${String(n)})`);
+      });
+    }
+  }
+
+  /** The covered minutes of a kind's intervals, one window for them all. */
+  private addCovered(
+    plan: MeasureSqlPlan,
+    key: string,
+    options: Readonly<{ kind: AggregateKind; progressive: boolean }>,
+  ): void {
+    const clipped = String(options.kind === "clipped-union");
+    const slot = this.addSlot(plan, key);
+
+    plan.covered.push(`(${slot}, ${clipped}, ${String(options.progressive)})`);
+  }
+
+  /** One kind of a measure, in the grouping that computes it. */
+  private addKind(
+    plan: MeasureSqlPlan,
+    options: Readonly<{
+      key: string;
+      kind: AggregateKind;
+      measure: CatalogMeasure;
+    }>,
+  ): void {
+    const { key, kind, measure } = options;
+
+    switch (kind) {
+      case "clipped-union":
+      case "union": {
+        const progressive = measure.progressiveOnly;
+
+        this.addCovered(plan, key, { kind, progressive });
+
+        break;
+      }
+      case "count-distinct": {
+        const read = measure.read ?? "1";
+        const day = `cast(extract(epoch from ${read}) / 86400 as bigint)`;
+
+        this.addValue(plan, key, day);
+
+        break;
+      }
+      case "distinct-names": {
+        // `named` numbers the names, so the grouping holds no text.
+        this.addValue(plan, key, NAME_VALUE);
+
+        break;
+      }
+      case "distinct-tags": {
+        plan.counted.push(this.addSlot(plan, key));
+
+        break;
+      }
+      case "clipped-sum":
+      case "maximum":
+      case "minimum":
+      case "period":
+      case "progressive-max":
+      case "progressive-min":
+      case "progressive-percentile":
+      case "sum": {
+        this.addAggregate(plan, key, this.toAggregate(kind, measure));
       }
     }
   }
 
   /** A measure's column, and its second one inside a During period. */
   private addMeasure(plan: MeasureSqlPlan, measure: CatalogMeasure): void {
-    const { progressiveOnly: progressive } = measure;
     const variants: [string, AggregateKind | undefined][] = [
       [measure.slug, measure.aggregate],
       [`period:${measure.slug}`, PERIOD_AGGREGATES[measure.slug]],
     ];
 
     for (const [key, kind] of variants) {
-      if (kind === undefined) {
-        continue;
-      }
-
-      const sql = this.toOwnStatement(kind, measure);
-
-      if (sql === undefined) {
-        const aggregate = this.toAggregate(kind, measure);
-
-        this.addAggregate(plan, key, { aggregate, progressive });
-      } else {
-        this.addStatement(plan, key, { progressive, sql });
+      if (kind !== undefined) {
+        this.addKind(plan, { key, kind, measure });
       }
     }
   }
 
-  /** A statement of its own, giving a key's column a row a group. */
-  private addStatement(
+  /** The least place of each group's tags, per tag a sort reads. */
+  private addPlaces(
     plan: MeasureSqlPlan,
-    key: string,
-    options: Readonly<{ progressive?: boolean; sql: string }>,
+    places: MeasureSqlOptions["places"],
   ): void {
-    const { progressive = false, sql } = options;
+    for (const [tag, column] of places) {
+      const aggregate = `cast(min(e.${column}) as double precision)`;
+
+      this.addAggregate(plan, `place:${tag}`, aggregate);
+    }
+  }
+
+  /** The column of a value `pivoted` reads from its groupings' rows. */
+  private addSlot(plan: MeasureSqlPlan, key: string): string {
     const column = this.addColumn(plan, key);
 
-    plan.separate.push([
-      progressive,
-      `select ${column}.k, ${column}.v as ${column} from (${sql}) as ${column}`,
-    ]);
+    plan.pivoted.push(column);
+
+    return column.slice(1);
   }
 
-  /** Each tag's distinct paths counted, or its events' first place. */
-  private addTagged(
-    plan: MeasureSqlPlan,
-    kind: "place" | "tag",
-    tags: MeasureSqlOptions["places"],
-  ): void {
-    for (const [tag, pairs] of tags) {
-      if (pairs.length > 0) {
-        const sql = this.toTagged(pairs, kind === "tag" ? "count" : "min");
+  /** Each tag's distinct paths counted among each group's events. */
+  private addTags(plan: MeasureSqlPlan, options: MeasureSqlOptions): void {
+    for (const tag of options.tags) {
+      const pairs = this.listSuffixes(tag, options.index);
 
-        this.addStatement(plan, `${kind}:${tag}`, { sql });
+      if (pairs.length > 0) {
+        const slot = this.addSlot(plan, `tag:${tag}`);
+
+        plan.tagged.push(
+          ...pairs.map(
+            ([id, n]) => `(cast('${id}' as uuid), ${slot}, ${String(n)})`,
+          ),
+        );
       }
     }
+  }
+
+  /** A value of each event, counted distinct among each group's. */
+  private addValue(plan: MeasureSqlPlan, key: string, value: string): void {
+    const slot = this.addSlot(plan, key);
+
+    plan.valued.push({ slot, value });
+  }
+
+  /** The numbers of the distinct paths beneath each path of a counted tag. */
+  private listSuffixes(
+    tag: string,
+    index: TagIndex,
+  ): (readonly [string, number])[] {
+    const id = index.idByKey.get(tag.replace(TAG_PREFIX, ""));
+    const prefixes = (id === undefined ? [] : (index.paths.get(id) ?? [])).map(
+      ({ path }) => `${path}${TAG_PATH_SEPARATOR}`,
+    );
+    const numbers = new Map<string, number>();
+    const pairs: (readonly [string, number])[] = [];
+
+    for (const [tagId, paths] of index.paths) {
+      for (const { path } of paths) {
+        for (const prefix of prefixes) {
+          if (path.startsWith(prefix)) {
+            const suffix = path.slice(prefix.length);
+            const number = numbers.get(suffix) ?? numbers.size;
+
+            numbers.set(suffix, number);
+            pairs.push([tagId, number]);
+          }
+        }
+      }
+    }
+
+    return pairs;
   }
 
   /** One measure over the events of a group, as an aggregate of its rows. */
   private toAggregate(kind: AggregateKind, measure: CatalogMeasure): string {
+    const only = (value: string): string =>
+      measure.progressiveOnly
+        ? `case when e.progressive then ${value} end`
+        : value;
     const lasting = "case when e.lasting then e.minutes end";
-    const read = measure.read ?? "1";
-    const clipped = "greatest(0, least(e.t, e.se) - greatest(e.f, e.ss))";
+    const read = only(measure.read ?? "1");
+    const clipped = only("greatest(0, least(e.t, e.se) - greatest(e.f, e.ss))");
     const aggregates: Readonly<Partial<Record<AggregateKind, string>>> = {
       "clipped-sum": `sum(${clipped}) / 60000`,
       maximum: `max(${read})`,
       minimum: `min(${read})`,
       period: "max(e.se - e.ss) / 60000",
-      "progressive-max": `max(${lasting})`,
-      "progressive-min": `min(${lasting})`,
-      "progressive-percentile": `percentile_cont(${String(measure.argument ?? 0.5)}) within group (order by ${lasting})`,
+      "progressive-max": `max(${only(lasting)})`,
+      "progressive-min": `min(${only(lasting)})`,
+      "progressive-percentile": `percentile_cont(${String(measure.argument ?? 0.5)}) within group (order by ${only(lasting)})`,
       sum: `sum(${read})`,
     };
 
     return `cast(${aggregates[kind] ?? "0"} as double precision)`;
   }
 
-  /** The value of a column whose distinct values are counted. */
-  private toColumnValue(column: string, timezone: string): string {
+  /** The value of a column whose distinct values are counted, a number. */
+  private toColumnValue(column: string): string {
     if (column === "duration") {
       return "e.minutes";
     }
 
     const instant = column === "end" ? 'e."end"' : "e.start";
 
-    return `date_trunc('minute', timezone('${timezone.replaceAll("'", "''")}', ${instant}))`;
-  }
-
-  /** The minutes a group's events cover, overlaps once, by gaps and islands. */
-  private toCovered(kind: AggregateKind): string {
-    const [start, end] =
-      kind === "clipped-union"
-        ? ["greatest(e.f, e.ss)", "least(e.t, e.se)"]
-        : ["e.f", "e.t"];
-
-    return `select w.k, cast(sum(greatest(0, w.t - greatest(w.f, w.reach))) / 60000 as double precision) as v from (select s.k, s.f, s.t, max(s.t) over (partition by s.k order by s.f rows between unbounded preceding and 1 preceding) as reach from (select e.k, ${start} as f, ${end} as t from spanned e) as s where s.t > s.f) as w group by w.k`;
-  }
-
-  /** How many distinct values each group has: two groupings need less memory. */
-  private toDistinct(value: string): string {
-    return `select d.k, cast(count(d.x) as double precision) as v from (select e.k, ${value} as x from spanned e group by 1, 2) as d group by d.k`;
+    return `cast(extract(epoch from date_trunc('minute', timezone(e.zone, ${instant}))) as bigint)`;
   }
 
   /**
-   * Splits the pairs so no tag repeats within a layer: a `case` gives one
-   * number, and a tag beneath two parents has one a path.
+   * One branch for every covered interval and one window over them; a branch
+   * a column would hold more memory than the cap has.
    */
-  private toLayers(
-    pairs: readonly (readonly [string, number])[],
-  ): (readonly [string, number])[][] {
-    const layers: (readonly [string, number])[][] = [];
-    const seen = new Map<string, number>();
-
-    for (const pair of pairs) {
-      const depth = seen.get(pair[0]) ?? 0;
-
-      seen.set(pair[0], depth + 1);
-      (layers[depth] ??= []).push(pair);
+  private toCovered(plan: MeasureSqlPlan): string[] {
+    if (plan.covered.length === 0) {
+      return [];
     }
 
-    return layers;
+    // Only a progressive-only measure gives `measurable` that column.
+    const where = plan.covered.some((row) => row.endsWith("true)"))
+      ? " where e.progressive or not c.progressive"
+      : "";
+    const intervals = `select e.k, c.slot, case when c.clipped then greatest(e.f, e.ss) else e.f end as f, case when c.clipped then least(e.t, e.se) else e.t end as t from measurable e cross join (values ${plan.covered.join(", ")}) as c(slot, clipped, progressive)${where}`;
+    const columns =
+      "max(s.t) over (partition by s.k, s.slot order by s.f rows between unbounded preceding and 1 preceding) as reach";
+
+    return [
+      `select w.k, w.slot, cast(sum(greatest(0, w.t - greatest(w.f, w.reach))) / 60000 as double precision) as v from (select s.k, s.slot, s.f, s.t, ${columns} from (${intervals}) as s where s.t > s.f) as w group by w.k, w.slot`,
+    ];
   }
 
-  /** Each group's events with the number their tags map to in one layer. */
-  private toNumbered(layer: readonly (readonly [string, number])[]): string {
-    const whens = layer.map(
-      ([id, n]) =>
-        `when l.tag_id = cast('${id}' as uuid) then cast(${String(n)} as bigint)`,
+  /**
+   * The distinct values counted: one branch for the events' own, one join for
+   * every tag, since a branch a column would hold more memory than the cap has.
+   */
+  private toDistinct(plan: MeasureSqlPlan): string[] {
+    const branches: string[] = [];
+
+    if (plan.valued.length > 0) {
+      const cases = plan.valued.map(
+        ({ slot, value }) => `when ${slot} then ${value}`,
+      );
+      const slots = plan.valued.map(({ slot }) => `(${slot})`);
+      const named = plan.valued.some(({ value }) => value === NAME_VALUE)
+        ? " join (select q.name, row_number() over () as n from (select distinct name from matched) as q) as named on named.name = e.name"
+        : "";
+
+      branches.push(
+        `select e.k, c.slot, case c.slot ${cases.join(" ")} end as x from measurable e${named} cross join (values ${slots.join(", ")}) as c(slot)`,
+      );
+    }
+
+    if (plan.tagged.length > 0) {
+      const whole = plan.counted.map((slot) => ` or v.slot = ${slot}`).join("");
+
+      branches.push(
+        `select e.k, v.slot, cast(v.x as bigint) as x from measurable e join links l on l.calendar_event_id = e.id join (values ${plan.tagged.join(", ")}) as v(tag_id, slot, x) on v.tag_id = l.tag_id where e.k <> ''${whole}`,
+      );
+    }
+
+    return branches.length === 0
+      ? []
+      : [
+          `select d.k, d.slot, cast(count(*) as double precision) as v from (select u.k, u.slot, u.x from (${branches.join(" union all ")}) as u where u.x is not null group by u.k, u.slot, u.x) as d group by d.k, d.slot`,
+        ];
+  }
+
+  /** The distinct and covered values, a column each, a row a group. */
+  private toPivot(plan: MeasureSqlPlan): string[] {
+    const parts = [...this.toDistinct(plan), ...this.toCovered(plan)];
+    const columns = plan.pivoted.map(
+      (column) =>
+        `max(case when q.slot = ${column.slice(1)} then q.v end) as ${column}`,
     );
 
-    // A case, not a join to a list of the tags, holds one hash table less.
-    return `select e.k, case ${whens.join(" ")} end as n from spanned e join calendar_event_tags l on l.calendar_event_id = e.id`;
-  }
-
-  /** The statement of a kind no single aggregate over the events writes. */
-  private toOwnStatement(
-    kind: AggregateKind,
-    measure: CatalogMeasure,
-  ): string | undefined {
-    if (kind === "union" || kind === "clipped-union") {
-      return this.toCovered(kind);
-    }
-
-    if (kind === "distinct-tags") {
-      return DISTINCT_TAGS_SQL;
-    }
-
-    if (kind === "count-distinct") {
-      return this.toDistinct(measure.read ?? "1");
-    }
-
-    return kind === "distinct-names" ? this.toDistinct("e.name") : undefined;
+    return parts.length === 0
+      ? []
+      : [
+          `pivoted as (select q.k, ${columns.join(", ")} from (${parts.join(" union all ")}) as q group by q.k)`,
+        ];
   }
 
   /** The events carrying the Progressive tag, or a tag beneath it. */
@@ -241,66 +350,53 @@ export class MeasureSqlService {
       .map(([id]) => `l.tag_id = cast('${id}' as uuid)`);
     const where = ids.length === 0 ? "false" : ids.join(" or ");
 
-    // Within the matched starts, so DuckLake skips the other years' files.
-    return `select distinct l.calendar_event_id as id from calendar_event_tags l where (${where}) and l."start" >= (select min(start) from matched) and l."start" <= (select max(start) from matched)`;
+    return `select distinct l.calendar_event_id as id from links l where (${where})`;
   }
 
-  /** The planned statements over `spanned`, the grouped aggregates first. */
-  private toStatements(
+  /** The planned CTEs, ending in `measured`. */
+  private toRelations(
     plan: MeasureSqlPlan,
     options: MeasureSqlOptions,
-  ): string[] {
-    const { index, source } = options;
-    const clauses = (progressive: boolean): string =>
-      progressive
-        ? `with ${source}, progressive as (${this.toProgressive(index)}), spanned as (select s.* from sourced s join progressive p on p.id = s.id)`
-        : `with ${source}, spanned as (select * from sourced)`;
-    const grouped = [...plan.plain]
-      .filter(([, selected]) => selected.length > 1)
-      .map(
-        ([progressive, selected]) =>
-          `${clauses(progressive)} select ${selected.join(", ")} from spanned e group by e.k`,
-      );
+  ): MeasureSqlRelations {
+    const progressive = options.measures.some(
+      (measure) => measure.progressiveOnly,
+    );
+    const measurable = progressive
+      ? `select s.*, p.id is not null as progressive from spanned s left join (${this.toProgressive(options.index)}) p on p.id = s.id`
+      : "select * from spanned";
+    const pivot = this.toPivot(plan);
+    const values = [...BASE_COLUMNS, ...plan.columns.values()];
+    const join =
+      pivot.length > 0 ? " left join pivoted on pivoted.k = plain.k" : "";
 
-    return [
-      ...grouped,
-      ...plan.separate.map(
-        ([progressive, select]) => `${clauses(progressive)} ${select}`,
-      ),
-    ];
-  }
-
-  /** The least number a tag of each group's events maps to, or how many. */
-  private toTagged(
-    pairs: readonly (readonly [string, number])[],
-    aggregate: "count" | "min",
-  ): string {
-    const numbered = this.toLayers(pairs)
-      .map((layer) => this.toNumbered(layer))
-      .join(" union all ");
-
-    // Two plain groupings count distinct values in less memory than one.
-    return aggregate === "min"
-      ? `select m.k, cast(min(m.n) as double precision) as v from (${numbered}) as m where m.n is not null group by m.k`
-      : `select d.k, cast(count(*) as double precision) as v from (select m.k, m.n from (${numbered}) as m where m.n is not null group by m.k, m.n) as d group by d.k`;
+    return {
+      clauses: [
+        // Read by every grouping, so its joins run once.
+        `measurable as materialized (${measurable})`,
+        `plain as (select ${plan.plain.join(", ")} from measurable e group by e.k)`,
+        ...pivot,
+        `measured as (select plain.k, ${values.join(", ")} from plain${join})`,
+      ],
+      columns: plan.columns,
+      values,
+    };
   }
 
   // 🌎 Public Methods
 
   /**
-   * The statements measuring every group of `spanned`, each a row a group `k`
-   * and small enough for the session's memory cap; a measure that reads the
+   * The CTEs measuring every group of `spanned`; a measure that reads the
    * clipped span inside a During period gets a second column, `period:<slug>`.
    */
-  public compile(options: MeasureSqlOptions): MeasureSqlStatements {
+  public compile(options: MeasureSqlOptions): MeasureSqlRelations {
     const plan: MeasureSqlPlan = {
       columns: new Map(),
-      // Statements by their events: every one, or only the progressive ones.
-      plain: new Map([
-        [false, [...BASE_AGGREGATES]],
-        [true, ["e.k"]],
-      ]),
-      separate: [],
+      counted: [],
+      covered: [],
+      pivoted: [],
+      plain: [...BASE_AGGREGATES],
+      tagged: [],
+      valued: [],
     };
 
     for (const measure of options.measures) {
@@ -308,12 +404,10 @@ export class MeasureSqlService {
     }
 
     this.addColumns(plan, options);
-    this.addTagged(plan, "tag", options.suffixes);
-    this.addTagged(plan, "place", options.places);
+    this.addTags(plan, options);
+    this.addCounted(plan, options.index);
+    this.addPlaces(plan, options.places);
 
-    return {
-      columns: plan.columns,
-      statements: this.toStatements(plan, options),
-    };
+    return this.toRelations(plan, options);
   }
 }

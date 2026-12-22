@@ -5,24 +5,21 @@ import { In, Repository } from "typeorm";
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 import { queryAnalytical } from "@codebase/persistence";
 
-import { EventFilterSqlService } from "../filtering/modules/event-filter-sql/event-filter-sql.service";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { MILLISECONDS_PER_MINUTE } from "./events.constants";
-import { SortingService } from "./modules/sorting/sorting.service";
+import { EventsQueryService } from "./modules/events-query/events-query.service";
 
 import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { CalendarEventEntity } from "./events.entities";
-import type { MatchedDescription, MatchedEvents } from "./events.types";
-import type { SortLevel } from "./modules/sorting/sorting.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Reads the calendar's events, tag facets and dataset zone: filtered, ordered
- * and counted in SQL over the analytical tables, records from the repositories.
+ * Runs the calendar's statements over the analytical tables, and reads tag
+ * facets, names and event records.
  */
 @Injectable()
 export class EventsService {
@@ -33,9 +30,8 @@ export class EventsService {
     private readonly calendarEventRepository: Repository<CalendarEvent>,
     @InjectRepository(CalendarEventTag)
     private readonly calendarEventTagRepository: Repository<CalendarEventTag>,
-    private readonly eventFilterSqlService: EventFilterSqlService,
+    private readonly eventsQueryService: EventsQueryService,
     private readonly naturalOrderService: NaturalOrderService,
-    private readonly sortingService: SortingService,
     private readonly tagsService: TagsService,
   ) {}
 
@@ -64,33 +60,6 @@ export class EventsService {
     }
 
     return tagsOf;
-  }
-
-  /**
-   * The `order by` terms of the sort over `matched m`, ending in the default
-   * order, with the joins they read.
-   */
-  private async orderMatched(
-    matched: MatchedEvents,
-    options: Readonly<{ index: TagIndex; sort: readonly SortLevel[] }>,
-  ): Promise<{ joins: string; terms: string }> {
-    const { index, sort } = options;
-    const names = sort.some(({ key }) => key === "name")
-      ? await this.query<{ name: string }>(
-          `with matched as (${matched.sql}) select distinct m.name from matched m`,
-          matched.parameters,
-        )
-      : [];
-    const order = this.sortingService.compileOrder(sort, {
-      index,
-      names: names.map(({ name }) => name),
-      ranks: this.sortingService.rank(this.rankFacets(index)),
-    });
-
-    return {
-      joins: order.joins.join(" "),
-      terms: [...order.terms, "m.start", "m.name", "m.id"].join(", "),
-    };
   }
 
   /**
@@ -135,37 +104,6 @@ export class EventsService {
   // 🌎 Public Methods
 
   /**
-   * How many events matched, the first and last local day they touch, and the
-   * zone of the first in the order of the sort.
-   */
-  public async describeMatched(
-    matched: MatchedEvents,
-    options: Readonly<{ index: TagIndex; sort: readonly SortLevel[] }>,
-  ): Promise<MatchedDescription> {
-    const [bounds] = await this.query<{
-      count: string;
-      first_day: null | string;
-      last_day: null | string;
-    }>(
-      `with matched as (${matched.sql}) select count(*) as count, cast(min(m.start_local_day) as text) as first_day, cast(max(m.end_local_day) as text) as last_day from matched m`,
-      matched.parameters,
-    );
-    const { joins, terms } = await this.orderMatched(matched, options);
-    const [first] = await this.query<{ timezone: string }>(
-      `with matched as (${matched.sql}) select m.timezone from matched m ${joins} order by ${terms} limit 1`,
-      matched.parameters,
-    );
-    const firstDay = bounds?.first_day;
-    const lastDay = bounds?.last_day;
-
-    return {
-      count: Number(bounds?.count ?? 0),
-      days: firstDay && lastDay ? [firstDay, lastDay] : null,
-      timezone: first?.timezone,
-    };
-  }
-
-  /**
    * Every tag root and its tags, counting events meeting the filter.
    */
   public async findFacets(
@@ -173,13 +111,14 @@ export class EventsService {
     filter: EventFilterGroup | null,
     index: TagIndex,
   ): Promise<GraphQLData<EventFacetEntity>[]> {
-    const matched = this.match(dates, filter, index);
-    const scope = matched.narrowed
-      ? "where l.calendar_event_id in (select m.id from matched m)"
-      : "";
+    const { parameters, sql } = this.eventsQueryService.compileFacets(
+      dates,
+      filter,
+      index,
+    );
     const rows = await this.query<{ count: string; tag_id: string }>(
-      `with matched as (${matched.sql}) select d.tag_id, count(*) as count from (select t.ancestor_id as tag_id, l.calendar_event_id from calendar_event_tags l join tag_trees t on t.descendant_id = l.tag_id ${scope} group by 1, 2) d group by d.tag_id`,
-      matched.parameters,
+      sql,
+      parameters,
     );
     const counts = new Map(
       rows.map(({ count, tag_id }) => [tag_id, Number(count)]),
@@ -188,41 +127,6 @@ export class EventsService {
     return this.tagsService.toFacets(
       this.tagsService.toFacetRows(index, counts),
     );
-  }
-
-  /**
-   * The ids of one page of the matched events, in the order of the sort, then
-   * earliest first.
-   */
-  public async findPageIds(
-    matched: MatchedEvents,
-    options: Readonly<{
-      index: TagIndex;
-      limit: number;
-      offset: number;
-      sort: readonly SortLevel[];
-    }>,
-  ): Promise<string[]> {
-    const { joins, terms } = await this.orderMatched(matched, options);
-    const parameters = [...matched.parameters, options.limit, options.offset];
-    const rows = await this.query<{ id: string }>(
-      `with matched as (${matched.sql}) select m.id from matched m ${joins} order by ${terms} limit $${String(parameters.length - 1)}::bigint offset $${String(parameters.length)}::bigint`,
-      parameters,
-    );
-
-    return rows.map(({ id }) => id);
-  }
-
-  /**
-   * The most common zone of the whole dataset, or undefined when it holds no
-   * event.
-   */
-  public async findPrimaryTimezone(): Promise<string | undefined> {
-    const [zone] = await this.query<{ timezone: string }>(
-      "select e.timezone from calendar_events e group by e.timezone order by count(*) desc, e.timezone limit 1",
-    );
-
-    return zone?.timezone;
   }
 
   /**
@@ -256,45 +160,17 @@ export class EventsService {
   }
 
   /**
-   * The events touching the local days and meeting the filter, as a relation
-   * over `calendar_events e` for a `with matched as (...)` clause.
+   * Every event name once, from the transactional tables: what a sort by name
+   * ranks.
    */
-  public match(
-    dates: DateRange | null,
-    filter: EventFilterGroup | null,
-    index: TagIndex,
-  ): MatchedEvents {
-    const parameters: unknown[] = [];
-    const conditions: string[] = [];
-    let window: string | undefined;
+  public async listNames(): Promise<string[]> {
+    const rows = await this.calendarEventRepository
+      .createQueryBuilder("event")
+      .select("event.name", "name")
+      .distinct(true)
+      .getRawMany<{ name: string }>();
 
-    if (dates !== null) {
-      parameters.push(dates[0], dates[1]);
-      const overlaps = (alias: string): string =>
-        `${alias}.end_local_day >= $1::date and ${alias}.start_local_day <= $2::date`;
-      conditions.push(overlaps("e"));
-      window = overlaps("b");
-    }
-
-    const condition = this.eventFilterSqlService.compile(
-      filter,
-      { index, ...(window !== undefined && { window }) },
-      parameters,
-    );
-
-    if (condition !== null) {
-      conditions.push(condition);
-    }
-
-    const where =
-      conditions.length === 0 ? "" : ` where ${conditions.join(" and ")}`;
-
-    return {
-      narrowed: conditions.length > 0,
-      parameters,
-      // Only the columns read after it, so a repeated read stays small.
-      sql: `select e.id, e.name, e.start, e."end", e.start_local_day, e.end_local_day, e.start_local_hour, e.timezone from calendar_events e${where}`,
-    };
+    return rows.map(({ name }) => name);
   }
 
   /**

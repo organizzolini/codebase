@@ -3,11 +3,10 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 
-import { FilteringModule } from "../filtering/filtering.module";
 import { TagsModule } from "../tags/tags.module";
 
 import { EventsService } from "./events.service";
-import { SortingModule } from "./modules/sorting/sorting.module";
+import { EventsQueryModule } from "./modules/events-query/events-query.module";
 
 /**
  * Events module: reads the calendar's events, tag facets and dataset zone
@@ -19,8 +18,7 @@ import { SortingModule } from "./modules/sorting/sorting.module";
   exports: [EventsService],
   imports: [
     TypeOrmModule.forFeature([CalendarEvent, CalendarEventTag]),
-    FilteringModule,
-    SortingModule,
+    EventsQueryModule,
     TagsModule,
   ],
   providers: [EventsService],

@@ -3,33 +3,39 @@ import type { CatalogMeasure } from "../../measures.types";
 
 // 🏷️ Types
 
-/** What the statements measure over each group of events. */
+/** What is measured over each group of events. */
 export interface MeasureSqlOptions {
   /** Columns of the distinct values each group counts. */
   columns: readonly string[];
   index: TagIndex;
   measures: readonly CatalogMeasure[];
-  /** For each tag a sort reads, each tag's place under it. */
-  places: ReadonlyMap<string, readonly (readonly [string, number])[]>;
-  /** CTEs `matched` and `sourced`, an event a row with `k` and span. */
-  source: string;
-  /** For each tag a group counts, the number of each path beneath it. */
-  suffixes: ReadonlyMap<string, readonly (readonly [string, number])[]>;
-  /** The zone the start and end columns are read in. */
-  timezone: string;
+  /** For each tag a sort reads, the column of each event's place under it. */
+  places: ReadonlyMap<string, string>;
+  /** The tags whose paths beneath each group counts. */
+  tags: readonly string[];
 }
 
-/** The statements as they are planned. */
+/** The groupings as they are planned. */
 export interface MeasureSqlPlan {
   columns: Map<string, string>;
-  /** The aggregates one statement reads together, keyed by progressive-only. */
-  plain: Map<boolean, string[]>;
-  /** The other statements, each with whether it is progressive-only. */
-  separate: [boolean, string][];
+  /** The slots counting every tag of each event. */
+  counted: string[];
+  /** The intervals one window covers, as `values` rows. */
+  covered: string[];
+  /** The columns the distinct and covered groupings give. */
+  pivoted: string[];
+  /** The aggregates of a group's rows. */
+  plain: string[];
+  /** Each tag and the number its column counts it as, as `values` rows. */
+  tagged: string[];
+  /** The values of each event counted distinct, by slot. */
+  valued: Readonly<{ slot: string; value: string }>[];
 }
 
-/** The statements, and the column of each value in their rows. */
-export interface MeasureSqlStatements {
+/** The CTEs, and the column of each value in `measured`. */
+export interface MeasureSqlRelations {
+  clauses: string[];
   columns: ReadonlyMap<string, string>;
-  statements: string[];
+  /** The columns of `measured` beside its group. */
+  values: string[];
 }

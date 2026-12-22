@@ -2,7 +2,15 @@
 
 // 🔑 Public Constants
 
-/** The aggregates of every group, in the first statement. */
+/** The columns every group has, ahead of the measures'. */
+export const BASE_COLUMNS: readonly string[] = [
+  "events",
+  "first_start",
+  "first_end",
+  "minutes",
+];
+
+/** The aggregates of every group, giving {@link BASE_COLUMNS}. */
 export const BASE_AGGREGATES: readonly string[] = [
   "e.k",
   "cast(count(*) as double precision) as events",
@@ -11,6 +19,5 @@ export const BASE_AGGREGATES: readonly string[] = [
   "cast(sum(e.minutes) as double precision) as minutes",
 ];
 
-/** The distinct tags of each group's events, counted in two groupings. */
-export const DISTINCT_TAGS_SQL =
-  "select d.k, cast(count(*) as double precision) as v from (select e.k, l.tag_id from spanned e join calendar_event_tags l on l.calendar_event_id = e.id group by e.k, l.tag_id) as d group by d.k";
+/** The number `named` gives an event's name. */
+export const NAME_VALUE = "named.n";

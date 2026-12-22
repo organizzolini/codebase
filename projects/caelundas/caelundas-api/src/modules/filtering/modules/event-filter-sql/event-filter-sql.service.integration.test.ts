@@ -11,6 +11,7 @@ import {
   startEventsApplication,
 } from "../../../../../testing/events-application";
 import { EventsService } from "../../../events/events.service";
+import { EventsQueryService } from "../../../events/modules/events-query/events-query.service";
 import { TagsService } from "../../../tags/tags.service";
 import { FilteringService } from "../../filtering.service";
 
@@ -288,6 +289,7 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
     await ingestAnalyticalData(database);
 
     const events = database.module.get(EventsService, { strict: false });
+    const compiler = database.module.get(EventsQueryService, { strict: false });
     const filtering = database.module.get(FilteringService, { strict: false });
     const dates = ["2026-03-10", "2026-03-20"] as const;
     const within = rule("date", "between", [...dates]);
@@ -295,10 +297,11 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
     /** The names a filter keeps in the window. */
     const answer = async (input: EventFilterGroupInput): Promise<string[]> => {
       const { filter } = filtering.read(input);
-      const matched = events.match(dates, filter, index);
+      const parameters: unknown[] = [];
+      const matched = compiler.match({ dates, filter, index }, parameters);
       const rows = await events.query<{ name: string }>(
         matched.sql,
-        matched.parameters,
+        parameters,
       );
 
       expect(matched.sql).toContain("select min(b.start)");
@@ -330,7 +333,10 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
       "Ancient Watch",
     );
 
-    const all = events.match(null, filtering.read(filters[0]).filter, index);
+    const all = compiler.match(
+      { dates: null, filter: filtering.read(filters[0]).filter, index },
+      [],
+    );
 
     expect(all.sql).not.toContain("select min(b.start)");
   });
