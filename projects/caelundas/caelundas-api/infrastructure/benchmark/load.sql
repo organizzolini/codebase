@@ -83,3 +83,7 @@ refresh materialized view concurrently caelundas.tag_trees;
 drop schema benchmark cascade;
 
 commit;
+
+-- Without statistics the planner reads event pages slowly until the background
+-- vacuum catches up, which would land in the middle of the timed runs.
+vacuum analyze caelundas.calendar_events, caelundas.calendar_event_tags;

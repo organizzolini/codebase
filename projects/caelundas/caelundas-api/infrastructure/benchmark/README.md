@@ -40,7 +40,8 @@ set `BENCHMARK_KEEP=1` on the `load` run.
      (`tags`, `tag_edges`, `calendar_events`, `calendar_event_tags`), refreshes the
      `tag_trees` view, then drops `benchmark`. Tag keys are the shortest slug path,
      `_`-joined (`sign`, `sign_zodiac_aries`), as the API expects. It runs in one
-     transaction, since the root guard is deferred.
+     transaction, since the root guard is deferred. It then vacuums and analyzes the
+     two event tables, so a background vacuum does not change the plans during the timed runs.
    - [`ingest.sql`](ingest.sql) calls `ingest_analytical_data` for the five copies, as
      the pg_cron job does every minute.
 2. **measure**, once per candidate configuration (below). The container is recreated
