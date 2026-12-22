@@ -87,15 +87,19 @@ export function readEventCounts(
     count: byMetric.get("events") ?? 0,
   };
 
+  // Named functions rather than callbacks or helpers keep the call stack shallow.
   if (extras?.spans) {
-    counts.spanCounts = Array.from(
-      extras.spans,
-      ({ first, last }) => byMetric.get(`span:${first}:${last}`) ?? 0,
-    );
+    const spanCounts: number[] = [];
+
+    for (const { first, last } of extras.spans) {
+      spanCounts.push(byMetric.get(`span:${first}:${last}`) ?? 0);
+    }
+
+    counts.spanCounts = spanCounts;
   }
 
   if (extras?.days === true) {
-    counts.dayCounts = readDayCounts(values);
+    counts.dayCounts = Array.from(values, toDayCounts).flat();
   }
 
   return counts;
@@ -246,7 +250,11 @@ function readColumnsAndMeasures(query: CalendarEventsInputQuery): {
   measures: SelectionItemInput[];
 } {
   const extras = query.extras ?? {};
-  const columns = readEventColumns(query);
+  const columnSet = new Set([
+    ...new Set(query.select?.columns),
+    ...new Set(extras.columns),
+  ]);
+  const columns = Array.from(columnSet, toColumnItems).flat();
 
   const measures: SelectionItemInput[] = [];
   const metricSet = new Set(query.metrics ?? extras.metrics);
@@ -266,37 +274,6 @@ function readColumnsAndMeasures(query: CalendarEventsInputQuery): {
   }
 
   return { columns, measures };
-}
-
-/** The events each counted day has, from a group's `day:` values. */
-function readDayCounts(
-  values: readonly MetricValueFieldsFragment[],
-): { count: number; day: string }[] {
-  return values
-    .filter(({ metric }) => metric.startsWith(DAY_METRIC_PREFIX))
-    .map(({ metric, value }) => ({
-      count: Number(value),
-      day: metric.slice(DAY_METRIC_PREFIX.length),
-    }));
-}
-
-/** The deduplicated columns to select that events have. */
-function readEventColumns(
-  query: CalendarEventsInputQuery,
-): SelectionItemInput[] {
-  const columns: SelectionItemInput[] = [];
-  const columnSet = new Set([
-    ...new Set(query.select?.columns),
-    ...new Set(query.extras?.columns),
-  ]);
-
-  for (const column of columnSet) {
-    if (CALENDAR_EVENT_COLUMNS.has(column)) {
-      columns.push({ column });
-    }
-  }
-
-  return columns;
 }
 
 /** Initializes the iterative filter-flattening state from `query`. */
@@ -345,6 +322,21 @@ function startFilterState(
   }
 
   return { created: [], items, stack };
+}
+
+/** A column events have, as a list of one selection item; else empty. */
+function toColumnItems(column: string): SelectionItemInput[] {
+  return CALENDAR_EVENT_COLUMNS.has(column) ? [{ column }] : [];
+}
+
+/** A `day:` value's day and count, as a list of one; else empty. */
+function toDayCounts({
+  metric,
+  value,
+}: MetricValueFieldsFragment): { count: number; day: string }[] {
+  return metric.startsWith(DAY_METRIC_PREFIX)
+    ? [{ count: Number(value), day: metric.slice(DAY_METRIC_PREFIX.length) }]
+    : [];
 }
 
 /** Converts one `EventFilterRuleInput` into a `FilterItemInput` rule, or null if skipped. */
