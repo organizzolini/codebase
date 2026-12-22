@@ -59,7 +59,11 @@ function mountSpinSvg(): SVGSVGElement {
 describe(useSkyfieldHover, () => {
   afterEach(() => {
     document.body.innerHTML = "";
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnStars: new Set(),
+    });
   });
 
   it("returns its result", () => {
@@ -122,6 +126,7 @@ describe(useSkyfieldHover, () => {
           stars: [],
         },
       ],
+      drawnStars: new Set(),
     });
 
     const { result, unmount } = renderHook(() =>
@@ -299,6 +304,7 @@ describe(useSkyfieldHover, () => {
         },
       ],
       constellations: [],
+      drawnStars: new Set(),
     });
 
     const svg = mountSpinSvg();
@@ -407,7 +413,11 @@ describe(useSkyfieldHover, () => {
 
     // Hovering a body slug missing from published details returns undefined cleanly
     act(() => {
-      publishSkyfieldDetails({ bodies: [], constellations: [] });
+      publishSkyfieldDetails({
+        bodies: [],
+        constellations: [],
+        drawnStars: new Set(),
+      });
     });
 
     act(() => {

@@ -42,7 +42,11 @@ describe("skyfield-queue.utilities", () => {
   afterEach(() => {
     setSkyfieldPlaybackRange(0, 0);
     clearSkyfieldPlaybackKeyframes();
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnStars: new Set(),
+    });
   });
 
   it("discards stale in-flight responses when a newer base input supersedes the generation", async () => {
@@ -111,6 +115,55 @@ describe("skyfield-queue.utilities", () => {
     expect(committed).toStrictEqual(['<svg data-call="2"/>']);
   });
 
+  it("lists the numbered stars of a committed sky as drawn", async () => {
+    const svg = [
+      '<svg><circle data-star="677|2.07|0.140|29.09|-0.11"/>',
+      '<circle data-star="0|6.10|1.000|2.00|0.00"/>',
+      '<circle data-star="32349|-1.44|6.752|-16.72|0.01"/></svg>',
+    ].join("");
+
+    serveGraphqlApi(
+      caelundasApi.query(SkyfieldDocument, () =>
+        HttpResponse.json({
+          data: {
+            skyfield: {
+              bodies: [],
+              constellations: [],
+              measurements: {
+                bottomAltitudeDegrees: 0,
+                fieldOfViewClamped: false,
+                fieldOfViewLimitDegrees: 90,
+                periodSeconds: 600,
+                poleDistanceAboveScreen: 0,
+                realTimeMultiple: 1,
+                segmentsDrawn: 0,
+                starsDrawn: 3,
+                starsInCatalog: 3,
+                svgLength: svg.length,
+                topAltitudeDegrees: 90,
+                verticalFieldOfViewDegrees: 90,
+              },
+              svg,
+            },
+          },
+        }),
+      ),
+    );
+
+    const state = createState();
+
+    enqueuePrimarySkyfieldRequest(state, {
+      baseInput: BASE_INPUT,
+      includeDetails: true,
+      playback: getSkyfieldPlayback(),
+    });
+    await drainSkyfieldQueue(state, vi.fn());
+
+    expect(getSkyfieldDetails().drawnStars).toStrictEqual(
+      new Set([677, 32_349]),
+    );
+  });
+
   it("buffers lookahead keyframes without overwriting live body details", async () => {
     const start = Date.parse("2026-12-01T00:00:00.000Z");
 
@@ -132,6 +185,7 @@ describe("skyfield-queue.utilities", () => {
         },
       ],
       constellations: [],
+      drawnStars: new Set(),
     });
 
     serveGraphqlApi(

@@ -226,7 +226,11 @@ function toScreen(
 describe(useSkyfieldCamera, () => {
   afterEach(() => {
     cleanup();
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnStars: new Set(),
+    });
     router.navigate.mockClear();
     setSkyfieldPlaybackRange(0, 0);
     resetSkyfieldPlayback();
@@ -677,6 +681,7 @@ describe(useSkyfieldCamera, () => {
           stars: [brightStar],
         },
       ],
+      drawnStars: new Set(),
     });
     router.search = focused("star:32349", { "layout.date": "2026-12-01" });
 

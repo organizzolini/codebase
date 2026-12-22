@@ -40,14 +40,20 @@ describe("the hit helpers", () => {
       "finds the constellation a figure names %s",
       (key) => {
         expect(
-          findConstellation({ bodies: [], constellations: [ORION] }, key),
+          findConstellation(
+            { bodies: [], constellations: [ORION], drawnStars: new Set() },
+            key,
+          ),
         ).toBe(ORION);
       },
     );
 
     it("finds nothing for a name the details lack", () => {
       expect(
-        findConstellation({ bodies: [], constellations: [ORION] }, "Lyra"),
+        findConstellation(
+          { bodies: [], constellations: [ORION], drawnStars: new Set() },
+          "Lyra",
+        ),
       ).toBeUndefined();
     });
   });

@@ -56,7 +56,11 @@ describe("skyfield-playback.utilities", () => {
     }
 
     clearSkyfieldPlaybackKeyframes();
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnStars: new Set(),
+    });
   });
 
   it("advances smoothly across contiguous keyframes, interpolates live body details, and stalls cleanly at buffer gaps", () => {
@@ -96,6 +100,9 @@ describe("skyfield-playback.utilities", () => {
 
     expect(getSkyfieldPlaybackClockMs()).toBe(start);
 
+    const drawnStars = new Set([677]);
+
+    publishSkyfieldDetails({ bodies: [], constellations: [], drawnStars });
     toggleSkyfieldPlayback();
     // Ensure UI sync throttle (>100ms) fires during active playback
     const nowSpy = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 250);
@@ -107,6 +114,8 @@ describe("skyfield-playback.utilities", () => {
     expect(
       getSkyfieldDetails().bodies[0]?.eclipticLongitudeDegrees,
     ).toBeCloseTo(15, 3);
+    // Playback frames carry no stars, so the drawn set stays as it was
+    expect(getSkyfieldDetails().drawnStars).toBe(drawnStars);
 
     advanceSkyfieldPlayback(0.25);
 

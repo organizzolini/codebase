@@ -2,7 +2,10 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { parseSkyfieldTarget } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-target.utilities";
-import { EMPTY_SKYFIELD_ALMANAC } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
+import {
+  EMPTY_SKYFIELD_ALMANAC,
+  EMPTY_SKYFIELD_DETAILS,
+} from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 
 import { useSkyfieldFocus } from "./use-skyfield-focus";
 
@@ -16,6 +19,7 @@ function toParameters(
   return {
     almanac: EMPTY_SKYFIELD_ALMANAC,
     clear: vi.fn<() => void>(),
+    details: EMPTY_SKYFIELD_DETAILS,
     focus: vi.fn<UseSkyfieldFocusParameters["focus"]>(),
     items: [],
     target: parseSkyfieldTarget(focused),
@@ -74,6 +78,51 @@ describe(useSkyfieldFocus, () => {
       label: "Mars",
       title,
     });
+  });
+
+  it.each([
+    ["constellation:lyra", "Lyra, hidden by the filter"],
+    ["star:32349", "Sirius, not drawn"],
+  ])("marks a hidden %s until it returns", (focused, title) => {
+    const lost: UseSkyfieldFocusParameters["details"] = {
+      ...EMPTY_SKYFIELD_DETAILS,
+      drawnStars: new Set(),
+    };
+    const back: UseSkyfieldFocusParameters["details"] = {
+      bodies: [],
+      constellations: [
+        {
+          designation: "Lyr",
+          edgeCount: 1,
+          isZodiac: false,
+          name: "Lyra",
+          starCount: 1,
+          stars: [
+            {
+              colorIndex: 0,
+              declinationDegrees: 28,
+              hipparcosNumber: 677,
+              magnitude: 2,
+              rightAscensionHours: 0.1,
+            },
+          ],
+        },
+      ],
+      drawnStars: new Set([32_349]),
+    };
+    const { rerender, result } = renderHook(
+      (details) =>
+        useSkyfieldFocus(toParameters(focused, { details })).focus.facets[0],
+      { initialProps: lost },
+    );
+    const marked = result.current?.icon;
+
+    expect(result.current?.title).toBe(title);
+
+    rerender(back);
+
+    expect(result.current?.title).toBe(title.split(",")[0]);
+    expect(result.current?.icon).not.toStrictEqual(marked);
   });
 
   it("focuses the picked row, and ignores a row that names nothing", () => {

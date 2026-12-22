@@ -108,6 +108,7 @@ describe(LayoutSkyfield, () => {
           },
         ],
         constellations: [],
+        drawnStars: new Set(),
       });
     });
 

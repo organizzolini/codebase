@@ -264,6 +264,7 @@ describe(SkyfieldStrips, () => {
           },
         ],
       })),
+      drawnStars: new Set(),
     });
     const { getSearch } = await renderStrips({
       "skyfield.focus": "constellation:orion",
@@ -351,6 +352,7 @@ describe(SkyfieldStrips, () => {
           ],
         },
       ],
+      drawnStars: new Set([32_349]),
     });
     const { getSearch } = await renderStrips();
 

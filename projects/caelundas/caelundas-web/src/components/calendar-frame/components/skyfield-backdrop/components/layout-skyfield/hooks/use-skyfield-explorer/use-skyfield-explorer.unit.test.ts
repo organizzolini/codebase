@@ -236,7 +236,11 @@ describe(useSkyfieldExplorer, () => {
   afterEach(() => {
     vi.useRealTimers();
     document.body.innerHTML = "";
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnStars: new Set(),
+    });
     publishSkyfieldCameraPose();
   });
 
@@ -339,6 +343,7 @@ describe(useSkyfieldExplorer, () => {
           },
         ],
         constellations: [],
+        drawnStars: new Set(),
       });
     });
 

@@ -151,6 +151,8 @@ export interface SkyfieldConstellationStarDetail {
 export interface SkyfieldDetailsSnapshot {
   bodies: readonly SkyfieldBodyDetail[];
   constellations: readonly SkyfieldConstellationDetail[];
+  /** Hipparcos numbers in the sky's SVG. */
+  drawnStars: ReadonlySet<number>;
 }
 
 /** A point on the celestial sphere. */

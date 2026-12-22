@@ -180,6 +180,7 @@ function commitSkyfieldFrame(
     publishSkyfieldDetails({
       bodies: skyfield.bodies ?? [],
       constellations: skyfield.constellations ?? [],
+      drawnStars: listDrawnStars(skyfield.svg),
     });
   }
 }
@@ -224,6 +225,19 @@ function isCurrentRequest(
 /** Reads the mutable mount flag without TypeScript narrowing across async boundaries. */
 function isStillMounted(state: Readonly<{ mounted: boolean }>): boolean {
   return state.mounted;
+}
+
+/** The Hipparcos numbers of the stars in a sky's markup; 0 marks none. */
+function listDrawnStars(svg: string): ReadonlySet<number> {
+  const numbers = new Set<number>();
+
+  for (const match of svg.matchAll(/data-star="(\d+)\|/g)) {
+    numbers.add(Number(match[1]));
+  }
+
+  numbers.delete(0);
+
+  return numbers;
 }
 
 /** Resolves the active epoch timestamp and ISO string for a primary skyfield query. */

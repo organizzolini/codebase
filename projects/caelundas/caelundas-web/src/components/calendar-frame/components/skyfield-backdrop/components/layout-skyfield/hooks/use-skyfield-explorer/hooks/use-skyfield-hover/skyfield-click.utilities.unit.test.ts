@@ -140,6 +140,7 @@ function publishDetails(): void {
         stars: [],
       },
     ],
+    drawnStars: new Set(),
   });
 }
 
@@ -173,7 +174,11 @@ describe(findClickedTarget, () => {
   afterEach(() => {
     document.body.innerHTML = "";
     publishSkyfieldAlmanac(EMPTY_SKYFIELD_ALMANAC);
-    publishSkyfieldDetails({ bodies: [], constellations: [] });
+    publishSkyfieldDetails({
+      bodies: [],
+      constellations: [],
+      drawnStars: new Set(),
+    });
   });
 
   it("finds nothing with no sky or on empty sky", () => {
@@ -273,6 +278,7 @@ describe(findClickedTarget, () => {
           stars: [],
         },
       ],
+      drawnStars: new Set(),
     });
 
     expect(findClickedTarget(100, 100)).toStrictEqual({
@@ -406,6 +412,7 @@ describe(findClickedTarget, () => {
           stars: [],
         },
       ],
+      drawnStars: new Set(),
     });
 
     expect(findClickedTarget(100, 100)?.kind).toBe(kind);
@@ -414,7 +421,11 @@ describe(findClickedTarget, () => {
   describe("the hover card and the click", () => {
     afterEach(() => {
       document.body.innerHTML = "";
-      publishSkyfieldDetails({ bodies: [], constellations: [] });
+      publishSkyfieldDetails({
+        bodies: [],
+        constellations: [],
+        drawnStars: new Set(),
+      });
     });
 
     it.each([

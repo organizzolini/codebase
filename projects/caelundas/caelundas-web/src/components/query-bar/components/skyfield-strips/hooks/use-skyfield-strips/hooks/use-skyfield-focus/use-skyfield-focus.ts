@@ -1,17 +1,16 @@
 import { Crosshair, EyeOff, X } from "lucide-react";
 import { createElement, useEffect, useRef as useReference } from "react";
 
-import { listTargetBodySlugs } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-framing.utilities";
 import {
   formatSkyfieldTarget,
   nameSkyfieldTarget,
   parseSkyfieldTarget,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-target.utilities";
 import { OPEN_OVERLAY_SELECTOR } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/use-skyfield-target.constants";
-import { EMPTY_SKYFIELD_ALMANAC } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 import { TagLead } from "../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import { LAYOUT_ICONS } from "../../../../../layout-strips/components/layout-strip/layout-strip.constants";
 
+import { isSkyfieldTargetHidden } from "./skyfield-focus-menu.utilities";
 import {
   CLEAR_LABEL,
   SKYFIELD_TARGET_ICONS,
@@ -33,7 +32,7 @@ import type { ReactNode } from "react";
 export function useSkyfieldFocus(
   parameters: Readonly<UseSkyfieldFocusParameters>,
 ): UseSkyfieldFocusResult {
-  const { almanac, clear, focus, items, target } = parameters;
+  const { almanac, clear, details, focus, items, target } = parameters;
 
   // 🪝 Hooks
   const overlayReference = useReference(false);
@@ -41,10 +40,8 @@ export function useSkyfieldFocus(
   // 🏗 Setup
   const focused = target !== undefined;
   const name = target ? nameSkyfieldTarget(target) : "Skyfield";
-  // Nothing is hidden until an almanac has loaded.
-  const hidden =
-    almanac !== EMPTY_SKYFIELD_ALMANAC &&
-    listTargetBodySlugs(target).some((slug) => !almanac.bodies.includes(slug));
+  const hidden = isSkyfieldTargetHidden(target, { almanac, details });
+  const hiddenName = `${name}, ${target?.kind === "star" ? "not drawn" : "hidden by the filter"}`;
   const symbol = (): ReactNode => {
     if (hidden) {
       return createElement(EyeOff, { "aria-hidden": "true" });
@@ -136,7 +133,7 @@ export function useSkyfieldFocus(
                 },
               ]
             : [],
-          title: hidden ? `${name}, hidden by the filter` : name,
+          title: hidden ? hiddenName : name,
         },
       ],
       hint: undefined,

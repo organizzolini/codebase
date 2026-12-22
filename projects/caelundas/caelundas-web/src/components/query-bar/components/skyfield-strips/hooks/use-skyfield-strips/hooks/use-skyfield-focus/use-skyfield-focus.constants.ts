@@ -34,5 +34,14 @@ export const SKYFIELD_TARGET_ICONS: Readonly<
 export const TEXT_FIELD_SELECTOR =
   'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
+/** Says why a hidden row of a kind cannot be picked. */
+export const HIDDEN_DESCRIPTIONS: Readonly<
+  Partial<Record<SkyfieldTarget["kind"], string>>
+> = {
+  body: "Hidden by Filter — enable in Filter to focus.",
+  constellation: "Hidden by Filter — enable in Filter to focus.",
+  star: "Not drawn — check Filter and Display.",
+};
+
 /** Names the strip's clear button. */
 export const CLEAR_LABEL = "Clear focus";

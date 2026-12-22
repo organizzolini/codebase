@@ -6,7 +6,11 @@ import {
   EMPTY_SKYFIELD_DETAILS,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
 
-import { buildSkyfieldFocusMenu } from "./skyfield-focus-menu.utilities";
+import {
+  buildSkyfieldFocusMenu,
+  isSkyfieldTargetHidden,
+  markHiddenSkyfieldRows,
+} from "./skyfield-focus-menu.utilities";
 
 import type {
   SkyfieldAlmanacAspect,
@@ -38,12 +42,14 @@ function menu(
   focus?: string,
   overrides: Partial<Parameters<typeof buildSkyfieldFocusMenu>[0]> = {},
 ): CascaderNode[] {
-  return buildSkyfieldFocusMenu({
+  const context = {
     almanac: EMPTY_SKYFIELD_ALMANAC,
     details: EMPTY_SKYFIELD_DETAILS,
     target: parseSkyfieldTarget(focus),
     ...overrides,
-  });
+  };
+
+  return markHiddenSkyfieldRows(buildSkyfieldFocusMenu(context), context);
 }
 
 /** Every row below a branch, nested ones too. */
@@ -79,150 +85,245 @@ const LYRA: SkyfieldDetailsSnapshot = {
       ],
     },
   ],
+  drawnStars: new Set([677]),
 };
 
-describe(buildSkyfieldFocusMenu, () => {
-  it("orders the branches, leaving out empty aspects and eclipses", () => {
-    expect(menu().map((item) => item.label)).toStrictEqual([
-      "Whole sky",
-      "Bodies",
-      "Signs",
-      "Constellations",
-      "Stars",
-      "Seasons",
-    ]);
-  });
+describe("skyfield-focus-menu.utilities", () => {
+  describe(isSkyfieldTargetHidden, () => {
+    const almanac = { ...EMPTY_SKYFIELD_ALMANAC, bodies: ["sun", "venus"] };
+    const loaded = { almanac, details: LYRA };
+    const unloaded = {
+      almanac: EMPTY_SKYFIELD_ALMANAC,
+      details: EMPTY_SKYFIELD_DETAILS,
+    };
 
-  it("offers each row under its link value, as a radio", () => {
-    const items = menu(undefined, { details: LYRA });
-    const values = (label: string): string[] =>
-      rows(items, label).map((row) => row.value);
+    it.each([
+      ["body:sun", false],
+      ["body:mars", true],
+      ["aspect:trine:sun:venus", false],
+      ["aspect:trine:mars:venus", true],
+      ["eclipse:solar", true],
+      ["constellation:lyra", false],
+      ["constellation:orion", true],
+      ["star:677", false],
+      ["star:32349", true],
+      ["sign:leo", false],
+      ["season:spring", false],
+      ["division:beltane", false],
+      ["apsis:aphelion", false],
+      ["sky:whole", false],
+    ])("says %s is hidden: %s, once loaded", (written, hidden) => {
+      const target = parseSkyfieldTarget(written);
 
-    expect(values("Whole sky")).toStrictEqual(["sky:whole"]);
-    expect(values("Bodies")).toContain("body:mars");
-    expect(values("Signs")).toContain("sign:leo");
-    expect(values("Constellations")).toStrictEqual(["constellation:lyra"]);
-    expect(values("Stars")).toContain("star:32349");
-    expect(values("Seasons")).toStrictEqual([
-      "season:spring",
-      "season:summer",
-      "season:autumn",
-      "season:winter",
-      "division:spring",
-      "division:beltane",
-      "division:summer",
-      "division:lammas",
-      "division:autumn",
-      "division:samhain",
-      "division:winter",
-      "division:imbolc",
-      "apsis:perihelion",
-      "apsis:aphelion",
-    ]);
-    expect(
-      items
-        .flatMap((item) => rows(items, item.label))
-        .every((row) => row.radio === true),
-    ).toBe(true);
-  });
-
-  it("lists each aspect and eclipse the almanac holds once, a pattern naming its bodies", () => {
-    const trine = ["venus", "mars"];
-    const grand = ["mars", "venus", "jupiter"];
-    const pattern = { compoundSlug: "grand_trine", slug: "grand_trine" };
-    const items = menu(undefined, {
-      almanac: {
-        ...EMPTY_SKYFIELD_ALMANAC,
-        aspects: [
-          chord(trine),
-          chord(["moon", "sun"]),
-          chord(grand, { ...pattern, bodyBSlug: "venus" }),
-          chord(grand, { ...pattern, bodyBSlug: "jupiter" }),
-          chord(grand, { ...pattern, bodyBSlug: "mars" }),
-          chord(["moon", "sun"], { slug: "unknown" }),
-        ],
-        eclipses: [
-          {
-            color: "#fff",
-            eventId: "eclipse",
-            glyph: "☾",
-            kind: "lunar",
-            name: "Total Lunar Eclipse",
-          },
-        ],
-      },
+      expect(target).toBeDefined();
+      expect(isSkyfieldTargetHidden(target, loaded)).toBe(hidden);
+      expect(isSkyfieldTargetHidden(target, unloaded)).toBe(false);
     });
 
-    expect(
-      rows(items, "Aspects").map((row) => [
-        row.label,
-        row.value,
-        row.description,
-      ]),
-    ).toStrictEqual([
-      ["Mars trine Venus", "aspect:trine:mars:venus", undefined],
-      ["Moon trine Sun", "aspect:trine:moon:sun", undefined],
-      [
-        "Grand Trine",
-        "aspect:grand_trine:jupiter:mars:venus",
-        "Jupiter, Mars, Venus",
-      ],
-    ]);
-    expect(rows(items, "Eclipses").map((row) => row.value)).toStrictEqual([
-      "eclipse:lunar",
-    ]);
+    it("hides a constellation the filter leaves no star", () => {
+      const details = {
+        ...LYRA,
+        constellations: LYRA.constellations.map((entry) => ({
+          ...entry,
+          stars: [],
+        })),
+      };
+
+      expect(
+        isSkyfieldTargetHidden(parseSkyfieldTarget("constellation:lyra"), {
+          almanac,
+          details,
+        }),
+      ).toBe(true);
+    });
   });
 
-  it("keeps the focused aspect and eclipse after they end", () => {
-    expect(
-      rows(menu("aspect:trine:mars:venus"), "Aspects").map((row) => row.value),
-    ).toStrictEqual(["aspect:trine:mars:venus"]);
-    expect(
-      rows(menu("eclipse:solar"), "Eclipses").map((row) => row.value),
-    ).toStrictEqual(["eclipse:solar"]);
-  });
+  describe(buildSkyfieldFocusMenu, () => {
+    it("orders the branches, leaving out empty aspects and eclipses", () => {
+      expect(menu().map((item) => item.label)).toStrictEqual([
+        "Whole sky",
+        "Bodies",
+        "Signs",
+        "Constellations",
+        "Stars",
+        "Seasons",
+      ]);
+    });
 
-  it("lists an unnamed star only while it is focused", () => {
-    const labels = (focus?: string): string[] =>
-      rows(menu(focus), "Stars").map((row) => row.label);
+    it("offers each row under its link value, as a radio", () => {
+      const items = menu(undefined, { details: LYRA });
+      const values = (label: string): string[] =>
+        rows(items, label).map((row) => row.value);
 
-    expect(labels()).toContain("Sirius");
-    expect(labels()).not.toContain("HIP 12345");
-    expect(labels("star:12345")).toContain("HIP 12345");
-    expect(labels("star:32349")).toStrictEqual(labels());
-  });
+      expect(values("Whole sky")).toStrictEqual(["sky:whole"]);
+      expect(values("Bodies")).toContain("body:mars");
+      expect(values("Signs")).toContain("sign:leo");
+      expect(values("Constellations")).toContain("constellation:lyra");
+      expect(values("Stars")).toContain("star:32349");
+      expect(values("Seasons")).toStrictEqual([
+        "season:spring",
+        "season:summer",
+        "season:autumn",
+        "season:winter",
+        "division:spring",
+        "division:beltane",
+        "division:summer",
+        "division:lammas",
+        "division:autumn",
+        "division:samhain",
+        "division:winter",
+        "division:imbolc",
+        "apsis:perihelion",
+        "apsis:aphelion",
+      ]);
+      expect(
+        items
+          .flatMap((item) => rows(items, item.label))
+          .every((row) => row.radio === true),
+      ).toBe(true);
+    });
 
-  it("keeps the focused row open to a pick when the filter or the figures leave it out", () => {
-    const details: SkyfieldDetailsSnapshot = {
-      ...LYRA,
-      bodies: [
-        {
-          color: "#fff",
-          declinationDegrees: 0,
-          eclipticLongitudeDegrees: 0,
-          glyph: "☉",
-          name: "Sun",
-          radius: 7,
-          rightAscensionHours: 0,
-          signDegrees: 4,
-          signName: "Aries",
-          slug: "sun",
+    it("lists each aspect and eclipse the almanac holds once, a pattern naming its bodies", () => {
+      const trine = ["venus", "mars"];
+      const grand = ["mars", "venus", "jupiter"];
+      const pattern = { compoundSlug: "grand_trine", slug: "grand_trine" };
+      const items = menu(undefined, {
+        almanac: {
+          ...EMPTY_SKYFIELD_ALMANAC,
+          aspects: [
+            chord(trine),
+            chord(["moon", "sun"]),
+            chord(grand, { ...pattern, bodyBSlug: "venus" }),
+            chord(grand, { ...pattern, bodyBSlug: "jupiter" }),
+            chord(grand, { ...pattern, bodyBSlug: "mars" }),
+            chord(["moon", "sun"], { slug: "unknown" }),
+          ],
+          eclipses: [
+            {
+              color: "#fff",
+              eventId: "eclipse",
+              glyph: "☾",
+              kind: "lunar",
+              name: "Total Lunar Eclipse",
+            },
+          ],
         },
-      ],
-    };
-    const find = (focus: string, value: string): CascaderNode | undefined => {
-      const items = menu(focus, { details });
+      });
 
-      return items
-        .flatMap((item) => rows(items, item.label))
-        .find((row) => row.value === value);
-    };
+      expect(
+        rows(items, "Aspects").map((row) => [
+          row.label,
+          row.value,
+          row.description,
+        ]),
+      ).toStrictEqual([
+        ["Mars trine Venus", "aspect:trine:mars:venus", undefined],
+        ["Moon trine Sun", "aspect:trine:moon:sun", undefined],
+        [
+          "Grand Trine",
+          "aspect:grand_trine:jupiter:mars:venus",
+          "Jupiter, Mars, Venus",
+        ],
+      ]);
+      expect(rows(items, "Eclipses").map((row) => row.value)).toStrictEqual([
+        "eclipse:lunar",
+      ]);
+    });
 
-    expect(find("body:mars", "body:mars")?.disabled).toBe(false);
-    expect(find("body:mars", "body:venus")?.disabled).toBe(true);
-    expect(find("constellation:orion", "constellation:orion")?.disabled).toBe(
-      false,
-    );
-    expect(find("body:mars", "constellation:orion")).toBeUndefined();
+    it("keeps the focused aspect and eclipse after they end", () => {
+      expect(
+        rows(menu("aspect:trine:mars:venus"), "Aspects").map(
+          (row) => row.value,
+        ),
+      ).toStrictEqual(["aspect:trine:mars:venus"]);
+      expect(
+        rows(menu("eclipse:solar"), "Eclipses").map((row) => row.value),
+      ).toStrictEqual(["eclipse:solar"]);
+    });
+
+    it("lists an unnamed star only while it is focused", () => {
+      const labels = (focus?: string): string[] =>
+        rows(menu(focus), "Stars").map((row) => row.label);
+
+      expect(labels()).toContain("Sirius");
+      expect(labels()).not.toContain("HIP 12345");
+      expect(labels("star:12345")).toContain("HIP 12345");
+      expect(labels("star:32349")).toStrictEqual(labels());
+    });
+
+    it("keeps the focused row open to a pick when the filter or the figures leave it out", () => {
+      const details: SkyfieldDetailsSnapshot = {
+        ...LYRA,
+        bodies: [
+          {
+            color: "#fff",
+            declinationDegrees: 0,
+            eclipticLongitudeDegrees: 0,
+            glyph: "☉",
+            name: "Sun",
+            radius: 7,
+            rightAscensionHours: 0,
+            signDegrees: 4,
+            signName: "Aries",
+            slug: "sun",
+          },
+        ],
+      };
+      const almanac = { ...EMPTY_SKYFIELD_ALMANAC, bodies: ["sun"] };
+      const find = (focus: string, value: string): CascaderNode | undefined => {
+        const items = menu(focus, { almanac, details });
+
+        return items
+          .flatMap((item) => rows(items, item.label))
+          .find((row) => row.value === value);
+      };
+
+      expect(find("body:mars", "body:mars")?.disabled).toBe(false);
+      expect(find("body:mars", "body:venus")?.disabled).toBe(true);
+      expect(find("constellation:orion", "constellation:orion")?.disabled).toBe(
+        false,
+      );
+      expect(find("body:mars", "constellation:orion")?.disabled).toBe(true);
+      expect(find("star:32349", "star:32349")?.disabled).toBe(false);
+    });
+
+    it("lists a hidden body, constellation or star disabled, saying why", () => {
+      const almanac = { ...EMPTY_SKYFIELD_ALMANAC, bodies: ["sun"] };
+      const items = menu(undefined, { almanac, details: LYRA });
+      const row = (value: string): CascaderNode | undefined =>
+        items
+          .flatMap((item) => rows(items, item.label))
+          .find((entry) => entry.value === value);
+      const filtered = "Hidden by Filter — enable in Filter to focus.";
+
+      expect(row("body:mars")).toMatchObject({
+        description: filtered,
+        disabled: true,
+      });
+      expect(row("body:sun")).toMatchObject({ description: "Center in view" });
+      expect(row("body:sun")).not.toHaveProperty("disabled", true);
+      expect(row("constellation:orion")).toMatchObject({
+        description: filtered,
+        disabled: true,
+      });
+      expect(row("constellation:lyra")).toMatchObject({
+        description: "Lyr · 1 stars · center in view",
+        disabled: false,
+      });
+      expect(row("star:32349")).toMatchObject({
+        description: "Not drawn — check Filter and Display.",
+        disabled: true,
+      });
+
+      const drawn = menu(undefined, {
+        details: { ...LYRA, drawnStars: new Set([32_349]) },
+      });
+      const sirius = rows(drawn, "Stars").find(
+        (entry) => entry.value === "star:32349",
+      );
+
+      expect(sirius).not.toHaveProperty("description");
+      expect(sirius).not.toHaveProperty("disabled", true);
+    });
   });
 });
