@@ -1,5 +1,4 @@
 import { Injectable } from "@nestjs/common";
-import { z } from "zod";
 
 import { EphemerisConstantsService } from "../ephemeris-constants/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "../ephemeris-coordinate/ephemeris-coordinate.service";
@@ -240,10 +239,12 @@ export class EphemerisAggregationService {
    * Converts collected entries (per-type tuple arrays) to per-body maps.
    */
   public entriesToEphemerides(allEntries: EphemerisEntries): {
-    azimuthElevationEphemerisByBody: Record<Body, AzimuthElevationEphemeris>;
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
-    distanceEphemerisByBody: Record<Body, DistanceEphemeris>;
-    illuminationEphemerisByBody: Record<Body, IlluminationEphemeris>;
+    azimuthElevationEphemerisByBody: Partial<
+      Record<Body, AzimuthElevationEphemeris>
+    >;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
+    distanceEphemerisByBody: Partial<Record<Body, DistanceEphemeris>>;
+    illuminationEphemerisByBody: Partial<Record<Body, IlluminationEphemeris>>;
   } {
     return {
       azimuthElevationEphemerisByBody: this.entriesToRecord(
@@ -259,13 +260,14 @@ export class EphemerisAggregationService {
     };
   }
 
-  /**
-   * Keys the entries by name, with Zod checking that every name holds its
-   * value, which `Object.fromEntries` alone forgets.
-   */
-  public entriesToRecord<K extends string, V>(entries: [K, V][]): Record<K, V> {
-    return z
-      .record(z.enum(entries.map(([key]) => key)), z.custom<V>())
-      .parse(Object.fromEntries(entries));
+  /** Keys the entries by name; a name with no entry stays absent. */
+  public entriesToRecord<K extends string, V>(
+    entries: [K, V][],
+  ): Partial<Record<K, V>> {
+    const record: Partial<Record<K, V>> = {};
+    for (const [key, value] of entries) {
+      record[key] = value;
+    }
+    return record;
   }
 }

@@ -114,12 +114,15 @@ export class SignTransitsService {
    * ephemeris.
    */
   getLongitudeAt(body: Body, minute: Moment): number {
-    const ephemeris = this.ephemerisService.getCoordinateEphemerisByBody({
-      bodies: [body],
-      end: minute,
-      start: minute,
-      timezone: "UTC",
-    })[body];
+    const ephemeris = EphemerisService.getBodyEphemeris(
+      this.ephemerisService.getCoordinateEphemerisByBody({
+        bodies: [body],
+        end: minute,
+        start: minute,
+        timezone: "UTC",
+      }),
+      body,
+    );
 
     return this.ephemerisService.getCoordinateFromEphemeris(
       ephemeris,

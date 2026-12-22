@@ -80,10 +80,12 @@ export type DistanceEphemerisBody = Extract<
  * Aggregated ephemeris data for all tracked bodies.
  */
 export interface Ephemerides {
-  azimuthElevationEphemerisByBody: Record<Body, AzimuthElevationEphemeris>;
-  coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
-  distanceEphemerisByBody: Record<Body, DistanceEphemeris>;
-  illuminationEphemerisByBody: Record<Body, IlluminationEphemeris>;
+  azimuthElevationEphemerisByBody: Partial<
+    Record<Body, AzimuthElevationEphemeris>
+  >;
+  coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
+  distanceEphemerisByBody: Partial<Record<Body, DistanceEphemeris>>;
+  illuminationEphemerisByBody: Partial<Record<Body, IlluminationEphemeris>>;
 }
 
 /**

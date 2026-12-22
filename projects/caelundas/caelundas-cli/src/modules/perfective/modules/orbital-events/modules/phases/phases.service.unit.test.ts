@@ -47,7 +47,7 @@ const createMockPhaseInputs = (): DetectPlanetaryEventsArguments => {
   return {
     coordinateEphemerisByBody: Object.fromEntries(
       bodies.map((body) => [body, ephemeris]),
-    ) as DetectPlanetaryEventsArguments["coordinateEphemerisByBody"],
+    ),
     illuminationEphemerisByBody: {
       mars: illuminationEphemeris,
       mercury: illuminationEphemeris,

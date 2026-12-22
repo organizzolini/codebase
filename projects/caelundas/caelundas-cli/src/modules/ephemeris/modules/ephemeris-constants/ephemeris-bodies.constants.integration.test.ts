@@ -31,12 +31,15 @@ describe("maximumSpeedByBody against the real ephemeris", () => {
 
   const longitudeAt = (body: Body, minute: moment.Moment): number =>
     ephemerisService.getCoordinateFromEphemeris(
-      ephemerisService.getCoordinateEphemerisByBody({
-        bodies: [body],
-        end: minute,
-        start: minute,
-        timezone: "UTC",
-      })[body],
+      EphemerisService.getBodyEphemeris(
+        ephemerisService.getCoordinateEphemerisByBody({
+          bodies: [body],
+          end: minute,
+          start: minute,
+          timezone: "UTC",
+        }),
+        body,
+      ),
       minute.toISOString(),
       "longitude",
     );

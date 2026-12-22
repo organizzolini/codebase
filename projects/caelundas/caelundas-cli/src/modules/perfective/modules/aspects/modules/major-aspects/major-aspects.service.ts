@@ -114,7 +114,7 @@ export class MajorAspectsService {
    */
   private getLongitudesWindowForBody(args: {
     body: Body;
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
     nextMinute: Moment;
     previousMinute: Moment;
@@ -144,7 +144,7 @@ export class MajorAspectsService {
    */
   detect(args: {
     bodies?: readonly Body[];
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
     return AspectsUtilitiesService.scanUniqueBodyPairsAtMinute({

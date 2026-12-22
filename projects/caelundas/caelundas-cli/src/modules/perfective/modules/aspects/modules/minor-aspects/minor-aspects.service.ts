@@ -159,7 +159,7 @@ export class MinorAspectsService {
    */
   detect(args: {
     bodies?: readonly Body[];
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
     return AspectsUtilitiesService.scanUniqueBodyPairsAtMinute({

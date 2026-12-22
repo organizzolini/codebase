@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import {
   aspectBodies as specialtyAspectBodies,
   specialtyAspects,
@@ -64,7 +65,7 @@ export class SpecialtyAspectsService {
   private detectBodyPairEvent(args: {
     body1: Body;
     body2: Body;
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
     nextMinute: Moment;
     previousMinute: Moment;
@@ -101,7 +102,7 @@ export class SpecialtyAspectsService {
   private detectBodyPairLongitudes(args: {
     body1: Body;
     body2: Body;
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
     nextMinute: Moment;
     previousMinute: Moment;
@@ -116,14 +117,20 @@ export class SpecialtyAspectsService {
     } = args;
     const body1LongitudesWindow =
       this.specialtyAspectsEventService.getBodyLongitudesWindow({
-        ephemeris: coordinateEphemerisByBody[body1],
+        ephemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          body1,
+        ),
         minute,
         nextMinute,
         previousMinute,
       });
     const body2LongitudesWindow =
       this.specialtyAspectsEventService.getBodyLongitudesWindow({
-        ephemeris: coordinateEphemerisByBody[body2],
+        ephemeris: EphemerisService.getBodyEphemeris(
+          coordinateEphemerisByBody,
+          body2,
+        ),
         minute,
         nextMinute,
         previousMinute,
@@ -182,7 +189,7 @@ export class SpecialtyAspectsService {
    */
   detect(args: {
     bodies?: readonly Body[];
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
     return AspectsUtilitiesService.scanUniqueBodyPairsAtMinute({
@@ -204,7 +211,10 @@ export class SpecialtyAspectsService {
       getLongitudesWindow: (window) =>
         this.specialtyAspectsEventService.getBodyLongitudesWindow({
           ...window,
-          ephemeris: coordinateEphemerisByBody[window.body],
+          ephemeris: EphemerisService.getBodyEphemeris(
+            coordinateEphemerisByBody,
+            window.body,
+          ),
         }),
       minute,
     });

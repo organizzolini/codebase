@@ -88,7 +88,7 @@ export class AspectCalculationSupportService {
    */
   getLongitudesWindowForBody(args: {
     body: Body;
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
     nextMinute: Moment;
     previousMinute: Moment;
@@ -106,7 +106,10 @@ export class AspectCalculationSupportService {
       nextMinute,
       previousMinute,
     } = args;
-    const ephemeris = coordinateEphemerisByBody[body];
+    const ephemeris = EphemerisService.getBodyEphemeris(
+      coordinateEphemerisByBody,
+      body,
+    );
     const cached = this.windowCache.get(ephemeris);
     if (
       cached?.minute === minute.valueOf() &&

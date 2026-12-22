@@ -539,7 +539,7 @@ describe(RetrogradesService, () => {
             body,
             build(body === "mercury" ? longitude : () => 0),
           ]),
-        ) as ReturnType<EphemerisService["getCoordinateEphemerisByBody"]>;
+        );
       });
     };
 

@@ -48,13 +48,16 @@ export class DailyCyclesEdgesService implements EdgeEventsFinder {
     input: Input,
     minute: Moment,
   ): AzimuthElevationEphemeris {
-    return this.ephemerisService.getAzimuthElevationEphemerisByBody({
-      bodies: ["moon"],
-      coordinates: [input.longitude, input.latitude],
-      end: minute.clone().add(1, "minute"),
-      start: minute.clone().subtract(1, "minute"),
-      timezone: "UTC",
-    }).moon;
+    return EphemerisService.getBodyEphemeris(
+      this.ephemerisService.getAzimuthElevationEphemerisByBody({
+        bodies: ["moon"],
+        coordinates: [input.longitude, input.latitude],
+        end: minute.clone().add(1, "minute"),
+        start: minute.clone().subtract(1, "minute"),
+        timezone: "UTC",
+      }),
+      "moon",
+    );
   }
 
   // 🌎 Public Methods

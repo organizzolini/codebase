@@ -111,19 +111,20 @@ export class AspectEdgesService {
    */
   private clipEphemeris(args: {
     boundary: Boundary;
-    ephemeris: Record<Body, CoordinateEphemeris>;
+    ephemeris: Partial<Record<Body, CoordinateEphemeris>>;
     group: AspectGroup;
     minute: Moment;
-  }): Record<Body, CoordinateEphemeris> {
+  }): Partial<Record<Body, CoordinateEphemeris>> {
     const { boundary, ephemeris, group, minute } = args;
     const [body1, body2] = group.bodies;
     const neighbor = minute
       .clone()
       .add(boundary === "forming" ? -1 : 1, "minute")
       .toISOString();
-    const own = ephemeris[body1][neighbor];
+    const clipped = EphemerisService.getBodyEphemeris(ephemeris, body1);
+    const own = clipped[neighbor];
     const partner = this.ephemerisService.getCoordinateFromEphemeris(
-      ephemeris[body2],
+      EphemerisService.getBodyEphemeris(ephemeris, body2),
       minute.toISOString(),
       "longitude",
     );
@@ -144,7 +145,7 @@ export class AspectEdgesService {
     return {
       ...ephemeris,
       [body1]: {
-        ...ephemeris[body1],
+        ...clipped,
         [neighbor]: { latitude: own?.latitude ?? 0, longitude },
       },
     };
@@ -222,7 +223,7 @@ export class AspectEdgesService {
   private getEphemerisAround(
     minute: Moment,
     wanted: readonly Body[],
-  ): Record<Body, CoordinateEphemeris> {
+  ): Partial<Record<Body, CoordinateEphemeris>> {
     return this.ephemerisService.getCoordinateEphemerisByBody({
       bodies: [...wanted],
       end: minute.clone().add(1, "minute"),
@@ -242,7 +243,7 @@ export class AspectEdgesService {
     });
     const longitude = (body: Body): number =>
       this.ephemerisService.getCoordinateFromEphemeris(
-        ephemeris[body],
+        EphemerisService.getBodyEphemeris(ephemeris, body),
         minute.toISOString(),
         "longitude",
       );

@@ -345,12 +345,15 @@ export class RetrogradesService {
    */
   private isRetrogradeAt(body: RetrogradeBody, minute: Moment): boolean {
     const next = minute.clone().add(1, "minute");
-    const ephemeris = this.ephemerisService.getCoordinateEphemerisByBody({
-      bodies: [body],
-      end: next,
-      start: minute,
-      timezone: "UTC",
-    })[body];
+    const ephemeris = EphemerisService.getBodyEphemeris(
+      this.ephemerisService.getCoordinateEphemerisByBody({
+        bodies: [body],
+        end: next,
+        start: minute,
+        timezone: "UTC",
+      }),
+      body,
+    );
     const current = this.ephemerisService.getCoordinateFromEphemeris(
       ephemeris,
       minute.toISOString(),
@@ -380,12 +383,15 @@ export class RetrogradesService {
       .clone()
       .subtract(STATION_SCAN_PADDING_MINUTES, "minutes");
     const end = last.clone().add(STATION_SCAN_PADDING_MINUTES, "minutes");
-    const ephemeris = this.ephemerisService.getCoordinateEphemerisByBody({
-      bodies: [body],
-      end: end.clone().add(MARGIN_MINUTES, "minutes"),
-      start: start.clone().subtract(MARGIN_MINUTES, "minutes"),
-      timezone: "UTC",
-    })[body];
+    const ephemeris = EphemerisService.getBodyEphemeris(
+      this.ephemerisService.getCoordinateEphemerisByBody({
+        bodies: [body],
+        end: end.clone().add(MARGIN_MINUTES, "minutes"),
+        start: start.clone().subtract(MARGIN_MINUTES, "minutes"),
+        timezone: "UTC",
+      }),
+      body,
+    );
 
     for (
       const minute = start.clone();
@@ -425,13 +431,18 @@ export class RetrogradesService {
    * @see {@link retrogradeBodies} for the bodies checked
    */
   detect(args: {
-    coordinateEphemerisByBody: Record<RetrogradeBody, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<
+      Record<RetrogradeBody, CoordinateEphemeris>
+    >;
     minute: Moment;
   }): DetectedCalendarEvent[] {
     const { coordinateEphemerisByBody, minute } = args;
     const retrogradeEvents: DetectedCalendarEvent[] = [];
     for (const body of retrogradeBodies) {
-      const ephemeris = coordinateEphemerisByBody[body];
+      const ephemeris = EphemerisService.getBodyEphemeris(
+        coordinateEphemerisByBody,
+        body,
+      );
       retrogradeEvents.push(
         ...this.detectBodyStations(body, ephemeris, minute),
       );

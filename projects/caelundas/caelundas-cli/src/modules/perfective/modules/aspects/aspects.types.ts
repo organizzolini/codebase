@@ -135,7 +135,7 @@ export interface SimpleAspectDetector {
 export interface SimpleAspectDetectorArguments {
   /** The bodies to pair; every aspect body when left out. */
   bodies?: readonly Body[];
-  coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+  coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
   minute: Moment;
 }
 

@@ -408,6 +408,20 @@ describe(EphemerisService, () => {
     });
   });
 
+  describe("getBodyEphemeris", () => {
+    it("returns the body's ephemeris", () => {
+      const moon: CoordinateEphemeris = {};
+
+      expect(EphemerisService.getBodyEphemeris({ moon }, "moon")).toBe(moon);
+    });
+
+    it("throws naming the body that was not computed", () => {
+      expect(() => EphemerisService.getBodyEphemeris({}, "sun")).toThrow(
+        "No ephemeris was computed for sun",
+      );
+    });
+  });
+
   describe("verifyFiles", () => {
     it("checks that the data files are present", () => {
       service.verifyFiles();

@@ -85,7 +85,7 @@ function buildService(args: { active?: AspectBodies[] } = {}): {
           }
           return [body, record];
         }),
-      ) as ReturnType<EphemerisService["getCoordinateEphemerisByBody"]>;
+      );
     },
   );
   ephemeris.getCoordinateFromEphemeris.mockImplementation(
@@ -303,7 +303,7 @@ describe(AspectEdgesService, () => {
     vi.mocked(detector.detect).mockImplementation(
       ({ coordinateEphemerisByBody, minute }) => {
         const longitudeAt = (offset: number): number =>
-          coordinateEphemerisByBody.moon[
+          EphemerisService.getBodyEphemeris(coordinateEphemerisByBody, "moon")[
             minute.clone().add(offset, "minutes").toISOString()
           ]?.longitude ?? Number.NaN;
         separations.push(Math.abs(longitudeAt(-1) - longitudeAt(0)));

@@ -70,14 +70,30 @@ export class EclipsesEdgesService implements EdgeEventsFinder {
       events.push(
         ...this.eclipsesService.detect({
           minute: minute.clone(),
-          moonAzimuthElevationEphemeris:
-            ephemerides.azimuthElevationEphemerisByBody.moon,
-          moonCoordinateEphemeris: ephemerides.coordinateEphemerisByBody.moon,
-          moonDistanceEphemeris: ephemerides.distanceEphemerisByBody.moon,
-          sunAzimuthElevationEphemeris:
-            ephemerides.azimuthElevationEphemerisByBody.sun,
-          sunCoordinateEphemeris: ephemerides.coordinateEphemerisByBody.sun,
-          sunDistanceEphemeris: ephemerides.distanceEphemerisByBody.sun,
+          moonAzimuthElevationEphemeris: EphemerisService.getBodyEphemeris(
+            ephemerides.azimuthElevationEphemerisByBody,
+            "moon",
+          ),
+          moonCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+            ephemerides.coordinateEphemerisByBody,
+            "moon",
+          ),
+          moonDistanceEphemeris: EphemerisService.getBodyEphemeris(
+            ephemerides.distanceEphemerisByBody,
+            "moon",
+          ),
+          sunAzimuthElevationEphemeris: EphemerisService.getBodyEphemeris(
+            ephemerides.azimuthElevationEphemerisByBody,
+            "sun",
+          ),
+          sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+            ephemerides.coordinateEphemerisByBody,
+            "sun",
+          ),
+          sunDistanceEphemeris: EphemerisService.getBodyEphemeris(
+            ephemerides.distanceEphemerisByBody,
+            "sun",
+          ),
         }),
       );
     }
@@ -99,10 +115,22 @@ export class EclipsesEdgesService implements EdgeEventsFinder {
     const { currentCoordinates } =
       this.eclipseCalculationService.getAllEclipseCoordinates({
         minute,
-        moonCoordinateEphemeris: ephemerides.coordinateEphemerisByBody.moon,
-        moonDistanceEphemeris: ephemerides.distanceEphemerisByBody.moon,
-        sunCoordinateEphemeris: ephemerides.coordinateEphemerisByBody.sun,
-        sunDistanceEphemeris: ephemerides.distanceEphemerisByBody.sun,
+        moonCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          ephemerides.coordinateEphemerisByBody,
+          "moon",
+        ),
+        moonDistanceEphemeris: EphemerisService.getBodyEphemeris(
+          ephemerides.distanceEphemerisByBody,
+          "moon",
+        ),
+        sunCoordinateEphemeris: EphemerisService.getBodyEphemeris(
+          ephemerides.coordinateEphemerisByBody,
+          "sun",
+        ),
+        sunDistanceEphemeris: EphemerisService.getBodyEphemeris(
+          ephemerides.distanceEphemerisByBody,
+          "sun",
+        ),
       });
 
     return [

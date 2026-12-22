@@ -546,7 +546,7 @@ describe(AspectsService, () => {
       );
 
       const { events } = delegatedService.detect({
-        coordinateEphemerisByBody: {} as Record<Body, CoordinateEphemeris>,
+        coordinateEphemerisByBody: {},
         minute,
         previousAspectBodies: [],
       });
@@ -1060,7 +1060,7 @@ describe(AspectsService, () => {
       );
 
       const seeded = seedingService.seed({
-        coordinateEphemerisByBody: {} as Record<Body, CoordinateEphemeris>,
+        coordinateEphemerisByBody: {},
         minute,
       });
 
