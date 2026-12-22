@@ -11,7 +11,7 @@ import type {
  */
 export interface UseClusterEventsResult {
   /**
-   * Merges one group's close events in a day into a counted stand-in.
+   * Merges one group's events in a crowded stretch into a counted stand-in.
    */
   clusterEvents: (
     events: readonly CalendarEventRecord[],

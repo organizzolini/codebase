@@ -237,7 +237,7 @@ describe("the week draws the groups and events the API read", () => {
   });
 
   it("opens an hour-grid block without reading, and reads no group open only in one", async () => {
-    const busy = createBusyEvents("2026-03-04T14:00:00.000Z", 3).map(
+    const busy = createBusyEvents("2026-03-04T14:00:00.000Z", 5).map(
       (event): FixtureEvent => ({ ...event, tagIds: ["body_planet_mars"] }),
     );
 
@@ -264,9 +264,7 @@ describe("the week draws the groups and events the API read", () => {
     fireEvent.click(label ?? document.body);
 
     await waitFor(() => {
-      expect(
-        screen.getAllByTestId("calendar-group-block-body"),
-      ).not.toHaveLength(0);
+      expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(5);
     }, BUILDER_WAIT);
 
     await api.settle();

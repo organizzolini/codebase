@@ -468,7 +468,7 @@ describe("calendar layouts read their groups one level at a time", () => {
           api: {
             events: [
               ...FIXTURE_EVENTS,
-              ...createBusyEvents("2026-03-04T14:00:00.000Z", 3),
+              ...createBusyEvents("2026-03-04T14:00:00.000Z", 5),
             ],
           },
         },
@@ -487,7 +487,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       const nested = encodeURIComponent(
         JSON.stringify([{ field: "tag:body" }, { field: "tag:aspect" }]),
       );
-      const squares = Array.from({ length: 3 }, (_, index): FixtureEvent => ({
+      const squares = Array.from({ length: 5 }, (_, index): FixtureEvent => ({
         end: `2026-03-04T14:0${String(index)}:00.000Z`,
         id: `event-square-${String(index)}`,
         name: `Mars Square ${String(index)}`,
@@ -518,19 +518,19 @@ describe("calendar layouts read their groups one level at a time", () => {
           within(first(opened === undefined ? [] : [opened]))
             .getAllByTestId("calendar-group-pill")
             .map((pill) => pill.textContent),
-        ).toStrictEqual(["Mars3", "Simple3"]);
+        ).toStrictEqual(["Mars5", "Simple5"]);
       }, BUILDER_WAIT);
 
       // Each level opens by its own caret, and the block's own stays open.
       expect(screen.queryAllByTestId("calendar-block-event")).toHaveLength(0);
 
-      fireEvent.click(screen.getByRole("button", { name: "Simple, 3 events" }));
+      fireEvent.click(screen.getByRole("button", { name: "Simple, 5 events" }));
 
       await waitFor(() => {
-        expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(3);
+        expect(screen.getAllByTestId("calendar-block-event")).toHaveLength(5);
       }, BUILDER_WAIT);
 
-      fireEvent.click(screen.getByRole("button", { name: "Mars, 3 events" }));
+      fireEvent.click(screen.getByRole("button", { name: "Mars, 5 events" }));
 
       await waitFor(() => {
         expect(screen.queryByTestId("calendar-group-block-body")).toBeNull();
@@ -548,7 +548,7 @@ describe("calendar layouts read their groups one level at a time", () => {
             api: {
               events: [
                 ...FIXTURE_EVENTS,
-                ...createBusyEvents("2026-03-04T14:00:00.000Z", 12),
+                ...createBusyEvents("2026-03-04T14:00:00.000Z", 13),
               ],
             },
           },

@@ -9,7 +9,7 @@ import {
 } from "../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
 
 import { useLayoutCalendarClusters } from "./use-layout-calendar-clusters";
-import { CLUSTER_TUNING } from "./use-layout-calendar-clusters.constants";
+import { CROWDING_LIMITS } from "./use-layout-calendar-clusters.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
@@ -35,24 +35,100 @@ function event(
 const at = (id: string, minute: number): CalendarEventRecord =>
   event(id, new Date(Date.UTC(2026, 2, 4, 10, minute)));
 
-// Three events within ten minutes of the first, on 4 March.
-const EVENTS = [at("a", 0), at("b", 5), at("c", 10)];
+// Five events within ten minutes of the first, on 4 March: more than a week takes.
+const EVENTS = [at("a", 0), at("b", 2), at("c", 5), at("d", 7), at("e", 10)];
 const ANCHOR = new Date(Date.UTC(2026, 2, 4));
 const GROUPING: [] = [];
-const OPENING = { expanded: new Set<string>(), toggle: (): void => {} };
+const OPENING = {
+  expanded: new Set<string>(),
+  groups: null,
+  toggle: (): void => {},
+};
+const ROOTS = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
 
-function pickTuning(
+/** Events of 4 March from one hour to another, under the tag roots given. */
+function between(
+  id: string,
+  [from, to]: readonly [string, string],
+  roots: readonly string[] = ["Aspect"],
+): CalendarEventRecord {
+  return createRecord(
+    id,
+    `2026-03-04T${from}:00Z`,
+    `2026-03-04T${to}:00Z`,
+    roots,
+  );
+}
+
+/** As many events side by side from 10:00 as asked, ids counted from the prefix. */
+function crowd(
+  count: number,
+  prefix = "a",
+  roots: readonly string[] = ["Aspect"],
+): CalendarEventRecord[] {
+  return Array.from({ length: count }, (_, index) =>
+    between(`${prefix}${String(index)}`, ["10:00", "11:00"], roots),
+  );
+}
+
+/** What a layout draws of the events: each block's name and members, and the events left as they are. */
+function draw(
   layout: LayoutName,
-  compact: boolean,
-): (typeof CLUSTER_TUNING)[keyof typeof CLUSTER_TUNING] | undefined {
+  events: readonly CalendarEventRecord[],
+  order: readonly string[] = [],
+): { alone: string[]; blocks: Record<string, string[]> } {
+  const opening = {
+    ...OPENING,
+    groups: order.map((key) => ({
+      children: null,
+      count: 1,
+      events: null,
+      hasChildren: false,
+      id: `/0:${key}`,
+      key,
+      label: key,
+      level: 0,
+    })),
+  };
+  const { events: shownEvents, members } = renderHook(() =>
+    useLayoutCalendarClusters({
+      anchor: ANCHOR,
+      crowdingLimit: pickLimit(layout, false),
+      events,
+      grouping: ROOTS,
+      layout,
+      opening,
+      timeZone: "UTC",
+    }),
+  ).result.current;
+  const blocks: Record<string, string[]> = {};
+  const alone: string[] = [];
+
+  for (const event of shownEvents) {
+    const behind = members.get(event.id);
+
+    if (behind === undefined) {
+      alone.push(event.id);
+    } else {
+      blocks[event.name] = behind.map((member) => member.id);
+    }
+  }
+
+  return { alone, blocks };
+}
+
+function pickLimit(layout: LayoutName, compact: boolean): number | undefined {
   if (layout === "month") {
     return undefined;
   }
 
   return layout === "day" && !compact
-    ? CLUSTER_TUNING.day
-    : CLUSTER_TUNING.week;
+    ? CROWDING_LIMITS.day
+    : CROWDING_LIMITS.week;
 }
+
+const ids = (events: readonly CalendarEventRecord[]): string[] =>
+  events.map((event) => event.id);
 
 function render(
   layout: LayoutName,
@@ -70,7 +146,7 @@ function render(
       opening: OPENING,
       timeZone: "UTC",
       // The scale hooks give these: the month merges nothing, a phone's day merges as a week.
-      tuning: pickTuning(layout, overrides.compact === true),
+      crowdingLimit: pickLimit(layout, overrides.compact === true),
     }),
   );
 }
@@ -89,12 +165,12 @@ describe(useLayoutCalendarClusters, () => {
     const { result } = renderHook(() =>
       useLayoutCalendarClusters({
         anchor: new Date(Date.UTC(2026, 2, 4)),
+        crowdingLimit: CROWDING_LIMITS.week,
         events: [],
         grouping: [],
         layout: "week",
         opening: OPENING,
         timeZone: "UTC",
-        tuning: CLUSTER_TUNING.week,
       }),
     );
 
@@ -112,12 +188,12 @@ describe(useLayoutCalendarClusters, () => {
     const { rerender, result } = renderHook(() =>
       useLayoutCalendarClusters({
         anchor: ANCHOR,
+        crowdingLimit: CROWDING_LIMITS.week,
         events: EVENTS,
         grouping: GROUPING,
         layout: "week",
         opening: OPENING,
         timeZone: "UTC",
-        tuning: CLUSTER_TUNING.week,
       }),
     );
     const first = result.current;
@@ -132,75 +208,163 @@ describe(useLayoutCalendarClusters, () => {
     expect(result.current.handleEventClick).toBe(first.handleEventClick);
   });
 
-  describe("by the groups of the first level", () => {
-    const rooted = (
-      id: string,
-      minute: number,
-      roots: string[],
-    ): CalendarEventRecord => ({
-      ...createRecord(
-        id,
-        new Date(Date.UTC(2026, 2, 4, 10, minute)).toISOString(),
-        undefined,
-        roots,
-      ),
-    });
-    const render = (
-      events: readonly CalendarEventRecord[],
-    ): ReturnType<typeof useLayoutCalendarClusters> =>
-      renderHook(() =>
-        useLayoutCalendarClusters({
-          anchor: ANCHOR,
-          events,
-          grouping: [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }],
-          layout: "week",
-          opening: OPENING,
-          timeZone: "UTC",
-          tuning: CLUSTER_TUNING.week,
-        }),
-      ).result.current;
+  describe("where a week is crowded", () => {
+    it("draws no block for four events side by side", () => {
+      const events = crowd(4);
 
-    it("merges the events of each tag root into a block of its own", () => {
-      const result = render([
-        rooted("a", 0, ["Aspect"]),
-        rooted("b", 5, ["Aspect"]),
-        rooted("c", 0, ["Sign"]),
-        rooted("d", 5, ["Sign"]),
-      ]);
-
-      expect(
-        [...result.groups.values()].map((group) => group.label),
-      ).toStrictEqual(["Aspect", "Sign"]);
-      expect(result.events).toHaveLength(2);
+      expect(draw("week", events)).toStrictEqual({
+        alone: ids(events),
+        blocks: {},
+      });
     });
 
-    it("clusters an event under two roots in the block of each", () => {
-      const result = render([
-        rooted("a", 0, ["Aspect", "Sign"]),
-        rooted("b", 5, ["Aspect", "Sign"]),
-      ]);
+    it("draws one block of five events of one group side by side", () => {
+      const events = crowd(5);
+
+      expect(draw("week", events)).toStrictEqual({
+        alone: [],
+        blocks: { "5 Aspect": ids(events) },
+      });
+    });
+
+    it("leaves an event alone in its group as itself", () => {
+      const events = crowd(4);
 
       expect(
-        [...result.groups.values()].map((group) => group.label),
-      ).toStrictEqual(["Aspect", "Sign"]);
-      expect(
-        [...result.members.values()].map((members) =>
-          members.map((member) => member.id),
+        draw("week", [...events, ...crowd(1, "s", ["Sign"])]),
+      ).toStrictEqual({ alone: ["s0"], blocks: { "4 Aspect": ids(events) } });
+    });
+
+    it("leaves the same group's events of a quiet afternoon alone", () => {
+      const morning = crowd(5);
+      const later = [
+        between("b", ["15:00", "16:00"]),
+        between("c", ["15:00", "16:00"]),
+      ];
+
+      expect(draw("week", [...morning, ...later])).toStrictEqual({
+        alone: ["b", "c"],
+        blocks: { "5 Aspect": ids(morning) },
+      });
+    });
+
+    it("counts events one ending as another starts as apart", () => {
+      const events = [
+        between("a", ["10:00", "11:00"]),
+        between("b", ["10:00", "11:00"]),
+        between("c", ["10:00", "11:00"]),
+        between("d", ["11:00", "12:00"]),
+        between("e", ["11:00", "12:00"]),
+      ];
+
+      expect(draw("week", events)).toStrictEqual({
+        alone: ids(events),
+        blocks: {},
+      });
+    });
+
+    it("counts an instant as half an hour long, and no longer", () => {
+      const instants = [
+        ...Array.from({ length: 4 }, (_, index) =>
+          between(`i${String(index)}`, ["10:00", "10:00"]),
         ),
-      ).toStrictEqual([
-        ["a", "b"],
-        ["a", "b"],
-      ]);
-      expect(new Set(result.events.map((merged) => merged.id)).size).toBe(2);
+        between("near", ["10:29", "10:29"]),
+      ];
+      const past = [
+        ...instants.slice(0, 4),
+        between("far", ["10:30", "10:30"]),
+      ];
+
+      expect(draw("week", instants).blocks).toStrictEqual({
+        "5 Aspect": ids(instants),
+      });
+      expect(draw("week", past).blocks).toStrictEqual({});
+    });
+
+    it("makes one stretch of two that share an event", () => {
+      const long = between("long", ["10:00", "16:00"]);
+      const early = crowd(4);
+      const late = ["b0", "b1", "b2", "b3"].map((id) =>
+        between(id, ["15:00", "16:00"]),
+      );
+
+      expect(draw("week", [long, ...early, ...late]).blocks).toStrictEqual({
+        "9 Aspect": ["long", ...ids(early), ...ids(late)],
+      });
+    });
+
+    it("puts an event of two groups in the first one's block alone", () => {
+      const both = crowd(3, "b", ["Aspect", "Sign"]);
+      const signs = crowd(2, "s", ["Sign"]);
+
+      expect(draw("week", [...both, ...signs])).toStrictEqual({
+        alone: [],
+        blocks: { "2 Sign": ids(signs), "3 Aspect": ids(both) },
+      });
+    });
+
+    it("takes the first group in the order the group tree has them", () => {
+      const both = crowd(3, "b", ["Aspect", "Sign"]);
+      const signs = crowd(2, "s", ["Sign"]);
+
+      expect(
+        draw("week", [...both, ...signs], ["id-Sign", "id-Aspect"]),
+      ).toStrictEqual({
+        alone: [],
+        blocks: { "5 Sign": [...ids(both), ...ids(signs)] },
+      });
+    });
+
+    it("counts a long event's start block among those side by side", () => {
+      const long = createRecord(
+        "long",
+        "2026-03-04T10:00:00Z",
+        "2026-03-06T10:00:00Z",
+      );
+      const events = crowd(4);
+
+      expect(draw("week", [long, ...events]).blocks).toStrictEqual({
+        "5 Aspect": [...ids(events), "edge:start:long"],
+      });
     });
   });
 
-  it("merges close events in a week, where the columns are narrow", () => {
+  describe("where a day is crowded", () => {
+    it("draws no block for twelve events side by side", () => {
+      const events = crowd(12);
+
+      expect(draw("day", events)).toStrictEqual({
+        alone: ids(events),
+        blocks: {},
+      });
+    });
+
+    it("draws a block for thirteen", () => {
+      const events = crowd(13);
+
+      expect(draw("day", events)).toStrictEqual({
+        alone: [],
+        blocks: { "13 Aspect": ids(events) },
+      });
+    });
+  });
+
+  it("merges the events of each tag root into a block of its own", () => {
+    const aspects = crowd(3, "a", ["Aspect"]);
+    const signs = crowd(2, "s", ["Sign"]);
+
+    expect(draw("week", [...aspects, ...signs]).blocks).toStrictEqual({
+      "2 Sign": ids(signs),
+      "3 Aspect": ids(aspects),
+    });
+  });
+
+  it("merges crowded events in a week, where the columns are narrow", () => {
     expect(shown("week")).toStrictEqual(["cluster:a"]);
   });
 
-  it("merges them only when more of them crowd a day, which has room", () => {
-    expect(shown("day")).toStrictEqual(["a", "b", "c"]);
+  it("leaves them in a day, which has room", () => {
+    expect(shown("day")).toStrictEqual(["a", "b", "c", "d", "e"]);
   });
 
   it("merges on a phone as a week does, in any view", () => {
@@ -208,7 +372,7 @@ describe(useLayoutCalendarClusters, () => {
   });
 
   it("merges nothing in a view that has its own overflow", () => {
-    expect(shown("month")).toStrictEqual(["a", "b", "c"]);
+    expect(shown("month")).toStrictEqual(["a", "b", "c", "d", "e"]);
   });
 
   it("opens a cluster that is clicked, growing it to fit its events, and closes it", () => {
@@ -217,11 +381,13 @@ describe(useLayoutCalendarClusters, () => {
 
       return useLayoutCalendarClusters({
         anchor: ANCHOR,
+        crowdingLimit: CROWDING_LIMITS.week,
         events: EVENTS,
         grouping: GROUPING,
         layout: "week",
         opening: {
           expanded,
+          groups: null,
           toggle: (place, id) => {
             setExpanded((previous) =>
               setOpenAt(
@@ -233,7 +399,6 @@ describe(useLayoutCalendarClusters, () => {
           },
         },
         timeZone: "UTC",
-        tuning: CLUSTER_TUNING.week,
       });
     });
 

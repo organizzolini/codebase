@@ -337,7 +337,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   metric layouts, the month's cells and bars and the week and day's all-day row draw the group tree the loader read (see
   below), while an hour-grid block
   groups the events it holds on the client with `readGroupKeys` /
-  `readLevelGroupKeys` (`event-group-keys.utilities.ts`) and `toKeyedGroups` (in `use-layout-calendar-groups.utilities.ts`), and an event falls in
+  `readLevelGroupKeys` (`event-group-keys.utilities.ts`) and `toKeyedGroups` (in `use-layout-calendar-groups.utilities.ts`), and, save for which block holds it (below), an event falls in
   every group it has a key for, so a pill's count is its group's distinct events
   and counts across pills can add up to more than the events. With no grouping in the link the default is every tag
   root, Body and Temporality included, and a pill opens one tag depth at a time.
@@ -409,12 +409,16 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   enables every tag its flags offer, Sort a root with tags beneath or a tag with
   some beneath it, Filter a carried tag that is no number (a root is a
   folder). The menu draws every tag at its depth from the API's tag tree (with Element, Modality and Polarity sitting beneath Zodiac in the data). Timings follow; the submenu scrolls within `SUBMENU_CLASS_NAME`.
-- The hour grid groups the same way: events of one group that overlap, or start
-  within a few minutes of the region's first (`clusterEvents`), are one block
-  from the earliest start to the latest end, labeled with the group pill. An
-  event in several groups is drawn in each group's block, except that one alone in
-  a group's run but merged with others in another group's run is drawn only in the
-  merged block (`useMergeRuns`). Open
+- The hour grid groups its events only where they are crowded, a day at a time
+  (`useClusterEvents`): where more than `CROWDING_LIMITS` (4 in the week and on a
+  phone's day, 12 in the day) stand side by side, edge blocks included and each at
+  least as long as it is drawn (`CLUSTER_MINIMUM_MILLISECONDS`), that time is
+  crowded. Events that only touch are not side by side. Every event overlapping a
+  crowded time joins its stretch, and stretches sharing an event are one. In a
+  stretch each event falls under one group, the first it matches in the group
+  tree's order (`useClusterInput`); two or more of a group are one block from the
+  earliest start to the latest end, labeled with the group pill, and a lone one
+  stays as itself, as do the events outside every stretch. Open
   in place (`EventGroupCalendarBlock`; closed is the default, and the link's `open` keeps it as `b` and its first event's id), its events are drawn as a
   time grid draws them (`placeSpans`): each card at its own start and as tall as
   it runs, in lanes side by side where they overlap, clipped to the block, text

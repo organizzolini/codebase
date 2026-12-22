@@ -6,7 +6,6 @@ import { CLUSTER_ID_PREFIX } from "../../../../../layout-sections/components/lay
 import { useClusterEvents } from "./use-cluster-events";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
-import type { CalendarGroupReference } from "../../../../../../hooks/use-pill/calendar-groups.types";
 import type {
   ClusteredEvents,
   ClusterOptions,
@@ -14,17 +13,16 @@ import type {
 
 const ZONE = "UTC";
 // Events group by the first name of their tag's path.
+// A limit of one, so any two events side by side are a crowd.
 const OPTIONS = {
-  enabled: true,
   firstDay: "2026-03-02",
-  gapMinutes: 30,
-  groupsOf: (candidate: CalendarEventRecord) => {
+  groupOf: (candidate: CalendarEventRecord) => {
     const root = candidate.tags[0]?.path.split(" / ")[0] ?? "none";
 
-    return [{ id: root, key: root, label: root }];
+    return { id: root, key: root, label: root };
   },
   lastDay: "2026-03-08",
-  minimum: 2,
+  limit: 1,
   timeZone: ZONE,
 };
 const ASPECT = "Aspect / Simple / Major / Square";
@@ -81,14 +79,14 @@ describe(useClusterEvents, () => {
 
   it("leaves every event as it is when merging is off", () => {
     const events = [at("a", "10:00"), at("b", "10:10")];
-    const clustered = clusterEvents(events, { ...OPTIONS, enabled: false });
+    const clustered = clusterEvents(events, { ...OPTIONS, limit: undefined });
 
     expect(clustered.events).toStrictEqual(events);
     expect(clustered.members.size).toBe(0);
     expect(clustered.groups.size).toBe(0);
   });
 
-  it("merges events of one group that start close together in a day", () => {
+  it("merges events of one group that run side by side in a day", () => {
     const clustered = clusterEvents(
       [at("a", "10:00"), at("b", "10:10"), at("c", "10:25")],
       OPTIONS,
@@ -120,7 +118,7 @@ describe(useClusterEvents, () => {
     const keyless = clusterEvents([at("a", "10:00"), at("b", "10:10")], {
       ...OPTIONS,
       colors: new Map(),
-      groupsOf: () => [{ id: "none", key: null, label: "Other" }],
+      groupOf: () => ({ id: "none", key: null, label: "Other" }),
     });
 
     expect(colored.events[0]?.color).toBe("#112233");
@@ -150,20 +148,7 @@ describe(useClusterEvents, () => {
     expect(standIn?.durationMinutes).toBe(30);
   });
 
-  it("gathers events that overlap though they start further apart than the gap", () => {
-    const clustered = clusterEvents(
-      [
-        event("a", "2026-03-03T08:00:00Z", "2026-03-03T12:00:00Z"),
-        event("b", "2026-03-03T11:00:00Z", "2026-03-03T11:30:00Z"),
-      ],
-      OPTIONS,
-    );
-
-    expect(clustered.events).toHaveLength(1);
-    expect([...clustered.members.values()][0]).toHaveLength(2);
-  });
-
-  it("keeps events apart that start further apart than the gap", () => {
+  it("keeps events apart that are never side by side", () => {
     const clustered = clusterEvents(
       [at("a", "08:00"), at("b", "14:00")],
       OPTIONS,
@@ -174,6 +159,32 @@ describe(useClusterEvents, () => {
       "b",
     ]);
     expect(clustered.members.size).toBe(0);
+  });
+
+  it("counts events that only touch as apart", () => {
+    const events = [
+      event("a", "2026-03-03T10:00:00Z", "2026-03-03T11:00:00Z"),
+      event("b", "2026-03-03T11:00:00Z", "2026-03-03T12:00:00Z"),
+    ];
+
+    expect(clusterEvents(events, OPTIONS).events).toStrictEqual(events);
+  });
+
+  it("makes two crowded times that touch, with no event across, two stretches", () => {
+    const clustered = clusterEvents(
+      [
+        event("a", "2026-03-03T10:00:00Z", "2026-03-03T11:00:00Z"),
+        event("b", "2026-03-03T10:00:00Z", "2026-03-03T11:00:00Z"),
+        event("c", "2026-03-03T11:00:00Z", "2026-03-03T12:00:00Z"),
+        event("d", "2026-03-03T11:00:00Z", "2026-03-03T12:00:00Z"),
+      ],
+      OPTIONS,
+    );
+
+    expect(clustered.events.map((merged) => merged.id)).toStrictEqual([
+      `${CLUSTER_ID_PREFIX}a`,
+      `${CLUSTER_ID_PREFIX}c`,
+    ]);
   });
 
   it("never merges events of different groups", () => {
@@ -250,26 +261,15 @@ describe(useClusterEvents, () => {
     expect(clustered.events).toHaveLength(1);
   });
 
-  it("leaves a run alone that is under the least that makes a cluster", () => {
+  it("leaves events alone until more than the limit stand side by side", () => {
     const events = [at("a", "10:00"), at("b", "10:05"), at("c", "10:10")];
 
-    expect(
-      clusterEvents(events, { ...OPTIONS, minimum: 4 }).events,
-    ).toHaveLength(3);
-    expect(
-      clusterEvents(events, { ...OPTIONS, minimum: 3 }).events,
-    ).toHaveLength(1);
-  });
-
-  it("starts a new cluster when events start further apart than the gap", () => {
-    const events = [at("a", "10:00"), at("b", "10:20")];
-
-    expect(
-      clusterEvents(events, { ...OPTIONS, gapMinutes: 30 }).events,
-    ).toHaveLength(1);
-    expect(
-      clusterEvents(events, { ...OPTIONS, gapMinutes: 10 }).events,
-    ).toHaveLength(2);
+    expect(clusterEvents(events, { ...OPTIONS, limit: 3 }).events).toHaveLength(
+      3,
+    );
+    expect(clusterEvents(events, { ...OPTIONS, limit: 2 }).events).toHaveLength(
+      1,
+    );
   });
 
   it("returns the events in order of start", () => {
@@ -282,85 +282,6 @@ describe(useClusterEvents, () => {
     ).events.map((merged) => merged.id);
 
     expect(starts).toStrictEqual(["a", "b"]);
-  });
-
-  it("never stretches a cluster across the day by events each close to the next", () => {
-    // Each event starts ten minutes after the last, but the last is an hour
-    // after the first: with a 25 minute gap that is two clusters, not one.
-    const events = ["00", "10", "20", "30", "40", "50"].map((minute) =>
-      at(`m${minute}`, `10:${minute}`),
-    );
-    const clustered = clusterEvents(events, { ...OPTIONS, gapMinutes: 25 });
-
-    expect(
-      [...clustered.members.values()].map((members) =>
-        members.map((member) => member.id),
-      ),
-    ).toStrictEqual([
-      ["m00", "m10", "m20"],
-      ["m30", "m40", "m50"],
-    ]);
-  });
-
-  it("merges an event in each group it falls in, with a stand-in of its own for each", () => {
-    // Both events fall in Aspect and in Sign.
-    const both = (): CalendarGroupReference[] => [
-      { id: "Aspect", key: "Aspect", label: "Aspect" },
-      { id: "Sign", key: "Sign", label: "Sign" },
-    ];
-    const clustered = clusterEvents([at("a", "10:00"), at("b", "10:10")], {
-      ...OPTIONS,
-      groupsOf: both,
-    });
-
-    expect(clustered.events.map((merged) => merged.id)).toStrictEqual([
-      `${CLUSTER_ID_PREFIX}a`,
-      `${CLUSTER_ID_PREFIX}a|Sign`,
-    ]);
-    expect(
-      [...clustered.groups.values()].map((group) => group.label),
-    ).toStrictEqual(["Aspect", "Sign"]);
-    expect(
-      [...clustered.members.values()].map((members) =>
-        members.map((member) => member.id),
-      ),
-    ).toStrictEqual([
-      ["a", "b"],
-      ["a", "b"],
-    ]);
-  });
-
-  it("draws an event in two groups once when neither merges it", () => {
-    const events = [at("a", "10:00"), at("b", "14:00")];
-    const clustered = clusterEvents(events, {
-      ...OPTIONS,
-      groupsOf: () => [
-        { id: "Aspect", key: "Aspect", label: "Aspect" },
-        { id: "Sign", key: "Sign", label: "Sign" },
-      ],
-    });
-
-    expect(clustered.events).toStrictEqual(events);
-  });
-
-  it("leaves an event to the stand-in of a group that merges it, though it is alone in another", () => {
-    const clustered = clusterEvents(
-      [at("a", "10:00"), at("b", "10:10"), at("c", "10:15")],
-      {
-        ...OPTIONS,
-        groupsOf: (candidate) =>
-          candidate.id === "a"
-            ? [
-                { id: "Aspect", key: "Aspect", label: "Aspect" },
-                { id: "Sign", key: "Sign", label: "Sign" },
-              ]
-            : [{ id: "Aspect", key: "Aspect", label: "Aspect" }],
-      },
-    );
-
-    expect(clustered.events.map((merged) => merged.id)).toStrictEqual([
-      `${CLUSTER_ID_PREFIX}a`,
-    ]);
   });
 
   it("keeps each member the same across renders", () => {
