@@ -319,11 +319,11 @@ describe("progressiveService span pairing", () => {
           end: minute,
           start: minute,
           timezone: "UTC",
-        })[body];
+        });
 
         return Math.floor(
           ephemerisService.getCoordinateFromEphemeris(
-            ephemeris,
+            EphemerisService.getBodyEphemeris(ephemeris, body),
             minute.toISOString(),
             "longitude",
           ) / degrees,

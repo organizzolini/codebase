@@ -7,9 +7,9 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 
 import {
-  EPHEMERIS_BASE_URL,
   EPHEMERIS_DIRECTORY,
   EPHEMERIS_FILENAMES,
+  EPHEMERIS_FILES,
   EphemerisFilesMissingError,
   PARTIAL_FILE_SUFFIX,
 } from "./ephemeris-download.constants";
@@ -55,6 +55,7 @@ export class EphemerisDownloadService {
     const partial = `${destination}${PARTIAL_FILE_SUFFIX}`;
 
     try {
+      await mkdir(path.dirname(destination), { recursive: true });
       await writeFile(partial, content);
       await rename(partial, destination);
     } catch (error) {
@@ -87,7 +88,7 @@ export class EphemerisDownloadService {
 
     await mkdir(directory, { recursive: true });
 
-    for (const filename of EPHEMERIS_FILENAMES) {
+    for (const { baseUrl, filename } of EPHEMERIS_FILES) {
       const destination = path.join(directory, filename);
 
       if (this.isEphemerisFilePresent(destination)) {
@@ -96,7 +97,7 @@ export class EphemerisDownloadService {
       }
 
       this.logger.info(`💾 Downloading ${filename}`);
-      await this.fetchFile(`${EPHEMERIS_BASE_URL}/${filename}`, destination);
+      await this.fetchFile(`${baseUrl}/${filename}`, destination);
       this.logger.info(`💾 Downloaded ${filename}`);
     }
 

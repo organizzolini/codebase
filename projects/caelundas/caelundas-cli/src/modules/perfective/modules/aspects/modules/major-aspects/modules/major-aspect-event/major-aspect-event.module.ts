@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { EphemerisConstantsModule } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.module";
 import { AspectsUtilitiesModule } from "../../../aspects-utilities/aspects-utilities.module";
 
 import { MajorAspectEventService } from "./major-aspect-event.service";
@@ -10,7 +11,7 @@ import { MajorAspectEventService } from "./major-aspect-event.service";
 @Module({
   controllers: [],
   exports: [MajorAspectEventService],
-  imports: [AspectsUtilitiesModule],
+  imports: [EphemerisConstantsModule, AspectsUtilitiesModule],
   providers: [MajorAspectEventService],
 })
 export class MajorAspectEventModule {}

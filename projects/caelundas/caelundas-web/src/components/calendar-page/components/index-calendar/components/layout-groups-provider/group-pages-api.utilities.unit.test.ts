@@ -45,6 +45,7 @@ describe("group pages api", () => {
   afterEach(() => {
     CALENDAR_EVENTS_CACHE.clear();
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   describe(parseGroupPath, () => {

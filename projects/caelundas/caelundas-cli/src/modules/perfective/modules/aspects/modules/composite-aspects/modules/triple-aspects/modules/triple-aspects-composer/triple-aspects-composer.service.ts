@@ -4,15 +4,16 @@ import _ from "lodash";
 import { LoggerService } from "@codebase/observability";
 
 import { EphemerisConstantsService } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
-import { bodyDisplayName } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import { symbolByBody } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
-import { typedObjectKeys } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/symbol-keys.utilities";
 import { ProgressiveUtilitiesService } from "../../../../../../../../../progressive-utilities/progressive-utilities.service";
 import {
   PHASE_WORD_PATTERN,
   aspectBodies as tripleAspectBodies,
 } from "../../../../../../aspects.constants";
-import { symbolByTripleAspect } from "../../../../../../symbol-aspects.constants";
+import {
+  symbolByTripleAspect,
+  tripleAspects,
+} from "../../../../../../symbol-aspects.constants";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { TRIPLE_ASPECT_NAMES } from "../../triple-aspects.constants";
 
@@ -58,7 +59,9 @@ export class TripleAspectsComposerService {
     aspectCapitalized: string,
   ): null | ProgressiveBodiesMeta {
     const tripleAspectBodyNames = new Set(
-      tripleAspectBodies.map((body) => bodyDisplayName(body)),
+      tripleAspectBodies.map((body) =>
+        this.ephemerisConstantsService.bodyDisplayName(body),
+      ),
     );
     const bodiesCapitalized = _.sortBy(
       forming.tags.filter((tag) => tripleAspectBodyNames.has(tag)),
@@ -91,7 +94,7 @@ export class TripleAspectsComposerService {
     const { bodiesSorted, focalOrApexBody, phase, tripleAspect } = args;
     const base = `${bodiesSorted[0]}, ${bodiesSorted[1]}, ${bodiesSorted[2]} ${tripleAspect} ${phase}`;
     return focalOrApexBody
-      ? `${base} (${bodyDisplayName(focalOrApexBody)} focal)`
+      ? `${base} (${this.ephemerisConstantsService.bodyDisplayName(focalOrApexBody)} focal)`
       : base;
   }
 
@@ -128,7 +131,9 @@ export class TripleAspectsComposerService {
     ];
 
     if (focalOrApexBody) {
-      tags.push(`${bodyDisplayName(focalOrApexBody)} Focal`);
+      tags.push(
+        `${this.ephemerisConstantsService.bodyDisplayName(focalOrApexBody)} Focal`,
+      );
     }
 
     return tags;
@@ -139,7 +144,7 @@ export class TripleAspectsComposerService {
    */
   private resolveAspectType(aspectCapitalized: string): null | TripleAspect {
     return (
-      typedObjectKeys(symbolByTripleAspect).find(
+      tripleAspects.find(
         (aspect) => _.startCase(aspect) === aspectCapitalized,
       ) ?? null
     );
@@ -282,9 +287,12 @@ export class TripleAspectsComposerService {
       tripleAspect,
     } = args;
 
-    const body1Capitalized = bodyDisplayName(body1);
-    const body2Capitalized = bodyDisplayName(body2);
-    const body3Capitalized = bodyDisplayName(body3);
+    const body1Capitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body1);
+    const body2Capitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body2);
+    const body3Capitalized =
+      this.ephemerisConstantsService.bodyDisplayName(body3);
     const description = this.buildTripleAspectDescription({
       bodiesSorted: _.sortBy([
         body1Capitalized,
@@ -338,7 +346,9 @@ export class TripleAspectsComposerService {
    */
   getProgressiveGroupKey(event: DetectedCalendarEvent): string {
     const tripleAspectBodyNames = new Set(
-      tripleAspectBodies.map((body) => bodyDisplayName(body)),
+      tripleAspectBodies.map((body) =>
+        this.ephemerisConstantsService.bodyDisplayName(body),
+      ),
     );
     const planets = _.sortBy(
       event.tags.filter((tag) => tripleAspectBodyNames.has(tag)),

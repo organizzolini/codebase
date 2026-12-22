@@ -1,6 +1,9 @@
 // 🏷️ Types
 import type { DetectedCalendarEvent } from "../../calendar-events.types";
 
+/** The orbital group an asteroid sits in beneath Body / Asteroid. */
+export type AsteroidSubgroup = "Centaur" | "Main Belt" | "Trans-Neptunian";
+
 /** What classifying an event reads: raw tags, start and end. */
 export type ClassifiableEvent = Pick<
   DetectedCalendarEvent,
@@ -16,10 +19,19 @@ export interface ClassifiedCalendarEvent {
 /** Stored tags by id, parent and slug, and their edges. */
 export interface KnownTags {
   edges: Set<string>;
-  flags: Map<string, TagMenuFlags>;
+  fields: Map<string, TagFields>;
   ids: Map<string, string>;
   slugs: Map<string, string>;
 }
+
+/** The group a point sits in beneath Body / Point. */
+export type PointSubgroup =
+  | "Deep Sky"
+  | "Lunar"
+  | "Planetary Apsis"
+  | "Planetary Focus"
+  | "Planetary Node"
+  | "Solar Apsis";
 
 /** One row of `tag_edges`: a parent and its child. */
 export interface TagEdgeRow {
@@ -29,6 +41,9 @@ export interface TagEdgeRow {
 
 /** An element of the signs. */
 export type TagElement = "Air" | "Earth" | "Fire" | "Water";
+
+/** What a stored tag holds that a rerun may update. */
+export type TagFields = TagMenuFlags & TagMetadata & { rank: number };
 
 /**
  * Raw tag strings and the paths each stands for.

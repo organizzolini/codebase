@@ -8,6 +8,7 @@
     "json5": "catalog:",
     "lodash": "catalog:",
     "nest-commander": "catalog:",
+    "nx": "catalog:",
     "reflect-metadata": "catalog:",
     "yaml": "catalog:",
     "zod": "catalog:"

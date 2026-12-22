@@ -114,7 +114,7 @@ export class MajorAspectsService {
    */
   private getLongitudesWindowForBody(args: {
     body: Body;
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
     nextMinute: Moment;
     previousMinute: Moment;
@@ -143,11 +143,12 @@ export class MajorAspectsService {
    * Scans all unique major-body pairs for a forming/perfective/dissolving event at this minute.
    */
   detect(args: {
-    coordinateEphemerisByBody: Record<Body, CoordinateEphemeris>;
+    bodies?: readonly Body[];
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
     return AspectsUtilitiesService.scanUniqueBodyPairsAtMinute({
-      bodies: majorAspectBodies,
+      bodies: args.bodies ?? majorAspectBodies,
       coordinateEphemerisByBody: args.coordinateEphemerisByBody,
       detect: (argumentsObject) =>
         this.detectAspectForBodyPair(argumentsObject),

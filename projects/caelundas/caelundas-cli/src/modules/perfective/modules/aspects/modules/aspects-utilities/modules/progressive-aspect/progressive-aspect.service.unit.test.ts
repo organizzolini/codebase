@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+
 import { ProgressiveAspectService } from "./progressive-aspect.service";
 
 import type { DetectedCalendarEvent } from "../../../../../../../calendar-events/calendar-events.types";
@@ -16,6 +18,7 @@ describe(ProgressiveAspectService, () => {
   beforeAll(async () => {
     const { instance, logger } = await buildTestingModule(
       ProgressiveAspectService,
+      { providers: [EphemerisConstantsService] },
     );
 
     service = instance;
@@ -23,7 +26,9 @@ describe(ProgressiveAspectService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(ProgressiveAspectService);
+    const { instance } = await buildTestingModule(ProgressiveAspectService, {
+      providers: [EphemerisConstantsService],
+    });
 
     expect(instance).toBeInstanceOf(ProgressiveAspectService);
   });

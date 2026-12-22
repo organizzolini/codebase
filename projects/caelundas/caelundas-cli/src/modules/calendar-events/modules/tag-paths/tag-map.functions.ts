@@ -1,23 +1,16 @@
 import _ from "lodash";
 
-import { bodyDisplayName } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
 import { TAG_ROOT } from "../tags/tags.constants";
 
 import {
-  BODY_CLASS_BY_BODY,
   ELEMENT_BY_SIGN,
   MODALITY_BY_SIGN,
   POLARITY_BY_ELEMENT,
   SYNODIC_STAGE_BY_PHASE,
 } from "./tag-dimensions.constants";
 
-import type { Body, Sign } from "../../../ephemeris/ephemeris.types";
+import type { Sign } from "../../../ephemeris/ephemeris.types";
 import type { TagMap, TagPath } from "../tags/tags.types";
-
-/** The one node a body's raw tag stands for, under its class. */
-export function bodyPaths(body: Body): readonly TagPath[] {
-  return [[TAG_ROOT.body, ...BODY_CLASS_BY_BODY[body], bodyDisplayName(body)]];
-}
 
 /**
  * Maps each class under `parent`, and each name in it, to its node, title-cased.

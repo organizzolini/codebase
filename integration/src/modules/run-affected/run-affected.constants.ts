@@ -12,6 +12,9 @@ export const TEMPLATE_SELECTOR = "configuration/ic-suite/conformetry.config.ts";
 /** The value of `INCLUDE_TEMPLATES` that selects every instance on a template change. */
 export const INCLUDE_TEMPLATES_VALUE = "true";
 
+/** The only event that shares: it saves no Actions cache. */
+export const SHARING_EVENT_NAME = "merge_group";
+
 export const TARGET_UNSET_MESSAGE =
   "❌ TARGET is unset; name the Nx target to run";
 

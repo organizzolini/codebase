@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../../../../../ephemeris/modules/math/math.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { CompoundPhaseService } from "../../../aspects-utilities/modules/compound-phase/compound-phase.service";
@@ -17,7 +18,7 @@ describe(QuintupleAspectsComposerService, () => {
 
   const testingModuleOptions = {
     mocks: [CompoundPhaseService, ProgressiveCompoundEventService, MathService],
-    providers: [AspectGraphService],
+    providers: [EphemerisConstantsService, AspectGraphService],
   };
 
   beforeAll(async () => {

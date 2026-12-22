@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { symbolByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { MathService } from "../../../../../../../ephemeris/modules/math/math.service";
 import {
@@ -38,6 +38,7 @@ export class QuintupleAspectsComposerService {
     private readonly compoundPhaseService: CompoundPhaseService,
     private readonly progressiveCompoundEventService: ProgressiveCompoundEventService,
     private readonly aspectGraphService: AspectGraphService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {}
 
   // 🔐 Private Fields
@@ -212,7 +213,11 @@ export class QuintupleAspectsComposerService {
     const bodies = this.collectQuintileBodies(quintiles);
     if (bodies.length < 5) return [];
     return this.processPentagramCombinations({
-      combinations: this.mathService.getCombinations(bodies, 5),
+      combinations: this.aspectGraphService.keepChangedCombinations({
+        combinations: this.mathService.getCombinations(bodies, 5),
+        currentAspectBodies,
+        previousAspectBodies,
+      }),
       currentAspectBodies,
       minute,
       previousAspectBodies,
@@ -285,7 +290,9 @@ export class QuintupleAspectsComposerService {
     } = eventArguments;
 
     const bodiesList = [body1, body2, body3, body4, body5];
-    const bodiesSorted = _.sortBy(bodiesList.map((b) => bodyDisplayName(b)));
+    const bodiesSorted = _.sortBy(
+      bodiesList.map((b) => this.ephemerisConstantsService.bodyDisplayName(b)),
+    );
     const symbols = bodiesList.map((b) => symbolByBody[b]);
     const aspectSymbol = symbolByQuintupleAspect[quintupleAspect];
 
@@ -319,7 +326,9 @@ export class QuintupleAspectsComposerService {
 
     return _.groupBy(quintupleAspectEvents, (event) => {
       const filteredPlanets = event.tags.filter((tag) =>
-        quintupleAspectBodies.map((b) => bodyDisplayName(b)).includes(tag),
+        quintupleAspectBodies
+          .map((b) => this.ephemerisConstantsService.bodyDisplayName(b))
+          .includes(tag),
       );
       const planets = _.sortBy(filteredPlanets);
       const aspect = event.tags.find((c) => ["Pentagram"].includes(c));

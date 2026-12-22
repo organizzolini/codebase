@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { symbolByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { ProgressiveUtilitiesService } from "../../../../../../../progressive-utilities/progressive-utilities.service";
 import {
@@ -13,6 +13,7 @@ import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-gr
 import { ProgressiveCompoundEventService } from "../../../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
 import {
+  LARGEST_NAMED_STELLIUM,
   MINIMUM_STELLIUM_BODIES,
   stelliumNameBySize,
 } from "./stellium.constants";
@@ -38,6 +39,7 @@ export class StelliumService {
     private readonly aspectGraphService: AspectGraphService,
     private readonly progressiveCompoundEventService: ProgressiveCompoundEventService,
     private readonly progressiveUtilitiesService: ProgressiveUtilitiesService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {}
 
   // 🔐 Private Fields
@@ -108,10 +110,13 @@ export class StelliumService {
     timestamp: Moment;
   }): DetectedCalendarEvent {
     const { bodies, phase, timestamp } = parameters;
-    const bodiesCapitalized = bodies.map((b) => bodyDisplayName(b));
+    const bodiesCapitalized = bodies.map((b) =>
+      this.ephemerisConstantsService.bodyDisplayName(b),
+    );
     const bodySymbols = bodies.map((b) => symbolByBody[b]);
-    const stelliumType = `${bodies.length}-body`;
-    const stelliumName = stelliumNameBySize[bodies.length];
+    const namedSize = Math.min(bodies.length, LARGEST_NAMED_STELLIUM);
+    const stelliumType = `${namedSize}-body`;
+    const stelliumName = stelliumNameBySize[namedSize];
     if (stelliumName === undefined) {
       throw new Error(`No stellium symbol for ${bodies.length} bodies`);
     }
@@ -240,7 +245,9 @@ export class StelliumService {
   private stelliumGroupKey(event: DetectedCalendarEvent): string {
     const planets = _.sortBy(
       event.tags.filter((tag) =>
-        stelliumBodies.map((b) => bodyDisplayName(b)).includes(tag),
+        stelliumBodies
+          .map((b) => this.ephemerisConstantsService.bodyDisplayName(b))
+          .includes(tag),
       ),
     );
     const stelliumType = event.tags.find(

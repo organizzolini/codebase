@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisConstantsService } from "../../src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import {
   aspectBodies,
   orbByAspect,
@@ -131,6 +132,7 @@ describe("stelliums against JPL Horizons positions", () => {
   beforeAll(async () => {
     const { instance } = await buildTestingModule(StelliumService, {
       providers: [
+        EphemerisConstantsService,
         AspectGraphService,
         ProgressiveCompoundEventService,
         ProgressiveUtilitiesService,

@@ -27,9 +27,16 @@ export function createMajorAspectsService(
     new LoggerService(),
     new AspectEphemerisService(ephemerisService),
     aspectsUtilitiesService,
-    new MajorAspectEventService(new LoggerService(), aspectsUtilitiesService),
+    new MajorAspectEventService(
+      new LoggerService(),
+      aspectsUtilitiesService,
+      new EphemerisConstantsService(),
+    ),
     new MajorAspectProgressiveService(
-      new ProgressiveAspectService(new LoggerService()),
+      new ProgressiveAspectService(
+        new LoggerService(),
+        new EphemerisConstantsService(),
+      ),
       new ProgressiveUtilitiesService(new LoggerService()),
       new EphemerisConstantsService(),
       aspectsUtilitiesService,

@@ -5,6 +5,10 @@ import { useDateFiltering } from "./use-date-filtering";
 
 import type { LayoutParameters } from "../../use-layout-parameters.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const navigate = vi.hoisted(() =>
   vi.fn<
     (options: {

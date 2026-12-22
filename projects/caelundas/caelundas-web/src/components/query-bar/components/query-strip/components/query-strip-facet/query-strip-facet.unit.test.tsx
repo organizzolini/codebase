@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { QueryStripFacet } from "./query-strip-facet";
 
@@ -27,6 +27,10 @@ describe(QueryStripFacet, () => {
     // The list scrolls its active item into view, which jsdom cannot do.
     beforeAll(() => {
       globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
+    });
+
+    afterAll(() => {
+      Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
     });
 
     it("draws a segment's panel when it has no tree", async () => {

@@ -84,9 +84,14 @@ const signTransitsService = new SignTransitsService(
 );
 const service = new IngressesService(
   helperService,
-  new IngressStaysService(logger, signTransitsService),
+  new IngressStaysService(
+    logger,
+    signTransitsService,
+    new EphemerisConstantsService(),
+  ),
   logger,
   signTransitsService,
+  new EphemerisConstantsService(),
 );
 
 describe("ingresses.events integration", () => {

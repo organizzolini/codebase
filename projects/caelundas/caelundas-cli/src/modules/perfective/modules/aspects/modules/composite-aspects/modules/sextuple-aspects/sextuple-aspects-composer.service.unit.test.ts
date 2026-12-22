@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { AspectGraphService } from "../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { ProgressiveCompoundEventService } from "../../../aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 
@@ -13,7 +14,11 @@ describe(SextupleAspectsComposerService, () => {
   let service: SextupleAspectsComposerService;
 
   const testingModuleOptions = {
-    providers: [AspectGraphService, ProgressiveCompoundEventService],
+    providers: [
+      EphemerisConstantsService,
+      AspectGraphService,
+      ProgressiveCompoundEventService,
+    ],
   };
 
   beforeAll(async () => {

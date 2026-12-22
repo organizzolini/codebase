@@ -54,6 +54,7 @@ function answer(body: unknown): ReturnType<typeof stubFetch> {
 describe("events api", () => {
   describe("graphql client", () => {
     afterEach(() => {
+      CALENDAR_EVENTS_CACHE.clear();
       vi.unstubAllEnvs();
     });
 

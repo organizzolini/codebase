@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useTableGroupRow } from "./use-table-group-row";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const replaced = vi.hoisted(() => ({
   deriveChildColor: undefined as (() => string) | undefined,
 }));
