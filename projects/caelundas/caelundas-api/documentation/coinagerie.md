@@ -20,11 +20,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **average**:
 - **azimuth**: Compass bearing along the horizon, which a unit test reads to tell east from west.
 - **beltane**:
+- **benchmark**:
 - **beneath**:
 - **camera**: Outer SVG transform group (`data-skyfield-camera`) that translates and scales the full-dome skyfield view in `SkyfieldSvgService`.
 - **cancer**:
 - **century**: A hundred years of events, the largest span the analytical reads are sized for.
 - **chiron**:
+- **concurrently**:
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
 - **coordinate**:
@@ -54,6 +56,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **groupable**:
 - **halo**: Translucent circular glow drawn behind each plotted celestial body marker in `SkyfieldEclipticService.formatBodies`.
 - **harmonic**: A numbered aspect family, such as Harmonic 6, whose trailing number filters can compare.
+- **heavy**:
 - **helio**:
 - **hexadecan**:
 - **hexagram**:
@@ -102,11 +105,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **predicate**:
 - **progressive**:
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
+- **psql**:
 - **quadruple**:
 - **quarter**:
 - **ra**: Right ascension property returned by `astronomy-engine`'s `EquatorFromVector` in `SkyfieldService.computeBodies`.
 - **radius**: Distance in pixels from the pole, as in the inner and outer radius of the rings stars are drawn on.
 - **reddest**: Test name for the stars at the red end of the color ramp.
+- **replication**:
 - **retrograde**: A planet's apparent backward motion, as a tag and sample event.
 - **rotation**: The turning of the night sky around the pole, at Earth's rotation rate.
 - **saturn**:
@@ -125,8 +130,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
 - **stellium**:
 - **subdivision**:
+- **summarise**:
 - **sun**: The Sun as a body; the word also appears inside Sunday, weekday 0.
 - **taurus**:
+- **tee**:
 - **temporality**: The tag root classing an event as `Perfective` or `Progressive`.
 - **tiny**:
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
@@ -141,6 +148,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **vertex**:
 - **vesta**:
 - **visible**: The period of days a calendar view shows, as opposed to the wider period read around it.
+- **warm**:
 - **weekday**: The day of the week an event starts on, numbered from Sunday as 0, a field to filter and group by.
 - **window**:
 - **wing**:
