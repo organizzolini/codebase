@@ -37,7 +37,7 @@ resource "openrouter_guardrail" "refresh_documentation" {
 resource "openrouter_guardrail" "sempientor" {
   name           = "sempientor"
   workspace_id   = openrouter_workspace.codebase.id
-  allowed_models = distinct(concat(var.sempientor_models, var.sempientor_guardrail_allowed_models))
+  allowed_models = var.sempientor_guardrail_allowed_models
   limit_usd      = var.sempientor_limit_usd
   reset_interval = "monthly"
 }

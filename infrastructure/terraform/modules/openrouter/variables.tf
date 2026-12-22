@@ -73,7 +73,7 @@ variable "sempientor_models" {
 }
 
 variable "sempientor_guardrail_allowed_models" {
-  description = "Models the sempientor guardrail permits besides sempientor_models: the free embedding models and gemma-4-26b, in dated and undated slugs."
+  description = "Models the sempientor guardrail permits, as dated slugs: its text models, the free embedding models, and gemma-4-26b."
   type        = list(string)
 
   validation {
