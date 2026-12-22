@@ -4,6 +4,7 @@ import moment from "moment-timezone";
 
 import { LoggerService } from "@codebase/observability";
 
+import { MILLISECONDS_PER_MINUTE } from "../../../../../../caelundas-cli.constants";
 import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
@@ -236,11 +237,28 @@ export class RetrogradesService {
     ephemeris: CoordinateEphemeris,
     minute: Moment,
   ): OrbitalDirection[] {
-    const currentLongitude = this.ephemerisService.getCoordinateFromEphemeris(
-      ephemeris,
-      minute.toISOString(),
-      "longitude",
-    );
+    // Epoch arithmetic: a sweep asks this of every planet at every minute.
+    const longitudeAt = (offset: number): number =>
+      this.ephemerisService.getCoordinateFromEphemeris(
+        ephemeris,
+        new Date(
+          minute.valueOf() + offset * MILLISECONDS_PER_MINUTE,
+        ).toISOString(),
+        "longitude",
+      );
+    const currentLongitude = longitudeAt(0);
+    const beside = (offset: number): number =>
+      this.mathService.normalizeForComparison(
+        longitudeAt(offset),
+        currentLongitude,
+      ) - currentLongitude;
+    const before = beside(-1);
+
+    // A station needs the minutes either side on the same side of this one.
+    if (before === 0 || before * beside(1) < 0) {
+      return [];
+    }
+
     const longitudes = {
       currentLongitude,
       nextLongitudes: this.getNextLongitudes(ephemeris, minute),

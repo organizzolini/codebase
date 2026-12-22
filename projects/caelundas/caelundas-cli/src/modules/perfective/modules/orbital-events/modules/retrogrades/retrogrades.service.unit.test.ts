@@ -156,6 +156,29 @@ describe(RetrogradesService, () => {
     });
   });
 
+  it("reads three minutes of a planet that is not turning", () => {
+    const minute = moment.utc("2024-04-01T12:00:00.000Z");
+    const moving = createCoordinateEphemeris(
+      minute,
+      Array.from(
+        { length: MARGIN_MINUTES * 2 + 1 },
+        (_value, index) => 100 + index * 0.01,
+      ),
+    );
+    const read = vi.spyOn(ephemerisService, "getCoordinateFromEphemeris");
+
+    service.detect({
+      coordinateEphemerisByBody: Object.fromEntries(
+        retrogradeBodies.map((body) => [body, moving]),
+      ),
+      minute,
+    });
+
+    expect(read).toHaveBeenCalledTimes(3 * retrogradeBodies.length);
+
+    read.mockRestore();
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
       RetrogradesService,
