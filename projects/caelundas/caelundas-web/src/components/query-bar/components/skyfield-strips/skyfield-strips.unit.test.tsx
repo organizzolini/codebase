@@ -153,6 +153,38 @@ describe(SkyfieldStrips, () => {
     }
   });
 
+  it("keeps the keyboard in the strip when Escape clears the focus from ×", async () => {
+    const { getSearch } = await renderStrips({ "skyfield.focus": "body:mars" });
+    const clearButton = focusStrip().getByRole("button", {
+      name: "Clear focus",
+    });
+
+    clearButton.focus();
+    pressEscape(clearButton);
+
+    await waitFor(() => {
+      expect(getSearch()["skyfield.focus"]).toBeUndefined();
+    });
+
+    expect(document.activeElement).toBe(
+      focusStrip().getByRole("button", { name: "Skyfield" }),
+    );
+  });
+
+  it("leaves the keyboard where it is when Escape clears the focus elsewhere", async () => {
+    const { getSearch } = await renderStrips({ "skyfield.focus": "body:mars" });
+    const elsewhere = screen.getByRole("button", { name: "Zoom in" });
+
+    elsewhere.focus();
+    pressEscape(elsewhere);
+
+    await waitFor(() => {
+      expect(getSearch()["skyfield.focus"]).toBeUndefined();
+    });
+
+    expect(document.activeElement).toBe(elsewhere);
+  });
+
   it("closes an open menu on Escape and keeps the focus", async () => {
     const { getSearch } = await renderStrips({ "skyfield.focus": "body:mars" });
 

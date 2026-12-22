@@ -63,16 +63,7 @@ export function useSkyfieldFocus(
 
   // 💪 Handlers
   const pressClear = (): void => {
-    const pressed = document.activeElement;
-
-    // The button goes with the focus, so the strip's first takes the keyboard.
-    if (pressed?.getAttribute("aria-label") === CLEAR_LABEL) {
-      pressed
-        .closest('[data-slot="query-facet"]')
-        ?.querySelector("button")
-        ?.focus();
-    }
-
+    leaveClearButton();
     clear();
   };
   const menu: QueryMenuModel = {
@@ -108,6 +99,7 @@ export function useSkyfieldFocus(
         !overlayReference.current &&
         !typing
       ) {
+        leaveClearButton();
         clear();
       }
     };
@@ -154,4 +146,19 @@ export function useSkyfieldFocus(
       title: "Focus",
     },
   };
+}
+
+// 🔏 Private Functions
+
+/** Moves the keyboard off the clear button, which goes with the focus. */
+function leaveClearButton(): void {
+  const pressed = document.activeElement;
+
+  // The strip's first button takes its place.
+  if (pressed?.getAttribute("aria-label") === CLEAR_LABEL) {
+    pressed
+      .closest('[data-slot="query-facet"]')
+      ?.querySelector("button")
+      ?.focus();
+  }
 }
