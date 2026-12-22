@@ -205,7 +205,7 @@ quarter dimension and group, with the facts filtered by it, and links a year ove
 renaming the unique indexes and adding one over the id of `tags` and `metric_expressions`;
 `1796600000000` adds `tags.key`, each tag's slugs along its shortest path joined by `/` (`sign/zodiac/aries`), backfills it, and makes `tags_natural_key` unique on it, so a merge matches tags. `metric_expressions` stays keyed on its id.
 `1797300000000` renames `filters.period` to `date` where an earlier version of `1796200000000` left it.
-`1797900000000` creates the analytical tables and their ingest. `1798000000000` drops the metrics facts, filters, groups, dimensions and the tag sets view; its `down` recreates them with their seeds. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them.
+`1797950000000` creates the analytical tables and their ingest. `1798000000000` drops the metrics facts, filters, groups, dimensions and the tag sets view; its `down` recreates them with their seeds. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
@@ -215,7 +215,7 @@ The seed (the measures, the metrics, their expression trees with the
 closure rows, then each metric's `expression_id`) and the two functions `expand_keys` and `expand_tags`
 and the seed of the dimensions, their edges, the `groups` and the table comment are further additions, placed before the view. The `tag_edges_guard` and `tags_root_guard` triggers (no cycle, no repeated name or slug among siblings or roots) are hand edits too, placed before the closure view.
 
-`1797900000000` is written entirely by hand, since `generate` knows nothing of
+`1797950000000` is written entirely by hand, since `generate` knows nothing of
 DuckLake. It sets the database's own `ducklake.default_table_path` before the
 first DuckLake table, and creates the tables, their `_source` views (`start` on
 the tag links, and the tag tree walked live, since a refresh of `tag_trees` marks

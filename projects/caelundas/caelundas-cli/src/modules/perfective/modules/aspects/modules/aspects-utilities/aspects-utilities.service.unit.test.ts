@@ -4,7 +4,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import { majorAspects } from "../../aspects.constants";
+import {
+  majorAspects,
+  TRACKED_PARTNERS_BY_BODY,
+} from "../../aspects.constants";
 
 import { AspectsUtilitiesService } from "./aspects-utilities.service";
 
@@ -320,6 +323,65 @@ describe(AspectsUtilitiesService, () => {
           body2: [179.9, 180.1, 180.3],
         }),
       ).toBeNull();
+    });
+  });
+
+  describe("tracked aspect pairs", () => {
+    /** Each pair once in each order, as the partner lookup holds it. */
+    const orderedPairs = [...TRACKED_PARTNERS_BY_BODY].flatMap(
+      ([body1, partners]) =>
+        [...partners].map((body2): [Body, Body] => [body1, body2]),
+    );
+
+    it("lists exactly 1,063 unique unordered pairs", () => {
+      const keys = new Set(
+        orderedPairs.map((pair) => pair.toSorted().join("|")),
+      );
+
+      expect(orderedPairs).toHaveLength(2 * 1063);
+      expect(keys.size).toBe(1063);
+    });
+
+    it("is symmetric under swapping the bodies", () => {
+      for (const [body1, body2] of orderedPairs) {
+        expect(AspectsUtilitiesService.isTrackedAspectPair(body1, body2)).toBe(
+          true,
+        );
+        expect(AspectsUtilitiesService.isTrackedAspectPair(body2, body1)).toBe(
+          true,
+        );
+      }
+    });
+
+    it.each([
+      ["sun", "galactic center", true],
+      ["mars", "mars north node", true],
+      ["ceres", "lilith", true],
+      ["galactic center", "mars north node", false],
+      ["ceres", "galactic center", false],
+      ["sun", "south lunar node", false],
+      ["ceres", "lunar perigee", false],
+      ["lilith", "north lunar node", false],
+    ] as const)("pairs %s with %s: %s", (body1, body2, expected) => {
+      expect(AspectsUtilitiesService.isTrackedAspectPair(body1, body2)).toBe(
+        expected,
+      );
+      expect(AspectsUtilitiesService.isTrackedAspectPair(body2, body1)).toBe(
+        expected,
+      );
+    });
+
+    it("scans only tracked pairs", () => {
+      const pairs = AspectsUtilitiesService.scanUniqueBodyPairs({
+        bodies: ["sun", "ceres", "galactic center", "mars north node"],
+        getValue: ({ body1, body2 }) => [body1, body2],
+      });
+
+      expect(pairs).toStrictEqual([
+        ["sun", "ceres"],
+        ["sun", "galactic center"],
+        ["sun", "mars north node"],
+      ]);
     });
   });
 });

@@ -34,8 +34,8 @@ export class GroupingService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly naturalOrder: NaturalOrderService,
-    private readonly periodsService: GroupingPeriodsService,
+    private readonly naturalOrderService: NaturalOrderService,
+    private readonly groupingPeriodsService: GroupingPeriodsService,
     private readonly tagsService: TagsService,
   ) {}
 
@@ -61,7 +61,7 @@ export class GroupingService {
   /** Every path to a tag, the first by rank first. */
   private byRank(index: TagIndex, id: string): TagPath[] {
     return (index.paths.get(id) ?? []).toSorted((left, right) =>
-      this.naturalOrder.compareText(left.rankPath, right.rankPath),
+      this.naturalOrderService.compareText(left.rankPath, right.rankPath),
     );
   }
 
@@ -113,7 +113,7 @@ export class GroupingService {
 
   /** Whether a tag pick names a time period or time key rather than a stored tag. */
   private isTimeEntry(value: string): boolean {
-    const normalized = this.periodsService.normalizeField(value);
+    const normalized = this.groupingPeriodsService.normalizeField(value);
 
     return CALENDAR_GROUP_IDS.some(
       (id) => normalized === id || value.startsWith(`${id}_`),

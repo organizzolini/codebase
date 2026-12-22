@@ -263,10 +263,11 @@ export function formatMotionShape(radius: number, slug: string): string {
   );
 }
 
-/** Renders a synodic phase crescent arc or peak diamond around a planet. */
+/** Renders a synodic phase crescent arc, or a peak or conjunction diamond, around a planet. */
 export function formatSynodicShape(radius: number, slug: string): string {
   if (
     slug.includes("brightest") ||
+    slug.includes("conjunction") ||
     slug.includes("elongation") ||
     slug.includes("opposition")
   ) {

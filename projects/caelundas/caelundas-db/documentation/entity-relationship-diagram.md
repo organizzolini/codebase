@@ -2,7 +2,7 @@
 
 <!-- postgresql-erd:start -->
 
-[Tag (4 tables)](#tag-4-tables) · [ConstellationEdge (3 tables)](#constellationedge-3-tables) · [MetricExpression (4 tables)](#metricexpression-4-tables) · [Standalone tables](#standalone-tables)
+[Tag (4 tables)](#tag-4-tables) · [ConstellationEdge (4 tables)](#constellationedge-4-tables) · [MetricExpression (4 tables)](#metricexpression-4-tables) · [Standalone tables](#standalone-tables)
 
 ## Tag (4 tables)
 
@@ -60,12 +60,14 @@ erDiagram
   }
 ```
 
-## ConstellationEdge (3 tables)
+## ConstellationEdge (4 tables)
 
 ```mermaid
 erDiagram
   direction LR
   Constellation ||--o{ ConstellationEdge : edges
+  ConstellationBoundary }o--|| Constellation : firstConstellation
+  ConstellationBoundary }o--|| Constellation : secondConstellation
   ConstellationEdge }o--|| Constellation : constellation
   ConstellationEdge }o--|| Star : source
   ConstellationEdge }o--|| Star : target
@@ -75,6 +77,12 @@ erDiagram
     string designation PK "not nullable"
     boolean isZodiac "not nullable"
     string name "not nullable"
+  }
+  ConstellationBoundary {
+    string firstConstellationId PK "not nullable"
+    string secondConstellationId PK "not nullable"
+    int sequence PK "not nullable"
+    json points "not nullable"
   }
   ConstellationEdge {
     string constellationId PK "not nullable"

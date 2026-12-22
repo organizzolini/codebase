@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import { TAG_NOTES } from "./tag-metadata-notes.constants";
+import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { orbitalPoints } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+
+import { ORBITAL_POINT_NOTES, TAG_NOTES } from "./tag-metadata-notes.constants";
 import {
   GROUPABLE_TAGS,
   TAG_ICON_BY_NAME,
@@ -17,9 +20,23 @@ import type { TagMenuFlags, TagMetadata } from "../../tags.types";
 export class TagMetadataService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
+  ) {
+    this.orbitalPointNotes = Object.fromEntries(
+      orbitalPoints.map(({ kind, name, planet }) => [
+        `Body / Point / ${this.ephemerisConstantsService.bodyDisplayName(name)}`,
+        ORBITAL_POINT_NOTES[kind](
+          this.ephemerisConstantsService.bodyDisplayName(planet),
+        ),
+      ]),
+    );
+  }
 
   // 🔐 Private Fields
+
+  /** The note of every planet's orbital points, by path. */
+  private readonly orbitalPointNotes: Readonly<Record<string, string>>;
 
   // 🔑 Public Fields
 
@@ -82,6 +99,7 @@ export class TagMetadataService {
       note:
         note ??
         TAG_NOTES[key] ??
+        this.orbitalPointNotes[key] ??
         (key.startsWith("Planetary / Synodic / ") && path.length > 3
           ? "A phase of the planet's cycle with the Sun."
           : null),

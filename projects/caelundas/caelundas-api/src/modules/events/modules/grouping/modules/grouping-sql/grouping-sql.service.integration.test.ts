@@ -234,19 +234,16 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       ]).levels,
     });
     const parameters: unknown[] = [];
-    const { filter } = module.get(FilteringService, { strict: false }).read(
-      {
-        combinator: "and",
-        rules: [
-          {
-            filterOperator: "has_any_of",
-            path: [""],
-            values: [keys.aries],
-          },
-        ],
-      },
-      index,
-    );
+    const { filter } = module.get(FilteringService, { strict: false }).read({
+      combinator: "and",
+      rules: [
+        {
+          filterOperator: "is_any_of",
+          path: [""],
+          values: [keys.aries],
+        },
+      ],
+    });
     const condition = module
       .get(EventFilterSqlService, { strict: false })
       .compile(filter, index, parameters);

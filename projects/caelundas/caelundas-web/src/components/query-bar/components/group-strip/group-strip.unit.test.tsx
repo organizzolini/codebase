@@ -5,7 +5,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   DERIVED_FACETS,
@@ -96,6 +96,10 @@ describe(GroupStrip, () => {
   // The list scrolls its active item into view, which jsdom cannot do.
   beforeAll(() => {
     globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
+  });
+
+  afterAll(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
   });
 
   it("draws its button and facets as one strip, as the filter strip does", async () => {

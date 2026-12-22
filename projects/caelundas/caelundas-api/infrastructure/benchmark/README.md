@@ -66,8 +66,8 @@ script prints the value each session sees. `analytical.conf` is not changed.
 
 ## Requests
 
-[`requests/calendar-events.graphql`](requests/calendar-events.graphql) is the one
-query. Each shape in [`requests/`](requests/) is a set of variables, with the window's
+`QUERY` in [`benchmark.sh`](benchmark.sh) is the one query. Each shape in
+[`requests/`](requests/) is a set of variables, with the window's
 first and last local day as `__FROM__` and `__TO__`:
 
 | Shape | Filtering | Grouping | Selection |

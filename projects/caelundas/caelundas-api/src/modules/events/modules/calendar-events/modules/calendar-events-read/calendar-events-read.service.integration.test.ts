@@ -22,8 +22,8 @@ import type { ComparisonRequest } from "../../../../../../../testing/comparison/
 import type { EventsApplication } from "../../../../../../../testing/events-application";
 
 /**
- * A digest of every answer, recorded from the in-memory implementation this
- * one replaced, after its covered-duration fix for nested events.
+ * A digest of every answer, recorded from the in-memory implementation at
+ * `4e9a889c5`, with its covered-duration fix for nested events.
  * `RECORD_ANSWERS=<file>` writes the answers.
  */
 const ANSWERS = new URL(

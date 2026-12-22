@@ -15,6 +15,10 @@ import {
 
 import { useSkyfield } from "./use-skyfield";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 /**
  * The router's mocked link state, set by each test.
  */
@@ -382,6 +386,10 @@ describe(useSkyfield, () => {
       backgroundBottomColor: "#0d1533",
       backgroundTopColor: "#04060f",
       bottomAltitudeDegrees: 0,
+      boundaries: false,
+      boundaryColor: "#ffffff",
+      boundaryOpacity: 0.24,
+      boundaryWidth: 0.8,
       constellations: ["all"],
       debug: false,
       ecliptic: true,
@@ -393,6 +401,7 @@ describe(useSkyfield, () => {
       latitudeDegrees: 90,
       lineColor: "#ffffff",
       lineOpacity: 0.24,
+      lines: true,
       lineWidth: 0.8,
       longitudeDegrees: -74,
       pixelsPerSecond: 3,

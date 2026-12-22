@@ -80,6 +80,7 @@ describe(DatabaseService, () => {
     expect(relations.map(({ name }) => name)).toStrictEqual([
       "calendar_event_tags",
       "calendar_events",
+      "constellation_boundaries",
       "constellation_edges",
       "constellations",
       "measures",
@@ -94,11 +95,11 @@ describe(DatabaseService, () => {
     ]);
   });
 
-  it("has replaced constellation_lines with constellation_edges, its constraints named as the entity names them", async () => {
+  it("has replaced constellation_lines with constellation_edges and added constellation_boundaries, its constraints named as the entity names them", async () => {
     expect.hasAssertions();
 
     const tables = await database.dataSource.query<{ name: string }[]>(
-      String.raw`select table_name as name from information_schema.tables where table_schema = $1 and table_name like 'constellation\_%'`,
+      String.raw`select table_name as name from information_schema.tables where table_schema = $1 and table_name like 'constellation\_%' order by table_name`,
       [database.container.connection.schema],
     );
     const constraints = await database.dataSource.query<{ name: string }[]>(
@@ -106,7 +107,10 @@ describe(DatabaseService, () => {
       [database.container.connection.schema],
     );
 
-    expect(tables).toStrictEqual([{ name: "constellation_edges" }]);
+    expect(tables).toStrictEqual([
+      { name: "constellation_boundaries" },
+      { name: "constellation_edges" },
+    ]);
     expect(constraints.map(({ name }) => name).toSorted()).toStrictEqual([
       "FK_037fc3e87b256f309e5cf499cde",
       "FK_0d6cd1241fe640015005c630a03",
@@ -230,6 +234,7 @@ describe(DatabaseService, () => {
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
 
     await expect(naturalKeys()).resolves.toStrictEqual([
       "calendar_events_natural_key",
@@ -257,6 +262,7 @@ describe(DatabaseService, () => {
       );
     };
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
@@ -300,6 +306,7 @@ describe(DatabaseService, () => {
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
     await database.dataSource.query(
       `alter table tags disable trigger tags_root_guard`,
     );
@@ -322,6 +329,6 @@ describe(DatabaseService, () => {
       `alter table tags enable trigger tags_root_guard`,
     );
 
-    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(6);
+    await expect(database.dataSource.runMigrations()).resolves.toHaveLength(7);
   });
 });

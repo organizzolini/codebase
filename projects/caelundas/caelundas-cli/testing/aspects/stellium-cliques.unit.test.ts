@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisConstantsService } from "../../src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { AspectGraphService } from "../../src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { ProgressiveCompoundEventService } from "../../src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/progressive-compound-event/progressive-compound-event.service";
 import { StelliumService } from "../../src/modules/perfective/modules/aspects/modules/composite-aspects/modules/stellium/stellium.service";
@@ -21,6 +22,7 @@ describe("stelliumService maximal conjunction cliques", () => {
   beforeAll(async () => {
     const { instance } = await buildTestingModule(StelliumService, {
       providers: [
+        EphemerisConstantsService,
         AspectGraphService,
         ProgressiveCompoundEventService,
         ProgressiveUtilitiesService,

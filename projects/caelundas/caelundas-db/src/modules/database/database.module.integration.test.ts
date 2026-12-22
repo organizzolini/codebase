@@ -57,7 +57,7 @@ describe(DatabaseModule, () => {
     await database.close();
   });
 
-  it("drops the metrics facts, filters, groups, dimensions and tag sets, and functions, and keeps the tag trees, measures and metrics", async () => {
+  it("drops the metrics facts, filters, groups, dimensions, tag sets and their functions, and keeps the tag trees, measures and metrics", async () => {
     expect.hasAssertions();
 
     const relations = await database.dataSource.query<{ name: string }[]>(
@@ -127,6 +127,7 @@ describe(DatabaseModule, () => {
       return parentId ?? "";
     };
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
@@ -413,6 +414,7 @@ describe(DatabaseModule, () => {
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
+    await database.dataSource.undoLastMigration();
 
     const revertedKeys = await database.dataSource.query<{ key: string }[]>(
       `select "key" from tags order by "key"`,
@@ -453,6 +455,7 @@ describe(DatabaseModule, () => {
   it("moves sign dimensions beneath sign_zodiac and ranks them after the twelve signs", async () => {
     expect.hasAssertions();
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
@@ -548,6 +551,7 @@ describe(DatabaseModule, () => {
   it("enables is_filterable on Minor, Specialty, and Compound child aspect parents", async () => {
     expect.hasAssertions();
 
+    await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();
     await database.dataSource.undoLastMigration();

@@ -16,6 +16,7 @@ export { Tag } from "./modules/database/modules/facets/facets.entities";
 export { Measure } from "./modules/database/modules/measures/measures.entities";
 export { MetricExpression } from "./modules/database/modules/metrics/metrics.entities";
 export { Metric } from "./modules/database/modules/metrics/metrics.entities";
+export { ConstellationBoundary } from "./modules/database/modules/skyfield/skyfield.entities";
 export { ConstellationEdge } from "./modules/database/modules/skyfield/skyfield.entities";
 export { Constellation } from "./modules/database/modules/skyfield/skyfield.entities";
 export { Star } from "./modules/database/modules/skyfield/skyfield.entities";

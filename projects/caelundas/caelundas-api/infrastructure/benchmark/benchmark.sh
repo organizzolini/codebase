@@ -168,13 +168,53 @@ stop_api() {
   fi
 }
 
+# The one query; each shape under requests/ is a set of its variables.
+QUERY='query Benchmark(
+  $filtering: [FilterItemInput!]
+  $grouping: [[String!]!]
+  $pagination: PaginationInput
+  $selection: [SelectionItemInput!]
+) {
+  calendarEvents(
+    filtering: $filtering
+    grouping: $grouping
+    pagination: $pagination
+    selection: $selection
+  ) {
+    timezone
+    values {
+      metric
+      value
+    }
+    eventPage {
+      totalCount
+      nodes {
+        name
+        start
+        end
+      }
+    }
+    groupPage {
+      totalCount
+      nodes {
+        key
+        label
+        values {
+          metric
+          value
+        }
+      }
+    }
+  }
+}'
+
 # One GraphQL request. Appends a CSV row: candidate,window,shape,run,seconds,status,message.
 # The run is 0 for the cold run (the first on a freshly started API), 1 to N warm.
 time_query() {
   local candidate="$1" window="$2" shape="$3" run="$4" from="$5" to="$6"
   local variables="$TMP/variables.json" request="$TMP/request.json" body="$TMP/body.json"
   sed -e "s/__FROM__/$from/g" -e "s/__TO__/$to/g" "$HERE/requests/$shape.json" >"$variables"
-  jq -n --rawfile query "$HERE/requests/calendar-events.graphql" --slurpfile vars "$variables" \
+  jq -n --arg query "$QUERY" --slurpfile vars "$variables" \
     '{query: $query, variables: $vars[0]}' >"$request"
   local seconds curl_status=0 message status
   rm -f "$body"

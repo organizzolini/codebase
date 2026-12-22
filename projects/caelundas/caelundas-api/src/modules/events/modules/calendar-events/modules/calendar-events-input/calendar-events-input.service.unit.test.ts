@@ -10,14 +10,13 @@ import {
   createTagIndex,
   TAGS_PROVIDERS,
 } from "../../../../../../../testing/tags/tag-index";
+import { EventFilterCombinator } from "../../../../../filtering/event-filter-combinator.entities";
+import { FilterOperator } from "../../../../../filtering/event-filter-rule.entities";
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterTimeKeysService } from "../../../../../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
 import { EventFilterNumbersService } from "../../../../../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../../../../../filtering/modules/event-filter-values/event-filter-values.service";
-import { EventFilterCombinator } from "../../../../../filtering/modules/filterable/event-filter-combinator.entities";
-import { FilterOperator } from "../../../../../filtering/modules/filterable/event-filter-rule.entities";
-import { FilterableService } from "../../../../../filtering/modules/filterable/filterable.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { SortDirection, SortKey } from "../../../../events.entities";
 import { GroupingService } from "../../../grouping/grouping.service";
@@ -114,7 +113,6 @@ function providers(): Provider[] {
     EventFilterNumbersService,
     EventFilterTimeKeysService,
     EventFilterCalendarFieldsService,
-    FilterableService,
     FilteringService,
     GroupingPeriodsService,
     GroupingService,
@@ -148,7 +146,7 @@ describe(CalendarEventsInputService, () => {
           [
             {
               combinator: EventFilterCombinator.AND,
-              operator: FilterOperator.HAS_ANY_OF,
+              operator: FilterOperator.IS_ANY_OF,
             },
           ],
           index,
@@ -177,12 +175,12 @@ describe(CalendarEventsInputService, () => {
             combinator: EventFilterCombinator.OR,
             items: [
               {
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["body_planet_mars"],
               },
               {
                 negated: true,
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["body_planet_venus"],
               },
             ],
@@ -192,7 +190,7 @@ describe(CalendarEventsInputService, () => {
             combinator: EventFilterCombinator.AND,
             items: [
               {
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["body_planet_mars"],
               },
             ],
@@ -200,7 +198,7 @@ describe(CalendarEventsInputService, () => {
           },
           {
             combinator: EventFilterCombinator.OR,
-            items: [{ operator: FilterOperator.HAS_ANY_OF }],
+            items: [{ operator: FilterOperator.IS_ANY_OF }],
           },
           {
             combinator: EventFilterCombinator.AND,
@@ -217,13 +215,13 @@ describe(CalendarEventsInputService, () => {
             groups: [],
             rules: [
               {
-                filterOperator: FilterOperator.HAS_ANY_OF,
+                filterOperator: FilterOperator.IS_ANY_OF,
                 negated: true,
                 path: [],
                 values: ["body_planet_mars"],
               },
               {
-                filterOperator: FilterOperator.HAS_ANY_OF,
+                filterOperator: FilterOperator.IS_ANY_OF,
                 path: [],
                 values: ["body_planet_venus"],
               },
@@ -234,7 +232,7 @@ describe(CalendarEventsInputService, () => {
             groups: [],
             rules: [
               {
-                filterOperator: FilterOperator.HAS_ANY_OF,
+                filterOperator: FilterOperator.IS_ANY_OF,
                 negated: true,
                 path: [],
                 values: ["body_planet_mars"],
@@ -246,7 +244,7 @@ describe(CalendarEventsInputService, () => {
             groups: [],
             rules: [
               {
-                filterOperator: FilterOperator.HAS_ANY_OF,
+                filterOperator: FilterOperator.IS_ANY_OF,
                 path: [],
                 values: [],
               },
@@ -276,7 +274,7 @@ describe(CalendarEventsInputService, () => {
           },
           {
             field: "during_month",
-            operator: FilterOperator.HAS_ANY_OF,
+            operator: FilterOperator.IS_ANY_OF,
             values: ["during_month_2026_03"],
           },
           {
@@ -295,7 +293,7 @@ describe(CalendarEventsInputService, () => {
       ]);
     });
 
-    it("rejects tag:-prefixed field and tag-operator values, unknown fields, and blocked tag fields", async () => {
+    it("rejects tag:-prefixed field and tag-operator values, and unknown fields", async () => {
       expect.hasAssertions();
 
       const service = await create();
@@ -308,7 +306,7 @@ describe(CalendarEventsInputService, () => {
             filtering: [
               {
                 field: "tag:body",
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["body_planet_mars"],
               },
             ],
@@ -323,7 +321,7 @@ describe(CalendarEventsInputService, () => {
           {
             filtering: [
               {
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["tag:body_planet_mars"],
               },
             ],
@@ -355,7 +353,7 @@ describe(CalendarEventsInputService, () => {
             filtering: [
               {
                 field: "unknown_field",
-                operator: FilterOperator.HAS_ANY_OF,
+                operator: FilterOperator.IS_ANY_OF,
                 values: ["body_planet_mars"],
               },
             ],
@@ -364,86 +362,6 @@ describe(CalendarEventsInputService, () => {
           catalog,
         ),
       ).toThrow(/Unknown tag/u);
-
-      expect(() =>
-        service.parse(
-          {
-            filtering: [
-              {
-                field: "blocked",
-                operator: FilterOperator.HAS_ANY_OF,
-                values: ["body_planet_mars"],
-              },
-            ],
-          },
-          index,
-          catalog,
-        ),
-      ).toThrow(/blocked.*isFilterable.*isGroupable/u);
-
-      expect(() =>
-        service.parse(
-          {
-            filtering: [
-              {
-                field: "blocked",
-                operator: FilterOperator.HAS_ANY_OF,
-                values: [],
-              },
-            ],
-          },
-          index,
-          catalog,
-        ),
-      ).toThrow(/blocked.*isFilterable.*isGroupable/u);
-
-      expect(() =>
-        service.parse(
-          {
-            filtering: [
-              {
-                field: "structural",
-                operator: FilterOperator.HAS_ANY_OF,
-                values: ["structural_allowed", "body_planet_mars"],
-              },
-            ],
-          },
-          index,
-          catalog,
-        ),
-      ).toThrow(/structural.*isFilterable.*isGroupable/u);
-
-      expect(() =>
-        service.parse(
-          {
-            filtering: [
-              {
-                field: "structural",
-                operator: FilterOperator.HAS_ANY_OF,
-                values: ["structural_blocked"],
-              },
-            ],
-          },
-          index,
-          catalog,
-        ),
-      ).toThrow(/structural.*isFilterable.*isGroupable/u);
-
-      const allowedAncestor = service.parse(
-        {
-          filtering: [
-            {
-              field: "structural",
-              operator: FilterOperator.HAS_ANY_OF,
-              values: ["structural_allowed"],
-            },
-          ],
-        },
-        index,
-        catalog,
-      );
-
-      expect(allowedAncestor.filter).not.toBeNull();
 
       const textRule = service.parse(
         {
@@ -475,7 +393,7 @@ describe(CalendarEventsInputService, () => {
         {
           filtering: [
             {
-              operator: FilterOperator.HAS_ANY_OF,
+              operator: FilterOperator.IS_ANY_OF,
               values: ["end_day_2026_04_02"],
             },
           ],
@@ -491,7 +409,7 @@ describe(CalendarEventsInputService, () => {
         {
           filtering: [
             {
-              operator: FilterOperator.HAS_ANY_OF,
+              operator: FilterOperator.IS_ANY_OF,
               values: ["during_month_2026_03"],
             },
           ],

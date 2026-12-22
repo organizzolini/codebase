@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { DISCRETE_OPERATORS } from "../../../../event-filter-rule.entities";
 import { EventFilterValuesService } from "../../../event-filter-values/event-filter-values.service";
 import {
   DURATION_BUCKETS,
@@ -9,7 +10,6 @@ import {
   LEGACY_DURING_TIME_PREFIX,
   LEGACY_END_TIME_PREFIX,
   TAG_FIELD_PREFIX,
-  TAG_OPERATORS,
   TIME_DAYS_PER_WEEK,
   TIME_MILLISECONDS_PER_DAY,
   TIME_PERIOD_IDS,
@@ -29,7 +29,9 @@ import type {
 export class EventFilterTimeKeysService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly valuesService: EventFilterValuesService) {}
+  constructor(
+    private readonly eventFilterValuesService: EventFilterValuesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -251,30 +253,13 @@ export class EventFilterTimeKeysService {
     const texts =
       rule.negated || !isTimePath
         ? []
-        : this.valuesService.readTexts(rule.values);
+        : this.eventFilterValuesService.readTexts(rule.values);
 
     if (texts.length === 0) {
       return null;
     }
 
-    if (rule.operator === TAG_OPERATORS.hasAllOf) {
-      for (const value of texts) {
-        const parsed = this.parseTimeKey(value);
-
-        if (
-          parsed !== null &&
-          "range" in parsed &&
-          (!duringOnly || parsed.edge === "during")
-        ) {
-          return parsed.range;
-        }
-      }
-
-      return null;
-    }
-
-    return rule.operator === TAG_OPERATORS.hasAnyOf ||
-      rule.operator === TAG_OPERATORS.isAnyOf
+    return rule.operator === DISCRETE_OPERATORS.IS_ANY_OF
       ? this.readAnyOfDateRange(texts, duringOnly)
       : null;
   }

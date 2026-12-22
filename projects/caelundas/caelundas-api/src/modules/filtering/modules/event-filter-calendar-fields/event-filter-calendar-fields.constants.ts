@@ -1,3 +1,5 @@
+import { NUMBER_OPERATORS } from "../../event-filter-rule.entities";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -54,54 +56,16 @@ export const TIME_PERIOD_IDS = [
   "duration",
 ] as const;
 
-/** Operators a tag field offers; a tag also matches its descendants. */
-export const TAG_OPERATORS = {
-  hasAllOf: "has_all_of",
-  hasAnyOf: "has_any_of",
-  isAnyOf: "is_any_of",
-  isNoneOf: "is_none_of",
-} as const;
-
-/**
- * The names of the operators a tag field offers.
- */
-export const TAG_OPERATOR_NAMES: readonly string[] =
-  Object.values(TAG_OPERATORS);
-
-/**
- * The operators the derived fields offer, by what they do.
- */
-export const CALENDAR_OPERATORS = {
-  between: "between",
-  contains: "contains",
-  isAnyOf: "is_any_of",
-  isNoneOf: "is_none_of",
-  notBetween: "not_between",
-  notContains: "not_contains",
-} as const;
-
-/** Operators a numeric field offers: comparisons and a range. */
-export const NUMBER_OPERATORS = {
-  between: "between",
-  eq: "eq",
-  gt: "gt",
-  gte: "gte",
-  lt: "lt",
-  lte: "lte",
-  neq: "neq",
-  notBetween: "not_between",
-} as const;
-
 /** Comparison per numeric operator; neq is equality, then negated. */
 export const COMPARISONS: Readonly<
   Record<string, (value: number, operand: number) => boolean>
 > = {
-  [NUMBER_OPERATORS.eq]: (value, operand) => value === operand,
-  [NUMBER_OPERATORS.gt]: (value, operand) => value > operand,
-  [NUMBER_OPERATORS.gte]: (value, operand) => value >= operand,
-  [NUMBER_OPERATORS.lt]: (value, operand) => value < operand,
-  [NUMBER_OPERATORS.lte]: (value, operand) => value <= operand,
-  [NUMBER_OPERATORS.neq]: (value, operand) => value === operand,
+  [NUMBER_OPERATORS.EQ]: (value, operand) => value === operand,
+  [NUMBER_OPERATORS.GT]: (value, operand) => value > operand,
+  [NUMBER_OPERATORS.GTE]: (value, operand) => value >= operand,
+  [NUMBER_OPERATORS.LT]: (value, operand) => value < operand,
+  [NUMBER_OPERATORS.LTE]: (value, operand) => value <= operand,
+  [NUMBER_OPERATORS.NEQ]: (value, operand) => value === operand,
 };
 
 /**

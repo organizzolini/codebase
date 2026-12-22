@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { EphemerisConstantsService } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { AspectGraphService } from "../../../../../aspects-utilities/modules/aspect-graph/aspect-graph.service";
 import { AspectPhaseEmojiService } from "../../../../../aspects-utilities/modules/aspect-phase-emoji/aspect-phase-emoji.service";
 
@@ -16,7 +17,11 @@ describe(QuadrupleAspectsBaseService, () => {
   let service: QuadrupleAspectsBaseService;
 
   const testingModuleOptions = {
-    providers: [AspectGraphService, AspectPhaseEmojiService],
+    providers: [
+      EphemerisConstantsService,
+      AspectGraphService,
+      AspectPhaseEmojiService,
+    ],
   };
 
   beforeAll(async () => {
@@ -168,5 +173,16 @@ describe(QuadrupleAspectsBaseService, () => {
         quadrupleAspect: "kite",
       }),
     ).toBe("Mars, Moon, Sun, Venus kite dissolving (Venus focal)");
+  });
+
+  it("builds no shape event from a boundary short of four bodies", () => {
+    expect(
+      service.buildShapeEvents({
+        bodies: ["sun", "moon", "mars"],
+        name: "cradle",
+        phase: "forming",
+        timestamp: moment.utc("2026-02-22T22:25:00Z"),
+      }),
+    ).toStrictEqual([]);
   });
 });

@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { EphemerisConstantsModule } from "../../../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.module";
 import { AspectsUtilitiesModule } from "../../../../../aspects-utilities/aspects-utilities.module";
 
 import { QuadrupleAspectsBaseService } from "./quadruple-aspects-base.service";
@@ -10,7 +11,7 @@ import { QuadrupleAspectsBaseService } from "./quadruple-aspects-base.service";
 @Module({
   controllers: [],
   exports: [QuadrupleAspectsBaseService],
-  imports: [AspectsUtilitiesModule],
+  imports: [EphemerisConstantsModule, AspectsUtilitiesModule],
   providers: [QuadrupleAspectsBaseService],
 })
 export class QuadrupleAspectsBaseModule {}

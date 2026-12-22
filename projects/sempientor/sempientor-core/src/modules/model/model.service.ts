@@ -8,6 +8,7 @@ import {
   modelEnvironmentSchema,
   OPENROUTER_EMBEDDING_VERSION,
   OPENROUTER_GENERATION_VERSION,
+  STRUCTURED_REASONING_TOKENS,
 } from "./model.constants";
 
 import type { Model, ModelConfiguration, ModelResult } from "./model.types";
@@ -90,6 +91,9 @@ export class ModelService implements Model {
     schema: z.ZodType<Output>,
     prompt: string,
   ): Promise<ModelResult<Output>> {
-    return this.inference.generateStructured(tier, schema, { input: prompt });
+    return this.inference.generateStructured(tier, schema, {
+      input: prompt,
+      reasoningTokens: STRUCTURED_REASONING_TOKENS,
+    });
   }
 }

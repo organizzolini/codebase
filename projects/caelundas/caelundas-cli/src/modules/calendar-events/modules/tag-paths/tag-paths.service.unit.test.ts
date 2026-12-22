@@ -5,8 +5,15 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { bodies } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import { aspects } from "../../../perfective/modules/aspects/aspects.constants";
 
+import {
+  ASTEROID_PLACEMENT,
+  BODY_CLASS_BY_BODY,
+  POINT_NAMES,
+  POINT_SUBGROUP_BY_POINT,
+} from "./tag-dimensions.constants";
 import { TagPathsService } from "./tag-paths.service";
 
 import type { TagPath } from "../tags/tags.types";
@@ -47,6 +54,14 @@ describe(TagPathsService, () => {
   });
 
   const subject = new TagPathsService(new EphemerisConstantsService());
+
+  it("ranks every minor planet once, with no gap", () => {
+    const ranks = Object.values(ASTEROID_PLACEMENT).map(({ rank }) => rank);
+
+    expect(ranks.toSorted((left, right) => left - right)).toStrictEqual(
+      ranks.map((_rank, index) => index),
+    );
+  });
 
   describe("classifyEvent", () => {
     it.each([
@@ -292,6 +307,8 @@ describe(TagPathsService, () => {
       ["Mercurian", "Mercury", "Morning Rise", "Rise and set"],
       ["Martian", "Mars", "Morning Widening", "Widening"],
       ["Martian", "Mars", "Evening Closing", "Closing"],
+      ["Venusian", "Venus", "Inferior Conjunction", "Conjunction"],
+      ["Mercurian", "Mercury", "Superior Conjunction", "Conjunction"],
     ])(
       "files a %s %s event under Planetary Synodic, beneath its shared %s stage",
       (marker, planet, phase, stage) => {
@@ -318,13 +335,29 @@ describe(TagPathsService, () => {
       },
     );
 
-    it("files Mars's opposition as the shared Opposition stage itself", () => {
-      const paths = classify(["Planetary Phase", "Martian", "Opposition"]);
+    it.each([
+      ["Solar Opposition", "Opposition"],
+      ["Solar Conjunction", "Conjunction"],
+    ])("files Mars's %s beneath the shared %s stage", (phase, stage) => {
+      const paths = under(
+        classify(["Planetary Phase", "Martian", phase]),
+        "Planetary",
+      );
 
-      expect(under(paths, "Planetary")).toStrictEqual([
-        ["Planetary", "Synodic", "Martian"],
-        ["Planetary", "Synodic", "Opposition"],
-      ]);
+      expect(paths.toSorted()).toStrictEqual(
+        [
+          ["Planetary", "Synodic", "Martian"],
+          ["Planetary", "Synodic", stage, phase],
+        ].toSorted(),
+      );
+    });
+
+    it("gives Mars only its solar conjunction, never an inner planet's", () => {
+      for (const phase of ["Inferior Conjunction", "Superior Conjunction"]) {
+        expect(
+          under(classify(["Planetary Phase", "Martian", phase]), "Planetary"),
+        ).toStrictEqual([["Planetary", "Synodic", "Martian"]]);
+      }
     });
 
     it("tags a decan ingress with the decan it enters", () => {
@@ -664,6 +697,7 @@ describe(TagPathsService, () => {
 
     it("ranks the synodic stages in cycle order directly beneath Planetary / Synodic", () => {
       const stages = [
+        "Conjunction",
         "Rise and set",
         "Visibility",
         "Widening",
@@ -683,7 +717,23 @@ describe(TagPathsService, () => {
       expect(new Set(ranks).size).toBe(stages.length);
     });
 
-    it("lists every known taxonomy path without never-emitted tags", () => {
+    it("ranks exactly the synodic markers and stages the detectors emit", () => {
+      const synodicChildren = subject
+        .knownTagPaths()
+        .filter(
+          (path) =>
+            path.length === 3 &&
+            path[0] === "Planetary" &&
+            path[1] === "Synodic",
+        )
+        .map((path) => path[2]);
+
+      expect(synodicChildren.toSorted()).toStrictEqual(
+        subject.childRanks["Planetary / Synodic"]?.toSorted(),
+      );
+    });
+
+    it("lists every known taxonomy path, every compound pattern included, without never-emitted tags", () => {
       const paths = subject.knownTagPaths();
       const keys = new Set(paths.map((path) => subject.tagKey(path)));
 
@@ -695,13 +745,19 @@ describe(TagPathsService, () => {
       expect(keys).toContain("body_point_north-lunar-node");
       expect(keys).not.toContain("body_point_south-lunar-node");
       expect(keys).not.toContain("body_point_lunar-perigee");
-      expect(keys).not.toContain("aspect_compound_triple_hammer");
-      expect(keys).not.toContain("aspect_compound_quadruple_boomerang");
-      expect(keys).not.toContain("aspect_compound_quadruple_butterfly");
-      expect(keys).not.toContain("aspect_compound_quadruple_cradle");
-      expect(keys).not.toContain("aspect_compound_quadruple_hourglass");
-      expect(keys).not.toContain("aspect_compound_quadruple_mystic-rectangle");
-      expect(keys).not.toContain("planetary_synodic_conjunction");
+      expect(keys).toContain("aspect_compound_triple_hammer");
+      expect(keys).toContain("aspect_compound_quadruple_boomerang");
+      expect(keys).toContain("aspect_compound_quadruple_butterfly");
+      expect(keys).toContain("aspect_compound_quadruple_cradle");
+      expect(keys).toContain("aspect_compound_quadruple_hourglass");
+      expect(keys).toContain("aspect_compound_quadruple_mystic-rectangle");
+      expect(keys).toContain(
+        "planetary_synodic_conjunction_inferior-conjunction",
+      );
+      expect(keys).toContain(
+        "planetary_synodic_conjunction_superior-conjunction",
+      );
+      expect(keys).toContain("planetary_synodic_conjunction_solar-conjunction");
     });
 
     it("gives a node its parent's list does not name 0", () => {
@@ -756,6 +812,115 @@ describe(TagPathsService, () => {
 
     it("refuses a name with no letters or digits", () => {
       expect(() => subject.tagSlug(" / ")).toThrow("no letters or digits");
+    });
+  });
+
+  describe("asteroid tag groups", () => {
+    it("keeps the primary path of each asteroid, so existing keys hold", () => {
+      expect(subject.tagKey(["Body", "Asteroid", "Ceres"])).toBe(
+        "body_asteroid_ceres",
+      );
+      expect(subject.tagKey(["Body", "Asteroid", "Eris"])).toBe(
+        "body_asteroid_eris",
+      );
+    });
+
+    it("gives each asteroid its orbital group as an extra parent", () => {
+      expect(
+        subject.tagExtraParents(["Body", "Asteroid", "Ceres"]),
+      ).toContainEqual(["Body", "Asteroid", "Main Belt"]);
+      expect(
+        subject.tagExtraParents(["Body", "Asteroid", "Eris"]),
+      ).toContainEqual(["Body", "Asteroid", "Trans-Neptunian"]);
+      expect(
+        subject.tagExtraParents(["Body", "Asteroid", "Pholus"]),
+      ).toContainEqual(["Body", "Asteroid", "Centaur"]);
+    });
+  });
+  describe("point tag groups", () => {
+    const subject = new TagPathsService(new EphemerisConstantsService());
+    const points = POINT_NAMES;
+
+    it("classifies all 62 points beneath Body / Point", () => {
+      expect(points).toHaveLength(62);
+      expect(
+        bodies.filter((body) => BODY_CLASS_BY_BODY[body][0] === "Point"),
+      ).toHaveLength(62);
+    });
+
+    it("keeps the primary path of each point, so existing keys hold", () => {
+      expect(subject.tagKey(["Body", "Point", "Lilith"])).toBe(
+        "body_point_lilith",
+      );
+      expect(subject.tagKey(["Body", "Point", "North Lunar Node"])).toBe(
+        "body_point_north-lunar-node",
+      );
+      expect(subject.tagKey(["Body", "Point", "Pluto Empty Focus"])).toBe(
+        "body_point_pluto-empty-focus",
+      );
+
+      for (const point of points) {
+        expect(subject.bodyPaths(point)).toStrictEqual([
+          [
+            "Body",
+            "Point",
+            new EphemerisConstantsService().bodyDisplayName(point),
+          ],
+        ]);
+      }
+    });
+
+    it("gives each point its subgroup as an extra parent", () => {
+      for (const point of points) {
+        expect(
+          subject.tagExtraParents([
+            "Body",
+            "Point",
+            new EphemerisConstantsService().bodyDisplayName(point),
+          ]),
+        ).toContainEqual(["Body", "Point", POINT_SUBGROUP_BY_POINT[point]]);
+      }
+    });
+
+    it.each([
+      ["lilith", "Lunar"],
+      ["south lunar node", "Lunar"],
+      ["interpolated lunar perigee", "Lunar"],
+      ["earth aphelion", "Solar Apsis"],
+      ["venus south node", "Planetary Node"],
+      ["neptune aphelion", "Planetary Apsis"],
+      ["mars empty focus", "Planetary Focus"],
+      ["crab nebula", "Deep Sky"],
+    ] as const)("places %s under %s", (point, subgroup) => {
+      expect(POINT_SUBGROUP_BY_POINT[point]).toBe(subgroup);
+    });
+
+    it("lists the six subgroups and every point in the rank tables", () => {
+      expect(subject.childRanks["Body / Point"]).toStrictEqual(
+        expect.arrayContaining([
+          "Lunar",
+          "Solar Apsis",
+          "Planetary Node",
+          "Planetary Apsis",
+          "Planetary Focus",
+          "Deep Sky",
+          ...points.map((point) =>
+            new EphemerisConstantsService().bodyDisplayName(point),
+          ),
+        ]),
+      );
+      expect(subject.childRanks["Body / Point / Planetary Node"]).toHaveLength(
+        16,
+      );
+      expect(subject.childRanks["Body / Point / Planetary Apsis"]).toHaveLength(
+        16,
+      );
+      expect(subject.childRanks["Body / Point / Planetary Focus"]).toHaveLength(
+        8,
+      );
+      expect(subject.childRanks["Body / Point / Deep Sky"]).toHaveLength(12);
+      expect(subject.childRanks["Body / Point / Solar Apsis"]).toHaveLength(2);
+      expect(subject.childRanks["Body / Point / Lunar"]).toHaveLength(8);
     });
   });
 });

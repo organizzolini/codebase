@@ -1,13 +1,15 @@
 import { Injectable } from "@nestjs/common";
 
 import {
+  DISCRETE_OPERATORS,
+  NUMBER_OPERATORS,
+  TEXT_OPERATORS,
+} from "../../event-filter-rule.entities";
+import {
   CALENDAR_FIELD_IDS,
-  CALENDAR_OPERATORS,
   DURATION_BUCKETS,
   HOURS,
   TAG_FIELD_PREFIX,
-  TAG_OPERATOR_NAMES,
-  TAG_OPERATORS,
   WEEKDAYS,
 } from "../event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterTimeKeysService } from "../event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
@@ -36,12 +38,16 @@ export class EventFilterSqlService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly numbersService: EventFilterNumbersService,
-    private readonly timeKeysService: EventFilterTimeKeysService,
-    private readonly valuesService: EventFilterValuesService,
+    private readonly eventFilterNumbersService: EventFilterNumbersService,
+    private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
+    private readonly eventFilterValuesService: EventFilterValuesService,
   ) {}
 
   // 🔐 Private Fields
+
+  private readonly discreteOperators = new Set<string>(
+    Object.values(DISCRETE_OPERATORS),
+  );
 
   // 🔑 Public Fields
 
@@ -59,7 +65,7 @@ export class EventFilterSqlService {
   ): null | string {
     const { operator, values } = rule;
     const fieldId = rule.path.join(".");
-    const compiled = this.timeKeysService.isTimePeriod(fieldId)
+    const compiled = this.eventFilterTimeKeysService.isTimePeriod(fieldId)
       ? this.compileTagRule(rule, parameters)
       : null;
 
@@ -95,10 +101,10 @@ export class EventFilterSqlService {
     values: readonly string[],
     parameters: unknown[],
   ): null | string {
-    const range = this.valuesService.readDateRange(values);
+    const range = this.eventFilterValuesService.readDateRange(values);
     const negated = this.readNegation(operator, {
-      negative: CALENDAR_OPERATORS.notBetween,
-      positive: CALENDAR_OPERATORS.between,
+      negative: NUMBER_OPERATORS.NOT_BETWEEN,
+      positive: NUMBER_OPERATORS.BETWEEN,
     });
 
     if (range === null || negated === null) {
@@ -120,13 +126,13 @@ export class EventFilterSqlService {
     values: readonly string[],
     parameters: unknown[],
   ): null | string {
-    const texts = this.valuesService.readTexts(values);
+    const texts = this.eventFilterValuesService.readTexts(values);
     const picked = DURATION_BUCKETS.filter(({ value }) =>
       texts.includes(value),
     );
     const negated = this.readNegation(operator, {
-      negative: CALENDAR_OPERATORS.isNoneOf,
-      positive: CALENDAR_OPERATORS.isAnyOf,
+      negative: DISCRETE_OPERATORS.IS_NONE_OF,
+      positive: DISCRETE_OPERATORS.IS_ANY_OF,
     });
 
     if (picked.length === 0 || negated === null) {
@@ -173,10 +179,10 @@ export class EventFilterSqlService {
     values: readonly string[],
     parameters: unknown[],
   ): null | string {
-    const range = this.valuesService.readIntegerRange(values, HOURS);
+    const range = this.eventFilterValuesService.readIntegerRange(values, HOURS);
     const negated = this.readNegation(operator, {
-      negative: CALENDAR_OPERATORS.notBetween,
-      positive: CALENDAR_OPERATORS.between,
+      negative: NUMBER_OPERATORS.NOT_BETWEEN,
+      positive: NUMBER_OPERATORS.BETWEEN,
     });
 
     if (range === null || negated === null) {
@@ -197,7 +203,8 @@ export class EventFilterSqlService {
     rule: EventFilterRule,
     parameters: unknown[],
   ): null | string {
-    const condition = this.numbersService.compileNumberCondition(rule);
+    const condition =
+      this.eventFilterNumbersService.compileNumberCondition(rule);
 
     if (condition === null) {
       return null;
@@ -230,11 +237,11 @@ export class EventFilterSqlService {
     if (fieldId.startsWith(TAG_FIELD_PREFIX) || fieldId === "") {
       compiled =
         fieldId.startsWith(TAG_FIELD_PREFIX) &&
-        this.numbersService.isNumberOperator(rule.operator)
+        this.eventFilterNumbersService.isNumberOperator(rule.operator)
           ? this.compileTagNumberRule(rule, index, parameters)
           : this.compileTagRule(rule, parameters, index);
     } else {
-      compiled = this.numbersService.isCalendarNumberRule(
+      compiled = this.eventFilterNumbersService.isCalendarNumberRule(
         fieldId,
         rule.operator,
       )
@@ -251,13 +258,14 @@ export class EventFilterSqlService {
     index: TagIndex,
     parameters: unknown[],
   ): null | string {
-    const condition = this.numbersService.compileNumberCondition(rule);
+    const condition =
+      this.eventFilterNumbersService.compileNumberCondition(rule);
 
     if (condition === null) {
       return null;
     }
 
-    const ids = this.numbersService.listTagNumberIds(
+    const ids = this.eventFilterNumbersService.listTagNumberIds(
       rule.path.join(".").slice(TAG_FIELD_PREFIX.length),
       condition,
       index,
@@ -267,7 +275,7 @@ export class EventFilterSqlService {
   }
 
   /**
-   * A tag operator over time keys and tag keys. Without a tag index the keys
+   * One flat union of time keys and tag keys, or its opposite. Without a tag index the keys
    * are a time period's, and the rule is none unless one of them is valid.
    */
   private compileTagRule(
@@ -276,11 +284,11 @@ export class EventFilterSqlService {
     index?: TagIndex,
   ): null | string {
     const { operator } = rule;
-    const keys = this.valuesService.readTexts(rule.values);
+    const keys = this.eventFilterValuesService.readTexts(rule.values);
 
     if (
       keys.length === 0 ||
-      !TAG_OPERATOR_NAMES.includes(operator) ||
+      !this.discreteOperators.has(operator) ||
       (index === undefined && !keys.some((key) => this.isTimeKey(key)))
     ) {
       return null;
@@ -296,13 +304,9 @@ export class EventFilterSqlService {
       return this.toTagged(id === undefined ? [] : [id], parameters);
     });
 
-    if (operator === TAG_OPERATORS.hasAllOf) {
-      return this.join(tests, "and");
-    }
-
     return this.negate(
       this.join(tests, "or"),
-      operator === TAG_OPERATORS.isNoneOf,
+      operator === DISCRETE_OPERATORS.IS_NONE_OF,
     );
   }
 
@@ -314,8 +318,8 @@ export class EventFilterSqlService {
   ): null | string {
     const [text] = values;
     const negated = this.readNegation(operator, {
-      negative: CALENDAR_OPERATORS.notContains,
-      positive: CALENDAR_OPERATORS.contains,
+      negative: TEXT_OPERATORS.NOT_CONTAINS,
+      positive: TEXT_OPERATORS.CONTAINS,
     });
 
     if (values.length !== 1 || !text?.trim() || negated === null) {
@@ -336,10 +340,13 @@ export class EventFilterSqlService {
     values: readonly string[],
     parameters: unknown[],
   ): null | string {
-    const weekdays = this.valuesService.readIntegers(values, WEEKDAYS);
+    const weekdays = this.eventFilterValuesService.readIntegers(
+      values,
+      WEEKDAYS,
+    );
     const negated = this.readNegation(operator, {
-      negative: CALENDAR_OPERATORS.isNoneOf,
-      positive: CALENDAR_OPERATORS.isAnyOf,
+      negative: DISCRETE_OPERATORS.IS_NONE_OF,
+      positive: DISCRETE_OPERATORS.IS_ANY_OF,
     });
 
     if (weekdays.length === 0 || negated === null) {
@@ -357,8 +364,8 @@ export class EventFilterSqlService {
   /** Whether a key names a time period or a time value rather than a tag. */
   private isTimeKey(key: string): boolean {
     return (
-      this.timeKeysService.isTimePeriod(key) ||
-      this.timeKeysService.parseTimeKey(key) !== null
+      this.eventFilterTimeKeysService.isTimePeriod(key) ||
+      this.eventFilterTimeKeysService.parseTimeKey(key) !== null
     );
   }
 
@@ -413,9 +420,10 @@ export class EventFilterSqlService {
 
   /** A time key as a condition; a bare period id keeps every event. */
   private toTimeKey(key: string, parameters: unknown[]): string {
-    const parsed: null | ParsedTimeKey = this.timeKeysService.isTimePeriod(key)
-      ? null
-      : this.timeKeysService.parseTimeKey(key);
+    const parsed: null | ParsedTimeKey =
+      this.eventFilterTimeKeysService.isTimePeriod(key)
+        ? null
+        : this.eventFilterTimeKeysService.parseTimeKey(key);
 
     if (parsed === null) {
       return "true";

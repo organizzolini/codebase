@@ -72,7 +72,7 @@ describe("the Group facet's filter rules", () => {
     });
 
     expect(readGroupRules()[0]).toMatchObject({
-      operator: "has_any_of",
+      operator: "is_any_of",
       value: ["sign_transit_full"],
     });
 

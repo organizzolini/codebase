@@ -1,17 +1,16 @@
 import { Injectable } from "@nestjs/common";
 
+import { NUMBER_OPERATORS } from "./event-filter-rule.entities";
 import { eventFilterGroupSchema } from "./filtering.constants";
-import {
-  CALENDAR_FIELD_IDS,
-  CALENDAR_OPERATORS,
-} from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
+import { CALENDAR_FIELD_IDS } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "./modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { EventFilterValuesService } from "./modules/event-filter-values/event-filter-values.service";
-import { FilterableService } from "./modules/filterable/filterable.service";
 
-import type { TagIndex } from "../tags/tags.types";
-import type { DateRange, EventFilterGroup } from "./filtering.types";
-import type { EventFilterGroupInput } from "./modules/filterable/filterable.types";
+import type {
+  DateRange,
+  EventFilterGroup,
+  EventFilterGroupInput,
+} from "./filtering.types";
 
 /**
  * Validates the filter a query was given; the date facet is one rule of it,
@@ -22,9 +21,8 @@ export class FilteringService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly calendarFieldsService: EventFilterCalendarFieldsService,
-    private readonly filterableService: FilterableService,
-    private readonly valuesService: EventFilterValuesService,
+    private readonly eventFilterCalendarFieldsService: EventFilterCalendarFieldsService,
+    private readonly eventFilterValuesService: EventFilterValuesService,
   ) {}
 
   // 🔐 Private Fields
@@ -46,19 +44,14 @@ export class FilteringService {
   }
 
   /**
-   * Sanitizes, parses, and reads the bounding and overlap date ranges of a filter.
+   * Parses and reads the bounding and overlap date ranges of a filter.
    */
-  public read(
-    rawFilter: EventFilterGroupInput | null | undefined,
-    index: TagIndex,
-  ): {
+  public read(rawFilter: EventFilterGroupInput | null | undefined): {
     dates: DateRange | null;
     filter: EventFilterGroup | null;
     overlapDates: DateRange | null;
   } {
-    const filter = this.parse(
-      this.filterableService.sanitize(rawFilter, index),
-    );
+    const filter = this.parse(rawFilter);
 
     return {
       dates: this.readBoundingDateRange(filter),
@@ -81,7 +74,8 @@ export class FilteringService {
     }
 
     for (const rule of filter.rules) {
-      const range = this.calendarFieldsService.readTimeKeyDateRange(rule);
+      const range =
+        this.eventFilterCalendarFieldsService.readTimeKeyDateRange(rule);
 
       if (range !== null) {
         return range;
@@ -103,10 +97,10 @@ export class FilteringService {
     for (const rule of filter.rules) {
       if (
         !rule.negated &&
-        rule.operator === CALENDAR_OPERATORS.between &&
+        rule.operator === NUMBER_OPERATORS.BETWEEN &&
         rule.path.join(".") === CALENDAR_FIELD_IDS.date
       ) {
-        const range = this.valuesService.readDateRange(rule.values);
+        const range = this.eventFilterValuesService.readDateRange(rule.values);
 
         if (range !== null) {
           return range;
@@ -131,7 +125,10 @@ export class FilteringService {
     }
 
     for (const rule of filter.rules) {
-      const range = this.calendarFieldsService.readTimeKeyDateRange(rule, true);
+      const range = this.eventFilterCalendarFieldsService.readTimeKeyDateRange(
+        rule,
+        true,
+      );
 
       if (range !== null) {
         return range;

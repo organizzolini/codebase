@@ -35,8 +35,8 @@ export class SkyfieldEclipticService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly colors: SkyfieldColorsService,
-    private readonly projection: SkyfieldProjectionService,
+    private readonly skyfieldColorsService: SkyfieldColorsService,
+    private readonly skyfieldProjectionService: SkyfieldProjectionService,
   ) {}
 
   // 🔐 Private Fields
@@ -76,18 +76,21 @@ export class SkyfieldEclipticService {
     geometry: SkyGeometry,
     aspect: SkyfieldAspectPlacement,
   ): undefined | { label: string; line: string } {
-    const pointA = this.projection.project(geometry, [
+    const pointA = this.skyfieldProjectionService.project(geometry, [
       aspect.bodyA.rightAscensionHours,
       aspect.bodyA.declinationDegrees,
     ]);
-    const pointB = this.projection.project(geometry, [
+    const pointB = this.skyfieldProjectionService.project(geometry, [
       aspect.bodyB.rightAscensionHours,
       aspect.bodyB.declinationDegrees,
     ]);
 
     if (
-      !this.projection.isOnVisibleRing(geometry, pointA.radius) ||
-      !this.projection.isOnVisibleRing(geometry, pointB.radius)
+      !this.skyfieldProjectionService.isOnVisibleRing(
+        geometry,
+        pointA.radius,
+      ) ||
+      !this.skyfieldProjectionService.isOnVisibleRing(geometry, pointB.radius)
     ) {
       return undefined;
     }
@@ -190,12 +193,14 @@ export class SkyfieldEclipticService {
     }
 
     const items = bodies.flatMap((body) => {
-      const point = this.projection.project(geometry, [
+      const point = this.skyfieldProjectionService.project(geometry, [
         body.rightAscensionHours,
         body.declinationDegrees,
       ]);
 
-      if (!this.projection.isOnVisibleRing(geometry, point.radius)) {
+      if (
+        !this.skyfieldProjectionService.isOnVisibleRing(geometry, point.radius)
+      ) {
         return [];
       }
 
@@ -227,18 +232,21 @@ export class SkyfieldEclipticService {
    * window crosses. Answers nothing when no part of it shows.
    */
   public formatEcliptic(geometry: SkyGeometry, style: EclipticStyle): string {
-    const runs = this.projection.splitIntoRuns(geometry, this.trace());
+    const runs = this.skyfieldProjectionService.splitIntoRuns(
+      geometry,
+      this.trace(),
+    );
 
     if (runs.length === 0) {
       return "";
     }
 
-    const color = this.colors.readColor(
+    const color = this.skyfieldColorsService.readColor(
       style.eclipticColor,
       DEFAULT_OPTIONS.eclipticColor,
     );
 
-    return `<g data-layer="ecliptic" stroke="${color}" stroke-opacity="${String(style.eclipticOpacity)}" stroke-width="${String(style.eclipticWidth)}" ${ECLIPTIC_ATTRIBUTES}>${runs.map((run) => this.projection.formatPolyline(run)).join("")}</g>`;
+    return `<g data-layer="ecliptic" stroke="${color}" stroke-opacity="${String(style.eclipticOpacity)}" stroke-width="${String(style.eclipticWidth)}" ${ECLIPTIC_ATTRIBUTES}>${runs.map((run) => this.skyfieldProjectionService.formatPolyline(run)).join("")}</g>`;
   }
 
   /**
@@ -248,13 +256,15 @@ export class SkyfieldEclipticService {
     geometry: SkyGeometry,
     style: EclipticStyle,
   ): string {
-    const color = this.colors.readColor(
+    const color = this.skyfieldColorsService.readColor(
       style.eclipticColor,
       DEFAULT_OPTIONS.eclipticColor,
     );
     const radius =
       geometry.scale *
-      this.projection.tangentOfHalfAngle(FULL_DOME_OUTER_POLAR_DEGREES);
+      this.skyfieldProjectionService.tangentOfHalfAngle(
+        FULL_DOME_OUTER_POLAR_DEGREES,
+      );
     const opacity = Math.max(style.eclipticOpacity, 0.25);
 
     return (
@@ -280,7 +290,7 @@ export class SkyfieldEclipticService {
       return "";
     }
 
-    const color = this.colors.readColor(
+    const color = this.skyfieldColorsService.readColor(
       options.eclipticColor,
       DEFAULT_OPTIONS.eclipticColor,
     );
@@ -293,12 +303,12 @@ export class SkyfieldEclipticService {
 
     const ticks = [...boundaryLongitudes]
       .flatMap((longitude) =>
-        this.projection.splitIntoRuns(
+        this.skyfieldProjectionService.splitIntoRuns(
           geometry,
           this.buildBoundaryLine(longitude, signPie),
         ),
       )
-      .map((run) => this.projection.formatPolyline(run))
+      .map((run) => this.skyfieldProjectionService.formatPolyline(run))
       .join("");
     const labels = selected.flatMap((sign) =>
       [
@@ -312,12 +322,17 @@ export class SkyfieldEclipticService {
             sign.startLongitude + 30 - SIGN_GLYPH_BOUNDARY_OFFSET_DEGREES,
         },
       ].flatMap(({ edge, longitude }) => {
-        const point = this.projection.project(
+        const point = this.skyfieldProjectionService.project(
           geometry,
           this.toEclipticPoint(longitude, SIGN_GLYPH_LATITUDE_DEGREES),
         );
 
-        if (!this.projection.isOnVisibleRing(geometry, point.radius)) {
+        if (
+          !this.skyfieldProjectionService.isOnVisibleRing(
+            geometry,
+            point.radius,
+          )
+        ) {
           return [];
         }
 

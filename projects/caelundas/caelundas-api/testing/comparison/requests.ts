@@ -52,18 +52,31 @@ const MIXED_GROUPINGS = [
   ["hour_12", "aspect_harmonic"],
 ];
 
+/** One rule's values across facets: tags and time keys, one flat union. */
+const FACETS = [
+  "sign_zodiac_aries",
+  "planet_moon",
+  "weekday_5",
+  "duration_weeks",
+];
+
 /** Filter rules of every kind, each also negated. */
 const RULES: readonly (readonly [string, string, readonly string[]])[] = [
-  ["", "HAS_ANY_OF", ["sign_zodiac_aries"]],
-  ["", "HAS_ALL_OF", ["sign", "planet"]],
+  ["", "IS_ANY_OF", ["sign_zodiac_aries"]],
+  ["", "IS_ANY_OF", ["sign", "planet"]],
   ["", "IS_NONE_OF", ["planet"]],
   ["", "IS_ANY_OF", ["planet", "body"]],
-  ["", "HAS_ANY_OF", ["month_2026_03", "during_week_2026_04_05"]],
-  ["", "HAS_ALL_OF", ["end_month_2026_04"]],
-  ["", "HAS_ANY_OF", ["year_2026", "day_2026_03_20"]],
-  ["", "HAS_ANY_OF", ["end_hour_05", "hour_16"]],
-  ["", "HAS_ANY_OF", ["weekday_5", "end_weekday_2"]],
-  ["", "HAS_ANY_OF", ["duration_instant", "duration_weeks"]],
+  ["", "IS_ANY_OF", FACETS],
+  ["", "IS_NONE_OF", FACETS],
+  // The fixture turns off this tag's isFilterable and isGroupable.
+  ["", "IS_ANY_OF", ["planetary_direction"]],
+  ["planetary_direction", "IS_NONE_OF", ["planetary_direction"]],
+  ["", "IS_ANY_OF", ["month_2026_03", "during_week_2026_04_05"]],
+  ["", "IS_ANY_OF", ["end_month_2026_04"]],
+  ["", "IS_ANY_OF", ["year_2026", "day_2026_03_20"]],
+  ["", "IS_ANY_OF", ["end_hour_05", "hour_16"]],
+  ["", "IS_ANY_OF", ["weekday_5", "end_weekday_2"]],
+  ["", "IS_ANY_OF", ["duration_instant", "duration_weeks"]],
   ["duration", "IS_ANY_OF", ["hours"]],
   ["duration", "IS_NONE_OF", ["hours", "days"]],
   ["weekday", "IS_ANY_OF", ["4", "5"]],
@@ -180,7 +193,13 @@ export function listCalendarEventsRequests(
           {
             combinator: "OR",
             items: [
-              rule("", "HAS_ALL_OF", ["sign", "planet"]),
+              {
+                combinator: "AND",
+                items: [
+                  rule("", "IS_ANY_OF", ["sign"]),
+                  rule("", "IS_ANY_OF", ["planet"]),
+                ],
+              },
               {
                 combinator: "AND",
                 items: [
@@ -193,6 +212,43 @@ export function listCalendarEventsRequests(
           },
         ],
         grouping: [["during_week"]],
+        pagination,
+        selection,
+      },
+    ],
+    [
+      "facets combined",
+      {
+        filtering: [
+          rule("", "IS_ANY_OF", ["sign_zodiac_aries", "planet"]),
+          rule("", "IS_ANY_OF", ["month_2026_03", "year_1999"]),
+          rule("", "IS_NONE_OF", ["body", "weekday_1"]),
+        ],
+        grouping: [["sign"]],
+        pagination,
+        selection,
+      },
+    ],
+    [
+      "negated groups of facets",
+      {
+        filtering: [
+          {
+            combinator: "OR",
+            items: [
+              {
+                combinator: "AND",
+                items: [
+                  rule("", "IS_ANY_OF", FACETS),
+                  rule("", "IS_NONE_OF", ["planetary_direction"]),
+                ],
+                negated: true,
+              },
+              rule("", "IS_ANY_OF", ["end_year_2030"]),
+            ],
+          },
+        ],
+        grouping: [["during_month"]],
         pagination,
         selection,
       },
@@ -246,7 +302,7 @@ export function listCalendarEventsRequests(
     [
       "during filter",
       {
-        filtering: [rule("", "HAS_ANY_OF", ["during_month_2026_04"])],
+        filtering: [rule("", "IS_ANY_OF", ["during_month_2026_04"])],
         grouping: [["during_day"]],
         pagination,
         selection,

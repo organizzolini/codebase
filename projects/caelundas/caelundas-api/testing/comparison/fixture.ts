@@ -49,6 +49,11 @@ export async function seedComparison(
   const base = await seedEvents(database);
   const filters = await seedFilterTags(database);
   const tags = tagRepository(database.dataSource);
+  // Neither menu offers it; a filter on it is answered all the same.
+  await database.dataSource.query(
+    `update tags set is_filterable = false, is_groupable = false where id = $1`,
+    [filters.direction.id],
+  );
   const temporality = await tags.save(
     tags.create({ name: "Temporality", slug: "temporality" }),
   );

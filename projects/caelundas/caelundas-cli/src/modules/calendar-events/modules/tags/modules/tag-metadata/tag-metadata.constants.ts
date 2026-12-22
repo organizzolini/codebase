@@ -1,3 +1,7 @@
+import { POINT_SUBGROUPS } from "../../../tag-paths/tag-dimensions.constants";
+
+import { POINT_SUBGROUP_METADATA } from "./tag-metadata-notes.constants";
+
 import type { TagMenuFlag } from "../../tags.types";
 
 // 🔐 Private Constants
@@ -25,6 +29,9 @@ const STRUCTURAL_TAGS: readonly string[] = [
   "Aspect / Simple / Specialty",
   "Body",
   "Body / Asteroid",
+  "Body / Asteroid / Centaur",
+  "Body / Asteroid / Main Belt",
+  "Body / Asteroid / Trans-Neptunian",
   "Body / Luminary",
   "Body / Planet",
   "Body / Planet / Polarity",
@@ -35,6 +42,7 @@ const STRUCTURAL_TAGS: readonly string[] = [
   "Body / Planet / Polarity / Malefic",
   "Body / Planet / Outer",
   "Body / Point",
+  ...POINT_SUBGROUPS.map((subgroup) => `Body / Point / ${subgroup}`),
   "Daily",
   "Daily / Lunar",
   "Daily / Solar",
@@ -87,9 +95,13 @@ const FILTERED_STRUCTURAL_TAGS: ReadonlySet<string> = new Set([
   "Aspect / Simple / Minor",
   "Aspect / Simple / Specialty",
   "Body / Asteroid",
+  "Body / Asteroid / Centaur",
+  "Body / Asteroid / Main Belt",
+  "Body / Asteroid / Trans-Neptunian",
   "Body / Luminary",
   "Body / Planet",
   "Body / Point",
+  ...POINT_SUBGROUPS.map((subgroup) => `Body / Point / ${subgroup}`),
   "Daily / Lunar",
   "Daily / Solar",
   "Daily / Twilight",
@@ -166,7 +178,22 @@ export const TAG_METADATA: Readonly<
   "Aspect / Simple / Minor": ["sparkle", "Aspects of the second rank."],
   "Aspect / Simple / Specialty": ["gem", "Rare aspects of higher harmonics."],
   Body: ["globe", "The bodies an event involves, grouped by class."],
-  "Body / Asteroid": ["mountain", "Asteroids and Chiron."],
+  "Body / Asteroid": [
+    "mountain",
+    "Asteroids, centaurs and trans-Neptunian objects, by orbit.",
+  ],
+  "Body / Asteroid / Centaur": [
+    "split",
+    "Bodies whose orbits cross those of the giant planets.",
+  ],
+  "Body / Asteroid / Main Belt": [
+    "circle-dashed",
+    "Asteroids between Mars and Jupiter.",
+  ],
+  "Body / Asteroid / Trans-Neptunian": [
+    "rocket",
+    "Bodies orbiting beyond Neptune.",
+  ],
   "Body / Luminary": ["sun-moon", "The Sun and the Moon."],
   "Body / Planet": [
     "earth",
@@ -193,8 +220,14 @@ export const TAG_METADATA: Readonly<
   ],
   "Body / Point": [
     "map-pin",
-    "Calculated points: Lilith, the lunar nodes and apsides.",
+    "Calculated points: lunar, orbital and deep-sky, by kind.",
   ],
+  ...Object.fromEntries(
+    POINT_SUBGROUPS.map((subgroup) => [
+      `Body / Point / ${subgroup}`,
+      POINT_SUBGROUP_METADATA[subgroup],
+    ]),
+  ),
   Daily: ["clock", "Events that repeat every day."],
   "Daily / Lunar": ["moon", "The Moon's day: rise, zenith, set and nadir."],
   "Daily / Lunar / Moon Down": [
@@ -382,6 +415,7 @@ export const TAG_ICON_BY_NAME: Readonly<Record<string, string>> = {
   Beginning: "circle-play",
   Brightest: "sparkles",
   Closing: "fold-horizontal",
+  Conjunction: "merge",
   Dawn: "sunrise",
   Daylight: "sun",
   Detriment: "trending-down",

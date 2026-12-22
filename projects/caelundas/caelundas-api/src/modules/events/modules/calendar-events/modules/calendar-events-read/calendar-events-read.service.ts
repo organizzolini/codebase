@@ -40,10 +40,10 @@ export class CalendarEventsReadService {
     private readonly eventsService: EventsService,
     private readonly groupingService: GroupingService,
     private readonly groupingSqlService: GroupingSqlService,
-    private readonly inputService: CalendarEventsInputService,
-    private readonly measureService: CalendarEventsMeasureService,
+    private readonly calendarEventsInputService: CalendarEventsInputService,
+    private readonly calendarEventsMeasureService: CalendarEventsMeasureService,
     private readonly measuresService: MeasuresService,
-    private readonly naturalOrder: NaturalOrderService,
+    private readonly naturalOrderService: NaturalOrderService,
     private readonly paginationService: PaginationService,
     private readonly selectionService: SelectionService,
     private readonly sortingService: SortingService,
@@ -100,17 +100,17 @@ export class CalendarEventsReadService {
   ): Promise<NonNullable<CalendarEventsAnswer["groupPage"]>> {
     const { parsed, ranks } = options;
     const [level] = parsed.firstLevel;
-    const measured = await this.measureService.measure(context);
+    const measured = await this.calendarEventsMeasureService.measure(context);
     const nodes = [...measured]
       .map(([key, measures]) => ({
         ...this.groupingService.describe(level, key, context.index),
         ...measures,
       }))
       .toSorted((left, right) =>
-        this.naturalOrder.compareNaturalPaths(left.rank, right.rank),
+        this.naturalOrderService.compareNaturalPaths(left.rank, right.rank),
       );
     const cut = this.paginationService.cut(
-      this.measureService.orderGroups(nodes, parsed.sort, ranks),
+      this.calendarEventsMeasureService.orderGroups(nodes, parsed.sort, ranks),
       parsed.page,
     );
 
@@ -196,7 +196,7 @@ export class CalendarEventsReadService {
       sort: parsed.grouped ? [] : parsed.sort.eventLevels,
     });
     const timezone = await this.resolveTimezone(parsed, described.timezone);
-    const spanInfo = this.measureService.resolveSpan(
+    const spanInfo = this.calendarEventsMeasureService.resolveSpan(
       parsed.overlapDates,
       described.days,
       timezone,
@@ -230,7 +230,8 @@ export class CalendarEventsReadService {
   ): Promise<CalendarEventsAnswer> {
     const { count, measureContext } = await this.measureWhole(parsed, context);
     const { index, matched, timezone } = measureContext;
-    const whole = await this.measureService.measure(measureContext);
+    const whole =
+      await this.calendarEventsMeasureService.measure(measureContext);
     const values = whole.get("")?.values ?? [];
     const [level] = parsed.firstLevel;
 
@@ -270,7 +271,7 @@ export class CalendarEventsReadService {
       {
         ...measureContext,
         columns: parsed.selection.columns,
-        isSpanned: this.measureService.isSpanned(level),
+        isSpanned: this.calendarEventsMeasureService.isSpanned(level),
         matched: { ...matched, parameters },
         places: this.listSortPlaces(parsed, index, ranks),
         relation,
@@ -305,7 +306,7 @@ export class CalendarEventsReadService {
    */
   public async read(input: CalendarEventsInput): Promise<CalendarEventsAnswer> {
     const context = await this.loadContext();
-    const parsed = this.inputService.parse(
+    const parsed = this.calendarEventsInputService.parse(
       input,
       context.index,
       context.catalog,

@@ -155,7 +155,7 @@ The timings print as `first DuckDB query per fresh connection (ms)`.
 
 A migration keeps DuckLake copies of its tables in `<schema>_analytical`. It
 cannot import `@codebase/persistence`, so it freezes a copy of the SQL below:
-[caelundas-db's migration `1797900000000`](../../caelundas/caelundas-db/migrations/1797900000000-migration.ts)
+[caelundas-db's migration `1797950000000`](../../caelundas/caelundas-db/migrations/1797950000000-migration.ts)
 is the example. In `up`, set the DuckLake path before the first `USING ducklake`
 table, create each table under the same name as its source, and schedule the job
 last. In `down`, unschedule it last.

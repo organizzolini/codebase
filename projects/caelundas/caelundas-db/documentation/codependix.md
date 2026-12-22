@@ -66,6 +66,7 @@ graph LR
   file_migrations_1797400000000_migration_ts["migrations/1797400000000-migration.ts"]
   file_migrations_1797800000000_migration_ts["migrations/1797800000000-migration.ts"]
   file_migrations_1797900000000_migration_ts["migrations/1797900000000-migration.ts"]
+  file_migrations_1797950000000_migration_ts["migrations/1797950000000-migration.ts"]
   file_migrations_1798000000000_migration_ts["migrations/1798000000000-migration.ts"]
   file_src_index_ts["src/index.ts"]
   file_src_modules_database_data_source_constants_ts["src/modules/database/data-source.constants.ts"]
@@ -95,6 +96,7 @@ graph LR
   file_src_modules_database_data_source_constants_ts --> file_src_modules_database_modules_measures_measures_entities_ts
   file_src_modules_database_data_source_constants_ts --> file_src_modules_database_modules_metrics_metrics_entities_ts
   file_src_modules_database_data_source_constants_ts --> file_src_modules_database_modules_skyfield_skyfield_entities_ts
+  file_src_modules_database_database_module_integration_test_ts --> file_migrations_1798000000000_migration_ts
   file_src_modules_database_database_module_integration_test_ts --> file_src_modules_database_data_source_constants_ts
   file_src_modules_database_database_module_integration_test_ts --> file_src_modules_database_database_module_ts
   file_src_modules_database_database_module_integration_test_ts --> file_src_modules_database_modules_calendar_events_calendar_events_entities_ts

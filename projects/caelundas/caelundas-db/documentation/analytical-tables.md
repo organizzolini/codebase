@@ -30,7 +30,7 @@ ancestors and descendants from it, never from a path. The `tag_edges_guard` and
 `caelundas_analytical` mirrors five tables in DuckLake: `calendar_events`,
 `calendar_event_tags` (with its event's `start`), `tags`, `tag_edges` and `tag_trees`.
 pg_cron ingests them through `ingest_analytical_data`, a procedure frozen in
-`1797900000000`. A migration that changes one of their columns changes the copy too.
+`1797950000000`. A migration that changes one of their columns changes the copy too.
 The README's analytical section has the schema and the ingest schedule.
 
 ## Metrics API benchmark

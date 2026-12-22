@@ -30,11 +30,11 @@ export class EventsService {
 
   constructor(
     @InjectRepository(CalendarEvent)
-    private readonly events: Repository<CalendarEvent>,
+    private readonly calendarEventRepository: Repository<CalendarEvent>,
     @InjectRepository(CalendarEventTag)
-    private readonly links: Repository<CalendarEventTag>,
-    private readonly filterSqlService: EventFilterSqlService,
-    private readonly naturalOrder: NaturalOrderService,
+    private readonly calendarEventTagRepository: Repository<CalendarEventTag>,
+    private readonly eventFilterSqlService: EventFilterSqlService,
+    private readonly naturalOrderService: NaturalOrderService,
     private readonly sortingService: SortingService,
     private readonly tagsService: TagsService,
   ) {}
@@ -106,7 +106,7 @@ export class EventsService {
     const tags = direct
       .flatMap((id) => index.paths.get(id) ?? [])
       .toSorted((left, right) =>
-        this.naturalOrder.compareText(left.path, right.path),
+        this.naturalOrderService.compareText(left.path, right.path),
       )
       .map((path) => ({
         depth: path.depth,
@@ -238,8 +238,10 @@ export class EventsService {
     }
 
     const [rows, links] = await Promise.all([
-      this.events.find({ where: { id: In([...ids]) } }),
-      this.links.find({ where: { calendarEventId: In([...ids]) } }),
+      this.calendarEventRepository.find({ where: { id: In([...ids]) } }),
+      this.calendarEventTagRepository.find({
+        where: { calendarEventId: In([...ids]) },
+      }),
     ]);
     const tagsOf = this.groupTagLinks(links);
     const byId = new Map(rows.map((row) => [row.id, row]));
@@ -272,7 +274,11 @@ export class EventsService {
       );
     }
 
-    const condition = this.filterSqlService.compile(filter, index, parameters);
+    const condition = this.eventFilterSqlService.compile(
+      filter,
+      index,
+      parameters,
+    );
 
     if (condition !== null) {
       conditions.push(condition);
@@ -297,7 +303,7 @@ export class EventsService {
     parameters: readonly unknown[] = [],
   ): Promise<Row[]> {
     return queryAnalytical<Row>(
-      this.events.manager.dataSource,
+      this.calendarEventRepository.manager.dataSource,
       sql,
       parameters,
     );

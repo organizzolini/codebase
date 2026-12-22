@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
-import { bodyDisplayName } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.utilities";
+import { EphemerisConstantsService } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { symbolByBody } from "../../../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
   PHASE_WORD_PATTERN,
@@ -35,6 +35,7 @@ export class SextupleAspectsComposerService {
   constructor(
     private readonly progressiveCompoundEventService: ProgressiveCompoundEventService,
     private readonly aspectGraphService: AspectGraphService,
+    private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {}
 
   // 🔐 Private Fields
@@ -347,7 +348,9 @@ export class SextupleAspectsComposerService {
     } = eventArguments;
 
     const bodiesList = [body1, body2, body3, body4, body5, body6];
-    const bodiesSorted = _.sortBy(bodiesList.map((b) => bodyDisplayName(b)));
+    const bodiesSorted = _.sortBy(
+      bodiesList.map((b) => this.ephemerisConstantsService.bodyDisplayName(b)),
+    );
     const symbols = bodiesList.map((b) => symbolByBody[b]);
     const aspectSymbol = symbolBySextupleAspect[sextupleAspect];
 
@@ -381,7 +384,9 @@ export class SextupleAspectsComposerService {
 
     return _.groupBy(sextupleAspectEvents, (event) => {
       const filteredPlanets = event.tags.filter((tag) =>
-        sextupleAspectBodies.map((b) => bodyDisplayName(b)).includes(tag),
+        sextupleAspectBodies
+          .map((b) => this.ephemerisConstantsService.bodyDisplayName(b))
+          .includes(tag),
       );
       const planets = _.sortBy(filteredPlanets);
       const aspect = event.tags.find((c) =>

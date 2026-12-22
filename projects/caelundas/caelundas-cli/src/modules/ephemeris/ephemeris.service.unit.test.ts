@@ -9,6 +9,7 @@ import { EphemerisDownloadService } from "../ephemeris-download/ephemeris-downlo
 import { EphemerisService } from "./ephemeris.service";
 import { EphemerisAggregationService } from "./modules/ephemeris-aggregation/ephemeris-aggregation.service";
 import { EphemerisConstantsService } from "./modules/ephemeris-constants/ephemeris-constants.service";
+import { bodies } from "./modules/ephemeris-constants/symbol-ephemeris.constants";
 import { EphemerisCoordinateService } from "./modules/ephemeris-coordinate/ephemeris-coordinate.service";
 import { EphemerisHorizonService } from "./modules/ephemeris-horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "./modules/ephemeris-phenomena/ephemeris-phenomena.service";
@@ -118,6 +119,17 @@ describe(EphemerisService, () => {
               ) => { latitude: number; longitude: number }
             >()
             .mockReturnValue({ latitude: -1.2, longitude: 120.5 }),
+          computeCalculatedPointBodyMinutes: vi
+            .fn<
+              (args: {
+                body: string;
+                end: Moment;
+                start: Moment;
+              }) => CoordinateEphemeris
+            >()
+            .mockReturnValue({
+              "2024-03-21T00:00:00.000Z": { latitude: 0, longitude: 45 },
+            }),
           computeDistanceForBody: vi
             .fn<
               (args: {
@@ -132,23 +144,12 @@ describe(EphemerisService, () => {
                 distanceSpeed: 0,
               },
             }),
-          computeNodeBodyMinutes: vi
-            .fn<
-              (args: {
-                body: string;
-                end: Moment;
-                start: Moment;
-              }) => CoordinateEphemeris
-            >()
-            .mockReturnValue({
-              "2024-03-21T00:00:00.000Z": { latitude: 0, longitude: 45 },
-            }),
         }),
       },
       {
         provide: EphemerisConstantsService,
         useValue: createMock<EphemerisConstantsService>({
-          isNode: vi.fn<(body: string) => boolean>(
+          isCalculatedPoint: vi.fn<(body: string) => boolean>(
             (body: string) => body.includes("node") || body === "lunar perigee",
           ),
         }),
@@ -407,6 +408,20 @@ describe(EphemerisService, () => {
     });
   });
 
+  describe("getBodyEphemeris", () => {
+    it("returns the body's ephemeris", () => {
+      const moon: CoordinateEphemeris = {};
+
+      expect(EphemerisService.getBodyEphemeris({ moon }, "moon")).toBe(moon);
+    });
+
+    it("throws naming the body that was not computed", () => {
+      expect(() => EphemerisService.getBodyEphemeris({}, "sun")).toThrow(
+        "No ephemeris was computed for sun",
+      );
+    });
+  });
+
   describe("verifyFiles", () => {
     it("checks that the data files are present", () => {
       service.verifyFiles();
@@ -537,7 +552,7 @@ describe(EphemerisService, () => {
       expect(result.sun).toBeDefined();
     });
 
-    it("handles both node and non-node coordinate paths", () => {
+    it("handles both CalculatedPoint and non-CalculatedPoint coordinate paths", () => {
       const result = service.getCoordinateEphemerisByBody({
         bodies: ["north lunar node", "sun"],
         end: moment.utc("2024-03-21T00:01:00.000Z"),
@@ -546,7 +561,7 @@ describe(EphemerisService, () => {
       });
 
       expect(
-        ephemerisCoordinateService.computeNodeBodyMinutes,
+        ephemerisCoordinateService.computeCalculatedPointBodyMinutes,
       ).toHaveBeenCalledWith({
         body: "north lunar node",
         end: moment.utc("2024-03-21T00:01:00.000Z"),
@@ -570,28 +585,7 @@ describe(EphemerisService, () => {
 
       expect(spy).toHaveBeenCalledWith({
         azimuthElevationBodies: ["sun", "moon"],
-        coordinateBodies: [
-          "jupiter",
-          "mars",
-          "mercury",
-          "moon",
-          "neptune",
-          "pluto",
-          "saturn",
-          "sun",
-          "uranus",
-          "venus",
-          "ceres",
-          "chiron",
-          "juno",
-          "lilith",
-          "pallas",
-          "vesta",
-          "lunar apogee",
-          "lunar perigee",
-          "north lunar node",
-          "south lunar node",
-        ],
+        coordinateBodies: bodies,
         coordinates: [-74.006, 40.7128],
         distanceBodies: ["sun", "moon", "mercury", "venus", "mars"],
         end: moment.utc("2024-03-21T00:01:00.000Z"),

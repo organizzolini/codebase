@@ -4,6 +4,7 @@ import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/orbital-events
 
 /** A planet's synodic stages, in the order its cycle with the Sun reaches them. */
 const SYNODIC_STAGES: readonly string[] = [
+  "Conjunction",
   "Rise and set",
   "Visibility",
   "Widening",
@@ -16,7 +17,8 @@ const SYNODIC_STAGES: readonly string[] = [
 // 🔑 Public Constants
 
 /**
- * Each node's children in rank order, by parent path; roots under "".
+ * Each node's children in rank order, by parent path; roots under "". The
+ * minor planets and points are ranked by `TagPathsService`.
  */
 export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
   "": [
@@ -65,7 +67,6 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Biquintile",
   ],
   Body: ["Luminary", "Planet", "Asteroid", "Point"],
-  "Body / Asteroid": ["Ceres", "Pallas", "Juno", "Vesta", "Chiron"],
   "Body / Luminary": ["Sun", "Moon"],
   // A planet has one rank, whichever parent lists it, so each list holds the planets in their order: they come first, then the groups.
   "Body / Planet": [
@@ -103,7 +104,6 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
   "Body / Planet / Polarity": ["Benefic", "Malefic"],
   "Body / Planet / Polarity / Benefic": ["Jupiter", "Venus"],
   "Body / Planet / Polarity / Malefic": ["Saturn", "Mars"],
-  "Body / Point": ["Lilith", "North Lunar Node", "Lunar Apogee"],
   Daily: ["Solar", "Lunar", "Twilight"],
   "Daily / Lunar": ["Rise", "Zenith", "Set", "Nadir", "Moon Up", "Moon Down"],
   "Daily / Solar": ["Rise", "Zenith", "Set", "Nadir", "Daylight", "Night"],

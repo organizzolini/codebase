@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { EphemerisConstantsModule } from "../../../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.module";
+
 import { AspectPhaseEmojiService } from "./aspect-phase-emoji.service";
 
 /**
@@ -8,7 +10,7 @@ import { AspectPhaseEmojiService } from "./aspect-phase-emoji.service";
 @Module({
   controllers: [],
   exports: [AspectPhaseEmojiService],
-  imports: [],
+  imports: [EphemerisConstantsModule],
   providers: [AspectPhaseEmojiService],
 })
 export class AspectPhaseEmojiModule {}

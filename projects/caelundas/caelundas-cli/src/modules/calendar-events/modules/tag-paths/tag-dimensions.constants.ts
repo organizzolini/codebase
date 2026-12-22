@@ -1,11 +1,41 @@
 // 🔐 Private Constants
 
-import type { Body, Sign } from "../../../ephemeris/ephemeris.types";
+import { z } from "zod";
+
+import { MINUTES_PER_DAY } from "../../../../caelundas-cli.constants";
+import {
+  calculatedPoints,
+  deepSkyPoints,
+  namedCalculatedPoints,
+  orbitalPointNames,
+  orbitalPoints,
+} from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+
+import type {
+  Asteroid,
+  Body,
+  CalculatedPoint,
+  OrbitalPointKind,
+  Sign,
+} from "../../../ephemeris/ephemeris.types";
 import type { Aspect } from "../../../perfective/modules/aspects/aspects.types";
-import type { TagElement } from "../tags/tags.types";
+import type {
+  AsteroidSubgroup,
+  PointSubgroup,
+  TagElement,
+} from "../tags/tags.types";
+
+/** The subgroup of each kind of planetary orbital point. */
+const SUBGROUP_BY_ORBITAL_POINT_KIND: Record<OrbitalPointKind, PointSubgroup> =
+  {
+    aphelion: "Planetary Apsis",
+    "empty focus": "Planetary Focus",
+    "north node": "Planetary Node",
+    perihelion: "Planetary Apsis",
+    "south node": "Planetary Node",
+  };
 
 const MINUTES_PER_HOUR = 60;
-const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
 const MINUTES_PER_YEAR = 365 * MINUTES_PER_DAY;
 
 // 🔑 Public Constants
@@ -143,35 +173,139 @@ export const SYNODIC_STAGE_BY_PHASE: Readonly<Record<string, string>> = {
   "evening set": "Rise and set",
   "evening visibility": "Visibility",
   "evening widening": "Widening",
+  "inferior conjunction": "Conjunction",
   "morning closing": "Closing",
   "morning rise": "Rise and set",
   "morning set": "Rise and set",
   "morning visibility": "Visibility",
   "morning widening": "Widening",
-  opposition: "Opposition",
+  "solar conjunction": "Conjunction",
+  "solar opposition": "Opposition",
+  "superior conjunction": "Conjunction",
   "western brightest": "Brightest",
   "western elongation": "Elongation",
 };
 
+/** The subgroups of Body / Asteroid, in rank order. */
+export const ASTEROID_SUBGROUPS: readonly AsteroidSubgroup[] = [
+  "Main Belt",
+  "Centaur",
+  "Trans-Neptunian",
+];
+
+/**
+ * Where each minor planet sits beneath Body / Asteroid, and its rank there:
+ * the classical four, then discovery year.
+ */
+export const ASTEROID_PLACEMENT: Record<
+  Exclude<Asteroid, "lilith">,
+  { rank: number; subgroup: AsteroidSubgroup }
+> = {
+  astraea: { rank: 4, subgroup: "Main Belt" },
+  ceres: { rank: 0, subgroup: "Main Belt" },
+  chiron: { rank: 7, subgroup: "Centaur" },
+  eris: { rank: 16, subgroup: "Trans-Neptunian" },
+  gonggong: { rank: 18, subgroup: "Trans-Neptunian" },
+  haumea: { rank: 15, subgroup: "Trans-Neptunian" },
+  hebe: { rank: 5, subgroup: "Main Belt" },
+  hygiea: { rank: 6, subgroup: "Main Belt" },
+  ixion: { rank: 11, subgroup: "Trans-Neptunian" },
+  juno: { rank: 2, subgroup: "Main Belt" },
+  makemake: { rank: 17, subgroup: "Trans-Neptunian" },
+  nessus: { rank: 9, subgroup: "Centaur" },
+  orcus: { rank: 14, subgroup: "Trans-Neptunian" },
+  pallas: { rank: 1, subgroup: "Main Belt" },
+  pholus: { rank: 8, subgroup: "Centaur" },
+  quaoar: { rank: 12, subgroup: "Trans-Neptunian" },
+  sedna: { rank: 13, subgroup: "Trans-Neptunian" },
+  typhon: { rank: 10, subgroup: "Centaur" },
+  vesta: { rank: 3, subgroup: "Main Belt" },
+};
+
+/** The subgroups of Body / Point, in rank order. */
+export const POINT_SUBGROUPS: readonly PointSubgroup[] = [
+  "Lunar",
+  "Solar Apsis",
+  "Planetary Node",
+  "Planetary Apsis",
+  "Planetary Focus",
+  "Deep Sky",
+];
+
+/** Where each point sits beneath Body / Point: its subgroup. */
+export const POINT_SUBGROUP_BY_POINT: Record<
+  "lilith" | CalculatedPoint,
+  PointSubgroup
+> = {
+  "earth aphelion": "Solar Apsis",
+  "earth perihelion": "Solar Apsis",
+  "interpolated lunar apogee": "Lunar",
+  "interpolated lunar perigee": "Lunar",
+  lilith: "Lunar",
+  "lunar apogee": "Lunar",
+  "lunar perigee": "Lunar",
+  "mean lunar node": "Lunar",
+  "north lunar node": "Lunar",
+  "south lunar node": "Lunar",
+  ...z
+    .record(z.enum(orbitalPointNames), z.enum(POINT_SUBGROUPS))
+    .parse(
+      Object.fromEntries(
+        orbitalPoints.map(({ kind, name }) => [
+          name,
+          SUBGROUP_BY_ORBITAL_POINT_KIND[kind],
+        ]),
+      ),
+    ),
+  ...z
+    .record(z.enum(deepSkyPoints), z.literal("Deep Sky"))
+    .parse(
+      Object.fromEntries(deepSkyPoints.map((point) => [point, "Deep Sky"])),
+    ),
+};
+
+/** Every point's name, in the order its subgroup ranks it. */
+export const POINT_NAMES = [
+  ...[...namedCalculatedPoints, "lilith" as const].toSorted(),
+  ...orbitalPointNames,
+  ...deepSkyPoints,
+];
+
 /** Where each body sits beneath Body: its class, and a planet's kind. */
 export const BODY_CLASS_BY_BODY: Record<Body, readonly string[]> = {
+  ...z
+    .record(z.enum(["lilith", ...calculatedPoints]), z.array(z.string()))
+    .parse(
+      Object.fromEntries(
+        ["lilith", ...calculatedPoints].map((point) => [point, ["Point"]]),
+      ),
+    ),
+  astraea: ["Asteroid"],
   ceres: ["Asteroid"],
   chiron: ["Asteroid"],
+  eris: ["Asteroid"],
+  gonggong: ["Asteroid"],
+  haumea: ["Asteroid"],
+  hebe: ["Asteroid"],
+  hygiea: ["Asteroid"],
+  ixion: ["Asteroid"],
   juno: ["Asteroid"],
   jupiter: ["Planet", "Inner", "Social"],
-  lilith: ["Point"],
-  "lunar apogee": ["Point"],
-  "lunar perigee": ["Point"],
+  makemake: ["Asteroid"],
   mars: ["Planet", "Inner", "Personal"],
   mercury: ["Planet", "Inner", "Personal"],
   moon: ["Luminary"],
   neptune: ["Planet", "Outer"],
-  "north lunar node": ["Point"],
+  nessus: ["Asteroid"],
+  orcus: ["Asteroid"],
   pallas: ["Asteroid"],
+  pholus: ["Asteroid"],
   pluto: ["Planet", "Outer"],
+  quaoar: ["Asteroid"],
   saturn: ["Planet", "Inner", "Social"],
-  "south lunar node": ["Point"],
+  sedna: ["Asteroid"],
   sun: ["Luminary"],
+  typhon: ["Asteroid"],
   uranus: ["Planet", "Outer"],
   venus: ["Planet", "Inner", "Personal"],
   vesta: ["Asteroid"],
@@ -206,10 +340,16 @@ export const NATURE_AND_HARMONIC_BY_ASPECT: Record<
 export const NATURE_AND_HARMONIC_BY_PATTERN: Readonly<
   Record<string, readonly [string, number]>
 > = {
+  Boomerang: ["Neutral", 12],
+  Butterfly: ["Hard", 12],
+  Cradle: ["Soft", 6],
   "Grand Cross": ["Hard", 4],
   "Grand Trine": ["Soft", 3],
+  Hammer: ["Hard", 8],
   Hexagram: ["Soft", 6],
+  Hourglass: ["Hard", 8],
   Kite: ["Soft", 6],
+  "Mystic Rectangle": ["Soft", 6],
   Pentagram: ["Soft", 5],
   Stellium: ["Neutral", 1],
   "T Square": ["Hard", 4],

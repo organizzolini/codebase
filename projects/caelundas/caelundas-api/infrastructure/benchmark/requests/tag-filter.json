@@ -6,7 +6,7 @@
       "operator": "BETWEEN",
       "values": ["__FROM__", "__TO__"]
     },
-    { "negated": false, "operator": "HAS_ANY_OF", "values": ["sign"] }
+    { "negated": false, "operator": "IS_ANY_OF", "values": ["sign"] }
   ],
   "pagination": { "limit": 40 },
   "selection": [{ "metric": "events" }]

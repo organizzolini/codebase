@@ -1,3 +1,6 @@
+import type { EventFilterCombinator } from "./event-filter-combinator.entities";
+import type { FilterOperator } from "./event-filter-rule.entities";
+
 // 🏷️ Types
 
 /** The local days a date filter spans, first and last, as YYYY-MM-DD. */
@@ -12,6 +15,13 @@ export interface EventFilterGroup {
   rules: EventFilterRule[];
 }
 
+/** Conditions and nested groups joined under one combinator. */
+export interface EventFilterGroupInput {
+  combinator: EventFilterCombinator;
+  groups?: EventFilterGroupInput[] | null;
+  rules?: EventFilterRuleInput[] | null;
+}
+
 /**
  * One validated condition of a filter.
  */
@@ -20,6 +30,14 @@ export interface EventFilterRule {
   operator: string;
   path: string[];
   values: string[];
+}
+
+/** One condition of a filter before parsing. */
+export interface EventFilterRuleInput {
+  filterOperator: FilterOperator;
+  negated?: boolean | null;
+  path: string[];
+  values?: null | string[];
 }
 
 /** A number comparison; neq and not-between are negated, flipping it. */

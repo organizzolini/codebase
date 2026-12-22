@@ -99,18 +99,67 @@ describe(EventFilterSqlService, () => {
     expect.hasAssertions();
 
     await expect(
-      compile(filterOf([ruleOf("", "has_any_of", ["series", "nobody"])])),
+      compile(filterOf([ruleOf("", "is_any_of", ["series", "nobody"])])),
     ).resolves.toStrictEqual({
       parameters: [ROOT],
       sql: `(${tagged("$1::uuid")} or false)`,
     });
   });
 
+  it("flattens the values of one rule into a union", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      compile(
+        filterOf([
+          ruleOf("", "is_any_of", [
+            "series_harmonic-6",
+            "series_harmonic-12",
+            "weekday_1",
+          ]),
+        ]),
+      ),
+    ).resolves.toStrictEqual({
+      parameters: [HARMONIC_6, HARMONIC_12, 1],
+      sql: `(${tagged("$1::uuid")} or ${tagged("$2::uuid")} or extract(dow from e.start_local_day) = $3::integer)`,
+    });
+  });
+
+  it("ands the unions of separate facets, negating a whole union", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      compile(
+        filterOf([
+          ruleOf("", "is_any_of", ["series_harmonic-6", "series"]),
+          ruleOf("", "is_none_of", ["series_harmonic-12", "series"]),
+        ]),
+      ),
+    ).resolves.toStrictEqual({
+      parameters: [HARMONIC_6, ROOT, HARMONIC_12, ROOT],
+      sql: `((${tagged("$1::uuid")} or ${tagged("$2::uuid")}) and not ((${tagged("$3::uuid")} or ${tagged("$4::uuid")})))`,
+    });
+  });
+
+  it("drops a rule whose operator was removed", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      compile(
+        filterOf([
+          ruleOf("", "has_all_of", ["series"]),
+          ruleOf("tag:series", "has_any_of", ["series"]),
+          ruleOf("month", "has_all_of", ["month_2026_03"]),
+        ]),
+      ),
+    ).resolves.toStrictEqual({ parameters: [], sql: null });
+  });
+
   it("joins nested groups under their combinators, negating as asked", async () => {
     expect.hasAssertions();
 
     const { parameters, sql } = await compile(
-      filterOf([ruleOf("", "has_all_of", ["series"], true)], "or", [
+      filterOf([ruleOf("", "is_any_of", ["series"], true)], "or", [
         filterOf([ruleOf("date", "between", ["2026-01-01", "2026-12-31"])]),
       ]),
     );
@@ -141,7 +190,8 @@ describe(EventFilterSqlService, () => {
     await expect(
       compile(
         filterOf([
-          ruleOf("", "has_all_of", ["during_month_2026_03", "end_hour_05"]),
+          ruleOf("", "is_any_of", ["during_month_2026_03"]),
+          ruleOf("", "is_any_of", ["end_hour_05"]),
         ]),
       ),
     ).resolves.toStrictEqual({
@@ -197,7 +247,7 @@ describe(EventFilterSqlService, () => {
     expect.hasAssertions();
 
     await expect(
-      compile(filterOf([ruleOf("", "has_any_of", ["year", "duration_hours"])])),
+      compile(filterOf([ruleOf("", "is_any_of", ["year", "duration_hours"])])),
     ).resolves.toStrictEqual({
       parameters: [60, 1439],
       sql: '(true or floor(extract(epoch from (e."end" - e."start")) / 60) between $1::double precision and $2::double precision)',

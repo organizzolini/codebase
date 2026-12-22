@@ -15,7 +15,9 @@ import type {
 export class EventFilterCalendarFieldsService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly timeKeysService: EventFilterTimeKeysService) {}
+  constructor(
+    private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -27,7 +29,7 @@ export class EventFilterCalendarFieldsService {
 
   /** Parses a time key (`<period>_<value>`, `end_<period>_<value>`, `during_<period>_<value>`), or null. */
   public parseTimeKey(key: string): null | ParsedTimeKey {
-    return this.timeKeysService.parseTimeKey(key);
+    return this.eventFilterTimeKeysService.parseTimeKey(key);
   }
 
   /** The bounding local days of a positive time-key rule, or null when it does not bound dates. */
@@ -35,6 +37,9 @@ export class EventFilterCalendarFieldsService {
     rule: EventFilterRule,
     duringOnly = false,
   ): DateRange | null {
-    return this.timeKeysService.readTimeKeyDateRange(rule, duringOnly);
+    return this.eventFilterTimeKeysService.readTimeKeyDateRange(
+      rule,
+      duringOnly,
+    );
   }
 }

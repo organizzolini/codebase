@@ -17,8 +17,8 @@ import { EventFilterSqlService } from "./event-filter-sql.service";
 
 import type { EventsApplication } from "../../../../../testing/events-application";
 import type { TagIndex } from "../../../tags/tags.types";
-import type { FilterOperator } from "../filterable/event-filter-rule.entities";
-import type { EventFilterGroupInput } from "../filterable/filterable.types";
+import type { FilterOperator } from "../../event-filter-rule.entities";
+import type { EventFilterGroupInput } from "../../filtering.types";
 
 /** A group of rules as a query sends it. */
 function group(
@@ -81,7 +81,7 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
   ): Promise<{ condition: null | string; names: string[] }> {
     const { dataSource, module } = application.database;
     const filtering = module.get(FilteringService, { strict: false });
-    const { filter } = filtering.read(input, index);
+    const { filter } = filtering.read(input);
     const parameters: unknown[] = [];
     const condition = module
       .get(EventFilterSqlService, { strict: false })
@@ -98,7 +98,7 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
   it("keeps the events a tag filter keeps", async () => {
     expect.hasAssertions();
 
-    const found = await keep(group([rule("", "has_any_of", [keys.aries])]));
+    const found = await keep(group([rule("", "is_any_of", [keys.aries])]));
 
     expect(found.names).toStrictEqual([
       "Equinox Watch",
@@ -126,7 +126,11 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
 
     const found = await keep(
       group([rule("date", "between", ["2026-03-01", "2026-03-31"])], "and", [
-        group([rule("", "has_all_of", [keys.sign, keys.planet])], "or", [
+        group([], "or", [
+          group([
+            rule("", "is_any_of", [keys.sign]),
+            rule("", "is_any_of", [keys.planet]),
+          ]),
           group([rule("", "is_none_of", [keys.sign])]),
         ]),
       ]),
@@ -140,19 +144,39 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
     `);
   });
 
+  it("ands the flat unions of separate facets", async () => {
+    expect.hasAssertions();
+
+    const found = await keep(
+      group([
+        rule("", "is_any_of", [keys.planet, keys.aries]),
+        rule("", "is_any_of", [keys.sign]),
+      ]),
+    );
+
+    expect(found.names).toMatchInlineSnapshot(`
+      [
+        "Equinox Watch",
+        "Long Watch",
+        "Mars Retrograde",
+        "Sun Enters Aries",
+      ]
+    `);
+  });
+
   it("keeps the events of every kind of rule", async () => {
     expect.hasAssertions();
 
     const rules: [string, string, string[]][] = [
-      ["", "has_all_of", [keys.sign, keys.aries]],
+      ["", "is_any_of", [keys.planet, keys.aries]],
       ["", "is_none_of", [keys.planet]],
       ["", "is_any_of", ["nobody"]],
-      ["", "has_any_of", ["month_2026_03", "during_week_2026_04_05"]],
-      ["", "has_all_of", ["end_month_2026_04"]],
-      ["", "has_any_of", ["year_2026", "day_2026_03_20"]],
-      ["", "has_any_of", ["end_hour_05", "hour_16"]],
-      ["", "has_any_of", ["weekday_5", "end_weekday_2"]],
-      ["", "has_any_of", ["duration_instant", "duration_weeks"]],
+      ["", "is_any_of", ["month_2026_03", "during_week_2026_04_05"]],
+      ["", "is_any_of", ["end_month_2026_04"]],
+      ["", "is_any_of", ["year_2026", "day_2026_03_20"]],
+      ["", "is_any_of", ["end_hour_05", "hour_16"]],
+      ["", "is_any_of", ["weekday_5", "end_weekday_2"]],
+      ["", "is_any_of", ["duration_instant", "duration_weeks"]],
       ["duration", "is_any_of", ["hours"]],
       ["duration", "is_none_of", ["hours", "days"]],
       ["weekday", "is_any_of", ["4", "5"]],
@@ -193,24 +217,24 @@ describe(EventFilterSqlService, { timeout: 60_000 }, () => {
 
     expect(kept).toMatchInlineSnapshot(`
       [
-        " has_all_of sign,aries: Equinox Watch, Long Watch, Sun Enters Aries",
-        "not  has_all_of sign,aries: Mars Retrograde, Moon Conjunct Mars",
+        " is_any_of planet,aries: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
+        "not  is_any_of planet,aries: ",
         " is_none_of planet: Equinox Watch, Long Watch, Sun Enters Aries",
         "not  is_none_of planet: Mars Retrograde, Moon Conjunct Mars",
         " is_any_of nobody: ",
         "not  is_any_of nobody: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
-        " has_any_of month_2026_03,during_week_2026_04_05: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
-        "not  has_any_of month_2026_03,during_week_2026_04_05: ",
-        " has_all_of end_month_2026_04: Long Watch",
-        "not  has_all_of end_month_2026_04: Equinox Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
-        " has_any_of year_2026,day_2026_03_20: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
-        "not  has_any_of year_2026,day_2026_03_20: ",
-        " has_any_of end_hour_05,hour_16: Long Watch, Sun Enters Aries",
-        "not  has_any_of end_hour_05,hour_16: Equinox Watch, Mars Retrograde, Moon Conjunct Mars",
-        " has_any_of weekday_5,end_weekday_2: Equinox Watch, Long Watch, Moon Conjunct Mars, Sun Enters Aries",
-        "not  has_any_of weekday_5,end_weekday_2: Mars Retrograde",
-        " has_any_of duration_instant,duration_weeks: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
-        "not  has_any_of duration_instant,duration_weeks: Equinox Watch, Mars Retrograde",
+        " is_any_of month_2026_03,during_week_2026_04_05: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
+        "not  is_any_of month_2026_03,during_week_2026_04_05: ",
+        " is_any_of end_month_2026_04: Long Watch",
+        "not  is_any_of end_month_2026_04: Equinox Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
+        " is_any_of year_2026,day_2026_03_20: Equinox Watch, Long Watch, Mars Retrograde, Moon Conjunct Mars, Sun Enters Aries",
+        "not  is_any_of year_2026,day_2026_03_20: ",
+        " is_any_of end_hour_05,hour_16: Long Watch, Sun Enters Aries",
+        "not  is_any_of end_hour_05,hour_16: Equinox Watch, Mars Retrograde, Moon Conjunct Mars",
+        " is_any_of weekday_5,end_weekday_2: Equinox Watch, Long Watch, Moon Conjunct Mars, Sun Enters Aries",
+        "not  is_any_of weekday_5,end_weekday_2: Mars Retrograde",
+        " is_any_of duration_instant,duration_weeks: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
+        "not  is_any_of duration_instant,duration_weeks: Equinox Watch, Mars Retrograde",
         "duration is_any_of hours: Equinox Watch, Mars Retrograde",
         "not duration is_any_of hours: Long Watch, Moon Conjunct Mars, Sun Enters Aries",
         "duration is_none_of hours,days: Long Watch, Moon Conjunct Mars, Sun Enters Aries",

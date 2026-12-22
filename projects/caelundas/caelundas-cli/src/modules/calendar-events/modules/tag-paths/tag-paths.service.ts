@@ -2,20 +2,35 @@ import { Injectable } from "@nestjs/common";
 import _ from "lodash";
 
 import { EphemerisConstantsService } from "../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
+import { asteroids } from "../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
+import {
+  aspectBodies,
+  COMPOUND_ASPECT_BODIES,
+} from "../../../perfective/modules/aspects/aspects.constants";
 import { TAG_EXTRA_PARENTS } from "../tags/modules/tag-metadata/tag-metadata-parents.constants";
 import { TAG_ROOT } from "../tags/tags.constants";
 
 import {
+  ASTEROID_PLACEMENT,
+  ASTEROID_SUBGROUPS,
+  BODY_CLASS_BY_BODY,
   DURATION_UNITS,
+  FORTUNE_BY_PLANET,
+  POINT_NAMES,
+  POINT_SUBGROUP_BY_POINT,
+  POINT_SUBGROUPS,
   SIGNS_BY_DIGNITY_BY_PLANET,
 } from "./tag-dimensions.constants";
 import {
   CONTEXT_TAG_MAPS,
   ECLIPSE_TYPE_NAMES,
+  PLANETARY_PHASE_CYCLES,
   SHARED_TAG_MAP,
 } from "./tag-map.constants";
+import { mapEach, mapPlanetaryPhases } from "./tag-map.functions";
 import { TAG_CHILD_RANKS } from "./tag-rank.constants";
 
+import type { Body } from "../../../ephemeris/ephemeris.types";
 import type { ClassifiableEvent, TagMap, TagPath } from "../tags/tags.types";
 
 /**
@@ -27,13 +42,136 @@ export class TagPathsService {
 
   constructor(
     private readonly ephemerisConstantsService: EphemerisConstantsService,
-  ) {}
+  ) {
+    this.sharedTagMap = {
+      ...Object.fromEntries(
+        aspectBodies.map((body): [string, readonly TagPath[]] => [
+          this.ephemerisConstantsService.bodyDisplayName(body),
+          this.bodyPaths(body),
+        ]),
+      ),
+      ...SHARED_TAG_MAP,
+      ...mapEach(
+        COMPOUND_ASPECT_BODIES.map(
+          (body) =>
+            `${this.ephemerisConstantsService.bodyDisplayName(body)} Focal`,
+        ),
+        (name) => [TAG_ROOT.aspect, "Compound", "Focal Body", name],
+      ),
+    };
+    this.contextTagMaps = {
+      ...Object.fromEntries(
+        PLANETARY_PHASE_CYCLES.map(
+          ({ marker, phases, planet }): [string, TagMap] => [
+            marker,
+            mapPlanetaryPhases({
+              marker,
+              phases,
+              planetPaths: this.bodyPaths(planet),
+            }),
+          ],
+        ),
+      ),
+      ...CONTEXT_TAG_MAPS,
+    };
+    this.extraParents = { ...TAG_EXTRA_PARENTS, ...this.bodyExtraParents() };
+    this.childRanks = { ...TAG_CHILD_RANKS, ...this.bodyChildRanks() };
+  }
 
   // 🔐 Private Fields
 
+  /** Raw tags whose meaning depends on event kind, planetary phases included. */
+  private readonly contextTagMaps: Readonly<Record<string, TagMap>>;
+
+  /** Other parents of a tag by its path, the bodies' among them. */
+  private readonly extraParents: Readonly<Record<string, readonly TagPath[]>>;
+
+  /** Raw tags with one meaning everywhere: the shared ones and each body's. */
+  private readonly sharedTagMap: TagMap;
+
   // 🔑 Public Fields
 
+  /** Each node's children in rank order, by parent path; roots under "". */
+  public readonly childRanks: Readonly<Record<string, readonly string[]>>;
+
   // 🔏 Private Methods
+
+  /** The minor planets and points in rank order, whole and by subgroup. */
+  private bodyChildRanks(): Record<string, readonly string[]> {
+    const name = (body: Body): string =>
+      this.ephemerisConstantsService.bodyDisplayName(body);
+    const rankedAsteroids = _.sortBy(
+      asteroids.filter((asteroid) => asteroid !== "lilith"),
+      (asteroid) => ASTEROID_PLACEMENT[asteroid].rank,
+    );
+
+    return {
+      "Body / Asteroid": [
+        ...ASTEROID_SUBGROUPS,
+        ...rankedAsteroids.map((asteroid) => name(asteroid)),
+      ],
+      ...Object.fromEntries(
+        ASTEROID_SUBGROUPS.map((subgroup): [string, string[]] => [
+          `Body / Asteroid / ${subgroup}`,
+          rankedAsteroids
+            .filter(
+              (asteroid) => ASTEROID_PLACEMENT[asteroid].subgroup === subgroup,
+            )
+            .map((asteroid) => name(asteroid)),
+        ]),
+      ),
+      "Body / Point": [
+        ...POINT_SUBGROUPS,
+        ...POINT_NAMES.map((point) => name(point)),
+      ],
+      ...Object.fromEntries(
+        POINT_SUBGROUPS.map((subgroup): [string, string[]] => [
+          `Body / Point / ${subgroup}`,
+          POINT_NAMES.filter(
+            (point) => POINT_SUBGROUP_BY_POINT[point] === subgroup,
+          ).map((point) => name(point)),
+        ]),
+      ),
+    };
+  }
+
+  /** Each body's other parents: its group, subgroup or fortune. */
+  private bodyExtraParents(): Record<string, readonly TagPath[]> {
+    const entry = (
+      body: Body,
+      parents: readonly TagPath[],
+    ): [string, readonly TagPath[]][] =>
+      parents.length === 0
+        ? []
+        : this.bodyPaths(body).map((path) => [path.join(" / "), parents]);
+
+    return Object.fromEntries([
+      ...aspectBodies.flatMap((body) => {
+        const fortune = FORTUNE_BY_PLANET[body];
+
+        return entry(body, [
+          ...(BODY_CLASS_BY_BODY[body][0] === "Planet"
+            ? [[TAG_ROOT.body, "Planet"] as const]
+            : []),
+          ...(fortune === undefined
+            ? []
+            : [[TAG_ROOT.body, "Planet", "Polarity", fortune] as const]),
+        ]);
+      }),
+      ...asteroids
+        .filter((asteroid) => asteroid !== "lilith")
+        .flatMap((asteroid) =>
+          entry(asteroid, [
+            [TAG_ROOT.body, "Asteroid", ASTEROID_PLACEMENT[asteroid].subgroup],
+          ]),
+        ),
+      ...POINT_NAMES.flatMap((point) =>
+        entry(point, [
+          [TAG_ROOT.body, "Point", POINT_SUBGROUP_BY_POINT[point]],
+        ]),
+      ),
+    ]);
+  }
 
   /**
    * The dignity of a traditional planet in the sign an ingress names: the strongest listing dignity, or peregrine.
@@ -129,9 +267,9 @@ export class TagPathsService {
   /** The paths the shared and context maps give each raw tag, less the twilight a daylight or night tag only marks. */
   private mappedRawTagPaths(rawTags: ReadonlySet<string>): TagPath[] {
     const maps = [
-      SHARED_TAG_MAP,
+      this.sharedTagMap,
       ...[...rawTags].flatMap((rawTag) => {
-        const map = CONTEXT_TAG_MAPS[rawTag];
+        const map = this.contextTagMaps[rawTag];
         return map === undefined ? [] : [map];
       }),
     ];
@@ -167,7 +305,7 @@ export class TagPathsService {
   private nodePaths(path: readonly string[]): string[][] {
     const name = path.at(-1) ?? "";
     const parents = path.length > 1 ? this.nodePaths(path.slice(0, -1)) : [[]];
-    const extras = (TAG_EXTRA_PARENTS[path.join(" / ")] ?? []).flatMap(
+    const extras = (this.extraParents[path.join(" / ")] ?? []).flatMap(
       (extra) => this.nodePaths(extra),
     );
 
@@ -191,6 +329,17 @@ export class TagPathsService {
   }
 
   // 🌎 Public Methods
+
+  /** The one node a body's raw tag stands for, under its class. */
+  public bodyPaths(body: Body): readonly TagPath[] {
+    return [
+      [
+        TAG_ROOT.body,
+        ...BODY_CLASS_BY_BODY[body],
+        this.ephemerisConstantsService.bodyDisplayName(body),
+      ],
+    ];
+  }
 
   /**
    * The tree nodes an event links to, as root-to-node paths; a raw tag no map knows becomes a root of its own.
@@ -224,7 +373,10 @@ export class TagPathsService {
       }
     };
 
-    for (const map of [SHARED_TAG_MAP, ...Object.values(CONTEXT_TAG_MAPS)]) {
+    for (const map of [
+      this.sharedTagMap,
+      ...Object.values(this.contextTagMaps),
+    ]) {
       for (const nodes of Object.values(map)) {
         for (const node of nodes) {
           add(node);
@@ -233,7 +385,7 @@ export class TagPathsService {
     }
 
     for (const extra of [
-      ...Object.values(TAG_EXTRA_PARENTS).flat(),
+      ...Object.values(this.extraParents).flat(),
       [TAG_ROOT.sign, "Transit", "Full"],
       [TAG_ROOT.sign, "Dignity", "Detriment"],
       [TAG_ROOT.sign, "Dignity", "Domicile"],
@@ -267,7 +419,7 @@ export class TagPathsService {
 
   /** The other parents the node at `path` sits under, each as a path; none for most nodes. */
   public tagExtraParents(path: TagPath): readonly TagPath[] {
-    return TAG_EXTRA_PARENTS[path.join(" / ")] ?? [];
+    return this.extraParents[path.join(" / ")] ?? [];
   }
 
   /**
@@ -296,10 +448,10 @@ export class TagPathsService {
   }
 
   /**
-   * Where a node sits among its siblings: its place, from 1, in its parent's list in `TAG_CHILD_RANKS`, or 0 when it is not listed.
+   * Where a node sits among its siblings: its place, from 1, in its parent's list in `childRanks`, or 0 when it is not listed.
    */
   public tagRank(path: readonly string[]): number {
-    const siblings = TAG_CHILD_RANKS[path.slice(0, -1).join(" / ")];
+    const siblings = this.childRanks[path.slice(0, -1).join(" / ")];
     const index = siblings?.indexOf(path.at(-1) ?? "") ?? -1;
 
     return index + 1;

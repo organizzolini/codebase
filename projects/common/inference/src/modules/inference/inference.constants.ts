@@ -47,11 +47,12 @@ export const embeddingResponseSchema = z.object({
     .optional(),
 });
 
-/** The environment this module reads: the OpenRouter key and model ids. */
+/** The environment this module reads: OpenRouter key, models, reasoning cap. */
 export const inferenceEnvironmentSchema = z.object({
   OPENROUTER_API_KEY: z.string().min(1),
   OPENROUTER_EMBEDDING_MODEL: z.string().min(1).optional(),
   OPENROUTER_MODEL: z.string().min(1),
+  OPENROUTER_REASONING_TOKENS: z.coerce.number().int().min(0).optional(),
 });
 
 /** The token counts LangChain reports on an AI message. */
