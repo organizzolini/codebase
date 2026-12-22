@@ -50,7 +50,7 @@ Continuous Integration plans a pull request that changes the root and comments t
 
 The root also holds everything the cluster needs. Through `modules/linode` and `modules/cloudflare`, it creates the `organizzolini` LKE cluster (region `us-east`, Newark, one `g6-standard-2` pool whose autoscaler keeps 1 to 2 nodes, on the Kubernetes version hardcoded in `modules/linode/main.tf`; bump it by hand together with the version the `kubeconform` and `pluto` targets check against) and everything Cloudflare does for the public host `caelundas.organizzolini.net`. It imports the existing `organizzolini.net` zone, which it refuses to destroy, and manages no zone settings or other records. Its tunnel routes `/graphql` to `caelundas-api:80` (the Service port, which targets the API's development port) and everything else to `caelundas-web:80`, and a proxied CNAME points the host at the tunnel.
 
-Inside the cluster (`modules/kubernetes` and the `caelundas-db` project module) it holds what must not live in git, or must exist before Argo CD. **It creates the `organizzolini` and `caelundas` namespaces**, because the Argo CD applications do not set `CreateNamespace` for them. Through the `caelundas-db` and `persistence` project modules and `modules/kubernetes`, it attaches the `ghcr-pull` image-pull secret in `caelundas`, generates the `caelundas_username` role's password and writes it as the `caelundas-postgres` secret in both namespaces, writes `postgres-backups` and `cloudflared-token` into `organizzolini`, installs the pinned `argo-cd` chart in the core profile (no API server, Dex, or notifications; zero ApplicationSet replicas, since the chart has no switch for that controller), and installs the `argocd-apps` chart with one `root` Application that follows `infrastructure/helm/argocd` on `main`. It also publishes the cluster's kubeconfig as the `KUBECONFIG` Actions secret.
+Inside the cluster (`modules/kubernetes` and the `caelundas-db` project module) it holds what must not live in git, or must exist before Argo CD. **It creates the `organizzolini` and `caelundas` namespaces**, because the Argo CD applications do not set `CreateNamespace` for them. Through the `caelundas-db` and `persistence` project modules and `modules/kubernetes`, it attaches the `ghcr-pull` image-pull secret in `caelundas`, writes another `ghcr-pull` into `organizzolini` for the shared Postgres cluster, generates the `caelundas_username` role's password and writes it as the `caelundas-postgres` secret in both namespaces, writes `postgres-backups` and `cloudflared-token` into `organizzolini`, installs the pinned `argo-cd` chart in the core profile (no API server, Dex, or notifications; zero ApplicationSet replicas, since the chart has no switch for that controller), and installs the `argocd-apps` chart with one `root` Application that follows `infrastructure/helm/argocd` on `main`. It also publishes the cluster's kubeconfig as the `KUBECONFIG` Actions secret.
 
 In CI the Cloudflare account and zone IDs come from the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_ZONE_ID` repository secrets, next to `CLOUDFLARE_API_TOKEN`. The readiness wait runs `kubectl`, which must be on `PATH`.
 
@@ -84,7 +84,7 @@ Owner prerequisites, all in one place:
 - **Actions secrets**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_ZONE_ID` (secrets, not variables).
 - **`LINODE_TOKEN`**: Object Storage and Kubernetes read and write.
 - **`GH_TOKEN`**: able to write Actions secrets.
-- **`GHCR_PULL_TOKEN`**: a classic personal access token with only `read:packages`, owned by the login in `ghcr_pull_username` (default `JimmyPaolini`), who must be able to read the three Caelundas packages. The images stay private: Terraform turns the token into the `ghcr-pull` Secret in the `caelundas` namespace and attaches it to that namespace's default service account, so every pod pulls with it. GHCR takes only classic tokens for this. Plans fail on an empty token.
+- **`GHCR_PULL_TOKEN`**: a classic personal access token with only `read:packages`, owned by the login in `ghcr_pull_username` (default `JimmyPaolini`), who must be able to read the three Caelundas packages and `roaringbitmap`. The images stay private: Terraform turns the token into a `ghcr-pull` Secret in the `caelundas` namespace, attached to that namespace's default service account so every pod pulls with it, and into another in `organizzolini`, which the shared Postgres cluster names itself. GHCR takes only classic tokens for this. Plans fail on an empty token.
 
 ### Run Local Services
 
@@ -119,14 +119,14 @@ it deletes the volume and every row in it.
 
 ## Nx Targets
 
-| Target               | Does                                                              |
-| -------------------- | ----------------------------------------------------------------- |
-| `searxng`            | `up`, `down`, `open` for the SearxNG metasearch service           |
-| `terraform-init`     | Initialize the Terraform root against its Object Storage backend  |
-| `terraform-plan`     | Plan the Terraform root and write `plan.tfplan`                   |
-| `terraform-apply`    | Apply the Terraform root                                          |
-| `terraform-validate` | Validate the root, its child modules, and the project modules     |
-| `compose-config`     | Validate the Docker Compose files                                 |
+| Target               | Does                                                             |
+| -------------------- | ---------------------------------------------------------------- |
+| `searxng`            | `up`, `down`, `open` for the SearxNG metasearch service          |
+| `terraform-init`     | Initialize the Terraform root against its Object Storage backend |
+| `terraform-plan`     | Plan the Terraform root and write `plan.tfplan`                  |
+| `terraform-apply`    | Apply the Terraform root                                         |
+| `terraform-validate` | Validate the root, its child modules, and the project modules    |
+| `compose-config`     | Validate the Docker Compose files                                |
 
 The Helm and Terraform linters that read this project's files belong to other projects: `deployment:helm-lint`, `deployment:helm-render`, and `deployment:helm-test` (the `deployment` project's helm commands and chart tests), and `integration:kubeconform`, `integration:kube-linter`, `integration:pluto`, `integration:tflint`, and `integration:trivy-config` (the repository-wide CI linters and scanner, applied by the `name:integration` tag; `trivy-config` runs under `secure-code`, the others under `lint-code`). `terraform-validate` and `compose-config` also run in CI: `lint-code` depends on all of them, so the Lint leg of [continuous-integration.yml](../../.github/workflows/continuous-integration.yml) runs them. The linters `actionlint`, `hadolint` (every Dockerfile), and `zizmor` belong to the configuration project and run in the same leg. The linters come from the `installation` project's `software` command (kubeconform, kube-linter, pluto, and hadolint through its `infrastructure` group, actionlint through `configuration`, the Go ones built with `go install` from a pinned tag, hadolint from its pinned release), setup-tflint, and the uv lockfile (zizmor), through the `infrastructure` and `configuration` inputs of the setup-codebase action and the devcontainer. They need `helm` and `docker compose` (`deployment:helm-test` installs the pinned helm-unittest plugin on first run); `compose-config` creates a missing root `.env` from `.env.default` and never overwrites an existing one.
 
