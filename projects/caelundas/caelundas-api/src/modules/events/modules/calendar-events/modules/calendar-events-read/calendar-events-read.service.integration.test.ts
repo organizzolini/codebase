@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -30,10 +30,16 @@ import type { EventsApplication } from "../../../../../../../testing/events-appl
  * A digest of every answer, recorded from the in-memory implementation at
  * `a6a7c71ecf`, with its covered-duration fix for nested events.
  * Sorts by name are recorded from the statement, which orders by code point.
- * `RECORD_ANSWERS=<file>` writes the answers.
+ * With `RECORD_ANSWERS` set, the answers are written to {@link RECORDED}.
  */
 const ANSWERS = new URL(
   "../../../../../../../testing/comparison/answers.json",
+  import.meta.url,
+);
+
+/** Where the answers are written, ignored by git. */
+const RECORDED = new URL(
+  "../../../../../../../../../../dist/caelundas-api-answers.json",
   import.meta.url,
 );
 
@@ -175,10 +181,9 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         .readUIntBE(0, 6);
     }
 
-    const record = process.env["RECORD_ANSWERS"];
-
-    if (record !== undefined) {
-      await writeFile(record, JSON.stringify({ answers, digests }));
+    if (process.env["RECORD_ANSWERS"] !== undefined) {
+      await mkdir(new URL(".", RECORDED), { recursive: true });
+      await writeFile(RECORDED, JSON.stringify({ answers, digests }));
     }
 
     expect(digests).toStrictEqual(JSON.parse(await readFile(ANSWERS, "utf8")));
