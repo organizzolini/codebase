@@ -37,10 +37,10 @@ export class GroupingService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly naturalOrder: NaturalOrderService,
-    private readonly periodsService: GroupingPeriodsService,
+    private readonly naturalOrderService: NaturalOrderService,
+    private readonly groupingPeriodsService: GroupingPeriodsService,
     private readonly tagsService: TagsService,
-    private readonly treeService: GroupingTreeService,
+    private readonly groupingTreeService: GroupingTreeService,
   ) {}
 
   // 🔐 Private Fields
@@ -67,7 +67,7 @@ export class GroupingService {
   /** Every path to a tag, the first by rank first. */
   private byRank(index: TagIndex, id: string): TagPath[] {
     return (index.paths.get(id) ?? []).toSorted((left, right) =>
-      this.naturalOrder.compareText(left.rankPath, right.rankPath),
+      this.naturalOrderService.compareText(left.rankPath, right.rankPath),
     );
   }
 
@@ -80,7 +80,7 @@ export class GroupingService {
 
     return dates === undefined || dates === null
       ? own
-      : this.periodsService.intersect(own, dates);
+      : this.groupingPeriodsService.intersect(own, dates);
   }
 
   /** The keys of a derived field: one time key, one per covered period, or none. */
@@ -89,17 +89,17 @@ export class GroupingService {
     event: EventRecord,
     dates: DateRange | null | undefined,
   ): EventGroupKey[] {
-    const normalized = this.periodsService.normalizeField(field);
+    const normalized = this.groupingPeriodsService.normalizeField(field);
     const id = CALENDAR_GROUP_IDS.find((candidate) => candidate === normalized);
 
     if (id === undefined) {
       return [];
     }
 
-    const during = this.periodsService.periodOf(id);
+    const during = this.groupingPeriodsService.periodOf(id);
 
     if (during !== null) {
-      return this.periodsService
+      return this.groupingPeriodsService
         .listKeys(during, this.coveredDays(event, dates), DURING_FIELD_PREFIX)
         .map((key) => ({ key, label: null, path: null, rank: null }));
     }
@@ -124,7 +124,8 @@ export class GroupingService {
       hour: () => `${prefix}hour_${String(hour).padStart(2, "0")}`,
       month: () => `${prefix}month_${day.slice(0, 4)}_${day.slice(5, 7)}`,
       week: () =>
-        this.periodsService.listKeys("week", [day, day], prefix)[0] ?? "",
+        this.groupingPeriodsService.listKeys("week", [day, day], prefix)[0] ??
+        "",
       weekday: () => `${prefix}weekday_${String(weekday)}`,
       year: () => `${prefix}year_${day.slice(0, 4)}`,
     };
@@ -158,7 +159,7 @@ export class GroupingService {
 
   /** Whether a tag pick names a time period or time key rather than a stored tag. */
   private isTimeEntry(value: string): boolean {
-    const normalized = this.periodsService.normalizeField(value);
+    const normalized = this.groupingPeriodsService.normalizeField(value);
 
     return CALENDAR_GROUP_IDS.some(
       (id) => normalized === id || value.startsWith(`${id}_`),
@@ -243,7 +244,7 @@ export class GroupingService {
     const matched = new Map<string, EventGroupKey>();
 
     for (const entry of entries) {
-      const normalized = this.periodsService.normalizeField(entry);
+      const normalized = this.groupingPeriodsService.normalizeField(entry);
 
       if (this.calendarGroupIds.has(normalized)) {
         for (const item of this.deriveKeys(normalized, event, dates)) {
@@ -329,7 +330,7 @@ export class GroupingService {
       return [
         ...picked
           .toSorted((left, right) =>
-            this.naturalOrder.compareText(left.path, right.path),
+            this.naturalOrderService.compareText(left.path, right.path),
           )
           .map((path) => this.toKey(path, index)),
         ...timeKeys,
@@ -340,7 +341,7 @@ export class GroupingService {
 
     return picked
       .toSorted((left, right) =>
-        this.naturalOrder.compareText(left.path, right.path),
+        this.naturalOrderService.compareText(left.path, right.path),
       )
       .map((path) => this.toKey(path, index));
   }
@@ -462,6 +463,6 @@ export class GroupingService {
     grouping: readonly EventGroupLevel[],
     keys?: ReadonlyMap<string, string>,
   ): GroupNode[] {
-    return this.treeService.buildGroupTree(events, grouping, keys);
+    return this.groupingTreeService.buildGroupTree(events, grouping, keys);
   }
 }

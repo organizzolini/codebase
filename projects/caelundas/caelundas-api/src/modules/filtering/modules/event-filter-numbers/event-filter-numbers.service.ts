@@ -23,7 +23,9 @@ import type {
 export class EventFilterNumbersService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly valuesService: EventFilterValuesService) {}
+  constructor(
+    private readonly eventFilterValuesService: EventFilterValuesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -69,8 +71,8 @@ export class EventFilterNumbersService {
   public compileNumberCondition(rule: EventFilterRule): null | NumberCondition {
     const { operator } = rule;
     const operands = this.isRangeOperator(operator)
-      ? this.valuesService.readNumberRange(rule.values)
-      : this.valuesService.readSingleNumber(rule.values);
+      ? this.eventFilterValuesService.readNumberRange(rule.values)
+      : this.eventFilterValuesService.readSingleNumber(rule.values);
     const negated =
       operator === NUMBER_OPERATORS.neq ||
       operator === NUMBER_OPERATORS.notBetween;

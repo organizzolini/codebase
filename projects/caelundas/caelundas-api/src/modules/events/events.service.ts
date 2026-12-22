@@ -37,12 +37,12 @@ export class EventsService {
 
   constructor(
     @InjectRepository(CalendarEvent)
-    private readonly events: Repository<CalendarEvent>,
+    private readonly calendarEventRepository: Repository<CalendarEvent>,
     @InjectRepository(CalendarEventTag)
-    private readonly links: Repository<CalendarEventTag>,
+    private readonly calendarEventTagRepository: Repository<CalendarEventTag>,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
-    private readonly naturalOrder: NaturalOrderService,
+    private readonly naturalOrderService: NaturalOrderService,
     private readonly sortingService: SortingService,
     private readonly tagsService: TagsService,
   ) {}
@@ -62,7 +62,7 @@ export class EventsService {
   private async countTagFacets(
     dates: DateRange | null | undefined,
   ): Promise<Map<string, number>> {
-    const { schema } = this.links.metadata;
+    const { schema } = this.calendarEventTagRepository.metadata;
     const table = (name: string): string =>
       schema === undefined ? `"${name}"` : `"${schema}"."${name}"`;
     const closure = `WITH RECURSIVE tag_closure(ancestor_id, descendant_id) AS (
@@ -74,14 +74,14 @@ export class EventsService {
     )`;
     const rows: { count: string; tagId: string }[] =
       dates === null || dates === undefined
-        ? await this.links.query(
+        ? await this.calendarEventTagRepository.query(
             `${closure}
             SELECT closure.ancestor_id AS "tagId", COUNT(DISTINCT link.calendar_event_id)::text AS "count"
             FROM ${table("calendar_event_tags")} link
             JOIN tag_closure closure ON closure.descendant_id = link.tag_id
             GROUP BY closure.ancestor_id`,
           )
-        : await this.links.query(
+        : await this.calendarEventTagRepository.query(
             `${closure}
             SELECT closure.ancestor_id AS "tagId", COUNT(DISTINCT link.calendar_event_id)::text AS "count"
             FROM ${table("calendar_event_tags")} link
@@ -99,7 +99,7 @@ export class EventsService {
    * The primary timezone across stored events, or undefined when none exist.
    */
   private async findPrimaryTimezone(): Promise<string | undefined> {
-    const zone = await this.events
+    const zone = await this.calendarEventRepository
       .createQueryBuilder("event")
       .select("event.timezone", "timezone")
       .groupBy("event.timezone")
@@ -227,7 +227,7 @@ export class EventsService {
     const tags = direct
       .flatMap((id) => index.paths.get(id) ?? [])
       .toSorted((left, right) =>
-        this.naturalOrder.compareText(left.path, right.path),
+        this.naturalOrderService.compareText(left.path, right.path),
       )
       .map((path) => ({
         depth: path.depth,
@@ -264,7 +264,7 @@ export class EventsService {
    * The span and zone of the whole dataset, or null when it holds no event.
    */
   public async describeDataset(): Promise<EventsDataset | null> {
-    const total = await this.events
+    const total = await this.calendarEventRepository
       .createQueryBuilder("event")
       .select("count(event.id)", "count")
       .addSelect("min(event.start)", "start")
@@ -298,8 +298,10 @@ export class EventsService {
   ): Promise<EventRecord[]> {
     const { grouping = [], index } = options;
     const [rows, links] = await Promise.all([
-      this.events.find({ where: this.restrict(range) }),
-      this.links.find({ where: { calendarEvent: this.restrict(range) } }),
+      this.calendarEventRepository.find({ where: this.restrict(range) }),
+      this.calendarEventTagRepository.find({
+        where: { calendarEvent: this.restrict(range) },
+      }),
     ]);
     const tagsOf = this.groupTagLinks(links);
 
@@ -310,8 +312,8 @@ export class EventsService {
       .toSorted(
         (left, right) =>
           left.start.getTime() - right.start.getTime() ||
-          this.naturalOrder.compareText(left.name, right.name) ||
-          this.naturalOrder.compareText(left.id, right.id),
+          this.naturalOrderService.compareText(left.name, right.name) ||
+          this.naturalOrderService.compareText(left.id, right.id),
       );
 
     this.groupingService.annotate(events, grouping, {
@@ -348,7 +350,7 @@ export class EventsService {
     limit: number,
     index: TagIndex,
   ): Promise<EventRecord[]> {
-    const rows = await this.events
+    const rows = await this.calendarEventRepository
       .createQueryBuilder("event")
       .orderBy("event.start", "ASC")
       .addOrderBy("event.name", "ASC")
@@ -360,7 +362,7 @@ export class EventsService {
       return [];
     }
 
-    const links = await this.links.find({
+    const links = await this.calendarEventTagRepository.find({
       where: { calendarEventId: In(rows.map((row) => row.id)) },
     });
     const tagsOf = this.groupTagLinks(links);
@@ -396,7 +398,7 @@ export class EventsService {
    * Count, earliest and latest start, and busiest zone of the whole dataset, or null when empty.
    */
   public async summarizeDataset(): Promise<DatasetSummary | null> {
-    const total = await this.events
+    const total = await this.calendarEventRepository
       .createQueryBuilder("event")
       .select("count(event.id)", "count")
       .addSelect("min(event.start)", "firstStart")

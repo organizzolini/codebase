@@ -19,7 +19,7 @@ export class CalendarEventsResolver {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly calendarEventsService: CalendarEventsReadService,
+    private readonly calendarEventsReadService: CalendarEventsReadService,
   ) {}
 
   // 🔎 Queries
@@ -36,7 +36,7 @@ export class CalendarEventsResolver {
     @Arguments({ type: () => CalendarEventsArguments })
     input: CalendarEventsInput,
   ): Promise<CalendarEventsAnswer> {
-    return this.calendarEventsService.read(input);
+    return this.calendarEventsReadService.read(input);
   }
 
   // 🖋️ Mutations

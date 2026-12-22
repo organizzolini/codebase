@@ -29,7 +29,7 @@ export class FilterableService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly naturalOrder: NaturalOrderService,
+    private readonly naturalOrderService: NaturalOrderService,
     private readonly tagsService: TagsService,
   ) {}
 
@@ -163,7 +163,7 @@ export class FilterableService {
         .toSorted(
           (left, right) =>
             left.depth - right.depth ||
-            this.naturalOrder.compareText(left.rankPath, right.rankPath),
+            this.naturalOrderService.compareText(left.rankPath, right.rankPath),
         );
 
       if (best === undefined) {

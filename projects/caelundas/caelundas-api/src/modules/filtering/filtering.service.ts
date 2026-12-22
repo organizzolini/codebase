@@ -31,10 +31,10 @@ export class FilteringService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly calendarFieldsService: EventFilterCalendarFieldsService,
+    private readonly eventFilterCalendarFieldsService: EventFilterCalendarFieldsService,
     private readonly filterableService: FilterableService,
-    private readonly numbersService: EventFilterNumbersService,
-    private readonly valuesService: EventFilterValuesService,
+    private readonly eventFilterNumbersService: EventFilterNumbersService,
+    private readonly eventFilterValuesService: EventFilterValuesService,
   ) {}
 
   // 🔐 Private Fields
@@ -94,24 +94,27 @@ export class FilteringService {
     if (fieldId.startsWith(TAG_FIELD_PREFIX) || fieldId === "") {
       compiled =
         fieldId.startsWith(TAG_FIELD_PREFIX) &&
-        this.numbersService.isNumberOperator(rule.operator)
-          ? this.numbersService.compileTagNumberRule(
+        this.eventFilterNumbersService.isNumberOperator(rule.operator)
+          ? this.eventFilterNumbersService.compileTagNumberRule(
               fieldId.slice(TAG_FIELD_PREFIX.length),
               rule,
               index,
             )
           : this.compileTagRule(
               rule.operator,
-              this.valuesService.readTexts(rule.values),
+              this.eventFilterValuesService.readTexts(rule.values),
               index,
             );
     } else {
-      compiled = this.numbersService.isCalendarNumberRule(
+      compiled = this.eventFilterNumbersService.isCalendarNumberRule(
         fieldId,
         rule.operator,
       )
-        ? this.numbersService.compileCalendarNumberRule(rule, fieldId)
-        : this.calendarFieldsService.compileCalendarRule(rule);
+        ? this.eventFilterNumbersService.compileCalendarNumberRule(
+            rule,
+            fieldId,
+          )
+        : this.eventFilterCalendarFieldsService.compileCalendarRule(rule);
     }
 
     if (compiled === null || !rule.negated) {
@@ -139,7 +142,8 @@ export class FilteringService {
     const tests: EventPredicate[] = [];
 
     for (const key of tagKeys) {
-      const timeTest = this.calendarFieldsService.compileTimeKey(key);
+      const timeTest =
+        this.eventFilterCalendarFieldsService.compileTimeKey(key);
 
       if (timeTest !== null) {
         tests.push(timeTest);
@@ -223,7 +227,8 @@ export class FilteringService {
     }
 
     for (const rule of filter.rules) {
-      const range = this.calendarFieldsService.readTimeKeyDateRange(rule);
+      const range =
+        this.eventFilterCalendarFieldsService.readTimeKeyDateRange(rule);
 
       if (range !== null) {
         return range;
@@ -248,7 +253,7 @@ export class FilteringService {
         rule.operator === CALENDAR_OPERATORS.between &&
         rule.path.join(".") === CALENDAR_FIELD_IDS.date
       ) {
-        const range = this.valuesService.readDateRange(rule.values);
+        const range = this.eventFilterValuesService.readDateRange(rule.values);
 
         if (range !== null) {
           return range;
@@ -273,7 +278,10 @@ export class FilteringService {
     }
 
     for (const rule of filter.rules) {
-      const range = this.calendarFieldsService.readTimeKeyDateRange(rule, true);
+      const range = this.eventFilterCalendarFieldsService.readTimeKeyDateRange(
+        rule,
+        true,
+      );
 
       if (range !== null) {
         return range;

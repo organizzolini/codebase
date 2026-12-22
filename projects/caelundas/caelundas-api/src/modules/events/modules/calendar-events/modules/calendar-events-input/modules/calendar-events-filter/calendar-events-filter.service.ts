@@ -25,7 +25,9 @@ import type { GraphQLData } from "@codebase/interface";
 export class CalendarEventsFilterService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly periodsService: GroupingPeriodsService) {}
+  constructor(
+    private readonly groupingPeriodsService: GroupingPeriodsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -192,7 +194,7 @@ export class CalendarEventsFilterService {
 
     if (
       this.calendarFields.has(field) ||
-      this.timePeriods.has(this.periodsService.normalizeField(field))
+      this.timePeriods.has(this.groupingPeriodsService.normalizeField(field))
     ) {
       return [field];
     }

@@ -27,8 +27,8 @@ export class EventFilterCalendarFieldsService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly timeKeysService: EventFilterTimeKeysService,
-    private readonly valuesService: EventFilterValuesService,
+    private readonly eventFilterTimeKeysService: EventFilterTimeKeysService,
+    private readonly eventFilterValuesService: EventFilterValuesService,
   ) {}
 
   // 🔐 Private Fields
@@ -55,7 +55,7 @@ export class EventFilterCalendarFieldsService {
     operator: string,
     values: readonly string[],
   ): EventPredicate | null {
-    const range = this.valuesService.readDateRange(values);
+    const range = this.eventFilterValuesService.readDateRange(values);
 
     return range === null
       ? null
@@ -75,7 +75,7 @@ export class EventFilterCalendarFieldsService {
     operator: string,
     values: readonly string[],
   ): EventPredicate | null {
-    const bucketValues = this.valuesService.readTexts(values);
+    const bucketValues = this.eventFilterValuesService.readTexts(values);
     const picked = DURATION_BUCKETS.filter((bucket) =>
       bucketValues.includes(bucket.value),
     );
@@ -102,7 +102,7 @@ export class EventFilterCalendarFieldsService {
     operator: string,
     values: readonly string[],
   ): EventPredicate | null {
-    const range = this.valuesService.readIntegerRange(values, HOURS);
+    const range = this.eventFilterValuesService.readIntegerRange(values, HOURS);
 
     return range === null
       ? null
@@ -148,7 +148,10 @@ export class EventFilterCalendarFieldsService {
     operator: string,
     values: readonly string[],
   ): EventPredicate | null {
-    const weekdays = this.valuesService.readIntegers(values, WEEKDAYS);
+    const weekdays = this.eventFilterValuesService.readIntegers(
+      values,
+      WEEKDAYS,
+    );
 
     return weekdays.length === 0
       ? null
@@ -172,8 +175,11 @@ export class EventFilterCalendarFieldsService {
     const { operator, values } = rule;
     const fieldId = rule.path.join(".");
 
-    if (this.timeKeysService.isTimePeriod(fieldId)) {
-      const compiled = this.timeKeysService.compileTimeRule(operator, values);
+    if (this.eventFilterTimeKeysService.isTimePeriod(fieldId)) {
+      const compiled = this.eventFilterTimeKeysService.compileTimeRule(
+        operator,
+        values,
+      );
 
       if (compiled !== null) {
         return compiled;
@@ -200,12 +206,12 @@ export class EventFilterCalendarFieldsService {
 
   /** Turns one time key or bare time period id into a test of an event, or null. */
   public compileTimeKey(key: string): EventPredicate | null {
-    return this.timeKeysService.compileTimeKey(key);
+    return this.eventFilterTimeKeysService.compileTimeKey(key);
   }
 
   /** Parses a time key (`<period>_<value>`, `end_<period>_<value>`, `during_<period>_<value>`), or null. */
   public parseTimeKey(key: string): null | ParsedTimeKey {
-    return this.timeKeysService.parseTimeKey(key);
+    return this.eventFilterTimeKeysService.parseTimeKey(key);
   }
 
   /** The bounding local days of a positive time-key rule, or null when it does not bound dates. */
@@ -213,6 +219,9 @@ export class EventFilterCalendarFieldsService {
     rule: EventFilterRule,
     duringOnly = false,
   ): DateRange | null {
-    return this.timeKeysService.readTimeKeyDateRange(rule, duringOnly);
+    return this.eventFilterTimeKeysService.readTimeKeyDateRange(
+      rule,
+      duringOnly,
+    );
   }
 }
