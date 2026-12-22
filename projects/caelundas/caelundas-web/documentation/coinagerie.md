@@ -246,7 +246,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **samhain**: Seasonal festival event at a cross-quarter day, mapped to its own PNG icon in the glyph set.
 - **saturn**: Ringed planet whose glyph and aspect events, such as Mars squares, appear across the calendar.
 - **scorpio**: Zodiac sign of the scorpion, whose glyph maps to its own SVG icon in the glyph set.
-- **screenshot**: Image of the running app kept under documentation/screenshots, one folder per compared view holding its before and after images.
+- **screenshot**: Image of the running app kept under documentation/screenshots, named for the view it shows; a before and an after share that name.
 - **season**: The quarter of the ecliptic from a solstice or equinox, a skyfield focus target such as `season:spring`.
 - **sedna**: The event glyph for the trans-Neptunian object Sedna, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **semisextile**: The 30-degree minor aspect, mapped to its own PNG icon in the glyph set.
