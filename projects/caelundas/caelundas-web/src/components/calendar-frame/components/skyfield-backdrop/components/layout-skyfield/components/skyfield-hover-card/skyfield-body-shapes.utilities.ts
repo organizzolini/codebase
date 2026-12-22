@@ -4,13 +4,12 @@ import {
   resolveSkyfieldIconFiles,
   splitEventLabelSymbols,
 } from "../../../../hooks/use-skyfield-camera/skyfield-symbols.utilities";
+import { resolveSkyfieldOutline } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 import {
   FALLBACK_LUNAR_PHASE_ANGLES,
-  SKYFIELD_DIGNITY_STYLES,
   SKYFIELD_MOTION_STYLES,
   SKYFIELD_NEUTRAL_OUTLINE_COLOR,
   SKYFIELD_OUTLINE_RADIUS,
-  SKYFIELD_SYNODIC_STYLES,
 } from "../../layout-skyfield.constants";
 
 import type { CalendarSymbols } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
@@ -35,7 +34,7 @@ export function buildBodyOverlaysLayer(
 ): { markup: string; signature: string } {
   const lunarPhaseDegrees = computeLunarPhaseDegrees(context.detailBySlug);
   const signature = buildOverlaysSignature(bodyEvents, lunarPhaseDegrees);
-  // Dignity and synodic phase share the outline, so they add no shape here.
+  // Dignity and synodic stage share the outline, so they add no shape here.
   const formatters = {
     dignity: () => "",
     helios: formatHeliosShape,
@@ -257,21 +256,21 @@ export function formatMotionShape(radius: number, slug: string): string {
   );
 }
 
-/** Renders the one outline whose color is a body's dignity and whose shape is its synodic phase. */
+/** Renders the one outline whose color is a body's dignity and whose shape is its synodic stage. */
 export function formatOutlineShape(
   radius: number,
-  { dignity, phase }: Readonly<SkyfieldBodyOutline>,
+  { dignity, stage }: Readonly<SkyfieldBodyOutline>,
 ): string {
-  if (dignity === undefined && phase === undefined) {
+  if (dignity === undefined && stage === undefined) {
     return "";
   }
 
-  // Wide enough to clear the motion, helios, and apsis rings.
-  const scale = (radius * 3.8) / SKYFIELD_OUTLINE_RADIUS;
+  // Wide enough that even the triangle's sides clear the motion rings.
+  const scale = (radius * 4.4) / SKYFIELD_OUTLINE_RADIUS;
   const shape =
-    phase === undefined
+    stage === undefined
       ? `<circle r="${String(SKYFIELD_OUTLINE_RADIUS)}" `
-      : `<polygon data-synodic="${phase.stage}" points="${phase.points}" `;
+      : `<polygon data-synodic="${stage.slug}" points="${stage.points}" `;
 
   return (
     `${
@@ -280,34 +279,6 @@ export function formatOutlineShape(
     `stroke-opacity="0.9" stroke-width="${(1.4 / scale).toFixed(2)}" stroke-linejoin="round" ` +
     `transform="scale(${scale.toFixed(2)})"/>`
   );
-}
-
-/** Finds the dignity and the most momentary synodic phase among a body's active events. */
-export function resolveSkyfieldOutline(
-  events: readonly SkyfieldBodyEventDetail[],
-): SkyfieldBodyOutline {
-  const outline: SkyfieldBodyOutline = {};
-  const stages = new Set<string | undefined>();
-
-  for (const { kind, slug } of events) {
-    const style = SKYFIELD_DIGNITY_STYLES[slug];
-
-    if (kind === "synodic") {
-      // A synodic slug is its stage, then the distinct phase beneath it.
-      stages.add(slug.split("_")[0]);
-    } else if (kind === "dignity" && style !== undefined) {
-      outline.dignity = { ...style, slug };
-    }
-  }
-
-  for (const style of SKYFIELD_SYNODIC_STYLES) {
-    if (stages.has(style.stage)) {
-      outline.phase = style;
-      break;
-    }
-  }
-
-  return outline;
 }
 
 // 🔏 Private Functions

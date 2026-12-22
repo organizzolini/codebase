@@ -227,7 +227,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **polar**:
 - **polarity**:
 - **pole**: The north celestial pole at the top of the night-sky view, where altitude equals declination.
-- **polygon**: Regular shape of three to eight sides around a planet that shows its synodic stage (`SKYFIELD_SYNODIC_STYLES`).
+- **polygon**: Closed straight-sided shape in the skyfield: a synodic stage's outline (`SKYFIELD_SYNODIC_STYLES`), a motion arrowhead, or a compound aspect's chords.
 - **pose**: Live altitude, longitude, and zoom camera state applied to the skyfield SVG in `useSkyfieldCamera`.
 - **predicate**:
 - **preprocess**: Step that rewrites the raw link before the search schema reads it, so an old `sky` key is read as its `skyfield` key.

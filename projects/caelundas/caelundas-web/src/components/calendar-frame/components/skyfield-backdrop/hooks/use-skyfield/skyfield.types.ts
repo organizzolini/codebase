@@ -110,10 +110,10 @@ export interface SkyfieldBodyListing {
   slug: string;
 }
 
-/** The dignity and synodic phase one outline around a body shows. */
+/** The dignity and synodic stage one outline around a body shows. */
 export interface SkyfieldBodyOutline {
   dignity?: (SkyfieldDignityStyle & { slug: string }) | undefined;
-  phase?: SkyfieldSynodicStyle | undefined;
+  stage?: SkyfieldSynodicStyle | undefined;
 }
 
 /** Projected SVG coordinates for one celestial body. */
@@ -245,7 +245,7 @@ export interface SkyfieldSynodicStyle {
   name: string;
   points: string;
   reason: string;
-  stage: string;
+  slug: string;
 }
 
 /** Static listing for one tropical zodiac sign along the ecliptic. */

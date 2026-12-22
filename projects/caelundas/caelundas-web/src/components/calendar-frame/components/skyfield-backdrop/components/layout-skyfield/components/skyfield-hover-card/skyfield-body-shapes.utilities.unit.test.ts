@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
+import { resolveSkyfieldOutline } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+
 import {
   formatApsisShape,
   formatHeliosShape,
   formatLunarPhaseShape,
   formatMotionShape,
   formatOutlineShape,
-  resolveSkyfieldOutline,
 } from "./skyfield-body-shapes.utilities";
 
 import type { SkyfieldBodyEventDetail } from "../../../../hooks/use-skyfield/skyfield.types";
