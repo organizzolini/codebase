@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { z } from "zod";
 
 import { EphemerisConstantsService } from "../ephemeris-constants/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "../ephemeris-coordinate/ephemeris-coordinate.service";
@@ -259,11 +260,12 @@ export class EphemerisAggregationService {
   }
 
   /**
-   * A typed `Object.fromEntries` that keeps the key union; the cast lives here
-   * so callers need none.
+   * Keys the entries by name, with Zod checking that every name holds its
+   * value, which `Object.fromEntries` alone forgets.
    */
   public entriesToRecord<K extends string, V>(entries: [K, V][]): Record<K, V> {
-    // type-coverage:ignore-next-line
-    return Object.fromEntries(entries) as Record<K, V>;
+    return z
+      .record(z.enum(entries.map(([key]) => key)), z.custom<V>())
+      .parse(Object.fromEntries(entries));
   }
 }
