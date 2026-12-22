@@ -253,7 +253,7 @@ Every pull request runs two workflows, 🧑‍🎤 Continuous Integration and �
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | 🧑‍⚕️ Static                | Typecheck and type coverage, formatting, spelling, markdown and YAML, dead code, and dependency checks                                                                                                        | `nx affected --target=typecheck-code,format-code,deprecate-code --configuration=check` |
 | 🧶 Lint                  | ESLint, oxlint, and the linters for shell, SQL, Python, CSS, Docker, Helm, Kubernetes, Terraform, and workflows                                                                                               | `nx affected --target=lint-code --configuration=check`                                 |
-| 💂 Guard                 | Catalog manifests, glossaries, the lockfile, project ports, the pull request template, the README project table, TypeORM migration SQL, VS Code extensions, and CodeQL status on pull requests                  | `nx affected --target=guard-code`                                                      |
+| 💂 Guard                 | Catalog manifests, glossaries, the lockfile, project ports, the pull request template, the README project table, TypeORM migration SQL, VS Code extensions, and CodeQL status on pull requests                | `nx affected --target=guard-code`                                                      |
 | 🔬 Callidescope Restrict | Call-stack depth and breadth limits                                                                                                                                                                           | `nx affected --target=callidescope-restrict`                                           |
 | 🕸️ Codependix Bound      | Dependency boundary rules                                                                                                                                                                                     | `nx affected --target=codependix-bound`                                                |
 | ⏲️ Codometer Limit       | The codometer limits that need no build: comment budgets and directory breadth and depth                                                                                                                      | `nx affected --target=codometer-limit`                                                 |
@@ -294,7 +294,7 @@ See [configuration/eslint.config.ts](configuration/eslint.config.ts) for the com
 - **`type:application` may only import `type:package` projects.** Applications never import each other.
 - **`type:package` may never import a `type:application`.**
 - **`framework:react` may not import `framework:nestjs`.**
-- **`domain:lexico` and `domain:caelundas` may never import each other.**
+- **`domain:caelundas`, `domain:enumerrans`, and `domain:lexico` may never import each other.**
 - **Each toolchain's packages form a strict layered graph** keyed on `name:*` tags, where every package declares exactly which siblings it may import. Read the `depConstraints` list in [configuration/eslint.config.ts](configuration/eslint.config.ts) before wiring a new dependency between them.
 
 `@nx/dependency-checks` additionally requires that every imported package is declared in that project's own `package.json` — which is why a dependency goes in through `pnpm add --filter <project>` rather than a hand edit.
@@ -448,7 +448,7 @@ Commits are validated by commitlint through Husky. See [commit-code](.agents/ski
 | `ic-suite`       | Code measurement and validation toolchains and their shared conventions                                         |
 | `affirmancy`     | NestJS CLI and Postgres schema that generate affirmations through OpenRouter                                    |
 | `caelundas`      | Node.js CLI for astronomical calendar generation (NASA JPL ephemeris)                                           |
-| `enumerrans`      | Number explorer: attributes of the positive integers through a core, CLI, database, API and web                 |
+| `enumerrans`     | Number explorer: attributes of the positive integers through a core, CLI, database, API and web                 |
 | `configuration`  | Workspace root config files (tsconfig, eslint, vitest, nx.json, etc.)                                           |
 | `compliance`     | GitHub issue and pull request metadata, repository governance, and external resource policies                   |
 | `conformetry`    | Code generator templates and validation tests for generated instances                                           |

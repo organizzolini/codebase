@@ -65,11 +65,11 @@ jobs:
             name: Static
             emoji: 🧑‍⚕️
           # A lockfile change lints every project in one eslint batch, which caches
-          # nothing until it ends; cold on a merge-queue commit it ran past 12.
+          # nothing until it ends; cold with 76 projects it ran past 24.
           - target: lint-code
             name: Lint
             emoji: 🧶
-            timeout-minutes: 24
+            timeout-minutes: 36
           # Own leg so Static stays within its limit. Keep `targets` equal to
           # `guard-code`'s `dependsOn` in `nx.json`, minus the dedicated legs
           # below. Also verifies CodeQL on pull requests, so 18m leaves room.

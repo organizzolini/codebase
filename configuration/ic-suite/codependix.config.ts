@@ -804,7 +804,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["domain:caelundas"] },
         kind: "forbid",
         message:
-          "The two domains share no code by design; anything genuinely common belongs in a package neither owns.",
+          "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
         name: "caelundas-does-not-reach-lexico",
         to: { tags: ["domain:lexico"] },
       },
@@ -812,7 +812,7 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["domain:lexico"] },
         kind: "forbid",
         message:
-          "The two domains share no code by design; anything genuinely common belongs in a package neither owns.",
+          "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
         name: "lexico-does-not-reach-caelundas",
         to: { tags: ["domain:caelundas"] },
       },

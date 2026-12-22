@@ -6,6 +6,8 @@ services:
       context: .
       dockerfile: postgres-roaringbitmap.Dockerfile
     image: codebase/postgres-roaringbitmap:18
+    # Never pulled: the name is local, and a registry could serve another image under it.
+    pull_policy: build
     container_name: postgres
     env_file: ../../../../../.env
     environment:
