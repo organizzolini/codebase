@@ -42,7 +42,8 @@ nx run caelundas-db:sync -- --source production --target local
 
 A volume that already exists predates
 the extensions and must be recreated once with
-`nx run persistence:postgres:recreate`, which removes its data. Reusing the
+`nx run persistence:postgres:recreate`, which rebuilds the image and then removes
+its data. Reusing the
 volume instead needs `REINDEX DATABASE` per database, since the Debian image's
 glibc collation differs from the Alpine image's. Then add a new project by
 hand, naming only that project:

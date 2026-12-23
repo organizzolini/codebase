@@ -124,9 +124,12 @@ describe("seed targets", () => {
 
   it.each(SEEDS.filter(({ argv }) => argv.join(" ").includes("{start}")))(
     "$name fails a period in which nothing starts",
-    ({ argv }) => {
-      expect(valuesOf(argv, "--filter").join(" ")).toMatch(
-        /and exists \(select from \w+\.\w+ where start_local_day between date '\{start\}' and date '\{end\}'\)/u,
+    ({ argv, name }) => {
+      const [filter = ""] = valuesOf(argv, "--filter");
+      const table = `${name.replace(/-db$/u, "")}.${filter.split("=")[0] ?? ""}`;
+
+      expect(filter).toContain(
+        `and exists (select from ${table} where start_local_day between date '{start}' and date '{end}')`,
       );
     },
   );
