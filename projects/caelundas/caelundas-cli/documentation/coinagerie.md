@@ -212,7 +212,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pole**: The north pole of the Milky Way's plane, a deep-sky point in Coma Berenices.
 - **precess**: Carry a deep-sky point's J2000 position forward to the ecliptic of date.
 - **precession**: The slow drift of the equinoxes, which carries a deep-sky point's J2000 position to the ecliptic of date.
-- **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **prograde**: Direction of a body moving eastward against the stars, tagged with a prograde symbol in the caelundas constants.
 - **progressive**: Second detection pass that turns exact moments into the spans around them, such as days in orb or weeks retrograde.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
@@ -284,7 +283,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **trine**: Major aspect at exactly 120 degrees of separation, one of the five major aspects and the base of grand trine patterns.
 - **tropical**: Describes the zodiac measured from the March equinox, in twelve 30 degree signs starting at Aries.
 - **twilight**: The time when the Sun is below the horizon but still lights the sky, at dawn and at dusk, with civil, nautical, and astronomical boundaries computed by the twilights module.
-- **twin**:
 - **typhon**: The centaur Typhon, named for the monster of Greek myth.
 - **umbral**: Adjective for the darkest eclipse shadow, the umbra, used in magnitude and contact timing for eclipse classification.
 - **undecile**: Specialty aspect at about 32.73 degrees, one eleventh of a circle, detected by the specialty-aspects module.
@@ -305,11 +303,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **visibility**: Morning or evening star visibility span of Mercury or Venus, the time a planet is seen before sunrise or after sunset.
 - **visible**: Adjective for a solar eclipse seen from the observer's location, which keeps its local type while the Sun is above horizon.
 - **water**: Element that the tag dimensions assign to the cancer, scorpio, and pisces signs, tagging their events as water-sign events.
-- **weekday**:
 - **westward**: Direction a planet crosses the Sun when its signed elongation falls through zero, marking an inferior or a Mars solar conjunction.
 - **window**: A place and a short range of dates (a period) that a reference or end-to-end test sweeps through the whole detection pipeline.
 - **winter**: Season label for the winter solstice and the autumn-to-winter half of the annual solar cycle events.
-- **xmin**: The Postgres system column holding the id of the transaction that last wrote a row, which a test reads to show a refresh left it untouched.
 - **yod**: Three-body aspect pattern of a sextile base with two quincunxes meeting at an apex, detected by the triple-aspects service.
 - **zenith**: Highest altitude a body reaches each day, which daily cycles turn into solar noon and lunar culmination calendar events.
 - **zodiac**: Twelve tropical signs of 30 degrees each, the ecliptic segments that ingresses, decans, and sign mapping use here.

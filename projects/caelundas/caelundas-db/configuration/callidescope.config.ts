@@ -3,7 +3,7 @@ import { projectDefaults } from "@codebase/configuration/callidescope.config";
 /**
  * What caelundas-db is held to, measured rather than assumed.
  *
- * One frame of depth: `DatabaseService.refreshMetrics` runs its one
+ * One frame of depth: `DatabaseService.refreshViews` runs its one
  * statement through the entity manager. Entities and migrations make up the
  * rest, so there is little else to call.
  *

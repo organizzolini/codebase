@@ -70,7 +70,7 @@ vi.setConfig({ testTimeout: 45_000 });
 const YEAR = "/0:year_2026";
 
 /**
- * The open-group filter key chains the grouped `calendarEvents` calls named (excluding `during_day` and preview calls).
+ * The open-group filter key chains the grouped `calendarEvents` calls named (excluding preview calls).
  */
 function readGroupOpenKeys(): string[][] {
   return readServedApi()
@@ -78,10 +78,6 @@ function readGroupOpenKeys(): string[][] {
       const first = Array.isArray(call.grouping) ? call.grouping[0] : undefined;
 
       if (!Array.isArray(first) || first.length === 0) {
-        return false;
-      }
-
-      if (first[0] === "during_day") {
         return false;
       }
 

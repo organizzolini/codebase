@@ -2,20 +2,16 @@ import type {
   DateRange,
   EventFilterGroup,
 } from "../../../filtering/filtering.types";
+import type { MetricValueEntity } from "../../../metrics/metrics.entities";
 import type {
   CatalogMetric,
   MeasuredSpan,
   MetricCatalog,
 } from "../../../metrics/modules/measures/measures.types";
-import type { TagIndex } from "../../../tags/tags.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { EventSelection } from "../selection/selection.types";
-import type {
-  SortDirection,
-  SortLevel,
-  TagRanks,
-} from "../sorting/sorting.types";
+import type { GroupSortLevel, SortLevel } from "../sorting/sorting.types";
 import type {
   CalendarEventsArguments,
   CalendarEventsResultEntity,
@@ -30,50 +26,34 @@ export type CalendarEventsAnswer = GraphQLData<CalendarEventsResultEntity>;
 /** Input accepted by CalendarEventsService.read. */
 export type CalendarEventsInput = GraphQLData<CalendarEventsArguments>;
 
-/** One validated sort level for grouped calendarEvents queries. */
-export type CalendarSortLevel =
-  | {
-      direction: SortDirection;
-      kind: "catalog-metric";
-      metric: CatalogMetric;
-    }
-  | {
-      kind: "standard";
-      level: SortLevel;
-    };
-
 /** An inclusive run of local days, first and last, each as YYYY-MM-DD. */
 export interface DaySpan {
   first: string;
   last: string;
 }
 
-/** Shared context for measuring metrics over events. */
-export interface MeasureEventsContext {
+/** What the measured rows of one statement are read with. */
+export interface MeasureContext {
   catalog: MetricCatalog;
-  index: TagIndex;
-  metrics: readonly CatalogMetric[];
-  span: MeasuredSpan;
-}
-
-/** Shared context for measuring metrics and distinct counts on one group. */
-export interface MeasureGroupContext extends MeasureEventsContext {
-  clipped: boolean;
   columns: readonly string[];
+  /** Whether During keys are measured over their own periods. */
+  isSpanned: boolean;
+  metrics: readonly CatalogMetric[];
+  /** The whole measured span. */
+  span: MeasuredSpan;
+  /** The day spans each group counts the events running through. */
   spans: readonly DaySpan[];
+  /** The column of each measured value in a `group` row. */
+  statementColumns: ReadonlyMap<string, string>;
   tags: readonly string[];
-  timezone: string;
 }
 
-/** Shared context for ordering first-level groups. */
-export interface OrderGroupsContext {
-  catalog: MetricCatalog;
-  clipped: boolean;
-  index: TagIndex;
-  ranks: TagRanks;
-  sort: ParsedCalendarSort;
-  span: MeasuredSpan;
-  timezone: string;
+/** The measured rows of one statement, read. */
+export interface MeasuredRows {
+  /** Each group of the page's values by its key, in the page's order. */
+  groups: ReadonlyMap<string, GraphQLData<MetricValueEntity>[]>;
+  /** The whole set's values. */
+  whole: GraphQLData<MetricValueEntity>[];
 }
 
 /** All validated calendarEvents inputs ready for execution. */
@@ -91,21 +71,17 @@ export interface ParsedCalendarEventsInput {
 /** Validated sort split for events, first-level groups, and sort metrics. */
 export interface ParsedCalendarSort {
   eventLevels: readonly SortLevel[];
-  groupLevels: readonly CalendarSortLevel[];
+  groupLevels: readonly GroupSortLevel[];
   sortMetrics: readonly CatalogMetric[];
 }
 
-/** Validated selection split into columns, tags, metrics, spans and event shaping. */
+/** Validated selection split into columns, tags, metrics, spans, days and event shaping. */
 export interface ParsedSelection {
   columns: readonly string[];
+  /** Whether each group's events are counted per day. */
+  days: boolean;
   eventSelection: EventSelection;
   metrics: readonly CatalogMetric[];
   spans: readonly DaySpan[];
   tags: readonly string[];
-}
-
-/** Span resolved for a query and whether a date filter bounds it. */
-export interface ResolvedSpan {
-  clipped: boolean;
-  span: MeasuredSpan;
 }

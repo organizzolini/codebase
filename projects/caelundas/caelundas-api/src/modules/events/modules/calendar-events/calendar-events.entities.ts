@@ -101,7 +101,7 @@ export class EventSpanInputEntity {
  */
 @InputType("SelectionItemInput", {
   description:
-    "Selects exactly one event column, tag key, catalog metric slug, or day span.",
+    "Selects exactly one event column, tag key, catalog metric slug, day span, or days.",
 })
 export class SelectionItemInputEntity {
   @Field(() => String, {
@@ -109,6 +109,13 @@ export class SelectionItemInputEntity {
     nullable: true,
   })
   column?: null | string;
+
+  @Field(() => Boolean, {
+    description:
+      "Counts each group's events on every local day of the date filter they touch.",
+    nullable: true,
+  })
+  days?: boolean | null;
 
   @Field(() => String, {
     description: "Catalog metric slug to measure.",
@@ -226,7 +233,7 @@ export class CalendarGroupEntity {
 
   @Field(() => [MetricValueEntity], {
     description:
-      "Selected metric values over the group's events, followed by selected column and tag distinct counts and span counts.",
+      "Selected metric values over the group's events, followed by selected column and tag distinct counts, span counts and day counts.",
   })
   values!: MetricValueEntity[];
 }

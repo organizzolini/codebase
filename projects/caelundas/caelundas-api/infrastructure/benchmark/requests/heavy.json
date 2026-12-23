@@ -1,0 +1,17 @@
+{
+  "filtering": [
+    {
+      "field": "date",
+      "negated": false,
+      "operator": "BETWEEN",
+      "values": ["__FROM__", "__TO__"]
+    }
+  ],
+  "pagination": { "limit": 40 },
+  "selection": [
+    { "metric": "covered-duration" },
+    { "metric": "unique-tags" },
+    { "metric": "unique-names" },
+    { "metric": "median-duration" }
+  ]
+}

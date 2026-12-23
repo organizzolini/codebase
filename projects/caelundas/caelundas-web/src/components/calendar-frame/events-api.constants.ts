@@ -65,7 +65,10 @@ export const CALENDAR_NON_TAG_COLUMNS = new Set([
 /** Milliseconds in one UTC calendar day. */
 export const DAY_MILLISECONDS = 86_400_000;
 
-/** Page limit for batched day-count and preview calls. */
+/** Prefix of a group's per-day count metrics, followed by the day. */
+export const DAY_METRIC_PREFIX = "day:";
+
+/** Page limit for batched preview calls. */
 export const EXTRA_CALL_LIMIT = 100;
 
 /** Pattern matching derived time-period keys on any edge. */

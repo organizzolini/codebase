@@ -30,24 +30,6 @@ export const LEGACY_DURING_FIELD_PREFIX = "during-";
 /** The periods a During field groups by, one key each. */
 export const COVERED_PERIODS = ["day", "month", "week", "year"] as const;
 
-/** Milliseconds in a day, for stepping through local days in UTC. */
-export const MILLISECONDS_PER_DAY = 86_400_000;
-
-/** Days in a week, the step of the week period. */
-export const DAYS_PER_WEEK = 7;
-
-/** The column that names a group, and so counts the group itself. */
-export const NAME_COLUMN_ID = "name";
-
-/** The column of an event's start time. */
-export const START_COLUMN_ID = "start";
-
-/** The column of an event's end time. */
-export const END_COLUMN_ID = "end";
-
-/** The column of an event's duration in minutes. */
-export const DURATION_COLUMN_ID = "duration";
-
 /** Hours on a twelve-hour clock. */
 export const HOURS_PER_HALF_DAY = 12;
 

@@ -19,11 +19,6 @@ export interface CalendarEventRowFields {
   timezone?: string;
 }
 
-/** The recorded calls of a fake query builder, in order. */
-export interface QueryCalls {
-  readonly calls: readonly [string, ...unknown[]][];
-}
-
 /** A calendar event row, the fields a test does not set left at one day in UTC. */
 export function createCalendarEventRow(
   fields: CalendarEventRowFields,
@@ -50,39 +45,6 @@ export function createCalendarEventTagRow(
   tagId: string,
 ): CalendarEventTag {
   return Object.assign(new CalendarEventTag(), { calendarEventId, tagId });
-}
-
-/** A chainable query builder that answers with the rows it was given, and the raw rows in turn. */
-export function createFakeQueryBuilder(
-  rows: readonly unknown[],
-  raw: readonly unknown[] = [],
-): QueryCalls & Record<string, unknown> {
-  const calls: [string, ...unknown[]][] = [];
-  const queue = [...raw];
-  const builder: QueryCalls & Record<string, unknown> = {
-    calls,
-    getMany: () => [...rows],
-    getRawOne: () => queue.shift(),
-  };
-
-  for (const method of [
-    "addOrderBy",
-    "addSelect",
-    "andWhere",
-    "groupBy",
-    "innerJoin",
-    "limit",
-    "orderBy",
-    "select",
-  ]) {
-    builder[method] = (...parameters: unknown[]) => {
-      calls.push([method, ...parameters]);
-
-      return builder;
-    };
-  }
-
-  return builder;
 }
 
 /** An instant written as text, as the entities carry it. */

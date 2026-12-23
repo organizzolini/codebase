@@ -89,24 +89,6 @@ describe(TagsService, () => {
     );
   });
 
-  it("counts the events that carry each tag", async () => {
-    expect.hasAssertions();
-
-    const { service: instance } = await createTags([]);
-
-    expect(
-      instance.countEvents([
-        { allTagIds: new Set(["a", "b"]) },
-        { allTagIds: new Set(["a"]) },
-      ]),
-    ).toStrictEqual(
-      new Map([
-        ["a", 2],
-        ["b", 1],
-      ]),
-    );
-  });
-
   it("finds the tags an operation's flag keeps out", async () => {
     expect.hasAssertions();
 

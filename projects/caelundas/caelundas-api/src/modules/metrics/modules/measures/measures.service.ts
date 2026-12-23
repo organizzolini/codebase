@@ -3,32 +3,20 @@ import { InjectRepository } from "@nestjs/typeorm";
 
 import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
-import { MILLISECONDS_PER_MINUTE } from "../../../events/events.constants";
-import {
-  PATH_SEPARATOR,
-  PROGRESSIVE_TAG_PATH,
-} from "../../../tags/tags.constants";
-
 import {
   EMPTY_VALUES,
   METRIC_ALIASES,
   METRIC_ORDER,
+  OPERATOR_SQL,
   OPERATORS,
-  PERIOD_AGGREGATES,
 } from "./measures.constants";
 import { CatalogBuilderService } from "./modules/catalog-builder/catalog-builder.service";
 
-import type { EventRecord } from "../../../events/events.types";
 import type {
-  AggregateContext,
-  AggregateKind,
-  Aggregator,
   CatalogMeasure,
   CatalogMetric,
   EmptyValue,
-  EventReader,
   ExpressionNode,
-  MeasuredSpan,
   MetricCatalog,
   MetricCatalogRows,
 } from "./measures.types";
@@ -39,8 +27,8 @@ import type { GraphQLData } from "@codebase/interface";
 import type { Repository, TreeRepository } from "typeorm";
 
 /**
- * Owns what can be counted and its unit: loads the catalog tables, aggregates
- * each measure over a group's events, and evaluates metric expressions.
+ * Owns what can be counted and its unit: loads the catalog tables and evaluates
+ * metric expressions over measured values.
  */
 @Injectable()
 export class MeasuresService {
@@ -64,17 +52,6 @@ export class MeasuresService {
 
   // 🔏 Private Methods
 
-  /** The events' time within the span, each as a start and an end, in epoch milliseconds. */
-  private clip(
-    events: readonly EventRecord[],
-    span: MeasuredSpan,
-  ): [number, number][] {
-    return events.map((event) => [
-      Math.max(event.start.getTime(), span.start),
-      Math.min(event.end.getTime(), span.end),
-    ]);
-  }
-
   /** Sets each metric's derived `additive` and `zeroIfEmpty` flags on a validated catalog. */
   private deriveMetrics(catalog: MetricCatalog): void {
     for (const metric of catalog.metrics.values()) {
@@ -82,115 +59,6 @@ export class MeasuresService {
       metric.zeroIfEmpty =
         this.deriveEmptyValue(metric.expression, catalog) === 0;
     }
-  }
-
-  /** The extreme value read from `events`, chosen by `pick`; none for no events. */
-  private extreme(
-    events: readonly EventRecord[],
-    read: EventReader | null,
-    pick: (left: number, right: number) => number,
-  ): null | number {
-    if (events.length === 0) {
-      return null;
-    }
-
-    const reader = this.readerOf(read);
-    let best: null | number = null;
-
-    for (const event of events) {
-      const value = Number(reader(event));
-      best = best === null ? value : pick(best, value);
-    }
-
-    return best;
-  }
-
-  /** Whether the event carries the Progressive tag, or a tag beneath it. */
-  private isProgressive(event: EventRecord): boolean {
-    return event.tags.some(
-      ({ path }) =>
-        path === PROGRESSIVE_TAG_PATH ||
-        path.startsWith(`${PROGRESSIVE_TAG_PATH}${PATH_SEPARATOR}`),
-    );
-  }
-
-  /** Each kind's aggregate over a group's events. */
-  private listAggregators(): Readonly<Record<AggregateKind, Aggregator>> {
-    return {
-      "clipped-sum": (events, _measure, context) =>
-        this.sum(
-          this.clip(events, context.span).map(
-            ([start, end]) =>
-              Math.max(0, end - start) / MILLISECONDS_PER_MINUTE,
-          ),
-        ),
-      "clipped-union": (events, _measure, context) =>
-        this.unionMinutes(this.clip(events, context.span)),
-      "count-distinct": (events, measure) =>
-        new Set(events.map((event) => this.readerOf(measure.read)(event))).size,
-      "distinct-names": (events) =>
-        new Set(events.map((event) => event.name)).size,
-      "distinct-tags": (events, _measure, context) => {
-        const ids = new Set<string>();
-
-        for (const event of events) {
-          for (const id of event.directTagIds) {
-            if (
-              context.tagRoot === null ||
-              context.index.ancestors.get(id)?.has(context.tagRoot) === true
-            ) {
-              ids.add(id);
-            }
-          }
-        }
-
-        return ids.size;
-      },
-      maximum: (events, measure) =>
-        this.extreme(events, measure.read, (left, right) =>
-          Math.max(left, right),
-        ),
-      minimum: (events, measure) =>
-        this.extreme(events, measure.read, (left, right) =>
-          Math.min(left, right),
-        ),
-      period: (_events, _measure, context) =>
-        (context.span.end - context.span.start) / MILLISECONDS_PER_MINUTE,
-      "progressive-max": (events) => this.listDurations(events).at(-1) ?? null,
-      "progressive-min": (events) => this.listDurations(events)[0] ?? null,
-      "progressive-percentile": (events, measure) => {
-        const durations = this.listDurations(events);
-
-        if (durations.length === 0) {
-          return null;
-        }
-
-        const place = (measure.argument ?? 0.5) * (durations.length - 1);
-        const low = Math.floor(place);
-        const high = Math.ceil(place);
-
-        return (
-          Number(durations[low]) +
-          (Number(durations[high]) - Number(durations[low])) * (place - low)
-        );
-      },
-      sum: (events, measure) =>
-        this.sum(
-          events.map((event) => Number(this.readerOf(measure.read)(event))),
-        ),
-      union: (events) =>
-        this.unionMinutes(
-          events.map((event) => [event.start.getTime(), event.end.getTime()]),
-        ),
-    };
-  }
-
-  /** The durations of the events that last, ascending, in minutes. */
-  private listDurations(events: readonly EventRecord[]): number[] {
-    return events
-      .filter((event) => event.start.getTime() < event.end.getTime())
-      .map((event) => event.durationMinutes)
-      .toSorted((left, right) => left - right);
   }
 
   /** Reads the measures, metrics and expression trees, and builds the catalog. */
@@ -208,20 +76,6 @@ export class MeasuresService {
     });
   }
 
-  /** The reader of a measure that reads each event's value, else a throw. */
-  private readerOf(read: EventReader | null): EventReader {
-    if (read === null) {
-      throw new Error("The measure reads no value of an event");
-    }
-
-    return read;
-  }
-
-  /** The sum of numbers; 0 for none. */
-  private sum(values: readonly number[]): number {
-    return values.reduce((total, value) => total + value, 0);
-  }
-
   /** A measure as the GraphQL query answers it. */
   private toMeasureEntity(measure: CatalogMeasure): GraphQLData<MeasureEntity> {
     return {
@@ -233,40 +87,7 @@ export class MeasuresService {
     };
   }
 
-  /** The minutes the spans cover, the overlaps counted once. */
-  private unionMinutes(spans: readonly (readonly [number, number])[]): number {
-    let covered = 0;
-    let reach = Number.NEGATIVE_INFINITY;
-
-    for (const [start, end] of spans.toSorted(
-      (left, right) => left[0] - right[0],
-    )) {
-      if (end > start) {
-        covered += end - Math.max(start, reach);
-        reach = Math.max(reach, end);
-      }
-    }
-
-    return covered / MILLISECONDS_PER_MINUTE;
-  }
-
   // 🌎 Public Methods
-
-  /** A measure over a group's events. */
-  public aggregate(
-    measure: CatalogMeasure,
-    events: readonly EventRecord[],
-    context: AggregateContext,
-  ): null | number {
-    const rows = measure.progressiveOnly
-      ? events.filter((event) => this.isProgressive(event))
-      : events;
-    const kind =
-      (context.isPeriod ? PERIOD_AGGREGATES[measure.slug] : undefined) ??
-      measure.aggregate;
-
-    return this.listAggregators()[kind](rows, measure, context);
-  }
 
   /** Builds the catalog from table rows and populates derived metric flags. */
   public buildCatalog(rows: MetricCatalogRows): MetricCatalog {
@@ -307,6 +128,35 @@ export class MeasuresService {
     return [...slugs]
       .toSorted()
       .flatMap((slug) => catalog.measures.get(slug) ?? []);
+  }
+
+  /** {@link evaluate} in SQL, each measure read as the SQL `read` gives. */
+  public compileExpression(
+    node: ExpressionNode,
+    catalog: MetricCatalog,
+    read: (measure: CatalogMeasure) => string,
+  ): string {
+    const none = "cast(null as double precision)";
+
+    if (node.kind === "measure") {
+      const measure = catalog.measures.get(node.slug);
+
+      return measure === undefined ? none : read(measure);
+    }
+
+    if (node.kind === "metric") {
+      const metric = catalog.metrics.get(node.slug);
+
+      return metric === undefined
+        ? none
+        : this.compileExpression(metric.expression, catalog, read);
+    }
+
+    const [left = none, right = none] = node.operands.map((operand) =>
+      this.compileExpression(operand, catalog, read),
+    );
+
+    return OPERATOR_SQL[node.operator](left, right);
   }
 
   /** Whether a group's value is the sum of its subgroups'. */

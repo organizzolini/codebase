@@ -9,18 +9,7 @@ import {
   CalendarEvent,
   CalendarEventTag,
 } from "./modules/calendar-events/calendar-events.entities";
-import {
-  Dimension,
-  Filter,
-  Group,
-  GroupDimension,
-  Tag,
-  TagTree,
-} from "./modules/facets/facets.entities";
-import {
-  CalendarEventFact,
-  CalendarEventTagSet,
-} from "./modules/facts/facts.entities";
+import { Tag, TagTree } from "./modules/facets/facets.entities";
 import { Measure } from "./modules/measures/measures.entities";
 import { Metric, MetricExpression } from "./modules/metrics/metrics.entities";
 import {
@@ -37,13 +26,7 @@ import {
 /** Tables and views shared by every caelundas-schema app. */
 export const DATABASE_ENTITIES = [
   CalendarEvent,
-  CalendarEventFact,
   CalendarEventTag,
-  CalendarEventTagSet,
-  Dimension,
-  Filter,
-  Group,
-  GroupDimension,
   Measure,
   Metric,
   MetricExpression,
@@ -62,7 +45,7 @@ export const CAELUNDAS_DATABASE_MIGRATIONS = [
 ] as const;
 
 /** The graph entities, whose repositories also walk their graph. */
-export const GRAPH_ENTITIES = [Dimension, Tag] as const;
+export const GRAPH_ENTITIES = [Tag] as const;
 
 /** Every other entity, given the plain TypeORM repository. */
 export const PLAIN_ENTITIES = DATABASE_ENTITIES.filter(
