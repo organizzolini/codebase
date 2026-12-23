@@ -122,6 +122,9 @@ describe("$value", () => {
       await expect(
         screen.findByRole("heading", { name: "Not found" }),
       ).resolves.toBeDefined();
+      expect(
+        screen.getByText("Only the numbers from 1 to 1,000,000 have pages."),
+      ).toBeDefined();
       await settleGraphqlMockServer();
       expect(api.numberRequests).toHaveLength(0);
     },
@@ -133,8 +136,11 @@ describe("$value", () => {
     });
 
     await expect(
-      screen.findByRole("heading", { name: "Not found" }),
+      screen.findByText("The number 9,999 is not in the database."),
     ).resolves.toBeDefined();
+    expect(
+      screen.queryByText("Only the numbers from 1 to 1,000,000 have pages."),
+    ).toBeNull();
   });
 
   it("shows a catalog the API does not know as the error, not as a missing number", async () => {

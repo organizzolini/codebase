@@ -5,6 +5,7 @@ import { MAX_NUMBER } from "../../components/number-page/number-page.constants";
 import {
   readNumberPage,
   readValueParameter,
+  toNumberValue,
 } from "../../components/number-page/number-page.utilities";
 import { RouteFailure } from "../../components/route-failure/route-failure";
 import { RouteNotFound } from "../../components/route-not-found/route-not-found";
@@ -35,10 +36,18 @@ export const Route = createFileRoute("/numbers/$value")({
  * Renders why the page is not found: the number is outside the stored range or the API does not know it.
  */
 function NumberNotFound(): ReactNode {
+  // 🪝 Hooks
+  const value = toNumberValue(Route.useParams().value);
+
+  // 🎨 Markup
   return (
     <RouteNotFound
       className="flex flex-col gap-4 p-4"
-      message={`Only the numbers from 1 to ${MAX_NUMBER.toLocaleString("en-US")} have pages.`}
+      message={
+        value === undefined
+          ? `Only the numbers from 1 to ${MAX_NUMBER.toLocaleString("en-US")} have pages.`
+          : `The number ${value.toLocaleString("en-US")} is not in the database.`
+      }
     />
   );
 }
