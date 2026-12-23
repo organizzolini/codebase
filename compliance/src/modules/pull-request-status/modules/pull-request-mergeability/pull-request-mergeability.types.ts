@@ -7,6 +7,14 @@ import type { z } from "zod";
 /** What the checks say together. */
 export type ChecksVerdict = "failed" | "passed" | "pending";
 
+/** The pull requests with a conflict, and the reads that failed. */
+export interface ConflictingPullRequests {
+  readonly conflicting: ReadonlySet<number>;
+  readonly failures: readonly string[];
+  /** Those GitHub has not worked out. */
+  readonly unknown: readonly number[];
+}
+
 /** A verdict, and whether another look could change it. */
 export interface MergeabilityVerdict {
   readonly reason: string;

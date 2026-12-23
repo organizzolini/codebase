@@ -202,4 +202,56 @@ describe(PullRequestMergeabilityService, () => {
       "❌ Unable to evaluate pull request 12: HTTP 404",
     );
   });
+
+  describe("findConflicting", () => {
+    it("finds the open pull requests with a conflict", async () => {
+      vi.mocked(github.run)
+        .mockReturnValueOnce(pullRequest())
+        .mockReturnValueOnce(pullRequest({ mergeable: false }))
+        .mockReturnValueOnce(
+          pullRequest({ mergeable: false, state: "closed" }),
+        );
+
+      await expect(service.findConflicting([1, 2, 3])).resolves.toStrictEqual({
+        conflicting: new Set([2]),
+        failures: [],
+        unknown: [],
+      });
+      expect(setTimeout).not.toHaveBeenCalled();
+    });
+
+    it("looks again only at those GitHub has not worked out", async () => {
+      vi.mocked(github.run)
+        .mockReturnValueOnce(pullRequest({ mergeable: null }))
+        .mockReturnValueOnce(pullRequest())
+        .mockReturnValueOnce(pullRequest({ mergeable: false }));
+
+      const { conflicting } = await service.findConflicting([1, 2]);
+
+      expect(conflicting).toStrictEqual(new Set([1]));
+      expect(github.run).toHaveBeenCalledTimes(3);
+      expect(setTimeout).toHaveBeenCalledTimes(1);
+    });
+
+    it("gives up on one that stays unknown, as in the merge queue", async () => {
+      vi.mocked(github.run).mockReturnValue(pullRequest({ mergeable: null }));
+
+      const { conflicting } = await service.findConflicting([1]);
+
+      expect(conflicting.size).toBe(0);
+      expect(github.run).toHaveBeenCalledTimes(MERGEABILITY_ATTEMPTS);
+    });
+
+    it("reports one it cannot read and still judges the rest", async () => {
+      vi.mocked(github.run)
+        .mockReturnValueOnce({ ...respond({}), succeeded: false })
+        .mockReturnValueOnce(pullRequest({ mergeable: false }));
+
+      await expect(service.findConflicting([1, 2])).resolves.toStrictEqual({
+        conflicting: new Set([2]),
+        failures: ["❌ Unable to evaluate pull request 1: HTTP 404"],
+        unknown: [],
+      });
+    });
+  });
 });

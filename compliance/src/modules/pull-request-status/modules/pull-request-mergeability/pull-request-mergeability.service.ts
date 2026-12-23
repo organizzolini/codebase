@@ -25,6 +25,7 @@ import type { GithubCliResult } from "../../../pull-request/modules/pull-request
 import type { PullRequestResult } from "../../../pull-request/pull-request.types";
 import type {
   ChecksVerdict,
+  ConflictingPullRequests,
   MergeabilityVerdict,
   PullRequestMergeability,
   PullRequestSnapshot,
@@ -50,6 +51,11 @@ export class PullRequestMergeabilityService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Says why one pull request could not be evaluated. */
+  private describeUnreadable(number: number, error: unknown): string {
+    return `❌ Unable to evaluate pull request ${String(number)}: ${this.executionService.describeError(error)}`;
+  }
 
   /** Judges one snapshot, reading the checks only when they decide it. */
   private judge(snapshot: PullRequestSnapshot): MergeabilityVerdict {
@@ -132,6 +138,45 @@ export class PullRequestMergeabilityService {
     return conclusions.includes(null) ? "pending" : "passed";
   }
 
+  /** Reads one pull request as it is now, or throws why it could not. */
+  private readSnapshot(number: number): PullRequestSnapshot {
+    return pullRequestMergeabilitySchema.parse(
+      JSON.parse(
+        this.unwrap(
+          this.pullRequestGithubService.run([
+            "api",
+            `repos/{owner}/{repo}/pulls/${String(number)}`,
+            "--jq",
+            PULL_REQUEST_MERGEABILITY_QUERY,
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /** Looks once at each pull request, and sorts them by what it says. */
+  private sortByConflict(numbers: readonly number[]): ConflictingPullRequests {
+    const conflicting = new Set<number>();
+    const failures: string[] = [];
+    const unknown: number[] = [];
+
+    for (const number of numbers) {
+      try {
+        const { mergeable, state } = this.readSnapshot(number);
+
+        if (state === "open" && mergeable === null) {
+          unknown.push(number);
+        } else if (state === "open" && !mergeable) {
+          conflicting.add(number);
+        }
+      } catch (error) {
+        failures.push(this.describeUnreadable(number, error));
+      }
+    }
+
+    return { conflicting, failures, unknown };
+  }
+
   /** What `gh` printed, or throws why it failed. */
   private unwrap(result: GithubCliResult): string {
     if (!result.succeeded) {
@@ -152,18 +197,7 @@ export class PullRequestMergeabilityService {
   ): Promise<PullRequestResult<PullRequestMergeability>> {
     try {
       for (let attempt = 1; ; attempt += 1) {
-        const snapshot = pullRequestMergeabilitySchema.parse(
-          JSON.parse(
-            this.unwrap(
-              this.pullRequestGithubService.run([
-                "api",
-                `repos/{owner}/{repo}/pulls/${String(number)}`,
-                "--jq",
-                PULL_REQUEST_MERGEABILITY_QUERY,
-              ]),
-            ),
-          ),
-        );
+        const snapshot = this.readSnapshot(number);
         const { reason, settled, status } = this.judge(snapshot);
 
         if (settled || attempt === MERGEABILITY_ATTEMPTS) {
@@ -177,9 +211,37 @@ export class PullRequestMergeabilityService {
       }
     } catch (error) {
       return {
-        failure: `❌ Unable to evaluate pull request ${String(number)}: ${this.executionService.describeError(error)}`,
+        failure: this.describeUnreadable(number, error),
         ok: false,
       };
     }
+  }
+
+  /**
+   * Which of these pull requests are open with a conflict. Looks again only at
+   * those GitHub has yet to work out.
+   */
+  public async findConflicting(
+    numbers: readonly number[],
+  ): Promise<ConflictingPullRequests> {
+    let found = this.sortByConflict(numbers);
+
+    for (
+      let attempt = 1;
+      found.unknown.length > 0 && attempt < MERGEABILITY_ATTEMPTS;
+      attempt += 1
+    ) {
+      await setTimeout(MERGEABILITY_INTERVAL_MILLISECONDS);
+
+      const next = this.sortByConflict(found.unknown);
+
+      found = {
+        conflicting: new Set([...found.conflicting, ...next.conflicting]),
+        failures: [...found.failures, ...next.failures],
+        unknown: next.unknown,
+      };
+    }
+
+    return found;
   }
 }
