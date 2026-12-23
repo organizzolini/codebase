@@ -328,6 +328,26 @@ describe(LiteratureCommand, () => {
       expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
     });
 
+    it("fails when the lemma frequencies cannot be refreshed", async () => {
+      lexemeFrequencyService.refresh.mockRejectedValueOnce(
+        new Error("lock timeout"),
+      );
+
+      await expect(runLiterature()).rejects.toThrow("lock timeout");
+    });
+
+    it("does not refresh the lemma frequencies when --relink fails", async () => {
+      wordLinkingService.relinkTokens.mockRejectedValueOnce(
+        new Error("connection lost"),
+      );
+
+      await expect(runLiterature("--relink")).rejects.toThrow(
+        "connection lost",
+      );
+
+      expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
+    });
+
     it("dates the authors once their texts are ingested", async () => {
       await runLiterature();
 

@@ -69,10 +69,13 @@ input is a terminal; otherwise the command takes its default of no bound or
 
 This application does not copy tables between databases. The database
 package's command line does. Its README has the
-[export and import commands for all of Lexico's tables](../../common/persistence/README.md#purpose),
+[export and import commands for all of Lexico's tables](../../common/persistence/README.md#moving-the-lexico-dictionary),
 which keep the dump in this project's `data/` directory, where `*.dump` is
 gitignored, and documents
 [every option](../../common/persistence/README.md#moving-data-between-databases).
+
+`import --clean` runs without asking, so run `import --dry-run` with the same
+options first.
 
 ## How it works
 
