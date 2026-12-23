@@ -59,7 +59,7 @@ export class Migration1798004906293 implements MigrationInterface {
     union
     select w.ancestor_id, e.target_node
     from walk as w
-    inner join tag_edges as e on e.source_node = w.descendant_id
+    inner join tag_edges as e on w.descendant_id = e.source_node
 )
 select ancestor_id, descendant_id from walk`);
     // TypeORM records the view in `typeorm_metadata` but never creates the table.
@@ -72,7 +72,7 @@ select ancestor_id, descendant_id from walk`);
         "enumerrans",
         "VIEW",
         "tag_trees",
-        "with recursive walk as (\n    select id as ancestor_id, id as descendant_id from tags\n    union\n    select w.ancestor_id, e.target_node\n    from walk as w\n    inner join tag_edges as e on e.source_node = w.descendant_id\n)\nselect ancestor_id, descendant_id from walk",
+        "with recursive walk as (\n    select id as ancestor_id, id as descendant_id from tags\n    union\n    select w.ancestor_id, e.target_node\n    from walk as w\n    inner join tag_edges as e on w.descendant_id = e.source_node\n)\nselect ancestor_id, descendant_id from walk",
       ],
     );
     await queryRunner.query(`DO $path$
