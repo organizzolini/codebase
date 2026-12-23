@@ -14,8 +14,6 @@ projects:
     databases:
       - production
       - staging
-    extensions:
-      - roaringbitmap
 
 # The analytical extension image. push-images writes the release tag into the
 # persistence project's helm-values.yaml, which layers over this file.

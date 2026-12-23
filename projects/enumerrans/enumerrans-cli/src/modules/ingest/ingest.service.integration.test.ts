@@ -45,7 +45,7 @@ const NUMBERS_QUERY = `
     (select count(*) from aliquot_edges)::text as "aliquotEdges",
     (select count(*) from number_tags)::text as "numberTags"`;
 
-/** Numbers up to 100 under each tag, as bitmaps counted. */
+/** Numbers up to 100 under each tag. */
 const TAG_COUNTS_AT_100 =
   "abundant:22 almost-perfect:7 amicable:0 aspiring:2 betrothed:2 bi-unitary-perfect:3 colossally-abundant:4 composite:74 deficient:76 friendliness-unknown:41 friendly:4 harmonic:3 hemi-perfect:2 highly-composite:9 infinitary-perfect:3 mersenne-prime:3 multi-perfect:2 near-perfect:7 perfect:2 prime:25 primitive-abundant:3 quad-perfect:0 quasi-abundant:22 quasi-aspiring:0 quasi-deficient:78 quasi-perfect:0 quasi-sociable:0 quasi-socially-aspiring:1 quasi-terminates:97 quasi-unresolved:0 quasi-untouchable:5 robin-violator:18 semi-perfect:23 sociable:0 socially-aspiring:0 solitary:55 sublime:1 superabundant:9 terminates:96 tri-perfect:0 unit:1 unitary-perfect:3 unresolved:0 untouchable:5";
 
@@ -117,7 +117,7 @@ describe(IngestService, () => {
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
-  it("puts as many numbers under each tag as the bitmaps did", async () => {
+  it("puts the expected count of numbers under each tag", async () => {
     expect.hasAssertions();
 
     const [row] = await database.dataSource.query<{ counts: string }[]>(
