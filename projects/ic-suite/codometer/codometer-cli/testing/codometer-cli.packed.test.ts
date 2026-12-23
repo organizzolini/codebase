@@ -108,6 +108,7 @@ describe("the packed codometer command", () => {
             },
           ],
         },
+        format: "markdown",
       }),
     );
     git("add", "--all");
