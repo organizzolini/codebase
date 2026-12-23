@@ -12,6 +12,7 @@ import type { MockResult } from "vitest";
  */
 export type RenderedRouter = Pick<
   ReturnType<typeof getRouter>,
+  | "history"
   | "invalidate"
   | "load"
   | "navigate"

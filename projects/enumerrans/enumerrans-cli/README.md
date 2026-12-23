@@ -23,8 +23,10 @@ nx run enumerrans-cli:start --args="ingest --max 1000"
 ## What `ingest` does
 
 One transaction rebuilds the catalog (groups, tags, fields, measures, metrics and
-OEIS sequences), the `numbers` table with its divisor and aliquot edges, and every
-filter's roaring bitmap, then runs `analyze` on the tables it refilled. A rerun keeps
+OEIS sequences), the `numbers` table with its divisor and aliquot edges, the
+`number_tags` links, and every filter's roaring bitmap, then runs `analyze` on the
+tables it refilled. A number links to the tags it carries itself; a branch such as
+"In a loop" gets its numbers through the `tag_trees` view. A rerun keeps
 every catalog id, because the catalog is upserted by slug. A slug retired from the
 catalog stays until someone deletes its row by hand. The edges between
 catalog rows are rewritten each run, so one the catalog reverses is replaced.
@@ -35,7 +37,8 @@ catalog rows are rewritten each run, so one the catalog reverses is replaced.
 number up to 50,000. The untouchable sieve inside `createRangeContext` grows faster
 than the square of `n`: it took 2.1 s at 10,000, 21.5 s at 30,000 and 103 s at 50,000
 on a laptop, and 100,000 ran past nine minutes before it was stopped. The cap is the
-largest bound that finishes in about two minutes, and the roaring bitmap's 32-bit
+largest bound whose whole run, tag links and bitmaps included, finishes in about two
+minutes (130 s in a cloud container, against 10 s at 10,000), and the roaring bitmap's 32-bit
 limit stays far above it.
 
 The bound appears in four places, each on purpose: this command's default
@@ -52,24 +55,17 @@ login is never read.
 
 ## Staging, then production
 
-The cluster Job writes `enumerrans_staging`, while `enumerrans-api` reads
-`enumerrans_production`, so a run changes nothing the site shows until its data is
-promoted. After the Job finishes, copy staging to production, with `--dry-run` first:
+Start a run from Actions, then **enumerrans-cli**, then **Run workflow**. Its inputs are
+`environment`, the database to fill, and `max`. `enumerrans-api` reads
+`enumerrans_production`, so fill `staging` first, check it, then run `production`.
 
-```bash
-nx run enumerrans-db:sync -- --source staging --target production --dry-run
-nx run enumerrans-db:sync -- --source staging --target production
-```
+Each run empties and refills the tables in one transaction, so the site shows the old
+data until the new data is complete. Do not copy staging to production with
+`enumerrans-db:sync`: a merge deletes nothing, so a number would keep a tag it has lost,
+and `--mode replace` cannot drop a table that the `tag_trees` view reads.
 
-The default merge only adds and updates rows. If a later run used a lower `--max`, or
-a filter or heading disappeared, production keeps the stale rows: sync with
-`--mode replace` instead (with `--dry-run` first).
-
-Start a run from Actions, then **enumerrans-cli**, then **Run workflow**; its one input
-is `max`. A green run means the Job was created, not that the ingest finished: follow
-the Job with the commands the run summary prints. The `sync` target is described in
-the [infrastructure guide](../../../infrastructure/AGENTS.md) and the
-[persistence README](../../common/persistence/README.md#syncing-with-the-cluster).
+A green run means the Job was created, not that the ingest finished: follow the Job with
+the commands the run summary prints.
 
 ## OEIS fixtures
 

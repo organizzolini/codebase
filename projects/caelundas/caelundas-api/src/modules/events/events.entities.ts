@@ -1,34 +1,6 @@
-import { Field, ID, Int, ObjectType, registerEnumType } from "@nestjs/graphql";
+import { Field, ID, Int, ObjectType } from "@nestjs/graphql";
 
 // 🧬 Entities
-
-/** Which way a sort level orders. */
-export const SortDirection = {
-  ASC: "asc",
-  DESC: "desc",
-} as const;
-
-/** One direction of {@link SortDirection}. */
-export type SortDirection = (typeof SortDirection)[keyof typeof SortDirection];
-
-registerEnumType(SortDirection, {
-  description: "Which way a sort level orders.",
-  name: "SortDirection",
-});
-
-/** What a sort level orders by: a tag, or a metric by its slug. */
-export const SortKey = {
-  METRIC: "metric",
-  TAG: "tag",
-} as const;
-
-/** One key of {@link SortKey}. */
-export type SortKey = (typeof SortKey)[keyof typeof SortKey];
-
-registerEnumType(SortKey, {
-  description: "What a sort level orders by.",
-  name: "SortKey",
-});
 
 /**
  * A node of the tag tree attached to an event.

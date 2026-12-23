@@ -19,6 +19,61 @@ import type {
   TagDefinition,
 } from "./catalog.types";
 
+/** Each branch of the spec's tag tree, with its children as drawn. */
+const TREE: Record<string, string[]> = {
+  abundance: ["deficient", "perfect", "abundant"],
+  abundant: ["primitive-abundant", "weird"],
+  aliquot: ["abundance", "aliquot-fate", "touchability"],
+  "aliquot-fate": ["terminates", "in-a-loop", "joins-a-loop", "unresolved"],
+  "chosen-divisors": [
+    "semi-perfect",
+    "unitary-perfect",
+    "bi-unitary-perfect",
+    "infinitary-perfect",
+  ],
+  "divisor-averages": ["harmonic", "sublime"],
+  "divisor-rich": ["highly-composite", "superabundant", "robin-violator"],
+  "exact-ratio": ["multi-perfect", "hemi-perfect"],
+  friendliness: ["friendly", "solitary", "friendliness-unknown"],
+  "in-a-loop": ["perfect", "amicable", "sociable"],
+  "in-a-quasi-loop": ["quasi-perfect", "betrothed", "quasi-sociable"],
+  "joins-a-loop": ["aspiring", "socially-aspiring"],
+  "joins-a-quasi-loop": ["quasi-aspiring", "quasi-socially-aspiring"],
+  magnitude: [
+    "magnitude-1-10",
+    "magnitude-11-100",
+    "magnitude-101-1000",
+    "magnitude-1001-10000",
+    "magnitude-10001-100000",
+    "magnitude-100001-1000000",
+  ],
+  "multi-perfect": ["perfect", "tri-perfect", "quad-perfect"],
+  "near-misses": ["almost-perfect", "near-perfect", "quasi-perfect"],
+  perfection: [
+    "exact-ratio",
+    "near-misses",
+    "chosen-divisors",
+    "divisor-averages",
+  ],
+  primality: ["unit", "prime", "composite"],
+  prime: ["mersenne-prime"],
+  "quasi-abundance": ["quasi-deficient", "quasi-perfect", "quasi-abundant"],
+  "quasi-aliquot": [
+    "quasi-abundance",
+    "quasi-aliquot-fate",
+    "quasi-touchability",
+  ],
+  "quasi-aliquot-fate": [
+    "quasi-terminates",
+    "in-a-quasi-loop",
+    "joins-a-quasi-loop",
+    "quasi-unresolved",
+  ],
+  "quasi-touchability": ["quasi-touchable", "quasi-untouchable"],
+  superabundant: ["colossally-abundant"],
+  touchability: ["touchable", "untouchable"],
+};
+
 /** Every OEIS ID a tag or field cites. */
 function citedIds(): string[] {
   return [
@@ -66,6 +121,13 @@ function readDiscussionIds(): string[] {
     .filter((line) => line !== "");
 }
 
+/** The slugs of the tags a predicate picks, sorted. */
+function slugsWhere(predicate: (tag: TagDefinition) => boolean): string[] {
+  return TAGS.filter((tag) => predicate(tag))
+    .map((tag) => tag.slug)
+    .toSorted();
+}
+
 /** The tag with the given slug. */
 function tagOf(slug: CatalogTagSlug): TagDefinition {
   const tag = TAGS.find((entry) => entry.slug === slug);
@@ -94,22 +156,100 @@ describe("catalog", () => {
       expect(done.size).toBe(TAGS.length);
     });
 
-    it("gives Perfect the parents Abundance and Aliquot fate", () => {
-      expect([...tagOf("perfect").parents].toSorted()).toStrictEqual([
-        "abundance",
-        "aliquot-fate",
+    it("draws each branch's children in the spec's order", () => {
+      const drawn = TAGS.map((tag) => [
+        tag.slug,
+        TAGS.filter((child) => child.parents.includes(tag.slug)).map(
+          (child) => child.slug,
+        ),
+      ]).filter(([, children]) => children?.length !== 0);
+
+      expect(Object.fromEntries(drawn)).toStrictEqual(TREE);
+    });
+
+    it("roots the graph at the spec's seven headings, in order", () => {
+      const roots = TAGS.filter((tag) => tag.parents.length === 0);
+
+      expect(roots.map((tag) => tag.slug)).toStrictEqual([
+        "magnitude",
+        "primality",
+        "perfection",
+        "divisor-rich",
+        "friendliness",
+        "aliquot",
+        "quasi-aliquot",
       ]);
     });
 
-    it("gives every root a tag group", () => {
-      const roots = TAGS.filter((tag) => tag.parents.length === 0)
-        .map((tag) => tag.slug)
-        .toSorted();
-      const grouped = GROUPS.filter((group) => group.kind === "tag")
-        .map((group) => group.tag)
+    it("shows the spec's display names for the renamed tags", () => {
+      const names = (
+        [
+          "aliquot-fate",
+          "quasi-aliquot-fate",
+          "friendliness-unknown",
+          "magnitude-101-1000",
+        ] as const
+      ).map((slug) => tagOf(slug).name);
+
+      expect(names).toStrictEqual([
+        "Fate",
+        "Quasi fate",
+        "Friendliness unknown",
+        "101–1,000",
+      ]);
+    });
+
+    it("names among a group's nested tags only tags the group holds", () => {
+      const stray = GROUPS.flatMap((group) =>
+        (group.nestedTags ?? []).filter((tag) => !group.tags?.includes(tag)),
+      );
+
+      expect(stray).toStrictEqual([]);
+    });
+  });
+
+  describe("menu flags", () => {
+    it("filters by every tag but the headings and the branches not marked F", () => {
+      expect(slugsWhere((tag) => !tag.isFilterable)).toStrictEqual(
+        [
+          "abundance",
+          "aliquot",
+          "aliquot-fate",
+          "friendliness",
+          "magnitude",
+          "primality",
+          "quasi-abundance",
+          "quasi-aliquot",
+          "quasi-aliquot-fate",
+          "quasi-touchability",
+          "touchability",
+        ].toSorted(),
+      );
+    });
+
+    it("groups and selects by every branch with at least two children but the headings", () => {
+      const branches = Object.entries(TREE)
+        .filter(([, children]) => children.length > 1)
+        .map(([slug]) => slug)
+        .filter((slug) => slug !== "aliquot" && slug !== "quasi-aliquot")
         .toSorted();
 
-      expect(grouped).toStrictEqual(roots);
+      expect(slugsWhere((tag) => tag.isGroupable)).toStrictEqual(branches);
+      expect(slugsWhere((tag) => tag.isSelectable)).toStrictEqual(branches);
+    });
+
+    it("sorts only by the branches whose children have a natural order", () => {
+      expect(slugsWhere((tag) => tag.isSortable)).toStrictEqual([
+        "abundance",
+        "magnitude",
+        "quasi-abundance",
+      ]);
+    });
+
+    it("disables only the tags with no member known anywhere", () => {
+      expect(slugsWhere((tag) => tag.isDisabled)).toStrictEqual(
+        [...NO_KNOWN_MEMBERS].toSorted(),
+      );
     });
   });
 

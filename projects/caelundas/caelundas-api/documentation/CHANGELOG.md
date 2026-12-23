@@ -1,3 +1,23 @@
+## 0.0.70 (2026-12-23)
+
+### 💅 Refactors
+
+- **infrastructure,persistence:** ♻️ serve every project's database from one terraform module ([#3800](https://github.com/organizzolini/codebase/pull/3800), [#3462](https://github.com/organizzolini/codebase/issues/3462))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.11
+
+## 0.0.69 (2026-12-23)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ answer the calendar from one simple query shape ([#3714](https://github.com/organizzolini/codebase/pull/3714), [#3698](https://github.com/organizzolini/codebase/issues/3698), [#3699](https://github.com/organizzolini/codebase/issues/3699), [#3700](https://github.com/organizzolini/codebase/issues/3700), [#3701](https://github.com/organizzolini/codebase/issues/3701), [#3702](https://github.com/organizzolini/codebase/issues/3702), [#3703](https://github.com/organizzolini/codebase/issues/3703))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.10
+
 ## 0.0.68 (2026-12-23)
 
 ### 📦 Build

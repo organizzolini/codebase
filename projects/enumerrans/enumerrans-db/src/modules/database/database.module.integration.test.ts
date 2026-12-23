@@ -91,6 +91,7 @@ describe("enumerrans database", () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
+      analytical: true,
       database: DatabaseModule,
       entities: [...DATABASE_ENTITIES],
       extensions: ["roaringbitmap"],
@@ -311,7 +312,8 @@ describe("enumerrans database", () => {
       await migrator.runMigrations();
       const after = await tables();
 
-      expect(down).toStrictEqual(["migrations"]);
+      // TypeORM's record of the view: `down` leaves the table it created.
+      expect(down).toStrictEqual(["migrations", "typeorm_metadata"]);
       expect(after).toStrictEqual(before);
     } finally {
       await migrator.destroy();

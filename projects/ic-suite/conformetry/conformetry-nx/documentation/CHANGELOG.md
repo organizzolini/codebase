@@ -1,3 +1,23 @@
+## 0.0.150 (2026-12-23)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-interface to 0.0.142
+- Updated conformetry-input to 0.0.147
+- Updated conformetry-core to 0.0.146
+
+## 0.0.149 (2026-12-23)
+
+### 💅 Refactors
+
+- **conformetry,lexico-cli:** ♻️ remove the remaining type-coverage ignores ([#3733](https://github.com/organizzolini/codebase/pull/3733), [#3511](https://github.com/organizzolini/codebase/issues/3511))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-interface to 0.0.141
+- Updated conformetry-input to 0.0.146
+- Updated conformetry-core to 0.0.145
+
 ## 0.0.148 (2026-12-23)
 
 ### 🔥 Performance

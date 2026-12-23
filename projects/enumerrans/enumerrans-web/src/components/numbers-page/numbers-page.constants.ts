@@ -29,6 +29,7 @@ const filterRuleSchema: z.ZodType<QueryFilterRule> = z.union([
   z.object({
     end: z.number().exactOptional(),
     field: z.string(),
+    outside: z.boolean().exactOptional(),
     start: z.number().exactOptional(),
   }),
 ]);

@@ -1,23 +1,29 @@
 import { Layers } from "lucide-react";
 
+import { toGroupNodes } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
   setSlice,
+  toChanges,
   toFold,
-  toGroupNodes,
   toListOptions,
-  toToggled,
 } from "../../query-bar.utilities";
 
 import {
+  toBulkChanges,
+  toChangedPicks,
   toGrouping,
   toLevelFacet,
   toPartialNodes,
   toPicks,
+  toToggleOrder,
 } from "./group-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
-import type { QueryBarStripProperties } from "../../query-bar.types";
+import type {
+  QueryBarStripProperties,
+  QueryPickChanges,
+} from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -28,6 +34,8 @@ export interface GroupStripProperties extends QueryBarStripProperties {
    * Groups whose filters failed to load.
    */
   failedGroups?: readonly string[] | undefined;
+  /** The opener's tooltip. */
+  hint?: string | undefined;
   /**
    * Given a level, counted from 0, the outermost.
    */
@@ -51,6 +59,7 @@ export function GroupStrip(
     catalog,
     className,
     failedGroups = [],
+    hint,
     icon = Layers,
     onChange,
     onCollapseAll,
@@ -79,8 +88,10 @@ export function GroupStrip(
     maximum === undefined
       ? undefined
       : {
-          blocks: (next: string): boolean =>
-            next.includes("/") && filters.length >= maximum,
+          blocks: (added: readonly string[]): boolean =>
+            added.some((entry) => entry.includes("/")) &&
+            toChangedPicks({ filters, levels }, { added, removed: [] }).filters
+              .length > maximum,
           reason: `Filter limit reached for this grouping: ${maximum}.`,
         };
 
@@ -90,9 +101,9 @@ export function GroupStrip(
       setSlice(value, "grouping", toGrouping({ filters, levels: next })),
     );
   };
-  const handleToggle = (toggled: string | undefined): void => {
-    if (toggled !== undefined) {
-      const picks = toPicks({ filters, levels }, toggled);
+  const handleChanges = (changes: QueryPickChanges): void => {
+    if (changes.added.length > 0 || changes.removed.length > 0) {
+      const picks = toPicks({ filters, levels }, ...toToggleOrder(changes));
 
       onChange(setSlice(value, "grouping", toGrouping(picks)));
     }
@@ -122,8 +133,8 @@ export function GroupStrip(
         filters,
         level,
         limit,
+        onChanges: handleChanges,
         onLoadFilters,
-        onToggle: handleToggle,
         options,
       }),
     );
@@ -136,23 +147,33 @@ export function GroupStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       fold={toFold(properties, "group")}
       model={{
         facets,
+        hint,
         icon,
         menu: {
           items: toPartialNodes(
             toGroupNodes(catalog.groups, true, failedGroups),
-            filters,
+            [...levels, ...filters],
           ),
           limit,
           multiple: true,
           onExpand: onLoadFilters,
           onValueChange: (next) => {
-            handleToggle(toToggled(picked, next));
+            handleChanges(toChanges(picked, next));
+          },
+          // Bulk picks count a narrowed level as picked, so keep its filters.
+          relations: {
+            onValueChange: (next) => {
+              handleChanges(toBulkChanges({ filters, levels }, next));
+            },
+            value: [...levels, ...filters],
           },
           value: picked,
+          verb: "Group",
         },
         title: "Group",
       }}

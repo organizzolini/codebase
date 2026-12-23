@@ -15,24 +15,16 @@ export const NO_TAG_PLACE = 1_000_000_000;
 export const OTHER_PLACE = 2_000_000_000;
 
 /** A group's key without its which-days prefix. */
-export const KEY_BODY_SQL =
-  "case when substr(j.k, 2, 7) = 'during_' then substr(j.k, 9) when substr(j.k, 2, 4) = 'end_' then substr(j.k, 6) else substr(j.k, 2) end";
-
-/** The measured columns a reserved sort key orders groups by. */
-export const MEASURED_COLUMNS = {
-  count: "events",
-  duration: "minutes",
-  end: "first_end",
-  start: "first_start",
-} as const;
+export const toBodySql = (key: string): string =>
+  `case when substr(${key}, 1, 7) = 'during_' then substr(${key}, 8) when substr(${key}, 1, 4) = 'end_' then substr(${key}, 5) else ${key} end`;
 
 /** The part of a key's body at a place, from 1. */
-export const toPartSql = (at: number): string =>
-  `split_part(m.body, '_', ${String(at)})`;
+export const toPartSql = (body: string, at: number): string =>
+  `split_part(${body}, '_', ${String(at)})`;
 
 /** The number a part of a key's body holds. */
-export const toNumberSql = (at: number): string =>
-  `cast(${toPartSql(at)} as integer)`;
+export const toNumberSql = (body: string, at: number): string =>
+  `cast(${toPartSql(body, at)} as integer)`;
 
 /** A `case` of the value `subject` matches, `other` or null else. */
 export const toCaseSql = (

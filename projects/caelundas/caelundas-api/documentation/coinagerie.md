@@ -31,7 +31,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
 - **coordinate**: The numbers placing a body in the sky: right ascension, declination, and ecliptic longitude. Computed by `computeCoordinates` in `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
 - **cosine**: The cosine of the angle between two star directions, from which `SkyfieldLinesService` works out how many chords a figure segment needs.
-- **cte**: A common table expression, one named relation of the one statement a read compiles to. Listed in `EventsQueryService` in `events-query.service.ts`.
 - **curve**: A line across the sky held as sampled right ascension and declination points, built once and then projected for `svg` or served in `sky`.
 - **cygnus**:
 - **daylight**: As in daylight saving time, which makes some local days 23 or 25 hours long.
@@ -84,7 +83,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lunar**: Of the Moon, as in the lunar nodes, apogee, and perigee plotted beside the bodies. Listed in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
 - **lyra**: A constellation used as a fixture when no database is present.
 - **magnitude**: A star's brightness, where a lower number is brighter; `faintestMagnitude` limits which stars are drawn.
-- **measurable**: The relation of `spanned` events that every measure grouping reads, built once in `MeasureSqlService` in `measure-sql.service.ts`.
 - **median**:
 - **mercury**: The planet nearest the Sun, plotted as a celestial body in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
 - **meridian**: Here, a line across the ecliptic at one ecliptic longitude, between two latitudes, built by `buildEclipticMeridian` in `skyfield-projection.service.ts`.

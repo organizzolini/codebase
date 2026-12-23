@@ -1,7 +1,12 @@
+import { noop, QueryClient, QueryObserver } from "@tanstack/react-query";
 import { print } from "graphql";
 import { z } from "zod";
 
-import { TagsDocument } from "../../graphql/generated/operations";
+import {
+  CalendarEventsDocument,
+  MetricsDocument,
+  TagsDocument,
+} from "../../graphql/generated/operations";
 import {
   mapCalendarEventsResult,
   toCalendarEventsInput,
@@ -18,18 +23,16 @@ import {
 } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import {
-  batchedCalendarEventsSchema,
-  CACHED_READS,
-  CALENDAR_ARGUMENT_SPECS,
-  CALENDAR_EVENTS_CACHE,
-  CALENDAR_EVENTS_FRAGMENTS,
+  calendarEventsSchema,
   DEFAULT_CAELUNDAS_API_URL,
-  PENDING_CALENDAR_BATCH,
+  KEPT_READ_MILLISECONDS,
+  MAXIMUM_RETRIES,
   responseSchema,
 } from "./events-api.constants";
 
 import type {
   FacetFieldsFragment,
+  MetricsQuery,
   TagsQuery,
 } from "../../graphql/generated/operations";
 import type {
@@ -49,23 +52,61 @@ import type {
   EventSelectionInput,
   EventsReadQuery,
   PageQuery,
+  ReadOptions,
 } from "./events-api.types";
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
 
-/** Reads the span and zone of the whole dataset through `calendarEvents`, or nothing when empty. */
-export async function describeDataset(): Promise<EventsDataset | null> {
-  const [answer] = await readCalendarEvents([
-    {
-      pagination: { limit: 1, page: 1 },
-      selection: [
-        { metric: "events" },
-        { metric: "first-start" },
-        { metric: "last-start" },
-      ],
+/** One `calendarEvents` call, keyed by what it sends. */
+export function calendarEventsOptions(
+  call: CalendarEventsCall,
+): ReadOptions<CalendarEventsRead> {
+  return {
+    queryFn: async ({ signal }): Promise<CalendarEventsRead> => {
+      const { calendarEvents } = await queryApi(CalendarEventsDocument, call, {
+        schema: calendarEventsSchema,
+        signal,
+      });
+
+      return mapCalendarEventsResult(calendarEvents);
     },
-  ]);
+    queryKey: ["calendarEvents", call],
+  };
+}
+
+/** Makes the client that keeps each read, shares those in flight and retries what may pass. */
+export function createQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        gcTime: KEPT_READ_MILLISECONDS,
+        // A browser calling itself offline still sends, so the read fails and Retry shows.
+        networkMode: "always",
+        refetchOnReconnect: false,
+        refetchOnWindowFocus: false,
+        retry: isRetried,
+        staleTime: Number.POSITIVE_INFINITY,
+      },
+    },
+  });
+}
+
+/** Reads the span and zone of the whole dataset through `calendarEvents`, or nothing when empty. */
+export async function describeDataset(
+  client: QueryClient,
+  signal?: AbortSignal,
+): Promise<EventsDataset | null> {
+  const [answer] = await readCalendarEvents(
+    client,
+    [
+      {
+        pagination: { page: 1, size: 1 },
+        selection: ["events", "first-start", "last-start"],
+      },
+    ],
+    signal,
+  );
   const values = new Map(
     answer?.values.map((item) => [item.metric, item.value]),
   );
@@ -87,13 +128,17 @@ export async function describeDataset(): Promise<EventsDataset | null> {
     : null;
 }
 
-/** Reads one page of events through `calendarEvents`, once per query. */
+/** Reads one page of events through `calendarEvents`. */
 export async function findEventPage(
+  client: QueryClient,
   query: EventsReadQuery & { page: PageQuery },
+  signal?: AbortSignal,
 ): Promise<EventPageRead> {
-  const [answer] = await readCalendarEvents([
-    toCalendarEventsInput({ ...query, grouping: undefined }),
-  ]);
+  const [answer] = await readCalendarEvents(
+    client,
+    [toCalendarEventsInput({ ...query, grouping: undefined })],
+    signal,
+  );
 
   if (!answer?.eventPage) {
     throw new Error("Missing eventPage in calendarEvents response.");
@@ -104,73 +149,11 @@ export async function findEventPage(
 
 /** Reads tag roots and their tags through `tags`, counting events in `days` or across all events. */
 export async function findFacets(
+  client: QueryClient,
   days?: readonly [string, string],
+  signal?: AbortSignal,
 ): Promise<FacetFieldsFragment[]> {
-  const { tags }: TagsQuery = await queryApi(
-    TagsDocument,
-    days === undefined
-      ? {}
-      : {
-          filtering: [
-            {
-              field: DERIVED_FIELD_IDS.date,
-              operator: "BETWEEN",
-              values: [...days],
-            },
-          ],
-        },
-  );
-
-  return tags;
-}
-
-/** Flushes the active microtask batch as one aliased `calendarEvents` GraphQL HTTP POST request. */
-export async function flushPendingBatch(): Promise<
-  Record<string, CalendarEventsRead>
-> {
-  const batch = PENDING_CALENDAR_BATCH.current;
-
-  PENDING_CALENDAR_BATCH.current = undefined;
-
-  if (batch === undefined || batch.selections.length === 0) {
-    return {};
-  }
-
-  const header =
-    batch.declarations.length === 0
-      ? "query CalendarEvents"
-      : `query CalendarEvents(${batch.declarations.join(", ")})`;
-  const environment: Record<string, unknown> = import.meta.env;
-  const response = await fetch(
-    z
-      .string()
-      .min(1)
-      .catch(DEFAULT_CAELUNDAS_API_URL)
-      .parse(environment["VITE_CAELUNDAS_API_URL"]),
-    {
-      body: JSON.stringify({
-        query: `${header} {\n${batch.selections.join("\n")}\n}\n\n${CALENDAR_EVENTS_FRAGMENTS}`,
-        variables: batch.variables,
-      }),
-      headers: { "content-type": "application/json" },
-      method: "POST",
-    },
-  );
-  const body = responseSchema.parse(await response.json());
-
-  if (body.errors?.[0] !== undefined) {
-    throw new Error(body.errors[0].message);
-  }
-
-  const resolved: Record<string, CalendarEventsRead> = {};
-
-  for (const [alias, raw] of Object.entries(
-    batchedCalendarEventsSchema.parse(body.data),
-  )) {
-    resolved[alias] = mapCalendarEventsResult(raw);
-  }
-
-  return resolved;
+  return readShared(client, facetsOptions(days), signal);
 }
 
 /** The ids of the columns the table shows: the link's, else the defaults. */
@@ -182,6 +165,18 @@ export function getSelectedColumnIds(
     : columns;
 }
 
+/** The metric catalog, as `metrics` answers it. */
+export function metricCatalogOptions(): ReadOptions<MetricsQuery["metrics"]> {
+  return {
+    queryFn: async ({ signal }): Promise<MetricsQuery["metrics"]> => {
+      const { metrics } = await queryApi(MetricsDocument, {}, { signal });
+
+      return metrics;
+    },
+    queryKey: ["metrics"],
+  };
+}
+
 /** Runs a typed GraphQL operation at `VITE_CAELUNDAS_API_URL`, throwing the first error the API reports. */
 export async function queryApi<
   TResult,
@@ -189,7 +184,10 @@ export async function queryApi<
 >(
   document: TypedDocumentNode<TResult, TVariables>,
   variables: TVariables,
+  read: Readonly<{ schema?: z.ZodType<TResult>; signal?: AbortSignal }> = {},
 ): Promise<TResult> {
+  // What is left of `read` goes to `fetch`: its signal.
+  const { schema = z.custom<TResult>(), ...init } = read;
   const environment: Record<string, unknown> = import.meta.env;
   const url = z
     .string()
@@ -197,70 +195,75 @@ export async function queryApi<
     .catch(DEFAULT_CAELUNDAS_API_URL)
     .parse(environment["VITE_CAELUNDAS_API_URL"]);
   const response = await fetch(url, {
+    ...init,
     body: JSON.stringify({ query: print(document), variables }),
     headers: { "content-type": "application/json" },
     method: "POST",
   });
-  const body = responseSchema.parse(await response.json());
 
-  if (body.errors?.[0] !== undefined) {
-    throw new Error(body.errors[0].message);
-  }
+  try {
+    const body = responseSchema.parse(await response.json());
 
-  return z.custom<TResult>().parse(body.data);
-}
-
-/** Reads one or more `calendarEvents` queries in a single aliased GraphQL HTTP request, coalescing microtask calls and caching answers. */
-export async function readCalendarEvents(
-  calls: readonly CalendarEventsCall[],
-): Promise<CalendarEventsRead[]> {
-  if (calls.length === 0) {
-    return [];
-  }
-
-  const resolved: Promise<CalendarEventsRead>[] = [];
-
-  for (const call of calls) {
-    const key = JSON.stringify([
-      call.filtering,
-      call.grouping,
-      call.pagination,
-      call.selection,
-      call.sorting,
-    ]);
-    let entry = CALENDAR_EVENTS_CACHE.get(key);
-
-    if (entry === undefined) {
-      const batch = (PENDING_CALENDAR_BATCH.current ??= {
-        declarations: [],
-        promise: Promise.resolve().then(flushPendingBatch),
-        selections: [],
-        variables: {},
-      });
-      const target: { key: string; promise?: Promise<CalendarEventsRead> } = {
-        key,
-      };
-
-      entry = readBatchAlias(
-        batch.promise,
-        appendBatchCall(batch, call),
-        target,
-      );
-      target.promise = entry;
+    if (body.errors?.[0] !== undefined) {
+      throw new Error(body.errors[0].message);
     }
 
-    keepInCache(
-      key,
-      entry,
-      Math.max(
-        calls.length,
-        PENDING_CALENDAR_BATCH.current?.selections.length ?? 0,
-      ),
-    );
-    resolved.push(entry);
+    return schema.parse(body.data);
+  } catch (error) {
+    // Marks a server failure, which is worth reading again.
+    if (response.status >= 500 && error instanceof Error) {
+      error.cause = response;
+    }
+
+    throw error;
+  }
+}
+
+/** Reads each `calendarEvents` call through the client, together. */
+export async function readCalendarEvents(
+  client: QueryClient,
+  calls: readonly CalendarEventsCall[],
+  signal?: AbortSignal,
+): Promise<CalendarEventsRead[]> {
+  const reads: Promise<CalendarEventsRead>[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const call of calls) {
+    reads.push(readShared(client, calendarEventsOptions(call), signal));
   }
 
-  return Promise.all(resolved);
+  return Promise.all(reads);
+}
+
+/** Fetches through the client; an abort leaves the query, whose fetch stops when nothing else waits. */
+export async function readShared<TData>(
+  client: QueryClient,
+  options: ReadOptions<TData>,
+  signal?: AbortSignal,
+): Promise<TData> {
+  signal?.throwIfAborted();
+
+  // An observer is what the client counts as waiting on a query.
+  const leave = new QueryObserver(client, {
+    enabled: false,
+    queryKey: options.queryKey,
+  }).subscribe(noop);
+
+  signal?.addEventListener("abort", leave);
+
+  try {
+    const data = await client.query(options);
+
+    signal?.throwIfAborted();
+
+    return data;
+  } catch (error) {
+    signal?.throwIfAborted();
+    throw error;
+  } finally {
+    signal?.removeEventListener("abort", leave);
+    leave();
+  }
 }
 
 /** Writes the filter tree as the API's filter input, leaving out unfinished rules and empty groups; an empty tree answers `null`. */
@@ -335,31 +338,40 @@ export function toEventSelectInput(
 
 // 🔏 Private Functions
 
-/** Appends one aliased `calendarEvents` call to the pending microtask batch and returns its index. */
-function appendBatchCall(
-  batch: NonNullable<typeof PENDING_CALENDAR_BATCH.current>,
-  call: CalendarEventsCall,
-): number {
-  const index = batch.selections.length;
-  const args: string[] = [];
+/** The tags, counted over `days` or across all events. */
+function facetsOptions(
+  days?: readonly [string, string],
+): ReadOptions<FacetFieldsFragment[]> {
+  return {
+    queryFn: async ({ signal }): Promise<FacetFieldsFragment[]> => {
+      const { tags }: TagsQuery = await queryApi(
+        TagsDocument,
+        days === undefined
+          ? {}
+          : {
+              filtering: [
+                {
+                  field: DERIVED_FIELD_IDS.date,
+                  operator: "BETWEEN",
+                  values: [...days],
+                },
+              ],
+            },
+        { signal },
+      );
 
-  for (const [name, graphQlType] of CALENDAR_ARGUMENT_SPECS) {
-    const value = call[name];
+      return tags;
+    },
+    queryKey: ["tags", days],
+  };
+}
 
-    if (value !== undefined && value !== null) {
-      const variableName = `${name}${String(index)}`;
-
-      batch.declarations.push(`$${variableName}: ${graphQlType}`);
-      args.push(`${name}: $${variableName}`);
-      batch.variables[variableName] = value;
-    }
-  }
-
-  batch.selections.push(
-    `  c${String(index)}: calendarEvents${args.length === 0 ? "" : `(${args.join(", ")})`} {\n    ...CalendarEventsResultFields\n  }`,
+/** Whether to send again: a network failure or a server error, never what the API reports. */
+function isRetried(failureCount: number, error: Error): boolean {
+  return (
+    failureCount < MAXIMUM_RETRIES &&
+    (error instanceof TypeError || error.cause instanceof Response)
   );
-
-  return index;
 }
 
 /** Joins written groups and rules under a combinator, leaving out the empty list, or answers `null` when both are. */
@@ -379,26 +391,6 @@ function joinInputs(
   };
 }
 
-/** Moves a key to the end of the cache and evicts the oldest past the limit. */
-function keepInCache(
-  key: string,
-  value: Promise<CalendarEventsRead>,
-  batchLength: number,
-): void {
-  const capacity = Math.max(CACHED_READS, batchLength);
-
-  CALENDAR_EVENTS_CACHE.delete(key);
-  CALENDAR_EVENTS_CACHE.set(key, value);
-
-  for (const oldest of CALENDAR_EVENTS_CACHE.keys()) {
-    if (CALENDAR_EVENTS_CACHE.size <= capacity) {
-      break;
-    }
-
-    CALENDAR_EVENTS_CACHE.delete(oldest);
-  }
-}
-
 /** Adds what was written to a list, unless nothing was. */
 function pushWritten<TWritten>(
   list: TWritten[],
@@ -406,30 +398,6 @@ function pushWritten<TWritten>(
 ): void {
   if (written !== null) {
     list.push(written);
-  }
-}
-
-/** Extracts one alias answer from a batched `calendarEvents` response. */
-async function readBatchAlias(
-  batchPromise: Promise<Record<string, CalendarEventsRead>>,
-  index: number,
-  target: { key: string; promise?: Promise<CalendarEventsRead> },
-): Promise<CalendarEventsRead> {
-  try {
-    const batch = await batchPromise;
-    const entry = batch[`c${String(index)}`];
-
-    if (entry === undefined) {
-      throw new Error(`Missing calendarEvents result for c${String(index)}.`);
-    }
-
-    return entry;
-  } catch (error) {
-    if (CALENDAR_EVENTS_CACHE.get(target.key) === target.promise) {
-      CALENDAR_EVENTS_CACHE.delete(target.key);
-    }
-
-    throw error;
   }
 }
 

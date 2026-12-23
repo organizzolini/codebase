@@ -2,7 +2,7 @@
 
 <!-- postgresql-erd:start -->
 
-[numbers (3 tables)](#numbers-3-tables) · [Group (8 tables)](#group-8-tables) · [MetricExpression (4 tables)](#metricexpression-4-tables)
+[numbers (3 tables)](#numbers-3-tables) · [Tag (9 tables)](#tag-9-tables) · [MetricExpression (4 tables)](#metricexpression-4-tables) · [Standalone tables](#standalone-tables)
 
 ## numbers (3 tables)
 
@@ -40,7 +40,7 @@ erDiagram
   }
 ```
 
-## Group (8 tables)
+## Tag (9 tables)
 
 ```mermaid
 erDiagram
@@ -54,6 +54,7 @@ erDiagram
   GroupEdge }o--|| Group : target
   GroupOeisSequence }o--|| Group : group
   GroupOeisSequence }o--|| OeisSequence : oeisSequence
+  NumberTag }o--|| Tag : tag
   Tag ||--o{ TagEdge : childEdges
   Tag ||--o{ TagEdge : parentEdges
   TagEdge }o--|| Tag : source
@@ -103,6 +104,10 @@ erDiagram
     string groupId PK "not nullable"
     string oeisSequenceId PK "not nullable"
   }
+  NumberTag {
+    string tagId PK "not nullable"
+    int value PK "not nullable"
+  }
   OeisSequence {
     string id PK "not nullable"
     string name "not nullable"
@@ -113,6 +118,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
+    boolean isDisabled "not nullable"
     boolean isFilterable "not nullable"
     boolean isGroupable "not nullable"
     boolean isSelectable "not nullable"
@@ -192,6 +198,17 @@ erDiagram
   metric_expressions_closure {
     string ancestor_id PK "not nullable"
     string descendant_id PK "not nullable"
+  }
+```
+
+## Standalone tables
+
+```mermaid
+erDiagram
+  direction LR
+  tag_trees["tag_trees (view)"] {
+    string ancestorId "not nullable"
+    string descendantId "not nullable"
   }
 ```
 

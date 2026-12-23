@@ -35,24 +35,24 @@ export class PaginationService {
     total: number,
     page: Page,
   ): { info: Page & { count: number }; offset: number } {
-    const count = Math.max(1, Math.ceil(total / page.limit));
+    const count = Math.max(1, Math.ceil(total / page.size));
     const place = Math.min(page.page, count);
 
     return {
-      info: { count, limit: page.limit, page: place },
-      offset: (place - 1) * page.limit,
+      info: { count, page: place, size: page.size },
+      offset: (place - 1) * page.size,
     };
   }
 
   /**
-   * The page a query asked for: the first, of the default limit, for any it
-   * leaves out. A place or limit out of range is rejected.
+   * The page a query asked for: the first, of the default size, for any it
+   * leaves out. A place or size out of range is rejected.
    */
   public sanitize(input: null | PageInput | undefined): Page {
     const result = pageSchema.safeParse({
       ...input,
-      limit: input?.limit ?? DEFAULT_PAGE_SIZE,
       page: input?.page ?? 1,
+      size: input?.size ?? DEFAULT_PAGE_SIZE,
     });
 
     if (!result.success) {

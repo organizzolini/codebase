@@ -69,6 +69,25 @@ function row(name: RegExp): HTMLElement {
 }
 
 describe(QueryMenuTree, () => {
+  it.each([true, false])(
+    "puts focus in the search box when focusSearch is %s",
+    (focusSearch) => {
+      render(
+        <QueryMenuTree
+          focusSearch={focusSearch}
+          items={ITEMS}
+          onValueChange={() => {}}
+          value={[]}
+          multiple
+        />,
+      );
+
+      expect(document.activeElement === screen.getByRole("textbox")).toBe(
+        focusSearch,
+      );
+    },
+  );
+
   it("applies its class name", () => {
     render(
       <QueryMenuTree
@@ -353,6 +372,126 @@ describe(QueryMenuTree, () => {
     expect(row(/^Primes/).getAttribute("aria-checked")).toBe("mixed");
   });
 
+  describe("a value under two branches", () => {
+    const two = [{ label: "Two", value: "two" }];
+    const shared: readonly QueryMenuNode[] = [
+      { children: two, label: "Even", value: "even" },
+      { children: two, label: "Prime", value: "prime" },
+    ];
+
+    /** Renders the shared tree with both branches open unless told not to. */
+    function renderShared(value: readonly string[], isOpen = true): void {
+      render(
+        <QueryMenuTree
+          items={shared.map((node) => ({ ...node, defaultOpen: isOpen }))}
+          onValueChange={vi.fn<(value: string[]) => void>()}
+          value={value}
+          multiple
+        />,
+      );
+    }
+
+    it("opens one branch and leaves the other closed", () => {
+      renderShared([], false);
+      fireEvent.click(row(/^Even/));
+
+      expect(row(/^Prime/).getAttribute("aria-expanded")).toBe("false");
+      expect(screen.getAllByRole("treeitem", { name: "Two" })).toHaveLength(1);
+    });
+
+    it("walks both copies with the arrows, moving focus to each", () => {
+      renderShared([]);
+      const [first, second] = screen.getAllByRole("treeitem", { name: "Two" });
+      row(/^Even/).focus();
+
+      for (const next of [first, row(/^Prime/), second]) {
+        fireEvent.keyDown(document.activeElement ?? document.body, {
+          key: "ArrowDown",
+        });
+
+        expect(document.activeElement).toBe(next);
+        expect(next?.getAttribute("tabindex")).toBe("0");
+      }
+
+      expect(first?.getAttribute("tabindex")).toBe("-1");
+    });
+
+    it("ticks both copies of a pick, counting it once a branch", () => {
+      renderShared(["two"]);
+
+      expect(
+        screen
+          .getAllByRole("treeitem", { name: "Two" })
+          .map((item) => item.getAttribute("aria-checked")),
+      ).toStrictEqual(["true", "true"]);
+      expect(
+        screen
+          .getAllByTestId("query-option-counts")
+          .map((count) => count.textContent),
+      ).toStrictEqual(["1/1", "1/1"]);
+    });
+
+    it("counts it once beneath a parent holding it twice", () => {
+      render(
+        <QueryMenuTree
+          items={[{ children: shared, label: "All", value: "all" }]}
+          onValueChange={vi.fn<(value: string[]) => void>()}
+          value={["two"]}
+          multiple
+        />,
+      );
+
+      expect(screen.getByTestId("query-option-counts").textContent).toBe("1/1");
+    });
+  });
+
+  describe("branches open from the start", () => {
+    const items: readonly QueryMenuNode[] = [
+      {
+        children: [{ label: "Two", value: "two" }],
+        defaultOpen: true,
+        label: "Even",
+        value: "even",
+      },
+      { defaultOpen: true, label: "Later", lazy: true, value: "later" },
+    ];
+
+    it("is open on mount, and can be closed", () => {
+      render(
+        <QueryMenuTree
+          items={items}
+          onValueChange={vi.fn<(value: string[]) => void>()}
+          value={[]}
+          multiple
+        />,
+      );
+
+      expect(row(/^Even/).getAttribute("aria-expanded")).toBe("true");
+
+      fireEvent.click(row(/^Even/));
+
+      expect(row(/^Even/).getAttribute("aria-expanded")).toBe("false");
+      expect(screen.queryByText("Two")).toBeNull();
+    });
+
+    it("loads a lazy one once on mount, even in strict mode", () => {
+      const onExpand = vi.fn<(value: string) => void>();
+      const tree = (
+        <QueryMenuTree
+          items={items}
+          onExpand={onExpand}
+          onValueChange={vi.fn<(value: string[]) => void>()}
+          value={[]}
+          multiple
+        />
+      );
+      const { rerender } = render(tree, { reactStrictMode: true });
+      rerender(tree);
+
+      expect(onExpand).toHaveBeenCalledExactlyOnceWith("later");
+    });
+  });
+
   it("reads its status in place of no results", () => {
     render(
       <QueryMenuTree
@@ -366,5 +505,66 @@ describe(QueryMenuTree, () => {
 
     expect(screen.getByText("Loading…")).toBeDefined();
     expect(screen.queryByText("No results")).toBeNull();
+  });
+
+  it("disables a checkable branch's box a cap rules out, still opening it", () => {
+    const onValueChange = vi.fn<(value: string[]) => void>();
+
+    render(
+      <QueryMenuTree
+        items={CHECKABLE}
+        limit={{ blocks: () => true, reason: "Full." }}
+        onValueChange={onValueChange}
+        value={["primes"]}
+        multiple
+      />,
+    );
+
+    const parity = within(row(/^Parity/)).getByTestId("query-option-check");
+
+    expect(parity.dataset["disabled"]).toBe("true");
+    expect(screen.getByRole("status").textContent).toBe("Full.");
+
+    fireEvent.click(box(/^Parity/));
+    fireEvent.keyDown(row(/^Parity/), { key: " " });
+
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    fireEvent.click(row(/^Parity/));
+
+    expect(row(/^Parity/).getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.click(box(/^Primes/));
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith([]);
+  });
+
+  it("names its search box's placeholder as told, else Search", () => {
+    const { rerender } = render(
+      <QueryMenuTree
+        items={ITEMS}
+        onValueChange={() => {}}
+        value={[]}
+        multiple
+      />,
+    );
+
+    expect(screen.getByRole("textbox").getAttribute("placeholder")).toBe(
+      "Search…",
+    );
+
+    rerender(
+      <QueryMenuTree
+        items={ITEMS}
+        onValueChange={() => {}}
+        placeholder="Search tags…"
+        value={[]}
+        multiple
+      />,
+    );
+
+    expect(screen.getByRole("textbox").getAttribute("placeholder")).toBe(
+      "Search tags…",
+    );
   });
 });

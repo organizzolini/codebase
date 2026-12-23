@@ -4,9 +4,10 @@ import { vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
-import { resetFollowing } from "../src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
+import { PAGE_KEY } from "../src/components/calendar-page/calendar-page-query.constants";
 import { getRouter } from "../src/router";
 
+import { retryAtOnce } from "./api/query-client";
 import { serveCalendarApi } from "./calendar/calendar-api/calendar-api";
 
 import type {
@@ -43,6 +44,15 @@ export interface RenderRouteOptions {
 
 // The router the last route test rendered, which `readOpenLink` reads the link from.
 let rendered: ReturnType<typeof getRouter> | undefined;
+
+/**
+ * Forgets the reads the last rendered route keeps, not its pages, so only a page loaded anew asks again.
+ */
+export function forgetCachedReads(): void {
+  rendered?.options.context.queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== PAGE_KEY,
+  });
+}
 
 /**
  * Moves the last rendered route to another link on the same router, as a strip change does, without rendering it again.
@@ -83,11 +93,9 @@ export async function renderCalendarRoute(
     serveCalendarApi(options.api);
   }
 
-  // The loader remembers the link it last read, which a route of another test has no part in.
-  resetFollowing();
-
   const router = getRouter();
 
+  retryAtOnce(router.options.context.queryClient);
   rendered = router;
 
   if (options.waitForLoad === false) {

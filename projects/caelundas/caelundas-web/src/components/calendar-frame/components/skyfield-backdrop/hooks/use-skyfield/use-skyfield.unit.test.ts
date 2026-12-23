@@ -2,8 +2,9 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { serveGraphqlApi } from "@codebase/interface/testing";
+
 import { caelundasApi } from "../../../../../../../testing/api/caelundas-api";
-import { serveGraphqlApi } from "../../../../../../../testing/api/graphql-api";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBareSky } from "../../../../../../../testing/calendar/calendar-api/calendar-sky";
 import { SkyfieldDocument } from "../../../../../../graphql/generated/operations";

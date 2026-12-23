@@ -1,8 +1,4 @@
 import {
-  CONSTANTS_CACHE,
-  FACETS_CACHE,
-} from "../../../calendar-frame/events-api.constants";
-import {
   describeDataset,
   findFacets,
 } from "../../../calendar-frame/events-api.utilities";
@@ -13,7 +9,6 @@ import {
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { toSortLevels } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { readOpeningLayout } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { readCached } from "../../calendar-cache.utilities";
 
 import {
   chooseMetrics,
@@ -21,7 +16,7 @@ import {
 } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.utilities";
 import { describeLoad } from "./components/layout-empty/calendar-emptiness.utilities";
 import { readGroupTree } from "./components/layout-groups-provider/calendar-group-reads.utilities";
-import { planGroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-plan.utilities";
+import { planGroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities";
 import {
   getLayoutDays,
   parseCalendarDate,
@@ -36,6 +31,7 @@ import type {
 import type { CalendarSearch } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { CalendarData } from "./calendar-loader.types";
 import type { ChosenMetrics } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
@@ -43,14 +39,12 @@ import type { ChosenMetrics } from "./components/calendar-providers/components/m
  * Reads what the link's layout draws: events, groups, metrics and the empty notice; rejects, reading no more, once aborted.
  */
 export async function loadCalendar(
+  client: QueryClient,
   linkSearch: CalendarSearch,
   wanted: AbortSignal = new AbortController().signal,
 ): Promise<CalendarData> {
   const { anchor, chosen, dataset, facets, read, search, visible } =
-    await readBasics(linkSearch);
-
-  wanted.throwIfAborted();
-
+    await readBasics(client, linkSearch, wanted);
   const failure = new AbortController();
   const signal = AbortSignal.any([wanted, failure.signal]);
   const queries = resolveQueries(search, { facets, read });
@@ -65,27 +59,29 @@ export async function loadCalendar(
   const groups =
     plan === null
       ? Promise.resolve(null)
-      : readGroupTree(plan.query, { ...plan.options, signal });
-  const events = readEvents(search, queries.selected, {
+      : readGroupTree(client, plan.query, { ...plan.options, signal });
+  const events = readEvents(client, search, {
     grouping: queries.grouping,
+    selected: queries.selected,
     signal,
     visible,
   });
   const metrics =
     chosen === null
       ? Promise.resolve(null)
-      : readLayoutMetrics({
+      : readLayoutMetrics(client, {
           chosen,
           compare: search["layout.compare"],
           days: inputs.days,
           filter: queries.filter,
           grouping: queries.grouping,
+          signal,
         });
   const stopReads = (error: unknown): void => {
     failure.abort(error);
   };
 
-  // A read that fails stops the others at their next request; each is still waited on below.
+  // A read that fails aborts the others; each is still waited on below.
   groups.catch(stopReads);
   events.catch(stopReads);
 
@@ -93,16 +89,15 @@ export async function loadCalendar(
     events,
     groups,
     metrics,
-    describeLoad(
-      search,
-      { events, groups },
-      {
-        dataset,
-        filter: queries.filter,
-        filtered: queries.filter !== null,
-        visible,
-      },
-    ),
+    describeLoad(client, search, {
+      dataset,
+      events,
+      filter: queries.filter,
+      filtered: queries.filter !== null,
+      groups,
+      signal,
+      visible,
+    }),
   ]);
 
   return {
@@ -125,7 +120,11 @@ export async function loadCalendar(
 /**
  * Resolves the link's days, then reads the facets and dataset, and asks the catalog beside them for the layout's metrics.
  */
-async function readBasics(linkSearch: CalendarSearch): Promise<{
+async function readBasics(
+  client: QueryClient,
+  linkSearch: CalendarSearch,
+  signal: AbortSignal,
+): Promise<{
   anchor: Date;
   chosen: ChosenMetrics | null;
   dataset: EventsDataset | null;
@@ -135,15 +134,13 @@ async function readBasics(linkSearch: CalendarSearch): Promise<{
   visible: DateSpan;
 }> {
   const { anchor, read, search, visible } = resolveWindow(linkSearch);
-  const facetDays = toDays(visible);
   const [facets, dataset, chosen] = await Promise.all([
-    readCached(FACETS_CACHE, JSON.stringify(facetDays), async () =>
-      findFacets(facetDays),
-    ),
-    readCached(CONSTANTS_CACHE, "constants", describeDataset),
-    chooseMetrics({
+    findFacets(client, toDays(visible), signal),
+    describeDataset(client, signal),
+    chooseMetrics(client, {
       layout: search.layout,
       linked: search["select.metrics"],
+      signal,
       sort: toSortLevels(search.sort),
     }),
   ]);

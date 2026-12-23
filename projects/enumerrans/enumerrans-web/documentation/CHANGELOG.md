@@ -1,3 +1,21 @@
+## 0.0.9 (2026-12-23)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
+## 0.0.8 (2026-12-23)
+
+### 🚀 Features
+
+- **presentation,enumerrans:** ✨ filter outside a range and widen the shared query strips ([#3755](https://github.com/organizzolini/codebase/pull/3755), [#3725](https://github.com/organizzolini/codebase/issues/3725), [#3726](https://github.com/organizzolini/codebase/issues/3726), [#3727](https://github.com/organizzolini/codebase/issues/3727), [#3728](https://github.com/organizzolini/codebase/issues/3728))
+
+## 0.0.7 (2026-12-23)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
+## 0.0.6 (2026-12-23)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
 ## 0.0.5 (2026-12-23)
 
 ### 📦 Build

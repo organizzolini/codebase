@@ -1,10 +1,8 @@
-import type {
-  EventSpanInput,
-  FacetFieldsFragment,
-} from "../../../../graphql/generated/operations";
+import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
+  EventSpan,
   LoadedGroup,
 } from "../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
@@ -39,11 +37,11 @@ export interface BandGroupsView extends Pick<
   /**
    * A span whose events another bar draws: a week's with its month.
    */
-  leftOut?: EventSpanInput | undefined;
+  leftOut?: EventSpan | undefined;
   /**
    * The month or week, whose events through all of it the bar draws.
    */
-  span: EventSpanInput;
+  span: EventSpan;
 }
 
 /**
@@ -89,7 +87,7 @@ export interface CalendarGroupsValue {
   /**
    * The spans the groups' `spanCounts` count, in order; none unless read.
    */
-  spans: readonly EventSpanInput[] | undefined;
+  spans: readonly EventSpan[] | undefined;
   /**
    * Opens a closed group in one place, or closes an open one there.
    */
@@ -149,15 +147,11 @@ export interface DayGroupsView extends Pick<
    * The groups' colors by tag id; none when colors are off.
    */
   colors: ReadonlyMap<string, string> | undefined;
-  /**
-   * The month, whose events through all of it its bar draws.
-   */
-  month: EventSpanInput;
   timeZone: string;
   /**
    * The day's week, whose events through all of it its bar draws.
    */
-  week: EventSpanInput;
+  week: EventSpan;
 }
 
 /**

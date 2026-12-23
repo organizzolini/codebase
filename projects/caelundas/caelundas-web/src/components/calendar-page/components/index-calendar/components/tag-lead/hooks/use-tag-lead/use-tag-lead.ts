@@ -18,9 +18,10 @@ import type { UseTagLeadResult } from "./use-tag-lead.types";
 export function useTagLead(
   icon: string | undefined,
   label: string,
+  id?: string,
 ): UseTagLeadResult {
   // 🪝 Hooks
-  const { glyph } = useTagGlyph(label);
+  const { glyph } = useTagGlyph(label, id);
   const { iconName } = useIconName(icon);
 
   // 🏗 Setup

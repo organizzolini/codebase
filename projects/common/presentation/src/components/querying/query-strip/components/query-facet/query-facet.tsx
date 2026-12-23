@@ -1,11 +1,13 @@
 import { cn } from "cn";
 import { ArrowDown, ArrowUp } from "lucide-react";
 
-import { Button } from "../../../../ui/button";
 import { ButtonGroup } from "../../../../ui/button-group";
 import { QUERY_FACET_PARTS_CLASS_NAME } from "../../query-strip.constants";
 import { QueryFacetOptionsMenu } from "../query-facet-options-menu/query-facet-options-menu";
 import { QueryMenuPopover } from "../query-menu-popover/query-menu-popover";
+
+import { QueryFacetButton } from "./components/query-facet-button/query-facet-button";
+import { QueryFacetLocked } from "./components/query-facet-locked/query-facet-locked";
 
 import type {
   QueryFacetModel,
@@ -49,37 +51,40 @@ export function QueryFacet(
     segment: QueryFacetSegmentModel,
     arrow?: ReactNode,
   ): ReactElement => {
+    const { menu, onPress, panel } = segment;
+    const opens = menu !== undefined || panel !== undefined;
+    const isIdle = segment.iconOnly === true && !opens && onPress === undefined;
     const trigger = (
-      <Button
-        aria-label={segment.title ?? segment.label}
-        className="bg-background dark:bg-input/30"
-        size="sm"
+      <QueryFacetButton
+        aria-disabled={isIdle || undefined}
+        arrow={arrow}
+        icon={segment.icon}
+        iconOnly={segment.iconOnly}
+        label={segment.label}
+        onClick={onPress}
         title={segment.title}
-        variant="outline"
-      >
-        <span className="max-w-64 truncate">{segment.label}</span>
-        {arrow}
-      </Button>
+      />
     );
 
     return (
       <div
         key={segment === first ? "label" : segment.key}
+        ref={keepFocusInFacet}
         className="contents"
         data-facet-part=""
         data-slot="query-facet-part"
       >
-        {segment.menu === undefined && segment.panel === undefined ? (
-          trigger
-        ) : (
+        {opens ? (
           <QueryMenuPopover
-            closeOnPick={segment.menu?.multiple !== true}
-            menu={segment.menu}
+            closeOnPick={segment.closeOnPick ?? menu?.multiple !== true}
+            menu={menu}
             onOpen={segment.onOpen}
-            panel={segment.panel}
+            panel={panel}
             title={segment.title ?? segment.label}
             trigger={trigger}
           />
+        ) : (
+          trigger
         )}
       </div>
     );
@@ -88,11 +93,22 @@ export function QueryFacet(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (facet.lockedReason !== undefined) {
+    return (
+      <QueryFacetLocked
+        className={className}
+        icon={facet.icon}
+        iconOnly={facet.iconOnly}
+        label={facet.label}
+        reason={facet.lockedReason}
+      />
+    );
+  }
 
   // 🎨 Markup
   return (
     <ButtonGroup
-      className={cn(QUERY_FACET_PARTS_CLASS_NAME, className)}
+      className={cn(QUERY_FACET_PARTS_CLASS_NAME, "max-w-full", className)}
       data-slot="query-facet"
       data-strip-item=""
       data-testid="query-facet"
@@ -110,4 +126,17 @@ export function QueryFacet(
       )}
     </ButtonGroup>
   );
+}
+
+// 🔏 Private Functions
+
+/** Hands a removed button's focus to the facet's first, not the page. */
+function keepFocusInFacet(part: HTMLDivElement): () => void {
+  const facet = part.parentElement;
+
+  return () => {
+    if (part.contains(document.activeElement)) {
+      facet?.querySelector("button")?.focus();
+    }
+  };
 }

@@ -1,4 +1,6 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { NestFactory } from "@nestjs/core";
+import { Test } from "@nestjs/testing";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GeneratorService } from "../src/modules/generator/generator.service";
@@ -26,24 +28,17 @@ vi.mock("@nestjs/core", async (importOriginal) => {
   };
 });
 
-const GENERATOR_SERVICE = { emitPlugin: vi.fn() };
-const OPTIONS_SERVICE = { resolveConfigurationPath: vi.fn() };
-const PLUGIN_SERVICE = { runValidation: vi.fn() };
-const PROJECTS_SERVICE = { listWorkspaceProjects: vi.fn() };
-
-const SERVICES_BY_TOKEN = new Map<unknown, unknown>([
-  [GeneratorService, GENERATOR_SERVICE],
-  [OptionsService, OPTIONS_SERVICE],
-  [PluginService, PLUGIN_SERVICE],
-  [ProjectsService, PROJECTS_SERVICE],
-]);
+const GENERATOR_SERVICE = createMock<GeneratorService>();
+const OPTIONS_SERVICE = createMock<OptionsService>();
+const PLUGIN_SERVICE = createMock<PluginService>();
+const PROJECTS_SERVICE = createMock<ProjectsService>();
 
 const createApplicationContext = vi.mocked(
   NestFactory.createApplicationContext,
 );
 
 describe("plugin context", () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     const globalScope: Record<string, unknown> = globalThis;
 
     // The context is cached for the life of the process, so each test starts
@@ -51,12 +46,16 @@ describe("plugin context", () => {
     // undefined as absent, so clearing it is enough.
     globalScope[PLUGIN_CONTEXT_GLOBAL_KEY] = undefined;
     createApplicationContext.mockReset();
-    // type-coverage:ignore-next-line -- a deliberate stand-in for the context
-    createApplicationContext.mockResolvedValue({
-      get: (token: unknown) => SERVICES_BY_TOKEN.get(token),
-    } as unknown as Awaited<
-      ReturnType<typeof NestFactory.createApplicationContext>
-    >);
+    createApplicationContext.mockResolvedValue(
+      await Test.createTestingModule({
+        providers: [
+          { provide: GeneratorService, useValue: GENERATOR_SERVICE },
+          { provide: OptionsService, useValue: OPTIONS_SERVICE },
+          { provide: PluginService, useValue: PLUGIN_SERVICE },
+          { provide: ProjectsService, useValue: PROJECTS_SERVICE },
+        ],
+      }).compile(),
+    );
   });
 
   it("resolves the generator service", async () => {

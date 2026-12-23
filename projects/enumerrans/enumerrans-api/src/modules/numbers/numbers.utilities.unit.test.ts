@@ -45,6 +45,15 @@ describe("enumerrans-api numbers", () => {
     });
   });
 
+  describe("tags the catalog does not serve", () => {
+    it.each(["magnitude-1-10", "touchable", "perfection", "perfection-family"])(
+      "names %s NOT_FOUND",
+      (slug) => {
+        expect(() => tagsOf([slug])).toThrow(slug);
+      },
+    );
+  });
+
   describe(fieldValuesOf, () => {
     it("reads each field's column as a number, null staying null", () => {
       expect(

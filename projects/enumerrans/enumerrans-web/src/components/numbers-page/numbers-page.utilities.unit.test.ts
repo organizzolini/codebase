@@ -397,6 +397,20 @@ describe("numbers-page utilities", () => {
       expect(validateNumbersSearch(search)).toStrictEqual(search);
     });
 
+    it("carries a range turned outside from the link to the API", () => {
+      const rule = { end: 5, field: "digit-sum", outside: true, start: 3 };
+      const search = validateNumbersSearch({
+        filtering: { rules: [rule] },
+      });
+
+      expect(search.filtering).toStrictEqual({ rules: [rule] });
+      expect(toApiQuery(search, []).filtering).toStrictEqual({
+        root: {
+          and: [{ not: { range: { end: 5, field: "digit-sum", start: 3 } } }],
+        },
+      });
+    });
+
     it("keeps the latest field sort and the latest count sort of a link", () => {
       const search = validateNumbersSearch({
         sorting: {

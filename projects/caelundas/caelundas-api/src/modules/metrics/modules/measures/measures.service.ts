@@ -4,18 +4,15 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 import {
-  EMPTY_VALUES,
   METRIC_ALIASES,
   METRIC_ORDER,
   OPERATOR_SQL,
-  OPERATORS,
 } from "./measures.constants";
 import { CatalogBuilderService } from "./modules/catalog-builder/catalog-builder.service";
 
 import type {
   CatalogMeasure,
   CatalogMetric,
-  EmptyValue,
   ExpressionNode,
   MetricCatalog,
   MetricCatalogRows,
@@ -27,8 +24,8 @@ import type { GraphQLData } from "@codebase/interface";
 import type { Repository, TreeRepository } from "typeorm";
 
 /**
- * Owns what can be counted and its unit: loads the catalog tables and evaluates
- * metric expressions over measured values.
+ * Owns what can be counted and its unit: loads the catalog tables and compiles
+ * metric expressions to SQL.
  */
 @Injectable()
 export class MeasuresService {
@@ -52,12 +49,10 @@ export class MeasuresService {
 
   // 🔏 Private Methods
 
-  /** Sets each metric's derived `additive` and `zeroIfEmpty` flags on a validated catalog. */
+  /** Sets each metric's derived `additive` flag on a validated catalog. */
   private deriveMetrics(catalog: MetricCatalog): void {
     for (const metric of catalog.metrics.values()) {
       metric.additive = this.deriveAdditive(metric.expression, catalog);
-      metric.zeroIfEmpty =
-        this.deriveEmptyValue(metric.expression, catalog) === 0;
     }
   }
 
@@ -130,7 +125,7 @@ export class MeasuresService {
       .flatMap((slug) => catalog.measures.get(slug) ?? []);
   }
 
-  /** {@link evaluate} in SQL, each measure read as the SQL `read` gives. */
+  /** An expression in SQL, each measure read as the SQL `read` gives. */
   public compileExpression(
     node: ExpressionNode,
     catalog: MetricCatalog,
@@ -182,18 +177,6 @@ export class MeasuresService {
     );
   }
 
-  /** What the expression reads over no events, as its operators work it out. */
-  public deriveEmptyValue(
-    node: ExpressionNode,
-    catalog: MetricCatalog,
-  ): EmptyValue {
-    return this.evaluate(
-      node,
-      catalog,
-      (measure) => EMPTY_VALUES[measure.aggregate],
-    );
-  }
-
   /** The catalog as the GraphQL query answers it. */
   public async describe(): Promise<GraphQLData<MetricCatalogEntity>> {
     return this.describeCatalog(await this.getCatalog());
@@ -225,33 +208,6 @@ export class MeasuresService {
       ),
       metrics,
     };
-  }
-
-  /** The value of an expression, each measure read as `read` says; a zero divisor reads none. */
-  public evaluate(
-    node: ExpressionNode,
-    catalog: MetricCatalog,
-    read: (measure: CatalogMeasure) => EmptyValue,
-  ): EmptyValue {
-    if (node.kind === "measure") {
-      const measure = catalog.measures.get(node.slug);
-
-      return measure === undefined ? null : read(measure);
-    }
-
-    if (node.kind === "metric") {
-      const metric = catalog.metrics.get(node.slug);
-
-      return metric === undefined
-        ? null
-        : this.evaluate(metric.expression, catalog, read);
-    }
-
-    const [left = null, right = null] = node.operands.map((operand) =>
-      this.evaluate(operand, catalog, read),
-    );
-
-    return OPERATORS[node.operator](left, right);
   }
 
   /** The catalog, loaded on first use and kept; a failed load retries next call. */

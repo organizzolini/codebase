@@ -107,6 +107,14 @@ inline; `infrastructure/terraform/postgres-backups-bucket` and
 `postgres-backups` Secret. The bucket, key, and Secret are new, created through
 the modules, so the roots carry no `moved` blocks.
 
+`infrastructure/terraform/database` sets up one deployed project from its name:
+its namespace, the `ghcr-pull` Secret on the namespace's default service account,
+and the `<project>_username` role's password, written as the `<project>-postgres`
+Secret in the platform namespace, where the chart reads it, and in the project's,
+where the apps do. The Terraform root calls it once per project, so a change
+reaches every database. `infrastructure/terraform/image-pull-secret` writes the
+`ghcr-pull` Secret, there and for the Postgres cluster itself.
+
 ## Rules this package holds
 
 - **Never read an unprefixed `POSTGRES_*` variable.** They are the shared
@@ -148,6 +156,11 @@ the modules, so the roots carry no `moved` blocks.
 - **Test a DuckDB query at the shipped `duckdb.max_memory`.** A test that raises
   the cap to pass hides an out-of-memory failure production will hit. Shrink
   the fixture, or change the shipped cap and pod memory together.
+- **Size Postgres memory for idle sessions as well as running queries.** Each
+  session runs its own DuckDB, which keeps a finished query's memory until its
+  limit is lowered, so a pool of sessions can fill the pod with nothing running.
+  Free it before the transaction commits, as `queryCapped` does: after that, the
+  pooler may hand the session to another client.
 - **Add a unique constraint through an index.** `squawk` bans adding one
   directly, so create the unique index first, then adopt it with
   `ADD CONSTRAINT ... UNIQUE USING INDEX ... DEFERRABLE INITIALLY DEFERRED`
