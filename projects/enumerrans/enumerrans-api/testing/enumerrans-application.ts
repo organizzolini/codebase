@@ -10,7 +10,11 @@ import {
   ENUMERRANS_DATABASE_MIGRATIONS,
   EnumerransDatabaseModule,
 } from "@codebase/enumerrans-db";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import { ANALYTICAL_INGEST_JOB } from "@codebase/enumerrans-db/testing";
+import {
+  pauseCronJob,
+  startDatabaseTestingModule,
+} from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../src/enumerrans-api.constants";
 import { CatalogModule } from "../src/modules/catalog/catalog.module";
@@ -178,6 +182,8 @@ export async function startNumbersDatabase(
   });
 
   try {
+    // The harness runs the analytical ingest itself, so the schedule must not.
+    await pauseCronJob(database.container.admin, ANALYTICAL_INGEST_JOB);
     await ingest(database.container.environment);
     await ingestAnalyticalData(database);
 
@@ -188,29 +194,14 @@ export async function startNumbersDatabase(
   }
 }
 
-/**
- * Runs the ingest pg_cron runs. A backend that ingested before can lose the
- * commit to a conflict, which a second try reads afresh.
- */
+/** Runs the ingest pg_cron runs. */
 async function ingestAnalyticalData(
   database: DatabaseTestingModule,
 ): Promise<void> {
-  const run = async (): Promise<void> => {
-    await database.dataSource.query(
-      "call enumerrans_analytical.ingest_analytical_data('enumerrans', $1::text[])",
-      [ANALYTICAL_TABLES],
-    );
-  };
-
-  try {
-    await run();
-  } catch (error) {
-    if (!String(error).includes("Transaction conflict")) {
-      throw error;
-    }
-
-    await run();
-  }
+  await database.dataSource.query(
+    "call enumerrans_analytical.ingest_analytical_data('enumerrans', $1::text[])",
+    [ANALYTICAL_TABLES],
+  );
 }
 
 /** Posts a document and returns the response's data and errors. */

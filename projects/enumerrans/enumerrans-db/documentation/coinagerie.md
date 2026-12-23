@@ -27,10 +27,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **divisor**: A number that divides another with no remainder.
 - **ducklake**: The lakehouse format `pg_ducklake` stores the analytical copies in.
 - **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
-- **filterable**: Whether the Filter menu offers the tag or group.
+- **filterable**: Whether the Filter menu offers the tag.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
 - **friendly**: A number whose abundancy another number shares, such as 6 and 28.
-- **groupable**: Whether the Group menu offers the tag or group.
+- **groupable**: Whether the Group menu offers the tag as a level.
 - **harmonic**: A number whose divisors have an integer harmonic mean, so sigma(n) divides n times d(n) (OEIS A001599).
 - **hemi**: Only in hemi-perfect: a number whose abundancy is an integer and a half (OEIS A159907).
 - **highly**: Only in highly composite: a number with more divisors than any smaller number (OEIS A002182).
@@ -42,12 +42,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mersenne**: Only in Mersenne prime: a prime one less than a power of two (OEIS A000668).
 - **migrator**: A data source built over the migrations, to run the latest one down and up again.
 - **numerator**: The top of the abundancy fraction in lowest terms.
-- **oei**: The On-Line Encyclopedia of Integer Sequences, which gives each tag, group and field its A-number links.
+- **oei**: The On-Line Encyclopedia of Integer Sequences, which gives each tag and field its A-number links.
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **perfect**: A number equal to its aliquot sum, such as 6 and 28; qualified names apply the idea to other divisor sums or multiples.
 - **perfection**: Only in Perfection family: perfect numbers and their variants and relatives.
 - **plpgsql**: The Postgres procedural language the guard triggers are written in.
-- **primality**: Whether a number is prime, composite or the unit 1; the root tag and group over those three.
+- **primality**: Whether a number is prime, composite or the unit 1; the root tag over those three.
 - **prime**: A number greater than 1 with no factors but 1 and itself.
 - **quad**: Only in quad-perfect: a number whose abundancy is exactly 4.
 - **regclass**: The Postgres type naming a relation, which the ingest and the DuckLake calls take.

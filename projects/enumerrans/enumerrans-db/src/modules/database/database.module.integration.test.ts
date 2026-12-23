@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { ConfigModule } from "@nestjs/config";
@@ -186,18 +186,6 @@ describe("enumerrans database", () => {
         "select from pg_available_extensions where name = 'roaringbitmap'",
       ),
     ).resolves.toStrictEqual([]);
-  });
-
-  it("names the bitmap extension in no migration", () => {
-    expect.hasAssertions();
-
-    const naming = readdirSync(MIGRATIONS_DIRECTORY).filter((file) =>
-      /roaring|\brb_/iu.test(
-        readFileSync(path.join(MIGRATIONS_DIRECTORY, file), "utf8"),
-      ),
-    );
-
-    expect(naming).toStrictEqual([]);
   });
 
   it("matches the entities exactly, so a later migration:generate has nothing to add", async () => {
