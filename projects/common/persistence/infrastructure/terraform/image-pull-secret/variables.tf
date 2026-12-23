@@ -1,5 +1,5 @@
-variable "platform_namespace" {
-  description = "Namespace of the shared Postgres cluster, which reads the role's password."
+variable "namespace" {
+  description = "Namespace whose pods pull the private images."
   type        = string
 }
 

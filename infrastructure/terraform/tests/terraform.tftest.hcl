@@ -90,7 +90,7 @@ run "the_cloudflare_module_serves_the_zone" {
   }
 }
 
-run "the_kubernetes_caelundas_and_enumerrans_modules_wire_the_namespaces_and_secrets" {
+run "the_kubernetes_and_database_modules_wire_the_namespaces_and_secrets" {
   command = plan
 
   assert {
@@ -99,13 +99,8 @@ run "the_kubernetes_caelundas_and_enumerrans_modules_wire_the_namespaces_and_sec
   }
 
   assert {
-    condition     = module.caelundas_database.namespace == "caelundas" && module.caelundas_database.role == "caelundas_username"
-    error_message = "The caelundas-db module must create the caelundas namespace and serve the caelundas_username role."
-  }
-
-  assert {
-    condition     = module.enumerrans_database.namespace == "enumerrans" && module.enumerrans_database.role == "enumerrans_username"
-    error_message = "The enumerrans-db module must create the enumerrans namespace and serve the enumerrans_username role."
+    condition     = { for project, database in module.database : project => [database.namespace, database.role] } == { caelundas = ["caelundas", "caelundas_username"], enumerrans = ["enumerrans", "enumerrans_username"] }
+    error_message = "The database module must create the caelundas and enumerrans namespaces and serve each project's role."
   }
 }
 

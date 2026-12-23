@@ -9,9 +9,8 @@ terraform {
   }
 }
 
-# The read-only registry credential the Postgres cluster pulls its extension image with. It is
-# not the default service account's: CloudNativePG runs the cluster's pods under their own
-# service account, so the Cluster names this Secret in its imagePullSecrets.
+# The read-only credential a namespace pulls the private ghcr.io images with. The caller hands
+# it to its pods.
 resource "kubernetes_secret_v1" "image_pull" {
   metadata {
     name      = "ghcr-pull"
