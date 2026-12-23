@@ -8,6 +8,7 @@ import {
 } from "../../../../hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import {
   getSkyfieldCameraPose,
+  getSkyfieldProjection,
   publishLiveSkyfieldCamera,
 } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 import { useSkyfieldOverrides } from "../../../../hooks/use-skyfield-overrides/use-skyfield-overrides";
@@ -23,7 +24,6 @@ import {
   MINIMUM_FIELD_OF_VIEW_DEGREES,
 } from "../../../../hooks/use-skyfield/skyfield.constants";
 
-import { findClickedTarget } from "./hooks/use-skyfield-hover/skyfield-click.utilities";
 import { useSkyfieldHover } from "./hooks/use-skyfield-hover/use-skyfield-hover";
 import { useSkyfieldPendingWrite } from "./hooks/use-skyfield-pending-write/use-skyfield-pending-write";
 import {
@@ -38,6 +38,7 @@ import {
   WHEEL_ZOOM_SENSITIVITY,
 } from "./use-skyfield-explorer.constants";
 
+import type { UseSkyfieldHitIndexResult } from "./hooks/use-skyfield-hit-index/use-skyfield-hit-index.types";
 import type {
   SkyfieldExplorerState,
   SkyfieldViewPosition,
@@ -51,7 +52,9 @@ import type { PointerEvent } from "react";
 /**
  * Handles pointer drag panning, wheel scrolling, pinch/wheel zooming, and hover inspection in the Skyfield layout.
  */
-export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
+export function useSkyfieldExplorer(
+  readHit: UseSkyfieldHitIndexResult["readHit"],
+): UseSkyfieldExplorerResult {
   // 🪝 Hooks
   const targeting = useSkyfieldTarget();
   const { readSkyfieldOverrides } = useSkyfieldOverrides();
@@ -67,6 +70,7 @@ export function useSkyfieldExplorer(): UseSkyfieldExplorerResult {
   );
   const hover = useSkyfieldHover({
     constellationCards: settings.constellationCards,
+    readHit,
     starCards: settings.starCards,
   });
   const pinch = useSkyfieldPinch();
@@ -173,12 +177,13 @@ function clampFieldOfView(degrees: number): number {
 function clickTarget(
   event: PointerEvent<HTMLDivElement>,
   context: Readonly<{
+    hover: ReturnType<typeof useSkyfieldHover>;
     state: SkyfieldExplorerState;
     targeting: ReturnType<typeof useSkyfieldTarget>;
   }>,
 ): void {
-  const { state, targeting } = context;
-  const found = findClickedTarget(event.clientX, event.clientY);
+  const { hover, state, targeting } = context;
+  const found = hover.readTarget(event.clientX, event.clientY);
 
   if (found === undefined) {
     return;
@@ -207,12 +212,11 @@ function computePanPosition(
 ): SkyfieldViewPosition {
   const height = Math.max(1, surface?.clientHeight ?? 800);
   const degreesPerPixel = current.verticalFieldOfViewDegrees / height;
-  const spinGroup = document.querySelector("[data-skyfield-spin]");
+  const projection = getSkyfieldProjection();
   const poleY =
-    typeof SVGGraphicsElement !== "undefined" &&
-    spinGroup instanceof SVGGraphicsElement
-      ? spinGroup.getScreenCTM()?.f
-      : undefined;
+    projection &&
+    projection.canvas.getBoundingClientRect().top +
+      projection.view.frame.pole.y;
   const horizontalDirection =
     poleY === undefined
       ? 1
@@ -271,7 +275,7 @@ function createPointerHandlers(
       const still = finishPointerDrag(event, context)?.moved === false;
 
       if (still && !secondFinger && !state.dismissing) {
-        clickTarget(event, { state, targeting });
+        clickTarget(event, { hover, state, targeting });
       }
     },
     onPointerDown: (event) => {

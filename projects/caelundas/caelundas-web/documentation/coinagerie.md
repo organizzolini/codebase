@@ -68,7 +68,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cradle**: Calendar glyph mapped from the bed emoji to cradle-icon.png, used for one event label in the glyph map.
 - **crescent**: Moon phase between new and quarter, offered as a filter value and drawn with waxing or waning crescent icons.
 - **crosshair**:
-- **ctm**: Current transformation matrix from SVG `getScreenCTM()` used to invert pointer coordinates in `useSkyfieldHover`.
 - **cue**:
 - **curve**: A run of `[hours, degrees]` points of the sky, stroked as one path and split where it leaves the sky.
 - **cut**: Verb for removing or trimming: a view is added or cut from the list, and night sky rings are cut at the window edge.
@@ -92,6 +91,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **domicile**: Strongest dignity, a planet in its home sign, drawn as a blue skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **dormant**: A group the link names that the current layout does not offer. It stays in the link, so it returns with a layout that offers it, but it changes nothing in this one. Ordinary use is asleep; here it is kept, not lost. See `mergeDormantGroups`.
 - **drain**:
+- **drawable**: The sky, style and window a frame of the motion needs before the canvas can draw it.
+- **dubhe**: The bright star of Ursa Major that hover tests point at.
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
 - **dusk**: Evening twilight stage, labeled Astronomical Dusk, Astronomical Twilight Evening or Civil Dusk, each with its own icon.
 - **earth**: Earth-centered reference in the Eclipse Frame filter, and the element name of earth signs in the Element filter.
@@ -104,19 +105,16 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **equatorial**: Right ascension and declination coordinates converted from ecliptic longitude by `eclipticToEquatorial`.
 - **equinox**: The moment the Sun crosses the celestial equator and day and night are near equal, a vernal or autumnal event in the Yearly cycle tags.
 - **eris**: The event glyph for the trans-Neptunian dwarf planet Eris, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
-- **estimate**:
 - **exaltation**: Strong dignity of a planet in the sign that honors it, drawn as a green skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **expandable**:
 - **explorer**: Interactive drag, wheel, zoom, and hover controller (`useSkyfieldExplorer`) mounted by `LayoutSkyfield`.
 - **face**:
 - **fall**: Weak dignity of a planet opposite its exaltation, drawn as an orange skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
-- **family**:
 - **few**:
 - **filterable**:
 - **finger**: One touch of a gesture on the sky, reported as its own pointer.
 - **fire**: A value of the Element filter that marks a sign as belonging to the fire element.
 - **flight**:
-- **flood**:
 - **forget**:
 - **fov**: The vertical angle in degrees the night sky shows, set by the skyfield.vFov link key read from the page link.
 - **funnel**:
@@ -126,7 +124,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gibbous**: The Moon's phase between quarter and full, as the phase filter and its waxing and waning icons name it.
 - **gonggong**: The event glyph for the trans-Neptunian dwarf planet Gonggong, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **grand**: Part of a three-or-more-body aspect pattern name, like grand trine or grand cross, in the collections and icon table.
-- **graphic**: DOM `SVGGraphicsElement` type guard used to read `getScreenCTM()` in `useSkyfieldHover`.
 - **groupable**:
 - **guess**:
 - **halo**:
@@ -199,7 +196,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **northern**:
 - **november**:
 - **novile**: Harmonic aspect at 40 degrees, the ninth harmonic, named in event labels such as Sun novile Pluto.
-- **ns**:
 - **obliquity**: Earth's axial tilt (`OBLIQUITY_DEGREES`) used by `eclipticToEquatorial` to convert sign longitudes for camera focus.
 - **observer**: The viewer position on Earth, from which local times, horizons and eclipses are measured.
 - **octile**: An aspect at 45 degrees, the eighth harmonic, mapped to its own PNG icon.
@@ -299,7 +295,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **tap**: One touch of a finger on a screen, which a browser sends as a click; an event's card and a locked facet's tooltip open and close on it, since touch has no hover (`useTapTooltip`).
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **temporality**: Derived filter field classing an event as Instant or Duration, from whether its start equals its end.
-- **terminator**:
 - **terrestrial**:
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Signs view filters by.
 - **trapeze**: Four-body aspect pattern that no code in this project uses, so only this glossary names it.
@@ -316,11 +311,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **under**:
 - **uninitialized**:
 - **unmeasured**: Stand-in size used before a virtual list is measured, a 720 by 640 default height and width.
+- **unnamed**: A star without a proper name, harder to hover than a named or bright one.
 - **unoffered**:
 - **unproject**: Turn a point on the skyfield drawing plane back into right ascension and declination.
 - **unselected**: A constellation the query does not choose, whose borders are not drawn.
 - **untyped**: GraphQL AST argument evaluation via `valueFromASTUntyped` in the mocked API handler.
-- **upright**: Counter-rotated SVG label groups (`[data-skyfield-upright]`) kept horizontal during sky rotation in `useSkyfieldCamera`.
 - **uranus**: Ice giant body whose glyph maps to its own SVG icon in the glyph set.
 - **vega**:
 - **venusian**: Marker tag of Venus's synodic cycle, drawn with the Venus glyph.

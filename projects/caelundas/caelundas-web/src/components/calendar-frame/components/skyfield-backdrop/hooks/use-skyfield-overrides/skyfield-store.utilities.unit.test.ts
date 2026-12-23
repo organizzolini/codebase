@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import {
+  createSkyfieldFrame,
+  createSkyfieldScene,
+  createSkyfieldStar,
+  createSkyfieldStyle,
+} from "../../../../../../../testing/browser/skyfield-scene";
 import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
 import {
@@ -16,6 +22,7 @@ import {
   publishSkyfieldAlmanac,
   publishSkyfieldCameraPose,
   publishSkyfieldDetails,
+  publishSkyfieldDrawing,
   publishSkyfieldEvents,
   subscribeLiveSkyfieldCamera,
   subscribeSkyfieldAlmanac,
@@ -306,18 +313,26 @@ describe("skyfield-store.utilities", () => {
       drawnStars: new Set(),
       namedStars: [namedStar],
     });
-    document.body.innerHTML =
-      '<svg><circle data-star="32349|-1.46|6.752|-16.72|0.00"></circle></svg>';
+    const drawn = createSkyfieldStar({
+      declinationDegrees: -16.72,
+      hipparcosNumber: 32_349,
+      rightAscensionHours: 6.752,
+    });
+
+    publishSkyfieldDrawing({
+      background: "",
+      drift: false,
+      frame: createSkyfieldFrame(),
+      scene: createSkyfieldScene({ stars: [drawn] }),
+      style: createSkyfieldStyle(),
+    });
 
     expect(findSkyfieldStar(91_262)).toStrictEqual(vega);
     expect(findSkyfieldStar(17_489)).toStrictEqual(namedStar);
-    expect(findSkyfieldStar(32_349)).toStrictEqual({
-      declinationDegrees: -16.72,
-      rightAscensionHours: 6.752,
-    });
+    expect(findSkyfieldStar(32_349)).toStrictEqual(drawn);
     expect(findSkyfieldStar(3234)).toBeUndefined();
 
-    document.body.innerHTML = "";
+    publishSkyfieldDrawing();
     publishSkyfieldDetails({
       bodies: [],
       constellations: [],

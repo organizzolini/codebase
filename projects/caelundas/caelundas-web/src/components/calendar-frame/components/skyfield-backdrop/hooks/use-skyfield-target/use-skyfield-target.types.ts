@@ -1,5 +1,8 @@
 import type {
-  SkyfieldBodyPoint,
+  SkyfieldFrame,
+  SkyPoint,
+} from "../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
+import type {
   SkyfieldConstellationDetail,
   SkyfieldEquatorialPoint,
 } from "../use-skyfield/skyfield.types";
@@ -19,11 +22,12 @@ export interface SkyfieldFramingContext extends SkyfieldLocateContext {
  * What finding a target on the sky needs.
  */
 export interface SkyfieldLocateContext {
-  /** Drawn positions, on the sky's plane. */
-  bodies: ReadonlyMap<string, SkyfieldBodyPoint>;
+  /** Where the bodies are drawn. */
+  bodies: ReadonlyMap<string, SkyPoint>;
   constellations: readonly SkyfieldConstellationDetail[];
   findStar: (hipparcosNumber: number) => SkyfieldEquatorialPoint | undefined;
-  referenceScale: number;
+  /** The plane targets are placed on. */
+  plane: SkyfieldFrame;
 }
 
 /**

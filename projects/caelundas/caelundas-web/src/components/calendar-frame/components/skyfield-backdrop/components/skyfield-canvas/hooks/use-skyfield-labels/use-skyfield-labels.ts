@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 
 import {
-  measureLabels,
   shapeApsides,
   shapeSeasons,
   shapeSignLabels,
@@ -25,16 +24,15 @@ export function useSkyfieldLabels(
   const { style, symbols, view } = properties;
 
   // 🪝 Hooks
-  const drawn = useMemo(() => {
-    const labelShapes = [
+  const labelShapes = useMemo(
+    () => [
       ...shapeSignLabels(view, style, symbols),
       ...shapeSpokes(view, style, symbols),
       ...shapeSeasons(view),
       ...shapeApsides(view, style),
-    ];
-
-    return { labels: measureLabels(labelShapes), labelShapes };
-  }, [style, symbols, view]);
+    ],
+    [style, symbols, view],
+  );
 
   // 🏗 Setup
 
@@ -43,5 +41,5 @@ export function useSkyfieldLabels(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { labels: drawn.labels, labelShapes: drawn.labelShapes };
+  return { labelShapes };
 }

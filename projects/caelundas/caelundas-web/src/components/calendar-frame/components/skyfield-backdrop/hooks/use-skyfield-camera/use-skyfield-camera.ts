@@ -1,38 +1,25 @@
 import { useRouterState } from "@tanstack/react-router";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef as useReference,
-  useSyncExternalStore,
-} from "react";
+import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 
 import { DEFAULT_CALENDAR_SYMBOLS } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 import { parseCalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.utilities";
 import { parseLayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { applySkyfieldAlmanacSvg } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-almanac-svg.utilities";
-import { positionBodyLabels } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-body-shapes.utilities";
 import { subscribeSkyfieldPlaybackFrame } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import { clampNumber } from "../use-skyfield-overrides/skyfield-geometry.utilities";
 import {
-  getEmptySkyfieldDetails,
   getSkyfieldAlmanac,
-  getSkyfieldDetails,
   publishSkyfieldCameraPose,
   subscribeLiveSkyfieldCamera,
   subscribeSkyfieldAlmanac,
-  subscribeSkyfieldDetails,
 } from "../use-skyfield-overrides/skyfield-store.utilities";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 import { parseSkyfieldTarget } from "../use-skyfield-target/skyfield-target.utilities";
+import { useWindowSize } from "../use-skyfield/hooks/use-window-size/use-window-size";
 import {
   DEFAULT_OPTIONS,
   EMPTY_SKYFIELD_ALMANAC,
 } from "../use-skyfield/skyfield.constants";
 
-import {
-  computeUprightSuffix,
-  findSkyfieldGroups,
-} from "./hooks/use-skyfield-motion/skyfield-camera.utilities";
 import {
   createPlaybackListener,
   prefersReducedMotion,
@@ -41,7 +28,6 @@ import {
   syncIncomingSky,
 } from "./hooks/use-skyfield-motion/skyfield-motion.utilities";
 import { useSkyfieldMotion } from "./hooks/use-skyfield-motion/use-skyfield-motion";
-import { applySkyfieldSymbolMode } from "./skyfield-symbols.utilities";
 import {
   DEFAULT_CENTER_ALTITUDE_OFFSET,
   MAXIMUM_ZOOM,
@@ -63,7 +49,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Smoothly animates the full-dome SVG camera, celestial bodies, aspect lines, and sidereal rotation.
+ * Animates the camera, bodies and sidereal turn, publishing each frame the canvas draws.
  */
 export function useSkyfieldCamera(
   properties: Readonly<UseSkyfieldCameraProperties>,
@@ -85,18 +71,12 @@ export function useSkyfieldCamera(
     getSkyfieldAlmanac,
     getSkyfieldAlmanac,
   );
-  const details = useSyncExternalStore(
-    subscribeSkyfieldDetails,
-    getSkyfieldDetails,
-    getEmptySkyfieldDetails,
-  );
-  const contentReference = useReference<HTMLDivElement | null>(null);
+  const { size } = useWindowSize();
   const { motionReference } = useSkyfieldMotion({ target });
 
   // 🏗 Setup
   // 💪 Handlers
   // ♻️ Lifecycle
-  // Re-apply pose on new SVGs, sync glyph/emoji mode on mode changes, and reconcile almanac layers in place.
   const useSyncEffect =
     typeof document === "undefined" ? useEffect : useLayoutEffect;
   // Before the sky is read, so it follows what the link says now.
@@ -104,39 +84,25 @@ export function useSkyfieldCamera(
     followLink(motionReference.current, target);
   }, [JSON.stringify(target)]);
 
+  // Redraws what a new almanac, symbol mode or window size changes.
   useSyncEffect(() => {
-    if (
-      syncIncomingSky(contentReference.current, motionReference.current, target)
-    ) {
-      startMotionLoop(contentReference, motionReference.current);
+    const motion = motionReference.current;
+
+    motion.almanac = almanac === EMPTY_SKYFIELD_ALMANAC ? undefined : almanac;
+    motion.symbols = symbols;
+    motion.viewport = size;
+    renderMotionFrame(motion);
+  }, [almanac, size, symbols]);
+
+  useSyncEffect(() => {
+    const motion = motionReference.current;
+    const animates = syncIncomingSky(sky, motion, target);
+
+    renderMotionFrame(motion);
+    if (animates) {
+      startMotionLoop(motion);
     }
   }, [sky, target.active]);
-
-  useSyncEffect(() => {
-    const groups = findSkyfieldGroups(contentReference.current);
-
-    if (target.active && groups !== undefined) {
-      applySkyfieldSymbolMode(groups.svg, groups.spinGroup, symbols);
-    }
-  }, [sky, symbols, target.active]);
-
-  useSyncEffect(() => {
-    const groups = findSkyfieldGroups(contentReference.current);
-
-    if (target.active && groups && almanac !== EMPTY_SKYFIELD_ALMANAC) {
-      applySkyfieldAlmanacSvg(groups.spinGroup, {
-        almanac,
-        bodies: motionReference.current.currentBodies,
-        bodyDetails: details.bodies,
-        symbols,
-        transformSuffix: computeUprightSuffix(
-          groups.spinGroup,
-          motionReference.current,
-        ),
-      });
-      positionBodyLabels(groups.spinGroup);
-    }
-  }, [almanac, details.bodies, sky, symbols, target.active]);
 
   // Apply instant live camera previews and playback frames without waiting for URL commits.
   useEffect(() => {
@@ -144,16 +110,14 @@ export function useSkyfieldCamera(
     const offCamera = target.active
       ? subscribeLiveSkyfieldCamera((pose, gesture) => {
           applyLivePose(motion, pose, gesture);
-          renderMotionFrame(contentReference.current, motion);
+          renderMotionFrame(motion);
           if (gesture === "follow") {
-            startMotionLoop(contentReference, motion);
+            startMotionLoop(motion);
           }
         })
       : undefined;
     const offPlayback = target.active
-      ? subscribeSkyfieldPlaybackFrame(
-          createPlaybackListener(contentReference, motion),
-        )
+      ? subscribeSkyfieldPlaybackFrame(createPlaybackListener(motion))
       : undefined;
 
     return () => {
@@ -173,9 +137,9 @@ export function useSkyfieldCamera(
     // A followed view is framed by the loop, which jumps under reduced motion.
     if (target.active && !motion.focus && prefersReducedMotion()) {
       motion.camera = target;
-      renderMotionFrame(contentReference.current, motion);
+      renderMotionFrame(motion);
     } else if (target.active) {
-      startMotionLoop(contentReference, motion);
+      startMotionLoop(motion);
     }
 
     return () => {
@@ -185,7 +149,7 @@ export function useSkyfieldCamera(
   }, [JSON.stringify(target)]);
 
   // 🎁 Result
-  return { contentRef: contentReference };
+  return {};
 }
 
 // 🔏 Private Functions

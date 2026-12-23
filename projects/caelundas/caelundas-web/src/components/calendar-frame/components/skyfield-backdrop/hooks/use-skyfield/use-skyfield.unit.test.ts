@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { caelundasApi } from "../../../../../../../testing/api/caelundas-api";
 import { serveGraphqlApi } from "../../../../../../../testing/api/graphql-api";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { createBareSky } from "../../../../../../../testing/calendar/calendar-api/calendar-sky";
 import { SkyfieldDocument } from "../../../../../../graphql/generated/operations";
 import {
   advanceSkyfieldPlayback,
@@ -14,6 +15,8 @@ import {
 } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 
 import { useSkyfield } from "./use-skyfield";
+
+import type { SkyfieldCommitted } from "./use-skyfield.types";
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -55,7 +58,7 @@ vi.mock(import("@tanstack/react-router"), () => ({
  */
 async function renderSky(
   search: Readonly<Record<string, unknown>>,
-): Promise<string> {
+): Promise<SkyfieldCommitted> {
   router.search = { ...search };
   router.previous = undefined;
 
@@ -104,7 +107,7 @@ describe(useSkyfield, () => {
       "skyfield.pixelsPerSecond": 9,
     });
 
-    expect(sky).toContain("<svg");
+    expect(sky.sky).toStrictEqual(createBareSky(0));
     expect(api.requests.skyfield).toHaveLength(1);
     expect(api.requests.skyfield[0]).toMatchObject({
       constellations: ["all"],
@@ -216,7 +219,7 @@ describe(useSkyfield, () => {
                 topAltitudeDegrees: 60,
                 verticalFieldOfViewDegrees: variables.input.height,
               },
-              svg: "<svg />",
+              sky: createBareSky(0),
             },
           },
         }),
@@ -412,19 +415,19 @@ describe(useSkyfield, () => {
                 topAltitudeDegrees: 90,
                 verticalFieldOfViewDegrees: 90,
               },
-              svg: "<svg />",
+              sky: createBareSky(0),
             },
           },
         }),
       ),
     );
 
-    const svg = await renderSky({
+    const sky = await renderSky({
       layout: "skyfield",
       skyfield: "off",
     });
 
-    expect(svg).toBe("<svg />");
+    expect(sky.bodies).toMatchObject([{ slug: "sun" }]);
   });
 
   it("sets nothing when the page has gone before the API answers", async () => {
@@ -519,7 +522,7 @@ describe(useSkyfield, () => {
                 topAltitudeDegrees: 60,
                 verticalFieldOfViewDegrees: 89,
               },
-              svg: "<svg />",
+              sky: createBareSky(0),
             },
           },
         }),
@@ -530,9 +533,10 @@ describe(useSkyfield, () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it("pre-fetches lightweight lookahead playback keyframes without replacing the mounted SVG", async () => {
+  it("pre-fetches lightweight lookahead playback keyframes without replacing the drawn sky", async () => {
     const requestedInputs: {
       showStars?: boolean | null | undefined;
+      sky?: boolean | null | undefined;
       time?: null | string | undefined;
     }[] = [];
 
@@ -540,6 +544,7 @@ describe(useSkyfield, () => {
       caelundasApi.query(SkyfieldDocument, ({ variables }) => {
         requestedInputs.push({
           showStars: variables.input.showStars,
+          sky: variables.includeSky,
           time: variables.input.time,
         });
 
@@ -575,7 +580,10 @@ describe(useSkyfield, () => {
                 topAltitudeDegrees: 90,
                 verticalFieldOfViewDegrees: 90,
               },
-              svg: `<svg data-time="${variables.input.time ?? ""}"><g data-layer="aspects"></g></svg>`,
+              // The hour asked for shows as the sky's turn.
+              sky: createBareSky(
+                new Date(variables.input.time ?? 0).getUTCHours(),
+              ),
             },
           },
         });
@@ -592,7 +600,7 @@ describe(useSkyfield, () => {
     const { result } = renderHook(() => useSkyfield());
 
     await waitFor(() => {
-      expect(result.current.sky).toContain("2026-12-01T00:00:00.000Z");
+      expect(result.current.sky?.input.time).toBe("2026-12-01T00:00:00.000Z");
     });
 
     act(() => {
@@ -604,7 +612,8 @@ describe(useSkyfield, () => {
     });
 
     expect(requestedInputs[1]?.showStars).toBe(false);
-    expect(result.current.sky).toContain("2026-12-01T00:00:00.000Z");
+    expect(requestedInputs[1]?.sky).not.toBe(true);
+    expect(result.current.sky?.input.time).toBe("2026-12-01T00:00:00.000Z");
 
     act(() => {
       advanceSkyfieldPlayback(0.5);
@@ -612,7 +621,7 @@ describe(useSkyfield, () => {
     });
 
     await waitFor(() => {
-      expect(result.current.sky).toContain("2026-12-01T12:00:00.000Z");
+      expect(result.current.sky?.sky.localSiderealDegrees).toBe(12);
     });
   });
 });

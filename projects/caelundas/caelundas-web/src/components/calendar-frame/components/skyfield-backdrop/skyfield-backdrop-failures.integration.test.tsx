@@ -46,7 +46,7 @@ describe("skyfield backdrop load failures", () => {
     });
 
     expect(
-      screen.getByTestId("skyfield-backdrop").querySelector("svg"),
+      screen.getByTestId("skyfield-backdrop").querySelector("canvas"),
     ).toBeNull();
   });
 });

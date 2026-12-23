@@ -154,8 +154,9 @@ and rewritten when a setting next changes.
 
 The API draws the skyfield from its `stars`, `constellations` and
 `constellation_edges` tables, which `caelundas-cli`'s `skyfield` command fills,
-and this app shows the SVG its `skyfield` query returns. The list of all 88
-constellations in the Display menu is a constant in `skyfield.constants.ts`.
+and this app draws on a canvas the coordinates its `skyfield` query returns.
+The list of all 88 constellations in the Display menu is a constant in
+`skyfield.constants.ts`.
 
 The stars are the [HYG star database](https://github.com/astronexus/HYG-Database)
 v4.1, stored to magnitude 6.5 at declination -45 degrees or north, plus any

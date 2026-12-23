@@ -9,11 +9,20 @@ import {
 import { createElement } from "react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
+import {
+  createSkyfieldFrame,
+  createSkyfieldScene,
+  createSkyfieldView,
+} from "../../../../../../../../../testing/browser/skyfield-scene";
+import { createBareSky } from "../../../../../../../../../testing/calendar/calendar-api/calendar-sky";
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
 import { useSkyfieldCamera } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera";
 import {
+  getSkyfieldDrawing,
   publishSkyfieldCameraPose,
   publishSkyfieldDetails,
+  publishSkyfieldDrawing,
+  publishSkyfieldProjection,
   subscribeLiveSkyfieldCamera,
 } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 import { useSkyfieldTarget } from "../../../../hooks/use-skyfield-target/use-skyfield-target";
@@ -21,27 +30,21 @@ import {
   MAXIMUM_FIELD_OF_VIEW_DEGREES,
   MINIMUM_FIELD_OF_VIEW_DEGREES,
 } from "../../../../hooks/use-skyfield/skyfield.constants";
+import {
+  projectSkyPoint,
+  unprojectScreenPoint,
+} from "../../../skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.utilities";
 
+import { useSkyfieldHitIndex } from "./hooks/use-skyfield-hit-index/use-skyfield-hit-index";
 import { useSkyfieldExplorer } from "./use-skyfield-explorer";
 
 import type { SearchWrapper } from "../../../../../../../../../testing/render-with-search";
 import type { SkyfieldCameraPose } from "../../../../hooks/use-skyfield/skyfield.types";
+import type { SkyfieldCommitted } from "../../../../hooks/use-skyfield/use-skyfield.types";
 import type { PointerEvent, ReactNode } from "react";
 
-const IDENTITY_MATRIX = {
-  a: 1,
-  b: 0,
-  c: 0,
-  d: 1,
-  e: 0,
-  f: 0,
-  inverse() {
-    return this;
-  },
-} as unknown as DOMMatrix;
-
 function ExplorerHost(): ReactNode {
-  const explorer = useSkyfieldExplorer();
+  const explorer = useExplorer();
 
   return createElement("div", {
     "data-testid": "explorer-host",
@@ -56,37 +59,18 @@ function ExplorerHost(): ReactNode {
 
 /** The explorer over a sky the camera draws. */
 function FollowingHost(): ReactNode {
-  const { contentRef } = useSkyfieldCamera({ sky: "1" });
+  useSkyfieldCamera({ sky: MARS_SKY });
 
-  return createElement(
-    "div",
-    null,
-    createElement("div", {
-      dangerouslySetInnerHTML: { __html: MARS_SKY },
-      ref: contentRef,
-    }),
-    createElement(ExplorerHost),
-  );
+  return createElement(ExplorerHost);
 }
 
 /** How far Mars is drawn from the middle of its 1000 by 800 sky. */
 function marsOffCenter(): number {
-  const numbers = (selector: string): number[] =>
-    Array.from(
-      (
-        document.querySelector(selector)?.getAttribute("transform") ?? ""
-      ).matchAll(/-?\d+(?:\.\d+)?/gu),
-      Number,
-    );
-  const [x = 0, y = 0, zoom = 0] = numbers("[data-skyfield-camera]");
-  const radians = ((numbers("[data-skyfield-spin]")[0] ?? 0) * Math.PI) / 180;
-  const cos = Math.cos(radians);
-  const sin = Math.sin(radians);
+  const drawing = getSkyfieldDrawing();
+  const mars = drawing?.scene.bodies.find((body) => body.slug === "mars");
+  const at = drawing && mars && projectSkyPoint(drawing.frame, mars.point);
 
-  return Math.hypot(
-    x + zoom * (50 * cos - 50 * sin) - 500,
-    y + zoom * (50 * sin + 50 * cos) - 400,
-  );
+  return Math.hypot((at?.x ?? Number.NaN) - 500, (at?.y ?? Number.NaN) - 400);
 }
 
 /** The explorer beside a button that picks the linked target again. */
@@ -130,12 +114,25 @@ function pointerEvent(
   } as unknown as PointerEvent<HTMLDivElement>;
 }
 
-/** A sky with Mars at a screen point, drawn under a camera. */
-const MARS_SKY =
-  '<svg viewBox="0 0 1000 800"><g data-skyfield-camera="" data-skyfield-scale="800">' +
-  '<g data-skyfield-spin="" data-skyfield-lst="120">' +
-  '<g data-skyfield-upright="" data-body="mars" data-x="50" data-y="50"></g>' +
-  "</g></g></svg>";
+/** Mars 50 pixels right of and below the plane's pole. */
+const MARS_SKY: SkyfieldCommitted = {
+  bodies: [
+    {
+      color: "#ffffff",
+      declinationDegrees: 80,
+      eclipticLongitudeDegrees: 0,
+      glyph: "",
+      name: "Mars",
+      radius: 7,
+      rightAscensionHours: 9,
+      signDegrees: 0,
+      signName: "Aries",
+      slug: "mars",
+    },
+  ],
+  input: { fullDome: true, height: 800, width: 1000 },
+  sky: createBareSky(120),
+};
 
 /** Presses and lifts the primary button at a point. */
 async function click(surface: HTMLElement, at: number): Promise<void> {
@@ -169,23 +166,34 @@ function finger(
   };
 }
 
-/** Mounts a sky in the page, its matrix the identity. */
-function mountMars(): HTMLDivElement {
-  const container = document.createElement("div");
-
-  container.innerHTML = MARS_SKY;
-  document.body.append(container);
-  Object.defineProperty(
-    container.querySelector("[data-skyfield-spin]"),
-    "getScreenCTM",
-    { configurable: true, value: () => IDENTITY_MATRIX },
-  );
-  Object.defineProperty(globalThis, "SVGGraphicsElement", {
-    configurable: true,
-    value: SVGElement,
+/** Publishes a drawn sky with one body under a point of the page. */
+function publishBody(slug: string, x: number, y: number, poleY = 300): void {
+  const frame = createSkyfieldFrame({
+    pole: { x: 400, y: poleY },
+    scale: 400,
   });
 
-  return container;
+  publishSkyfieldProjection({
+    canvas: document.createElement("canvas"),
+    labelShapes: [],
+    view: createSkyfieldView(
+      createSkyfieldScene(
+        {},
+        {
+          bodies: [
+            {
+              color: "#ffffff",
+              name: slug,
+              point: unprojectScreenPoint(frame, { x, y }) ?? [0, 0],
+              radius: 7,
+              slug,
+            },
+          ],
+        },
+      ),
+      frame,
+    ),
+  });
 }
 
 /** The explorer on a mounted surface over that sky, with fake timers. */
@@ -202,7 +210,7 @@ async function renderExplorer(
 }> {
   const { getSearch, setSearch, wrapper } = await createSearchWrapper(search);
 
-  mountMars();
+  publishBody("mars", 50, 50);
   vi.useFakeTimers();
   render(createElement(ExplorerHost), { wrapper });
   await settle(0);
@@ -232,10 +240,19 @@ async function settle(milliseconds = 500): Promise<void> {
 const FOCUSED = { layout: "skyfield", "skyfield.focus": "body:mars" };
 const ON_SCREEN = { altitudeDegrees: 20, longitudeDegrees: 10, zoom: 2 };
 
+/** The explorer over a hit index of its own, as the layout wires them. */
+function useExplorer(): ReturnType<typeof useSkyfieldExplorer> {
+  const { readHit } = useSkyfieldHitIndex();
+
+  return useSkyfieldExplorer(readHit);
+}
+
 describe(useSkyfieldExplorer, () => {
   afterEach(() => {
     vi.useRealTimers();
     document.body.innerHTML = "";
+    publishSkyfieldProjection();
+    publishSkyfieldDrawing();
     publishSkyfieldDetails({
       bodies: [],
       constellations: [],
@@ -248,7 +265,9 @@ describe(useSkyfieldExplorer, () => {
 
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper({ layout: "skyfield" });
-    const { result } = renderHook(() => useSkyfieldExplorer(), { wrapper });
+    const { result } = renderHook(() => useSkyfieldExplorer(() => undefined), {
+      wrapper,
+    });
 
     expect(result.current).toStrictEqual({
       dragging: false,
@@ -269,7 +288,7 @@ describe(useSkyfieldExplorer, () => {
     const cameraListener = vi.fn<(pose: unknown, gesture?: string) => void>();
     const unsubscribe = subscribeLiveSkyfieldCamera(cameraListener);
 
-    const { result } = renderHook(() => useSkyfieldExplorer(), { wrapper });
+    const { result } = renderHook(() => useExplorer(), { wrapper });
 
     // Non-primary button does not start drag
     act(() => {
@@ -309,24 +328,7 @@ describe(useSkyfieldExplorer, () => {
     });
 
     // Click without dragging focuses clicked body
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-
-    svg.innerHTML =
-      '<g data-skyfield-spin="" data-skyfield-lst="120"><g data-body="sun" data-x="50" data-y="50"></g></g>';
-    document.body.append(svg);
-
-    const spin = svg.querySelector("[data-skyfield-spin]");
-
-    if (spin !== null) {
-      Object.defineProperty(spin, "getScreenCTM", {
-        configurable: true,
-        value: () => IDENTITY_MATRIX,
-      });
-      Object.defineProperty(globalThis, "SVGGraphicsElement", {
-        configurable: true,
-        value: SVGElement,
-      });
-    }
+    publishBody("sun", 50, 50);
 
     act(() => {
       publishSkyfieldDetails({
@@ -469,31 +471,8 @@ describe(useSkyfieldExplorer, () => {
       "skyfield.lon": 0,
       "skyfield.vFov": 450,
     });
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-
-    svg.innerHTML = '<g data-skyfield-spin="" data-skyfield-lst="0"></g>';
-    document.body.append(svg);
-
-    const spin = svg.querySelector("[data-skyfield-spin]");
-
-    if (spin !== null) {
-      Object.defineProperty(spin, "getScreenCTM", {
-        configurable: true,
-        value: () =>
-          ({
-            a: 1,
-            b: 0,
-            c: 0,
-            d: 1,
-            e: 500,
-            f: 400,
-          }) as unknown as DOMMatrix,
-      });
-      Object.defineProperty(globalThis, "SVGGraphicsElement", {
-        configurable: true,
-        value: SVGElement,
-      });
-    }
+    // The pole is drawn 400 pixels down the page.
+    publishBody("sun", 500, 100, 400);
 
     const poses: { longitudeDegrees: number }[] = [];
     const unsubscribe = subscribeLiveSkyfieldCamera((pose) => {
@@ -868,21 +847,18 @@ describe(useSkyfieldExplorer, () => {
   it("follows the target again after a click that caught an unwritten scroll", async () => {
     const { getSearch, wrapper } = await createSearchWrapper(FOCUSED);
 
+    vi.stubGlobal("innerWidth", 1000);
+    vi.stubGlobal("innerHeight", 800);
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+
     await act(async () => {
       render(createElement(FollowingHost), { wrapper });
       await Promise.resolve();
     });
 
-    const spin = document.querySelector("[data-skyfield-spin]");
-
-    Object.defineProperty(spin, "getScreenCTM", {
-      configurable: true,
-      value: () => IDENTITY_MATRIX,
-    });
-    Object.defineProperty(globalThis, "SVGGraphicsElement", {
-      configurable: true,
-      value: SVGElement,
-    });
+    publishBody("mars", 50, 50);
 
     await waitFor(() => {
       expect(marsOffCenter()).toBeLessThan(1);

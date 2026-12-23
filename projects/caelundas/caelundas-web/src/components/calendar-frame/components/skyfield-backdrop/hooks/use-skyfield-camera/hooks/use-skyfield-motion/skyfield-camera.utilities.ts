@@ -2,108 +2,74 @@ import {
   getSkyfieldPlaybackBracket,
   getSkyfieldPlaybackClockMs,
 } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import { getSkyfieldAlmanac } from "../../../use-skyfield-overrides/skyfield-store.utilities";
 import {
   DEFAULT_OBSERVER,
-  EMPTY_SKYFIELD_ALMANAC,
+  DEFAULT_OPTIONS,
 } from "../../../use-skyfield/skyfield.constants";
-import {
-  PLEIADES_HIGHLIGHT_ATTRIBUTES,
-  PLEIADES_HIPPARCOS_NUMBERS,
-  RADIANS_PER_DEGREE,
-} from "../../use-skyfield-camera.constants";
 
-import type { SkyfieldBodyPoint } from "../../../use-skyfield/skyfield.types";
+import type { SkyfieldInput } from "../../../../../../../../graphql/generated/operations";
+import type { SkyPoint } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
 import type {
-  SkyfieldCameraGroups,
-  SkyfieldCameraMetrics,
+  SkyfieldSceneBody,
+  SkyfieldStyle,
+} from "../../../../components/skyfield-canvas/skyfield-canvas.types";
+import type { SkyfieldBodyDetail } from "../../../use-skyfield/skyfield.types";
+import type { SkyfieldCommitted } from "../../../use-skyfield/use-skyfield.types";
+import type {
   SkyfieldMotionState,
+  SkyfieldMotionStyle,
 } from "../../use-skyfield-camera.types";
 
 // 🌎 Public Functions
 
-/** Computes the upright counter-rotation and inverse zoom transform for overlaid SVG markers. */
-export function computeUprightSuffix(
-  spinGroup: SVGElement,
+/** The plotted bodies where they now stand. */
+export function listDrawnBodies(
   motion: Readonly<SkyfieldMotionState>,
-): string {
-  const baseSidereal = Number(spinGroup.dataset["skyfieldLst"] ?? "0");
-  const displayedSidereal =
-    motion.currentSidereal ??
-    (Number.isFinite(baseSidereal) ? baseSidereal : 0);
-  const spinDegrees = -(
-    displayedSidereal +
-    (motion.camera.longitudeDegrees - DEFAULT_OBSERVER.longitudeDegrees)
-  );
+): SkyfieldSceneBody[] {
+  const bodies: SkyfieldSceneBody[] = [];
 
-  return `rotate(${(-spinDegrees).toFixed(3)}) scale(${Math.min(2.4, Math.max(0.45, 1 / motion.camera.zoom)).toFixed(3)})`;
-}
+  for (const [slug, point] of motion.currentBodies) {
+    const detail = motion.bodyDetails.get(slug);
 
-/** Finds the mounted SVG, camera group, and spin group elements. */
-export function findSkyfieldGroups(
-  container: HTMLDivElement | null,
-): SkyfieldCameraGroups | undefined {
-  const svg = container?.querySelector("svg");
-  const cameraGroup = svg?.querySelector("[data-skyfield-camera]");
-  const spinGroup = svg?.querySelector("[data-skyfield-spin]");
+    if (detail !== undefined) {
+      const { color, name, radius } = detail;
 
-  return svg instanceof SVGSVGElement &&
-    cameraGroup instanceof SVGElement &&
-    spinGroup instanceof SVGElement
-    ? { cameraGroup, spinGroup, svg }
-    : undefined;
-}
-
-/** Tints and outlines each named Pleiades star the sky draws; one below the faintest magnitude is absent and skipped. */
-export function highlightPleiadesStars(spinGroup: SVGElement): void {
-  for (const hipparcosNumber of PLEIADES_HIPPARCOS_NUMBERS) {
-    const star = spinGroup.querySelector(
-      `[data-star^="${String(hipparcosNumber)}|"]`,
-    );
-
-    for (const [name, value] of Object.entries(PLEIADES_HIGHLIGHT_ATTRIBUTES)) {
-      star?.setAttribute(name, value);
+      bodies.push({ color, name, point, radius, slug });
     }
   }
+
+  return bodies;
 }
 
-/** Parses numeric scale, sidereal angle, and viewBox dimensions from SVG elements. */
-export function parseCameraMetrics(
-  svg: SVGSVGElement,
-  cameraGroup: SVGElement,
-  spinGroup: SVGElement,
-): SkyfieldCameraMetrics | undefined {
-  const referenceScale = Number(cameraGroup.dataset["skyfieldScale"]);
-  const baseSidereal = Number(spinGroup.dataset["skyfieldLst"]);
-  const viewBox = (svg.getAttribute("viewBox") ?? "").split(/\s+/u).map(Number);
-  const width = viewBox[2] ?? 0;
-  const height = viewBox[3] ?? 0;
-
-  return Number.isFinite(referenceScale) &&
-    Number.isFinite(baseSidereal) &&
-    width > 0 &&
-    height > 0
-    ? { baseSidereal, height, referenceScale, width }
-    : undefined;
-}
-
-/** Reads the plotted `(x, y)` coordinates of each celestial body marker in a mounted SVG. */
+/** Where each plotted body stands, by slug. */
 export function readBodyTargets(
-  spinGroup: SVGElement,
-): Map<string, SkyfieldBodyPoint> {
-  const map = new Map<string, SkyfieldBodyPoint>();
+  bodies: readonly SkyfieldBodyDetail[],
+): Map<string, SkyPoint> {
+  const map = new Map<string, SkyPoint>();
 
-  for (const node of spinGroup.querySelectorAll<SVGElement>("[data-body]")) {
-    const slug = node.dataset["body"];
-    const x = Number(node.dataset["x"]);
-    const y = Number(node.dataset["y"]);
-
-    if (slug !== undefined && Number.isFinite(x) && Number.isFinite(y)) {
-      map.set(slug, { x, y });
-    }
+  for (const body of bodies) {
+    map.set(body.slug, [body.rightAscensionHours, body.declinationDegrees]);
   }
 
   return map;
+}
+
+/** What the motion has to draw: null while a left sky holds its last drawing. */
+export function readDrawable(motion: Readonly<SkyfieldMotionState>):
+  | null
+  | undefined
+  | {
+      sky: SkyfieldCommitted;
+      style: SkyfieldMotionStyle;
+      viewport: NonNullable<SkyfieldMotionState["viewport"]>;
+    } {
+  const { sky, style, viewport } = motion;
+
+  if (sky?.input.fullDome === true && !motion.initialized) {
+    return null;
+  }
+
+  return sky && style && viewport ? { sky, style, viewport } : undefined;
 }
 
 /** Clears active animation state when leaving the Skyfield layout. */
@@ -111,7 +77,6 @@ export function resetMotionState(motion: SkyfieldMotionState): void {
   cancelAnimationFrame(motion.frameId);
   motion.frameId = 0;
   motion.initialized = false;
-  motion.appliedAspectTimeMs = undefined;
   motion.lockedRangeStartMs = undefined;
   motion.currentBodies.clear();
   motion.targetBodies.clear();
@@ -119,50 +84,26 @@ export function resetMotionState(motion: SkyfieldMotionState): void {
   motion.targetSidereal = undefined;
 }
 
-/** Samples linearly interpolated body coordinates and swaps aspect layers at bracket boundaries. */
+/** Samples linearly interpolated body positions between two playback keyframes. */
 export function sampleAndApplyPlaybackFrame(
-  container: HTMLDivElement | null,
   motion: SkyfieldMotionState,
 ): boolean {
-  const groups = findSkyfieldGroups(container);
-  const metrics =
-    groups === undefined
-      ? undefined
-      : parseCameraMetrics(groups.svg, groups.cameraGroup, groups.spinGroup);
-
-  if (groups === undefined || metrics === undefined) {
-    return false;
-  }
-
   const clockMs = getSkyfieldPlaybackClockMs();
   const bracket = getSkyfieldPlaybackBracket(clockMs);
 
-  if (bracket === undefined) {
+  if (motion.sky?.input.fullDome !== true || bracket === undefined) {
     return false;
   }
 
-  const interpolated = interpolateBracketBodies(
-    bracket,
-    clockMs,
-    metrics.referenceScale,
-  );
+  const interpolated = interpolateBracketBodies(bracket, clockMs);
 
   motion.currentBodies = interpolated;
   motion.targetBodies = interpolated;
 
-  // Only swap server-rendered aspect markup when client-side almanac overlays are not active.
-  if (
-    getSkyfieldAlmanac() === EMPTY_SKYFIELD_ALMANAC &&
-    motion.appliedAspectTimeMs !== bracket.before.timeMs
-  ) {
-    replaceAspectsLayer(groups.spinGroup, bracket.before.aspectsMarkup);
-    motion.appliedAspectTimeMs = bracket.before.timeMs;
-  }
-
   return true;
 }
 
-/** Whether the sky dome's sidereal orientation should stay locked across incoming SVG frames. */
+/** Whether the sky dome's sidereal orientation should stay locked across incoming skies. */
 export function shouldLockSidereal(
   motion: Readonly<SkyfieldMotionState>,
   playback: Readonly<{
@@ -180,42 +121,36 @@ export function shouldLockSidereal(
   );
 }
 
-/** Updates aspect polylines and midpoint labels to follow animated celestial bodies. */
-export function updateAspectElements(
-  spinGroup: SVGElement,
-  bodies: ReadonlyMap<string, SkyfieldBodyPoint>,
-  transformSuffix: string,
-): void {
-  for (const node of spinGroup.querySelectorAll<SVGElement>(
-    "[data-body-a][data-body-b]",
-  )) {
-    const posA = bodies.get(node.dataset["bodyA"] ?? "");
-    const posB = bodies.get(node.dataset["bodyB"] ?? "");
-
-    if (posA === undefined || posB === undefined) {
-      continue;
-    }
-
-    if (node.tagName.toLowerCase() === "polyline") {
-      node.setAttribute(
-        "points",
-        `${posA.x.toFixed(1)},${posA.y.toFixed(1)} ${posB.x.toFixed(1)},${posB.y.toFixed(1)}`,
-      );
-    } else {
-      const midX = ((posA.x + posB.x) / 2).toFixed(1);
-      const midY = ((posA.y + posB.y) / 2).toFixed(1);
-
-      node.setAttribute(
-        "transform",
-        `translate(${midX} ${midY}) ${transformSuffix}`,
-      );
-    }
-  }
+/** How the sky looks, from the input that asked for it. */
+export function toSkyfieldStyle(input: SkyfieldInput): SkyfieldMotionStyle {
+  return {
+    ...toBackdropGround(input),
+    ...toBoundaryStyle(input),
+    ...toEclipticStyle(input),
+    lineColor: input.lineColor ?? DEFAULT_OPTIONS.lineColor,
+    lineOpacity: input.lineOpacity ?? DEFAULT_OPTIONS.lineOpacity,
+    lines: input.lines ?? DEFAULT_OPTIONS.lines,
+    lineWidth: input.lineWidth ?? DEFAULT_OPTIONS.lineWidth,
+    mapBoundary: input.fullDome === true,
+    signPie: input.signPie === true,
+    starScale: input.starScale ?? DEFAULT_OPTIONS.starScale,
+    tuning: input.debug === true && input.fullDome !== true,
+  };
 }
 
-/** Turns the sky toward a newly arrived SVG's sidereal angle, unless playback holds the dome's orientation. */
+/** The tuning view's ground: a square as wide as the window's lesser side. */
+export function toTuningGround(
+  gradient: string,
+  { height, width }: Readonly<{ height: number; width: number }>,
+): string {
+  const side = `${String(Math.min(width, height))}px`;
+
+  return `${gradient} center / ${side} ${side} no-repeat`;
+}
+
+/** Turns the sky toward a newly arrived sky's sidereal angle, unless playback holds the dome's orientation. */
 export function updateTargetSidereal(
-  spinGroup: SVGElement,
+  siderealDegrees: number,
   motion: SkyfieldMotionState,
   playback: Parameters<typeof shouldLockSidereal>[1],
 ): void {
@@ -223,44 +158,13 @@ export function updateTargetSidereal(
     return;
   }
 
-  const nextSidereal = Number(spinGroup.dataset["skyfieldLst"]);
-
   motion.lockedRangeStartMs = playback.rangeStartMs;
-  motion.targetSidereal = Number.isFinite(nextSidereal)
-    ? nextSidereal
-    : undefined;
-}
-
-/** Keeps body markers and zodiac glyphs upright and records `data-live-x`/`data-live-y` for hit-testing. */
-export function updateUprightMarkers(
-  spinGroup: SVGElement,
-  bodies: ReadonlyMap<string, SkyfieldBodyPoint>,
-  transformSuffix: string,
-): void {
-  for (const marker of spinGroup.querySelectorAll<SVGElement>(
-    "[data-skyfield-upright]:not([data-body-a])",
-  )) {
-    const point = bodies.get(marker.dataset["body"] ?? "");
-    const x = point === undefined ? marker.dataset["x"] : point.x.toFixed(1);
-    const y = point === undefined ? marker.dataset["y"] : point.y.toFixed(1);
-
-    if (x !== undefined && y !== undefined) {
-      if (point !== undefined) {
-        marker.dataset["liveX"] = x;
-        marker.dataset["liveY"] = y;
-      }
-
-      marker.setAttribute(
-        "transform",
-        `translate(${x} ${y}) ${transformSuffix}`,
-      );
-    }
-  }
+  motion.targetSidereal = siderealDegrees;
 }
 
 // 🔏 Private Functions
 
-/** Projects linearly interpolated `(RA, Dec)` positions between two playback keyframes. */
+/** Linearly interpolates each body's `(RA, Dec)` between two keyframes. */
 function interpolateBracketBodies(
   bracket: Readonly<{
     after: {
@@ -281,8 +185,7 @@ function interpolateBracketBodies(
     };
   }>,
   clockMs: number,
-  referenceScale: number,
-): Map<string, SkyfieldBodyPoint> {
+): Map<string, SkyPoint> {
   const span = bracket.after.timeMs - bracket.before.timeMs;
   const fraction =
     span <= 0
@@ -296,7 +199,7 @@ function interpolateBracketBodies(
   for (const body of bracket.after.bodies) {
     afterBySlug.set(body.slug, body);
   }
-  const result = new Map<string, SkyfieldBodyPoint>();
+  const result = new Map<string, SkyPoint>();
 
   for (const start of bracket.before.bodies) {
     const end = afterBySlug.get(start.slug) ?? start;
@@ -310,46 +213,60 @@ function interpolateBracketBodies(
     const declination =
       start.declinationDegrees +
       (end.declinationDegrees - start.declinationDegrees) * fraction;
-    const radius =
-      referenceScale * Math.tan(((90 - declination) * RADIANS_PER_DEGREE) / 2);
-    const angle = rightAscension * 15 * RADIANS_PER_DEGREE;
-
-    result.set(start.slug, {
-      x: radius * Math.sin(angle),
-      y: -radius * Math.cos(angle),
-    });
+    result.set(start.slug, [rightAscension, declination]);
   }
 
   return result;
 }
 
-/** Swaps `<g data-layer="aspects">` in-place inside `spinGroup` without rebuilding stars or constellations. */
-function replaceAspectsLayer(
-  spinGroup: SVGElement,
-  aspectsMarkup: string,
-): void {
-  spinGroup.querySelector('[data-layer="aspects"]')?.remove();
+/** The backdrop's gradient and where its camera looks. */
+function toBackdropGround(
+  input: SkyfieldInput,
+): Pick<SkyfieldMotionStyle, "backdrop" | "gradient"> {
+  const top = input.backgroundTopColor ?? DEFAULT_OPTIONS.backgroundTopColor;
+  const bottom =
+    input.backgroundBottomColor ?? DEFAULT_OPTIONS.backgroundBottomColor;
 
-  if (aspectsMarkup === "") {
-    return;
-  }
+  return {
+    backdrop: {
+      bottomAltitudeDegrees:
+        input.bottomAltitudeDegrees ?? DEFAULT_OPTIONS.bottomAltitudeDegrees,
+      latitudeDegrees:
+        input.latitudeDegrees ?? DEFAULT_OBSERVER.latitudeDegrees,
+      verticalFieldOfViewDegrees:
+        input.verticalFieldOfViewDegrees ??
+        DEFAULT_OPTIONS.verticalFieldOfViewDegrees,
+    },
+    gradient: `linear-gradient(${top}, ${bottom})`,
+  };
+}
 
-  const parsed = new DOMParser().parseFromString(
-    `<svg xmlns="http://www.w3.org/2000/svg">${aspectsMarkup}</svg>`,
-    "image/svg+xml",
-  );
-  const nextLayer = parsed.querySelector('[data-layer="aspects"]');
+/** How the constellation borders look. */
+function toBoundaryStyle(
+  input: SkyfieldInput,
+): Pick<
+  SkyfieldStyle,
+  "boundaries" | "boundaryColor" | "boundaryOpacity" | "boundaryWidth"
+> {
+  return {
+    boundaries: input.boundaries ?? DEFAULT_OPTIONS.boundaries,
+    boundaryColor: input.boundaryColor ?? DEFAULT_OPTIONS.boundaryColor,
+    boundaryOpacity: input.boundaryOpacity ?? DEFAULT_OPTIONS.boundaryOpacity,
+    boundaryWidth: input.boundaryWidth ?? DEFAULT_OPTIONS.boundaryWidth,
+  };
+}
 
-  if (nextLayer === null) {
-    return;
-  }
-
-  const imported = document.importNode(nextLayer, true);
-  const bodiesLayer = spinGroup.querySelector('[data-layer="bodies"]');
-
-  if (bodiesLayer === null) {
-    spinGroup.append(imported);
-  } else {
-    bodiesLayer.before(imported);
-  }
+/** How the ecliptic looks. */
+function toEclipticStyle(
+  input: SkyfieldInput,
+): Pick<
+  SkyfieldStyle,
+  "ecliptic" | "eclipticColor" | "eclipticOpacity" | "eclipticWidth"
+> {
+  return {
+    ecliptic: input.ecliptic ?? DEFAULT_OPTIONS.ecliptic,
+    eclipticColor: input.eclipticColor ?? DEFAULT_OPTIONS.eclipticColor,
+    eclipticOpacity: input.eclipticOpacity ?? DEFAULT_OPTIONS.eclipticOpacity,
+    eclipticWidth: input.eclipticWidth ?? DEFAULT_OPTIONS.eclipticWidth,
+  };
 }

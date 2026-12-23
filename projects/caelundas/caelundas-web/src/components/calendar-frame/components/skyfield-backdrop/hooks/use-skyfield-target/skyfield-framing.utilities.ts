@@ -1,4 +1,8 @@
 import {
+  projectSkyPoint,
+  unprojectScreenPoint,
+} from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.utilities";
+import {
   clampNumber,
   eclipticToEquatorial,
   normalizeSlug,
@@ -19,6 +23,7 @@ import {
   SKYFIELD_TARGET_FIELDS_OF_VIEW,
 } from "./use-skyfield-target.constants";
 
+import type { SkyPoint } from "../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
 import type {
   SkyfieldBodyPoint,
   SkyfieldCameraPose,
@@ -47,10 +52,13 @@ export function frameSkyfieldTarget(
     x: middle(points.map((point) => point.x)),
     y: middle(points.map((point) => point.y)),
   };
-  const { declinationDegrees, rightAscensionHours } = unprojectSkyfieldPoint(
-    center,
-    context.referenceScale,
-  );
+  const middlePoint = unprojectScreenPoint(context.plane, center);
+
+  if (middlePoint === undefined) {
+    return undefined;
+  }
+
+  const [rightAscensionHours, declinationDegrees] = middlePoint;
   const longitude =
     DEFAULT_OBSERVER.longitudeDegrees +
     rightAscensionHours * 15 -
@@ -94,46 +102,32 @@ export function locateSkyfieldTarget(
   }
 
   const slugs = listTargetBodySlugs(target);
+  const sky: SkyPoint[] =
+    slugs.length > 0
+      ? slugs.flatMap((slug) => {
+          const body = context.bodies.get(slug);
 
-  if (slugs.length > 0) {
-    const points = slugs.flatMap((slug) => context.bodies.get(slug) ?? []);
+          return body === undefined ? [] : [body];
+        })
+      : listFixedPoints(target, context).map(
+          ({ declinationDegrees, rightAscensionHours }): SkyPoint => [
+            rightAscensionHours,
+            declinationDegrees,
+          ],
+        );
+  const points: SkyfieldBodyPoint[] = [];
 
-    return points.length === slugs.length ? points : undefined;
+  for (const place of sky) {
+    const point = projectSkyPoint(context.plane, place);
+
+    if (point !== undefined) {
+      points.push(point);
+    }
   }
 
-  const points = listFixedPoints(target, context).map((point) =>
-    projectSkyfieldPoint(point, context.referenceScale),
-  );
+  const complete = slugs.length === 0 || points.length === slugs.length;
 
-  return points.length > 0 ? points : undefined;
-}
-
-/** Projects a point of the sky onto the plane the SVG is drawn on. */
-export function projectSkyfieldPoint(
-  point: SkyfieldEquatorialPoint,
-  referenceScale: number,
-): SkyfieldBodyPoint {
-  const radius =
-    referenceScale *
-    Math.tan(((90 - point.declinationDegrees) * Math.PI) / 360);
-  const angle = (point.rightAscensionHours * Math.PI) / 12;
-
-  return { x: radius * Math.sin(angle), y: -radius * Math.cos(angle) };
-}
-
-/** The point of the sky drawn at a place on the plane. */
-export function unprojectSkyfieldPoint(
-  point: SkyfieldBodyPoint,
-  referenceScale: number,
-): SkyfieldEquatorialPoint {
-  const radius = Math.hypot(point.x, point.y);
-  const hours = (Math.atan2(point.x, -point.y) * 12) / Math.PI;
-
-  return {
-    declinationDegrees:
-      90 - (Math.atan(radius / referenceScale) * 360) / Math.PI,
-    rightAscensionHours: (hours + 24) % 24,
-  };
+  return complete && points.length > 0 ? points : undefined;
 }
 
 // 🔏 Private Functions

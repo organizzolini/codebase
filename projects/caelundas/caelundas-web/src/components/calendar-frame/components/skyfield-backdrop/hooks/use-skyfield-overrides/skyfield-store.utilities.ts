@@ -16,6 +16,10 @@ import {
 
 import type { CalendarEventRecord } from "../../../../events-api.types";
 import type {
+  SkyfieldDrawn,
+  SkyfieldProjected,
+} from "../use-skyfield-camera/use-skyfield-camera.types";
+import type {
   SkyfieldAlmanacSnapshot,
   SkyfieldBodyDetail,
   SkyfieldBodyEventDetail,
@@ -47,17 +51,9 @@ export function findSkyfieldStar(
     }
   }
 
-  // `data-star` is `hip|magnitude|right ascension|declination|color|name`.
-  const drawn = document
-    .querySelector<SVGElement>(`[data-star^="${String(hipparcosNumber)}|"]`)
-    ?.dataset["star"]?.split("|");
-
-  return drawn === undefined
-    ? undefined
-    : {
-        declinationDegrees: Number(drawn[3]),
-        rightAscensionHours: Number(drawn[2]),
-      };
+  return SKYFIELD_DETAILS_STORE.drawing?.scene.sky.stars.find(
+    (entry) => entry.hipparcosNumber === hipparcosNumber,
+  );
 }
 
 /** Builds structured display lines for a hovered body, star, or constellation. */
@@ -127,9 +123,24 @@ export function getSkyfieldDetails(): SkyfieldDetailsSnapshot {
   return SKYFIELD_DETAILS_STORE.snapshot;
 }
 
+/** What the canvas draws, if anything. */
+export function getSkyfieldDrawing(): SkyfieldDrawn | undefined {
+  return SKYFIELD_DETAILS_STORE.drawing;
+}
+
 /** Returns the latest `calendarEvents` loaded for the Skyfield layout. */
 export function getSkyfieldEvents(): readonly CalendarEventRecord[] {
   return SKYFIELD_DETAILS_STORE.events;
+}
+
+/** The mark the pointer brightens. */
+export function getSkyfieldHighlight(): string | undefined {
+  return SKYFIELD_DETAILS_STORE.highlight;
+}
+
+/** What the canvas last drew, for a pointer to read. */
+export function getSkyfieldProjection(): SkyfieldProjected | undefined {
+  return SKYFIELD_DETAILS_STORE.projection;
 }
 
 /** Notifies live camera subscribers immediately during continuous drag/wheel gestures. */
@@ -179,6 +190,15 @@ export function publishSkyfieldDetails(
   }
 }
 
+/** Hands the canvas a new drawing, or clears it. */
+export function publishSkyfieldDrawing(drawing?: SkyfieldDrawn): void {
+  SKYFIELD_DETAILS_STORE.drawing = drawing;
+
+  for (const listener of SKYFIELD_DETAILS_STORE.drawingListeners) {
+    listener();
+  }
+}
+
 /** Stores fresh `calendarEvents` for Skyfield almanac overlays and notifies subscribers. */
 export function publishSkyfieldEvents(
   events: readonly CalendarEventRecord[],
@@ -192,6 +212,26 @@ export function publishSkyfieldEvents(
   for (const listener of SKYFIELD_DETAILS_STORE.eventListeners) {
     listener();
   }
+}
+
+/** Brightens a hovered mark, or none. */
+export function publishSkyfieldHighlight(highlight?: string): void {
+  if (SKYFIELD_DETAILS_STORE.highlight === highlight) {
+    return;
+  }
+
+  SKYFIELD_DETAILS_STORE.highlight = highlight;
+
+  for (const listener of SKYFIELD_DETAILS_STORE.highlightListeners) {
+    listener();
+  }
+}
+
+/** Records what the canvas drew, for a pointer to read. */
+export function publishSkyfieldProjection(
+  projection?: SkyfieldProjected,
+): void {
+  SKYFIELD_DETAILS_STORE.projection = projection;
 }
 
 /** Finds the dignity and the most momentary synodic stage among a body's active events. */
@@ -246,9 +286,19 @@ export function subscribeSkyfieldDetails(listener: () => void): () => void {
   return subscribeSet(SKYFIELD_DETAILS_STORE.listeners, listener);
 }
 
+/** Subscribes to new drawings, for `useSyncExternalStore`. */
+export function subscribeSkyfieldDrawing(listener: () => void): () => void {
+  return subscribeSet(SKYFIELD_DETAILS_STORE.drawingListeners, listener);
+}
+
 /** Subscribes to `calendarEvents` updates for `useSyncExternalStore`. */
 export function subscribeSkyfieldEvents(listener: () => void): () => void {
   return subscribeSet(SKYFIELD_DETAILS_STORE.eventListeners, listener);
+}
+
+/** Subscribes to the brightened mark, for `useSyncExternalStore`. */
+export function subscribeSkyfieldHighlight(listener: () => void): () => void {
+  return subscribeSet(SKYFIELD_DETAILS_STORE.highlightListeners, listener);
 }
 
 // 🔏 Private Functions

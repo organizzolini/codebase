@@ -5,10 +5,6 @@
 /** Screen pixels within which an aspect or eclipse line is hit. */
 export const ASPECT_PIXELS = 12;
 
-/** Simple, compound and eclipse chords. */
-export const ASPECT_SELECTOR =
-  '[data-layer="aspects"] polyline[data-aspect], [data-layer="eclipses"] polyline[data-eclipse]';
-
 /** Screen pixels within which a body is hit. */
 export const BODY_PIXELS = 18;
 
@@ -17,9 +13,6 @@ export const BRIGHT_MAGNITUDE = 3;
 
 /** Screen pixels within which a constellation line is hit. */
 export const CONSTELLATION_PIXELS = 16;
-
-/** Constellation figure lines. */
-export const CONSTELLATION_SELECTOR = "[data-constellation] polyline";
 
 /** Targets this close in distance tie, and the top one wins. */
 export const DRAWN_OVER_PIXELS = 0.5;

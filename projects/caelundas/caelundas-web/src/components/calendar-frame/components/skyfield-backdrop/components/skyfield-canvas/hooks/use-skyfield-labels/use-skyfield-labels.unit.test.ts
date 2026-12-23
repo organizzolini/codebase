@@ -27,12 +27,8 @@ describe(useSkyfieldLabels, () => {
 
     rerender();
 
-    const { labels, labelShapes } = first;
-
-    expect(result.current).toStrictEqual({ labels, labelShapes });
-    expect(result.current.labels).toBe(labels);
+    expect(result.current).toStrictEqual({ labelShapes: first.labelShapes });
     expect(result.current.labelShapes).toBe(first.labelShapes);
-    expect(first.labels).toMatchObject([{ key: "sign:aries" }]);
-    expect(first.labelShapes).toMatchObject([{ kind: "mark" }]);
+    expect(first.labelShapes).toMatchObject([{ key: "sign:aries" }]);
   });
 });

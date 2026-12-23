@@ -1,23 +1,24 @@
+import type { CalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
+import type { SkyfieldShape } from "../../components/skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types";
+import type { computeBackdropView } from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.utilities";
+import type {
+  SkyfieldFrame,
+  SkyfieldView,
+  SkyPoint,
+  Viewport,
+} from "../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
+import type {
+  SkyfieldScene,
+  SkyfieldStyle,
+} from "../../components/skyfield-canvas/skyfield-canvas.types";
 import type { SkyfieldTarget } from "../use-skyfield-target/use-skyfield-target.types";
-import type { SkyfieldBodyPoint } from "../use-skyfield/skyfield.types";
-import type { RefObject as ReferenceObject } from "react";
+import type {
+  SkyfieldAlmanacSnapshot,
+  SkyfieldBodyDetail,
+} from "../use-skyfield/skyfield.types";
+import type { SkyfieldCommitted } from "../use-skyfield/use-skyfield.types";
 
 // 🏷️ Types
-
-/** Mounted SVG camera and spin group elements. */
-export interface SkyfieldCameraGroups {
-  cameraGroup: SVGElement;
-  spinGroup: SVGElement;
-  svg: SVGSVGElement;
-}
-
-/** Parsed projection scale, sidereal angle, and viewport size. */
-export interface SkyfieldCameraMetrics {
-  baseSidereal: number;
-  height: number;
-  referenceScale: number;
-  width: number;
-}
 
 /** Smoothly animated camera coordinates over the full sky dome. */
 export interface SkyfieldCameraState {
@@ -25,6 +26,19 @@ export interface SkyfieldCameraState {
   altitudeDegrees: number;
   longitudeDegrees: number;
   zoom: number;
+}
+
+/** What the canvas draws now. */
+export interface SkyfieldDrawn {
+  /** The CSS background behind the sky. */
+  background: string;
+  /** Whether the sky turns by itself. */
+  drift: boolean;
+  frame: SkyfieldFrame;
+  scene: SkyfieldScene;
+  style: SkyfieldStyle;
+  /** The window's own frame, in the zoomed-out tuning view. */
+  tuned?: SkyfieldFrame | undefined;
 }
 
 /** The link's camera pose, and what to follow. */
@@ -37,9 +51,12 @@ export interface SkyfieldLinkCamera extends SkyfieldCameraState {
 
 /** Mutable animation state for camera, planets, and sidereal rotation. */
 export interface SkyfieldMotionState {
-  appliedAspectTimeMs: number | undefined;
+  /** Aspects, eclipses and body events, once scanned. */
+  almanac: SkyfieldAlmanacSnapshot | undefined;
+  /** The plotted bodies of the sky, by slug. */
+  bodyDetails: ReadonlyMap<string, SkyfieldBodyDetail>;
   camera: SkyfieldCameraState;
-  currentBodies: Map<string, SkyfieldBodyPoint>;
+  currentBodies: Map<string, SkyPoint>;
   currentSidereal: number | undefined;
   /** The target to stay centered on, in the Skyfield layout. */
   focus: SkyfieldTarget | undefined;
@@ -52,17 +69,35 @@ export interface SkyfieldMotionState {
   lockedRangeStartMs: number | undefined;
   /** A pan let go of the target until the link changes. */
   released: boolean;
-  targetBodies: Map<string, SkyfieldBodyPoint>;
+  /** The sky being drawn. */
+  sky: SkyfieldCommitted | undefined;
+  style: SkyfieldMotionStyle | undefined;
+  symbols: CalendarSymbols;
+  targetBodies: Map<string, SkyPoint>;
   targetCamera: SkyfieldCameraState;
   targetSidereal: number | undefined;
+  viewport: undefined | Viewport;
+}
+
+/** The sky's look, with the backdrop's ground and camera. */
+export interface SkyfieldMotionStyle extends SkyfieldStyle {
+  /** Where the backdrop's camera looks, but for the turn. */
+  backdrop: Omit<Parameters<typeof computeBackdropView>[0], "siderealDegrees">;
+  /** The CSS gradient behind the sky. */
+  gradient: string;
+}
+
+/** What the canvas last drew, which a pointer reads. */
+export interface SkyfieldProjected {
+  canvas: HTMLCanvasElement;
+  labelShapes: readonly SkyfieldShape[];
+  view: SkyfieldView;
 }
 
 /** Inputs for the skyfield camera animator. */
 export interface UseSkyfieldCameraProperties {
-  sky: string | undefined;
+  sky: SkyfieldCommitted | undefined;
 }
 
-/** Ref to attach to the SVG wrapper inside SkyfieldBackdrop. */
-export interface UseSkyfieldCameraResult {
-  contentRef: ReferenceObject<HTMLDivElement | null>;
-}
+/** The camera publishes what it draws, and returns nothing. */
+export type UseSkyfieldCameraResult = Record<string, never>;

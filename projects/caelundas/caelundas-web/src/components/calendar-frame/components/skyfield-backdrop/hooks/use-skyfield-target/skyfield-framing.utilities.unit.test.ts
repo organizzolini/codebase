@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  computePolarView,
+  createPlaneFrame,
+  projectSkyPoint,
+  unprojectScreenPoint,
+} from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.utilities";
 import { eclipticToEquatorial } from "../use-skyfield-overrides/skyfield-geometry.utilities";
-import { DEFAULT_OBSERVER } from "../use-skyfield/skyfield.constants";
 
 import {
   frameSkyfieldTarget,
   listTargetBodySlugs,
   locateSkyfieldTarget,
-  projectSkyfieldPoint,
-  unprojectSkyfieldPoint,
 } from "./skyfield-framing.utilities";
 
 import type {
@@ -20,11 +23,10 @@ import type {
   SkyfieldTarget,
 } from "./use-skyfield-target.types";
 
-const RADIANS = Math.PI / 180;
-const SCALE = 800;
+const VIEWPORT = { height: 800, width: 1280 };
 
 function atLongitude(longitude: number): { x: number; y: number } {
-  return projectSkyfieldPoint(eclipticToEquatorial(longitude), SCALE);
+  return onPlane(eclipticToEquatorial(longitude));
 }
 
 function expectCentered(
@@ -79,7 +81,7 @@ function makeBodies(
   return new Map(
     Object.entries(points).map(([slug, point]) => [
       slug,
-      projectSkyfieldPoint(point, SCALE),
+      [point.rightAscensionHours, point.declinationDegrees],
     ]),
   );
 }
@@ -111,38 +113,42 @@ function makeContext(
     bodies: new Map(),
     constellations: [],
     findStar: () => undefined,
-    referenceScale: SCALE,
+    plane: createPlaneFrame(overrides?.viewport ?? VIEWPORT),
     siderealDegrees: 137,
-    viewport: { height: 800, width: 1280 },
+    viewport: VIEWPORT,
     ...overrides,
   };
 }
 
-/** Where the camera draws a plane point, mirroring `renderMotionFrame`. */
+/** Where a sky point lies on the plane targets are framed on. */
+function onPlane(
+  point: Readonly<SkyfieldEquatorialPoint>,
+  viewport = VIEWPORT,
+): { x: number; y: number } {
+  const placed = projectSkyPoint(createPlaneFrame(viewport), [
+    point.rightAscensionHours,
+    point.declinationDegrees,
+  ]);
+
+  if (placed === undefined) {
+    throw new Error("The point is off the plane.");
+  }
+
+  return placed;
+}
+
+/** Where the camera draws a plane point. */
 function toScreen(
   pose: Readonly<SkyfieldCameraPose>,
   point: Readonly<{ x: number; y: number }>,
   context: Readonly<SkyfieldFramingContext>,
 ): { x: number; y: number } {
-  const spin =
-    -(
-      context.siderealDegrees +
-      (pose.longitudeDegrees - DEFAULT_OBSERVER.longitudeDegrees)
-    ) * RADIANS;
-  const radiusCenter =
-    context.referenceScale *
-    Math.tan(((90 - pose.altitudeDegrees) * RADIANS) / 2);
-  const { height, width } = context.viewport;
+  const sky = unprojectScreenPoint(context.plane, point);
+  const screen =
+    sky &&
+    projectSkyPoint(computePolarView(pose, context.viewport, context), sky);
 
-  return {
-    x:
-      width / 2 +
-      pose.zoom * (point.x * Math.cos(spin) - point.y * Math.sin(spin)),
-    y:
-      height / 2 -
-      pose.zoom * radiusCenter +
-      pose.zoom * (point.x * Math.sin(spin) + point.y * Math.cos(spin)),
-  };
+  return screen ?? { x: Number.NaN, y: Number.NaN };
 }
 
 const PAIR: SkyfieldTarget = {
@@ -152,25 +158,6 @@ const PAIR: SkyfieldTarget = {
 };
 
 describe("skyfield framing", () => {
-  describe(projectSkyfieldPoint, () => {
-    it.each([89, 45, 0, -30])(
-      "is reversible at declination %i",
-      (declination) => {
-        const point = {
-          declinationDegrees: declination,
-          rightAscensionHours: 17,
-        };
-        const back = unprojectSkyfieldPoint(
-          projectSkyfieldPoint(point, SCALE),
-          SCALE,
-        );
-
-        expect(back.declinationDegrees).toBeCloseTo(declination, 6);
-        expect(back.rightAscensionHours).toBeCloseTo(17, 6);
-      },
-    );
-  });
-
   describe(frameSkyfieldTarget, () => {
     const mars = { declinationDegrees: 20, rightAscensionHours: 6 };
 
@@ -180,7 +167,7 @@ describe("skyfield framing", () => {
 
       expect(pose.altitudeDegrees).toBeCloseTo(20, 6);
       expect(pose.zoom).toBeCloseTo(90 / 50, 9);
-      expectCentered(pose, projectSkyfieldPoint(mars, SCALE), context);
+      expectCentered(pose, onPlane(mars), context);
     });
 
     it.each([
@@ -203,7 +190,7 @@ describe("skyfield framing", () => {
       const pose = frame({ hipparcosNumber: 32_349, kind: "star" }, context);
 
       expect(pose.zoom).toBeCloseTo(90 / 35, 9);
-      expectCentered(pose, projectSkyfieldPoint(mars, SCALE), context);
+      expectCentered(pose, onPlane(mars), context);
     });
 
     it("fits every star of a constellation, closer for a smaller one", () => {
@@ -250,10 +237,7 @@ describe("skyfield framing", () => {
     it("fits inside the width of a tall viewport", () => {
       expect.hasAssertions();
 
-      const tall = {
-        referenceScale: 400,
-        viewport: { height: 800, width: 400 },
-      };
+      const tall = { viewport: { height: 800, width: 400 } };
       const sides = [
         [eclipticToEquatorial(30), eclipticToEquatorial(210)],
         // Level with each other, so the width is what limits the zoom.
@@ -264,10 +248,7 @@ describe("skyfield framing", () => {
       ] as const;
 
       for (const [first, second] of sides) {
-        const bodies = new Map([
-          ["mars", projectSkyfieldPoint(first, 400)],
-          ["venus", projectSkyfieldPoint(second, 400)],
-        ]);
+        const bodies = makeBodies({ mars: first, venus: second });
 
         expectInside(PAIR, makeContext({ ...tall, bodies }));
       }
@@ -328,7 +309,7 @@ describe("skyfield framing", () => {
           mars: eclipticToEquatorial(0),
           venus: eclipticToEquatorial(180),
         }),
-        viewport: { height: 100, width: 100 },
+        viewport: { height: 800, width: 100 },
       });
 
       expect(frame(PAIR, together).zoom).toBeCloseTo(90 / 20, 9);
@@ -386,10 +367,7 @@ describe("skyfield framing", () => {
           context,
         ),
       ).toStrictEqual([
-        projectSkyfieldPoint(
-          { declinationDegrees: 60, rightAscensionHours: 11 },
-          SCALE,
-        ),
+        onPlane({ declinationDegrees: 60, rightAscensionHours: 11 }),
       ]);
     });
   });

@@ -29,7 +29,7 @@ export function CalendarFrame(
   // 🪝 Hooks
   const { sky } = useSkyfield();
   const { skyOpacity } = useSkyfieldOpacity();
-  const { contentRef: contentReference } = useSkyfieldCamera({ sky });
+  useSkyfieldCamera({ sky });
 
   // 🏗 Setup
 
@@ -47,9 +47,7 @@ export function CalendarFrame(
     >
       <SkyfieldBackdrop
         className={BACKDROP_CLASS_NAME}
-        contentRef={contentReference}
         opacity={skyOpacity}
-        sky={sky}
       />
       {children}
     </div>

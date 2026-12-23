@@ -1,14 +1,22 @@
 import { act, cleanup, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { installRecordingContext } from "../../../../../testing/browser/recording-context";
 import { setReducedMotion } from "../../../../../testing/browser/viewport";
 import { readServedApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
+import { createBareSky } from "../../../../../testing/calendar/calendar-api/calendar-sky";
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 import { getRouter } from "../../../../router";
 import { Layouts } from "../../../layouts/layouts";
 import { CalendarFrame } from "../../calendar-frame";
 
-import type { SkyfieldInput } from "../../../../graphql/generated/operations";
+import { getSkyfieldDrawing } from "./hooks/use-skyfield-overrides/skyfield-store.utilities";
+
+import type {
+  SkyfieldInput,
+  SkyfieldQuery,
+} from "../../../../graphql/generated/operations";
+import type { SkyfieldDrawn } from "./hooks/use-skyfield-camera/use-skyfield-camera.types";
 
 // The route helper renders under a bare root, so the backdrop the real root
 // mounts is wrapped around the router's matches here.
@@ -72,32 +80,61 @@ async function findRequest(link: string): Promise<SkyfieldInput> {
 }
 
 /**
- * The backdrop's SVG once the API has drawn the sky.
+ * The drawing on the backdrop's canvas once the API has answered the sky.
  */
-async function findSky(): Promise<SVGSVGElement> {
+async function findSky(): Promise<SkyfieldDrawn> {
   return waitFor(() => {
-    const svg = screen.getByTestId("skyfield-backdrop").querySelector("svg");
+    const canvas = screen
+      .getByTestId("skyfield-backdrop")
+      .querySelector("canvas");
+    const drawing = getSkyfieldDrawing();
 
-    if (svg === null) {
+    if (canvas === null || drawing === undefined) {
       throw new Error("The backdrop holds no sky yet");
     }
 
-    return svg;
+    return drawing;
   });
 }
 
-/**
- * The viewBox of the sky the backdrop now holds.
- */
-function readViewBox(): null | string | undefined {
-  return screen
-    .getByTestId("skyfield-backdrop")
-    .querySelector("svg")
-    ?.getAttribute("viewBox");
+/** The sidereal angle of the sky on the backdrop. */
+function readSidereal(): number | undefined {
+  return getSkyfieldDrawing()?.scene.sky.localSiderealDegrees;
+}
+
+/** The size the backdrop is drawn at. */
+function readViewport(): undefined | { height: number; width: number } {
+  return getSkyfieldDrawing()?.frame.viewport;
+}
+
+/** A sky turned by the observer's latitude, to tell one answer from the next. */
+function turnByLatitude(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
+  return {
+    measurements: {
+      bottomAltitudeDegrees: 0,
+      fieldOfViewClamped: false,
+      fieldOfViewLimitDegrees: 89,
+      periodSeconds: 600,
+      poleDistanceAboveScreen: 0,
+      realTimeMultiple: 1,
+      segmentsDrawn: 0,
+      starsDrawn: 0,
+      starsInCatalog: 0,
+      svgLength: 0,
+      topAltitudeDegrees: 90,
+      verticalFieldOfViewDegrees: 90,
+    },
+    sky: createBareSky(input.latitudeDegrees ?? 0),
+  };
 }
 
 describe("skyfield backdrop", () => {
+  beforeEach(() => {
+    installRecordingContext();
+  });
+
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
     Object.assign(globalThis, WINDOW_SIZE);
   });
@@ -105,15 +142,16 @@ describe("skyfield backdrop", () => {
   it("sits behind the page, out of reach of the pointer and of readers", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-01");
 
-    const svg = await findSky();
+    const drawing = await findSky();
     const backdrop = screen.getByTestId("skyfield-backdrop");
 
     expect(backdrop.getAttribute("aria-hidden")).toBe("true");
     expect(backdrop.className).toContain("pointer-events-none");
     expect(backdrop.className).toContain("fixed");
-    expect(svg.getAttribute("viewBox")).toBe(
-      `0 0 ${String(window.innerWidth)} ${String(window.innerHeight)}`,
-    );
+    expect(drawing.frame.viewport).toStrictEqual({
+      height: window.innerHeight,
+      width: window.innerWidth,
+    });
     await expect(
       screen.findByRole("grid", { name: "March 2026" }),
     ).resolves.toBeDefined();
@@ -260,40 +298,27 @@ describe("skyfield backdrop", () => {
       "/?layout.date=2026-03-01&skyfield.lat=60&skyfield.lon=10",
       {
         api: {
-          skyfield: () => ({
-            measurements: {
-              bottomAltitudeDegrees: 0,
-              fieldOfViewClamped: false,
-              fieldOfViewLimitDegrees: 89,
-              periodSeconds: 600,
-              poleDistanceAboveScreen: 0,
-              realTimeMultiple: 1,
-              segmentsDrawn: 0,
-              starsDrawn: 0,
-              starsInCatalog: 0,
-              svgLength: 0,
-              topAltitudeDegrees: 90,
-              verticalFieldOfViewDegrees: 90,
-            },
-            svg: '<svg data-testid="api-sky" xmlns="http://www.w3.org/2000/svg"><circle r="1"/></svg>',
-          }),
+          skyfield: turnByLatitude,
         },
       },
     );
 
-    const sky = await findSky();
-
-    expect(sky.dataset["testid"]).toBe("api-sky");
-    expect(sky.querySelectorAll("circle")).toHaveLength(1);
+    await expect(findSky()).resolves.toMatchObject({
+      background: "linear-gradient(#04060f, #0d1533)",
+      drift: true,
+      scene: { sky: createBareSky(60) },
+    });
   });
 
   it("asks for a new sky when the link changes while the page is open", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01", {
+      api: { skyfield: turnByLatitude },
+    });
     const api = readServedApi();
 
-    const sky = await findSky();
+    await findSky();
 
-    expect(sky.dataset["latitude"]).toBe("90");
+    expect(readSidereal()).toBe(90);
 
     const router = vi.mocked(getRouter).mock.results.at(-1)?.value as
       | ReturnType<typeof getRouter>
@@ -310,11 +335,7 @@ describe("skyfield backdrop", () => {
     });
 
     await waitFor(() => {
-      expect(
-        screen.getByTestId("skyfield-backdrop").querySelector("svg")?.dataset[
-          "latitude"
-        ],
-      ).toBe("60");
+      expect(readSidereal()).toBe(60);
     });
 
     expect(api.requests.skyfield.at(-1)).toMatchObject({
@@ -323,7 +344,9 @@ describe("skyfield backdrop", () => {
   });
 
   it("leaves the calendar alone when only the sky's keys change", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01", {
+      api: { skyfield: turnByLatitude },
+    });
     await findSky();
     // The month's groups load after it draws, and registering them renders the layouts once more.
     await screen.findAllByTestId("calendar-group-pill");
@@ -344,11 +367,7 @@ describe("skyfield backdrop", () => {
     });
 
     await waitFor(() => {
-      expect(
-        screen.getByTestId("skyfield-backdrop").querySelector("svg")?.dataset[
-          "latitude"
-        ],
-      ).toBe("60");
+      expect(readSidereal()).toBe(60);
     });
 
     expect(vi.mocked(Layouts)).toHaveBeenCalledTimes(rendered);
@@ -389,7 +408,7 @@ describe("skyfield backdrop", () => {
               topAltitudeDegrees: 50,
               verticalFieldOfViewDegrees: 50,
             },
-            svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(input.width)} ${String(input.height)}"/>`,
+            sky: createBareSky(input.width),
           }),
         },
       },
@@ -411,7 +430,7 @@ describe("skyfield backdrop", () => {
     await screen.findByRole("grid", { name: "March 2026" });
 
     expect(
-      screen.getByTestId("skyfield-backdrop").querySelector("svg"),
+      screen.getByTestId("skyfield-backdrop").querySelector("canvas"),
     ).toBeNull();
     expect(api.requests.skyfield).toHaveLength(0);
   });
@@ -423,7 +442,7 @@ describe("skyfield backdrop", () => {
     await screen.findByRole("grid", { name: "March 2026" });
 
     expect(
-      screen.getByTestId("skyfield-backdrop").querySelector("svg"),
+      screen.getByTestId("skyfield-backdrop").querySelector("canvas"),
     ).toBeNull();
     expect(api.requests.skyfield).toHaveLength(0);
   });
@@ -433,9 +452,7 @@ describe("skyfield backdrop", () => {
 
     await renderCalendarRoute("/?layout.date=2026-03-01");
     const api = readServedApi();
-    const still = await findSky();
-
-    expect(still.dataset["still"]).toBe("true");
+    await expect(findSky()).resolves.toHaveProperty("drift", false);
     expect(api.requests.skyfield.at(-1)).toMatchObject({
       still: true,
     });
@@ -445,11 +462,7 @@ describe("skyfield backdrop", () => {
     });
 
     await waitFor(() => {
-      expect(
-        screen.getByTestId("skyfield-backdrop").querySelector("svg")?.dataset[
-          "still"
-        ],
-      ).toBe("false");
+      expect(getSkyfieldDrawing()?.drift).toBe(true);
     });
 
     act(() => {
@@ -457,11 +470,7 @@ describe("skyfield backdrop", () => {
     });
 
     await waitFor(() => {
-      expect(
-        screen.getByTestId("skyfield-backdrop").querySelector("svg")?.dataset[
-          "still"
-        ],
-      ).toBe("true");
+      expect(getSkyfieldDrawing()?.drift).toBe(false);
     });
   });
 
@@ -469,8 +478,8 @@ describe("skyfield backdrop", () => {
     await renderCalendarRoute("/?layout.date=2026-03-01");
     const api = readServedApi();
 
-    const sky = await findSky();
-    const before = sky.getAttribute("viewBox");
+    await findSky();
+    const before = readViewport();
     const asked = api.requests.skyfield.length;
 
     vi.useFakeTimers();
@@ -481,7 +490,7 @@ describe("skyfield backdrop", () => {
     });
 
     expect(api.requests.skyfield).toHaveLength(asked);
-    expect(readViewBox()).toBe(before);
+    expect(readViewport()).toStrictEqual(before);
 
     act(() => {
       vi.advanceTimersByTime(1000);
@@ -489,7 +498,7 @@ describe("skyfield backdrop", () => {
     vi.useRealTimers();
 
     await waitFor(() => {
-      expect(readViewBox()).toBe("0 0 500 600");
+      expect(readViewport()).toStrictEqual({ height: 600, width: 500 });
     });
 
     expect(api.requests.skyfield).toHaveLength(asked + 1);

@@ -33,7 +33,7 @@ import type {
 export function measureLabels(
   shapes: readonly SkyfieldShape[],
 ): SkyfieldLabelBox[] {
-  // One for every call: the labels are measured again each frame.
+  // One for every call: each new index measures the labels.
   const context = (MEASURE.context ??= document
     .createElement("canvas")
     .getContext("2d"));
@@ -281,12 +281,14 @@ function measureMark(
   context: CanvasRenderingContext2D,
   { icons, point, reach = 0, scale, texts }: SkyfieldMark,
 ): SkyfieldBox {
-  const boxes: SkyfieldBox[] = icons.map(({ size, x, y }) => ({
-    bottom: y + size,
-    left: x,
-    right: x + size,
-    top: y,
-  }));
+  // Loops, not callbacks: the pointer's call stack is at the depth limit.
+  const horizontals: number[] = [];
+  const verticals: number[] = [];
+
+  for (const { size, x, y } of icons) {
+    horizontals.push(x, x + size);
+    verticals.push(y, y + size);
+  }
 
   for (const text of texts) {
     context.font = text.font;
@@ -295,22 +297,19 @@ function measureMark(
     const { width } = context.measureText(text.text);
     const left = text.align === "center" ? text.x - width / 2 : text.x;
 
-    boxes.push({
-      bottom: text.y + text.size * 0.25,
-      left,
-      right: left + width,
-      top: text.y - text.size * 0.85,
-    });
+    horizontals.push(left, left + width);
+    verticals.push(text.y - text.size * 0.85, text.y + text.size * 0.25);
   }
 
   if (reach > 0) {
-    boxes.push({ bottom: reach, left: -reach, right: reach, top: -reach });
+    horizontals.push(-reach, reach);
+    verticals.push(-reach, reach);
   }
 
   return {
-    bottom: point.y + scale * Math.max(...boxes.map((box) => box.bottom)),
-    left: point.x + scale * Math.min(...boxes.map((box) => box.left)),
-    right: point.x + scale * Math.max(...boxes.map((box) => box.right)),
-    top: point.y + scale * Math.min(...boxes.map((box) => box.top)),
+    bottom: point.y + scale * Math.max(...verticals),
+    left: point.x + scale * Math.min(...horizontals),
+    right: point.x + scale * Math.max(...horizontals),
+    top: point.y + scale * Math.min(...verticals),
   };
 }

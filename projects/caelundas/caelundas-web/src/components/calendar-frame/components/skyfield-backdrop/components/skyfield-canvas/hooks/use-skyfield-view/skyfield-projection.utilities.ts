@@ -1,5 +1,4 @@
 import { RADIANS_PER_DEGREE } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.constants";
-import { clampNumber } from "../../../../hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import {
   DEFAULT_OBSERVER,
   MINIMUM_BOTTOM_ALTITUDE_DEGREES,
@@ -10,6 +9,7 @@ import {
 import {
   OUTER_DEGREES,
   POLAR_VIEW_OUTER_DEGREES,
+  REFERENCE_SPAN,
   RING_MARGIN_PIXELS,
   TUNING_MARGIN_PIXELS,
 } from "./skyfield-projection.constants";
@@ -33,22 +33,25 @@ export function computeBackdropView(
   }>,
   viewport: Viewport,
 ): SkyfieldFrame {
-  const bottomAltitude = clampNumber(
-    settings.bottomAltitudeDegrees,
-    MINIMUM_BOTTOM_ALTITUDE_DEGREES,
+  // No helpers below: the camera loop is at the call depth limit.
+  const bottomAltitude = Math.min(
     89,
+    Math.max(MINIMUM_BOTTOM_ALTITUDE_DEGREES, settings.bottomAltitudeDegrees),
   );
   const bottomPolar = settings.latitudeDegrees - bottomAltitude;
   // The pole stays above the top edge.
   const fieldOfView = Math.min(
-    clampNumber(settings.verticalFieldOfViewDegrees, 2, 90),
+    90,
+    Math.max(2, settings.verticalFieldOfViewDegrees),
     Math.max(2, bottomPolar - POLE_MARGIN_DEGREES),
   );
-  const topTangent = tangentOfHalf(bottomPolar - fieldOfView);
-  const scale = viewport.height / (tangentOfHalf(bottomPolar) - topTangent);
+  // Half-angle tangents, the stereographic radii of the two edges.
+  const half = RADIANS_PER_DEGREE / 2;
+  const topTangent = Math.tan((bottomPolar - fieldOfView) * half);
+  const scale = viewport.height / (Math.tan(bottomPolar * half) - topTangent);
 
   return {
-    center: centerOf(viewport),
+    center: { x: viewport.width / 2, y: viewport.height / 2 },
     outerPolarDegrees: OUTER_DEGREES,
     pole: { x: viewport.width / 2, y: -scale * topTangent },
     projection: "stereographic",
@@ -83,17 +86,15 @@ export function computePolarView(
   viewport: Viewport,
   settings: Readonly<{ siderealDegrees: number }>,
 ): SkyfieldFrame {
-  const scale = camera.zoom * referenceScale(viewport);
+  const scale = (camera.zoom * viewport.height) / REFERENCE_SPAN;
+  // No helpers below: the camera loop is at the call depth limit.
+  const center = { x: viewport.width / 2, y: viewport.height / 2 };
+  const polePolar = (90 - camera.altitudeDegrees) * RADIANS_PER_DEGREE;
 
   return {
-    center: centerOf(viewport),
+    center,
     outerPolarDegrees: POLAR_VIEW_OUTER_DEGREES,
-    pole: {
-      x: viewport.width / 2,
-      y:
-        viewport.height / 2 -
-        scale * tangentOfHalf(90 - camera.altitudeDegrees),
-    },
+    pole: { x: center.x, y: center.y - scale * Math.tan(polePolar / 2) },
     projection: "stereographic",
     rotationDegrees: -(
       settings.siderealDegrees +
@@ -119,7 +120,7 @@ export function computeTuningView(backdrop: SkyfieldFrame): SkyfieldFrame {
 
   return {
     ...backdrop,
-    pole: centerOf(viewport),
+    pole: backdrop.center,
     scale: backdrop.scale * fit,
     starRing: { inner: inner * fit, outer: outer * fit },
     zoom: fit,
@@ -129,12 +130,12 @@ export function computeTuningView(backdrop: SkyfieldFrame): SkyfieldFrame {
 /** The unturned plane at zoom 1 about the pole that targets are framed on. */
 export function createPlaneFrame(viewport: Viewport): SkyfieldFrame {
   return {
-    center: centerOf(viewport),
+    center: { x: viewport.width / 2, y: viewport.height / 2 },
     outerPolarDegrees: OUTER_DEGREES,
     pole: { x: 0, y: 0 },
     projection: "stereographic",
     rotationDegrees: 0,
-    scale: referenceScale(viewport),
+    scale: viewport.height / REFERENCE_SPAN,
     viewport,
     zoom: 1,
   };
@@ -219,18 +220,3 @@ export function unprojectScreenPoint(
 }
 
 // 🔏 Private Functions
-
-/** The middle of the window. */
-function centerOf({ height, width }: Viewport): ScreenPoint {
-  return { x: width / 2, y: height / 2 };
-}
-
-/** The camera's pixels at 90° from the pole, before zoom. */
-function referenceScale({ height }: Viewport): number {
-  return height / (tangentOfHalf(90) - tangentOfHalf(POLE_MARGIN_DEGREES));
-}
-
-/** The tangent of half an angle in degrees, the stereographic radius. */
-function tangentOfHalf(degrees: number): number {
-  return Math.tan((degrees * RADIANS_PER_DEGREE) / 2);
-}

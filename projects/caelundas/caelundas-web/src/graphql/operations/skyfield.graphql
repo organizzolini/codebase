@@ -5,7 +5,6 @@ query Skyfield(
   $includeBoundaries: Boolean = false
 ) {
   skyfield(input: $input) {
-    svg
     bodies @include(if: $includeDetails) {
       color
       declinationDegrees

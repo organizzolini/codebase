@@ -1,6 +1,10 @@
 import type { SkyfieldSkyFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
+import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
 import type { SkyfieldConstellationDetail } from "../../../../../../hooks/use-skyfield/skyfield.types";
-import type { SkyfieldLabelBox } from "../../../../../skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types";
+import type {
+  SkyfieldLabelBox,
+  SkyfieldShape,
+} from "../../../../../skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types";
 import type {
   ScreenPoint,
   SkyfieldView,
@@ -57,13 +61,24 @@ export interface SkyfieldHitOptions {
 
 /** The published drawing an index is built from. */
 export interface SkyfieldHitView extends SkyfieldHitOptions {
-  /** Where the renderer drew each clickable label. */
-  labels: readonly SkyfieldLabelBox[];
+  /** The renderer's labels, measured when the index is built. */
+  labelShapes: readonly SkyfieldShape[];
   view: SkyfieldView;
+}
+
+/** What a screen point landed on. */
+export interface SkyfieldPointedHit {
+  item: SkyfieldHitItem;
+  /** Where the canvas sits on screen. */
+  origin: Readonly<{ left: number; top: number }>;
+  /** What a click would focus. */
+  target: SkyfieldTarget | undefined;
 }
 
 /** How a pointer reads the sky on screen. */
 export interface UseSkyfieldHitIndexResult {
+  /** What a screen point lands on in the drawn sky. */
+  readHit: (x: number, y: number) => SkyfieldPointedHit | undefined;
   /** The view's index, built again only once the view changes. */
   readHitIndex: (view: Readonly<SkyfieldHitView>) => SkyfieldHitIndex;
 }

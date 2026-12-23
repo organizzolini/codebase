@@ -5,6 +5,7 @@ import { useRangeNavigation } from "../../../../../layouts/hooks/use-range-navig
 import { publishSkyfieldEvents } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import { SkyfieldHoverCard } from "./components/skyfield-hover-card/skyfield-hover-card";
+import { useSkyfieldHitIndex } from "./hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/use-skyfield-hit-index";
 import {
   advanceSkyfieldPlayback,
   getEmptySkyfieldPlayback,
@@ -68,6 +69,8 @@ export function LayoutSkyfield(
     getSkyfieldPlayback,
     getEmptySkyfieldPlayback,
   );
+  // Called here, not by the hover: its call stacks are at the depth limit.
+  const { readHit } = useSkyfieldHitIndex();
   const {
     dragging,
     hovered,
@@ -77,7 +80,7 @@ export function LayoutSkyfield(
     onPointerMove,
     onPointerUp,
     surfaceRef: surfaceReference,
-  } = useSkyfieldExplorer();
+  } = useSkyfieldExplorer(readHit);
 
   // 🏗 Setup
   const { first, last } = getRangeDates(

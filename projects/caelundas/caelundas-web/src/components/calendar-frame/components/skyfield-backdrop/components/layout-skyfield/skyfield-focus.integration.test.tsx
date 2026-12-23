@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   clickSky,
   findPoint,
+  isDrawn,
   measureOffCenter,
   pickTarget,
   readFocus,
@@ -24,6 +25,7 @@ import {
   readLinkSearch,
 } from "../../../../../../../testing/render-route";
 import { CalendarFrame } from "../../../../calendar-frame";
+import { getSkyfieldDrawing } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import { getSkyfieldPlayback } from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
 
@@ -49,11 +51,18 @@ vi.mock(import("../../../../../../router"), async (importOriginal) => {
 
 vi.setConfig({ testTimeout: 30_000 });
 
+/** The hour of right ascension Mars is drawn at. */
+function readMars(): number {
+  const mars = getSkyfieldDrawing()?.scene.bodies.find(
+    (body) => body.slug === "mars",
+  );
+
+  return mars?.point[0] ?? Number.NaN;
+}
+
 /** The sidereal angle the sky is drawn at. */
-function readSidereal(): string | undefined {
-  return document.querySelector<SVGElement>("[data-skyfield-spin]")?.dataset[
-    "skyfieldLst"
-  ];
+function readSidereal(): number | undefined {
+  return getSkyfieldDrawing()?.scene.sky.localSiderealDegrees;
 }
 
 describe("skyfield focus", () => {
@@ -63,66 +72,59 @@ describe("skyfield focus", () => {
 
   it.each([
     {
-      at: '[data-body="mars"]',
       focus: "body:mars",
       name: "Mars",
       row: /^Mars\d/u,
     },
     {
-      at: '[data-sign="leo"]',
       focus: "sign:leo",
       name: "Leo",
       row: /^Leo.*ecliptic/u,
     },
     {
-      at: '[data-constellation="Leo"] polyline',
       focus: "constellation:leo",
       name: "Leo",
       row: /^Leo.*2 stars/u,
     },
     {
-      at: '[data-star^="32349|"]',
       focus: "star:32349",
+      // Sirius is off the window at the default pose.
+      from: "&skyfield.altBottom=-45&skyfield.lon=106",
       name: "Sirius",
       row: /^Sirius$/u,
     },
     {
-      at: '[data-layer="aspects"] polyline[data-aspect]',
       focus: "aspect:trine:mars:venus",
       name: "Mars trine Venus",
       row: /^Mars trine Venus$/u,
     },
     {
-      at: "polyline[data-eclipse]",
       focus: "eclipse:lunar",
       name: "Lunar Eclipse",
       row: /^Lunar Eclipse$/u,
     },
     {
-      at: '[data-wheel="beltane"]',
       focus: "division:beltane",
       name: "Beltane",
       row: /^Beltane/u,
     },
     {
-      at: "[data-wheel-season]",
       focus: "season:spring",
       name: "Spring",
       row: /^Spring/u,
     },
     {
-      at: "[data-solar-apsis]",
       focus: "apsis:perihelion",
       name: "Perihelion",
       row: /^Perihelion/u,
     },
   ])(
     "gives $focus the same link, button and view by click and by menu",
-    async ({ at, focus, name, row }) => {
-      await renderSky(SKY_LINK);
+    async ({ focus, from = "", name, row }) => {
+      await renderSky(`${SKY_LINK}${from}`);
       await settleCamera();
 
-      await clickSky(findPoint(at));
+      await clickSky(findPoint(focus));
       await waitFor(() => {
         expect(readFocus().focus).toBe(focus);
       });
@@ -170,7 +172,7 @@ describe("skyfield focus", () => {
       focus: "body:mars",
       title: "Mars",
     });
-    expect(measureOffCenter(findPoint('[data-body="mars"]'))).toBeLessThan(1);
+    expect(measureOffCenter(findPoint("body:mars"))).toBeLessThan(1);
   });
 
   it("centers the same star on two dates", async () => {
@@ -178,9 +180,7 @@ describe("skyfield focus", () => {
 
     const first = await settleCamera();
 
-    expect(measureOffCenter(findPoint('[data-star^="32349|"]'))).toBeLessThan(
-      1,
-    );
+    expect(measureOffCenter(findPoint("star:32349"))).toBeLessThan(1);
 
     const sidereal = readSidereal();
 
@@ -197,9 +197,7 @@ describe("skyfield focus", () => {
 
     // The sky turned between the dates, so the view had to move with it.
     expect(second.longitudeDegrees).not.toBeCloseTo(first.longitudeDegrees, 0);
-    expect(measureOffCenter(findPoint('[data-star^="32349|"]'))).toBeLessThan(
-      1,
-    );
+    expect(measureOffCenter(findPoint("star:32349"))).toBeLessThan(1);
   });
 
   it("leaves the link alone and Mars centered through a played range", async () => {
@@ -207,7 +205,7 @@ describe("skyfield focus", () => {
     await settleCamera();
 
     const link = readLinkSearch();
-    const before = findPoint('[data-body="mars"]');
+    const before = readMars();
 
     fireEvent.click(screen.getByRole("button", { name: "Play range" }));
 
@@ -222,16 +220,11 @@ describe("skyfield focus", () => {
         { interval: 50, timeout: 10_000 },
       );
 
-      expect(measureOffCenter(findPoint('[data-body="mars"]'))).toBeLessThan(2);
+      expect(measureOffCenter(findPoint("body:mars"))).toBeLessThan(2);
     }
 
     // Far enough that a view left behind would have lost it.
-    expect(
-      Math.hypot(
-        findPoint('[data-body="mars"]').x - before.x,
-        findPoint('[data-body="mars"]').y - before.y,
-      ),
-    ).toBeGreaterThan(100);
+    expect(Math.abs(readMars() - before)).toBeGreaterThan(1);
     expect(readLinkSearch()).toStrictEqual(link);
   });
 
@@ -264,7 +257,7 @@ describe("skyfield focus", () => {
       );
     });
     await waitFor(() => {
-      expect(document.querySelector('[data-body="mars"]')).toBeNull();
+      expect(isDrawn("body:mars")).toBe(false);
     });
 
     expect(readFocus()).toStrictEqual({
@@ -292,12 +285,12 @@ describe("skyfield focus", () => {
       );
     });
     await waitFor(() => {
-      expect(document.querySelector('[data-body="mars"]')).not.toBeNull();
+      expect(isDrawn("body:mars")).toBe(true);
     });
     await settleCamera();
 
     expect(readFocus().title).toBe("Mars");
-    expect(measureOffCenter(findPoint('[data-body="mars"]'))).toBeLessThan(1);
+    expect(measureOffCenter(findPoint("body:mars"))).toBeLessThan(1);
   });
 
   it("keeps the focus across the month layout and back", async () => {
@@ -311,7 +304,7 @@ describe("skyfield focus", () => {
     await settleCamera();
 
     expect(readFocus().button).toBe("Mars");
-    expect(measureOffCenter(findPoint('[data-body="mars"]'))).toBeLessThan(1);
+    expect(measureOffCenter(findPoint("body:mars"))).toBeLessThan(1);
   });
 
   it.each([true, false])(

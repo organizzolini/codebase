@@ -1,37 +1,51 @@
-import type { ReactNode, RefObject as ReferenceObject } from "react";
+import { useSyncExternalStore } from "react";
+
+import { paintSkyfieldTuning } from "./components/skyfield-canvas/hooks/use-skyfield-paint/skyfield-paint.utilities";
+import { SkyfieldCanvas } from "./components/skyfield-canvas/skyfield-canvas";
+import {
+  getSkyfieldDrawing,
+  getSkyfieldHighlight,
+  subscribeSkyfieldDrawing,
+  subscribeSkyfieldHighlight,
+} from "./hooks/use-skyfield-overrides/skyfield-store.utilities";
+
+import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * What the backdrop draws, and how it is placed.
+ * How the backdrop is placed.
  */
 export interface SkyfieldBackdropProperties {
   className?: string;
   /**
-   * Optional ref to the inner SVG wrapper, for smooth camera animation.
-   */
-  contentRef?: ReferenceObject<HTMLDivElement | null> | undefined;
-  /**
    * How opaque the sky is drawn, from 0 to 1; opaque without it.
    */
   opacity?: number | undefined;
-  /**
-   * The sky's SVG markup, from `useSkyfield`; nothing is drawn without it.
-   */
-  sky?: string | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders the skyfield behind the page, hidden from assistive technology.
+ * Renders the skyfield behind the page, hidden from assistive technology. Each
+ * new frame renders only this.
  */
 export function SkyfieldBackdrop(
   properties: Readonly<SkyfieldBackdropProperties>,
 ): ReactNode {
-  const { className, contentRef: contentReference, opacity, sky } = properties;
+  const { className, opacity } = properties;
 
   // 🪝 Hooks
+  const drawing = useSyncExternalStore(
+    subscribeSkyfieldDrawing,
+    getSkyfieldDrawing,
+    getSkyfieldDrawing,
+  );
+  const highlight = useSyncExternalStore(
+    subscribeSkyfieldHighlight,
+    getSkyfieldHighlight,
+    getSkyfieldHighlight,
+  );
 
   // 🏗 Setup
 
@@ -50,12 +64,29 @@ export function SkyfieldBackdrop(
       style={opacity === undefined ? undefined : { opacity }}
     >
       <div
-        ref={contentReference}
         className="size-full"
-        // The markup is the generator's own, built from numbers and the
-        // bundled catalog.
-        dangerouslySetInnerHTML={{ __html: sky ?? "" }}
-      />
+        style={drawing && { background: drawing.background }}
+      >
+        {drawing && (
+          <SkyfieldCanvas
+            drift={drawing.drift}
+            frame={drawing.frame}
+            scene={{ ...drawing.scene, highlight }}
+            style={drawing.style}
+          />
+        )}
+        {drawing?.tuned && (
+          <canvas
+            ref={(canvas) => {
+              if (canvas && drawing.tuned) {
+                paintSkyfieldTuning(canvas, drawing.tuned, drawing.frame);
+              }
+            }}
+            className="absolute inset-0"
+            data-testid="skyfield-tuning"
+          />
+        )}
+      </div>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { caelundasApi } from "../../../../../../../testing/api/caelundas-api";
 import { serveGraphqlApi } from "../../../../../../../testing/api/graphql-api";
+import { createBareSky } from "../../../../../../../testing/calendar/calendar-api/calendar-sky";
 import { SkyfieldDocument } from "../../../../../../graphql/generated/operations";
 import {
   clearSkyfieldPlaybackKeyframes,
@@ -20,9 +21,10 @@ import {
   drainSkyfieldQueue,
   enqueueLookaheadKeyframes,
   enqueuePrimarySkyfieldRequest,
+  keepSkyfield,
 } from "./skyfield-queue.utilities";
 
-import type { SkyfieldRequestState } from "./use-skyfield.types";
+import type { SkyfieldBuilt, SkyfieldRequestState } from "./use-skyfield.types";
 
 const BASE_INPUT = { height: 600, width: 800 };
 
@@ -93,7 +95,7 @@ describe("skyfield-queue.utilities", () => {
                   rightAscensionHours: 3.747,
                 },
               ],
-              svg: `<svg data-call="${String(calls)}"/>`,
+              sky: createBareSky(calls),
             },
           },
         });
@@ -101,7 +103,7 @@ describe("skyfield-queue.utilities", () => {
     );
 
     const state = createState();
-    const committed: string[] = [];
+    const committed: (number | undefined)[] = [];
 
     enqueuePrimarySkyfieldRequest(state, {
       baseInput: { ...BASE_INPUT, ecliptic: true },
@@ -109,8 +111,8 @@ describe("skyfield-queue.utilities", () => {
       playback: getSkyfieldPlayback(),
     });
 
-    const draining = drainSkyfieldQueue(state, (sky) => {
-      committed.push(sky.svg);
+    const draining = drainSkyfieldQueue(state, (built) => {
+      committed.push(built.committed?.sky.localSiderealDegrees);
     });
 
     // Supersede while request #1 is still in flight
@@ -122,21 +124,28 @@ describe("skyfield-queue.utilities", () => {
     releaseFirst?.();
     await draining;
 
-    expect(committed).toStrictEqual(['<svg data-call="2"/>']);
+    expect(committed).toStrictEqual([2]);
     expect(getSkyfieldDetails().namedStars).toMatchObject([
       { hipparcosNumber: 17_489, name: "Celaeno" },
     ]);
   });
 
   it("lists the stars and figures a committed sky draws", async () => {
-    const svg = [
-      '<svg><circle data-star="677|2.07|0.140|29.09|-0.11"/>',
-      '<circle data-star="0|6.10|1.000|2.00|0.00"/>',
-      '<circle data-star="32349|-1.44|6.752|-16.72|0.01"/>',
-      '<g data-constellation="Lyr"/><g data-constellation-hit="Lyr"/>',
-      '<g data-constellation="Boo"/><g data-constellation-hit="Ori"/>',
-      '<g data-constellation="UMa"/></svg>',
-    ].join("");
+    const sky = createBareSky(0, {
+      constellationSegments: ["Lyr", "Boo", "UMa"].map((designation) => ({
+        designation,
+        points: [],
+      })),
+      stars: [677, 0, 32_349].map((hipparcosNumber) => ({
+        color: "#ffffff",
+        colorIndex: 0,
+        declinationDegrees: 0,
+        hipparcosNumber,
+        magnitude: 2,
+        name: null,
+        rightAscensionHours: 0,
+      })),
+    });
 
     serveGraphqlApi(
       caelundasApi.query(SkyfieldDocument, () =>
@@ -196,11 +205,11 @@ describe("skyfield-queue.utilities", () => {
                 segmentsDrawn: 0,
                 starsDrawn: 3,
                 starsInCatalog: 3,
-                svgLength: svg.length,
+                svgLength: 0,
                 topAltitudeDegrees: 90,
                 verticalFieldOfViewDegrees: 90,
               },
-              svg,
+              sky,
             },
           },
         }),
@@ -222,6 +231,38 @@ describe("skyfield-queue.utilities", () => {
     expect(getSkyfieldDetails().drawnConstellations).toStrictEqual(
       new Set(["bootes", "lyra", "ursa_major"]),
     );
+  });
+
+  it("keeps the drawn sky's identity until an answer draws something else", () => {
+    const measurements = {
+      bottomAltitudeDegrees: 0,
+      fieldOfViewClamped: false,
+      fieldOfViewLimitDegrees: 90,
+      periodSeconds: 600,
+      poleDistanceAboveScreen: 0,
+      realTimeMultiple: 1,
+      segmentsDrawn: 0,
+      starsDrawn: 0,
+      starsInCatalog: 0,
+      svgLength: 0,
+      topAltitudeDegrees: 90,
+      verticalFieldOfViewDegrees: 90,
+    };
+    const answer = (time: string, sidereal: number): SkyfieldBuilt => ({
+      committed: {
+        bodies: [],
+        input: { ...BASE_INPUT, time },
+        sky: createBareSky(sidereal),
+      },
+      measurements,
+    });
+    const last = answer("2026-03-01T00:00:00.000Z", 10);
+    const same = answer("2026-03-02T00:00:00.000Z", 10);
+    const turned = answer("2026-03-02T00:00:00.000Z", 11);
+
+    expect(keepSkyfield(last, same).committed).toBe(last.committed);
+    expect(keepSkyfield(last, turned)).toBe(turned);
+    expect(keepSkyfield(null, same)).toBe(same);
   });
 
   it("buffers lookahead keyframes without overwriting live body details", async () => {
@@ -284,7 +325,6 @@ describe("skyfield-queue.utilities", () => {
                 topAltitudeDegrees: 90,
                 verticalFieldOfViewDegrees: 90,
               },
-              svg: '<svg xmlns="http://www.w3.org/2000/svg"><g data-layer="aspects"/></svg>',
             },
           },
         }),
@@ -298,11 +338,59 @@ describe("skyfield-queue.utilities", () => {
     await drainSkyfieldQueue(state, setBuilt);
 
     expect(setBuilt).not.toHaveBeenCalled();
-    expect(getSkyfieldPlaybackBracket(start)?.before.aspectsMarkup).toContain(
-      'data-layer="aspects"',
-    );
+    expect(getSkyfieldPlaybackBracket(start)?.before.bodies).toMatchObject([
+      { rightAscensionHours: 17.3, slug: "sun" },
+    ]);
     // Live body details stayed at Dec 1 (249°), not future lookahead (260°)
     expect(getSkyfieldDetails().bodies[0]?.eclipticLongitudeDegrees).toBe(249);
+  });
+
+  it("asks once for a keyframe queued again while it was in flight", async () => {
+    const moments: string[] = [];
+
+    serveGraphqlApi(
+      caelundasApi.query(SkyfieldDocument, ({ variables }) => {
+        moments.push(variables.input.time ?? "");
+
+        return HttpResponse.json({
+          data: {
+            skyfield: {
+              bodies: [],
+              constellations: [],
+              measurements: {
+                bottomAltitudeDegrees: 0,
+                fieldOfViewClamped: false,
+                fieldOfViewLimitDegrees: 90,
+                periodSeconds: 600,
+                poleDistanceAboveScreen: 0,
+                realTimeMultiple: 1,
+                segmentsDrawn: 0,
+                starsDrawn: 0,
+                starsInCatalog: 0,
+                svgLength: 0,
+                topAltitudeDegrees: 45,
+                verticalFieldOfViewDegrees: 77,
+              },
+              namedStars: [],
+            },
+          },
+        });
+      }),
+    );
+
+    const state = createState();
+    const keyframe = {
+      commitSky: false,
+      generation: 0,
+      includeDetails: true,
+      input: { ...BASE_INPUT, time: "2026-12-02T00:00:00.000Z" },
+      timeMs: Date.parse("2026-12-02T00:00:00.000Z"),
+    };
+
+    state.queue = [keyframe, { ...keyframe }];
+    await drainSkyfieldQueue(state, vi.fn());
+
+    expect(moments).toStrictEqual(["2026-12-02T00:00:00.000Z"]);
   });
 
   it("ignores concurrent drains, skips superseded queued items, and resets inFlight on error", async () => {
@@ -323,14 +411,14 @@ describe("skyfield-queue.utilities", () => {
     state.generation = 2;
     state.queue = [
       {
-        commitSvg: true,
+        commitSky: true,
         generation: 1,
         includeDetails: false,
         input: BASE_INPUT,
         timeMs: undefined,
       },
       {
-        commitSvg: true,
+        commitSky: true,
         generation: 2,
         includeDetails: false,
         input: BASE_INPUT,

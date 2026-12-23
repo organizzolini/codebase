@@ -1,33 +1,21 @@
-import {
-  useCallback,
-  useEffect,
-  useRef as useReference,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
-  getEmptySkyfieldDetails,
   getSkyfieldDetails,
-  subscribeSkyfieldDetails,
+  publishSkyfieldHighlight,
 } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
-
-import { findPointedHit } from "./skyfield-click.utilities";
-import {
-  findConstellation,
-  readAspectDataset,
-  readStarDataset,
-} from "./skyfield-hit.utilities";
+import { readSkyfieldHitHighlight } from "../use-skyfield-hit-index/skyfield-hit-index.utilities";
+import { findConstellation } from "../use-skyfield-hit-index/skyfield-hit-items.utilities";
 
 import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
 import type { SkyfieldDetailsSnapshot } from "../../../../../../hooks/use-skyfield/skyfield.types";
+import type { SkyfieldHoverTarget } from "../../use-skyfield-explorer.types";
 import type {
-  SkyfieldHoveredAspect,
-  SkyfieldHoverTarget,
-} from "../../use-skyfield-explorer.types";
+  SkyfieldHitItem,
+  SkyfieldPointedHit,
+} from "../use-skyfield-hit-index/use-skyfield-hit-index.types";
 import type {
   SkyfieldCard,
-  SkyfieldClickHit,
   UseSkyfieldHoverParameters,
   UseSkyfieldHoverResult,
 } from "./use-skyfield-hover.types";
@@ -35,144 +23,136 @@ import type {
 // 🧩 Hook
 
 /**
- * Tracks hovered skyfield bodies, stars, and constellations using inverse screen-matrix hit-testing.
+ * Tracks what the pointer is over in the drawn sky: its card, highlight and focus target.
  */
 export function useSkyfieldHover(
   parameters: Readonly<UseSkyfieldHoverParameters>,
 ): UseSkyfieldHoverResult {
-  const { constellationCards, starCards } = parameters;
+  const { constellationCards, readHit, starCards } = parameters;
 
   // 🪝 Hooks
-  const details = useSyncExternalStore(
-    subscribeSkyfieldDetails,
-    getSkyfieldDetails,
-    getEmptySkyfieldDetails,
-  );
   const [hovered, setHovered] = useState<SkyfieldHoverTarget>();
-  const highlightedKey = useReference<null | string>(null);
-  const highlightedAspect = useReference<null | string>(null);
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const commitHover = useCallback((found?: SkyfieldHoverTarget): void => {
-    const nextConstellation =
-      found?.constellation === undefined
-        ? null
-        : `[data-constellation="${found.constellation.designation}"]`;
-    const nextAspect =
-      found?.aspect === undefined ? null : aspectLineSelector(found.aspect);
-
-    highlightSvgElement(highlightedKey.current, nextConstellation, false);
-    highlightSvgElement(highlightedAspect.current, nextAspect, true);
-    highlightedKey.current = nextConstellation;
-    highlightedAspect.current = nextAspect;
-    setHovered(found);
+  const clearHover = useCallback((): void => {
+    publishSkyfieldHighlight();
+    setHovered(undefined);
   }, []);
 
-  const clearHover = useCallback((): void => {
-    commitHover();
-  }, [commitHover]);
+  const readTarget = useCallback(
+    (x: number, y: number): SkyfieldTarget | undefined => {
+      return readHit(x, y)?.target;
+    },
+    [readHit],
+  );
 
   const updateHover = useCallback(
     (x: number, y: number): void => {
-      const found = findPointedHit(x, y);
+      const hit = readHit(x, y);
       const card =
-        found && readCard(found, details, { constellationCards, starCards });
+        hit &&
+        readCard(hit, getSkyfieldDetails(), { constellationCards, starCards });
 
-      commitHover(card && { ...card, x, y });
+      publishSkyfieldHighlight(card && readSkyfieldHitHighlight(hit.item));
+      setHovered(card && { ...card, x, y });
     },
-    [commitHover, constellationCards, details, starCards],
+    [constellationCards, readHit, starCards],
   );
 
   // ♻️ Lifecycle
   useEffect(() => {
     return () => {
-      highlightSvgElement(highlightedKey.current, null, false);
-      highlightSvgElement(highlightedAspect.current, null, true);
+      publishSkyfieldHighlight();
     };
   }, []);
 
   // 🎁 Result
-  return { clearHover, hovered, updateHover };
+  return { clearHover, hovered, readTarget, updateHover };
 }
 
 // 🔏 Private Functions
 
-/** Formats the CSS attribute selector for a hovered aspect polyline. */
-function aspectLineSelector(aspect: Readonly<SkyfieldHoveredAspect>): string {
-  return `[data-layer="aspects"] polyline[data-aspect="${aspect.aspectSlug}"][data-body-a="${aspect.bodyASlug}"][data-body-b="${aspect.bodyBSlug}"]`;
-}
-
-/** Highlights a hovered SVG element by selector and clears any previous highlight. */
-function highlightSvgElement(
-  previous: null | string,
-  next: null | string,
-  isAspect: boolean,
-): void {
-  if (previous === next) {
-    return;
-  }
-
-  if (previous !== null) {
-    const oldNode = document.querySelector(previous);
-
-    if (oldNode instanceof SVGElement) {
-      oldNode.style.strokeOpacity = "";
-      oldNode.style.strokeWidth = "";
-    }
-  }
-
-  if (next !== null) {
-    const nextNode = document.querySelector(next);
-
-    if (nextNode instanceof SVGElement) {
-      nextNode.style.strokeOpacity = isAspect ? "1" : "0.95";
-      nextNode.style.strokeWidth = isAspect ? "2.8" : "2.2";
-    }
-  }
-}
-
-/**
- * The card for what a click would focus: none for a label or a kind switched off.
- */
-function readCard(
-  { hit, node, target }: Readonly<SkyfieldClickHit>,
-  details: Readonly<SkyfieldDetailsSnapshot>,
-  { constellationCards, starCards }: Readonly<UseSkyfieldHoverParameters>,
+/** A plotted body's card, if the sky details it. */
+function readBodyCard(
+  { bodies }: Readonly<SkyfieldDetailsSnapshot>,
+  slug: string,
 ): SkyfieldCard | undefined {
-  const readLine = (): SkyfieldCard | undefined => {
-    const aspect = readAspectDataset(node);
+  // A loop rather than a predicate keeps the call stacks shallow.
+  for (const body of bodies) {
+    if (body.slug === slug) {
+      return { body };
+    }
+  }
 
-    return aspect && { aspect };
+  return undefined;
+}
+
+/** The card for what a click would focus: none for a label or a kind switched off. */
+function readCard(
+  { item, origin }: Readonly<SkyfieldPointedHit>,
+  details: Readonly<SkyfieldDetailsSnapshot>,
+  {
+    constellationCards,
+    starCards,
+  }: Readonly<
+    Pick<UseSkyfieldHoverParameters, "constellationCards" | "starCards">
+  >,
+): SkyfieldCard | undefined {
+  if ("box" in item) {
+    return undefined;
+  }
+
+  if (item.kind === "body") {
+    return readBodyCard(details, item.slug);
+  }
+
+  if (item.kind === "constellation") {
+    const constellation = findConstellation(
+      constellationCards ? details.constellations : [],
+      item.designation,
+    );
+
+    return constellation && { constellation };
+  }
+
+  if (item.kind !== "star") {
+    return { aspect: item.aspect };
+  }
+
+  return starCards ? readStarCard({ item, origin }, details) : undefined;
+}
+
+/** A star's card, placed where the star is drawn and named after its figure. */
+function readStarCard(
+  {
+    item,
+    origin,
+  }: Readonly<{
+    item: Extract<SkyfieldHitItem, { kind: "star" }>;
+    origin: SkyfieldPointedHit["origin"];
+  }>,
+  details: Readonly<SkyfieldDetailsSnapshot>,
+): SkyfieldCard {
+  const { color: _color, name, ...star } = item.star;
+  let constellationName: string | undefined;
+
+  for (const constellation of details.constellations) {
+    for (const entry of constellation.stars) {
+      if (entry.hipparcosNumber === star.hipparcosNumber) {
+        constellationName ??= constellation.name;
+      }
+    }
+  }
+
+  return {
+    star: {
+      ...star,
+      constellationName,
+      name: name ?? undefined,
+      screenX: origin.left + item.point.x,
+      screenY: origin.top + item.point.y,
+    },
   };
-  // Only the kinds with a card are listed.
-  const readers: Partial<
-    Record<SkyfieldTarget["kind"], () => SkyfieldCard | undefined>
-  > = {
-    aspect: readLine,
-    body: () => {
-      const body = details.bodies.find(
-        (entry) => entry.slug === node.dataset["body"],
-      );
-
-      return body && { body };
-    },
-    constellation: () => {
-      const key = node.parentElement?.dataset["constellation"] ?? "";
-      const constellation = constellationCards
-        ? findConstellation(details, key)
-        : undefined;
-
-      return constellation && { constellation };
-    },
-    eclipse: readLine,
-    star: () => {
-      const star = starCards ? readStarDataset(node, hit, details) : undefined;
-
-      return star && { star };
-    },
-  };
-
-  return readers[target.kind]?.();
 }

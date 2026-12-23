@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createBareSky } from "../../../../../../../testing/calendar/calendar-api/calendar-sky";
 import {
   advanceSkyfieldPlayback,
   clearSkyfieldPlaybackKeyframes,
@@ -9,8 +10,10 @@ import {
   storeSkyfieldPlaybackKeyframe,
   toggleSkyfieldPlayback,
 } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { projectSkyPoint } from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.utilities";
 import {
   getSkyfieldCameraPose,
+  getSkyfieldDrawing,
   publishLiveSkyfieldCamera,
   publishSkyfieldAlmanac,
   publishSkyfieldDetails,
@@ -18,6 +21,8 @@ import {
 import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
 import { useSkyfieldCamera } from "./use-skyfield-camera";
+
+import type { SkyfieldCommitted } from "../use-skyfield/use-skyfield.types";
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -37,49 +42,58 @@ vi.mock(import("@tanstack/react-router"), () => ({
   }) => options.select({ location: { search: router.search } })) as never,
 }));
 
-function buildSvg(lst: number, sunX: number, moonX: number): string {
-  return (
-    `<svg viewBox="0 0 1000 800"><g data-skyfield-camera="" data-skyfield-scale="800">` +
-    `<g data-skyfield-spin="" data-skyfield-lst="${String(lst)}">` +
-    `<polyline data-body-a="sun" data-body-b="moon" points="${String(sunX)},100 ${String(moonX)},200"></polyline>` +
-    `<polyline data-body-a="missing" data-body-b="moon" points="0,0 1,1"></polyline>` +
-    `<g data-skyfield-upright="" data-body-a="sun" data-body-b="moon" data-x="0" data-y="0"></g>` +
-    `<g data-skyfield-upright="" data-body="sun" data-x="${String(sunX)}" data-y="100"></g>` +
-    `<g data-skyfield-upright="" data-body="moon" data-x="${String(moonX)}" data-y="200"></g>` +
-    `<g data-skyfield-upright="" data-sign="aries" data-x="50" data-y="50"></g>` +
-    `<g data-skyfield-upright=""></g>` +
-    `<circle data-star="17702|2.87|3.79|24.10|-0.09" cx="70" cy="70" r="2"></circle>` +
-    `</g></g></svg>`
-  );
-}
-
 const PLAYBACK_START = Date.parse("2026-12-01T00:00:00.000Z");
 const DAY = 86_400_000;
 
-/** A sky with the bodies at the given plane points, plus any extra markup. */
-function buildFocusSvg(
-  bodies: Readonly<Record<string, readonly [number, number]>>,
-  { extra = "", lst = 120 } = {},
-): string {
-  const markers = Object.entries(bodies).map(
-    ([slug, [x, y]]) =>
-      `<g data-skyfield-upright="" data-body="${slug}" data-x="${String(x)}" data-y="${String(y)}"></g>`,
-  );
+/** The sky's point at a place on a plane of 800 pixels at the equator, about the pole. */
+function atPlane(x: number, y: number): [number, number] {
+  const degrees = (radians: number): number => (radians * 180) / Math.PI;
+  const hours = (degrees(Math.atan2(x, -y)) / 15 + 24) % 24;
 
-  return (
-    `<svg viewBox="0 0 1000 800"><g data-skyfield-camera="" data-skyfield-scale="800">` +
-    `<g data-skyfield-spin="" data-skyfield-lst="${String(lst)}">${markers.join("")}${extra}` +
-    `</g></g></svg>`
-  );
+  return [hours, 90 - 2 * degrees(Math.atan(Math.hypot(x, y) / 800))];
 }
 
-/** The camera group's drawn transform. */
-function cameraOf(container: HTMLElement): string | undefined {
-  return (
-    container
-      .querySelector("[data-skyfield-camera]")
-      ?.getAttribute("transform") ?? undefined
-  );
+/** One body as the API answers it. */
+function buildBody(
+  slug: string,
+  rightAscensionHours: number,
+  declinationDegrees: number,
+): SkyfieldCommitted["bodies"][number] {
+  return {
+    color: "#ffffff",
+    declinationDegrees,
+    eclipticLongitudeDegrees: 0,
+    glyph: "",
+    name: slug,
+    radius: 7,
+    rightAscensionHours,
+    signDegrees: 0,
+    signName: "Aries",
+    slug,
+  };
+}
+
+/** A committed dome sky with the bodies at the given plane points. */
+function buildSky(
+  bodies: Readonly<Record<string, readonly [number, number]>>,
+  { lst = 120 } = {},
+): SkyfieldCommitted {
+  return {
+    bodies: Object.entries(bodies).map(([slug, [x, y]]) => {
+      const [hours, degrees] = atPlane(x, y);
+
+      return buildBody(slug, hours, degrees);
+    }),
+    input: { fullDome: true, height: 800, width: 1000 },
+    sky: createBareSky(lst),
+  };
+}
+
+/** Where the camera stands, apart from the sky's turn. */
+function cameraOf(): undefined | { poleY: number; zoom: number } {
+  const frame = getSkyfieldDrawing()?.frame;
+
+  return frame && { poleY: frame.pole.y, zoom: frame.zoom };
 }
 
 /** Queues animation frames so a test runs them itself. */
@@ -113,38 +127,26 @@ function controlFrames(): (limit?: number) => number {
 }
 
 /** Mounts the camera over a sky; `draw` swaps in another. */
-function mountCamera(markup: string): {
-  container: HTMLDivElement;
-  draw: (next?: string) => void;
+function mountCamera(initial: SkyfieldCommitted | undefined): {
+  draw: (next?: SkyfieldCommitted) => void;
   unmount: () => void;
 } {
-  const container = document.createElement("div");
-  const { rerender, result, unmount } = renderHook(
-    ({ sky }: { sky: string | undefined }) => useSkyfieldCamera({ sky }),
-    { initialProps: { sky: undefined as string | undefined } },
-  );
-  let drawn = 0;
-  const draw = (next?: string): void => {
-    if (next !== undefined) {
-      container.innerHTML = next;
-      drawn += 1;
-    }
-    rerender({ sky: String(drawn) });
+  let sky = initial;
+  const { rerender, unmount } = renderHook(() => useSkyfieldCamera({ sky }));
+  const draw = (next?: SkyfieldCommitted): void => {
+    sky = next ?? sky;
+    rerender();
   };
 
-  result.current.contentRef.current = container;
-  draw(markup);
-
-  return { container, draw, unmount };
+  return { draw, unmount };
 }
 
 /** How far a drawn body is from the middle of the viewport, in pixels. */
-function offCenter(container: HTMLElement, slug: string): number {
-  const marker = container.querySelector(`[data-body="${slug}"]`);
-  const at = /translate\((\S+) (\S+)\)/u.exec(
-    marker?.getAttribute("transform") ?? "",
+function offCenter(slug: string): number {
+  const body = getSkyfieldDrawing()?.scene.bodies.find(
+    (drawn) => drawn.slug === slug,
   );
-  const screen = toScreen(container, [Number(at?.[1]), Number(at?.[2])]);
+  const screen = toScreen(body?.point ?? [Number.NaN, Number.NaN]);
 
   return Math.hypot(screen.x - 500, screen.y - 400);
 }
@@ -157,20 +159,8 @@ function playBodies(
   act(() => {
     for (let day = 0; day <= 10; day += 1) {
       storeSkyfieldPlaybackKeyframe({
-        aspectsMarkup: "",
-        bodies: Object.entries(bodiesAt(day)).map(
-          ([slug, [hours, degrees]]) => ({
-            color: "#ffffff",
-            declinationDegrees: degrees,
-            eclipticLongitudeDegrees: 0,
-            glyph: "",
-            name: slug,
-            radius: 7,
-            rightAscensionHours: hours,
-            signDegrees: 0,
-            signName: "Aries",
-            slug,
-          }),
+        bodies: Object.entries(bodiesAt(day)).map(([slug, [hours, degrees]]) =>
+          buildBody(slug, hours, degrees),
         ),
         timeMs: PLAYBACK_START + day * DAY,
       });
@@ -199,32 +189,24 @@ function runFrame(frame: FrameRequestCallback, timestamp: number): void {
   });
 }
 
-/** Where a point of the sky's plane lands in the 1000 by 800 viewport. */
-function toScreen(
-  container: HTMLElement,
-  point: readonly [number, number],
-): { x: number; y: number } {
-  const camera = /translate\((\S+) (\S+)\) scale\((\S+)\)/u.exec(
-    container
-      .querySelector("[data-skyfield-camera]")
-      ?.getAttribute("transform") ?? "",
-  );
-  const spin = /rotate\((\S+)\)/u.exec(
-    container
-      .querySelector("[data-skyfield-spin]")
-      ?.getAttribute("transform") ?? "",
-  );
-  const angle = (Number(spin?.[1]) * Math.PI) / 180;
-  const zoom = Number(camera?.[3]);
-  const [x, y] = point;
+/** Where a point of the sky lands in the drawn frame. */
+function toScreen(point: readonly [number, number]): { x: number; y: number } {
+  const frame = getSkyfieldDrawing()?.frame;
 
-  return {
-    x: Number(camera?.[1]) + zoom * (x * Math.cos(angle) - y * Math.sin(angle)),
-    y: Number(camera?.[2]) + zoom * (x * Math.sin(angle) + y * Math.cos(angle)),
-  };
+  return (
+    (frame && projectSkyPoint(frame, point)) ?? {
+      x: Number.NaN,
+      y: Number.NaN,
+    }
+  );
 }
 
 describe(useSkyfieldCamera, () => {
+  beforeEach(() => {
+    vi.stubGlobal("innerWidth", 1000);
+    vi.stubGlobal("innerHeight", 800);
+  });
+
   afterEach(() => {
     cleanup();
     publishSkyfieldDetails({
@@ -239,6 +221,7 @@ describe(useSkyfieldCamera, () => {
     resetSkyfieldPlayback();
     clearSkyfieldPlaybackKeyframes();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("returns its result", () => {
@@ -246,20 +229,11 @@ describe(useSkyfieldCamera, () => {
 
     const { result } = renderHook(() => useSkyfieldCamera({ sky: undefined }));
 
-    expect(result.current).toStrictEqual({
-      contentRef: { current: null },
-    });
+    expect(result.current).toStrictEqual({});
   });
 
-  it("applies transforms, animates bodies/aspects/sidereal across skies, handles live previews, and resets on exit", () => {
-    let frameCallback: FrameRequestCallback | undefined;
-
-    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((cb) => {
-      frameCallback = cb;
-
-      return 1;
-    });
-    vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation(() => {});
+  it("frames the dome, eases bodies and the turn across skies, and takes live previews", () => {
+    const run = controlFrames();
 
     router.search = {
       layout: "skyfield",
@@ -268,31 +242,15 @@ describe(useSkyfieldCamera, () => {
       "skyfield.vFov": 225,
     };
 
-    const container = document.createElement("div");
-
-    container.innerHTML = buildSvg(120, 100, 200);
-
-    const { rerender, result } = renderHook(
-      ({ sky }: { sky: string | undefined }) => useSkyfieldCamera({ sky }),
-      { initialProps: { sky: undefined as string | undefined } },
+    const { draw } = mountCamera(
+      buildSky({ moon: [200, 200], sun: [100, 100] }),
     );
 
-    result.current.contentRef.current = container;
-    rerender({ sky: container.innerHTML });
-
-    expect(
-      container
-        .querySelector("[data-skyfield-camera]")
-        ?.getAttribute("transform"),
-    ).toBe("translate(500.00 400.00) scale(0.4000)");
-    expect(
-      container.querySelector('[data-star^="17702|"]')?.hasAttribute("stroke"),
-    ).toBe(true);
-    expect(
-      container
-        .querySelector("[data-skyfield-spin]")
-        ?.getAttribute("transform"),
-    ).toBe("rotate(-120.000)");
+    expect(getSkyfieldDrawing()?.frame).toMatchObject({
+      pole: { x: 500, y: 400 },
+      rotationDegrees: -120,
+      zoom: 0.4,
+    });
 
     // Live camera preview updates immediately
     act(() => {
@@ -303,76 +261,42 @@ describe(useSkyfieldCamera, () => {
       });
     });
 
-    expect(
-      container
-        .querySelector("[data-skyfield-spin]")
-        ?.getAttribute("transform"),
-    ).toBe("rotate(-130.000)");
+    expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-130);
 
-    // Swap SVG with moved bodies, a newly added planet, & new sidereal angle, then advance frames
-    container.innerHTML = buildSvg(135, 160, 260).replace(
-      "</g></g></svg>",
-      '<g data-skyfield-upright="" data-body="mars" data-x="300" data-y="300"></g></g></g></svg>',
+    // Moved bodies, a newly added planet and a new sidereal angle
+    const moved = buildSky(
+      { mars: [300, 300], moon: [260, 200], sun: [160, 100] },
+      { lst: 135 },
     );
-    rerender({ sky: container.innerHTML });
-    // Trigger a second sky update while animation loop is already running
-    rerender({ sky: `${container.innerHTML} ` });
 
-    let timestamp = performance.now();
+    draw(moved);
+    run(1);
+    // A second sky while the loop is already running
+    draw({ ...moved });
 
-    for (let step = 0; step < 80 && frameCallback !== undefined; step += 1) {
-      const next = frameCallback;
+    expect(run()).toBe(0);
 
-      frameCallback = undefined;
-      timestamp += 50;
-      next(timestamp);
+    const points = new Map(
+      getSkyfieldDrawing()?.scene.bodies.map((body) => [body.slug, body.point]),
+    );
+
+    for (const body of moved.bodies) {
+      expect(points.get(body.slug)?.[0]).toBeCloseTo(
+        body.rightAscensionHours,
+        2,
+      );
+      expect(points.get(body.slug)?.[1]).toBeCloseTo(
+        body.declinationDegrees,
+        1,
+      );
     }
-
-    expect(
-      container.querySelector('[data-body="sun"]')?.getAttribute("transform"),
-    ).toContain("translate(160.0 100.0)");
-    expect(container.querySelector("polyline")?.getAttribute("points")).toBe(
-      "160.0,100.0 260.0,200.0",
-    );
-
-    // Reduced motion snaps immediately without requesting frames
-    vi.spyOn(globalThis, "matchMedia").mockImplementation(
-      (query) =>
-        ({
-          addEventListener: () => {},
-          matches: true,
-          media: query,
-          removeEventListener: () => {},
-        }) as unknown as MediaQueryList,
-    );
-    router.search = {
-      layout: "skyfield",
-      "skyfield.altBottom": 20,
-      "skyfield.lon": -50,
-      "skyfield.vFov": 90,
-    };
-    rerender({ sky: `${container.innerHTML} ` });
-
-    // Leaving skyfield layout resets motion state
-    router.search = { layout: "month" };
-    rerender({ sky: container.innerHTML });
-
-    // Invalid viewBox or missing groups are ignored safely
-    const broken = document.createElement("div");
-
-    broken.innerHTML =
-      '<svg viewBox="0 0 0 0"><g data-skyfield-camera="" data-skyfield-scale="800"><g data-skyfield-spin="" data-skyfield-lst="120"></g></g></svg>';
-    router.search = { layout: "skyfield" };
-    result.current.contentRef.current = broken;
-    rerender({ sky: broken.innerHTML });
   });
 
-  it("locks sky rotation and linearly interpolates planets and aspect layers during playback", () => {
-    const start = Date.parse("2026-12-01T00:00:00.000Z");
+  it("locks sky rotation and linearly interpolates planets during playback", () => {
     const mid = Date.parse("2026-12-02T00:00:00.000Z");
     const end = Date.parse("2026-12-03T00:00:00.000Z");
 
-    setSkyfieldPlaybackRange(start, end);
+    setSkyfieldPlaybackRange(PLAYBACK_START, end);
     router.search = {
       layout: "skyfield",
       "skyfield.altBottom": 45,
@@ -380,110 +304,51 @@ describe(useSkyfieldCamera, () => {
       "skyfield.vFov": 225,
     };
 
-    const container = document.createElement("div");
-
-    container.innerHTML =
-      '<svg viewBox="0 0 1000 800"><g data-skyfield-camera="" data-skyfield-scale="800">' +
-      '<g data-skyfield-spin="" data-skyfield-lst="120">' +
-      '<g data-layer="aspects"></g>' +
-      '<g data-layer="bodies">' +
-      '<g data-skyfield-upright="" data-body="sun" data-x="0" data-y="-800"></g>' +
-      '<g data-skyfield-upright="" data-body="moon" data-x="800" data-y="0"></g>' +
-      "</g></g></g></svg>";
-
-    const { rerender, result } = renderHook(
-      ({ sky }: { sky: string | undefined }) => useSkyfieldCamera({ sky }),
-      { initialProps: { sky: undefined as string | undefined } },
-    );
-
-    result.current.contentRef.current = container;
-    rerender({ sky: container.innerHTML });
-
-    const bodyTemplate = {
-      color: "#ffd166",
-      eclipticLongitudeDegrees: 0,
-      glyph: "☉",
-      name: "Sun",
-      radius: 7,
-      signDegrees: 0,
-      signName: "Aries",
-      slug: "sun",
-    };
+    const { draw } = mountCamera(buildSky({ moon: [800, 0], sun: [0, -800] }));
 
     act(() => {
       storeSkyfieldPlaybackKeyframe({
-        aspectsMarkup:
-          '<g data-layer="aspects"><polyline data-body-a="sun" data-body-b="moon" points="0,0 1,1"></polyline></g>',
-        bodies: [
-          { ...bodyTemplate, declinationDegrees: 0, rightAscensionHours: 0 },
-          {
-            ...bodyTemplate,
-            declinationDegrees: 0,
-            name: "Moon",
-            rightAscensionHours: 6,
-            slug: "moon",
-          },
-        ],
-        timeMs: start,
+        bodies: [buildBody("sun", 0, 0), buildBody("moon", 6, 0)],
+        timeMs: PLAYBACK_START,
       });
       storeSkyfieldPlaybackKeyframe({
-        aspectsMarkup: "",
-        bodies: [
-          { ...bodyTemplate, declinationDegrees: 0, rightAscensionHours: 6 },
-        ],
+        bodies: [buildBody("sun", 6, 0)],
         timeMs: mid,
       });
       toggleSkyfieldPlayback();
       advanceSkyfieldPlayback(0.5);
     });
 
-    const spinTransform = container
-      .querySelector("[data-skyfield-spin]")
-      ?.getAttribute("transform");
-    const sunTransform = container
-      .querySelector('[data-body="sun"]')
-      ?.getAttribute("transform");
+    expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-120);
+    expect(getSkyfieldDrawing()?.scene.bodies[0]).toMatchObject({
+      point: [3, 0],
+      slug: "sun",
+    });
 
-    expect(spinTransform).toBe("rotate(-120.000)");
-    expect(sunTransform).toContain("translate(565.7 -565.7)");
-    expect(
-      container.querySelector('[data-layer="aspects"] polyline'),
-    ).not.toBeNull();
-
-    // Incoming SVG during playback keeps sky locked at 120° and prunes bodies removed by filters
-    container.innerHTML =
-      '<svg viewBox="0 0 1000 800"><g data-skyfield-camera="" data-skyfield-scale="800">' +
-      '<g data-skyfield-spin="" data-skyfield-lst="280">' +
-      '<g data-layer="bodies">' +
-      '<g data-skyfield-upright="" data-body="sun" data-x="100" data-y="200"></g>' +
-      "</g></g></g></svg>";
-    rerender({ sky: container.innerHTML });
+    // A sky arriving during playback keeps the turn and prunes filtered bodies
+    draw(buildSky({ sun: [100, 200] }, { lst: 280 }));
 
     expect(
-      container.querySelector<SVGElement>('[data-body="sun"]')?.dataset[
-        "liveX"
-      ],
-    ).toBeDefined();
+      getSkyfieldDrawing()?.scene.bodies.map((body) => body.slug),
+    ).toStrictEqual(["sun"]);
+    expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-120);
 
-    // Reduced motion snaps camera and bodies immediately without scheduling rAF
-    vi.spyOn(globalThis, "matchMedia").mockReturnValue({
-      matches: true,
-    } as MediaQueryList);
+    // Reduced motion snaps the camera without scheduling frames
+    reduceMotion();
     router.search = {
       layout: "skyfield",
       "skyfield.altBottom": 10,
       "skyfield.lon": -74,
       "skyfield.vFov": 90,
     };
-    rerender({ sky: container.innerHTML });
+    draw();
 
-    expect(
-      container
-        .querySelector("[data-skyfield-spin]")
-        ?.getAttribute("transform"),
-    ).toBe("rotate(-120.000)");
+    expect(getSkyfieldDrawing()?.frame).toMatchObject({
+      rotationDegrees: -120,
+      zoom: 1,
+    });
 
-    // Publishing an almanac snapshot renders body-overlays onto the mounted SVG
+    // A new almanac redraws what the canvas is given
     act(() => {
       publishSkyfieldAlmanac({
         aspects: [],
@@ -507,15 +372,13 @@ describe(useSkyfieldCamera, () => {
       });
     });
 
-    expect(
-      container.querySelector(
-        '[data-layer="body-overlays"] [data-helios="perihelion"]',
-      ),
-    ).not.toBeNull();
+    expect(getSkyfieldDrawing()?.scene.almanac?.bodies).toStrictEqual(["sun"]);
 
     act(() => {
       publishSkyfieldAlmanac(EMPTY_SKYFIELD_ALMANAC);
     });
+
+    expect(getSkyfieldDrawing()?.scene.almanac).toBeUndefined();
   });
 
   const focused = (
@@ -532,15 +395,13 @@ describe(useSkyfieldCamera, () => {
 
     router.search = focused("body:mars");
 
-    const { container } = mountCamera(
-      buildFocusSvg({ mars: [300, 200], venus: [-100, 50] }),
-    );
+    mountCamera(buildSky({ mars: [300, 200], venus: [-100, 50] }));
 
     run(1);
 
-    expect(offCenter(container, "mars")).toBeGreaterThan(1);
+    expect(offCenter("mars")).toBeGreaterThan(1);
     expect(run()).toBe(0);
-    expect(offCenter(container, "mars")).toBeLessThan(1);
+    expect(offCenter("mars")).toBeLessThan(1);
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
@@ -550,18 +411,16 @@ describe(useSkyfieldCamera, () => {
     reduceMotion();
     router.search = focused("body:mars");
 
-    const { container, draw } = mountCamera(
-      buildFocusSvg({ mars: [300, 200] }),
-    );
+    const { draw } = mountCamera(buildSky({ mars: [300, 200] }));
 
     run(1);
 
-    expect(offCenter(container, "mars")).toBeLessThan(1);
+    expect(offCenter("mars")).toBeLessThan(1);
 
-    draw(buildFocusSvg({ mars: [-200, 100] }));
+    draw(buildSky({ mars: [-200, 100] }));
     run(1);
 
-    expect(offCenter(container, "mars")).toBeLessThan(1);
+    expect(offCenter("mars")).toBeLessThan(1);
   });
 
   it("keeps the link's zoom while centered", () => {
@@ -570,12 +429,12 @@ describe(useSkyfieldCamera, () => {
     reduceMotion();
     router.search = focused("body:mars", { "skyfield.vFov": 20 });
 
-    const { container } = mountCamera(buildFocusSvg({ mars: [300, 200] }));
+    mountCamera(buildSky({ mars: [300, 200] }));
 
     run(1);
 
-    expect(cameraOf(container)).toContain("scale(4.5000)");
-    expect(offCenter(container, "mars")).toBeLessThan(1);
+    expect(cameraOf()).toHaveProperty("zoom", 4.5);
+    expect(offCenter("mars")).toBeLessThan(1);
   });
 
   it("holds the pose while the target is off the sky and follows its return", () => {
@@ -583,22 +442,20 @@ describe(useSkyfieldCamera, () => {
 
     router.search = focused("body:mars");
 
-    const { container, draw } = mountCamera(
-      buildFocusSvg({ mars: [300, 200] }),
-    );
+    const { draw } = mountCamera(buildSky({ mars: [300, 200] }));
 
     run();
-    const held = cameraOf(container);
+    const held = cameraOf();
 
-    draw(buildFocusSvg({ venus: [-100, 50] }));
+    draw(buildSky({ venus: [-100, 50] }));
     run();
 
-    expect(cameraOf(container)).toBe(held);
+    expect(cameraOf()).toStrictEqual(held);
 
-    draw(buildFocusSvg({ mars: [-300, 100] }));
+    draw(buildSky({ mars: [-300, 100] }));
 
     expect(run()).toBe(0);
-    expect(offCenter(container, "mars")).toBeLessThan(1);
+    expect(offCenter("mars")).toBeLessThan(1);
   });
 
   it("holds the pose under reduced motion while the target is off the sky", () => {
@@ -607,16 +464,14 @@ describe(useSkyfieldCamera, () => {
     reduceMotion();
     router.search = focused("body:mars");
 
-    const { container, draw } = mountCamera(
-      buildFocusSvg({ mars: [300, 200] }),
-    );
+    const { draw } = mountCamera(buildSky({ mars: [300, 200] }));
     run(1);
-    const held = cameraOf(container);
+    const held = cameraOf();
 
-    draw(buildFocusSvg({ venus: [-100, 50] }));
+    draw(buildSky({ venus: [-100, 50] }));
     run(1);
 
-    expect(cameraOf(container)).toBe(held);
+    expect(cameraOf()).toStrictEqual(held);
   });
 
   it.each([false, true])(
@@ -630,24 +485,20 @@ describe(useSkyfieldCamera, () => {
 
       router.search = focused("body:mars");
 
-      const { container, draw } = mountCamera(
-        buildFocusSvg({ mars: [300, 200] }),
-      );
+      const { draw } = mountCamera(buildSky({ mars: [300, 200] }));
 
       run();
-      draw(buildFocusSvg({ venus: [-100, 50] }));
+      draw(buildSky({ venus: [-100, 50] }));
       run();
 
-      const spin = (): null | string | undefined =>
-        container
-          .querySelector("[data-skyfield-spin]")
-          ?.getAttribute("transform");
+      const spin = (): number | undefined =>
+        getSkyfieldDrawing()?.frame.rotationDegrees;
       const held = spin();
 
       // Two presses of a zoom control, one after the other.
       for (const [verticalFieldOfView, scale] of [
-        [45, "scale(2.0000)"],
-        [30, "scale(3.0000)"],
+        [45, 2],
+        [30, 3],
       ] as const) {
         router.search = {
           ...focused("body:mars"),
@@ -656,7 +507,7 @@ describe(useSkyfieldCamera, () => {
         draw();
 
         expect(run()).toBe(0);
-        expect(cameraOf(container)).toContain(scale);
+        expect(cameraOf()).toHaveProperty("zoom", scale);
         expect(spin()).toBe(held);
       }
     },
@@ -671,9 +522,7 @@ describe(useSkyfieldCamera, () => {
       magnitude: -1.46,
       rightAscensionHours: 6.752,
     };
-    const radius = 800 * Math.tan(((90 + 16.72) * Math.PI) / 360);
-    const angle = (6.752 * Math.PI) / 12;
-    const at = [radius * Math.sin(angle), -radius * Math.cos(angle)] as const;
+    const at = [6.752, -16.72] as const;
 
     publishSkyfieldDetails({
       bodies: [],
@@ -693,15 +542,15 @@ describe(useSkyfieldCamera, () => {
     });
     router.search = focused("star:32349", { "layout.date": "2026-12-01" });
 
-    const { container, draw } = mountCamera(buildFocusSvg({}, { lst: 40 }));
+    const { draw } = mountCamera(buildSky({}, { lst: 40 }));
 
     run();
-    const first = toScreen(container, at);
+    const first = toScreen(at);
 
     router.search = focused("star:32349", { "layout.date": "2026-06-01" });
-    draw(buildFocusSvg({}, { lst: 220 }));
+    draw(buildSky({}, { lst: 220 }));
     run();
-    const second = toScreen(container, at);
+    const second = toScreen(at);
 
     expect(Math.hypot(first.x - 500, first.y - 400)).toBeLessThan(1);
     expect(Math.hypot(second.x - 500, second.y - 400)).toBeLessThan(1);
@@ -712,8 +561,8 @@ describe(useSkyfieldCamera, () => {
 
     router.search = focused("body:mars");
 
-    const { container, draw } = mountCamera(
-      buildFocusSvg({ mars: [300, 200], venus: [-100, 50] }),
+    const { draw } = mountCamera(
+      buildSky({ mars: [300, 200], venus: [-100, 50] }),
     );
     const step = playBodies((day) => ({
       mars: [2 + day, 10 + day],
@@ -728,11 +577,11 @@ describe(useSkyfieldCamera, () => {
     for (let frame = 0; frame < 30; frame += 1) {
       step();
 
-      expect(offCenter(container, "mars")).toBeLessThan(1);
+      expect(offCenter("mars")).toBeLessThan(1);
 
       run(1);
 
-      expect(offCenter(container, "mars")).toBeLessThan(1);
+      expect(offCenter("mars")).toBeLessThan(1);
     }
 
     router.search = focused("body:venus");
@@ -740,7 +589,7 @@ describe(useSkyfieldCamera, () => {
     step();
     run(1);
 
-    expect(offCenter(container, "venus")).toBeGreaterThan(1);
+    expect(offCenter("venus")).toBeGreaterThan(1);
 
     for (let frame = 0; frame < 60; frame += 1) {
       step();
@@ -749,7 +598,7 @@ describe(useSkyfieldCamera, () => {
 
     step();
 
-    expect(offCenter(container, "venus")).toBeLessThan(1);
+    expect(offCenter("venus")).toBeLessThan(1);
     expect(run()).toBe(0);
     expect(router.navigate).not.toHaveBeenCalled();
   });
@@ -759,7 +608,7 @@ describe(useSkyfieldCamera, () => {
 
     router.search = focused("body:moon");
 
-    const { container } = mountCamera(buildFocusSvg({ moon: [100, 0] }));
+    mountCamera(buildSky({ moon: [100, 0] }));
     const advance = playBodies((day) => ({ moon: [day, 3 * day] }));
 
     advance();
@@ -767,12 +616,12 @@ describe(useSkyfieldCamera, () => {
 
     // The almanac redraws discs and lines here, before another frame can run.
     for (let step = 0; step < 5; step += 1) {
-      const before = cameraOf(container);
+      const before = cameraOf();
 
       advance();
 
-      expect(cameraOf(container)).not.toBe(before);
-      expect(offCenter(container, "moon")).toBeLessThan(0.5);
+      expect(cameraOf()).not.toStrictEqual(before);
+      expect(offCenter("moon")).toBeLessThan(0.5);
     }
   });
 
@@ -781,8 +630,8 @@ describe(useSkyfieldCamera, () => {
 
     router.search = focused("aspect:grand_trine:jupiter:mars:venus");
 
-    const { container } = mountCamera(
-      buildFocusSvg({
+    mountCamera(
+      buildSky({
         jupiter: [-200, 100],
         mars: [300, 200],
         venus: [0, -250],
@@ -803,7 +652,7 @@ describe(useSkyfieldCamera, () => {
       step();
 
       for (const slug of ["jupiter", "mars", "venus"]) {
-        expect(offCenter(container, slug)).toBeLessThan(400);
+        expect(offCenter(slug)).toBeLessThan(400);
       }
 
       run(1);
@@ -815,9 +664,7 @@ describe(useSkyfieldCamera, () => {
 
     router.search = focused("body:mars");
 
-    const { container, draw } = mountCamera(
-      buildFocusSvg({ mars: [300, 200] }),
-    );
+    const { draw } = mountCamera(buildSky({ mars: [300, 200] }));
     const step = playBodies((day) => ({ mars: [2 + day, 10] }));
 
     for (let frame = 0; frame < 60; frame += 1) {
@@ -832,14 +679,14 @@ describe(useSkyfieldCamera, () => {
       );
     });
 
-    expect(cameraOf(container)).toContain("scale(2.0000)");
-    expect(offCenter(container, "mars")).toBeLessThan(1);
+    expect(cameraOf()).toHaveProperty("zoom", 2);
+    expect(offCenter("mars")).toBeLessThan(1);
 
     step();
     run(1);
 
-    expect(cameraOf(container)).toContain("scale(2.0000)");
-    expect(offCenter(container, "mars")).toBeLessThan(1);
+    expect(cameraOf()).toHaveProperty("zoom", 2);
+    expect(offCenter("mars")).toBeLessThan(1);
 
     act(() => {
       publishLiveSkyfieldCamera(
@@ -847,14 +694,14 @@ describe(useSkyfieldCamera, () => {
         "release",
       );
     });
-    const released = cameraOf(container);
+    const released = cameraOf();
 
     for (let frame = 0; frame < 30; frame += 1) {
       step();
       run(1);
     }
 
-    expect(cameraOf(container)).toBe(released);
+    expect(cameraOf()).toStrictEqual(released);
 
     // A change of the link's camera lets the link decide again.
     router.search = focused("body:mars", { "skyfield.vFov": 45 });
@@ -865,7 +712,7 @@ describe(useSkyfieldCamera, () => {
       run(1);
     }
 
-    expect(offCenter(container, "mars")).toBeLessThan(1);
+    expect(offCenter("mars")).toBeLessThan(1);
   });
 
   it("stays centered when a pinch is written during playback", () => {
@@ -873,9 +720,7 @@ describe(useSkyfieldCamera, () => {
 
     router.search = focused("body:mars");
 
-    const { container, draw } = mountCamera(
-      buildFocusSvg({ mars: [300, 200] }),
-    );
+    const { draw } = mountCamera(buildSky({ mars: [300, 200] }));
     const step = playBodies((day) => ({ mars: [2 + day, 10 + day] }));
 
     for (let frame = 0; frame < 60; frame += 1) {
@@ -896,7 +741,7 @@ describe(useSkyfieldCamera, () => {
       step();
       run(1);
 
-      expect(offCenter(container, "mars")).toBeLessThan(1);
+      expect(offCenter("mars")).toBeLessThan(1);
     }
   });
 
@@ -905,7 +750,7 @@ describe(useSkyfieldCamera, () => {
 
     router.search = focused("body:mars");
 
-    const { container } = mountCamera(buildFocusSvg({ mars: [300, 200] }));
+    mountCamera(buildSky({ mars: [300, 200] }));
     const zoom = (value: number): void => {
       act(() => {
         publishLiveSkyfieldCamera(
@@ -919,11 +764,11 @@ describe(useSkyfieldCamera, () => {
     run();
     zoom(40);
 
-    expect(cameraOf(container)).toContain("scale(12.0000)");
+    expect(cameraOf()).toHaveProperty("zoom", 12);
 
     zoom(0.01);
 
-    expect(cameraOf(container)).toContain("scale(0.2000)");
+    expect(cameraOf()).toHaveProperty("zoom", 0.2);
   });
 
   it("takes up the target again when told to follow", () => {
@@ -931,7 +776,7 @@ describe(useSkyfieldCamera, () => {
 
     router.search = focused("body:mars");
 
-    const { container } = mountCamera(buildFocusSvg({ mars: [300, 200] }));
+    mountCamera(buildSky({ mars: [300, 200] }));
     const pose = { altitudeDegrees: 20, longitudeDegrees: -30, zoom: 1 };
 
     run();
@@ -941,16 +786,16 @@ describe(useSkyfieldCamera, () => {
     });
     run();
 
-    expect(offCenter(container, "mars")).toBeGreaterThan(1);
+    expect(offCenter("mars")).toBeGreaterThan(1);
 
     act(() => {
       publishLiveSkyfieldCamera(pose, "follow");
     });
     run();
 
-    expect(offCenter(container, "mars")).toBeLessThan(1);
+    expect(offCenter("mars")).toBeLessThan(1);
     // The target's own zoom, not the previewed one
-    expect(cameraOf(container)).toContain("scale(1.8000)");
+    expect(cameraOf()).toHaveProperty("zoom", 1.8);
   });
 
   it("ignores the focus outside the Skyfield layout", () => {
@@ -958,11 +803,11 @@ describe(useSkyfieldCamera, () => {
 
     router.search = { layout: "month", "skyfield.focus": "body:mars" };
 
-    const { container } = mountCamera(buildFocusSvg({ mars: [300, 200] }));
+    mountCamera(buildSky({ mars: [300, 200] }));
 
     run();
 
-    expect(cameraOf(container)).toBeUndefined();
+    expect(cameraOf()).toBeUndefined();
     expect(getSkyfieldCameraPose()).toBeUndefined();
   });
 
@@ -970,7 +815,7 @@ describe(useSkyfieldCamera, () => {
     reduceMotion();
     router.search = { layout: "skyfield", "skyfield.vFov": 45 };
 
-    const { draw, unmount } = mountCamera(buildFocusSvg({}));
+    const { draw, unmount } = mountCamera(buildSky({}));
 
     expect(getSkyfieldCameraPose()?.zoom).toBe(2);
 

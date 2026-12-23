@@ -1,7 +1,26 @@
 // 🏷️ Types
 
-import type { SkyfieldInput } from "../../../../../../graphql/generated/operations";
+import type {
+  SkyfieldInput,
+  SkyfieldMeasurementsFieldsFragment,
+  SkyfieldSkyFieldsFragment,
+} from "../../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { SkyfieldBodyDetail } from "./skyfield.types";
+
+/** The last answer the API gave. */
+export interface SkyfieldBuilt {
+  /** The sky to draw, when the answer carried one. */
+  committed: SkyfieldCommitted | undefined;
+  measurements: SkyfieldMeasurementsFieldsFragment;
+}
+
+/** A sky the API answered, with the input that asked for it. */
+export interface SkyfieldCommitted {
+  bodies: readonly SkyfieldBodyDetail[];
+  input: SkyfieldInput;
+  sky: SkyfieldSkyFieldsFragment;
+}
 
 /** Settings the API draws from, plus pause, date, and filter. */
 export type SkyfieldDrawing = Omit<
@@ -70,9 +89,9 @@ export interface SkyfieldOverrides {
   verticalFieldOfViewDegrees: number;
 }
 
-/** One queued GraphQL skyfield fetch (full SVG commit or lightweight playback keyframe). */
+/** One queued skyfield fetch: a sky to draw, or a playback keyframe. */
 export interface SkyfieldQueueItem {
-  commitSvg: boolean;
+  commitSky: boolean;
   generation: number;
   includeDetails: boolean;
   input: SkyfieldInput;
@@ -91,11 +110,11 @@ export interface SkyfieldRequestState {
 }
 
 /**
- * The hook's sky: SVG markup, or nothing when there is none.
+ * The hook's sky, or nothing when there is none.
  */
 export interface UseSkyfieldResult {
   /**
-   * The sky's SVG markup, or nothing while there is no sky to draw.
+   * The sky to draw, or nothing while there is none.
    */
-  sky: string | undefined;
+  sky: SkyfieldCommitted | undefined;
 }

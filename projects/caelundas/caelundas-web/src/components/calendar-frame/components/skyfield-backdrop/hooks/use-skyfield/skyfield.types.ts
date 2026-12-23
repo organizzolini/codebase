@@ -117,7 +117,7 @@ export interface SkyfieldBodyOutline {
   stage?: SkyfieldSynodicStyle | undefined;
 }
 
-/** Projected SVG coordinates for one celestial body. */
+/** A place on the plane targets are framed on. */
 export interface SkyfieldBodyPoint {
   x: number;
   y: number;
@@ -159,9 +159,9 @@ export interface SkyfieldConstellationStarDetail {
 export interface SkyfieldDetailsSnapshot {
   bodies: readonly SkyfieldBodyDetail[];
   constellations: readonly SkyfieldConstellationDetail[];
-  /** Slugs of the figures in the sky's SVG. */
+  /** Slugs of the figures the sky draws. */
   drawnConstellations: ReadonlySet<string>;
-  /** Hipparcos numbers in the sky's SVG. */
+  /** Hipparcos numbers the sky draws. */
   drawnStars: ReadonlySet<number>;
   namedStars: readonly SkyfieldNamedStar[];
 }
@@ -228,7 +228,6 @@ export interface SkyfieldNamedStar extends SkyfieldEquatorialPoint {
 
 /** One sampled Skyfield ephemeris frame for constant-speed playback interpolation. */
 export interface SkyfieldPlaybackKeyframe {
-  aspectsMarkup: string;
   bodies: readonly SkyfieldBodyDetail[];
   timeMs: number;
 }

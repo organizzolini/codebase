@@ -80,6 +80,19 @@ export function paintSkyfieldCanvas(
   context.restore();
 }
 
+/** Sizes a canvas to the window and draws the tuning view's marks on it. */
+export function paintSkyfieldTuning(
+  canvas: HTMLCanvasElement,
+  backdrop: SkyfieldFrame,
+  tuning: SkyfieldFrame,
+): void {
+  const context = prepareCanvas(canvas, backdrop.viewport);
+
+  if (context !== null) {
+    drawSkyfieldTuning(context, backdrop, tuning);
+  }
+}
+
 // 🔏 Private Functions
 
 /** The pole's dot and the two names, scaled with the view. */

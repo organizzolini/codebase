@@ -1,5 +1,9 @@
 import type { CalendarEventRecord } from "../../../../events-api.types";
 import type {
+  SkyfieldDrawn,
+  SkyfieldProjected,
+} from "../use-skyfield-camera/use-skyfield-camera.types";
+import type {
   ConstellationListing,
   SkyfieldAlmanacSnapshot,
   SkyfieldBodyListing,
@@ -397,8 +401,12 @@ export const SKYFIELD_DETAILS_STORE: {
   cameraPose: SkyfieldCameraPose | undefined;
   cameraPoseListeners: Set<() => void>;
   displayedCameraPose: SkyfieldCameraPose | undefined;
+  drawing: SkyfieldDrawn | undefined;
+  drawingListeners: Set<() => void>;
   eventListeners: Set<() => void>;
   events: readonly CalendarEventRecord[];
+  highlight: string | undefined;
+  highlightListeners: Set<() => void>;
   listeners: Set<() => void>;
   playback: SkyfieldPlaybackState;
   playbackClockMs: number;
@@ -406,6 +414,7 @@ export const SKYFIELD_DETAILS_STORE: {
   playbackKeyframes: SkyfieldPlaybackKeyframe[];
   playbackLastUiSyncMs: number;
   playbackListeners: Set<() => void>;
+  projection: SkyfieldProjected | undefined;
   snapshot: SkyfieldDetailsSnapshot;
 } = {
   almanac: EMPTY_SKYFIELD_ALMANAC,
@@ -414,8 +423,12 @@ export const SKYFIELD_DETAILS_STORE: {
   cameraPose: undefined,
   cameraPoseListeners: new Set(),
   displayedCameraPose: undefined,
+  drawing: undefined,
+  drawingListeners: new Set(),
   eventListeners: new Set(),
   events: EMPTY_SKYFIELD_EVENTS,
+  highlight: undefined,
+  highlightListeners: new Set(),
   listeners: new Set(),
   playback: EMPTY_SKYFIELD_PLAYBACK,
   playbackClockMs: 0,
@@ -423,5 +436,6 @@ export const SKYFIELD_DETAILS_STORE: {
   playbackKeyframes: [],
   playbackLastUiSyncMs: 0,
   playbackListeners: new Set(),
+  projection: undefined,
   snapshot: EMPTY_SKYFIELD_DETAILS,
 };

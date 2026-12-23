@@ -1,4 +1,6 @@
-import { useRef as useReference } from "react";
+import { useEffect, useRef as useReference } from "react";
+
+import { publishSkyfieldDrawing } from "../../../use-skyfield-overrides/skyfield-store.utilities";
 
 import { createInitialMotionState } from "./skyfield-motion.utilities";
 
@@ -28,6 +30,12 @@ export function useSkyfieldMotion(
   // 💪 Handlers
 
   // ♻️ Lifecycle
+  // A drawing left behind would outlive its calendar.
+  useEffect(() => {
+    return () => {
+      publishSkyfieldDrawing();
+    };
+  }, []);
 
   // 🎁 Result
   return { motionReference };

@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   createSkyfieldFrame,
@@ -14,6 +14,7 @@ describe(useSkyfieldHitIndex, () => {
     const { result } = renderHook(() => useSkyfieldHitIndex());
 
     expect(result.current).toStrictEqual({
+      readHit: expect.any(Function) as unknown,
       readHitIndex: expect.any(Function) as unknown,
     });
   });
@@ -22,7 +23,7 @@ describe(useSkyfieldHitIndex, () => {
     const { rerender, result } = renderHook(() => useSkyfieldHitIndex());
     const view = {
       constellations: [],
-      labels: [],
+      labelShapes: [],
       lines: true,
       view: createSkyfieldView(
         createSkyfieldScene(
@@ -74,5 +75,44 @@ describe(useSkyfieldHitIndex, () => {
 
     expect(turned).not.toBe(first);
     expect(turned.items[0]).toMatchObject({ point: { x: 400, y: 400 } });
+  });
+
+  it.each([
+    ["the labels", { labelShapes: [] }],
+    ["the lines", { lines: false }],
+    ["the constellations", { constellations: [] }],
+  ])("builds again once %s change", (_name, changed) => {
+    const { result } = renderHook(() => useSkyfieldHitIndex());
+    const view = {
+      constellations: [],
+      labelShapes: [],
+      lines: true,
+      view: createSkyfieldView(),
+    };
+    const first = result.current.readHitIndex(view);
+
+    expect(result.current.readHitIndex({ ...view, ...changed })).not.toBe(
+      first,
+    );
+  });
+
+  it("reads the labels to measure only when it builds", () => {
+    const { result } = renderHook(() => useSkyfieldHitIndex());
+    const labelShapes: never[] = [];
+    // Measuring is the only thing that walks the shapes.
+    const walk = vi.spyOn(labelShapes, Symbol.iterator);
+    const view = {
+      constellations: [],
+      labelShapes,
+      lines: true,
+      view: createSkyfieldView(),
+    };
+
+    expect(walk).not.toHaveBeenCalled();
+
+    result.current.readHitIndex(view);
+    result.current.readHitIndex(view);
+
+    expect(walk).toHaveBeenCalledTimes(1);
   });
 });

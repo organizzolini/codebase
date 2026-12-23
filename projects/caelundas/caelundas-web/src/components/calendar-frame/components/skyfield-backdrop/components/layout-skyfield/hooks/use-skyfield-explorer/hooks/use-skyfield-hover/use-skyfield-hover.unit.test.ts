@@ -1,448 +1,357 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { publishSkyfieldDetails } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { installRecordingContext } from "../../../../../../../../../../../testing/browser/recording-context";
+import {
+  createSkyfieldScene,
+  createSkyfieldStar,
+  createSkyfieldView,
+} from "../../../../../../../../../../../testing/browser/skyfield-scene";
+import {
+  getSkyfieldHighlight,
+  publishSkyfieldDetails,
+  publishSkyfieldProjection,
+} from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { EMPTY_SKYFIELD_DETAILS } from "../../../../../../hooks/use-skyfield/skyfield.constants";
+import { useSkyfieldHitIndex } from "../use-skyfield-hit-index/use-skyfield-hit-index";
 
-import { findClickedTarget } from "./skyfield-click.utilities";
 import { useSkyfieldHover } from "./use-skyfield-hover";
 
-const IDENTITY_MATRIX = {
-  a: 1,
-  b: 0,
-  c: 0,
-  d: 1,
-  e: 0,
-  f: 0,
-  inverse() {
-    return this;
-  },
-} as unknown as DOMMatrix;
+import type { SkyfieldShape } from "../../../../../skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types";
+import type { SkyfieldSceneBody } from "../../../../../skyfield-canvas/skyfield-canvas.types";
+import type { UseSkyfieldHoverResult } from "./use-skyfield-hover.types";
 
-function mountSpinSvg(): SVGSVGElement {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+/** Where the canvas starts on the page. */
+const LEFT = 10;
+const TOP = 20;
 
-  svg.innerHTML =
-    '<g data-skyfield-spin="">' +
-    '<g data-body="sun" data-x="100" data-y="100"></g>' +
-    '<g data-layer="aspects">' +
-    '<polyline data-aspect="trine" data-aspect-name="Trine" data-aspect-glyph="△\uFE0E" data-angle="120.2" data-body-a="sun" data-body-b="moon" points="500,500 560,500"></polyline>' +
-    '<polyline data-aspect="bad" points="600,600 620,600"></polyline>' +
-    "</g>" +
-    '<g data-layer="eclipses">' +
-    '<polyline data-eclipse="solar" data-body-a="sun" data-body-b="moon" points="700,700 760,700"></polyline>' +
-    "</g>" +
-    '<circle data-star="54061|1.80|11.06|61.70|0.60|Dubhe" cx="200" cy="200" r="2"></circle>' +
-    '<circle data-star="99999|bad|1|2|0" cx="250" cy="250" r="2"></circle>' +
-    '<circle data-star="77777|3.10|5.00|10.00|0.20" cx="270" cy="270" r="2"></circle>' +
-    '<g data-constellation="UMa"><polyline points="300,300 300,300 340,300"></polyline></g>' +
-    '<g data-constellation="Orion"><polyline points="400,400 440,400"></polyline><polyline></polyline></g>' +
-    "</g>";
-  document.body.append(svg);
+/** A sign's name written over Dubhe. */
+const LABEL: SkyfieldShape = {
+  alpha: 1,
+  icons: [],
+  key: "sign:leo",
+  kind: "mark",
+  point: { x: 300, y: 300 },
+  scale: 1,
+  texts: [
+    {
+      align: "center",
+      color: "#ffffff",
+      font: "13px serif",
+      size: 13,
+      text: "Leo",
+      x: 0,
+      y: 0,
+    },
+  ],
+};
 
-  const spin = svg.querySelector("[data-skyfield-spin]");
+const SUN = {
+  color: "#ffd166",
+  declinationDegrees: 0,
+  eclipticLongitudeDegrees: 0,
+  glyph: "☉\uFE0E",
+  name: "Sun",
+  radius: 7,
+  rightAscensionHours: 0,
+  signDegrees: 0,
+  signName: "Aries",
+  slug: "sun",
+};
 
-  if (spin !== null) {
-    Object.defineProperty(spin, "getScreenCTM", {
-      configurable: true,
-      value: () => IDENTITY_MATRIX,
+const DUBHE = createSkyfieldStar({
+  hipparcosNumber: 54_061,
+  magnitude: 1.8,
+  name: "Dubhe",
+  rightAscensionHours: 18,
+});
+
+/** Points the hook at a place on the canvas. */
+function mountHover(cards = true): {
+  move: (x: number, y: number) => UseSkyfieldHoverResult["hovered"];
+  result: { current: UseSkyfieldHoverResult };
+  unmount: () => void;
+} {
+  const { result, unmount } = renderHook(() => useHover(cards, cards));
+  const move = (x: number, y: number): UseSkyfieldHoverResult["hovered"] => {
+    act(() => {
+      result.current.updateHover(x + LEFT, y + TOP);
     });
-    // jsdom lacks SVGGraphicsElement globally; make `instanceof SVGGraphicsElement` true for spin.
-    Object.defineProperty(globalThis, "SVGGraphicsElement", {
-      configurable: true,
-      value: SVGElement,
-    });
-  }
 
-  return svg;
+    return result.current.hovered;
+  };
+
+  return { move, result, unmount };
+}
+
+/** The constellations the drawn figures name, Dubhe in the first. */
+function publishDetails(bodies = [SUN]): void {
+  const constellation = {
+    edgeCount: 1,
+    isZodiac: false,
+    starCount: 0,
+    stars: [],
+  };
+
+  publishSkyfieldDetails({
+    ...EMPTY_SKYFIELD_DETAILS,
+    bodies,
+    constellations: [
+      {
+        ...constellation,
+        designation: "UMa",
+        name: "Ursa Major",
+        stars: [DUBHE],
+      },
+      { ...constellation, designation: "Ori", name: "Orion" },
+    ],
+  });
+}
+
+/** Publishes a sky whose pole is at (400, 300), the equator 100 pixels out. */
+function publishSky(labelShapes: readonly SkyfieldShape[] = []): void {
+  const canvas = document.createElement("canvas");
+
+  canvas.getBoundingClientRect = () => new DOMRect(LEFT, TOP, 800, 600);
+
+  const body = (slug: string, hours: number): SkyfieldSceneBody => ({
+    color: "#ffffff",
+    name: slug,
+    point: [hours, 0],
+    radius: 7,
+    slug,
+  });
+  const scene = createSkyfieldScene(
+    {
+      constellationSegments: [
+        {
+          designation: "UMa",
+          points: [
+            [15, 0],
+            [16, 0],
+          ],
+        },
+        {
+          designation: "Ori",
+          points: [
+            [8, 0],
+            [9, 0],
+          ],
+        },
+      ],
+      stars: [
+        DUBHE,
+        createSkyfieldStar({
+          hipparcosNumber: 77_777,
+          magnitude: 3.1,
+          rightAscensionHours: 21,
+        }),
+      ],
+    },
+    {
+      almanac: {
+        aspects: [
+          {
+            bodyASlug: "sun",
+            bodyBSlug: "mars",
+            bodySlugs: ["sun", "mars"],
+            color: "#000001",
+            compoundSlug: "t_square",
+            eventId: "event-1",
+            glyph: "□",
+            group: "major",
+            name: "Square",
+            slug: "square",
+          },
+        ],
+        bodies: [],
+        bodyEvents: new Map(),
+        eclipses: [
+          {
+            color: "#000002",
+            eventId: "event-2",
+            glyph: "☀",
+            kind: "solar",
+            name: "Total Solar Eclipse",
+          },
+        ],
+        signs: [],
+        wheel: [],
+      },
+      bodies: [body("sun", 0), body("mars", 6), body("moon", 12)],
+    },
+  );
+
+  publishSkyfieldProjection({
+    canvas,
+    labelShapes,
+    view: createSkyfieldView(scene),
+  });
+}
+
+/** The hover over a hit index of its own, as the layout wires them. */
+function useHover(
+  constellationCards: boolean,
+  starCards: boolean,
+): UseSkyfieldHoverResult {
+  const { readHit } = useSkyfieldHitIndex();
+
+  return useSkyfieldHover({ constellationCards, readHit, starCards });
 }
 
 describe(useSkyfieldHover, () => {
+  beforeEach(() => {
+    installRecordingContext();
+  });
+
   afterEach(() => {
-    document.body.innerHTML = "";
-    publishSkyfieldDetails({
-      bodies: [],
-      constellations: [],
-      drawnConstellations: new Set(),
-      drawnStars: new Set(),
-      namedStars: [],
-    });
+    publishSkyfieldDetails(EMPTY_SKYFIELD_DETAILS);
+    publishSkyfieldProjection();
+    vi.restoreAllMocks();
   });
 
   it("returns its result", () => {
     const { result } = renderHook(() =>
-      useSkyfieldHover({ constellationCards: true, starCards: false }),
+      useSkyfieldHover({
+        constellationCards: true,
+        readHit: () => undefined,
+        starCards: false,
+      }),
     );
 
     expect(result.current).toStrictEqual({
       clearHover: expect.any(Function) as unknown,
       hovered: undefined,
+      readTarget: expect.any(Function) as unknown,
       updateHover: expect.any(Function) as unknown,
     });
   });
 
-  it("hit-tests bodies, stars, and constellations, highlights constellations, and clears hover", () => {
-    const svg = mountSpinSvg();
+  it("cards a body, and none for one the details lack", () => {
+    publishDetails();
+    publishSky();
 
-    publishSkyfieldDetails({
-      bodies: [
-        {
-          color: "#ffd166",
-          declinationDegrees: -23,
-          eclipticLongitudeDegrees: 270,
-          glyph: "☉\uFE0E",
-          name: "Sun",
-          radius: 7,
-          rightAscensionHours: 18,
-          signDegrees: 0,
-          signName: "Capricorn",
-          slug: "sun",
-        },
-      ],
-      constellations: [
-        {
-          brightestMagnitude: 1.8,
-          designation: "UMa",
-          edgeCount: 1,
-          faintestMagnitude: 1.8,
-          isZodiac: false,
-          name: "Ursa Major",
-          starCount: 1,
-          stars: [
-            {
-              colorIndex: 0.6,
-              declinationDegrees: 61.7,
-              hipparcosNumber: 54_061,
-              magnitude: 1.8,
-              rightAscensionHours: 11.06,
-            },
-          ],
-        },
-        {
-          brightestMagnitude: 0.1,
-          designation: "Ori",
-          edgeCount: 1,
-          faintestMagnitude: 2.1,
-          isZodiac: false,
-          name: "Orion",
-          starCount: 1,
-          stars: [],
-        },
-      ],
-      drawnConstellations: new Set(),
-      drawnStars: new Set(),
-      namedStars: [],
+    const { move } = mountHover();
+
+    expect(move(401, 201)).toMatchObject({
+      body: { slug: "sun" },
+      x: 411,
+      y: 221,
     });
+    // Mars is drawn but not listed.
+    expect(move(500, 300)).toBeUndefined();
+  });
 
-    const { result, unmount } = renderHook(() =>
-      useSkyfieldHover({ constellationCards: true, starCards: true }),
-    );
+  it("cards an aspect and brightens it, and an eclipse that does not", () => {
+    publishDetails();
+    publishSky();
 
-    // Body hit
-    act(() => {
-      result.current.updateHover(101, 101);
-    });
+    const { move } = mountHover();
 
-    expect(result.current.hovered?.body?.slug).toBe("sun");
-
-    // Aspect polyline hit & highlight
-    act(() => {
-      result.current.updateHover(530, 502);
-    });
-
-    expect(result.current.hovered?.aspect).toStrictEqual({
-      actualAngleDegrees: 120.2,
-      aspectGlyph: "△\uFE0E",
-      aspectName: "Trine",
-      aspectSlug: "trine",
+    expect(move(450, 251)?.aspect).toStrictEqual({
+      actualAngleDegrees: 90,
+      aspectGlyph: "□",
+      aspectName: "Square",
+      aspectSlug: "square",
       bodyASlug: "sun",
-      bodyBSlug: "moon",
-      compoundSlug: undefined,
-      eventId: undefined,
+      bodyBSlug: "mars",
+      compoundSlug: "t_square",
+      eventId: "event-1",
     });
-    expect(
-      svg.querySelector<SVGElement>('[data-layer="aspects"] polyline')?.style
-        .strokeWidth,
-    ).toBe("2.8");
+    expect(getSkyfieldHighlight()).toBe("aspect:square:sun:mars");
 
-    // Eclipse polyline hit uses fallback angle/glyph/name when omitted
-    act(() => {
-      result.current.updateHover(730, 700);
-    });
-
-    expect(result.current.hovered?.aspect).toStrictEqual({
-      actualAngleDegrees: 0,
-      aspectGlyph: "",
-      aspectName: "solar",
+    expect(move(401, 320)?.aspect).toMatchObject({
       aspectSlug: "solar",
       bodyASlug: "sun",
       bodyBSlug: "moon",
-      compoundSlug: undefined,
-      eventId: undefined,
+      eventId: "event-2",
     });
+    expect(getSkyfieldHighlight()).toBeUndefined();
+  });
 
-    // Aspect without body slugs returns undefined safely
-    act(() => {
-      result.current.updateHover(610, 600);
+  it("cards a star with its constellation and place on the page", () => {
+    publishDetails();
+    publishSky();
+
+    const { move } = mountHover();
+    const dubhe = move(301, 301)?.star;
+
+    expect(dubhe).toMatchObject({
+      constellationName: "Ursa Major",
+      hipparcosNumber: 54_061,
+      name: "Dubhe",
     });
+    expect(dubhe?.screenX).toBeCloseTo(310);
+    expect(dubhe?.screenY).toBeCloseTo(320);
 
-    expect(result.current.hovered).toBeUndefined();
-    expect(
-      svg.querySelector<SVGElement>('[data-layer="aspects"] polyline')?.style
-        .strokeWidth,
-    ).toBe("");
+    const unnamed = move(329, 229)?.star;
 
-    // Star hit
-    act(() => {
-      result.current.updateHover(201, 201);
-    });
+    expect(unnamed?.name).toBeUndefined();
+    expect(unnamed?.constellationName).toBeUndefined();
+  });
 
-    expect(result.current.hovered?.star?.hipparcosNumber).toBe(54_061);
-    expect(result.current.hovered?.star?.name).toBe("Dubhe");
-    expect(result.current.hovered?.star?.constellationName).toBe("Ursa Major");
+  it("brightens the hovered figure until the hover is cleared", () => {
+    publishDetails();
+    publishSky();
 
-    // Star without owning constellation & invalid star magnitude
-    act(() => {
-      result.current.updateHover(270, 270);
-    });
+    const { move, result, unmount } = mountHover();
 
-    expect(result.current.hovered?.star?.name).toBeUndefined();
-    expect(result.current.hovered?.star?.constellationName).toBeUndefined();
+    expect(move(321, 360)?.constellation?.name).toBe("Ursa Major");
+    expect(getSkyfieldHighlight()).toBe("constellation:UMa");
+    expect(move(479, 361)?.constellation?.name).toBe("Orion");
+    expect(getSkyfieldHighlight()).toBe("constellation:Ori");
 
-    act(() => {
-      result.current.updateHover(250, 250);
-    });
-
-    expect(result.current.hovered).toBeUndefined();
-
-    // Constellation polyline hit & highlight, then switch directly to Orion (matched by name)
-    act(() => {
-      result.current.updateHover(320, 302);
-    });
-
-    expect(result.current.hovered?.constellation?.designation).toBe("UMa");
-    expect(
-      svg.querySelector<SVGElement>('[data-constellation="UMa"]')?.style
-        .strokeOpacity,
-    ).toBe("0.95");
-
-    act(() => {
-      result.current.updateHover(420, 400);
-    });
-
-    expect(result.current.hovered?.constellation?.name).toBe("Orion");
-
-    // Clear hover removes highlight
     act(() => {
       result.current.clearHover();
     });
 
     expect(result.current.hovered).toBeUndefined();
-    expect(
-      svg.querySelector<SVGElement>('[data-constellation="UMa"]')?.style
-        .strokeOpacity,
-    ).toBe("");
+    expect(getSkyfieldHighlight()).toBeUndefined();
 
-    // Null CTM returns undefined safely
-    const spin = svg.querySelector("[data-skyfield-spin]");
-
-    if (spin !== null) {
-      Object.defineProperty(spin, "getScreenCTM", {
-        configurable: true,
-        value: () => null,
-      });
-    }
-
-    expect(findClickedTarget(100, 100)).toBeUndefined();
-
-    act(() => {
-      result.current.updateHover(100, 100);
-    });
-
-    expect(result.current.hovered).toBeUndefined();
-
+    move(479, 361);
     unmount();
+
+    expect(getSkyfieldHighlight()).toBeUndefined();
   });
 
-  it("skips star and constellation cards when disabled", () => {
-    mountSpinSvg();
+  it("finds a target for a click where its cards are switched off", () => {
+    publishDetails();
+    publishSky();
 
-    const { result } = renderHook(() =>
-      useSkyfieldHover({ constellationCards: false, starCards: false }),
-    );
+    const { move, result } = mountHover(false);
 
-    // A click finds them all the same
-    expect(findClickedTarget(200, 200)).toStrictEqual({
+    expect(move(301, 301)).toBeUndefined();
+    expect(move(479, 361)).toBeUndefined();
+    expect(getSkyfieldHighlight()).toBeUndefined();
+    expect(result.current.readTarget(301 + LEFT, 301 + TOP)).toStrictEqual({
       hipparcosNumber: 54_061,
       kind: "star",
     });
-    expect(findClickedTarget(420, 400)).toStrictEqual({
+    expect(result.current.readTarget(479 + LEFT, 361 + TOP)).toStrictEqual({
       kind: "constellation",
       slug: "orion",
     });
-
-    act(() => {
-      result.current.updateHover(200, 200);
-    });
-
-    expect(result.current.hovered).toBeUndefined();
-
-    act(() => {
-      result.current.updateHover(320, 300);
-    });
-
-    expect(result.current.hovered).toBeUndefined();
   });
 
-  it("tracks animated body data-live-x/y coordinates and compound aspect attributes", () => {
-    publishSkyfieldDetails({
-      bodies: [
-        {
-          color: "#ffd166",
-          declinationDegrees: -21,
-          eclipticLongitudeDegrees: 249,
-          glyph: "☉",
-          name: "Sun",
-          radius: 7,
-          rightAscensionHours: 16.5,
-          signDegrees: 9,
-          signName: "Sagittarius",
-          slug: "sun",
-        },
-      ],
-      constellations: [],
-      drawnConstellations: new Set(),
-      drawnStars: new Set(),
-      namedStars: [],
+  it("gives a label no card, and does not fall through to the star under it", () => {
+    publishDetails();
+    publishSky([LABEL]);
+
+    const { move, result } = mountHover();
+
+    expect(move(300, 298)).toBeUndefined();
+    expect(result.current.readTarget(300 + LEFT, 298 + TOP)).toStrictEqual({
+      kind: "sign",
+      slug: "leo",
     });
+  });
 
-    const svg = mountSpinSvg();
-    const spin = svg.querySelector("[data-skyfield-spin]");
+  it("finds nothing before a sky is drawn", () => {
+    publishDetails();
 
-    if (spin !== null) {
-      const movedBody = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "g",
-      );
+    const { move, result } = mountHover();
 
-      movedBody.dataset["body"] = "sun";
-      movedBody.dataset["x"] = "100";
-      movedBody.dataset["y"] = "100";
-      movedBody.dataset["liveX"] = "550";
-      movedBody.dataset["liveY"] = "550";
-      spin.append(movedBody);
-
-      const aspectsLayer = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "g",
-      );
-
-      aspectsLayer.dataset["layer"] = "aspects";
-
-      const aspectLine = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "polyline",
-      );
-
-      aspectLine.dataset["aspect"] = "square";
-      aspectLine.dataset["aspectName"] = "Square";
-      aspectLine.dataset["aspectGlyph"] = "□";
-      aspectLine.dataset["bodyA"] = "sun";
-      aspectLine.dataset["bodyB"] = "mars";
-
-      const eclipsesLayer = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "g",
-      );
-
-      eclipsesLayer.dataset["layer"] = "eclipses";
-
-      const eclipseLine = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "polyline",
-      );
-
-      eclipseLine.dataset["eclipse"] = "solar";
-      eclipseLine.dataset["eclipseName"] = "Total Solar Eclipse";
-      eclipseLine.dataset["eclipseGlyph"] = "☀︎";
-      eclipseLine.dataset["eventId"] = "eclipse-ev-1";
-      eclipseLine.dataset["bodyA"] = "sun";
-      eclipseLine.dataset["bodyB"] = "moon";
-      eclipseLine.setAttribute("points", "600,680 700,680");
-
-      const incompleteEclipse = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "polyline",
-      );
-
-      incompleteEclipse.dataset["eclipse"] = "lunar";
-      incompleteEclipse.setAttribute("points", "600,720 700,720");
-      eclipsesLayer.append(eclipseLine, incompleteEclipse);
-      spin.append(eclipsesLayer);
-      aspectLine.dataset["angle"] = "90.2";
-      aspectLine.dataset["compound"] = "t_square";
-      aspectLine.setAttribute("points", "600,600 660,600");
-      aspectsLayer.append(aspectLine);
-      spin.append(aspectsLayer);
-    }
-
-    const { result } = renderHook(() =>
-      useSkyfieldHover({ constellationCards: true, starCards: true }),
-    );
-
-    act(() => {
-      result.current.updateHover(550, 550);
-    });
-
-    expect(result.current.hovered?.body?.slug).toBe("sun");
-
-    act(() => {
-      result.current.updateHover(630, 601);
-    });
-
-    expect(result.current.hovered?.aspect).toMatchObject({
-      aspectSlug: "square",
-      bodyASlug: "sun",
-      bodyBSlug: "mars",
-      compoundSlug: "t_square",
-    });
-
-    act(() => {
-      result.current.updateHover(650, 680);
-    });
-
-    expect(result.current.hovered?.aspect?.aspectSlug).toBe("solar");
-    expect(result.current.hovered?.aspect?.eventId).toBe("eclipse-ev-1");
-
-    act(() => {
-      result.current.updateHover(650, 720);
-    });
-
-    expect(result.current.hovered).toBeUndefined();
-
-    // Hovering a body slug missing from published details returns undefined cleanly
-    act(() => {
-      publishSkyfieldDetails({
-        bodies: [],
-        constellations: [],
-        drawnConstellations: new Set(),
-        drawnStars: new Set(),
-        namedStars: [],
-      });
-    });
-
-    act(() => {
-      result.current.updateHover(550, 550);
-    });
-
-    expect(result.current.hovered).toBeUndefined();
-
-    // Hovering when no SVG is mounted returns undefined cleanly
-    svg.remove();
-
-    act(() => {
-      result.current.updateHover(550, 550);
-    });
-
-    expect(result.current.hovered).toBeUndefined();
+    expect(move(401, 201)).toBeUndefined();
+    expect(result.current.readTarget(401, 201)).toBeUndefined();
   });
 });

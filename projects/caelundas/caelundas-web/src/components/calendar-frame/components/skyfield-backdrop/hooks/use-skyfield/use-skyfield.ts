@@ -2,8 +2,8 @@ import { useRouterState } from "@tanstack/react-router";
 import {
   useEffect,
   useMemo,
+  useReducer,
   useRef as useReference,
-  useState,
   useSyncExternalStore,
 } from "react";
 
@@ -30,6 +30,7 @@ import {
   drainSkyfieldQueue,
   enqueueLookaheadKeyframes,
   enqueuePrimarySkyfieldRequest,
+  keepSkyfield,
 } from "./skyfield-queue.utilities";
 import {
   CONSTELLATION_WORDS,
@@ -44,12 +45,12 @@ import {
 import type {
   SkyfieldInput,
   SkyfieldMeasurementsFieldsFragment,
-  SkyfieldQuery,
 } from "../../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { WindowSize } from "./hooks/use-window-size/use-window-size.types";
 import type { SkyfieldAlmanacSnapshot } from "./skyfield.types";
 import type {
+  SkyfieldBuilt,
   SkyfieldDrawing,
   SkyfieldOverrides,
   SkyfieldRequestState,
@@ -59,7 +60,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Asks the API for the skyfield behind the page as an SVG, keeping the last one until the next arrives.
+ * Asks the API for the sky behind the page, keeping the last one until the next arrives.
  */
 export function useSkyfield(): UseSkyfieldResult {
   // 🪝 Hooks
@@ -91,7 +92,7 @@ export function useSkyfield(): UseSkyfieldResult {
     isReducedMotion,
     () => false,
   );
-  const [built, setBuilt] = useState<SkyfieldQuery["skyfield"]>();
+  const [built, commitSky] = useReducer(keepSkyfield, null);
   const requestState = useReference<SkyfieldRequestState>({
     baseKey: "",
     generation: 0,
@@ -152,7 +153,7 @@ export function useSkyfield(): UseSkyfieldResult {
     };
   }, []);
 
-  // Publish active almanac overlays and fetch the mounted SVG plus lookahead keyframes.
+  // Publish active almanac overlays and fetch the drawn sky plus lookahead keyframes.
   useEffect(() => {
     if (almanac !== undefined) {
       publishSkyfieldAlmanac(almanac);
@@ -169,9 +170,9 @@ export function useSkyfield(): UseSkyfieldResult {
         enqueueLookaheadKeyframes(requestState.current, baseInput, playback);
       }
 
-      void drainSkyfieldQueue(requestState.current, setBuilt);
+      void drainSkyfieldQueue(requestState.current, commitSky);
     }
-  }, [almanac, baseInput, overrides.paused, playback]);
+  }, [almanac, baseInput, commitSky, overrides.paused, playback]);
 
   // Warn once for clamped fields of view, unreadable line keys, or unknown constellations.
   useEffect(() => {
@@ -182,7 +183,7 @@ export function useSkyfield(): UseSkyfieldResult {
   }, [built, normalizeConstellationName, overrides]);
 
   // 🎁 Result
-  return { sky: hidden ? undefined : built?.svg };
+  return { sky: hidden ? undefined : built?.committed };
 }
 
 // 🔏 Private Functions
@@ -355,7 +356,7 @@ function toSkyfieldDrawing(
   } = overrides;
   const paused = parseLayoutName(search["layout"]) === "skyfield";
 
-  // In full-dome Skyfield layout, pan/zoom/longitude are animated client-side without re-fetching the SVG.
+  // In full-dome Skyfield layout, pan/zoom/longitude are animated client-side without re-fetching the sky.
   if (paused) {
     const rawDate = search["layout.date"];
     const skyDate =
@@ -447,7 +448,7 @@ function toSkyfieldInput(
 /** Logs each skyfield field-of-view clamp or link problem at most once. */
 function warnSkyfieldProblems(
   context: Readonly<{
-    built: SkyfieldQuery["skyfield"] | undefined;
+    built: null | SkyfieldBuilt;
     overrides: SkyfieldDrawing;
     warned: Set<string>;
   }>,
@@ -456,7 +457,7 @@ function warnSkyfieldProblems(
   const { built, overrides, warned } = context;
 
   if (
-    built !== undefined &&
+    built !== null &&
     isFieldOfViewCut(built.measurements, overrides.verticalFieldOfViewDegrees)
   ) {
     console.warn(

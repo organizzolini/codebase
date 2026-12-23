@@ -62,7 +62,7 @@ export function findSkyfieldHit(
   point: ScreenPoint,
   radius: number,
 ): SkyfieldHitItem | undefined {
-  const ranks: SkyfieldCandidate<SkyfieldHitItem>[][] = [[], [], [], [], []];
+  const ranks: SkyfieldCandidate<SkyfieldHitItem>[][] = [];
 
   for (const order of listCandidates(index, point, radius)) {
     const item = index.items[order];
@@ -76,13 +76,15 @@ export function findSkyfieldHit(
     // An unreadable target is passed over for the next one.
     if (
       distance <= Math.min(radius, readReach(item)) &&
-      readSkyfieldHitTarget(item) !== undefined
+      // Not readSkyfieldHitTarget: that frame passes the call depth limit.
+      parseSkyfieldTarget(formatFocus(item)) !== undefined
     ) {
-      ranks[readRank(item)]?.push({ distance, found: item });
+      (ranks[readRank(item)] ??= []).push({ distance, found: item });
     }
   }
 
-  for (const candidates of ranks) {
+  // Ranks with nothing under the pointer are holes.
+  for (const candidates of ranks.filter(Boolean)) {
     // The brighter of two stars that tie wins.
     const best = pickNearest(
       candidates.toSorted(
@@ -146,26 +148,6 @@ export function readSkyfieldHitTarget(
 }
 
 // 🔏 Private Functions
-
-/** Pixels from a point to the nearest segment of any run. */
-function distanceToRuns(
-  point: ScreenPoint,
-  runs: readonly (readonly ScreenPoint[])[],
-): number {
-  let best = Number.POSITIVE_INFINITY;
-
-  for (const run of runs) {
-    for (const [position, end] of run.entries()) {
-      const start = run[position - 1];
-
-      if (start) {
-        best = Math.min(best, distanceToSegment(point, start, end));
-      }
-    }
-  }
-
-  return best;
-}
 
 /** Pixels from a point to the segment between two others. */
 function distanceToSegment(
@@ -264,9 +246,22 @@ function measureDistance(item: SkyfieldHitItem, point: ScreenPoint): number {
     return Math.hypot(point.x - item.point.x, point.y - item.point.y);
   }
 
-  return item.kind === "constellation"
-    ? distanceToRuns(point, item.polylines)
-    : distanceToSegment(point, item.start, item.end);
+  // A figure's runs, or a chord's one; no helper, for the call depth.
+  const runs =
+    item.kind === "constellation" ? item.polylines : [[item.start, item.end]];
+  let best = Number.POSITIVE_INFINITY;
+
+  for (const run of runs) {
+    for (const [position, end] of run.entries()) {
+      const start = run[position - 1];
+
+      if (start) {
+        best = Math.min(best, distanceToSegment(point, start, end));
+      }
+    }
+  }
+
+  return best;
 }
 
 /** A star's magnitude; everything else is as bright as each other. */

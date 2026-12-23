@@ -1,3 +1,7 @@
+import { useLayoutEffect } from "react";
+
+import { publishSkyfieldProjection } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+
 import { useSkyfieldBodies } from "./hooks/use-skyfield-bodies/use-skyfield-bodies";
 import { useSkyfieldLabels } from "./hooks/use-skyfield-labels/use-skyfield-labels";
 import { useSkyfieldPaint } from "./hooks/use-skyfield-paint/use-skyfield-paint";
@@ -61,6 +65,21 @@ export function SkyfieldCanvas(
   // 💪 Handlers
 
   // ♻️ Lifecycle
+  // After the paint above, what a pointer reads.
+  useLayoutEffect(() => {
+    const canvas = canvasReference.current;
+
+    if (canvas) {
+      publishSkyfieldProjection({ canvas, labelShapes, view });
+    }
+  }, [canvasReference, labelShapes, view]);
+
+  useLayoutEffect(
+    () => () => {
+      publishSkyfieldProjection();
+    },
+    [],
+  );
 
   // 🏁 Early Returns
 

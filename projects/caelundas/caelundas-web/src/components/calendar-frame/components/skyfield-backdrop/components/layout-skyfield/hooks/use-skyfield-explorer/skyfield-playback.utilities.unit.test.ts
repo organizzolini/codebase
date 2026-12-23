@@ -108,18 +108,15 @@ describe("skyfield-playback.utilities", () => {
     setSkyfieldPlaybackSpeed("1d");
 
     storeSkyfieldPlaybackKeyframe({
-      aspectsMarkup: "",
       bodies: [makeMoon(10, 1)],
       timeMs: start,
     });
     storeSkyfieldPlaybackKeyframe({
-      aspectsMarkup: "",
       bodies: [makeMoon(20, 2)],
       timeMs: start + DAY_STEP,
     });
     // Non-contiguous far-future frame (simulates loop wrap after >64-frame eviction)
     storeSkyfieldPlaybackKeyframe({
-      aspectsMarkup: "",
       bodies: [makeMoon(350, 23)],
       timeMs: end,
     });
@@ -197,7 +194,6 @@ describe("skyfield-playback.utilities", () => {
     // Interpolating when only a single keyframe exists or a body disappears in `after`
     clearSkyfieldPlaybackKeyframes();
     storeSkyfieldPlaybackKeyframe({
-      aspectsMarkup: "",
       bodies: [makeMoon(355, 23.5)],
       timeMs: start,
     });
@@ -208,7 +204,6 @@ describe("skyfield-playback.utilities", () => {
     ).toBeCloseTo(355, 3);
 
     storeSkyfieldPlaybackKeyframe({
-      aspectsMarkup: "",
       bodies: [],
       timeMs: start + DAY_STEP,
     });
@@ -233,12 +228,10 @@ describe("skyfield-playback.utilities", () => {
 
     setSkyfieldPlaybackRange(start, end);
     storeSkyfieldPlaybackKeyframe({
-      aspectsMarkup: "",
       bodies: [makeMoon(10, 1)],
       timeMs: start,
     });
     storeSkyfieldPlaybackKeyframe({
-      aspectsMarkup: "",
       bodies: [makeMoon(20, 2)],
       timeMs: end,
     });
@@ -259,7 +252,6 @@ describe("skyfield-playback.utilities", () => {
     expect(getSkyfieldPlayback().loop).toBe(false);
 
     storeSkyfieldPlaybackKeyframe({
-      aspectsMarkup: "",
       bodies: [makeMoon(20, 2)],
       timeMs: end,
     });
@@ -277,21 +269,16 @@ describe("skyfield-playback.utilities", () => {
   it("caps buffered keyframes at 64 entries and keeps ascending order", () => {
     for (let index = 70; index >= 0; index -= 1) {
       storeSkyfieldPlaybackKeyframe({
-        aspectsMarkup: "",
         bodies: [],
         timeMs: DAY_START + index * 60_000,
       });
     }
 
     // Duplicate timestamp replaces cleanly
-    storeSkyfieldPlaybackKeyframe({
-      aspectsMarkup: "<g/>",
-      bodies: [],
-      timeMs: DAY_START,
-    });
+    const replaced = { bodies: [], timeMs: DAY_START };
 
-    expect(getSkyfieldPlaybackBracket(DAY_START)?.before.aspectsMarkup).toBe(
-      "<g/>",
-    );
+    storeSkyfieldPlaybackKeyframe(replaced);
+
+    expect(getSkyfieldPlaybackBracket(DAY_START)?.before).toBe(replaced);
   });
 });

@@ -8,10 +8,17 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  createSkyfieldScene,
+  createSkyfieldView,
+} from "../../../../../../../testing/browser/skyfield-scene";
+import {
   createSearchWrapper,
   renderWithSearch,
 } from "../../../../../../../testing/render-with-search";
-import { publishSkyfieldDetails } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import {
+  publishSkyfieldDetails,
+  publishSkyfieldProjection,
+} from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import {
   getSkyfieldPlaybackClockMs,
@@ -26,6 +33,7 @@ import type { DateRangeValue } from "../../../../../query-bar/components/filter-
 describe(LayoutSkyfield, () => {
   afterEach(() => {
     resetSkyfieldPlayback();
+    publishSkyfieldProjection();
     vi.useRealTimers();
   });
 
@@ -114,64 +122,50 @@ describe(LayoutSkyfield, () => {
       });
     });
 
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    // The Sun at 6h on the equator, 100 pixels right of the pole.
+    publishSkyfieldProjection({
+      canvas: document.createElement("canvas"),
+      labelShapes: [],
+      view: createSkyfieldView(
+        createSkyfieldScene(
+          {},
+          {
+            bodies: [
+              {
+                color: "#ffd166",
+                name: "Sun",
+                point: [6, 0],
+                radius: 7,
+                slug: "sun",
+              },
+            ],
+          },
+        ),
+      ),
+    });
 
-    svg.innerHTML =
-      '<g data-skyfield-spin=""><g data-body="sun" data-x="120" data-y="120"></g></g>';
-    document.body.append(svg);
+    const surface = screen.getByTestId("skyfield-explorer-surface");
 
-    const spin = svg.querySelector("[data-skyfield-spin]");
+    surface.setPointerCapture = vi.fn<() => void>();
 
-    if (spin !== null) {
-      const identity = {
-        a: 1,
-        b: 0,
-        c: 0,
-        d: 1,
-        e: 0,
-        f: 0,
-        inverse() {
-          return this;
-        },
-      };
+    expect(surface.className).toContain("cursor-grab");
 
-      Object.defineProperty(spin, "getScreenCTM", {
-        configurable: true,
-        value: () => identity,
-      });
-      Object.defineProperty(globalThis, "SVGGraphicsElement", {
-        configurable: true,
-        value: SVGElement,
-      });
-    }
+    fireEvent.pointerDown(surface, {
+      button: 0,
+      clientX: 500,
+      clientY: 300,
+      pointerId: 1,
+    });
 
-    try {
-      const surface = screen.getByTestId("skyfield-explorer-surface");
+    expect(surface.className).toContain("cursor-grabbing");
 
-      expect(surface.className).toContain("cursor-grab");
+    fireEvent.pointerUp(surface, {
+      clientX: 500,
+      clientY: 300,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(surface, { clientX: 500, clientY: 300 });
 
-      fireEvent.pointerDown(surface, {
-        button: 0,
-        clientX: 120,
-        clientY: 120,
-        pointerId: 1,
-      });
-
-      expect(surface.className).toContain("cursor-grabbing");
-
-      fireEvent.pointerUp(surface, {
-        clientX: 120,
-        clientY: 120,
-        pointerId: 1,
-      });
-      fireEvent.pointerMove(surface, {
-        clientX: 120,
-        clientY: 120,
-      });
-
-      expect(screen.getByTestId("skyfield-hover-card")).toBeDefined();
-    } finally {
-      svg.remove();
-    }
+    expect(screen.getByTestId("skyfield-hover-card")).toBeDefined();
   });
 });

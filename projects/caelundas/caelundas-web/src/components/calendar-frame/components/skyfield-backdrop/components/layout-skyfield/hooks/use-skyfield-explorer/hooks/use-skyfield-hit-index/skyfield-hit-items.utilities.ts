@@ -137,10 +137,23 @@ function listFigureItems(
     }
   }
 
-  return [...polylines].map(([designation, found]) => ({
-    designation,
-    kind: "constellation",
-    name: findConstellation(constellations, designation)?.name ?? designation,
-    polylines: found,
-  }));
+  const names = new Map<string, string>();
+  const items: SkyfieldHitItem[] = [];
+
+  for (const { designation, name } of constellations) {
+    names.set(designation, name);
+  }
+
+  for (const [designation, found] of polylines) {
+    const name = names.get(designation) ?? designation;
+
+    items.push({
+      designation,
+      kind: "constellation",
+      name,
+      polylines: found,
+    });
+  }
+
+  return items;
 }

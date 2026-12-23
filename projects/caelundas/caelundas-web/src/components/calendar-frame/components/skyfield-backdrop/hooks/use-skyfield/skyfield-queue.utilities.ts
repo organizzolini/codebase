@@ -14,8 +14,12 @@ import type {
   SkyfieldInput,
   SkyfieldQuery,
 } from "../../../../../../graphql/generated/operations";
-import type { SkyfieldPlaybackState } from "./skyfield.types";
 import type {
+  SkyfieldDetailsSnapshot,
+  SkyfieldPlaybackState,
+} from "./skyfield.types";
+import type {
+  SkyfieldBuilt,
   SkyfieldQueueItem,
   SkyfieldRequestState,
 } from "./use-skyfield.types";
@@ -25,7 +29,7 @@ import type {
 /** Drains queued skyfield queries one at a time, discarding any response from a superseded generation. */
 export async function drainSkyfieldQueue(
   state: SkyfieldRequestState,
-  setBuilt: (skyfield: SkyfieldQuery["skyfield"]) => void,
+  setBuilt: (built: SkyfieldBuilt) => void,
 ): Promise<void> {
   if (state.inFlight) {
     return;
@@ -40,7 +44,7 @@ export async function drainSkyfieldQueue(
       break;
     }
 
-    if (request.generation !== state.generation) {
+    if (isSettledRequest(request, state)) {
       continue;
     }
 
@@ -49,7 +53,7 @@ export async function drainSkyfieldQueue(
     if (skyfield !== null && isCurrentRequest(request, state)) {
       bufferPlaybackFrame(request, skyfield);
 
-      if (request.commitSvg) {
+      if (request.commitSky) {
         commitSkyfieldFrame(request, skyfield, { setBuilt, state });
       }
     }
@@ -94,7 +98,7 @@ export function enqueueLookaheadKeyframes(
       )
     ) {
       state.queue.push({
-        commitSvg: false,
+        commitSky: false,
         generation: state.generation,
         includeDetails: true,
         input: { ...lightweightBase, time: new Date(targetMs).toISOString() },
@@ -104,7 +108,7 @@ export function enqueueLookaheadKeyframes(
   }
 }
 
-/** Enqueues a full SVG update when base inputs or paused time change, advancing generation on supersession. */
+/** Enqueues a full sky update when base inputs or paused time change, advancing generation on supersession. */
 export function enqueuePrimarySkyfieldRequest(
   state: SkyfieldRequestState,
   context: Readonly<{
@@ -135,7 +139,7 @@ export function enqueuePrimarySkyfieldRequest(
   ) {
     state.queue = [
       {
-        commitSvg: true,
+        commitSky: true,
         generation: state.generation,
         includeDetails,
         input:
@@ -148,6 +152,25 @@ export function enqueuePrimarySkyfieldRequest(
   }
 }
 
+/** The newer answer, keeping the drawn sky's identity while nothing it draws changed. */
+export function keepSkyfield(
+  last: null | SkyfieldBuilt,
+  next: SkyfieldBuilt,
+): SkyfieldBuilt {
+  // The moment asked for shows only through what the sky answers.
+  const read = (committed: SkyfieldBuilt["committed"]): string =>
+    JSON.stringify(
+      committed && {
+        ...committed,
+        input: { ...committed.input, time: undefined },
+      },
+    );
+
+  return read(last?.committed) === read(next.committed)
+    ? { committed: last?.committed, measurements: next.measurements }
+    : next;
+}
+
 // 🔏 Private Functions
 
 /** Buffers a loaded skyfield frame into the playback interpolation store when timed. */
@@ -157,52 +180,42 @@ function bufferPlaybackFrame(
 ): void {
   if (request.timeMs !== undefined && skyfield.bodies !== undefined) {
     storeSkyfieldPlaybackKeyframe({
-      aspectsMarkup: extractAspectsMarkup(skyfield.svg),
       bodies: skyfield.bodies,
       timeMs: request.timeMs,
     });
   }
 }
 
-/** Commits a primary skyfield frame's SVG and publishes its body and constellation details. */
+/** Commits a primary skyfield frame's sky and publishes its body and constellation details. */
 function commitSkyfieldFrame(
   request: Readonly<SkyfieldQueueItem>,
   skyfield: SkyfieldQuery["skyfield"],
   context: Readonly<{
-    setBuilt: (skyfield: SkyfieldQuery["skyfield"]) => void;
+    setBuilt: (built: SkyfieldBuilt) => void;
     state: SkyfieldRequestState;
   }>,
 ): void {
   context.state.lastCommittedTime = request.input.time ?? undefined;
-  context.setBuilt(skyfield);
+  context.setBuilt(toBuiltSky(request.input, skyfield));
 
   if ((skyfield.bodies ?? skyfield.constellations) !== undefined) {
+    const constellations = skyfield.constellations ?? [];
+    const segments = listDrawnSegments(skyfield, request.input);
     const drawnConstellations = new Set<string>();
 
     // Slugged here, to keep the call stack shallow.
-    for (const name of listDrawnNames(skyfield)) {
+    for (const name of listDrawnNames(constellations, segments)) {
       drawnConstellations.add(normalizeSlug(name));
     }
 
     publishSkyfieldDetails({
       bodies: skyfield.bodies ?? [],
-      constellations: skyfield.constellations ?? [],
+      constellations,
       drawnConstellations,
-      drawnStars: listDrawnStars(skyfield.svg),
+      drawnStars: listDrawnStars(skyfield),
       namedStars: skyfield.namedStars ?? [],
     });
   }
-}
-
-/** Extracts the `<g data-layer="aspects">...</g>` markup from a skyfield SVG. */
-function extractAspectsMarkup(svg: string): string {
-  if (!svg.includes('data-layer="aspects"')) {
-    return "";
-  }
-
-  const parsed = new DOMParser().parseFromString(svg, "image/svg+xml");
-
-  return parsed.querySelector('[data-layer="aspects"]')?.outerHTML ?? "";
 }
 
 /** Executes one queued skyfield GraphQL query, returning `null` on failure. */
@@ -212,6 +225,12 @@ async function fetchSkyfieldFrame(
   try {
     const { skyfield } = await queryApi(SkyfieldDocument, {
       ...(request.includeDetails ? { includeDetails: true } : {}),
+      ...(request.commitSky
+        ? {
+            includeBoundaries: request.input.boundaries === true,
+            includeSky: true,
+          }
+        : {}),
       input: request.input,
     });
 
@@ -231,21 +250,36 @@ function isCurrentRequest(
   return isStillMounted(state) && request.generation === state.generation;
 }
 
+/** Whether a queued request is superseded, or its keyframe arrived while it waited. */
+function isSettledRequest(
+  request: Readonly<SkyfieldQueueItem>,
+  state: Readonly<SkyfieldRequestState>,
+): boolean {
+  return (
+    request.generation !== state.generation ||
+    (!request.commitSky &&
+      SKYFIELD_DETAILS_STORE.playbackKeyframes.some(
+        (frame) => frame.timeMs === request.timeMs,
+      ))
+  );
+}
+
 /** Reads the mutable mount flag without TypeScript narrowing across async boundaries. */
 function isStillMounted(state: Readonly<{ mounted: boolean }>): boolean {
   return state.mounted;
 }
 
-/** Names of the constellations a sky's markup draws figures for. */
-function listDrawnNames({
-  constellations = [],
-  svg,
-}: SkyfieldQuery["skyfield"]): string[] {
-  const keys = new Set<string | undefined>();
+/** Names of the constellations with a drawn figure segment. */
+function listDrawnNames(
+  constellations: SkyfieldDetailsSnapshot["constellations"],
+  segments: readonly Readonly<{ designation: string }>[],
+): string[] {
+  const keys = new Set<string>();
   const names: string[] = [];
 
-  for (const match of svg.matchAll(/data-constellation="([^"]*)"/g)) {
-    keys.add(match[1]);
+  // Loops, not callbacks: this call stack is at the depth limit.
+  for (const { designation } of segments) {
+    keys.add(designation);
   }
 
   for (const { designation, name } of constellations) {
@@ -257,12 +291,22 @@ function listDrawnNames({
   return names;
 }
 
-/** The Hipparcos numbers of the stars in a sky's markup; 0 marks none. */
-function listDrawnStars(svg: string): ReadonlySet<number> {
+/** The figure segments a sky draws: none while the lines are off. */
+function listDrawnSegments(
+  { sky }: SkyfieldQuery["skyfield"],
+  { lines }: Readonly<SkyfieldInput>,
+): readonly Readonly<{ designation: string }>[] {
+  return lines === false ? [] : (sky?.constellationSegments ?? []);
+}
+
+/** The Hipparcos numbers of the stars a sky draws; 0 marks none. */
+function listDrawnStars({
+  sky,
+}: SkyfieldQuery["skyfield"]): ReadonlySet<number> {
   const numbers = new Set<number>();
 
-  for (const match of svg.matchAll(/data-star="(\d+)\|/g)) {
-    numbers.add(Number(match[1]));
+  for (const { hipparcosNumber } of sky?.stars ?? []) {
+    numbers.add(hipparcosNumber);
   }
 
   numbers.delete(0);
@@ -287,5 +331,20 @@ function resolveActiveRequestTime(
         ? (baseInput.time ?? undefined)
         : new Date(timeMs).toISOString(),
     timeMs,
+  };
+}
+
+/** An answer as the backdrop holds it, with the sky when it carried one. */
+function toBuiltSky(
+  input: SkyfieldInput,
+  skyfield: SkyfieldQuery["skyfield"],
+): SkyfieldBuilt {
+  return {
+    committed: skyfield.sky && {
+      bodies: skyfield.bodies ?? [],
+      input,
+      sky: skyfield.sky,
+    },
+    measurements: skyfield.measurements,
   };
 }

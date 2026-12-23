@@ -31,7 +31,7 @@ export const PLEIADES_HIPPARCOS_NUMBERS = [
   17_489, 17_499, 17_531, 17_573, 17_579, 17_608, 17_702, 17_847, 17_851,
 ] as const;
 
-/** SVG highlight of a Pleiades star, see-through so overlapping ones read. */
+/** Highlight of a Pleiades star, see-through so overlapping ones read. */
 export const PLEIADES_HIGHLIGHT_ATTRIBUTES = {
   fill: "#7dd3fc",
   "fill-opacity": "0.5",
@@ -43,10 +43,7 @@ export const PLEIADES_HIGHLIGHT_ATTRIBUTES = {
 /** Clean sans-serif stack for skyfield labels paired with glyph icons. */
 export const SKYFIELD_LABEL_FONT = "system-ui,sans-serif";
 
-/** Standard XML namespace for SVG DOM element creation. */
-export const SKYFIELD_SVG_NAMESPACE = "http://www.w3.org/2000/svg";
-
-/** System emoji font stack for SVG text in Emojis mode. */
+/** System emoji font stack for text in Emojis mode. */
 export const SKYFIELD_EMOJI_FONT = "system-ui,emoji,sans-serif";
 
 /** Canonical Caelundas emoji symbols for the plotted skyfield bodies. */

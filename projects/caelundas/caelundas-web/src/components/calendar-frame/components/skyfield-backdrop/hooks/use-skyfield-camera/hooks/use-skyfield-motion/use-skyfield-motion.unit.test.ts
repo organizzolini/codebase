@@ -16,7 +16,8 @@ describe(useSkyfieldMotion, () => {
     expect(result.current).toStrictEqual({
       motionReference: {
         current: {
-          appliedAspectTimeMs: undefined,
+          almanac: undefined,
+          bodyDetails: new Map(),
           camera: target,
           currentBodies: new Map(),
           currentSidereal: undefined,
@@ -27,9 +28,13 @@ describe(useSkyfieldMotion, () => {
           initialized: false,
           lockedRangeStartMs: undefined,
           released: false,
+          sky: undefined,
+          style: undefined,
+          symbols: "glyphs",
           targetBodies: new Map(),
           targetCamera: target,
           targetSidereal: undefined,
+          viewport: undefined,
         },
       },
     });

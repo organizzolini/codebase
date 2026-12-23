@@ -62,7 +62,6 @@ describe("events api", () => {
         topAltitudeDegrees: 90,
         verticalFieldOfViewDegrees: 90,
       },
-      svg: "<svg />",
     };
     serveGraphqlApi(
       caelundasApi.query(SkyfieldDocument, () =>

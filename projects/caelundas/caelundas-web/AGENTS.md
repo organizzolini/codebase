@@ -137,10 +137,12 @@ testing/
 
 ### Skyfield Data
 
-The API draws the skyfield (the star-field behind the calendar): its `skyfield` query reads the `stars`,
+The app draws the skyfield (the star-field behind the calendar) on a canvas. The API's `skyfield` query reads the `stars`,
 `constellations` and `constellation_edges` tables that `caelundas-cli`'s
-`skyfield` command fills and returns an SVG, which `useSkyfield` hands to the
-backdrop. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
+`skyfield` command fills and returns the sky's coordinates, which `useSkyfield` asks for.
+`useSkyfieldCamera` publishes a `{ frame, scene }` drawing each animation frame,
+`SkyfieldCanvas` projects and paints it, and hover and click read the published view.
+`skyfield-projection.utilities.ts` alone holds the projection. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored
 to magnitude 6.5 and declination -45 degrees or north; the stored catalog is a
 derived work under the same license, so keep this credit wherever it is
@@ -156,7 +158,7 @@ or empty) selects the figures, `skyfield.lines` (drawn unless `false`, which the
 writes when hidden) their lines, `skyfield.boundaries` (off by default) the constellation borders
 with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
 (`ffffff`, `0.24`, `0.8`), and `skyfield.ecliptic` with its three style keys
-the ecliptic, all drawn by the API. the skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
+the ecliptic, all drawn on the canvas. The skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
 are in the query bar's Display strip (`useDisplayStrip`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit

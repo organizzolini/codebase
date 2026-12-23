@@ -1,15 +1,12 @@
 import { eclipticToEquatorial } from "../../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
-import { projectSkyfieldPoint } from "../../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-framing.utilities";
 import { FIXTURE_TAGS } from "../calendar-fixture";
 
 import type {
   SkyfieldInput,
   SkyfieldQuery,
+  SkyfieldSkyFieldsFragment,
 } from "../../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
-
-/** Pixels per plane unit. */
-const SCALE = 800;
 
 const MILLISECONDS_PER_DAY = 86_400_000;
 
@@ -71,9 +68,34 @@ export const SKY_TAGS: readonly FixtureTag[] = [
   { id: "eclipse_lunar_total", name: "Total Lunar", parentId: "eclipse" },
 ];
 
+/** A sky with nothing on it, at a sidereal angle. */
+export function createBareSky(
+  localSiderealDegrees: number,
+  drawn: Partial<SkyfieldSkyFieldsFragment> = {},
+): SkyfieldSkyFieldsFragment {
+  return {
+    activeSeasonArc: null,
+    constellationBoundaries: [],
+    constellationSegments: [],
+    ecliptic: [],
+    hexadecans: [],
+    localSiderealDegrees,
+    seasonLabels: [],
+    selectedConstellations: [],
+    siderealPeriodSeconds: 600,
+    signBoundaries: [],
+    signLabels: [],
+    signSubdivisions: [],
+    solarApsides: [],
+    stars: [],
+    wheelDivisions: [],
+    ...drawn,
+  };
+}
+
 /**
- * One of each target, marked up as the API draws them, the
- * asked bodies standing where they are at the asked time.
+ * One of each target, as the API answers them, the asked bodies standing
+ * where they are at the asked time.
  */
 export function drawTargetSky(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
   const time = Date.parse(input.time ?? "2026-03-01T00:00:00.000Z");
@@ -84,43 +106,55 @@ export function drawTargetSky(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
     ...body,
     hours: (body.hours + body.motion * days + 24) % 24,
   }));
-  const bodyMarkup = placed
-    .map((body) => {
-      const { x, y } = place(body);
-
-      return `<g data-skyfield-upright="" data-x="${x}" data-y="${y}" data-body="${body.slug}" transform="translate(${x} ${y})"><circle r="6"/><text>${body.name}</text></g>`;
-    })
-    .join("");
-  const lst = (100 + days * 0.9856) % 360;
-  const figure = LEO.map((entry) => {
-    const { x, y } = place(entry.position);
-
-    return `${x},${y}`;
-  }).join(" ");
-  const stars = [SIRIUS, ...LEO]
-    .map(({ data, position }) => {
-      const { x, y } = place(position);
-
-      return `<circle cx="${x}" cy="${y}" r="2" data-star="${data}"/>`;
-    })
-    .join("");
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(input.width)} ${String(input.height)}">` +
-    `<g data-skyfield-camera="" data-skyfield-scale="${String(SCALE)}">` +
-    `<g data-skyfield-spin="" data-skyfield-lst="${lst.toFixed(3)}">` +
-    `<g data-layer="sign-boundaries">${label("data-sign", "leo", { latitude: -7, longitude: 123 })}` +
-    `${label("data-sign", "leo", { latitude: -7, longitude: 147 })}</g>` +
-    `<g data-layer="wheel-of-the-year">${label("data-wheel", "beltane", { latitude: 12, longitude: 45 })}${label(
-      "data-wheel-season",
-      "spring",
-      { latitude: 28, longitude: 45 },
-    )}${label("data-solar-apsis", "perihelion", { latitude: -5, longitude: 103 })}</g>` +
-    `<g><g data-constellation="Leo"><polyline points="${figure}"/></g></g>` +
-    `<g>${stars}</g><g data-layer="bodies">${bodyMarkup}</g></g></g></svg>`;
+  const color = "#ffffff";
+  const sky = createBareSky((100 + days * 0.9856) % 360, {
+    constellationSegments: [
+      {
+        designation: "Leo",
+        points: LEO.map((entry) => [
+          entry.rightAscensionHours,
+          entry.declinationDegrees,
+        ]),
+      },
+    ],
+    seasonLabels: [
+      {
+        color,
+        isActive: false,
+        name: "Spring",
+        point: label({ latitude: 28, longitude: 45 }),
+        slug: "spring",
+      },
+    ],
+    signLabels: [123, 147].map((longitude) => ({
+      edge: "start",
+      point: label({ latitude: -7, longitude }),
+      sign: "leo",
+    })),
+    solarApsides: [
+      {
+        color,
+        name: "Perihelion",
+        point: label({ latitude: -5, longitude: 103 }),
+        slug: "perihelion",
+      },
+    ],
+    stars: [SIRIUS, ...LEO].map((entry) => ({ color, ...entry })),
+    wheelDivisions: [
+      {
+        color,
+        kind: "cross-quarter",
+        labelPoint: label({ latitude: 12, longitude: 45 }),
+        name: "Beltane",
+        points: [],
+        slug: "beltane",
+      },
+    ],
+  });
 
   return {
     bodies: placed.map((body) => ({
-      color: "#ffffff",
+      color,
       declinationDegrees: body.declination,
       eclipticLongitudeDegrees: body.hours * 15,
       glyph: "*",
@@ -140,7 +174,7 @@ export function drawTargetSky(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
         isZodiac: true,
         name: "Leo",
         starCount: LEO.length,
-        stars: LEO.map((entry) => entry.detail),
+        stars: LEO,
       },
     ],
     measurements: {
@@ -153,83 +187,52 @@ export function drawTargetSky(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
       segmentsDrawn: 1,
       starsDrawn: 3,
       starsInCatalog: 3,
-      svgLength: svg.length,
+      svgLength: 0,
       topAltitudeDegrees: 90,
       verticalFieldOfViewDegrees: 90,
     },
-    namedStars: [SIRIUS, ...LEO].map((entry) => entry.detail),
-    svg,
+    namedStars: [SIRIUS, ...LEO],
+    sky,
   };
 }
 
-/** A label group at an ecliptic point, as the API writes each kind. */
-function label(
-  attribute: string,
-  slug: string,
-  point: Readonly<{ latitude: number; longitude: number }>,
-): string {
+/** A label's place: an ecliptic point lifted toward its pole by a latitude. */
+function label({
+  latitude,
+  longitude,
+}: Readonly<{ latitude: number; longitude: number }>): [number, number] {
   const obliquity = (23.44 * Math.PI) / 180;
-  const longitude = (point.longitude * Math.PI) / 180;
-  const latitude = (point.latitude * Math.PI) / 180;
-  // The point on the ecliptic, lifted toward its pole by the latitude.
-  const onEcliptic = eclipticToEquatorial(point.longitude);
+  const along = (longitude * Math.PI) / 180;
+  const up = (latitude * Math.PI) / 180;
   const declination =
     Math.asin(
-      Math.sin(latitude) * Math.cos(obliquity) +
-        Math.cos(latitude) * Math.sin(obliquity) * Math.sin(longitude),
+      Math.sin(up) * Math.cos(obliquity) +
+        Math.cos(up) * Math.sin(obliquity) * Math.sin(along),
     ) *
     (180 / Math.PI);
-  const { x, y } = place({
-    declination,
-    hours: onEcliptic.rightAscensionHours,
-  });
 
-  return `<g data-skyfield-upright="" ${attribute}="${slug}" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})"><text>${slug}</text></g>`;
+  return [eclipticToEquatorial(longitude).rightAscensionHours, declination];
 }
 
-/** A point of the sky on the plane, written as the API writes it. */
-function place(point: Readonly<{ declination: number; hours: number }>): {
-  x: string;
-  y: string;
-} {
-  const { x, y } = projectSkyfieldPoint(
-    {
-      declinationDegrees: point.declination,
-      rightAscensionHours: point.hours,
-    },
-    SCALE,
-  );
-
-  return { x: x.toFixed(1), y: y.toFixed(1) };
-}
-
-/** A star as `data-star` and as the constellation details list it. */
+/** A star as the sky and the constellation details list it. */
 function star(
   hipparcosNumber: number,
   magnitude: number,
   position: Readonly<{ declination: number; hours: number; name: string }>,
 ): {
-  data: string;
-  detail: {
-    colorIndex: number;
-    declinationDegrees: number;
-    hipparcosNumber: number;
-    magnitude: number;
-    name: string;
-    rightAscensionHours: number;
-  };
-  position: Readonly<{ declination: number; hours: number }>;
+  colorIndex: number;
+  declinationDegrees: number;
+  hipparcosNumber: number;
+  magnitude: number;
+  name: string;
+  rightAscensionHours: number;
 } {
   return {
-    data: `${String(hipparcosNumber)}|${magnitude.toFixed(2)}|${position.hours.toFixed(3)}|${position.declination.toFixed(2)}|0.00|${position.name}`,
-    detail: {
-      colorIndex: 0,
-      declinationDegrees: position.declination,
-      hipparcosNumber,
-      magnitude,
-      name: position.name,
-      rightAscensionHours: position.hours,
-    },
-    position,
+    colorIndex: 0,
+    declinationDegrees: position.declination,
+    hipparcosNumber,
+    magnitude,
+    name: position.name,
+    rightAscensionHours: position.hours,
   };
 }
