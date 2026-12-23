@@ -117,14 +117,15 @@ export class TagPathsService {
   }
 
   /**
-   * The unit a span lasts, the largest of `DURATION_UNITS` it reaches, Minutes for less; an instant has none.
+   * The unit a span lasts, the largest of `DURATION_UNITS` it reaches, Minutes for less; an instant and an open span have none.
    */
   private durationPaths(event: ClassifiableEvent): TagPath[] {
-    if (this.isInstant(event)) {
+    const minutes = (event.end.valueOf() - event.start.valueOf()) / 60_000;
+
+    if (minutes === 0 || !Number.isFinite(minutes)) {
       return [];
     }
 
-    const minutes = (event.end.valueOf() - event.start.valueOf()) / 60_000;
     const unit = DURATION_UNITS.findLast(([, minimum]) => minutes >= minimum);
 
     return [[TAG_ROOT.temporality, "Progressive", unit?.[0] ?? "Minutes"]];

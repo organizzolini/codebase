@@ -133,6 +133,44 @@ describe(EventsService, () => {
       expect(records[1]?.tags).toStrictEqual([]);
     });
 
+    it("answers an open edge as null, with no day, hour or length", async () => {
+      expect.hasAssertions();
+
+      const { eventFind, index, service } = await build();
+      eventFind.mockResolvedValue([
+        createCalendarEventRow({
+          end: "infinity",
+          id: "both",
+          start: "-infinity",
+          startLocalHour: null,
+        }),
+        createCalendarEventRow({
+          end: "infinity",
+          id: "end",
+          start: "2026-03-01T04:00:00.000Z",
+        }),
+      ]);
+
+      await expect(
+        service.findRecords(["both", "end"], index),
+      ).resolves.toMatchObject([
+        {
+          durationMinutes: null,
+          end: null,
+          start: null,
+          startLocalDay: null,
+          startLocalHour: null,
+        },
+        {
+          durationMinutes: null,
+          end: null,
+          start: new Date("2026-03-01T04:00:00.000Z"),
+          startLocalDay: "2026-03-01",
+          startLocalHour: 4,
+        },
+      ]);
+    });
+
     it("loads nothing for no ids", async () => {
       expect.hasAssertions();
 

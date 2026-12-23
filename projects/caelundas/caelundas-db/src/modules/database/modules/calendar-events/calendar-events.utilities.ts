@@ -2,7 +2,7 @@ import moment from "moment-timezone";
 
 import { COORDINATE_SCALE } from "./calendar-events.constants";
 
-import type { Moment } from "moment-timezone";
+import type { CalendarEdge } from "./calendar-events.types";
 import type { ValueTransformer } from "typeorm";
 
 // 🌎 Public Functions
@@ -19,18 +19,41 @@ export function createCoordinateTransformer(): ValueTransformer {
 }
 
 /**
- * Carries a `timestamptz` column as the `Moment` detectors and writers use, read back in UTC.
+ * Reads a generated `date` column as text. An open edge's day is `-infinity` or `infinity`, which sort outside every `YYYY-MM-DD`.
+ */
+export function createLocalDayTransformer(): ValueTransformer {
+  return {
+    from: (value?: null | number | string): null | string | undefined =>
+      typeof value === "number"
+        ? value === Infinity
+          ? "infinity"
+          : "-infinity"
+        : value,
+    to: (value?: null | string): null | string | undefined => value,
+  };
+}
+
+/**
+ * Carries a `timestamptz` column as a UTC `Moment`, and an open edge as the infinite number the driver reads.
  */
 export function createMomentTransformer(): ValueTransformer {
   return {
-    from: (value?: Date | null): Moment | null | undefined =>
-      value === null || value === undefined ? value : moment.utc(value),
-    to: (value?: Date | Moment | null): Date | null | undefined =>
+    from: (value?: Date | null | number): CalendarEdge | null | undefined =>
       value === null || value === undefined
         ? value
-        : moment.isMoment(value)
-          ? value.toDate()
-          : value,
+        : typeof value === "number"
+          ? value
+          : moment.utc(value),
+    to: (
+      value?: CalendarEdge | Date | null,
+    ): Date | null | number | undefined =>
+      value === null || value === undefined
+        ? value
+        : typeof value === "number"
+          ? value
+          : moment.isMoment(value)
+            ? value.toDate()
+            : value,
   };
 }
 

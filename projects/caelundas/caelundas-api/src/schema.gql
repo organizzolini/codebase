@@ -4,12 +4,14 @@
 
 type CalendarEvent {
   """
-  Whole minutes from start to end, 0 for an instant; null when the selection leaves out the duration column.
+  Whole minutes from start to end, 0 for an instant; null with an open edge, or when the selection leaves out the duration column.
   """
   durationMinutes: Int
 
-  """When the event ends, as an instant."""
-  end: DateTime!
+  """
+  When the event ends, as an instant; null when the span runs past the ephemeris data, so it is open at the end.
+  """
+  end: DateTime
   id: ID!
 
   """
@@ -20,14 +22,20 @@ type CalendarEvent {
   """A sentence or so of detail about it."""
   note: String!
 
-  """When the event starts, as an instant."""
-  start: DateTime!
+  """
+  When the event starts, as an instant; null when the span begins before the ephemeris data, so it is open at the start.
+  """
+  start: DateTime
 
-  """The calendar day the event starts on in its own zone, as YYYY-MM-DD."""
-  startLocalDay: String!
+  """
+  The calendar day the event starts on in its own zone, as YYYY-MM-DD; null when the start is open.
+  """
+  startLocalDay: String
 
-  """The hour from 0 to 23 the event starts in in its own zone."""
-  startLocalHour: Int!
+  """
+  The hour from 0 to 23 the event starts in in its own zone; null when the start is open.
+  """
+  startLocalHour: Int
 
   """
   The tags the event was given, in path order, those the selection keeps.

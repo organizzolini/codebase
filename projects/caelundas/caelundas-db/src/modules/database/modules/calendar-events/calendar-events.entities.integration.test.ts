@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
+import { undoMigrationsThrough } from "../../../../../testing/undo-migrations";
 import {
   CAELUNDAS_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
@@ -26,7 +27,7 @@ const JOB = "ingest_analytical_data/caelundas_testing/caelundas";
 interface LocalTimeRow {
   end_local_day: string;
   start_local_day: string;
-  start_local_hour: number;
+  start_local_hour: null | number;
 }
 
 /**
@@ -202,6 +203,27 @@ describe(CalendarEvent, () => {
     ).rejects.toThrow(/(can only be|cannot insert a non-DEFAULT)/u);
   });
 
+  it("saves an open span through the entity and reads its infinite edges back", async () => {
+    expect.hasAssertions();
+
+    const repository = database.repository(CalendarEvent);
+    const saved = await repository.save(
+      repository.create({
+        end: Infinity,
+        latitude: "0.000000",
+        longitude: "0.000000",
+        name: "Galactic Center Open",
+        note: "Open at both edges",
+        start: -Infinity,
+        timezone: "UTC",
+      }),
+    );
+    const [read] = await repository.find({ where: { id: saved.id } });
+
+    expect(read?.start).toBe(-Infinity);
+    expect(read?.end).toBe(Infinity);
+  });
+
   describe("caelundas_analytical copies", () => {
     let admin: DataSource;
 
@@ -357,6 +379,31 @@ describe(CalendarEvent, () => {
       );
     });
 
+    it("copies an open span with its infinite edges and no local hour", async () => {
+      expect.hasAssertions();
+
+      await query(
+        `insert into calendar_events ("name", note, start, "end", latitude, longitude, timezone) values ('Great Attractor', '', '-infinity', 'infinity', 0, 0, 'UTC')`,
+      );
+      await query(
+        "call caelundas_analytical.ingest_analytical_data('caelundas', array['calendar_events'])",
+      );
+
+      await expect(
+        query(
+          `select start::text, "end"::text, start_local_day::text, end_local_day::text, start_local_hour from caelundas_analytical.calendar_events where name = 'Great Attractor'`,
+        ),
+      ).resolves.toStrictEqual([
+        {
+          end: "infinity",
+          end_local_day: "infinity",
+          start: "-infinity",
+          start_local_day: "-infinity",
+          start_local_hour: null,
+        },
+      ]);
+    });
+
     it("marks a change on a write to each source table", async () => {
       expect.hasAssertions();
 
@@ -431,8 +478,7 @@ describe(CalendarEvent, () => {
         return [jobs.length, tables.length];
       };
 
-      await migrator.undoLastMigration();
-      await migrator.undoLastMigration();
+      await undoMigrationsThrough(migrator, "1798100000000");
 
       await expect(installed()).resolves.toStrictEqual([0, 0]);
 

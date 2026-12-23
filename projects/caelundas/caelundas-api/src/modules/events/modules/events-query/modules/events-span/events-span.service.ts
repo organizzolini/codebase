@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
+import { toMinutesSql } from "../../../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 import { DURING_FIELD_PREFIX } from "../../../grouping/grouping.constants";
+
+import { FIRST_DAY_SQL, LAST_DAY_SQL } from "./events-span.constants";
 
 import type { DateRange } from "../../../../../filtering/filtering.types";
 
@@ -37,7 +40,7 @@ export class EventsSpanService {
     return `when starts_with(k.key, '${DURING_FIELD_PREFIX}${name}_') then substr(k.key, ${String(from)})${rest}`;
   }
 
-  /** An instant in epoch milliseconds, as SQL. */
+  /** An instant in epoch milliseconds, as SQL; none for an open edge. */
   private toEpoch(instant: string): string {
     return `cast(round(cast(extract(epoch from ${instant}) as double precision) * 1000) as double precision)`;
   }
@@ -65,12 +68,8 @@ export class EventsSpanService {
     zone: string,
     parameters: unknown[],
   ): string[] {
-    const first = this.bindDay(
-      dates?.[0],
-      "min(m.start_local_day)",
-      parameters,
-    );
-    const last = this.bindDay(dates?.[1], "max(m.end_local_day)", parameters);
+    const first = this.bindDay(dates?.[0], FIRST_DAY_SQL, parameters);
+    const last = this.bindDay(dates?.[1], LAST_DAY_SQL, parameters);
 
     return [
       `span_days as (select count(*) as total, ${first} as first_day, ${last} as last_day from matched m)`,
@@ -81,6 +80,7 @@ export class EventsSpanService {
   /**
    * `spanned`, the keyed events with their instants, minutes and the span
    * their group is measured over; dates clip a During period to their own.
+   * An open edge gives none, so the measures skip it.
    */
   public compileSpanned(
     options: Readonly<{
@@ -118,7 +118,7 @@ export class EventsSpanService {
 
     return [
       `dated as (select k.*${firstDay} from keyed k)`,
-      `spanned as (select d.*, s.zone, ${this.toEpoch("d.start")} as f, ${this.toEpoch('d."end"')} as t, cast(floor(extract(epoch from (d."end" - d.start)) / 60) as bigint) as minutes, d.start < d."end" as lasting, ${ss} as ss, ${se} as se${through} from dated d cross join scope s)`,
+      `spanned as (select d.*, s.zone, ${this.toEpoch("d.start")} as f, ${this.toEpoch('d."end"')} as t, cast(${toMinutesSql("d")} as bigint) as minutes, d.start < d."end" as lasting, ${ss} as ss, ${se} as se${through} from dated d cross join scope s)`,
     ];
   }
 }

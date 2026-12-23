@@ -1,3 +1,4 @@
+import { OPEN_EDGE_TIMES } from "../../../../../calendar-frame/events-api.constants";
 import { WEEKDAY_LABELS } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   DAYS_PER_WEEK,
@@ -40,13 +41,27 @@ export function formatTimeKey(key: string): string {
 }
 
 /**
- * Matches a canonical time period or specific time key against one event.
+ * Matches a canonical time period or specific time key against one event; an open edge is in no period.
  */
 export function matchTimeEntry(
   event: CalendarEventRecord,
   owner: string,
   normalized: string,
 ): string[] {
+  const edges: Readonly<Record<string, readonly Date[]>> = {
+    duration: [],
+    during: [event.start, event.end],
+    end: [event.end],
+  };
+
+  if (
+    (edges[owner.split("_")[0] ?? ""] ?? [event.start]).some((edge) =>
+      OPEN_EDGE_TIMES.has(edge.getTime()),
+    )
+  ) {
+    return [];
+  }
+
   const readers: Readonly<
     Record<string, (record: CalendarEventRecord) => string[]>
   > = {

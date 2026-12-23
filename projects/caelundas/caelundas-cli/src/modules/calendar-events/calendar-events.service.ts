@@ -15,6 +15,8 @@ import {
   CALENDAR_EVENT_TAG_BATCH_SIZE,
   CALENDAR_EVENT_UPDATE_COLUMNS,
   COORDINATE_DECIMAL_PLACES,
+  EARLIEST_START,
+  LATEST_END,
 } from "./calendar-events.constants";
 import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
 import { TagsService } from "./modules/tags/tags.service";
@@ -24,11 +26,12 @@ import type {
   CalendarEventTagLink,
   DetectedCalendarEvent,
   Observer,
+  StoredCalendarEvent,
   UpsertOptions,
   WrittenCalendarEvent,
 } from "./calendar-events.types";
 import type { ClassifiedCalendarEvent } from "./modules/tags/tags.types";
-import type { Moment } from "moment-timezone";
+import type { CalendarEdge } from "@codebase/caelundas-db";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -56,6 +59,13 @@ export class CalendarEventsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** An instant's key: its ISO text, or the infinity an open edge is. */
+  private instantKey(instant: CalendarEdge | Date): string {
+    return typeof instant === "number"
+      ? String(instant)
+      : instant.toISOString();
+  }
 
   /**
    * Replaces the written events' tag links: old links are deleted first, so a
@@ -87,7 +97,7 @@ export class CalendarEventsService {
 
   /** The row an event becomes for one observer. */
   private toRow(
-    event: DetectedCalendarEvent,
+    event: StoredCalendarEvent,
     observer: Observer,
   ): CalendarEventRow {
     return {
@@ -142,10 +152,10 @@ export class CalendarEventsService {
    */
   calendarEventKey(
     summary: string,
-    start: Date | Moment,
-    end: Date | Moment,
+    start: CalendarEdge | Date,
+    end: CalendarEdge | Date,
   ): string {
-    return `${summary}\u0000${start.toISOString()}\u0000${end.toISOString()}`;
+    return `${summary}\u0000${this.instantKey(start)}\u0000${this.instantKey(end)}`;
   }
 
   /**
@@ -175,6 +185,21 @@ export class CalendarEventsService {
     }
 
     return ids;
+  }
+
+  /**
+   * The event with each edge at or past an ephemeris limit made infinite, so every window that meets a span stores it alike. An instant keeps its minute.
+   */
+  openEdges(event: DetectedCalendarEvent): StoredCalendarEvent {
+    const { end, start } = event;
+
+    return start.isSame(end)
+      ? event
+      : {
+          ...event,
+          end: end.isBefore(LATEST_END) ? end : Infinity,
+          start: start.isAfter(EARLIEST_START) ? start : -Infinity,
+        };
   }
 
   /**
@@ -254,11 +279,11 @@ export class CalendarEventsService {
     const { refreshTagTrees = true } = options;
     const eventsByKey = new Map<string, ClassifiedCalendarEvent>();
     for (const detected of events) {
-      const event = {
+      const event = this.openEdges({
         ...detected,
         description: this.tidyText(detected.description),
         summary: this.tidyText(detected.summary),
-      };
+      });
       eventsByKey.set(
         this.calendarEventKey(event.summary, event.start, event.end),
         {

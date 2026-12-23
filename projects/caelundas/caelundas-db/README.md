@@ -207,6 +207,9 @@ renaming the unique indexes and adding one over the id of `tags` and `metric_exp
 `1797300000000` renames `filters.period` to `date` where an earlier version of `1796200000000` left it.
 `1798000000000` adds the nullable `stars.name`.
 `1798100000000` creates the analytical tables and their ingest. `1798200000000` drops the metrics facts, filters, groups, dimensions and the tag sets view; its `down` recreates them with their seeds. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them.
+`1798300000000` stores the spans the ephemeris limits cut off with an infinite edge in place of
+1900-01-01 or 2100-12-31, deleting the repeats that makes; the next ingest copies them to the analytical
+tables. Its `down` puts the limits back, but neither the deleted repeats nor the unit tags.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts

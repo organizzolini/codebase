@@ -19,7 +19,7 @@ describe(CalendarTagsResolver, () => {
   it("delegates tags queries to CalendarTagsService.read", async () => {
     expect.hasAssertions();
 
-    const read = vi.fn().mockResolvedValue([]);
+    const read = vi.fn<CalendarTagsService["read"]>().mockResolvedValue([]);
     const { instance } = await buildTestingModule(CalendarTagsResolver, {
       providers: [{ provide: CalendarTagsService, useValue: { read } }],
     });

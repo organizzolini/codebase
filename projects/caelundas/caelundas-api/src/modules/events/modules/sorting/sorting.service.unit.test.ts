@@ -6,6 +6,7 @@ import {
   createTagIndex,
   TAGS_PROVIDERS,
 } from "../../../../../testing/tags/tag-index";
+import { toDurationSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 import { TagsService } from "../../../tags/tags.service";
 import { SortDirection, SortKey } from "../../events.entities";
 
@@ -254,7 +255,7 @@ describe(SortingService, () => {
         { direction: "asc", expression: 'm."end"' },
         {
           direction: "asc",
-          expression: 'floor(extract(epoch from (m."end" - m.start)) / 60)',
+          expression: toDurationSql("m"),
         },
       ]);
     });

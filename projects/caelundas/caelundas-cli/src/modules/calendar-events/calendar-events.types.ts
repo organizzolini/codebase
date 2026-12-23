@@ -1,5 +1,9 @@
 // 🏷️ Types
-import type { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
+import type {
+  CalendarEdge,
+  CalendarEvent,
+  CalendarEventTag,
+} from "@codebase/caelundas-db";
 import type { PostgresqlUpdatableEntity } from "@codebase/persistence";
 import type { Moment } from "moment-timezone";
 
@@ -35,6 +39,15 @@ export interface Observer extends Coordinates {
   timezone: string;
 }
 
+/** A detected event as it is stored, a span infinite where the ephemeris limits cut it off. */
+export interface StoredCalendarEvent extends Omit<
+  DetectedCalendarEvent,
+  "end" | "start"
+> {
+  end: CalendarEdge;
+  start: CalendarEdge;
+}
+
 /** How an upsert behaves. */
 export interface UpsertOptions {
   /** Whether to refresh the tag trees after the write; true by default. */
@@ -45,10 +58,10 @@ export interface UpsertOptions {
  * `RETURNING` row: database id, and name, start and end.
  */
 export interface WrittenCalendarEvent {
-  end: Date | Moment;
+  end: CalendarEdge | Date;
   id: string;
   name: string;
-  start: Date | Moment;
+  start: CalendarEdge | Date;
 }
 
 /** An observer location in decimal degrees. */

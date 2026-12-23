@@ -2,6 +2,8 @@ import { useCallback } from "react";
 
 import {
   NAME_SEPARATOR,
+  OPEN_EDGE_LABEL,
+  OPEN_EDGE_TIMES,
   PATH_SEPARATOR,
 } from "../../../../../../../../../calendar-frame/events-api.constants";
 import { TIME_FORMATS } from "../../../../layout-database-table.constants";
@@ -24,6 +26,10 @@ export function useTableCells(): UseTableCellsResult {
   // 🏗 Setup
   // A time as the table writes it, in the data's zone.
   const formatCellTime = useCallback((date: Date, timeZone: string): string => {
+    if (OPEN_EDGE_TIMES.has(date.getTime())) {
+      return OPEN_EDGE_LABEL;
+    }
+
     let format = TIME_FORMATS.get(timeZone);
 
     if (format === undefined) {

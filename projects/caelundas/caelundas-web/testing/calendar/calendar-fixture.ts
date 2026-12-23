@@ -7,6 +7,11 @@
 export interface FixtureEvent {
   end: string;
   id: string;
+  /**
+   * The edges the API answers as null: ones past the ephemeris data.
+   */
+  isEndOpen?: boolean;
+  isStartOpen?: boolean;
   name: string;
   note: string;
   start: string;
