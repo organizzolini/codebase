@@ -149,6 +149,15 @@ describe(FilteringSqlService, () => {
     });
   });
 
+  it("refuses a node that says nothing", async () => {
+    expect.hasAssertions();
+
+    await expect(refusal({})).resolves.toStrictEqual({
+      code: "BAD_USER_INPUT",
+      message: "A filter node sets none of and, or, not or condition.",
+    });
+  });
+
   it("reads a column of `n` per tag and binds each bound once", async () => {
     expect.hasAssertions();
 

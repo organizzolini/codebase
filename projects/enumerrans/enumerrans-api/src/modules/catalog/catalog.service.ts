@@ -20,6 +20,7 @@ import {
   isBelow,
 } from "../numbers-query/modules/filtering-sql/filtering-sql.utilities";
 import { ViewsService } from "../requests/modules/views/views.service";
+import { fieldOf } from "../requests/requests.utilities";
 
 import type { CatalogEntity } from "./catalog.entities";
 import type { CatalogAttribute, GraphQLData } from "@codebase/interface";
@@ -75,9 +76,7 @@ export class CatalogService {
         ({ oeis, slug }) => ({ oeis: [...oeis], slug }),
       ),
       ...BUCKETS.map(({ field, slug }) => ({
-        oeis: [
-          ...(FIELDS.find((candidate) => candidate.slug === field)?.oeis ?? []),
-        ],
+        oeis: [...fieldOf(field).oeis],
         slug,
       })),
     ];

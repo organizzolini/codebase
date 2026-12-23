@@ -9,4 +9,9 @@ export function directionOf({
   return order === "descending" ? "desc" : "asc";
 }
 
+/** The total a statement repeats on each of its rows. */
+export function totalOf(rows: readonly { total: number }[]): number {
+  return Math.max(0, ...rows.map(({ total }) => total));
+}
+
 // 🔏 Private Functions

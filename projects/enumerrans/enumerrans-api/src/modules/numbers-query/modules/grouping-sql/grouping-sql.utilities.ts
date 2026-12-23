@@ -1,5 +1,6 @@
-import { bucketBoundsOf, FIELDS, MEASURES } from "@codebase/enumerrans-core";
+import { bucketBoundsOf, MEASURES } from "@codebase/enumerrans-core";
 
+import { fieldOf } from "../../../requests/requests.utilities";
 import { OTHER } from "../filtering-sql/filtering-sql.constants";
 
 import { POWER_OF_TEN_STARTS } from "./grouping-sql.constants";
@@ -74,13 +75,13 @@ export function bucketSlugSql(bucket: BucketDefinition): string {
 
 /** The number column a bucket set reads. */
 export function columnOf(bucket: BucketDefinition): string {
-  return FIELDS.find(({ slug }) => slug === bucket.field)?.column ?? "";
+  return fieldOf(bucket.field).column;
 }
 
 /** The columns of `n` a condition reads. */
 export function columnsOf(condition: string): string[] {
-  const columns = [...condition.matchAll(/n\."(?<column>\w+)"/g)].map(
-    (match) => match.groups?.["column"] ?? "",
+  const columns = [...condition.matchAll(/(?<=n\.")\w+(?=")/g)].map(
+    ([column]) => column,
   );
 
   return [...new Set(columns)];
@@ -88,9 +89,7 @@ export function columnsOf(condition: string): string[] {
 
 /** Whether a bucket set's starts are tenths. */
 export function isFractional(bucket: BucketDefinition): boolean {
-  return FIELDS.some(
-    (field) => field.slug === bucket.field && field.isFractional === true,
-  );
+  return fieldOf(bucket.field).isFractional === true;
 }
 
 /**

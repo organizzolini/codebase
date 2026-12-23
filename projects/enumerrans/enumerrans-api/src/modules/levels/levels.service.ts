@@ -6,6 +6,7 @@ import { metricsSchema } from "@codebase/interface";
 import { queryAnalytical } from "@codebase/persistence";
 
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
+import { totalOf } from "../numbers-query/numbers-query.utilities";
 import { guarded, toQueryRequest } from "../requests/requests.utilities";
 
 import { headingsOf, metricsOf } from "./levels.utilities";
@@ -60,7 +61,7 @@ export class LevelsService {
           levels[path.length] ?? "",
           metricsOf(metrics),
         ),
-        pageInfo: { ...pagination, total: rows[0]?.total ?? 0 },
+        pageInfo: { ...pagination, total: totalOf(rows) },
       };
     });
   }

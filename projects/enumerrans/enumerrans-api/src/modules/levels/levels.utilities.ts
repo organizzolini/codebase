@@ -24,21 +24,20 @@ export function headingsOf(
     const { count, slug } = row;
     if (slug === null || count === null) return [];
 
-    return [
-      {
-        count,
-        filter: `${level}/${slug}`,
-        metrics: metrics.map((metric) => {
-          const value = row[metric.slug];
+    // A heading the catalog does not name is left out.
+    return labelsOf(level, slug).map((label) => ({
+      count,
+      filter: `${level}/${slug}`,
+      metrics: metrics.map((metric) => {
+        const value = row[metric.slug];
 
-          return {
-            slug: metric.slug,
-            value: typeof value === "number" ? value : null,
-          };
-        }),
-        ...labelOf(level, slug),
-      },
-    ];
+        return {
+          slug: metric.slug,
+          value: typeof value === "number" ? value : null,
+        };
+      }),
+      ...label,
+    }));
   });
 }
 
@@ -58,15 +57,18 @@ export function metricsOf(slugs: readonly string[]): MetricDefinition[] {
 // 🔏 Private Functions
 
 /** A heading's name and note: its tag's, its bucket's bounds, or Other. */
-function labelOf(
+function labelsOf(
   level: string,
   slug: string,
-): { name: string; note: null | string } {
-  if (slug === OTHER) return { name: "Other", note: null };
+): { name: string; note: null | string }[] {
+  if (slug === OTHER) return [{ name: "Other", note: null }];
 
   const bucket = BUCKETS.find((candidate) => candidate.slug === level);
-  const tag = TAGS.find((candidate) => candidate.slug === slug);
-  const name = bucket === undefined ? tag?.name : bucketNameOf(bucket, slug);
 
-  return { name: name ?? slug, note: tag?.note ?? null };
+  return bucket === undefined
+    ? TAGS.filter((tag) => tag.slug === slug).map(({ name, note }) => ({
+        name,
+        note,
+      }))
+    : [{ name: String(bucketNameOf(bucket, slug)), note: null }];
 }

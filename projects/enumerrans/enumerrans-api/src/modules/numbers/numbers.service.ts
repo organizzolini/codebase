@@ -5,6 +5,7 @@ import { DataSource } from "typeorm";
 import { queryAnalytical } from "@codebase/persistence";
 
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
+import { totalOf } from "../numbers-query/numbers-query.utilities";
 import { guarded, toQueryRequest } from "../requests/requests.utilities";
 
 import {
@@ -91,7 +92,7 @@ export class NumbersService {
 
       return {
         numbers: await this.rowsOf(values, fields, tags),
-        pageInfo: { ...pagination, total: rows[0]?.total ?? 0 },
+        pageInfo: { ...pagination, total: totalOf(rows) },
       };
     });
   }

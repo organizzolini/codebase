@@ -8,7 +8,7 @@ import {
 } from "@codebase/enumerrans-core";
 import { ConditionOperator } from "@codebase/interface";
 
-import { notFound } from "../../../requests/requests.utilities";
+import { fieldOf, notFound } from "../../../requests/requests.utilities";
 
 import {
   ABUNDANCY_BOUND_LIMIT,
@@ -30,6 +30,7 @@ import type {
   FilteringCondition,
   Range,
 } from "./filtering-sql.types";
+import type { BucketDefinition } from "@codebase/enumerrans-core";
 
 /**
  * Compiles a filter tree and a path into a condition on a number `n`, running on
@@ -95,15 +96,11 @@ export class FilteringSqlService {
   /** Numbers in any of a bucket set's picked buckets, `other` being none. */
   private bucketSql(
     bindings: Bindings,
-    slug: string,
+    bucket: BucketDefinition,
     values: readonly string[],
   ): string {
-    const bucket = BUCKETS.find((candidate) => candidate.slug === slug);
-    const field = FIELDS.find((candidate) => candidate.slug === bucket?.field);
-
-    if (bucket === undefined || field === undefined) {
-      throw notFound(slug, "bucket set");
-    }
+    const { slug } = bucket;
+    const field = fieldOf(bucket.field);
 
     const terms = values.map((value) => {
       // The database takes no null byte, so no bucket starts with one.
@@ -148,8 +145,9 @@ export class FilteringSqlService {
   private headingSql(bindings: Bindings, heading: string): string {
     const [group = "", value = ""] = heading.split("/");
 
-    if (BUCKETS.some(({ slug }) => slug === group)) {
-      return this.bucketSql(bindings, group, [value]);
+    const bucket = BUCKETS.find(({ slug }) => slug === group);
+    if (bucket !== undefined) {
+      return this.bucketSql(bindings, bucket, [value]);
     }
 
     const tag = TAGS.find(({ slug }) => slug === group);
@@ -168,8 +166,9 @@ export class FilteringSqlService {
     field: string,
     values: readonly string[],
   ): string {
-    if (BUCKETS.some(({ slug }) => slug === field)) {
-      return this.bucketSql(bindings, field, values);
+    const bucket = BUCKETS.find(({ slug }) => slug === field);
+    if (bucket !== undefined) {
+      return this.bucketSql(bindings, bucket, values);
     }
     if (childrenOf(field).length > 0) {
       return this.pickSql(field, values);
@@ -226,12 +225,12 @@ export class FilteringSqlService {
     );
     if (!isKnown) return notFound(field, "attribute");
 
-    const [name] =
-      Object.entries(ConditionOperator).find(
-        ([, value]) => value === operator,
-      ) ?? [];
+    const name = Object.entries(ConditionOperator)
+      .filter(([, value]) => value === operator)
+      .map(([key]) => key)
+      .join("");
 
-    return new RangeError(`${String(name)} does not apply to ${field}.`);
+    return new RangeError(`${name} does not apply to ${field}.`);
   }
 
   /** Whether a number carries any of the tags, or one beneath them. */
