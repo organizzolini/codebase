@@ -6,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { SourceScopeService } from "../../../measure/modules/source-scope/source-scope.service";
 import { DestinationsService } from "../../../run/modules/destinations/destinations.service";
 import { ReportService } from "../../../run/modules/report/report.service";
-import { ProjectsService } from "../items/modules/projects/projects.service";
+import { ProjectsService } from "../projects/projects.service";
 
 import { ProjectMetricsService } from "./project-metrics.service";
 

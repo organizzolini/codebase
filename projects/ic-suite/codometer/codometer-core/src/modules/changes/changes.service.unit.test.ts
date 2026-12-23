@@ -10,8 +10,8 @@ import { ChangesService } from "./changes.service";
 import { BundleSizesService } from "./modules/bundle-sizes/bundle-sizes.service";
 import { ClassificationService } from "./modules/classification/classification.service";
 import { ItemsService } from "./modules/items/items.service";
-import { ProjectsService } from "./modules/items/modules/projects/projects.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
+import { ProjectsService } from "./modules/projects/projects.service";
 import { SnapshotsService } from "./modules/snapshots/snapshots.service";
 
 import type { ResolvedCodometerConfiguration } from "@codometer/input";

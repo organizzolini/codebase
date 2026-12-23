@@ -9,11 +9,11 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { HclSyntaxService } from "../../../syntax/modules/hcl-syntax/hcl-syntax.service";
 import { ScriptSyntaxService } from "../../../syntax/modules/script-syntax/script-syntax.service";
 import { SyntaxService } from "../../../syntax/syntax.service";
+import { ProjectsService } from "../projects/projects.service";
 import { SnapshotsService } from "../snapshots/snapshots.service";
 
 import { ItemsService } from "./items.service";
 import { NamesService } from "./modules/names/names.service";
-import { ProjectsService } from "./modules/projects/projects.service";
 
 import type { ItemSearch, TreeItem } from "./items.types";
 import type { ResolvedCodometerChangeType } from "@codometer/input";

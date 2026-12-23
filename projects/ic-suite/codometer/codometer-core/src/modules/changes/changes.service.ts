@@ -9,9 +9,9 @@ import { MissingChangesError } from "./changes.constants";
 import { BundleSizesService } from "./modules/bundle-sizes/bundle-sizes.service";
 import { ClassificationService } from "./modules/classification/classification.service";
 import { ItemsService } from "./modules/items/items.service";
-import { ROOT_PROJECT_NAME } from "./modules/items/modules/projects/projects.constants";
-import { ProjectsService } from "./modules/items/modules/projects/projects.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
+import { ROOT_PROJECT_NAME } from "./modules/projects/projects.constants";
+import { ProjectsService } from "./modules/projects/projects.service";
 import { SnapshotsService } from "./modules/snapshots/snapshots.service";
 
 import type { MeasurementResult } from "../measure/measure.types";

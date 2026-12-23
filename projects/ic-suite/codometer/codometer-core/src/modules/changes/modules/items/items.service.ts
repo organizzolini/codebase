@@ -4,12 +4,12 @@ import { Injectable } from "@nestjs/common";
 
 import { SyntaxParseError } from "../../../syntax/syntax.constants";
 import { SyntaxService } from "../../../syntax/syntax.service";
+import { ROOT_PROJECT_NAME } from "../projects/projects.constants";
+import { ProjectsService } from "../projects/projects.service";
 import { SnapshotsService } from "../snapshots/snapshots.service";
 
 import { matchesAny } from "./items.utilities";
 import { NamesService } from "./modules/names/names.service";
-import { ROOT_PROJECT_NAME } from "./modules/projects/projects.constants";
-import { ProjectsService } from "./modules/projects/projects.service";
 
 import type { SyntaxTree } from "../../../syntax/syntax.types";
 import type {

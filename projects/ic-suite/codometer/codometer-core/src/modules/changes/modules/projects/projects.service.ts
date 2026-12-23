@@ -4,7 +4,7 @@ import { Injectable } from "@nestjs/common";
 
 import { ROOT_PROJECT_NAME } from "./projects.constants";
 
-import type { Snapshot } from "../../../snapshots/snapshots.types";
+import type { Snapshot } from "../snapshots/snapshots.types";
 import type { Project } from "./projects.types";
 
 /**

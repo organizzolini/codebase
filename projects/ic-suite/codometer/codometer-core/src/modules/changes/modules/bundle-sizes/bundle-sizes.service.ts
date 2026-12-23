@@ -4,11 +4,11 @@ import path from "node:path";
 import { ReportsService } from "@codometer/output";
 import { Injectable } from "@nestjs/common";
 
-import { ROOT_PROJECT_NAME } from "../items/modules/projects/projects.constants";
+import { ROOT_PROJECT_NAME } from "../projects/projects.constants";
 
 import { REPORT_FILE_NAME } from "./bundle-sizes.constants";
 
-import type { Project } from "../items/modules/projects/projects.types";
+import type { Project } from "../projects/projects.types";
 import type {
   WeighedProjects,
   WeighProjectsArguments,

@@ -1,5 +1,5 @@
+import type { Project } from "../projects/projects.types";
 import type { Snapshot } from "../snapshots/snapshots.types";
-import type { Project } from "./modules/projects/projects.types";
 import type {
   ResolvedCodometerChanges,
   ResolvedCodometerChangeType,

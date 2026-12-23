@@ -14,7 +14,7 @@ import { PairingService } from "../src/modules/changes/modules/classification/mo
 import { UnlistedService } from "../src/modules/changes/modules/classification/modules/unlisted/unlisted.service";
 import { ItemsService } from "../src/modules/changes/modules/items/items.service";
 import { NamesService } from "../src/modules/changes/modules/items/modules/names/names.service";
-import { ProjectsService } from "../src/modules/changes/modules/items/modules/projects/projects.service";
+import { ProjectsService } from "../src/modules/changes/modules/projects/projects.service";
 import { GIT_LOCATION_VARIABLES } from "../src/modules/changes/modules/snapshots/snapshots.constants";
 import { SnapshotsService } from "../src/modules/changes/modules/snapshots/snapshots.service";
 import { HclSyntaxService } from "../src/modules/syntax/modules/hcl-syntax/hcl-syntax.service";

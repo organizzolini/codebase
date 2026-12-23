@@ -1,4 +1,4 @@
-import type { Project } from "../items/modules/projects/projects.types";
+import type { Project } from "../projects/projects.types";
 import type { ChangeFailure, ProjectMetrics } from "@codometer/interface";
 
 // 🏷️ Types

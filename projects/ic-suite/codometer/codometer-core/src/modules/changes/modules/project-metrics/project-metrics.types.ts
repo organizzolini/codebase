@@ -2,7 +2,7 @@ import type {
   MeasureArguments,
   MeasurementResult,
 } from "../../../measure/measure.types";
-import type { Project } from "../items/modules/projects/projects.types";
+import type { Project } from "../projects/projects.types";
 import type { Branch, Snapshot } from "../snapshots/snapshots.types";
 import type {
   ResolvedCodometerChanges,

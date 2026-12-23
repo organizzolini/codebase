@@ -2,7 +2,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ChangesModule } from "../src/modules/changes/changes.module";
 import { ChangesService } from "../src/modules/changes/changes.service";
-import { ProjectsService } from "../src/modules/changes/modules/items/modules/projects/projects.service";
+import { ProjectsService } from "../src/modules/changes/modules/projects/projects.service";
 import { MeasureService } from "../src/modules/measure/measure.service";
 import { DestinationsService } from "../src/modules/run/modules/destinations/destinations.service";
 

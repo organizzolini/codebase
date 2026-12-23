@@ -8,14 +8,14 @@ import { SourceScopeService } from "../../../measure/modules/source-scope/source
 import { DestinationsService } from "../../../run/modules/destinations/destinations.service";
 import { ReportService } from "../../../run/modules/report/report.service";
 import { BEFORE_BRANCH_PREFIX } from "../../changes.constants";
-import { ROOT_PROJECT_NAME } from "../items/modules/projects/projects.constants";
-import { ProjectsService } from "../items/modules/projects/projects.service";
+import { ROOT_PROJECT_NAME } from "../projects/projects.constants";
+import { ProjectsService } from "../projects/projects.service";
 
 import type {
   MeasureArguments,
   MeasurementResult,
 } from "../../../measure/measure.types";
-import type { Project } from "../items/modules/projects/projects.types";
+import type { Project } from "../projects/projects.types";
 import type { Branch, ChangedFile } from "../snapshots/snapshots.types";
 import type {
   MeasuredProjects,
