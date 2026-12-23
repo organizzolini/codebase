@@ -1,3 +1,5 @@
+import type { DateRange } from "../../../filtering/filtering.types";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -31,8 +33,8 @@ export const toFacetCountsSql = (links: string): string =>
   `select d.tag_id, count(*) as count from (select t.ancestor_id as tag_id, l.calendar_event_id from ${links} l join tag_trees t on t.descendant_id = l.tag_id group by 1, 2) d group by d.tag_id`;
 
 /**
- * An event runs through days it starts by the first of and ends on or after the
- * last of, ending at its local midnight meaning the day before.
+ * The events of `alias` touching the days, which the file statistics prune by.
+ * The days are checked calendar days, so they are written in.
  */
-export const toThroughSql = (first: string, last: string): string =>
-  `e.start_local_day <= cast('${first}' as date) and cast(timezone(e.timezone, case when e."end" > e.start then e."end" - interval '1 millisecond' else e."end" end) as date) >= cast('${last}' as date)`;
+export const toOverlapSql = (alias: string, [first, last]: DateRange): string =>
+  `${alias}.end_local_day >= cast('${first}' as date) and ${alias}.start_local_day <= cast('${last}' as date)`;

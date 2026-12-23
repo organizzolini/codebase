@@ -11,7 +11,12 @@ import {
   createTagIndex,
   TAGS_PROVIDERS,
 } from "../../../../../testing/tags/tag-index";
+import { FilteringService } from "../../../filtering/filtering.service";
+import { EventFilterCalendarFieldsService } from "../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
+import { EventFilterTimeKeysService } from "../../../filtering/modules/event-filter-calendar-fields/modules/event-filter-time-keys/event-filter-time-keys.service";
+import { EventFilterNumbersService } from "../../../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterSqlService } from "../../../filtering/modules/event-filter-sql/event-filter-sql.service";
+import { EventFilterValuesService } from "../../../filtering/modules/event-filter-values/event-filter-values.service";
 import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 import { MeasureSqlService } from "../../../metrics/modules/measures/modules/measure-sql/measure-sql.service";
 import { GroupingService } from "../grouping/grouping.service";
@@ -28,7 +33,12 @@ import type { EventsQuery } from "./events-query.types";
 
 const PROVIDERS = [
   ...TAGS_PROVIDERS,
+  EventFilterCalendarFieldsService,
+  EventFilterNumbersService,
+  EventFilterTimeKeysService,
+  EventFilterValuesService,
   EventsSpanService,
+  FilteringService,
   GroupingPeriodsService,
   GroupingSqlService,
   MeasureSqlService,
@@ -91,7 +101,6 @@ async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
     sort: [],
     spanDates: null,
     tags: [],
-    through: null,
     zone: "UTC",
     ...fields,
   };
@@ -126,9 +135,9 @@ describe(EventsQueryService, () => {
 
       expect(matched.narrowed).toBe(true);
       expect(matched.sql).toContain(
-        "where e.end_local_day >= $1::date and e.start_local_day <= $2::date and e.name = 'Watch'",
+        `where e.end_local_day >= cast('2026-03-01' as date) and e.start_local_day <= cast('2026-03-31' as date) and e.name = 'Watch'`,
       );
-      expect(parameters).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(parameters).toStrictEqual([]);
 
       const all = service.match({ dates: null, filter: null, index }, []);
 
@@ -191,7 +200,7 @@ describe(EventsQueryService, () => {
       const grouped = service.compile(
         await query({ grouping: BY_MONTH, metrics }),
       );
-      const whole = service.compile(await query({ metrics, page: null }));
+      const whole = service.compile(await query({ metrics }));
 
       expect(grouped.sql).toContain("coalesce(g0.group_key, '') as k0");
       expect(whole.sql).not.toContain("k0");
@@ -258,24 +267,6 @@ describe(EventsQueryService, () => {
       );
     });
 
-    it("groups only the events running through the asked days", async () => {
-      expect.hasAssertions();
-
-      const service = await create();
-      const through = { first: "2026-03-08", last: "2026-03-14" };
-      const { sql } = service.compile(
-        await query({ grouping: BY_MONTH, page: null, through }),
-      );
-      const plain = service.compile(await query({ grouping: BY_MONTH }));
-
-      expect(sql).toContain(
-        "where e.start_local_day <= cast('2026-03-08' as date)",
-      );
-      // An event ending at its local midnight ends the day before.
-      expect(sql).toContain("interval '1 millisecond'");
-      expect(plain.sql).not.toContain("interval '1 millisecond'");
-    });
-
     it("binds the zone only where a clause reads it", async () => {
       expect.hasAssertions();
 
@@ -315,7 +306,8 @@ describe(EventsQueryService, () => {
       const all = service.compileFacets(null, null, index);
 
       expect(narrowed.sql).toContain("in (select id from filtering)");
-      expect(narrowed.parameters).toStrictEqual(["2026-03-01", "2026-03-31"]);
+      expect(narrowed.sql).toContain("cast('2026-03-01' as date)");
+      expect(narrowed.parameters).toStrictEqual([]);
       expect(all.sql).not.toContain("filtering");
       expect(all.parameters).toStrictEqual([]);
     });

@@ -9,5 +9,5 @@
   ],
   "grouping": [["during_month"], ["sign"]],
   "pagination": { "size": 100 },
-  "selection": [{ "metric": "events" }]
+  "selection": ["events"]
 }

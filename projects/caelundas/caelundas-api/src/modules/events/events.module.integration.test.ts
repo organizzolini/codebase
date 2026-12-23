@@ -8,7 +8,7 @@ import { z } from "zod";
 import {
   DAY_TAGS,
   dayCountsRequest,
-  groupsRequest,
+  monthViewRequests,
   seedMonthView,
 } from "../../../testing/comparison/month-view";
 import {
@@ -30,8 +30,8 @@ const EVENTS = 400_000;
 
 /** A group of a calendar events answer. */
 const groupSchema = z.object({
-  key: z.string().nullable(),
-  values: z.array(z.object({ metric: z.string(), value: z.number() })),
+  levels: z.array(z.object({ key: z.string().nullable() })),
+  values: z.array(z.object({ field: z.string(), value: z.number() })),
 });
 
 /** One alias of an answer, as far as the counts go. */
@@ -148,15 +148,17 @@ describe("the recorded Aspects month view", () => {
       })();
       let dayCounts: GraphqlResponse;
       let answers: GraphqlResponse[];
-      let groups: GraphqlResponse;
+      let view: GraphqlResponse[];
 
       try {
         const overlapping = await Promise.all(
           [1, 2, 3].map(async () => send(dayCountsRequest())),
         );
         dayCounts = await send(dayCountsRequest());
-        groups = await send(groupsRequest({ days: true }));
-        answers = [...overlapping, dayCounts, groups];
+        view = await Promise.all(
+          monthViewRequests().map(async (request) => send(request)),
+        );
+        answers = [...overlapping, dayCounts, ...view];
       } finally {
         answering.abort();
         await probing;
@@ -173,19 +175,28 @@ describe("the recorded Aspects month view", () => {
       });
 
       const aliases = z.record(z.string(), resultSchema).parse(dayCounts.data);
-      const { c0 } = z.object({ c0: resultSchema }).parse(groups.data);
+      // The three pages of the groups by day, after the groups themselves.
+      const pairs = view
+        .slice(1, 4)
+        .flatMap(
+          ({ data }) =>
+            z.object({ c0: resultSchema }).parse(data).c0.groupPage.nodes,
+        );
 
       for (const [index, tag] of DAY_TAGS.entries()) {
-        const expected = aliases[`c${index}`]?.groupPage.nodes.map((day) => ({
-          metric: `day:${String(day.key).slice("during_day_".length).replaceAll("_", "-")}`,
-          value: day.values[0]?.value,
-        }));
+        const expected = aliases[`c${index}`]?.groupPage.nodes.map((day) => [
+          day.levels[0]?.key,
+          day.values[0]?.value,
+        ]);
 
         expect(expected?.length).toBeGreaterThan(0);
         expect(
-          c0.groupPage.nodes
-            .find(({ key }) => key === tag)
-            ?.values.filter(({ metric }) => metric.startsWith("day:")),
+          pairs
+            .filter(({ levels }) => levels[0]?.key === tag)
+            .map(({ levels, values }) => [levels[1]?.key, values[0]?.value])
+            .toSorted(([left], [right]) =>
+              String(left).localeCompare(String(right)),
+            ),
         ).toStrictEqual(expected);
       }
     },

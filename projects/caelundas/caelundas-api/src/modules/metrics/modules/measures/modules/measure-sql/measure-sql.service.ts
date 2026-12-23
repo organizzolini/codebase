@@ -237,9 +237,7 @@ export class MeasureSqlService {
   private toEmptied(kind: AggregateKind, value: string): string {
     const empty = EMPTY_VALUES[kind];
 
-    return empty === null || kind === "period"
-      ? value
-      : `coalesce(${value}, ${String(empty)})`;
+    return empty === null ? value : `coalesce(${value}, ${String(empty)})`;
   }
 
   /** A subquery giving `value` as `name`, a row a group. */

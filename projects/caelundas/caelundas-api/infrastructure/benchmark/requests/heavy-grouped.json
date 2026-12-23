@@ -9,10 +9,5 @@
   ],
   "grouping": [["sign"]],
   "pagination": { "size": 100 },
-  "selection": [
-    { "metric": "covered-duration" },
-    { "metric": "median-duration" },
-    { "column": "start" },
-    { "column": "end" }
-  ]
+  "selection": ["covered-duration", "end", "median-duration", "start"]
 }

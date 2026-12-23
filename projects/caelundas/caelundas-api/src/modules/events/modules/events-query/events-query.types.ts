@@ -7,7 +7,6 @@ import type {
   MetricCatalog,
 } from "../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../tags/tags.types";
-import type { DaySpan } from "../calendar-events/calendar-events.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { SortLevel, TagRanks } from "../sorting/sorting.types";
@@ -33,8 +32,8 @@ export interface EventsQuery {
   index: TagIndex;
   /** The metrics each group is measured by, beside the sort's. */
   metrics: readonly CatalogMetric[];
-  /** The page of groups or events; none measures every group. */
-  page: null | Page;
+  /** The page of groups or events. */
+  page: Page;
   ranks: TagRanks;
   /** The order of the groups, or of the events. */
   sort: readonly SortLevel[];
@@ -42,8 +41,6 @@ export interface EventsQuery {
   spanDates: DateRange | null;
   /** The tags each group counts the paths beneath. */
   tags: readonly string[];
-  /** Only the events running through these days are grouped. */
-  through: DaySpan | null;
   /** The zone days and instants are read in. */
   zone: string;
 }

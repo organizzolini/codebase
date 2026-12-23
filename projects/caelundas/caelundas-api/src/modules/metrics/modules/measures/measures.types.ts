@@ -37,8 +37,6 @@ export interface CatalogMetric {
   note: string;
   slug: string;
   unit: MetricUnit;
-  /** Derived: its expression reads 0 over no events. */
-  zeroIfEmpty: boolean;
 }
 
 /** What a metric reads over no events: a number, or none. */

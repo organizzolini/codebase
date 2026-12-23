@@ -12,10 +12,10 @@ import {
   seedDiamond,
 } from "../../../../../../../testing/comparison/fixture";
 import { listGroupRequests } from "../../../../../../../testing/comparison/group-requests";
+import { answerAsRecorded } from "../../../../../../../testing/comparison/reads";
 import {
   listCalendarEventsRequests,
   listTagsRequests,
-  toVariables,
 } from "../../../../../../../testing/comparison/requests";
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
@@ -26,7 +26,10 @@ import { EventsService } from "../../../../events.service";
 import { CalendarEventsReadService } from "./calendar-events-read.service";
 
 import type { ComparisonRequest } from "../../../../../../../testing/comparison/requests";
-import type { EventsApplication } from "../../../../../../../testing/events-application";
+import type {
+  EventsApplication,
+  GraphqlResponse,
+} from "../../../../../../../testing/events-application";
 
 /**
  * A digest of every answer, recorded from the in-memory implementation at
@@ -47,11 +50,10 @@ const RECORDED = new URL(
 );
 
 const CALENDAR_EVENTS = `
-  query ($filtering: [FilterItemInput!], $grouping: [[String!]!], $sorting: [SortLevelInput!], $selection: [SelectionItemInput!], $pagination: PaginationInput) {
+  query ($filtering: [FilterItemInput!], $grouping: [[String!]!], $sorting: [SortLevelInput!], $selection: [String!], $pagination: PaginationInput) {
     calendarEvents(filtering: $filtering, grouping: $grouping, sorting: $sorting, selection: $selection, pagination: $pagination) {
       timezone
-      values { metric value previous }
-      groupPage { totalCount pageInfo { count limit: size page } nodes { key label values { metric value previous } } }
+      groupPage { totalCount pageInfo { count limit: size page } nodes { levels { key label } values { field value } } }
       eventPage { totalCount pageInfo { count limit: size page } nodes { name start end durationMinutes startLocalDay startLocalHour note timezone tags { id name path depth slug } } }
     }
   }
@@ -69,16 +71,11 @@ const groupsSchema = z.object({
     groupPage: z.object({
       nodes: z.array(
         z.object({
-          key: z.string().nullable(),
-          values: z.array(
-            z.object({
-              metric: z.string(),
-              previous: z.number().nullable(),
-              value: z.number(),
-            }),
-          ),
+          levels: z.array(z.object({ key: z.string().nullable() })),
+          values: z.array(z.object({ field: z.string(), value: z.number() })),
         }),
       ),
+      totalCount: z.number(),
     }),
   }),
 });
@@ -93,33 +90,6 @@ const eventsSchema = z.object({
 type GroupAnswer = z.infer<
   typeof groupsSchema
 >["calendarEvents"]["groupPage"]["nodes"][number];
-
-/** What a request's selection asks beside its page. */
-const askedSchema = z.object({
-  grouping: z.array(z.unknown()).optional(),
-  selection: z
-    .array(
-      z.object({
-        days: z.boolean().optional(),
-        metric: z.string().optional(),
-        span: z.unknown().optional(),
-      }),
-    )
-    .default([]),
-});
-
-/**
- * The statements a calendarEvents request reads: the zone, the page, the whole
- * set's values, and each group's days and spans.
- */
-function countStatements(variables: Record<string, unknown>): number {
-  const { grouping, selection } = askedSchema.parse(variables);
-  const spans = selection.filter(({ span }) => span !== undefined).length;
-  const sides = spans + Number(selection.some(({ days }) => days === true));
-  const whole = Number(selection.some(({ metric }) => metric !== undefined));
-
-  return 2 + whole + (grouping === undefined ? 0 : sides);
-}
 
 /** Rounds every number, so floating sums compare equal. */
 function round(_key: string, value: unknown): unknown {
@@ -137,6 +107,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   let application: EventsApplication;
   let requests: (ComparisonRequest & { document?: string })[];
   let tags: Awaited<ReturnType<typeof seedComparison>>;
+  let seeded: Promise<unknown> | undefined;
 
   /** March of the year only {@link seedDays} writes in. */
   const window = {
@@ -145,6 +116,17 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     values: ["2102-03-01", "2102-03-31"],
   };
 
+  /** Sends one read, noting its answer. */
+  async function sendRead(
+    variables: Record<string, unknown>,
+    reads: GraphqlResponse[],
+  ): Promise<GraphqlResponse> {
+    const body = await application.query(CALENDAR_EVENTS, variables);
+    reads.push(body);
+
+    return body;
+  }
+
   /** The groups a grouped read answers. */
   async function readGroups(
     variables: Record<string, unknown>,
@@ -152,21 +134,6 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     const body = await application.query(CALENDAR_EVENTS, variables);
 
     return groupsSchema.parse(body.data).calendarEvents.groupPage.nodes;
-  }
-
-  /** The day counts of the events meeting `filtering`, grouped by day. */
-  async function countDays(filtering: unknown[]): Promise<unknown[]> {
-    const days = await readGroups({
-      filtering,
-      grouping: [["during_day"]],
-      selection: [{ metric: "events" }],
-    });
-
-    return days.map((day) => ({
-      metric: `day:${String(day.key).slice("during_day_".length).replaceAll("_", "-")}`,
-      previous: null,
-      value: day.values[0]?.value,
-    }));
   }
 
   beforeAll(async () => {
@@ -198,11 +165,11 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
           values: ["2100-01-01", "2100-01-01"],
         },
       ],
-      selection: [{ metric: "covered-duration" }],
+      selection: ["covered-duration"],
     });
 
     expect(body.data?.["calendarEvents"]).toMatchObject({
-      values: [{ value: 600 }],
+      groupPage: { nodes: [{ values: [{ value: 600 }] }] },
     });
   });
 
@@ -212,7 +179,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     const outside = async (values: string[]): Promise<unknown> => {
       const body = await application.query(CALENDAR_EVENTS, {
         filtering: [{ field: "date", operator: "NOT_BETWEEN", values }],
-        selection: [{ metric: "events" }],
+        selection: ["events"],
       });
 
       return body.errors ?? body.data?.["calendarEvents"];
@@ -223,7 +190,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     );
   });
 
-  it("answers every request as the in-memory code did, a statement an input and no names", async () => {
+  it("answers every request as the in-memory code did, a zone and a statement a read and no names", async () => {
     expect.hasAssertions();
 
     const events = application.database.module.get(EventsService, {
@@ -241,11 +208,19 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
 
     for (const [name, variables] of requests) {
       statements.mockClear();
-      const body = await application.query(
-        name.startsWith("tags ") ? TAGS : CALENDAR_EVENTS,
-        toVariables(variables),
-      );
-      const answer = JSON.stringify(body.errors ?? body.data, round);
+      const reads: GraphqlResponse[] = [];
+      let answered: unknown;
+
+      if (name.startsWith("tags ")) {
+        const body = await application.query(TAGS, variables);
+        answered = body.errors ?? body.data;
+      } else {
+        answered = await answerAsRecorded(variables, async (read) =>
+          sendRead(read, reads),
+        );
+      }
+
+      const answer = JSON.stringify(answered, round);
       answers[name] = JSON.parse(answer);
       // A number, which the spell check passes over.
       digests[name] = createHash("sha256")
@@ -253,10 +228,8 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         .digest()
         .readUIntBE(0, 6);
 
-      if (body.errors === undefined) {
-        const expected = name.startsWith("tags ")
-          ? 1
-          : countStatements(variables);
+      if (!reads.some(({ errors }) => errors !== undefined)) {
+        const expected = name.startsWith("tags ") ? 1 : 2 * reads.length;
         counts.push([name, statements.mock.calls.length, expected]);
       }
     }
@@ -303,58 +276,53 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
   });
 
   // Its events sit in their own year, so no answer above reads them.
-  it("counts each group's days as opening the group by during_day does", async () => {
-    expect.hasAssertions();
+  it.each([
+    [["planet"]],
+    [["planet", "aspect"]],
+    [["month"]],
+    [["during_month"]],
+  ])(
+    "counts the days of each %s group by grouping by during_day too, as opening it does",
+    async (level) => {
+      expect.hasAssertions();
 
-    await seedDays(application.database, tags);
+      seeded ??= seedDays(application.database, tags);
+      await seeded;
 
-    for (const level of [["planet"], ["planet", "aspect"]]) {
       const groups = await readGroups({
         filtering: [window],
         grouping: [level],
-        selection: [{ days: true }],
+        selection: ["events"],
       });
-      const entries = groups.flatMap(({ key }) => (key === null ? [] : [key]));
+      const pairs = await readGroups({
+        filtering: [window],
+        grouping: [level, ["during_day"]],
+        pagination: { size: 1000 },
+        selection: ["events"],
+      });
 
-      // Every level's groups and its Other one.
-      expect(groups.map(({ key }) => key)).toContain(null);
-      expect(entries).toHaveLength(2);
+      expect(groups.length).toBeGreaterThan(0);
 
-      for (const { key, values } of groups) {
-        expect(values.length).toBeGreaterThan(0);
-        expect(values).toStrictEqual(
-          await countDays([
+      for (const { levels } of groups) {
+        const key = levels[0]?.key ?? null;
+        const opened = await readGroups({
+          filtering: [
             window,
             {
               negated: key === null,
               operator: "IS_ANY_OF",
               values: key === null ? level : [key],
             },
-          ]),
-        );
-      }
-    }
-  });
+          ],
+          grouping: [["during_day"]],
+          selection: ["events"],
+        });
 
-  // Reads the events the test above seeds.
-  it.each(["month", "weekday", "during_week", "during_month"])(
-    "counts each %s group's days as opening the group does",
-    async (period) => {
-      expect.hasAssertions();
-
-      const groups = await readGroups({
-        filtering: [window],
-        grouping: [[period]],
-        selection: [{ days: true }],
-      });
-
-      expect(groups.length).toBeGreaterThan(0);
-
-      for (const { key, values } of groups) {
-        expect(values.length).toBeGreaterThan(0);
-        expect(values).toStrictEqual(
-          await countDays([window, { operator: "IS_ANY_OF", values: [key] }]),
-        );
+        expect(
+          pairs
+            .filter((pair) => pair.levels[0]?.key === key)
+            .map((pair) => [pair.levels[1]?.key, pair.values]),
+        ).toStrictEqual(opened.map((day) => [day.levels[0]?.key, day.values]));
       }
     },
   );
@@ -373,7 +341,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         },
       ],
       grouping: [["year"]],
-      selection: [{ tag: "diamond" }],
+      selection: ["diamond"],
     });
 
     // Diamond / Left / Point and Diamond / Right / Point.

@@ -7,11 +7,10 @@
       "values": ["__FROM__", "__TO__"]
     }
   ],
-  "pagination": { "size": 40 },
   "selection": [
-    { "metric": "covered-duration" },
-    { "metric": "unique-tags" },
-    { "metric": "unique-names" },
-    { "metric": "median-duration" }
+    "covered-duration",
+    "median-duration",
+    "unique-names",
+    "unique-tags"
   ]
 }

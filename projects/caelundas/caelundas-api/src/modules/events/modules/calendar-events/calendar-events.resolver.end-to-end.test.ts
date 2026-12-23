@@ -28,7 +28,6 @@ interface CalendarEventsResponse {
     totalCount: number;
   };
   timezone: string;
-  values: MetricValueAnswer[];
 }
 
 /** One event returned by eventPage or calendarEvents. */
@@ -43,16 +42,8 @@ interface EventAnswer {
 
 /** One group returned by calendarEvents. */
 interface GroupAnswer {
-  key: null | string;
-  label: string;
-  values: MetricValueAnswer[];
-}
-
-/** Metric value returned in GraphQL responses. */
-interface MetricValueAnswer {
-  metric: string;
-  previous: null | number;
-  value: null | number;
+  levels: { key: null | string; label: string }[];
+  values: ValueAnswer[];
 }
 
 /** Page info returned in GraphQL responses. */
@@ -62,16 +53,20 @@ interface PageInfoAnswer {
   size: number;
 }
 
+/** One selected name's value in GraphQL responses. */
+interface ValueAnswer {
+  field: string;
+  value: null | number;
+}
+
 const CALENDAR_EVENTS_FIELDS = `
   timezone
-  values { metric value previous }
   groupPage {
     totalCount
     pageInfo { count size page }
     nodes {
-      key
-      label
-      values { metric value previous }
+      levels { key label }
+      values { field value }
     }
   }
   eventPage {
@@ -93,7 +88,7 @@ const CALENDAR_EVENTS_QUERY = `
     $filtering: [FilterItemInput!]
     $grouping: [[String!]!]
     $sorting: [SortLevelInput!]
-    $selection: [SelectionItemInput!]
+    $selection: [String!]
     $pagination: PaginationInput
   ) {
     calendarEvents(
@@ -231,26 +226,27 @@ describe(
     it("returns timezone, metric values, and paged events when ungrouped", async () => {
       expect.hasAssertions();
 
-      const metricSlugs = ["events", "duration", "first-start", "last-start"];
-      const unified = await read({
-        filtering: [MARCH_RULE],
-        pagination: { page: 1, size: 3 },
-        selection: metricSlugs.map((metric) => ({ metric })),
-      });
+      const [whole, unified] = await Promise.all([
+        read({
+          filtering: [MARCH_RULE],
+          selection: ["events", "total-duration", "first-start", "last-start"],
+        }),
+        read({ filtering: [MARCH_RULE], pagination: { page: 1, size: 3 } }),
+      ]);
 
+      expect(whole.eventPage).toBeNull();
+      expect(whole.groupPage?.nodes[0]?.levels).toStrictEqual([]);
       expect(unified.groupPage).toBeNull();
       expect(unified.timezone).toBe("America/New_York");
-      expect(unified.values).toStrictEqual([
-        { metric: "events", previous: null, value: 6 },
-        { metric: "duration", previous: null, value: 2610 },
+      expect(whole.groupPage?.nodes[0]?.values).toStrictEqual([
+        { field: "events", value: 6 },
+        { field: "total-duration", value: 2610 },
         {
-          metric: "first-start",
-          previous: null,
+          field: "first-start",
           value: Date.parse("2026-03-05T03:30:00.000Z"),
         },
         {
-          metric: "last-start",
-          previous: null,
+          field: "last-start",
           value: Date.parse("2026-03-31T20:00:00.000Z"),
         },
       ]);
@@ -271,7 +267,7 @@ describe(
       const answer = await read({
         filtering: [MARCH_RULE],
         grouping: [["body_planet"]],
-        selection: [{ metric: "events" }],
+        selection: ["events"],
         sorting: [
           { field: "events", order: "DESCENDING" },
           { field: "name", order: "ASCENDING" },
@@ -279,25 +275,19 @@ describe(
       });
 
       expect(answer.eventPage).toBeNull();
-      expect(answer.values).toStrictEqual([
-        { metric: "events", previous: null, value: 6 },
-      ]);
       expect(answer.groupPage?.totalCount).toBe(3);
       expect(answer.groupPage?.nodes).toStrictEqual([
         {
-          key: "body_planet_mars",
-          label: "Body Mars",
-          values: [{ metric: "events", previous: null, value: 2 }],
+          levels: [{ key: "body_planet_mars", label: "Body Mars" }],
+          values: [{ field: "events", value: 2 }],
         },
         {
-          key: null,
-          label: "Other",
-          values: [{ metric: "events", previous: null, value: 2 }],
+          levels: [{ key: null, label: "Other" }],
+          values: [{ field: "events", value: 2 }],
         },
         {
-          key: "body_planet_venus",
-          label: "Venus",
-          values: [{ metric: "events", previous: null, value: 2 }],
+          levels: [{ key: "body_planet_venus", label: "Venus" }],
+          values: [{ field: "events", value: 2 }],
         },
       ]);
     });
@@ -307,75 +297,143 @@ describe(
 
       const answer = await read({
         filtering: [MARCH_RULE],
-        grouping: [["body_planet"]],
-        selection: [{ days: true }],
+        grouping: [["body_planet"], ["during_day"]],
+        selection: ["events"],
       });
-      const mars = answer.groupPage?.nodes.find(
-        ({ key }) => key === "body_planet_mars",
+      const mars = answer.groupPage?.nodes.filter(
+        ({ levels }) => levels[0]?.key === "body_planet_mars",
       );
 
       // The retrograde runs past midnight UTC: two days in New York.
-      expect(mars?.values).toStrictEqual([
-        { metric: "day:2026-03-04", previous: null, value: 1 },
-        { metric: "day:2026-03-05", previous: null, value: 1 },
-        { metric: "day:2026-03-10", previous: null, value: 1 },
+      expect(
+        mars?.map(({ levels, values }) => [levels[1]?.key, values]),
+      ).toStrictEqual([
+        ["during_day_2026_03_04", [{ field: "events", value: 1 }]],
+        ["during_day_2026_03_05", [{ field: "events", value: 1 }]],
+        ["during_day_2026_03_10", [{ field: "events", value: 1 }]],
       ]);
+    });
+
+    it("measures and groups a whole set of no events from the statement", async () => {
+      expect.hasAssertions();
+
+      const answer = await read({
+        filtering: [
+          {
+            field: "date",
+            operator: "BETWEEN",
+            values: ["1801-01-01", "1801-01-31"],
+          },
+        ],
+        selection: ["events", "median-duration", "covered-percent"],
+      });
+
+      expect(answer.groupPage).toStrictEqual({
+        nodes: [
+          {
+            levels: [],
+            values: [
+              { field: "events", value: 0 },
+              { field: "median-duration", value: null },
+              { field: "covered-percent", value: 0 },
+            ],
+          },
+        ],
+        pageInfo: { count: 1, page: 1, size: 100 },
+        totalCount: 1,
+      });
+    });
+
+    it("refuses a selection that both measures and pages the ungrouped events, or an unknown name", async () => {
+      expect.hasAssertions();
+
+      const [mixed, unknown] = await Promise.all([
+        application.query(CALENDAR_EVENTS_QUERY, {
+          selection: ["name", "events"],
+        }),
+        application.query(CALENDAR_EVENTS_QUERY, { selection: ["day:2026"] }),
+      ]);
+
+      expect(mixed.errors?.[0]?.message).toMatch(/not both/u);
+      expect(unknown.errors?.[0]?.message).toMatch(
+        /Unknown selection "day:2026"/u,
+      );
     });
 
     it("opens tag, group-only tag, time edge and Other groups via filtering", async () => {
       expect.hasAssertions();
 
-      const [mars, groupOnly, startMonth, endDay, duringMonth, other] =
-        await Promise.all([
-          read({
-            filtering: [
-              MARCH_RULE,
-              { operator: "IS_ANY_OF", values: ["body_planet_mars"] },
-            ],
-            selection: [{ metric: "events" }],
-          }),
-          read({
-            filtering: [
-              MARCH_RULE,
-              { operator: "IS_ANY_OF", values: ["orbit_inner"] },
-            ],
-            selection: [{ metric: "events" }],
-          }),
-          read({
-            filtering: [{ operator: "IS_ANY_OF", values: ["month_2026_03"] }],
-            selection: [{ metric: "events" }],
-          }),
-          read({
-            filtering: [
-              { operator: "IS_ANY_OF", values: ["end_day_2026_04_02"] },
-            ],
-            selection: [{ metric: "events" }],
-          }),
-          read({
-            filtering: [
-              { operator: "IS_ANY_OF", values: ["during_month_2026_04"] },
-            ],
-            selection: [{ metric: "events" }],
-          }),
-          read({
-            filtering: [
-              MARCH_RULE,
-              {
-                negated: true,
-                operator: "IS_ANY_OF",
-                values: ["body_planet"],
-              },
-            ],
-            selection: [{ metric: "events" }],
-          }),
-        ]);
+      const [
+        mars,
+        groupOnly,
+        startMonth,
+        endDay,
+        duringMonth,
+        other,
+        marsWhole,
+        otherWhole,
+      ] = await Promise.all([
+        read({
+          filtering: [
+            MARCH_RULE,
+            { operator: "IS_ANY_OF", values: ["body_planet_mars"] },
+          ],
+        }),
+        read({
+          filtering: [
+            MARCH_RULE,
+            { operator: "IS_ANY_OF", values: ["orbit_inner"] },
+          ],
+        }),
+        read({
+          filtering: [{ operator: "IS_ANY_OF", values: ["month_2026_03"] }],
+        }),
+        read({
+          filtering: [
+            { operator: "IS_ANY_OF", values: ["end_day_2026_04_02"] },
+          ],
+        }),
+        read({
+          filtering: [
+            { operator: "IS_ANY_OF", values: ["during_month_2026_04"] },
+          ],
+        }),
+        read({
+          filtering: [
+            MARCH_RULE,
+            {
+              negated: true,
+              operator: "IS_ANY_OF",
+              values: ["body_planet"],
+            },
+          ],
+        }),
+        read({
+          filtering: [
+            MARCH_RULE,
+            { operator: "IS_ANY_OF", values: ["body_planet_mars"] },
+          ],
+          selection: ["events"],
+        }),
+        read({
+          filtering: [
+            MARCH_RULE,
+            {
+              negated: true,
+              operator: "IS_ANY_OF",
+              values: ["body_planet"],
+            },
+          ],
+          selection: ["events"],
+        }),
+      ]);
 
       expect(mars.eventPage?.nodes.map((event) => event.name)).toStrictEqual([
         "Mars Retrograde",
         "Moon Conjunct Mars",
       ]);
-      expect(mars.values).toStrictEqual([
-        { metric: "events", previous: null, value: 2 },
+      expect(marsWhole.groupPage?.nodes[0]?.values).toStrictEqual([
+        { field: "events", value: 2 },
       ]);
 
       expect(
@@ -396,8 +454,8 @@ describe(
         "Sun Enters Aries",
         "Equinox Watch",
       ]);
-      expect(other.values).toStrictEqual([
-        { metric: "events", previous: null, value: 2 },
+      expect(otherWhole.groupPage?.nodes[0]?.values).toStrictEqual([
+        { field: "events", value: 2 },
       ]);
     });
 
@@ -412,14 +470,12 @@ describe(
               values: ["sign_transit", "sign_zodiac_aries"],
             },
           ],
-          selection: [{ metric: "events" }],
         }),
         read({
           filtering: [
             { operator: "IS_ANY_OF", values: ["sign_transit"] },
             { operator: "IS_ANY_OF", values: ["sign_zodiac_aries"] },
           ],
-          selection: [{ metric: "events" }],
         }),
       ]);
 
@@ -438,7 +494,7 @@ describe(
 
       const body = await application.query(CALENDAR_EVENTS_QUERY, {
         filtering: [{ operator: "HAS_ANY_OF", values: ["body_planet_mars"] }],
-        selection: [{ metric: "events" }],
+        selection: ["events"],
       });
 
       expect(body.errors?.[0]?.message).toContain("HAS_ANY_OF");
@@ -451,17 +507,16 @@ describe(
         `query Aliased {
         c0: calendarEvents(
           filtering: [{ field: "date", operator: BETWEEN, values: ["2026-03-01", "2026-03-31"] }]
-          selection: [{ metric: "events" }]
           pagination: { page: 1, size: 2 }
         ) { ${CALENDAR_EVENTS_FIELDS} }
         c1: calendarEvents(
           filtering: [{ field: "date", operator: BETWEEN, values: ["2026-03-01", "2026-03-31"] }]
           grouping: [["body_planet"]]
-          selection: [{ metric: "events" }]
+          selection: ["events"]
         ) { ${CALENDAR_EVENTS_FIELDS} }
         c2: calendarEvents(
           filtering: [{ operator: IS_ANY_OF, values: ["body_planet_venus"] }]
-          selection: [{ metric: "events" }]
+          selection: ["events"]
         ) { ${CALENDAR_EVENTS_FIELDS} }
       }`,
       );
@@ -472,16 +527,15 @@ describe(
         read({
           filtering: [MARCH_RULE],
           pagination: { page: 1, size: 2 },
-          selection: [{ metric: "events" }],
         }),
         read({
           filtering: [MARCH_RULE],
           grouping: [["body_planet"]],
-          selection: [{ metric: "events" }],
+          selection: ["events"],
         }),
         read({
           filtering: [{ operator: "IS_ANY_OF", values: ["body_planet_venus"] }],
-          selection: [{ metric: "events" }],
+          selection: ["events"],
         }),
       ]);
 
@@ -499,27 +553,22 @@ describe(
     it("succeeds without any date rule and returns dataset-wide values and timezone", async () => {
       expect.hasAssertions();
 
-      const answer = await read({
-        selection: [
-          { metric: "events" },
-          { metric: "first-start" },
-          { metric: "last-start" },
-        ],
-      });
+      const [answer, whole] = await Promise.all([
+        read({}),
+        read({ selection: ["events", "first-start", "last-start"] }),
+      ]);
 
       expect(answer.timezone).toBe("America/New_York");
       expect(answer.groupPage).toBeNull();
       expect(answer.eventPage?.totalCount).toBe(6);
-      expect(answer.values).toStrictEqual([
-        { metric: "events", previous: null, value: 6 },
+      expect(whole.groupPage?.nodes[0]?.values).toStrictEqual([
+        { field: "events", value: 6 },
         {
-          metric: "first-start",
-          previous: null,
+          field: "first-start",
           value: Date.parse("2026-03-05T03:30:00.000Z"),
         },
         {
-          metric: "last-start",
-          previous: null,
+          field: "last-start",
           value: Date.parse("2026-03-31T20:00:00.000Z"),
         },
       ]);
@@ -549,17 +598,12 @@ describe(
             sorting: [{ field: unsortableTag.slug, order: "ASCENDING" }],
           }),
           application.query(CALENDAR_EVENTS_QUERY, {
-            selection: [{ tag: unselectableTag.slug }],
+            selection: [unselectableTag.slug],
           }),
           read({
             filtering: [MARCH_RULE],
             grouping: [["body_planet"]],
-            selection: [
-              { metric: "events" },
-              { column: "name" },
-              { column: "duration" },
-              { tag: "body_planet" },
-            ],
+            selection: ["events", "name", "duration", "body_planet"],
           }),
         ]);
 
@@ -568,14 +612,14 @@ describe(
       expect(badSelect.errors?.[0]?.message).toMatch(/isSelectable/u);
 
       const mars = withCounts.groupPage?.nodes.find(
-        (node) => node.key === "body_planet_mars",
+        ({ levels }) => levels[0]?.key === "body_planet_mars",
       );
 
       expect(mars?.values).toStrictEqual([
-        { metric: "events", previous: null, value: 2 },
-        { metric: "column:name", previous: null, value: 2 },
-        { metric: "column:duration", previous: null, value: 2 },
-        { metric: "tag:body_planet", previous: null, value: 1 },
+        { field: "events", value: 2 },
+        { field: "name", value: 2 },
+        { field: "duration", value: 2 },
+        { field: "body_planet", value: 1 },
       ]);
     });
 
@@ -585,39 +629,40 @@ describe(
       const answer = await read({
         filtering: [{ operator: "IS_ANY_OF", values: ["end_day_2026_04_02"] }],
         grouping: [["during_day"]],
-        selection: [{ metric: "duration" }, { metric: "total-time-percent" }],
+        selection: ["total-duration", "total-time-percent"],
         sorting: [{ field: "duration", order: "DESCENDING" }],
       });
 
       expect(answer.groupPage?.nodes).toStrictEqual([
         {
-          key: "during_day_2026_04_01",
-          label: "Wednesday, April 1, 2026",
+          levels: [
+            { key: "during_day_2026_04_01", label: "Wednesday, April 1, 2026" },
+          ],
           values: [
-            { metric: "duration", previous: null, value: 1440 },
-            { metric: "total-time-percent", previous: null, value: 100 },
+            { field: "total-duration", value: 1440 },
+            { field: "total-time-percent", value: 100 },
           ],
         },
         {
-          key: "during_day_2026_03_31",
-          label: "Tuesday, March 31, 2026",
+          levels: [
+            { key: "during_day_2026_03_31", label: "Tuesday, March 31, 2026" },
+          ],
           values: [
-            { metric: "duration", previous: null, value: 480 },
+            { field: "total-duration", value: 480 },
             {
-              metric: "total-time-percent",
-              previous: null,
+              field: "total-time-percent",
               value: (100 * 480) / 1440,
             },
           ],
         },
         {
-          key: "during_day_2026_04_02",
-          label: "Thursday, April 2, 2026",
+          levels: [
+            { key: "during_day_2026_04_02", label: "Thursday, April 2, 2026" },
+          ],
           values: [
-            { metric: "duration", previous: null, value: 360 },
+            { field: "total-duration", value: 360 },
             {
-              metric: "total-time-percent",
-              previous: null,
+              field: "total-time-percent",
               value: (100 * 360) / 1440,
             },
           ],
@@ -651,65 +696,78 @@ describe(
       await refreshTagViews(application.database);
 
       try {
-        const [byPlanet, openMars, openVenus, multiEntry, openOther] =
-          await Promise.all([
-            read({
-              filtering: [dateRule],
-              grouping: [["body_planet"]],
-              selection: [{ metric: "events" }],
-              sorting: [{ field: "name", order: "ASCENDING" }],
-            }),
-            read({
-              filtering: [
-                dateRule,
-                { operator: "IS_ANY_OF", values: ["body_planet_mars"] },
-              ],
-              selection: [{ metric: "events" }],
-            }),
-            read({
-              filtering: [
-                dateRule,
-                { operator: "IS_ANY_OF", values: ["body_planet_venus"] },
-              ],
-              selection: [{ metric: "events" }],
-            }),
-            read({
-              filtering: [dateRule],
-              grouping: [["body_planet_mars", "body_planet_venus"]],
-              selection: [{ metric: "events" }],
-              sorting: [{ field: "name", order: "ASCENDING" }],
-            }),
-            read({
-              filtering: [
-                dateRule,
-                {
-                  negated: true,
-                  operator: "IS_ANY_OF",
-                  values: ["body_planet_mars", "body_planet_venus"],
-                },
-              ],
-              selection: [{ metric: "events" }],
-            }),
-          ]);
+        const [
+          byPlanet,
+          openMars,
+          openVenus,
+          multiEntry,
+          openOther,
+          whole,
+          otherWhole,
+        ] = await Promise.all([
+          read({
+            filtering: [dateRule],
+            grouping: [["body_planet"]],
+            selection: ["events"],
+            sorting: [{ field: "name", order: "ASCENDING" }],
+          }),
+          read({
+            filtering: [
+              dateRule,
+              { operator: "IS_ANY_OF", values: ["body_planet_mars"] },
+            ],
+          }),
+          read({
+            filtering: [
+              dateRule,
+              { operator: "IS_ANY_OF", values: ["body_planet_venus"] },
+            ],
+          }),
+          read({
+            filtering: [dateRule],
+            grouping: [["body_planet_mars", "body_planet_venus"]],
+            selection: ["events"],
+            sorting: [{ field: "name", order: "ASCENDING" }],
+          }),
+          read({
+            filtering: [
+              dateRule,
+              {
+                negated: true,
+                operator: "IS_ANY_OF",
+                values: ["body_planet_mars", "body_planet_venus"],
+              },
+            ],
+          }),
+          read({ filtering: [dateRule], selection: ["events"] }),
+          read({
+            filtering: [
+              dateRule,
+              {
+                negated: true,
+                operator: "IS_ANY_OF",
+                values: ["body_planet_mars", "body_planet_venus"],
+              },
+            ],
+            selection: ["events"],
+          }),
+        ]);
 
-        expect(byPlanet.values).toStrictEqual([
-          { metric: "events", previous: null, value: 2 },
+        expect(whole.groupPage?.nodes[0]?.values).toStrictEqual([
+          { field: "events", value: 2 },
         ]);
         expect(byPlanet.groupPage?.nodes).toStrictEqual([
           {
-            key: "body_planet_mars",
-            label: "Body Mars",
-            values: [{ metric: "events", previous: null, value: 1 }],
+            levels: [{ key: "body_planet_mars", label: "Body Mars" }],
+            values: [{ field: "events", value: 1 }],
           },
           {
-            key: "body_planet_jupiter",
-            label: "Jupiter",
-            values: [{ metric: "events", previous: null, value: 1 }],
+            levels: [{ key: "body_planet_jupiter", label: "Jupiter" }],
+            values: [{ field: "events", value: 1 }],
           },
           {
-            key: "body_planet_venus",
-            label: "Venus",
-            values: [{ metric: "events", previous: null, value: 1 }],
+            levels: [{ key: "body_planet_venus", label: "Venus" }],
+            values: [{ field: "events", value: 1 }],
           },
         ]);
         expect(
@@ -721,26 +779,23 @@ describe(
 
         expect(multiEntry.groupPage?.nodes).toStrictEqual([
           {
-            key: "body_planet_mars",
-            label: "Body Mars",
-            values: [{ metric: "events", previous: null, value: 1 }],
+            levels: [{ key: "body_planet_mars", label: "Body Mars" }],
+            values: [{ field: "events", value: 1 }],
           },
           {
-            key: null,
-            label: "Other",
-            values: [{ metric: "events", previous: null, value: 1 }],
+            levels: [{ key: null, label: "Other" }],
+            values: [{ field: "events", value: 1 }],
           },
           {
-            key: "body_planet_venus",
-            label: "Venus",
-            values: [{ metric: "events", previous: null, value: 1 }],
+            levels: [{ key: "body_planet_venus", label: "Venus" }],
+            values: [{ field: "events", value: 1 }],
           },
         ]);
         expect(
           openOther.eventPage?.nodes.map((event) => event.name),
         ).toStrictEqual(["Jupiter Ingress"]);
-        expect(openOther.values).toStrictEqual([
-          { metric: "events", previous: null, value: 1 },
+        expect(otherWhole.groupPage?.nodes[0]?.values).toStrictEqual([
+          { field: "events", value: 1 },
         ]);
       } finally {
         await application.database
@@ -801,8 +856,8 @@ describe(
       ): Promise<unknown[]> {
         const { groupPage } = await read({ filtering: [DATES], ...variables });
 
-        return (groupPage?.nodes ?? []).map(({ key, values }) => [
-          key,
+        return (groupPage?.nodes ?? []).map(({ levels, values }) => [
+          levels[0]?.key,
           values[0]?.value,
         ]);
       }
@@ -864,7 +919,7 @@ describe(
         expect.hasAssertions();
 
         await expect(
-          groups({ grouping: [["hour"]], selection: [{ metric: "events" }] }),
+          groups({ grouping: [["hour"]], selection: ["events"] }),
         ).resolves.toStrictEqual([
           ["hour_12", 1],
           [null, 1],
@@ -872,7 +927,7 @@ describe(
         await expect(
           groups({
             grouping: [["end_day"]],
-            selection: [{ metric: "events" }],
+            selection: ["events"],
           }),
         ).resolves.toStrictEqual([
           ["end_day_2026_07_01", 1],
@@ -881,7 +936,7 @@ describe(
         await expect(
           groups({
             grouping: [["duration"]],
-            selection: [{ metric: "duration" }],
+            selection: ["total-duration"],
           }),
         ).resolves.toStrictEqual([
           ["duration_hours", 60],
@@ -890,7 +945,7 @@ describe(
         await expect(
           groups({
             grouping: [["during_day"]],
-            selection: [{ metric: "duration" }],
+            selection: ["total-duration"],
           }),
         ).resolves.toStrictEqual([
           ["during_day_2026_07_01", 1500],
@@ -899,7 +954,7 @@ describe(
         await expect(
           groups({
             grouping: [["during_day"]],
-            selection: [{ metric: "average-duration" }],
+            selection: ["average-duration"],
             sorting: [{ field: "progressive-events", order: "DESCENDING" }],
           }),
         ).resolves.toStrictEqual([
@@ -909,7 +964,7 @@ describe(
         await expect(
           groups({
             grouping: [["duration"]],
-            selection: [{ metric: "events" }],
+            selection: ["events"],
             sorting: [{ field: "start", order: "ASCENDING" }],
           }),
         ).resolves.toStrictEqual([
@@ -919,11 +974,7 @@ describe(
         await expect(
           groups({
             grouping: [["hour"]],
-            selection: [
-              { column: "start" },
-              { column: "end" },
-              { column: "duration" },
-            ],
+            selection: ["start", "end", "duration"],
           }),
         ).resolves.toStrictEqual([
           ["hour_12", 1],
@@ -936,18 +987,21 @@ describe(
 
         const months = await read({ grouping: [["during_month"]] });
         const summary = await read({
-          pagination: { page: 1, size: 1 },
-          selection: [{ metric: "first-start" }, { metric: "last-start" }],
+          selection: ["first-start", "last-start"],
         });
 
-        expect(months.groupPage?.nodes.map(({ key }) => key)).toStrictEqual([
+        expect(
+          months.groupPage?.nodes.map(({ levels }) => levels[0]?.key),
+        ).toStrictEqual([
           "during_month_2026_03",
           "during_month_2026_04",
           "during_month_2026_05",
           "during_month_2026_06",
           "during_month_2026_07",
         ]);
-        expect(summary.values.map(({ value }) => value)).toStrictEqual([
+        expect(
+          summary.groupPage?.nodes[0]?.values.map(({ value }) => value),
+        ).toStrictEqual([
           Date.parse("2026-03-05T03:30:00Z"),
           Date.parse("2026-07-01T16:00:00Z"),
         ]);
@@ -1020,11 +1074,9 @@ describe(
         const [startsOrEnds, overlap] = await Promise.all([
           read({
             filtering: [weekRule, startsOrEndsRule],
-            selection: [{ metric: "events" }],
           }),
           read({
             filtering: [weekRule],
-            selection: [{ metric: "events" }],
           }),
         ]);
 
@@ -1082,19 +1134,19 @@ describe(
             },
           ],
           grouping: [["during_day"]],
-          selection: [{ metric: "events" }],
+          selection: ["events"],
         });
 
         expect(answer.groupPage?.totalCount).toBe(31);
         expect(
-          answer.groupPage?.nodes.map((node) => ({
-            key: node.key,
-            values: node.values,
+          answer.groupPage?.nodes.map(({ levels, values }) => ({
+            key: levels[0]?.key,
+            values,
           })),
         ).toStrictEqual(
           Array.from({ length: 31 }, (_, index) => ({
             key: `during_day_2026_12_${String(index + 1).padStart(2, "0")}`,
-            values: [{ metric: "events", previous: null, value: 1 }],
+            values: [{ field: "events", value: 1 }],
           })),
         );
       } finally {
@@ -1144,14 +1196,18 @@ describe(
             },
           ],
           grouping: [["during_day"]],
-          selection: [{ metric: "events" }],
+          selection: ["events"],
         });
 
         expect(answer.groupPage?.nodes).toStrictEqual([
           {
-            key: "during_day_2026_12_15",
-            label: "Tuesday, December 15, 2026",
-            values: [{ metric: "events", previous: null, value: 2 }],
+            levels: [
+              {
+                key: "during_day_2026_12_15",
+                label: "Tuesday, December 15, 2026",
+              },
+            ],
+            values: [{ field: "events", value: 2 }],
           },
         ]);
       } finally {
@@ -1164,7 +1220,7 @@ describe(
       }
     });
 
-    it("returns span counts on a top-level group and on its open subgroup call, with no events", async () => {
+    it("counts a group's events running through a span by a filter on both its days", async () => {
       expect.hasAssertions();
 
       const inserted: CalendarEvent[] = [];
@@ -1173,12 +1229,16 @@ describe(
         operator: "BETWEEN",
         values: ["2026-12-06", "2026-12-12"],
       };
-      const spans = [
-        { span: { first: "2026-12-06", last: "2026-12-12" } },
-        { span: { first: "2026-12-08", last: "2026-12-10" } },
+      const through = (first: string, last: string): unknown[] => [
+        dateRule,
+        ...[first, last].map((day) => ({
+          field: "date",
+          operator: "BETWEEN",
+          values: [day, day],
+        })),
       ];
-      const weekValue = "span:2026-12-06:2026-12-12";
-      const nightsValue = "span:2026-12-08:2026-12-10";
+      const week = through("2026-12-06", "2026-12-12");
+      const within = through("2026-12-08", "2026-12-10");
 
       try {
         for (const seed of [
@@ -1192,6 +1252,7 @@ describe(
             name: "Night Shift",
             start: "2026-12-08T23:00:00.000Z",
           },
+          // Ends at local midnight, so its end day is the 10th.
           {
             end: "2026-12-10T05:00:00.000Z",
             name: "Midnight Close",
@@ -1208,88 +1269,35 @@ describe(
         }
         await refreshTagViews(application.database);
 
-        const top = await read({
-          filtering: [dateRule],
-          grouping: [["body_planet"]],
-          selection: [{ metric: "events" }, ...spans],
-        });
-
-        expect(top.eventPage).toBeNull();
-        expect(
-          top.groupPage?.nodes.find((node) => node.key === "body_planet_mars")
-            ?.values,
-        ).toStrictEqual([
-          { metric: "events", previous: null, value: 3 },
-          { metric: weekValue, previous: null, value: 1 },
-          { metric: nightsValue, previous: null, value: 2 },
-        ]);
-
-        const open = await read({
-          filtering: [
-            dateRule,
-            { operator: "IS_ANY_OF", values: ["body_planet_mars"] },
-          ],
-          grouping: [["during_day"]],
-          selection: spans,
-        });
-
-        expect(open.eventPage).toBeNull();
-        expect(
-          open.groupPage?.nodes.find(
-            (node) => node.key === "during_day_2026_12_08",
-          )?.values,
-        ).toStrictEqual([
-          { metric: weekValue, previous: null, value: 1 },
-          { metric: nightsValue, previous: null, value: 2 },
-        ]);
-      } finally {
-        if (inserted.length > 0) {
-          await application.database
-            .repository(CalendarEvent)
-            .delete(inserted.map((event) => event.id));
-          await refreshTagViews(application.database);
-        }
-      }
-    });
-
-    it("leaves the event columns of an ungrouped read unchanged when only spans are selected", async () => {
-      expect.hasAssertions();
-
-      const inserted: CalendarEvent[] = [];
-
-      try {
-        inserted.push(
-          await insertCalendarEvent(application.database, {
-            end: "2026-12-12T14:00:00.000Z",
-            name: "Span Ferry",
-            start: "2026-12-06T14:00:00.000Z",
-            tags: [bodyPlanetMars],
-            timezone: "America/New_York",
+        const [weekly, inner, days] = await Promise.all([
+          read({
+            filtering: week,
+            grouping: [["body_planet"]],
+            selection: ["events"],
           }),
-        );
-        await refreshTagViews(application.database);
+          read({
+            filtering: within,
+            grouping: [["body_planet"]],
+            selection: ["events"],
+          }),
+          read({
+            filtering: [
+              ...within,
+              { operator: "IS_ANY_OF", values: ["body_planet_mars"] },
+            ],
+            grouping: [["during_day"]],
+            selection: ["events"],
+          }),
+        ]);
+        const counts = (answer: CalendarEventsResponse): unknown[] =>
+          (answer.groupPage?.nodes ?? []).map(({ levels, values }) => [
+            levels[0]?.key,
+            values[0]?.value,
+          ]);
 
-        const answer = await read({
-          filtering: [
-            {
-              field: "date",
-              operator: "BETWEEN",
-              values: ["2026-12-06", "2026-12-12"],
-            },
-          ],
-          pagination: { page: 1, size: 1 },
-          selection: [{ span: { first: "2026-12-06", last: "2026-12-12" } }],
-        });
-
-        expect(answer.groupPage).toBeNull();
-        expect(answer.values).toStrictEqual([]);
-        expect(answer.eventPage?.totalCount).toBe(1);
-        expect(
-          answer.eventPage?.nodes.map((event) => event.name),
-        ).toStrictEqual(["Span Ferry"]);
-        expect(
-          answer.eventPage?.nodes[0]?.tags.map((tag) => tag.name),
-        ).toStrictEqual(["Mars"]);
+        expect(counts(weekly)).toStrictEqual([["body_planet_mars", 1]]);
+        expect(counts(inner)).toStrictEqual([["body_planet_mars", 3]]);
+        expect(counts(days)).toContainEqual(["during_day_2026_12_08", 3]);
       } finally {
         if (inserted.length > 0) {
           await application.database

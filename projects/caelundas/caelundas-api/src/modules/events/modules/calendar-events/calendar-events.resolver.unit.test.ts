@@ -29,7 +29,6 @@ describe(CalendarEventsResolver, () => {
       },
       groupPage: null,
       timezone: "UTC",
-      values: [],
     };
     const read = vi
       .fn<(input: unknown) => Promise<CalendarEventsAnswer>>()
