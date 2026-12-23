@@ -185,10 +185,10 @@ describe(Layouts, () => {
       tags: [
         {
           depth: 2,
-          id: "tag-zodiac-ingress",
-          name: "Sign",
-          names: ["Ingress", "Stay", "Full Sign"],
-          path: "ingress_stay_full-sign",
+          id: "tag-sign-transit",
+          name: "Full",
+          names: ["Sign", "Transit", "Full"],
+          path: "sign_transit_full",
         },
       ],
       timezone: "America/New_York",
