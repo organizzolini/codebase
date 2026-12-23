@@ -297,7 +297,7 @@ See [configuration/eslint.config.ts](configuration/eslint.config.ts) for the com
 - **`type:application` may only import `type:package` projects.** Applications never import each other.
 - **`type:package` may never import a `type:application`.**
 - **`framework:react` may not import `framework:nestjs`.**
-- **`domain:caelundas`, `domain:enumerrans`, and `domain:lexico` may never import each other.**
+- **No `domain:*` project may import a project of another domain.** Every folder under `projects/` except `common` and `ic-suite` is a domain, and each project in it carries the matching `domain:<folder>` tag. [configuration/repository/domains.config.ts](configuration/repository/domains.config.ts) reads the list from those folders, and lint fails while a project lacks its tag.
 - **Each toolchain's packages form a strict layered graph** keyed on `name:*` tags, where every package declares exactly which siblings it may import. Read the `depConstraints` list in [configuration/eslint.config.ts](configuration/eslint.config.ts) before wiring a new dependency between them.
 
 `@nx/dependency-checks` additionally requires that every imported package is declared in that project's own `package.json` — which is why a dependency goes in through `pnpm add --filter <project>` rather than a hand edit.

@@ -31,6 +31,8 @@ import tseslint from "typescript-eslint";
 import { conventionalLogMessagePlugin } from "@codebase/observability/eslint";
 import { noEnumPlugin } from "@codebase/observability/eslint/no-enum";
 
+import { ISOLATED_DOMAINS } from "./repository/domains.config.ts";
+
 import type { ConfigWithExtends } from "typescript-eslint";
 
 const folderStructureRule = projectStructurePlugin.rules["folder-structure"];
@@ -651,18 +653,10 @@ const MODULE_BOUNDARIES = {
       notDependOnLibsWithTags: ["framework:nestjs"],
       sourceTag: "framework:react",
     },
-    {
-      notDependOnLibsWithTags: ["domain:enumerrans", "domain:lexico"],
-      sourceTag: "domain:caelundas",
-    },
-    {
-      notDependOnLibsWithTags: ["domain:caelundas", "domain:enumerrans"],
-      sourceTag: "domain:lexico",
-    },
-    {
-      notDependOnLibsWithTags: ["domain:caelundas", "domain:lexico"],
-      sourceTag: "domain:enumerrans",
-    },
+    ...ISOLATED_DOMAINS.map(({ domainTag, otherDomainTags }) => ({
+      notDependOnLibsWithTags: otherDomainTags,
+      sourceTag: domainTag,
+    })),
   ],
   enforceBuildableLibDependency: true,
   // `@codebase/observability/testing` builds its logger-context assertion on
