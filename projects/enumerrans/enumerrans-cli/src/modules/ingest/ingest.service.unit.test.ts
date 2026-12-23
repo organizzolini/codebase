@@ -64,7 +64,7 @@ describe(IngestService, () => {
     );
   });
 
-  it("writes the catalog, and numbers in one transaction under the default caps", async () => {
+  it("writes the catalog and numbers in one transaction under the default caps", async () => {
     const { built, dataSource } = await build();
 
     await built.instance.ingest(12);
