@@ -2,6 +2,7 @@ import {
   toLoadStatus,
   toNodes,
 } from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { CATEGORY_PREFIX } from "../../query-bar.constants";
 import { findOption, toChanges } from "../../query-bar.utilities";
 
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
@@ -9,7 +10,12 @@ import type {
   QueryFacetModel,
   QueryFacetOptions,
 } from "../../../query-strip/query-strip.types";
-import type { QueryPickChanges, QueryState } from "../../query-bar.types";
+import type {
+  QueryCatalogGroup,
+  QueryCatalogNodeOption,
+  QueryPickChanges,
+  QueryState,
+} from "../../query-bar.types";
 import type {
   LevelCapabilities,
   LevelFacetContext,
@@ -61,8 +67,9 @@ export function toGrouping({
 
 /** A level's facet: its filters' names, their menu and its options. */
 export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
-  const { catalog, failedGroups, filters, level, onChanges, options } = context;
-  const { limit, onLoadFilters } = context;
+  const { catalog, failedGroups, filters, handlers, level, onChanges } =
+    context;
+  const { levels, limit, onLevels, onLoadFilters, options, others } = context;
   const group = findOption(catalog.groups, level);
   const chosen: string[] = [];
   const names: string[] = [];
@@ -79,18 +86,29 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
   const name = group?.name ?? level;
   const label = names.length === 0 ? name : `${name}: ${names.join(", ")}`;
 
+  const filterNodes = toNodes(group?.filters ?? [], `${level}/`);
+  const status = toLoadStatus(group, failedGroups);
+
   return {
+    closeOnPick: (next) => findSwitch(next) !== undefined,
     icon: group?.icon,
     key: level,
     label,
     menu: {
-      items: toNodes(group?.filters ?? [], `${level}/`),
+      items: toSwitchItems(filterNodes, status, others),
       limit,
       multiple: true,
       onValueChange: (next) => {
-        onChanges(toChanges(chosen, next));
+        const other = findSwitch(next);
+
+        if (other === undefined) {
+          onChanges(toChanges(chosen, next));
+        } else {
+          // The level's filters leave with its group.
+          onLevels(levels.map((entry) => (entry === level ? other : entry)));
+        }
       },
-      status: toLoadStatus(group, failedGroups),
+      status,
       value: chosen,
       verb: "Group",
       ...(group?.placeholder === undefined
@@ -100,7 +118,10 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
     onOpen: () => {
       onLoadFilters?.(level);
     },
-    options,
+    options: {
+      ...options,
+      ...toLevelHandlers(levels.indexOf(level), handlers),
+    },
     title: label,
   };
 }
@@ -186,6 +207,34 @@ export function toPicks(
   return { filters: [...filters], levels: [...levels] };
 }
 
+/** A radio per group no level holds, nested as the groups are. */
+export function toSwitchNodes(
+  groups: readonly QueryCatalogGroup[],
+  levels: readonly string[],
+): QueryMenuNode[] {
+  const options: QueryCatalogNodeOption[] = [];
+
+  for (const group of groups) {
+    const nested = toSwitchNodes(group.children ?? [], levels);
+    const isFree = group.folder !== true && !levels.includes(group.slug);
+    const node = {
+      checkable: isFree,
+      children: nested.length === 0 ? undefined : nested,
+      label: group.name,
+      plain: true,
+      radio: true,
+      value: group.slug,
+    };
+
+    // A group with nothing to pick, itself or beneath, is left out.
+    if (isFree || nested.length > 0) {
+      options.push({ ...group, node });
+    }
+  }
+
+  return toNodes(options);
+}
+
 /**
  * The order to toggle changes in: a group's box goes after its filters leave,
  * and before any arrive, which it would clear.
@@ -218,3 +267,42 @@ export function toToggleOrder({
 }
 
 // 🔏 Private Functions
+
+/** The group a pick switches to: filters alone are valued under a group. */
+function findSwitch(next: readonly string[]): string | undefined {
+  return next.find((value) => !value.includes("/"));
+}
+
+/** A level's filters, then a closed branch of the groups to switch to. */
+function toSwitchItems(
+  filters: QueryMenuNode[],
+  status: string | undefined,
+  others: readonly QueryMenuNode[],
+): QueryMenuNode[] {
+  if (others.length === 0) {
+    return filters;
+  }
+
+  // A tree says its status only when empty, which this branch prevents.
+  const said =
+    status === undefined
+      ? []
+      : [
+          {
+            disabled: true,
+            label: status,
+            value: `${CATEGORY_PREFIX}status`,
+          },
+        ];
+
+  return [
+    ...said,
+    ...filters,
+    {
+      children: others,
+      label: "Switch group",
+      plain: true,
+      value: `${CATEGORY_PREFIX}switch`,
+    },
+  ];
+}

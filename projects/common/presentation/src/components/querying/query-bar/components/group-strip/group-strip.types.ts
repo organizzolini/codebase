@@ -1,4 +1,7 @@
-import type { QueryMenuLimit } from "../../../query-menu-tree/query-menu-tree.types";
+import type {
+  QueryMenuLimit,
+  QueryMenuNode,
+} from "../../../query-menu-tree/query-menu-tree.types";
 import type { QueryFacetOptions } from "../../../query-strip/query-strip.types";
 import type { QueryCatalog, QueryPickChanges } from "../../query-bar.types";
 
@@ -17,11 +20,19 @@ export interface LevelFacetContext {
   catalog: QueryCatalog;
   failedGroups: readonly string[];
   filters: readonly string[];
+  handlers: LevelCapabilities;
   level: string;
+  /** Every level, to write back with one switched. */
+  levels: readonly string[];
   limit: QueryMenuLimit | undefined;
   onChanges: (changes: QueryPickChanges) => void;
+  onLevels: (levels: readonly string[]) => void;
   onLoadFilters: ((group: string) => void) | undefined;
   options: QueryFacetOptions;
+  /**
+   * The groups the level can switch to; none when it cannot.
+   */
+  others: readonly QueryMenuNode[];
 }
 
 /** The grouping's levels and the filters narrowing them. */

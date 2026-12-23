@@ -131,6 +131,77 @@ const FOLDERS: QueryCatalog = {
   ],
 };
 
+/** A catalog with more groups to switch to, some nested. */
+const MORE_GROUPS: QueryCatalog = {
+  ...CATALOG,
+  groups: [
+    ...LOADED.groups,
+    {
+      children: [{ filters: [], name: "Year", slug: "year" }],
+      filters: [],
+      folder: true,
+      name: "Date",
+      slug: "date",
+    },
+    { filters: [], name: "Sign", slug: "sign" },
+  ],
+};
+
+/** The strip alone over a query it keeps, its facets able to switch groups. */
+function Switching(
+  properties: Readonly<{
+    catalog?: QueryCatalog;
+    initial: QueryState;
+    onLoadFilters?: (group: string) => void;
+  }>,
+): ReactNode {
+  const { catalog = MORE_GROUPS, initial, onLoadFilters } = properties;
+  const [value, setValue] = useState<QueryState>(initial);
+
+  return (
+    <GroupStrip
+      catalog={catalog}
+      onChange={(next) => {
+        emitted.push(next);
+        setValue(next);
+      }}
+      onLoadFilters={onLoadFilters}
+      value={value}
+      switchLevels
+    />
+  );
+}
+
+/** Two levels, the first narrowed, to show what a switch keeps. */
+const GROUPED: QueryState = {
+  ...EMPTY_QUERY,
+  grouping: {
+    filters: ["parity/even", "primes/two"],
+    levels: ["parity", "primes"],
+  },
+};
+
+/** Opens a level's menu, then its branch of other groups. */
+async function openSwitch(name: RegExp): Promise<HTMLElement> {
+  fireEvent.click(button(name));
+  const tree = await screen.findByRole("tree");
+
+  fireEvent.click(row(tree, /^Switch group/));
+
+  return tree;
+}
+
+/** The rows of a tree, by what each says. */
+function rows(tree: HTMLElement): (null | string)[] {
+  return within(tree)
+    .getAllByRole("treeitem")
+    .map(
+      (item) =>
+        within(item).getAllByTestId("query-option-line")[0]?.textContent ??
+        null,
+    );
+}
+
 describe("group strip", () => {
   beforeEach(() => {
     emitted.length = 0;
@@ -737,5 +808,111 @@ describe("group strip", () => {
         ).toBe(can);
       },
     );
+  });
+
+  describe("switching a level's group", () => {
+    it("offers, beneath the filters, only the groups no level holds", async () => {
+      render(<Switching initial={GROUPED} />);
+      const tree = await openSwitch(/^Parity: Even$/);
+
+      expect(rows(tree)).toStrictEqual([
+        "Even",
+        "Odd",
+        "Switch group",
+        "Date",
+        "Sign",
+      ]);
+
+      // A folder has no box of its own, only what it holds.
+      fireEvent.click(row(tree, /^Date/));
+
+      expect(row(tree, /^Date/).hasAttribute("aria-checked")).toBe(false);
+      expect(row(tree, /^Year/).getAttribute("aria-checked")).toBe("false");
+    });
+
+    it("keeps the level's place and drops its filters alone, closing", async () => {
+      render(<Switching initial={GROUPED} />);
+      const tree = await openSwitch(/^Parity: Even$/);
+
+      fireEvent.click(row(tree, /^Sign/));
+
+      expect(grouping()).toStrictEqual({
+        filters: ["primes/two"],
+        levels: ["sign", "primes"],
+      });
+      expect(screen.queryByRole("tree")).toBeNull();
+      expect(button("Sign")).toBeDefined();
+    });
+
+    it("switches by the box of a group over others, else by its row", async () => {
+      const catalog: QueryCatalog = {
+        ...CATALOG,
+        groups: [...CATALOG.groups.slice(0, 1), ...NESTED.groups],
+      };
+
+      render(
+        <Switching
+          catalog={catalog}
+          initial={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+        />,
+      );
+      const tree = await openSwitch(/^Parity$/);
+
+      tick(tree, /^Primes/);
+
+      expect(grouping()).toStrictEqual({ levels: ["primes"] });
+
+      // Its one nested group taken, the parent is a row like any other.
+      cleanup();
+      render(
+        <Switching
+          catalog={catalog}
+          initial={{ ...EMPTY_QUERY, grouping: { levels: ["mersenne"] } }}
+        />,
+      );
+      fireEvent.click(row(await openSwitch(/^Mersenne$/), /^Primes/));
+
+      expect(grouping()).toStrictEqual({ levels: ["primes"] });
+    });
+
+    it("still narrows the level, the menu staying open", async () => {
+      render(<Switching initial={GROUPED} />);
+      const tree = await openSwitch(/^Parity: Even$/);
+
+      fireEvent.click(row(tree, /^Odd/));
+
+      expect(grouping()?.filters).toContain("parity/odd");
+      expect(screen.getByRole("tree")).toBe(tree);
+    });
+
+    it("says filters are on their way above the other groups", async () => {
+      render(
+        <Switching
+          catalog={CATALOG}
+          initial={{ ...EMPTY_QUERY, grouping: { levels: ["primes"] } }}
+        />,
+      );
+      fireEvent.click(button("Primes"));
+      const tree = await screen.findByRole("tree");
+
+      expect(rows(tree)).toStrictEqual(["Loading…", "Switch group"]);
+      expect(row(tree, /^Loading/).getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("offers no switch once every group is a level", async () => {
+      render(
+        <Switching
+          catalog={CATALOG}
+          initial={{
+            ...EMPTY_QUERY,
+            grouping: { levels: ["parity", "primes"] },
+          }}
+        />,
+      );
+      fireEvent.click(button("Parity"));
+      const tree = await screen.findByRole("tree");
+
+      expect(rows(tree)).toStrictEqual(["Even", "Odd"]);
+    });
   });
 });

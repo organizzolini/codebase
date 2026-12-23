@@ -8,7 +8,10 @@ import {
 import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
 import { useStripMenu } from "../../hooks/use-strip-menu/use-strip-menu";
 
-import type { QueryMenuModel } from "../../query-strip.types";
+import type {
+  QueryFacetSegmentModel,
+  QueryMenuModel,
+} from "../../query-strip.types";
 import type { ReactElement, ReactNode } from "react";
 
 // 🔖 Type
@@ -16,7 +19,7 @@ import type { ReactElement, ReactNode } from "react";
 /** A menu or panel, its button, and whether a pick closes it. */
 export interface QueryMenuPopoverProperties {
   className?: string | undefined;
-  closeOnPick: boolean;
+  closeOnPick: NonNullable<QueryFacetSegmentModel["closeOnPick"]>;
   menu?: QueryMenuModel | undefined;
   onOpen?: (() => void) | undefined;
   /**
@@ -50,7 +53,7 @@ export function QueryMenuPopover(
   const handleValueChange = (next: string[]): void => {
     menu?.onValueChange(next);
 
-    if (closeOnPick) {
+    if (typeof closeOnPick === "function" ? closeOnPick(next) : closeOnPick) {
       close();
     }
   };

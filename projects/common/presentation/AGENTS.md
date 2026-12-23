@@ -136,7 +136,9 @@ Lazy filter loading is then yours to wire.
 
 Every strip takes `menus`: a search `placeholder`, `revealPicks` (open the
 branches leading to a pick), `noteBranches` (tell apart matches sharing a name)
-and `pickOnEnter`. The sort and select strips take `bulkFacets`, which gives
+and `pickOnEnter`. The group strip takes `switchLevels`: a level's facet also
+offers the groups no level holds, and picking one takes the level's place,
+dropping its filters. The sort and select strips take `bulkFacets`, which gives
 their facet menus the ellipsis; the group strip `canCollapse` and `canExpand`.
 
 The group and sort strips read their ellipsis menus through `relations`, so a

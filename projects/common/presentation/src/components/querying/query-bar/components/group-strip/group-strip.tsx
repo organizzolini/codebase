@@ -14,9 +14,9 @@ import {
   toChangedPicks,
   toGrouping,
   toLevelFacet,
-  toLevelHandlers,
   toPartialNodes,
   toPicks,
+  toSwitchNodes,
   toToggleOrder,
 } from "./group-strip.utilities";
 
@@ -51,6 +51,10 @@ export interface GroupStripProperties extends QueryBarStripProperties {
    * Called with a group's slug as a menu opens needing its filters.
    */
   onLoadFilters?: ((group: string) => void) | undefined;
+  /**
+   * Lets a level's facet switch it to another group, in place.
+   */
+  switchLevels?: boolean | undefined;
 }
 
 // 🧩 Component
@@ -116,21 +120,23 @@ export function GroupStrip(
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const [index, level] of levels.entries()) {
-    const options = {
-      ...toListOptions(levels, index, handleLevels),
-      ...toLevelHandlers(index, properties),
-    };
-
     facets.push(
       toLevelFacet({
         catalog,
         failedGroups,
         filters,
+        handlers: properties,
         level,
+        levels,
         limit,
         onChanges: handleChanges,
+        onLevels: handleLevels,
         onLoadFilters,
-        options,
+        options: toListOptions(levels, index, handleLevels),
+        others: toSwitchNodes(
+          properties.switchLevels === true ? catalog.groups : [],
+          levels,
+        ),
       }),
     );
   }
