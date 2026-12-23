@@ -2,12 +2,18 @@ import { QUERY_MENU_KEY_SEPARATOR } from "./query-menu-tree.constants";
 
 import type {
   QueryMenuKeyAction,
+  QueryMenuLimit,
   QueryMenuNestedRow,
   QueryMenuNode,
   QueryMenuRow,
 } from "./query-menu-tree.types";
 
 // 🌎 Public Functions
+
+/** Whether a branch draws a box; one standing for its leaves needs multiple picks. */
+export function hasBox(node: QueryMenuNode, multiple: boolean): boolean {
+  return node.checkable === true || (multiple && node.checkable === "leaves");
+}
 
 /** Every branch open from the start, with the key of where it sits. */
 export function listDefaultOpen(
@@ -55,6 +61,23 @@ export function listLeaves(
   return leaves;
 }
 
+/** What each ellipsis menu item takes from beneath a branch, distinct. */
+export function listRelations(
+  node: QueryMenuNode,
+): Record<"children" | "descendants" | "leaves", string[]> {
+  const pickable = (node.children ?? []).filter(
+    (child) => !isBranch(child) || child.checkable === true,
+  );
+
+  return {
+    children: listValues(pickable),
+    descendants: listValues(
+      listLeaves(node, true).filter((found) => found !== node),
+    ),
+    leaves: listValues(listLeaves(node)),
+  };
+}
+
 /**
  * The rows to draw: open branches as a tree, or every leaf matching the
  * search, flat and once each.
@@ -98,6 +121,11 @@ export function listRows(
   return rows;
 }
 
+/** The distinct values of some nodes. */
+export function listValues(nodes: readonly QueryMenuNode[]): string[] {
+  return [...new Set(nodes.map((node) => node.value))];
+}
+
 /** The rows as nested groups, each branch holding the rows drawn beneath it. */
 export function nestRows(rows: readonly QueryMenuRow[]): QueryMenuNestedRow[] {
   const roots: QueryMenuNestedRow[] = [];
@@ -133,11 +161,32 @@ export function readKey(
     return { key: target, kind: "move" };
   }
 
-  if (key === " " && row.isBranch && row.node.checkable === true) {
+  if (key === " " && row.isBranch && hasBox(row.node, true)) {
     return { kind: "check" };
   }
 
   return isPress(key, row) ? { kind: "press" } : undefined;
+}
+
+/** A row's box: its own pick, or how many of the leaves it stands for are. */
+export function toChecked(
+  row: QueryMenuRow,
+  picked: readonly string[],
+): "mixed" | boolean {
+  const { node } = row;
+
+  if (row.isBranch && node.checkable === "leaves") {
+    const state = toPickState(listValues(listLeaves(node)), picked);
+
+    return state === false && node.partial === true ? "mixed" : state;
+  }
+
+  const isPicked = picked.includes(node.value);
+  // Only something beneath a checkable branch being picked leaves its box mixed.
+  const isPartial =
+    node.partial === true || toCounts(node, picked) !== undefined;
+
+  return !isPicked && node.checkable === true && isPartial ? "mixed" : isPicked;
 }
 
 /** How many of a branch's options are picked, as `picked/total`, or nothing when none are. */
@@ -145,16 +194,31 @@ export function toCounts(
   node: QueryMenuNode,
   picked: readonly string[],
 ): string | undefined {
-  const values = new Set(listLeaves(node).map((leaf) => leaf.value));
-  let count = 0;
+  const values = listValues(listLeaves(node));
+  const count = values.filter((value) => picked.includes(value)).length;
 
-  for (const value of values) {
-    if (picked.includes(value)) {
-      count += 1;
-    }
+  return count === 0 ? undefined : `${count}/${values.length}`;
+}
+
+/** The picks with values all added, or cleared when all were; nothing when none or capped. */
+export function toggleAll(
+  picked: readonly string[],
+  values: readonly string[],
+  limit?: QueryMenuLimit,
+): string[] | undefined {
+  if (values.length === 0) {
+    return undefined;
   }
 
-  return count === 0 ? undefined : `${count}/${values.size}`;
+  const missing = values.filter((value) => !picked.includes(value));
+
+  if (missing.length === 0) {
+    return picked.filter((value) => !values.includes(value));
+  }
+
+  return missing.some((value) => limit?.blocks(value) === true)
+    ? undefined
+    : [...picked, ...missing];
 }
 
 /** The values with one added, or taken away when it is there. */
@@ -169,6 +233,40 @@ export function toggleValue(
   }
 
   return [...next];
+}
+
+/** The picks after a row is picked, or nothing when it cannot change them. */
+export function toNextPicks(
+  row: QueryMenuRow,
+  state: Readonly<{
+    limit: QueryMenuLimit | undefined;
+    multiple: boolean;
+    picked: readonly string[];
+  }>,
+): string[] | undefined {
+  if (row.isBranch && row.node.checkable === "leaves") {
+    const values = listValues(listLeaves(row.node));
+
+    return toggleAll(state.picked, values, state.limit);
+  }
+
+  return state.multiple
+    ? toggleValue(state.picked, row.node.value)
+    : [row.node.value];
+}
+
+/** Whether all, some or none of some values are picked. */
+export function toPickState(
+  values: readonly string[],
+  picked: readonly string[],
+): "mixed" | boolean {
+  const count = values.filter((value) => picked.includes(value)).length;
+
+  if (count === 0) {
+    return false;
+  }
+
+  return count === values.length || "mixed";
 }
 
 // 🔏 Private Functions

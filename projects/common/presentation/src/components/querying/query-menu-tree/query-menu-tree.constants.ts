@@ -1,3 +1,5 @@
+// 🔐 Private Constants
+
 // 🔑 Public Constants
 
 /** Joins the values in a row's key; no slug holds it. */

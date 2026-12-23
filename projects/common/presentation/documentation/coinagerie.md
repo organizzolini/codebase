@@ -40,6 +40,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **star**: Rating icon glyph, the StarIcon that the rating component fills for each step and leaves empty otherwise.
 - **tile**: Square product or workspace mark in the sidebar, sized as a 24px tile that the example scales with its frame.
 - **velocity**: Pointer speed used in signature pad smoothing and in the drag sizing mode that varies pen width.
+- **verb**: What a query menu does with the options its branch ellipsis takes, such as Filter, leading each menu item's words.
 - **visibility**: CSS visibility or content-visibility property, which the code block avoids skipping for measured layout reasons.
 - **visible**: Shown on screen, such as the visible label text that an aria-label would replace in accessible names.
 - **weekday**: Day-of-week value, such as the EEEE formatted weekday heading in the agenda view group header.

@@ -3,7 +3,8 @@ import { useEffect, useRef as useReference, useState } from "react";
 import { QueryMenuList } from "./components/query-menu-list/query-menu-list";
 import { QuerySearch } from "./components/query-search/query-search";
 import { useQueryMenuOpen } from "./hooks/use-query-menu-open/use-query-menu-open";
-import { listRows, readKey, toggleValue } from "./query-menu-tree.utilities";
+import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-picks";
+import { hasBox, listRows, readKey } from "./query-menu-tree.utilities";
 
 import type {
   QueryMenuLimit,
@@ -36,10 +37,23 @@ export interface QueryMenuTreeProperties {
   onExpand?: ((value: string) => void) | undefined;
   onValueChange: (value: string[]) => void;
   /**
+   * The picks ellipsis menus read and edit, when not the tree's own.
+   */
+  relations?:
+    | undefined
+    | {
+        onValueChange: (value: string[]) => void;
+        value: readonly string[];
+      };
+  /**
    * Said in place of "No results", as while options are on their way.
    */
   status?: string | undefined;
   value: readonly string[];
+  /**
+   * Gives branches an ellipsis menu; what it does with picks, as "Filter".
+   */
+  verb?: string | undefined;
 }
 
 // 🧩 Component
@@ -58,8 +72,10 @@ export function QueryMenuTree(
     multiple,
     onExpand,
     onValueChange,
+    relations,
     status,
     value,
+    verb,
   } = properties;
 
   // 🪝 Hooks
@@ -75,28 +91,26 @@ export function QueryMenuTree(
   const activeKey = rows.some((row) => row.key === active)
     ? active
     : rows[0]?.key;
-
-  const isBlocked = (row: QueryMenuRow): boolean =>
-    !row.isBranch &&
-    !value.includes(row.node.value) &&
-    limit?.blocks(row.node.value) === true;
-  const blocked = rows.some((row) => isBlocked(row)) ? limit : undefined;
+  const picks = useQueryMenuPicks(rows, {
+    limit,
+    multiple,
+    onValueChange,
+    relations,
+    value,
+    verb,
+  });
 
   // 💪 Handlers
   const handlePress = (row: QueryMenuRow, isCheck = false): void => {
-    if (isBlocked(row)) {
+    if (picks.isBlocked(row)) {
       return;
     }
 
-    if (isCheck || !row.isBranch) {
-      onValueChange(
-        multiple ? toggleValue(value, row.node.value) : [row.node.value],
-      );
-
-      return;
+    if (row.isBranch && !(isCheck && hasBox(row.node, multiple))) {
+      toggle(row);
+    } else {
+      picks.pick(row);
     }
-
-    toggle(row);
   };
   const moveTo = (next: string): void => {
     setActive(next);
@@ -150,12 +164,13 @@ export function QueryMenuTree(
         query={query}
       />
       <QueryMenuList
-        reason={blocked?.reason}
+        reason={picks.reason}
         rows={rows}
         status={status}
         tree={{
           active: activeKey,
-          isBlocked,
+          ellipsis: picks.ellipsis,
+          isBlocked: picks.isBlocked,
           multiple,
           onCheck: (checked) => {
             handlePress(checked, true);

@@ -1,8 +1,12 @@
 import { cn } from "cn";
-import { Check, ChevronDown, ChevronRight, Minus } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { useId } from "react";
 
-import { toCounts } from "../../query-menu-tree.utilities";
+import { hasBox, toChecked, toCounts } from "../../query-menu-tree.utilities";
+
+import { QueryOptionBox } from "./components/query-option-box/query-option-box";
+import { QueryOptionEllipsis } from "./components/query-option-ellipsis/query-option-ellipsis";
+import { useQueryOptionEllipsis } from "./hooks/use-query-option-ellipsis/use-query-option-ellipsis";
 
 import type {
   QueryMenuNestedRow,
@@ -34,15 +38,13 @@ export function QueryOption(
 
   // 🪝 Hooks
   const labelId = useId();
+  const menu = useQueryOptionEllipsis(row, tree.ellipsis);
 
   // 🏗 Setup
   const isPicked = tree.picked.includes(node.value);
   const leafCounts = tree.multiple ? toCounts(node, tree.picked) : undefined;
   const counts = row.isBranch ? leafCounts : undefined;
-  // Only something beneath a checkable branch being picked leaves its box mixed.
-  const isPartial = node.partial === true || leafCounts !== undefined;
-  const checked =
-    !isPicked && node.checkable === true && isPartial ? "mixed" : isPicked;
+  const checked = toChecked(row, tree.picked);
 
   const isBlocked = tree.isBlocked(row);
 
@@ -88,7 +90,7 @@ export function QueryOption(
       }}
       onKeyDown={(event) => {
         // A key on a link, or in a nested row, is not this row's.
-        if (event.target === event.currentTarget) {
+        if (event.target === event.currentTarget && !menu.openFromKey(event)) {
           tree.onKeyDown(event, row);
         }
       }}
@@ -128,15 +130,16 @@ export function QueryOption(
             {counts}
           </span>
         )}
+        {menu.ellipsis === undefined ? null : (
+          <QueryOptionEllipsis
+            ellipsis={menu.ellipsis}
+            node={node}
+            onOpenChange={menu.setOpen}
+            open={menu.isOpen}
+          />
+        )}
       </div>
-      {row.isExpanded && children.length === 0 && node.status !== undefined ? (
-        <p
-          className="text-muted-foreground py-1.5 pe-2 text-sm"
-          style={{ paddingInlineStart: `${(row.depth + 1) * 1.25 + 0.5}rem` }}
-        >
-          {node.status}
-        </p>
-      ) : null}
+      {toStatus(row, children.length)}
       {children.length === 0 ? null : (
         <div role="group">
           {children.map((child) => (
@@ -161,7 +164,7 @@ function toAria(
   multiple: boolean,
 ): Record<string, "mixed" | boolean> {
   const box =
-    multiple && (!row.isBranch || row.node.checkable === true)
+    multiple && (!row.isBranch || hasBox(row.node, multiple))
       ? { "aria-checked": checked }
       : {};
 
@@ -196,16 +199,11 @@ function toMark(
   checked: "mixed" | boolean,
   multiple: boolean,
 ): ReactNode {
-  const isFilled = checked !== false;
-  const Tick = checked === "mixed" ? Minus : Check;
   const box = (
-    <span
-      aria-hidden="true"
-      className={`border-input flex size-4 shrink-0 items-center justify-center border ${multiple ? "rounded-sm" : "rounded-full"} ${isFilled ? "bg-primary text-primary-foreground" : ""}`}
-      data-state={toState(checked)}
-    >
-      {isFilled ? <Tick className="size-3" /> : null}
-    </span>
+    <QueryOptionBox
+      checked={checked}
+      radio={!multiple}
+    />
   );
 
   // A leaf keeps a caret's width, so that it sits deeper than its parent.
@@ -229,7 +227,7 @@ function toMark(
         aria-hidden="true"
         className="text-muted-foreground size-4 shrink-0"
       />
-      {row.node.checkable === true ? (
+      {hasBox(row.node, multiple) ? (
         // The padding widens what a finger can hit.
         <span
           className="-m-2 flex shrink-0 cursor-pointer p-2"
@@ -243,11 +241,14 @@ function toMark(
   );
 }
 
-/** What a box's state is named. */
-function toState(checked: "mixed" | boolean): string {
-  if (checked === "mixed") {
-    return "indeterminate";
-  }
-
-  return checked ? "checked" : "unchecked";
+/** What is said beneath an open branch while it has no rows. */
+function toStatus(row: QueryMenuRow, count: number): ReactNode {
+  return row.isExpanded && count === 0 && row.node.status !== undefined ? (
+    <p
+      className="text-muted-foreground py-1.5 pe-2 text-sm"
+      style={{ paddingInlineStart: `${(row.depth + 1) * 1.25 + 0.5}rem` }}
+    >
+      {row.node.status}
+    </p>
+  ) : null;
 }

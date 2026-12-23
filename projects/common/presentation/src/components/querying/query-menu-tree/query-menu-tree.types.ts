@@ -3,6 +3,15 @@ import type { KeyboardEvent } from "react";
 
 // 🏷️ Types
 
+/** What a branch's ellipsis menu reads and edits. */
+export interface QueryMenuEllipsis {
+  limit: QueryMenuLimit | undefined;
+  onValueChange: (value: string[]) => void;
+  picked: readonly string[];
+  /** What the menu does with what it takes, as "Filter". */
+  verb: string;
+}
+
 /** A key moves to a row, ticks its box or presses it. */
 export type QueryMenuKeyAction =
   | { key: string; kind: "move" }
@@ -25,9 +34,9 @@ export interface QueryMenuNestedRow {
 /** One menu row; children or lazy make it a branch. */
 export interface QueryMenuNode {
   /**
-   * A branch with its own box, which picks the branch's value.
+   * A branch's own box, picking its value, or with "leaves" every leaf beneath.
    */
-  checkable?: boolean | undefined;
+  checkable?: "leaves" | boolean | undefined;
   children?: readonly QueryMenuNode[] | undefined;
   /** A branch open when the menu mounts, which can be closed. */
   defaultOpen?: boolean | undefined;
@@ -42,6 +51,8 @@ export interface QueryMenuNode {
    * A branch with something picked beneath that it may not list.
    */
   partial?: boolean | undefined;
+  /** A branch with no ellipsis menu. */
+  plain?: boolean | undefined;
   /**
    * Said beneath the open branch while it has no children.
    */
@@ -72,6 +83,10 @@ export interface QueryOptionTree {
    */
   active: string | undefined;
   /**
+   * What branches' ellipsis menus share, when they have them.
+   */
+  ellipsis?: QueryMenuEllipsis | undefined;
+  /**
    * Whether a row cannot be picked, a cap being reached.
    */
   isBlocked: (row: QueryMenuRow) => boolean;
@@ -80,7 +95,7 @@ export interface QueryOptionTree {
    */
   multiple: boolean;
   /**
-   * Picks a checkable branch from its box.
+   * Picks from a branch's box.
    */
   onCheck: (row: QueryMenuRow) => void;
   onFocus: (key: string) => void;
