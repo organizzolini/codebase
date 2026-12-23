@@ -12,19 +12,21 @@ import {
   notFound,
 } from "../dictionary-filter-sql/dictionary-filter-sql.utilities";
 
+import type { CompiledFilter } from "../dictionary-filter-sql/dictionary-filter-sql.types";
 import type {
   DictionaryHeading,
-  DictionaryNarrowing,
   DictionaryRequest,
+  DictionarySelect,
 } from "./dictionary-requests.types";
 import type {
+  FilteringInput,
   GraphQLData,
   QueryInput,
   QueryInputValue,
 } from "@codebase/interface";
 
 /**
- * Checks a dictionary query against the catalog, and narrows SQL to its opened headings.
+ * Checks a dictionary query against the catalog, and selects the lemmas at its opened headings.
  */
 @Injectable()
 export class DictionaryRequestsService {
@@ -69,60 +71,81 @@ export class DictionaryRequestsService {
     }
   }
 
+  /** A path's headings, each of the level at its depth. */
+  private pathOf(
+    references: readonly string[],
+    levels: readonly string[],
+  ): DictionaryHeading[] {
+    const path = references.map((reference) => this.headingOf(reference));
+
+    if (path.some(({ attribute }, depth) => attribute !== levels[depth])) {
+      throw new GraphQLError(
+        "A path's headings must belong to the grouping levels, in order.",
+        { extensions: { code: "BAD_USER_INPUT" } },
+      );
+    }
+
+    return path;
+  }
+
   // 🌎 Public Methods
 
   /**
-   * A path's DuckDB conditions and joins, each join once, its values added to the parameters already bound.
+   * The lemmas a query matches under a path, as the CTE `matched` over `lexemes`, for one DuckDB statement.
    */
-  public narrow(
+  public async matched(
+    filtering: FilteringInput | undefined,
     path: readonly DictionaryHeading[],
-    parameters: unknown[],
-  ): DictionaryNarrowing {
-    const joins = new Set<string>();
+    { columns, joins = [] }: DictionarySelect,
+  ): Promise<CompiledFilter> {
+    const compiled = await this.filterSqlService.compile(filtering);
+    const parameters = [...compiled.parameters];
+    const joined = new Set(joins);
     const conditions = path.map(({ attribute, value }) => {
       const expression = this.filterSqlService.expressionOf(attribute);
-      for (const join of expression.joins) joins.add(join);
+      for (const join of expression.joins) joined.add(join);
 
       return `${expression.value} = ${analyticalValue(parameters, value)}`;
     });
+    const where = conditions.length > 0 ? conditions.join(" and ") : "true";
 
-    return { conditions, joins: [...joins] };
+    return {
+      parameters,
+      sql: `with filtered as (${compiled.sql}), matched as (select ${columns} from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id ${[...joined].join(" ")} where ${where})`,
+    };
   }
 
   /**
-   * The query's page, path and sorts.
+   * The query's page, grouping, path and sorts.
    * @throws a GraphQL error: NOT_FOUND for an unknown slug, BAD_USER_INPUT for an invalid query.
    */
   public read(input: GraphQLData<QueryInput>): DictionaryRequest {
     const query = this.parse(input);
-    const { attributes, sorts } = this.catalogService.catalog();
+    const catalog = this.catalogService.catalog();
 
     if (query.viewing) throw notFound("view", query.viewing.view);
 
     for (const level of query.grouping?.levels ?? []) {
-      const attribute = attributes.find(({ slug }) => slug === level);
+      const attribute = catalog.attributes.find(({ slug }) => slug === level);
 
       if (!attribute?.strips.includes(QueryStrip.GROUP)) {
         throw notFound("group or filter", level);
       }
     }
     // Chosen headings narrow no lemmas, but must exist.
-    for (const reference of query.grouping?.filters ?? []) {
-      this.headingOf(reference);
-    }
+    const chosen = (query.grouping?.filters ?? []).map((reference) =>
+      this.headingOf(reference),
+    );
+    const levels = query.grouping?.levels ?? [];
+    const path = this.pathOf(query.path ?? [], levels);
+    const sorts = query.sorting?.levels ?? [];
 
-    const levels = query.sorting?.levels ?? [];
-
-    for (const { field } of levels) {
-      if (!sorts.some(({ slug }) => slug === field)) {
+    for (const { field } of sorts) {
+      if (!catalog.sorts.some(({ slug }) => slug === field)) {
         throw notFound("sort", field);
       }
     }
 
-    return {
-      pagination: query.pagination,
-      path: (query.path ?? []).map((reference) => this.headingOf(reference)),
-      sorts: levels,
-    };
+    return { chosen, levels, pagination: query.pagination, path, sorts };
   }
 }

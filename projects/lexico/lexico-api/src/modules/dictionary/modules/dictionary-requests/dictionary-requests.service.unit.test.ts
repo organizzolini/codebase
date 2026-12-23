@@ -1,5 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -13,6 +13,9 @@ const PROVIDERS = [
   {
     provide: DictionaryFilterSqlService,
     useValue: createMock<DictionaryFilterSqlService>({
+      compile: vi
+        .fn<DictionaryFilterSqlService["compile"]>()
+        .mockResolvedValue({ parameters: ["first"], sql: "compiled" }),
       expressionOf: (slug: string) => ({ joins: ["joined"], value: slug }),
     }),
   },
@@ -39,11 +42,16 @@ describe(DictionaryRequestsService, () => {
   it("reads a path's options as their stored values", () => {
     expect(
       service.read({
-        grouping: { levels: ["part-of-speech", "gender"] },
+        grouping: {
+          filters: ["gender/neuter"],
+          levels: ["part-of-speech", "gender"],
+        },
         pagination: { page: 2, size: 5 },
         path: ["part-of-speech/proper-noun", "gender/none"],
       }),
     ).toStrictEqual({
+      chosen: [{ attribute: "gender", value: "neuter" }],
+      levels: ["part-of-speech", "gender"],
       pagination: { page: 2, size: 5 },
       path: [
         { attribute: "part-of-speech", value: "properNoun" },
@@ -53,21 +61,19 @@ describe(DictionaryRequestsService, () => {
     });
   });
 
-  it("adds each join once and binds after the parameters given", () => {
-    const parameters: unknown[] = ["first"];
+  it("selects the lemmas under a path, each join once, binding after the filter's values", async () => {
+    const found = await service.matched(
+      undefined,
+      [
+        { attribute: "gender", value: "neuter" },
+        { attribute: "declension", value: "" },
+      ],
+      { columns: "lexemes.id", joins: ["joined"] },
+    );
 
-    expect(
-      service.narrow(
-        [
-          { attribute: "gender", value: "neuter" },
-          { attribute: "declension", value: "" },
-        ],
-        parameters,
-      ),
-    ).toStrictEqual({
-      conditions: ["gender = $2::text", "declension = $3::text"],
-      joins: ["joined"],
+    expect(found).toStrictEqual({
+      parameters: ["first", "neuter", ""],
+      sql: "with filtered as (compiled), matched as (select lexemes.id from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id joined where gender = $2::text and declension = $3::text)",
     });
-    expect(parameters).toStrictEqual(["first", "neuter", ""]);
   });
 });

@@ -288,6 +288,12 @@ export type Inflection = {
   id: Scalars['ID']['output'];
 };
 
+export type LevelPage = {
+  __typename?: 'LevelPage';
+  headings: Array<Heading>;
+  pageInfo: LevelPageInfo;
+};
+
 export type LevelPageInfo = {
   __typename?: 'LevelPageInfo';
   page: Scalars['Int']['output'];
@@ -677,6 +683,8 @@ export type Query = {
   dictionaryCatalog: DictionaryCatalog;
   /** One page of the lemmas at the query's path, in the order of its sorts, with the parts selected. */
   dictionaryLemmas: DictionaryLemmaPage;
+  /** One page of headings: the options of the level the path opens, with how many lemmas each holds. */
+  dictionaryLevel: LevelPage;
   /** Returns true if the GraphQL API service is running and healthy. */
   health: Scalars['Boolean']['output'];
   /** Retrieves a single dictionary lexeme by ID. */
@@ -724,6 +732,11 @@ export type QueryAuthorsArgs = {
 
 
 export type QueryDictionaryLemmasArgs = {
+  query: QueryInput;
+};
+
+
+export type QueryDictionaryLevelArgs = {
   query: QueryInput;
 };
 

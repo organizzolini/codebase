@@ -299,6 +299,11 @@ interface Inflection {
   id: ID!
 }
 
+type LevelPage {
+  headings: [Heading!]!
+  pageInfo: LevelPageInfo!
+}
+
 type LevelPageInfo {
   page: Int!
   size: Int!
@@ -731,6 +736,11 @@ type Query {
   One page of the lemmas at the query's path, in the order of its sorts, with the parts selected.
   """
   dictionaryLemmas(query: QueryInput!): DictionaryLemmaPage!
+
+  """
+  One page of headings: the options of the level the path opens, with how many lemmas each holds.
+  """
+  dictionaryLevel(query: QueryInput!): LevelPage!
 
   """Returns true if the GraphQL API service is running and healthy."""
   health: Boolean!

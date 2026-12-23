@@ -3,7 +3,6 @@ import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository, Lexeme, type Repository } from "@codebase/lexico-db";
 import { queryAnalytical } from "@codebase/persistence";
 
-import { DictionaryFilterSqlService } from "../../../dictionary-filter-sql/dictionary-filter-sql.service";
 import { analyticalValue } from "../../../dictionary-filter-sql/dictionary-filter-sql.utilities";
 import { DictionaryRequestsService } from "../../../dictionary-requests/dictionary-requests.service";
 
@@ -24,8 +23,6 @@ export class DictionaryRankingService {
   public constructor(
     @InjectRepository(Lexeme)
     private readonly lexemeRepository: Repository<Lexeme>,
-    @Inject(DictionaryFilterSqlService)
-    private readonly filterSqlService: DictionaryFilterSqlService,
     @Inject(DictionaryRequestsService)
     private readonly requestsService: DictionaryRequestsService,
   ) {}
@@ -43,10 +40,13 @@ export class DictionaryRankingService {
     filtering: FilteringInput | undefined,
     { pagination, path, sorts }: DictionaryRequest,
   ): Promise<DictionaryPageRow[]> {
-    const compiled = await this.filterSqlService.compile(filtering);
-    const parameters = [...compiled.parameters];
-    const { conditions, joins } = this.requestsService.narrow(path, parameters);
-    const where = conditions.length > 0 ? conditions.join(" and ") : "true";
+    const { parameters, sql } = await this.requestsService.matched(
+      filtering,
+      path,
+      {
+        columns: `lexemes.id, lexemes.lemma, lexemes.frequency, filtered.score, filtered.latin_score, ${ALPHABETICAL_EXPRESSION} as sort_lemma`,
+      },
+    );
     // A far page's offset is past 32 bits.
     const bigint = (value: number): string =>
       `cast(${analyticalValue(parameters, String(value))} as bigint)`;
@@ -56,7 +56,7 @@ export class DictionaryRankingService {
 
     return queryAnalytical<DictionaryPageRow>(
       this.lexemeRepository.manager.dataSource,
-      `with filtered as (${compiled.sql}), matched as (select lexemes.id, lexemes.lemma, lexemes.frequency, filtered.score, filtered.latin_score, ${ALPHABETICAL_EXPRESSION} as sort_lemma from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id ${joins.join(" ")} where ${where}) select totals.total, page.id, page.score, page.latin_score from (select count(*) as total from matched) as totals left join (select * from matched order by ${order} limit ${limit} offset ${offset}) as page on true order by ${order}`,
+      `${sql} select totals.total, page.id, page.score, page.latin_score from (select count(*) as total from matched) as totals left join (select * from matched order by ${order} limit ${limit} offset ${offset}) as page on true order by ${order}`,
       parameters,
     );
   }
