@@ -4,7 +4,7 @@
 const setDuckLakeMemoryLimit = (value: string): string =>
   `ducklake.raw_query(format('SET memory_limit = %L', ${value}))`;
 
-/** Above the query cap; the README records its measured peak. */
+/** The README records its measured peak. */
 const INGEST_MEMORY_LIMIT = "256MB";
 
 /** How young a snapshot must be to stay. */
@@ -24,8 +24,8 @@ const setDuckLakeSpillDirectory = `SELECT configured['directory']::text INTO spi
 /** pg_cron's database; `cron.database_name` is superuser-only. */
 export const CRON_DATABASE = "cron";
 
-/** Each query may use `duckdb.max_memory` of the shared 1 GB Postgres. */
-export const MAX_CONCURRENT_ANALYTICAL_QUERIES = 2;
+/** Per process, so three replicas run three on the shared Postgres. */
+export const MAX_CONCURRENT_ANALYTICAL_QUERIES = 1;
 
 /** This process's places for analytical queries, and who waits, in order. */
 export const ANALYTICAL_QUERY_QUEUE: {
@@ -47,6 +47,9 @@ export const RECYCLE_TIMEOUT_MILLISECONDS = 5000;
 
 /** Caps a session's DuckLake queries at `duckdb.max_memory`. */
 export const SET_DUCKLAKE_MEMORY_LIMIT_SQL = `SELECT ${setDuckLakeMemoryLimit("current_setting('duckdb.max_memory')")}`;
+
+/** Frees what a query left in the session's DuckDB. */
+export const FREE_DUCKLAKE_MEMORY_SQL = `SELECT ${setDuckLakeMemoryLimit("'16MB'")}`;
 
 /** Sets DuckDB's spill directory once: DuckDB refuses a second. */
 export const SET_DUCKLAKE_SPILL_DIRECTORY_SQL = `DO $spill$ DECLARE spill text; BEGIN ${setDuckLakeSpillDirectory} END $spill$`;

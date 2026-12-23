@@ -20,8 +20,10 @@ resources:
     cpu: 100m
     memory: 192Mi
   limits:
-    cpu: 500m
-    memory: 384Mi
+    # One core, all that Node's main thread can use
+    cpu: "1"
+    # Node sizes its heap from this limit: about 536 MiB at 1Gi
+    memory: 1Gi
 
 # Every application listens on the chart's containerPort (8080) in production; the API reads it from here, while locally its port is derived from its name
 env:
