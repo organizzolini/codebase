@@ -413,7 +413,22 @@
         "cwd": "{workspaceRoot}"
       }
     },
-    "format-code": {},
+    "format-code": {
+      "inputs": [
+        "{projectRoot}/**/*",
+        "{workspaceRoot}/*.{ts,tsx,js,jsx,md,yaml,yml,json}",
+        "{workspaceRoot}/.agents/**",
+        "{workspaceRoot}/.devcontainer/**",
+        "{workspaceRoot}/.github/**",
+        "{workspaceRoot}/.vscode/**",
+        "{workspaceRoot}/documentation/**",
+        "{workspaceRoot}/notepads/**",
+        "{workspaceRoot}/planning/**",
+        "{workspaceRoot}/scripts/**",
+        "vendored-skills",
+        "workspace-files"
+      ]
+    },
     "gitleaks": {
       "cache": true,
       "configurations": {

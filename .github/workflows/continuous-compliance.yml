@@ -5,6 +5,7 @@ name: 🦹 Continuous Compliance
 #    keeping parent and child issues in step.
 # 2. 👮 Enforce: repository governance and workflow security.
 # 3. 🧑‍⚖️ Comply: pull request metadata and commit message conventions.
+# 4. 🚥 Status: the status of the issues a pull request closes.
 
 on:
   push:
@@ -31,6 +32,8 @@ on:
       - assigned
       - unassigned
       - ready_for_review
+      - converted_to_draft
+      - closed
   # The merge queue waits for every required check on the group's commit, and
   # 🧑‍⚖️ Comply is one of them. 👮 Enforce reports there too, so it can be made
   # required without stalling the queue.
@@ -123,7 +126,8 @@ jobs:
       github.event_name == 'merge_group' ||
       github.event_name == 'schedule' ||
       github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && !github.event.pull_request.draft)
+      (github.event_name == 'pull_request' && github.event.action != 'closed' &&
+      !github.event.pull_request.draft)
 
     steps:
       - name: 📥 Checkout Repository
@@ -168,7 +172,8 @@ jobs:
     if: >-
       (github.event_name == 'push' ||
       github.event_name == 'merge_group' ||
-      (github.event_name == 'pull_request' && !github.event.pull_request.draft))
+      (github.event_name == 'pull_request' && github.event.action != 'closed' &&
+      !github.event.pull_request.draft))
 
     steps:
       - name: 📥 Checkout Repository
@@ -268,3 +273,41 @@ jobs:
           echo "🏷️ Linting merge group commit subject: ${COMMIT_SUBJECT}"
           echo "$COMMIT_SUBJECT" | \
             npx commitlint --config configuration/repository/commitlint.config.ts
+
+  # Moves the issues a pull request closes to In progress, or to In
+  # review once every check passes. Continuous Integration ends with the same
+  # job, so whichever workflow finishes last sees every check complete.
+  # When one closes without merging, its issues go back to Todo.
+  status:
+    name: 🚥 Status
+    needs: [enforce, comply]
+    runs-on: ubuntu-latest
+    permissions:
+      checks: read
+      contents: read
+      issues: write
+      pull-requests: read
+    timeout-minutes: 10
+    # Both workflows end with this job, so the two take turns.
+    concurrency:
+      group: pull-request-status-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    # A fork's token cannot write. Only the closing itself moves issues back, as
+    # a later edit may find them taken up again.
+    if: >-
+      !cancelled() &&
+      github.event_name == 'pull_request' &&
+      (github.event.pull_request.state == 'open' ||
+      (github.event.action == 'closed' && !github.event.pull_request.merged)) &&
+      github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🚥 Update Pull Request Status
+        uses: ./.github/actions/update-pull-request-status
+        with:
+          github-token: ${{ github.token }}
