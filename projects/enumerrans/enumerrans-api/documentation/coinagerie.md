@@ -13,6 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **db**: Suffix of the enumerrans-db library, which owns the enumerrans entities, migrations and data source.
 - **denominator**: The bottom of the abundancy fraction in lowest terms.
 - **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.
+- **divide**: SQL's `/`, integer division in Postgres but not in DuckDB, so a quotient is rounded down by dividing an exact multiple.
 - **dividend**: The number being divided in a step of the continued fraction of a decimal bound.
 - **divisor**: A number that divides another with no remainder.
 - **exponent**: The power of ten after the `e` of a decimal bound such as `1e-7`.
@@ -29,6 +30,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **primality**: Whether a number is prime, composite or the unit 1; the root tag and group over those three.
 - **prime**: A number greater than 1 with no factors but 1 and itself.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
+- **tenth**: One part in 10, the unit an abundancy bucket's start is computed in, since 0.1 has no exact double.
 - **thousandth**: One part in 1,000, the step a test walks decimal bounds by.
 - **transactional**: Of the Postgres tables the API writes, as opposed to their DuckLake copies.
 
