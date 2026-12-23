@@ -1,7 +1,6 @@
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 
+import { matchesAny } from "../../../items/items.utilities";
 import { ContentsService } from "../contents/contents.service";
 import { LinesService } from "../lines/lines.service";
 import { OwnershipService } from "../ownership/ownership.service";
@@ -120,10 +119,7 @@ export class DecisionsService {
         continue;
       }
 
-      const ignored = configuration.ignore.some((glob) =>
-        path.matchesGlob(filePath, glob),
-      );
-      const counted = ignored
+      const counted = matchesAny(configuration.ignore, filePath)
         ? readable[side].filter((item) => counting.has(item.type))
         : readable[side];
 

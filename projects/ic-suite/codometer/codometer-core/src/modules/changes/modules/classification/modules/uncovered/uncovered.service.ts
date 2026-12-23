@@ -1,7 +1,6 @@
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 
+import { matchesAny } from "../../../items/items.utilities";
 import { ContentsService } from "../contents/contents.service";
 import { OwnershipService } from "../ownership/ownership.service";
 
@@ -95,9 +94,7 @@ export class UncoveredService {
     { after, before }: ChangedFile,
   ): boolean {
     return [before, after].every(
-      (each) =>
-        each === undefined ||
-        configuration.ignore.some((glob) => path.matchesGlob(each, glob)),
+      (each) => each === undefined || matchesAny(configuration.ignore, each),
     );
   }
 

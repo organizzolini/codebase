@@ -6,6 +6,7 @@ import { SyntaxParseError } from "../../../syntax/syntax.constants";
 import { SyntaxService } from "../../../syntax/syntax.service";
 import { SnapshotsService } from "../snapshots/snapshots.service";
 
+import { matchesAny } from "./items.utilities";
 import { NamesService } from "./modules/names/names.service";
 import { ROOT_PROJECT_NAME } from "./modules/projects/projects.constants";
 import { ProjectsService } from "./modules/projects/projects.service";
@@ -55,7 +56,7 @@ export class ItemsService {
     filePath: string,
   ): boolean {
     return (
-      type.countsIgnored || !this.matches(state.configuration.ignore, filePath)
+      type.countsIgnored || !matchesAny(state.configuration.ignore, filePath)
     );
   }
 
@@ -71,8 +72,8 @@ export class ItemsService {
         (type) =>
           type.files.length > 0 &&
           this.reaches(state, type, filePath) &&
-          this.matches(type.files, filePath) &&
-          !this.matches(type.exclude, filePath) &&
+          matchesAny(type.files, filePath) &&
+          !matchesAny(type.exclude, filePath) &&
           this.counts(state, type, filePath),
       );
 
@@ -105,8 +106,8 @@ export class ItemsService {
       state.configuration.types
         .filter(
           (type) =>
-            this.matches(type.folders, folder) &&
-            !this.matches(type.exclude, folder) &&
+            matchesAny(type.folders, folder) &&
+            !matchesAny(type.exclude, folder) &&
             held.some((filePath) => this.counts(state, type, filePath)),
         )
         .map((type) => ({
@@ -136,8 +137,8 @@ export class ItemsService {
         closes.get(folder) ??
         types.some(
           (type) =>
-            this.matches(type.folders, folder) &&
-            !this.matches(type.exclude, folder),
+            matchesAny(type.folders, folder) &&
+            !matchesAny(type.exclude, folder),
         );
       closes.set(folder, known);
 
@@ -190,11 +191,6 @@ export class ItemsService {
     }
 
     return items;
-  }
-
-  /** Whether any glob matches. `**` never enters a dot folder. */
-  private matches(globs: string[], filePath: string): boolean {
-    return globs.some((glob) => path.matchesGlob(filePath, glob));
   }
 
   /** The name of the project holding a path. */

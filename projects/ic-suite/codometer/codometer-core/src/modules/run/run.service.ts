@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { ConfigurationService } from "@codometer/input";
+import { ConfigurationService, DEFAULT_INPUT_NAME } from "@codometer/input";
 import {
   CODOMETER_MARKERS,
   ComparisonService,
@@ -22,7 +22,6 @@ import { ReportService } from "./modules/report/report.service";
 import {
   CONFIGURATION_FORMATS,
   DEFAULT_CONFIGURATION_FORMAT,
-  SOURCE_INPUT,
   UnsupportedConfigurationFormatError,
 } from "./run.constants";
 
@@ -144,7 +143,7 @@ export class RunService {
       (limit) =>
         limit.breached &&
         limit.severity === "fail" &&
-        (limit.target === SOURCE_INPUT
+        (limit.target === DEFAULT_INPUT_NAME
           ? args.mode.checksLimits
           : args.mode.checksWeigh),
     );
