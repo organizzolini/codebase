@@ -6,9 +6,9 @@ import {
   facetValue,
 } from "../../../../../../../../../testing/calendar/calendar-builders";
 import { createSearchWrapper } from "../../../../../../../../../testing/render-with-search";
+import { useEventGroupFields } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-group/hooks/use-event-group-fields/use-event-group-fields";
 import { useFacetTree } from "../../../../../../hooks/use-facet-tree/use-facet-tree";
 import { useQueryStripFacet } from "../../../../../../hooks/use-query-strip-facet/use-query-strip-facet";
-import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 import { useGroupStripReplace } from "../use-group-strip-replace/use-group-strip-replace";
 import { useGroupStripRuns } from "../use-group-strip-runs/use-group-strip-runs";
 

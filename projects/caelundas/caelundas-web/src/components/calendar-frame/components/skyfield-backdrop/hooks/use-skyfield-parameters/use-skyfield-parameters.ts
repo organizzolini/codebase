@@ -1,8 +1,8 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 
-import { getSkyfieldCameraPose } from "../../../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-store.utilities";
-import { mergeSkyfieldChange } from "../../../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-target/skyfield-target.utilities";
+import { getSkyfieldCameraPose } from "../use-skyfield-overrides/skyfield-store.utilities";
+import { mergeSkyfieldChange } from "../use-skyfield-target/skyfield-target.utilities";
 
 import type {
   SkyfieldParameters,

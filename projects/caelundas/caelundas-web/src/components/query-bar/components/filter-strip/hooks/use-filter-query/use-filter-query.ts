@@ -1,7 +1,7 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { useEventQueryFilterRules } from "../../../group-strip/hooks/use-group-query/hooks/use-group-rules/hooks/use-event-query-filter-rules/use-event-query-filter-rules";
+import { useEventQueryFilterRules } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 import { useEventFilterTree } from "../use-filter-strip/hooks/use-event-filter-tree/use-event-filter-tree";
 
 import {
@@ -12,7 +12,7 @@ import {
 } from "./event-filters.constants";
 
 import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
-import type { UseEventQueryFilterRulesResult } from "../../../group-strip/hooks/use-group-query/hooks/use-group-rules/hooks/use-event-query-filter-rules/use-event-query-filter-rules.types";
+import type { UseEventQueryFilterRulesResult } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/hooks/use-event-query-filter-rules/use-event-query-filter-rules.types";
 import type { QueryParameters } from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { UseEventFilterTreeResult } from "../use-filter-strip/hooks/use-event-filter-tree/use-event-filter-tree.types";
 import type { EventFilterNode, EventFilterQuery } from "./event-filters.types";

@@ -1,9 +1,9 @@
-import { TAG_FIELD_PREFIX } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
-import { resolveEventGrouping } from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { useEventGroupFields } from "../../../use-event-group-fields/use-event-group-fields";
+import { TAG_FIELD_PREFIX } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { resolveEventGrouping } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 
 import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../../../use-group-query/event-groups.types";
+import type { EventGroupField } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { UseGroupStripChangeResult } from "./use-group-strip-change.types";
 
 // 🧩 Hook

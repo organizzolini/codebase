@@ -1,5 +1,5 @@
-import type { EventQueryPick } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-menu/event-menu.types";
-import type { EventFilterQuery } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
+import type { EventFilterQuery } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
+import type { EventQueryPick } from "../../../../event-menu.types";
 
 // 🏷️ Types
 

@@ -1,5 +1,5 @@
 import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
-import type { UseFacetMenuResult } from "../../../../../../hooks/use-facet-menu/use-facet-menu.types";
+import type { UseFacetMenuResult } from "../../../../../../../layouts/components/layout-sections/components/layout-database-table/components/table-head-strip/hooks/use-facet-menu/use-facet-menu.types";
 import type { UseGroupLevelsResult } from "../../../../../../hooks/use-group-levels/use-group-levels.types";
 import type { GroupRun } from "../../../../group-strip.types";
 import type { EventGroupField } from "../../../use-group-query/event-groups.types";

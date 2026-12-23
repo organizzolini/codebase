@@ -1,3 +1,4 @@
+import { useEventQueryFilterRules } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 import {
   DISCRETE_OPERATORS,
   GROUP_RULE_PREFIX,
@@ -5,8 +6,6 @@ import {
   TAG_FIELD_PREFIX,
 } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import { ALL_TAGS_FIELD } from "../../event-groups.constants";
-
-import { useEventQueryFilterRules } from "./hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 
 import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
 import type {

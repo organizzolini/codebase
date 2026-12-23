@@ -1,4 +1,4 @@
-import { DEFAULT_PAGE_SIZE } from "../../../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
+import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
 
 import { readGroupBatch } from "./group-pages-api.utilities";
 import {

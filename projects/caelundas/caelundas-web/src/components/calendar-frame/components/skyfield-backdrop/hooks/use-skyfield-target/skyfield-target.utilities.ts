@@ -15,7 +15,7 @@ import {
   skyfieldTargetSchema,
 } from "./use-skyfield-target.constants";
 
-import type { SkyfieldParameters } from "../../../../../query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
+import type { SkyfieldParameters } from "../use-skyfield-parameters/use-skyfield-parameters.types";
 import type { SkyfieldCameraPose } from "../use-skyfield/skyfield.types";
 import type { SkyfieldTarget } from "./use-skyfield-target.types";
 

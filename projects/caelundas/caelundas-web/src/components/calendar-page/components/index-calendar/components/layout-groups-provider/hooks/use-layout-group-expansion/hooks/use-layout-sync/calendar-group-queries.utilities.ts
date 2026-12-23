@@ -1,8 +1,10 @@
 import { toEventSelectInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { toMonthSpans } from "../../../../../../../../../layouts/components/layout-calendar/components/calendar-month-grid/calendar-month-grid.utilities";
 import { toSpanningFilter } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
-import { CALENDAR_PAGE_SIZE } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
-import { DEFAULT_PAGE_SIZE } from "../../../../../../../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
+import {
+  CALENDAR_PAGE_SIZE,
+  DEFAULT_PAGE_SIZE,
+} from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import {
   addCalendarDays,
   getLayoutDays,

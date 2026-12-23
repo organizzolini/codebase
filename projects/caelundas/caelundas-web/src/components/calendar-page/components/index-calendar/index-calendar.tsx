@@ -2,9 +2,9 @@ import { Layouts } from "../../../layouts/layouts";
 import { EMPTY_EVENT_FILTER } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { useFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/use-filter-query";
 import { LAYOUT_PERIODS } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
-import { findPagePlace } from "../../../query-bar/components/layout-strips/components/page-strip/calendar-page-place.utilities";
 import { useSelectQuery } from "../../../query-bar/components/select-strip/hooks/use-select-query/use-select-query";
 import { QueryBar } from "../../../query-bar/query-bar";
+import { findPagePlace } from "../../calendar-page-place.utilities";
 
 import { CalendarProviders } from "./components/calendar-providers/calendar-providers";
 import { CalendarSymbolsContext } from "./components/event-glyphs/calendar-symbols.constants";

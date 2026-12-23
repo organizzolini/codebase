@@ -1,6 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
-import { DEFAULT_PAGE_SIZE } from "../../../../page-strip.constants";
+import { DEFAULT_PAGE_SIZE } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
 
 import type { UsePageQueryResult } from "./use-page-query.types";
 

@@ -4,7 +4,7 @@ import { TagIcon } from "../../../../../../../calendar-page/components/index-cal
 import { useMetricCatalog } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { useMetricOptions } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-options/use-metric-options";
 import { METRIC_BRANCHES } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
-import { useFacetMenu } from "../../../../../../hooks/use-facet-menu/use-facet-menu";
+import { useFacetMenu } from "../../../../../../../layouts/components/layout-sections/components/layout-database-table/components/table-head-strip/hooks/use-facet-menu/use-facet-menu";
 import { parseMetrics } from "../../../../../../metric-slugs.utilities";
 import { METRICS_PLACEHOLDER } from "../../../../select-strip.constants";
 

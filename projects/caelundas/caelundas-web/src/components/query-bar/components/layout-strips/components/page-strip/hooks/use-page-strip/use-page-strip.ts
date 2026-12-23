@@ -1,11 +1,8 @@
 import { Layers } from "lucide-react";
 import { createElement } from "react";
 
-import {
-  DEFAULT_PAGE_SIZE,
-  PAGE_SIZES,
-  TITLE,
-} from "../../page-strip.constants";
+import { DEFAULT_PAGE_SIZE } from "../../../../../../../layouts/components/layout-sections/calendar-reads.constants";
+import { PAGE_SIZES, TITLE } from "../../page-strip.constants";
 
 import { usePageQuery } from "./hooks/use-page-query/use-page-query";
 

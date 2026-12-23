@@ -1,4 +1,4 @@
-import type { UseFacetMenuResult } from "../../../../../../../../hooks/use-facet-menu/use-facet-menu.types";
+import type { UseFacetMenuResult } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/components/table-head-strip/hooks/use-facet-menu/use-facet-menu.types";
 import type { UseGroupStripItemsResult } from "../../../../../../../../hooks/use-group-strip-items/use-group-strip-items.types";
 
 // 🏷️ Types

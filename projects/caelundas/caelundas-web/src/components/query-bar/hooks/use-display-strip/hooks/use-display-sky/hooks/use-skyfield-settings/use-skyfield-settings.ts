@@ -1,9 +1,8 @@
 import { useRouterState } from "@tanstack/react-router";
 
 import { useSkyfieldOverrides } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/use-skyfield-overrides";
+import { useSkyfieldParameters } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-parameters/use-skyfield-parameters";
 import { CONSTELLATIONS } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
-
-import { useSkyfieldParameters } from "./hooks/use-skyfield-parameters/use-skyfield-parameters";
 
 import type { UseSkyfieldSettingsResult } from "./use-skyfield-settings.types";
 

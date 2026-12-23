@@ -1,6 +1,6 @@
 import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
+import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
 import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
-import { DEFAULT_PAGE_SIZE } from "../../../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
 
 import { toCalendarEventsInput } from "./hooks/use-group-levels/calendar-events-api.utilities";
 import { TOP_LEVEL } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";

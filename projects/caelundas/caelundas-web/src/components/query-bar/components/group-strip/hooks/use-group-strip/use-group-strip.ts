@@ -1,5 +1,6 @@
 import { ListTree } from "lucide-react";
 
+import { useEventGroupFields } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-group/hooks/use-event-group-fields/use-event-group-fields";
 import { useFacetTree } from "../../../../hooks/use-facet-tree/use-facet-tree";
 import { useQueryStripFacet } from "../../../../hooks/use-query-strip-facet/use-query-strip-facet";
 import {
@@ -9,14 +10,13 @@ import {
 import { TITLE } from "../../group-strip.constants";
 import { useGroupQuery } from "../use-group-query/use-group-query";
 
-import { useEventGroupFields } from "./hooks/use-event-group-fields/use-event-group-fields";
 import { useGroupFacets } from "./hooks/use-group-facets/use-group-facets";
 import { useGroupStripReplace } from "./hooks/use-group-strip-replace/use-group-strip-replace";
 import { useGroupStripRuns } from "./hooks/use-group-strip-runs/use-group-strip-runs";
 
 import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
+import type { UseEventGroupFieldsResult } from "../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-group/hooks/use-event-group-fields/use-event-group-fields.types";
 import type { EventGroupField } from "../use-group-query/event-groups.types";
-import type { UseEventGroupFieldsResult } from "./hooks/use-event-group-fields/use-event-group-fields.types";
 import type {
   UseGroupStripProperties,
   UseGroupStripResult,

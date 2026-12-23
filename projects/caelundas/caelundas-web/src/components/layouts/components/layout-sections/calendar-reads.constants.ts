@@ -9,6 +9,11 @@ import type { LayoutName } from "../../../query-bar/components/layout-strips/com
 // period takes, not when it paints.
 export const CALENDAR_PAGE_SIZE = 500;
 
+/**
+ * Rows a page holds by default, and a group's Show more step.
+ */
+export const DEFAULT_PAGE_SIZE = 100;
+
 // Which kind of place draws a layout's read groups: a month's days, a week's or day's all-day columns.
 export const DRAWN_PLACES: Partial<Record<LayoutName, "all-day" | "month">> = {
   day: "all-day",

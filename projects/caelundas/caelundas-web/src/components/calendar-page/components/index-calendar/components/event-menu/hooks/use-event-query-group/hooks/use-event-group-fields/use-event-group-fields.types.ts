@@ -1,5 +1,5 @@
-import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupField } from "../../../use-group-query/event-groups.types";
+import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { EventGroupField } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 
 // 🏷️ Types
 

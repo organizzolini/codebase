@@ -1,12 +1,11 @@
 import { useCallback } from "react";
 
+import { useEventGroupFields } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-group/hooks/use-event-group-fields/use-event-group-fields";
+import { useGroupStripChange } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-group/hooks/use-group-strip-change/use-group-strip-change";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { resolveEventGrouping } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { ALL_TAGS_FIELD } from "../../../use-group-query/event-groups.constants";
-import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
-
-import { useGroupStripChange } from "./hooks/use-group-strip-change/use-group-strip-change";
 
 import type { EventGroupLevelInput } from "../../../../../../../calendar-frame/events-api.types";
 import type {

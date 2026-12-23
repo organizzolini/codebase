@@ -4,9 +4,9 @@ import { useEffect, useMemo } from "react";
 import { useIndexParts } from "../layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { createEventGroupFields } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useLayoutParameters } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters";
-import { findLoadedFor } from "../query-bar/components/layout-strips/components/page-strip/calendar-page-place.utilities";
 import { useUnofferedTags } from "../query-bar/hooks/use-facet-tree/hooks/use-unoffered-tags/use-unoffered-tags";
 
+import { findLoadedFor } from "./calendar-page-place.utilities";
 import { IndexCalendar } from "./components/index-calendar/index-calendar";
 
 import type { CalendarSearch } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";

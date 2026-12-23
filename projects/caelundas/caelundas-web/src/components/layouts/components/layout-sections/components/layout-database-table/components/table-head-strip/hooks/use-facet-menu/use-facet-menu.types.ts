@@ -1,4 +1,4 @@
-import type { SortDirection } from "../../components/sort-strip/sort-strip.types";
+import type { SortDirection } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types

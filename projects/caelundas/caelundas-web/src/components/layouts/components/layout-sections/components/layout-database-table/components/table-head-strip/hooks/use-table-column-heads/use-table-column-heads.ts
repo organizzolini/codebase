@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { useFacetMenu } from "../../../../../../../../../query-bar/hooks/use-facet-menu/use-facet-menu";
+import { useFacetMenu } from "../use-facet-menu/use-facet-menu";
 import { useSortColumns } from "../use-sort-columns/use-sort-columns";
 
 import type {

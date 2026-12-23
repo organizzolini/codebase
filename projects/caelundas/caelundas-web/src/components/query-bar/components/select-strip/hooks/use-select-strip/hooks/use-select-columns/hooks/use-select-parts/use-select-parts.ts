@@ -1,4 +1,4 @@
-import { useFacetMenu } from "../../../../../../../../hooks/use-facet-menu/use-facet-menu";
+import { useFacetMenu } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/components/table-head-strip/hooks/use-facet-menu/use-facet-menu";
 import { useGroupStripItems } from "../../../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 
 import type {

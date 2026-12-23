@@ -16,7 +16,7 @@ import {
 import { useSortParts } from "./hooks/use-sort-parts/use-sort-parts";
 
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-import type { UseFacetMenuResult } from "../../../../../../hooks/use-facet-menu/use-facet-menu.types";
+import type { UseFacetMenuResult } from "../../../../../../../layouts/components/layout-sections/components/layout-database-table/components/table-head-strip/hooks/use-facet-menu/use-facet-menu.types";
 import type { QueryFacetEllipsisCapabilities } from "../../../../../query-strip/components/query-facet/components/query-facet-ellipsis/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type {
   QuerySortKey,

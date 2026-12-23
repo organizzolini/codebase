@@ -28,13 +28,16 @@ import {
   isEdgesLayout,
   isMetricLayout,
 } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { DEFAULT_PAGE_SIZE } from "../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
 import {
   keepEdgeEvents,
   readEveryEvent,
 } from "../layout-calendar/hooks/use-layout-calendar/calendar-events.utilities";
 
-import { CALENDAR_PAGE_SIZE, DRAWN_PLACES } from "./calendar-reads.constants";
+import {
+  CALENDAR_PAGE_SIZE,
+  DEFAULT_PAGE_SIZE,
+  DRAWN_PLACES,
+} from "./calendar-reads.constants";
 import { resolveColumns } from "./components/layout-database-table/hooks/use-table/hooks/use-table-columns/use-table-columns.utilities";
 import {
   BASE_COLUMNS,
