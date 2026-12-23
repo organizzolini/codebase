@@ -9,28 +9,55 @@ import {
   findMissing,
 } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
 import { TOP_LEVEL } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
+import { OPEN_GROUP_KEY } from "./hooks/use-group-levels/hooks/use-open-group-reads/use-open-group-reads.constants";
 
 import type {
   BatchTarget,
   GroupBatchRead,
   GroupPagesOptions,
 } from "../../../../../calendar-frame/events-api.types";
-import type { FailedRead } from "./hooks/use-group-levels/hooks/use-group-level-failure/use-group-level-failure.types";
 import type {
   GroupLevelsQuery,
   GroupLevelsStore,
   GroupTree,
   GroupTreeOptions,
 } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { OpenGroupLoaderInput } from "./hooks/use-group-levels/hooks/use-open-group-loader/use-open-group-loader.types";
+import type { PageRead } from "./hooks/use-group-levels/hooks/use-open-group-reads/use-open-group-reads.types";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
+/** One parent's page, read as a query of its own. */
+export function groupPageOptions(
+  client: QueryClient,
+  { query }: Pick<GroupTree, "query">,
+  { isEvents, page, parent }: Omit<PageRead, "isOpen">,
+): {
+  queryFn: (context: { signal: AbortSignal }) => Promise<GroupBatchRead>;
+  queryKey: readonly unknown[];
+  retry: false;
+} {
+  const targets = [{ page, parent }];
+
+  return {
+    queryFn: async ({ signal }): Promise<GroupBatchRead> =>
+      readGroupBatch(client, query, {
+        events: isEvents ? targets : [],
+        levels: isEvents ? [] : targets,
+        signal,
+      }),
+    queryKey: [OPEN_GROUP_KEY, query, isEvents, parent, page],
+    // Each read retries itself; this only composes them.
+    retry: false,
+  };
+}
+
 /**
  * Reads the top level, each open group's children, and each open leaf's events
- * in one batched `calendarEvents` request; every remaining page when asked.
+ * through `calendarEvents`, together; every remaining page when asked.
  */
 export async function readGroupTree(
+  client: QueryClient,
   query: GroupLevelsQuery,
   options: Readonly<GroupTreeOptions>,
 ): Promise<GroupTree> {
@@ -53,11 +80,11 @@ export async function readGroupTree(
     let wave = buildInitialWave(missing, query);
 
     while (wave.levels.length > 0 || wave.events.length > 0) {
-      signal?.throwIfAborted();
+      const answered = await readGroupBatch(client, query, {
+        ...wave,
+        signal,
+      });
 
-      const answered = await readGroupBatch(query, wave);
-
-      signal?.throwIfAborted();
       store = mergeWave(store, key, answered);
       wave = buildNextWave(wave, answered, isEveryPage);
     }
@@ -68,34 +95,8 @@ export async function readGroupTree(
   return { query, store };
 }
 
-/** Ends a failure an answer covers, or records a failed read under its parents. */
-export function settle(
-  read: Promise<unknown>,
-  outcome: Readonly<{
-    clear: OpenGroupLoaderInput["clear"];
-    fail: OpenGroupLoaderInput["fail"];
-    key: string;
-    parents: readonly string[];
-    read: FailedRead;
-    release: () => void;
-  }>,
-): void {
-  read.then(
-    () => {
-      outcome.clear(outcome.key, outcome.parents);
-    },
-    (error: unknown) => {
-      outcome.release();
-      outcome.fail(outcome.key, error, {
-        parents: outcome.parents,
-        read: outcome.read,
-      });
-    },
-  );
-}
-
 /**
- * The options for a page of the groups beneath parents, which the tree and the hook share.
+ * The options for a page of the groups beneath parents, which Expand all reads by.
  */
 export function toGroupPagesOptions(
   query: GroupLevelsQuery,

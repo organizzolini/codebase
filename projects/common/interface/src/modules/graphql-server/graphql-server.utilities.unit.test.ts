@@ -76,7 +76,7 @@ class TestNumberedResolver {
   ): InstanceType<typeof TestItemPage> {
     const pageInfo = new NumberedPageInfo();
     pageInfo.count = 1;
-    pageInfo.limit = page.limit ?? 10;
+    pageInfo.size = page.size ?? 10;
     pageInfo.page = page.page ?? 1;
 
     return { nodes: [], pageInfo, totalCount: 0 };
@@ -184,10 +184,10 @@ describe("relay pagination mixins suite", () => {
         Object.keys(
           info && "getFields" in info ? info.getFields() : {},
         ).toSorted(),
-      ).toStrictEqual(["count", "limit", "page"].toSorted());
+      ).toStrictEqual(["count", "size", "page"].toSorted());
     });
 
-    it("gives an input extending the page input its optional page and limit", async () => {
+    it("gives an input extending the page input its optional page and size", async () => {
       expect.hasAssertions();
 
       const { module } = await buildTestingModule(TestNumberedResolver, {
@@ -202,7 +202,7 @@ describe("relay pagination mixins suite", () => {
         Object.keys(
           input && "getFields" in input ? input.getFields() : {},
         ).toSorted(),
-      ).toStrictEqual(["flat", "limit", "page"]);
+      ).toStrictEqual(["flat", "page", "size"]);
       expect(schema.getType("NumberedPageInput")).toBeUndefined();
       expect(
         Object.fromEntries(
@@ -210,7 +210,7 @@ describe("relay pagination mixins suite", () => {
             input && "getFields" in input ? input.getFields() : {},
           ).map((field) => [field.name, String(field.type)]),
         ),
-      ).toStrictEqual({ flat: "Boolean", limit: "Int", page: "Int" });
+      ).toStrictEqual({ flat: "Boolean", page: "Int", size: "Int" });
     });
 
     it("names the page after the GraphQL type name it is given", async () => {

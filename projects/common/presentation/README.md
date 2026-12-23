@@ -112,7 +112,11 @@ import "@codebase/presentation/styles/globals.css";
 layout and pagination) against a `QueryCatalog`, and `toQueryInput` turns the state
 into the API's query input. Its page strip shows the current page and, when given
 the `total` of rows, the last page too, and bounds the next button by it. A query
-with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50).
+with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50). The page sizes offered
+are the catalog's `pageSizes`, else 25, 50 and 100.
+
+Menu searches read each option's label, note and hidden `keywords`; every word typed must
+be in one of them.
 
 The sort strip offers the catalog's fields, and first any extra `sorts` the catalog
 lists, for orders the API takes that are not fields. Of each set in the catalog's
@@ -390,13 +394,9 @@ function UserMenu() {
 }
 ```
 
-### Tailwind Config ([tailwind.config.cjs](tailwind.config.cjs))
+### Tailwind Config ([tailwind.config.cjs](configuration/tailwind.config.cjs))
 
-Extends shared Tailwind configuration with component-specific patterns:
-
-```js
-content: ["./src/**/*.{ts,tsx}", "../components/src/**/*.{ts,tsx}"];
-```
+The config holds the theme and plugins, not a list of files. Tailwind finds an application's own classes itself, and `@source` in [globals.css](src/styles/globals.css) adds this package's source, without its tests, fixtures and examples. An application leaves out a shared component it never draws with `@source not` in its own stylesheet, as Lexico's [application.css](../../lexico/lexico-web/src/styles/application.css) does.
 
 ## Accessibility
 

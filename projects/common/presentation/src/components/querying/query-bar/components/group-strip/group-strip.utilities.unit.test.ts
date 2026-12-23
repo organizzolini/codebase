@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { toGrouping, toPartialNodes, toPicks } from "./group-strip.utilities";
+import {
+  toChangedPicks,
+  toGrouping,
+  toPartialNodes,
+  toPicks,
+} from "./group-strip.utilities";
 
 describe("group strip utilities", () => {
   describe(toGrouping, () => {
@@ -31,6 +36,28 @@ describe("group strip utilities", () => {
     });
   });
 
+  describe("a nested group's parent", () => {
+    const nested = { children: [], label: "Primes", value: "primes" };
+    const category = {
+      children: [nested],
+      label: "Kinds",
+      value: "category:Kinds",
+    };
+
+    it.each([
+      ["a level", [nested], ["primes"]],
+      ["a filter", [nested], ["primes/two"]],
+      ["a category's level", [category], ["primes"]],
+    ])(
+      "reads as partial when %s beneath is picked",
+      (_name, children, picked) => {
+        const groups = [{ children, label: "Parity", value: "parity" }];
+
+        expect(toPartialNodes(groups, picked)[0]?.partial).toBe(true);
+      },
+    );
+  });
+
   describe(toPicks, () => {
     const picks = { filters: ["parity/even"], levels: ["parity"] };
 
@@ -54,6 +81,39 @@ describe("group strip utilities", () => {
         levels: ["parity", "primes"],
       });
       expect(toPicks(picks, "parity/even").filters).toStrictEqual([]);
+    });
+  });
+
+  describe(toChangedPicks, () => {
+    const none = { filters: [], levels: [] };
+
+    it("adds several groups and filters in any order", () => {
+      expect(
+        toChangedPicks(
+          { filters: ["parity/even"], levels: ["parity"] },
+          { added: ["parity/odd", "parity", "primes"], removed: [] },
+        ),
+      ).toStrictEqual({
+        filters: ["parity/odd"],
+        levels: ["parity", "primes"],
+      });
+    });
+
+    it("clears several, a group after its filters", () => {
+      const picks = {
+        filters: ["parity/even", "parity/odd"],
+        levels: ["parity", "primes"],
+      };
+
+      expect(
+        toChangedPicks(picks, {
+          added: [],
+          removed: ["primes", "parity/even", "parity/odd"],
+        }),
+      ).toStrictEqual({ filters: [], levels: ["parity"] });
+      expect(toChangedPicks(none, { added: [], removed: [] })).toStrictEqual(
+        none,
+      );
     });
   });
 });

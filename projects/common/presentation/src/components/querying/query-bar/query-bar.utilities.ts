@@ -1,9 +1,7 @@
 import { DEFAULT_PAGE_SIZE, PAGE_KEEPING_SLICES } from "./query-bar.constants";
 
-import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
 import type {
   QueryFacetOptions,
-  QueryMenuModel,
   QueryStripFold,
 } from "../query-strip/query-strip.types";
 import type {
@@ -14,6 +12,7 @@ import type {
   QueryFilterRule,
   QueryFoldableStrip,
   QueryInputShape,
+  QueryPickChanges,
   QuerySliceKey,
   QueryState,
 } from "./query-bar.types";
@@ -26,7 +25,10 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
 
   for (const rule of rules) {
     if ("field" in rule) {
-      count += rule.start === undefined && rule.end === undefined ? 0 : 1;
+      // Outside puts its range under a `not`.
+      if (rule.start !== undefined || rule.end !== undefined) {
+        count += rule.outside === true ? 2 : 1;
+      }
     } else if (rule.filters.length > 0) {
       // Its filters under an `or`, which `none` puts under a `not`.
       count += rule.filters.length + (rule.operator === "any" ? 1 : 2);
@@ -34,6 +36,36 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   }
 
   return count === 0 ? 0 : count + 1;
+}
+
+/** The option with a slug, at any depth. */
+export function findOption<
+  T extends { children?: readonly T[] | undefined; slug: string },
+>(options: readonly T[], slug: string): T | undefined {
+  for (const option of options) {
+    const found =
+      option.slug === slug ? option : findOption(option.children ?? [], slug);
+
+    if (found !== undefined) {
+      return found;
+    }
+  }
+
+  return undefined;
+}
+
+/** The groups with every group nested beneath them. */
+export function listGroups(
+  groups: readonly QueryCatalogGroup[],
+): QueryCatalogGroup[] {
+  const found = [...groups];
+
+  // The loop also reaches what it appends.
+  for (const group of found) {
+    found.push(...(group.children ?? []));
+  }
+
+  return found;
 }
 
 /** The groups a query names filters of, whose names need loading. */
@@ -58,13 +90,7 @@ export function nameOf(
   options: readonly QueryCatalogOption[],
   slug: string,
 ): string {
-  for (const option of options) {
-    if (option.slug === slug) {
-      return option.name;
-    }
-  }
-
-  return slug;
+  return findOption(options, slug)?.name ?? slug;
 }
 
 /** A group newly failed may be asked again; one no longer listed has been. */
@@ -131,6 +157,40 @@ export function setSlice<K extends QuerySliceKey>(
   return next;
 }
 
+/** What a new set of picks adds to the previous one, and takes away. */
+export function toChanges(
+  previous: readonly string[],
+  next: readonly string[],
+): QueryPickChanges {
+  const before = new Set(previous);
+  const after = new Set(next);
+
+  const added: string[] = [];
+  const removed: string[] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const value of after) {
+    if (!before.has(value)) {
+      added.push(value);
+    }
+  }
+
+  for (const value of before) {
+    if (!after.has(value)) {
+      removed.push(value);
+    }
+  }
+
+  return { added, removed };
+}
+
+/** The default page size where offered, else the first size offered. */
+export function toDefaultPageSize(sizes?: readonly number[]): number {
+  return sizes === undefined || sizes.includes(DEFAULT_PAGE_SIZE)
+    ? DEFAULT_PAGE_SIZE
+    : (sizes[0] ?? DEFAULT_PAGE_SIZE);
+}
+
 /** One strip's fold, which the query keeps and no page resets. */
 export function toFold(
   properties: Readonly<Pick<QueryBarStripProperties, "onChange" | "value">>,
@@ -148,33 +208,6 @@ export function toFold(
       onChange({ ...value, folded: others });
     },
   };
-}
-
-/** A menu's branch per group over its filters, loaded on opening. */
-export function toGroupNodes(
-  groups: readonly QueryCatalogGroup[],
-  checkable: boolean,
-  failedGroups: readonly string[] = [],
-): QueryMenuNode[] {
-  const nodes: QueryMenuNode[] = [];
-
-  for (const group of groups) {
-    nodes.push({
-      checkable,
-      children:
-        group.filters === undefined
-          ? undefined
-          : toNodes(group.filters, `${group.slug}/`),
-      label: group.name,
-      lazy: group.filters === undefined,
-      links: group.links,
-      note: group.note,
-      status: toLoadStatus(group, failedGroups),
-      value: group.slug,
-    });
-  }
-
-  return nodes;
 }
 
 /**
@@ -214,42 +247,14 @@ export function toListOptions<T>(
   };
 }
 
-/** What a group's menu says while its filters are absent. */
-export function toLoadStatus(
-  group: QueryCatalogGroup | undefined,
-  failedGroups: readonly string[],
-): string | undefined {
-  if (group === undefined || group.filters !== undefined) {
-    return undefined;
-  }
-
-  return failedGroups.includes(group.slug) ? "Could not load" : "Loading…";
-}
-
-/** A menu's tree of the options, a leaf each, valued by `${prefix}${slug}`. */
-export function toNodes(
-  options: readonly QueryCatalogOption[],
-  prefix = "",
-): QueryMenuNode[] {
-  const nodes: QueryMenuNode[] = [];
-
-  for (const option of options) {
-    nodes.push({
-      label: option.name,
-      links: option.links,
-      note: option.note,
-      value: `${prefix}${option.slug}`,
-    });
-  }
-
-  return nodes;
-}
-
 /**
  * The query as the API takes it: no layout or display, the page named, and
  * the slices copied as plain mutable lists.
  */
-export function toQueryInput(state: QueryState): QueryInputShape {
+export function toQueryInput(
+  state: QueryState,
+  pageSizes?: readonly number[],
+): QueryInputShape {
   const { filtering, grouping, selecting, sorting, viewing } = state;
   const clauses: QueryFilterNode[] = [];
 
@@ -269,7 +274,10 @@ export function toQueryInput(state: QueryState): QueryInputShape {
             levels: [...grouping.levels],
           },
         }),
-    pagination: state.pagination ?? { page: 1, size: DEFAULT_PAGE_SIZE },
+    pagination: state.pagination ?? {
+      page: 1,
+      size: toDefaultPageSize(pageSizes),
+    },
     ...(selecting === undefined
       ? {}
       : {
@@ -285,72 +293,18 @@ export function toQueryInput(state: QueryState): QueryInputShape {
   };
 }
 
-/**
- * The single-pick menu that replaces one pick: it offers no other pick, and
- * picking the current one again changes nothing.
- */
-export function toReplaceMenu(
-  items: readonly QueryMenuNode[],
-  picks: Readonly<{ current: string; picked: readonly string[] }>,
-  onReplace: (next: string) => void,
-): QueryMenuModel {
-  const { current, picked } = picks;
-  const others = new Set(picked);
-  const free: QueryMenuNode[] = [];
-  others.delete(current);
-
-  // A loop rather than nested callbacks keeps the call stacks shallow.
-  for (const node of items) {
-    if (!others.has(node.value)) {
-      free.push({
-        ...node,
-        children: node.children?.filter((leaf) => !others.has(leaf.value)),
-      });
-    }
-  }
-
-  return {
-    items: free,
-    multiple: false,
-    onValueChange: toSingle((next) => {
-      if (next !== current) {
-        onReplace(next);
-      }
-    }),
-    value: [current],
-  };
-}
-
-/** Hands a single-pick menu's one value to a handler. */
-export function toSingle(
-  onPick: (value: string) => void,
-): (values: string[]) => void {
-  return (values) => {
-    for (const value of values.slice(0, 1)) {
-      onPick(value);
-    }
-  };
-}
-
-/** The one value a pick added or took away, if any. */
-export function toToggled(
-  previous: readonly string[],
-  next: readonly string[],
-): string | undefined {
-  return (
-    next.find((value) => !previous.includes(value)) ??
-    previous.find((value) => !next.includes(value))
-  );
-}
-
 // 🔏 Private Functions
 
 /** A rule as the API's nodes: none while it names no filter or bound. */
 function toClauses(rule: QueryFilterRule): QueryFilterNode[] {
   if ("field" in rule) {
-    return rule.start === undefined && rule.end === undefined
-      ? []
-      : [{ range: { ...rule } }];
+    const { outside, ...range } = rule;
+
+    if (range.start === undefined && range.end === undefined) {
+      return [];
+    }
+
+    return [outside === true ? { not: { range } } : { range }];
   }
 
   const filters = rule.filters.map((slug) => ({

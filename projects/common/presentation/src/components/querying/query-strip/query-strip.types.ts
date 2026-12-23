@@ -1,4 +1,3 @@
-import type { QuerySortOrder } from "../query-bar/query-bar.types";
 import type { QueryMenuTreeProperties } from "../query-menu-tree/query-menu-tree";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -8,6 +7,10 @@ import type { ReactNode } from "react";
 /** One facet: its button and joined buttons. */
 export interface QueryFacetModel extends QueryFacetSegmentModel {
   /**
+   * Why the facet cannot change; it draws locked, without menus or segments.
+   */
+  lockedReason?: string | undefined;
+  /**
    * The ellipsis menu; the facet has none when absent.
    */
   options?: QueryFacetOptions | undefined;
@@ -15,6 +18,10 @@ export interface QueryFacetModel extends QueryFacetSegmentModel {
    * A sort's order, drawn as an arrow.
    */
   order?: QuerySortOrder | undefined;
+  /**
+   * Stays drawn while the strip is folded, and is not counted.
+   */
+  pinned?: boolean | undefined;
   segments?: readonly QueryFacetSegmentModel[] | undefined;
 }
 
@@ -37,6 +44,18 @@ export interface QueryFacetOptions {
 
 /** A button beside a facet's first, with what it may open. */
 export interface QueryFacetSegmentModel {
+  /**
+   * Whether picking a row closes the menu; single picks do by default.
+   */
+  closeOnPick?: boolean | undefined;
+  /**
+   * Drawn before the label.
+   */
+  icon?: ReactNode;
+  /**
+   * Draws the icon alone, the label naming the button.
+   */
+  iconOnly?: boolean | undefined;
   key: string;
   label: string;
   /**
@@ -47,6 +66,10 @@ export interface QueryFacetSegmentModel {
    * Called as the menu or panel opens, such as to load it.
    */
   onOpen?: (() => void) | undefined;
+  /**
+   * What a press does, for a button that opens nothing.
+   */
+  onPress?: (() => void) | undefined;
   /**
    * What the button opens in place of a menu; it may close itself.
    */
@@ -59,6 +82,15 @@ export interface QueryFacetSegmentModel {
 
 /** A tree's props, minus how it is drawn. */
 export type QueryMenuModel = Omit<QueryMenuTreeProperties, "className">;
+
+/** Which way a sort level orders, named as the GraphQL enum is. */
+export type QuerySortOrder = "ASCENDING" | "DESCENDING";
+
+/** Facets a caller draws around a strip's own. */
+export interface QueryStripAdditions {
+  after?: readonly QueryFacetModel[] | undefined;
+  before?: readonly QueryFacetModel[] | undefined;
+}
 
 /** Whether a strip is folded, and how it folds and unfolds. */
 export interface QueryStripFold {
@@ -78,6 +110,10 @@ export interface QueryStripModel {
    */
   extra?: ReactNode;
   facets: readonly QueryFacetModel[];
+  /**
+   * The opener's tooltip.
+   */
+  hint?: string | undefined;
   /**
    * Drawn before the title; none when null.
    */

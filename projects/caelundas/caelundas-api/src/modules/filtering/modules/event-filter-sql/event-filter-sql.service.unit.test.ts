@@ -224,7 +224,7 @@ describe(EventFilterSqlService, () => {
     );
 
     expect(sql).toBe(
-      `((${tagged("$1::uuid")}) is not true or (e.end_local_day::text >= $2::text and e.start_local_day::text <= $3::text))`,
+      `((${tagged("$1::uuid")}) is not true or (e.end_local_day >= $2::date and e.start_local_day <= $3::date))`,
     );
     expect(parameters).toStrictEqual([ROOT, "2026-01-01", "2026-12-31"]);
   });

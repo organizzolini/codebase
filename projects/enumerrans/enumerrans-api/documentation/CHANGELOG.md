@@ -1,3 +1,9 @@
+## 0.0.7 (2026-12-23)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.10
+
 ## 0.0.6 (2026-12-23)
 
 ### 📦 Build

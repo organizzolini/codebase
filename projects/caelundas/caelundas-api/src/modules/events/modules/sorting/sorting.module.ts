@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { MeasuresModule } from "../../../metrics/modules/measures/measures.module";
 import { NaturalOrderModule } from "../../../tags/modules/natural-order/natural-order.module";
 import { TagsModule } from "../../../tags/tags.module";
 
@@ -12,7 +13,7 @@ import { SortingService } from "./sorting.service";
 @Module({
   controllers: [],
   exports: [SortingService],
-  imports: [NaturalOrderModule, TagsModule],
+  imports: [MeasuresModule, NaturalOrderModule, TagsModule],
   providers: [SortingService],
 })
 export class SortingModule {}

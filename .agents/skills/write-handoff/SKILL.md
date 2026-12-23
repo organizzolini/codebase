@@ -48,7 +48,8 @@ It holds these parts, in order:
 4. **Testing seams**: point `test-driven-development` at the spec's testing
    decisions as the seams to test through. Without them, a session told to run
    uninterrupted stops to ask before its first test.
-5. **Closing**: each commit sub-issue closes right after its commit lands, a pull
+5. **Issue status**: each commit sub-issue moves to In progress when its work
+   starts and closes right after its commit lands, a pull
    request's `Closes #N` closes its parent on merge, and the spec stays open
    until every parent is merged and every acceptance item holds (see
    [Marking work in progress](../../../documentation/agents/issue-tracker.md#marking-work-in-progress)).

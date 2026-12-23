@@ -1,10 +1,8 @@
-import type {
-  MetricFieldsFragment,
-  MetricValueFieldsFragment,
-} from "../../../../../../../../graphql/generated/operations";
+import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 import type {
   MetricGroup,
   MetricNode,
+  MetricValue,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { TotalsCardEntry } from "../../layout-database-totals.types";
 
@@ -36,7 +34,7 @@ export interface UseTotalsResult {
    * Pairs each total with its metric, in order; a total.
    */
   toTotalsCards: (
-    totals: readonly MetricValueFieldsFragment[],
+    totals: readonly MetricValue[],
     bySlug: ReadonlyMap<string, MetricFieldsFragment>,
   ) => TotalsCardEntry[];
 }

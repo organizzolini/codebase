@@ -13,6 +13,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryBar } from "../../query-bar";
 import { CATALOG, EMPTY_QUERY } from "../../query-bar.fixtures";
 
+import { FilterStrip } from "./filter-strip";
+
 import type {
   QueryCatalog,
   QueryFilterRule,
@@ -385,6 +387,10 @@ describe("filter strip", () => {
     [{ start: 40 }, "from 40"],
     [{ end: 100 }, "below 100"],
     [{}, "any value"],
+    [{ end: 5, outside: true, start: 3 }, "outside 3 to below 5"],
+    [{ outside: true, start: 40 }, "outside from 40"],
+    [{ end: 100, outside: true }, "outside below 100"],
+    [{ outside: true }, "any value"],
   ])("draws the range %j as %s", (bounds, label) => {
     render(<Harness initial={[{ ...bounds, field: "digits" }]} />);
 
@@ -409,6 +415,39 @@ describe("filter strip", () => {
       expect(screen.queryByRole("spinbutton")).toBeNull();
     });
   });
+
+  it("writes an outside range from the panel", async () => {
+    render(<Harness initial={[{ field: "digits", start: 40 }]} />);
+    fireEvent.click(button(/^from/));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Outside" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(rules()).toStrictEqual([
+      { field: "digits", outside: true, start: 40 },
+    ]);
+  });
+
+  it.each([
+    [3, false],
+    [2, true],
+  ])(
+    "under a cap of %i parts, refuses Outside: %s",
+    async (filterNodes, isRefused) => {
+      render(
+        <Harness
+          catalog={{ ...CATALOG, limits: { filterNodes } }}
+          initial={[{ field: "digits", start: 40 }]}
+        />,
+      );
+      fireEvent.click(button(/^from/));
+      fireEvent.click(await screen.findByRole("checkbox", { name: "Outside" }));
+
+      expect(
+        screen.getByRole<HTMLButtonElement>("button", { name: "Apply" })
+          .disabled,
+      ).toBe(isRefused);
+    },
+  );
 
   it("removes a rule whose last bound is cleared", async () => {
     render(<Harness initial={[{ field: "digits", start: 40 }]} />);
@@ -458,5 +497,78 @@ describe("filter strip", () => {
     fireEvent.click(button("Any value"));
 
     await expect(screen.findByText("Could not load")).resolves.toBeDefined();
+  });
+
+  it("lists a caller's rows last, and hands their ticks to onPick alone", async () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    const onPick = vi.fn<(slugs: readonly string[]) => void>();
+
+    render(
+      <FilterStrip
+        catalog={{ ...CATALOG, limits: { filterNodes: 1 } }}
+        items={[{ label: "Stars", value: "stars" }]}
+        onChange={onChange}
+        onPick={onPick}
+        picked={["stars"]}
+        value={EMPTY_QUERY}
+      />,
+    );
+    const tree = await open("Filter");
+
+    expect(within(tree).getAllByRole("treeitem").at(-1)?.textContent).toContain(
+      "Stars",
+    );
+
+    press(tree, /^Stars/);
+
+    expect(onPick).toHaveBeenCalledExactlyOnceWith(["stars"]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps a caller's row apart from a filter sharing its value", async () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    const onPick = vi.fn<(slugs: readonly string[]) => void>();
+
+    render(
+      <FilterStrip
+        catalog={CATALOG}
+        items={[{ label: "Mine", value: "parity/even" }]}
+        onChange={onChange}
+        onPick={onPick}
+        picked={["parity/even"]}
+        value={EMPTY_QUERY}
+      />,
+    );
+    const tree = await open("Filter");
+
+    press(tree, /^Parity/);
+    press(tree, /^Even/);
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({
+      ...EMPTY_QUERY,
+      filtering: { rules: [EVEN] },
+    });
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["Loading…", []],
+    ["Could not load", ["shapes"]],
+  ])("says %s of a lazy group above nested ones", async (status, failed) => {
+    const children = [{ name: "Primes", slug: "primes" }];
+
+    render(
+      <Harness
+        catalog={{
+          ...CATALOG,
+          groups: [{ children, name: "Shapes", slug: "shapes" }],
+        }}
+        failedGroups={failed}
+      />,
+    );
+
+    press(await open("Filter"), /^Shapes/);
+
+    expect(screen.getByText(status)).toBeDefined();
   });
 });

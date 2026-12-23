@@ -7,15 +7,10 @@ import {
   countFilterNodes,
   nameOf,
   setSlice,
+  toChanges,
   toFold,
-  toGroupNodes,
   toListOptions,
-  toLoadStatus,
-  toNodes,
   toQueryInput,
-  toReplaceMenu,
-  toSingle,
-  toToggled,
 } from "./query-bar.utilities";
 
 import type {
@@ -53,13 +48,24 @@ describe("query-bar utilities", () => {
       expect(nameOf(options, "table")).toBe("Table");
       expect(nameOf(options, "cards")).toBe("cards");
     });
+
+    it("names an option at any depth", () => {
+      const children = [{ name: "Deep", slug: "deep" }];
+
+      expect(
+        nameOf([{ children, name: "Folder", slug: "folder" }], "deep"),
+      ).toBe("Deep");
+    });
   });
 
   describe(setSlice, () => {
     it("sets a slice and removes it, leaving the rest", () => {
       expect(
         setSlice(EMPTY_QUERY, "viewing", { view: "overview" }),
-      ).toStrictEqual({ ...EMPTY_QUERY, viewing: { view: "overview" } });
+      ).toStrictEqual({
+        ...EMPTY_QUERY,
+        viewing: { view: "overview" },
+      });
       expect(setSlice(FULL_QUERY, "viewing", undefined)).not.toHaveProperty(
         "viewing",
       );
@@ -82,10 +88,16 @@ describe("query-bar utilities", () => {
     it("keeps the page when only the page or the fields shown change", () => {
       expect(
         setSlice(FULL_QUERY, "pagination", { page: 2, size: 25 }).pagination,
-      ).toStrictEqual({ page: 2, size: 25 });
+      ).toStrictEqual({
+        page: 2,
+        size: 25,
+      });
       expect(
         setSlice(FULL_QUERY, "selecting", undefined).pagination,
-      ).toStrictEqual({ page: 3, size: 25 });
+      ).toStrictEqual({
+        page: 3,
+        size: 25,
+      });
     });
   });
 
@@ -109,7 +121,10 @@ describe("query-bar utilities", () => {
     it("returns them to page 1 for a new page size only", () => {
       expect(
         setSlice(opened, "pagination", { page: 1, size: 100 }).open,
-      ).toStrictEqual({ even: 1, "even>two": 1 });
+      ).toStrictEqual({
+        even: 1,
+        "even>two": 1,
+      });
       expect(
         setSlice(opened, "pagination", { page: 4, size: 25 }).open,
       ).toStrictEqual(opened.open);
@@ -130,70 +145,26 @@ describe("query-bar utilities", () => {
     });
   });
 
-  describe(toToggled, () => {
-    it("is the one value added or taken away", () => {
-      expect(toToggled(["a"], ["a", "b"])).toBe("b");
-      expect(toToggled(["a", "b"], ["b"])).toBe("a");
-      expect(toToggled(["a"], ["a"])).toBeUndefined();
-    });
-  });
-
-  describe(toGroupNodes, () => {
-    it("lists a group's filters beneath it, else loads them on opening", () => {
-      expect(
-        toGroupNodes(
-          [
-            {
-              filters: [{ name: "Even", slug: "even" }],
-              name: "Parity",
-              slug: "parity",
-            },
-            { name: "Primes", slug: "primes" },
-          ],
-          true,
-        ),
-      ).toMatchObject([
-        {
-          checkable: true,
-          children: [{ label: "Even", value: "parity/even" }],
-          lazy: false,
-          value: "parity",
-        },
-        { children: undefined, lazy: true, value: "primes" },
-      ]);
-    });
-  });
-
-  describe(toNodes, () => {
-    it("makes a leaf per option, valued with the prefix", () => {
-      expect(
-        toNodes(
-          [{ name: "Prime", note: "Only itself", slug: "prime" }],
-          "tag:",
-        ),
-      ).toStrictEqual([
-        {
-          label: "Prime",
-          links: undefined,
-          note: "Only itself",
-          value: "tag:prime",
-        },
-      ]);
-    });
-  });
-
-  describe(toSingle, () => {
-    it("hands over the one value, and nothing when there is none", () => {
-      const onPick = vi.fn<(value: string) => void>();
-
-      toSingle(onPick)(["a", "b"]);
-      toSingle(onPick)([]);
-
-      expect(onPick).toHaveBeenCalledExactlyOnceWith("a");
+  describe(toChanges, () => {
+    it("lists every value added and taken away, each once", () => {
+      expect(toChanges(["a", "b", "b"], ["c", "d"])).toStrictEqual({
+        added: ["c", "d"],
+        removed: ["a", "b"],
+      });
+      expect(toChanges(["a"], ["a"])).toStrictEqual({
+        added: [],
+        removed: [],
+      });
     });
   });
 
   describe(toQueryInput, () => {
+    it("asks for the first offered size when 50 is not one", () => {
+      expect(toQueryInput(EMPTY_QUERY, [10, 20]).pagination.size).toBe(10);
+      expect(toQueryInput(EMPTY_QUERY, [25, 50]).pagination.size).toBe(50);
+      expect(toQueryInput(FULL_QUERY, [10]).pagination.size).toBe(25);
+    });
+
     it("drops the layout and display and keeps every other slice", () => {
       expect(toQueryInput(FULL_QUERY)).toStrictEqual({
         filtering: { root: { and: [{ or: [{ filter: "parity/even" }] }] } },
@@ -240,6 +211,30 @@ describe("query-bar utilities", () => {
               { field: "digits" },
             ],
           },
+        }),
+      ).not.toHaveProperty("filtering");
+    });
+
+    it("sends a range turned outside as its negation", () => {
+      expect(
+        toQueryInput({
+          ...EMPTY_QUERY,
+          filtering: {
+            rules: [{ end: 5, field: "digits", outside: true, start: 3 }],
+          },
+        }).filtering,
+      ).toStrictEqual({
+        root: {
+          and: [{ not: { range: { end: 5, field: "digits", start: 3 } } }],
+        },
+      });
+    });
+
+    it("leaves out an outside range with no bound", () => {
+      expect(
+        toQueryInput({
+          ...EMPTY_QUERY,
+          filtering: { rules: [{ field: "digits", outside: true }] },
         }),
       ).not.toHaveProperty("filtering");
     });
@@ -333,59 +328,6 @@ describe("query-bar utilities", () => {
     });
   });
 
-  describe(toReplaceMenu, () => {
-    const items = [
-      {
-        children: [
-          { label: "Digits", value: "digits" },
-          { label: "Parity", value: "parity" },
-        ],
-        label: "Fields",
-        value: "fields",
-      },
-      { label: "Count", value: "count" },
-    ];
-
-    it("offers no other pick, and ignores picking the current one", () => {
-      const onReplace = vi.fn<(next: string) => void>();
-      const menu = toReplaceMenu(
-        items,
-        { current: "digits", picked: ["digits", "parity"] },
-        onReplace,
-      );
-
-      expect(menu.value).toStrictEqual(["digits"]);
-      expect(menu.items[0]?.children).toStrictEqual([
-        { label: "Digits", value: "digits" },
-      ]);
-      expect(menu.items[1]?.children).toBeUndefined();
-
-      menu.onValueChange(["digits"]);
-
-      expect(menu.items[1]?.children).toBeUndefined();
-      expect(onReplace).not.toHaveBeenCalled();
-
-      menu.onValueChange(["count"]);
-
-      expect(onReplace).toHaveBeenCalledExactlyOnceWith("count");
-    });
-  });
-
-  describe(toLoadStatus, () => {
-    it("says only an absent group of filters is loading or failed", () => {
-      const group = { name: "Primes", slug: "primes" };
-
-      expect(toLoadStatus(group, [])).toBe("Loading…");
-      expect(toLoadStatus(group, ["primes"])).toBe("Could not load");
-      expect(toLoadStatus({ ...group, filters: [] }, [])).toBeUndefined();
-      expect(toLoadStatus(undefined, [])).toBeUndefined();
-    });
-  });
-
-  it("shares setSlice with a caller that pages beside the bar", () => {
-    expect(shared).toHaveProperty("setSlice", setSlice);
-  });
-
   describe(countFilterNodes, () => {
     const nodes = (node: QueryFilterNode): number => {
       if ("not" in node) return 1 + nodes(node.not);
@@ -398,6 +340,8 @@ describe("query-bar utilities", () => {
       ["no rules", []],
       ["a rule still empty", [{ filters: [], group: "a", operator: "any" }]],
       ["an unbounded range", [{ field: "digits" }]],
+      ["an unbounded outside range", [{ field: "digits", outside: true }]],
+      ["an outside range", [{ field: "digits", outside: true, start: 1 }]],
       [
         "every kind of rule",
         [
@@ -417,5 +361,9 @@ describe("query-bar utilities", () => {
         root === undefined ? 0 : nodes(root),
       );
     });
+  });
+
+  it("shares setSlice with a caller that pages beside the bar", () => {
+    expect(shared).toHaveProperty("setSlice", setSlice);
   });
 });

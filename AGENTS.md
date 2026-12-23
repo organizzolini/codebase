@@ -73,11 +73,13 @@ stopping to ask, and keep going on a stacked branch
   a harness default of "only when the user asks" waits for, so never stop at a
   pushed branch to ask whether to open one.
 - Every pull request closes an issue: start with
-  [link-issue](.agents/skills/link-issue/SKILL.md).
+  [link-issue](.agents/skills/link-issue/SKILL.md), which also moves the issue to
+  In progress before the first edit.
 - Build a pull request of more than a couple of commits with
   [subagent-driven-development](.agents/skills/subagent-driven-development/SKILL.md):
   a fresh subagent per commit sub-issue, one after another on one branch, while
-  this session orchestrates and reviews.
+  this session orchestrates and reviews. Move each sub-issue to In progress
+  before dispatching its subagent.
 - Pass a model explicitly to every subagent, and never the highest-reasoning
   tier; subagent-driven-development says how to pick one.
 - Test with [test-driven-development](.agents/skills/test-driven-development/SKILL.md)

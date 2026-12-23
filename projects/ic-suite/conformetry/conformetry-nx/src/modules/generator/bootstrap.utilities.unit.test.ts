@@ -8,6 +8,7 @@ import {
 import { lstat, readlink } from "node:fs/promises";
 import path from "node:path";
 
+import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
@@ -21,6 +22,10 @@ import {
 import { bootstrapPlugin, runBootstrapCli } from "./bootstrap.utilities";
 import { DEFAULT_OUTPUT_PATH } from "./generator.constants";
 
+import type { OptionsService } from "../options/options.service";
+import type { ProjectsService } from "../plugin/modules/projects/projects.service";
+import type { GeneratorService } from "./generator.service";
+
 // What the emitted files contain is the generator service's business and is
 // tested there; what these functions own is putting them where Nx looks.
 vi.mock("../../plugin-context.utilities", () => ({
@@ -29,9 +34,9 @@ vi.mock("../../plugin-context.utilities", () => ({
   resolveProjectsService: vi.fn(),
 }));
 
-const emitPlugin = vi.fn();
+const emitPlugin = vi.fn<GeneratorService["emitPlugin"]>();
 const resolveConfigurationPath =
-  vi.fn<(args: { nxConfiguration: unknown }) => string>();
+  vi.fn<OptionsService["resolveConfigurationPath"]>();
 
 describe("bootstrap utilities", () => {
   let workspaceRoot: string;
@@ -48,19 +53,16 @@ describe("bootstrap utilities", () => {
         filePath: path.join(DEFAULT_OUTPUT_PATH, "src/schemas/kept.json"),
       },
     ]);
-    // type-coverage:ignore-next-line -- a deliberate stand-in for the service
-    vi.mocked(resolveGeneratorService).mockResolvedValue({
-      emitPlugin,
-    } as unknown as Awaited<ReturnType<typeof resolveGeneratorService>>);
+    vi.mocked(resolveGeneratorService).mockResolvedValue(
+      createMock<GeneratorService>({ emitPlugin }),
+    );
     resolveConfigurationPath.mockReturnValue("conformetry.config.ts");
-    // type-coverage:ignore-next-line -- a deliberate stand-in for the service
-    vi.mocked(resolveOptionsService).mockResolvedValue({
-      resolveConfigurationPath,
-    } as unknown as Awaited<ReturnType<typeof resolveOptionsService>>);
-    // type-coverage:ignore-next-line -- a deliberate stand-in for the service
-    vi.mocked(resolveProjectsService).mockResolvedValue({
-      listWorkspaceProjects: () => [],
-    } as unknown as Awaited<ReturnType<typeof resolveProjectsService>>);
+    vi.mocked(resolveOptionsService).mockResolvedValue(
+      createMock<OptionsService>({ resolveConfigurationPath }),
+    );
+    vi.mocked(resolveProjectsService).mockResolvedValue(
+      createMock<ProjectsService>({ listWorkspaceProjects: () => [] }),
+    );
   });
 
   afterEach(() => {

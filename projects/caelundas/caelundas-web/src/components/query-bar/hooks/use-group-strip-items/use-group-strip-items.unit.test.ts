@@ -102,9 +102,15 @@ describe(useGroupStripItems, () => {
       ]);
     });
 
-    it("passes the ids of unshared tags through", () => {
+    it("gives a tag under one parent its row value too", () => {
       expect(toRowValues(["benefic"], [{ values: BODY }])).toStrictEqual([
-        "benefic",
+        "benefic@@benefic",
+      ]);
+    });
+
+    it("passes the ids no row lists through", () => {
+      expect(toRowValues(["weekday"], [{ values: BODY }])).toStrictEqual([
+        "weekday",
       ]);
     });
   });

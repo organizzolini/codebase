@@ -1,24 +1,20 @@
 import type {
   CalendarEventsQueryVariables,
-  CalendarGroupFieldsFragment,
   EventFilterCombinator,
-  EventSpanInput,
   EventTagFieldsFragment,
   FacetValueFieldsFragment,
   FilterItemInput,
   FilterOperator,
-  MetricValueFieldsFragment,
-  PageInfoFieldsFragment,
   PaginationInput,
-  SelectionItemInput,
   SortLevelInput,
 } from "../../graphql/generated/operations";
 import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
+import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
 
 /**
- * One level or event page target for a batched read.
+ * One level or event page target among the reads made together.
  */
 export interface BatchTarget {
   page: number;
@@ -68,7 +64,7 @@ export type CalendarEventsInputQuery = Omit<EventsReadQuery, "days"> & {
   metrics?: readonly string[] | undefined;
   page?: number | PageQuery | undefined;
   pageSize?: number | undefined;
-  pagination?: PaginationInput | undefined;
+  pagination?: Partial<PageQuery> | undefined;
   /** Shifts `days` to the equal-length previous period when true. */
   previousPeriod?: boolean | undefined;
 };
@@ -80,7 +76,7 @@ export interface CalendarEventsRead {
   eventPage: EventPageRead | null;
   groupPage: CalendarGroupPageRead | null;
   timezone: string;
-  values: readonly MetricValueFieldsFragment[];
+  values: readonly MetricValue[];
 }
 
 /**
@@ -90,7 +86,7 @@ export interface CalendarEventsVariables {
   filtering?: FilterItemInput[];
   grouping?: string[][];
   pagination?: PaginationInput;
-  selection?: SelectionItemInput[];
+  selection?: string[];
   sorting?: SortLevelInput[];
 }
 
@@ -116,8 +112,30 @@ export interface CalendarFilterState {
  * One page of first-level groups answered by `calendarEvents`.
  */
 export interface CalendarGroupPageRead {
-  nodes: readonly CalendarGroupFieldsFragment[];
+  nodes: readonly CalendarGroupRead[];
   page: PageData;
+}
+
+/**
+ * One group as a read answered it.
+ */
+export interface CalendarGroupRead {
+  /** The `during_day` level's day, on a read grouped by it too. */
+  day?: string;
+  key: null | string;
+  label: string;
+  values: MetricValue[];
+}
+
+/**
+ * A level's count reads, and where their counts go.
+ */
+export interface CountSlot {
+  days: {
+    byKey: Map<null | string, { count: number; day: string }[]>;
+    pages: number[];
+  };
+  spans: { byKey: Map<null | string, number[]>; reads: number[][] };
 }
 
 /**
@@ -192,6 +210,14 @@ export interface EventSelectionInput {
 }
 
 /**
+ * A first and last local day, `YYYY-MM-DD`, whose running events are counted.
+ */
+export interface EventSpan {
+  first: string;
+  last: string;
+}
+
+/**
  * Events read: the days, plus a filter, grouping, selection and sort.
  */
 export interface EventsReadQuery {
@@ -205,7 +231,7 @@ export interface EventsReadQuery {
 }
 
 /**
- * Group-level and leaf-event answers from one batched read.
+ * Group-level and leaf-event answers from reads made together.
  */
 export interface GroupBatchRead {
   events: { parent: string; read: EventPageRead }[];
@@ -223,7 +249,7 @@ export interface GroupExtras {
   /** Groupable parent tag keys whose child tags Charts previews. */
   previews?: readonly string[] | undefined;
   /** Spans whose running events each group counts. */
-  spans?: readonly EventSpanInput[] | undefined;
+  spans?: readonly EventSpan[] | undefined;
   tagRoot?: null | string | undefined;
   /** Metric slugs reading 0 over an empty compare side. */
   zeroIfEmpty?: readonly string[] | undefined;
@@ -246,7 +272,7 @@ export interface GroupNodeRead {
   previews?: MetricGroup[];
   /** Events running through each span asked, in order. */
   spanCounts?: readonly number[];
-  values?: MetricValueFieldsFragment[];
+  values?: MetricValue[];
 }
 
 /**
@@ -270,6 +296,8 @@ export interface GroupPagesOptions {
   page: PageQuery;
   /** The parents to read; none reads the top level. */
   parents: readonly string[];
+  /** Once aborted, the read rejects and sends no more requests. */
+  signal?: AbortSignal | undefined;
 }
 
 /**
@@ -290,7 +318,7 @@ export interface LoadedGroup {
   previews?: MetricGroup[];
   /** Events running through each span asked, in order. */
   spanCounts?: readonly number[];
-  values?: MetricValueFieldsFragment[];
+  values?: MetricValue[];
 }
 
 /**
@@ -317,7 +345,7 @@ export interface MetricGroup {
   /** The child tags its events carry, each measured. */
   previews?: readonly MetricGroup[];
   rank: null | string;
-  values: MetricValueFieldsFragment[];
+  values: MetricValue[];
 }
 
 /**
@@ -340,7 +368,16 @@ export interface MetricNode {
  */
 export interface MetricsData {
   timezone: string;
-  total: readonly MetricValueFieldsFragment[];
+  total: readonly MetricValue[];
+}
+
+/**
+ * One metric's value, with the previous period's when compared.
+ */
+export interface MetricValue {
+  metric: string;
+  previous: null | number;
+  value: null | number;
 }
 
 /**
@@ -356,6 +393,8 @@ export interface OfferedValue {
  */
 export interface OpenGroupCallContext {
   base: CalendarEventsVariables;
+  /** What the level's count reads count. */
+  extras?: GroupExtras | undefined;
   /** Groupable parent tag keys for scoping default `tag:*` levels. */
   groupableParents?: readonly string[] | undefined;
   grouping?: EventGroupingInput | null | undefined;
@@ -372,7 +411,6 @@ export type OpenGroupCallQuery = EventsReadQuery & {
   groupableParents?: readonly string[] | undefined;
   page?: number | PageQuery | undefined;
   pageSize?: number | undefined;
-  pagination?: PaginationInput | undefined;
 };
 
 /**
@@ -385,7 +423,12 @@ export interface OpenGroupStep {
 /**
  * Where a page sits among the pages, and the total rows.
  */
-export type PageData = PageInfoFieldsFragment & { total: number };
+export interface PageData {
+  count: number;
+  limit: number;
+  page: number;
+  total: number;
+}
 
 /**
  * A page's place from 1 and row limit; `flat` counts events.
@@ -404,12 +447,18 @@ export interface PendingContents {
 }
 
 /**
- * Tracks a tag node's preview call indices in a batch.
+ * Tracks a tag node's preview call indices.
  */
 export interface PreviewSlot {
   currentIndex: number;
   node: GroupNodeRead;
   previousIndex?: number;
+}
+
+/** A read the client keeps: its key and its fetch. */
+export interface ReadOptions<TData> {
+  queryFn: QueryFunction<TData>;
+  queryKey: QueryKey;
 }
 
 /**

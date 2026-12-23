@@ -24,7 +24,6 @@ import {
   toLowerText,
 } from "../../layout-names.utilities";
 
-import type { SortDirection } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventFilterNode,
   EventFilterQuery,
@@ -34,6 +33,7 @@ import type { FoldableStrip } from "../../../../../../../query-strip/query-strip
 import type {
   QuerySortKey,
   QuerySortLevel,
+  SortDirection,
 } from "../../../../../../../sort-strip/sort-strip.types";
 
 // 🔐 Private Constants
@@ -135,12 +135,18 @@ export type UrlSort = z.infer<typeof groupSortSchema>;
 /** The API's sort direction for each the link holds. */
 const SORT_DIRECTIONS_FROM_URL: Readonly<
   Record<UrlSort["direction"], SortDirection>
-> = { asc: "ASC", desc: "DESC" };
+> = {
+  asc: "ASC",
+  desc: "DESC",
+};
 
 /** The link's sort direction for each the API holds. */
 const SORT_DIRECTIONS_TO_URL: Readonly<
   Record<SortDirection, UrlSort["direction"]>
-> = { ASC: "asc", DESC: "desc" };
+> = {
+  ASC: "asc",
+  DESC: "desc",
+};
 
 /** The API's sort key for each the link holds. */
 const SORT_KEYS_FROM_URL: Readonly<Record<UrlSort["key"], QuerySortKey>> = {

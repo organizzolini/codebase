@@ -12,10 +12,10 @@ import {
 } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 import { toGroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
 
-import type { EventSpanInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
+  EventSpan,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { MetricLayoutOptions } from "../../../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type {
@@ -47,7 +47,7 @@ export function toCalendarInputQuery(
   const isMonth = layout === "month";
   // A week or day column draws what runs through its day, which no event of a day around them does.
   const days = toDays(isMonth ? read : visible);
-  const daySpans: EventSpanInput[] = [];
+  const daySpans: EventSpan[] = [];
 
   if (!isMonth) {
     for (let day = days[0]; day <= days[1]; day = addCalendarDays(day, 1)) {

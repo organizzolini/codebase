@@ -173,7 +173,7 @@ QUERY='query Benchmark(
   $filtering: [FilterItemInput!]
   $grouping: [[String!]!]
   $pagination: PaginationInput
-  $selection: [SelectionItemInput!]
+  $selection: [String!]
 ) {
   calendarEvents(
     filtering: $filtering
@@ -182,10 +182,6 @@ QUERY='query Benchmark(
     selection: $selection
   ) {
     timezone
-    values {
-      metric
-      value
-    }
     eventPage {
       totalCount
       nodes {
@@ -197,10 +193,12 @@ QUERY='query Benchmark(
     groupPage {
       totalCount
       nodes {
-        key
-        label
+        levels {
+          key
+          label
+        }
         values {
-          metric
+          field
           value
         }
       }
@@ -255,7 +253,7 @@ measure_candidate() {
       decade) from=2030-01-01 to=2039-12-31 ;;
       century) from=1950-01-01 to=2049-12-31 ;;
     esac
-    for shape in events tag-filter group-1 group-2 heavy heavy-grouped; do
+    for shape in events tag-filter group-1 group-2 group-days heavy heavy-grouped bar; do
       start_api
       for run in $(seq 0 "$WARM_RUNS"); do
         time_query "$candidate" "$window" "$shape" "$run" "$from" "$to"

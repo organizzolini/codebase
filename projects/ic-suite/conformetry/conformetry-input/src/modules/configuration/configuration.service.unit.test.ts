@@ -17,10 +17,7 @@ import { InputService } from "./modules/input/input.service";
 
 import type { ConformetryConfiguration } from "@conformetry/interface";
 
-function mockValue<T>(_unused?: T): T {
-  // type-coverage:ignore-next-line
-  return {} as unknown as T;
-}
+const TEMPLATE_CHOICES = [{ name: "nestjs-service-module" }];
 
 /** Writes a JSON config holding whatever the caller passes. */
 function writeConfiguration(configuration: unknown): string {
@@ -75,8 +72,7 @@ describe(ConfigurationService, () => {
     });
 
     it("delegates parseCommaDelimitedOption", () => {
-      const result =
-        mockValue<ReturnType<typeof inputService.parseCommaDelimitedOption>>();
+      const result = ["test"];
       vi.mocked(inputService.parseCommaDelimitedOption).mockReturnValue(result);
 
       expect(service.parseCommaDelimitedOption("test")).toBe(result);
@@ -107,12 +103,12 @@ describe(ConfigurationService, () => {
         result,
       );
 
-      await expect(
-        service.promptForTemplate(
-          mockValue<Parameters<typeof service.promptForTemplate>[0]>(),
-        ),
-      ).resolves.toBe(result);
-      expect(inputPromptingService.promptForTemplate).toHaveBeenCalledWith({});
+      await expect(service.promptForTemplate(TEMPLATE_CHOICES)).resolves.toBe(
+        result,
+      );
+      expect(inputPromptingService.promptForTemplate).toHaveBeenCalledWith(
+        TEMPLATE_CHOICES,
+      );
     });
 
     it("delegates promptForTemplates", async () => {
@@ -121,17 +117,16 @@ describe(ConfigurationService, () => {
         result,
       );
 
-      await expect(
-        service.promptForTemplates(
-          mockValue<Parameters<typeof service.promptForTemplates>[0]>(),
-        ),
-      ).resolves.toBe(result);
-      expect(inputPromptingService.promptForTemplates).toHaveBeenCalledWith({});
+      await expect(service.promptForTemplates(TEMPLATE_CHOICES)).resolves.toBe(
+        result,
+      );
+      expect(inputPromptingService.promptForTemplates).toHaveBeenCalledWith(
+        TEMPLATE_CHOICES,
+      );
     });
 
     it("delegates describeInputs", () => {
-      const result =
-        mockValue<ReturnType<typeof inputSchemaService.describeInputs>>();
+      const result = { optionalNames: [], properties: {}, requiredNames: [] };
       vi.mocked(inputSchemaService.describeInputs).mockReturnValue(result);
 
       expect(service.describeInputs({})).toBe(result);
@@ -139,16 +134,12 @@ describe(ConfigurationService, () => {
     });
 
     it("delegates resolveGeneratorInputs", async () => {
-      const result =
-        mockValue<ReturnType<typeof inputService.resolveGeneratorInputs>>();
-      vi.mocked(inputService.resolveGeneratorInputs).mockReturnValue(result);
+      const args = { rawArguments: ["--name=gears"], schema: {} };
+      const result = { name: "gears" };
+      vi.mocked(inputService.resolveGeneratorInputs).mockResolvedValue(result);
 
-      await expect(
-        service.resolveGeneratorInputs(
-          mockValue<Parameters<typeof service.resolveGeneratorInputs>[0]>(),
-        ),
-      ).resolves.toBe(result);
-      expect(inputService.resolveGeneratorInputs).toHaveBeenCalledWith({});
+      await expect(service.resolveGeneratorInputs(args)).resolves.toBe(result);
+      expect(inputService.resolveGeneratorInputs).toHaveBeenCalledWith(args);
     });
   });
 

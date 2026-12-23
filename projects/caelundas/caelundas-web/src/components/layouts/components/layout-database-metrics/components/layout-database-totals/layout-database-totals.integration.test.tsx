@@ -53,18 +53,17 @@ describe("totals layout", () => {
         { name: /2026/u },
         BUILDER_WAIT,
       );
-      const { calendarEvents, calendarEventsBatches } =
-        readServedApi().requests;
+      const { calendarEvents } = readServedApi().requests;
       const groups = calendarEvents.filter((call) =>
         isCalendarEventsGroupCall(call),
       );
 
       expect(group.getAttribute("aria-expanded")).toBe("false");
       expect(within(events).queryByText("March 2026")).toBeNull();
-      expect(calendarEventsBatches).toBe(2);
+      expect(calendarEvents).toHaveLength(3);
       expect(groups).toHaveLength(1);
-      expect(groups[0]?.grouping).toStrictEqual([["year"], ["month"]]);
-      expect(groups[0]?.selection).toContainEqual({ metric: "events" });
+      expect(groups[0]?.grouping).toStrictEqual([["year"]]);
+      expect(groups[0]?.selection).toContainEqual("events");
     });
 
     it("reads the subgroups of a card when it opens, and draws them inside it", async () => {
@@ -137,7 +136,7 @@ describe("totals layout", () => {
 
       await within(events).findByText("March 2026", {}, BUILDER_WAIT);
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(4);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
@@ -216,7 +215,7 @@ describe("totals layout", () => {
         throw new Error("No group under Events");
       }
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(5);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
@@ -247,7 +246,7 @@ describe("totals layout", () => {
 
       await within(events).findByText("Body", {}, BUILDER_WAIT);
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(3);
       expect(
         readServedApi().requests.calendarEvents.filter(
           isCalendarEventsGroupCall,

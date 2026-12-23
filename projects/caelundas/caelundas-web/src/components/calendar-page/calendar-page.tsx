@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
-import { useWidthReload } from "../layouts-skeleton/hooks/use-index-parts/hooks/use-wide-viewport/hooks/use-width-reload/use-width-reload";
 import { useIndexParts } from "../layouts-skeleton/hooks/use-index-parts/use-index-parts";
 import { createEventGroupFields } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useLayoutParameters } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters";
@@ -33,7 +32,7 @@ export interface CalendarPageProperties {
 // 🧩 Component
 
 /**
- * Resolves default layout, time zone, width reload, and tag pruning around the calendar view.
+ * Resolves default layout, time zone, and tag pruning around the calendar view.
  */
 export function CalendarPage(
   properties: Readonly<CalendarPageProperties>,
@@ -55,10 +54,6 @@ export function CalendarPage(
   const timeZone = readTimeZone(loaded.dataset);
   const layoutHandlers = useLayoutParameters(timeZone);
   const navigate = useNavigate({ from: "/" });
-  useWidthReload({
-    isLayoutNamed: layoutHandlers.params.layout !== undefined,
-    isWide,
-  });
 
   // 🏗 Setup
   const layout = layoutHandlers.params.layout ?? getDefaultLayout(isWide);

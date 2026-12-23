@@ -1,4 +1,4 @@
-import type { SortDirection } from "../../../../graphql/generated/operations";
+import type { SortDirection } from "../../components/sort-strip/sort-strip.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types

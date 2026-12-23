@@ -1,0 +1,23 @@
+{
+  "filtering": [
+    {
+      "field": "date",
+      "negated": false,
+      "operator": "BETWEEN",
+      "values": ["__FROM__", "__TO__"]
+    },
+    {
+      "field": "date",
+      "negated": false,
+      "operator": "BETWEEN",
+      "values": ["__FROM__", "__FROM__"]
+    },
+    {
+      "field": "date",
+      "negated": false,
+      "operator": "BETWEEN",
+      "values": ["__TO__", "__TO__"]
+    }
+  ],
+  "pagination": { "size": 500 }
+}

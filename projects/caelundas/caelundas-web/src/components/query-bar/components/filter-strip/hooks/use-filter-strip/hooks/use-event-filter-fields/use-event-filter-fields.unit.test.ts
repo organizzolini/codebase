@@ -1,6 +1,7 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
+import { createTestQueryClient } from "../../../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   facet as createFacet,
@@ -53,7 +54,13 @@ const { createEventFilterFields, describeTagOption } = renderHook(() =>
   useEventFilterFields(),
 ).result.current;
 
+const client = createTestQueryClient();
+
 describe(useEventFilterFields, () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   it("returns its result", () => {
     const { result } = renderHook(() => useEventFilterFields());
 
@@ -284,7 +291,7 @@ describe(useEventFilterFields, () => {
   it("counts each tag's events in the window the facets were read for", async () => {
     serveCalendarApi();
 
-    const march = await findFacets(["2026-03-03", "2026-03-05"]);
+    const march = await findFacets(client, ["2026-03-03", "2026-03-05"]);
     const counts = Object.fromEntries(
       march
         .flatMap((facet) => facet.values)

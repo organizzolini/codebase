@@ -2,7 +2,7 @@ query Tags(
   $filtering: [FilterItemInput!]
   $grouping: [[String!]!]
   $sorting: [SortLevelInput!]
-  $selection: [SelectionItemInput!]
+  $selection: [String!]
   $pagination: PaginationInput
 ) {
   tags(
