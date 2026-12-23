@@ -75,6 +75,8 @@ kubectl get applications -n argocd   # every Application Synced and Healthy
 
 Cloud agents get the `cluster-reader` account, never the administrator's kubeconfig. It reads namespaced resources, pod logs, nodes, volumes and the operators' resources, forwards ports in `organizzolini`, `caelundas`, and `enumerrans`, and reads one Secret, `postgres-reader`. RBAC gives it no exec and no write to any Kubernetes object.
 
+The `postgres_reader` database login in that Secret may read only each project's own schema, has no write grant on any table, and cannot read DuckLake tables. It gets its grants when the project's API or CLI next starts against a database. Never give it `pg_read_all_data` or DuckLake access: DuckDB reads server files.
+
 **Port forwarding is wider than that.** Kubernetes cannot limit it by port, so the account reaches every port a pod in those three namespaces listens on, loopback included, and only the service behind a port guards it. The CloudNativePG instance manager serves `localhost:8010` without authentication, so the account can re-run an existing `Backup` and set the cluster's WAL archiving status condition.
 
 After the apply, with the backend variables above exported and the root initialized (`nx run infrastructure:terraform-init`), print its kubeconfig as one base64 line, on macOS or Linux, and hand that to the agent's environment as a secret:
@@ -98,6 +100,12 @@ kubectl auth can-i delete deployments --all-namespaces             # no
 ```bash
 nx run infrastructure:terraform-init
 (cd infrastructure/terraform && terraform apply -replace='module.cluster_reader.kubernetes_secret_v1.token')
+```
+
+A new token does not change the database password its holder has already read. After a leak, replace that too, with the same variables exported:
+
+```bash
+(cd infrastructure/terraform && terraform apply -replace='module.kubernetes.module.postgres_reader_secret.random_password.reader')
 ```
 
 ### Merging the Stack
