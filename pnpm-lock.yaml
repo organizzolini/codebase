@@ -771,6 +771,7 @@ overrides:
   recharts>react-is: ^19.3.1
 
 patchedDependencies:
+  '@semantic-release/git@11.0.1': 825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0
   domutils@4.1.2: a83618afd2cd8698e0fcbe03fb6e10df144416055802af05e4fdb9015aab3831
   type-coverage-core@2.31.2: 4a1a128ca7a57d150b2d071eab5505aa99d117dc81d490ea5fdbe3c8734dad53
 
@@ -862,7 +863,7 @@ importers:
         version: 14.0.0(@semantic-release/core@1.0.0(supports-color@8.1.1))(supports-color@8.1.1)
       '@semantic-release/git':
         specifier: 'catalog:'
-        version: 11.0.1(semantic-release@26.0.2(supports-color@8.1.1))(supports-color@8.1.1)
+        version: 11.0.1(patch_hash=825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0)(semantic-release@26.0.2(supports-color@8.1.1))(supports-color@8.1.1)
       '@semantic-release/github':
         specifier: 'catalog:'
         version: 12.0.11(semantic-release@26.0.2(supports-color@8.1.1))(supports-color@8.1.1)
@@ -1186,6 +1187,9 @@ importers:
       '@nx/eslint-plugin':
         specifier: 'catalog:'
         version: 24.1.1(@babel/traverse@7.29.16(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1)))(@swc-node/register@1.12.1(@swc/core@1.16.30(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.30(@swc/helpers@0.5.24))(@typescript-eslint/parser@8.75.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.2.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.1(@swc-node/register@1.12.1(@swc/core@1.16.30(@swc/helpers@0.5.24))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.30(@swc/helpers@0.5.24))(typescript@6.0.3))(supports-color@8.1.1)(typescript-eslint@8.75.0(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(typescript@6.0.3)(verdaccio@7.1.3(bare-buffer@3.7.3)(supports-color@8.1.1)(typanion@3.14.0))
+      '@semantic-release/git':
+        specifier: 'catalog:'
+        version: 11.0.1(patch_hash=825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0)(semantic-release@26.0.2(supports-color@8.1.1))(supports-color@8.1.1)
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
@@ -22525,7 +22529,7 @@ snapshots:
 
   '@semantic-release/error@4.0.0': {}
 
-  '@semantic-release/git@11.0.1(semantic-release@26.0.2(supports-color@8.1.1))(supports-color@8.1.1)':
+  '@semantic-release/git@11.0.1(patch_hash=825dd5a3e05dceb41b23ec056d395ed4168bfcd0504e7df9cb271abb4f3b4fc0)(semantic-release@26.0.2(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
       '@semantic-release/error': 4.0.0
       aggregate-error: 5.1.0

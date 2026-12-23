@@ -18,6 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sempientor**: The application whose OpenRouter preset, guardrail, and key this Terraform root provisions, kept apart from the refresh-documentation job's.
 - **surge**: The extra pod a rollout starts before it stops an old one, `maxSurge` in `helm/kubernetes-deployment/templates/deployment.yaml`.
 - **termination**: The stopping of a pod, from its preStop sleep to its exit, bounded by `terminationGracePeriodSeconds` in `helm/kubernetes-deployment/templates/deployment.yaml`.
+- **toset**: Terraform function that turns a list into a set, which `for_each` needs to call the shared `database` module once per deployed project, in `terraform/main.tf`.
 - **tostring**: Terraform function that converts a number to a string, so the embedding dimensions can be written to an Actions variable.
 - **unhealthy**: Said of a pod that is not ready, which `unhealthyPodEvictionPolicy` lets a node drain evict, in `helm/kubernetes-deployment/templates/poddisruptionbudget.yaml`.
 - **visibility**: Repository setting that makes the GitHub repository public, set to public in the github root.
