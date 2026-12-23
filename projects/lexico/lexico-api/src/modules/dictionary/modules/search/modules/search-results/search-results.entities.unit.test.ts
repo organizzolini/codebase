@@ -8,8 +8,8 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ORPHANED_GRAPHQL_TYPES } from "../../../lexemes/lexemes.constants";
-import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.entities";
+import { ORPHANED_GRAPHQL_TYPES } from "../../../../../lexemes/lexemes.constants";
+import { LexemeType } from "../../../../../lexemes/modules/lexeme-queries/lexeme-queries.entities";
 
 import {
   LexemeSearchConnection,

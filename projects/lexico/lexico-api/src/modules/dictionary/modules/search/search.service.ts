@@ -14,7 +14,7 @@ import {
 } from "@codebase/lexico-db";
 import { LoggerService } from "@codebase/observability";
 
-import { PaginationService } from "../pagination/pagination.service";
+import { PaginationService } from "../../../pagination/pagination.service";
 
 import { MacronsService } from "./modules/macrons/macrons.service";
 import {

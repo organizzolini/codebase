@@ -11,9 +11,9 @@ import { GraphqlServerService } from "@codebase/interface";
 import { Lexeme } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createSearchMatcher } from "../../../testing/mappers";
-import { ORPHANED_GRAPHQL_TYPES } from "../lexemes/lexemes.constants";
-import { LexemeType } from "../lexemes/modules/lexeme-queries/lexeme-queries.entities";
+import { createSearchMatcher } from "../../../../../testing/mappers";
+import { ORPHANED_GRAPHQL_TYPES } from "../../../lexemes/lexemes.constants";
+import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.entities";
 
 import {
   SearchEnglishArguments,

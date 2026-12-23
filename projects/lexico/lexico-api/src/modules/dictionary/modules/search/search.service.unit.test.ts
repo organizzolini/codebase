@@ -8,9 +8,9 @@ import { GraphqlServerService } from "@codebase/interface";
 import { Lexeme, Translation, Word } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createSearchMatcher } from "../../../testing/mappers";
-import { createRepositoryMock } from "../../../testing/mocks";
-import { PaginationService } from "../pagination/pagination.service";
+import { createSearchMatcher } from "../../../../../testing/mappers";
+import { createRepositoryMock } from "../../../../../testing/mocks";
+import { PaginationService } from "../../../pagination/pagination.service";
 
 import { MacronsService } from "./modules/macrons/macrons.service";
 import { ENGLISH_SEARCH_RESULT_LIMIT } from "./modules/search-matching/search-matching.constants";

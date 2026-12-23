@@ -10,8 +10,8 @@ import {
   WordLexeme,
 } from "@codebase/lexico-db";
 
-import { LexemesModule } from "../lexemes/lexemes.module";
-import { PaginationModule } from "../pagination/pagination.module";
+import { LexemesModule } from "../../../lexemes/lexemes.module";
+import { PaginationModule } from "../../../pagination/pagination.module";
 
 import { MacronsModule } from "./modules/macrons/macrons.module";
 import { SearchMatchingModule } from "./modules/search-matching/search-matching.module";

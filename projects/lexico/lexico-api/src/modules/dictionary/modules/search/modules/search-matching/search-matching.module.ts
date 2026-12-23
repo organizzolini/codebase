@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { GraphqlServerModule } from "@codebase/interface";
 
-import { LexemesModule } from "../../../lexemes/lexemes.module";
+import { LexemesModule } from "../../../../../lexemes/lexemes.module";
 
 import { SearchMatchingService } from "./search-matching.service";
 

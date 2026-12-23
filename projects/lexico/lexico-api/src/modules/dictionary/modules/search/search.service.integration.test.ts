@@ -26,9 +26,9 @@ import {
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startLexicoDatabaseTestingModule,
-} from "../../../testing/database";
-import { createSearchMatcher } from "../../../testing/mappers";
-import { PaginationService } from "../pagination/pagination.service";
+} from "../../../../../testing/database";
+import { createSearchMatcher } from "../../../../../testing/mappers";
+import { PaginationService } from "../../../pagination/pagination.service";
 
 import { MacronsService } from "./modules/macrons/macrons.service";
 import { SearchMatchSource } from "./modules/search-results/search-results.entities";

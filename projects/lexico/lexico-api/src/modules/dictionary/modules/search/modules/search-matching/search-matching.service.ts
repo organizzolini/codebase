@@ -15,8 +15,8 @@ import {
   SupineForm,
 } from "@codebase/lexico-db";
 
-import { LexemesService } from "../../../lexemes/lexemes.service";
-import { ENTITY_ID_PATTERN } from "../../../pagination/pagination.constants";
+import { LexemesService } from "../../../../../lexemes/lexemes.service";
+import { ENTITY_ID_PATTERN } from "../../../../../pagination/pagination.constants";
 import {
   LexemeSearchResult,
   SearchMatchSource,
@@ -33,7 +33,7 @@ import {
   SCORE_FUZZY_STEP,
 } from "./search-matching.constants";
 
-import type { CursorClaim } from "../../../pagination/pagination.types";
+import type { CursorClaim } from "../../../../../pagination/pagination.types";
 import type {
   EncliticDecompositionResult,
   LexemeSearchMatch,

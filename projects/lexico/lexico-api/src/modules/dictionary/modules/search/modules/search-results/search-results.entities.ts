@@ -10,7 +10,7 @@ import {
 
 import { Paginated } from "@codebase/interface";
 
-import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.entities";
+import { LexemeType } from "../../../../../lexemes/modules/lexeme-queries/lexeme-queries.entities";
 
 /* cspell:words FULLTEXT */
 

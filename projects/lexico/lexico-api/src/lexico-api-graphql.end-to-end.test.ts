@@ -26,9 +26,9 @@ import {
 } from "../testing/applications/graphql-application";
 import { DATABASE_TIMEOUT_MILLISECONDS } from "../testing/database";
 
+import { SearchModule } from "./modules/dictionary/modules/search/search.module";
 import { LexemesModule } from "./modules/lexemes/lexemes.module";
 import { LiteratureModule } from "./modules/literature/literature.module";
-import { SearchModule } from "./modules/search/search.module";
 import { WordsModule } from "./modules/words/words.module";
 
 import type { RepositoryOf } from "../testing/word-lookups";

@@ -13,6 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **db**: Suffix of the POSTGRES_DB environment variable, naming the Postgres database the API connects to and tests stub.
 - **degree**: Comparison level of adjectives and adverbs, such as comparative or superlative, modeled on the adverb form entities.
 - **deletable**: Shared base type for soft-deletable rows, exposing id and audit columns through GraphQL types across modules.
+- **dictionary**: The reference of Latin lemmas that search looks up, and the module that holds it.
 - **disambiguator**: Numeric lexeme field separating homographs that share a lemma, such as two entries spelled the same way.
 - **edition**: Published version of a Text, such as its series or volume, shown beside its collection in the library.
 - **fasti**: Ovid's poem on the Roman calendar, seeded in the library catalog as a work with twelve numbered books.

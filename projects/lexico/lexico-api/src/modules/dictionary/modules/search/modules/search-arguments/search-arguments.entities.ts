@@ -2,7 +2,7 @@
 
 import { ArgsType as ArgumentsType, Field } from "@nestjs/graphql";
 
-import { PaginationArguments } from "../../../pagination/pagination-arguments.entities";
+import { PaginationArguments } from "../../../../../pagination/pagination-arguments.entities";
 
 /**
  * GraphQL arguments for searching English definitions and translations.

@@ -18,9 +18,9 @@ import {
 } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createLexemesMapper } from "../../../../../testing/mappers";
-import { LexemesService } from "../../../lexemes/lexemes.service";
-import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme-queries.entities";
+import { createLexemesMapper } from "../../../../../../../testing/mappers";
+import { LexemesService } from "../../../../../lexemes/lexemes.service";
+import { LexemeType } from "../../../../../lexemes/modules/lexeme-queries/lexeme-queries.entities";
 import {
   LexemeSearchResult,
   SearchMatchSource,
