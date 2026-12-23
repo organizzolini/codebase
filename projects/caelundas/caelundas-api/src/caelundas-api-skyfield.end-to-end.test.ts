@@ -1,7 +1,15 @@
 import { Test } from "@nestjs/testing";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { SiderealTime } from "astronomy-engine";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { z } from "zod";
 
 import { CaelundasDatabaseModule, Tag } from "@codebase/caelundas-db";
@@ -34,6 +42,9 @@ const measurementsResponseSchema = z.object({
 const errorResponseSchema = z.object({
   errors: z.array(z.object({ message: z.string() })).min(1),
 });
+
+/** Pins the moment, so skies compared with each other share one minute. */
+const AT_FIXED_TIME = 'time: "2026-03-20T04:30:00Z"';
 
 /**
  * The angle a still sky starts at for a moment and longitude: apparent
@@ -95,6 +106,10 @@ describe("caelundas api skyfield end-to-end suite", () => {
     url = `${await application.getUrl()}/graphql`;
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   afterAll(async () => {
     await application.close();
   });
@@ -114,11 +129,13 @@ describe("caelundas api skyfield end-to-end suite", () => {
   it("draws one sky for a window size within the same bucket", async () => {
     expect.hasAssertions();
 
-    await expect(skyOf("width: 1090, height: 690")).resolves.toBe(
-      await skyOf("width: 1100, height: 700"),
-    );
-    await expect(skyOf("width: 1153, height: 700")).resolves.not.toBe(
-      await skyOf("width: 1152, height: 700"),
+    await expect(
+      skyOf(`width: 1090, height: 690, ${AT_FIXED_TIME}`),
+    ).resolves.toBe(await skyOf(`width: 1100, height: 700, ${AT_FIXED_TIME}`));
+    await expect(
+      skyOf(`width: 1153, height: 700, ${AT_FIXED_TIME}`),
+    ).resolves.not.toBe(
+      await skyOf(`width: 1152, height: 700, ${AT_FIXED_TIME}`),
     );
   });
 
@@ -177,9 +194,13 @@ describe("caelundas api skyfield end-to-end suite", () => {
   it("draws fewer stars at a brighter magnitude limit and a smaller scale", async () => {
     expect.hasAssertions();
 
-    const all = await skyOf("width: 800, height: 600");
-    const bright = await skyOf("width: 800, height: 600, faintestMagnitude: 2");
-    const small = await skyOf("width: 800, height: 600, starScale: 0.5");
+    const all = await skyOf(`width: 800, height: 600, ${AT_FIXED_TIME}`);
+    const bright = await skyOf(
+      `width: 800, height: 600, faintestMagnitude: 2, ${AT_FIXED_TIME}`,
+    );
+    const small = await skyOf(
+      `width: 800, height: 600, starScale: 0.5, ${AT_FIXED_TIME}`,
+    );
 
     expect(bright.length).toBeLessThan(all.length);
     expect(small).not.toBe(all);
@@ -223,9 +244,11 @@ describe("caelundas api skyfield end-to-end suite", () => {
   it("changes the view with the field of view, bottom altitude and speed", async () => {
     expect.hasAssertions();
 
-    const base = await skyOf("latitudeDegrees: 60, width: 800, height: 600");
+    const base = await skyOf(
+      `latitudeDegrees: 60, width: 800, height: 600, ${AT_FIXED_TIME}`,
+    );
     const framed = await skyOf(
-      "latitudeDegrees: 60, width: 800, height: 600, verticalFieldOfViewDegrees: 30, bottomAltitudeDegrees: 5, pixelsPerSecond: 30",
+      `latitudeDegrees: 60, width: 800, height: 600, verticalFieldOfViewDegrees: 30, bottomAltitudeDegrees: 5, pixelsPerSecond: 30, ${AT_FIXED_TIME}`,
     );
 
     expect(framed).not.toBe(base);
@@ -266,21 +289,23 @@ describe("caelundas api skyfield end-to-end suite", () => {
   it("starts the sky at the sidereal angle of now when no time is given", async () => {
     expect.hasAssertions();
 
-    const before = Date.now();
-    const svg = await skyOf("width: 800, height: 600, still: true");
-    const expected = expectedStartDegrees(new Date(before), -74);
-    const difference = Math.abs(startDegreesOf(svg) - expected);
+    const now = new Date("2026-06-15T12:00:00Z");
 
-    expect(Math.min(difference, 360 - difference)).toBeLessThan(0.5);
+    // Only the date is faked: the server's real timers must keep running.
+    vi.useFakeTimers({ now, toFake: ["Date"] });
+
+    const svg = await skyOf("width: 800, height: 600, still: true");
+
+    expect(startDegreesOf(svg)).toBeCloseTo(expectedStartDegrees(now, -74), 3);
   });
 
   it("returns the measurements only when they are asked for", async () => {
     expect.hasAssertions();
 
-    const plain = await query("width: 800, height: 600");
+    const plain = await query(`width: 800, height: 600, ${AT_FIXED_TIME}`);
     const measured = measurementsResponseSchema.parse(
       await query(
-        "width: 800, height: 600",
+        `width: 800, height: 600, ${AT_FIXED_TIME}`,
         "svg measurements { fieldOfViewClamped periodSeconds starsDrawn starsInCatalog svgLength }",
       ),
     );
