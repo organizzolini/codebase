@@ -85,6 +85,9 @@ by the top one: Weird is `abundance` IS `weird`. A link filtering by any branch 
 and read all the same. Bucket sets sit under "Values in ranges", and their filters are
 the headings the API's `level` query returns, read as the menu opens.
 
+A branch that can be filtered by also ends its own options in Other, the numbers in none
+of its tags, which no ellipsis menu's bulk pick takes.
+
 ## Sort menu
 
 The sort menu offers the branches and fields the catalog says can sort, and two sorts

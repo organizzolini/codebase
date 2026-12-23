@@ -207,6 +207,29 @@ describe("numbers-catalog utilities", () => {
     });
   });
 
+  describe("a branch's Other", () => {
+    const toOther = (slug: string): unknown =>
+      find(slug).discrete?.options?.at(-1);
+
+    it("comes last where the branch can be filtered by, picked alone", () => {
+      for (const slug of ["perfection", "exact-ratio", "abundant"]) {
+        expect(toOther(slug)).toStrictEqual({
+          name: "Other",
+          note: "Fits none of the tags below.",
+          slug: "other",
+          solo: true,
+        });
+      }
+    });
+
+    it("is left off a branch that cannot, and off one inside a tree", () => {
+      expect(toOther("primality")).toMatchObject({ slug: "composite" });
+      expect(
+        toSlugs(find("perfection").discrete?.options?.[0]?.children ?? []),
+      ).toStrictEqual(["multi-perfect"]);
+    });
+  });
+
   describe(toColumns, () => {
     it("splits a selection by the catalog's tags, an end tag too", () => {
       expect(

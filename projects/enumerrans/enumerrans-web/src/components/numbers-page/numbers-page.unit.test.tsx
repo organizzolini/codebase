@@ -139,6 +139,84 @@ describe(NumbersPage, () => {
     ]);
   });
 
+  it("picks a branch's Other from the Filter menu", async () => {
+    serveNumbersApi();
+    const onChange = vi.fn<(next: QueryState) => void>();
+    render(
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={onChange}
+        value={{ display: [], layout: "list" }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    walk(await openMenu("Filter"), "Perfection", "Other");
+
+    expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
+      { field: "perfection", operator: "IS", values: ["other"] },
+    ]);
+  });
+
+  it("leaves Other out of a branch's children", async () => {
+    serveNumbersApi();
+    const onChange = vi.fn<(next: QueryState) => void>();
+    render(
+      <NumbersPage
+        catalog={CATALOG}
+        onChange={onChange}
+        value={{ display: [], layout: "list" }}
+      />,
+      { wrapper: RouterWrapper },
+    );
+
+    const row = within(await openMenu("Filter")).getByRole("treeitem", {
+      name: "Perfection",
+    });
+    const ellipsis = within(row).getByRole("button", {
+      name: "Perfection options",
+    });
+    // The menu opens on mouse-down, so a click alone needs the pointer's press.
+    fireEvent.pointerDown(ellipsis);
+    fireEvent.click(ellipsis);
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: /by children/u }),
+    );
+
+    expect(onChange.mock.lastCall?.[0].filtering?.rules).toStrictEqual([
+      {
+        field: "perfection",
+        operator: "IS",
+        values: ["exact-ratio", "near-misses"],
+      },
+    ]);
+  });
+
+  it("names a link's Other, and unchecks it", async () => {
+    serveNumbersApi();
+    renderPage({
+      filtering: {
+        rules: [{ field: "perfection", operator: "IS", values: ["other"] }],
+      },
+    });
+    const strip = screen.getByRole("group", { name: "Filter" });
+
+    expect(within(strip).getByRole("button", { name: "Other" })).toBeDefined();
+
+    const other = walk(await openMenu("Filter"), "Perfection").parentElement;
+    const row = within(other ?? document.body).getByRole("treeitem", {
+      name: "Other",
+    });
+
+    expect(row.getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(row);
+
+    await waitFor(() => {
+      expect(within(strip).queryByRole("button", { name: "Other" })).toBeNull();
+    });
+  });
+
   it("lists Quasi perfect dimmed with its note, never picked", async () => {
     serveNumbersApi();
     const onChange = vi.fn<(next: QueryState) => void>();

@@ -7,6 +7,7 @@ import {
   DEFAULT_SORT,
   FIELDS_HEADING,
   LAYOUTS,
+  OTHER_OPTION,
   SORTS,
   STRIPS,
   TAGS_HEADING,
@@ -333,7 +334,14 @@ function toTagAttribute(
   return {
     ...toOption(tag),
     ...(category === undefined ? {} : { category }),
-    ...(options === undefined ? {} : { discrete: { options } }),
+    ...(options === undefined
+      ? {}
+      : {
+          // Only a branch's own options end in Other: one nested means itself.
+          discrete: {
+            options: tag.isFilterable ? [...options, OTHER_OPTION] : options,
+          },
+        }),
     parents,
     select: { heading: TAGS_HEADING },
     strips,
