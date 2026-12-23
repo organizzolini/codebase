@@ -84,6 +84,9 @@ const OLD_ROWS = `
   insert into divisor_edges (source, target) values (2, 1);
   insert into aliquot_edges (kind, source, target) values ('aliquot', 2, 1);
   insert into measures (name, note, slug, icon, unit) values ('Count', 'A measure.', 'count', 'hash', 'count');
+  insert into metric_expressions (kind, measure_id, position, path) select 'measure', id, 0, 'count' from measures;
+  insert into metric_expressions_closure select id, id from metric_expressions;
+  insert into metrics (name, note, slug, icon, unit, expression_id) select 'M', 'A metric.', 'm', 'hash', 'count', id from metric_expressions;
   insert into groups (name, note, slug, kind, tag_id) select 'By', 'A group.', 'by', 'tag', id from tags where slug = 'top';
   insert into groups (name, note, slug, kind) values ('Coarse', 'A group.', 'coarse', 'tag');
   insert into group_edges (source_node, target_node)
@@ -403,7 +406,10 @@ describe("enumerrans database", () => {
     it("keeps every number, tag and link, and drops the group and filter tables", async () => {
       expect.hasAssertions();
 
-      expect(before.length).toBeGreaterThan(0);
+      // A kept table the upgrade could empty unnoticed has no rows here.
+      expect(
+        [...new Set(before.map((row) => row.split(" ")[0]))].toSorted(),
+      ).toStrictEqual(KEPT_TABLES);
       await expect(rows()).resolves.toStrictEqual(before);
       await expect(groupObjects()).resolves.toStrictEqual([]);
     });
@@ -445,6 +451,34 @@ describe("enumerrans database", () => {
 
       await expect(rows()).resolves.toStrictEqual(before);
       await expect(groupObjects()).resolves.toStrictEqual([]);
+    });
+
+    // Last, since it leaves the database half migrated.
+    it("refuses a database that never ran the last replaced migration", async () => {
+      expect.hasAssertions();
+
+      await old.query(
+        `alter table metric_expressions drop column path;
+         delete from migrations where name in ('Migration1797200000000', 'Migration1797200000001')`,
+      );
+      const migrator = createDataSource(
+        {
+          entities: [],
+          migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
+          project: "enumerrans",
+        },
+        container.environment,
+      );
+      await migrator.initialize();
+      try {
+        await expect(migrator.runMigrations()).rejects.toThrow(
+          /metric_expressions\.path is missing.*rebuilt/u,
+        );
+      } finally {
+        await migrator.destroy();
+      }
+
+      await expect(recorded()).resolves.not.toContain("Migration1797200000001");
     });
   });
 });

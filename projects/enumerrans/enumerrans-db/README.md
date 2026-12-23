@@ -24,7 +24,8 @@ source, `.js` in an image), and the API and the CLI bundle the folder. It never
 synchronizes the schema.
 
 `1797200000001` is the baseline: it builds the tables on an empty database and does
-nothing where `enumerrans.numbers` exists. `1798022796364` drops the tables of the
+nothing where `enumerrans.numbers` exists, or throws if `metric_expressions.path` is
+missing there, since that database has to be rebuilt. `1798022796364` drops the tables of the
 removed groups and filters. Reverting it recreates them empty, with `filters.numbers`
 as `bytea`.
 
