@@ -55,6 +55,7 @@ tests:
             login: true
             inRoles:
               - cron_scheduler
+              - ducklake_superuser
             passwordSecret:
               name: lexico-postgres
 
