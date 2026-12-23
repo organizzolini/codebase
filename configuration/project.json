@@ -608,6 +608,36 @@
         "cwd": "{workspaceRoot}"
       }
     },
+    "oxlint": {
+      "cache": true,
+      "configurations": {
+        "check": {
+          "command": "oxlint -c configuration/lint/oxlint.config.ts --ignore-path \"$NX_WORKSPACE_ROOT/configuration/lint/.oxlintignore\" {args} 'scripts/' 'infrastructure/'"
+        },
+        "write": {
+          "command": "oxlint -c configuration/lint/oxlint.config.ts --ignore-path \"$NX_WORKSPACE_ROOT/configuration/lint/.oxlintignore\" {args} --fix 'scripts/' 'infrastructure/'"
+        }
+      },
+      "defaultConfiguration": "check",
+      "description": "Lint the TypeScript of the folders no TypeScript project owns with oxlint. `documentation/` is linted by its own project.",
+      "executor": "nx:run-commands",
+      "inputs": [
+        "^production",
+        "{workspaceRoot}/configuration/**/*.ts",
+        "{workspaceRoot}/configuration/lint/.oxlintignore",
+        "{workspaceRoot}/infrastructure/**/*.ts",
+        "{workspaceRoot}/scripts/**/*.ts",
+        "{workspaceRoot}/tsconfig.json",
+        "dependency-versions",
+        "shared-globals",
+        {
+          "externalDependencies": ["oxlint", "oxlint-tsgolint"]
+        }
+      ],
+      "options": {
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "pnpm-audit": {
       "cache": false,
       "configurations": {
