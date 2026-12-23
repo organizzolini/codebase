@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { BitmapQueryModule } from "@codebase/persistence";
+import { NumbersQueryModule } from "../numbers-query/numbers-query.module";
 
 import { NumbersResolver } from "./numbers.resolver";
 import { NumbersService } from "./numbers.service";
@@ -11,7 +11,7 @@ import { NumbersService } from "./numbers.service";
 @Module({
   controllers: [],
   exports: [NumbersService],
-  imports: [BitmapQueryModule],
+  imports: [NumbersQueryModule],
   providers: [NumbersResolver, NumbersService],
 })
 export class NumbersModule {}

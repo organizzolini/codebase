@@ -11,8 +11,8 @@ import { queryAnalytical } from "@codebase/persistence";
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   INGESTED_MAXIMUM,
+  startNumbersDatabase,
 } from "../../../../../testing/enumerrans-application";
-import { startNumbersDatabase } from "../../../../../testing/numbers-database";
 
 import { CARRIED_BRANCHES } from "./filtering-sql.constants";
 import { FilteringSqlModule } from "./filtering-sql.module";
@@ -349,7 +349,7 @@ describe(FilteringSqlService, { timeout: 120_000 }, () => {
 
   describe("buckets", () => {
     it.each([
-      ["abundancy-by-0-1", "1.3", 13, 14, 10],
+      ["abundancy-by-0-1", "1-3", 13, 14, 10],
       ["abundancy-by-0-5", "2", 4, 5, 2],
       ["abundancy-by-1", "2", 2, 3, 1],
     ])(

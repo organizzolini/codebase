@@ -78,7 +78,7 @@ describe(GroupingSqlService, () => {
     const parameters: unknown[] = [7];
     const sql = service.compile(
       at("abundancy-by-0-5", {
-        chosenHeadings: ["abundancy-by-0-5/1.5", "primality/prime"],
+        chosenHeadings: ["abundancy-by-0-5/1-5", "primality/prime"],
         parameters,
       }),
     );

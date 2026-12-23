@@ -1,11 +1,12 @@
-import { FIELDS } from "@codebase/enumerrans-core";
+import { FIELDS, TAGS } from "@codebase/enumerrans-core";
 
-import { SERVED_TAGS } from "../catalog/catalog.constants";
+import { childrenOf } from "../numbers-query/modules/filtering-sql/filtering-sql.utilities";
 import { notFound } from "../requests/requests.utilities";
 
 import type {
-  BitmapRequest,
   FieldDefinition,
+  QueryRequest,
+  TagSelection,
 } from "../requests/requests.types";
 import type { NumberFieldEntity } from "./numbers.entities";
 import type { GraphQLData } from "@codebase/interface";
@@ -45,7 +46,7 @@ export function fieldValuesOf(
  * The selected attributes as field and tag slugs, each joining its kind.
  * @throws a NOT_FOUND error for an attribute that is neither.
  */
-export function selectionOf(selecting: BitmapRequest["selecting"]): {
+export function selectionOf(selecting: QueryRequest["selecting"]): {
   fields?: string[];
   tags?: string[];
 } {
@@ -59,7 +60,7 @@ export function selectionOf(selecting: BitmapRequest["selecting"]): {
   for (const attribute of selecting.attributes) {
     if (FIELDS.some(({ slug }) => slug === attribute)) {
       fields.push(attribute);
-    } else if (SERVED_TAGS.some(({ slug }) => slug === attribute)) {
+    } else if (TAGS.some(({ slug }) => slug === attribute)) {
       tags.push(attribute);
     } else {
       throw notFound(attribute, "selectable attribute");
@@ -69,17 +70,24 @@ export function selectionOf(selecting: BitmapRequest["selecting"]): {
   return { fields, tags };
 }
 
-/** The tags named; undefined, meaning all, when none are asked for. @throws a NOT_FOUND error for a slug the catalog does not serve. */
-export function tagsOf(
-  slugs: readonly string[] | undefined,
-): ReadonlySet<string> | undefined {
-  for (const slug of slugs ?? []) {
-    if (!SERVED_TAGS.some((tag) => tag.slug === slug)) {
-      throw notFound(slug, "tag");
-    }
-  }
+/**
+ * The named tags a number may carry, or all, and each named branch's children.
+ * @throws a NOT_FOUND error for an unlisted slug.
+ */
+export function tagsOf(slugs: readonly string[] | undefined): TagSelection {
+  const named = (slugs ?? []).map((slug) => {
+    const tag = TAGS.find((candidate) => candidate.slug === slug);
+    if (tag === undefined) throw notFound(slug, "tag");
 
-  return slugs === undefined ? undefined : new Set(slugs);
+    return tag;
+  });
+
+  return {
+    carried: slugs === undefined ? null : [...slugs],
+    children: named
+      .filter(({ isSelectable }) => isSelectable)
+      .flatMap(({ slug }) => childrenOf(slug)),
+  };
 }
 
 // 🔏 Private Functions

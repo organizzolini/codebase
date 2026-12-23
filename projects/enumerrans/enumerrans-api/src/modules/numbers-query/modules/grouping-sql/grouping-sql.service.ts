@@ -60,13 +60,10 @@ export class GroupingSqlService {
     );
     if (headings.length === 0) return undefined;
 
-    const matches = headings.map((slug) => {
-      const { condition } = this.filteringSqlService.compile(undefined, [
-        `${branch}/${slug}`,
-      ]);
-
-      return { condition, slug };
-    });
+    const matches = headings.map((slug) => ({
+      condition: this.filteringSqlService.branchCondition(branch, slug),
+      slug,
+    }));
     // Children are in catalog rank, and `other`, ranked null, comes last.
     const values = headings.map(
       (slug, index) =>

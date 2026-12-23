@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
 import {
+  BUCKETS,
   FIELDS,
-  GROUPS,
   MEASURES,
   METRICS,
   OEIS_SEQUENCES,
@@ -15,9 +15,8 @@ import {
   QueryStrip,
 } from "@codebase/interface";
 
+import { childrenOf } from "../numbers-query/modules/filtering-sql/filtering-sql.utilities";
 import { ViewsService } from "../requests/modules/views/views.service";
-
-import { SERVED_TAGS } from "./catalog.constants";
 
 import type { CatalogEntity } from "./catalog.entities";
 import type { CatalogAttribute, GraphQLData } from "@codebase/interface";
@@ -39,29 +38,21 @@ export class CatalogService {
   // 🔏 Private Methods
 
   /**
-   * One attribute per slug: groups, then fields, then the tags no group
-   * shares a slug with. Each offers only the strips the API answers.
+   * One attribute per tag, bucket set and field, each offering only the strips
+   * the statements answer.
    */
   private attributes(): GraphQLData<CatalogAttribute>[] {
-    const tagSlugs = new Set<string>(SERVED_TAGS.map(({ slug }) => slug));
-    const groupSlugs = new Set<string>(GROUPS.map(({ slug }) => slug));
-
     return [
-      ...GROUPS.map(
-        ({ isFilterable, isGroupable, isSelectable, name, note, slug }) => ({
-          isDiscrete: true,
-          isNumeric: false,
-          name,
-          note,
-          operators: [ConditionOperator.IS],
-          slug,
-          strips: [
-            ...(isFilterable ? [QueryStrip.FILTER] : []),
-            ...(isGroupable ? [QueryStrip.GROUP] : []),
-            ...(isSelectable && tagSlugs.has(slug) ? [QueryStrip.SELECT] : []),
-          ],
-        }),
-      ),
+      ...this.tagAttributes(),
+      ...BUCKETS.map(({ name, note, slug }) => ({
+        isDiscrete: true,
+        isNumeric: false,
+        name,
+        note,
+        operators: [ConditionOperator.IS],
+        slug,
+        strips: [QueryStrip.FILTER, QueryStrip.GROUP],
+      })),
       ...FIELDS.map(({ name, note, slug }) => ({
         isDiscrete: false,
         isNumeric: true,
@@ -71,18 +62,53 @@ export class CatalogService {
         slug,
         strips: [QueryStrip.FILTER, QueryStrip.SELECT, QueryStrip.SORT],
       })),
-      ...SERVED_TAGS.filter(({ slug }) => !groupSlugs.has(slug)).map(
-        ({ name, note, slug }) => ({
-          isDiscrete: false,
-          isNumeric: false,
-          name,
-          note,
-          operators: [],
-          slug,
-          strips: [QueryStrip.SELECT],
-        }),
-      ),
     ];
+  }
+
+  /** The branches that group and the bucket sets, with the sequences they cite. */
+  private groups(): GraphQLData<CatalogEntity>["groups"] {
+    return [
+      ...TAGS.filter(({ isGroupable }) => isGroupable).map(
+        ({ oeis, slug }) => ({ oeis: [...oeis], slug }),
+      ),
+      ...BUCKETS.map(({ field, slug }) => ({
+        oeis: [
+          ...(FIELDS.find((candidate) => candidate.slug === field)?.oeis ?? []),
+        ],
+        slug,
+      })),
+    ];
+  }
+
+  /**
+   * A filter picks a branch's filterable children, or `other` of a filterable
+   * branch, so a tag with no children takes no condition.
+   */
+  private tagAttributes(): GraphQLData<CatalogAttribute>[] {
+    return TAGS.map((tag) => {
+      const children = new Set(childrenOf(tag.slug));
+      const canPick =
+        children.size > 0 &&
+        (tag.isFilterable ||
+          TAGS.some(
+            ({ isFilterable, slug }) => isFilterable && children.has(slug),
+          ));
+
+      return {
+        isDiscrete: children.size > 0,
+        isNumeric: false,
+        name: tag.name,
+        note: tag.note,
+        operators: canPick ? [ConditionOperator.IS] : [],
+        slug: tag.slug,
+        strips: [
+          ...(canPick ? [QueryStrip.FILTER] : []),
+          ...(tag.isGroupable ? [QueryStrip.GROUP] : []),
+          ...(tag.isSelectable ? [QueryStrip.SELECT] : []),
+          ...(tag.isSortable ? [QueryStrip.SORT] : []),
+        ],
+      };
+    });
   }
 
   // 🌎 Public Methods
@@ -97,14 +123,7 @@ export class CatalogService {
         oeis: [...oeis],
         slug,
       })),
-      groups: GROUPS.map(({ field, slug }) => ({
-        oeis: [
-          ...(FIELDS.find((candidate) => candidate.slug === field)?.oeis ??
-            TAGS.find((candidate) => candidate.slug === slug)?.oeis ??
-            []),
-        ],
-        slug,
-      })),
+      groups: this.groups(),
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
         groupingFilters: GROUPING_MAXIMUM_FILTERS,
@@ -131,11 +150,17 @@ export class CatalogService {
         note,
         rank,
       })),
-      tags: SERVED_TAGS.map(({ name, note, oeis, slug }) => ({
-        name,
-        note,
+      tags: TAGS.map(({ oeis, parents, ...tag }) => ({
+        isDisabled: tag.isDisabled,
+        isFilterable: tag.isFilterable,
+        isGroupable: tag.isGroupable,
+        isSelectable: tag.isSelectable,
+        isSortable: tag.isSortable,
+        name: tag.name,
+        note: tag.note,
         oeis: [...oeis],
-        slug,
+        parents: [...parents],
+        slug: tag.slug,
       })),
       views: this.viewsService.list(),
     };

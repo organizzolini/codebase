@@ -2,10 +2,10 @@ import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
-import { BitmapQueryService } from "@codebase/persistence";
+import { queryAnalytical } from "@codebase/persistence";
 
-import { BITMAP_TABLES } from "../requests/requests.constants";
-import { guarded, toBitmapRequest } from "../requests/requests.utilities";
+import { NumbersQueryService } from "../numbers-query/numbers-query.service";
+import { guarded, toQueryRequest } from "../requests/requests.utilities";
 
 import {
   fieldsOf,
@@ -14,19 +14,20 @@ import {
   tagsOf,
 } from "./numbers.utilities";
 
+import type { NumbersRow } from "../numbers-query/numbers-query.types";
 import type { NumberRowEntity, NumbersPageEntity } from "./numbers.entities";
 import type { GraphQLData, QueryInput } from "@codebase/interface";
 
 /**
- * Pages the numbers an opened heading holds, with the fields and tags selected,
- * each page read in a fixed number of queries.
+ * Pages the numbers an opened heading holds with one analytical statement, and
+ * reads their fields and tags from Postgres in two more queries.
  */
 @Injectable()
 export class NumbersService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly bitmapQueryService: BitmapQueryService,
+    private readonly numbersQueryService: NumbersQueryService,
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
 
@@ -46,17 +47,22 @@ export class NumbersService {
     input: GraphQLData<QueryInput>,
   ): Promise<GraphQLData<NumbersPageEntity>> {
     return guarded(async () => {
-      const request = toBitmapRequest(input);
-      const { fields, tags } = selectionOf(request.selecting);
-      const { members, total } = await this.bitmapQueryService.members(
-        BITMAP_TABLES,
-        request.query,
-        request.position,
+      const { pagination, request, selecting } = toQueryRequest(input);
+      const { fields, tags } = selectionOf(selecting);
+      const { parameters, sql } =
+        this.numbersQueryService.compileNumbers(request);
+      const rows = await queryAnalytical<NumbersRow>(
+        this.dataSource,
+        sql,
+        parameters,
+      );
+      const values = rows.flatMap(({ value }) =>
+        value === null ? [] : [value],
       );
 
       return {
-        numbers: await this.rowsOf(members.map(Number), fields, tags),
-        pageInfo: { ...request.pagination, total },
+        numbers: await this.rowsOf(values, fields, tags),
+        pageInfo: { ...pagination, total: rows[0]?.total ?? 0 },
       };
     });
   }
@@ -79,13 +85,16 @@ export class NumbersService {
       [[...values]],
     );
     const tagRows = await this.dataSource.query<
-      { slug: string; value: number }[]
+      { slug: string; value: string }[]
     >(
-      `select distinct v.value, f.slug
-       from unnest($1::int[]) as v(value)
-       join filters f on f.tag_id is not null and rb_contains(f.numbers, v.value)
-       order by f.slug`,
-      [[...values]],
+      `select distinct n.value, t.slug
+       from number_tags n
+       join tag_trees r on r.descendant_id = n.tag_id
+       join tags t on t.id = r.ancestor_id
+       where n.value = any($1::bigint[])
+         and ((t.id = n.tag_id and ($2::text[] is null or t.slug = any($2))) or t.slug = any($3::text[]))
+       order by t.slug`,
+      [[...values], wanted.carried, wanted.children],
     );
     const rowsByValue = new Map(rows.map((row) => [Number(row["value"]), row]));
 
@@ -98,11 +107,7 @@ export class NumbersService {
             {
               fields: fieldValuesOf(row, fields),
               tags: tagRows
-                .filter(
-                  (tag) =>
-                    tag.value === value &&
-                    (wanted === undefined || wanted.has(tag.slug)),
-                )
+                .filter((tag) => Number(tag.value) === value)
                 .map(({ slug }) => slug),
               value,
             },

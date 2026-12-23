@@ -60,7 +60,7 @@ describe("grouping SQL utilities", () => {
 
   describe(bucketKeyOf, () => {
     it.each([
-      ["abundancy-by-0-1", "1.3", 13],
+      ["abundancy-by-0-1", "1-3", 13],
       ["abundancy-by-1", "2", 20],
       ["divisor-count-by-10", "20", 20],
       ["aliquot-sum-by-magnitude", "below-1", 0],

@@ -2,6 +2,16 @@ import type { FilterTreeNode } from "../requests/requests.types";
 
 // 🏷️ Types
 
+/** A row of a level's statement, with a column per metric asked. */
+export interface LevelRow {
+  /** Null, with `count`, when the page holds no heading. */
+  readonly count: null | number;
+  readonly [metric: string]: null | number | string;
+  readonly slug: null | string;
+  /** How many headings have numbers. */
+  readonly total: number;
+}
+
 /** What a reached level's statement is assembled from. */
 export interface LevelStatementInput {
   readonly condition: string;
@@ -31,6 +41,14 @@ export interface NumbersQueryRequest {
 export type NumbersRelation =
   | "enumerrans_analytical.numbers"
   | "enumerrans_analytical.numbers_source";
+
+/** A row of the numbers statement. */
+export interface NumbersRow {
+  /** How many numbers are kept. */
+  readonly total: number;
+  /** Null when the page holds no number. */
+  readonly value: null | number;
+}
 
 /** A sorting level: `count`, `value`, a field or sortable tag. */
 export interface NumbersSorting {

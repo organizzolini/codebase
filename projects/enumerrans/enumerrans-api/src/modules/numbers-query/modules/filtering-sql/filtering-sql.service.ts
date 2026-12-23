@@ -243,6 +243,11 @@ export class FilteringSqlService {
 
   // 🌎 Public Methods
 
+  /** The condition of a checked branch's child or `other`, binding nothing. */
+  public branchCondition(branch: string, child: string): string {
+    return this.branchSql(branch, [child]);
+  }
+
   /**
    * What the filter and the path's headings all keep, `true` for everything.
    * @throws NOT_FOUND for an unknown slug, or RangeError for a bad condition.

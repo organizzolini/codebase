@@ -1,20 +1,39 @@
 import { getDataSourceToken } from "@nestjs/typeorm";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { BitmapQueryService, UnknownSlugError } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 
 import { NumbersService } from "./numbers.service";
 
-const members = vi.fn<BitmapQueryService["members"]>();
+const statement = vi.fn<(sql: string, parameters?: unknown[]) => unknown>();
+
+/** The analytical session `queryAnalytical` opens, its statement answered. */
+const runner = {
+  commitTransaction: vi.fn<() => void>(),
+  query: (sql: string, parameters?: unknown[]): unknown =>
+    sql === "statement" ? statement(sql, parameters) : [],
+  release: vi.fn<() => void>(),
+  startTransaction: vi.fn<() => void>(),
+};
+
+const compileNumbers = vi.fn<NumbersQueryService["compileNumbers"]>();
 const query =
   vi.fn<(text: string, parameters: unknown[]) => Promise<unknown>>();
 
 const build = async (): Promise<NumbersService> => {
   const { instance } = await buildTestingModule(NumbersService, {
     providers: [
-      { provide: BitmapQueryService, useValue: { members } },
-      { provide: getDataSourceToken(), useValue: { query } },
+      { provide: NumbersQueryService, useValue: { compileNumbers } },
+      {
+        provide: getDataSourceToken(),
+        useValue: {
+          createQueryRunner: (): typeof runner => runner,
+          options: { schema: "enumerrans", type: "postgres" },
+          query,
+        },
+      },
     ],
   });
 
@@ -28,10 +47,16 @@ const answer = (rows: unknown[], tags: unknown[]): void => {
 };
 
 describe(NumbersService, () => {
+  beforeEach(() => {
+    statement.mockReset();
+    compileNumbers.mockReset();
+    compileNumbers.mockReturnValue({ parameters: [], sql: "statement" });
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(NumbersService, {
       providers: [
-        { provide: BitmapQueryService, useValue: {} },
+        { provide: NumbersQueryService, useValue: {} },
         { provide: getDataSourceToken(), useValue: {} },
       ],
     });
@@ -40,7 +65,7 @@ describe(NumbersService, () => {
   });
 
   describe("rowsOf", () => {
-    it("keeps the order given, skips values not stored, and filters the tags asked for", async () => {
+    it("keeps the order given, skips values not stored, and returns each its own tags", async () => {
       const service = await build();
       answer(
         [
@@ -48,9 +73,8 @@ describe(NumbersService, () => {
           { divisor_sum: "3", value: "2" },
         ],
         [
-          { slug: "abundant", value: 12 },
-          { slug: "composite", value: 12 },
-          { slug: "prime", value: 2 },
+          { slug: "composite", value: "12" },
+          { slug: "prime", value: "2" },
         ],
       );
 
@@ -69,24 +93,37 @@ describe(NumbersService, () => {
         },
       ]);
       expect(query).toHaveBeenCalledTimes(2);
+      expect(query).toHaveBeenLastCalledWith(expect.any(String), [
+        [12, 2, 999],
+        ["composite", "prime"],
+        [],
+      ]);
     });
 
     it("selects every field and tag by default, two queries in all", async () => {
       const service = await build();
-      answer([{ value: "6" }], [{ slug: "perfect", value: 6 }]);
+      answer([{ value: "6" }], [{ slug: "perfect", value: "6" }]);
 
       const [row] = await service.rowsOf([6]);
 
       expect(row?.tags).toStrictEqual(["perfect"]);
       expect(row?.fields.length).toBeGreaterThan(5);
       expect(query).toHaveBeenCalledTimes(2);
+      expect(query).toHaveBeenLastCalledWith(expect.any(String), [
+        [6],
+        null,
+        [],
+      ]);
     });
   });
 
   describe("numbers", () => {
-    it("pages the members the bitmap service finds", async () => {
+    it("pages the numbers of its one analytical statement", async () => {
       const service = await build();
-      members.mockResolvedValue({ members: [3n, 5n], total: 25 });
+      statement.mockReturnValue([
+        { total: 25, value: 3 },
+        { total: 25, value: 5 },
+      ]);
       answer([{ value: "3" }, { value: "5" }], []);
 
       await expect(
@@ -101,50 +138,34 @@ describe(NumbersService, () => {
         ],
         pageInfo: { page: 2, size: 2, total: 25 },
       });
-      expect(members).toHaveBeenCalledWith(
-        expect.objectContaining({
-          members: { key: "value", table: "numbers" },
-        }),
-        expect.anything(),
+      expect(statement).toHaveBeenCalledTimes(1);
+      expect(compileNumbers).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ page: { limit: 2, offset: 2 } }),
       );
     });
 
-    it("answers selected attributes as fields and tags", async () => {
+    it("holds no number for the one row of an empty page", async () => {
       const service = await build();
-      members.mockResolvedValue({ members: [12n], total: 1 });
-      answer(
-        [{ divisor_sum: "28", value: "12" }],
-        [
-          { slug: "abundant", value: 12 },
-          { slug: "composite", value: 12 },
-        ],
-      );
-
-      const { numbers } = await service.numbers({
-        pagination: { page: 1, size: 1 },
-        selecting: { attributes: ["divisor-sum", "composite"] },
-      });
-
-      expect(numbers).toStrictEqual([
-        {
-          fields: [{ slug: "divisor-sum", value: 28 }],
-          tags: ["composite"],
-          value: 12,
-        },
-      ]);
-    });
-
-    it("turns an unknown slug into NOT_FOUND", async () => {
-      const service = await build();
-      members.mockRejectedValue(new UnknownSlugError("nope"));
+      statement.mockReturnValue([{ total: 25, value: null }]);
+      answer([], []);
 
       await expect(
-        service.numbers({
-          grouping: { levels: ["nope"] },
-          pagination: { page: 1, size: 2 },
-        }),
-      ).rejects.toThrow(/nope/);
+        service.numbers({ pagination: { page: 9, size: 5 } }),
+      ).resolves.toStrictEqual({
+        numbers: [],
+        pageInfo: { page: 9, size: 5, total: 25 },
+      });
+    });
+
+    it("turns a refused statement into BAD_USER_INPUT", async () => {
+      compileNumbers.mockImplementation(() => {
+        throw new RangeError("abundant cannot be sorted by.");
+      });
+      const service = await build();
+
+      await expect(
+        service.numbers({ pagination: { page: 1, size: 2 } }),
+      ).rejects.toMatchObject({ extensions: { code: "BAD_USER_INPUT" } });
     });
   });
 });

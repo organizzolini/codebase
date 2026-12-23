@@ -19,8 +19,11 @@ import { NumberModule } from "../src/modules/number/number.module";
 import { NumbersModule } from "../src/modules/numbers/numbers.module";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { INestApplication } from "@nestjs/common";
+import type { INestApplication, ModuleMetadata } from "@nestjs/common";
 import type { Server } from "node:http";
+
+/** The DuckLake table, as the migration's ingest job names it. */
+const ANALYTICAL_TABLES = ["numbers"];
 
 /** Starting Postgres and ingesting the numbers takes longer than a test. */
 export const DATABASE_TIMEOUT_MILLISECONDS = 240_000;
@@ -104,32 +107,21 @@ export async function ingest(
   });
 }
 
-/** Starts the API on a migrated roaring database and fills it with the real ingest. */
+/** Starts the API on the database `startNumbersDatabase` fills. */
 export async function startEnumerransApplication(): Promise<EnumerransApplication> {
-  const database = await startDatabaseTestingModule({
-    analytical: true,
-    database: EnumerransDatabaseModule,
-    entities: [...ENUMERRANS_DATABASE_ENTITIES],
-    extensions: ["roaringbitmap"],
-    imports: [
-      GraphQLModule.forRoot<ApolloDriverConfig>({
-        autoSchemaFile: true,
-        driver: ApolloDriver,
-        playground: false,
-      }),
-      CatalogModule,
-      LevelsModule,
-      NumberModule,
-      NumbersModule,
-    ],
-    migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
-    project: "enumerrans",
-    validate: (config) => environmentSchema.parse(config),
-  });
+  const database = await startNumbersDatabase([
+    GraphQLModule.forRoot<ApolloDriverConfig>({
+      autoSchemaFile: true,
+      driver: ApolloDriver,
+      playground: false,
+    }),
+    CatalogModule,
+    LevelsModule,
+    NumberModule,
+    NumbersModule,
+  ]);
 
   try {
-    await ingest(database.container.environment);
-
     const application =
       database.module.createNestApplication<INestApplication<Server>>();
 
@@ -165,6 +157,60 @@ export async function startEnumerransApplication(): Promise<EnumerransApplicatio
   } catch (error) {
     await database.close();
     throw error;
+  }
+}
+
+/**
+ * A database the real ingest filled, and its DuckLake table the real
+ * analytical ingest filled from it.
+ */
+export async function startNumbersDatabase(
+  imports: NonNullable<ModuleMetadata["imports"]>,
+): Promise<DatabaseTestingModule> {
+  const database = await startDatabaseTestingModule({
+    analytical: true,
+    database: EnumerransDatabaseModule,
+    entities: [...ENUMERRANS_DATABASE_ENTITIES],
+    extensions: ["roaringbitmap"],
+    imports,
+    migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
+    project: "enumerrans",
+    validate: (config) => environmentSchema.parse(config),
+  });
+
+  try {
+    await ingest(database.container.environment);
+    await ingestAnalyticalData(database);
+
+    return database;
+  } catch (error) {
+    await database.close();
+    throw error;
+  }
+}
+
+/**
+ * Runs the ingest pg_cron runs. A backend that ingested before can lose the
+ * commit to a conflict, which a second try reads afresh.
+ */
+async function ingestAnalyticalData(
+  database: DatabaseTestingModule,
+): Promise<void> {
+  const run = async (): Promise<void> => {
+    await database.dataSource.query(
+      "call enumerrans_analytical.ingest_analytical_data('enumerrans', $1::text[])",
+      [ANALYTICAL_TABLES],
+    );
+  };
+
+  try {
+    await run();
+  } catch (error) {
+    if (!String(error).includes("Transaction conflict")) {
+      throw error;
+    }
+
+    await run();
   }
 }
 

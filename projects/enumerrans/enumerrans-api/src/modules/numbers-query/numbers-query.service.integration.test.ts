@@ -8,8 +8,8 @@ import { queryAnalytical } from "@codebase/persistence";
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   INGESTED_MAXIMUM,
+  startNumbersDatabase,
 } from "../../../testing/enumerrans-application";
-import { startNumbersDatabase } from "../../../testing/numbers-database";
 
 import { NumbersQueryModule } from "./numbers-query.module";
 import { NumbersQueryService } from "./numbers-query.service";
@@ -314,7 +314,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
           "primality/unit",
           "aliquot-sum-by-magnitude/below-1",
           "aliquot-sum-by-magnitude/11",
-          "abundancy-by-0-5/1.5",
+          "abundancy-by-0-5/1-5",
           "abundance/perfect",
           "near-misses/quasi-perfect",
         ],
@@ -333,7 +333,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
         "below-1",
         "11",
       ]);
-      await expect(slugsOf("abundancy-by-0-5")).resolves.toStrictEqual(["1.5"]);
+      await expect(slugsOf("abundancy-by-0-5")).resolves.toStrictEqual(["1-5"]);
       // A disabled tag is never a heading.
       await expect(slugsOf("near-misses")).resolves.toStrictEqual([]);
       await expect(slugsOf("friendliness")).resolves.toHaveLength(3);
@@ -382,8 +382,11 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       const expected = countsBy((value) => {
         const tenths = Math.floor((sigma(value) * 10) / value);
 
-        return String(tenths / 10);
-      }).toSorted(([a], [b]) => Number(a) - Number(b));
+        // A fraction is spelled with a dash, so a path can hold it.
+        return String(tenths / 10).replace(".", "-");
+      }).toSorted(
+        ([a], [b]) => Number(a.replace("-", ".")) - Number(b.replace("-", ".")),
+      );
 
       await expect(
         headings({ levels: ["abundancy-by-0-1"] }),

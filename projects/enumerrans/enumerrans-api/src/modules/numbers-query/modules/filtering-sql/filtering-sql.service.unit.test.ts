@@ -135,7 +135,7 @@ describe(FilteringSqlService, () => {
     ["primality/even", "NOT_FOUND"],
     ["weird/other", "BAD_USER_INPUT"],
     ["aliquot/abundance", "BAD_USER_INPUT"],
-    ["abundancy-by-1/1.5", "BAD_USER_INPUT"],
+    ["abundancy-by-1/1-5", "BAD_USER_INPUT"],
   ])("refuses the heading %s as %s", async (heading, code) => {
     expect.hasAssertions();
 

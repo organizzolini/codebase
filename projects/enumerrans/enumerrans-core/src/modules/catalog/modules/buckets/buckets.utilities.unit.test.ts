@@ -17,9 +17,9 @@ describe("bucket utilities", () => {
     it.each([
       ["divisor-count-by-10", "0", { end: 10, start: 0 }],
       ["divisor-count-by-10", "20", { end: 30, start: 20 }],
-      ["abundancy-by-0-1", "1.7", { end: 1.8, start: 1.7 }],
+      ["abundancy-by-0-1", "1-7", { end: 1.8, start: 1.7 }],
       ["abundancy-by-0-1", "2", { end: 2.1, start: 2 }],
-      ["abundancy-by-0-5", "1.5", { end: 2, start: 1.5 }],
+      ["abundancy-by-0-5", "1-5", { end: 2, start: 1.5 }],
       ["abundancy-by-1", "3", { end: 4, start: 3 }],
       ["divisor-sum-by-magnitude", "below-1", { end: 1 }],
       ["divisor-sum-by-magnitude", "1", { end: 11, start: 1 }],
@@ -47,8 +47,9 @@ describe("bucket utilities", () => {
       ["divisor-count-by-10", "90071992547409900"],
       ["abundancy-by-0-1", "1.75"],
       ["abundancy-by-0-1", "1.70000000000000001"],
-      ["abundancy-by-0-5", "1.7"],
-      ["abundancy-by-1", "1.5"],
+      ["abundancy-by-0-5", "1-7"],
+      ["abundancy-by-0-5", "1.5"],
+      ["abundancy-by-1", "1-5"],
       ["divisor-sum-by-magnitude", "0"],
       ["divisor-sum-by-magnitude", "10"],
       ["divisor-sum-by-magnitude", "12"],
@@ -73,7 +74,7 @@ describe("bucket utilities", () => {
   describe(bucketNameOf, () => {
     it.each([
       ["divisor-count-by-10", "20", "20–29"],
-      ["abundancy-by-0-5", "1.5", "1.5–2"],
+      ["abundancy-by-0-5", "1-5", "1.5–2"],
       ["abundancy-by-1", "1", "1–2"],
       ["divisor-sum-by-magnitude", "below-1", "Below 1"],
       ["divisor-sum-by-magnitude", "11", "11–100"],
