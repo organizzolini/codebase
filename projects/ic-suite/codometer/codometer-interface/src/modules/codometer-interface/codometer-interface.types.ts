@@ -44,6 +44,19 @@ export interface CodeStatisticsResult {
 /** One thing that can happen to an item between two trees. */
 export type CodometerChangeKind = "created" | "deleted" | "moved" | "updated";
 
+/** What a branch changed: its items, and its projects measured on both sides. */
+export interface CodometerChangeReport {
+  /** What could not be read or measured, and the project holding it. */
+  failures: { project: string; reason: string; subject: string }[];
+  items: ChangedItem[];
+  /** The source of each touched project. */
+  metrics: ProjectMetrics[];
+  /** Compiled output of each project, `bytes` metrics only. */
+  sizes: ProjectMetrics[];
+  /** Changed files no listed item accounts for. */
+  uncovered: string[];
+}
+
 /** Language a `comment` selector narrows to; JSDoc goes by `kind`. */
 export type CodometerCommentLanguage =
   | "css"
@@ -143,6 +156,15 @@ export interface CustomStatisticResultInstance {
 
 /** What a metric's number counts: bytes, or a unitless count. */
 export type MetricUnit = "bytes" | null;
+
+/** One project's report before the branch and after it. */
+export interface ProjectMetrics {
+  /** Undefined when not measured. */
+  after: CodometerReport | undefined;
+  /** Undefined for a new project, or with nothing to compare with. */
+  before: CodometerReport | undefined;
+  project: string;
+}
 
 /** Something the run could not do, and what it acted on. */
 export interface ReportFailure {
