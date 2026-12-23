@@ -77,7 +77,15 @@ const minutes = (events: DetectedCalendarEvent[]): string[] =>
 
 describe(StelliumEdgesService, () => {
   it("resolves with its dependencies", async () => {
-    await expect(buildService()).resolves.toBeInstanceOf(StelliumEdgesService);
+    const { instance } = await buildTestingModule(StelliumEdgesService, {
+      mocks: [
+        AspectEdgesService,
+        BoundarySearchService,
+        EphemerisConstantsService,
+      ],
+    });
+
+    expect(instance).toBeInstanceOf(StelliumEdgesService);
   });
 
   it("ends a stellium when a body joins it after the window", async () => {
