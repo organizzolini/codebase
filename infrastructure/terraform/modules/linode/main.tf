@@ -30,9 +30,10 @@ resource "linode_lke_cluster" "organizzolini" {
     # when this differs, and it can read an unset value as a difference.
     disk_encryption = "disabled"
 
+    # One node caps the cost: a pod that does not fit waits instead of adding a node.
     autoscaler {
       min = 1
-      max = 2
+      max = 1
     }
   }
 }

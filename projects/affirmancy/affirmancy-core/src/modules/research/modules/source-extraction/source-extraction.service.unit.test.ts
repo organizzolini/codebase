@@ -169,7 +169,7 @@ describe(SourceExtractionService, () => {
   it("warns with the text of anything thrown that is not an error", async () => {
     const { logger, service } = await build();
     readabilityStub.parse = (): never => {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      // oxlint-disable-next-line @typescript-eslint/only-throw-error
       throw "parser gave up";
     };
 

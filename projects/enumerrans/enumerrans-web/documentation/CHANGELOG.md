@@ -1,3 +1,19 @@
+## 0.0.5 (2026-12-23)
+
+### 📦 Build
+
+- **infrastructure,persistence,caelundas:** 📦️ run three replicas of each app with more memory and cpu ([#3670](https://github.com/organizzolini/codebase/pull/3670), [#3669](https://github.com/organizzolini/codebase/issues/3669))
+
+## 0.0.4 (2026-12-23)
+
+### 🩹 Fixes
+
+- **integration,configuration:** 🐛 run every check that reads a changed file, not only its project's ([#3657](https://github.com/organizzolini/codebase/pull/3657), [#3654](https://github.com/organizzolini/codebase/issues/3654))
+
+### 💅 Refactors
+
+- **interface,presentation,enumerrans:** ♻️ sort by field and order in the shared query ([#3659](https://github.com/organizzolini/codebase/pull/3659), [#3658](https://github.com/organizzolini/codebase/issues/3658))
+
 ## 0.0.3 (2026-12-23)
 
 This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.

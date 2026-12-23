@@ -22,7 +22,7 @@ run "the_pool_states_its_disk_encryption" {
   }
 }
 
-run "the_pool_is_a_shared_4_cpu_node_with_1_to_2_nodes" {
+run "the_pool_is_a_shared_4_cpu_node_capped_at_one_node" {
   command = plan
 
   assert {
@@ -31,8 +31,8 @@ run "the_pool_is_a_shared_4_cpu_node_with_1_to_2_nodes" {
   }
 
   assert {
-    condition     = [for pool in linode_lke_cluster.organizzolini.pool : pool.autoscaler[0].min][0] == 1 && [for pool in linode_lke_cluster.organizzolini.pool : pool.autoscaler[0].max][0] == 2
-    error_message = "The autoscaler must keep the pool between 1 and 2 nodes."
+    condition     = [for pool in linode_lke_cluster.organizzolini.pool : pool.autoscaler[0].min][0] == 1 && [for pool in linode_lke_cluster.organizzolini.pool : pool.autoscaler[0].max][0] == 1
+    error_message = "The autoscaler must keep the pool at one node."
   }
 }
 

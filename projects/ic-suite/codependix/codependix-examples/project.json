@@ -39,6 +39,7 @@
     "lint-code": {},
     "markdown-lint": {},
     "oxfmt": {},
+    "oxlint": {},
     "pack": {},
     "prettier": {},
     "spell-check": {},

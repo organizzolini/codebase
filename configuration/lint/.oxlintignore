@@ -38,12 +38,24 @@ lint-staged.config.ts
 **/projects/common/presentation/src/hooks/**
 **/projects/common/presentation/src/lib/**
 
+# What a project's own ESLint configuration ignores, repeated here
+**/affirmancy-db/migrations/**
+**/caelundas-db/migrations/**
+**/enumerrans-db/migrations/**
+**/lexico-db/migrations/**
+**/meanderaw-db/migrations/**
+**/projects/*/*-web/configuration/codegen.ts
+**/codependix-examples/examples/*/*/*/**
+**/codometer-examples/examples/compiled/**
+**/codometer-examples/examples/corpus/**
+**/coinagerie-examples/examples/**
+**/conformetry-examples/examples/*/*/instances/**
+**/conformetry-examples/examples/*/*/templates/**
+
 # Templates and data
 **/helm/**/templates/**
 **/src/modules/*/templates/**
 **/projects/lexico/lexico-cli/data/**
-**/projects/lexico/lexico-cli/src/modules/lexico-ingestion/modules/literature/literature.constants.ts
-**/projects/lexico/lexico-cli/src/modules/library/library.constants.ts
 **/library.json
 
 # Vendored skill content (framework-managed, not codebase-authored source)

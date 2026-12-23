@@ -14,8 +14,8 @@ installable by any workspace that uses coinagerie.
   (a sibling's `-review` skill may be named in prose, never linked).
 
 There is no `src/`. This package ships documentation; its only TypeScript is
-the two tests above, which is why it declares no `dependency-cruiser` or
-`oxlint` target.
+the two tests above, which is why it declares no `dependency-cruiser`
+target.
 
 ## The constraint that shapes everything
 
