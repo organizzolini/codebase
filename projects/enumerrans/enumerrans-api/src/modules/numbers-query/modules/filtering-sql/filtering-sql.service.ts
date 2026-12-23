@@ -18,7 +18,7 @@ import {
   OTHER,
 } from "./filtering-sql.constants";
 import {
-  checkChildren,
+  checkBelow,
   checkFilterable,
   childrenOf,
   smallestFractionAtLeast,
@@ -75,7 +75,7 @@ export class FilteringSqlService {
     return placeholder;
   }
 
-  /** Numbers in any of a branch's picked children, or `other`. */
+  /** Numbers in any of the tags picked below a branch, or `other`. */
   private branchSql(branch: string, values: readonly string[]): string {
     const picked = values.filter((value) => value !== OTHER);
     const terms = picked.length === 0 ? [] : [this.tagSql(picked)];
@@ -124,7 +124,7 @@ export class FilteringSqlService {
     return `(${terms.join(" or ")})`;
   }
 
-  /** `IS` picks a branch's children or buckets; `BETWEEN` ranges a field. */
+  /** `IS` picks tags below a branch or buckets; `BETWEEN` ranges a field. */
   private conditionSql(
     bindings: Bindings,
     { field, operator, values }: NonNullable<FilterTreeNode["condition"]>,
@@ -157,12 +157,12 @@ export class FilteringSqlService {
     if (!tag.isGroupable) {
       throw new RangeError(`${group} cannot be grouped by.`);
     }
-    checkChildren(group, [value]);
+    checkBelow(group, [value]);
 
     return this.branchSql(group, [value]);
   }
 
-  /** Picks among a bucket set's buckets or a branch's children. */
+  /** Picks among a bucket set's buckets or the tags below a branch. */
   private isSql(
     bindings: Bindings,
     field: string,
@@ -195,9 +195,9 @@ export class FilteringSqlService {
     );
   }
 
-  /** A filter's picks among a branch's children, once each is allowed. */
+  /** A filter's picks among the tags below a branch, once each is allowed. */
   private pickSql(branch: string, values: readonly string[]): string {
-    checkChildren(branch, values);
+    checkBelow(branch, values);
     checkFilterable(branch, values);
 
     return this.branchSql(branch, values);
@@ -243,9 +243,9 @@ export class FilteringSqlService {
 
   // 🌎 Public Methods
 
-  /** The condition of a checked branch's child or `other`, binding nothing. */
-  public branchCondition(branch: string, child: string): string {
-    return this.branchSql(branch, [child]);
+  /** The condition of a tag below a checked branch, or `other`, binding nothing. */
+  public branchCondition(branch: string, pick: string): string {
+    return this.branchSql(branch, [pick]);
   }
 
   /**

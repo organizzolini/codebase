@@ -713,6 +713,86 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       DATABASE_TIMEOUT_MILLISECONDS,
     );
 
+    it.each([
+      ["primality", "mersenne-prime", "prime"],
+      ["aliquot-fate", "amicable", "in-a-loop"],
+      ["abundance", "weird", "abundant"],
+    ])(
+      "names %s/%s as it does under %s, in a filter, a heading and a path",
+      async (group, slug, parent) => {
+        const filter = `${group}/${slug}`;
+        const found = await answer(is(group, slug));
+
+        await expect(answer(is(parent, slug))).resolves.toHaveProperty(
+          "numbers",
+          found.numbers,
+        );
+        await expect(opened(group, filter)).resolves.toStrictEqual(
+          found.numbers,
+        );
+
+        const { headings } = await level({
+          grouping: { filters: [filter], levels: [group] },
+        });
+
+        expect(headings.map((heading) => [heading.filter, heading.count]))
+          // A heading with no number is left out.
+          .toStrictEqual(
+            found.numbers.pageInfo.total === 0
+              ? []
+              : [[filter, found.numbers.pageInfo.total]],
+          );
+      },
+    );
+
+    it("opens every chosen heading of mixed depths with its own count", async () => {
+      const filters = ["abundance/weird", "abundance/deficient"];
+      const { headings } = await level({
+        grouping: { filters, levels: ["abundance"] },
+      });
+
+      expect(headings.map(({ filter }) => filter)).toStrictEqual(
+        filters.toReversed(),
+      );
+
+      for (const { count, filter } of headings) {
+        await expect(opened("abundance", filter)).resolves.toHaveProperty(
+          "pageInfo.total",
+          count,
+        );
+      }
+    });
+
+    it("gives perfect the same numbers under every branch above it", async () => {
+      const expected = await answer(is("multi-perfect", "perfect"));
+
+      expect(expected.numbers.pageInfo.total).toBeGreaterThan(0);
+
+      for (const group of ["perfection", "abundance", "aliquot-fate"]) {
+        await expect(answer(is(group, "perfect"))).resolves.toHaveProperty(
+          "numbers",
+          expected.numbers,
+        );
+      }
+    });
+
+    it("names a tag that is not below the group with NOT_FOUND", async () => {
+      for (const query of [
+        { filtering: { root: is("abundance", "prime") } },
+        {
+          grouping: { filters: ["abundance/prime"], levels: ["abundance"] },
+        },
+        { grouping: { levels: ["abundance"] }, path: ["abundance/prime"] },
+      ]) {
+        const error = await application.fail(LEVEL, {
+          query: { pagination: PAGE, ...query },
+        });
+
+        expect(error.extensions?.code).toBe("NOT_FOUND");
+        expect(error.message).toContain("abundance/prime");
+      }
+    });
+
     it("oRs the values of one condition, and negates it under not", async () => {
       const leaves = {
         or: [is("abundance", "deficient"), is("abundance", "perfect")],

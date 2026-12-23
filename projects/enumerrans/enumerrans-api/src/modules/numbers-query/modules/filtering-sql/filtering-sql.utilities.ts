@@ -1,4 +1,4 @@
-import { TAGS } from "@codebase/enumerrans-core";
+import { TAG_ANCESTORS, TAGS } from "@codebase/enumerrans-core";
 
 import { notFound } from "../../../requests/requests.utilities";
 
@@ -8,12 +8,10 @@ import type { Fraction } from "./filtering-sql.types";
 
 // 🌎 Public Functions
 
-/** Refuses a pick that is neither `other` nor a direct child of the branch. */
-export function checkChildren(branch: string, values: readonly string[]): void {
-  const children = childrenOf(branch);
-
+/** Refuses a pick that is neither `other` nor a tag below the branch. */
+export function checkBelow(branch: string, values: readonly string[]): void {
   for (const value of values) {
-    if (value !== OTHER && !children.includes(value)) {
+    if (value !== OTHER && !isBelow(value, branch)) {
       throw notFound(`${branch}/${value}`, "filter");
     }
   }
@@ -39,6 +37,11 @@ export function childrenOf(branch: string): string[] {
   return TAGS.filter(({ parents }) =>
     (parents as readonly string[]).includes(branch),
   ).map(({ slug }) => slug);
+}
+
+/** Whether a tag is anywhere below a branch: its child, or further down. */
+export function isBelow(slug: string, branch: string): boolean {
+  return TAG_ANCESTORS.get(slug)?.has(branch) === true;
 }
 
 /**

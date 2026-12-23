@@ -45,26 +45,28 @@ export class GroupingSqlService {
   // 🔏 Private Methods
 
   /**
-   * A branch's children joined once, on the filter's own condition for each;
-   * undefined when none may be a heading.
+   * A branch's children, or chosen tags of any depth, joined once on their
+   * filter conditions; undefined when none may be a heading.
    */
   private branchHeadings(
     branch: string,
     chosen: readonly string[],
   ): HeadingsSql | undefined {
-    const enabled = childrenOf(branch).filter(
-      (child) => !TAGS.some((tag) => tag.slug === child && tag.isDisabled),
-    );
-    const headings = [...enabled, OTHER].filter(
-      (slug) => chosen.length === 0 || chosen.includes(slug),
-    );
+    const named = chosen.length === 0 ? [...childrenOf(branch), OTHER] : chosen;
+    // Catalog rank, whatever the depth.
+    const headings = [
+      ...TAGS.filter(
+        ({ isDisabled, slug }) => !isDisabled && named.includes(slug),
+      ).map(({ slug }) => slug),
+      ...(named.includes(OTHER) ? [OTHER] : []),
+    ];
     if (headings.length === 0) return undefined;
 
     const matches = headings.map((slug) => ({
       condition: this.filteringSqlService.branchCondition(branch, slug),
       slug,
     }));
-    // Children are in catalog rank, and `other`, ranked null, comes last.
+    // Tags are in catalog rank, and `other`, ranked null, comes last.
     const values = headings.map(
       (slug, index) =>
         `('${slug}', ${slug === OTHER ? "null::integer" : String(index)})`,

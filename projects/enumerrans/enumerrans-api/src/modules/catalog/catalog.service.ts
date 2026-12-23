@@ -15,7 +15,10 @@ import {
   QueryStrip,
 } from "@codebase/interface";
 
-import { childrenOf } from "../numbers-query/modules/filtering-sql/filtering-sql.utilities";
+import {
+  childrenOf,
+  isBelow,
+} from "../numbers-query/modules/filtering-sql/filtering-sql.utilities";
 import { ViewsService } from "../requests/modules/views/views.service";
 
 import type { CatalogEntity } from "./catalog.entities";
@@ -81,21 +84,21 @@ export class CatalogService {
   }
 
   /**
-   * A filter picks a branch's filterable children, or `other` of a filterable
+   * A filter picks filterable tags below a branch, or `other` of a filterable
    * branch, so a tag with no children takes no condition.
    */
   private tagAttributes(): GraphQLData<CatalogAttribute>[] {
     return TAGS.map((tag) => {
-      const children = new Set(childrenOf(tag.slug));
+      const isBranch = childrenOf(tag.slug).length > 0;
       const canPick =
-        children.size > 0 &&
+        isBranch &&
         (tag.isFilterable ||
           TAGS.some(
-            ({ isFilterable, slug }) => isFilterable && children.has(slug),
+            ({ isFilterable, slug }) => isFilterable && isBelow(slug, tag.slug),
           ));
 
       return {
-        isDiscrete: children.size > 0,
+        isDiscrete: isBranch,
         isNumeric: false,
         name: tag.name,
         note: tag.note,

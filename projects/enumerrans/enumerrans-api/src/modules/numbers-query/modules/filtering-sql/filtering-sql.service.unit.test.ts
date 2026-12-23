@@ -59,11 +59,6 @@ describe(FilteringSqlService, () => {
       "perfection-family",
     ],
     ["an unknown child", leaf("abundant", IS, "even"), "abundant/even"],
-    [
-      "a grandchild",
-      leaf("perfection", IS, "multi-perfect"),
-      "perfection/multi-perfect",
-    ],
     ["a null byte in a tag", leaf("abundant", IS, "weird\0"), "abundant/weird"],
     [
       "a null byte in a bucket",
@@ -115,24 +110,34 @@ describe(FilteringSqlService, () => {
     leaf("magnitude", IS, "magnitude-1-10"),
     leaf("near-misses", IS, "quasi-perfect"),
     leaf("abundancy-by-1", IS, "2"),
+    leaf("abundance", IS, "deficient", "weird"),
+    leaf("perfection", IS, "multi-perfect"),
+    leaf("primality", IS, "mersenne-prime"),
+    leaf("aliquot-fate", IS, "amicable"),
   ])("accepts %o", async (root) => {
     expect.hasAssertions();
 
     await expect(refusal(root)).resolves.toBe("accepted");
   });
 
-  it.each(["primality/other", "primality/prime", "aliquot-length-by-10/other"])(
-    "opens the heading %s",
-    async (heading) => {
-      expect.hasAssertions();
+  it.each([
+    "primality/other",
+    "primality/prime",
+    "aliquot-length-by-10/other",
+    "abundance/weird",
+    "primality/mersenne-prime",
+    "aliquot-fate/amicable",
+  ])("opens the heading %s", async (heading) => {
+    expect.hasAssertions();
 
-      await expect(refusal(undefined, [heading])).resolves.toBe("accepted");
-    },
-  );
+    await expect(refusal(undefined, [heading])).resolves.toBe("accepted");
+  });
 
   it.each([
     ["number-tens/1-9", "NOT_FOUND"],
     ["primality/even", "NOT_FOUND"],
+    ["abundance/prime", "NOT_FOUND"],
+    ["abundance/abundance", "NOT_FOUND"],
     ["weird/other", "BAD_USER_INPUT"],
     ["aliquot/abundance", "BAD_USER_INPUT"],
     ["abundancy-by-1/1-5", "BAD_USER_INPUT"],

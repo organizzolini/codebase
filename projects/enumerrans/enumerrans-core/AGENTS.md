@@ -21,4 +21,5 @@
   `TAGS` is a graph: `rank` orders siblings as the menus draw them, the flags
   come from `tag-flags.constants.ts`, and a branch such as `in-a-loop` is
   never returned by `classify`, so its numbers come through the graph.
+  `TAG_ANCESTORS` is each tag's every ancestor.
 - `classify`, `divisors`, `friendliness` and `sequences`: the number theory.

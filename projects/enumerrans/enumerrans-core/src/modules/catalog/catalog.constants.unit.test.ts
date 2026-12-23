@@ -10,6 +10,7 @@ import { OEIS_SEQUENCES } from "./modules/tags/oeis.constants";
 import {
   NO_KNOWN_MEMBERS,
   NO_MEMBERS_IN_RANGE,
+  TAG_ANCESTORS,
   TAG_DEFINITIONS,
   TAGS,
 } from "./modules/tags/tags.constants";
@@ -155,6 +156,22 @@ describe("catalog", () => {
       for (const tag of TAGS) visit(tag.slug);
 
       expect(done.size).toBe(TAGS.length);
+    });
+
+    it.each([
+      ["weird", ["abundant", "abundance", "aliquot"]],
+      ["mersenne-prime", ["prime", "primality"]],
+      ["amicable", ["in-a-loop", "aliquot-fate", "aliquot"]],
+    ] as const)("puts %s below every tag above it", (slug, above) => {
+      expect([...(TAG_ANCESTORS.get(slug) ?? [])].toSorted()).toStrictEqual(
+        [...above].toSorted(),
+      );
+    });
+
+    it("follows every parent of a tag with several", () => {
+      expect([...(TAG_ANCESTORS.get("perfect") ?? [])]).toStrictEqual(
+        expect.arrayContaining(["perfection", "abundance", "aliquot-fate"]),
+      );
     });
 
     it("draws each branch's children in the spec's order", () => {

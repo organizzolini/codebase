@@ -61,6 +61,23 @@ describe(GroupingSqlService, () => {
     expect(sql?.metrics).toContain(`as "mean-aliquot-sum"`);
   });
 
+  it("ranks chosen headings of any depth in catalog order", () => {
+    const sql = service.compile(
+      at("abundance", {
+        chosenHeadings: ["abundance/weird", "abundance/deficient"],
+      }),
+    );
+
+    expect(sql?.grouping).toContain(
+      `join (values ('deficient', 0), ('weird', 1)) as h("slug", "rank")`,
+    );
+    expect(sql?.columns).toStrictEqual(["deficient", "weird"]);
+  });
+
+  it("lists only direct children when none is chosen", () => {
+    expect(service.compile(at("abundance"))?.grouping).not.toContain("weird");
+  });
+
   it("leaves a disabled child out, even when chosen", () => {
     expect(service.compile(at("near-misses"))?.grouping).not.toContain(
       "quasi-perfect",

@@ -48,3 +48,16 @@ export const NO_MEMBERS_IN_RANGE: readonly CatalogTagSlug[] = [
 export const TAGS: readonly TagDefinition[] = Object.values(
   TAG_DEFINITIONS,
 ).toSorted((a, b) => a.rank - b.rank);
+
+/** Every tag's ancestors: its parents, theirs, and on up. */
+export const TAG_ANCESTORS: ReadonlyMap<string, ReadonlySet<string>> = new Map(
+  TAGS.map(({ parents, slug }) => {
+    const above = new Set(parents);
+    // A set also walks what is added to it on the way.
+    for (const ancestor of above) {
+      for (const parent of TAG_DEFINITIONS[ancestor].parents) above.add(parent);
+    }
+
+    return [slug, above];
+  }),
+);

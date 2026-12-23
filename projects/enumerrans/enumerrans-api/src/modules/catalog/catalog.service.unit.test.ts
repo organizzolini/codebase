@@ -151,7 +151,13 @@ describe(CatalogService, () => {
       ["filter", "group", "select"],
     ],
     ["a tag with one child", "prime", true, ["is"], ["filter"]],
-    ["a heading", "aliquot", true, [], []],
+    [
+      "a branch filterable only further down",
+      "aliquot",
+      true,
+      ["is"],
+      ["filter"],
+    ],
     ["a tag with no child", "deficient", false, [], []],
     ["a bucket set", "divisor-count-by-10", true, ["is"], ["filter", "group"]],
   ])(

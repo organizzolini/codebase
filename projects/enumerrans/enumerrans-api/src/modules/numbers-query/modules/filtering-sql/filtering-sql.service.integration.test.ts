@@ -141,6 +141,22 @@ describe(FilteringSqlService, { timeout: 120_000 }, () => {
       },
     );
 
+    it("joins with or the tags picked at different depths under one branch", async () => {
+      expect.hasAssertions();
+
+      const union = await keep({
+        or: [is("abundance", "deficient"), is("abundant", "weird")],
+      });
+
+      expect(union).toContain(70);
+      await expect(
+        keep(is("abundance", "deficient", "weird")),
+      ).resolves.toStrictEqual(union);
+      await expect(keep(undefined, ["abundance/weird"])).resolves.toStrictEqual(
+        await keep(is("abundant", "weird")),
+      );
+    });
+
     it("keeps a child of a branch that cannot be picked itself", async () => {
       expect.hasAssertions();
 
