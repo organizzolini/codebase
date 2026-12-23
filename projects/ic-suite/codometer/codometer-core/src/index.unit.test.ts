@@ -45,6 +45,7 @@ describe("codometer-core index", () => {
         "MeasureModule",
         "MeasureService",
         "MetricIndexService",
+        "MissingChangesError",
         "NoSharedCommitError",
         "NotARepositoryError",
         "PythonModule",

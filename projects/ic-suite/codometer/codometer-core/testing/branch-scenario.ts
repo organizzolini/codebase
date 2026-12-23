@@ -204,15 +204,8 @@ export async function classify({
   );
 }
 
-/** Each item as `change type name path`. */
-export function rows({ items }: Classification): string[] {
-  return items.map(
-    ({ change, name, path: link, type }) => `${change} ${type} ${name} ${link}`,
-  );
-}
-
 /** A repository on a branch off a `main` holding `files`. */
-function createRepository(files: Record<string, string>): Repository {
+export function createRepository(files: Record<string, string>): Repository {
   const root = createTemporaryDirectory("classification");
   const environment = Object.fromEntries(
     Object.entries(process.env).filter(
@@ -253,6 +246,13 @@ function createRepository(files: Record<string, string>): Repository {
   git("switch", "--create", "branch");
 
   return repository;
+}
+
+/** Each item as `change type name path`. */
+export function rows({ items }: Classification): string[] {
+  return items.map(
+    ({ change, name, path: link, type }) => `${change} ${type} ${name} ${link}`,
+  );
 }
 
 /** A class carrying `@Module`. */

@@ -1,0 +1,258 @@
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import path from "node:path";
+
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  projectConfiguration,
+  projectOf,
+  reportedRepository,
+  topConfiguration,
+  TWO_PROJECTS,
+  valueOf,
+} from "../../../testing/change-report";
+
+import { MissingChangesError } from "./changes.constants";
+
+const EDITED = "// one two three four five\nexport const one = 11;\n";
+
+describe("the change report of a real branch", () => {
+  it("measures only the touched project, on both sides", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.write({
+      "alpha/src/one.ts": `${EDITED}export const more = 2;\n`,
+    });
+    const { metrics } = await repository.report();
+    const [alpha] = metrics;
+
+    expect(metrics.map(({ project }) => project)).toStrictEqual(["alpha"]);
+    expect(valueOf(alpha?.before, "typescript.files")).toBe(1);
+    expect(valueOf(alpha?.before, "linesOfCode")).toBeLessThan(
+      valueOf(alpha?.after, "linesOfCode") ?? 0,
+    );
+  });
+
+  it("reports a comment budget the branch left breached", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.write({ "alpha/src/one.ts": EDITED });
+    const { metrics } = await repository.report();
+    const breaches = metrics[0]?.after?.targets
+      .flatMap((target) => target.metrics)
+      .filter((metric) => metric.limits.some((limit) => limit.breached));
+
+    expect(breaches?.map((metric) => metric.path)).toStrictEqual([
+      "custom.typescript budget",
+    ]);
+    expect(breaches?.[0]?.instances?.map(({ file }) => file)).toStrictEqual([
+      "src/one.ts",
+    ]);
+  });
+
+  it("measures both sides with the working tree's counters, so editing them changes no metric", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.write({
+      "alpha/codometer.config.json": projectConfiguration([
+        { label: "Sources", patterns: ["src/*.ts"] },
+      ]),
+    });
+    const { metrics } = await repository.report();
+    const [alpha] = metrics;
+
+    expect(valueOf(alpha?.before, "custom.Sources")).toBe(1);
+    expect(valueOf(alpha?.before, "custom.Sources")).toBe(
+      valueOf(alpha?.after, "custom.Sources"),
+    );
+  });
+
+  it("reads ignore files from the after side for both", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      "alpha/.ignored": "",
+      "alpha/codometer.config.json": projectConfiguration([], {
+        excludeFrom: [".ignored"],
+      }),
+    });
+    repository.write({ "alpha/.ignored": "src/\n" });
+    const { metrics } = await repository.report();
+    const [alpha] = metrics;
+
+    expect(valueOf(alpha?.before, "typescript.files")).toBe(0);
+    expect(valueOf(alpha?.after, "typescript.files")).toBe(0);
+  });
+
+  it("measures the root once for files in no project, or in one with no configuration", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      "fresh/project.json": "{}",
+    });
+    repository.write({
+      "fresh/a.module.ts": "export const a = 1;\n",
+      "loose.module.ts": "export const loose = 1;\n",
+    });
+    const { metrics } = await repository.report();
+
+    expect(metrics.map(({ project }) => project)).toStrictEqual(["codebase"]);
+    expect(valueOf(metrics[0]?.before, "custom.Root Modules")).toBe(0);
+    expect(valueOf(metrics[0]?.after, "custom.Root Modules")).toBe(2);
+  });
+
+  it("gives a new project no before, a deleted one no metrics, and a moved one its old self", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.move("alpha", "delta");
+    repository.remove("beta");
+    repository.write({
+      "fresh/codometer.config.json": projectConfiguration(),
+      "fresh/project.json": '{ "name": "fresh" }',
+    });
+    const { metrics } = await repository.report();
+
+    expect(metrics.map(({ project }) => project)).toStrictEqual([
+      "delta",
+      "fresh",
+    ]);
+    expect(valueOf(projectOf(metrics, "delta")?.before, "linesOfCode")).toBe(
+      valueOf(projectOf(metrics, "delta")?.after, "linesOfCode"),
+    );
+    expect(projectOf(metrics, "fresh")?.before).toBeUndefined();
+  });
+
+  it("measures a project a file was moved out of", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.move("alpha/src/one.ts", "beta/src/one.ts");
+    const { metrics } = await repository.report();
+
+    expect(metrics.map(({ project }) => project)).toStrictEqual([
+      "alpha",
+      "beta",
+    ]);
+  });
+
+  it("runs Python in the real project folder and keeps its paths relative", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.write({ "alpha/tool.py": "# one two three four\nVALUE = 2\n" });
+    const { metrics } = await repository.report();
+    const [alpha] = metrics;
+    const python = alpha?.after?.targets
+      .flatMap((target) => target.metrics)
+      .find((metric) => metric.path === "custom.python budget");
+    const folder = path.join(realpathSync(repository.root), "alpha");
+
+    expect(python?.instances?.map(({ file }) => file)).toStrictEqual([
+      "tool.py",
+    ]);
+    expect(valueOf(alpha?.before, "python.files")).toBe(1);
+    expect(readFileSync(path.join(repository.root, "python.log"), "utf8")).toBe(
+      `${folder}\n${folder}\n`,
+    );
+  });
+
+  it("names the project that fails to load, and measures the rest", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.write({
+      "alpha/src/one.ts": EDITED,
+      "beta/codometer.config.json": "{",
+      "beta/src/two.ts": "export const two = 22;\n",
+    });
+    const { failures, metrics } = await repository.report();
+
+    expect(metrics.map(({ project }) => project)).toStrictEqual(["alpha"]);
+    expect(failures).toMatchObject([
+      { project: "beta", subject: "beta/codometer.config.json" },
+    ]);
+  });
+
+  it("names the project that fails to measure without naming a temporary folder, then removes them", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    const real = repository.measurement.measure.bind(repository.measurement);
+    const measured: string[] = [];
+    vi.spyOn(repository.measurement, "measure").mockImplementation((args) => {
+      measured.push(args.workingDirectory);
+
+      if (args.workingDirectory.endsWith("alpha")) {
+        throw new Error(`cannot read ${args.workingDirectory}/src/one.ts`);
+      }
+
+      return real(args);
+    });
+    repository.write({
+      "alpha/src/one.ts": EDITED,
+      "beta/src/two.ts": "export const two = 22;\n",
+    });
+    const { failures, metrics } = await repository.report();
+
+    expect(metrics.map(({ project }) => project)).toStrictEqual(["beta"]);
+    expect(failures).toStrictEqual([
+      {
+        project: "alpha",
+        reason: "cannot read src/one.ts",
+        subject: "alpha/codometer.config.json",
+      },
+    ]);
+    expect(measured.filter((directory) => existsSync(directory))).toStrictEqual(
+      [],
+    );
+  });
+
+  it("puts an unreadable file under the project holding it", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.write({ "beta/src/bad.entities.ts": "class {{{\n" });
+    const { failures } = await repository.report();
+
+    expect(failures).toMatchObject([
+      { project: "beta", subject: "beta/src/bad.entities.ts" },
+    ]);
+  });
+
+  it("refuses a configuration that declares no changes", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository({
+      "codometer.config.json": JSON.stringify({ format: "markdown" }),
+    });
+
+    await expect(repository.report()).rejects.toThrow(MissingChangesError);
+  });
+
+  it("lists what was changed, and leaves uncommitted work out of a named head", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      "codometer.config.json": topConfiguration(),
+    });
+    repository.write({ "alpha/new.module.ts": "export const a = 1;\n" });
+
+    await expect(repository.report({ head: "HEAD" })).resolves.toStrictEqual({
+      failures: [],
+      items: [],
+      metrics: [],
+      sizes: [],
+      uncovered: [],
+    });
+    await expect(repository.report()).resolves.toMatchObject({
+      items: [{ change: "created", project: "alpha", type: "module" }],
+    });
+  });
+});
