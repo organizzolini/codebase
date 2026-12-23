@@ -35,14 +35,9 @@ const INDEX: Promise<TagIndex> = createTagIndex([
 /** The relations and parameters levels compile to. */
 async function compile(
   levels: EventGroupLevel[],
-  dates?: [string, string],
 ): Promise<{ parameters: unknown[]; relations: string[] }> {
   const parameters: unknown[] = [];
-  const relations = service.compile(
-    levels,
-    { dates, index: await INDEX },
-    parameters,
-  );
+  const relations = service.compile(levels, await INDEX, parameters);
 
   return { parameters, relations };
 }
@@ -108,17 +103,18 @@ describe(GroupingSqlService, () => {
     ]);
   });
 
-  it("lists one row a covered period, clipped to the queried days", async () => {
+  it("lists one row a covered period, clipped to the days of the read", async () => {
     expect.hasAssertions();
 
-    const { parameters, relations } = await compile(
-      [{ field: "during_month", tags: [] }],
-      ["2026-03-01", "2026-03-31"],
-    );
+    const { parameters, relations } = await compile([
+      { field: "during_month", tags: [] },
+    ]);
 
-    expect(relations[0]).toContain("lateral generate_series(");
+    expect(relations[0]).toContain(
+      "from calendar_events e cross join span_days d, lateral generate_series(",
+    );
     expect(relations[0]).toContain("interval '1 month'");
-    expect(parameters).toStrictEqual(["2026-03-01", "2026-03-31"]);
+    expect(parameters).toStrictEqual([]);
   });
 
   it("is empty for a childless parent and for entries naming nothing", async () => {

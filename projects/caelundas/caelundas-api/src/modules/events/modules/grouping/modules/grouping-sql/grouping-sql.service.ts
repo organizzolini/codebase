@@ -14,11 +14,8 @@ import {
   DURATION_KEY_SQL,
   EMPTY_RELATION_SQL,
   TAGGED_SQL,
-  toFirstDaySql,
-  toLastDaySql,
 } from "./grouping-sql.constants";
 
-import type { DateRange } from "../../../../../filtering/filtering.types";
 import type { TagIndex } from "../../../../../tags/tags.types";
 import type { CoveredPeriod, EventGroupLevel } from "../../grouping.types";
 
@@ -63,28 +60,12 @@ export class GroupingSqlService {
     return `'${prefix}${period}_' || ${value[period]}`;
   }
 
-  /**
-   * One row for every period an event's days touch, within the queried days,
-   * or else the days the events reach.
-   */
-  private toCovered(
-    period: CoveredPeriod,
-    dates: DateRange | null | undefined,
-    parameters: unknown[],
-  ): string {
-    const [from, to] =
-      dates === null || dates === undefined
-        ? [
-            `(select ${toFirstDaySql("b")} from calendar_events b)`,
-            `(select ${toLastDaySql("b")} from calendar_events b)`,
-          ]
-        : [
-            this.bind(parameters, dates[0], "date"),
-            this.bind(parameters, dates[1], "date"),
-          ];
+  /** One row for every period an event's days touch, within `span_days`. */
+  private toCovered(period: CoveredPeriod): string {
     // Still infinite only when every event is open at both edges: no period.
-    const first = `nullif(greatest(e.start_local_day, ${from}), '-infinity'::date)`;
-    const last = `least(e.end_local_day, ${to})`;
+    const first =
+      "nullif(greatest(e.start_local_day, d.first_day), '-infinity'::date)";
+    const last = "least(e.end_local_day, d.last_day)";
     const weekStart = `${first} - cast(extract(dow from ${first}) as integer)`;
     const starts: Readonly<Record<CoveredPeriod, string>> = {
       day: `cast(${first} as timestamp)`,
@@ -94,7 +75,7 @@ export class GroupingSqlService {
     };
     const step = period === "week" ? "7 days" : `1 ${period}`;
 
-    return `select e.id as event_id, ${this.keyOf(period, "cast(p.period as date)", DURING_FIELD_PREFIX)} as group_key from calendar_events e, lateral generate_series(${starts[period]}, cast(${last} as timestamp), interval '${step}') as p(period) where ${first} <= ${last}`;
+    return `select e.id as event_id, ${this.keyOf(period, "cast(p.period as date)", DURING_FIELD_PREFIX)} as group_key from calendar_events e cross join span_days d, lateral generate_series(${starts[period]}, cast(${last} as timestamp), interval '${step}') as p(period) where ${first} <= ${last}`;
   }
 
   /** The tags at the level's depth beneath its root, or a leaf above it. */
@@ -124,11 +105,7 @@ export class GroupingSqlService {
   }
 
   /** The keys of a derived field: one time key, or one per covered period. */
-  private toDerived(
-    field: string,
-    dates: DateRange | null | undefined,
-    parameters: unknown[],
-  ): string {
+  private toDerived(field: string): string {
     const normalized = this.periodsService.normalizeField(field);
     const id = CALENDAR_GROUP_IDS.find((candidate) => candidate === normalized);
 
@@ -139,7 +116,7 @@ export class GroupingSqlService {
     const during = this.periodsService.periodOf(id);
 
     if (during !== null) {
-      return this.toCovered(during, dates, parameters);
+      return this.toCovered(during);
     }
 
     return id === "duration" ? DURATION_KEY_SQL : this.toTimeKey(id);
@@ -148,10 +125,9 @@ export class GroupingSqlService {
   /** The keys of one level. */
   private toLevel(
     level: EventGroupLevel,
-    options: { dates?: DateRange | null | undefined; index: TagIndex },
+    index: TagIndex,
     parameters: unknown[],
   ): string {
-    const { dates, index } = options;
     const tagged = level.field.startsWith(TAG_PREFIX);
 
     if (tagged && level.parent !== undefined) {
@@ -168,9 +144,7 @@ export class GroupingSqlService {
         : [];
       const parts = [
         ...(named.length > 0 ? [this.toTagged(named, [], parameters)] : []),
-        ...level.tags.flatMap((entry) =>
-          this.toTimeEntry(entry, dates, parameters),
-        ),
+        ...level.tags.flatMap((entry) => this.toTimeEntry(entry, parameters)),
       ];
 
       return parts.length === 0 ? EMPTY_RELATION_SQL : parts.join(" union ");
@@ -178,7 +152,7 @@ export class GroupingSqlService {
 
     return tagged
       ? this.toDepth(level, index, parameters)
-      : this.toDerived(level.field, dates, parameters);
+      : this.toDerived(level.field);
   }
 
   /**
@@ -213,15 +187,11 @@ export class GroupingSqlService {
   }
 
   /** The rows of one time period or time key picked on a level. */
-  private toTimeEntry(
-    entry: string,
-    dates: DateRange | null | undefined,
-    parameters: unknown[],
-  ): string[] {
+  private toTimeEntry(entry: string, parameters: unknown[]): string[] {
     const normalized = this.periodsService.normalizeField(entry);
 
     if (this.calendarGroupIds.has(normalized)) {
-      return [this.toDerived(normalized, dates, parameters)];
+      return [this.toDerived(normalized)];
     }
 
     // The longest id prefixing the key owns it: `end_day` over `day`.
@@ -233,7 +203,7 @@ export class GroupingSqlService {
       return [];
     }
 
-    const derived = this.toDerived(owner, dates, parameters);
+    const derived = this.toDerived(owner);
 
     return [
       `select event_id, group_key from (${derived}) as derived where group_key = ${this.bind(parameters, entry, "text")}`,
@@ -261,13 +231,14 @@ export class GroupingSqlService {
 
   /**
    * One relation a level, pushing its values onto `parameters`. Left join each
-   * to the events: an event with no row is in the level's Other group.
+   * to the events: an event with no row is in the level's Other group. A During
+   * level reads the days of the read from `span_days`.
    */
   public compile(
     grouping: readonly EventGroupLevel[],
-    options: { dates?: DateRange | null | undefined; index: TagIndex },
+    index: TagIndex,
     parameters: unknown[],
   ): string[] {
-    return grouping.map((level) => this.toLevel(level, options, parameters));
+    return grouping.map((level) => this.toLevel(level, index, parameters));
   }
 }

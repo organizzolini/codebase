@@ -2,10 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { toMinutesSql } from "../../../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 import { DURING_FIELD_PREFIX } from "../../../grouping/grouping.constants";
-import {
-  toFirstDaySql,
-  toLastDaySql,
-} from "../../../grouping/modules/grouping-sql/grouping-sql.constants";
+
+import { FIRST_DAY_SQL, LAST_DAY_SQL } from "./events-span.constants";
 
 import type { DateRange } from "../../../../../filtering/filtering.types";
 
@@ -70,8 +68,8 @@ export class EventsSpanService {
     zone: string,
     parameters: unknown[],
   ): string[] {
-    const first = this.bindDay(dates?.[0], toFirstDaySql("m"), parameters);
-    const last = this.bindDay(dates?.[1], toLastDaySql("m"), parameters);
+    const first = this.bindDay(dates?.[0], FIRST_DAY_SQL, parameters);
+    const last = this.bindDay(dates?.[1], LAST_DAY_SQL, parameters);
 
     return [
       `span_days as (select count(*) as total, ${first} as first_day, ${last} as last_day from matched m)`,

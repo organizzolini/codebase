@@ -8,14 +8,6 @@ import { DURATION_SQL } from "../../../../../filtering/modules/event-filter-sql/
 /** The periods of one day a key can name. */
 export const DAY_PERIODS = ["day", "month", "week", "weekday", "year"] as const;
 
-/** The first day any event of a relation starts or ends on, open edges left out. */
-export const toFirstDaySql = (alias: string): string =>
-  `min(case when isfinite(${alias}.start_local_day) then ${alias}.start_local_day when isfinite(${alias}.end_local_day) then ${alias}.end_local_day end)`;
-
-/** The last day any event of a relation starts or ends on, open edges left out. */
-export const toLastDaySql = (alias: string): string =>
-  `max(case when isfinite(${alias}.end_local_day) then ${alias}.end_local_day when isfinite(${alias}.start_local_day) then ${alias}.start_local_day end)`;
-
 /** A level no event falls in any group of. */
 export const EMPTY_RELATION_SQL =
   "select e.id as event_id, e.name as group_key from calendar_events e where false";
