@@ -42,6 +42,7 @@ src/
       postgresql.service.ts           # The TypeORM options factory forRoot hands TypeORM
       postgresql.types.ts
       modules/base-entities/        # identifiable → creatable → updatable → deletable
+      modules/analytical-ingest/    # installAnalyticalIngest: a migration's DuckLake path, change triggers, ingest procedure, and pg_cron job
       modules/postgresql-connection/  # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/shared-columns/       # shared-columns.entities.ts holds Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins beside their check constants
     postgresql-erd/                 # The postgresql-erd command and module
@@ -117,6 +118,15 @@ the modules, so the roots carry no `moved` blocks.
   only when a query reads it. Add a new migration that checks for the old shape
   first. Read the cluster's `migrations` table to learn what has run, rather than
   trusting a note that says "unreleased".
+- **Test what depends on the pooler through a real PgBouncer.** The test harness
+  and local runs connect straight to Postgres, so a setting the pooler drops
+  passes every test and fails only in production. Run the version the cluster
+  runs, with a pool of one so clients share a server connection, and check
+  whether a parameter needs a restart, since a reload ignores some.
+- **Pin `search_path` on every function that names a table, a trigger's
+  included** (`set search_path to <schema>` in its definition). `sync` and
+  `pg_restore` connect without one, so an unqualified body fails there while the
+  app works.
 - **Write set-based SQL that Postgres can hash.** A small fixture passes with any
   plan; a nested loop over hundreds of thousands of rows never finishes. Delete
   with `not exists`, not `not in (…)`. Join nullable keys as
@@ -132,6 +142,12 @@ the modules, so the roots carry no `moved` blocks.
 - **Test a migration against populated tables.** An empty database passes a
   `set not null` or a validated check that aborts on real rows. Insert rows in
   the old shape, migrate, then assert what was kept, moved, and deleted.
+- **Write DuckLake SQL that Postgres also parses.** pg_duckdb parses a query
+  with Postgres before DuckDB runs it, so `x in ($1, $2)` fails; join `x = $1`
+  terms with `or` instead.
+- **Test a DuckDB query at the shipped `duckdb.max_memory`.** A test that raises
+  the cap to pass hides an out-of-memory failure production will hit. Shrink
+  the fixture, or change the shipped cap and pod memory together.
 - **Add a unique constraint through an index.** `squawk` bans adding one
   directly, so create the unique index first, then adopt it with
   `ADD CONSTRAINT ... UNIQUE USING INDEX ... DEFERRABLE INITIALLY DEFERRED`

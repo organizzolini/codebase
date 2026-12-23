@@ -14,3 +14,4 @@
 - The view's or default selection is added for drawing and reading only; never write it to the link.
 - Table rows are drawn by early returns, since every component's markup is a `div`.
 - `MAX_NUMBER` in `number-page.constants.ts` is the not-found bound. It matches `enumerrans-cli`'s default `--max`; change them together.
+- Unit tests share a module registry: follow the [shared registry rules](../../common/testing/AGENTS.md#shared-module-registry).

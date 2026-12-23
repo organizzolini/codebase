@@ -1,3 +1,19 @@
+## 0.0.65 (2026-12-23)
+
+### 🚀 Features
+
+- **caelundas,persistence:** ✨ query Caelundas metrics from DuckLake analytical tables ([#3515](https://github.com/organizzolini/codebase/pull/3515), [#3211](https://github.com/organizzolini/codebase/issues/3211))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.6
+
+## 0.0.64 (2026-12-23)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.5
+
 ## 0.0.63 (2026-12-22)
 
 ### 🧱 Updated Dependencies

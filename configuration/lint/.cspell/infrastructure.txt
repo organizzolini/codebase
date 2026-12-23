@@ -1,12 +1,15 @@
 adduser
 AKIA
 alertmanager
+amname
 andnot
 apikey
 aquasecurity
 attgenerated
 attisdropped
 attnotnull
+atttypmod
+atttypid
 bitnami
 borchero
 buildcache
@@ -66,6 +69,7 @@ indnullsnotdistinct
 indpred
 isready
 jobid
+jobname
 kubeconfig
 kubeconform
 kubectl
@@ -87,8 +91,10 @@ pgaudit
 PGDATA
 PGDATABASE
 pgdg
+pgducklake
 PGHOST
 pgjwt
+PGOPTIONS
 PGPASSFILE
 PGPASSWORD
 PGPORT
@@ -106,12 +112,16 @@ pooler
 postgrest
 preemptible
 projectcalico
+pronamespace
 psql
 raspberrypi
 readyz
 recordset
 regclass
 regconfig
+regnamespace
+relam
+relkind
 regtype
 reltuples
 resolv
@@ -126,6 +136,9 @@ SEARCHPATH
 seccomp
 sendgrid
 seqscan
+setconfig
+setdatabase
+setrole
 setval
 signups
 stackrox
@@ -137,6 +150,7 @@ textlocal
 tflint
 tfstate
 tfvars
+tgname
 timestamptz
 tini
 tolerations
@@ -158,3 +172,4 @@ workos
 xact
 yannh
 zizmor
+strpos

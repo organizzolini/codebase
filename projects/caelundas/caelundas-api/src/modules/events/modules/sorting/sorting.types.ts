@@ -1,3 +1,4 @@
+import type { CatalogMetric } from "../../../metrics/modules/measures/measures.types";
 import type { SortKey } from "../../events.entities";
 import type { SORT_DIRECTIONS, SORT_LEVEL_KEYS } from "./sorting.constants";
 
@@ -10,6 +11,18 @@ export interface EventSortLevelInput {
   sortKey: SortKey;
   tag?: null | string;
 }
+
+/** One validated sort level of a grouped read. */
+export type GroupSortLevel =
+  | {
+      direction: SortDirection;
+      kind: "catalog-metric";
+      metric: CatalogMetric;
+    }
+  | {
+      kind: "standard";
+      level: SortLevel;
+    };
 
 /** Which way a sort level orders. */
 export type SortDirection = (typeof SORT_DIRECTIONS)[number];
@@ -24,6 +37,12 @@ export interface SortLevel {
 
 /** What a validated sort level orders by. */
 export type SortLevelKey = (typeof SORT_LEVEL_KEYS)[number];
+
+/** One key a sort orders events by. */
+export interface SortOrder {
+  direction: SortDirection;
+  expression: string;
+}
 
 /** How tags rank when sorting by a tag. */
 export interface TagRanks {

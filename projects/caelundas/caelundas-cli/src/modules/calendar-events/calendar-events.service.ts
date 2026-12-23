@@ -16,7 +16,6 @@ import {
   CALENDAR_EVENT_UPDATE_COLUMNS,
   COORDINATE_DECIMAL_PLACES,
 } from "./calendar-events.constants";
-import { FactsService } from "./modules/facts/facts.service";
 import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
 import { TagsService } from "./modules/tags/tags.service";
 
@@ -48,7 +47,6 @@ export class CalendarEventsService {
     private readonly tagPathsService: TagPathsService,
     private readonly tagsService: TagsService,
     private readonly caelundasDatabaseService: CaelundasDatabaseService,
-    private readonly factsService: FactsService,
   ) {
     this.logger.setContext(CalendarEventsService.name);
   }
@@ -179,12 +177,14 @@ export class CalendarEventsService {
     return ids;
   }
 
-  /** Rebuilds the read model from the stored events: the views, then the facts. */
-  async refreshMetrics(): Promise<void> {
+  /**
+   * Refreshes the tag trees the API reads. The analytical copies follow by
+   * the ingest, so nothing else is rebuilt here.
+   */
+  async refreshTagTrees(): Promise<void> {
     await this.caelundasDatabaseService.refreshViews(
       this.calendarEventRepository.manager,
     );
-    await this.factsService.refresh();
   }
 
   /** Seeds every node of the known taxonomy into `tags` so rare tags exist before events carry them. */
@@ -242,7 +242,7 @@ export class CalendarEventsService {
 
   /**
    * Writes one observer's events in a single transaction, then rebuilds the read
-   * model, once it commits, unless `options.refreshMetrics` is false, for a caller that writes in
+   * tag trees, once it commits, unless `options.refreshTagTrees` is false, for a caller that writes in
    * several calls and refreshes once at the end. A repeated key keeps its last
    * occurrence.
    */
@@ -251,7 +251,7 @@ export class CalendarEventsService {
     observer: Observer,
     options: UpsertOptions = {},
   ): Promise<void> {
-    const { refreshMetrics = true } = options;
+    const { refreshTagTrees = true } = options;
     const eventsByKey = new Map<string, ClassifiedCalendarEvent>();
     for (const detected of events) {
       const event = {
@@ -297,8 +297,8 @@ export class CalendarEventsService {
       }
     });
 
-    if (refreshMetrics) {
-      await this.refreshMetrics();
+    if (refreshTagTrees) {
+      await this.refreshTagTrees();
     }
 
     this.logger.info("💾 Stored events", undefined, {

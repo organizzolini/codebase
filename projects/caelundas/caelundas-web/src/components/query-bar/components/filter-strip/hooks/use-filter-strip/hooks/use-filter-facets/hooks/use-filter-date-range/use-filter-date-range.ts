@@ -64,7 +64,14 @@ function toDateFacet(date: Readonly<FilterDateRange>): QueryFacetModel {
       },
       ...(navigation.isToday === true
         ? []
-        : [{ key: "today", label: "Today", onPress: navigation.today }]),
+        : [
+            {
+              className: "shrink-0",
+              key: "today",
+              label: "Today",
+              onPress: navigation.today,
+            },
+          ]),
     ],
   };
 }

@@ -1,17 +1,17 @@
 ---
 name: triage-integration
-description: "Diagnose and fix a failed local hook or red CI check: fetch the logs, name the failing target and project, and fix the root cause without suppressing it. Use when a commit is rejected, a push fails, or a CI check goes red."
+description: "Diagnose and fix a failed local hook or red CI check: fetch the logs, name the failing target and project, and fix the root cause without suppressing it. Use when a commit is rejected, a push fails, a CI check goes red, or when asked to validate the code locally."
 argument-hint: "Optional: paste failure logs, or name a workflow or run URL to fetch"
 ---
 
 # Triage Integration Failures
 
-Find which check failed and why, fix the root cause, and prove the fix with the same check. Most failures here mean [validate-code](../validate-code/SKILL.md) was skipped before committing; say so when you report.
+Find which check failed and why, fix the root cause, and prove the fix with the same check. **CI is where the full suite runs**, so a red check on a new pull request is expected work, not a mistake. To run the suite on this machine instead, because the person asked, follow [local-validation.md](references/local-validation.md).
 
 ## Rules
 
 - **Fix the cause.** Never a disable comment, a loosened compiler option, an ignore entry added only to pass, a raised limit, a weakened test, or `--no-verify`.
-- **Do not commit, push, or run lint-staged during triage.** Leave every fix unstaged for the user to review, unless the task that sent you here was already committing — then hand back to it.
+- **Commit and push the fix when you opened the pull request, or when the task that sent you here is committing or shipping**, then let CI judge it. Collect every failure of a run first, so one push answers them all. Otherwise leave the fix unstaged for the user to review.
 - **Fix only what the failure names.** A failure in a file outside the change, or one that also fails on `origin/main`, is not yours: report it instead of fixing it here.
 
 ## Step 1: Get the Logs
@@ -45,7 +45,15 @@ Everything else is a manual fix. [tool-fixes.md](references/tool-fixes.md) has e
 
 ## Step 4: Prove It
 
-Re-run the exact command that failed, with `--configuration=check`, and repeat until it passes: a first fix often uncovers the next error behind it. Then run [validate-code](../validate-code/SKILL.md) over the change, so the next push does not fail on a check the hook skipped.
+Re-run only the target that failed, on the project that failed, and repeat until it passes: a first fix often uncovers the next error behind it.
+
+```bash
+sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx run <project>:<target>:<configuration>
+```
+
+The configuration is `check` for a static target. For `vitest` it is `unit`, `integration`, or `coverage`, whichever failed: `vitest:check` silently runs coverage.
+
+Do not run the rest of the suite. CI does that on the next push.
 
 ## Step 5: Report
 
@@ -55,10 +63,10 @@ Errors Found
 
 Fixes Implemented
 - <write command, or the manual change>
-- Files changed: <list> (unstaged)
+- Files changed: <list> (pushed, or unstaged)
 
 Validation
-- <check command> — ✅ passed
+- <check command> — ✅ passed locally; CI <passed | running>
 
 Remaining Actions
 - <none | what the user still has to do>
@@ -68,5 +76,7 @@ Remaining Actions
 
 - [hooks.md](references/hooks.md) — What each Husky hook and lint-staged run checks, and how to reproduce it
 - [tool-fixes.md](references/tool-fixes.md) — Per-tool configuration and fixes, sync checks, common symptoms
-- [validate-code](../validate-code/SKILL.md) — The full suite to run before committing
+- [local-validation.md](references/local-validation.md) — The full suite, its quality gates, and how to run it here when asked
+- [raising-coverage.md](references/raising-coverage.md) — Closing a coverage gap with tests of behavior
+- [comparing-with-main.md](references/comparing-with-main.md) — Proving a large move changed no behavior
 - [ship-changes](../ship-changes/SKILL.md) — Known CI flakes and when to re-run, for a pull request on its way to `main`

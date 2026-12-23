@@ -14,7 +14,12 @@ import { IssueMetadataModule } from "./modules/issue-metadata/issue-metadata.mod
 /** Provides the issue compliance command and the services behind it. */
 @Module({
   controllers: [],
-  exports: [IssueCommand, IssueFieldsModule, IssueMetadataModule],
+  exports: [
+    IssueCommand,
+    IssueFieldsModule,
+    IssueHierarchyModule,
+    IssueMetadataModule,
+  ],
   imports: [
     IssueAssigningModule,
     IssueAuditModule,

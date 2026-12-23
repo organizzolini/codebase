@@ -6,6 +6,10 @@ import { LibraryNumberGrid } from "./library-number-grid";
 
 import type { LibraryNumbered } from "../../library-text-tree.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("@tanstack/react-router", () => ({
   Link: (
     properties: Readonly<{

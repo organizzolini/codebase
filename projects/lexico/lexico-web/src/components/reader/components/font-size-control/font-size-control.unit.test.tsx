@@ -1,5 +1,5 @@
 import { fireEvent, render, renderHook, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { useFontSize } from "../../hooks/use-font-size/use-font-size";
 
@@ -11,6 +11,10 @@ const { readFontSize, stepFontSize, writeFontSize } = renderHook(() =>
 ).result.current;
 
 describe(FontSizeControl, () => {
+  afterAll(() => {
+    globalThis.localStorage.clear();
+  });
+
   it("applies its class name", () => {
     render(
       <FontSizeControl
@@ -65,6 +69,12 @@ describe(FontSizeControl, () => {
       "localStorage",
     );
 
+    onTestFinished(() => {
+      if (original !== undefined) {
+        Object.defineProperty(globalThis, "localStorage", original);
+      }
+    });
+
     Object.defineProperty(globalThis, "localStorage", {
       configurable: true,
       get: () => {
@@ -76,9 +86,5 @@ describe(FontSizeControl, () => {
     expect(() => {
       writeFontSize("large");
     }).not.toThrow();
-
-    if (original !== undefined) {
-      Object.defineProperty(globalThis, "localStorage", original);
-    }
   });
 });

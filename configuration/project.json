@@ -17,6 +17,15 @@
   ],
   "name": "configuration",
   "namedInputs": {
+    "measured-files": [
+      "!{workspaceRoot}/codometer-report.json",
+      "{workspaceRoot}/**/*.{cjs,cts,js,json,jsx,mjs,mts,py,ts,tsx}",
+      "{workspaceRoot}/**/*.{yaml,yml}",
+      "{workspaceRoot}/configuration/ic-suite/.codometerignore",
+      "{workspaceRoot}/configuration/ic-suite/codometer.config.ts",
+      "{workspaceRoot}/documentation/codebase/codometer.md",
+      "shared-globals"
+    ],
     "vendored-skills": [
       "!{workspaceRoot}/.agents/skills/brainstorming/**",
       "!{workspaceRoot}/.agents/skills/callidescope-review/**",
@@ -82,8 +91,9 @@
     "build-projects": {
       "cache": false,
       "dependsOn": ["codometer"],
-      "description": "Measure the repository and gate the limits it declares over itself. An nx:noop aggregator, the way every project's `build-projects` is. `dependsOn` names `codometer` alone rather than inheriting the targetDefault's `build`: this project builds nothing, and this run measures source. It exists so 👷 Build reaches the repository itself — the workflows under .github belong to no project, so without this nothing gates their comment budgets.",
-      "executor": "nx:noop"
+      "description": "Measure the repository and gate the limits it declares over itself. An nx:noop aggregator, the way every project's `build-projects` is. `dependsOn` names `codometer` alone rather than inheriting the targetDefault's `build`: this project builds nothing, and this run measures source. It exists so 👷 Build reaches the repository itself — the workflows under .github belong to no project, so without this nothing gates their comment budgets. `inputs` repeats what `codometer` reads, because CI's task-based `nx affected` selects this target by its own inputs, never by those of its dependencies.",
+      "executor": "nx:noop",
+      "inputs": ["measured-files"]
     },
     "callidescope": {
       "cache": true,
@@ -142,15 +152,7 @@
       "dependsOn": [],
       "description": "Measure the whole repository: `check` gates the limits it declares over itself, chiefly the comment budgets declared per language and per JSDoc declaration kind, and `write` writes its `documentation/codebase/codometer.md` statistics badges. The two flags name two findings on opposite sides of a pull request, the same split callidescope makes. `check` reads no output destination and writes nothing, which is what makes it safe on a branch — a breached budget is something the branch did. `write` passes `--output-markdown` with no path, since the workspace configuration already declares `codometer.md` as its markdown destination. Report staleness is deliberately not checked: those badges are written on main by the release workflow, so every branch would fail for being behind rather than for anything it did. `dependsOn` is written out as an empty list rather than left to the `codometer` targetDefault, which depends on `build`: a per-project run measures compiled output and must wait for it, while this one measures source and would otherwise wait on every build in the workspace — slow, and circular, since the tools it would be waiting for are measured by it. The two are deliberately different and must not be collapsed into one. `options.env.SWC_NODE_PROJECT` is written out for the same reason: the `codometer` targetDefault points it at `../../configuration/tsconfig.json`, relative to a per-project run's own `{projectRoot}` cwd, and this target already overrides `cwd` back to `{workspaceRoot}` — merging the targetDefault's `env` in unchanged would resolve two directories above the repository entirely. `@swc-node/register`'s ESM hook needs this pointed at a real tsconfig to load `codometer-cli` at all, since it resolves `SWC_NODE_PROJECT` as `<cwd>/tsconfig.json` with no upward search. This is also the only run that reaches the workflows under .github, which belong to no project, so no per-project run ever measures them.",
       "executor": "nx:run-commands",
-      "inputs": [
-        "!{workspaceRoot}/codometer-report.json",
-        "{workspaceRoot}/**/*.{cjs,cts,js,json,jsx,mjs,mts,py,ts,tsx}",
-        "{workspaceRoot}/**/*.{yaml,yml}",
-        "{workspaceRoot}/configuration/ic-suite/.codometerignore",
-        "{workspaceRoot}/configuration/ic-suite/codometer.config.ts",
-        "{workspaceRoot}/documentation/codebase/codometer.md",
-        "shared-globals"
-      ],
+      "inputs": ["measured-files"],
       "options": {
         "cwd": "{workspaceRoot}",
         "env": {
@@ -413,7 +415,22 @@
         "cwd": "{workspaceRoot}"
       }
     },
-    "format-code": {},
+    "format-code": {
+      "inputs": [
+        "{projectRoot}/**/*",
+        "{workspaceRoot}/*.{ts,tsx,js,jsx,md,yaml,yml,json}",
+        "{workspaceRoot}/.agents/**",
+        "{workspaceRoot}/.devcontainer/**",
+        "{workspaceRoot}/.github/**",
+        "{workspaceRoot}/.vscode/**",
+        "{workspaceRoot}/documentation/**",
+        "{workspaceRoot}/notepads/**",
+        "{workspaceRoot}/planning/**",
+        "{workspaceRoot}/scripts/**",
+        "vendored-skills",
+        "workspace-files"
+      ]
+    },
     "gitleaks": {
       "cache": true,
       "configurations": {
@@ -503,7 +520,21 @@
         "cwd": "{workspaceRoot}"
       }
     },
-    "lint-code": {},
+    "lint-code": {
+      "description": "Lint the workspace's own files. `inputs` covers every file the linters below read, because CI's task-based `nx affected` selects this target by its own inputs, never by those of its dependencies.",
+      "inputs": [
+        "{workspaceRoot}/*",
+        "{workspaceRoot}/**/*.sh",
+        "{workspaceRoot}/**/*Dockerfile*",
+        "{workspaceRoot}/.agents/**",
+        "{workspaceRoot}/.devcontainer/**",
+        "{workspaceRoot}/.github/**",
+        "{workspaceRoot}/documentation/**",
+        "{workspaceRoot}/infrastructure/**",
+        "{workspaceRoot}/scripts/**",
+        "default"
+      ]
+    },
     "lint-staged": {
       "cache": false,
       "description": "Run lint-staged on staged files (invoked by the pre-commit git hook)",
@@ -584,11 +615,11 @@
           "command": "pnpm audit --audit-level=moderate --ignore-unfixable --ignore-registry-errors"
         },
         "write": {
-          "command": "jq 'del(.pnpm.overrides)' package.json > package.temporary.json && mv package.temporary.json package.json && pnpm update --no-frozen-lockfile && pnpm audit --fix --ignore-unfixable; pnpm install --no-frozen-lockfile"
+          "command": "sed -E '/^overrides:/,/^[a-z]/{/^  .?@?[a-z0-9][^@>:]*@/d;}' pnpm-workspace.yaml > pnpm-workspace.temporary.yaml && mv pnpm-workspace.temporary.yaml pnpm-workspace.yaml && pnpm install --lockfile-only --no-frozen-lockfile --config.allowUnusedPatches=true && pnpm audit --fix --audit-level=moderate && pnpm install --no-frozen-lockfile"
         }
       },
       "defaultConfiguration": "check",
-      "description": "Scan for fixable security vulnerabilities (check, which passes when the advisory registry is unreachable) or clean stale overrides and re-fix (write)",
+      "description": "Scan for fixable security vulnerabilities (check, which passes when the advisory registry is unreachable) or drop the name@range overrides in pnpm-workspace.yaml and add back those an advisory needs (write)",
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{workspaceRoot}"

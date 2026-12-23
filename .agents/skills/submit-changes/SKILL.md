@@ -128,6 +128,8 @@ git push --set-upstream origin <branch>
 
 Otherwise open one with [create-pull-request](../create-pull-request/SKILL.md#create-a-pull-request), which owns every rule this phase must meet: the title (the commit's format, at most three scopes, at least as release-significant as every commit), the four-section body with `Closes #N` for the Phase 0 issue first under Related, a committed [screenshot](../create-pull-request/references/screenshots.md) of any change a person could see, taken while trying it in the running app, `source:agent` with the matching `type:*` and `scope:*` labels, the assignee, and the compliance check. **The compliance check is a hard gate**: fix what it reports before finishing, and never apply `do-not-merge`.
 
+Then watch CI, which runs the full suite, and fix each red check with [triage-integration](../triage-integration/SKILL.md) until it is green.
+
 ## Output
 
 After completing all phases, print a summary table:

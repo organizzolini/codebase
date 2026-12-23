@@ -41,34 +41,20 @@ allowBuilds:
 minimumReleaseAge: 10080
 catalogMode: strict
 cleanupUnusedCatalogs: true
+# `pnpm-audit:write` drops every `name@range` override and adds back those an advisory needs, so
+# give one kept for any other reason a bare `name` or `parent>name` key.
 overrides:
-  axios@>=1.15.2 <1.18.0: ^1.18.0
-  brace-expansion@>=3.0.0 <5.0.7: ^5.0.7
-  conventional-changelog-conventionalcommits: ^9.3.1
-  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   # shortcut: cheerio 1.2 needs exports domutils 4 dropped, so patches/ restores
   # them. Remove both once cheerio and cheerio-select release on domutils 4.
   domutils@>=1.0.0 <=4.0.2: ^4.1.0
-  fast-uri@>=3.0.0 <3.1.9: ^3.1.9
-  fast-uri@>=4.0.0 <4.2.3: ^4.2.3
   "@graphql-tools/utils@<=12.0.1": ^12.0.2
-  "@vitest/mocker@<5.0.3": ^5.0.3
   glob@>=9.0.0 <=14.0.5: ^14.0.6
-  ip-address@<=10.7.3: ^10.7.4
-  js-yaml@>=4.0.0 <4.3.1: ^4.3.1
   katex@>=0.11.0 <0.18.2: ^0.18.2
-  lodash@<=4.17.23: ^4.18.0
-  markdown-it@<=14.1.1: ^14.2.0
   minimatch@>=7.0.0 <11.0.10: ^11.0.10
-  multer@<2.5.0: ^2.5.0
   parse5@>=7.0.0 <8.1.1: ^8.1.1
-  re2js@<2.8.7: ^2.8.7
   semver@>=7.0.0 <7.8.6: ^7.8.6
   tar@>=7.5.22 <8.0.2: ^8.0.2
-  undici@>=6.0.0 <6.29.1: ^6.29.1
-  undici@>=7.0.0 <7.30.1: ^7.30.1
-  ws@>=8.0.0 <8.23.0: ^8.23.0
   # recharts leaves react-is to its app. Unpinned, each project resolves another
   # old copy and so its own recharts, and production charts draw nothing.
   recharts>react-is: ^19.3.1
@@ -110,11 +96,11 @@ catalog:
   "@nx/vitest": ^24.1.0
   "@nx/web": ^24.1.0
   "@semantic-release/changelog": ^7.0.0
-  "@semantic-release/commit-analyzer": ^13.0.1
+  "@semantic-release/commit-analyzer": ^14.0.0
   "@semantic-release/git": ^11.0.1
   "@semantic-release/github": ^12.0.11
   "@semantic-release/npm": ^13.2.0
-  "@semantic-release/release-notes-generator": ^14.1.1
+  "@semantic-release/release-notes-generator": ^15.0.1
   "@swc-node/register": ^1.12.1
   "@swc/core": ^1.16.22
   "@swc/helpers": ^0.5.24

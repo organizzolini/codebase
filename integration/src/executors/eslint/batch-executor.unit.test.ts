@@ -327,6 +327,48 @@ describe("eslint executor and utilities", () => {
     expect(crashed["a:eslint"]?.terminalOutput).toContain("134");
   });
 
+  it("replaces a worker after a large project or a crash", async () => {
+    expect.hasAssertions();
+
+    const lint = async (...roots: string[]): Promise<unknown> =>
+      await runEslintPool({
+        tasks: roots.map((root) => ({
+          cache: true,
+          cacheLocation: ".eslintcache/",
+          configuration: "configuration/eslint.config.ts",
+          id: root,
+          root,
+        })),
+        workerCount: 1,
+        workspaceRoot: "/workspace",
+      });
+    const success = { success: true, terminalOutput: "" };
+
+    mockHealthyWorker(() => success);
+
+    await expect(lint("a", "b", "caelundas-web")).resolves.toStrictEqual({
+      a: success,
+      b: success,
+      "caelundas-web": success,
+    });
+    expect(spawnMock).toHaveBeenCalledTimes(2);
+
+    spawnMock.mockImplementationOnce(() => {
+      const child = new FakeChild();
+
+      setImmediate(() => {
+        child.emitClose(1);
+      });
+
+      return child;
+    });
+
+    await expect(lint("a", "b")).resolves.toMatchObject({
+      a: { success: false },
+      b: success,
+    });
+  });
+
   it("lints a project via lintProject, clears TypeScript caches, and captures thrown errors", async () => {
     expect.hasAssertions();
 
@@ -408,30 +450,22 @@ describe("eslint executor and utilities", () => {
       }
     }
 
-    const gcHolder: { gc?: (() => void) | undefined } = globalThis;
-    const previousGc = gcHolder.gc;
+    const nonError = await lintProject(
+      NonErrorThrowingEslint,
+      { clearCaches },
+      {
+        cache: false,
+        cacheLocation: ".eslintcache/",
+        configuration: "configuration/eslint.config.ts",
+        id: "c:eslint",
+        projectRoot: "projects/c",
+        workspaceRoot: "/workspace",
+      },
+    );
 
-    gcHolder.gc = (): void => {};
+    expect(nonError.terminalOutput).toBe("plain-string-error");
 
-    try {
-      const nonError = await lintProject(
-        NonErrorThrowingEslint,
-        { clearCaches },
-        {
-          cache: false,
-          cacheLocation: ".eslintcache/",
-          configuration: "configuration/eslint.config.ts",
-          id: "c:eslint",
-          projectRoot: "projects/c",
-          workspaceRoot: "/workspace",
-        },
-      );
-
-      expect(nonError.terminalOutput).toBe("plain-string-error");
-    } finally {
-      gcHolder.gc = previousGc;
-    }
-
+    const collectGarbage = vi.fn<(options: object) => void>();
     const input = new PassThrough();
     const writes: string[] = [];
 
@@ -450,6 +484,7 @@ describe("eslint executor and utilities", () => {
 
     const argv = ["node", "integration/src/executors/eslint/eslint.worker.ts"];
 
+    vi.stubGlobal("gc", collectGarbage);
     await runWorkerLoop({
       argv,
       ESLint: FakeEslint,
@@ -463,6 +498,15 @@ describe("eslint executor and utilities", () => {
       },
       tsParser: { clearCaches },
       workspaceRoot: process.cwd(),
+    });
+
+    vi.unstubAllGlobals();
+
+    // A plain collection leaves the last project's types in memory.
+    expect(collectGarbage).toHaveBeenCalledExactlyOnceWith({
+      execution: "sync",
+      flavor: "last-resort",
+      type: "major",
     });
 
     // The pattern `@nx/eslint-plugin` knows ESLint's binary by.

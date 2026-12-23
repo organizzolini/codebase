@@ -2,7 +2,6 @@ import { Module } from "@nestjs/common";
 
 import { FilteringModule } from "../../../../../filtering/filtering.module";
 import { EventFilterCalendarFieldsModule } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.module";
-import { EventFilterValuesModule } from "../../../../../filtering/modules/event-filter-values/event-filter-values.module";
 import { MeasuresModule } from "../../../../../metrics/modules/measures/measures.module";
 import { GroupingModule } from "../../../grouping/grouping.module";
 import { GroupingPeriodsModule } from "../../../grouping/modules/grouping-periods/grouping-periods.module";
@@ -12,6 +11,7 @@ import { SortingModule } from "../../../sorting/sorting.module";
 
 import { CalendarEventsInputService } from "./calendar-events-input.service";
 import { CalendarEventsFilterModule } from "./modules/calendar-events-filter/calendar-events-filter.module";
+import { CalendarEventsSpansModule } from "./modules/calendar-events-spans/calendar-events-spans.module";
 
 /**
  * Input validation and translation module for calendarEvents.
@@ -21,8 +21,8 @@ import { CalendarEventsFilterModule } from "./modules/calendar-events-filter/cal
   exports: [CalendarEventsInputService],
   imports: [
     CalendarEventsFilterModule,
+    CalendarEventsSpansModule,
     EventFilterCalendarFieldsModule,
-    EventFilterValuesModule,
     FilteringModule,
     GroupingModule,
     GroupingPeriodsModule,

@@ -175,6 +175,16 @@ set_field <child> Status "In Progress"
 - **Drop `status:ready-for-agent` and `status:ready-for-human` in the same
   step.** Those say the ticket is waiting to be picked up, which stops being
   true the moment it is.
+- **An open pull request moves its issues by itself.** Continuous Compliance sets
+  each open issue it closes to In progress, then to In review once every check
+  passes and nothing conflicts. A later push, edit or failed check moves them
+  back. A conflict arriving from `main` starts no workflow, so the status waits
+  for the next one. Closing the pull request without merging moves them back to
+  Todo, and leaves their parents as they are.
+- **Open sub-issues follow the issue a pull request closes**, at any depth. In
+  progress starts those still waiting, In review takes those waiting or in
+  progress, and Todo takes those in progress or in review. One already in review
+  stays there when its parent goes back to In progress.
 - **Ancestors catch up by themselves.** When an issue moves to In progress,
   Continuous Compliance moves its open ancestors out of Draft, Backlog and Todo.
   One in review stays there, and a closed one is never reopened.

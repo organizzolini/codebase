@@ -11,6 +11,10 @@ import { useGallerySearch } from "./hooks/use-gallery-search/use-gallery-search"
 import type { GalleryControlsProperties } from "./gallery-controls";
 import type { UseGallerySearchResult } from "./hooks/use-gallery-search/use-gallery-search.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock(import("./hooks/use-gallery-search/use-gallery-search"));
 
 /** The properties the controls need, over the fixture catalog and no state. */

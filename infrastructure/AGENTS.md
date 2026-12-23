@@ -92,11 +92,11 @@ The chart is the smallest correct Job: the image (`image.tag` is required, so an
 
 **Purpose**: The shared PostgreSQL cluster, owned by the persistence project at `projects/common/persistence/infrastructure/helm/postgres`, in the `organizzolini` namespace, as CloudNativePG resources: a `Cluster` (`postgres`, PostgreSQL 18 pinned to an exact minor), a managed role and `Database` per project database, a `Pooler` (`postgres-pooler-rw`, PgBouncer in transaction mode), and Barman Cloud backups (`ObjectStore` `postgres-backups` with 30-day retention, and a daily `ScheduledBackup` at 03:00 UTC).
 
-- `projects` lists each project with its `databases`. Each project gets role `<name>_username` (password from the `<name>-postgres` Secret) and each database a `Database` resource whose PostgreSQL name is `<name>_<database>`, owned by that role, with schema `<name>`. A project's `extensions` are created in its schema by the admin, as `POSTGRES_EXTENSIONS` does in the local Compose file, and `analytical: true` gives it DuckLake (pg_duckdb, pg_ducklake, and the `ducklake_superuser` grant), as `POSTGRES_ANALYTICAL_PROJECTS` does. Adding a project is adding a list entry, as with `POSTGRES_PROJECTS` in the local Compose file.
+- `projects` lists each project with its `databases`. Each project gets role `<name>_username` (password from the `<name>-postgres` Secret) and each database a `Database` resource whose PostgreSQL name is `<name>_<database>`, owned by that role, with schema `<name>`. A project's `extensions` are created in its schema by the admin, as `POSTGRES_EXTENSIONS` does in the local Compose file, and `analytical: true` gives it DuckLake (pg_duckdb, pg_ducklake, and the `ducklake_superuser` grant) and the right to schedule pg_cron jobs as itself (the `cron_scheduler` grant), as `POSTGRES_ANALYTICAL_PROJECTS` does. Adding a project is adding a list entry, as with `POSTGRES_PROJECTS` in the local Compose file.
 - The direct service is `postgres-rw`; the app and jobs address the pooler, `postgres-pooler-rw`.
 - The volume uses the `linode-block-storage-retain` storage class, so deleting the `Cluster` keeps its data.
-- pg_duckdb, pg_ducklake, pg_cron, and pg_roaringbitmap are mounted as an image volume extension named `analytical`, from the persistence project's extension image at `image.tag`. Their settings come from the chart's `files/analytical.conf`.
-- A `Database` resource creates the `cron` database (`cron.database_name`), where pg_cron keeps its jobs.
+- pg_duckdb, pg_ducklake, pg_cron, pg_roaringbitmap, and `cron_scheduler` are mounted as an image volume extension named `analytical`, from the persistence project's extension image at `image.tag`. Their settings come from the chart's `files/analytical.conf`.
+- A `Database` resource creates the `cron` database (`cron.database_name`), where pg_cron keeps its jobs. The `cron_scheduler` extension there gives the role of the same name the scheduling grants, which a `Database` cannot declare. Never grant them to a project's role by hand.
 - The chart needs the CloudNativePG operator and the Barman Cloud plugin CRDs, and the `postgres-backups`, `<name>-postgres`, and `ghcr-pull` Secrets from the `organizzolini` Terraform root. The cluster pulls the extension image with `ghcr-pull`.
 
 `tests/postgres_test.yaml` asserts on rendered YAML only, since the CRDs are not installed locally.
@@ -122,6 +122,13 @@ The default `--mode merge` inserts the rows the target lacks and updates the one
 **Copy staging to production**: `nx run caelundas-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
 
 The enumerrans ingest Job writes `enumerrans_staging`, and the API reads `enumerrans_production`, so promote each run the same way: `nx run enumerrans-db:sync -- --source staging --target production`, with `--dry-run` first. Until then the site shows the previous data. The default merge only adds and updates rows, so a run whose bound shrank, or whose filters or headings were removed, leaves the old rows in production: use `--mode replace` for that run, with `--dry-run` first.
+
+**Expect a restart**: the cluster has one instance, so a restart takes every project's database down for about three minutes. Most of that is the shutdown waiting for open connections to close, up to CloudNativePG's default `smartShutdownTimeout` of 180 seconds. Two changes cause one, and a pull request with both restarts Postgres twice:
+
+- A setting whose `context` in `pg_settings` is `postmaster`, such as the preload list or `cron.use_background_workers`. Argo CD applies it when the pull request merges, before the release builds any image. Other settings only reload.
+- A new `image.tag`, which the release commit writes whenever the persistence package gets a new version.
+
+Merge such a change away from the daily backup at 03:00 UTC, and say in the pull request's rollout steps how many restarts to expect.
 
 **Rehearse a restore**: bootstrap a throwaway `Cluster` from `postgres-backups` with a `recoveryTarget` and the live cluster's preload list, extension image, parameters, and `ghcr-pull` pull secret, check the row counts against the live cluster, then delete it. Never restore over `postgres`.
 
@@ -149,6 +156,8 @@ argocd app diff --core <name>                 # the live-versus-desired diff, re
 kubectl get deploy -n <namespace>                          # image tag and ready replicas
 kubectl port-forward -n <namespace> svc/<app> 18080:80     # then curl localhost:18080/graphql
 ```
+
+Time requests there too, before calling a speed target met: the shared node is several times slower than a laptop. Paging the Aspects month view in a browser took under 0.2 seconds a request locally and up to 1.0 second in production.
 
 For a web application, open the changed page too, since an API that answers does not prove the page draws. The build has the API's address baked in, so serve the forwarded page through a local proxy that rewrites it. A browser pane that is hidden draws about one frame a second, so wait for animations to end before judging a chart.
 

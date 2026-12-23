@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { useResults } from "./use-results";
 
@@ -83,6 +83,9 @@ describe(useResults, () => {
     "scrolls after %s only to what that asked for",
     (_what, change, expected) => {
       vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
       const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
       Element.prototype.scrollIntoView = scrollIntoView;
       drawHeadings(["first", "second"]);
@@ -104,7 +107,6 @@ describe(useResults, () => {
       rerender({ value: { ...resized, ...change } });
       read.data = answer;
       vi.advanceTimersByTime(200);
-      vi.useRealTimers();
 
       expect(
         scrollIntoView.mock.contexts.map((heading) =>
@@ -118,6 +120,9 @@ describe(useResults, () => {
 
   it("forgets the scroll once unmounted", () => {
     vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     drawHeadings(["first"]);
     const { rerender, result, unmount } = renderHook(
       ({ value }) => useResults(value),
@@ -129,7 +134,5 @@ describe(useResults, () => {
     unmount();
 
     expect(vi.getTimerCount()).toBe(0);
-
-    vi.useRealTimers();
   });
 });

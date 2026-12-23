@@ -101,7 +101,7 @@ export class DetectEventsCommand extends CommandRunner {
   /**
    * Runs the calendar pipeline: stores the perfective events a day at a time
    * as each is detected, then the progressive events in chunks, then refreshes
-   * the read model once.
+   * the tag trees once.
    */
   async run(): Promise<void> {
     this.logger.debug("🚀 Starting a caelundas run", undefined, {
@@ -118,7 +118,7 @@ export class DetectEventsCommand extends CommandRunner {
     };
     const store = async (events: DetectedCalendarEvent[]): Promise<void> =>
       this.calendarEventsService.upsert(events, observer, {
-        refreshMetrics: false,
+        refreshTagTrees: false,
       });
 
     const perfectiveEvents = await this.storeByDay(input, store);
@@ -136,7 +136,7 @@ export class DetectEventsCommand extends CommandRunner {
     await this.storeInChunks(progressiveEvents, store);
     await this.storeBoundaries(perfectiveEvents, progressiveEvents, store);
     await this.calendarEventsService.seedKnownTags();
-    await this.calendarEventsService.refreshMetrics();
+    await this.calendarEventsService.refreshTagTrees();
 
     this.logger.info("🏁 Completed a caelundas run", undefined, {
       detectedEvents: perfectiveEvents.length + progressiveEvents.length,

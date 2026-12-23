@@ -67,7 +67,7 @@ export function PillContent(
     >
       {isButton && !dense ? (
         <span
-          className={PILL_CARET_CLASS_NAME}
+          className={`${PILL_CARET_CLASS_NAME} ${icon === undefined ? "" : "@max-[3.5rem]:hidden"}`.trim()}
           data-testid="pill-caret"
         >
           <Chevron

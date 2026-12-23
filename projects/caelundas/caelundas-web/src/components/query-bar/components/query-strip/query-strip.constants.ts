@@ -17,8 +17,8 @@ export const QUERY_FACET_PARTS_CLASS_NAME = [
   "[&>[data-facet-part]~[data-facet-part]_:where(button)]:border-l-0",
 ].join(" ");
 
-/** The facet's button group, its buttons joined through their parts. */
-export const QUERY_FACET_CLASS_NAME = `${buttonGroupVariants()} ${QUERY_FACET_PARTS_CLASS_NAME}`;
+/** The facet's joined buttons, never wider than the strip. */
+export const QUERY_FACET_CLASS_NAME = `${buttonGroupVariants()} max-w-full ${QUERY_FACET_PARTS_CLASS_NAME}`;
 
 /** The opener, the folded count and the facets as one strip. */
 export const QUERY_STRIP_CLASS_NAME = [
@@ -39,9 +39,9 @@ export const QUERY_STRIP_CLASS_NAME = [
 export const QUERY_STRIP_FOLDED_CLASS_NAME =
   "rounded-l-none rounded-r-lg border-l-0";
 
-/** A menu's box: wide for its controls, within the screen. */
+/** A menu's box: wide for its controls, scrolling within the screen. */
 export const QUERY_STRIP_MENU_CLASS_NAME =
-  "w-[min(32rem,calc(100vw-2rem))] max-w-none p-0";
+  "max-h-(--available-height) w-[min(32rem,calc(100vw-2rem))] max-w-none overflow-y-auto p-0";
 
 /** The strips that fold, in the order the link lists them. */
 export const FOLDABLE_STRIPS = ["select", "group", "sort", "filter"] as const;

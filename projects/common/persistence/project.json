@@ -57,14 +57,14 @@
           "command": "docker compose -f {projectRoot}/infrastructure/docker/docker-compose.yml down postgres"
         },
         "recreate": {
-          "command": "docker compose -f {projectRoot}/infrastructure/docker/docker-compose.yml down -v postgres && docker compose -f {projectRoot}/infrastructure/docker/docker-compose.yml up -d postgres"
+          "command": "docker compose -f {projectRoot}/infrastructure/docker/docker-compose.yml down -v postgres && docker compose -f {projectRoot}/infrastructure/docker/docker-compose.yml up -d --build postgres"
         },
         "up": {
           "command": "docker compose -f {projectRoot}/infrastructure/docker/docker-compose.yml up -d postgres"
         }
       },
       "defaultConfiguration": "up",
-      "description": "Start, stop, or recreate the local PostgreSQL container, which the compose file under this project's infrastructure/docker defines (recreate removes the volume)",
+      "description": "Start, stop, or recreate the local PostgreSQL container, which the compose file under this project's infrastructure/docker defines (recreate rebuilds the image and removes the volume)",
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{workspaceRoot}"
@@ -96,7 +96,7 @@
         }
       },
       "defaultConfiguration": "build",
-      "description": "Build (`build`) the analytical Postgres extension image (pg_duckdb, pg_ducklake, pg_cron, pg_roaringbitmap) from this project's infrastructure/docker/Dockerfile: the `extension` target (the CloudNativePG image-volume layout) and the `local` target (official postgres plus the extensions and pgvector), for the host platform; `ci` builds only the `local` target into the Docker daemon from the GHCR registry cache, for the integration-test legs; `ci-cache` builds both targets and exports that cache, for CI's image job; or `test` the local image: it starts with the preload list and every extension is created. Never cached: a Docker build has no file outputs Nx could restore. The compile of the bundled query engine is slow without a warm layer cache.",
+      "description": "Build (`build`) the analytical Postgres extension image (pg_duckdb, pg_ducklake, pg_cron, pg_roaringbitmap, cron_scheduler) from this project's infrastructure/docker/Dockerfile: the `extension` target (the CloudNativePG image-volume layout) and the `local` target (official postgres plus the extensions and pgvector), for the host platform; `ci` builds only the `local` target into the Docker daemon from the GHCR registry cache, for the integration-test legs; `ci-cache` builds both targets and exports that cache, for CI's image job; or `test` the local image: it starts with the preload list and every extension is created. Never cached: a Docker build has no file outputs Nx could restore. The compile of the bundled query engine is slow without a warm layer cache.",
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{workspaceRoot}"

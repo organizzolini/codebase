@@ -35,9 +35,9 @@ services:
       # since an untrusted extension such as vector needs a superuser.
       POSTGRES_EXTENSIONS: enumerrans:roaringbitmap sempientor:vector
       # Projects whose database gets DuckLake (pg_duckdb, pg_ducklake, and the
-      # ducklake_superuser grant). Only caelundas, the one project the chart marks
-      # `analytical`; the rest stay off, since the extensions break an import of a
-      # table the target lacks.
+      # ducklake_superuser grant) and whose role may schedule pg_cron jobs. Only
+      # caelundas, the one project the chart marks `analytical`; the rest stay off,
+      # since the extensions break an import of a table the target lacks.
       POSTGRES_ANALYTICAL_PROJECTS: caelundas
     ports:
       - 5432:5432
@@ -75,6 +75,17 @@ configs:
       #!/bin/sh
       set -eu
 
+      # pg_cron keeps its jobs in the database named by cron.database_name. The
+      # server already runs with that setting, so ask it rather than repeat the name.
+      # Skips what exists, so this script can run again to add a project.
+      cron_database=$(psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -tAc "SHOW cron.database_name")
+      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" <<SQL
+      SELECT 'CREATE DATABASE "$$cron_database"' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '$$cron_database') \gexec
+      \connect "$$cron_database"
+      CREATE EXTENSION IF NOT EXISTS pg_cron;
+      CREATE EXTENSION IF NOT EXISTS cron_scheduler;
+      SQL
+
       for project in $$POSTGRES_PROJECTS; do
         case "$$project" in
           '' | [!a-z]* | *[!a-z0-9_]*) echo "bad project: $$project" >&2; exit 1 ;;
@@ -102,16 +113,11 @@ configs:
             psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$${project}_development" <<SQL
       CREATE EXTENSION pg_duckdb;
       CREATE EXTENSION pg_ducklake;
-      GRANT ducklake_superuser TO $${project}_username;
+      GRANT ducklake_superuser, cron_scheduler TO $${project}_username;
       SQL
           fi
         done
       done
-      # pg_cron keeps its jobs in the database named by cron.database_name. The
-      # server already runs with that setting, so ask it rather than repeat the name.
-      cron_database=$(psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -tAc "SHOW cron.database_name")
-      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -c "CREATE DATABASE \"$$cron_database\";"
-      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$cron_database" -c "CREATE EXTENSION pg_cron;"
 
 volumes:
   postgres_data:

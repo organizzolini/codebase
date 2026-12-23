@@ -125,6 +125,8 @@ export const renderBarMenu = (
  * Vendored Gantt surfaces, set through class hooks.
  */
 export const GANTT_SURFACE_CLASS_NAMES = {
+  // The Gantt holds every touch on a bar for a drag, which is off here; this lets a swipe that starts on one scroll.
+  ganttBars: "[&_[data-slot=gantt-bar]]:touch-auto",
   ganttHeaders:
     "[&_[data-slot=gantt-timeline-header]]:bg-transparent [&_[data-slot=gantt-tree-header]]:bg-transparent",
   ganttScrollbars:

@@ -1,4 +1,4 @@
-import { useId, useRef as useReference, useState } from "react";
+import { useId } from "react";
 
 import {
   ButtonGroup,
@@ -10,9 +10,10 @@ import {
 import { QueryFacetButton } from "../../../../../query-facet-button/query-facet-button";
 import { QUERY_FACET_PARTS_CLASS_NAME } from "../../../../query-strip.constants";
 
+import { useTapTooltip } from "./hooks/use-tap-tooltip/use-tap-tooltip";
 import { PLAIN_CLASS_NAME } from "./query-facet-locked.constants";
 
-import type { PointerEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 // 🔖 Type
 
@@ -35,28 +36,12 @@ export function QueryFacetLocked(
   const { className = "contents", icon, label, reason } = properties;
 
   // 🪝 Hooks
-  const [open, setOpen] = useState(false);
   const reasonId = useId();
-  // Whether the tooltip was open when a touch began; a tap toggles from that.
-  const openBeforeTouch = useReference<boolean | null>(null);
+  const { onOpenChange, open, triggerHandlers } = useTapTooltip();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  // Hover, focus, Escape and a tap elsewhere are the tooltip's own; only a tap needs this, as touch opens nothing.
-  const startPress = (event: PointerEvent<HTMLButtonElement>): void => {
-    openBeforeTouch.current = event.pointerType === "mouse" ? null : open;
-  };
-  const endPress = (): void => {
-    if (openBeforeTouch.current !== null) {
-      setOpen(!openBeforeTouch.current);
-      openBeforeTouch.current = null;
-    }
-  };
-  // A touch that scrolls or never clicks must not turn a later keyboard click into a tap.
-  const forgetPress = (): void => {
-    openBeforeTouch.current = null;
-  };
 
   // ♻️ Lifecycle
 
@@ -76,7 +61,7 @@ export function QueryFacetLocked(
         data-testid="query-facet"
       >
         <Tooltip
-          onOpenChange={setOpen}
+          onOpenChange={onOpenChange}
           open={open}
         >
           <TooltipTrigger
@@ -88,10 +73,7 @@ export function QueryFacetLocked(
                 buttonClassName={PLAIN_CLASS_NAME}
                 icon={icon}
                 label={label}
-                onClick={endPress}
-                onKeyDown={forgetPress}
-                onPointerCancel={forgetPress}
-                onPointerDown={startPress}
+                {...triggerHandlers}
               />
             }
           />

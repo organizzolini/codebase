@@ -8,13 +8,16 @@ import type {
 /** What `startPostgresContainer` is given. */
 export interface PostgresContainerOptions {
   /**
-   * Adds DuckLake, its role grant, and pg_cron. Off by default, since they
+   * Adds DuckLake, pg_cron, and their role grants. Off by default, since they
    * break `postgresql-import --clean` for a missing table.
    */
   readonly analytical?: boolean;
 
   /** Extensions created in the project's schema as admin, such as `vector`. */
   readonly extensions?: readonly string[];
+
+  /** Caps the container's memory, with no swap, as a pod's limit does. */
+  readonly memoryBytes?: number;
 
   /** The project's real migrations, which build its schema. */
   readonly migrations: PostgresDataSourceSettings["migrations"];
@@ -39,6 +42,9 @@ export interface StartedPostgresContainer {
    * for stubbing into the environment a `PostgresqlModule` reads.
    */
   readonly environment: Readonly<Record<string, string>>;
+
+  /** Docker's id of the container. */
+  readonly id: string;
 
   /** Stops and removes the container. */
   readonly stop: () => Promise<void>;

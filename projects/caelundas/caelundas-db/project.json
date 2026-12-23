@@ -62,6 +62,15 @@
     "eslint": {},
     "format-code": {},
     "guard-code": {},
+    "ingest": {
+      "cache": false,
+      "description": "Ingest the caelundas transactional tables into their DuckLake copies in caelundas_analytical, through the ingest-analytical-data command. Pass the target as --args, for example --args=\"--environment staging --dry-run\"; --environment is required (local, staging or production)",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "SWC_NODE_PROJECT=projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register projects/common/persistence/src/persistence.main.ts ingest-analytical-data --project caelundas --schema caelundas {args}",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "knip": {},
     "lint-code": {},
     "markdown-lint": {},

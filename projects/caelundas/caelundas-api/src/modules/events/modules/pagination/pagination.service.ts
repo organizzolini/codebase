@@ -6,7 +6,7 @@ import {
   pageSchema,
 } from "./pagination.constants";
 
-import type { CutRows, Page, PageInput } from "./pagination.types";
+import type { Page, PageInput } from "./pagination.types";
 
 /**
  * Pages the list a query reads, counting its top-level rows: the groups when
@@ -28,20 +28,19 @@ export class PaginationService {
   // 🌎 Public Methods
 
   /**
-   * One page of rows in their order, with the whole list's counts; a place
-   * past the last page reads as the last.
+   * Where a page of a list of `total` rows falls, one past the end reading as
+   * the last.
    */
-  public cut<Row>(rows: readonly Row[], page: Page): CutRows<Row> {
-    const count = Math.max(1, Math.ceil(rows.length / page.limit));
+  public place(
+    total: number,
+    page: Page,
+  ): { info: Page & { count: number }; offset: number } {
+    const count = Math.max(1, Math.ceil(total / page.limit));
     const place = Math.min(page.page, count);
-    const start = (place - 1) * page.limit;
 
     return {
-      count,
-      limit: page.limit,
-      page: place,
-      rows: rows.slice(start, start + page.limit),
-      total: rows.length,
+      info: { count, limit: page.limit, page: place },
+      offset: (place - 1) * page.limit,
     };
   }
 

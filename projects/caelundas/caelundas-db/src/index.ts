@@ -10,15 +10,9 @@ export { DatabaseService as CaelundasDatabaseService } from "./modules/database/
 export { CalendarEventTag } from "./modules/database/modules/calendar-events/calendar-events.entities";
 export { CalendarEvent } from "./modules/database/modules/calendar-events/calendar-events.entities";
 export { createMomentTransformer } from "./modules/database/modules/calendar-events/calendar-events.utilities";
-export { Dimension } from "./modules/database/modules/facets/facets.entities";
 export { FacetEntity } from "./modules/database/modules/facets/facets.entities";
-export { Filter } from "./modules/database/modules/facets/facets.entities";
-export { GroupDimension } from "./modules/database/modules/facets/facets.entities";
-export { Group } from "./modules/database/modules/facets/facets.entities";
 export { TagTree } from "./modules/database/modules/facets/facets.entities";
 export { Tag } from "./modules/database/modules/facets/facets.entities";
-export { CalendarEventFact } from "./modules/database/modules/facts/facts.entities";
-export { CalendarEventTagSet } from "./modules/database/modules/facts/facts.entities";
 export { Measure } from "./modules/database/modules/measures/measures.entities";
 export { MetricExpression } from "./modules/database/modules/metrics/metrics.entities";
 export { Metric } from "./modules/database/modules/metrics/metrics.entities";

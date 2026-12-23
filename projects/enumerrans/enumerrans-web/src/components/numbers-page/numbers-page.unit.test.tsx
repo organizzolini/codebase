@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 
@@ -706,7 +706,11 @@ describe(NumbersPage, () => {
     "keeps %s drawn and in view at a smaller page",
     async (_what, grouping, open, names) => {
       const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
+      const original = Element.prototype.scrollIntoView;
       Element.prototype.scrollIntoView = scrollIntoView;
+      onTestFinished(() => {
+        Element.prototype.scrollIntoView = original;
+      });
       const api = serveNumbersApi();
       api.headingCounts = { parity: 120, size: 120 };
       api.totals.numbers = 120;

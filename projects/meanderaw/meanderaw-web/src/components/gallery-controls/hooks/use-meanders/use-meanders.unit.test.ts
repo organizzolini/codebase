@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import {
   fixtureMeander,
@@ -9,6 +9,7 @@ import {
 import { useMeanders } from "./use-meanders";
 
 import type { MeandersPage } from "./use-meanders.types";
+import type { MockInstance } from "vitest";
 
 /** A page of fixture meanders from `start` to `end`, of 100 in all. */
 function pageOf(start: number, end: number): MeandersPage {
@@ -27,6 +28,17 @@ const QUERY = { repeats: 6, size: 2 };
 /** The Codes of the meanders showing. */
 function codesOf(meanders: readonly { code: string }[]): string[] {
   return meanders.map(({ code }) => code);
+}
+
+/** Spies on `scrollTo` until the test ends, passing or failing. */
+function watchScroll(): MockInstance<typeof globalThis.scrollTo> {
+  const scrollTo = vi.spyOn(globalThis, "scrollTo");
+
+  onTestFinished(() => {
+    scrollTo.mockRestore();
+  });
+
+  return scrollTo;
 }
 
 describe(useMeanders, () => {
@@ -52,7 +64,7 @@ describe(useMeanders, () => {
   it("reads the next page past an offset, as many meanders as the size, and shows it alone", async () => {
     const api = serveMeandersApi(100);
     const first = pageOf(0, 2);
-    const scrollTo = vi.spyOn(globalThis, "scrollTo");
+    const scrollTo = watchScroll();
     const { result } = renderHook(() => useMeanders(first, QUERY));
 
     act(() => {
@@ -73,14 +85,12 @@ describe(useMeanders, () => {
       "01x01y0002",
       "01x01y0003",
     ]);
-
-    scrollTo.mockRestore();
   });
 
   it("appends the page after the window without scrolling, keeping the pages before it", async () => {
     const api = serveMeandersApi(100);
     const first = pageOf(0, 2);
-    const scrollTo = vi.spyOn(globalThis, "scrollTo");
+    const scrollTo = watchScroll();
     const { result } = renderHook(() => useMeanders(first, QUERY));
 
     act(() => {
@@ -117,8 +127,6 @@ describe(useMeanders, () => {
     });
 
     expect(result.current.meanders).toHaveLength(6);
-
-    scrollTo.mockRestore();
   });
 
   it("selects the page after a window of several, and the page before it, alone", async () => {
