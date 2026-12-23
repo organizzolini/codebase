@@ -2,6 +2,7 @@ import { SlidersHorizontal } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
+  findOption,
   nameOf,
   toFold,
   toListOptions,
@@ -10,7 +11,7 @@ import {
 } from "../../query-bar.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
-import type { QueryBarStripProperties } from "../../query-bar.types";
+import type { QueryBarInputStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component
@@ -19,12 +20,13 @@ import type { ReactNode } from "react";
  * Renders the display strip: how the results are presented, or nothing when the catalog offers no way.
  */
 export function DisplayStrip(
-  properties: Readonly<QueryBarStripProperties>,
+  properties: Readonly<QueryBarInputStripProperties>,
 ): ReactNode {
   const {
     catalog,
     className,
     icon = SlidersHorizontal,
+    items: added = [],
     onChange,
     value,
   } = properties;
@@ -38,6 +40,18 @@ export function DisplayStrip(
   const handleChange = (display: readonly string[]): void => {
     onChange({ ...value, display });
   };
+  const handleMenuChange = (next: readonly string[]): void => {
+    // A caller's own row is not a display.
+    if (
+      next.every(
+        (slug) =>
+          value.display.includes(slug) ||
+          findOption(catalog.displays, slug) !== undefined,
+      )
+    ) {
+      handleChange(next);
+    }
+  };
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -45,6 +59,7 @@ export function DisplayStrip(
     const picks = { current: slug, picked: value.display };
 
     facets.push({
+      icon: findOption(catalog.displays, slug)?.icon,
       key: slug,
       label: nameOf(catalog.displays, slug),
       menu: toReplaceMenu(items, picks, (next) => {
@@ -59,22 +74,28 @@ export function DisplayStrip(
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (catalog.displays.length === 0) {
+  const { after = [], before = [] } = properties.facets ?? {};
+
+  if (
+    catalog.displays.length + added.length + after.length + before.length ===
+    0
+  ) {
     return null;
   }
 
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       fold={toFold(properties, "display")}
       model={{
         facets,
         icon,
         menu: {
-          items,
+          items: [...items, ...added],
           multiple: true,
-          onValueChange: handleChange,
+          onValueChange: handleMenuChange,
           value: value.display,
         },
         title: "Display",

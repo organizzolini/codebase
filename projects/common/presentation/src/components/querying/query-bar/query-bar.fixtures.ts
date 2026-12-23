@@ -1,3 +1,5 @@
+import { createElement } from "react";
+
 import type { QueryCatalog, QueryState } from "./query-bar.types";
 
 // 🔑 Public Constants
@@ -41,6 +43,39 @@ export const CATALOG: QueryCatalog = {
   views: [
     { name: "Overview", slug: "overview" },
     { name: "Detail", slug: "detail" },
+  ],
+};
+
+/** A catalog with categories, a tree of filters, icons and a disabled. */
+export const NESTED_CATALOG: QueryCatalog = {
+  ...CATALOG,
+  fields: [
+    { category: "Size", name: "Digits", numeric: true, slug: "digits" },
+    { category: "Size", name: "Length", numeric: true, slug: "length" },
+    { disabled: true, name: "Parity", numeric: false, slug: "parity" },
+  ],
+  groups: [
+    {
+      category: "Kinds",
+      filters: [
+        {
+          children: [
+            { name: "Two", slug: "two" },
+            { name: "Four", slug: "four" },
+          ],
+          icon: createElement("svg", { "data-testid": "even-icon" }),
+          name: "Even",
+          slug: "even",
+        },
+        { name: "Odd", slug: "odd" },
+      ],
+      name: "Parity",
+      slug: "parity",
+    },
+  ],
+  tags: [
+    { category: "Shape", name: "Prime", slug: "prime" },
+    { category: "Shape", name: "Square", slug: "square" },
   ],
 };
 

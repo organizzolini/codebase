@@ -3,18 +3,18 @@ import { Filter } from "lucide-react";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
   setSlice,
+  toChanges,
   toFold,
   toGroupNodes,
   toListOptions,
-  toToggled,
 } from "../../query-bar.utilities";
 
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
+  toChangedRules,
   toFilterLimit,
   toGroupFacet,
   toOpener,
-  toPickedRules,
   toRangeFacet,
 } from "./filter-strip.utilities";
 
@@ -75,10 +75,11 @@ export function FilterStrip(
     );
   };
   const handlePick = (next: readonly string[]): void => {
-    const toggled = toToggled(picked, next);
+    const { added, removed } = toChanges(picked, next);
+    const toggled = [...added, ...removed];
 
-    if (toggled !== undefined) {
-      handleRules(toPickedRules(rules, toggled));
+    if (toggled.length > 0) {
+      handleRules(toChangedRules(rules, toggled));
     }
   };
   const facets: QueryFacetModel[] = [];
@@ -124,6 +125,7 @@ export function FilterStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       fold={toFold(properties, "filter")}
       model={{
@@ -136,6 +138,7 @@ export function FilterStrip(
           onExpand: onLoadFilters,
           onValueChange: handlePick,
           value: picked,
+          verb: "Filter",
         },
         title: "Filter",
       }}

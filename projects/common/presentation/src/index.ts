@@ -1,12 +1,26 @@
 // Querying
+export * from "./components/querying/query-bar/components/display-strip/display-strip";
+export * from "./components/querying/query-bar/components/filter-strip/filter-strip";
+export * from "./components/querying/query-bar/components/group-strip/group-strip";
+export * from "./components/querying/query-bar/components/layout-strip/layout-strip";
+export * from "./components/querying/query-bar/components/page-strip/page-strip";
+export * from "./components/querying/query-bar/components/select-strip/select-strip";
+export * from "./components/querying/query-bar/components/sort-strip/sort-strip";
+export * from "./components/querying/query-bar/components/view-strip/view-strip";
 export * from "./components/querying/query-bar/query-bar";
 export { DEFAULT_PAGE_SIZE } from "./components/querying/query-bar/query-bar.constants";
 export type {
   QueryBarIcons,
+  QueryBarInputStripProperties,
+  QueryBarStripProperties,
   QueryCatalog,
+  QueryCatalogField,
+  QueryCatalogGroup,
+  QueryCatalogLink,
   QueryCatalogOption,
   QueryFilterNode,
   QueryFilterRule,
+  QueryFoldableStrip,
   QueryInputShape,
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";
@@ -15,8 +29,24 @@ export {
   setSlice,
   toQueryInput,
 } from "./components/querying/query-bar/query-bar.utilities";
+export * from "./components/querying/query-menu-tree/query-menu-tree";
+export type {
+  QueryMenuInput,
+  QueryMenuLimit,
+  QueryMenuNode,
+} from "./components/querying/query-menu-tree/query-menu-tree.types";
 export * from "./components/querying/query-pager/query-pager";
 export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.constants";
+export * from "./components/querying/query-strip/query-strip";
+export type {
+  QueryFacetModel,
+  QueryFacetOptions,
+  QueryFacetSegmentModel,
+  QueryMenuModel,
+  QueryStripAdditions,
+  QueryStripFold,
+  QueryStripModel,
+} from "./components/querying/query-strip/query-strip.types";
 // ReUI Components
 export {
   Badge as PillBadge,

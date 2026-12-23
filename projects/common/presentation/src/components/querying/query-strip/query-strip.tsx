@@ -16,6 +16,7 @@ import { observeStripLines } from "./query-strip.utilities";
 
 import type {
   QueryFacetModel,
+  QueryStripAdditions,
   QueryStripFold,
   QueryStripModel,
 } from "./query-strip.types";
@@ -25,6 +26,10 @@ import type { ReactNode } from "react";
 
 /** A strip's model and its fold. */
 export interface QueryStripProperties {
+  /**
+   * The caller's own facets, drawn before and after the model's.
+   */
+  added?: QueryStripAdditions | undefined;
   className?: string | undefined;
   /**
    * How the strip folds; it does not when absent.
@@ -41,15 +46,22 @@ export interface QueryStripProperties {
 export function QueryStrip(
   properties: Readonly<QueryStripProperties>,
 ): ReactNode {
-  const { className = "contents", fold, model } = properties;
-  const { closeOnPick, extra, facets, icon: Icon, menu, panel, title } = model;
+  const { added, className = "contents", fold, model } = properties;
+  const { closeOnPick, extra, hint, menu, panel, title } = model;
+  const facets = [
+    ...(added?.before ?? []),
+    ...model.facets,
+    ...(added?.after ?? []),
+  ];
+  const Icon = model.icon;
 
   // 🪝 Hooks
   const [openId, setOpenId] = useState<string>();
   const { keys } = useFacetKeys(facets.map((facet) => facet.key));
 
   // 🏗 Setup
-  const folded = toFoldedStrip(fold, facets.length);
+  const counted = facets.filter((facet) => facet.pinned !== true);
+  const folded = toFoldedStrip(fold, counted.length);
   const isAttached = facets.length > 0 || Boolean(extra);
 
   // 💪 Handlers
@@ -92,6 +104,7 @@ export function QueryStrip(
                   trigger={
                     <Button
                       size="sm"
+                      title={hint}
                       variant="outline"
                     >
                       {Icon === null ? null : <Icon aria-hidden="true" />}
@@ -103,23 +116,21 @@ export function QueryStrip(
             </ButtonGroup>
             {folded === undefined ? null : (
               <QueryFacetFoldedButton
-                names={facets.map((facet) => facet.label)}
+                names={counted.map((facet) => facet.label)}
                 onUnfold={folded.onUnfold}
                 title={title}
               />
             )}
           </div>
-          {folded === undefined ? (
-            <>
-              {facets.map((facet, index) => (
-                <QueryFacet
-                  key={keys[index]}
-                  facet={withFold(facet, fold)}
-                />
-              ))}
-              {extra}
-            </>
-          ) : null}
+          {facets.map((facet, index) =>
+            folded === undefined || facet.pinned === true ? (
+              <QueryFacet
+                key={keys[index]}
+                facet={withFold(facet, fold)}
+              />
+            ) : null,
+          )}
+          {folded === undefined ? extra : null}
         </div>
       </StripMenuContext>
     </div>

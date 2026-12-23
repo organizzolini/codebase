@@ -16,6 +16,7 @@ export interface QuerySearchProperties {
   label: string;
   onArrowDown: () => void;
   onChange: (query: string) => void;
+  placeholder?: string | undefined;
   query: string;
 }
 
@@ -27,7 +28,14 @@ export interface QuerySearchProperties {
 export function QuerySearch(
   properties: Readonly<QuerySearchProperties>,
 ): ReactNode {
-  const { className = "p-1", label, onArrowDown, onChange, query } = properties;
+  const {
+    className = "p-1",
+    label,
+    onArrowDown,
+    onChange,
+    placeholder = "Search…",
+    query,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -61,7 +69,7 @@ export function QuerySearch(
               onArrowDown();
             }
           }}
-          placeholder="Search…"
+          placeholder={placeholder}
           value={query}
         />
       </InputGroup>

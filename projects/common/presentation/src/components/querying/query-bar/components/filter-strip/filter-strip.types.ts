@@ -37,7 +37,7 @@ export interface FilterFacetContext {
    * What disables the picks whose rules would pass the cap.
    */
   toLimit: (
-    toNext: (value: string) => readonly QueryFilterRule[],
+    toNext: (added: readonly string[]) => readonly QueryFilterRule[],
   ) => QueryMenuLimit | undefined;
 }
 
