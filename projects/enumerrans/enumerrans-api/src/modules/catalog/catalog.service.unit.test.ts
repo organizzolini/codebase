@@ -68,8 +68,11 @@ const operatorsOf = (field: string): ConditionOperator[] =>
   );
 
 /** The strips the statements answer, SELECT aside. */
-const stripsOf = (slug: string): QueryStrip[] => [
-  ...(operatorsOf(slug).length > 0 ? [QueryStrip.FILTER] : []),
+const stripsOf = (
+  slug: string,
+  operators: readonly ConditionOperator[],
+): QueryStrip[] => [
+  ...(operators.length > 0 ? [QueryStrip.FILTER] : []),
   ...(isAccepted(() => {
     grouping.check([slug], []);
   })
@@ -195,20 +198,22 @@ describe(CatalogService, () => {
     });
   });
 
-  it("lists exactly the operators and strips the statements answer", async () => {
-    const service = await build();
+  // One test each, since trying every pick on every attribute is slow.
+  it.each([...TAGS, ...BUCKETS, ...FIELDS].map(({ slug }) => slug))(
+    "lists exactly the operators and strips the statements answer for %s",
+    async (slug) => {
+      const service = await build();
+      const attribute = service
+        .catalog()
+        .attributes.find((candidate) => candidate.slug === slug);
+      const operators = operatorsOf(slug);
 
-    for (const { operators, slug, strips } of service.catalog().attributes) {
-      expect({ operators: operatorsOf(slug), slug }).toStrictEqual({
-        operators,
-        slug,
-      });
-      expect({
-        slug,
-        strips: strips.filter((strip) => strip !== QueryStrip.SELECT),
-      }).toStrictEqual({ slug, strips: stripsOf(slug) });
-    }
-  });
+      expect(attribute?.operators).toStrictEqual(operators);
+      expect(
+        attribute?.strips.filter((strip) => strip !== QueryStrip.SELECT),
+      ).toStrictEqual(stripsOf(slug, operators));
+    },
+  );
 
   it("offers SELECT only for an attribute a query can select", async () => {
     const service = await build();

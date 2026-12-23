@@ -7,6 +7,7 @@ import { postgresSetLocalSearchPath } from "../postgresql-connection/postgresql-
 import {
   ANALYTICAL_QUERY_QUEUE,
   CRON_DATABASE,
+  FREE_DUCKLAKE_MEMORY_SQL,
   IDENTIFIER_PATTERN,
   INGEST_PROCEDURE_SQL,
   MAX_CONCURRENT_ANALYTICAL_QUERIES,
@@ -84,7 +85,7 @@ export async function installAnalyticalIngest(
 
 /**
  * Runs a statement on `<schema>_analytical`, capped and spilled, in one transaction,
- * a few at a time. The schema comes from configuration, never a parameter.
+ * one at a time per process. The schema comes from configuration, never a parameter.
  */
 export async function queryAnalytical<
   Row extends object = Record<string, unknown>,
@@ -141,7 +142,7 @@ function giveBackQueryPlace(): void {
   else ANALYTICAL_QUERY_QUEUE.running -= 1;
 }
 
-/** Sets the session's memory cap and spill directory, then runs the query on the same session. */
+/** Caps and spills the session, runs the query on it, then frees its memory. */
 async function queryCapped<Row extends object>(
   runner: QueryRunner,
   { sql, threads }: AnalyticalStatement,
@@ -152,7 +153,10 @@ async function queryCapped<Row extends object>(
     await runner.query(setDuckLakeThreadsSql(threads));
   }
   await runner.query(SET_DUCKLAKE_SPILL_DIRECTORY_SQL);
-  return (await runner.query(sql, [...parameters])) as Row[];
+  const rows = (await runner.query(sql, [...parameters])) as Row[];
+  // Before the commit, after which the pooler may hand the session to another client.
+  await runner.query(FREE_DUCKLAKE_MEMORY_SQL);
+  return rows;
 }
 
 /** Runs one statement in the cron database, as the migration's own role. */

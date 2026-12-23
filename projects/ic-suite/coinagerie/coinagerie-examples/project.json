@@ -30,6 +30,7 @@
     "lint-code": {},
     "markdown-lint": {},
     "oxfmt": {},
+    "oxlint": {},
     "prettier": {},
     "spell-check": {},
     "test-code": {},

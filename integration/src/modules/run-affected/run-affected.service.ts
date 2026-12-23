@@ -4,7 +4,9 @@ import { ConfigService } from "@nestjs/config";
 import { ExecutionService } from "@codebase/processes";
 
 import { ShareCacheHitsService } from "./modules/share-cache-hits/share-cache-hits.service";
+import { TargetGroupsService } from "./modules/target-groups/target-groups.service";
 import {
+  EXCLUDE_FLAG,
   INCLUDE_TEMPLATES_VALUE,
   REVISIONS_UNSET_MESSAGE,
   SHARING_EVENT_NAME,
@@ -23,7 +25,8 @@ import type {
 } from "./run-affected.types";
 
 /**
- * Runs one Nx target on the projects a CI change affects.
+ * Runs Nx targets on the projects a CI change affects, asking for a group's
+ * checks in its place.
  *
  * With `INCLUDE_TEMPLATES`, a changed template, which `.nxignore` hides from
  * Nx, adds a run over the conformetry config. A merge group then shares the
@@ -37,6 +40,7 @@ export class RunAffectedService {
     private readonly configService: ConfigService<Environment>,
     private readonly execution: ExecutionService,
     private readonly shareCacheHits: ShareCacheHitsService,
+    private readonly targetGroups: TargetGroupsService,
   ) {}
 
   // 🔐 Private Fields
@@ -44,6 +48,24 @@ export class RunAffectedService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Adds projects to the `--exclude` flag, since Nx reads only one. */
+  private excluding(
+    extra: readonly string[],
+    projects: readonly string[],
+  ): readonly string[] {
+    if (projects.length === 0) {
+      return extra;
+    }
+
+    const own = extra.filter((flag) => flag.startsWith(EXCLUDE_FLAG));
+    const patterns = own.map((flag) => flag.slice(EXCLUDE_FLAG.length));
+
+    return [
+      ...extra.filter((flag) => !own.includes(flag)),
+      `${EXCLUDE_FLAG}${[...patterns, ...projects].join(",")}`,
+    ];
+  }
 
   /** Lists the files changed between two revisions, or why that failed. */
   private listChangedFiles(
@@ -196,12 +218,19 @@ export class RunAffectedService {
       return templateFiles;
     }
 
+    const { exclude, targets } = this.targetGroups.expand(inputs.target);
+    const checks = {
+      ...inputs,
+      extra: this.excluding(inputs.extra, exclude),
+      target: targets.join(","),
+    };
+
     return {
       kind: "run",
       runs: [
-        this.runOf([`--base=${inputs.base}`, `--head=${inputs.head}`], inputs),
+        this.runOf([`--base=${inputs.base}`, `--head=${inputs.head}`], checks),
         ...(templateFiles.length > 0
-          ? [this.runOf([`--files=${TEMPLATE_SELECTOR}`], inputs)]
+          ? [this.runOf([`--files=${TEMPLATE_SELECTOR}`], checks)]
           : []),
       ],
       target: inputs.target,

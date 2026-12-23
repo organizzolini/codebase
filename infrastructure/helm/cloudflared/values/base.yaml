@@ -22,5 +22,5 @@ resources:
     cpu: 10m
     memory: 32Mi
   limits:
-    cpu: 200m
-    memory: 128Mi
+    cpu: 500m
+    memory: 256Mi

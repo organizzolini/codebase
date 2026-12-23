@@ -84,7 +84,7 @@ codometer-examples/
   `README.md`, and is readable on its own.
 - There is no `src/`. Every line of TypeScript here is either a configuration
   the tool reads or a test that runs it, which is why the package declares no
-  `dependency-cruiser`, `oxlint`, or `build` target.
+  `dependency-cruiser` or `build` target.
 
 ## Adding an example
 
