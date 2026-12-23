@@ -101,6 +101,106 @@ describe(SkyfieldCanvas, () => {
     expect(recording.named("clip")).toHaveLength(0);
   });
 
+  it("draws ground, labels, figures, stars, chords, eclipses, then bodies", () => {
+    const quarter = [
+      [0, 0],
+      [6, 0],
+    ];
+    const scene = createSkyfieldScene(
+      {
+        constellationSegments: [{ designation: "Ari", points: quarter }],
+        ecliptic: quarter,
+        seasonLabels: [
+          {
+            color: "#0000aa",
+            isActive: true,
+            name: "spring",
+            point: [3, 0],
+            slug: "spring",
+          },
+        ],
+        stars: [createSkyfieldStar({ color: "#0000bb" })],
+      },
+      {
+        almanac: {
+          aspects: [
+            {
+              bodyASlug: "sun",
+              bodyBSlug: "moon",
+              bodySlugs: ["sun", "moon"],
+              color: "#0000cc",
+              eventId: "1",
+              glyph: "□",
+              group: "major",
+              name: "square",
+              slug: "square",
+            },
+          ],
+          bodies: [],
+          bodyEvents: new Map(),
+          eclipses: [
+            {
+              color: "#0000dd",
+              eventId: "2",
+              glyph: "🌑",
+              kind: "solar",
+              name: "Eclipse",
+            },
+          ],
+          signs: [],
+          wheel: [],
+        },
+        bodies: [
+          {
+            color: "#0000ee",
+            name: "Sun",
+            point: [0, 0],
+            radius: 5,
+            slug: "sun",
+          },
+          {
+            color: "#0000ff",
+            name: "Moon",
+            point: [6, 0],
+            radius: 5,
+            slug: "moon",
+          },
+        ],
+        // A glyph badge has the disc that sets it apart from its chord.
+        symbols: "glyphs",
+      },
+    );
+
+    mount({ drift: false, scene });
+
+    // The color of each stroke and fill, a repeat of the one before dropped.
+    const colors = recording.calls.flatMap(({ name, state }) => {
+      if (name === "stroke") {
+        return [state["strokeStyle"]];
+      }
+
+      return name === "fill" || name === "fillText" ? [state["fillStyle"]] : [];
+    });
+    const order = colors.filter((color, index) => color !== colors[index - 1]);
+
+    expect(order).toStrictEqual([
+      "#000002", // the ecliptic
+      "#0000aa", // the season's name
+      "#000003", // the figure
+      "#0000bb", // the star
+      "#0000cc", // the aspect's chord
+      "#04060f", // its badge's disc
+      "#0000cc", // and words
+      "#0000dd", // the eclipse
+      "#0000ee", // the Sun
+      "#04060f", // its halo
+      "#0000ee", // its name
+      "#0000ff", // the Moon
+      "#04060f",
+      "#0000ff",
+    ]);
+  });
+
   it("draws whole the stars whose centres lie between the rings", () => {
     // Hour 0 on the equator is 100 pixels from the pole.
     mount({

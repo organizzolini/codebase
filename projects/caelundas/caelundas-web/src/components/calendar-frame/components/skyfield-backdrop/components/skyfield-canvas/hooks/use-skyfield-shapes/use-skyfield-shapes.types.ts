@@ -10,6 +10,8 @@ import type {
 export interface SkyfieldArc {
   counter?: boolean | undefined;
   end?: number | undefined;
+  /** Moves to angle 0 first, as a star dot is traced. */
+  moved?: boolean;
   radius: number;
   /** Horizontal radius of an ellipse. */
   radiusX?: number | undefined;

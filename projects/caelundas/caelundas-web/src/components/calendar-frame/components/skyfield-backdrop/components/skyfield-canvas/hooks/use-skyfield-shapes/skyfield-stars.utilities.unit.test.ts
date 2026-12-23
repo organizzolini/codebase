@@ -59,8 +59,18 @@ describe(shapeStars, () => {
         .map((call) => call.state),
     );
 
+    expect(
+      paintShapes(
+        shapeStars(
+          createSkyfieldView(scene),
+          createSkyfieldStyle({ mapBoundary: true }),
+        ),
+      )
+        .named("moveTo")
+        .map((call) => call.args),
+    ).toStrictEqual([[expect.closeTo(401.54), 200]]);
     expect(strokes[0]).toMatchObject([
-      { lineWidth: 1.5, strokeStyle: "#7dd3fc" },
+      { lineCap: "round", lineWidth: 1.5, strokeStyle: "#7dd3fc" },
     ]);
     expect(strokes[1]).toStrictEqual([]);
   });

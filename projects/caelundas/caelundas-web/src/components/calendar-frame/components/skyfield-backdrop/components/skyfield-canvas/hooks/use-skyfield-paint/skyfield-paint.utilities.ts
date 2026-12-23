@@ -394,6 +394,10 @@ function traceArcs(
   for (const arc of arcs) {
     const { counter, end = 2 * Math.PI, radius, start = 0, x, y } = arc;
 
+    if (arc.moved) {
+      context.moveTo(x + radius, y);
+    }
+
     if (arc.radiusX === undefined) {
       context.arc(x, y, radius, start, end, counter);
     } else {

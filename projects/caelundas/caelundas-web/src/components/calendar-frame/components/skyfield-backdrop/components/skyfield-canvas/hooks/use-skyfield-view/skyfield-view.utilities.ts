@@ -1,4 +1,4 @@
-import { STAR_COORDINATES } from "./skyfield-projection.constants";
+import { SKY_COORDINATES } from "./skyfield-projection.constants";
 import {
   computeEclipticLongitude,
   projectCoordinates,
@@ -171,11 +171,17 @@ function projectCurves<Row extends { points: readonly (readonly number[])[] }>(
   const curves: SkyfieldCurve<Row>[] = [];
 
   for (const row of rows) {
-    const coordinates = new Float64Array(2 * row.points.length);
+    let coordinates = SKY_COORDINATES.get(row.points);
 
-    for (const [index, [hours = 0, degrees = 0]] of row.points.entries()) {
-      coordinates[2 * index] = hours;
-      coordinates[2 * index + 1] = degrees;
+    if (coordinates === undefined) {
+      coordinates = new Float64Array(2 * row.points.length);
+
+      for (const [index, [hours = 0, degrees = 0]] of row.points.entries()) {
+        coordinates[2 * index] = hours;
+        coordinates[2 * index + 1] = degrees;
+      }
+
+      SKY_COORDINATES.set(row.points, coordinates);
     }
 
     const runs = splitRuns(projectCoordinates(frame, coordinates));
@@ -223,7 +229,7 @@ function projectStars(
   frame: SkyfieldFrame,
   stars: SkyfieldView["stars"]["rows"],
 ): Float64Array {
-  let coordinates = STAR_COORDINATES.get(stars);
+  let coordinates = SKY_COORDINATES.get(stars);
 
   if (coordinates === undefined) {
     coordinates = new Float64Array(2 * stars.length);
@@ -233,7 +239,7 @@ function projectStars(
       coordinates[2 * index + 1] = star.declinationDegrees;
     }
 
-    STAR_COORDINATES.set(stars, coordinates);
+    SKY_COORDINATES.set(stars, coordinates);
   }
 
   return projectCoordinates(frame, coordinates);

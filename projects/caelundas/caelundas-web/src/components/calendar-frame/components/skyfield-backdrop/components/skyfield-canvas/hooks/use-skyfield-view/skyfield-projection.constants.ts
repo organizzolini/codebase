@@ -1,7 +1,5 @@
 import { POLE_MARGIN_DEGREES } from "../../../../hooks/use-skyfield/skyfield.constants";
 
-import type { SkyfieldSkyFieldsFragment } from "../../../../../../../../graphql/generated/operations";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -19,11 +17,8 @@ export const REFERENCE_SPAN =
 /** Extra pixels the backdrop's star ring passes the farthest corner by. */
 export const RING_MARGIN_PIXELS = 24;
 
-/** Each sky's stars as hours and degrees, so a frame allocates none. */
-export const STAR_COORDINATES = new WeakMap<
-  SkyfieldSkyFieldsFragment["stars"],
-  Float64Array
->();
+/** A sky's star lists and curves as hours and degrees, read once. */
+export const SKY_COORDINATES = new WeakMap<object, Float64Array>();
 
 /** Pixels around the ring in the tuning view. */
 export const TUNING_MARGIN_PIXELS = 30;

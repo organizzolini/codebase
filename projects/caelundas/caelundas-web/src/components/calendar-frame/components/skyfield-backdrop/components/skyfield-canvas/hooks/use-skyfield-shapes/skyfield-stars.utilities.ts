@@ -81,21 +81,26 @@ function shapeColor(
 ): SkyfieldShape[] {
   const circles: number[] = [];
   const pleiades: SkyfieldPath[] = [];
+  // Moved to each star in turn, so none allocates.
+  const place = { x: 0, y: 0 };
 
   for (const index of indexes) {
     const star = rows[index];
     // NaN, a star past the sky, falls on no canvas.
-    const [x, y] = [Number(points[2 * index]), Number(points[2 * index + 1])];
+    place.x = Number(points[2 * index]);
+    place.y = Number(points[2 * index + 1]);
     const radius = computeStarRadius(Number(star?.magnitude), factor);
 
-    if (!star || !isOnCanvas(frame.viewport, { x, y }, radius)) {
+    if (!star || !isOnCanvas(frame.viewport, place, radius)) {
       continue;
     }
+
+    const { x, y } = place;
 
     if (style.mapBoundary && PLEIADES.has(star.hipparcosNumber)) {
       // Tinted see-through and outlined, so overlapping ones read.
       pleiades.push({
-        arcs: [{ radius, x, y }],
+        arcs: [{ moved: true, radius, x, y }],
         fill: {
           alpha: Number(PLEIADES_HIGHLIGHT_ATTRIBUTES["fill-opacity"]),
           color: PLEIADES_HIGHLIGHT_ATTRIBUTES.fill,
@@ -103,6 +108,8 @@ function shapeColor(
         kind: "path",
         stroke: {
           alpha: 1,
+          // As the lines before the stars leave it, so no notch shows.
+          cap: "round",
           color: PLEIADES_HIGHLIGHT_ATTRIBUTES.stroke,
           width: Number(PLEIADES_HIGHLIGHT_ATTRIBUTES["stroke-width"]),
         },
@@ -122,15 +129,22 @@ function shapeGlows(
 ): SkyfieldGlows {
   const circles: number[] = [];
 
-  for (const [index, { magnitude }] of rows.entries()) {
-    const [x, y] = [Number(points[2 * index]), Number(points[2 * index + 1])];
+  const place = { x: 0, y: 0 };
+
+  // Keys, as entries() would allocate a pair for every star.
+  for (const index of rows.keys()) {
+    const magnitude = Number(rows[index]?.magnitude);
+
+    if (magnitude >= GLOW_MAGNITUDE_LIMIT) {
+      continue;
+    }
+
+    place.x = Number(points[2 * index]);
+    place.y = Number(points[2 * index + 1]);
     const radius = computeStarRadius(magnitude, factor) * GLOW_RADIUS_FACTOR;
 
-    if (
-      magnitude < GLOW_MAGNITUDE_LIMIT &&
-      isOnCanvas(frame.viewport, { x, y }, radius)
-    ) {
-      circles.push(x, y, radius);
+    if (isOnCanvas(frame.viewport, place, radius)) {
+      circles.push(place.x, place.y, radius);
     }
   }
 
