@@ -108,6 +108,51 @@ describe(SyntaxService, () => {
     expect(spans(`x();\n${source}\ny();`, selector)).toStrictEqual([source]);
   });
 
+  it.each(["ExportNamedDeclaration", "Program > *"])(
+    "spans a decorated export that %s hits from its decorator",
+    (selector) => {
+      const source = "@A() export class B {}";
+
+      expect(spans(source, selector)).toStrictEqual([source]);
+    },
+  );
+
+  it("searches one item, ancestors in the selector included", () => {
+    const source = '@A("b") class B {}\n@A("c") export class C {}';
+    const tree = parse("a.ts", source);
+    const names = service
+      .query(tree, "ClassDeclaration")
+      .map((item) =>
+        service
+          .query(
+            tree,
+            "Decorator > CallExpression > Literal.arguments:first-child",
+            item,
+          )
+          .map(({ node }) => service.readValue(node)),
+      );
+
+    expect(names).toStrictEqual([["b"], ["c"]]);
+  });
+
+  it("hits the item's own node with the item's own span", () => {
+    const tree = parse("a.ts", "export const a = 1;");
+    const [item] = service.query(tree, "VariableDeclarator");
+
+    expect(service.query(tree, "VariableDeclarator", item)).toStrictEqual([
+      item,
+    ]);
+  });
+
+  it("searches within a Terraform block", () => {
+    const tree = parse("a.tf", "a {\n b {}\n}\nc {\n d {}\n}\n");
+    const [first] = service.query(tree, "Block[kind='a']");
+
+    expect(
+      service.query(tree, "Block > Block", first).map(({ node }) => node),
+    ).toMatchObject([{ kind: "b" }]);
+  });
+
   it("ends a span where its export ends", () => {
     expect(spans("export default make();", "CallExpression")).toStrictEqual([
       "export default make();",

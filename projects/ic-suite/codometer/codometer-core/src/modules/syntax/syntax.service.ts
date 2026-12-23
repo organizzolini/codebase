@@ -21,6 +21,7 @@ import {
 
 import type { HclFile } from "./modules/hcl-syntax/hcl-syntax.types";
 import type { SyntaxMatch, SyntaxNode, SyntaxTree } from "./syntax.types";
+import type { Decorator } from "oxc-parser";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -42,6 +43,16 @@ export class SyntaxService {
 
   // 🔏 Private Methods
 
+  /** The decorators of a node, or of what it exports. */
+  private decoratorsOf(node: SyntaxNode): Decorator[] {
+    const isExport =
+      node.type === "ExportNamedDeclaration" ||
+      node.type === "ExportDefaultDeclaration";
+    const declared = isExport ? (node.declaration ?? node) : node;
+
+    return "decorators" in declared ? (declared.decorators ?? []) : [];
+  }
+
   /** Whether `esquery`, typed for plain ESTree, can walk a value. */
   private isEsqueryNode(
     value: unknown,
@@ -57,11 +68,8 @@ export class SyntaxService {
   /** A node's span, with its decorators and whatever only wraps it. */
   private spanOf(node: SyntaxNode, ancestors: SyntaxNode[]): SyntaxMatch {
     const outer = this.statementOf(node, ancestors);
-    const decorators = "decorators" in node ? (node.decorators ?? []) : [];
-    const start = Math.min(
-      outer.start,
-      ...decorators.map((each) => each.start),
-    );
+    const starts = this.decoratorsOf(node).map((each) => each.start);
+    const start = Math.min(outer.start, ...starts);
 
     return { end: outer.end, node, start };
   }
@@ -122,10 +130,14 @@ export class SyntaxService {
     return this.hclSyntax.parse(source);
   }
 
-  /** Every node an `esquery` selector hits, in source order. */
-  query({ language, root }: SyntaxTree, selector: string): SyntaxMatch[] {
+  /** Every node a selector hits, in source order, optionally within a match. */
+  query(
+    { language, root }: SyntaxTree,
+    selector: string,
+    within?: SyntaxMatch,
+  ): SyntaxMatch[] {
     const matches: SyntaxMatch[] = [];
-    const tree: unknown = root;
+    const tree: unknown = within?.node ?? root;
     // Without these, `esquery` never walks into decorators.
     const keys = language === "hcl" ? HCL_VISITOR_KEYS : visitorKeys;
 
@@ -137,7 +149,10 @@ export class SyntaxService {
           const ancestors = ancestry.filter((each) => this.isSyntaxNode(each));
 
           if (this.isSyntaxNode(node)) {
-            matches.push(this.spanOf(node, ancestors));
+            // The item keeps the span its own ancestors gave it.
+            matches.push(
+              node === within?.node ? within : this.spanOf(node, ancestors),
+            );
           }
         },
         { visitorKeys: keys },
