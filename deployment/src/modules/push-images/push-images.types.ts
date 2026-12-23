@@ -8,4 +8,6 @@ export interface ImageValues {
   document: Document;
   /** The values file, relative to the workspace root. */
   file: string;
+  /** What goes into the image, as its docker target declares; empty when the tag follows the version. */
+  inputs: readonly string[];
 }
