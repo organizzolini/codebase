@@ -31,7 +31,7 @@ export class HclSyntaxService {
 
   /** Closes the innermost block at its `}`. */
   private closeBlock(state: HclParseState, token: HclToken): void {
-    this.endStatement(state);
+    this.refuseUnfinishedStatement(state);
     const block = state.open.pop();
 
     if (block?.type !== "Block") {
@@ -41,12 +41,24 @@ export class HclSyntaxService {
     block.end = token.end;
   }
 
-  /** Refuses a line that stops before saying what it declares. */
-  private endStatement({ head, source }: HclParseState): void {
-    const [first] = head;
+  /** Reads a token of a value, which ends with its line or block. */
+  private consumeToken(state: HclParseState, token: HclToken): void {
+    const { attribute } = state;
 
-    if (first !== undefined) {
-      throw new HclSyntaxError("Expected = or {", source, first.start);
+    if (
+      attribute === undefined ||
+      (attribute.closers.length === 0 &&
+        (token.text === "\n" || token.text === "}"))
+    ) {
+      state.attribute = undefined;
+      this.readStatement(state, token);
+      return;
+    }
+
+    this.trackBracket(state, attribute.closers, token);
+
+    if (token.text !== "\n") {
+      attribute.node.end = token.end;
     }
   }
 
@@ -59,7 +71,7 @@ export class HclSyntaxService {
       throw new HclSyntaxError("Unclosed bracket", source, start);
     }
 
-    this.endStatement(state);
+    this.refuseUnfinishedStatement(state);
     const block = open.at(-1);
 
     if (block?.type === "Block") {
@@ -95,7 +107,7 @@ export class HclSyntaxService {
     } else
       switch (token.text) {
         case "\n": {
-          this.endStatement(state);
+          this.refuseUnfinishedStatement(state);
 
           break;
         }
@@ -191,24 +203,12 @@ export class HclSyntaxService {
       : { end, kind, start, text: source.slice(start, end) };
   }
 
-  /** Reads a token of a value, which ends with its line or block. */
-  private readValue(state: HclParseState, token: HclToken): void {
-    const { attribute } = state;
+  /** Refuses a line that stops before saying what it declares. */
+  private refuseUnfinishedStatement({ head, source }: HclParseState): void {
+    const [first] = head;
 
-    if (
-      attribute === undefined ||
-      (attribute.closers.length === 0 &&
-        (token.text === "\n" || token.text === "}"))
-    ) {
-      state.attribute = undefined;
-      this.readStatement(state, token);
-      return;
-    }
-
-    this.trackBracket(state, attribute.closers, token);
-
-    if (token.text !== "\n") {
-      attribute.node.end = token.end;
+    if (first !== undefined) {
+      throw new HclSyntaxError("Expected = or {", source, first.start);
     }
   }
 
@@ -283,7 +283,7 @@ export class HclSyntaxService {
     };
 
     for (const token of this.tokenize(source)) {
-      this.readValue(state, token);
+      this.consumeToken(state, token);
     }
 
     this.finish(state);

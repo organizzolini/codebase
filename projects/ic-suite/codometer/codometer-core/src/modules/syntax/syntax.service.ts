@@ -6,7 +6,7 @@ import type { HclFile } from "./modules/hcl-syntax/hcl-syntax.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
- * The one place a source becomes a tree, whatever its language.
+ * The one place an HCL source becomes a tree.
  */
 @Injectable()
 /* v8 ignore stop */

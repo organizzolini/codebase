@@ -174,6 +174,8 @@ and is not ignored counts, whether or not it has been committed yet.
 | CSS                     | Rules, selectors, declarations, at-rules, media queries, custom properties                                                                    |
 | Conventions             | Whatever you declare — see below                                                                                                              |
 
+An HCL file that cannot be parsed is skipped with a warning, and leaves every HCL count.
+
 Notebooks are measured by composition rather than by a fourth parser: the
 document is handed to the JSON analyzer, its code cells to the Python analyzer,
 and its markdown cells to the markdown analyzer, leaving only cells, outputs,
