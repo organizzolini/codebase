@@ -87,10 +87,10 @@
       "cache": false,
       "configurations": {
         "build": {
-          "command": "docker build --target extension -t persistence:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker build --target local -t persistence-postgres:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
+          "command": "docker build ${SSL_CERT_FILE:+--secret \"id=ca-bundle,src=$SSL_CERT_FILE\"} --target extension -t persistence:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker build ${SSL_CERT_FILE:+--secret \"id=ca-bundle,src=$SSL_CERT_FILE\"} --target local -t persistence-postgres:local -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
         },
         "ci": {
-          "command": "docker buildx build --target local --provenance=false --load -t persistence-postgres:local --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
+          "command": "docker buildx build ${SSL_CERT_FILE:+--secret \"id=ca-bundle,src=$SSL_CERT_FILE\"} --target local --provenance=false --load -t persistence-postgres:local --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"
         },
         "ci-cache": {
           "command": "docker buildx build --target local --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache --cache-to type=registry,ref=ghcr.io/organizzolini/persistence:buildcache,mode=max -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker && docker buildx build --target extension --cache-from type=registry,ref=ghcr.io/organizzolini/persistence:buildcache -f {projectRoot}/infrastructure/docker/Dockerfile {projectRoot}/infrastructure/docker"

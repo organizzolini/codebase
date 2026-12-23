@@ -9,6 +9,9 @@
 # `local`, the official postgres image plus those and pgvector, for
 # docker-compose and Testcontainers.
 
+# Every step that downloads mounts and sources trust-ca-bundle.sh, for a build
+# behind a gateway that re-signs TLS: pass `--secret id=ca-bundle,src=<file>`.
+
 # Keep POSTGRES_TAG equal to the postgres chart's `cluster.imageName`
 # (ghcr.io/cloudnative-pg/postgresql:<minor>-standard-trixie).
 
@@ -54,7 +57,9 @@ ENV CMAKE_BUILD_PARALLEL_LEVEL=${BUILD_JOBS}
 # its live repository, so read them from its archive.
 # Every package is pinned to its trixie version. ninja-build's binNMU suffix
 # differs by architecture, so its pin is chosen by the build's architecture.
-RUN apt-get update -qq && apt-get install -y --no-install-recommends "ca-certificates=20250419+deb13u1" && \
+RUN --mount=type=secret,id=ca-bundle,mode=0444 \
+    --mount=type=bind,source=trust-ca-bundle.sh,target=/tmp/trust-ca-bundle.sh \
+    . /tmp/trust-ca-bundle.sh && apt-get update -qq && apt-get install -y --no-install-recommends "ca-certificates=20250419+deb13u1" && \
     echo "deb [signed-by=/usr/local/share/keyrings/postgres.gpg.asc] https://apt-archive.postgresql.org/pub/repos/apt trixie-pgdg-archive main" \
       > /etc/apt/sources.list.d/pgdg.list && \
     apt-get update -qq && \
@@ -78,7 +83,9 @@ RUN apt-get update -qq && apt-get install -y --no-install-recommends "ca-certifi
 ENV VCPKG_TOOLCHAIN_PATH=/vcpkg/scripts/buildsystems/vcpkg.cmake \
     DUCKDB_CC=clang \
     DUCKDB_CXX=clang++
-RUN git clone --quiet https://github.com/microsoft/vcpkg.git /vcpkg && \
+RUN --mount=type=secret,id=ca-bundle,mode=0444 \
+    --mount=type=bind,source=trust-ca-bundle.sh,target=/tmp/trust-ca-bundle.sh \
+    . /tmp/trust-ca-bundle.sh && git clone --quiet https://github.com/microsoft/vcpkg.git /vcpkg && \
     git -C /vcpkg checkout --quiet 9e593bb18ea69cc5095e012465dcd675a822ed0d && \
     /vcpkg/bootstrap-vcpkg.sh -disableMetrics
 
@@ -91,13 +98,17 @@ RUN printf '%s\n' \
       > /usr/local/bin/fetch_commit && chmod +x /usr/local/bin/fetch_commit
 
 WORKDIR /build
-RUN fetch_commit https://github.com/relytcloud/pg_ducklake "${PG_DUCKLAKE_COMMIT}" pg_ducklake && \
+RUN --mount=type=secret,id=ca-bundle,mode=0444 \
+    --mount=type=bind,source=trust-ca-bundle.sh,target=/tmp/trust-ca-bundle.sh \
+    . /tmp/trust-ca-bundle.sh && fetch_commit https://github.com/relytcloud/pg_ducklake "${PG_DUCKLAKE_COMMIT}" pg_ducklake && \
     git -C pg_ducklake submodule update --quiet --init --recursive --depth 1
 
 # pg_duckdb links libcurl, which the CloudNativePG image lacks (an image volume
 # adds no system libraries), so build it static with only OpenSSL and zlib,
 # which that image has. pg_ducklake needs no curl.
-RUN fetch_commit https://github.com/curl/curl "${CURL_COMMIT}" curl && \
+RUN --mount=type=secret,id=ca-bundle,mode=0444 \
+    --mount=type=bind,source=trust-ca-bundle.sh,target=/tmp/trust-ca-bundle.sh \
+    . /tmp/trust-ca-bundle.sh && fetch_commit https://github.com/curl/curl "${CURL_COMMIT}" curl && \
     cmake -S curl -B curl/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_INSTALL_PREFIX=/opt/curl -DCMAKE_INSTALL_LIBDIR=lib \
       -DBUILD_SHARED_LIBS=OFF -DBUILD_STATIC_LIBS=ON -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
@@ -109,25 +120,35 @@ RUN fetch_commit https://github.com/curl/curl "${CURL_COMMIT}" curl && \
 
 # DuckDB compiles inside each extension build, so these two layers are the cost.
 # PG_DUCKDB_LINK_FLAGS repeats the Makefile's own, with static curl for -lcurl.
-RUN VCPKG_TARGET_TRIPLET="$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')-linux" \
+RUN --mount=type=secret,id=ca-bundle,mode=0444 \
+    --mount=type=bind,source=trust-ca-bundle.sh,target=/tmp/trust-ca-bundle.sh \
+    . /tmp/trust-ca-bundle.sh && VCPKG_TARGET_TRIPLET="$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')-linux" \
     make -C pg_ducklake/pg_duckdb -j"${BUILD_JOBS}" \
       PG_DUCKDB_LINK_FLAGS="\$(FULL_DUCKDB_LIB) /opt/curl/lib/libcurl.a -lssl -lcrypto -lz -lstdc++ -llz4 -Wl,--exclude-libs,ALL -Wl,-Bsymbolic" && \
     make -C pg_ducklake/pg_duckdb install DESTDIR=/out
-RUN VCPKG_TARGET_TRIPLET="$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')-linux" \
+RUN --mount=type=secret,id=ca-bundle,mode=0444 \
+    --mount=type=bind,source=trust-ca-bundle.sh,target=/tmp/trust-ca-bundle.sh \
+    . /tmp/trust-ca-bundle.sh && VCPKG_TARGET_TRIPLET="$(uname -m | sed 's/x86_64/x64/;s/aarch64/arm64/')-linux" \
     make -C pg_ducklake -j"${BUILD_JOBS}" && \
     make -C pg_ducklake install DESTDIR=/out
 
-RUN fetch_commit https://github.com/citusdata/pg_cron "${PG_CRON_COMMIT}" pg_cron && \
+RUN --mount=type=secret,id=ca-bundle,mode=0444 \
+    --mount=type=bind,source=trust-ca-bundle.sh,target=/tmp/trust-ca-bundle.sh \
+    . /tmp/trust-ca-bundle.sh && fetch_commit https://github.com/citusdata/pg_cron "${PG_CRON_COMMIT}" pg_cron && \
     make -C pg_cron -j"${BUILD_JOBS}" && make -C pg_cron install DESTDIR=/out
 
 # Declared here, not above, so changing it keeps the DuckDB layers cached.
 ARG PG_ROARINGBITMAP_COMMIT
-RUN fetch_commit https://github.com/ChenHuajun/pg_roaringbitmap "${PG_ROARINGBITMAP_COMMIT}" pg_roaringbitmap && \
+RUN --mount=type=secret,id=ca-bundle,mode=0444 \
+    --mount=type=bind,source=trust-ca-bundle.sh,target=/tmp/trust-ca-bundle.sh \
+    . /tmp/trust-ca-bundle.sh && fetch_commit https://github.com/ChenHuajun/pg_roaringbitmap "${PG_ROARINGBITMAP_COMMIT}" pg_roaringbitmap && \
     make -C pg_roaringbitmap -j"${BUILD_JOBS}" && make -C pg_roaringbitmap install DESTDIR=/out
 
 # OPTFLAGS is emptied: pgvector defaults to -march=native, which dies with an
 # illegal instruction on any CPU other than the builder's.
-RUN fetch_commit https://github.com/pgvector/pgvector "${PGVECTOR_COMMIT}" pgvector && \
+RUN --mount=type=secret,id=ca-bundle,mode=0444 \
+    --mount=type=bind,source=trust-ca-bundle.sh,target=/tmp/trust-ca-bundle.sh \
+    . /tmp/trust-ca-bundle.sh && fetch_commit https://github.com/pgvector/pgvector "${PGVECTOR_COMMIT}" pgvector && \
     make -C pgvector OPTFLAGS="" -j"${BUILD_JOBS}" && make -C pgvector OPTFLAGS="" install DESTDIR=/vector
 
 COPY cron-scheduler/ /out/usr/share/postgresql/${PG_MAJOR}/extension/
@@ -143,7 +164,9 @@ COPY --from=builder /extension/ /
 
 FROM postgres:${POSTGRES_TAG} AS local
 # libcurl and liblz4 are linked dynamically by pg_duckdb and pg_ducklake.
-RUN apt-get update -qq && \
+RUN --mount=type=secret,id=ca-bundle,mode=0444 \
+    --mount=type=bind,source=trust-ca-bundle.sh,target=/tmp/trust-ca-bundle.sh \
+    . /tmp/trust-ca-bundle.sh && apt-get update -qq && \
     apt-get install -y --no-install-recommends "ca-certificates=20250419+deb13u1" "libcurl4t64=8.14.1-2+deb13u7" "liblz4-1=1.10.0-4" && \
     rm -rf /var/lib/apt/lists/*
 COPY --from=builder /out/ /
