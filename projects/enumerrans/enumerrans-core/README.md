@@ -16,6 +16,7 @@ the tags, buckets, fields, measures, metrics and OEIS sequences.
 | `divisors`     | Divisor sums and counts, plain, unitary, bi-unitary, infinitary |
 | `friendliness` | Friendly and solitary numbers                                   |
 | `sequences`    | Aliquot and quasi-aliquot sequences and their fates             |
+| `sieves`       | Passes over a whole range, such as the untouchable search       |
 
 ## Exceptions and known results
 

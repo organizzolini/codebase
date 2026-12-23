@@ -34,10 +34,9 @@ replaced.
 ## `--max` and its cap
 
 `--max <n>` is the largest number to ingest, 10,000 by default. It accepts a whole
-number up to 50,000. The untouchable sieve inside `createRangeContext` grows faster
-than the square of `n`: it took 2.1 s at 10,000, 21.5 s at 30,000 and 103 s at 50,000
-on a laptop, and 100,000 ran past nine minutes before it was stopped. The cap keeps
-a whole run, tag links included, within about two minutes.
+number up to 50,000. `createRangeContext` takes about 3 s for 1,000,000 numbers, so
+the cap now rests on the rest of the run, which holds every row in memory and was
+sized to finish, tag links included, within about two minutes.
 
 The bound appears in four places, each on purpose: this command's default
 (`DEFAULT_MAX`), the Job's `args` in `infrastructure/helm-values.yaml`, the workflow's

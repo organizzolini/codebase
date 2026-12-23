@@ -37,7 +37,6 @@ export type { RangeContext, TagSlug } from "./modules/classify/classify.types";
 export {
   classify,
   createRangeContext,
-  untouchableSearchBound,
 } from "./modules/classify/classify.utilities";
 export { DivisorsModule } from "./modules/divisors/divisors.module";
 export { DivisorsService } from "./modules/divisors/divisors.service";
@@ -67,3 +66,5 @@ export {
   follow,
   followWithExceptions,
 } from "./modules/sequences/sequences.utilities";
+export { SievesModule } from "./modules/sieves/sieves.module";
+export { SievesService } from "./modules/sieves/sieves.service";

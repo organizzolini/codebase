@@ -20,18 +20,6 @@ export interface RangeContext {
   readonly superabundant: ReadonlySet<number>;
 }
 
-/** One segment of the untouchable sieve. */
-export interface SieveSegment {
-  /** Number of m values in the segment. */
-  readonly length: number;
-  /** The first m of the segment. */
-  readonly low: number;
-  /** Each m's part not yet divided by the sieved primes. */
-  readonly rest: Float64Array;
-  /** The product of the sigma factors divided out so far. */
-  readonly sigma: Float64Array;
-}
-
 /** A tag a number can carry: kebab-case, one per classification. */
 export type TagSlug =
   | "abundant"

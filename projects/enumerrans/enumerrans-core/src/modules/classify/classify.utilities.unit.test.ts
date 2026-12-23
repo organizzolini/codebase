@@ -2,16 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { FIXTURE_TAGS, readValues } from "../../../testing/classify.fixtures";
 import {
-  aliquotSum,
   divisorCount,
   divisorSum,
 } from "../divisors/divisors.utilities";
 
-import {
-  classify,
-  createRangeContext,
-  untouchableSearchBound,
-} from "./classify.utilities";
+import { classify, createRangeContext } from "./classify.utilities";
 
 import type { RangeContext, TagSlug } from "./classify.types";
 
@@ -159,35 +154,6 @@ describe(classify, () => {
       ).filter((n) => !untouchable.has(n));
 
       expect(taggedBy("quasi-touchable")).toStrictEqual(expected);
-    });
-  });
-
-  describe("untouchable search bound", () => {
-    it("pins (max + 1)^2 as the exclusive bound", () => {
-      expect(untouchableSearchBound(10_000)).toBe(100_020_001);
-    });
-
-    it("keeps every composite m below 2000 above sqrt(m) in s(m)", () => {
-      // s(m) > sqrt(m) for composite m, so s(m) = v needs m < v^2 <= bound.
-      const shallow = Array.from({ length: 1996 }, (_, index) =>
-        BigInt(index + 4),
-      )
-        .filter((m) => divisorCount(m) > 2n)
-        .filter((m) => Number(aliquotSum(m)) <= Math.sqrt(Number(m)));
-
-      expect(shallow).toStrictEqual([]);
-    });
-
-    it("matches a brute-force s(m) table below the bound at max = 200", () => {
-      const max = 200;
-      const bound = untouchableSearchBound(max);
-      const brute = new Uint8Array(max + 2);
-      for (let m = 1; m < bound; m++) {
-        const s = Number(aliquotSum(BigInt(m)));
-        if (s >= 1 && s <= max + 1) brute[s] = 1;
-      }
-
-      expect(createRangeContext(max).reached).toStrictEqual(brute);
     });
   });
 

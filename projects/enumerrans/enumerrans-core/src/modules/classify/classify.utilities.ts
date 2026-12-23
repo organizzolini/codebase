@@ -3,10 +3,11 @@ import {
   divisors,
   divisorSum,
 } from "../divisors/divisors.utilities";
+import { reachedAliquotSums } from "../sieves/sieves.utilities";
 
 import { EULER_GAMMA, MAGNITUDE_TAGS } from "./classify.constants";
 
-import type { RangeContext, SieveSegment, TagSlug } from "./classify.types";
+import type { RangeContext, TagSlug } from "./classify.types";
 
 // 🌎 Public Functions
 
@@ -27,7 +28,7 @@ export function classify(
   ]);
 }
 
-/** Builds the tables for 1..max. The untouchable sieve dominates the cost. */
+/** Builds the tables for 1..max. */
 export function createRangeContext(maximum: number): RangeContext {
   if (!Number.isSafeInteger(maximum) || maximum < 1) {
     throw new RangeError(`expected max >= 1, got ${maximum}`);
@@ -53,11 +54,6 @@ export function createRangeContext(maximum: number): RangeContext {
     sigma,
     superabundant: superabundantUpTo(sigma, maximum),
   };
-}
-
-/** The exclusive bound on m that decides s(m) = v for every v up to max + 1. */
-export function untouchableSearchBound(maximum: number): number {
-  return (maximum + 1) ** 2;
 }
 
 // 🔏 Private Functions
@@ -231,17 +227,6 @@ function magnitudeTag(value: number): TagSlug {
   return magnitude[1];
 }
 
-/** Flags each value some s(m) takes in a segment, where the leftover is one prime or 1. */
-function markAliquotSums(segment: SieveSegment, reached: Uint8Array): void {
-  const largest = reached.length - 1;
-  for (let index = 0; index < segment.length; index++) {
-    // A leftover above 1 is a prime above max, so s(m) is 1 or above max + 1: skip it.
-    if (valueAt(segment.rest, index) > 1) continue;
-    const aliquot = valueAt(segment.sigma, index) - (segment.low + index);
-    if (aliquot >= 1 && aliquot <= largest) reached[aliquot] = 1;
-  }
-}
-
 /** Perfection tags: semi-perfect, near-perfect, the multiples of n and hemi-perfect. */
 function perfectionTags(
   n: bigint,
@@ -317,30 +302,6 @@ function quasiTags(n: bigint, context: RangeContext): TagSlug[] {
   return sigma < threshold ? ["quasi-deficient"] : [];
 }
 
-/** The values some s(m) takes for m below the untouchable bound, up to max + 1. */
-function reachedAliquotSums(maximum: number): Uint8Array {
-  const bound = untouchableSearchBound(maximum);
-  const reached = new Uint8Array(maximum + 2);
-  // A composite m below (max + 1)^2 has a prime factor at most max, so primes up to max suffice.
-  const primes = primesUpTo(maximum);
-  const segmentSize = 2 ** 18;
-  const rest = new Float64Array(segmentSize);
-  const sigma = new Float64Array(segmentSize);
-
-  for (let low = 1; low < bound; low += segmentSize) {
-    const segment: SieveSegment = {
-      length: Math.min(segmentSize, bound - low),
-      low,
-      rest,
-      sigma,
-    };
-    sieveSegment(segment, primes);
-    markAliquotSums(segment, reached);
-  }
-
-  return reached;
-}
-
 /** Record tags, read from the sets the context built once. */
 function recordTags(value: number, context: RangeContext): TagSlug[] {
   const tags: TagSlug[] = [];
@@ -364,34 +325,6 @@ function robinBound(value: number): number {
 /** Tags that test membership in a table the context built once: records and untouchability. */
 function sequenceTags(value: number, context: RangeContext): TagSlug[] {
   return [...recordTags(value, context), ...untouchabilityTags(value, context)];
-}
-
-/** Fills the segment's rest and sigma: each m divided by its prime powers, sigma multiplied. */
-function sieveSegment(segment: SieveSegment, primes: readonly number[]): void {
-  for (let index = 0; index < segment.length; index++) {
-    segment.rest[index] = segment.low + index;
-    segment.sigma[index] = 1;
-  }
-  for (const prime of primes) {
-    const first = Math.ceil(segment.low / prime) * prime;
-    for (
-      let multiple = first;
-      multiple < segment.low + segment.length;
-      multiple += prime
-    ) {
-      const index = multiple - segment.low;
-      let remaining = valueAt(segment.rest, index);
-      let term = 1;
-      let power = 1;
-      do {
-        remaining /= prime;
-        power *= prime;
-        term += power;
-      } while (remaining % prime === 0);
-      segment.rest[index] = remaining;
-      segment.sigma[index] = valueAt(segment.sigma, index) * term;
-    }
-  }
 }
 
 /** Superabundant: sigma(n)/n strictly above every smaller ratio, compared by cross-multiplying. */
