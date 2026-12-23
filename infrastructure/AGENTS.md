@@ -109,7 +109,7 @@ The chart is the smallest correct Job: the image (`image.tag` is required, so an
 kubectl port-forward -n organizzolini svc/postgres-rw 5433:5432
 ```
 
-**Copy data between local and the cluster**: each `*-db` project has a `sync` target that forwards the cluster's database, moves the tables from `--source` to `--target`, and closes the forward afterwards. Each end is `local`, `production`, or `staging`. Run the `--dry-run` first. For a merge it connects, reads, and writes nothing, and says what would change; for a replace it checks the client tools and names the tables it would drop.
+**Copy data between local and the cluster**: each `*-db` project has a `sync` target that forwards the cluster's database, moves the tables from `--source` to `--target`, and closes the forward afterwards. Each end is `local`, `production`, or `staging`. Run the `--dry-run` first. For a merge it runs the whole merge in one transaction and rolls it back, so it takes as long as the real run and holds the same locks; for a replace it checks the client tools and names the tables it would drop.
 
 ```bash
 nx run caelundas-db:sync -- --source local --target production --dry-run
@@ -117,7 +117,7 @@ nx run caelundas-db:sync -- --source local --target production
 nx run caelundas-db:sync -- --source production --target local
 ```
 
-The default `--mode merge` inserts the rows the target lacks and updates the ones that differ, deleting nothing, and the source always wins; `--mode replace` drops the tables and creates them again from the source. Use `--table` to move only some tables. The target needs `kubectl` pointed at the cluster; the [persistence README](../projects/common/persistence/README.md#syncing-with-the-cluster) lists every option.
+The default `--mode merge` inserts the rows the target lacks and updates the ones that differ, deleting nothing, and the source always wins; `--mode replace` drops the tables and creates them again from the source. Use `--table` to move only some tables. Through the forward a merge moves about 6,000 rows a second, against 60,000 on one machine. Never start one, dry or real, while a release is deploying: a migration in the starting API waits for the merge's locks and blocks readers behind it, and a Postgres restart rolls the merge back. For millions of rows, rehearse against a restored copy of the target instead of a dry run. The target needs `kubectl` pointed at the cluster; the [persistence README](../projects/common/persistence/README.md#syncing-with-the-cluster) lists every option.
 
 **Copy staging to production**: `nx run caelundas-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
 

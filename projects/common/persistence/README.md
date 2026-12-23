@@ -754,7 +754,7 @@ pnpm exec nx run caelundas-db:sync -- --source staging --target production
 | `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`         |
 | `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                          |
 | `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
-| `--dry-run`           | Connect and read, write nothing, and say what would change                                             |
+| `--dry-run`           | Say what would change: a merge runs in full, locks included, then rolls back                           |
 
 `merge` inserts the rows the target lacks and updates the ones whose values
 differ, and never deletes. **The source always wins**: a row that differs is
