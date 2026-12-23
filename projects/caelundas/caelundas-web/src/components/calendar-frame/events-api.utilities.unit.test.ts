@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_FILTER_OPERATOR_LABELS } from "@codebase/presentation";
 import { stubFetch } from "@codebase/testing";
 
+import { createTestQueryClient } from "../../../testing/api/query-client";
 import {
   fieldRule,
   filterGroup,
@@ -11,13 +12,11 @@ import {
 import { TagsDocument } from "../../graphql/generated/operations";
 import { FILTER_OPERATORS } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
-import {
-  CALENDAR_EVENTS_CACHE,
-  DEFAULT_CAELUNDAS_API_URL,
-} from "./events-api.constants";
+import { DEFAULT_CAELUNDAS_API_URL } from "./events-api.constants";
 import {
   describeDataset,
   findEventPage,
+  findFacets,
   getSelectedColumnIds,
   queryApi,
   toEventFilterInput,
@@ -51,10 +50,61 @@ function answer(body: unknown): ReturnType<typeof stubFetch> {
   return stubFetch(Response.json(body));
 }
 
+/**
+ * Stands in for `fetch`, answering each call with a new response.
+ */
+function stubAnswers(
+  ...answers: (() => Response)[]
+): ReturnType<typeof vi.fn<typeof fetch>> {
+  const stub = vi.fn<typeof fetch>();
+
+  for (const next of answers) {
+    stub.mockImplementationOnce(async () => {
+      await Promise.resolve();
+
+      return next();
+    });
+  }
+
+  vi.stubGlobal("fetch", stub);
+
+  return stub;
+}
+
+/**
+ * Stands in for `fetch` with one that answers only by being aborted.
+ */
+function stubHanging(): AbortSignal[] {
+  const signals: AbortSignal[] = [];
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn<typeof fetch>(async (_, init) => {
+      const signal = init?.signal;
+
+      return new Promise<Response>((_resolve, reject) => {
+        if (signal) {
+          signals.push(signal);
+          signal.addEventListener("abort", () => {
+            reject(new DOMException("Aborted", "AbortError"));
+          });
+        }
+      });
+    }),
+  );
+
+  return signals;
+}
+
+const client = createTestQueryClient();
+
 describe("events api", () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   describe("graphql client", () => {
     afterEach(() => {
-      CALENDAR_EVENTS_CACHE.clear();
       vi.unstubAllEnvs();
     });
 
@@ -108,36 +158,7 @@ describe("events api", () => {
       await expect(queryApi(TagsDocument, {})).rejects.toThrow("no window");
     });
 
-    describe("the page cache", () => {
-      it("keeps a later read of a query when an earlier one of it fails", async () => {
-        expect.hasAssertions();
-
-        answer({ errors: [{ message: "no page" }] });
-
-        const query = {
-          days: ["2026-01-01", "2026-01-31"] as const,
-          page: { limit: 10, page: 1 },
-        };
-        const failing = findEventPage(query);
-        const [key] = [...CALENDAR_EVENTS_CACHE.keys()];
-        const later = Promise.resolve({
-          eventPage: {
-            events: [],
-            page: { count: 1, limit: 10, page: 1, total: 0 },
-          },
-          groupPage: null,
-          timezone: "UTC",
-          values: [],
-        });
-
-        CALENDAR_EVENTS_CACHE.set(key ?? "", later);
-
-        await expect(failing).rejects.toThrow("no page");
-        expect(CALENDAR_EVENTS_CACHE.get(key ?? "")).toBe(later);
-
-        CALENDAR_EVENTS_CACHE.clear();
-      });
-
+    describe("reads through the client", () => {
       it("throws when calendarEvents returns no eventPage for a page read", async () => {
         expect.hasAssertions();
 
@@ -153,7 +174,7 @@ describe("events api", () => {
         });
 
         await expect(
-          findEventPage({
+          findEventPage(client, {
             days: ["2026-01-01", "2026-01-31"],
             page: { limit: 10, page: 1 },
           }),
@@ -179,9 +200,9 @@ describe("events api", () => {
           },
         });
 
-        await expect(describeDataset()).resolves.toBeNull();
+        await expect(describeDataset(client)).resolves.toBeNull();
 
-        CALENDAR_EVENTS_CACHE.clear();
+        client.clear();
 
         answer({
           data: {
@@ -198,9 +219,9 @@ describe("events api", () => {
           },
         });
 
-        await expect(describeDataset()).resolves.toBeNull();
+        await expect(describeDataset(client)).resolves.toBeNull();
 
-        CALENDAR_EVENTS_CACHE.clear();
+        client.clear();
 
         answer({
           data: {
@@ -217,9 +238,9 @@ describe("events api", () => {
           },
         });
 
-        await expect(describeDataset()).resolves.toBeNull();
+        await expect(describeDataset(client)).resolves.toBeNull();
 
-        CALENDAR_EVENTS_CACHE.clear();
+        client.clear();
       });
     });
   });
@@ -536,6 +557,87 @@ describe("events api", () => {
           columns: ["name"],
         });
       });
+    });
+  });
+
+  describe("retries", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    const down = (): Response => new Response("down", { status: 503 });
+    const lost = (): Response => {
+      throw new TypeError("Failed to fetch");
+    };
+    const tags = (): Response => Response.json({ data: { tags: [] } });
+
+    it.each([
+      ["a server error", down],
+      ["a network failure", lost],
+    ])("reads again twice after %s", async (_, failure) => {
+      const stub = stubAnswers(failure, failure, tags);
+
+      await expect(findFacets(client)).resolves.toStrictEqual([]);
+      expect(stub).toHaveBeenCalledTimes(3);
+    });
+
+    it("gives up after the third server error", async () => {
+      const stub = stubAnswers(down, down, down, tags);
+
+      await expect(findFacets(client)).rejects.toThrow("is not valid JSON");
+      expect(stub).toHaveBeenCalledTimes(3);
+    });
+
+    it("never reads again after an error the API reports", async () => {
+      const stub = stubAnswers(
+        () => Response.json({ errors: [{ message: "no window" }] }),
+        tags,
+      );
+
+      await expect(findFacets(client)).rejects.toThrow("no window");
+      expect(stub).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("aborting", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("aborts the fetch of a read nothing else waits on", async () => {
+      const signals = stubHanging();
+      const controller = new AbortController();
+      const read = findFacets(client, undefined, controller.signal);
+
+      controller.abort(new Error("superseded"));
+
+      await expect(read).rejects.toThrow("superseded");
+      expect(signals.map((signal) => signal.aborted)).toStrictEqual([true]);
+    });
+
+    it("keeps the fetch another read waits on", async () => {
+      const signals = stubHanging();
+      const controller = new AbortController();
+      const read = findFacets(client, undefined, controller.signal);
+
+      void findFacets(client).catch(() => {});
+      controller.abort(new Error("superseded"));
+
+      expect(signals.map((signal) => signal.aborted)).toStrictEqual([false]);
+
+      await client.cancelQueries();
+
+      expect(signals).toHaveLength(1);
+      await expect(read).rejects.toThrow("superseded");
+    });
+
+    it("sends nothing once already aborted", async () => {
+      const signals = stubHanging();
+
+      await expect(
+        findFacets(client, undefined, AbortSignal.abort()),
+      ).rejects.toThrow("aborted");
+      expect(signals).toStrictEqual([]);
     });
   });
 });

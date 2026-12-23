@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 
-import { useCatalogStatus } from "./hooks/use-catalog-status/use-catalog-status";
+import { metricCatalogOptions } from "../../../../../../../calendar-frame/events-api.utilities";
+
+import { buildMetricCatalog } from "./hooks/use-build-metric-catalog/use-build-metric-catalog.utilities";
 import {
   EMPTY_CATALOG,
   MetricCatalogContext,
 } from "./metric-catalog-provider.constants";
 
-import type { SettledCatalog } from "./metric-catalog-provider.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -30,57 +32,33 @@ export function MetricCatalogProvider(
   const { children, className } = properties;
 
   // 🪝 Hooks
-  const { forgetMetricCatalog, readMetricCatalog, toCatalogStatus } =
-    useCatalogStatus();
-  const [attempt, setAttempt] = useState(0);
-  const [settled, setSettled] = useState<SettledCatalog>({
-    catalog: undefined,
-    error: undefined,
-  });
+  const {
+    data: catalog,
+    error,
+    refetch,
+  } = useQuery({ ...metricCatalogOptions(), select: buildMetricCatalog });
 
   // 🏗 Setup
-  const { catalog, error } = settled;
-  const status = toCatalogStatus(settled);
   const value = useMemo(
     () => ({
       catalog: catalog ?? EMPTY_CATALOG,
-      error,
+      error: error ?? undefined,
       retry: () => {
-        forgetMetricCatalog();
-        setSettled({ catalog: undefined, error: undefined });
-        setAttempt((count) => count + 1);
+        void refetch();
       },
-      status,
+      status:
+        catalog === undefined
+          ? error === null
+            ? ("loading" as const)
+            : ("error" as const)
+          : ("ready" as const),
     }),
-    [catalog, error, status, forgetMetricCatalog],
+    [catalog, error, refetch],
   );
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  useEffect(() => {
-    let isCurrent = true;
-
-    readMetricCatalog().then(
-      (read) => {
-        if (isCurrent) {
-          setSettled({ catalog: read, error: undefined });
-        }
-      },
-      (error_: unknown) => {
-        if (isCurrent) {
-          setSettled({
-            catalog: undefined,
-            error: error_ instanceof Error ? error_ : new Error(String(error_)),
-          });
-        }
-      },
-    );
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [attempt, readMetricCatalog]);
 
   // 🏁 Early Returns
 

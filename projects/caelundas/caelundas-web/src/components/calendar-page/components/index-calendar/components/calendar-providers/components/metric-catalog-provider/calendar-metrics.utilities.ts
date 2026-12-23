@@ -1,4 +1,8 @@
-import { readCalendarEvents } from "../../../../../../../calendar-frame/events-api.utilities";
+import {
+  metricCatalogOptions,
+  readCalendarEvents,
+  readShared,
+} from "../../../../../../../calendar-frame/events-api.utilities";
 import { resolveMetrics } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-options/use-metric-options.utilities";
 import { getSortMetric } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-tree/hooks/use-metric-compare/use-metric-compare.utilities";
 import { isComparing } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
@@ -9,7 +13,6 @@ import {
 } from "../../../layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 
 import { buildMetricCatalog } from "./hooks/use-build-metric-catalog/use-build-metric-catalog.utilities";
-import { askMetricCatalog } from "./hooks/use-catalog-status/use-catalog-status.utilities";
 
 import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 import type { MetricValue } from "../../../../../../../calendar-frame/events-api.types";
@@ -19,6 +22,7 @@ import type {
   LoadedMetrics,
   ReadLayoutMetricsOptions,
 } from "./calendar-metrics.types";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
@@ -26,16 +30,18 @@ import type {
  * The metrics a metric layout shows, and those read, adding what a sort orders by; none on other layouts.
  */
 export async function chooseMetrics(
+  client: QueryClient,
   options: Readonly<ChooseMetricsOptions>,
 ): Promise<ChosenMetrics | null> {
-  const { layout, linked, sort } = options;
+  const { layout, linked, signal, sort } = options;
 
   if (!isMetricLayout(layout)) {
     return null;
   }
 
-  // The catalog is asked for and built here, so the stack of its read stays shallow.
-  const catalog = buildMetricCatalog(await askMetricCatalog());
+  const catalog = buildMetricCatalog(
+    await readShared(client, metricCatalogOptions(), signal),
+  );
   const metrics = resolveMetrics(catalog, layout, linked);
   // A sort by a metric not shown still needs its numbers, so they are read too.
   const wanted = new Set(metrics);
@@ -65,9 +71,10 @@ export async function chooseMetrics(
  * Reads the chosen metrics over the days through `calendarEvents`, with the equal-length period before when comparing.
  */
 export async function readLayoutMetrics(
+  client: QueryClient,
   options: Readonly<ReadLayoutMetricsOptions>,
 ): Promise<LoadedMetrics> {
-  const { chosen, compare, days, filter, grouping } = options;
+  const { chosen, compare, days, filter, grouping, signal } = options;
   const comparing = isComparing(compare, grouping);
   const currentCall = toCalendarEventsInput({
     days,
@@ -86,7 +93,7 @@ export async function readLayoutMetrics(
         }),
       ]
     : [currentCall];
-  const [current, previous] = await readCalendarEvents(calls);
+  const [current, previous] = await readCalendarEvents(client, calls, signal);
 
   if (current === undefined) {
     throw new Error("Missing calendarEvents result for layout metrics.");

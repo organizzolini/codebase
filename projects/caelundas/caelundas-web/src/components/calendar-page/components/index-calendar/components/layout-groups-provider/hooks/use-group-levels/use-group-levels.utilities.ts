@@ -5,11 +5,6 @@ import {
   readColumnCountsEntry,
   readEventCounts,
 } from "./calendar-events-api.utilities";
-import {
-  emptyStore,
-  mergeEvents,
-  mergePages,
-} from "./hooks/use-group-level-store/calendar-group-store.utilities";
 import { TOP_LEVEL } from "./hooks/use-group-level-store/calendar-group-tree.constants";
 
 import type {
@@ -25,11 +20,10 @@ import type {
 import type {
   GroupLevelsQuery,
   GroupLevelsStore,
-  GroupTree,
   LoadedEvents,
   LoadedLevel,
 } from "./hooks/use-group-level-store/calendar-group-tree.types";
-import type { KeptStore, RegisteredGroup } from "./use-group-levels.types";
+import type { RegisteredGroup } from "./use-group-levels.types";
 
 // 🌎 Public Functions
 
@@ -73,54 +67,6 @@ export function getPendingContents(
   return group.events === null && view.count > 0 ? { kind: "events" } : null;
 }
 
-/** What is kept with both pages and leaf event pages added from a batch. */
-export function keepBatch(
-  previous: KeptStore,
-  tree: GroupTree,
-  batch: Readonly<{
-    events: readonly { parent: string; read: LoadedEvents }[];
-    levels: readonly GroupPageRead[];
-  }>,
-): KeptStore {
-  if (previous.tree !== tree) {
-    return previous;
-  }
-
-  let { store } = previous;
-
-  if (batch.levels.length > 0) {
-    store = mergePages(store, batch.levels);
-  }
-
-  for (const entry of batch.events) {
-    store = mergeEvents(store, entry);
-  }
-
-  return { ...previous, store };
-}
-
-/** What is kept with a page of a group's events added when it belongs to the active tree. */
-export function keepEvents(
-  previous: KeptStore,
-  tree: GroupTree,
-  entry: Readonly<{ parent: string; read: LoadedEvents }>,
-): KeptStore {
-  return previous.tree === tree
-    ? { ...previous, store: mergeEvents(previous.store, entry) }
-    : previous;
-}
-
-/** What is kept with pages added when they belong to the active tree. */
-export function keepPages(
-  previous: KeptStore,
-  tree: GroupTree,
-  pages: readonly GroupPageRead[],
-): KeptStore {
-  return previous.tree === tree
-    ? { ...previous, store: mergePages(previous.store, pages) }
-    : previous;
-}
-
 /** The id and level of every group a layout draws, at every level, in tree order. */
 export function listLoadedGroups(groups: readonly RegisteredGroup[]): {
   ids: string[];
@@ -157,16 +103,6 @@ export function readOpened(pages: readonly GroupPageRead[]): string[] {
   opened.delete(TOP_LEVEL);
 
   return [...opened];
-}
-
-/** Initial kept store for a tree, or an empty store when there is none. */
-export function startKept(tree: GroupTree | null, serial: number): KeptStore {
-  return { serial, store: tree?.store ?? emptyStore(""), tree };
-}
-
-/** A thrown value as an error. */
-export function toError(reason: unknown): Error {
-  return reason instanceof Error ? reason : new Error(String(reason));
 }
 
 /** Maps all wave level answers (and optional previous-period answers) into `GroupPageRead[]`. */
@@ -239,17 +175,6 @@ export function toGroupPages(
   }
 
   return levels;
-}
-
-/** Each level a store holds, as the read that brought it: parent, groups and page. */
-export function toLevelReads(store: GroupLevelsStore): GroupPageRead[] {
-  const reads: GroupPageRead[] = [];
-
-  for (const [parent, level] of store.levels) {
-    reads.push({ nodes: [...level.nodes], page: level.page, parent });
-  }
-
-  return reads;
 }
 
 /** Groups of a level with their loaded subgroups; children are null until loaded. */

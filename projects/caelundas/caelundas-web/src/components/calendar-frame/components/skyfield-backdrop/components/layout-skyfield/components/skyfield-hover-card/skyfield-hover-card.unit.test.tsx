@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createQueryWrapper } from "../../../../../../../../../testing/api/query-client";
 import { CalendarSymbolsContext } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 
 import { SkyfieldHoverCard } from "./skyfield-hover-card";
@@ -25,6 +26,7 @@ describe(SkyfieldHoverCard, () => {
         x={100}
         y={100}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     expect(screen.getByTestId("skyfield-hover-card").className).toBe(
@@ -73,6 +75,7 @@ describe(SkyfieldHoverCard, () => {
         x={100}
         y={100}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     const card = screen.getByTestId("skyfield-hover-card");
@@ -120,6 +123,7 @@ describe(SkyfieldHoverCard, () => {
           y={120}
         />
       </CalendarSymbolsContext>,
+      { wrapper: createQueryWrapper() },
     );
 
     const glyphCard = screen.getByTestId("skyfield-hover-card");
@@ -185,6 +189,7 @@ describe(SkyfieldHoverCard, () => {
         x={100}
         y={100}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     const { children } = screen.getByTestId("skyfield-hover-attributes");
@@ -218,6 +223,7 @@ describe(SkyfieldHoverCard, () => {
         x={150}
         y={160}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     expect(screen.getByTestId("skyfield-hover-card").textContent).toContain(

@@ -8,10 +8,13 @@ import type { UseLayoutPagingProperties } from "./use-layout-paging.types";
  */
 export function readOnLeaves(
   reads: Readonly<
-    Pick<UseLayoutPagingProperties, "groups" | "loadMoreEvents" | "open">
+    Pick<
+      UseLayoutPagingProperties,
+      "failed" | "groups" | "loadMoreEvents" | "open"
+    >
   >,
 ): void {
-  const { groups, loadMoreEvents, open } = reads;
+  const { failed, groups, loadMoreEvents, open } = reads;
   // A loop rather than recursion keeps the call stack flat however deep the tree goes.
   const pending: LoadedGroup[] = [...(groups ?? [])];
 
@@ -19,8 +22,13 @@ export function readOnLeaves(
     const kept = group.events;
 
     if (open.has(group.id)) {
-      if (kept !== null && kept.page.page < kept.page.count) {
-        void loadMoreEvents(group.id);
+      // A read that failed waits for Retry.
+      if (
+        kept !== null &&
+        kept.page.page < kept.page.count &&
+        !failed.has(group.id)
+      ) {
+        loadMoreEvents(group.id);
       }
 
       pending.push(...(group.children ?? []));
@@ -33,14 +41,16 @@ export function readOnLeaves(
  */
 export function readOnLevels(
   reads: Readonly<
-    Pick<UseLayoutPagingProperties, "loadMore" | "open" | "pages">
+    Pick<UseLayoutPagingProperties, "failed" | "loadMore" | "open" | "pages">
   >,
 ): void {
-  const { loadMore, open, pages } = reads;
+  const { failed, loadMore, open, pages } = reads;
 
   for (const [parent, level] of pages) {
-    if (level.page < level.count && (parent === "" || open.has(parent))) {
-      void loadMore(parent);
+    const isShown = parent === "" || open.has(parent);
+
+    if (level.page < level.count && isShown && !failed.has(parent)) {
+      loadMore(parent);
     }
   }
 }

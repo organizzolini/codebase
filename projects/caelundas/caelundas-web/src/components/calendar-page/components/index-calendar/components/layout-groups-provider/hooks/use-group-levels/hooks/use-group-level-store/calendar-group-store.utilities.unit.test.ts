@@ -13,7 +13,6 @@ import {
   findMissing,
   mergePages,
   toGroupLevelsQuery,
-  toParents,
 } from "./calendar-group-store.utilities";
 
 import type {
@@ -158,13 +157,6 @@ describe("calendar group store utilities", () => {
       ]);
 
       expect(store.events.get("/0:a")).toBe(EVENTS);
-    });
-  });
-
-  describe(toParents, () => {
-    it("names none for the top level and the group otherwise", () => {
-      expect(toParents("")).toStrictEqual([]);
-      expect(toParents("/0:a")).toStrictEqual(["/0:a"]);
     });
   });
 

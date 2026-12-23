@@ -1,4 +1,5 @@
 import { findFacets } from "../../src/components/calendar-frame/events-api.utilities";
+import { createTestQueryClient } from "../api/query-client";
 
 import { serveCalendarApi } from "./calendar-api/calendar-api";
 
@@ -13,5 +14,5 @@ export async function findFixtureFacets(
 ): Promise<FacetFieldsFragment[]> {
   serveCalendarApi(options);
 
-  return findFacets();
+  return findFacets(createTestQueryClient());
 }

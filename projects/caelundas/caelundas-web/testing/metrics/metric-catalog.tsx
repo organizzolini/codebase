@@ -1,7 +1,10 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { render, renderHook } from "@testing-library/react";
+import { useState } from "react";
 
 import { useBuildMetricCatalog } from "../../src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/hooks/use-build-metric-catalog/use-build-metric-catalog";
 import { MetricCatalogContext } from "../../src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
+import { createTestQueryClient } from "../api/query-client";
 
 import { METRIC_CATALOG_FIXTURE } from "./metric-catalog-fixture";
 
@@ -36,17 +39,21 @@ export function getMetric(slug: string): MetricFieldsFragment {
 export function MetricCatalogFixture(
   properties: Readonly<{ children?: ReactNode }>,
 ): ReactNode {
+  const [client] = useState(createTestQueryClient);
+
   return (
-    <MetricCatalogContext
-      value={{
-        catalog: CATALOG,
-        error: undefined,
-        retry: () => {},
-        status: "ready",
-      }}
-    >
-      {properties.children}
-    </MetricCatalogContext>
+    <QueryClientProvider client={client}>
+      <MetricCatalogContext
+        value={{
+          catalog: CATALOG,
+          error: undefined,
+          retry: () => {},
+          status: "ready",
+        }}
+      >
+        {properties.children}
+      </MetricCatalogContext>
+    </QueryClientProvider>
   );
 }
 

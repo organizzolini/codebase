@@ -1,8 +1,10 @@
 import { delay, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { serveGraphqlApi } from "@codebase/interface/testing";
 
 import { caelundasApi } from "../../../../../../../testing/api/caelundas-api";
-import { serveGraphqlApi } from "../../../../../../../testing/api/graphql-api";
+import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { CalendarEventsDocument } from "../../../../../../graphql/generated/operations";
 
@@ -64,11 +66,17 @@ const SEVERAL_MONTHS = [
 const MARCH_2026 = "/0:month_2026_03";
 const FIFTH = "/0:month_2026_03/1:day_2026_03_05";
 
+const client = createTestQueryClient();
+
 describe(readGroupTree, () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   it("sends three calendarEvents requests for a link with two open groups, one nested", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
     const open = [MARCH_2026, FIFTH];
-    const tree = await readGroupTree(toQuery(["month", "day"]), {
+    const tree = await readGroupTree(client, toQuery(["month", "day"]), {
       isEveryPage: false,
       open,
     });
@@ -89,7 +97,10 @@ describe(readGroupTree, () => {
   it("sends one calendarEvents request for the top level, at the query's page, when nothing is open", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
     const query = toQuery(["month", "day"], { page: 2, pageSize: 2 });
-    const tree = await readGroupTree(query, { isEveryPage: false, open: [] });
+    const tree = await readGroupTree(client, query, {
+      isEveryPage: false,
+      open: [],
+    });
 
     expect(api.requests.calendarEvents).toHaveLength(1);
     expect(api.requests.calendarEvents[0]).toMatchObject({
@@ -108,7 +119,7 @@ describe(readGroupTree, () => {
   it("asks every open parent and leaf together, whatever their depth", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
     const held = api.hold("groupPages");
-    const reading = readGroupTree(toQuery(["year", "month", "day"]), {
+    const reading = readGroupTree(client, toQuery(["year", "month", "day"]), {
       isEveryPage: false,
       open: [
         "/0:year_2026",
@@ -136,7 +147,7 @@ describe(readGroupTree, () => {
       ({ start }) => `/0:day_${start.slice(0, 10).replaceAll("-", "_")}`,
     );
     const held = api.hold("groupPages");
-    const reading = readGroupTree(toQuery(["day"]), {
+    const reading = readGroupTree(client, toQuery(["day"]), {
       isEveryPage: false,
       open,
     });
@@ -154,6 +165,7 @@ describe(readGroupTree, () => {
   it("reads only first pages without isEveryPage", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
     const tree = await readGroupTree(
+      client,
       toQuery(["month", "day"], { pageSize: 2 }),
       {
         isEveryPage: false,
@@ -169,6 +181,7 @@ describe(readGroupTree, () => {
   it("reads the top level, each open level and each open group's events to the last page, a wave at a time", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
     const tree = await readGroupTree(
+      client,
       toQuery(["month", "day"], { pageSize: 2 }),
       {
         isEveryPage: true,
@@ -186,7 +199,7 @@ describe(readGroupTree, () => {
   it("starts the top level at the query's page and reads on to the last", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
 
-    await readGroupTree(toQuery(["month"], { page: 2, pageSize: 1 }), {
+    await readGroupTree(client, toQuery(["month"], { page: 2, pageSize: 1 }), {
       isEveryPage: true,
       open: [],
     });
@@ -229,7 +242,7 @@ describe(readGroupTree, () => {
     );
 
     const open = [MARCH_2026, "/0:month_2026_03/1:day_2026_03_09"];
-    const tree = await readGroupTree(toQuery(["month", "day"]), {
+    const tree = await readGroupTree(client, toQuery(["month", "day"]), {
       isEveryPage: true,
       open,
     });
@@ -248,7 +261,7 @@ describe(readGroupTree, () => {
   it("asks for an open id the mock API's answers lack once", async () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
     const open = ["/0:month_2026_03/1:day_2026_03_09", "/0:month_2026_09"];
-    const tree = await readGroupTree(toQuery(["month", "day"]), {
+    const tree = await readGroupTree(client, toQuery(["month", "day"]), {
       isEveryPage: false,
       open,
     });
@@ -282,7 +295,7 @@ describe(readGroupTree, () => {
       }),
     );
 
-    await readGroupTree(toQuery(["month", "day"]), {
+    await readGroupTree(client, toQuery(["month", "day"]), {
       isEveryPage: true,
       open: [],
     });
@@ -296,7 +309,7 @@ describe(readGroupTree, () => {
     api.fail("The groups are down");
 
     await expect(
-      readGroupTree(toQuery(["month", "day"]), {
+      readGroupTree(client, toQuery(["month", "day"]), {
         isEveryPage: false,
         open: [FIFTH],
       }),
@@ -309,7 +322,7 @@ describe(readGroupTree, () => {
       groupPagesDelay: 50,
     });
     const controller = new AbortController();
-    const reading = readGroupTree(toQuery(["month"], { pageSize: 1 }), {
+    const reading = readGroupTree(client, toQuery(["month"], { pageSize: 1 }), {
       isEveryPage: true,
       open: [],
       signal: controller.signal,
@@ -334,11 +347,15 @@ describe(readGroupTree, () => {
       events: SEVERAL_MONTHS,
     });
     const controller = new AbortController();
-    const reading = readGroupTree(toQuery(["month", "day"], { pageSize: 2 }), {
-      isEveryPage: true,
-      open: [MARCH_2026, FIFTH],
-      signal: controller.signal,
-    });
+    const reading = readGroupTree(
+      client,
+      toQuery(["month", "day"], { pageSize: 2 }),
+      {
+        isEveryPage: true,
+        open: [MARCH_2026, FIFTH],
+        signal: controller.signal,
+      },
+    );
 
     await vi.waitFor(() => {
       expect(api.requests.calendarEvents).toHaveLength(3);
@@ -356,7 +373,7 @@ describe(readGroupTree, () => {
     const api = serveCalendarApi({ events: SEVERAL_MONTHS });
 
     await expect(
-      readGroupTree(toQuery(["month"]), {
+      readGroupTree(client, toQuery(["month"]), {
         isEveryPage: true,
         open: [],
         signal: AbortSignal.abort(),
@@ -383,6 +400,7 @@ describe(readGroupTree, () => {
 
     const open = [MARCH_2026, FIFTH];
     const tree = await readGroupTree(
+      client,
       {
         days: ["2026-03-01", "2026-05-31"],
         grouping: { levels: [{ field: "month" }, { field: "day" }] },
@@ -425,7 +443,7 @@ describe(readGroupTree, () => {
       select: undefined,
       sort: undefined,
     });
-    const tree = await readGroupTree(query, {
+    const tree = await readGroupTree(client, query, {
       isEveryPage: false,
       open: ["/0:aspect", "/0:element", "/0:element/1:element_fire"],
     });

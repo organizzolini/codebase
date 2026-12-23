@@ -1,8 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { loadCalendar } from "../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities";
-import { resetFollowing } from "../../../../src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
 import { createLevelsLink } from "../../../metrics/calendar-links";
 import { renderCalendarRoute } from "../../../render-route";
 import { setViewportWidth } from "../../../viewport";
@@ -64,10 +63,6 @@ function countRequests(): number {
 }
 
 describe("index", () => {
-  beforeEach(() => {
-    resetFollowing();
-  });
-
   describe("what the layout reads decides a reload", () => {
     it("draws the symbols and the colors turned on or off on the month at once, and sends no request", async () => {
       await renderCalendarRoute("/?layout=month&layout.date=2026-03-01");
@@ -219,9 +214,8 @@ describe("index", () => {
         findMonthEvent(/^Mars Square Saturn/u),
       ).resolves.toBeDefined();
       expect(queryMonthEvent(/^Mars Conjunct Venus/u)).toBeNull();
-      expect(
-        vi.mocked(loadCalendar).mock.calls.length - first,
-      ).toBeLessThanOrEqual(2);
+      // One load for each new link: going back to April joins nothing dropped, so April is loaded again.
+      expect(vi.mocked(loadCalendar).mock.calls.length - first).toBe(3);
     });
 
     it("asks for no further page of the week left behind when two weeks are stepped through in one load, and ends on the last week's data", async () => {
@@ -341,121 +335,201 @@ describe("index", () => {
       });
     });
 
-    it("leaves the first link's data on screen when the link changes during the first load, until the next reload reads it", async () => {
+    it("ends on the link changed to during the first load, and stops reading the first", async () => {
       const original = await vi.importActual<typeof CalendarLoader>(
         "../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities",
       );
       const gate = createGate();
+      const signals: AbortSignal[] = [];
 
-      // The first load waits for the test, and nothing else navigates, so nothing reloads it.
-      vi.mocked(loadCalendar).mockImplementationOnce(async (search, signal) => {
-        await gate.wait;
+      vi.mocked(loadCalendar).mockImplementationOnce(
+        async (client, search, signal) => {
+          if (signal !== undefined) {
+            signals.push(signal);
+          }
 
-        return original.loadCalendar(search, signal);
-      });
+          await gate.wait;
+
+          return original.loadCalendar(client, search, signal);
+        },
+      );
       await renderCalendarRoute(
         `/?layout=month&layout.date=2026-03-01${ALL_EVENTS}`,
-        {
-          waitForLoad: false,
-        },
+        { waitForLoad: false },
       );
       const router = getRenderedRouter();
 
-      await screen.findByRole("status", {}, BUILDER_WAIT);
-      void router.navigate({
-        search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
-        to: "/",
-      });
       await waitFor(() => {
-        expect(router.state.location.search).toMatchObject({
-          "layout.date": "2026-04-01",
-        });
-      });
-      gate.open();
-      await settle();
-
-      // The router asks `shouldReload` only of a match that has loaded, so April was joined unseen.
-      expect(
-        router.state.matches.at(-1)?.loaderData?.anchor.toISOString(),
-      ).toContain("2026-03");
-      expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(1);
-
-      await router.invalidate();
-      await waitFor(() => {
-        expect(
-          router.state.matches.at(-1)?.loaderData?.anchor.toISOString(),
-        ).toContain("2026-04");
+        expect(signals).toHaveLength(1);
       }, BUILDER_WAIT);
-
-      expect(
-        vi
-          .mocked(loadCalendar)
-          .mock.calls.map(([search]) => search["layout.date"]),
-      ).toStrictEqual(["2026-03-01", "2026-04-01"]);
-    });
-
-    it("shows the first link's own data on stepping back to it after its dropped load ends last", async () => {
-      const original = await vi.importActual<typeof CalendarLoader>(
-        "../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities",
-      );
-      const gate = createGate();
-
-      // The first load waits, so it ends after the second link's own load.
-      vi.mocked(loadCalendar).mockImplementationOnce(async (search) => {
-        await gate.wait;
-
-        return original.loadCalendar(search);
-      });
-      await renderCalendarRoute(
-        `/?layout=month&layout.date=2026-03-01${ALL_EVENTS}`,
-        {
-          waitForLoad: false,
-        },
-      );
-      const router = getRenderedRouter();
-
-      await screen.findByRole("status", {}, BUILDER_WAIT);
       void router.navigate({
         search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
         to: "/",
       });
-      // The router starts no new load for the link, which joins the first; a reload does, and drops the first.
-      await waitFor(() => {
-        expect(router.state.location.search).toMatchObject({
-          "layout.date": "2026-04-01",
-        });
-      });
-      void router.invalidate();
-      await screen.findByRole("grid", { name: "April 2026" }, BUILDER_WAIT);
 
+      // April is shown though March never answers.
+      await screen.findByRole("grid", { name: "April 2026" }, BUILDER_WAIT);
       await expect(
         findMonthEvent(/^Mars Square Saturn/u),
       ).resolves.toBeDefined();
+      expect(signals[0]?.aborted).toBe(true);
 
       gate.open();
-      await new Promise((resolve) => {
-        setTimeout(resolve, 300);
-      });
+      await settle();
+
+      expect(queryMonthEvent(/^Mars Conjunct Venus/u)).toBeNull();
+
+      // Stepping back reads the dropped link, and shows its own data.
       await router.navigate({
         search: (previous) => ({ ...previous, "layout.date": "2026-03-01" }),
         to: "/",
       });
 
-      await screen.findByRole("grid", { name: "March 2026" }, BUILDER_WAIT);
-      // March is read again, as the page holds April's data, not March's.
-      await waitFor(() => {
-        expect(
-          vi
-            .mocked(loadCalendar)
-            .mock.calls.map(([search]) => search["layout.date"])
-            .at(-1),
-        ).toBe("2026-03-01");
-      }, BUILDER_WAIT);
-
       await expect(
         findMonthEvent(/^Mars Conjunct Venus/u),
       ).resolves.toBeDefined();
       expect(queryMonthEvent(/^Mars Square Saturn/u)).toBeNull();
+    });
+
+    it("shows the earlier answer at once on going back, loading and reading nothing twice", async () => {
+      await renderCalendarRoute(
+        `/?layout=month&layout.date=2026-03-01${ALL_EVENTS}`,
+      );
+      const router = getRenderedRouter();
+      const toolbar = await findToolbar();
+
+      fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
+      await findMonthEvent(/^Mars Square Saturn/u);
+      await settle();
+
+      const loads = vi.mocked(loadCalendar).mock.calls.length;
+
+      router.history.back();
+
+      await expect(
+        findMonthEvent(/^Mars Conjunct Venus/u),
+      ).resolves.toBeDefined();
+      await settle();
+
+      const sent = readServedApi().requests.calendarEvents.map((call) =>
+        JSON.stringify(call),
+      );
+
+      expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads);
+      expect(new Set(sent).size).toBe(sent.length);
+    });
+
+    it("leaves the page as it is for an intent preload of another link", async () => {
+      await renderCalendarRoute(
+        `/?layout=month&layout.date=2026-03-01${ALL_EVENTS}`,
+      );
+      const router = getRenderedRouter();
+      await findMonthEvent(/^Mars Conjunct Venus/u);
+      await settle();
+
+      await router.preloadRoute({
+        search: {
+          ...router.state.location.search,
+          "layout.date": "2026-04-01",
+        },
+        to: "/",
+      });
+      await settle();
+
+      expect(screen.getByRole("grid", { name: "March 2026" })).toBeDefined();
+      expect(queryMonthEvent(/^Mars Square Saturn/u)).toBeNull();
+    });
+
+    it("sends nothing for a change of only the sky, the folded strips or the open groups' keys", async () => {
+      await renderCalendarRoute(
+        `/?layout=month&layout.date=2026-03-01${ALL_EVENTS}`,
+      );
+      const router = getRenderedRouter();
+      await findMonthEvent(/^Mars Conjunct Venus/u);
+      await settle();
+
+      const sent = countRequests();
+      const loads = vi.mocked(loadCalendar).mock.calls.length;
+
+      for (const change of [
+        { "skyfield.lat": 51.5 },
+        { fold: "sort" },
+        { open: ["/0:2026"] },
+      ]) {
+        await router.navigate({
+          search: (previous) => ({ ...previous, ...change }),
+          to: "/",
+        });
+        await settle();
+      }
+
+      expect(countRequests()).toBe(sent);
+      expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads);
+    });
+
+    it("leaves a failed page to its Retry when only the sky changes", async () => {
+      await renderCalendarRoute(createLevelsLink("table"), {
+        api: { groupPagesError: "The groups are down" },
+      });
+      await screen.findByText("The events could not be loaded");
+
+      const failed = countRequests();
+
+      await getRenderedRouter().navigate({
+        search: (previous) => ({ ...previous, "skyfield.lat": 51.5 }),
+        to: "/",
+      });
+      await new Promise((resolve) => {
+        setTimeout(resolve, 300);
+      });
+
+      expect(countRequests()).toBe(failed);
+      expect(screen.getByText("The events could not be loaded")).toBeDefined();
+    });
+
+    it("shows the skeleton, not the page before, while a failed link is read again", async () => {
+      await renderCalendarRoute(
+        `/?layout=table&layout.date=2026-03-01${ALL_EVENTS}`,
+      );
+      await screen.findByTestId("layout-database-table", {}, BUILDER_WAIT);
+      await settle();
+      readServedApi().fail("April is down");
+      await getRenderedRouter().navigate({
+        search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
+        to: "/",
+      });
+
+      const retry = await screen.findByRole("button", { name: "Retry" });
+      readServedApi().recover();
+      const held = readServedApi().hold("groupPages");
+      fireEvent.click(retry);
+      await held.requested;
+
+      expect(screen.queryByText("The events could not be loaded")).toBeNull();
+      expect(screen.queryByTestId("layout-database-table")).toBeNull();
+
+      held.release();
+
+      await expect(
+        screen.findByTestId("layout-database-table", {}, BUILDER_WAIT),
+      ).resolves.toBeDefined();
+    });
+
+    it("asks the API again on Retry for the read that failed", async () => {
+      await renderCalendarRoute(createLevelsLink("table"), {
+        api: { groupPagesError: "The groups are down" },
+      });
+      await screen.findByText("The events could not be loaded");
+      const failed = countRequests();
+
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+      await waitFor(() => {
+        expect(countRequests()).toBeGreaterThan(failed);
+      });
+      await expect(
+        screen.findByText("The events could not be loaded"),
+      ).resolves.toBeDefined();
     });
 
     it("draws the Charts after the Table is picked and then the Charts, during the Table's load", async () => {

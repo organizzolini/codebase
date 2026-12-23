@@ -1,12 +1,11 @@
 import { HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { serveGraphqlApi } from "@codebase/interface/testing";
 
 import { caelundasApi } from "../../../testing/api/caelundas-api";
-import { serveGraphqlApi } from "../../../testing/api/graphql-api";
-import {
-  forgetCachedReads,
-  serveCalendarApi,
-} from "../../../testing/calendar/calendar-api/calendar-api";
+import { createTestQueryClient } from "../../../testing/api/query-client";
+import { serveCalendarApi } from "../../../testing/calendar/calendar-api/calendar-api";
 import { FIXTURE_TAGS } from "../../../testing/calendar/calendar-fixture";
 import {
   SkyfieldDocument,
@@ -25,7 +24,13 @@ const PAGE = { flat: true, limit: 10, page: 1 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
 const DAYS = ["2026-01-01", "2026-01-31"] as const;
 
+const client = createTestQueryClient();
+
 describe("events api", () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   it("reads the tags", async () => {
     expect.hasAssertions();
 
@@ -101,7 +106,7 @@ describe("events api", () => {
       ],
     });
 
-    await expect(describeDataset()).resolves.toStrictEqual({
+    await expect(describeDataset(client)).resolves.toStrictEqual({
       count: 2,
       end: new Date(period.end),
       start: new Date(period.start),
@@ -115,9 +120,9 @@ describe("events api", () => {
     ]);
 
     serveCalendarApi({ events: [] });
-    forgetCachedReads();
+    client.clear();
 
-    await expect(describeDataset()).resolves.toBeNull();
+    await expect(describeDataset(client)).resolves.toBeNull();
   });
 
   it("asks for the events of the days with the filter through ungrouped calendarEvents, and reads their instants as dates", async () => {
@@ -139,7 +144,7 @@ describe("events api", () => {
 
     const {
       events: [event],
-    } = await findEventPage({
+    } = await findEventPage(client, {
       days: DAYS,
       filter: { combinator: "AND", rules: [] },
       grouping: { levels: [{ field: "month" }] },
@@ -176,7 +181,7 @@ describe("events api", () => {
 
     const {
       events: [event],
-    } = await findEventPage({
+    } = await findEventPage(client, {
       days: DAYS,
       page: PAGE,
       select: { columns: ["start"], tags: [] },
@@ -193,7 +198,7 @@ describe("events api", () => {
 
     const api = serveCalendarApi({ events: [] });
 
-    await findEventPage({
+    await findEventPage(client, {
       days: DAYS,
       grouping: { levels: [{ field: "month" }] },
       page: PAGE,
@@ -222,8 +227,8 @@ describe("events api", () => {
       }),
     );
 
-    await findFacets(DAYS);
-    await findFacets();
+    await findFacets(client, DAYS);
+    await findFacets(client);
 
     expect(received.every((entry) => /\btags\b/u.test(entry.query))).toBe(true);
     expect(received.map((entry) => entry.variables)).toStrictEqual([
@@ -254,7 +259,7 @@ describe("events api", () => {
         },
       ],
     });
-    const results = await readCalendarEvents([
+    const results = await readCalendarEvents(client, [
       {
         filtering: [
           {
@@ -314,7 +319,7 @@ describe("events api", () => {
     expect(results[2]?.eventPage?.events[0]?.name).toBe("");
 
     await expect(
-      readCalendarEvents([
+      readCalendarEvents(client, [
         {
           filtering: [
             {
@@ -328,7 +333,7 @@ describe("events api", () => {
     ).resolves.toHaveLength(1);
 
     await expect(
-      readCalendarEvents([
+      readCalendarEvents(client, [
         {
           filtering: [
             {
@@ -377,7 +382,7 @@ describe("events api", () => {
 
     // Finding 1: non-filterable field and value are accepted; tag: prefix and unknown tag still fail on empty events
     await expect(
-      readCalendarEvents([
+      readCalendarEvents(client, [
         {
           filtering: [
             {
@@ -396,7 +401,7 @@ describe("events api", () => {
     ).resolves.toHaveLength(1);
 
     await expect(
-      readCalendarEvents([
+      readCalendarEvents(client, [
         {
           filtering: [
             {
@@ -409,7 +414,7 @@ describe("events api", () => {
     ).resolves.toHaveLength(1);
 
     await expect(
-      readCalendarEvents([
+      readCalendarEvents(client, [
         {
           filtering: [
             {
@@ -423,7 +428,7 @@ describe("events api", () => {
     ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
 
     await expect(
-      readCalendarEvents([
+      readCalendarEvents(client, [
         {
           filtering: [
             {
@@ -437,7 +442,7 @@ describe("events api", () => {
     ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
 
     await expect(
-      readCalendarEvents([
+      readCalendarEvents(client, [
         {
           filtering: [
             {
@@ -456,7 +461,7 @@ describe("events api", () => {
     ).resolves.toHaveLength(1);
 
     await expect(
-      readCalendarEvents([
+      readCalendarEvents(client, [
         {
           filtering: [
             {
@@ -470,7 +475,7 @@ describe("events api", () => {
     ).resolves.toHaveLength(1);
 
     await expect(
-      readCalendarEvents([
+      readCalendarEvents(client, [
         {
           filtering: [
             {
@@ -485,40 +490,42 @@ describe("events api", () => {
 
     // Finding 2: grouping validates every level (empty level, tag: prefix, unknown tag, isGroupable)
     await expect(
-      readCalendarEvents([{ grouping: [["body"], []] }]),
+      readCalendarEvents(client, [{ grouping: [["body"], []] }]),
     ).rejects.toThrow("at least one");
 
     await expect(
-      readCalendarEvents([{ grouping: [["body"], ["tag:sign"]] }]),
+      readCalendarEvents(client, [{ grouping: [["body"], ["tag:sign"]] }]),
     ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
 
     await expect(
-      readCalendarEvents([{ grouping: [["body"], ["unknown_group_tag"]] }]),
+      readCalendarEvents(client, [
+        { grouping: [["body"], ["unknown_group_tag"]] },
+      ]),
     ).rejects.toThrow('Unknown grouping entry "unknown_group_tag"');
 
     await expect(
-      readCalendarEvents([{ grouping: [["body"], ["no_group_tag"]] }]),
+      readCalendarEvents(client, [{ grouping: [["body"], ["no_group_tag"]] }]),
     ).rejects.toThrow(
       "The tag no_group_tag cannot be grouped by: its isGroupable flag is off.",
     );
 
     // Finding 2: selection validates tag: prefix, unknown tag, and isSelectable
     await expect(
-      readCalendarEvents([{ selection: ["tag:body"] }]),
+      readCalendarEvents(client, [{ selection: ["tag:body"] }]),
     ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
 
     await expect(
-      readCalendarEvents([{ selection: ["unknown_select_tag"] }]),
+      readCalendarEvents(client, [{ selection: ["unknown_select_tag"] }]),
     ).rejects.toThrow('Unknown selection "unknown_select_tag"');
 
     await expect(
-      readCalendarEvents([{ selection: ["no_select_tag"] }]),
+      readCalendarEvents(client, [{ selection: ["no_select_tag"] }]),
     ).rejects.toThrow(
       "The tag no_select_tag cannot be selected: its isSelectable flag is off.",
     );
 
     await expect(
-      readCalendarEvents([
+      readCalendarEvents(client, [
         {
           sorting: [{ field: "tag:body", order: "ASCENDING" }],
         },
@@ -526,7 +533,7 @@ describe("events api", () => {
     ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
 
     await expect(
-      readCalendarEvents([
+      readCalendarEvents(client, [
         {
           sorting: [{ field: "unknown_sort_tag", order: "ASCENDING" }],
         },
@@ -534,7 +541,9 @@ describe("events api", () => {
     ).rejects.toThrow('Unknown tag "unknown_sort_tag"');
 
     await expect(
-      readCalendarEvents([{ grouping: [["body_point_south-lunar-node"]] }]),
+      readCalendarEvents(client, [
+        { grouping: [["body_point_south-lunar-node"]] },
+      ]),
     ).rejects.toThrow('Unknown grouping entry "body_point_south-lunar-node"');
   });
 
@@ -545,7 +554,7 @@ describe("events api", () => {
 
     // Finding 3: during_week grouping emits Sunday-anchored keys and filtering matches overlapping weeks
     const [weekGroups, weekFiltered, metricThenTag, tagThenMetric] =
-      await readCalendarEvents([
+      await readCalendarEvents(client, [
         {
           filtering: [
             {

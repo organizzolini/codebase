@@ -39,11 +39,11 @@ flows one way:
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
 2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping level asked, with metrics), `tags` (facets), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `view-strip.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
-3. The browser sends `tags`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals/previews) as a request of its own via `readCalendarEvents`, which caches answers and shares identical calls in flight. The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
+3. The browser sends `tags`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals/previews) as a request of its own via `readCalendarEvents`. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
 in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
-from `testing/api/graphql-api.ts` serves handlers on it. Importing `graphql-api.ts` registers the shared server, with a reset that also clears the calendar and catalog caches, for `@codebase/testing/react/setup` to run around each test file. The server then runs for later files in the same worker, when `isolate` is false, until one resets the registry. A test file that reaches the API must import it. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`.
+from `@codebase/interface/testing` serves handlers on it; importing that registers the shared server for `@codebase/testing/react/setup` to run around each test file. The server then runs for later files in the same worker, when `isolate` is false, until one resets the registry. A test file that reaches the API must import it. A test gets its own query client from `testing/api/query-client.tsx` (retrying at once), and each rendered route its own. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`.
 
 ## GraphQL Code Generation
 
@@ -63,13 +63,19 @@ nx run caelundas-web:codegen-watch    # Regenerate on change
 
 The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
 
-`src/components/calendar-frame/events-api.utilities.ts` sends `tags`
-and `calendarEvents` to the API with `queryApi`; `readCalendarEvents` caches one
-request a `calendarEvents` call (used by `describeDataset`, `findEventPage`,
-`readLayoutMetrics`, and `readGroupBatch`), while `calendar-events-api.utilities.ts` builds
-`calendarEvents` variables (`toCalendarEventsInput`, `shiftPreviousDays`). The API's address is the
-`VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when
-unset.
+**Reads.** `getRouter` makes one `QueryClient` per router (`createQueryClient`), puts
+it in the router context and provides it to the tree. It never reads an answer twice
+while it keeps it (30 minutes unused; a reload of the page reads again), shares
+identical reads in flight, keeps no failed read, and sends again, at most twice, after
+a network failure or an HTTP 5xx, never after an error the API reports. `events-api.utilities.ts`
+holds the `queryOptions` factories (`calendarEventsOptions`, `metricCatalogOptions`,
+and the facets'), each passing its `signal` to `fetch` in `queryApi`. A function that
+reads takes the client and calls `readShared`, through which an aborted caller leaves
+the query, whose fetch stops once nothing else waits on it; a component uses `useQuery`.
+The sky's frames are queued by `useSkyfield` and are not queries.
+`calendar-events-api.utilities.ts` builds `calendarEvents` variables
+(`toCalendarEventsInput`, `shiftPreviousDays`). The API's address is the
+`VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when unset.
 
 - **Calendar**: the vendored ReUI event calendar from `@codebase/presentation`, composed here and never edited.
 
@@ -88,7 +94,7 @@ strip). A hook never owns a component, and there are no topic folders: `src/` ha
 src/
   components/                    # What the routes render, each with its own tree beneath it
     calendar-frame/              # The root document shell wrapping routes over skyfield-backdrop and events-api
-    calendar-page/               # The `/` page wrapper (calendar-cache) and its index-calendar/ subtree:
+    calendar-page/               # The `/` page wrapper and its index-calendar/ subtree:
                                  # loader (calendar-loader), providers (calendar-providers,
                                  # layout-groups-provider), emptiness notice (layout-empty), and shared
                                  # primitives (event-glyphs, event-menu, tag-icon, tag-lead)
@@ -105,7 +111,7 @@ src/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents
 testing/
-  api/graphql-api.ts             # Serves handlers on the typed link; importing it starts the shared server
+  api/                           # The typed link (caelundas-api.ts) and each test's query client (query-client.tsx)
   calendar/calendar-api/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
   calendar/calendar-api/index-route/
@@ -214,10 +220,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the same days and the same filter and grouping) instead of listing them. `calendarEvents`
   returns one level of their groups (`CalendarGroup`), the only level a read sends, so the same grouping gives the labels the tree has, and a
   compare-only group exists even with no current event.
-  The route loader reads the `metrics` catalog query (`chooseMetrics` picks the metrics, from the catalog,
+  The page load reads the `metrics` catalog query (`chooseMetrics` picks the metrics, from the catalog,
   and `readLayoutMetrics` reads their whole-set numbers via `calendarEvents`, reading a second time on `shiftPreviousDays(days)` when comparing) and the groups of the same
   days and filter (`toMetricInputQuery`), so the layouts draw what the load passes down: `loadedMetrics`
-  holds the totals and `tree` the groups. `layout.compare` and `select.metrics` run the loader again.
+  holds the totals and `tree` the groups. `layout.compare` and `select.metrics` load the page anew.
   Each layout's top hook draws those groups through `useGroupLevels`: a closed group draws its own
   bar or card from its `values`, stacked by the child tags `buildExtraCalls` fetches as `previews`, and opening it
   (`LayoutGroupsContext`, written to the link's `open`, so groups open everywhere carry across every
@@ -237,7 +243,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the slugs the loaded catalog lacks, falling back to the layout's defaults.
   `layout.compare` adds a second `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
   that splits the period (see Date groups below). No group is ever hidden: every layout
-  draws its groups from the loader's tree, which the client builds one level at a time via `calendarEvents` calls, so a group
+  draws its groups from the loaded tree, which the client builds one level at a time via `calendarEvents` calls, so a group
   exists only if an event in the days shown has its key, while the metric layouts
   also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event (a link still carrying the
   removed `hideEmpty` is read and the parameter ignored). A Group level that
@@ -351,7 +357,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   (`CalendarAllDay`) and day headings through its render props.
 - Busy cells show **facet groups**, never per-event bars or kind counters.
   Every layout groups its events consistently: the table, timeline and
-  metric layouts, the month's cells and bars and the week and day's all-day row draw the group tree the loader read (see
+  metric layouts, the month's cells and bars and the week and day's all-day row draw the group tree the page load read (see
   below), while an hour-grid block
   groups the events it holds on the client with `readGroupKeys` /
   `readLevelGroupKeys` (`event-group-keys.utilities.ts`) and `toKeyedGroups` (in `use-layout-calendar-groups.utilities.ts`), and, save for which block holds it (below), an event falls in
@@ -462,13 +468,13 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   week, a week's day heading its day (`onDayOpen`), keeping every other link
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
-  (a week's or day's events excepted, which start or end on the days shown alone; `getLayoutDays` in `src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), through a cache
-  keyed by days and filter. The table, Charts and Totals show the whole month
+  (a week's or day's events excepted, which start or end on the days shown alone; `getLayoutDays` in `src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), each read
+  kept by what it sends. The table, Charts and Totals show the whole month
   of the date, or from the date through the day the `layout.end` search
   parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
   a range by its own length.
 - The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`page` from 1 and `limit`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's `limit`.
-- **The loader reads the group tree.** The tree's code lives under `layout-groups-provider`, beside the hooks that fill and sync it (`use-open-group-loader`, `use-layout-sync`, and `use-group-level-store`), and calls no hook. `planGroupTree` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-plan.utilities.ts`) plans
+- **The loader reads the group tree.** The tree's code lives under `layout-groups-provider`, beside the hooks that fill and sync it (`use-open-group-reads`, `use-layout-sync`, and `use-group-level-store`), and calls no hook. `planGroupTree` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities.ts`) plans
   the query each layout's tree is read by, and none for an ungrouped load: the
   month's, week's and day's are read every page (`toCalendarInputQuery`), the month's with its days'
   counts and its bars' span counts (`toMonthSpans`), the week's and day's with each day's span count; the timeline's every
@@ -478,16 +484,21 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   layouts build no query of their own: their requests come from `tree.query`. `readGroupTree`
   (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/calendar-group-reads.utilities.ts`) reads the top level, the children of each open group the link's
   `open` names, and the events of each open leaf by sending each wave's `calendarEvents` calls together (`readGroupBatch`), opening each group by filter (`toOpenGroupCall` / `buildPathFiltering` drop one level from `grouping` and append its key to `filtering`, sending only the next level, using `{ operator: "IS_ANY_OF", values: levelEntries, negated: true }` for `Other`); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
-  events are each read via `readCalendarEvents`, which `useGroupLevels` uses too. The store
-  the tree fills, and its pure functions, are in `calendar-group-store.utilities.ts` (`use-group-level-store/`).
+  events are each read via `readCalendarEvents`, which `useGroupLevels` uses too. The tree's
+  `store` shape, and its pure functions, are in `calendar-group-store.utilities.ts` (`use-group-level-store/`).
 - `useGroupLevels` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/`) draws that tree, and the client reads
-  only what a user asks for: a group the load did not read when it opens (`useOpenGroupLoader`),
-  Expand all, which walks every level beneath the top in waves of `calendarEvents` calls (`useExpandAllAnswer`), and
-  Show more (`useGroupLevelActions`). Moving the Page strip reloads through the loader. The open ids
-  live in `LayoutGroupsContext`, shared by every layout (`useLayoutOpen`). A failed client read is
-  kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
-  what is drawn. The failed parents are `failed`, which a retry or a re-ask of the group clears (a new tree starts with none), and
-  an open group whose contents are still unread shows one placeholder sized and placed as its first child would be
+  only what a user asks for. Nothing read is copied into state: what is drawn is the load's tree
+  with its open groups' queries merged in (`useGroupLevelStore`). Each open group the tree lacks, and
+  each later page Show more asks for, is a query of its own (`useOpenGroupReads`, keyed by
+  `toPageQuery` on the tree's query, parent and page), so a group read before draws at once, a
+  closed group's read still running is dropped, and a failed one is not sent again until Retry or
+  until the group is asked for again. The hook holds only which pages were asked, and starts over on
+  another query. Expand all (`useExpandAllRead`, a mutation) walks every level beneath the top in
+  waves of `calendarEvents` calls and leaves each page under its group's query key; `useExpandAllAnswer`
+  opens what it brought, and Collapse all aborts it. Moving the Page strip loads another page query.
+  The open ids live in `LayoutGroupsContext`, shared by every layout (`useLayoutOpen`), and those no
+  level holds are dropped from it. The failed parents are `failed`, `LayoutGroupsError` shows the
+  first failure over what is drawn, and an open group whose contents are still unread shows one placeholder sized and placed as its first child would be
   (`getPendingContents`, then `LayoutGroupPlaceholder`): a group or an event row, a subgroup or an event pill as wide as the
   open card, or a card as wide as the list, none for a failed read.
   A month cell and an all-day column draw the same for an open group (`toPlacedGroups` sets `pending` on the place's node,
@@ -498,40 +509,31 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   an open totals card shows one card placeholder, as wide as the subgroups' list, for unread subgroups and none for a failed read, while a chart
   keeps an open group's own bar and pulses it (`findBarClassName`, `animate-pulse`) until its subgroups replace it.
   The top level's page is the Page strip's (`findPagePlace`).
-- **The route loader reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
-  read (caching constants and facets through `src/components/calendar-page/calendar-cache.utilities.ts`), reading `tags` facets, dataset span (`describeDataset` via `calendarEvents` with `events`, `first-start`, and `last-start`), and the `metrics` catalog beside them, and reads, for
+- **One load reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
+  read through the router's query client, reading `tags` facets, dataset span (`describeDataset` via `calendarEvents` with `events`, `first-start`, and `last-start`), and the `metrics` catalog beside them, and reads, for
   the layout the link names, what that layout draws (`readEvents` in `src/components/layouts/components/layout-sections/calendar-reads.utilities.ts`, using `readEveryEvent` in `src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities.ts`): the month, week, day and timeline their group tree; the
   table its top-level page of groups over the table's days, or its page of events when nothing is
   grouped; the week and day every page of the events starting or ending on the days shown (`edgesOnly`, which keeps an event whose first or last day is one of them: one ending at a midnight is last on the day before), with the events running through them left to their groups; the
   charts and totals their metrics and groups, and no events. `describeLoad` gives the empty notice. When a tree was read (a grouped layout), a grouped week or day shows it only when no kept edge event is loaded and no top-level group has a positive span count (`hasGroupedEvents`, `hasRunThrough`), since the groups' date counts include an event ending at the opening midnight; any other grouped layout shows it only when its top-level total is zero. An ungrouped week or day, with no kept edge event, reads one row running through its days (`readShownEventDays`) before it shows the notice, and any other ungrouped layout judges the events read; an ungrouped metric layout has none.
-- The route reads its search from the location and reloads when `shouldReload` finds that
-  `getCalendarReloadKey` changed: the link's calendar search with `layout` as the layout the page
-  opens on, and without what that layout's load does not read. Never in the key: `fold`, `layout.ad`,
-  `layout.symbols` and `open` (a change to `open` alone never reloads, though the loader reads it).
-  Only on the table: `layout.colors`, `select.columns`, `page` and `limit`. Only on the timeline:
-  `layout.scale`. Only on Charts and Totals: `layout.compare` and `select.metrics`. With no window to
-  measure, the link reads as the month. The page draws each of these from the link, not from the
-  loaded data, so a change that does not reload is drawn at once. A later load runs in the
-  background, and the page it replaces stays on screen. With no `layout` in the link, a width change
-  that changes the layout it opens on reloads the route (`useWidthReload`), since the date groups a
-  layout offers follow that layout.
-- A link that arrives while a load runs is read before that load returns (`readFollowing`, with
-  `answerReload`, in `calendar-follow.utilities.ts`, which alone holds what was loaded and asked for;
-  `resetFollowing` clears it for a test, and `renderCalendarRoute` calls it). The
-  route has one match id for every link, so the router hands such a link the running load's answer,
-  and the loader reads the last link asked for before it returns. This holds only once the route has
-  loaded: the router asks `shouldReload` of a match that has succeeded, so a link asked for during
-  the first load is joined without being recorded and waits for the next reload. Recording it in
-  `beforeLoad` instead re-renders the page for a sky-only change that needs no load, so it is not
-  done. Do not add `loaderDeps` or a timer for this: `loaderDeps` would swap the page for its
-  skeleton on every change.
-- A load nobody waits for stops. `readFollowing` gives each read an `AbortSignal`, aborted when a
-  link with another reload key is asked for, or when the router aborts its own controller;
-  `loadCalendar` adds one aborted when any of its reads fails. `readEveryEvent` and the loops of
-  `readGroupTree` check it before each request, so a request already sent finishes but no more
-  follow, and an aborted read rejects, with nothing partial kept in a cache. A read dropped for a
-  later link is read again for the last link asked for, even one with its own key (March, April,
-  then March ends on March's whole data), and its abort is never the page's error.
+- **The page is a query.** `calendarPageOptions` (`calendar-page-query.utilities.ts`) keys it by
+  `getCalendarReloadKey` and the day it anchors on (so a link with no `layout.date` loads anew on
+  another day). The key is the link's calendar search with `layout` as the layout the page opens
+  on, without what that layout's load does not read. Never in it: `fold`, `layout.ad`,
+  `layout.symbols` and `open` (a load reads the open groups, but a change to `open` alone loads
+  nothing; `useGroupLevels` reads those). Only on the table: `layout.colors`, `select.columns`,
+  `page` and `limit`. Only on the timeline: `layout.scale`. Only on Charts and Totals:
+  `layout.compare` and `select.metrics`. With no window to measure, the link reads as the month.
+  With no `layout` in the link, a width change that changes the layout it opens on changes the key.
+- `routes/index.tsx` draws it with `useQuery` and the previous answer as placeholder, so that stays,
+  `aria-busy`, while another loads (a failed link shows the skeleton on Retry instead), and one
+  already read shows at once. The loader only awaits it,
+  for the router's skeleton on the first load; except on a preload,
+  `beforeLoad` starts it (`primeCalendarPage`), as the router runs no loader for a link that arrives
+  during the first load, and cancels the page loads nothing shows (`dropHiddenPages`). The page
+  query never retries (each read does), and a failed page on screen is read again only by Retry.
+- A load nobody waits for stops. The query's `signal`, aborted when nothing observes its key or it is
+  cancelled, goes to `loadCalendar`, which adds one aborted when any of its reads fails. `readShared`
+  sends nothing once it is aborted and aborts the fetches nothing else waits on.
 
 - Every layout groups its events through the Group strip's
   facets: an ordered list of up to three levels, each laid
@@ -545,7 +547,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   by the API, never tag links; how long an event lasts is the unit tags beneath `temporality_progressive` (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
   `toCalendarEventsInput` in `calendar-events-api.utilities.ts` turns a grouping
   into `calendarEvents`'s `grouping` input (`[[String!]!]`), and the client computes each event's group keys
-  locally via `readGroupKeys` and `readLevelGroupKeys` (`event-group-keys.utilities.ts`) for the hour grid and timeline bars; the groups themselves come from the loader's tree, which `useGroupLevels` draws. An event
+  locally via `readGroupKeys` and `readLevelGroupKeys` (`event-group-keys.utilities.ts`) for the hour grid and timeline bars; the groups themselves come from the loaded tree, which `useGroupLevels` draws. An event
   falls in every group of a level it has a key for, so an event of two
   planets is listed under both, and a group counts its distinct events. A
   tag above the chosen depth stands for itself, and events with no key at a
@@ -604,7 +606,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   row's events. The `layout.scale` search parameter holds the span it shows, from a
   day in fifteen-minute columns (zoomed up to fifteen times, so minutes read
   apart) to a year in months, and a load reads only the span the scale shows.
-  A grouped timeline's rows come from the loader's tree, which reads every page of every level over
+  A grouped timeline's rows come from the loaded tree, which reads every page of every level over
   the span the scale shows and no flat page: a closed group is its title and count with no bars, and
   an open leaf's events are all read before the load lands. While an open group's subgroups or events
   are still unread, its row beneath is one placeholder row in place of the blank one (`placeGroupRow` with
@@ -687,7 +689,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   tag order and Select's columns. Group offers every tag, leaves included (`isGroupable` is on for all); Sort and Select keep their own. A tag a menu leaves out stays as a folder, a row that only
   opens, when a tag beneath it is offered, and goes with none, so no folder is empty.
   `caelundas-api` rejects a tag that `isGroupable`, `isSortable` or `isSelectable` keeps out with a 400
-  error, so a direct link naming one in `group` fails the route loader and shows `LayoutError`.
+  error, so a direct link naming one in `group` fails the page load and shows `LayoutError`.
   `isFilterable` is menu-only: `filter` keeps every pick, a group level's too, and the menu only hides
   the tag, a pick of which is still named (`valueNames`). Once a page's facets have loaded,
   `dropUnofferedTags` (`useUnofferedTags`) rewrites the link in place without unoffered tags in group
@@ -696,7 +698,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   actions: a facet pick replaces that facet, while its branch actions add or
   remove selections without replacing the facet or unrelated selections.
   A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
-  shows (the facets are read for those days and cached per range of days), not of
+  shows (the facets are read for those days and kept per range of days), not of
   the whole dataset.
 - Each facet is an OR within itself, and facets are ANDed: a tag rule is `is_any_of` (any listed tag) or `is_none_of` (none). An intersection is a second facet.
 - The fields come from the data: one per tag root, offering every tag beneath
@@ -720,8 +722,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   grid of days from a tablet's width, a list of rows on a phone, which opens
   on the table.
 - A failed load, including an API that cannot be reached, shows
-  `LayoutError`, announced as an alert, with Retry; a read that fails in the loader fails the load,
-  and Retry runs the loader again (`IndexError` in `src/routes/index.tsx`).
+  `LayoutError`, announced as an alert, with Retry; a read that fails in a page load fails the
+  page, and Retry reads the page query again, asking again only for the reads that failed.
 - Days with no events keep the calendar and lay `LayoutEmpty` over it:
   "No events yet" for an empty dataset, "Outside the data" with a jump to the
   first covered day, or "No events this month" (or week, or day) inside the
@@ -804,14 +806,14 @@ before measuring: a background tab windows the timeline differently.
 ## Unit tests share a module registry
 
 Follow the [shared registry rules](../../common/testing/AGENTS.md#shared-module-registry).
-Here, restore stores and caches such as Skyfield playback and
-`CALENDAR_EVENTS_CACHE`, and in a file that resets, do not call
+Here, restore stores such as Skyfield playback, clear a query client kept across
+tests, and in a file that resets, do not call
 `setViewportWidth` from a static import of `testing/viewport`.
 
 ## Key files
 
 - [src/components/calendar-frame/events-api.types.ts](src/components/calendar-frame/events-api.types.ts): The event, facet, dataset and `calendarEvents` types the views share
-- [src/components/calendar-frame/events-api.utilities.ts](src/components/calendar-frame/events-api.utilities.ts): `queryApi`, `readCalendarEvents`, `findFacets`, `findEventPage`, and `describeDataset`
+- [src/components/calendar-frame/events-api.utilities.ts](src/components/calendar-frame/events-api.utilities.ts): `createQueryClient`, the query options, `queryApi`, `readShared`, `readCalendarEvents`, `findFacets`, `findEventPage`, and `describeDataset`
 - [src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities.ts](src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities.ts): `toCalendarEventsInput` and `shiftPreviousDays`
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

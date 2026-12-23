@@ -1,13 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { stubFetch } from "@codebase/testing";
 
+import { createTestQueryClient } from "../../../../../../../../../testing/api/query-client";
 import {
   serveCalendarApi,
   toReadResponse,
 } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
-import { CACHED_READS } from "../../../../../../../calendar-frame/events-api.constants";
 
 import { chooseMetrics, readLayoutMetrics } from "./calendar-metrics.utilities";
 
@@ -28,13 +28,19 @@ function createOptions(
   };
 }
 
+const client = createTestQueryClient();
+
 describe("calendar metrics", () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   describe(chooseMetrics, () => {
     it("chooses the link's metrics the catalog has, else the layout's defaults", async () => {
       serveCalendarApi();
 
       await expect(
-        chooseMetrics({
+        chooseMetrics(client, {
           layout: "totals",
           linked: ["progressive-events", "unknown-slug"],
           sort: [],
@@ -45,7 +51,11 @@ describe("calendar metrics", () => {
         zeroIfEmpty: ["progressive-events"],
       });
       await expect(
-        chooseMetrics({ layout: "totals", linked: ["unknown-slug"], sort: [] }),
+        chooseMetrics(client, {
+          layout: "totals",
+          linked: ["unknown-slug"],
+          sort: [],
+        }),
       ).resolves.toStrictEqual({
         metrics: CATALOG.defaults.totals,
         readMetrics: CATALOG.defaults.totals,
@@ -58,7 +68,11 @@ describe("calendar metrics", () => {
         ],
       });
       await expect(
-        chooseMetrics({ layout: "charts", linked: undefined, sort: [] }),
+        chooseMetrics(client, {
+          layout: "charts",
+          linked: undefined,
+          sort: [],
+        }),
       ).resolves.toStrictEqual({
         metrics: CATALOG.defaults.charts,
         readMetrics: CATALOG.defaults.charts,
@@ -70,7 +84,7 @@ describe("calendar metrics", () => {
       serveCalendarApi();
 
       await expect(
-        chooseMetrics({
+        chooseMetrics(client, {
           layout: "charts",
           linked: ["first-start", "events"],
           sort: [],
@@ -81,7 +95,7 @@ describe("calendar metrics", () => {
         zeroIfEmpty: ["events"],
       });
       await expect(
-        chooseMetrics({
+        chooseMetrics(client, {
           layout: "totals",
           linked: [
             "first-start",
@@ -115,7 +129,7 @@ describe("calendar metrics", () => {
       serveCalendarApi();
 
       await expect(
-        chooseMetrics({
+        chooseMetrics(client, {
           layout: "totals",
           linked: ["unique-names"],
           sort: [
@@ -144,10 +158,18 @@ describe("calendar metrics", () => {
       const api = serveCalendarApi();
 
       await expect(
-        chooseMetrics({ layout: "month", linked: ["events"], sort: [] }),
+        chooseMetrics(client, {
+          layout: "month",
+          linked: ["events"],
+          sort: [],
+        }),
       ).resolves.toBeNull();
       await expect(
-        chooseMetrics({ layout: undefined, linked: undefined, sort: [] }),
+        chooseMetrics(client, {
+          layout: undefined,
+          linked: undefined,
+          sort: [],
+        }),
       ).resolves.toBeNull();
 
       expect(api.requests.catalog).toBe(0);
@@ -156,8 +178,16 @@ describe("calendar metrics", () => {
     it("reads the catalog once however many times it chooses", async () => {
       const api = serveCalendarApi();
 
-      await chooseMetrics({ layout: "charts", linked: undefined, sort: [] });
-      await chooseMetrics({ layout: "totals", linked: undefined, sort: [] });
+      await chooseMetrics(client, {
+        layout: "charts",
+        linked: undefined,
+        sort: [],
+      });
+      await chooseMetrics(client, {
+        layout: "totals",
+        linked: undefined,
+        sort: [],
+      });
 
       expect(api.requests.catalog).toBe(1);
     });
@@ -166,7 +196,11 @@ describe("calendar metrics", () => {
       serveCalendarApi({ catalogError: "The catalog is down" });
 
       await expect(
-        chooseMetrics({ layout: "totals", linked: undefined, sort: [] }),
+        chooseMetrics(client, {
+          layout: "totals",
+          linked: undefined,
+          sort: [],
+        }),
       ).rejects.toThrow("The catalog is down");
     });
   });
@@ -175,6 +209,7 @@ describe("calendar metrics", () => {
     it("asks for the metrics read through ungrouped calendarEvents, over the days, and answers the totals of those shown", async () => {
       const api = serveCalendarApi();
       const loaded = await readLayoutMetrics(
+        client,
         createOptions({
           chosen: {
             metrics: ["unique-names"],
@@ -210,6 +245,7 @@ describe("calendar metrics", () => {
       const api = serveCalendarApi();
 
       await readLayoutMetrics(
+        client,
         createOptions({
           filter: {
             combinator: "AND",
@@ -237,9 +273,11 @@ describe("calendar metrics", () => {
     it("compares with the period before only when the grouping leaves one to compare with, reading both spans", async () => {
       const api = serveCalendarApi();
       const comparable = await readLayoutMetrics(
+        client,
         createOptions({ compare: true, grouping: [{ field: "weekday" }] }),
       );
       const nonComparable = await readLayoutMetrics(
+        client,
         createOptions({ compare: true, grouping: [{ field: "month" }] }),
       );
 
@@ -301,6 +339,7 @@ describe("calendar metrics", () => {
       );
 
       const loaded = await readLayoutMetrics(
+        client,
         createOptions({
           chosen: {
             metrics: ["events", "duration"],
@@ -324,6 +363,7 @@ describe("calendar metrics", () => {
       const api = serveCalendarApi();
 
       await readLayoutMetrics(
+        client,
         createOptions({ grouping: [{ field: "weekday" }] }),
       );
 
@@ -334,50 +374,31 @@ describe("calendar metrics", () => {
     it("asks once for the same input, and again for another", async () => {
       const api = serveCalendarApi();
 
-      await readLayoutMetrics(createOptions());
-      await readLayoutMetrics(createOptions());
+      await readLayoutMetrics(client, createOptions());
+      await readLayoutMetrics(client, createOptions());
 
       expect(api.requests.calendarEvents).toHaveLength(1);
 
       await readLayoutMetrics(
+        client,
         createOptions({ days: ["2026-03-01", "2026-03-07"] }),
       );
 
       expect(api.requests.calendarEvents).toHaveLength(2);
     });
 
-    it("keeps only the most recent reads, so the oldest is asked again", async () => {
-      const api = serveCalendarApi();
-      const through = (day: number): ReadLayoutMetricsOptions =>
-        createOptions({
-          days: ["2025-03-01", `2025-03-${String(day).padStart(2, "0")}`],
-        });
-
-      for (let day = 1; day <= CACHED_READS + 1; day += 1) {
-        await readLayoutMetrics(through(day));
-      }
-
-      expect(api.requests.calendarEvents).toHaveLength(CACHED_READS + 1);
-
-      await readLayoutMetrics(through(CACHED_READS + 1));
-
-      expect(api.requests.calendarEvents).toHaveLength(CACHED_READS + 1);
-
-      await readLayoutMetrics(through(1));
-
-      expect(api.requests.calendarEvents).toHaveLength(CACHED_READS + 2);
-    });
-
     it("fails when the read fails, and asks again after it", async () => {
       const api = serveCalendarApi({ metricsError: "The metrics are down" });
 
-      await expect(readLayoutMetrics(createOptions())).rejects.toThrow(
+      await expect(readLayoutMetrics(client, createOptions())).rejects.toThrow(
         "The metrics are down",
       );
 
       serveCalendarApi();
 
-      await expect(readLayoutMetrics(createOptions())).resolves.toMatchObject({
+      await expect(
+        readLayoutMetrics(client, createOptions()),
+      ).resolves.toMatchObject({
         metrics: ["events"],
       });
       expect(api.requests.calendarEvents).toHaveLength(1);

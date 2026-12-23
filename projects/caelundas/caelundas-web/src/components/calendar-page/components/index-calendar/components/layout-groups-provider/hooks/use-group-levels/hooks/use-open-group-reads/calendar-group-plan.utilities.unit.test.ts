@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
+import { createTestQueryClient } from "../../../../../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { resolveTreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.utilities";
@@ -41,7 +42,7 @@ async function plan(
 ): Promise<ReturnType<typeof planGroupTree>> {
   serveCalendarApi();
 
-  const chosen = await chooseMetrics({
+  const chosen = await chooseMetrics(client, {
     layout: search.layout,
     linked: search["select.metrics"],
     sort: toSortLevels(search.sort),
@@ -57,7 +58,13 @@ async function plan(
   return planGroupTree(search, inputs);
 }
 
+const client = createTestQueryClient();
+
 describe(planGroupTree, () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   it.each([undefined, "month"] as const)(
     "reads the month's tree by the month's query, to the last page, for %s",
     async (layout) => {

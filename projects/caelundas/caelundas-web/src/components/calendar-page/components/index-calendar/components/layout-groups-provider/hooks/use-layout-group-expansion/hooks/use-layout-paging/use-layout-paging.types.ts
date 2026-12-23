@@ -7,7 +7,7 @@ import type { UseGroupLevelsResult } from "../../../use-group-levels/use-group-l
  */
 export interface UseLayoutPagingProperties extends Pick<
   UseGroupLevelsResult,
-  "groups" | "loadMore" | "loadMoreEvents" | "pages"
+  "failed" | "groups" | "loadMore" | "loadMoreEvents" | "pages"
 > {
   /**
    * The ids of the open groups: only they are read on.

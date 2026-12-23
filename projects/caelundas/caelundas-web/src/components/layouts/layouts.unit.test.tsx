@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createQueryWrapper } from "../../../testing/api/query-client";
 import {
   readServedApi,
   serveCalendarApi,
@@ -25,6 +26,7 @@ describe(Layouts, () => {
         timeZone="America/New_York"
         tree={null}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     expect(screen.getByTestId("layouts").className).toBe("layouts");

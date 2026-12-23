@@ -29,9 +29,10 @@ describe("use layout paging utilities", () => {
     const level = { count: 2, limit: 1, page: 1, total: 2 };
 
     it("reads on the top level and each open level with pages left", () => {
-      const loadMore = vi.fn(async () => {});
+      const loadMore = vi.fn<(parent: string) => void>();
 
       readOnLevels({
+        failed: new Set<string>(),
         loadMore,
         open: new Set(["a"]),
         pages: new Map([
@@ -46,15 +47,44 @@ describe("use layout paging utilities", () => {
     });
   });
 
+  describe("a parent whose read failed", () => {
+    it("is left to Retry", () => {
+      const loadMore = vi.fn<(parent: string) => void>();
+      const loadMoreEvents = vi.fn<(parent: string) => void>();
+      const failed = new Set(["", "a"]);
+      const level = { count: 2, limit: 1, page: 1, total: 2 };
+
+      readOnLevels({
+        failed,
+        loadMore,
+        open: new Set(["a"]),
+        pages: new Map([
+          ["", level],
+          ["a", level],
+        ]),
+      });
+      readOnLeaves({
+        failed,
+        groups: [group("a", 3)],
+        loadMoreEvents,
+        open: new Set(["a"]),
+      });
+
+      expect(loadMore).not.toHaveBeenCalled();
+      expect(loadMoreEvents).not.toHaveBeenCalled();
+    });
+  });
+
   describe(readOnLeaves, () => {
     it("reads on the events of an open leaf with pages left, and of nothing beneath a closed group", () => {
-      const loadMoreEvents = vi.fn(async () => {});
+      const loadMoreEvents = vi.fn<(parent: string) => void>();
       const groups = [
         group("a", 1, [group("a-x", 3)]),
         group("b", 3, [group("b-x", 3)]),
       ];
 
       readOnLeaves({
+        failed: new Set<string>(),
         groups,
         loadMoreEvents,
         open: new Set(["a", "a-x", "b-x"]),
@@ -64,9 +94,14 @@ describe("use layout paging utilities", () => {
     });
 
     it("reads nothing before any group is read", () => {
-      const loadMoreEvents = vi.fn(async () => {});
+      const loadMoreEvents = vi.fn<(parent: string) => void>();
 
-      readOnLeaves({ groups: null, loadMoreEvents, open: new Set(["a"]) });
+      readOnLeaves({
+        failed: new Set<string>(),
+        groups: null,
+        loadMoreEvents,
+        open: new Set(["a"]),
+      });
 
       expect(loadMoreEvents).not.toHaveBeenCalled();
     });

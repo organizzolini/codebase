@@ -1,7 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { stubFetch } from "@codebase/testing";
 
+import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import {
   readCalendarEventsOpenKeys,
   serveCalendarApi,
@@ -32,7 +33,13 @@ const SPANNING: EventFilterGroupInput = {
   ],
 };
 
+const client = createTestQueryClient();
+
 describe("calendar events", () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   describe(readEveryEvent, () => {
     it("reads each page of the query in turn, flat, and resolves with the events of every page", async () => {
       const api = serveCalendarApi({
@@ -41,8 +48,9 @@ describe("calendar events", () => {
       });
 
       const events = await readEveryEvent(
+        client,
         { days: ["2026-03-01", "2026-03-31"] },
-        500,
+        { limit: 500 },
       );
 
       expect(events).toHaveLength(1001);
@@ -101,7 +109,7 @@ describe("calendar events", () => {
     it("asks the API for the starts and ends of each shown day, and of the day after the last", async () => {
       const api = serveCalendarApi({ events: EVENTS, tags: [] });
 
-      await readEveryEvent(EDGES, 500);
+      await readEveryEvent(client, EDGES, { limit: 500 });
 
       expect(
         readCalendarEventsOpenKeys(api.requests.calendarEvents[0]?.filtering),
@@ -118,7 +126,7 @@ describe("calendar events", () => {
       serveCalendarApi({ events: EVENTS, tags: [] });
 
       const events = keepEdgeEvents(
-        await readEveryEvent(EDGES, 500),
+        await readEveryEvent(client, EDGES, { limit: 500 }),
         EDGES.days,
       );
 
@@ -138,9 +146,9 @@ describe("calendar events", () => {
       });
       const controller = new AbortController();
       const reading = readEveryEvent(
+        client,
         { days: ["2026-03-01", "2026-03-31"] },
-        500,
-        controller.signal,
+        { limit: 500, signal: controller.signal },
       );
 
       await vi.waitFor(() => {
@@ -158,9 +166,9 @@ describe("calendar events", () => {
 
       await expect(
         readEveryEvent(
+          client,
           { days: ["2026-03-01", "2026-03-31"] },
-          500,
-          AbortSignal.abort(),
+          { limit: 500, signal: AbortSignal.abort() },
         ),
       ).rejects.toMatchObject({ name: "AbortError" });
 
@@ -178,7 +186,11 @@ describe("calendar events", () => {
       );
 
       await expect(
-        readEveryEvent({ days: ["2026-03-01", "2026-03-31"] }, 500),
+        readEveryEvent(
+          client,
+          { days: ["2026-03-01", "2026-03-31"] },
+          { limit: 500 },
+        ),
       ).rejects.toThrow("Missing eventPage in calendarEvents response.");
     });
   });
