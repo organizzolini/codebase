@@ -4,7 +4,7 @@
 const setDuckLakeMemoryLimit = (value: string): string =>
   `ducklake.raw_query(format('SET memory_limit = %L', ${value}))`;
 
-/** Above the query cap; the README records its measured peak. */
+/** The README records its measured peak. */
 const INGEST_MEMORY_LIMIT = "256MB";
 
 /** How young a snapshot must be to stay. */
@@ -24,7 +24,7 @@ const setDuckLakeSpillDirectory = `SELECT configured['directory']::text INTO spi
 /** pg_cron's database; `cron.database_name` is superuser-only. */
 export const CRON_DATABASE = "cron";
 
-/** Per process, so two replicas run two on the shared Postgres. */
+/** Per process, so three replicas run three on the shared Postgres. */
 export const MAX_CONCURRENT_ANALYTICAL_QUERIES = 1;
 
 /** This process's places for analytical queries, and who waits, in order. */

@@ -276,8 +276,8 @@ describe("analytical ingest", () => {
     const afterIngest = await session.query<unknown[]>(limit);
     await session.query(SET_DUCKLAKE_MEMORY_LIMIT_SQL);
 
-    // duckdb.max_memory = 96MB, which DuckDB reports in binary units.
-    expect(afterIngest).toStrictEqual([{ memory: "91.5 MiB" }]);
+    // duckdb.max_memory = 384MB, which DuckDB reports in binary units.
+    expect(afterIngest).toStrictEqual([{ memory: "366.2 MiB" }]);
     await expect(session.query<unknown[]>(limit)).resolves.toStrictEqual(
       afterIngest,
     );
@@ -559,8 +559,8 @@ describe("analytical ingest", () => {
           "SELECT * FROM ducklake.query('SELECT current_setting(''memory_limit'') AS memory')",
         ),
       ).resolves.toStrictEqual([
-        // duckdb.max_memory = 96MB, which DuckDB reports in binary units.
-        { memory: "91.5 MiB" },
+        // duckdb.max_memory = 384MB, which DuckDB reports in binary units.
+        { memory: "366.2 MiB" },
       ]);
     });
   });
