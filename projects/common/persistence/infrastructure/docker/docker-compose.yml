@@ -6,6 +6,8 @@ services:
     build:
       context: .
       target: local
+      secrets:
+        - ca-bundle
     image: persistence-postgres:local
     container_name: postgres
     env_file: ../../../../../.env
@@ -56,6 +58,11 @@ services:
       timeout: 5s
       retries: 5
     restart: unless-stopped
+
+secrets:
+  # The certificates a gateway that re-signs TLS needs; empty when unset.
+  ca-bundle:
+    file: ${SSL_CERT_FILE:-/dev/null}
 
 configs:
   # The chart reads the same file, so the two cannot drift.

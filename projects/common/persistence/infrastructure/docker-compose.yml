@@ -10,6 +10,8 @@ services:
       dockerfile: Dockerfile
       target: extension
       platforms: [linux/amd64]
+      secrets:
+        - ca-bundle
       # No BuildKit provenance: it adds two untagged versions to each tag in GHCR. The release attests the image through GitHub.
       provenance: false
       cache_from:
@@ -20,3 +22,8 @@ services:
       labels:
         org.opencontainers.image.revision: ${GITHUB_SHA:-local}
         org.opencontainers.image.source: https://github.com/organizzolini/codebase
+
+secrets:
+  # The certificates a gateway that re-signs TLS needs; empty when unset.
+  ca-bundle:
+    file: ${SSL_CERT_FILE:-/dev/null}
