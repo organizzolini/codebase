@@ -8,6 +8,7 @@ import {
   createSkyfieldStyle,
 } from "../../../../../../../../../testing/browser/skyfield-scene";
 
+import { readSkyfieldIconLoads } from "./hooks/use-skyfield-marks/skyfield-mark.utilities";
 import { useSkyfieldPaint } from "./use-skyfield-paint";
 
 const properties = {
@@ -27,7 +28,10 @@ describe(useSkyfieldPaint, () => {
       useSkyfieldPaint({ ...properties, canvasReference }),
     );
 
-    expect(result.current).toStrictEqual({ iconsLoaded: 0 });
+    // The count is of every icon since the page loaded.
+    expect(result.current).toStrictEqual({
+      iconsLoaded: readSkyfieldIconLoads(),
+    });
     expect(canvasReference.current.width).toBe(800);
   });
 

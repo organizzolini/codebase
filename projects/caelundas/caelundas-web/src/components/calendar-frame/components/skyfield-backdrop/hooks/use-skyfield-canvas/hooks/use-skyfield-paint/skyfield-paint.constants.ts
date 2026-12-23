@@ -5,13 +5,12 @@ import {
 } from "./hooks/use-skyfield-bodies/skyfield-bodies.utilities";
 import {
   drawSignLabels,
-  drawWheelLabels,
+  drawWheel,
 } from "./hooks/use-skyfield-marks/skyfield-labels.utilities";
 import {
   drawSignBoundaries,
   drawSkyGround,
   drawSkyLines,
-  drawWheelLines,
 } from "./hooks/use-skyfield-strokes/skyfield-lines.utilities";
 import { drawStars } from "./hooks/use-skyfield-strokes/skyfield-stars.utilities";
 
@@ -32,8 +31,7 @@ export const SKYFIELD_LAYERS: readonly SkyfieldLayer[] = [
   drawSkyGround,
   drawSignBoundaries,
   drawSignLabels,
-  drawWheelLines,
-  drawWheelLabels,
+  drawWheel,
   drawSkyLines,
   drawStars,
   drawAspects,

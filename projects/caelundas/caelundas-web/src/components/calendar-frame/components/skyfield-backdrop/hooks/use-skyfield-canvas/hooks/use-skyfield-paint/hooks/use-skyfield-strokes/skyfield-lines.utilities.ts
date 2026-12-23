@@ -118,55 +118,6 @@ export function drawSkyLines(
   );
 }
 
-/** The decan and half-sign ticks and the wheel's arc, spokes and hexadecans. */
-export function drawWheelLines(pen: SkyfieldPen, scene: SkyfieldScene): void {
-  const { activeSeasonArc, hexadecans, signSubdivisions, wheelDivisions } =
-    scene.sky;
-
-  applyStroke(pen, {
-    alpha: 0.22,
-    color: "#ffffff",
-    dash: [2, 2],
-    width: 0.7,
-  });
-
-  for (const points of signSubdivisions) {
-    strokeSkyCurve(pen, points);
-  }
-
-  if (activeSeasonArc) {
-    applyStroke(pen, {
-      alpha: 0.45,
-      color: activeSeasonArc.color,
-      width: 4,
-    });
-    strokeSkyCurve(pen, activeSeasonArc.points);
-  }
-
-  for (const { color, kind, points } of wheelDivisions) {
-    const quarter = kind === "quarter";
-
-    applyStroke(pen, {
-      alpha: quarter ? 0.46 : 0.32,
-      color,
-      dash: quarter ? undefined : [4, 4],
-      width: quarter ? 1.3 : 0.95,
-    });
-    strokeSkyCurve(pen, points);
-  }
-
-  applyStroke(pen, {
-    alpha: 0.28,
-    color: "#fde68a",
-    dash: [2, 3],
-    width: 0.8,
-  });
-
-  for (const points of hexadecans) {
-    strokeSkyCurve(pen, points);
-  }
-}
-
 /** Whether anything within a reach of a place falls on the canvas. */
 export function isOnCanvas(
   { height, width }: Viewport,
@@ -197,6 +148,19 @@ export function strokeSkyCurve(
 export function toSkyPoint(pair: readonly number[]): SkyPoint {
   SCRATCH_POINT[0] = pair[0] ?? 0;
   SCRATCH_POINT[1] = pair[1] ?? 0;
+
+  return SCRATCH_POINT;
+}
+
+/** A star's place, in a tuple reused until the next call. */
+export function toStarPoint(
+  star: Readonly<{
+    declinationDegrees: number;
+    rightAscensionHours: number;
+  }>,
+): SkyPoint {
+  SCRATCH_POINT[0] = star.rightAscensionHours;
+  SCRATCH_POINT[1] = star.declinationDegrees;
 
   return SCRATCH_POINT;
 }

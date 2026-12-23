@@ -9,12 +9,13 @@ import {
   SKYFIELD_EMOJI_FONT,
   SKYFIELD_LABEL_FONT,
 } from "../../../../../use-skyfield-camera/use-skyfield-camera.constants";
+import { OBLIQUITY_DEGREES } from "../../../../../use-skyfield/skyfield.constants";
 import { projectSkyPoint } from "../../../../skyfield-projection.utilities";
 import { drawSkyfieldMark } from "../use-skyfield-marks/skyfield-mark.utilities";
 import { SKYFIELD_HALO_COLOR } from "../use-skyfield-marks/skyfield-marks.constants";
 import { applyStroke } from "../use-skyfield-strokes/skyfield-lines.utilities";
 
-import { ASPECT_STROKES, OBLIQUITY_DEGREES } from "./skyfield-bodies.constants";
+import { ASPECT_STROKES } from "./skyfield-bodies.constants";
 import {
   computeShapesReach,
   drawBodyShapes,
@@ -264,15 +265,14 @@ function drawEclipse(
   }: Readonly<{ chord: SkyfieldChord; eclipse: SkyfieldAlmanacEclipse }>,
 ): void {
   const { label, symbols } = splitEventLabelSymbols(eclipse.name);
-  const hovered = scene.highlight === `eclipse:${eclipse.kind}`;
   const stroke = { cap: "round", color: eclipse.color } as const;
 
   strokeChord(pen, chord, { ...stroke, alpha: 0.24, width: 6 });
   strokeChord(pen, chord, {
     ...stroke,
-    alpha: hovered ? 1 : 0.95,
+    alpha: 0.95,
     dash: [6, 3],
-    width: hovered ? 2.8 : 2.4,
+    width: 2.4,
   });
   drawSkyfieldMark(
     pen,

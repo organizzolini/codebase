@@ -197,6 +197,27 @@ describe("skyfield-projection.utilities", () => {
       expect(tuning.scale).toBeCloseTo(backdrop.scale * tuning.zoom, 12);
       expect(tuning.rotationDegrees).toBe(backdrop.rotationDegrees);
     });
+
+    it("carries the star rings in its own pixels", () => {
+      const backdrop = computeBackdropView(BACKDROP_SETTINGS, VIEWPORT);
+      const { starRing, zoom } = computeTuningView(backdrop);
+      const outer = Math.hypot(600, 800 - backdrop.pole.y) + 24;
+
+      expect(starRing?.outer).toBeCloseTo(outer * zoom, 9);
+      expect(starRing?.inner).toBeCloseTo(
+        Math.max(0, -backdrop.pole.y - 24) * zoom,
+        9,
+      );
+    });
+
+    it("hides what the rings leave out", () => {
+      const ringed = { ...FRAME, starRing: { inner: 50, outer: 150 } };
+
+      // The equator is 100 pixels out, the pole inside the inner ring.
+      expect(projectSkyPoint(ringed, [0, 0])).toBeDefined();
+      expect(projectSkyPoint(ringed, [0, 89])).toBeUndefined();
+      expect(projectSkyPoint(ringed, [0, -45])).toBeUndefined();
+    });
   });
 
   describe(createPlaneFrame, () => {

@@ -93,16 +93,20 @@ export function computePolarView(
 /** The backdrop zoomed out until its whole star ring fits the window. */
 export function computeTuningView(backdrop: SkyfieldFrame): SkyfieldFrame {
   const { pole, viewport } = backdrop;
-  const extent =
+  // The ring passes the window's farthest corner, and its nearest edge.
+  const outer =
     Math.hypot(viewport.width / 2, viewport.height - pole.y) +
-    RING_MARGIN_PIXELS +
-    TUNING_MARGIN_PIXELS;
-  const fit = Math.min(viewport.width, viewport.height) / (2 * extent);
+    RING_MARGIN_PIXELS;
+  const inner = Math.max(0, -pole.y - RING_MARGIN_PIXELS);
+  const fit =
+    Math.min(viewport.width, viewport.height) /
+    (2 * (outer + TUNING_MARGIN_PIXELS));
 
   return {
     ...backdrop,
     pole: centerOf(viewport),
     scale: backdrop.scale * fit,
+    starRing: { inner: inner * fit, outer: outer * fit },
     zoom: fit,
   };
 }
@@ -136,6 +140,12 @@ export function projectSkyPoint(
   }
 
   const radius = frame.scale * tangentOfHalf(polar);
+  const { starRing } = frame;
+
+  if (starRing && (radius < starRing.inner || radius > starRing.outer)) {
+    return undefined;
+  }
+
   const angle =
     (rightAscensionHours * 15 + frame.rotationDegrees) * RADIANS_PER_DEGREE;
 

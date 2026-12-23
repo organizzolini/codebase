@@ -17,16 +17,21 @@ export function useSkyfieldBodies({
   Pick<SkyfieldScene, "bodies" | "symbols">
 >): UseSkyfieldBodiesResult {
   // 🪝 Hooks
+  // A string, so a body that only moved leaves it, and the effect, alone.
+  const wanted =
+    symbols === "glyphs"
+      ? bodies.map(({ color, slug }) => `${slug}:${color}`).join(",")
+      : "";
   const icons = useMemo(
     () =>
-      symbols === "glyphs"
-        ? bodies.flatMap(({ color, slug }) =>
-            resolveSkyfieldIconFiles(SKYFIELD_BODY_EMOJIS[slug] ?? "").map(
-              ({ url }) => ({ color, url }),
-            ),
-          )
-        : [],
-    [bodies, symbols],
+      wanted.split(",").flatMap((entry) => {
+        const [slug = "", color = ""] = entry.split(":");
+
+        return resolveSkyfieldIconFiles(SKYFIELD_BODY_EMOJIS[slug] ?? "").map(
+          ({ url }) => ({ color, url }),
+        );
+      }),
+    [wanted],
   );
 
   // 🏗 Setup

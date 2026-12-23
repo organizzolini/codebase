@@ -1,3 +1,4 @@
+import { computeMarkScale } from "./hooks/use-skyfield-marks/skyfield-mark.utilities";
 import {
   MAXIMUM_CANVAS_PIXELS,
   SKYFIELD_LAYERS,
@@ -17,17 +18,13 @@ export function drawSkyfield(
   const pen: SkyfieldPen = {
     context,
     frame,
-    markScale: frame.zoom * Math.min(2.4, Math.max(0.45, 1 / frame.zoom)),
+    markScale: computeMarkScale(frame.zoom),
     // The tuning view shrinks the lines along with the sky.
     strokeScale: style.tuning && !style.mapBoundary ? frame.zoom : 1,
   };
 
   context.save();
   context.textBaseline = "alphabetic";
-
-  if (style.tuning) {
-    clipToStarRings(pen, measureStarRings(frame));
-  }
 
   for (const layer of SKYFIELD_LAYERS) {
     layer(pen, scene, style);
@@ -74,9 +71,10 @@ export function paintSkyfieldCanvas(
   if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
     canvas.width = pixelWidth;
     canvas.height = pixelHeight;
-    canvas.style.width = `${String(width)}px`;
-    canvas.style.height = `${String(height)}px`;
   }
+
+  canvas.style.width = `${String(width)}px`;
+  canvas.style.height = `${String(height)}px`;
 
   context.setTransform(ratio, 0, 0, ratio, 0, 0);
   context.clearRect(0, 0, width, height);
@@ -84,19 +82,6 @@ export function paintSkyfieldCanvas(
 }
 
 // 🔏 Private Functions
-
-/** Clips the tuning view's sky to the rings its stars lie between. */
-function clipToStarRings(
-  { context, frame }: SkyfieldPen,
-  [outer, inner]: readonly [number, number],
-): void {
-  const { x, y } = frame.pole;
-
-  context.beginPath();
-  context.arc(x, y, outer, 0, 2 * Math.PI);
-  context.arc(x, y, inner, 0, 2 * Math.PI, true);
-  context.clip();
-}
 
 /** The pole's dot and the two names, scaled with the view. */
 function drawPole(
@@ -131,7 +116,9 @@ function drawStarRings(
   context.lineWidth = 1;
   context.setLineDash([4, 5]);
 
-  for (const radius of measureStarRings(tuning)) {
+  const { inner, outer } = tuning.starRing ?? { inner: 0, outer: 0 };
+
+  for (const radius of [outer, inner]) {
     context.beginPath();
     context.arc(tuning.pole.x, tuning.pole.y, radius, 0, 2 * Math.PI);
     context.stroke();
@@ -159,20 +146,4 @@ function drawWindow(
   context.globalAlpha = 1;
   context.lineWidth = 1.5;
   context.strokeRect(...rectangle);
-}
-
-/**
- * The tuning view's outer and inner star ring radii: the ring passes the
- * window's farthest corner by 24 pixels, inside a margin of 30.
- */
-function measureStarRings({
-  viewport,
-  zoom,
-}: SkyfieldFrame): [outer: number, inner: number] {
-  const { height, width } = viewport;
-  const outer = Math.min(width, height) / (2 * zoom) - 30;
-  // The pole's depth below the window's top follows from the farthest corner.
-  const poleY = height - Math.sqrt((outer - 24) ** 2 - (width / 2) ** 2);
-
-  return [outer * zoom, Math.max(0, -poleY - 24) * zoom];
 }

@@ -51,19 +51,37 @@ describe("skyfield paint utilities", () => {
       expect(recording.named("clip")).toHaveLength(0);
     });
 
-    it("clips the tuning view to its star rings and shrinks the lines", () => {
+    it("draws whole the stars whose centres lie between the rings", () => {
+      const recording = installRecordingContext();
+
+      // Hour 0 on the equator is 100 pixels from the pole.
+      drawSkyfield(recording.context, {
+        ...painting,
+        frame: createSkyfieldFrame({
+          starRing: { inner: 0, outer: 100.5 },
+          zoom: 0.5,
+        }),
+        style: createSkyfieldStyle({ tuning: true }),
+      });
+
+      expect(recording.named("clip")).toHaveLength(0);
+      expect(recording.named("arc")).toHaveLength(2);
+      expect(recording.named("stroke")[0]?.state).toMatchObject({
+        lineWidth: 0.5,
+      });
+    });
+
+    it("leaves out what lies beyond a ring", () => {
       const recording = installRecordingContext();
 
       drawSkyfield(recording.context, {
         ...painting,
-        frame: createSkyfieldFrame({ zoom: 0.5 }),
+        frame: createSkyfieldFrame({ starRing: { inner: 0, outer: 99 } }),
         style: createSkyfieldStyle({ tuning: true }),
       });
 
-      expect(recording.named("clip")).toHaveLength(1);
-      expect(recording.named("stroke")[0]?.state).toMatchObject({
-        lineWidth: 0.5,
-      });
+      expect(recording.named("arc")).toHaveLength(0);
+      expect(recording.named("lineTo")).toHaveLength(0);
     });
   });
 
@@ -74,10 +92,17 @@ describe("skyfield paint utilities", () => {
       drawSkyfieldTuning(
         recording.context,
         createSkyfieldFrame(),
-        createSkyfieldFrame({ zoom: 0.4 }),
+        createSkyfieldFrame({
+          starRing: { inner: 20, outer: 270 },
+          zoom: 0.4,
+        }),
       );
 
-      expect(recording.named("arc")).toHaveLength(3);
+      expect(recording.named("arc").map((call) => call.args[2])).toStrictEqual([
+        270,
+        20,
+        26 * 0.4,
+      ]);
       expect(recording.named("strokeRect")[0]?.args).toStrictEqual([
         240, 180, 320, 240,
       ]);
@@ -119,6 +144,28 @@ describe("skyfield paint utilities", () => {
       });
 
       expect([canvas.width, canvas.height]).toStrictEqual([4096, 4096]);
+    });
+
+    it("keeps the style size true to a window past the cap", () => {
+      installRecordingContext();
+
+      const canvas = document.createElement("canvas");
+
+      for (const side of [8192, 9000]) {
+        paintSkyfieldCanvas(canvas, {
+          ...painting,
+          frame: createSkyfieldFrame({
+            viewport: { height: side, width: side },
+          }),
+        });
+      }
+
+      // Both sizes are capped to one backing store.
+      expect(canvas.width).toBe(4096);
+      expect([canvas.style.width, canvas.style.height]).toStrictEqual([
+        "9000px",
+        "9000px",
+      ]);
     });
   });
 });

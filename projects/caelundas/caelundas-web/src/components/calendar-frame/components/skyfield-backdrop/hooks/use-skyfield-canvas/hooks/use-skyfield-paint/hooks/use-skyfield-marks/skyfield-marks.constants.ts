@@ -8,6 +8,9 @@ export const ICON_PIXEL_STEP = 4;
 /** Loading icons by url. */
 export const ICON_IMAGES = new Map<string, HTMLImageElement>();
 
+/** Icons that have arrived, so none is missed before subscribing. */
+export const ICON_LOADS = { count: 0 };
+
 /** Heard when an icon arrives, so the sky that skipped it repaints. */
 export const ICON_LISTENERS = new Set<() => void>();
 

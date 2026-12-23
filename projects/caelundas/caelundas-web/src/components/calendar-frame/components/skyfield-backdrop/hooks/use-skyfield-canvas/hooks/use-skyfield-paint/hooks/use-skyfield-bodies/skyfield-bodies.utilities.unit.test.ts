@@ -119,7 +119,7 @@ describe("bodies utilities", () => {
   });
 
   describe(drawEclipses, () => {
-    it("draws a glow, a dashed chord and the eclipse's name", () => {
+    it("draws an eclipse alike whether hovered or not", () => {
       const recording = createRecordingContext();
       const scene = createSkyfieldScene(
         {},
@@ -131,7 +131,7 @@ describe("bodies utilities", () => {
       expect(recording.named("stroke").map((call) => call.state)).toMatchObject(
         [
           { globalAlpha: 0.24, lineDash: [], lineWidth: 6 },
-          { globalAlpha: 1, lineDash: [6, 3], lineWidth: 2.8 },
+          { globalAlpha: 0.95, lineDash: [6, 3], lineWidth: 2.4 },
         ],
       );
       expect(recording.named("fillText")[0]?.args[0]).toContain(

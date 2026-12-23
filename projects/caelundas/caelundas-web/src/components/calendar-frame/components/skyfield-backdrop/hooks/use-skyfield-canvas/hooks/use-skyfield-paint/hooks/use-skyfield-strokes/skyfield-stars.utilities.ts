@@ -1,6 +1,7 @@
+import { PLEIADES_HIGHLIGHT_ATTRIBUTES } from "../../../../../use-skyfield-camera/use-skyfield-camera.constants";
 import { projectSkyPoint } from "../../../../skyfield-projection.utilities";
 
-import { isOnCanvas, toSkyPoint } from "./skyfield-lines.utilities";
+import { isOnCanvas, toStarPoint } from "./skyfield-lines.utilities";
 import {
   GLOW_MAGNITUDE_LIMIT,
   GLOW_RADIUS_FACTOR,
@@ -28,12 +29,13 @@ export function drawStars(
   const { context, frame } = pen;
   const { stars } = sky;
   const factor = style.starScale * (style.tuning ? 2.4 : 1) * frame.zoom;
-  const highlighted: SkyfieldSkyFieldsFragment["stars"] = [];
-
   context.globalAlpha = 1;
   drawGlows(pen, stars, factor);
 
   for (const [color, group] of groupByColor(stars)) {
+    const highlighted: SkyfieldSkyFieldsFragment["stars"] = [];
+
+    context.globalAlpha = 1;
     context.fillStyle = color;
     context.beginPath();
 
@@ -46,9 +48,8 @@ export function drawStars(
     }
 
     context.fill();
+    drawPleiades(pen, highlighted, factor);
   }
-
-  drawPleiades(pen, highlighted, factor);
 }
 
 /** A sky's stars grouped by their color, once. */
@@ -96,10 +97,7 @@ function drawGlows(
       continue;
     }
 
-    const point = projectSkyPoint(
-      pen.frame,
-      toSkyPoint([star.rightAscensionHours, star.declinationDegrees]),
-    );
+    const point = projectSkyPoint(pen.frame, toStarPoint(star));
     const radius = starRadius(star.magnitude) * factor * GLOW_RADIUS_FACTOR;
 
     if (point && isOnCanvas(pen.frame.viewport, point, radius)) {
@@ -122,15 +120,15 @@ function drawPleiades(
 ): void {
   const { context } = pen;
 
-  context.fillStyle = "#7dd3fc";
-  context.strokeStyle = "#7dd3fc";
-  context.lineWidth = 1.5;
+  context.fillStyle = PLEIADES_HIGHLIGHT_ATTRIBUTES.fill;
+  context.strokeStyle = PLEIADES_HIGHLIGHT_ATTRIBUTES.stroke;
+  context.lineWidth = Number(PLEIADES_HIGHLIGHT_ATTRIBUTES["stroke-width"]);
   context.setLineDash([]);
 
   for (const star of stars) {
     context.beginPath();
     traceStar(pen, star, factor);
-    context.globalAlpha = 0.5;
+    context.globalAlpha = Number(PLEIADES_HIGHLIGHT_ATTRIBUTES["fill-opacity"]);
     context.fill();
     context.globalAlpha = 1;
     context.stroke();
@@ -179,10 +177,7 @@ function traceStar(
   star: SkyfieldSkyFieldsFragment["stars"][number],
   factor: number,
 ): void {
-  const point = projectSkyPoint(
-    pen.frame,
-    toSkyPoint([star.rightAscensionHours, star.declinationDegrees]),
-  );
+  const point = projectSkyPoint(pen.frame, toStarPoint(star));
   const radius = starRadius(star.magnitude) * factor;
 
   if (point && isOnCanvas(pen.frame.viewport, point, radius)) {

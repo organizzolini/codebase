@@ -74,6 +74,27 @@ describe(drawStars, () => {
     expect(strokes[1]).toStrictEqual([]);
   });
 
+  it("restyles a Pleiad within its color's batch", () => {
+    const recording = installRecordingContext();
+    const scene = createSkyfieldScene({
+      stars: [
+        createSkyfieldStar({ hipparcosNumber: 17_702 }),
+        createSkyfieldStar({ rightAscensionHours: 6 }),
+        createSkyfieldStar({ color: "#ff0000", rightAscensionHours: 12 }),
+      ],
+    });
+
+    drawStars(
+      createSkyfieldPen(recording.context),
+      scene,
+      createSkyfieldStyle({ mapBoundary: true }),
+    );
+
+    expect(
+      recording.named("fill").map((call) => call.state["fillStyle"]),
+    ).toStrictEqual(["#ffffff", "#7dd3fc", "#ff0000"]);
+  });
+
   it("enlarges the dots in the tuning view", () => {
     const recording = installRecordingContext();
 

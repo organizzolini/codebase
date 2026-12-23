@@ -101,7 +101,7 @@ export interface SkyfieldScene {
   /** Aspects, eclipses and body events. */
   almanac: SkyfieldAlmanacSnapshot | undefined;
   bodies: readonly SkyfieldSceneBody[];
-  /** Key of the hovered mark: `aspect:…`, `eclipse:…` or `constellation:…`. */
+  /** Key of the hovered mark: `aspect:…` or `constellation:…`. */
   highlight: string | undefined;
   sky: SkyfieldSkyFieldsFragment;
   symbols: CalendarSymbols;

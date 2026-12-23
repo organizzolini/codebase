@@ -17,6 +17,8 @@ export interface SkyfieldFrame {
   rotationDegrees: number;
   /** Pixels at 90° from the pole. */
   scale: number;
+  /** Screen radii the tuning view draws between; others draw everywhere. */
+  starRing?: Readonly<{ inner: number; outer: number }> | undefined;
   viewport: Viewport;
   /** Multiplies star dots. */
   zoom: number;

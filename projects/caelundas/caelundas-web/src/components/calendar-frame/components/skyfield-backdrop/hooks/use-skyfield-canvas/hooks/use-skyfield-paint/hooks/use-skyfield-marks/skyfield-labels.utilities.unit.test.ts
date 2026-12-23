@@ -13,7 +13,7 @@ import {
 
 import {
   drawSignLabels,
-  drawWheelLabels,
+  drawWheel,
   listSignLabels,
   listWheelLabels,
   measureSkyfieldLabels,
@@ -118,13 +118,73 @@ describe("skyfield labels utilities", () => {
     });
   });
 
-  describe(drawWheelLabels, () => {
+  describe(drawWheel, () => {
     it("draws the division, season and apsis", () => {
       const recording = createRecordingContext();
 
-      drawWheelLabels(createSkyfieldPen(recording.context), scene);
+      drawWheel(createSkyfieldPen(recording.context), scene);
 
       expect(recording.named("fillText")).toHaveLength(3);
+    });
+  });
+  it("strokes each spoke under its own name, then the rest of the wheel", () => {
+    const recording = installRecordingContext();
+    const points = [
+      [0, 0],
+      [6, 0],
+    ];
+    const division = { labelPoint: [0, 0], name: "n", points };
+
+    drawWheel(
+      createSkyfieldPen(recording.context),
+      createSkyfieldScene({
+        activeSeasonArc: { color: "#0000aa", points, slug: "spring" },
+        hexadecans: [points],
+        seasonLabels: [
+          {
+            color: "#0000dd",
+            isActive: true,
+            name: "spring",
+            point: [0, 0],
+            slug: "spring",
+          },
+        ],
+        signSubdivisions: [points],
+        wheelDivisions: [
+          { ...division, color: "#0000bb", kind: "quarter", slug: "a" },
+          { ...division, color: "#0000cc", kind: "cross-quarter", slug: "b" },
+        ],
+      }),
+    );
+
+    const drawn = recording.calls.filter(
+      (call) => call.name === "stroke" || call.name === "fillText",
+    );
+
+    expect(drawn.map((call) => call.name)).toStrictEqual([
+      "stroke",
+      "stroke",
+      "stroke",
+      "fillText",
+      "stroke",
+      "fillText",
+      "fillText",
+      "stroke",
+    ]);
+    expect(drawn[0]?.state).toMatchObject({ lineDash: [2, 2], lineWidth: 0.7 });
+    expect(drawn[1]?.state).toMatchObject({
+      globalAlpha: 0.45,
+      lineWidth: 4,
+      strokeStyle: "#0000aa",
+    });
+    expect(drawn[2]?.state).toMatchObject({ lineDash: [], lineWidth: 1.3 });
+    expect(drawn[4]?.state).toMatchObject({
+      lineDash: [4, 4],
+      lineWidth: 0.95,
+    });
+    expect(drawn[7]?.state).toMatchObject({
+      lineDash: [2, 3],
+      strokeStyle: "#fde68a",
     });
   });
 });

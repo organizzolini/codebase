@@ -45,7 +45,7 @@ export function useSkyfieldPaint(
     canvas.style.left = `${String(drift ? frame.pole.x - drawn.pole.x : 0)}px`;
     canvas.style.top = `${String(drift ? frame.pole.y - drawn.pole.y : 0)}px`;
     // A canvas wider than its container must not be shrunk to fit it.
-    canvas.style.maxWidth = "none";
+    canvas.style.setProperty("max-width", "none");
   }, [canvasReference, drift, frame, hidden, iconsLoaded, scene, style]);
 
   // 🎁 Result

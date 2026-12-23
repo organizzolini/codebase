@@ -13,7 +13,6 @@ import {
   drawSignBoundaries,
   drawSkyGround,
   drawSkyLines,
-  drawWheelLines,
   isOnCanvas,
   strokeSkyCurve,
   toSkyPoint,
@@ -149,29 +148,6 @@ describe("lines utilities", () => {
       const style = createSkyfieldStyle({ lines: false });
 
       expect(strokesOf(drawSkyLines, scene, style)).toHaveLength(0);
-    });
-  });
-
-  describe(drawWheelLines, () => {
-    it("draws ticks, the season's arc, spokes and hexadecans", () => {
-      const division = { labelPoint: [0, 0], name: "n", points: POINTS };
-      const scene = createSkyfieldScene({
-        activeSeasonArc: { color: "#0000aa", points: POINTS, slug: "spring" },
-        hexadecans: [POINTS],
-        signSubdivisions: [POINTS],
-        wheelDivisions: [
-          { ...division, color: "#0000bb", kind: "quarter", slug: "a" },
-          { ...division, color: "#0000cc", kind: "cross-quarter", slug: "b" },
-        ],
-      });
-
-      expect(strokesOf(drawWheelLines, scene)).toMatchObject([
-        { lineDash: [2, 2], lineWidth: 0.7, strokeStyle: "#ffffff" },
-        { globalAlpha: 0.45, lineWidth: 4, strokeStyle: "#0000aa" },
-        { globalAlpha: 0.46, lineDash: [], lineWidth: 1.3 },
-        { globalAlpha: 0.32, lineDash: [4, 4], lineWidth: 0.95 },
-        { lineDash: [2, 3], lineWidth: 0.8, strokeStyle: "#fde68a" },
-      ]);
     });
   });
 

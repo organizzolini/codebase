@@ -2,6 +2,6 @@
 
 /** How often glyph icons have finished loading. */
 export interface UseSkyfieldMarksResult {
-  /** Icons that have arrived since mounting. */
+  /** Icons that have arrived so far. */
   iconsLoaded: number;
 }

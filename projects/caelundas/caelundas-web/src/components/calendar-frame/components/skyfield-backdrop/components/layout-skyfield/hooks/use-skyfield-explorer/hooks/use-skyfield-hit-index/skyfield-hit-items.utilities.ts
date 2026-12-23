@@ -2,6 +2,7 @@ import { computeSeparation } from "../../../../../../hooks/use-skyfield-canvas/h
 import {
   isOnCanvas,
   toSkyPoint,
+  toStarPoint,
 } from "../../../../../../hooks/use-skyfield-canvas/hooks/use-skyfield-paint/hooks/use-skyfield-strokes/skyfield-lines.utilities";
 import { projectSkyPoint } from "../../../../../../hooks/use-skyfield-canvas/skyfield-projection.utilities";
 import { STAR_PIXELS } from "../use-skyfield-hover/use-skyfield-hover.constants";
@@ -180,10 +181,7 @@ export function listStarItems(
   const items: SkyfieldHitItem[] = [];
 
   for (const star of sky.stars) {
-    const point = projectSkyPoint(
-      frame,
-      toSkyPoint([star.rightAscensionHours, star.declinationDegrees]),
-    );
+    const point = projectSkyPoint(frame, toStarPoint(star));
 
     if (point && isOnCanvas(frame.viewport, point, STAR_PIXELS)) {
       items.push({ kind: "star", point, star });

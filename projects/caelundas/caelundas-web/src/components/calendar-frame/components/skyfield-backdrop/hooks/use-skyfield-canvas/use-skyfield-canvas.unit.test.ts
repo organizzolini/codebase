@@ -6,6 +6,7 @@ import { installRecordingContext } from "../../../../../../../testing/browser/re
 import {
   createSkyfieldFrame,
   createSkyfieldScene,
+  createSkyfieldStar,
   createSkyfieldStyle,
 } from "../../../../../../../testing/browser/skyfield-scene";
 import { setReducedMotion } from "../../../../../../../testing/browser/viewport";
@@ -146,6 +147,25 @@ describe(useSkyfieldCanvas, () => {
 
     // The new drawing already holds the quarter turn made, so none is owed.
     expect(canvas.style.animation).toContain("200s linear infinite");
+  });
+
+  it("keeps the star rings when the drifting disc outgrows the window", () => {
+    const style = createSkyfieldStyle({ tuning: true });
+    const scene = createSkyfieldScene({
+      stars: [
+        createSkyfieldStar(),
+        createSkyfieldStar({ declinationDegrees: -30 }),
+      ],
+    });
+    const recording = installRecordingContext();
+
+    mount({
+      frame: createSkyfieldFrame({ starRing: { inner: 0, outer: 120 } }),
+      scene,
+      style,
+    });
+
+    expect(recording.named("arc")).toHaveLength(1);
   });
 
   it("neither paints nor turns in a hidden tab", () => {

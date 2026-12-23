@@ -6,9 +6,13 @@ import {
   SKYFIELD_WHEEL_EMOJIS,
 } from "../../../../../use-skyfield-camera/use-skyfield-camera.constants";
 import { projectSkyPoint } from "../../../../skyfield-projection.utilities";
-import { toSkyPoint } from "../use-skyfield-strokes/skyfield-lines.utilities";
+import {
+  applyStroke,
+  strokeSkyCurve,
+  toSkyPoint,
+} from "../use-skyfield-strokes/skyfield-lines.utilities";
 
-import { drawSkyfieldMark } from "./skyfield-mark.utilities";
+import { computeMarkScale, drawSkyfieldMark } from "./skyfield-mark.utilities";
 import { SKYFIELD_SYMBOL_FONT } from "./skyfield-marks.constants";
 
 import type { SkyfieldSkyFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
@@ -40,9 +44,50 @@ export function drawSignLabels(
   }
 }
 
-/** Draws the wheel's names and markers. */
-export function drawWheelLabels(pen: SkyfieldPen, scene: SkyfieldScene): void {
-  for (const mark of listWheelLabels(scene, pen.frame)) {
+/**
+ * The ticks, the season's arc, each spoke under its name, then the season
+ * names, hexadecans and apsides.
+ */
+export function drawWheel(pen: SkyfieldPen, scene: SkyfieldScene): void {
+  const { activeSeasonArc, hexadecans, signSubdivisions, wheelDivisions } =
+    scene.sky;
+
+  applyStroke(pen, {
+    alpha: 0.22,
+    color: "#ffffff",
+    dash: [2, 2],
+    width: 0.7,
+  });
+
+  for (const points of signSubdivisions) {
+    strokeSkyCurve(pen, points);
+  }
+
+  if (activeSeasonArc) {
+    applyStroke(pen, { alpha: 0.45, color: activeSeasonArc.color, width: 4 });
+    strokeSkyCurve(pen, activeSeasonArc.points);
+  }
+
+  for (const division of wheelDivisions) {
+    drawDivision(pen, division, scene.symbols);
+  }
+
+  for (const mark of listSeasonLabels(scene, pen.frame)) {
+    drawSkyfieldMark(pen, mark);
+  }
+
+  applyStroke(pen, {
+    alpha: 0.28,
+    color: "#fde68a",
+    dash: [2, 3],
+    width: 0.8,
+  });
+
+  for (const points of hexadecans) {
+    strokeSkyCurve(pen, points);
+  }
+
+  for (const mark of listApsisLabels(scene, pen.frame)) {
     drawSkyfieldMark(pen, mark);
   }
 }
@@ -122,7 +167,7 @@ export function measureSkyfieldLabels(
     return [];
   }
 
-  const scale = frame.zoom * Math.min(2.4, Math.max(0.45, 1 / frame.zoom));
+  const scale = computeMarkScale(frame.zoom);
   const marks = [
     ...listSignLabels(scene, frame, {
       eclipticColor: "#ffffff",
@@ -174,6 +219,30 @@ function createDivisionLabel(
       },
     ],
   };
+}
+
+/** One division's spoke and, over it, its name. */
+function drawDivision(
+  pen: SkyfieldPen,
+  division: SkyfieldSkyFieldsFragment["wheelDivisions"][number],
+  symbols: CalendarSymbols,
+): void {
+  const { color, kind, labelPoint, points } = division;
+  const quarter = kind === "quarter";
+
+  applyStroke(pen, {
+    alpha: quarter ? 0.46 : 0.32,
+    color,
+    dash: quarter ? undefined : [4, 4],
+    width: quarter ? 1.3 : 0.95,
+  });
+  strokeSkyCurve(pen, points);
+
+  const point = projectSkyPoint(pen.frame, toSkyPoint(labelPoint));
+
+  if (point !== undefined) {
+    drawSkyfieldMark(pen, createDivisionLabel(division, point, symbols));
+  }
 }
 
 /** The diamonds and names of perihelion and aphelion. */

@@ -3,6 +3,7 @@ import { isOnCanvas } from "../use-skyfield-strokes/skyfield-lines.utilities";
 import {
   ICON_IMAGES,
   ICON_LISTENERS,
+  ICON_LOADS,
   ICON_PIXEL_STEP,
   SKYFIELD_HALO_COLOR,
   SKYFIELD_HALO_WIDTH,
@@ -18,6 +19,11 @@ import type {
 } from "../../use-skyfield-paint.types";
 
 // 🌎 Public Functions
+
+/** Upright marks grow with the zoom only past the bounds of their size. */
+export function computeMarkScale(zoom: number): number {
+  return zoom * Math.min(2.4, Math.max(0.45, 1 / zoom));
+}
 
 /** Draws one upright mark; an icon still loading is left out. */
 export function drawSkyfieldMark(pen: SkyfieldPen, mark: SkyfieldMark): void {
@@ -37,6 +43,11 @@ export function drawSkyfieldMark(pen: SkyfieldPen, mark: SkyfieldMark): void {
   drawIcons(context, mark.icons);
   drawTexts(context, mark.texts);
   context.restore();
+}
+
+/** How many icons have arrived so far. */
+export function readSkyfieldIconLoads(): number {
+  return ICON_LOADS.count;
 }
 
 /** An icon filled with one color, or nothing while it is still loading. */
@@ -161,7 +172,7 @@ function loadImage(url: string): HTMLImageElement {
   const image = new Image();
 
   image.addEventListener("load", notifyIconListeners);
-  image.src = url;
+  image.setAttribute("src", url);
   ICON_IMAGES.set(url, image);
 
   return image;
@@ -169,6 +180,8 @@ function loadImage(url: string): HTMLImageElement {
 
 /** Tells every listener that an icon has arrived. */
 function notifyIconListeners(): void {
+  ICON_LOADS.count += 1;
+
   for (const listener of ICON_LISTENERS) {
     listener();
   }
