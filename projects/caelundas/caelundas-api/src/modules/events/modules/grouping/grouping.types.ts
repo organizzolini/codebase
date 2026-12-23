@@ -1,6 +1,4 @@
-import type { MetricValueEntity } from "../../../metrics/metrics.entities";
 import type { COVERED_PERIODS } from "./grouping.constants";
-import type { GraphQLData } from "@codebase/interface";
 
 // 🏷️ Types
 
@@ -32,24 +30,3 @@ export interface GroupHeading {
   /** What orders the group among its siblings by default. */
   rank: string;
 }
-
-/** What a group's events measure. */
-export interface GroupMeasures {
-  /** How many distinct events the group holds. */
-  count: number;
-  /** The whole minutes of its events, summed. */
-  duration: number;
-  /** The earliest end, in epoch milliseconds. */
-  end: number;
-  /** For each tag a sort reads, the least place of its events' tags. */
-  places: ReadonlyMap<string, number>;
-  /** The values the sort reads, by metric slug. */
-  sortValues: ReadonlyMap<string, null | number>;
-  /** The earliest start, in epoch milliseconds. */
-  start: number;
-  /** The values the group answers with. */
-  values: GraphQLData<MetricValueEntity>[];
-}
-
-/** A first-level group of a grouping. */
-export type GroupNode = GroupHeading & GroupMeasures;

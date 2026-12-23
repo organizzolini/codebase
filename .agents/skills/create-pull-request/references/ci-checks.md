@@ -19,11 +19,8 @@ There is no `lint`, `format`, or `clean` target in this workspace. `nx affected
 --target=lint` exits 0 printing "No tasks were run", so it is a check that
 passes without checking anything — always name a real target.
 
-Run the [validate-code skill](../../validate-code/SKILL.md) before pushing, then the coverage gate:
-
-```bash
-nx affected --target=vitest --configuration=coverage --base=main
-```
+These run in CI, not before a push. When one goes red, fix it with
+[triage-integration](../../triage-integration/SKILL.md) and push again.
 
 ## Troubleshooting
 

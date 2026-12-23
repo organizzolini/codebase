@@ -6,6 +6,10 @@ import { getWordCandidates } from "./word-card.constants";
 
 import type { WordCandidate, WordCardToken } from "./word-card.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: Readonly<{ children: string }>) => (
     <a href="/">{children}</a>

@@ -18,6 +18,10 @@ import type {
   LookupEntry,
 } from "../../hooks/use-lookup-history/use-lookup-history.types";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const ENTRY: LookupEntry = {
   definition: "arms",
   form: "nominative plural",

@@ -1,5 +1,7 @@
 import {
+  type BoundFunctions,
   fireEvent,
+  type queries,
   render,
   screen,
   waitFor,
@@ -11,84 +13,83 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryBar } from "../../query-bar";
 import { CATALOG, EMPTY_QUERY } from "../../query-bar.fixtures";
 
-import type { QueryFilterNode, QueryState } from "../../query-bar.types";
+import type {
+  QueryCatalog,
+  QueryFilterRule,
+  QueryState,
+} from "../../query-bar.types";
 import type { ReactNode } from "react";
+
+// 🔐 Private Constants
+
+const EVEN: QueryFilterRule = {
+  filters: ["even"],
+  group: "parity",
+  operator: "any",
+};
 
 // 🔐 Private Functions
 
 /** Every query the bar handed over, in order. */
 const emitted: QueryState[] = [];
 
-/** Opens the nth trigger by name, presses the rows in order, and waits for the menu to close. */
-async function add(
-  trigger: string,
-  index: number,
-  rows: readonly (RegExp | string)[],
-): Promise<void> {
-  const strip = screen.getByRole("group", { name: "Filter" });
+/** A button of the Filter strip, by its name. */
+function button(name: RegExp | string): HTMLElement {
+  return strip().getByRole("button", { name });
+}
 
-  fireEvent.click(
-    nth(within(strip).getAllByRole("button", { name: trigger }), index),
-  );
-
-  const tree = await screen.findByRole("tree");
-
-  for (const row of rows) {
-    fireEvent.click(within(tree).getByRole("treeitem", { name: row }));
-  }
-
-  await waitFor(() => {
-    expect(screen.queryByRole("tree")).toBeNull();
+/** Empties From in a range's panel and applies it. */
+async function clearFrom(name: RegExp): Promise<void> {
+  fireEvent.click(button(name));
+  fireEvent.change(await screen.findByRole("spinbutton", { name: "From" }), {
+    target: { value: "" },
   });
+  fireEvent.click(screen.getByRole("button", { name: "Apply" }));
 }
 
-/** Fails unless every query the bar handed over holds a valid tree. */
-function expectValid(): void {
-  expect(
-    emitted.every(
-      (query) => query.filtering === undefined || isValid(query.filtering.root),
-    ),
-  ).toBe(true);
-}
-
-/** The bar over a query it keeps, which it writes out beside itself. */
-function Harness(): ReactNode {
-  const [value, setValue] = useState<QueryState>(EMPTY_QUERY);
+/** The bar over a query it keeps. */
+function Harness(
+  properties: Readonly<{
+    catalog?: QueryCatalog;
+    failedGroups?: readonly string[];
+    initial?: readonly QueryFilterRule[];
+    onLoadFilters?: (group: string) => void;
+  }>,
+): ReactNode {
+  const {
+    catalog = CATALOG,
+    failedGroups,
+    initial,
+    onLoadFilters,
+  } = properties;
+  const [value, setValue] = useState<QueryState>(
+    initial === undefined
+      ? EMPTY_QUERY
+      : { ...EMPTY_QUERY, filtering: { rules: initial } },
+  );
 
   return (
-    <>
-      <QueryBar
-        catalog={CATALOG}
-        onChange={(next) => {
-          emitted.push(next);
-          setValue(next);
-        }}
-        value={value}
-      />
-      <output data-testid="filtering">{JSON.stringify(value.filtering)}</output>
-    </>
+    <QueryBar
+      catalog={catalog}
+      failedGroups={failedGroups}
+      onChange={(next) => {
+        emitted.push(next);
+        setValue(next);
+      }}
+      onLoadFilters={onLoadFilters}
+      value={value}
+    />
   );
 }
 
-/** Whether a tree is one the API accepts: groups have children, ranges a start or an end and start not after end. */
-function isValid(node: QueryFilterNode): boolean {
-  if ("filter" in node) {
-    return true;
-  }
-
-  if ("range" in node) {
-    const { end, start } = node.range;
-
-    return (
-      (start !== undefined || end !== undefined) &&
-      (start === undefined || end === undefined || start <= end)
+/** The names of a facet's buttons, ellipses included. */
+function names(): string[] {
+  return strip()
+    .getAllByRole("button")
+    .map(
+      (item: HTMLElement) =>
+        item.getAttribute("aria-label") ?? item.textContent,
     );
-  }
-
-  const children =
-    "not" in node ? [node.not] : "and" in node ? node.and : node.or;
-
-  return children.length > 0 && children.every((child) => isValid(child));
 }
 
 /** The item at an index, which the test has already shown is there. */
@@ -102,301 +103,360 @@ function nth<T>(items: readonly T[], index: number): T {
   return item;
 }
 
-/** Presses the nth button of a name within the filter strip. */
-function pressNth(name: string, index: number): void {
+/** Opens a button's tree. */
+async function open(name: RegExp | string): Promise<HTMLElement> {
+  fireEvent.click(button(name));
+
+  return screen.findByRole("tree");
+}
+
+/** Opens the nth facet's ellipsis and presses an option. */
+async function option(name: string, index = 0): Promise<void> {
   fireEvent.click(
-    nth(
-      within(screen.getByRole("group", { name: "Filter" })).getAllByRole(
-        "button",
-        { name },
-      ),
-      index,
-    ),
+    nth(strip().getAllByRole("button", { name: /options$/ }), index),
   );
+  fireEvent.click(await screen.findByRole("menuitem", { name }));
 }
 
-/** The filter tree the harness holds, undefined when it holds none. */
-function readFiltering(): unknown {
-  const text = screen.getByTestId("filtering").textContent;
-
-  return text === "" ? undefined : JSON.parse(text);
+/** A row of a tree, by the start of its name. */
+function press(tree: HTMLElement, name: RegExp): void {
+  fireEvent.click(within(tree).getByRole("treeitem", { name }));
 }
 
-/** Types into a range's box. */
-function setBound(name: string, text: string): void {
-  fireEvent.change(screen.getByLabelText(name), { target: { value: text } });
+/** The rules last handed over. */
+function rules(): readonly QueryFilterRule[] | undefined {
+  return emitted.at(-1)?.filtering?.rules;
 }
 
-describe("filterStrip", () => {
+/** The Filter strip's queries. */
+function strip(): BoundFunctions<typeof queries> {
+  return within(screen.getByRole("group", { name: "Filter" }));
+}
+
+describe("filter strip", () => {
   beforeEach(() => {
     emitted.length = 0;
   });
 
-  it("starts with no filter and adds a filter under an AND root", async () => {
+  it("starts a rule from a ticked filter, adds to it, and drops it when cleared", async () => {
     render(<Harness />);
+    const tree = await open("Filter");
 
-    await add("Filter", 0, [/^Filter/, /^Parity/, /^Even/]);
+    press(tree, /^Parity/);
+    press(tree, /^Even/);
 
-    expect(readFiltering()).toStrictEqual({
-      root: { and: [{ filter: "parity/even" }] },
-    });
+    expect(rules()).toStrictEqual([EVEN]);
+
+    press(tree, /^Odd/);
+
+    expect(rules()).toStrictEqual([{ ...EVEN, filters: ["even", "odd"] }]);
+
+    press(tree, /^Even/);
+    press(tree, /^Odd/);
+
+    expect(emitted.at(-1)).not.toHaveProperty("filtering");
   });
 
-  it("builds a nested AND, OR and NOT tree with filter and range leaves", async () => {
-    render(<Harness />);
+  it("ticks into the group's first any rule, past a none rule", async () => {
+    const none: QueryFilterRule = { ...EVEN, operator: "none" };
 
-    await add("Filter", 0, [/^Filter/, /^Parity/, /^Even/]);
-    await add("Add to group", 0, [/^Range/, /^Digits/]);
-    await add("Add to group", 0, [/^OR group/]);
-    await add("Add to group", 1, [/^Filter/, /^Parity/, /^Odd/]);
-    fireEvent.change(screen.getByLabelText("Digits start"), {
-      target: { value: "10" },
-    });
-    fireEvent.change(screen.getByLabelText("Digits end"), {
-      target: { value: "99" },
-    });
-    pressNth("Negate", 3);
+    render(<Harness initial={[none]} />);
+    const tree = await open("Filter");
 
-    expect(readFiltering()).toStrictEqual({
-      root: {
-        and: [
-          { filter: "parity/even" },
-          { range: { end: 99, field: "digits", start: 10 } },
-          { or: [{ not: { filter: "parity/odd" } }] },
-        ],
-      },
-    });
+    press(tree, /^Parity/);
+
+    expect(
+      within(tree)
+        .getByRole("treeitem", { name: /^Even/ })
+        .getAttribute("aria-checked"),
+    ).toBe("false");
+
+    press(tree, /^Odd/);
+
+    expect(rules()).toStrictEqual([none, { ...EVEN, filters: ["odd"] }]);
+
+    press(tree, /^Even/);
+
+    expect(rules()).toStrictEqual([
+      none,
+      { ...EVEN, filters: ["odd", "even"] },
+    ]);
   });
 
-  it("switches a group between AND and OR, and unwraps a NOT", async () => {
-    render(<Harness />);
+  it("adds a range rule from a ticked numeric field, and removes it", async () => {
+    render(<Harness initial={[EVEN]} />);
+    const tree = await open("Filter");
 
-    await add("Filter", 0, [/^Filter/, /^Parity/, /^Even/]);
-    pressNth("Switch to OR", 0);
-    pressNth("Negate", 0);
+    press(tree, /^Range/);
 
-    expect(readFiltering()).toStrictEqual({
-      root: { or: [{ not: { filter: "parity/even" } }] },
-    });
+    press(tree, /^Digits/);
 
-    pressNth("Unwrap NOT", 0);
-    pressNth("Switch to AND", 0);
+    expect(rules()).toStrictEqual([EVEN, { field: "digits" }]);
 
-    expect(readFiltering()).toStrictEqual({
-      root: { and: [{ filter: "parity/even" }] },
-    });
+    press(tree, /^Digits/);
+
+    expect(rules()).toStrictEqual([EVEN]);
   });
 
-  it("opens a bound by emptying its box", async () => {
-    render(<Harness />);
+  it("loads a group's filters when the menu opens it", async () => {
+    const onLoadFilters = vi.fn<(group: string) => void>();
 
-    await add("Filter", 0, [/^Range/, /^Digits/]);
-    setBound("Digits start", "5");
+    render(<Harness onLoadFilters={onLoadFilters} />);
+    const tree = await open("Filter");
 
-    expect(readFiltering()).toStrictEqual({
-      root: { and: [{ range: { field: "digits", start: 5 } }] },
-    });
+    press(tree, /^Primes/);
 
-    setBound("Digits start", "");
-
-    expect(readFiltering()).toBeUndefined();
+    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
   });
 
-  it("removes a leaf, a NOT with its child, and the whole filter", async () => {
-    render(<Harness />);
+  it("draws a rule as group, operator and values, then its ellipsis", () => {
+    render(<Harness initial={[{ ...EVEN, filters: [] }]} />);
 
-    await add("Filter", 0, [/^Filter/, /^Parity/, /^Even/]);
-    await add("Add to group", 0, [/^Filter/, /^Parity/, /^Odd/]);
-    pressNth("Negate", 1);
-    pressNth("Remove", 1);
-    pressNth("Remove", 1);
-
-    expect(readFiltering()).toBeUndefined();
-
-    pressNth("Remove", 0);
-
-    expect(readFiltering()).toBeUndefined();
+    expect(names()).toStrictEqual([
+      "Filter",
+      "Parity",
+      "is any of",
+      "Any value",
+      "Parity options",
+    ]);
   });
 
-  it("adds beside a root that is a lone leaf by grouping both under an AND", async () => {
-    const onChange = vi.fn<(next: QueryState) => void>();
+  it.each([
+    [["even"], "Even"],
+    [["even", "odd"], "Even +1"],
+  ])("labels the values %j as %s", (filters, label) => {
+    render(<Harness initial={[{ ...EVEN, filters }]} />);
+
+    expect(strip().getByText(label)).toBeDefined();
+  });
+
+  it("changes the operator", async () => {
+    render(<Harness initial={[EVEN]} />);
+    press(await open("is any of"), /^is none of/);
+
+    expect(rules()).toStrictEqual([{ ...EVEN, operator: "none" }]);
+    expect(button("is none of")).toBeDefined();
+  });
+
+  it("moves a rule to another group with no values", async () => {
+    const onLoadFilters = vi.fn<(group: string) => void>();
 
     render(
-      <QueryBar
-        catalog={CATALOG}
-        onChange={onChange}
-        value={{
-          ...EMPTY_QUERY,
-          filtering: { root: { filter: "parity/even" } },
-        }}
+      <Harness
+        initial={[{ ...EVEN, operator: "none" }]}
+        onLoadFilters={onLoadFilters}
       />,
     );
-    await add("Filter", 0, [/^Filter/, /^Parity/, /^Odd/]);
+    press(await open("Parity"), /^Primes/);
 
-    expect(onChange).toHaveBeenCalledExactlyOnceWith({
-      ...EMPTY_QUERY,
-      filtering: {
-        root: { and: [{ filter: "parity/even" }, { filter: "parity/odd" }] },
-      },
-    });
+    expect(rules()).toStrictEqual([
+      { filters: [], group: "primes", operator: "none" },
+    ]);
   });
 
-  it("names a filter by its slug when the catalog does not hold it", () => {
+  it("changes nothing when the current group is picked", async () => {
+    render(<Harness initial={[EVEN]} />);
+    press(await open("Parity"), /^Parity/);
+
+    expect(emitted).toStrictEqual([]);
+  });
+
+  it("moves a rule to a field and back to a group", async () => {
+    render(<Harness initial={[EVEN]} />);
+    let tree = await open("Parity");
+
+    press(tree, /^Range/);
+    press(tree, /^Digits/);
+
+    expect(rules()).toStrictEqual([{ field: "digits" }]);
+
+    await waitFor(() => {
+      expect(screen.queryByRole("tree")).toBeNull();
+    });
+    tree = await open("Digits");
+    press(tree, /^Primes/);
+
+    expect(rules()).toStrictEqual([
+      { filters: [], group: "primes", operator: "any" },
+    ]);
+  });
+
+  it("ticks values from the values button, removing the rule with the last", async () => {
+    render(<Harness initial={[EVEN]} />);
+    const tree = await open("Even");
+
+    press(tree, /^Odd/);
+
+    expect(rules()).toStrictEqual([{ ...EVEN, filters: ["even", "odd"] }]);
+
+    press(tree, /^Even/);
+    press(tree, /^Odd/);
+
+    expect(emitted.at(-1)).not.toHaveProperty("filtering");
+  });
+
+  it("loads the filters when the values button opens", async () => {
+    const onLoadFilters = vi.fn<(group: string) => void>();
+
     render(
-      <QueryBar
-        catalog={CATALOG}
-        onChange={() => {}}
-        value={{
-          ...EMPTY_QUERY,
-          filtering: { root: { filter: "parity/other" } },
-        }}
+      <Harness
+        initial={[{ filters: [], group: "primes", operator: "any" }]}
+        onLoadFilters={onLoadFilters}
       />,
     );
 
-    expect(screen.getByRole("button", { name: "parity/other" })).toBeDefined();
+    expect(onLoadFilters).not.toHaveBeenCalled();
+
+    await open("Any value");
+
+    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
   });
 
-  describe("emitting only a valid tree", () => {
-    it("holds a new AND group as a draft until it has a child", async () => {
-      render(<Harness />);
+  it("asks once for the filters a link names, then names them", () => {
+    const onLoadFilters = vi.fn<(group: string) => void>();
+    const initial: QueryFilterRule[] = [
+      { filters: ["two"], group: "primes", operator: "any" },
+      { filters: ["three"], group: "primes", operator: "none" },
+    ];
+    const { rerender } = render(
+      <Harness
+        initial={initial}
+        onLoadFilters={onLoadFilters}
+      />,
+    );
 
-      await add("Filter", 0, [/^AND group/]);
+    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
+    expect(button("two")).toBeDefined();
 
-      expect(
-        screen.getAllByRole("button", { name: "Add to group" }),
-      ).toHaveLength(2);
-      expect(emitted).toHaveLength(0);
+    rerender(
+      <Harness
+        catalog={{
+          ...CATALOG,
+          groups: CATALOG.groups.map((group) =>
+            group.slug === "primes"
+              ? { ...group, filters: [{ name: "Two", slug: "two" }] }
+              : group,
+          ),
+        }}
+        initial={initial}
+        onLoadFilters={onLoadFilters}
+      />,
+    );
 
-      await add("Add to group", 1, [/^Filter/, /^Parity/, /^Even/]);
+    expect(button("Two")).toBeDefined();
+  });
 
-      expect(readFiltering()).toStrictEqual({
-        root: { and: [{ and: [{ filter: "parity/even" }] }] },
-      });
+  it("adds another empty rule on the same group beside it", async () => {
+    render(<Harness initial={[EVEN, { field: "digits" }]} />);
+    await option("Add another");
 
-      expectValid();
+    expect(rules()).toStrictEqual([
+      EVEN,
+      { filters: [], group: "parity", operator: "any" },
+      { field: "digits" },
+    ]);
+  });
+
+  it("moves, keeps only and removes a rule from its ellipsis", async () => {
+    render(<Harness initial={[EVEN, { field: "digits" }]} />);
+    await option("Move right");
+
+    expect(rules()).toStrictEqual([{ field: "digits" }, EVEN]);
+
+    await option("Only", 1);
+
+    expect(rules()).toStrictEqual([EVEN]);
+
+    await option("Remove");
+
+    expect(emitted.at(-1)).not.toHaveProperty("filtering");
+  });
+
+  it("offers a range no other rule", async () => {
+    render(<Harness initial={[{ field: "digits" }]} />);
+    fireEvent.click(button("Digits options"));
+    await screen.findByRole("menu");
+
+    expect(screen.queryByRole("menuitem", { name: "Add another" })).toBeNull();
+  });
+
+  it.each([
+    [{ end: 100, start: 40 }, "from 40 to below 100"],
+    [{ start: 40 }, "from 40"],
+    [{ end: 100 }, "below 100"],
+    [{}, "any value"],
+  ])("draws the range %j as %s", (bounds, label) => {
+    render(<Harness initial={[{ ...bounds, field: "digits" }]} />);
+
+    expect(names()).toStrictEqual([
+      "Filter",
+      "Digits",
+      label,
+      "Digits options",
+    ]);
+  });
+
+  it("writes the bounds from the panel, and closes it", async () => {
+    render(<Harness initial={[{ field: "digits" }]} />);
+    fireEvent.click(button("any value"));
+    fireEvent.change(await screen.findByRole("spinbutton", { name: "From" }), {
+      target: { value: "40" },
     });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
 
-    it("holds a new OR group, and a NOT group, as drafts", async () => {
-      render(<Harness />);
-
-      await add("Filter", 0, [/^Filter/, /^Parity/, /^Even/]);
-      await add("Add to group", 0, [/^OR group/]);
-      await add("Add to group", 0, [/^NOT group/]);
-
-      expect(emitted).toHaveLength(1);
-      expect(
-        screen.getAllByRole("button", { name: "Unwrap NOT" }),
-      ).toHaveLength(1);
-
-      expectValid();
+    expect(rules()).toStrictEqual([{ field: "digits", start: 40 }]);
+    await waitFor(() => {
+      expect(screen.queryByRole("spinbutton")).toBeNull();
     });
+  });
 
-    it("holds a new range as a draft until it has a bound", async () => {
-      render(<Harness />);
+  it("removes a rule whose last bound is cleared", async () => {
+    render(<Harness initial={[{ field: "digits", start: 40 }]} />);
+    await clearFrom(/^from/);
 
-      await add("Filter", 0, [/^Filter/, /^Parity/, /^Even/]);
-      await add("Add to group", 0, [/^Range/, /^Digits/]);
+    expect(emitted).toHaveLength(1);
+    expect(emitted.at(-1)).not.toHaveProperty("filtering");
+  });
 
-      expect(emitted).toHaveLength(1);
+  it("keeps a rule that had no bound, changing nothing", async () => {
+    render(<Harness initial={[{ field: "digits" }]} />);
+    await clearFrom(/^any/);
 
-      setBound("Digits start", "10");
+    expect(emitted).toStrictEqual([]);
+  });
 
-      expect(readFiltering()).toStrictEqual({
-        root: {
-          and: [
-            { filter: "parity/even" },
-            { range: { field: "digits", start: 10 } },
-          ],
-        },
-      });
+  it("closes a removed rule's menu rather than handing it to the next", async () => {
+    const odd: QueryFilterRule = { ...EVEN, filters: ["odd"] };
 
-      expectValid();
+    render(<Harness initial={[EVEN, odd]} />);
+
+    press(await open("Even"), /^Even/);
+
+    expect(rules()).toStrictEqual([odd]);
+    await waitFor(() => {
+      expect(screen.queryByRole("tree")).toBeNull();
     });
+  });
 
-    it("drops a range whose bounds are both cleared", async () => {
-      render(<Harness />);
+  it("says a rule's filters are loading, not that there are none", async () => {
+    render(
+      <Harness initial={[{ filters: [], group: "primes", operator: "any" }]} />,
+    );
+    fireEvent.click(button("Any value"));
 
-      await add("Filter", 0, [/^Filter/, /^Parity/, /^Even/]);
-      await add("Add to group", 0, [/^Range/, /^Digits/]);
-      setBound("Digits start", "10");
-      setBound("Digits end", "20");
-      setBound("Digits start", "");
-      setBound("Digits end", "");
+    await expect(screen.findByText("Loading…")).resolves.toBeDefined();
+    expect(screen.queryByText("No results")).toBeNull();
+  });
 
-      expect(readFiltering()).toStrictEqual({
-        root: { and: [{ filter: "parity/even" }] },
-      });
+  it("says a rule's failed filters could not load", async () => {
+    render(
+      <Harness
+        failedGroups={["primes"]}
+        initial={[{ filters: [], group: "primes", operator: "any" }]}
+      />,
+    );
+    fireEvent.click(button("Any value"));
 
-      expectValid();
-    });
-
-    it("drops a range whose start is after its end, and keeps it once repaired", async () => {
-      render(<Harness />);
-
-      await add("Filter", 0, [/^Filter/, /^Parity/, /^Even/]);
-      await add("Add to group", 0, [/^Range/, /^Digits/]);
-      setBound("Digits end", "5");
-      setBound("Digits start", "9");
-
-      expect(readFiltering()).toStrictEqual({
-        root: { and: [{ filter: "parity/even" }] },
-      });
-
-      setBound("Digits start", "2");
-
-      expect(readFiltering()).toStrictEqual({
-        root: {
-          and: [
-            { filter: "parity/even" },
-            { range: { end: 5, field: "digits", start: 2 } },
-          ],
-        },
-      });
-
-      expectValid();
-    });
-
-    it("removes the filter when its last child is removed, and a group left empty beneath", async () => {
-      render(<Harness />);
-
-      await add("Filter", 0, [/^Filter/, /^Parity/, /^Even/]);
-      await add("Add to group", 0, [/^OR group/]);
-      await add("Add to group", 1, [/^Filter/, /^Parity/, /^Odd/]);
-      pressNth("Remove", 3);
-
-      expect(readFiltering()).toStrictEqual({
-        root: { and: [{ filter: "parity/even" }] },
-      });
-
-      pressNth("Remove", 1);
-
-      expect(readFiltering()).toBeUndefined();
-
-      expectValid();
-    });
-
-    it("takes a tree the parent sets in place of the draft", () => {
-      const catalog = CATALOG;
-      const { rerender } = render(
-        <QueryBar
-          catalog={catalog}
-          onChange={() => {}}
-          value={EMPTY_QUERY}
-        />,
-      );
-
-      rerender(
-        <QueryBar
-          catalog={catalog}
-          onChange={() => {}}
-          value={{
-            ...EMPTY_QUERY,
-            filtering: { root: { filter: "parity/odd" } },
-          }}
-        />,
-      );
-
-      expect(screen.getByRole("button", { name: "Odd" })).toBeDefined();
-    });
+    await expect(screen.findByText("Could not load")).resolves.toBeDefined();
   });
 });

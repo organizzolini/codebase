@@ -64,6 +64,23 @@ describe(LayoutCalendarWeek, () => {
     );
   });
 
+  it("lets a swipe that starts on an event scroll", () => {
+    const { result } = renderHook(() => useScale("week"));
+
+    const { container } = render(
+      <LayoutCalendarWeek
+        calendar={result.current}
+        onDateChange={vi.fn<(date: Date) => void>()}
+        onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
+        scale="week"
+      />,
+    );
+
+    expect(container.innerHTML).toContain(
+      "[data-slot=event-calendar-event]]:touch-auto",
+    );
+  });
+
   it("marks the week as the scale it shows", () => {
     render(<Harness scale="week" />);
 

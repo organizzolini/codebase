@@ -83,7 +83,7 @@ migrations/                              # The migrations, each with its .sql pa
   one name or slug, and a deferred `tags_root_guard` constraint trigger refuses two roots of one name or
   slug. Both are hand edits of the migration, since the entity cannot declare them.
 - **`calendar_events` upserts on its natural key** `(name, start, end, latitude,
-longitude)`; never insert an event without it. Its columns are `name`, `note`, `start`,
+  longitude)`; never insert an event without it. Its columns are `name`, `note`, `start`,
   `end`, `timezone`, `latitude`, `longitude`; `location` and `color` were dropped (no
   producer set them and nothing needs them), and `start`/`end` are absolute instants whose
   zone is `timezone`.
@@ -105,7 +105,7 @@ longitude)`; never insert an event without it. Its columns are `name`, `note`, `
   has a transformer in its module's `*.utilities.ts`; `squawk` rejects `integer` in a table.
 - **`calendar_events` stores its local time.** `start_local_day` and `end_local_day` (`date`) and
   `start_local_hour` (`smallint`) are `GENERATED ALWAYS AS (...) STORED` from `start`/`end` `at time zone
-timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), declared on the entity with
+  timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), declared on the entity with
   `generatedType: "STORED"`, `asExpression`, `insert: false` and `update: false`, so no insert, upsert or
   update ever writes them (the CLI's upsert names its columns). `start_local_day` is indexed. The weekday is
   `extract(dow from start_local_day)`; duration minutes and temporality are computed inline (see
@@ -114,7 +114,7 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
   whatever database it runs in. There are no `tag_nodes` or `calendar_event_tag_nodes` tables: read a tag's
   depth, root, path and rank from `tags`, `tag_edges` and `tag_trees`; a tag with several parents has
   a path for each, and a depth means the shortest.
-- **The metrics facts are gone.** `calendar_event_facts`, `filters`, `groups`, `group_dimensions`, `dimensions`, `dimension_edges` and the `calendar_event_tag_sets` view were dropped in `1798000000000`. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them. The API reads events and the `tag_trees` view, and the analytical copies in `caelundas_analytical` hold the rest. [documentation/analytical-tables.md](documentation/analytical-tables.md) describes what remains.
+- **The metrics facts are gone.** `calendar_event_facts`, `filters`, `groups`, `group_dimensions`, `dimensions`, `dimension_edges` and the `calendar_event_tag_sets` view were dropped in `1798200000000`. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them. The API reads events and the `tag_trees` view, and the analytical copies in `caelundas_analytical` hold the rest. [documentation/analytical-tables.md](documentation/analytical-tables.md) describes what remains.
 - **`measures`, `metrics` and `metric_expressions` are seeded reference data.** `measures` and
   `metrics` are catalogs (`slug`, `name`, `icon`, `note`, `unit`), a metric's `expression_id`
   roots its closure-table expression tree (no owner column, a `metric` node reads another metric

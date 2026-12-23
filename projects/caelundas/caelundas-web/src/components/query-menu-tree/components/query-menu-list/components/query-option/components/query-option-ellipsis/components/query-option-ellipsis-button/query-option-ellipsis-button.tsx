@@ -53,7 +53,7 @@ export function QueryOptionEllipsisButton(
     >
       <Button
         aria-label={`${verb} by tags beneath ${name}`}
-        className="text-muted-foreground size-5 shrink-0"
+        className="text-muted-foreground relative size-5 shrink-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-3"
         onPointerDown={keepPress}
         onPointerUp={keepPress}
         size="icon-xs"

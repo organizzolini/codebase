@@ -11,6 +11,10 @@ import { ReaderHeader } from "./reader-header";
 import type { ReaderText } from "../../reader.types";
 import type { ReactNode } from "react";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 // The router needs a mounted tree for Link; the route tests cover real links.
 vi.mock("@tanstack/react-router", () => ({
   Link: (

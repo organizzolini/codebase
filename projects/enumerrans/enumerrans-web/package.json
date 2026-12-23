@@ -6,6 +6,7 @@
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
     "graphql": "catalog:",
+    "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "catalog:"
@@ -49,5 +50,6 @@
       "testing/render-route.tsx"
     ],
     "strict": true
-  }
+  },
+  "version": "0.0.1"
 }

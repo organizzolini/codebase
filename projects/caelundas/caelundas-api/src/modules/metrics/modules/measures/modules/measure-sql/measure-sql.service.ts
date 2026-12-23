@@ -398,7 +398,7 @@ export class MeasureSqlService {
         `measurable as materialized (${measurable})`,
         `plain as (select ${plan.plain.join(", ")} from measurable e group by e.k)`,
         ...pivot,
-        `measured as (select plain.k, ${values.join(", ")} from plain${join})`,
+        `measured as materialized (select plain.k, ${values.join(", ")} from plain${join})`,
       ],
       columns: plan.columns,
       values,

@@ -10,28 +10,19 @@ import {
 import { TAGS_PROVIDERS } from "../../../../../../../testing/tags/tag-index";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
-import { SortingService } from "../../../sorting/sorting.service";
 
 import { CalendarEventsMeasureService } from "./calendar-events-measure.service";
 
-import type {
-  EventGroupLevel,
-  GroupNode,
-} from "../../../grouping/grouping.types";
-import type {
-  MeasureContext,
-  ParsedCalendarSort,
-} from "../../calendar-events.types";
+import type { EventGroupLevel } from "../../../grouping/grouping.types";
+import type { MeasureContext } from "../../calendar-events.types";
 import type { Provider } from "@nestjs/common";
 
 const PROVIDERS: Provider[] = [
   ...TAGS_PROVIDERS,
   { provide: MeasuresService, useValue: createMeasuresService() },
   GroupingPeriodsService,
-  SortingService,
 ];
 
-const RANKS = { prefixes: new Map(), ranks: new Map() };
 const DAY = 86_400_000;
 
 /** What a test measures: two seeded metrics, their columns in the rows. */
@@ -43,8 +34,6 @@ function context(fields: Partial<MeasureContext> = {}): MeasureContext {
     columns: [],
     isSpanned: false,
     metrics: seedMetrics(catalog, "events", "total-time-percent"),
-    sortMetrics: [],
-    sortTags: [],
     span: { end: DAY, start: 0 },
     spans: [],
     statementColumns: new Map(),
@@ -65,23 +54,6 @@ async function create(): Promise<CalendarEventsMeasureService> {
 /** One level with no picks. */
 function level(field: string, ...tags: string[]): EventGroupLevel {
   return { field, tags };
-}
-
-/** A group with its key as its label, measuring nothing but `fields`. */
-function node(key: string, fields: Partial<GroupNode> = {}): GroupNode {
-  return {
-    count: 0,
-    duration: 0,
-    end: 0,
-    key,
-    label: key,
-    places: new Map(),
-    rank: key,
-    sortValues: new Map(),
-    start: 0,
-    values: [],
-    ...fields,
-  };
 }
 
 describe(CalendarEventsMeasureService, () => {
@@ -120,57 +92,34 @@ describe(CalendarEventsMeasureService, () => {
     );
 
     expect([...groups.keys()]).toStrictEqual([]);
-    expect(whole).toMatchObject({
-      count: 0,
-      values: [
-        { metric: "events", value: 0 },
-        { metric: "total-time-percent", value: 0 },
-      ],
-    });
+    expect(whole).toMatchObject([
+      { metric: "events", value: 0 },
+      { metric: "total-time-percent", value: 0 },
+    ]);
   });
 
-  it("reads each group's numbers and places from its row", async () => {
+  it("reads each group's values from its row, in its place on the page", async () => {
     expect.hasAssertions();
 
     const service = await create();
     const rows = [
-      {
-        c0: 0,
-        c1: 3,
-        events: 2,
-        first_end: 20,
-        first_start: 10,
-        k: "=a",
-        minutes: 30,
-        part: "group",
-      },
+      { c0: 3, k: "=b", n: 2, part: "group" },
+      { c0: 1, k: "=a", n: 1, part: "group" },
       { k: "", part: "group" },
     ];
     const { groups } = service.measure(
       rows,
       context({
-        sortTags: ["body", "unplaced"],
-        statementColumns: new Map([
-          ["place:body", "c0"],
-          ["tag:body", "c1"],
-        ]),
+        metrics: [],
+        statementColumns: new Map([["tag:body", "c0"]]),
         tags: ["body"],
       }),
     );
 
-    expect([...groups.keys()]).toStrictEqual(["a"]);
-    expect(groups.get("a")).toMatchObject({
-      count: 2,
-      duration: 30,
-      end: 20,
-      places: new Map([["body", 0]]),
-      start: 10,
-    });
-    expect(groups.get("a")?.values).toContainEqual({
-      metric: "tag:body",
-      previous: null,
-      value: 3,
-    });
+    expect([...groups]).toStrictEqual([
+      ["a", [{ metric: "tag:body", previous: null, value: 1 }]],
+      ["b", [{ metric: "tag:body", previous: null, value: 3 }]],
+    ]);
   });
 
   it("measures a During group over its own period", async () => {
@@ -192,8 +141,8 @@ describe(CalendarEventsMeasureService, () => {
       }),
     );
 
-    expect(groups.get("during_day_2026_03_01")?.values).toHaveLength(1);
-    expect(whole.values).toHaveLength(1);
+    expect(groups.get("during_day_2026_03_01")).toHaveLength(1);
+    expect(whole).toHaveLength(1);
   });
 
   it("ends each group's values with its days, in day order", async () => {
@@ -209,7 +158,7 @@ describe(CalendarEventsMeasureService, () => {
       context({ metrics: [] }),
     );
 
-    expect(groups.get("a")?.values).toStrictEqual([
+    expect(groups.get("a")).toStrictEqual([
       { metric: "day:2026-03-02", previous: null, value: 2 },
       { metric: "day:2026-03-10", previous: null, value: 1 },
     ]);
@@ -237,76 +186,11 @@ describe(CalendarEventsMeasureService, () => {
       }),
     );
 
-    expect(groups.get("a")?.values).toStrictEqual([
+    expect(groups.get("a")).toStrictEqual([
       { metric: "span:2026-03-08:2026-03-14", previous: null, value: 2 },
       { metric: "span:2026-03-01:2026-03-01", previous: null, value: 1 },
       { metric: "day:2026-03-02", previous: null, value: 2 },
     ]);
-    expect(whole.values).toStrictEqual([]);
-  });
-
-  it("orders groups by catalog metric, none last, then by standard levels", async () => {
-    expect.hasAssertions();
-
-    const service = await create();
-    const [metric] = seedMetrics(createSeedCatalog(), "average-duration");
-
-    if (metric === undefined) {
-      throw new Error("Missing average-duration metric");
-    }
-
-    const slug = metric.slug;
-    const nodes = [
-      node("a", { sortValues: new Map([[slug, null]]) }),
-      node("b", { sortValues: new Map([[slug, 60]]) }),
-      node("c", { sortValues: new Map([[slug, 60]]) }),
-    ];
-    const byName = { direction: "desc", key: "name" } as const;
-    const sorted = (sort: ParsedCalendarSort): (null | string)[] =>
-      service.orderGroups(nodes, sort, RANKS).map(({ key }) => key);
-
-    expect(
-      sorted({
-        eventLevels: [byName],
-        groupLevels: [
-          { direction: "desc", kind: "catalog-metric", metric },
-          { kind: "standard", level: byName },
-        ],
-        sortMetrics: [metric],
-      }),
-    ).toStrictEqual(["c", "b", "a"]);
-    expect(
-      sorted({
-        eventLevels: [byName],
-        groupLevels: [{ kind: "standard", level: byName }],
-        sortMetrics: [],
-      }),
-    ).toStrictEqual(["c", "b", "a"]);
-    expect(
-      sorted({ eventLevels: [], groupLevels: [], sortMetrics: [] }),
-    ).toStrictEqual(["a", "b", "c"]);
-  });
-
-  it("orders a group without a sort metric's value after those with one", async () => {
-    expect.hasAssertions();
-
-    const service = await create();
-    const [metric] = seedMetrics(createSeedCatalog(), "average-duration");
-
-    if (metric === undefined) {
-      throw new Error("Missing average-duration metric");
-    }
-
-    const sorted = service.orderGroups(
-      [node("a"), node("b", { sortValues: new Map([[metric.slug, 60]]) })],
-      {
-        eventLevels: [],
-        groupLevels: [{ direction: "asc", kind: "catalog-metric", metric }],
-        sortMetrics: [metric],
-      },
-      RANKS,
-    );
-
-    expect(sorted.map(({ key }) => key)).toStrictEqual(["b", "a"]);
+    expect(whole).toStrictEqual([]);
   });
 });

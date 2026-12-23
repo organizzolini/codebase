@@ -50,47 +50,67 @@ const GLOSS_SQL = `(
         left join morpheme_senses ms on ms.id = p.sense_id
        where p.coinage_id = r.id) as pieces)`;
 
-// $1 is the survey. The readings the condition keeps, numbered within their last affix sense by score, then taken in that order.
-/** Builds the query for pending readings, `limit` being the last parameter. */
-export const pendingReadingsSql = (
-  condition: string,
-  limit: string,
-): string => `
-  with pending as (
-    select r.id, r.form, r.score, ${GLOSS_SQL} as gloss,
-           (select w.lemma from words w where w.id = r.nearest_word_id) as "nearestLemma",
-           r.nearest_word_similarity as "nearestSimilarity",
-           (select p.sense_id from coinage_parts p
-             where p.coinage_id = r.id and p.sense_id is not null
-             order by p.position desc limit 1) as last_sense
-      from coinages r
-     where r.survey_id = $1 and ${condition}),
-  ranked as (
-    select *, row_number() over (partition by last_sense order by score desc, id) as place
-      from pending)
-  select id, form, gloss, "nearestLemma", "nearestSimilarity"
-    from ranked order by place, score desc, id limit ${limit}`;
+// $1 is the wave, in order, and $3 the limit. The coinages of the wave the condition keeps, in wave order.
+/** Builds the query for a wave's coinages still owed a phase. */
+const waveCoinagesSql = (condition: string): string => `
+  select r.id, r.form, ${GLOSS_SQL} as gloss,
+         (select w.lemma from words w where w.id = r.nearest_word_id) as "nearestLemma",
+         r.nearest_word_similarity as "nearestSimilarity"
+    from coinages r
+   where r.id = any($1::uuid[]) and ${condition}
+   order by array_position($1::uuid[], r.id) limit $3`;
 
-// $2 is the embedding model, $3 the limit.
-/** Readings with no gloss embedding by the model. */
-export const PENDING_EMBEDS_SQL = pendingReadingsSql(
+// $2 is the embedding model.
+/** The wave's coinages with no gloss embedding by the model. */
+export const WAVE_EMBEDS_SQL = waveCoinagesSql(
   "(r.gloss_embedding is null or r.gloss_embedding_model is distinct from $2)",
-  "$3",
 );
 
-// $2 is the reading ids already tried, $3 the limit.
-/** Readings no judge has rated, skipping failed replies. */
-export const UNJUDGED_SQL = pendingReadingsSql(
+// $2 is the coinage ids already tried.
+/** The wave's coinages no judge has rated, skipping failed replies. */
+export const WAVE_UNJUDGED_SQL = waveCoinagesSql(
   "r.meaning_verdict is null and r.id <> all($2::uuid[])",
-  "$3",
 );
 
-// $1 is the survey, $2 the model, $3 the reading to start after, $4 the limit.
-/** Embedded readings after a cursor, in id order. */
+// $1 is the survey, $2 the coinage ids already tried, $3 the size. A sense's places follow those it already had judged or tried, so every sense is served once before any twice.
+/** Next unjudged coinages, taken in turn across affix senses. */
+export const NEXT_WAVE_SQL = `
+  with served as (
+    select sense_id, count(*) as taken
+      from (select c.last_sense_id as sense_id from coinages c
+             where c.survey_id = $1 and c.meaning_verdict is not null
+            union all
+            select c.last_sense_id from coinages c
+             where c.id = any($2::uuid[]) and c.meaning_verdict is null) as earlier
+     group by sense_id),
+  candidates as (
+    select best.id, best.score,
+           coalesce((select taken from served where served.sense_id = s.id), 0)
+             + row_number() over (partition by s.id order by best.score desc, best.id desc) as place
+      from morpheme_senses s
+      cross join lateral (
+        select c.id, c.score, s.id as sense_id
+          from coinages c
+         where c.survey_id = $1 and c.last_sense_id = s.id
+           and c.meaning_verdict is null and c.id <> all($2::uuid[])
+         order by c.score desc, c.id desc limit $3) as best
+    union all
+    select senseless.id, senseless.score,
+           coalesce((select taken from served where served.sense_id is null), 0)
+             + row_number() over (order by senseless.score desc, senseless.id desc)
+      from (select c.id, c.score
+              from coinages c
+             where c.survey_id = $1 and c.last_sense_id is null
+               and c.meaning_verdict is null and c.id <> all($2::uuid[])
+             order by c.score desc, c.id desc limit $3) as senseless)
+  select id from candidates order by place, score desc, id desc limit $3`;
+
+// $1 is the wave, $2 the model, $3 the coinage to start after, $4 the limit.
+/** The wave's embedded coinages after a cursor, in id order. */
 export const EMBEDDED_AFTER_SQL = `
   select id, gloss_embedding::text as vector
     from coinages
-   where survey_id = $1 and gloss_embedding is not null
+   where id = any($1::uuid[]) and gloss_embedding is not null
      and gloss_embedding_model = $2 and ($3::uuid is null or id > $3::uuid)
    order by id limit $4`;
 

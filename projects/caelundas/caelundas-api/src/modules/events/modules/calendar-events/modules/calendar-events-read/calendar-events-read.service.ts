@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
-import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../../../tags/tags.service";
 import { EventsService } from "../../../../events.service";
 import { EventsQueryService } from "../../../events-query/events-query.service";
@@ -19,12 +18,12 @@ import type {
   EventsQuery,
   EventsRow,
 } from "../../../events-query/events-query.types";
-import type { GroupMeasures } from "../../../grouping/grouping.types";
 import type { TagRanks } from "../../../sorting/sorting.types";
 import type {
   CalendarEventsAnswer,
   CalendarEventsInput,
   MeasureContext,
+  MeasuredRows,
   ParsedCalendarEventsInput,
 } from "../../calendar-events.types";
 
@@ -43,7 +42,6 @@ export class CalendarEventsReadService {
     private readonly calendarEventsInputService: CalendarEventsInputService,
     private readonly calendarEventsMeasureService: CalendarEventsMeasureService,
     private readonly measuresService: MeasuresService,
-    private readonly naturalOrderService: NaturalOrderService,
     private readonly paginationService: PaginationService,
     private readonly selectionService: SelectionService,
     private readonly sortingService: SortingService,
@@ -89,35 +87,27 @@ export class CalendarEventsReadService {
   }
 
   /**
-   * The first-level groups of the matched events, named, ordered and paged.
+   * The page of groups the statement picked and placed, named.
    */
   private buildGroupPage(
-    measured: ReadonlyMap<string, GroupMeasures>,
+    groups: MeasuredRows["groups"],
     options: Readonly<{
       index: TagIndex;
       parsed: ParsedCalendarEventsInput;
-      ranks: TagRanks;
+      total: number;
     }>,
   ): NonNullable<CalendarEventsAnswer["groupPage"]> {
-    const { index, parsed, ranks } = options;
+    const { index, parsed, total } = options;
     const [level] = parsed.firstLevel;
-    const nodes = [...measured]
-      .map(([key, measures]) => ({
-        ...this.groupingService.describe(level, key, index),
-        ...measures,
-      }))
-      .toSorted((left, right) =>
-        this.naturalOrderService.compareNaturalPaths(left.rank, right.rank),
-      );
-    const cut = this.paginationService.cut(
-      this.calendarEventsMeasureService.orderGroups(nodes, parsed.sort, ranks),
-      parsed.page,
-    );
 
     return {
-      nodes: cut.rows.map(({ key, label, values }) => ({ key, label, values })),
-      pageInfo: { count: cut.count, limit: cut.limit, page: cut.page },
-      totalCount: cut.total,
+      nodes: [...groups].map(([key, values]) => {
+        const heading = this.groupingService.describe(level, key, index);
+
+        return { key: heading.key, label: heading.label, values };
+      }),
+      pageInfo: this.paginationService.place(total, parsed.page).info,
+      totalCount: total,
     };
   }
 
@@ -187,11 +177,15 @@ export class CalendarEventsReadService {
     );
     const answer = {
       timezone: String(header?.["zone"]),
-      values: whole.values,
+      values: whole,
     };
 
     if (parsed.grouped) {
-      const groupPage = this.buildGroupPage(groups, { index, parsed, ranks });
+      const groupPage = this.buildGroupPage(groups, {
+        index,
+        parsed,
+        total: Number(header?.["n"]),
+      });
 
       return { ...answer, eventPage: null, groupPage };
     }
@@ -233,10 +227,6 @@ export class CalendarEventsReadService {
       columns: query.columns,
       isSpanned: query.group?.isSpanned === true,
       metrics: parsed.selection.metrics,
-      sortMetrics: parsed.sort.sortMetrics,
-      sortTags: parsed.sort.eventLevels.flatMap(({ key, tag = "" }) =>
-        key === "tag" ? [tag] : [],
-      ),
       span: {
         end: Number(header?.["span_end"] ?? 0),
         start: Number(header?.["span_start"] ?? 0),
@@ -257,6 +247,7 @@ export class CalendarEventsReadService {
     const [level] = parsed.firstLevel;
 
     return {
+      catalog,
       columns: level === undefined ? [] : parsed.selection.columns,
       dates: parsed.dates,
       filter: parsed.filter,
@@ -268,6 +259,7 @@ export class CalendarEventsReadService {
               isSpanned: this.calendarEventsMeasureService.isSpanned(level),
               level,
             },
+      groupSort: parsed.sort.groupLevels,
       index,
       measures: this.measuresService.collectMeasures(
         [...parsed.selection.metrics, ...parsed.sort.sortMetrics],

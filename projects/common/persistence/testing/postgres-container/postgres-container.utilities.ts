@@ -110,6 +110,7 @@ export function postgresInitializationSql(
 export async function startPostgresContainer({
   analytical = false,
   extensions = [],
+  memoryBytes,
   migrations,
   project,
 }: PostgresContainerOptions): Promise<StartedPostgresContainer> {
@@ -147,6 +148,9 @@ export async function startPostgresContainer({
       },
     ])
     .start();
+  if (memoryBytes !== undefined) {
+    await limitMemory(container.getId(), memoryBytes);
+  }
   const connection: PostgresConnection = {
     ...layout,
     database,
@@ -183,6 +187,7 @@ export async function startPostgresContainer({
     },
     connection,
     environment: postgresEnvironment({ connection, project }),
+    id: container.getId(),
     stop: async (): Promise<void> => {
       await container.stop();
     },
@@ -208,6 +213,26 @@ async function assertLocalImageBuilt(image: string): Promise<void> {
         resolve();
       }
     });
+  });
+}
+
+/**
+ * Caps a started container's memory with no swap, which Testcontainers'
+ * `withResourcesQuota` cannot: it leaves as much swap again.
+ */
+async function limitMemory(id: string, bytes: number): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
+    execFile(
+      "docker",
+      ["update", `--memory=${bytes}`, `--memory-swap=${bytes}`, id],
+      (error) => {
+        if (error) {
+          reject(new Error(`Cannot limit container ${id}`, { cause: error }));
+        } else {
+          resolve();
+        }
+      },
+    );
   });
 }
 

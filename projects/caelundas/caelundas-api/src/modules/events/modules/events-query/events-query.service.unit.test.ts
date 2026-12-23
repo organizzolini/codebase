@@ -2,19 +2,25 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createSeedCatalog } from "../../../../../testing/metrics/metric-catalog";
+import {
+  createMeasuresService,
+  createSeedCatalog,
+} from "../../../../../testing/metrics/metric-catalog";
 import {
   createTagIndex,
   TAGS_PROVIDERS,
 } from "../../../../../testing/tags/tag-index";
 import { EventFilterSqlService } from "../../../filtering/modules/event-filter-sql/event-filter-sql.service";
+import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
 import { MeasureSqlService } from "../../../metrics/modules/measures/modules/measure-sql/measure-sql.service";
+import { GroupingService } from "../grouping/grouping.service";
 import { GroupingPeriodsService } from "../grouping/modules/grouping-periods/grouping-periods.service";
 import { GroupingSqlService } from "../grouping/modules/grouping-sql/grouping-sql.service";
 import { SortingService } from "../sorting/sorting.service";
 
 import { EventsQueryService } from "./events-query.service";
 import { EventsSpanService } from "./modules/events-span/events-span.service";
+import { GroupOrderService } from "./modules/group-order/group-order.service";
 
 import type { TagIndex } from "../../../tags/tags.types";
 import type { EventsQuery, EventsQueryGroup } from "./events-query.types";
@@ -26,6 +32,9 @@ const PROVIDERS = [
   GroupingSqlService,
   MeasureSqlService,
   SortingService,
+  GroupingService,
+  GroupOrderService,
+  { provide: MeasuresService, useValue: createMeasuresService() },
   {
     provide: EventFilterSqlService,
     useValue: {
@@ -70,10 +79,12 @@ async function createIndex(): Promise<TagIndex> {
 /** A read of the first page of every event, but for `fields`. */
 async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
   return {
+    catalog: createSeedCatalog(),
     columns: [],
     dates: null,
     filter: null,
     group: null,
+    groupSort: [],
     index: await createIndex(),
     measures: [],
     page: { limit: 10, page: 1 },
@@ -181,10 +192,31 @@ describe(EventsQueryService, () => {
 
       expect(sql).toContain("'=' || coalesce(g.group_key, '') as k");
       expect(sql).toContain("cast('' as text) as k");
-      expect(sql).not.toContain("page as (");
       expect(sql.lastIndexOf("cast('header' as text)")).toBeGreaterThan(
         sql.lastIndexOf("cast('group' as text)"),
       );
+    });
+
+    it("ranks and pages the groups by the events' own page rule", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const { sql } = service.compile(
+        await query({
+          group: { ...BY_MONTH, days: true },
+          page: { limit: 3, page: 2 },
+        }),
+      );
+
+      expect(sql).toContain("ranked as materialized (");
+      // A top-n over the groups costs 10 MB of the query's cap.
+      expect(sql).toContain(") as p from ranked o), page as (");
+      expect(sql).not.toContain("top as (");
+      expect(sql).toContain(
+        "page as (select n.id, n.p from numbered n cross join totals d where n.p > least(3, floor(greatest(d.total - 1, 0) / 3) * 3)",
+      );
+      expect(sql).toContain("where m.k = '' or p.id is not null");
+      expect(sql).toContain("from keyed m join page p on p.id = m.k");
     });
 
     it("counts each group's days and places its tags in the same statement", async () => {

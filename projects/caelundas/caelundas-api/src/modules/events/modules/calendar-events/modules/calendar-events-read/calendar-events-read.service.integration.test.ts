@@ -11,6 +11,7 @@ import {
   seedDays,
   seedDiamond,
 } from "../../../../../../../testing/comparison/fixture";
+import { listGroupRequests } from "../../../../../../../testing/comparison/group-requests";
 import {
   listCalendarEventsRequests,
   listTagsRequests,
@@ -148,6 +149,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     ).metrics;
     requests = [
       ...listCalendarEventsRequests(metrics.map(({ slug }) => slug)),
+      ...listGroupRequests(),
       ...listTagsRequests(),
     ];
   }, DATABASE_TIMEOUT_MILLISECONDS * 3);

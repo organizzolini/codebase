@@ -14,9 +14,10 @@ export const UNLINKED_AUTHOR_LOGINS: readonly string[] = [
   GITHUB_ACTIONS_LOGIN,
 ];
 
-/** How to run the command, printed when its input is unusable. */
+/** How to run either command, printed when its input is unusable. */
 export const USAGE_LINES = [
   "Usage: compliance pull-request <number> [write]",
+  "   or: compliance pull-request-status <number> [write]",
   "   or: GITHUB_EVENT_NAME=pull_request PULL_REQUEST_NUMBER=… compliance pull-request",
   "   or: GITHUB_EVENT_NAME=merge_group HEAD_REF=… compliance pull-request",
 ];

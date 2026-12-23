@@ -1,8 +1,20 @@
+import type { LucideIcon } from "lucide-react";
+
 // 🏷️ Types
+
+/** Icons in place of the strips' own, by strip; null draws none. */
+export type QueryBarIcons = Partial<
+  Record<"layout" | "page" | "view" | QueryFoldableStrip, LucideIcon | null>
+>;
 
 /** What every strip takes: the catalog, the query and how it changes. */
 export interface QueryBarStripProperties {
   catalog: QueryCatalog;
+  className?: string | undefined;
+  /**
+   * Drawn in the opener: the strip's own when absent, none when null.
+   */
+  icon?: LucideIcon | null | undefined;
   /**
    * Hands over the whole next query, with only this strip's slice changed.
    */
@@ -12,10 +24,26 @@ export interface QueryBarStripProperties {
 
 /** Everything the strips can offer, supplied by the caller. */
 export interface QueryCatalog {
+  /**
+   * How results order when the query names no sort.
+   */
+  defaultSort?: QuerySortLevel | undefined;
   displays: readonly QueryCatalogOption[];
+  /**
+   * Sets of sorts of which one applies at a time.
+   */
+  exclusiveSorts?: readonly (readonly string[])[] | undefined;
   fields: readonly QueryCatalogField[];
   groups: readonly QueryCatalogGroup[];
   layouts: readonly QueryCatalogOption[];
+  /**
+   * The most the API takes; absent, nothing is capped.
+   */
+  limits?: QueryCatalogLimits | undefined;
+  /**
+   * What the select strip offers over a group's items.
+   */
+  metrics?: readonly QueryCatalogOption[] | undefined;
   /**
    * Sorts the API takes beside the fields.
    */
@@ -35,6 +63,14 @@ export interface QueryCatalogGroup extends QueryCatalogOption {
    * Absent until loaded; the filter menu asks for them on expanding.
    */
   filters?: readonly QueryCatalogOption[] | undefined;
+}
+
+/** The most of each part an API takes in one query. */
+export interface QueryCatalogLimits {
+  /** Nodes of the filter tree, its root included. */
+  filterNodes?: number | undefined;
+  /** Filters narrowing a grouping, over all its levels. */
+  groupingFilters?: number | undefined;
 }
 
 /** A link beside an option's note, such as a reference page. */
@@ -65,11 +101,28 @@ export type QueryFilterNode =
   | { or: QueryFilterNode[] }
   | { range: QueryRangeBounds & { field: string } };
 
+/** One filter facet: a group's filters, or a field's range. */
+export type QueryFilterRule =
+  | (QueryRangeBounds & { field: string })
+  | {
+      filters: readonly string[];
+      group: string;
+      operator: "any" | "none";
+    };
+
+/** A strip that can fold its facets into a count. */
+export type QueryFoldableStrip =
+  | "display"
+  | "filter"
+  | "group"
+  | "select"
+  | "sort";
+
 // Plain types, so this package does not import the decorated interface classes.
 /** The query as the API takes it, with the page named. */
 export interface QueryInputShape {
   filtering?: { root: QueryFilterNode };
-  grouping?: { levels: string[] };
+  grouping?: { filters?: string[]; levels: string[] };
   pagination: { page: number; size: number };
   selecting?: { fields: string[]; tags: string[] };
   sorting?: { levels: QuerySortLevel[] };
@@ -103,13 +156,31 @@ export interface QuerySortLevel {
 /** The API query, plus the layout and display the client keeps. */
 export interface QueryState {
   display: readonly string[];
-  filtering?: undefined | { root: QueryFilterNode };
-  grouping?: undefined | { levels: readonly string[] };
+  filtering?: undefined | { rules: readonly QueryFilterRule[] };
+  /**
+   * The strips folded into a count, which only the client keeps.
+   */
+  folded?: readonly QueryFoldableStrip[] | undefined;
+  /**
+   * The levels, and the `group/filter` references narrowing any of them.
+   */
+  grouping?:
+    | undefined
+    | { filters?: readonly string[]; levels: readonly string[] };
   layout: string;
+  /**
+   * Each opened heading's page, by its `>`-joined path; never sent.
+   */
+  open?: Readonly<Record<string, number>> | undefined;
   pagination?: undefined | { page: number; size: number };
   selecting?:
     | undefined
-    | { fields: readonly string[]; tags: readonly string[] };
+    | {
+        fields: readonly string[];
+        /** Never sent in the query: only headings have them. */
+        metrics?: readonly string[] | undefined;
+        tags: readonly string[];
+      };
   sorting?: undefined | { levels: readonly QuerySortLevel[] };
   viewing?: undefined | { view: string };
 }

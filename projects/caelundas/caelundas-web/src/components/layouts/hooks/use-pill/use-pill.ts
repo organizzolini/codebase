@@ -52,11 +52,7 @@ export function usePill(): UsePillResult {
       icon:
         group.key === null
           ? undefined
-          : createElement(
-              "span",
-              { className: "contents @max-[3.5rem]:hidden" },
-              createElement(TagLead, { id: group.key, label: group.label }),
-            ),
+          : createElement(TagLead, { id: group.key, label: group.label }),
       isInline,
       label: group.label,
       labelClassName: "truncate @max-[8rem]:hidden",

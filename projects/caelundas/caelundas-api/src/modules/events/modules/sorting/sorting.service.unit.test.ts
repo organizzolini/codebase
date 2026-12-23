@@ -14,7 +14,6 @@ import { SortingService } from "./sorting.service";
 
 import type { TagSpec } from "../../../../../testing/tags/tag-index";
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
-import type { GroupNode } from "../grouping/grouping.types";
 import type { SortLevel, SortOrder } from "./sorting.types";
 
 const SIGN: TagSpec = {
@@ -72,23 +71,6 @@ async function create(): Promise<{
 /** A descending sort level. */
 function desc(key: SortLevel["key"], tagId?: string): SortLevel {
   return { direction: "desc", key, tag: tagId };
-}
-
-/** A group with its label as its heading, measuring nothing but `fields`. */
-function node(label: string, fields: Partial<GroupNode>): GroupNode {
-  return {
-    count: 0,
-    duration: 0,
-    end: 0,
-    key: label,
-    label,
-    places: new Map(),
-    rank: label,
-    sortValues: new Map(),
-    start: 0,
-    values: [],
-    ...fields,
-  };
 }
 
 describe(SortingService, () => {
@@ -341,72 +323,6 @@ describe(SortingService, () => {
         ["mars", Number.MAX_SAFE_INTEGER],
         ["venus", Number.MAX_SAFE_INTEGER],
       ]);
-    });
-  });
-
-  describe("compareGroup", () => {
-    /** The labels of the groups in the order one level puts them. */
-    async function order(
-      level: SortLevel,
-      nodes: GroupNode[],
-    ): Promise<string[]> {
-      const { service } = await create();
-      const ranks = service.rank(FACETS);
-
-      return nodes
-        .toSorted((left, right) =>
-          service.compareGroup(level, [left, right], ranks),
-        )
-        .map(({ label }) => label);
-    }
-
-    const nodes = [
-      node("Week 10", { count: 2, places: new Map([["mars", 1]]), start: 3 }),
-      node("Week 9", { count: 3, places: new Map(), start: 2 }),
-      node("Week 2", { count: 1, places: new Map([["mars", 0]]), start: 1 }),
-    ];
-
-    it("compares names and ranks with digits as numbers", async () => {
-      expect.hasAssertions();
-
-      for (const key of ["name", "order"] as const) {
-        await expect(order(asc(key), nodes)).resolves.toStrictEqual([
-          "Week 2",
-          "Week 9",
-          "Week 10",
-        ]);
-      }
-    });
-
-    it("compares the measures of a group, either way", async () => {
-      expect.hasAssertions();
-
-      await expect(order(desc("count"), nodes)).resolves.toStrictEqual([
-        "Week 9",
-        "Week 10",
-        "Week 2",
-      ]);
-      await expect(order(asc("start"), nodes)).resolves.toStrictEqual([
-        "Week 2",
-        "Week 9",
-        "Week 10",
-      ]);
-    });
-
-    it("puts a group with no tag beneath the sort's tag last", async () => {
-      expect.hasAssertions();
-
-      await expect(order(asc("tag", "mars"), nodes)).resolves.toStrictEqual([
-        "Week 2",
-        "Week 10",
-        "Week 9",
-      ]);
-      // A tag the ranks do not know, or no tag at all, leaves the order.
-      for (const tag of ["nobody", undefined]) {
-        await expect(order(asc("tag", tag), nodes)).resolves.toStrictEqual(
-          nodes.map(({ label }) => label),
-        );
-      }
     });
   });
 });

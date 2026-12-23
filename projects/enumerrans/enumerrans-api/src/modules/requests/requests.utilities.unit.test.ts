@@ -79,6 +79,16 @@ describe("enumerrans-api query mapping", () => {
       });
     });
 
+    it("keeps the grouping's chosen filters as chosen headings", () => {
+      const { query } = requestOf({
+        grouping: { filters: ["abundance/perfect"], levels: ["abundance"] },
+      });
+
+      expect(query.chosenHeadings).toStrictEqual([
+        { group: "abundance", slug: "perfect" },
+      ]);
+    });
+
     it("keys a range leaf by its field's column and drops open bounds", () => {
       const { query } = requestOf({
         filtering: { root: { range: { field: "divisor-sum", start: 10 } } },
@@ -291,6 +301,18 @@ describe("enumerrans-api query mapping", () => {
       await expect(
         codeOf(async () => guarded(async () => failed(error))),
       ).resolves.toBe("BAD_USER_INPUT");
+    });
+
+    it("says a schema's messages as plain text", async () => {
+      const error = new ZodError([
+        { code: "custom", message: "Too deep.", path: ["filtering"] },
+        { code: "custom", message: "Too wide.", path: ["grouping"] },
+      ]);
+
+      await expect(guarded(async () => failed(error))).rejects.toHaveProperty(
+        "message",
+        "Too deep. Too wide.",
+      );
     });
 
     it("passes any other error through", async () => {

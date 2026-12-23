@@ -8,7 +8,10 @@ import { LoggerService } from "@codebase/observability";
 import { ANALYTICAL_SETTINGS_URL } from "../../../../../testing/postgres-container/postgres-container.constants";
 import { analyticalSettingValue } from "../../../../../testing/postgres-container/postgres-container.utilities";
 
-import { CRON_DATABASE } from "./analytical-ingest.constants";
+import {
+  CRON_DATABASE,
+  RECYCLE_TIMEOUT_MILLISECONDS,
+} from "./analytical-ingest.constants";
 import {
   installAnalyticalIngest,
   queryAnalytical,
@@ -186,6 +189,45 @@ describe("analytical-ingest utilities", () => {
     expect(end).toHaveBeenCalledExactlyOnceWith();
 
     logged.mockRestore();
+  });
+
+  it("destroys a session whose recycle does not finish in time", async () => {
+    vi.useFakeTimers();
+    const end = vi.fn<() => Promise<void>>().mockResolvedValue();
+    const logged = vi
+      .spyOn(LoggerService.prototype, "error")
+      .mockImplementation(() => {});
+    const runner = createMock<QueryRunner>({ isTransactionActive: true });
+    runner.connect.mockResolvedValue({ end });
+    runner.query.mockImplementation(async (sql: string) => {
+      if (sql === "query bad") throw new Error("bad cast");
+      // The recycle hangs for ever.
+      return sql.startsWith("call ") ? new Promise(() => {}) : [];
+    });
+    const dataSource = createMock<DataSource>({
+      createQueryRunner: () => runner,
+      options: { schema: "fixture", type: "postgres" },
+    });
+
+    const settled = Promise.allSettled([
+      queryAnalytical(dataSource, "query bad"),
+    ]);
+    await vi.advanceTimersByTimeAsync(RECYCLE_TIMEOUT_MILLISECONDS);
+
+    await expect(settled).resolves.toMatchObject([
+      { reason: { message: "bad cast" }, status: "rejected" },
+    ]);
+
+    expect(end).toHaveBeenCalledExactlyOnceWith();
+    expect(logged).toHaveBeenCalledExactlyOnceWith(
+      "💥 Failed repairing an analytical session",
+      undefined,
+      { failures: ["Error: The recycle did not finish in 5000 ms"] },
+    );
+    expect(runner.release).toHaveBeenCalledExactlyOnceWith();
+
+    logged.mockRestore();
+    vi.useRealTimers();
   });
 
   it("refuses a query without a schema on a Postgres data source", async () => {

@@ -1,14 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Hourglass } from "lucide-react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { stubAnimations } from "../../../../../../../testing/animations";
 
 import { LibraryChip } from "./library-chip";
 
 import type { LibraryChipProperties } from "./library-chip";
-
-stubAnimations();
 
 /** Opens the chip's ellipsis menu. */
 async function openMenu(): Promise<void> {
@@ -39,6 +37,8 @@ function renderChip(overrides: Partial<LibraryChipProperties> = {}): {
 }
 
 describe(LibraryChip, () => {
+  beforeAll(stubAnimations);
+
   it("applies its class name", () => {
     render(
       <LibraryChip

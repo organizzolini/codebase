@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { useReaderHint } from "./use-reader-hint";
 
@@ -8,6 +8,10 @@ const { isHintSeen, markHintSeen } = renderHook(() => useReaderHint()).result
 
 describe(useReaderHint, () => {
   beforeEach(() => {
+    globalThis.localStorage.clear();
+  });
+
+  afterAll(() => {
     globalThis.localStorage.clear();
   });
 

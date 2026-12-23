@@ -106,25 +106,28 @@ export const REPEATED_PAIRS_SQL = `
       where w.language = r.language and w.lemma = r.form
         and m.morpheme_id = p.affix_id)`;
 
-// $1 is the survey, $2 the language; a rerun rewrites only what differs.
+// $1 is the survey, $2 the language, $7 each reading's affix sense; a rerun rewrites only what differs.
 /** Adds readings, flagged and never filtered, and refreshes a changed flag. */
 export const READINGS_SQL = `
   insert into coinages
-    (survey_id, form, parts_key, breaks_spelling, part_of_speech_matches, word_id)
+    (survey_id, form, parts_key, breaks_spelling, part_of_speech_matches, word_id,
+     last_sense_id)
   select $1, r.form, r.parts_key, r.breaks, r.matches,
          (select w.id from words w
            where w.language = $2 and w.lemma = r.form
-           order by w.part_of_speech, w.etymology_number limit 1)
-    from unnest($3::text[], $4::text[], $5::boolean[], $6::boolean[])
-      as r(form, parts_key, breaks, matches)
+           order by w.part_of_speech, w.etymology_number limit 1),
+         r.last_sense_id
+    from unnest($3::text[], $4::text[], $5::boolean[], $6::boolean[], $7::uuid[])
+      as r(form, parts_key, breaks, matches, last_sense_id)
   on conflict on constraint coinages_survey_form_parts_key do update
     set breaks_spelling = excluded.breaks_spelling,
         part_of_speech_matches = excluded.part_of_speech_matches,
-        word_id = excluded.word_id, updated_at = now()
+        word_id = excluded.word_id, last_sense_id = excluded.last_sense_id,
+        updated_at = now()
   where (coinages.breaks_spelling, coinages.part_of_speech_matches,
-         coinages.word_id)
+         coinages.word_id, coinages.last_sense_id)
         is distinct from (excluded.breaks_spelling, excluded.part_of_speech_matches,
-                          excluded.word_id)`;
+                          excluded.word_id, excluded.last_sense_id)`;
 
 // $1 is the survey; a part names its reading by form and parts key.
 /** Adds the parts of readings just written, in word order. */

@@ -1,17 +1,12 @@
-import type { QueryFilterNode } from "../../query-bar.types";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** The root when nothing is filtered yet. */
-export const EMPTY_ROOT: QueryFilterNode = { and: [] };
+/** What a filter rule's operator button says for each operator. */
+export const OPERATOR_NAMES = {
+  any: "is any of",
+  none: "is none of",
+} as const;
 
-/** Prefixes add-menu filter values, before group/filter. */
-export const FILTER_PREFIX = "filter:";
-
-/** Prefixes add-menu group values, which only open. */
-export const GROUP_PREFIX = "group:";
-
-/** Leads the value of a numeric field in the add menu. */
+/** Leads the value of a numeric field in the filter menus. */
 export const RANGE_PREFIX = "range:";

@@ -31,7 +31,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gamma**: A placeholder project name in the extractor's unit test fixtures, with no meaning beyond the test.
 - **gap**:
 - **identifiable**: The entity base layer that adds a primary id, first in the identifiable, creatable, updatable, deletable chain.
-- **ingest**:
+- **ingest**: Copying a schema's tables into their DuckLake analytical twins, by the procedure `installAnalyticalIngest` creates and schedules with pg_cron; `ingest-analytical-data` runs it on demand.
 - **initdb**:
 - **injection**: SQL text smuggled in through a slug, such as `'; drop table x; --`; the compiler binds every slug as a parameter, and its unit tests send one.
 - **isready**:

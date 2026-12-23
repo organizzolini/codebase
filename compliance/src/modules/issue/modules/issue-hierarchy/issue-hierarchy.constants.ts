@@ -21,6 +21,16 @@ export const WAITING_STATUSES: ReadonlySet<null | string> = new Set([
   "Todo",
 ]);
 
+/** The statuses a descendant leaves when its ancestor gets each one. */
+export const DESCENDANT_STATUSES: ReadonlyMap<
+  string,
+  ReadonlySet<null | string>
+> = new Map([
+  ["In review", new Set([...WAITING_STATUSES, STARTED_STATUS])],
+  ["Todo", new Set(["In review", STARTED_STATUS])],
+  [STARTED_STATUS, WAITING_STATUSES],
+]);
+
 /** The close reason children share with a finished parent. */
 export const COMPLETED_REASON = "completed";
 

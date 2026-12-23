@@ -120,6 +120,21 @@ export const OPERATORS: Readonly<
     left === null || right === null ? null : left - right,
 };
 
+/** Each of {@link OPERATORS} in SQL, over two expressions. */
+export const OPERATOR_SQL: Readonly<
+  Record<ExpressionOperator, (left: string, right: string) => string>
+> = {
+  add: (left, right) => `(${left} + ${right})`,
+  coalesce: (left, right) => `coalesce(${left}, ${right})`,
+  divide: (left, right) => `(${left} / nullif(${right}, 0))`,
+  // Both engines skip a null here, as {@link OPERATORS} does.
+  greatest: (left, right) => `greatest(${left}, ${right})`,
+  least: (left, right) => `least(${left}, ${right})`,
+  multiply: (left, right) => `(${left} * ${right})`,
+  percent: (left, right) => `(100 * ${left} / nullif(${right}, 0))`,
+  subtract: (left, right) => `(${left} - ${right})`,
+};
+
 /** How each of the 18 measures is computed from events, by slug. */
 export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
   "clipped-duration": {

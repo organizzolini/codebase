@@ -7,6 +7,7 @@ import { SortingModule } from "../sorting/sorting.module";
 
 import { EventsQueryService } from "./events-query.service";
 import { EventsSpanModule } from "./modules/events-span/events-span.module";
+import { GroupOrderModule } from "./modules/group-order/group-order.module";
 
 /**
  * Events query module: compiles a calendar events read to its one statement.
@@ -18,6 +19,7 @@ import { EventsSpanModule } from "./modules/events-span/events-span.module";
     EventFilterSqlModule,
     EventsSpanModule,
     GroupingSqlModule,
+    GroupOrderModule,
     MeasureSqlModule,
     SortingModule,
   ],

@@ -1,11 +1,4 @@
-import "@codebase/testing/react/setup";
-import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
-
-import {
-  resetGraphqlMockServer,
-  startGraphqlMockServer,
-  stopGraphqlMockServer,
-} from "@codebase/interface/testing";
+import { beforeEach } from "vitest";
 
 import { installViewport } from "./viewport";
 
@@ -18,18 +11,6 @@ Element.prototype.scrollIntoView = (): void => {};
 Element.prototype.scrollTo = (): void => {};
 Element.prototype.getAnimations = (): Animation[] => [];
 
-beforeAll(() => {
-  startGraphqlMockServer();
-});
-
 beforeEach(() => {
   installViewport();
-});
-
-afterEach(async () => {
-  await resetGraphqlMockServer();
-});
-
-afterAll(() => {
-  stopGraphqlMockServer();
 });

@@ -5,29 +5,52 @@ import type { ReactNode } from "react";
 
 // 🏷️ Types
 
-/** One facet: its button, joined buttons and nested facets. */
+/** One facet: its button and joined buttons. */
 export interface QueryFacetModel extends QueryFacetSegmentModel {
-  /**
-   * Drawn after the buttons, such as a range's inputs.
-   */
-  content?: ReactNode;
   /**
    * A sort's direction, drawn as an arrow.
    */
   direction?: QuerySortDirection | undefined;
+  /**
+   * The ellipsis menu; the facet has none when absent.
+   */
+  options?: QueryFacetOptions | undefined;
   segments?: readonly QueryFacetSegmentModel[] | undefined;
 }
 
-/** A button beside a facet's first, with the tree it may open. */
+/** What a facet's ellipsis can do; some options show only with handlers. */
+export interface QueryFacetOptions {
+  onAnother?: (() => void) | undefined;
+  onCollapseAll?: (() => void) | undefined;
+  onExpandAll?: (() => void) | undefined;
+  onFold?: (() => void) | undefined;
+  onMoveLeft?: (() => void) | undefined;
+  onMoveRight?: (() => void) | undefined;
+  onOnly?: (() => void) | undefined;
+  onRemove?: (() => void) | undefined;
+  onReverse?: (() => void) | undefined;
+  /**
+   * The direction reversing goes to, which names the option.
+   */
+  reverseTo?: QuerySortDirection | undefined;
+}
+
+/** A button beside a facet's first, with what it may open. */
 export interface QueryFacetSegmentModel {
-  disabled?: boolean | undefined;
   key: string;
   label: string;
   /**
-   * The tree the button opens; the button presses plainly when absent.
+   * The tree the button opens.
    */
   menu?: QueryMenuModel | undefined;
-  onPress?: (() => void) | undefined;
+  /**
+   * Called as the menu or panel opens, such as to load it.
+   */
+  onOpen?: (() => void) | undefined;
+  /**
+   * What the button opens in place of a menu; it may close itself.
+   */
+  panel?: ((close: () => void) => ReactNode) | undefined;
   /**
    * The full text, for the tooltip and a screen reader.
    */
@@ -37,6 +60,13 @@ export interface QueryFacetSegmentModel {
 /** A tree's props, minus how it is drawn. */
 export type QueryMenuModel = Omit<QueryMenuTreeProperties, "className">;
 
+/** Whether a strip is folded, and how it folds and unfolds. */
+export interface QueryStripFold {
+  isFolded: boolean;
+  onFold: () => void;
+  onUnfold: () => void;
+}
+
 /** What a strip's component gives, which the view only renders. */
 export interface QueryStripModel {
   /**
@@ -44,11 +74,18 @@ export interface QueryStripModel {
    */
   closeOnPick?: boolean;
   /**
-   * Drawn after the facets, such as a filter's tree of nodes.
+   * Drawn after the facets, such as a pager.
    */
   extra?: ReactNode;
   facets: readonly QueryFacetModel[];
-  icon: LucideIcon;
-  menu: QueryMenuModel;
+  /**
+   * Drawn before the title; none when null.
+   */
+  icon: LucideIcon | null;
+  menu?: QueryMenuModel | undefined;
+  /**
+   * What the opener opens in place of a menu.
+   */
+  panel?: ((close: () => void) => ReactNode) | undefined;
   title: string;
 }

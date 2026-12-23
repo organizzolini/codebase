@@ -330,8 +330,11 @@ export async function seedFilterTags(
  * Serves `EventsModule` over Apollo and Express, against a migrated Postgres
  * container on an ephemeral port. Nothing is seeded: call {@link seedEvents}.
  */
-export async function startEventsApplication(): Promise<EventsApplication> {
+export async function startEventsApplication(
+  options: { readonly memoryBytes?: number } = {},
+): Promise<EventsApplication> {
   const database = await startDatabaseTestingModule({
+    ...options,
     // The migrations create DuckLake tables.
     analytical: true,
     database: CaelundasDatabaseModule,

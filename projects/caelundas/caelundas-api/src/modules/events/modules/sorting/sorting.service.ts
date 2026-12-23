@@ -1,6 +1,5 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { PATH_SEPARATOR, TAG_ROOT_PREFIX } from "../../../tags/tags.constants";
 import { TagsService } from "../../../tags/tags.service";
 
@@ -9,13 +8,11 @@ import {
   NO_PLACE,
   RESERVED_METRIC_SLUGS,
   SORT_KEYS,
-  SORT_SIGNS,
   sortLevelSchema,
 } from "./sorting.constants";
 
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../../../tags/tags.types";
-import type { GroupNode } from "../grouping/grouping.types";
 import type {
   EventSortLevelInput,
   SortLevel,
@@ -26,17 +23,14 @@ import type {
 import type { GraphQLData } from "@codebase/interface";
 
 /**
- * Reads the isSortable flag: it rejects a sort by a tag it keeps out, compiles
- * the order of events to SQL, and compares groups.
+ * Reads the isSortable flag: it rejects a sort by a tag it keeps out, and
+ * compiles the order of events to SQL.
  */
 @Injectable()
 export class SortingService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly naturalOrderService: NaturalOrderService,
-    private readonly tagsService: TagsService,
-  ) {}
+  constructor(private readonly tagsService: TagsService) {}
 
   // 🔐 Private Fields
 
@@ -75,46 +69,6 @@ export class SortingService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * How two groups order under one sort level.
-   */
-  public compareGroup(
-    level: SortLevel,
-    pair: readonly [GroupNode, GroupNode],
-    ranks: TagRanks,
-  ): number {
-    const [left, right] = pair;
-    const sign = SORT_SIGNS[level.direction];
-
-    if (level.key === "name") {
-      return (
-        sign *
-        this.naturalOrderService.compareNaturalPaths(left.label, right.label)
-      );
-    }
-
-    if (level.key === "order") {
-      return (
-        sign *
-        this.naturalOrderService.compareNaturalPaths(left.rank, right.rank)
-      );
-    }
-
-    if (level.key === "tag") {
-      const tag = level.tag ?? "";
-
-      return (
-        sign *
-        (ranks.prefixes.has(tag)
-          ? (left.places.get(tag) ?? NO_PLACE) -
-            (right.places.get(tag) ?? NO_PLACE)
-          : 0)
-      );
-    }
-
-    return sign * (left[level.key] - right[level.key]);
-  }
 
   /**
    * The keys that order `matched m` by the levels that order events, later

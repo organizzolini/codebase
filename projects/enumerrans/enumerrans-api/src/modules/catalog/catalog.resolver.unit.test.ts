@@ -21,6 +21,7 @@ describe(CatalogResolver, () => {
     const catalog: GraphQLData<CatalogEntity> = {
       fields: [],
       groups: [],
+      limits: { filterNodes: 1, groupingFilters: 1 },
       measures: [],
       metrics: [],
       oeis: [],

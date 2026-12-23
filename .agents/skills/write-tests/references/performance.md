@@ -27,10 +27,11 @@ Read **inclusive** time for the project's own functions as well as self time. Se
 
 None of these is a safe win on a jsdom suite with style assertions. Try one on the **whole suite** and count failures before keeping it.
 
-- **`isolate: false`** shares DOM, router, and module state between files, which breaks tests with "multiple elements" and null-router errors.
 - **`pool: "vmThreads"`** lacks globals such as `TransformStream`, so every file fails to load.
 - **`happy-dom` instead of `jsdom`** saves about 13% and fails tests that read modern CSS (`max()`, `color-mix()`, `inset()`), computed colors, and layout. Do not weaken those tests to pass; the environment is the wrong trade.
 - **A heavy import** is rarely the cause. Time `import()` of the suspect package on its own before blaming it.
+
+Web applications' unit tests already run with `isolate: false`, which shares modules and globals between files. It holds only under the [shared registry rules](../../../../projects/common/testing/AGENTS.md#shared-module-registry), such as resetting the registry in a file that uses `vi.mock`; other tests stay isolated. Turning it on elsewhere without them breaks tests with "multiple elements" and null-router errors.
 
 ## Size a timeout from data
 

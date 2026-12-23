@@ -20,17 +20,18 @@ import {
 // 🧬 Entities
 
 /** Which way a sort level orders. */
-export const SortDirection = {
+export const SortLevelDirection = {
   ASCENDING: "ascending",
   DESCENDING: "descending",
 } as const;
 
-/** One direction of {@link SortDirection}. */
-export type SortDirection = (typeof SortDirection)[keyof typeof SortDirection];
+/** One direction of {@link SortLevelDirection}. */
+export type SortLevelDirection =
+  (typeof SortLevelDirection)[keyof typeof SortLevelDirection];
 
-registerEnumType(SortDirection, {
+registerEnumType(SortLevelDirection, {
   description: "Which way a sort level orders.",
-  name: "SortDirection",
+  name: "SortLevelDirection",
 });
 
 // 📥 Inputs
@@ -110,6 +111,13 @@ export class FilteringInput {
 @InputType("GroupingInput")
 export class GroupingInput {
   @Field(() => [String], {
+    description:
+      "Filter slugs to keep as headings, as group/filter; a level naming none keeps all.",
+    nullable: true,
+  })
+  filters?: null | string[];
+
+  @Field(() => [String], {
     description: `Group slugs, outermost first; at most ${GROUPING_MAXIMUM_LEVELS}.`,
   })
   levels!: string[];
@@ -150,8 +158,8 @@ export class SelectingInput {
  */
 @InputType("SortLevelInput")
 export class SortLevelInput {
-  @Field(() => SortDirection, { description: "Which way to order." })
-  direction!: SortDirection;
+  @Field(() => SortLevelDirection, { description: "Which way to order." })
+  direction!: SortLevelDirection;
 
   @Field(() => String, { description: "The slug to order by." })
   slug!: string;
