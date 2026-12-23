@@ -199,4 +199,6 @@ Send new events with `--table tags --table tag_edges --table calendar_events --t
    can exhaust its heap even when the merge succeeds.
 3. Delete by id and natural key in one transaction that checks its counts, then merge.
 
+**Stored compounds from before [#3508](https://github.com/Organizzolini/codebase/issues/3508) are replaced, not renamed.** Pentagrams and hexagrams took their symbols in discovery order, stelliums cut by a run's edge kept a wrong start or end, and compounds changing on a run's first minute were missed. Only a new detection knows the right rows, so re-detect the stored ranges, delete the old rows with the steps above, and merge. Merging without the deletion leaves both copies.
+
 A sync does not refresh the materialized view `tag_trees`, which reads `tags` and `tag_edges`. `--mode replace` cannot drop a table a view reads, so merge these: `tags` and `tag_edges` (read by `tag_trees` and `caelundas_analytical.tag_trees_source`), and `calendar_events` and `calendar_event_tags` (read by `caelundas_analytical.calendar_event_tags_source`). After a sync, run `refresh materialized view concurrently tag_trees` in the target, which `refreshViews` does.
