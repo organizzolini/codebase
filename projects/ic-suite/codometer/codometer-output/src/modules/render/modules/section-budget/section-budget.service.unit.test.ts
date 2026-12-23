@@ -130,4 +130,13 @@ describe(SectionBudgetService, () => {
 
     expect(fit(1, { uncovered }, 1)).toBe(compose({ ...SHORTEST, uncovered }));
   });
+
+  it("passes over a row too short to shorten and cuts the rows above it", () => {
+    const table = [...PARTS.table.slice(0, 3), "| second | x |"];
+    const expected = [...UNNAMED.slice(0, 3), "| second | x |"];
+
+    expect(fit(1, { table })).toBe(
+      compose({ ...WITHOUT_FILES, table: expected }),
+    );
+  });
 });

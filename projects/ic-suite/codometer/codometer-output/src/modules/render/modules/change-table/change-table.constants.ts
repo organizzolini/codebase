@@ -1,3 +1,5 @@
+import { TOO_LONG } from "../../render.constants";
+
 import type { CodometerChangeKind } from "@codometer/interface";
 
 // 🔐 Private Constants
@@ -19,5 +21,4 @@ export const CHANGE_TABLE_HEADER = [
 ];
 
 /** What a row says in place of its names when they do not fit. */
-export const UNNAMED_CELL =
-  "_Not listed, because this description would be too long for GitHub._";
+export const UNNAMED_CELL = `_Not listed, ${TOO_LONG}_`;

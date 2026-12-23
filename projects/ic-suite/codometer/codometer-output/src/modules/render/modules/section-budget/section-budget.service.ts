@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
-import { FOOTER, HEADING } from "../../render.constants";
+import { FOOTER, HEADING, TOO_LONG } from "../../render.constants";
 
-import { METRICS_LEFT_OUT, TOO_LONG } from "./section-budget.constants";
+import { METRICS_LEFT_OUT } from "./section-budget.constants";
 
 import type { FitSectionArguments, SectionPiece } from "./section-budget.types";
 

@@ -33,6 +33,21 @@ export class ChangeTableService {
 
   // 🔏 Private Methods
 
+  /** How many of the paths, each counted once, have each ending. */
+  private countEndings(paths: readonly string[]): Map<string, number> {
+    const counts = new Map<string, number>();
+
+    for (const path of new Set(paths)) {
+      const parts = path.split("/");
+      for (let length = 1; length <= parts.length; length += 1) {
+        const end = parts.slice(-length).join("/");
+        counts.set(end, (counts.get(end) ?? 0) + 1);
+      }
+    }
+
+    return counts;
+  }
+
   /** A name in code, linked to the file in the pull request's diff where there is one. */
   private link(
     name: string,
@@ -140,29 +155,22 @@ export class ChangeTableService {
     items: readonly ChangedItem[],
     names: Map<ChangedItem, string>,
   ): void {
-    const labels = new Map(names);
     const repeated = this.formatService.groupBy(
       items,
-      (item) => labels.get(item) ?? "",
+      (item) => names.get(item) ?? "",
     );
-    for (const group of repeated.values()) {
+    const labels = new Set(repeated.keys());
+    const named = this.formatService.groupBy(items, (item) => item.name);
+
+    for (const [label, group] of repeated) {
       if (group.length === 1) continue;
-      // What a shortened path must not read as: another item's name.
-      const taken = new Set(
-        items.flatMap((other) =>
-          group.includes(other) ? [] : [labels.get(other)],
-        ),
-      );
+      const endings = this.countEndings(group.map((item) => item.path));
       for (const item of group) {
-        const own = items.filter((other) => other !== item);
-        names.set(
-          item,
-          this.shortestEnd(
-            item,
-            group,
-            new Set([...taken, ...own.map((other) => other.name)]),
-          ),
-        );
+        // What a shortened path must not read as: another item's label or name.
+        const isTaken = (end: string): boolean =>
+          (end !== label && labels.has(end)) ||
+          (named.get(end)?.length ?? 0) > (end === item.name ? 1 : 0);
+        names.set(item, this.shortestEnd(item, endings, isTaken));
       }
     }
   }
@@ -170,21 +178,18 @@ export class ChangeTableService {
   /** The fewest last parts of an item's path that read as nothing else in its row. */
   private shortestEnd(
     item: ChangedItem,
-    group: readonly ChangedItem[],
-    taken: ReadonlySet<string | undefined>,
+    endings: ReadonlyMap<string, number>,
+    isTaken: (end: string) => boolean,
   ): string {
     const parts = item.path.split("/");
-    const others = group
-      .filter((other) => other.path !== item.path)
-      .map((other) => `/${other.path}`);
 
     for (let length = 1; length < parts.length; length += 1) {
       const end = parts.slice(-length).join("/");
-      if (taken.has(end)) continue;
-      if (others.every((other) => !other.endsWith(`/${end}`))) return end;
+      // Its own path is one of those with this ending.
+      if (!isTaken(end) && endings.get(end) === 1) return end;
     }
 
-    return taken.has(item.path) ? `${item.project}/${item.path}` : item.path;
+    return isTaken(item.path) ? `${item.project}/${item.path}` : item.path;
   }
 
   // 🌎 Public Methods

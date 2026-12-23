@@ -506,6 +506,16 @@ No structural changes.
       expect(document).toContain(
         "| 🟢 Created | 🧱 3 NestJS modules | _Not listed, because this description would be too long for GitHub._ | `api`<br>`data` |",
       );
+      // Rows below the first keep their own count and projects too.
+      const cell =
+        "_Not listed, because this description would be too long for GitHub._";
+
+      expect(document).toContain(
+        `| 🟡 Updated | 🤖 1 GitHub workflow | ${cell} | \`codebase\` |
+| 🟡 Updated | 🔗 2 GraphQL entities | ${cell} | \`api\` |
+| 🔴 Deleted | 🗄️ 2 TypeORM entities | ${cell} | \`store\` |
+| 🔵 Moved | 🪝 1 React hook | ${cell} | \`presentation\` |`,
+      );
       expect(document).toContain("1 file, not listed");
       expect(document).toContain("_All metrics are left out");
       expect(document).toContain("> [!CAUTION]");
