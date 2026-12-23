@@ -138,7 +138,6 @@ export class CatalogIngestService {
   /** Upserts the groups, then rewrites their edges and OEIS joins from their fields. */
   private async writeGroups(
     manager: EntityManager,
-    tags: ReadonlyMap<string, string>,
   ): Promise<Map<string, string>> {
     await manager.upsert(
       Group,
@@ -153,7 +152,8 @@ export class CatalogIngestService {
         note: group.note,
         rank: group.rank,
         slug: group.slug,
-        tagId: group.tag === undefined ? null : this.requireId(tags, group.tag),
+        // A group names its own tags in the core, so it points at no root.
+        tagId: null,
         width: group.width ?? null,
       })),
       ["slug"],
@@ -301,7 +301,7 @@ export class CatalogIngestService {
   async write(manager: EntityManager): Promise<CatalogIds> {
     await this.writeOeis(manager);
     const tags = await this.writeTags(manager);
-    const groups = await this.writeGroups(manager, tags);
+    const groups = await this.writeGroups(manager);
     await this.writeMeasures(manager);
     await this.writeMetrics(manager, await this.idsBySlug(manager, "measures"));
 

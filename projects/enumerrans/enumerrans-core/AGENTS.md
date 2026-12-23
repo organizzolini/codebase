@@ -13,4 +13,6 @@
 ## Modules
 
 - `catalog`: the groups, tags, fields, measures, metrics and OEIS sequences.
+  A tag group names its own filters (`tags`, `nestedTags`), so the tag tree does
+  not decide them.
 - `classify`, `divisors`, `friendliness` and `sequences`: the number theory.

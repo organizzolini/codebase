@@ -85,7 +85,7 @@ export class Tag extends MenuEntity {
 /**
  * One row of `groups`: a way to slice the numbers, whose filters are its values.
  *
- * Seeded. `group_edges` runs finer to coarser. A `tag` group reads the children of `tag_id`, a `field-*` group the column `field`, a `*-range` group buckets by `width`.
+ * Seeded. `group_edges` runs finer to coarser. A `tag` group's filters are the tags `enumerrans-core` lists for it, a `field-*` group the column `field`, a `*-range` group buckets by `width`.
  */
 @Check(
   "groups_kind",
@@ -115,7 +115,7 @@ export class Group extends MenuEntity {
   @ManyToOne(() => Tag, { nullable: true, onDelete: "RESTRICT" })
   tag?: null | Relation<Tag>;
 
-  /** The tag whose children a `tag` group lists as its filters. */
+  /** Always null: a `tag` group's filters come from `enumerrans-core`. */
   @Column("uuid", { nullable: true })
   tagId?: null | string;
 

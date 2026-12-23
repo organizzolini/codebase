@@ -106,10 +106,18 @@ describe("catalog", () => {
         .map((tag) => tag.slug)
         .toSorted();
       const grouped = GROUPS.filter((group) => group.kind === "tag")
-        .map((group) => group.tag)
+        .map((group) => group.slug)
         .toSorted();
 
       expect(grouped).toStrictEqual(roots);
+    });
+
+    it("names among a group's nested tags only tags the group holds", () => {
+      const stray = GROUPS.flatMap((group) =>
+        (group.nestedTags ?? []).filter((tag) => !group.tags?.includes(tag)),
+      );
+
+      expect(stray).toStrictEqual([]);
     });
   });
 

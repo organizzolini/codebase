@@ -20,10 +20,7 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import { IngestService } from "./ingest.service";
 import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
 import { FiltersIngestService } from "./modules/filters-ingest/filters-ingest.service";
-import {
-  membersBeneath,
-  membersByTagOf,
-} from "./modules/filters-ingest/filters-ingest.utilities";
+import { membersByTagOf } from "./modules/filters-ingest/filters-ingest.utilities";
 import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.service";
 import { numberRows } from "./modules/numbers-ingest/numbers-ingest.utilities";
 
@@ -235,29 +232,27 @@ describe(IngestService, () => {
     expect(rows).toStrictEqual([{ linked: "2" }]);
   });
 
-  it("gives each root's children a tag filter", async () => {
+  it("gives each tag a group names a filter", async () => {
     expect.hasAssertions();
 
     await expect(countOf("abundance", "deficient")).resolves.toBeDefined();
     await expect(countOf("abundance", "perfect")).resolves.toBeDefined();
   });
 
-  it("stores a parent tag's filter as the union of its descendants' members", async () => {
+  it("stores a tag filter's members as the numbers carrying the tag", async () => {
     expect.hasAssertions();
 
     const { numbers } = numberRows(100, DEFAULT_SEQUENCE_CAPS);
-    const union = membersBeneath("abundant", membersByTagOf(numbers)).toSorted(
-      (a, b) => a - b,
-    );
+    const carrying = membersByTagOf(numbers).get("abundant") ?? [];
     const [parent] = await database.dataSource.query<
       { count: string; members: number[] }[]
     >(
       "select f.count::text as count, rb_to_array(f.numbers) as members from filters f join groups g on g.id = f.group_id where g.slug = 'abundance' and f.slug = 'abundant'",
     );
 
-    expect(union.length).toBeGreaterThan(0);
-    expect(Number(parent?.count)).toBe(union.length);
-    expect(parent?.members).toStrictEqual(union);
+    expect(carrying.length).toBeGreaterThan(0);
+    expect(Number(parent?.count)).toBe(carrying.length);
+    expect(parent?.members).toStrictEqual(carrying);
   });
 
   it("gives a tag with no members a filter of count 0 and an empty bitmap", async () => {

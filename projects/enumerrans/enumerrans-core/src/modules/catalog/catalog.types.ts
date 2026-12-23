@@ -63,11 +63,13 @@ export interface GroupDefinition {
   readonly isSortable: boolean;
   readonly kind: GroupKind;
   readonly name: string;
+  /** The tags among `tags` whose filters are not headings. */
+  readonly nestedTags?: readonly TagSlug[];
   readonly note: string;
   readonly rank: number;
   readonly slug: GroupSlug;
-  /** The root whose children are the group's filters. */
-  readonly tag?: RootTagSlug;
+  /** A tag group's filters, one per tag, in order. */
+  readonly tags?: readonly TagSlug[];
   /** The bucket size of a range group. */
   readonly width?: number;
 }

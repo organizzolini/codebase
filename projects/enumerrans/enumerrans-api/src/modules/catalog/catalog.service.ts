@@ -34,6 +34,24 @@ export class CatalogService {
 
   // 🔏 Private Methods
 
+  /** The tags some group names, as its root or a filter; no other is listed. */
+  private servedTags(): GraphQLData<CatalogEntity>["tags"] {
+    const served = new Set<string>(
+      GROUPS.flatMap(({ slug, tags = [] }) => [slug, ...tags]),
+    );
+
+    return TAGS.filter(({ slug }) => served.has(slug)).map(
+      ({ name, note, oeis, parents, rank, slug }) => ({
+        name,
+        note,
+        oeis: [...oeis],
+        parents: [...parents],
+        rank,
+        slug,
+      }),
+    );
+  }
+
   // 🌎 Public Methods
 
   /** Every group, tag, field, measure, metric, OEIS sequence and view. */
@@ -57,7 +75,6 @@ export class CatalogService {
           note,
           rank,
           slug,
-          tag,
           width,
         }) => ({
           field: field ?? null,
@@ -70,7 +87,8 @@ export class CatalogService {
           note,
           oeis: [
             ...(FIELDS.find((candidate) => candidate.slug === field)?.oeis ??
-              TAGS.find((candidate) => candidate.slug === tag)?.oeis ??
+              // A tag group's slug is its root tag's.
+              TAGS.find((candidate) => candidate.slug === slug)?.oeis ??
               []),
           ],
           rank,
@@ -104,14 +122,7 @@ export class CatalogService {
         note,
         rank,
       })),
-      tags: TAGS.map(({ name, note, oeis, parents, rank, slug }) => ({
-        name,
-        note,
-        oeis: [...oeis],
-        parents: [...parents],
-        rank,
-        slug,
-      })),
+      tags: this.servedTags(),
       views: this.viewsService.list(),
     };
   }
