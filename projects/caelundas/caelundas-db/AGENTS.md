@@ -189,4 +189,14 @@ recreate the tables and `--dry-run` to preview. Run the dry run first, as
 nothing asks for confirmation. See the
 [persistence README](../../common/persistence/README.md#syncing-with-the-cluster).
 
+Send new events with `--table tags --table tag_edges --table calendar_events --table calendar_event_tags`, since a merge of every table fails on or duplicates `metric_expressions`. A merge never deletes, so after a roster or naming change:
+
+1. Ingest the old and new code over the same windows into two scratch databases.
+   The events in production and the old run but not the new one, by natural key,
+   are the ones to delete. Report those in neither run and leave them.
+2. Rehearse the deletion, the merge and one ingest on a copy of production at the
+   pod's memory limit, then load-test the API on it at its own limits: more events
+   can exhaust its heap even when the merge succeeds.
+3. Delete by id and natural key in one transaction that checks its counts, then merge.
+
 A sync does not refresh the materialized view `tag_trees`, which reads `tags` and `tag_edges`. `--mode replace` cannot drop a table a view reads, so merge these: `tags` and `tag_edges` (read by `tag_trees` and `caelundas_analytical.tag_trees_source`), and `calendar_events` and `calendar_event_tags` (read by `caelundas_analytical.calendar_event_tags_source`). After a sync, run `refresh materialized view concurrently tag_trees` in the target, which `refreshViews` does.

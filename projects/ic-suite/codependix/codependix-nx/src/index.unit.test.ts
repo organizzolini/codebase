@@ -43,7 +43,7 @@ async function createNodes(
   );
 }
 
-describe("codependixPlugin", () => {
+describe("codependix plugin", () => {
   beforeEach(() => {
     pluginService.inferTargets.mockReturnValue(new Map());
   });

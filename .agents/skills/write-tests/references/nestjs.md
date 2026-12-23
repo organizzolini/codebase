@@ -71,7 +71,7 @@ const repository: DeepMocked<Repository<Meander>> = built.module.get(
 );
 ```
 
-Mocks go in `providers`, never `imports`. Each NestJS project's `tsconfig.json` maps `@golevelup/ts-vitest` to its `lib/index.d.ts` under `paths`, so ESLint's project service can type the mock; a new project copies that entry from a sibling.
+Mocks go in `providers`, never `imports`. Each NestJS project's `tsconfig.json` maps `@golevelup/ts-vitest` to its `lib/index.d.ts` under `paths`, so oxlint's typed rules can type the mock; a new project copies that entry from a sibling.
 
 ## Module Wiring
 

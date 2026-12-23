@@ -153,6 +153,7 @@
       }
     },
     "oxfmt": {},
+    "oxlint": {},
     "pack": {},
     "prettier": {},
     "scoring-thresholds": {

@@ -2,6 +2,42 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.22.1](https://github.com/organizzolini/codebase/compare/v7.22.0...v7.22.1) (2026-12-23)
+
+### ⚡ Performance Improvements
+
+* **configuration,integration,dependencies:** ⚡️ run the typed lint rules in oxlint ([#3705](https://github.com/organizzolini/codebase/issues/3705)) ([1caf877](https://github.com/organizzolini/codebase/commit/1caf8774e6919ecf4d5aafe3690d12e82ac84232)), closes [#3631](https://github.com/organizzolini/codebase/issues/3631) [#3632](https://github.com/organizzolini/codebase/issues/3632) [#3633](https://github.com/organizzolini/codebase/issues/3633) [#3634](https://github.com/organizzolini/codebase/issues/3634) [#3635](https://github.com/organizzolini/codebase/issues/3635), references [#3631](https://github.com/organizzolini/codebase/issues/3631) [#3657](https://github.com/organizzolini/codebase/issues/3657) [#3630](https://github.com/organizzolini/codebase/issues/3630)
+* **configuration:** ⚡️ stop loading types in eslint ([#3707](https://github.com/organizzolini/codebase/issues/3707)) ([936da57](https://github.com/organizzolini/codebase/commit/936da57338b452ae3e0df24e2fc1ec272de8749d)), closes [#3636](https://github.com/organizzolini/codebase/issues/3636) [#3637](https://github.com/organizzolini/codebase/issues/3637) [#3638](https://github.com/organizzolini/codebase/issues/3638) [#3639](https://github.com/organizzolini/codebase/issues/3639), references [#3636](https://github.com/organizzolini/codebase/issues/3636) [#3630](https://github.com/organizzolini/codebase/issues/3630) [#3705](https://github.com/organizzolini/codebase/issues/3705)
+* **integration,deployments:** ⚡️ run eslint without a custom executor ([#3709](https://github.com/organizzolini/codebase/issues/3709)) ([717b711](https://github.com/organizzolini/codebase/commit/717b711ee746382986637b9c7fb05f3ee28dabb7)), closes [#3640](https://github.com/organizzolini/codebase/issues/3640) [#3641](https://github.com/organizzolini/codebase/issues/3641) [#3642](https://github.com/organizzolini/codebase/issues/3642), references [#3630](https://github.com/organizzolini/codebase/issues/3630) [#3707](https://github.com/organizzolini/codebase/issues/3707)
+
+### 📝 Documentation
+
+* **documentation:** 📝 say how to ship a stack without gh stack ([#3721](https://github.com/organizzolini/codebase/issues/3721)) ([5a195b6](https://github.com/organizzolini/codebase/commit/5a195b6ef8cc468fedb5585c84f12794f0d601f8)), closes [#3630](https://github.com/organizzolini/codebase/issues/3630), references [#3705](https://github.com/organizzolini/codebase/issues/3705) [#3707](https://github.com/organizzolini/codebase/issues/3707) [#3709](https://github.com/organizzolini/codebase/issues/3709)
+* **infrastructure,caelundas,persistence:** 📝 record the lessons from the production roster merge ([#3710](https://github.com/organizzolini/codebase/issues/3710)) ([b92db51](https://github.com/organizzolini/codebase/commit/b92db519ef27d983fa4c074293a245f09130162e)), closes [#3594](https://github.com/organizzolini/codebase/issues/3594), references [#3377](https://github.com/organizzolini/codebase/issues/3377) [#3470](https://github.com/organizzolini/codebase/issues/3470)
+
+### 📦 Build System
+
+* **infrastructure,persistence,caelundas:** 📦️ run three replicas of each app with more memory and cpu ([#3670](https://github.com/organizzolini/codebase/issues/3670)) ([137fe12](https://github.com/organizzolini/codebase/commit/137fe12aeceafd7f347f930cad35b9610d2f2fc6)), closes [#3669](https://github.com/organizzolini/codebase/issues/3669), references [#3483](https://github.com/organizzolini/codebase/issues/3483) [#3483](https://github.com/organizzolini/codebase/issues/3483)
+
+## [7.22.0](https://github.com/organizzolini/codebase/compare/v7.21.0...v7.22.0) (2026-12-23)
+
+### ✨ Features
+
+* **caelundas:** ✨ store clipped event edges as infinity ([#3622](https://github.com/organizzolini/codebase/issues/3622)) ([9fb82ce](https://github.com/organizzolini/codebase/commit/9fb82ce321a67a75f65a95ebc00f0c848f69491b)), closes [#3555](https://github.com/organizzolini/codebase/issues/3555), references [#3515](https://github.com/organizzolini/codebase/issues/3515)
+* **persistence,infrastructure:** ✨ let every project schedule pg_cron jobs ([#3668](https://github.com/organizzolini/codebase/issues/3668)) ([9036337](https://github.com/organizzolini/codebase/commit/9036337f7a5abec58f0448a1802369869c04ba13)), closes [#3660](https://github.com/organizzolini/codebase/issues/3660), references [#3653](https://github.com/organizzolini/codebase/issues/3653) [#3653](https://github.com/organizzolini/codebase/issues/3653)
+
+### 🐛 Bug Fixes
+
+* **integration,configuration:** 🐛 run every check that reads a changed file, not only its project's ([#3657](https://github.com/organizzolini/codebase/issues/3657)) ([e00408d](https://github.com/organizzolini/codebase/commit/e00408dbecc848d87dfbfd560c2c7c87fae14c03)), closes [#3654](https://github.com/organizzolini/codebase/issues/3654), references [#3650](https://github.com/organizzolini/codebase/issues/3650) [#3621](https://github.com/organizzolini/codebase/issues/3621) [#3650](https://github.com/organizzolini/codebase/issues/3650)
+
+### ⚡ Performance Improvements
+
+* **integration,configuration:** ⚡️ reuse each file's lint result through nx's cache ([#3602](https://github.com/organizzolini/codebase/issues/3602)) ([7efbf5d](https://github.com/organizzolini/codebase/commit/7efbf5d9af9bb46c40cdea5bc51503a97c040fd3)), closes [#3598](https://github.com/organizzolini/codebase/issues/3598), references [#3613](https://github.com/organizzolini/codebase/issues/3613) [#3559](https://github.com/organizzolini/codebase/issues/3559)
+
+### ♻️ Code Refactoring
+
+* **interface,presentation,enumerrans:** ♻️ sort by field and order in the shared query ([#3659](https://github.com/organizzolini/codebase/issues/3659)) ([40d34b8](https://github.com/organizzolini/codebase/commit/40d34b81126f135cc45533447c1cc744d251cb92)), closes [#3658](https://github.com/organizzolini/codebase/issues/3658), references [#3482](https://github.com/organizzolini/codebase/issues/3482)
+
 ## [7.21.0](https://github.com/organizzolini/codebase/compare/v7.20.0...v7.21.0) (2026-12-23)
 
 ### ✨ Features

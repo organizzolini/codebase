@@ -106,6 +106,10 @@ tool configs import it. Keep that: it is true, and `nx affected` uses it.
   `.nxignore` for the `nx release` command and restores the file on exit. Do not
   run `nx release` by hand without the same ignore, or it will version every
   package.
+- **Its `production` input leaves files out.** Every project depends on this one,
+  so a file it counts reruns every test, typecheck, and build. Documentation,
+  spelling dictionaries, `python/`, and `security/` are excluded because no other
+  project reads them; a check that does must name the file in its own `inputs`.
 
 ## Where each caller names these targets
 

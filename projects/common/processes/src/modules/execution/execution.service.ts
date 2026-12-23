@@ -262,7 +262,7 @@ export class ExecutionService {
       }
     }
 
-    const error = completion.error as NodeJS.ErrnoException | undefined;
+    const error: NodeJS.ErrnoException | undefined = completion.error;
 
     return {
       ...(error === undefined

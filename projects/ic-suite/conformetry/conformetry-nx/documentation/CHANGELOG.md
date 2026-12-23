@@ -1,3 +1,23 @@
+## 0.0.148 (2026-12-23)
+
+### 🔥 Performance
+
+- **configuration:** ⚡️ stop loading types in eslint ([#3707](https://github.com/organizzolini/codebase/pull/3707), [#3636](https://github.com/organizzolini/codebase/issues/3636), [#3637](https://github.com/organizzolini/codebase/issues/3637), [#3638](https://github.com/organizzolini/codebase/issues/3638), [#3639](https://github.com/organizzolini/codebase/issues/3639))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-interface to 0.0.140
+- Updated conformetry-input to 0.0.145
+- Updated conformetry-core to 0.0.144
+
+## 0.0.147 (2026-12-23)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-interface to 0.0.139
+- Updated conformetry-input to 0.0.144
+- Updated conformetry-core to 0.0.143
+
 ## 0.0.146 (2026-12-23)
 
 ### 🧱 Updated Dependencies

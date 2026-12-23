@@ -39,7 +39,7 @@ async function createNodes(
   );
 }
 
-describe("conformetryPlugin", () => {
+describe("conformetry plugin", () => {
   beforeEach(() => {
     inferTargets.mockResolvedValue(new Map([["packages/widgets", TARGET]]));
     runGenerator.mockResolvedValue(["packages/widgets/src/gears.ts"]);
