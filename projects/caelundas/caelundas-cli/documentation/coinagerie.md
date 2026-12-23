@@ -139,6 +139,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ixion**: The plutino Ixion, a trans-Neptunian body tracked with its own symbol.
 - **j2000**: The astronomical epoch of 1 January 2000 at noon, the reference for deep-sky positions and precession.
 - **jd**: Julian Day number, the continuous day count from the utc_to_jd function that Swiss Ephemeris uses for time.
+- **joiner**: A body outside a stellium that comes into conjunction with every member, ending it as the larger stellium begins.
 - **jpl**: NASA Jet Propulsion Laboratory, whose DE431 planetary ephemeris data files and Horizons service supply reference positions.
 - **julian**: Continuous day count that Swiss Ephemeris time conversions turn UTC moments into, as a Julian Day number.
 - **juno**: Minor planet numbered 3, a Main Belt asteroid tracked for aspects and ephemeris positions alongside Ceres, Pallas, and Vesta.

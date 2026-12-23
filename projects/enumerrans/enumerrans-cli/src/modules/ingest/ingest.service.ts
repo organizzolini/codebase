@@ -13,7 +13,7 @@ import type { SequenceCaps } from "@codebase/enumerrans-core";
 
 /**
  * Fills enumerrans-db from enumerrans-core in one transaction: the catalog,
- * then the numbers and their edges, then every filter's bitmap, and analyzes
+ * then the numbers with their tags and edges, then every filter's bitmap, and analyzes
  * the refilled tables.
  */
 @Injectable()
@@ -40,7 +40,7 @@ export class IngestService {
   // 🌎 Public Methods
 
   /**
-   * Rebuilds the catalog, numbers, edges and filters up to `maximum` in one transaction,
+   * Rebuilds the catalog, numbers, their tags, edges and filters up to `maximum` in one transaction,
    * with each sequence capped by `caps`.
    */
   async ingest(
@@ -52,11 +52,11 @@ export class IngestService {
 
     await this.dataSource.transaction(async (manager) => {
       const ids = await this.catalogIngestService.write(manager);
-      await this.numbersIngestService.write(manager, rows);
+      await this.numbersIngestService.write(manager, rows, ids.tags);
       await this.filtersIngestService.write(manager, rows.numbers, ids);
-      // The truncated tables carry no statistics until Postgres next analyzes them itself.
+      // The refilled tables' statistics are wrong until Postgres next analyzes them itself.
       await manager.query(
-        "analyze numbers, divisor_edges, aliquot_edges, filters",
+        "analyze numbers, number_tags, divisor_edges, aliquot_edges, filters",
       );
     });
 

@@ -99,7 +99,7 @@ describe(AspectsUtilitiesService, () => {
       body: Body;
     }): BodyLongitudesWindow => longitudes[body] ?? steady(0);
 
-    it("lists each pair held in an aspect across the previous, current and next minute", () => {
+    it("lists each pair held in an aspect across the previous and current minute", () => {
       const active = service.getActiveAspectBodies({
         aspects: ["conjunct", "opposite", "square"],
         bodies: ["mars", "mercury", "pluto"],
@@ -152,7 +152,7 @@ describe(AspectsUtilitiesService, () => {
       expect(active).toStrictEqual([]);
     });
 
-    it("leaves out a pair that leaves orb after this minute", () => {
+    it("keeps a pair that leaves orb after this minute, for the sweep to dissolve", () => {
       const active = service.getActiveAspectBodies({
         aspects: ["opposite"],
         bodies: ["sun", "pluto"],
@@ -163,7 +163,9 @@ describe(AspectsUtilitiesService, () => {
         minute,
       });
 
-      expect(active).toStrictEqual([]);
+      expect(active).toStrictEqual([
+        { aspect: "opposite", bodies: ["sun", "pluto"] },
+      ]);
     });
 
     it("only considers the aspects it is given", () => {

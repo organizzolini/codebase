@@ -1,3 +1,15 @@
+## 0.0.73 (2026-12-23)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 detect the same stelliums and hexagrams whatever the window ([#3750](https://github.com/organizzolini/codebase/pull/3750), [#3508](https://github.com/organizzolini/codebase/issues/3508))
+
+## 0.0.72 (2026-12-23)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.12
+
 ## 0.0.71 (2026-12-23)
 
 ### 🧱 Updated Dependencies

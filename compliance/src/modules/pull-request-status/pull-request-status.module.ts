@@ -8,6 +8,7 @@ import { PullRequestContextModule } from "../pull-request/modules/pull-request-c
 import { PullRequestModule } from "../pull-request/pull-request.module";
 
 import { PullRequestMergeabilityModule } from "./modules/pull-request-mergeability/pull-request-mergeability.module";
+import { PullRequestSweepModule } from "./modules/pull-request-sweep/pull-request-sweep.module";
 import { PullRequestStatusCommand } from "./pull-request-status.command";
 
 /** Owns moving the issues a pull request closes along with it. */
@@ -21,6 +22,7 @@ import { PullRequestStatusCommand } from "./pull-request-status.command";
     PullRequestContextModule,
     PullRequestModule,
     PullRequestMergeabilityModule,
+    PullRequestSweepModule,
   ],
   providers: [PullRequestStatusCommand],
 })

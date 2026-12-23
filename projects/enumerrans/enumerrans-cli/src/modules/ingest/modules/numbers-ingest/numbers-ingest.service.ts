@@ -4,12 +4,13 @@ import {
   AliquotEdge,
   DivisorEdge,
   NumberEntity,
+  NumberTag,
 } from "@codebase/enumerrans-db";
 import { LoggerService } from "@codebase/observability";
 
 import { BATCH_SIZE } from "../../ingest.constants";
 
-import { numberRows } from "./numbers-ingest.utilities";
+import { numberRows, numberTagsOf } from "./numbers-ingest.utilities";
 
 import type { NumberRows } from "./numbers-ingest.types";
 import type { SequenceCaps } from "@codebase/enumerrans-core";
@@ -20,7 +21,7 @@ import type {
   QueryDeepPartialEntity,
 } from "typeorm";
 
-/** Writes every number and its edges, computed under the given sequence caps. */
+/** Writes every number with its tags and edges, computed under the given sequence caps. */
 @Injectable()
 export class NumbersIngestService {
   // 🏗 Dependency Injection
@@ -53,13 +54,28 @@ export class NumbersIngestService {
     return numberRows(maximum, caps);
   }
 
-  /** Empties the numbers and their edges, then reloads them through `manager`. */
-  async write(manager: EntityManager, rows: NumberRows): Promise<void> {
-    await manager.query("truncate numbers, divisor_edges, aliquot_edges");
+  /**
+   * Empties the numbers, their tags and edges, then reloads them through `manager`,
+   * linking each tag by its id in `tagIds`.
+   */
+  async write(
+    manager: EntityManager,
+    rows: NumberRows,
+    tagIds: ReadonlyMap<string, string>,
+  ): Promise<void> {
+    await manager.query("truncate divisor_edges, aliquot_edges");
+    // Not truncate, which ignores snapshots: the copy job could read them empty.
+    await manager.query("delete from number_tags");
+    await manager.query("delete from numbers");
     await this.insertInBatches(
       manager,
       NumberEntity,
       rows.numbers.map(({ row }) => row),
+    );
+    await this.insertInBatches(
+      manager,
+      NumberTag,
+      numberTagsOf(rows.numbers, tagIds),
     );
     await this.insertInBatches(manager, DivisorEdge, [...rows.divisorEdges]);
     await this.insertInBatches(manager, AliquotEdge, [...rows.aliquotEdges]);

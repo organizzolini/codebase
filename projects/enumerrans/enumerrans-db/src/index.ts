@@ -11,6 +11,7 @@ export {
   OeisSequence,
   Tag,
   TagOeisSequence,
+  TagTree,
 } from "./modules/database/modules/catalog/catalog.entities";
 export { Filter } from "./modules/database/modules/filters/filters.entities";
 export { Measure } from "./modules/database/modules/measures/measures.entities";
@@ -22,5 +23,6 @@ export {
   AliquotEdge,
   DivisorEdge,
   NumberEntity,
+  NumberTag,
 } from "./modules/database/modules/numbers/numbers.entities";
 export { InjectRepository, TypeOrmModule } from "@nestjs/typeorm";
