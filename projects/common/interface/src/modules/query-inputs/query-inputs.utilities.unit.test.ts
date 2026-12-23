@@ -7,7 +7,7 @@ import {
   readRoot,
 } from "./query-inputs.utilities";
 
-const limits = { depth: 8, nodes: 64 };
+const limits = { depth: 8, nodes: 64, rangeOperator: "between" };
 
 const leaf = {
   condition: {
@@ -81,6 +81,24 @@ describe("query inputs utilities", () => {
       const wide = { and: Array.from({ length: 64 }, () => leaf) };
 
       expect(isWithinFilterTreeLimits(wide, limits)).toBe(false);
+    });
+
+    it("counts no bound of a range, and every value of a longer list", () => {
+      expect.hasAssertions();
+
+      const listed = (operator: string, length: number): unknown => ({
+        condition: { operator, values: Array.from({ length }, () => "1") },
+      });
+
+      expect(
+        isWithinFilterTreeLimits(listed("between", 2), {
+          ...limits,
+          nodes: 1,
+        }),
+      ).toBe(true);
+      expect(isWithinFilterTreeLimits(listed("between", 64), limits)).toBe(
+        false,
+      );
     });
 
     it("refuses a 10,000-deep chain without recursing", () => {

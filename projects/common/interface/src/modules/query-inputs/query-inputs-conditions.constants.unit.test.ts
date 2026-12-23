@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   CONDITION_MAXIMUM_LENGTH,
-  CONDITION_MAXIMUM_VALUES,
   FILTER_MAXIMUM_NODES,
   queryInputSchema,
   SELECTING_MAXIMUM_ATTRIBUTES,
@@ -94,7 +93,16 @@ describe("queryInputSchema conditions and attributes", () => {
         );
       });
 
-      it.each([[[]], [[""]], [["weight/light"]]])("refuses %j", (values) => {
+      it.each(["amō", "Amor", "is to love", "weight/light"])(
+        "accepts the exact text %j",
+        (value) => {
+          expect.hasAssertions();
+
+          expect(parsesCondition(ConditionOperator.IS, [value])).toBe(true);
+        },
+      );
+
+      it.each([[[]], [[""]], [["light", "  "]]])("refuses %j", (values) => {
         expect.hasAssertions();
 
         expect(parsesCondition(ConditionOperator.IS, values)).toBe(false);
@@ -120,23 +128,24 @@ describe("queryInputSchema conditions and attributes", () => {
     });
 
     describe("limits", () => {
-      it("refuses a condition past the most values", () => {
+      it("refuses a long range by the tree's limit, before walking it", () => {
         expect.hasAssertions();
 
-        expect(
-          queryInputSchema.safeParse({
-            filtering: {
-              root: {
-                condition: {
-                  field: "weight",
-                  operator: ConditionOperator.IS,
-                  values: values(CONDITION_MAXIMUM_VALUES + 1),
-                },
-              },
-            },
-            pagination,
-          }).success,
-        ).toBe(false);
+        const condition = {
+          field: "weight",
+          operator: ConditionOperator.BETWEEN,
+          values: values(FILTER_MAXIMUM_NODES),
+        };
+        const result = queryInputSchema.safeParse({
+          filtering: { root: { condition } },
+          pagination,
+        });
+
+        expect(result.error?.issues).toStrictEqual([
+          expect.objectContaining({
+            message: expect.stringContaining("A filter tree is at most"),
+          }),
+        ]);
       });
 
       it("counts each value toward the most nodes of a tree", () => {

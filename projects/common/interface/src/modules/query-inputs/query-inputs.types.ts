@@ -23,6 +23,8 @@ export interface FilterNodeValue {
 export interface FilterTreeLimits {
   depth: number;
   nodes: number;
+  /** The operator whose two bounds are no nodes. */
+  rangeOperator: string;
 }
 
 /** A query as the resolver receives it after validation. */

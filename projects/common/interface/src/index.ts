@@ -28,7 +28,6 @@ export {
 } from "./modules/graphql-server/graphql-server.utilities";
 export {
   CONDITION_MAXIMUM_LENGTH,
-  CONDITION_MAXIMUM_VALUES,
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_FILTERS,

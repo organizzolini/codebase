@@ -52,14 +52,16 @@ The `QueryInput` shape every query API takes: `filtering` (a tree of `and`, `or`
 `not` and `condition` nodes), `grouping`, `sorting`, `selecting`, `pagination`,
 `path`, `metrics` and `viewing`, validated with Zod. Its caps live in
 `query-inputs.constants.ts`: a filter tree nests 8 levels and holds 64 nodes, each
-condition value counting as one more (a `BETWEEN` counts one in all), grouping
+condition value counting as one more (a `BETWEEN` counts one in all), which is also
+what bounds a condition's list of values, grouping
 and sorting hold 8 levels, a level query asks
 for at most 8 `metrics`, a `path` holds 8 slugs, and a page holds at most 100 rows.
 `grouping.filters` names up to 64 filters, each of one of its levels, to keep as headings.
-A `condition` compares a field with up to 64 values of 256 characters, any of which may
+A `condition` compares a field with values of at most 256 characters, any of which may
 match, by a `ConditionOperator`: `BETWEEN` takes a start, inclusive, and an end,
-exclusive, either left open by an empty string; `IS` takes option slugs; the text
-operators take values that are not blank. A selection names up to 128 `attributes`, and
+exclusive, either left open by an empty string; every other operator takes values that
+are not blank. `IS` matches the exact text; on a field with options the values are the
+options' slugs, and the application, not this package, refuses one it does not hold. A selection names up to 128 `attributes`, and
 `grouping.filters` and `path` name headings as `group/filter`.
 
 A query keeping the perfect numbers whose divisors sum to less than 100, opened at one

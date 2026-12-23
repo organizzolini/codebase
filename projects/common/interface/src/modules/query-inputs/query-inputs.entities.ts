@@ -2,7 +2,6 @@ import { Field, InputType, Int, registerEnumType } from "@nestjs/graphql";
 
 import {
   CONDITION_MAXIMUM_LENGTH,
-  CONDITION_MAXIMUM_VALUES,
   CONDITION_OPERATORS,
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
@@ -55,7 +54,7 @@ export class FilterConditionInput {
   operator!: ConditionOperator;
 
   @Field(() => [String], {
-    description: `At most ${CONDITION_MAXIMUM_VALUES}, each of at most ${CONDITION_MAXIMUM_LENGTH} characters. BETWEEN takes a start, inclusive, and an end, exclusive, an empty one left open.`,
+    description: `Each of at most ${CONDITION_MAXIMUM_LENGTH} characters, none blank except a BETWEEN's open side. BETWEEN takes a start, inclusive, and an end, exclusive, an empty one left open. IS matches the exact text, an option's slug where the field has options. How many a filter tree holds is limited, see its root.`,
   })
   values!: string[];
 }

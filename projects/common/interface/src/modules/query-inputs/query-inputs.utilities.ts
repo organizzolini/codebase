@@ -1,5 +1,3 @@
-import { CONDITION_OPERATORS } from "./query-inputs.constants";
-
 import type {
   FilterNodeValue,
   FilterTreeLimits,
@@ -57,7 +55,7 @@ export function isWithinFilterTreeLimits(
   ];
   let discovered = 1;
   for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
-    discovered += countValues(next.node);
+    discovered += countValues(next.node, limits.rangeOperator);
     if (discovered > limits.nodes) return false;
     for (const child of childrenOf(next.node)) {
       discovered += 1;
@@ -87,16 +85,16 @@ function* childrenOf(node: unknown): Generator {
 }
 
 /**
- * The nodes a raw condition's values add; a BETWEEN's two add none.
+ * The nodes a raw condition's values add; a range's two bounds add none.
  */
-function countValues(node: unknown): number {
+function countValues(node: unknown, rangeOperator: string): number {
   if (!isRecord(node) || !isRecord(node.condition)) return 0;
 
   const { operator, values } = node.condition;
 
-  return operator !== CONDITION_OPERATORS.BETWEEN && isList(values)
-    ? values.length
-    : 0;
+  if (!isList(values)) return 0;
+
+  return operator === rangeOperator && values.length <= 2 ? 0 : values.length;
 }
 
 /** Whether a value is a list. */

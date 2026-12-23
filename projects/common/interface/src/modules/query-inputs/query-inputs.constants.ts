@@ -30,9 +30,6 @@ export const CONDITION_OPERATORS = {
   STARTS_WITH: "starts-with",
 } as const;
 
-/** The most values one filter condition holds. */
-export const CONDITION_MAXIMUM_VALUES = 64;
-
 /** The most characters one value of a filter condition holds. */
 export const CONDITION_MAXIMUM_LENGTH = 256;
 
@@ -71,10 +68,7 @@ const conditionSchema = z
   .object({
     field: kebabSlugSchema,
     operator: z.enum(CONDITION_OPERATORS),
-    values: z
-      .array(z.string().max(CONDITION_MAXIMUM_LENGTH))
-      .min(1)
-      .max(CONDITION_MAXIMUM_VALUES),
+    values: z.array(z.string().max(CONDITION_MAXIMUM_LENGTH)).min(1),
   })
   .superRefine(({ operator, values }, context) => {
     if (operator === CONDITION_OPERATORS.BETWEEN) {
@@ -82,17 +76,10 @@ const conditionSchema = z
       if (message !== undefined) {
         context.addIssue({ code: "custom", message });
       }
-    } else if (operator === CONDITION_OPERATORS.IS) {
-      if (!values.every((value) => KEBAB_SLUG.test(value))) {
-        context.addIssue({
-          code: "custom",
-          message: "IS takes option slugs.",
-        });
-      }
     } else if (values.some((value) => value.trim() === "")) {
       context.addIssue({
         code: "custom",
-        message: "A text condition's values must not be blank.",
+        message: "A condition's values must not be blank.",
       });
     }
   });
@@ -120,6 +107,7 @@ const filteringSchema = z
       !isWithinFilterTreeLimits(readRoot(filtering), {
         depth: FILTER_MAXIMUM_DEPTH,
         nodes: FILTER_MAXIMUM_NODES,
+        rangeOperator: CONDITION_OPERATORS.BETWEEN,
       })
     ) {
       context.addIssue({

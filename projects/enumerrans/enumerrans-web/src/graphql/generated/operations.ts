@@ -18,7 +18,7 @@ export type FilterConditionInput = {
   field: string;
   /** How to compare. */
   operator: ConditionOperator;
-  /** At most 64, each of at most 256 characters. BETWEEN takes a start, inclusive, and an end, exclusive, an empty one left open. */
+  /** Each of at most 256 characters, none blank except a BETWEEN's open side. BETWEEN takes a start, inclusive, and an end, exclusive, an empty one left open. IS matches the exact text, an option's slug where the field has options. How many a filter tree holds is limited, see its root. */
   values: Array<string>;
 };
 
