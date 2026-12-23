@@ -87,8 +87,7 @@ export class PostgresImageService {
 
   /** Gives a temporary configuration what a build needs from the real one. */
   private configureDocker(folder: string): void {
-    const real =
-      process.env["DOCKER_CONFIG"] ?? path.join(os.homedir(), ".docker");
+    const real = path.join(os.homedir(), ".docker");
 
     for (const entry of SHARED_DOCKER_CONFIG_ENTRIES) {
       if (fs.existsSync(path.join(real, entry))) {
