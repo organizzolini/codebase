@@ -456,11 +456,9 @@ describe(
       expect(rows.map((row) => row.end)).toStrictEqual([Infinity]);
       expect(facts).toStrictEqual([
         { date: "-infinity", measurement: 1, slug: "events" },
-        { date: "-infinity", measurement: 1, slug: "progressive-events" },
         { date: "2090-05-31", measurement: 1, slug: "events" },
         { date: "2090-05-31", measurement: started, slug: "first-start" },
         { date: "2090-05-31", measurement: started, slug: "last-start" },
-        { date: "2090-05-31", measurement: 1, slug: "progressive-events" },
       ]);
 
       await repository.delete({ name: In([name, "Always"]) });

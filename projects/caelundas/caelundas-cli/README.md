@@ -209,17 +209,14 @@ The searches add about three seconds to a run, whatever its length.
 #### Limits
 
 The ephemeris data runs from 1900-01-01 to 2100-12-31. A span whose true
-boundary lies past one of those limits is stored **open** there: its start is
-`-infinity`, or its end `infinity`, in Postgres, and the web shows that edge as
-"Ongoing". Every other edge is a real date. The rule holds for every family in
-the table above, whichever window met the span, so two windows that meet the
-same span store one row, and an open span has no length and carries no unit tag
-such as `Centuries`.
+boundary lies past one of those limits is stored with an
+[open edge](../caelundas-db/AGENTS.md#open-edges) there. The rule holds for every
+family in the table above, whichever window met the span, so two windows that
+meet the same span store one row.
 
 An edge is open when it lies at or past a limit's minute (`1900-01-01T00:00Z`,
 `2100-12-31T23:59Z`), which `CalendarEventsService.openEdges` decides as it
-stores the event. An instant, whose start is its end, is never open: one pulled
-to a limit keeps the limit's minute.
+stores the event. An instant pulled to a limit keeps the limit's minute.
 
 The detectors still work with the limit's minute. The boundary
 search clips to it in one place: where a state of the sky still holds at a limit it

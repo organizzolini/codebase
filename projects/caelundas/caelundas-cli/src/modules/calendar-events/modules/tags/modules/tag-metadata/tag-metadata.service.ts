@@ -48,21 +48,6 @@ export class TagMetadataService {
   // 🔏 Private Methods
 
   /**
-   * The icon of the nearest ancestor of `path` with a metadata entry.
-   */
-  private inheritedIcon(path: readonly string[]): null | string {
-    for (let length = path.length - 1; length > 0; length -= 1) {
-      const inherited = TAG_METADATA[tagSlugPath(path.slice(0, length))]?.[0];
-
-      if (inherited !== undefined) {
-        return inherited;
-      }
-    }
-
-    return null;
-  }
-
-  /**
    * The icon of the node at `path`: its own entry, else one for its name or its last word, else the nearest ancestor's.
    */
   private tagIcon(path: readonly string[]): null | string {
@@ -72,7 +57,19 @@ export class TagMetadataService {
       TAG_ICON_BY_NAME[name] ??
       TAG_ICON_BY_NAME[name.slice(name.lastIndexOf(" ") + 1)];
 
-    return own ?? this.inheritedIcon(path);
+    if (own !== undefined) {
+      return own;
+    }
+
+    for (let length = path.length - 1; length > 0; length -= 1) {
+      const inherited = TAG_METADATA[tagSlugPath(path.slice(0, length))]?.[0];
+
+      if (inherited !== undefined) {
+        return inherited;
+      }
+    }
+
+    return null;
   }
 
   // 🌎 Public Methods
