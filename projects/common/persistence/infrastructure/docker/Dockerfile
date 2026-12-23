@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
-# The Postgres extensions: pg_duckdb, pg_ducklake, pg_cron and pg_roaringbitmap,
+# The Postgres extensions: pg_duckdb, pg_ducklake, pg_cron, pg_roaringbitmap and
+# this repository's own cron_scheduler (SQL only, in cron-scheduler/),
 # built for the cluster's Postgres minor on Debian trixie. Platform-neutral: build for
 # the host, or for linux/amd64, the cluster's architecture.
 
@@ -128,6 +129,8 @@ RUN fetch_commit https://github.com/ChenHuajun/pg_roaringbitmap "${PG_ROARINGBIT
 # illegal instruction on any CPU other than the builder's.
 RUN fetch_commit https://github.com/pgvector/pgvector "${PGVECTOR_COMMIT}" pgvector && \
     make -C pgvector OPTFLAGS="" -j"${BUILD_JOBS}" && make -C pgvector OPTFLAGS="" install DESTDIR=/vector
+
+COPY cron-scheduler/ /out/usr/share/postgresql/${PG_MAJOR}/extension/
 
 # The CloudNativePG image-volume layout: lib/ and share/ at the image root.
 RUN mkdir -p /extension && \

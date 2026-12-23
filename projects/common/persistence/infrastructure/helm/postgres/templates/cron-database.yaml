@@ -11,3 +11,5 @@ spec:
   extensions:
     - name: pg_cron
       ensure: present
+    - name: cron_scheduler
+      ensure: present

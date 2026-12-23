@@ -123,8 +123,8 @@ describe("postgres-container utilities", () => {
           "CREATE DATABASE cron;",
           String.raw`\connect cron`,
           "CREATE EXTENSION pg_cron;",
-          "GRANT USAGE ON SCHEMA cron TO sempientor_username;",
-          "GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO sempientor_username;",
+          "CREATE EXTENSION cron_scheduler;",
+          "GRANT cron_scheduler TO sempientor_username;",
           "",
         ].join("\n"),
       );

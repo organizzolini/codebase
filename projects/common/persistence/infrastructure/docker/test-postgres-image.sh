@@ -29,6 +29,7 @@ docker exec "$name" psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c "show sh
   -c "create extension pg_duckdb" \
   -c "create extension pg_ducklake" \
   -c "create extension pg_cron" \
+  -c "create extension cron_scheduler" \
   -c "create extension vector" \
   -c "create extension roaringbitmap" \
   -c "create table lake_check (id int, name text) using ducklake" \
