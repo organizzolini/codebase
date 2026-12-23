@@ -62,6 +62,16 @@ export class RenderFormatService {
     return delta >= 0 ? `+${formatted}` : formatted;
   }
 
+  /** Code for a line of HTML, where markdown's backticks show literally. */
+  public formatHtmlCode(text: string): string {
+    const escaped = text
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;");
+
+    return `<code>${escaped}</code>`;
+  }
+
   /** Formats a value the way its unit calls for. */
   public formatValue(value: number, unit: MetricUnit): string {
     return unit === "bytes" ? this.formatBytes(value) : this.formatCount(value);

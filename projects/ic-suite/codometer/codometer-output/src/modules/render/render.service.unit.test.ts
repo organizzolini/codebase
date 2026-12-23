@@ -97,7 +97,7 @@ describe(RenderService, () => {
       });
 
       expect(section).toContain("<details>");
-      expect(section).toContain("`logger` — 1 changed");
+      expect(section).toContain("<code>logger</code> — 1 changed");
       expect(section).toContain("Compiled JavaScript");
       expect(section).toContain("1.20 kB");
       expect(section).toContain("1.00 kB");
@@ -172,7 +172,7 @@ describe(RenderService, () => {
         rows: [],
       });
 
-      expect(section).toContain("`logger`");
+      expect(section).toContain("<code>logger</code>");
       expect(section).not.toContain("| Metric |");
     });
 
@@ -259,7 +259,7 @@ describe(RenderService, () => {
 
       expect(section).toContain("No `main` report yet for 1 project: `fresh`");
       expect(section).not.toContain("🆕");
-      expect(section).toContain("`known` — 1 changed");
+      expect(section).toContain("<code>known</code> — 1 changed");
     });
 
     it("still shows a breach in a project with no report on main", () => {
@@ -276,7 +276,7 @@ describe(RenderService, () => {
         ],
       });
 
-      expect(section).toContain("`fresh` — 1 changed");
+      expect(section).toContain("<code>fresh</code> — 1 changed");
       expect(section).toContain("❌");
     });
 
@@ -331,7 +331,7 @@ describe(RenderService, () => {
         ],
       });
 
-      expect(section).toContain("`logger` — 2 changed");
+      expect(section).toContain("<code>logger</code> — 2 changed");
       expect(section).toContain("Compiled JavaScript");
       expect(section).toContain("TypeScript Files");
     });
@@ -468,7 +468,7 @@ describe(RenderService, () => {
 <summary>📈 All metrics</summary>
 
 <details open>
-<summary>\`web\` — 1 changed</summary>
+<summary><code>web</code> — 1 changed</summary>
 
 | | Metric | Value | Before | Change |
 |--|--------|-------|--------|--------|

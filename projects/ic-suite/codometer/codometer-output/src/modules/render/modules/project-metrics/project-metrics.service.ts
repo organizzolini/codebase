@@ -117,10 +117,9 @@ export class ProjectMetricsService {
     if (changed.length === 0 && failures.length === 0) return [];
 
     const open = this.readIsOpen(changed, failures) ? " open" : "";
+    const name = this.formatService.formatHtmlCode(project);
     const summary =
-      changed.length === 0
-        ? `\`${project}\``
-        : `\`${project}\` — ${changed.length} changed`;
+      changed.length === 0 ? name : `${name} — ${changed.length} changed`;
 
     return [
       `<details${open}>`,

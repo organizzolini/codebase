@@ -227,7 +227,7 @@ describe("main end-to-end suite", () => {
       const written = readFileSync(outputPath, "utf8");
 
       expect(written).toContain("## ⏲️ Codometer");
-      expect(written).toContain("`logging`");
+      expect(written).toContain("<code>logging</code>");
       expect(written).toContain("1.20 kB");
       expect(written).toContain("1.00 kB");
     });

@@ -119,9 +119,29 @@ describe(ProjectMetricsService, () => {
       expect(
         lines.filter((line) => line.startsWith("<summary>")),
       ).toStrictEqual([
-        "<summary>`a` — 1 changed</summary>",
-        "<summary>`b` — 1 changed</summary>",
+        "<summary><code>a</code> — 1 changed</summary>",
+        "<summary><code>b</code> — 1 changed</summary>",
       ]);
+    });
+
+    it("escapes a project's name, which sits in a line of HTML", () => {
+      const lines = service.renderProjects({
+        failures: [
+          {
+            kind: "input",
+            project: "<a&b>",
+            reason: "broken",
+            subject: "dist",
+          },
+        ],
+        header: TABLE_HEADER,
+        rows: [],
+        skipsNewProjects: false,
+      });
+
+      expect(lines).toContain(
+        "<summary><code>&lt;a&amp;b&gt;</code></summary>",
+      );
     });
   });
 
