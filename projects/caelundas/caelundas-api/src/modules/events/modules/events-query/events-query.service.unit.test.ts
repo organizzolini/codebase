@@ -209,6 +209,9 @@ describe(EventsQueryService, () => {
       );
 
       expect(sql).toContain("ranked as materialized (");
+      // A top-n over the groups costs 10 MB of the query's cap.
+      expect(sql).toContain(") as p from ranked o), page as (");
+      expect(sql).not.toContain("top as (");
       expect(sql).toContain(
         "page as (select n.id, n.p from numbered n cross join totals d where n.p > least(3, floor(greatest(d.total - 1, 0) / 3) * 3)",
       );

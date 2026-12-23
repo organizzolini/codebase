@@ -78,24 +78,26 @@ describe(GroupOrderService, () => {
     const { order, relation } = await compile();
 
     expect(order).toBe("o.o0 asc nulls last, o.o1 asc nulls last, o.id");
-    expect(relation).not.toContain("values");
+    expect(relation).not.toContain("case substr(m.k, 2)");
     expect(relation).toContain("where m.k <> ''");
   });
 
-  it("inlines each tag's place in tree order and by label", async () => {
+  it("writes each tag's places, in tree order and by label, into the statement", async () => {
     expect.hasAssertions();
 
     const { relation } = await compile({ group: BY_PLANET });
+    const own =
+      /case substr\(m\.k, 2\) when 'planet_ten' then 1 when 'planet_two' then 2 /u;
+    const [, ten, two] =
+      /when 'planet_ten' then (\d+) when 'planet_two' then (\d+) else null end as word/u.exec(
+        relation,
+      ) ?? [""];
 
     // Ten ranks before two in the tree, and after it by label.
-    expect(relation).toMatch(
-      /\(cast\('planet_ten' as text\), 1, (\d+)\), \(cast\('planet_two' as text\), 2, (\d+)\)/u,
-    );
-
-    const [, ten, two] =
-      /'planet_ten' as text\), 1, (\d+).*?, 2, (\d+)\)/u.exec(relation) ?? [""];
-
+    expect(relation).toMatch(own);
     expect(Number(two)).toBeLessThan(Number(ten));
+    // Joined to the measured groups, the places cost 10 MB of the query's cap.
+    expect(relation).not.toContain("join");
   });
 
   it("reads a measured column as no events read, and a tag's place last", async () => {

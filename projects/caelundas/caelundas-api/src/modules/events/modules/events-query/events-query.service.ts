@@ -187,19 +187,29 @@ export class EventsQueryService {
 
   /**
    * The ids of the asked page of `relation`, in its order, a place past the
-   * last page reading as the last.
+   * last page reading as the last. `isLimited` numbers only the rows up to it.
    */
   private compilePage(
     { limit, page }: Page,
-    source: Readonly<{ order: string; relation: string; total: string }>,
+    source: Readonly<{
+      isLimited: boolean;
+      order: string;
+      relation: string;
+      total: string;
+    }>,
   ): string[] {
-    const { order, relation, total } = source;
+    const { isLimited, order, relation, total } = source;
     const top = Math.min(page * limit, Number.MAX_SAFE_INTEGER);
     const offset = `least(${String((page - 1) * limit)}, floor(greatest(d.total - 1, 0) / ${String(limit)}) * ${String(limit)})`;
+    const limited = isLimited
+      ? [
+          `top as (select * from ${relation} o order by ${order} limit ${String(top)})`,
+        ]
+      : [];
 
     return [
-      `top as (select * from ${relation} o order by ${order} limit ${String(top)})`,
-      `numbered as (select o.id, row_number() over (order by ${order}) as p from top o)`,
+      ...limited,
+      `numbered as (select o.id, row_number() over (order by ${order}) as p from ${isLimited ? "top" : relation} o)`,
       `page as (select n.id, n.p from numbered n cross join ${total} d where n.p > ${offset} and n.p <= ${offset} + ${String(limit)})`,
     ];
   }
@@ -216,7 +226,9 @@ export class EventsQueryService {
     const { catalog, group, groupSort, index, page } = query;
 
     if (group === null) {
+      // Sorting only the first pages of the events is cheaper than all of them.
       return this.compilePage(page, {
+        isLimited: true,
         order,
         relation: "ordered",
         total: "span_days",
@@ -234,7 +246,9 @@ export class EventsQueryService {
     return [
       `ranked as materialized (${ranked.relation})`,
       "totals as (select count(*) as total from ranked)",
+      // The groups are few, and a top-n of them costs 10 MB of the query's cap.
       ...this.compilePage(page, {
+        isLimited: false,
         order: ranked.order,
         relation: "ranked",
         total: "totals",

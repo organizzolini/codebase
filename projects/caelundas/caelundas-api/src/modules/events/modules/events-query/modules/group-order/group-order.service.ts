@@ -249,21 +249,22 @@ export class GroupOrderService {
 
   /**
    * The groups of `measured`, each with its tag's places, or its key's body
-   * where it names no tag.
+   * where it names no tag. A `case`, never a join: that costs memory.
    */
   private toSource(tags: readonly TagPlace[]): string {
-    const rows = tags.map(
-      ({ key, own, word }) =>
-        `(cast('${key.replaceAll("'", "''")}' as text), ${String(own)}, ${String(word)})`,
-    );
-    const [columns, join] =
-      rows.length === 0
-        ? ["cast(null as bigint) as own, cast(null as bigint) as word", ""]
-        : [
-            "v.own, v.word",
-            ` left join (values ${rows.join(", ")}) as v(key, own, word) on v.key = substr(m.k, 2)`,
-          ];
-    const grouped = `select m.*, ${columns} from measured m${join} where m.k <> ''`;
+    const toPlace = (name: "own" | "word"): string => {
+      const pairs = tags.map(
+        (tag) =>
+          [`'${tag.key.replaceAll("'", "''")}'`, String(tag[name])] as const,
+      );
+      const place =
+        pairs.length === 0
+          ? "cast(null as bigint)"
+          : toCaseSql("substr(m.k, 2)", pairs);
+
+      return `${place} as ${name}`;
+    };
+    const grouped = `select m.*, ${toPlace("own")}, ${toPlace("word")} from measured m where m.k <> ''`;
 
     return `(select j.*, case when j.own is null then ${KEY_BODY_SQL} end as body from (${grouped}) j)`;
   }
