@@ -15,6 +15,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **also**:
 - **altitude**: Height of a star above the horizon in degrees, where the pole observer sees altitude equal declination, shown by the night sky.
 - **angle**: Degree rotation the night sky star group is drawn at, derived from sidereal time as the sky turns.
+- **annual**: Tied to the Sun's year, as in the color rule for events under the `yearly` tag root in `EVENT_COLOR_RULES`.
 - **apart**: How far bodies sit from each other on the sky, as in two bodies 180 degrees apart in framing tests.
 - **aphelion**: Earth's farthest point from the Sun, a skyfield focus target at ecliptic longitude 283 degrees.
 - **apogee**:
@@ -219,6 +220,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pinch**: Two fingers on the skyfield moving apart or together to zoom about the view's center, keeping the focus (`useSkyfieldPinch` in `use-skyfield-pinch.ts`).
 - **pisces**: Zodiac sign whose glyph maps to its own SVG icon, and a constellation listed in the sky menu.
 - **planet**:
+- **planetary**: Tag root for a planet's direction and synodic phases, which `EVENT_COLOR_RULES` colors by kind.
 - **play**:
 - **playback**:
 - **pleiade**: Stem of the Pleiades, the Taurus star cluster whose nine named stars `highlightPleiadesStars` tints in the Skyfield layout, from `PLEIADES_HIPPARCOS_NUMBERS`.

@@ -188,10 +188,10 @@ describe(useColorSchemes, () => {
       tags: [
         {
           depth: 2,
-          id: "ingress",
-          name: "Stay",
-          names: ["Ingress", "Stay"],
-          path: "ingress_stay",
+          id: "transit",
+          name: "Full",
+          names: ["Sign", "Transit", "Full"],
+          path: "sign_transit_full",
         },
       ],
     };
