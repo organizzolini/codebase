@@ -20,10 +20,13 @@ import type { ReactNode } from "react";
 /** The catalog once the Primes filters arrived. */
 const LOADED: QueryCatalog = {
   ...CATALOG,
-  groups: CATALOG.groups.map((group) =>
-    group.slug === "primes"
-      ? { ...group, filters: [{ name: "Two", slug: "two" }] }
-      : group,
+  attributes: CATALOG.attributes.map((attribute) =>
+    attribute.slug === "primes"
+      ? {
+          ...attribute,
+          discrete: { options: [{ name: "Two", slug: "two" }] },
+        }
+      : attribute,
   ),
 };
 

@@ -160,8 +160,8 @@ function renderBar(
 
 const RULES: QueryState["filtering"] = {
   rules: [
-    { filters: ["even"], group: "parity", operator: "any" },
-    { field: "digits" },
+    { field: "parity", operator: "IS", values: ["even"] },
+    { field: "digits", operator: "BETWEEN", values: ["", ""] },
   ],
 };
 
@@ -543,7 +543,7 @@ describe(QueryBar, () => {
 
     expect(changed(onChange)).toStrictEqual({
       ...FULL_QUERY,
-      selecting: { fields: ["digits"], tags: ["prime", "square"] },
+      selecting: { attributes: ["digits", "prime", "square"] },
     });
   });
 
@@ -556,13 +556,13 @@ describe(QueryBar, () => {
 
     expect(changed(onChange)).toStrictEqual({
       ...FULL_QUERY,
-      selecting: { fields: ["parity"], tags: ["prime"] },
+      selecting: { attributes: ["parity", "prime"] },
     });
 
     cleanup();
     renderBar({
       ...FULL_QUERY,
-      selecting: { fields: ["digits", "parity"], tags: [] },
+      selecting: { attributes: ["digits", "parity"] },
     });
     const other = await openFacet("Select", "Digits");
 
@@ -581,23 +581,19 @@ describe(QueryBar, () => {
     press(tree, /^Parity/);
 
     expect(changed(onChange).selecting).toStrictEqual({
-      fields: ["digits", "parity"],
-      tags: [],
+      attributes: ["digits", "parity"],
     });
   });
 
   it("keeps an empty selection, meaning none, when the last pick is removed", async () => {
     const onChange = renderBar({
       ...FULL_QUERY,
-      selecting: { fields: ["digits"], tags: [] },
+      selecting: { attributes: ["digits"] },
     });
 
     await choose("Select", "Digits", "Remove");
 
-    expect(changed(onChange).selecting).toStrictEqual({
-      fields: [],
-      tags: [],
-    });
+    expect(changed(onChange).selecting).toStrictEqual({ attributes: [] });
   });
 
   it("keeps only one of the selected fields and tags", async () => {
@@ -606,15 +602,14 @@ describe(QueryBar, () => {
     await choose("Select", "Prime", "Only");
 
     expect(changed(onChange).selecting).toStrictEqual({
-      fields: [],
-      tags: ["prime"],
+      attributes: ["prime"],
     });
   });
 
   it("moves a selected field among the fields only", async () => {
     const onChange = renderBar({
       ...FULL_QUERY,
-      selecting: { fields: ["digits", "parity"], tags: ["prime"] },
+      selecting: { attributes: ["digits", "parity", "prime"] },
     });
 
     await openOptions("Select", "Parity");
@@ -628,8 +623,7 @@ describe(QueryBar, () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Move left" }));
 
     expect(changed(onChange).selecting).toStrictEqual({
-      fields: ["parity", "digits"],
-      tags: ["prime"],
+      attributes: ["parity", "digits", "prime"],
     });
   });
 
@@ -642,9 +636,8 @@ describe(QueryBar, () => {
       ],
     };
     const selecting = {
-      fields: ["digits"],
+      attributes: ["digits", "prime"],
       metrics: ["mean", "most"],
-      tags: ["prime"],
     };
 
     it("offers none when the catalog holds none", async () => {
@@ -688,7 +681,7 @@ describe(QueryBar, () => {
 
       expect(changed(onChange).selecting).toStrictEqual({
         ...selecting,
-        fields: [],
+        attributes: ["prime"],
       });
     });
   });
@@ -886,14 +879,13 @@ describe(QueryBar, () => {
   it("moves a selected tag among the tags only", async () => {
     const onChange = renderBar({
       ...FULL_QUERY,
-      selecting: { fields: ["digits"], tags: ["prime", "square"] },
+      selecting: { attributes: ["digits", "prime", "square"] },
     });
 
     await choose("Select", "Square", "Move left");
 
     expect(changed(onChange).selecting).toStrictEqual({
-      fields: ["digits"],
-      tags: ["square", "prime"],
+      attributes: ["digits", "square", "prime"],
     });
   });
 
@@ -1052,7 +1044,7 @@ describe(QueryBar, () => {
         strip: "Sort",
       },
       {
-        initial: { selecting: { fields: ["digits"], tags: [] } },
+        initial: { selecting: { attributes: ["digits"] } },
         next: "Parity",
         opener: "Digits",
         pick: ["treeitem", /^Parity/u],
@@ -1130,7 +1122,7 @@ describe(QueryBar, () => {
     }
 
     const full: QueryFilterRule[] = [
-      { filters: ["even", "odd"], group: "parity", operator: "any" },
+      { field: "parity", operator: "IS", values: ["even", "odd"] },
     ];
 
     it("disables a value that no longer fits, saying why", async () => {
@@ -1143,7 +1135,7 @@ describe(QueryBar, () => {
           value={{
             ...EMPTY_QUERY,
             filtering: {
-              rules: [{ filters: ["even"], group: "parity", operator: "any" }],
+              rules: [{ field: "parity", operator: "IS", values: ["even"] }],
             },
           }}
         />,
@@ -1162,7 +1154,7 @@ describe(QueryBar, () => {
     });
 
     it("says nothing while every value fits", async () => {
-      renderFull([{ filters: ["even"], group: "parity", operator: "any" }]);
+      renderFull([{ field: "parity", operator: "IS", values: ["even"] }]);
       pressButton("Filter", "Even");
 
       await expect(isDisabled(/^Odd/u)).resolves.toBe(false);
@@ -1171,7 +1163,7 @@ describe(QueryBar, () => {
 
     it("disables the operator that would add a part", async () => {
       const strip = renderFull([
-        { filters: ["even", "odd"], group: "parity", operator: "any" },
+        { field: "parity", operator: "IS", values: ["even", "odd"] },
       ]);
 
       fireEvent.click(within(strip).getByRole("button", { name: "is any of" }));
@@ -1180,7 +1172,10 @@ describe(QueryBar, () => {
     });
 
     it("applies no first bounds once the filter is full", async () => {
-      renderFull([...full, { field: "digits" }]);
+      renderFull([
+        ...full,
+        { field: "digits", operator: "BETWEEN", values: ["", ""] },
+      ]);
       pressButton("Filter", "any value");
 
       await screen.findByTestId("range-panel");
@@ -1277,21 +1272,25 @@ describe(QueryBar, () => {
   });
 
   it("shows the bounds of a range replaced while its panel is open", async () => {
-    const bar = (start: number): ReactNode => (
+    const bar = (start: string): ReactNode => (
       <QueryBar
         catalog={CATALOG}
         onChange={() => {}}
         value={{
           ...EMPTY_QUERY,
-          filtering: { rules: [{ field: "digits", start }] },
+          filtering: {
+            rules: [
+              { field: "digits", operator: "BETWEEN", values: [start, ""] },
+            ],
+          },
         }}
       />
     );
-    const { rerender } = render(bar(1));
+    const { rerender } = render(bar("1"));
     pressButton("Filter", "from 1");
     await screen.findByTestId("range-panel");
 
-    rerender(bar(5));
+    rerender(bar("5"));
 
     const from = await screen.findByRole<HTMLInputElement>("spinbutton", {
       name: "From",

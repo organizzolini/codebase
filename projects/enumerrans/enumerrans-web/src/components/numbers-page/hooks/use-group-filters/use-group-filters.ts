@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useRef as useReference, useState } from "react";
 
-import { readGroupFilters, toError } from "../../numbers-page.utilities";
+import { toError } from "../../numbers-page.utilities";
+
+import { readGroupFilters } from "./use-group-filters.utilities";
 
 import type { UseGroupFiltersResult } from "./use-group-filters.types";
 import type { QueryCatalog, QueryCatalogOption } from "@codebase/presentation";
@@ -25,10 +27,12 @@ export function useGroupFilters<TCatalog extends QueryCatalog>(
   const filled = useMemo(
     () => ({
       ...catalog,
-      groups: catalog.groups.map((group) => {
-        const loaded = filters[group.slug];
+      attributes: catalog.attributes.map((attribute) => {
+        const options = filters[attribute.slug];
 
-        return loaded === undefined ? group : { ...group, filters: loaded };
+        return attribute.discrete === undefined || options === undefined
+          ? attribute
+          : { ...attribute, discrete: { options } };
       }),
     }),
     [catalog, filters],

@@ -23,9 +23,15 @@ import type { ReactNode } from "react";
 // 🔐 Private Constants
 
 const EVEN: QueryFilterRule = {
-  filters: ["even"],
-  group: "parity",
-  operator: "any",
+  field: "parity",
+  operator: "IS",
+  values: ["even"],
+};
+
+const DIGITS: QueryFilterRule = {
+  field: "digits",
+  operator: "BETWEEN",
+  values: ["", ""],
 };
 
 // 🔐 Private Functions
@@ -149,7 +155,7 @@ describe("filter strip", () => {
 
     press(tree, /^Odd/);
 
-    expect(rules()).toStrictEqual([{ ...EVEN, filters: ["even", "odd"] }]);
+    expect(rules()).toStrictEqual([{ ...EVEN, values: ["even", "odd"] }]);
 
     press(tree, /^Even/);
     press(tree, /^Odd/);
@@ -158,7 +164,7 @@ describe("filter strip", () => {
   });
 
   it("ticks into the group's first any rule, past a none rule", async () => {
-    const none: QueryFilterRule = { ...EVEN, operator: "none" };
+    const none: QueryFilterRule = { ...EVEN, negated: true };
 
     render(<Harness initial={[none]} />);
     const tree = await open("Filter");
@@ -173,14 +179,11 @@ describe("filter strip", () => {
 
     press(tree, /^Odd/);
 
-    expect(rules()).toStrictEqual([none, { ...EVEN, filters: ["odd"] }]);
+    expect(rules()).toStrictEqual([none, { ...EVEN, values: ["odd"] }]);
 
     press(tree, /^Even/);
 
-    expect(rules()).toStrictEqual([
-      none,
-      { ...EVEN, filters: ["odd", "even"] },
-    ]);
+    expect(rules()).toStrictEqual([none, { ...EVEN, values: ["odd", "even"] }]);
   });
 
   it("adds a range rule from a ticked numeric field, and removes it", async () => {
@@ -191,7 +194,7 @@ describe("filter strip", () => {
 
     press(tree, /^Digits/);
 
-    expect(rules()).toStrictEqual([EVEN, { field: "digits" }]);
+    expect(rules()).toStrictEqual([EVEN, DIGITS]);
 
     press(tree, /^Digits/);
 
@@ -210,7 +213,7 @@ describe("filter strip", () => {
   });
 
   it("draws a rule as group, operator and values, then its ellipsis", () => {
-    render(<Harness initial={[{ ...EVEN, filters: [] }]} />);
+    render(<Harness initial={[{ ...EVEN, values: [] }]} />);
 
     expect(names()).toStrictEqual([
       "Filter",
@@ -224,8 +227,8 @@ describe("filter strip", () => {
   it.each([
     [["even"], "Even"],
     [["even", "odd"], "Even +1"],
-  ])("labels the values %j as %s", (filters, label) => {
-    render(<Harness initial={[{ ...EVEN, filters }]} />);
+  ])("labels the values %j as %s", (values, label) => {
+    render(<Harness initial={[{ ...EVEN, values }]} />);
 
     expect(strip().getByText(label)).toBeDefined();
   });
@@ -234,7 +237,7 @@ describe("filter strip", () => {
     render(<Harness initial={[EVEN]} />);
     press(await open("is any of"), /^is none of/);
 
-    expect(rules()).toStrictEqual([{ ...EVEN, operator: "none" }]);
+    expect(rules()).toStrictEqual([{ ...EVEN, negated: true }]);
     expect(button("is none of")).toBeDefined();
   });
 
@@ -243,14 +246,14 @@ describe("filter strip", () => {
 
     render(
       <Harness
-        initial={[{ ...EVEN, operator: "none" }]}
+        initial={[{ ...EVEN, negated: true }]}
         onLoadFilters={onLoadFilters}
       />,
     );
     press(await open("Parity"), /^Primes/);
 
     expect(rules()).toStrictEqual([
-      { filters: [], group: "primes", operator: "none" },
+      { field: "primes", negated: true, operator: "IS", values: [] },
     ]);
   });
 
@@ -268,7 +271,7 @@ describe("filter strip", () => {
     press(tree, /^Range/);
     press(tree, /^Digits/);
 
-    expect(rules()).toStrictEqual([{ field: "digits" }]);
+    expect(rules()).toStrictEqual([DIGITS]);
 
     await waitFor(() => {
       expect(screen.queryByRole("tree")).toBeNull();
@@ -277,7 +280,7 @@ describe("filter strip", () => {
     press(tree, /^Primes/);
 
     expect(rules()).toStrictEqual([
-      { filters: [], group: "primes", operator: "any" },
+      { field: "primes", operator: "IS", values: [] },
     ]);
   });
 
@@ -287,7 +290,7 @@ describe("filter strip", () => {
 
     press(tree, /^Odd/);
 
-    expect(rules()).toStrictEqual([{ ...EVEN, filters: ["even", "odd"] }]);
+    expect(rules()).toStrictEqual([{ ...EVEN, values: ["even", "odd"] }]);
 
     press(tree, /^Even/);
     press(tree, /^Odd/);
@@ -300,7 +303,7 @@ describe("filter strip", () => {
 
     render(
       <Harness
-        initial={[{ filters: [], group: "primes", operator: "any" }]}
+        initial={[{ field: "primes", operator: "IS", values: [] }]}
         onLoadFilters={onLoadFilters}
       />,
     );
@@ -315,8 +318,8 @@ describe("filter strip", () => {
   it("asks once for the filters a link names, then names them", () => {
     const onLoadFilters = vi.fn<(group: string) => void>();
     const initial: QueryFilterRule[] = [
-      { filters: ["two"], group: "primes", operator: "any" },
-      { filters: ["three"], group: "primes", operator: "none" },
+      { field: "primes", operator: "IS", values: ["two"] },
+      { field: "primes", negated: true, operator: "IS", values: ["three"] },
     ];
     const { rerender } = render(
       <Harness
@@ -332,10 +335,13 @@ describe("filter strip", () => {
       <Harness
         catalog={{
           ...CATALOG,
-          groups: CATALOG.groups.map((group) =>
-            group.slug === "primes"
-              ? { ...group, filters: [{ name: "Two", slug: "two" }] }
-              : group,
+          attributes: CATALOG.attributes.map((attribute) =>
+            attribute.slug === "primes"
+              ? {
+                  ...attribute,
+                  discrete: { options: [{ name: "Two", slug: "two" }] },
+                }
+              : attribute,
           ),
         }}
         initial={initial}
@@ -347,21 +353,21 @@ describe("filter strip", () => {
   });
 
   it("adds another empty rule on the same group beside it", async () => {
-    render(<Harness initial={[EVEN, { field: "digits" }]} />);
+    render(<Harness initial={[EVEN, DIGITS]} />);
     await option("Add another");
 
     expect(rules()).toStrictEqual([
       EVEN,
-      { filters: [], group: "parity", operator: "any" },
-      { field: "digits" },
+      { field: "parity", operator: "IS", values: [] },
+      DIGITS,
     ]);
   });
 
   it("moves, keeps only and removes a rule from its ellipsis", async () => {
-    render(<Harness initial={[EVEN, { field: "digits" }]} />);
+    render(<Harness initial={[EVEN, DIGITS]} />);
     await option("Move right");
 
-    expect(rules()).toStrictEqual([{ field: "digits" }, EVEN]);
+    expect(rules()).toStrictEqual([DIGITS, EVEN]);
 
     await option("Only", 1);
 
@@ -373,7 +379,7 @@ describe("filter strip", () => {
   });
 
   it("offers a range no other rule", async () => {
-    render(<Harness initial={[{ field: "digits" }]} />);
+    render(<Harness initial={[DIGITS]} />);
     fireEvent.click(button("Digits options"));
     await screen.findByRole("menu");
 
@@ -381,12 +387,12 @@ describe("filter strip", () => {
   });
 
   it.each([
-    [{ end: 100, start: 40 }, "from 40 to below 100"],
-    [{ start: 40 }, "from 40"],
-    [{ end: 100 }, "below 100"],
-    [{}, "any value"],
-  ])("draws the range %j as %s", (bounds, label) => {
-    render(<Harness initial={[{ ...bounds, field: "digits" }]} />);
+    [["40", "100"], "from 40 to below 100"],
+    [["40", ""], "from 40"],
+    [["", "100"], "below 100"],
+    [["", ""], "any value"],
+  ])("draws the range %j as %s", (values, label) => {
+    render(<Harness initial={[{ ...DIGITS, values }]} />);
 
     expect(names()).toStrictEqual([
       "Filter",
@@ -397,21 +403,21 @@ describe("filter strip", () => {
   });
 
   it("writes the bounds from the panel, and closes it", async () => {
-    render(<Harness initial={[{ field: "digits" }]} />);
+    render(<Harness initial={[DIGITS]} />);
     fireEvent.click(button("any value"));
     fireEvent.change(await screen.findByRole("spinbutton", { name: "From" }), {
       target: { value: "40" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
 
-    expect(rules()).toStrictEqual([{ field: "digits", start: 40 }]);
+    expect(rules()).toStrictEqual([{ ...DIGITS, values: ["40", ""] }]);
     await waitFor(() => {
       expect(screen.queryByRole("spinbutton")).toBeNull();
     });
   });
 
   it("removes a rule whose last bound is cleared", async () => {
-    render(<Harness initial={[{ field: "digits", start: 40 }]} />);
+    render(<Harness initial={[{ ...DIGITS, values: ["40", ""] }]} />);
     await clearFrom(/^from/);
 
     expect(emitted).toHaveLength(1);
@@ -419,14 +425,14 @@ describe("filter strip", () => {
   });
 
   it("keeps a rule that had no bound, changing nothing", async () => {
-    render(<Harness initial={[{ field: "digits" }]} />);
+    render(<Harness initial={[DIGITS]} />);
     await clearFrom(/^any/);
 
     expect(emitted).toStrictEqual([]);
   });
 
   it("closes a removed rule's menu rather than handing it to the next", async () => {
-    const odd: QueryFilterRule = { ...EVEN, filters: ["odd"] };
+    const odd: QueryFilterRule = { ...EVEN, values: ["odd"] };
 
     render(<Harness initial={[EVEN, odd]} />);
 
@@ -440,7 +446,7 @@ describe("filter strip", () => {
 
   it("says a rule's filters are loading, not that there are none", async () => {
     render(
-      <Harness initial={[{ filters: [], group: "primes", operator: "any" }]} />,
+      <Harness initial={[{ field: "primes", operator: "IS", values: [] }]} />,
     );
     fireEvent.click(button("Any value"));
 
@@ -452,11 +458,74 @@ describe("filter strip", () => {
     render(
       <Harness
         failedGroups={["primes"]}
-        initial={[{ filters: [], group: "primes", operator: "any" }]}
+        initial={[{ field: "primes", operator: "IS", values: [] }]}
       />,
     );
     fireEvent.click(button("Any value"));
 
     await expect(screen.findByText("Could not load")).resolves.toBeDefined();
+  });
+
+  it("offers an attribute's options and its range in one branch", async () => {
+    const catalog: QueryCatalog = {
+      ...CATALOG,
+      attributes: [
+        {
+          continuous: { kind: "number" },
+          discrete: { options: [{ name: "One", slug: "one" }] },
+          name: "Length",
+          slug: "length",
+          strips: ["filter"],
+        },
+      ],
+    };
+
+    render(<Harness catalog={catalog} />);
+    const tree = await open("Filter");
+
+    press(tree, /^Length/);
+    press(tree, /^One/);
+    press(tree, /^Range/);
+
+    expect(rules()).toStrictEqual([
+      { field: "length", operator: "IS", values: ["one"] },
+      { field: "length", operator: "BETWEEN", values: ["", ""] },
+    ]);
+  });
+
+  it("says a negated range is not one, and draws no text rule", () => {
+    render(
+      <Harness
+        initial={[
+          { ...DIGITS, negated: true, values: ["40", ""] },
+          { field: "parity", operator: "CONTAINS", values: ["ev"] },
+        ]}
+      />,
+    );
+
+    expect(names()).toStrictEqual([
+      "Filter",
+      "Digits",
+      "not from 40",
+      "Digits options",
+    ]);
+  });
+
+  it("keeps a branch's options when its slug is listed again to select", async () => {
+    const catalog: QueryCatalog = {
+      ...CATALOG,
+      attributes: [
+        ...CATALOG.attributes,
+        { name: "Parity", slug: "parity", strips: ["select"] },
+      ],
+    };
+
+    render(<Harness catalog={catalog} />);
+    const tree = await open("Filter");
+
+    press(tree, /^Parity/);
+    press(tree, /^Even/);
+
+    expect(rules()).toStrictEqual([EVEN]);
   });
 });

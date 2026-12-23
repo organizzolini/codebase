@@ -71,6 +71,9 @@ export type QueryInput = {
   viewing?: ViewingInput | null | undefined;
 };
 
+/** A strip of the query bar that offers an attribute. */
+export type QueryStrip = "FILTER" | "GROUP" | "SELECT" | "SORT";
+
 export type RangeInput = {
   /** The end, exclusive; open when absent. */
   end?: number | null | undefined;
@@ -113,6 +116,14 @@ export type CatalogQueryVariables = Exact<{ [key: string]: never }>;
 
 export type CatalogQuery = {
   catalog: {
+    attributes: Array<{
+      isDiscrete: boolean;
+      isNumeric: boolean;
+      name: string;
+      note: string;
+      slug: string;
+      strips: Array<QueryStrip>;
+    }>;
     fields: Array<{
       name: string;
       note: string;
@@ -213,6 +224,30 @@ export const CatalogDocument = {
             selectionSet: {
               kind: "SelectionSet",
               selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "attributes" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isDiscrete" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "isNumeric" },
+                      },
+                      { kind: "Field", name: { kind: "Name", value: "name" } },
+                      { kind: "Field", name: { kind: "Name", value: "note" } },
+                      { kind: "Field", name: { kind: "Name", value: "slug" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "strips" },
+                      },
+                    ],
+                  },
+                },
                 {
                   kind: "Field",
                   name: { kind: "Name", value: "fields" },

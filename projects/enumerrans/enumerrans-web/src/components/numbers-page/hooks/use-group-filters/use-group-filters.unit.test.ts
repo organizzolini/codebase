@@ -14,11 +14,11 @@ import type { LevelQuery } from "../../../../graphql/generated/operations";
 import type { QueryCatalog } from "@codebase/presentation";
 
 const CATALOG: QueryCatalog = {
+  attributes: [
+    { discrete: {}, name: "Parity", slug: "parity", strips: ["group"] },
+  ],
   displays: [],
-  fields: [],
-  groups: [{ name: "Parity", slug: "parity" }],
   layouts: [],
-  tags: [],
   views: [],
 };
 
@@ -75,13 +75,15 @@ describe(useGroupFilters, () => {
 
     const { result } = renderHook(() => useGroupFilters(CATALOG));
 
-    expect(result.current.catalog.groups[0]?.filters).toBeUndefined();
+    expect(
+      result.current.catalog.attributes[0]?.discrete?.options,
+    ).toBeUndefined();
     result.current.loadFilters("parity");
 
     await waitFor(() => {
-      expect(result.current.catalog.groups[0]?.filters).toStrictEqual([
-        { name: "Even", note: undefined, slug: "even" },
-      ]);
+      expect(
+        result.current.catalog.attributes[0]?.discrete?.options,
+      ).toStrictEqual([{ name: "Even", note: undefined, slug: "even" }]);
     });
   });
 
@@ -99,7 +101,9 @@ describe(useGroupFilters, () => {
     await waitFor(() => {
       expect(result.current.failures["parity"]?.message).toBe("Down.");
     });
-    expect(result.current.catalog.groups[0]?.filters).toBeUndefined();
+    expect(
+      result.current.catalog.attributes[0]?.discrete?.options,
+    ).toBeUndefined();
   });
 
   it("asks again for a group whose read failed, and clears the failure", async () => {
@@ -124,9 +128,9 @@ describe(useGroupFilters, () => {
     result.current.loadFilters("parity");
 
     await waitFor(() => {
-      expect(result.current.catalog.groups[0]?.filters).toStrictEqual([
-        { name: "odd", note: undefined, slug: "odd" },
-      ]);
+      expect(
+        result.current.catalog.attributes[0]?.discrete?.options,
+      ).toStrictEqual([{ name: "odd", note: undefined, slug: "odd" }]);
     });
     expect(result.current.failures).toStrictEqual({});
   });
@@ -152,7 +156,9 @@ describe(useGroupFilters, () => {
     result.current.loadFilters("parity");
 
     await waitFor(() => {
-      expect(result.current.catalog.groups[0]?.filters).toHaveLength(102);
+      expect(
+        result.current.catalog.attributes[0]?.discrete?.options,
+      ).toHaveLength(102);
     });
   });
 
@@ -192,7 +198,9 @@ describe(useGroupFilters, () => {
     result.current.loadFilters("parity");
     result.current.loadFilters("parity");
     await waitFor(() => {
-      expect(result.current.catalog.groups[0]?.filters).toHaveLength(1);
+      expect(
+        result.current.catalog.attributes[0]?.discrete?.options,
+      ).toHaveLength(1);
     });
     result.current.loadFilters("parity");
     await settleGraphqlMockServer();

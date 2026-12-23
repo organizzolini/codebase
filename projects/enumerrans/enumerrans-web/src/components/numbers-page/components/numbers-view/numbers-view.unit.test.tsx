@@ -188,7 +188,7 @@ describe(NumbersView, () => {
             value={{
               display: [],
               layout: "table",
-              selecting: { fields: ["digit-sum"], tags: ["prime"] },
+              selecting: { attributes: ["digit-sum", "prime"] },
             }}
           />
         </tbody>

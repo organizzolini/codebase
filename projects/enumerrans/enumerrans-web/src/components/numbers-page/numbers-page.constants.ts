@@ -1,8 +1,10 @@
 import { createContext } from "react";
 import { z } from "zod";
 
+import type { CatalogQuery } from "../../graphql/generated/operations";
 import type { Results } from "./numbers-page.types";
 import type {
+  QueryAttribute,
   QueryCatalogOption,
   QueryFilterRule,
 } from "@codebase/presentation";
@@ -20,18 +22,20 @@ const lenient = <TSchema extends z.ZodType>(
     .transform((value) => schema.safeParse(value).data)
     .optional();
 
-const filterRuleSchema: z.ZodType<QueryFilterRule> = z.union([
-  z.object({
-    filters: z.array(z.string()),
-    group: z.string(),
-    operator: z.enum(["any", "none"]),
-  }),
-  z.object({
-    end: z.number().exactOptional(),
-    field: z.string(),
-    start: z.number().exactOptional(),
-  }),
-]);
+const filterRuleSchema: z.ZodType<QueryFilterRule> = z.object({
+  field: z.string(),
+  negated: z.boolean().exactOptional(),
+  operator: z.enum([
+    "BETWEEN",
+    "CONTAINS",
+    "IS",
+    "MATCHES",
+    "MEANS",
+    "SIMILAR_TO",
+    "STARTS_WITH",
+  ]),
+  values: z.array(z.string()),
+});
 
 // 🔑 Public Constants
 
@@ -61,9 +65,16 @@ export const DEFAULT_ENUMERRANS_API_URL = "http://localhost:1607/graphql";
 
 /** What a query that names no selection selects. */
 export const DEFAULT_SELECTING = {
-  fields: ["divisor-count", "divisor-sum", "aliquot-sum"],
-  tags: [],
+  attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
 };
+
+/** The API's strips, as the query bar names them. */
+export const STRIPS: Readonly<
+  Record<
+    CatalogQuery["catalog"]["attributes"][number]["strips"][number],
+    QueryAttribute["strips"][number]
+  >
+> = { FILTER: "filter", GROUP: "group", SELECT: "select", SORT: "sort" };
 
 /** The layout a link names none for. */
 export const DEFAULT_LAYOUT = "list";
@@ -122,9 +133,8 @@ export const searchSchema = z.object({
   ),
   selecting: lenient(
     z.object({
-      fields: z.array(z.string()),
+      attributes: z.array(z.string()),
       metrics: z.array(z.string()).exactOptional(),
-      tags: z.array(z.string()),
     }),
   ),
   sorting: lenient(

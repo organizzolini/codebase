@@ -1,5 +1,13 @@
 query Catalog {
   catalog {
+    attributes {
+      isDiscrete
+      isNumeric
+      name
+      note
+      slug
+      strips
+    }
     fields {
       name
       note

@@ -2,6 +2,7 @@ import { Layers } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
+  listOffered,
   setSlice,
   toFold,
   toGroupNodes,
@@ -143,7 +144,11 @@ export function GroupStrip(
         icon,
         menu: {
           items: toPartialNodes(
-            toGroupNodes(catalog.groups, true, failedGroups),
+            toGroupNodes(
+              listOffered(catalog.attributes, "group"),
+              true,
+              failedGroups,
+            ),
             filters,
           ),
           limit,

@@ -11,8 +11,8 @@ import {
 
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
+  toDiscreteFacet,
   toFilterLimit,
-  toGroupFacet,
   toOpener,
   toPickedRules,
   toRangeFacet,
@@ -42,7 +42,7 @@ export interface FilterStripProperties extends QueryBarStripProperties {
 // 🧩 Component
 
 /**
- * Renders the filter strip: a facet per group's filters or field's range, all of which the results must match.
+ * Renders the filter strip: a facet per attribute's options or range, all of which the results must match.
  */
 export function FilterStrip(
   properties: Readonly<FilterStripProperties>,
@@ -61,7 +61,11 @@ export function FilterStrip(
 
   // 🏗 Setup
   const rules = value.filtering?.rules ?? [];
-  const { picked, ranges, targets, toPicked } = toOpener(catalog, rules);
+  const { items, picked, targets, toPicked } = toOpener(
+    catalog,
+    rules,
+    toGroupNodes(catalog.attributes, false, failedGroups),
+  );
   const toLimit = toFilterLimit(catalog.limits?.filterNodes);
 
   // 💪 Handlers
@@ -110,11 +114,12 @@ export function FilterStrip(
       toLimit,
     };
 
-    facets.push(
-      "field" in rule
-        ? toRangeFacet(rule, context)
-        : toGroupFacet(rule, context),
-    );
+    // A text rule is kept and sent, but has no facet yet.
+    if (rule.operator === "BETWEEN") {
+      facets.push(toRangeFacet(rule, context));
+    } else if (rule.operator === "IS") {
+      facets.push(toDiscreteFacet(rule, context));
+    }
   }
 
   // ♻️ Lifecycle
@@ -130,7 +135,7 @@ export function FilterStrip(
         facets,
         icon,
         menu: {
-          items: [...toGroupNodes(catalog.groups, false, failedGroups), ranges],
+          items,
           limit: toLimit(toPicked),
           multiple: true,
           onExpand: onLoadFilters,

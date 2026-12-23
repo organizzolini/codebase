@@ -2,6 +2,7 @@ import { ArrowUpDown } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
+  listOffered,
   nameOf,
   setSlice,
   toFold,
@@ -14,6 +15,7 @@ import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
   QueryBarStripProperties,
   QueryCatalog,
+  QueryCatalogOption,
   QuerySortDirection,
   QuerySortLevel,
 } from "../../query-bar.types";
@@ -25,6 +27,8 @@ import type { ReactNode } from "react";
 interface SortingDrawn {
   /** The query's own levels, less the default while it stands. */
   chosen: readonly QuerySortLevel[];
+  /** What can be sorted by: the extra sorts, then the attributes. */
+  options: readonly QueryCatalogOption[];
   slugs: readonly string[];
   /** The default sort, while no chosen level replaces it. */
   standing: QuerySortLevel | undefined;
@@ -49,13 +53,12 @@ export function SortStrip(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const { chosen, slugs, standing } = toSorting(
+  const { chosen, options, slugs, standing } = toSorting(
     value.sorting?.levels ?? [],
     catalog,
   );
   // The standing default is drawn while it orders the results, though never named.
   const levels = standing === undefined ? chosen : [...chosen, standing];
-  const options = [...(catalog.sorts ?? []), ...catalog.fields];
 
   // 💪 Handlers
   const handleLevels = (next: readonly QuerySortLevel[]): void => {
@@ -194,10 +197,12 @@ function toApplied(
 /** Splits the levels into those chosen and the default sort that still stands. */
 function toSorting(
   levels: readonly QuerySortLevel[],
-  { defaultSort, exclusiveSorts = [] }: QueryCatalog,
+  { attributes, defaultSort, exclusiveSorts = [], sorts = [] }: QueryCatalog,
 ): SortingDrawn {
+  const options = [...sorts, ...listOffered(attributes, "sort")];
   const all = {
     chosen: levels,
+    options,
     slugs: levels.map((level) => level.slug),
     standing: undefined,
   };
@@ -218,5 +223,10 @@ function toSorting(
     slugs.push(level.slug);
   }
 
-  return { chosen, slugs: [...slugs, slug], standing: defaultSort };
+  return {
+    chosen,
+    options,
+    slugs: [...slugs, slug],
+    standing: defaultSort,
+  };
 }

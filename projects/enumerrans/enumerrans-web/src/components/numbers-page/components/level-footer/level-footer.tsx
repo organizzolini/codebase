@@ -10,7 +10,7 @@ import {
 
 import { LevelStatus } from "./components/level-status/level-status";
 
-import type { NavigationOptions } from "../../numbers-page.types";
+import type { Columns, NavigationOptions } from "../../numbers-page.types";
 import type { QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -31,6 +31,8 @@ export interface LevelFooterProperties {
   onRetry: () => void;
   /** The slugs of the headings opened to reach this level. */
   path: readonly string[];
+  /** A table's columns, which its row spans. */
+  selecting?: Columns | undefined;
   /** The heading paged, which names the pager. */
   title: string;
   /** Absent until the level has been read. */
@@ -54,6 +56,7 @@ export function LevelFooter(
     onChange,
     onRetry,
     path,
+    selecting,
     title,
     total,
     value,
@@ -113,7 +116,7 @@ export function LevelFooter(
         {isGrouped ? <TableCell /> : null}
         <TableCell
           className="whitespace-normal"
-          colSpan={toColumnCount(value.selecting)}
+          colSpan={toColumnCount(selecting)}
           style={toIndent(path.length)}
         >
           {content}

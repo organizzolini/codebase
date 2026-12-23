@@ -2,41 +2,47 @@ import type { QueryCatalog, QueryState } from "./query-bar.types";
 
 // 🔑 Public Constants
 
-/** A small catalog: two of everything, one group's filters not loaded yet. */
+/** A small catalog: one attribute's options not loaded yet. */
 export const CATALOG: QueryCatalog = {
+  attributes: [
+    {
+      continuous: { kind: "number" },
+      links: [{ href: "https://oeis.org/A000040", label: "A000040" }],
+      name: "Digits",
+      note: "How many digits",
+      slug: "digits",
+      strips: ["filter", "select", "sort"],
+    },
+    {
+      // Text, so selected among the fields; no text filter is drawn yet.
+      continuous: { kind: "text", operators: ["CONTAINS"] },
+      discrete: {
+        options: [
+          { name: "Even", slug: "even" },
+          { name: "Odd", slug: "odd" },
+        ],
+      },
+      name: "Parity",
+      note: "Divisible by two or not",
+      slug: "parity",
+      strips: ["filter", "group", "select", "sort"],
+    },
+    {
+      discrete: {},
+      name: "Primes",
+      slug: "primes",
+      strips: ["filter", "group"],
+    },
+    { name: "Prime", slug: "prime", strips: ["select"] },
+    { name: "Square", slug: "square", strips: ["select"] },
+  ],
   displays: [
     { name: "Compact", slug: "compact" },
     { name: "Notes", slug: "notes" },
   ],
-  fields: [
-    {
-      links: [{ href: "https://oeis.org/A000040", label: "A000040" }],
-      name: "Digits",
-      note: "How many digits",
-      numeric: true,
-      slug: "digits",
-    },
-    { name: "Parity", numeric: false, slug: "parity" },
-  ],
-  groups: [
-    {
-      filters: [
-        { name: "Even", slug: "even" },
-        { name: "Odd", slug: "odd" },
-      ],
-      name: "Parity",
-      note: "Divisible by two or not",
-      slug: "parity",
-    },
-    { name: "Primes", slug: "primes" },
-  ],
   layouts: [
     { name: "Table", slug: "table" },
     { name: "Cards", slug: "cards" },
-  ],
-  tags: [
-    { name: "Prime", slug: "prime" },
-    { name: "Square", slug: "square" },
   ],
   views: [
     { name: "Overview", slug: "overview" },
@@ -51,12 +57,12 @@ export const EMPTY_QUERY: QueryState = { display: [], layout: "table" };
 export const FULL_QUERY: QueryState = {
   display: ["notes"],
   filtering: {
-    rules: [{ filters: ["even"], group: "parity", operator: "any" }],
+    rules: [{ field: "parity", operator: "IS", values: ["even"] }],
   },
   grouping: { levels: ["parity"] },
   layout: "table",
   pagination: { page: 3, size: 25 },
-  selecting: { fields: ["digits"], tags: ["prime"] },
+  selecting: { attributes: ["digits", "prime"] },
   sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
   viewing: { view: "overview" },
 };

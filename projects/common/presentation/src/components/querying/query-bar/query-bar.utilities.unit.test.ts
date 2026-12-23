@@ -2,11 +2,12 @@ import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import * as shared from "../../../index";
 
-import { EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
+import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 import {
   countFilterNodes,
   nameOf,
   setSlice,
+  splitSelected,
   toFold,
   toGroupNodes,
   toListOptions,
@@ -19,14 +20,20 @@ import {
 } from "./query-bar.utilities";
 
 import type {
-  QueryFilterNode,
+  QueryAttribute,
   QueryFilterRule,
   QueryInputShape,
+  QueryOperator,
 } from "./query-bar.types";
 
 /** The interface's `QueryInput`, copied by shape: its optional slices, a required pagination. */
 interface InterfaceFilterNodeInput {
   and?: InterfaceFilterNodeInput[] | null;
+  condition?: null | {
+    field: string;
+    operator: QueryOperator;
+    values: string[];
+  };
   filter?: null | string;
   not?: InterfaceFilterNodeInput | null;
   or?: InterfaceFilterNodeInput[] | null;
@@ -38,7 +45,7 @@ interface InterfaceQueryInput {
   grouping?: null | { filters?: null | string[]; levels: string[] };
   pagination: { page: number; size: number };
   path?: null | string[];
-  selecting?: null | { fields: string[]; tags: string[] };
+  selecting?: null | { attributes?: null | string[] };
   sorting?: null | {
     levels: { direction: "ASCENDING" | "DESCENDING"; slug: string }[];
   };
@@ -144,11 +151,17 @@ describe("query-bar utilities", () => {
         toGroupNodes(
           [
             {
-              filters: [{ name: "Even", slug: "even" }],
+              discrete: { options: [{ name: "Even", slug: "even" }] },
               name: "Parity",
               slug: "parity",
+              strips: ["group"],
             },
-            { name: "Primes", slug: "primes" },
+            {
+              discrete: {},
+              name: "Primes",
+              slug: "primes",
+              strips: ["group"],
+            },
           ],
           true,
         ),
@@ -196,48 +209,82 @@ describe("query-bar utilities", () => {
   describe(toQueryInput, () => {
     it("drops the layout and display and keeps every other slice", () => {
       expect(toQueryInput(FULL_QUERY)).toStrictEqual({
-        filtering: { root: { and: [{ or: [{ filter: "parity/even" }] }] } },
+        filtering: {
+          root: {
+            and: [
+              {
+                condition: {
+                  field: "parity",
+                  operator: "IS",
+                  values: ["even"],
+                },
+              },
+            ],
+          },
+        },
         grouping: { levels: ["parity"] },
         pagination: { page: 3, size: 25 },
-        selecting: { fields: ["digits"], tags: ["prime"] },
+        selecting: { attributes: ["digits", "prime"] },
         sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
         viewing: { view: "overview" },
       });
     });
 
-    it("compiles the rules, OR within one and AND between them", () => {
+    it("writes each rule as a condition, under not when negated", () => {
+      const range: QueryFilterRule = {
+        field: "digits",
+        operator: "BETWEEN",
+        values: ["40", "100"],
+      };
+      const primes: QueryFilterRule = {
+        field: "primes",
+        negated: true,
+        operator: "IS",
+        values: ["two", "three"],
+      };
+
       expect(
         toQueryInput({
           ...EMPTY_QUERY,
-          filtering: {
-            rules: [
-              { filters: ["even", "odd"], group: "parity", operator: "any" },
-              { filters: ["two"], group: "primes", operator: "none" },
-              { end: 100, field: "digits", start: 40 },
-              { field: "digits", start: 0 },
-            ],
-          },
+          filtering: { rules: [range, primes] },
         }).filtering,
       ).toStrictEqual({
         root: {
           and: [
-            { or: [{ filter: "parity/even" }, { filter: "parity/odd" }] },
-            { not: { or: [{ filter: "primes/two" }] } },
-            { range: { end: 100, field: "digits", start: 40 } },
-            { range: { field: "digits", start: 0 } },
+            {
+              condition: {
+                field: "digits",
+                operator: "BETWEEN",
+                values: ["40", "100"],
+              },
+            },
+            {
+              not: {
+                condition: {
+                  field: "primes",
+                  operator: "IS",
+                  values: ["two", "three"],
+                },
+              },
+            },
           ],
         },
       });
     });
 
-    it("leaves out a rule with no filters or no bound, and then filtering", () => {
+    it("leaves out a rule with no values, and then filtering", () => {
       expect(
         toQueryInput({
           ...EMPTY_QUERY,
           filtering: {
             rules: [
-              { filters: [], group: "parity", operator: "none" },
-              { field: "digits" },
+              {
+                field: "parity",
+                negated: true,
+                operator: "IS",
+                values: [],
+              },
+              { field: "digits", operator: "BETWEEN", values: ["", ""] },
             ],
           },
         }),
@@ -373,11 +420,18 @@ describe("query-bar utilities", () => {
 
   describe(toLoadStatus, () => {
     it("says only an absent group of filters is loading or failed", () => {
-      const group = { name: "Primes", slug: "primes" };
+      const group: QueryAttribute = {
+        discrete: {},
+        name: "Primes",
+        slug: "primes",
+        strips: ["group"],
+      };
 
       expect(toLoadStatus(group, [])).toBe("Loading…");
       expect(toLoadStatus(group, ["primes"])).toBe("Could not load");
-      expect(toLoadStatus({ ...group, filters: [] }, [])).toBeUndefined();
+      expect(
+        toLoadStatus({ ...group, discrete: { options: [] } }, []),
+      ).toBeUndefined();
       expect(toLoadStatus(undefined, [])).toBeUndefined();
     });
   });
@@ -386,36 +440,45 @@ describe("query-bar utilities", () => {
     expect(shared).toHaveProperty("setSlice", setSlice);
   });
 
+  describe(splitSelected, () => {
+    it("splits what has a value from what has none, unknowns as fields", () => {
+      expect(
+        splitSelected(CATALOG.attributes, [
+          "prime",
+          "gone",
+          "parity",
+          "square",
+          "digits",
+        ]),
+      ).toStrictEqual({
+        fields: ["gone", "parity", "digits"],
+        tags: ["prime", "square"],
+      });
+    });
+  });
+
   describe(countFilterNodes, () => {
-    const nodes = (node: QueryFilterNode): number => {
-      if ("not" in node) return 1 + nodes(node.not);
-      const children = "and" in node ? node.and : "or" in node ? node.or : [];
+    const rule = (
+      values: readonly string[],
+      operator: QueryOperator = "IS",
+    ): QueryFilterRule => ({ field: "a", operator, values });
 
-      return children.reduce((sum, child) => sum + nodes(child), 1);
-    };
-
-    it.each<[string, QueryFilterRule[]]>([
-      ["no rules", []],
-      ["a rule still empty", [{ filters: [], group: "a", operator: "any" }]],
-      ["an unbounded range", [{ field: "digits" }]],
+    // Each value counts, so no condition is sent more values than the cap.
+    it.each<[string, QueryFilterRule[], number]>([
+      ["no rules", [], 0],
+      ["a rule still empty", [rule([])], 0],
+      ["an unbounded range", [rule(["", ""], "BETWEEN")], 0],
       [
         "every kind of rule",
         [
-          { filters: ["x", "y"], group: "a", operator: "any" },
-          { filters: ["x"], group: "b", operator: "none" },
-          { field: "digits", start: 1 },
+          rule(["x", "y"]),
+          { ...rule(["x"]), negated: true },
+          rule(["1", ""], "BETWEEN"),
         ],
+        8,
       ],
-    ])("counts the nodes the API is sent for %s", (_name, rules) => {
-      const root = toQueryInput({
-        display: [],
-        filtering: { rules },
-        layout: "list",
-      }).filtering?.root;
-
-      expect(countFilterNodes(rules)).toBe(
-        root === undefined ? 0 : nodes(root),
-      );
+    ])("counts the parts of %s", (_name, rules, count) => {
+      expect(countFilterNodes(rules)).toBe(count);
     });
   });
 });

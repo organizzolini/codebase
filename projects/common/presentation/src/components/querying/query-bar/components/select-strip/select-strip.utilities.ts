@@ -1,4 +1,9 @@
-import { nameOf, toNodes } from "../../query-bar.utilities";
+import {
+  listOffered,
+  nameOf,
+  splitSelected,
+  toNodes,
+} from "../../query-bar.utilities";
 
 import type { QueryCatalog, QueryState } from "../../query-bar.types";
 import type { SelectMenu } from "./select-strip.types";
@@ -10,19 +15,21 @@ export function toSelectMenu(
   catalog: QueryCatalog,
   selecting: QueryState["selecting"],
 ): SelectMenu {
-  const { fields = [], metrics = [], tags = [] } = selecting ?? {};
+  const { attributes = [], metrics = [] } = selecting ?? {};
+  const { fields, tags } = splitSelected(catalog.attributes, attributes);
+  const offered = listOffered(catalog.attributes, "select");
   const kinds = [
     {
       key: "fields",
       label: "Fields",
-      options: catalog.fields,
+      options: offered.filter(({ continuous }) => continuous !== undefined),
       prefix: "field:",
       slugs: fields,
     },
     {
       key: "tags",
       label: "Tags",
-      options: catalog.tags,
+      options: offered.filter(({ continuous }) => continuous === undefined),
       prefix: "tag:",
       slugs: tags,
     },

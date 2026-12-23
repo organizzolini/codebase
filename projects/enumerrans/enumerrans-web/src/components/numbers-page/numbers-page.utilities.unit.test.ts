@@ -1,12 +1,6 @@
-import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { enumerransApi } from "../../../testing/api/enumerrans-api";
-import { serveGraphqlApi } from "../../../testing/api/graphql-api";
-import {
-  CatalogDocument,
-  LevelDocument,
-} from "../../graphql/generated/operations";
+import { CatalogDocument } from "../../graphql/generated/operations";
 
 import { ApiError } from "./numbers-page.constants";
 import {
@@ -14,12 +8,10 @@ import {
   formatValue,
   orderFields,
   queryApi,
-  readGroupFilters,
   toApiQuery,
   toBusyClassName,
   toChosen,
   toError,
-  toFilterSlug,
   toGroupName,
   toLevelEnd,
   toQueryCatalog,
@@ -29,7 +21,7 @@ import {
 
 import type { QueryState } from "@codebase/presentation";
 
-const EMPTY = { displays: [], fields: [], layouts: [], tags: [], views: [] };
+const EMPTY = { attributes: [], displays: [], layouts: [], views: [] };
 
 /** Answers the next fetch with a body. */
 function answerWith(body: unknown): void {
@@ -133,46 +125,6 @@ describe("numbers-page utilities", () => {
     });
   });
 
-  describe(readGroupFilters, () => {
-    it("throws rather than truncate a group it cannot read whole", async () => {
-      serveGraphqlApi(
-        enumerransApi.query(LevelDocument, () =>
-          HttpResponse.json({
-            data: {
-              level: {
-                headings: [],
-                pageInfo: { page: 1, size: 100, total: 5 },
-              },
-            },
-          }),
-        ),
-      );
-
-      await expect(readGroupFilters("parity")).rejects.toThrow(
-        "The group parity holds more filters than can be read.",
-      );
-    });
-  });
-
-  describe(toFilterSlug, () => {
-    it("takes what follows the first slash of the group's reference", () => {
-      expect(toFilterSlug("size", "size/very-large")).toBe("very-large");
-      expect(toFilterSlug("size", "size/a/b")).toBe("a/b");
-    });
-
-    it("throws for a reference of another group", () => {
-      expect(() => toFilterSlug("size", "parity/even")).toThrow(
-        "The filter parity/even is not one of size.",
-      );
-    });
-
-    it("throws for a reference that names no slug", () => {
-      expect(() => toFilterSlug("size", "size")).toThrow(
-        "The filter size is not one of size.",
-      );
-    });
-  });
-
   describe(toError, () => {
     it("keeps an error and wraps what is not one", () => {
       const error = new Error("Down.");
@@ -183,16 +135,12 @@ describe("numbers-page utilities", () => {
   });
 
   it("names a metric the catalog lacks, and none it holds", () => {
-    const catalog = {
-      ...EMPTY,
-      groups: [],
-      metrics: [{ name: "Mean", slug: "mean" }],
-    };
+    const catalog = { ...EMPTY, metrics: [{ name: "Mean", slug: "mean" }] };
     const find = (metric: string): string | undefined =>
       findUnknownSlug(catalog, {
         display: [],
         layout: "list",
-        selecting: { fields: [], metrics: [metric], tags: [] },
+        selecting: { attributes: [], metrics: [metric] },
       })?.message;
 
     expect(find("gone")).toBe("No metric is named gone.");
@@ -200,11 +148,14 @@ describe("numbers-page utilities", () => {
   });
 
   describe(toGroupName, () => {
-    const catalog = { groups: [{ name: "Parity", slug: "parity" }] };
+    const catalog = {
+      ...EMPTY,
+      attributes: [{ name: "Parity", slug: "parity", strips: [] }],
+    };
 
     it("names a group of the catalog, or falls back to its slug", () => {
-      expect(toGroupName({ ...EMPTY, ...catalog }, "parity")).toBe("Parity");
-      expect(toGroupName({ ...EMPTY, ...catalog }, "size")).toBe("size");
+      expect(toGroupName(catalog, "parity")).toBe("Parity");
+      expect(toGroupName(catalog, "size")).toBe("size");
     });
   });
 
@@ -223,11 +174,10 @@ describe("numbers-page utilities", () => {
     });
 
     it("leaves the metrics out of the selection, which headings ask for apart", () => {
-      const selecting = { fields: ["ds"], metrics: ["mean"], tags: [] };
+      const selecting = { attributes: ["ds"], metrics: ["mean"] };
 
       expect(toApiQuery({ ...state, selecting }, []).selecting).toStrictEqual({
-        fields: ["ds"],
-        tags: [],
+        attributes: ["ds"],
       });
     });
 
@@ -239,7 +189,7 @@ describe("numbers-page utilities", () => {
   });
 
   it("takes a view's own selection over the default", () => {
-    const selecting = { fields: ["ds"], tags: [] };
+    const selecting = { attributes: ["ds"] };
     const catalog = {
       ...EMPTY,
       groups: [],
@@ -250,7 +200,7 @@ describe("numbers-page utilities", () => {
     expect(
       toQueryDefaults(catalog, { ...value, viewing: { view: "v" } }),
     ).toStrictEqual({ depth: 1, selecting, sorting: undefined });
-    expect(toQueryDefaults(catalog, value).selecting.fields).toStrictEqual([
+    expect(toQueryDefaults(catalog, value).selecting.attributes).toStrictEqual([
       "divisor-count",
       "divisor-sum",
       "aliquot-sum",
@@ -259,7 +209,7 @@ describe("numbers-page utilities", () => {
 
   describe(toChosen, () => {
     const defaults = {
-      selecting: { fields: ["ds"], tags: [] },
+      selecting: { attributes: ["ds"] },
       sorting: {
         levels: [{ direction: "DESCENDING" as const, slug: "count" }],
       },
@@ -276,7 +226,7 @@ describe("numbers-page utilities", () => {
     it("keeps what the reader chose", () => {
       const chosen = {
         ...value,
-        selecting: { fields: [], tags: [] },
+        selecting: { attributes: [] },
         sorting: { levels: [{ direction: "ASCENDING" as const, slug: "ds" }] },
       };
 
@@ -307,38 +257,59 @@ describe("numbers-page utilities", () => {
   });
 
   describe(toQueryCatalog, () => {
-    it("carries what a view selects", () => {
-      const selecting = { fields: ["ds"], tags: [] };
+    const empty = {
+      attributes: [],
+      fields: [],
+      groups: [],
+      metrics: [],
+      tags: [],
+      views: [],
+    };
+    const attribute = {
+      isDiscrete: false,
+      isNumeric: false,
+      note: "",
+    };
+
+    it("carries what a view selects, fields before tags", () => {
+      const selecting = { fields: ["ds"], tags: ["prime"] };
       const view = { grouping: ["p"], name: "V", note: "", slug: "v" };
       const catalog = toQueryCatalog({
-        fields: [],
-        groups: [],
-        metrics: [],
-        tags: [],
+        ...empty,
         views: [{ ...view, selecting, sorting: null }],
       });
 
-      expect(catalog.views[0]?.selecting).toStrictEqual(selecting);
+      expect(catalog.views[0]?.selecting).toStrictEqual({
+        attributes: ["ds", "prime"],
+      });
     });
 
     it("links the OEIS sequences and leaves out an empty note", () => {
       const catalog = toQueryCatalog({
+        ...empty,
+        attributes: [
+          {
+            ...attribute,
+            isNumeric: true,
+            name: "Digit sum",
+            slug: "ds",
+            strips: ["FILTER", "SELECT", "SORT"],
+          },
+        ],
         fields: [
           { name: "Digit sum", note: "", oeis: ["A007953"], slug: "ds" },
         ],
-        groups: [{ name: "Parity", note: "Even or odd", oeis: [], slug: "p" }],
         metrics: [{ name: "Mean", note: "", slug: "mean" }],
-        tags: [],
-        views: [],
       });
 
-      expect(catalog.fields).toStrictEqual([
+      expect(catalog.attributes).toStrictEqual([
         {
+          continuous: { kind: "number" },
           links: [{ href: "https://oeis.org/A007953", label: "A007953" }],
           name: "Digit sum",
           note: undefined,
-          numeric: true,
           slug: "ds",
+          strips: ["filter", "select", "sort"],
         },
       ]);
       expect(catalog.exclusiveSorts).toStrictEqual([["value", "ds"]]);
@@ -346,7 +317,6 @@ describe("numbers-page utilities", () => {
         "count",
         "value",
       ]);
-      expect(catalog.groups[0]?.note).toBe("Even or odd");
       expect(catalog.displays).toStrictEqual([]);
       expect(catalog.metrics?.map((metric) => metric.name)).toStrictEqual([
         "Mean",
@@ -355,6 +325,47 @@ describe("numbers-page utilities", () => {
         "list",
         "table",
       ]);
+    });
+
+    it("lists a tagged group again to select, as its tag reads and orders", () => {
+      const group = {
+        ...attribute,
+        isDiscrete: true,
+        strips: ["FILTER" as const, "GROUP" as const, "SELECT" as const],
+      };
+      const catalog = toQueryCatalog({
+        ...empty,
+        attributes: [
+          { ...group, name: "Fate", note: "Group fate", slug: "fate" },
+          { ...group, name: "Kind", note: "Group kind", slug: "kind" },
+          { ...attribute, name: "Odd", slug: "odd", strips: ["SELECT"] },
+        ],
+        groups: [
+          { name: "Fate", note: "Group fate", oeis: [], slug: "fate" },
+          { name: "Kind", note: "Group kind", oeis: [], slug: "kind" },
+        ],
+        tags: [
+          { name: "Kind", note: "Tag kind", oeis: [], slug: "kind" },
+          { name: "Odd", note: "", oeis: ["A005408"], slug: "odd" },
+          { name: "Fate", note: "Tag fate", oeis: [], slug: "fate" },
+        ],
+      });
+
+      expect(
+        catalog.attributes.map(({ note, slug, strips }) => [
+          slug,
+          note,
+          strips,
+        ]),
+      ).toStrictEqual([
+        ["fate", "Group fate", ["filter", "group"]],
+        ["kind", "Group kind", ["filter", "group"]],
+        ["kind", "Tag kind", ["select"]],
+        ["odd", undefined, ["select"]],
+        ["fate", "Tag fate", ["select"]],
+      ]);
+      expect(catalog.attributes[0]?.discrete).toStrictEqual({});
+      expect(catalog.attributes[3]?.links?.[0]?.label).toBe("A005408");
     });
   });
 
@@ -377,23 +388,36 @@ describe("numbers-page utilities", () => {
         display: ["mean"],
         filtering: {
           rules: [
-            { filters: ["even"], group: "parity", operator: "none" },
-            { end: 9, field: "digit-sum" },
+            {
+              field: "parity",
+              negated: true,
+              operator: "IS",
+              values: ["even"],
+            },
+            { field: "digit-sum", operator: "BETWEEN", values: ["", "9"] },
           ],
         },
         grouping: { filters: ["parity/even"], levels: ["parity"] },
         layout: "table",
         pagination: { page: 2, size: 25 },
-        selecting: {
-          fields: ["digit-sum"],
-          metrics: ["mean"],
-          tags: ["prime"],
-        },
+        selecting: { attributes: ["digit-sum", "prime"] },
         sorting: { levels: [{ direction: "DESCENDING", slug: "digit-sum" }] },
         viewing: { view: "by-parity" },
       };
 
       expect(validateNumbersSearch(search)).toStrictEqual(search);
+    });
+
+    it("drops the filters and selection of a link in the old shape", () => {
+      const search = validateNumbersSearch({
+        filtering: { rules: [{ field: "digit-sum", start: 1 }] },
+        layout: "table",
+        selecting: { fields: ["digit-sum"], tags: [] },
+      });
+
+      expect(search.filtering).toBeUndefined();
+      expect(search.selecting).toBeUndefined();
+      expect(search.layout).toBe("table");
     });
 
     it("keeps the latest field sort and the latest count sort of a link", () => {

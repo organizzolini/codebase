@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 
 import { toPathKey } from "../../hooks/use-open-paths/use-open-paths.utilities";
+import { toColumns } from "../../numbers-page.utilities";
 import { LevelFooter } from "../level-footer/level-footer";
 import { NumbersView } from "../numbers-view/numbers-view";
 
@@ -65,6 +66,7 @@ export function HeadingLevel(
   });
 
   // 🏗 Setup
+  const columns = value.selecting && toColumns(catalog, value.selecting);
   const isLast = path.length + 1 >= depth;
   const isBusy = isInheritedBusy || (isLoading && headings.length > 0);
   const items = headings.map((entry) => {
@@ -101,7 +103,7 @@ export function HeadingLevel(
               />
             )
           }
-          selecting={value.selecting}
+          selecting={columns}
         />
       ),
     };
@@ -113,6 +115,7 @@ export function HeadingLevel(
       onChange={onChange}
       onRetry={retry}
       path={path}
+      selecting={columns}
       title={title}
       total={total}
       value={value}

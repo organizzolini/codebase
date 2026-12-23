@@ -47,12 +47,12 @@ export function SelectStrip(
       }
     }
 
-    const { metrics, ...selecting } = picked;
+    const { fields, metrics, tags } = picked;
 
     onChange({
       ...value,
       selecting: {
-        ...selecting,
+        attributes: [...fields, ...tags],
         ...(metrics.length === 0 ? {} : { metrics }),
       },
     });

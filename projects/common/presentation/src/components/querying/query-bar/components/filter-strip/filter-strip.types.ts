@@ -30,7 +30,7 @@ export interface FilterFacetContext {
   ) => ReactElement;
   rules: readonly QueryFilterRule[];
   /**
-   * The groups and fields a rule can move to.
+   * The attributes a rule can move to.
    */
   targets: readonly QueryMenuNode[];
   /**
@@ -40,9 +40,3 @@ export interface FilterFacetContext {
     toNext: (value: string) => readonly QueryFilterRule[],
   ) => QueryMenuLimit | undefined;
 }
-
-/** A rule on a group's filters. */
-export type GroupFilterRule = Extract<QueryFilterRule, { group: string }>;
-
-/** A rule on a field's range. */
-export type RangeFilterRule = Extract<QueryFilterRule, { field: string }>;

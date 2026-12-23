@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { toApiQuery, toQueryDefaults } from "../../numbers-page.utilities";
+import { toApiQuery } from "../../numbers-page.utilities";
 
-import { scrollBackWhenRead } from "./use-results.utilities";
+import { scrollBackWhenRead, toShown } from "./use-results.utilities";
 
 import type { NumbersCatalog, Results } from "../../numbers-page.types";
 import type { UseResultsResult } from "./use-results.types";
@@ -27,13 +27,7 @@ export function useResults(
   const [counted, setCounted] = useState<{ scope: string; total: number }>();
 
   // 🏗 Setup
-  const defaults = toQueryDefaults(catalog, value);
-  // What is drawn and read; the link keeps only what the reader chose.
-  const shown = {
-    ...value,
-    selecting: value.selecting ?? defaults.selecting,
-    sorting: value.sorting ?? defaults.sorting,
-  };
+  const { columns, defaults, shown } = toShown(catalog, value);
   // The query apart from its page: what a total is of.
   const { pagination: _pagination, ...counting } = toApiQuery(shown, []);
   const scope = JSON.stringify(counting);
@@ -65,6 +59,7 @@ export function useResults(
 
   // 🎁 Result
   return {
+    columns,
     defaults,
     handleTotal,
     results,

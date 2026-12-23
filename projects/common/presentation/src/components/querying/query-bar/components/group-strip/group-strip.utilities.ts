@@ -1,4 +1,5 @@
 import {
+  findDiscrete,
   nameOf,
   toLoadStatus,
   toNodes,
@@ -36,25 +37,26 @@ export function toGrouping({
 export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
   const { catalog, failedGroups, filters, level, onToggle, options } = context;
   const { limit, onLoadFilters } = context;
-  const group = catalog.groups.find((entry) => entry.slug === level);
+  const group = findDiscrete(catalog.attributes, level);
+  const offered = group?.discrete?.options ?? [];
   const chosen: string[] = [];
   const names: string[] = [];
 
   for (const filter of filters) {
     if (filter.startsWith(`${level}/`)) {
       chosen.push(filter);
-      names.push(nameOf(group?.filters ?? [], filter.slice(level.length + 1)));
+      names.push(nameOf(offered, filter.slice(level.length + 1)));
     }
   }
 
-  const name = nameOf(catalog.groups, level);
+  const name = nameOf(catalog.attributes, level);
   const label = names.length === 0 ? name : `${name}: ${names.join(", ")}`;
 
   return {
     key: level,
     label,
     menu: {
-      items: toNodes(group?.filters ?? [], `${level}/`),
+      items: toNodes(offered, `${level}/`),
       limit,
       multiple: true,
       onValueChange: (next) => {

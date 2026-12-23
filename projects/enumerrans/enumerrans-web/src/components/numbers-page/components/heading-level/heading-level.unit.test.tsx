@@ -13,7 +13,7 @@ const GROUPED: QueryState = {
   display: [],
   grouping: { levels: ["parity"] },
   layout: "list",
-  selecting: { fields: [], metrics: ["mean-digit-sum"], tags: [] },
+  selecting: { attributes: [], metrics: ["mean-digit-sum"] },
 };
 
 describe(HeadingLevel, () => {

@@ -4,6 +4,8 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
+- **cite**: To list an OEIS ID on a tag, field or group as a source, which `toAttributes` turns into reference links.
+- **discrete**: Said of an attribute whose options can be picked, as `isDiscrete` in the API's catalog.
 - **divisor**: A number that divides another with no remainder.
 - **fire**: In Testing Library's `fireEvent`, to dispatch a DOM event in a test.
 - **large**: One of the two example headings the web tests group by size.

@@ -1,10 +1,14 @@
+import { toColumns, toQueryDefaults } from "../../numbers-page.utilities";
+
 import {
   LONGEST_WAIT,
   LOOK_INTERVAL,
   READER_EVENTS,
 } from "./use-results.constants";
 
-import type { Results } from "../../numbers-page.types";
+import type { NumbersCatalog, Results } from "../../numbers-page.types";
+import type { UseResultsResult } from "./use-results.types";
+import type { QueryState } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
@@ -40,6 +44,21 @@ export function scrollBackWhenRead(kept: string, results: Results): () => void {
   }
 
   return stop;
+}
+
+/** The query drawn and read, its defaults filled in, and its columns. */
+export function toShown(
+  catalog: NumbersCatalog,
+  value: QueryState,
+): Pick<UseResultsResult, "columns" | "defaults" | "shown"> {
+  const defaults = toQueryDefaults(catalog, value);
+  const shown = {
+    ...value,
+    selecting: value.selecting ?? defaults.selecting,
+    sorting: value.sorting ?? defaults.sorting,
+  };
+
+  return { columns: toColumns(catalog, shown.selecting), defaults, shown };
 }
 
 // 🔏 Private Functions

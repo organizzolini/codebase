@@ -12,7 +12,7 @@ const VALUE: QueryState = {
   grouping: { levels: ["parity"] },
   layout: "table",
   open: { "parity/odd": 1 },
-  selecting: { fields: ["digit-sum"], tags: [] },
+  selecting: { attributes: ["digit-sum"] },
 };
 
 describe(useHeadings, () => {

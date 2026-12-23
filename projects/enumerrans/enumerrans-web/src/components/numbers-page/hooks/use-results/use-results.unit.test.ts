@@ -31,6 +31,7 @@ describe(useResults, () => {
     const { result } = renderHook(() => useResults(CATALOG, VALUE));
 
     expect(result.current).toStrictEqual({
+      columns: { fields: DEFAULT_SELECTING.attributes, tags: [] },
       defaults: { depth: 0, selecting: DEFAULT_SELECTING, sorting: undefined },
       handleTotal: expect.any(Function),
       results: {

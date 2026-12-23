@@ -7,7 +7,8 @@ import {
   TableRow,
 } from "@codebase/presentation";
 
-import type { QueryCatalogOption, QueryState } from "@codebase/presentation";
+import type { Columns } from "../../numbers-page.types";
+import type { QueryCatalogOption } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -24,7 +25,7 @@ export interface NumbersTableProperties {
   /** Whether headings are drawn, whose carets take the first column. */
   isGrouped?: boolean;
   /** What is selected: a column per field, and tags. */
-  selecting: NonNullable<QueryState["selecting"]>;
+  selecting: Columns;
 }
 
 // 🧩 Component

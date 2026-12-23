@@ -2,6 +2,22 @@ import type { LucideIcon } from "lucide-react";
 
 // 🏷️ Types
 
+/** One thing a query can name, and the strips that offer it. */
+export interface QueryAttribute extends QueryCatalogOption {
+  /**
+   * Free values, filtered by operator rather than picked.
+   */
+  continuous?:
+    | undefined
+    | { kind: "number" }
+    | { kind: "text"; operators: readonly QueryOperator[] };
+  /**
+   * A set of options to pick from.
+   */
+  discrete?: undefined | { options?: readonly QueryCatalogOption[] };
+  strips: readonly Exclude<QueryFoldableStrip, "display">[];
+}
+
 /** Icons in place of the strips' own, by strip; null draws none. */
 export type QueryBarIcons = Partial<
   Record<"layout" | "page" | "view" | QueryFoldableStrip, LucideIcon | null>
@@ -25,6 +41,10 @@ export interface QueryBarStripProperties {
 /** Everything the strips can offer, supplied by the caller. */
 export interface QueryCatalog {
   /**
+   * In the order each strip lists them; a slug repeats only across strips.
+   */
+  attributes: readonly QueryAttribute[];
+  /**
    * How results order when the query names no sort.
    */
   defaultSort?: QuerySortLevel | undefined;
@@ -33,8 +53,6 @@ export interface QueryCatalog {
    * Sets of sorts of which one applies at a time.
    */
   exclusiveSorts?: readonly (readonly string[])[] | undefined;
-  fields: readonly QueryCatalogField[];
-  groups: readonly QueryCatalogGroup[];
   layouts: readonly QueryCatalogOption[];
   /**
    * The most the API takes; absent, nothing is capped.
@@ -45,24 +63,10 @@ export interface QueryCatalog {
    */
   metrics?: readonly QueryCatalogOption[] | undefined;
   /**
-   * Sorts the API takes beside the fields.
+   * Sorts the API takes beside the attributes.
    */
   sorts?: readonly QueryCatalogOption[] | undefined;
-  tags: readonly QueryCatalogOption[];
   views: readonly QueryCatalogOption[];
-}
-
-/** A field, which a range filter can bound when numeric. */
-export interface QueryCatalogField extends QueryCatalogOption {
-  numeric: boolean;
-}
-
-/** A group, whose filters may arrive after the group is first drawn. */
-export interface QueryCatalogGroup extends QueryCatalogOption {
-  /**
-   * Absent until loaded; the filter menu asks for them on expanding.
-   */
-  filters?: readonly QueryCatalogOption[] | undefined;
 }
 
 /** The most of each part an API takes in one query. */
@@ -93,22 +97,28 @@ export interface QueryCatalogOption {
   slug: string;
 }
 
+/** A comparison of one attribute with some values. */
+export interface QueryFilterCondition {
+  field: string;
+  operator: QueryOperator;
+  values: string[];
+}
+
 /** One node of a filter tree: exactly one key is set. */
 export type QueryFilterNode =
   | { and: QueryFilterNode[] }
-  | { filter: string }
-  | { not: QueryFilterNode }
-  | { or: QueryFilterNode[] }
-  | { range: QueryRangeBounds & { field: string } };
+  | { condition: QueryFilterCondition }
+  | { not: QueryFilterNode };
 
-/** One filter facet: a group's filters, or a field's range. */
-export type QueryFilterRule =
-  | (QueryRangeBounds & { field: string })
-  | {
-      filters: readonly string[];
-      group: string;
-      operator: "any" | "none";
-    };
+/**
+ * One facet: `IS` takes option slugs, `BETWEEN` a start and end.
+ */
+export interface QueryFilterRule {
+  field: string;
+  negated?: boolean | undefined;
+  operator: QueryOperator;
+  values: readonly string[];
+}
 
 /** A strip that can fold its facets into a count. */
 export type QueryFoldableStrip =
@@ -124,10 +134,20 @@ export interface QueryInputShape {
   filtering?: { root: QueryFilterNode };
   grouping?: { filters?: string[]; levels: string[] };
   pagination: { page: number; size: number };
-  selecting?: { fields: string[]; tags: string[] };
+  selecting?: { attributes: string[] };
   sorting?: { levels: QuerySortLevel[] };
   viewing?: { view: string };
 }
+
+/** How a condition compares, named as the GraphQL enum is. */
+export type QueryOperator =
+  | "BETWEEN"
+  | "CONTAINS"
+  | "IS"
+  | "MATCHES"
+  | "MEANS"
+  | "SIMILAR_TO"
+  | "STARTS_WITH";
 
 /** A range's bounds, either open when absent. */
 export interface QueryRangeBounds {
@@ -176,10 +196,9 @@ export interface QueryState {
   selecting?:
     | undefined
     | {
-        fields: readonly string[];
+        attributes: readonly string[];
         /** Never sent in the query: only headings have them. */
         metrics?: readonly string[] | undefined;
-        tags: readonly string[];
       };
   sorting?: undefined | { levels: readonly QuerySortLevel[] };
   viewing?: undefined | { view: string };

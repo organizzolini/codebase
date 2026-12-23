@@ -22,7 +22,8 @@ import {
 import { BOX_CLASS_NAME } from "./heading-item.constants";
 
 import type { LevelQuery } from "../../../../../../graphql/generated/operations";
-import type { QueryCatalogOption, QueryState } from "@codebase/presentation";
+import type { Columns } from "../../../../numbers-page.types";
+import type { QueryCatalogOption } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -47,7 +48,7 @@ export interface HeadingItemProperties {
   /** Draws what the heading holds; asked only while it is open. */
   renderOpen: () => ReactNode;
   /** What is selected, which is a table's columns. */
-  selecting?: QueryState["selecting"];
+  selecting?: Columns | undefined;
 }
 
 // 🧩 Component

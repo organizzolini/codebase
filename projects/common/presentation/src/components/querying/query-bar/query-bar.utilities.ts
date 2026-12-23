@@ -7,8 +7,8 @@ import type {
   QueryStripFold,
 } from "../query-strip/query-strip.types";
 import type {
+  QueryAttribute,
   QueryBarStripProperties,
-  QueryCatalogGroup,
   QueryCatalogOption,
   QueryFilterNode,
   QueryFilterRule,
@@ -20,23 +20,37 @@ import type {
 
 // 🌎 Public Functions
 
-/** How many nodes the API's filter tree of the rules holds. */
+/** The rules' parts against the filter cap: never less than the nodes sent. */
 export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   let count = 0;
 
   for (const rule of rules) {
-    if ("field" in rule) {
-      count += rule.start === undefined && rule.end === undefined ? 0 : 1;
-    } else if (rule.filters.length > 0) {
-      // Its filters under an `or`, which `none` puts under a `not`.
-      count += rule.filters.length + (rule.operator === "any" ? 1 : 2);
-    }
+    if (isUnset(rule)) continue;
+
+    // Each option counts beside its condition, under the API's cap on values.
+    count += rule.operator === "BETWEEN" ? 1 : rule.values.length + 1;
+    count += rule.negated === true ? 1 : 0;
   }
 
   return count === 0 ? 0 : count + 1;
 }
 
-/** The groups a query names filters of, whose names need loading. */
+/** The first attribute of a slug that holds options. */
+export function findDiscrete(
+  attributes: readonly QueryAttribute[],
+  slug: string,
+): QueryAttribute | undefined {
+  // Loops rather than callbacks keep these call stacks shallow.
+  for (const attribute of attributes) {
+    if (attribute.slug === slug && attribute.discrete !== undefined) {
+      return attribute;
+    }
+  }
+
+  return undefined;
+}
+
+/** The attributes a query names options of, whose names need loading. */
 export function listNamedGroups(value: QueryState): string[] {
   const named = new Set<string>();
 
@@ -45,12 +59,26 @@ export function listNamedGroups(value: QueryState): string[] {
   }
 
   for (const rule of value.filtering?.rules ?? []) {
-    if ("group" in rule && rule.filters.length > 0) {
-      named.add(rule.group);
+    if (rule.operator === "IS" && rule.values.length > 0) {
+      named.add(rule.field);
     }
   }
 
   return [...named];
+}
+
+/** The attributes a strip offers, in the catalog's order. */
+export function listOffered(
+  attributes: readonly QueryAttribute[],
+  strip: QueryAttribute["strips"][number],
+): QueryAttribute[] {
+  const offered: QueryAttribute[] = [];
+
+  for (const attribute of attributes) {
+    if (attribute.strips.includes(strip)) offered.push(attribute);
+  }
+
+  return offered;
 }
 
 /** The name of the option with a slug, else the slug itself. */
@@ -131,6 +159,28 @@ export function setSlice<K extends QuerySliceKey>(
   return next;
 }
 
+/**
+ * The selected slugs that have free values, as fields, and those without, as
+ * tags; an unknown slug is a field.
+ */
+export function splitSelected(
+  attributes: readonly QueryAttribute[],
+  slugs: readonly string[],
+): { fields: string[]; tags: string[] } {
+  const bare = new Set<string>();
+  const split: { fields: string[]; tags: string[] } = { fields: [], tags: [] };
+
+  for (const { continuous, slug, strips } of attributes) {
+    if (continuous === undefined && strips.includes("select")) bare.add(slug);
+  }
+
+  for (const slug of slugs) {
+    split[bare.has(slug) ? "tags" : "fields"].push(slug);
+  }
+
+  return split;
+}
+
 /** One strip's fold, which the query keeps and no page resets. */
 export function toFold(
   properties: Readonly<Pick<QueryBarStripProperties, "onChange" | "value">>,
@@ -150,27 +200,29 @@ export function toFold(
   };
 }
 
-/** A menu's branch per group over its filters, loaded on opening. */
+/** A menu's branch per attribute over its options, loaded on opening. */
 export function toGroupNodes(
-  groups: readonly QueryCatalogGroup[],
+  attributes: readonly QueryAttribute[],
   checkable: boolean,
   failedGroups: readonly string[] = [],
 ): QueryMenuNode[] {
   const nodes: QueryMenuNode[] = [];
 
-  for (const group of groups) {
+  for (const attribute of attributes) {
+    const options = attribute.discrete?.options;
+
     nodes.push({
       checkable,
       children:
-        group.filters === undefined
+        options === undefined
           ? undefined
-          : toNodes(group.filters, `${group.slug}/`),
-      label: group.name,
-      lazy: group.filters === undefined,
-      links: group.links,
-      note: group.note,
-      status: toLoadStatus(group, failedGroups),
-      value: group.slug,
+          : toNodes(options, `${attribute.slug}/`),
+      label: attribute.name,
+      lazy: options === undefined,
+      links: attribute.links,
+      note: attribute.note,
+      status: toLoadStatus(attribute, failedGroups),
+      value: attribute.slug,
     });
   }
 
@@ -214,16 +266,16 @@ export function toListOptions<T>(
   };
 }
 
-/** What a group's menu says while its filters are absent. */
+/** What an attribute's menu says while its options are absent. */
 export function toLoadStatus(
-  group: QueryCatalogGroup | undefined,
+  attribute: QueryAttribute | undefined,
   failedGroups: readonly string[],
 ): string | undefined {
-  if (group === undefined || group.filters !== undefined) {
+  if (attribute === undefined || attribute.discrete?.options !== undefined) {
     return undefined;
   }
 
-  return failedGroups.includes(group.slug) ? "Could not load" : "Loading…";
+  return failedGroups.includes(attribute.slug) ? "Could not load" : "Loading…";
 }
 
 /** A menu's tree of the options, a leaf each, valued by `${prefix}${slug}`. */
@@ -274,8 +326,7 @@ export function toQueryInput(state: QueryState): QueryInputShape {
       ? {}
       : {
           selecting: {
-            fields: [...selecting.fields],
-            tags: [...selecting.tags],
+            attributes: [...selecting.attributes],
           },
         }),
     ...(sorting === undefined
@@ -345,21 +396,17 @@ export function toToggled(
 
 // 🔏 Private Functions
 
-/** A rule as the API's nodes: none while it names no filter or bound. */
+/** Whether a rule has nothing to compare with, so is never sent. */
+function isUnset({ values }: QueryFilterRule): boolean {
+  return values.join("") === "";
+}
+
+/** A rule as the API's nodes: none while it has no value. */
 function toClauses(rule: QueryFilterRule): QueryFilterNode[] {
-  if ("field" in rule) {
-    return rule.start === undefined && rule.end === undefined
-      ? []
-      : [{ range: { ...rule } }];
-  }
+  if (isUnset(rule)) return [];
 
-  const filters = rule.filters.map((slug) => ({
-    filter: `${rule.group}/${slug}`,
-  }));
+  const { field, negated, operator, values } = rule;
+  const node = { condition: { field, operator, values: [...values] } };
 
-  if (filters.length === 0) {
-    return [];
-  }
-
-  return [rule.operator === "any" ? { or: filters } : { not: { or: filters } }];
+  return [negated === true ? { not: node } : node];
 }

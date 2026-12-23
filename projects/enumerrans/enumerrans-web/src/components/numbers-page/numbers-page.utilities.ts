@@ -1,12 +1,9 @@
 import { print } from "graphql";
 import { z } from "zod";
 
-import { toQueryInput } from "@codebase/presentation";
+import { nameOf, splitSelected, toQueryInput } from "@codebase/presentation";
 
-import {
-  LevelDocument,
-  LimitsDocument,
-} from "../../graphql/generated/operations";
+import { LimitsDocument } from "../../graphql/generated/operations";
 
 import { fitOpen } from "./hooks/use-open-paths/use-open-paths.utilities";
 import {
@@ -16,22 +13,23 @@ import {
   DEFAULT_ENUMERRANS_API_URL,
   DEFAULT_SELECTING,
   DEFAULT_SORT,
-  FILTER_PAGE_SIZE,
   LAYOUTS,
-  MAX_FILTER_PAGES,
   responseSchema,
   searchSchema,
   SORTS,
+  STRIPS,
   VALUE_SORT,
 } from "./numbers-page.constants";
 
 import type { QueryInput } from "../../graphql/generated/operations";
 import type {
   ApiCatalog,
+  Columns,
   NumbersCatalog,
   QueryDefaults,
 } from "./numbers-page.types";
 import type {
+  QueryAttribute,
   QueryCatalog,
   QueryCatalogOption,
   QueryState,
@@ -119,43 +117,6 @@ export async function queryApi<
   return result.data;
 }
 
-/**
- * Every filter of a group, read a page at a time from the API's level of that
- * group until the total is reached.
- */
-export async function readGroupFilters(
-  group: string,
-): Promise<QueryCatalogOption[]> {
-  const filters: QueryCatalogOption[] = [];
-  let page = 1;
-  let total: number;
-
-  do {
-    const { level } = await queryApi(LevelDocument, {
-      query: {
-        grouping: { levels: [group] },
-        pagination: { page, size: FILTER_PAGE_SIZE },
-      },
-    });
-
-    filters.push(
-      ...level.headings.map((heading) => ({
-        name: heading.name,
-        note: heading.note ?? undefined,
-        slug: toFilterSlug(group, heading.filter),
-      })),
-    );
-    total = level.pageInfo.total;
-    page += 1;
-  } while (filters.length < total && page <= MAX_FILTER_PAGES);
-
-  if (filters.length < total) {
-    throw new Error(`The group ${group} holds more filters than can be read.`);
-  }
-
-  return filters;
-}
-
 /** The most the API takes in one query, or none it can tell of. */
 export async function readLimits(): Promise<QueryCatalog["limits"]> {
   try {
@@ -203,29 +164,23 @@ export function toChosen(
 }
 
 /** How many columns a table of this selection has, beside its carets'. */
-export function toColumnCount(selecting: QueryState["selecting"]): number {
+export function toColumnCount(selecting: Columns | undefined): number {
   const { fields = [], tags = [] } = selecting ?? {};
 
   return 1 + fields.length + (tags.length > 0 ? 1 : 0);
 }
 
+/** The selection's columns, its fields apart from its tags. */
+export function toColumns(
+  catalog: QueryCatalog,
+  selecting: QueryState["selecting"],
+): Columns {
+  return splitSelected(catalog.attributes, selecting?.attributes ?? []);
+}
+
 /** What was thrown, as an Error. */
 export function toError(thrown: unknown): Error {
   return thrown instanceof Error ? thrown : new Error(String(thrown));
-}
-
-/**
- * The slug of a filter from its `group/slug` reference, throwing for a
- * reference that is not one of the group.
- */
-export function toFilterSlug(group: string, reference: string): string {
-  const separator = reference.indexOf("/");
-
-  if (separator < 1 || reference.slice(0, separator) !== group) {
-    throw new Error(`The filter ${reference} is not one of ${group}.`);
-  }
-
-  return reference.slice(separator + 1);
 }
 
 /** The levels headings nest by: the query's own, else its view's, as the API resolves them. */
@@ -242,7 +197,7 @@ export function toGroupingLevels(
 
 /** A group's name in the catalog, or its slug when it is not there. */
 export function toGroupName(catalog: QueryCatalog, slug: string): string {
-  return catalog.groups.find((group) => group.slug === slug)?.name ?? slug;
+  return nameOf(catalog.attributes, slug);
 }
 
 /** The indent of a table row's first cell at a depth. */
@@ -275,30 +230,30 @@ export function toLevelEnd(level: {
   };
 }
 
-/** The query bar's catalog: every field a range, and no way to display yet. */
+/** The query bar's catalog, with no way to display yet. */
 export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
+  const attributes = toAttributes(catalog);
   const orders = [VALUE_SORT];
 
-  for (const { slug } of catalog.fields) orders.push(slug);
+  for (const { slug, strips } of attributes) {
+    if (strips.includes("sort")) orders.push(slug);
+  }
 
   return {
+    attributes,
     defaultSort: DEFAULT_SORT,
     displays: [],
     // The API orders numbers by one column, so these replace each other.
     exclusiveSorts: [orders],
-    fields: catalog.fields.map((field) => ({
-      ...toOption(field),
-      numeric: true,
-    })),
-    groups: catalog.groups.map((group) => toOption(group)),
     layouts: LAYOUTS,
     metrics: catalog.metrics.map((metric) => toOption(metric)),
     sorts: SORTS,
-    tags: catalog.tags.map((tag) => toOption(tag)),
     views: catalog.views.map((view) => ({
       ...toOption(view),
       grouping: view.grouping,
-      selecting: view.selecting,
+      selecting: view.selecting && {
+        attributes: [...view.selecting.fields, ...view.selecting.tags],
+      },
       sorting: view.sorting ? { levels: view.sorting } : undefined,
     })),
   };
@@ -345,17 +300,17 @@ function latestSortLevels<TLevel extends { slug: string }>(
   );
 }
 
-/** The fields and groups the filter rules name. */
+/** The groups the grouping and the picks name, and the attributes compared. */
 function listFilterSlugs(value: QueryState): {
   grouped: string[];
   ranged: string[];
 } {
-  const grouped: string[] = [];
+  const grouped = listGroupingSlugs(value.grouping ?? {});
   const ranged: string[] = [];
 
-  for (const rule of value.filtering?.rules ?? []) {
-    if ("field" in rule) ranged.push(rule.field);
-    else grouped.push(rule.group);
+  for (const { field, operator } of value.filtering?.rules ?? []) {
+    if (operator === "IS") grouped.push(field);
+    else ranged.push(field);
   }
 
   return { grouped, ranged };
@@ -388,34 +343,77 @@ function listNamedSlugs(
 }[] {
   const { grouped, ranged } = listFilterSlugs(value);
   const selected: NonNullable<QueryState["selecting"]> = value.selecting ?? {
-    fields: [],
-    tags: [],
+    attributes: [],
   };
   const sorted = (value.sorting?.levels ?? []).map(({ slug }) => slug);
+  const offered = toOffered(catalog);
 
   return [
-    {
-      kind: "field",
-      known: catalog.fields,
-      slugs: [...selected.fields, ...ranged],
-    },
-    {
-      kind: "field",
-      known: [...catalog.fields, ...(catalog.sorts ?? [])],
-      slugs: sorted,
-    },
-    {
-      kind: "group",
-      known: catalog.groups,
-      slugs: [...listGroupingSlugs(value.grouping ?? {}), ...grouped],
-    },
+    { kind: "field", known: offered.select, slugs: selected.attributes },
+    { kind: "field", known: offered.filter, slugs: ranged },
+    { kind: "field", known: offered.sort, slugs: sorted },
+    { kind: "group", known: offered.group, slugs: grouped },
     {
       kind: "metric",
       known: catalog.metrics ?? [],
       slugs: selected.metrics ?? [],
     },
-    { kind: "tag", known: catalog.tags, slugs: selected.tags },
   ];
+}
+
+/** One of the API's attributes, as the query bar takes it. */
+function toAttribute(
+  attribute: ApiCatalog["attributes"][number],
+  oeis: readonly string[] = [],
+): QueryAttribute {
+  const { isDiscrete, isNumeric, strips } = attribute;
+
+  return {
+    ...toOption({ ...attribute, oeis }),
+    ...(isNumeric ? { continuous: { kind: "number" } } : {}),
+    ...(isDiscrete ? { discrete: {} } : {}),
+    strips: strips.map((strip) => STRIPS[strip]),
+  };
+}
+
+/**
+ * One list for every strip: the API's attributes, then each tag it selects,
+ * with the tag's own note and place.
+ */
+function toAttributes({
+  attributes,
+  fields,
+  groups,
+  tags,
+}: ApiCatalog): QueryAttribute[] {
+  const cited = new Map(
+    [...groups, ...fields].map(({ oeis, slug }) => [slug, oeis]),
+  );
+  const tagged = new Set(tags.map(({ slug }) => slug));
+  const selected = new Set<string>();
+  const listed: QueryAttribute[] = [];
+
+  for (const attribute of attributes) {
+    const { slug } = attribute;
+    let { strips } = attribute;
+
+    if (tagged.has(slug) && strips.includes("SELECT")) {
+      selected.add(slug);
+      strips = strips.filter((strip) => strip !== "SELECT");
+    }
+
+    if (strips.length > 0) {
+      listed.push(toAttribute({ ...attribute, strips }, cited.get(slug)));
+    }
+  }
+
+  for (const tag of tags) {
+    if (selected.has(tag.slug)) {
+      listed.push({ ...toOption(tag), strips: ["select"] });
+    }
+  }
+
+  return listed;
 }
 
 /** The sort the reader chose; no levels says they removed the view's, and lasts as long as the view. */
@@ -433,6 +431,26 @@ function toChosenSorting(
   return viewSorting && viewing?.view === previous.viewing?.view
     ? { levels: [] }
     : undefined;
+}
+
+/** What each strip offers: its attributes, and for sorting the extra sorts. */
+function toOffered({
+  attributes,
+  sorts = [],
+}: QueryCatalog): Record<
+  QueryAttribute["strips"][number],
+  QueryCatalogOption[]
+> {
+  const offered: Record<
+    QueryAttribute["strips"][number],
+    QueryCatalogOption[]
+  > = { filter: [], group: [], select: [], sort: [...sorts] };
+
+  for (const attribute of attributes) {
+    for (const strip of attribute.strips) offered[strip].push(attribute);
+  }
+
+  return offered;
 }
 
 /** An option, linking each OEIS sequence it cites. */

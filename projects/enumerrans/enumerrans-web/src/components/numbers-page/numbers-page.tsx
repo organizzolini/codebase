@@ -42,7 +42,7 @@ export function NumbersPage(
 
   // 🪝 Hooks
   const { catalog: filled, failures, loadFilters } = useGroupFilters(catalog);
-  const { defaults, handleTotal, results, shown, total } = useResults(
+  const { columns, defaults, handleTotal, results, shown, total } = useResults(
     catalog,
     value,
   );
@@ -134,9 +134,9 @@ export function NumbersPage(
           {unknown === undefined ? (
             layout === "table" ? (
               <NumbersTable
-                fields={filled.fields}
+                fields={filled.attributes}
                 isGrouped={defaults.depth > 0}
-                selecting={shown.selecting}
+                selecting={columns}
               >
                 {content}
               </NumbersTable>

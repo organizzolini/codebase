@@ -74,9 +74,9 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const drawn = icons === false ? NO_ICONS : icons;
 
   // A group whose filters arrived is answered; one still without may be asked again.
-  for (const group of catalog.groups) {
-    if (group.filters !== undefined) {
-      requested.current.delete(group.slug);
+  for (const { discrete, slug } of catalog.attributes) {
+    if (discrete?.options !== undefined) {
+      requested.current.delete(slug);
     }
   }
 
@@ -87,10 +87,11 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   // Once per group: asking again while the first answer is awaited helps no one.
   const handleLoadFilters = (slug: string): void => {
     // Only a group of the catalog's, still without filters, is asked for.
-    for (const group of catalog.groups) {
+    for (const attribute of catalog.attributes) {
       if (
-        group.slug === slug &&
-        group.filters === undefined &&
+        attribute.slug === slug &&
+        attribute.discrete !== undefined &&
+        attribute.discrete.options === undefined &&
         !requested.current.has(slug)
       ) {
         requested.current.add(slug);

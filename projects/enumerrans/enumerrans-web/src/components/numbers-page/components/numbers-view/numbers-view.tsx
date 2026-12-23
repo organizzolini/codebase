@@ -1,3 +1,4 @@
+import { toColumns } from "../../numbers-page.utilities";
 import { LevelFooter } from "../level-footer/level-footer";
 
 import { NumbersEntries } from "./components/numbers-entries/numbers-entries";
@@ -57,16 +58,17 @@ export function NumbersView(
   });
 
   // 🏗 Setup
+  const columns = value.selecting && toColumns(catalog, value.selecting);
   const numbers =
     rows === undefined ? null : (
       <NumbersEntries
-        fields={catalog.fields}
+        fields={catalog.attributes}
         isBusy={isBusy || isLoading}
         layout={layout}
         path={path}
         rows={rows}
-        selecting={value.selecting}
-        tags={catalog.tags}
+        selecting={columns}
+        tags={catalog.attributes}
       />
     );
   const footer = (
@@ -77,6 +79,7 @@ export function NumbersView(
       onChange={onChange}
       onRetry={retry}
       path={path}
+      selecting={columns}
       title={title}
       total={total}
       value={value}

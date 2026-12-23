@@ -4,11 +4,23 @@ import { toPickedRules, toPickedValues } from "./filter-strip.utilities";
 
 import type { QueryFilterRule } from "../../query-bar.types";
 
+const EVEN = {
+  field: "parity",
+  operator: "IS",
+  values: ["even"],
+} as const;
+
+const RANGE = {
+  field: "digits",
+  operator: "BETWEEN",
+  values: ["4", ""],
+} as const;
+
 const RULES: readonly QueryFilterRule[] = [
-  { filters: ["even"], group: "parity", operator: "none" },
-  { filters: ["odd"], group: "parity", operator: "any" },
-  { filters: ["even"], group: "parity", operator: "any" },
-  { field: "digits", start: 4 },
+  { ...EVEN, negated: true },
+  { ...EVEN, values: ["odd"] },
+  EVEN,
+  RANGE,
 ];
 
 describe("filter strip utilities", () => {
@@ -33,7 +45,7 @@ describe("filter strip utilities", () => {
     it("starts a rule for a group without an any rule, or a field", () => {
       expect(toPickedRules([], "parity/odd")).toStrictEqual([RULES[1]]);
       expect(toPickedRules([], "range:digits")).toStrictEqual([
-        { field: "digits" },
+        { ...RANGE, values: ["", ""] },
       ]);
     });
 

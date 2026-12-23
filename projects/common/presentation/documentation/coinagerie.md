@@ -17,6 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cut**: Cell-selection action that clears the source cells after a copy, applied as a clear-or-cut batch in data-grid.
 - **degree**: Angle unit in gantt arrow geometry, where a 45-degree bend shapes the pointer of a dependency bubble.
 - **dimension**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no measurement in this project.
+- **discrete**: Said of a query attribute with a set of options to pick from, as the `discrete` key of `QueryAttribute` in `query-bar.types.ts`.
 - **epoch**: Counter ref in cascader async loading that increments on each request, so stale responses can be detected and dropped.
 - **estimate**: Verb or pre-measurement value in data-grid and cascader virtualization, used to size rows before real measurement.
 - **family**: Pinning family in data-grid, the group of pinned columns whose ids carry a shared prefix above the leaf row.
@@ -33,6 +34,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **observer**: Browser instance created to react when DOM children or subtrees change, used to re-measure layout after updates.
 - **pager**: The joined step back, rows shown and step on that move through pages, opening the page sizes and every page.
 - **parity**: Whether a count is odd or even, the filter group and grouping that the query bar's test fixtures stand in for.
+- **prime**: A sample option and tag in the query bar's test catalog, `CATALOG` in `query-bar.fixtures.ts`, standing in for any caller's own.
 - **qualifier**: Adjective such as last or next in a relative date phrase, parsed from weekday text by the filters date parser.
 - **quarter**: A three-month calendar period, one of the period choices for date filters and the quarter string value.
 - **radius**: Corner rounding value, such as rounded-lg in the shadcn components, which the theme tokens scale per style variant.

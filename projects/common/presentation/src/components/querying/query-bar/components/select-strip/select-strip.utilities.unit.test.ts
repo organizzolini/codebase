@@ -20,11 +20,14 @@ describe("select-strip.utilities", () => {
     });
 
     it("lists what is selected by kind", () => {
-      const selecting = { fields: ["digits"], metrics: ["mean"], tags: ["x"] };
+      const selecting = {
+        attributes: ["prime", "digits"],
+        metrics: ["mean"],
+      };
 
       expect(toSelectMenu(CATALOG, selecting).values).toStrictEqual([
         "field:digits",
-        "tag:x",
+        "tag:prime",
         "metric:mean",
       ]);
     });

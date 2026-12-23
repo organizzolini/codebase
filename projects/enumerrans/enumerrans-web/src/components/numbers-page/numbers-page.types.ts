@@ -14,6 +14,12 @@ import type {
 /** The catalog as the API sends it. */
 export type ApiCatalog = CatalogQuery["catalog"];
 
+/** A table's columns: each field, and one for any tags. */
+export interface Columns {
+  fields: readonly string[];
+  tags: readonly string[];
+}
+
 /** How a change to the query moves through history. */
 export interface NavigationOptions {
   /** Replaces the history entry instead of adding one. */
