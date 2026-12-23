@@ -220,11 +220,10 @@ module "cluster_reader" {
   source = "./modules/cluster-reader"
 
   namespace = module.kubernetes.platform_namespace
-  port_forward_namespaces = [
-    module.kubernetes.platform_namespace,
-    module.caelundas_database.namespace,
-    module.enumerrans_database.namespace,
-  ]
+  port_forward_namespaces = concat(
+    [module.kubernetes.platform_namespace],
+    [for database in module.database : database.namespace],
+  )
   postgres_reader_secret_name = module.kubernetes.postgres_reader_secret_name
   server                      = local.server
   certificate_authority_data  = base64encode(local.ca)
@@ -235,17 +234,12 @@ module "cluster_reader" {
 
 # 🚀 Applications
 
-module "caelundas_database" {
-  source = "../../projects/caelundas/caelundas-db/infrastructure/terraform/database"
+# One entry per deployed project, so every database is set up the same way.
+module "database" {
+  source   = "../../projects/common/persistence/infrastructure/terraform/database"
+  for_each = toset(["caelundas", "enumerrans"])
 
-  platform_namespace = module.kubernetes.platform_namespace
-  registry_username  = var.ghcr_pull_username
-  registry_token     = var.ghcr_pull_token
-}
-
-module "enumerrans_database" {
-  source = "../../projects/enumerrans/enumerrans-db/infrastructure/terraform/database"
-
+  project            = each.key
   platform_namespace = module.kubernetes.platform_namespace
   registry_username  = var.ghcr_pull_username
   registry_token     = var.ghcr_pull_token

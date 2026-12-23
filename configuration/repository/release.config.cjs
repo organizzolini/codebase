@@ -86,9 +86,9 @@ module.exports = {
           "pnpm-lock.yaml",
           "projects/*/AGENTS.md",
           "projects/*/README.md",
-          // One glob per grouping folder, never `projects/*/*`: this plugin
-          // adds assets with `git add --force`, and `projects/*/*/README.md`
-          // also matches a gitignored `projects/<project>/dist/README.md`.
+          // One glob per grouping folder. The plugin skips ignored files only
+          // through its patch in `patches/`; unpatched, it lists the whole Nx
+          // cache, and `projects/*/*/README.md` would match a built `dist`.
           "projects/caelundas/*/AGENTS.md",
           "projects/caelundas/*/documentation/CHANGELOG.md",
           "projects/caelundas/*/README.md",

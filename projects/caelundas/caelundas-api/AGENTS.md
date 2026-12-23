@@ -93,4 +93,4 @@ A TypeScript `enum` is banned by lint: use an `as const` object with a union typ
 
 ## Infrastructure
 
-`infrastructure/docker-compose.yml` builds and tags the `caelundas-api` image from `infrastructure/docker/application/api.Dockerfile`, and `infrastructure/helm-values.yaml` layers Caelundas's deployment values over `infrastructure/helm/kubernetes-deployment`. The `caelundas` namespace and its `ghcr-pull` image-pull secret live in `caelundas-db`'s `infrastructure/terraform/database` module, instantiated in `infrastructure/terraform/main.tf`.
+`infrastructure/docker-compose.yml` builds and tags the `caelundas-api` image from `infrastructure/docker/application/api.Dockerfile`, and `infrastructure/helm-values.yaml` layers Caelundas's deployment values over `infrastructure/helm/kubernetes-deployment`. The `caelundas` namespace and its `ghcr-pull` image-pull secret come from persistence's `infrastructure/terraform/database` module, instantiated in `infrastructure/terraform/main.tf`.

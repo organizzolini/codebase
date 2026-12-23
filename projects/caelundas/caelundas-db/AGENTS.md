@@ -165,7 +165,7 @@ null and every aggregate skips. Never subtract two edges in SQL: DuckDB raises a
 
 ## Infrastructure
 
-`infrastructure/terraform/database` is the Terraform module that creates the `caelundas` namespace, attaches the `ghcr-pull` image-pull Secret to its default service account so every Caelundas pod (`caelundas-api`, `caelundas-web`, and `caelundas-cli`) pulls private images with it, and generates the `caelundas_username` role's password as the `caelundas-postgres` Secret in both the platform namespace (where the postgres chart reads it) and `caelundas` (where the apps do). The Terraform root in `infrastructure/terraform/main.tf` instantiates it after `modules/kubernetes` creates the platform namespace.
+The `caelundas` namespace, its `ghcr-pull` image-pull Secret, and the `caelundas_username` role's password come from the `database` Terraform module every deployed project shares, described in [persistence](../../common/persistence/AGENTS.md#infrastructure).
 
 ## Commands
 
