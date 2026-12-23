@@ -5,7 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **admin**:
-- **analytical**:
+- **analytical**: The `caelundas_analytical` schema of DuckLake copies of the events and tags, which the API's calendar reads query and migration `1798100000000` creates.
 - **ascension**: Right ascension, a star's east-west sky coordinate in hours, stored on the `Star` entity.
 - **average**: The mean span length, the `average-duration` metric: the total duration divided by the number of spans.
 - **awk**:
@@ -31,7 +31,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **groupable**:
 - **hipparco**: Stem of Hipparcos, the star catalog whose numbers are `Star.hipparcosNumber`, the key constellation edges refer to.
 - **immutable**:
-- **ingest**:
+- **ingest**: The `ingest_analytical_data` procedure, scheduled with pg_cron, that copies changed source tables into the analytical ones.
 - **initially**:
 - **lateral**:
 - **latitude**: The observer's north-south position in degrees, part of the natural key of `calendar_events`.
