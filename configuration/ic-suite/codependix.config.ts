@@ -1,5 +1,3 @@
-import { ISOLATED_DOMAINS } from "../repository/domains.config.ts";
-
 import type {
   CodependixConfiguration,
   CodependixProjectConfiguration,
@@ -802,13 +800,20 @@ const codependixConfiguration: CodependixConfiguration = {
         name: "react-does-not-depend-on-nestjs",
         to: { project: ["!(interface)"], tags: ["framework:nestjs"] },
       },
-      ...ISOLATED_DOMAINS.map(({ domainTag, otherDomainTags }) => ({
-        from: { tags: [domainTag] },
+      ...[
+        "affirmancy",
+        "caelundas",
+        "enumerrans",
+        "lexico",
+        "meanderaw",
+        "sempientor",
+      ].map((domain) => ({
+        from: { tags: [`domain:${domain}`] },
         kind: "forbid" as const,
         message:
           "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
-        name: `${domainTag.replace("domain:", "")}-does-not-reach-other-domains`,
-        to: { tags: otherDomainTags },
+        name: `${domain}-does-not-reach-other-domains`,
+        to: { tags: [`domain:!(${domain})`] },
       })),
       {
         from: { tags: ["name:testing"] },

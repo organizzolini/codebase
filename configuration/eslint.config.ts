@@ -31,8 +31,6 @@ import tseslint from "typescript-eslint";
 import { conventionalLogMessagePlugin } from "@codebase/observability/eslint";
 import { noEnumPlugin } from "@codebase/observability/eslint/no-enum";
 
-import { ISOLATED_DOMAINS } from "./repository/domains.config.ts";
-
 import type { ConfigWithExtends } from "typescript-eslint";
 
 const folderStructureRule = projectStructurePlugin.rules["folder-structure"];
@@ -653,9 +651,17 @@ const MODULE_BOUNDARIES = {
       notDependOnLibsWithTags: ["framework:nestjs"],
       sourceTag: "framework:react",
     },
-    ...ISOLATED_DOMAINS.map(({ domainTag, otherDomainTags }) => ({
-      notDependOnLibsWithTags: otherDomainTags,
-      sourceTag: domainTag,
+    // A domain may import no other; codependix states the same rule.
+    ...[
+      "affirmancy",
+      "caelundas",
+      "enumerrans",
+      "lexico",
+      "meanderaw",
+      "sempientor",
+    ].map((domain) => ({
+      notDependOnLibsWithTags: [`/^domain:(?!${domain}$)/`],
+      sourceTag: `domain:${domain}`,
     })),
   ],
   enforceBuildableLibDependency: true,

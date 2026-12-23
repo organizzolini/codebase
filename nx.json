@@ -405,7 +405,6 @@
           "{projectRoot}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,json,jsonc,json5,html,css,scss,md,mdx,yaml,yml}",
           "{workspaceRoot}/configuration/eslint.config.ts",
           "{workspaceRoot}/configuration/lint/codebase-structure.json",
-          "{workspaceRoot}/configuration/repository/domains.config.ts",
           "shared-globals",
           {
             "externalDependencies": [
