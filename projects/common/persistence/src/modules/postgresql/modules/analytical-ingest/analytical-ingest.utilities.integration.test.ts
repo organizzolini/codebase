@@ -471,6 +471,17 @@ describe("analytical ingest", () => {
       await lakeContainer.stop();
     });
 
+    it("runs a query on the DuckLake threads it asks for", async () => {
+      await expect(
+        queryAnalytical(
+          lake,
+          "SELECT * FROM ducklake.query('SELECT current_setting(''threads'')::int AS threads')",
+          [],
+          { threads: 2 },
+        ),
+      ).resolves.toStrictEqual([{ threads: 2 }]);
+    });
+
     it("runs a grouped query over the schema's DuckLake table and returns its rows", async () => {
       await expect(
         queryAnalytical(

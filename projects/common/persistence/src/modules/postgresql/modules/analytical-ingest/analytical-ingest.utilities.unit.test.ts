@@ -146,6 +146,27 @@ describe("analytical-ingest utilities", () => {
     expect(repairs).toStrictEqual(["call ducklake.recycle_ddb()"]);
   });
 
+  it("sets the DuckLake threads a query asks for, before running it", async () => {
+    const runner = createMock<QueryRunner>({ isTransactionActive: true });
+    runner.query.mockResolvedValue([]);
+    const dataSource = createMock<DataSource>({
+      createQueryRunner: () => runner,
+      options: { schema: "fixture", type: "postgres" },
+    });
+
+    await queryAnalytical(dataSource, "query", [], { threads: 2 });
+    await queryAnalytical(dataSource, "query without");
+
+    const statements = runner.query.mock.calls.map(([sql]) => sql);
+
+    expect(statements.filter((sql) => sql.includes("threads"))).toStrictEqual([
+      "SELECT ducklake.raw_query('SET threads = 2')",
+    ]);
+    expect(
+      statements.indexOf("SELECT ducklake.raw_query('SET threads = 2')"),
+    ).toBeLessThan(statements.indexOf("query"));
+  });
+
   it("bounds each statement's time, inside the transaction", async () => {
     const runner = createMock<QueryRunner>({ isTransactionActive: true });
     runner.query.mockResolvedValue([]);

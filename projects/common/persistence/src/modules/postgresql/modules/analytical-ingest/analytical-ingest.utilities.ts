@@ -15,8 +15,10 @@ import {
   SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL,
   SET_DUCKLAKE_MEMORY_LIMIT_SQL,
   SET_DUCKLAKE_SPILL_DIRECTORY_SQL,
+  setDuckLakeThreadsSql,
 } from "./analytical-ingest.constants";
 
+import type { AnalyticalQuerySettings } from "../../postgresql.types";
 import type { QueryRunner } from "typeorm";
 
 // 🌎 Public Functions
@@ -90,10 +92,11 @@ export async function queryAnalytical<
   dataSource: DataSource,
   sql: string,
   parameters: readonly unknown[] = [],
+  settings: AnalyticalQuerySettings = {},
 ): Promise<Row[]> {
   await takeQueryPlace();
   try {
-    return await queryInTransaction<Row>(dataSource, sql, parameters);
+    return await queryInTransaction<Row>(dataSource, sql, parameters, settings);
   } finally {
     giveBackQueryPlace();
   }
@@ -140,8 +143,12 @@ async function queryCapped<Row extends object>(
   runner: QueryRunner,
   sql: string,
   parameters: readonly unknown[],
+  { threads }: AnalyticalQuerySettings,
 ): Promise<Row[]> {
   await runner.query(SET_DUCKLAKE_MEMORY_LIMIT_SQL);
+  if (threads !== undefined) {
+    await runner.query(setDuckLakeThreadsSql(threads));
+  }
   await runner.query(SET_DUCKLAKE_SPILL_DIRECTORY_SQL);
   return (await runner.query(sql, [...parameters])) as Row[];
 }
@@ -180,6 +187,7 @@ async function queryInTransaction<Row extends object>(
   dataSource: DataSource,
   sql: string,
   parameters: readonly unknown[],
+  settings: AnalyticalQuerySettings,
 ): Promise<Row[]> {
   const { options } = dataSource;
   if (options.type !== "postgres" || !options.schema) {
@@ -196,7 +204,7 @@ async function queryInTransaction<Row extends object>(
     await runner.query(postgresSetLocalSearchPath(analytical));
     // So a hung query fails and frees its place.
     await runner.query(SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL);
-    const rows = await queryCapped<Row>(runner, sql, parameters);
+    const rows = await queryCapped<Row>(runner, sql, parameters, settings);
     await runner.commitTransaction();
     return rows;
   } catch (error) {
