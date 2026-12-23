@@ -11,6 +11,8 @@ import {
   PluralSnakeNamingStrategy,
   POSTGRES_CONNECTION_FIELDS,
   POSTGRES_ENVIRONMENT_SUFFIXES,
+  POSTGRES_READER_REFUSED_SCHEMA_PATTERN,
+  POSTGRES_READER_ROLE,
   PROJECT_NAME_PATTERN,
 } from "../../postgresql.constants";
 
@@ -26,7 +28,12 @@ import type {
   PostgresqlOptions,
   PostgresSettingsShape,
 } from "../../postgresql.types";
-import type { DataSourceOptions, EntityManager, EntityTarget } from "typeorm";
+import type {
+  DataSourceOptions,
+  EntityManager,
+  EntityTarget,
+  QueryRunner,
+} from "typeorm";
 
 // 🌎 Public Functions
 
@@ -267,8 +274,8 @@ export async function refreshMaterializedViews(
 // The lock lives and dies with the transaction, so it holds through a
 // transaction-mode pooler; later instances find nothing left to apply.
 /**
- * Applies pending migrations in one transaction holding an advisory lock, so
- * instances starting together migrate one at a time.
+ * Applies pending migrations, then the read-only login's grants, in one locked
+ * transaction, so instances starting together take turns.
  */
 export async function runMigrationsLocked(
   dataSource: DataSource,
@@ -282,11 +289,14 @@ export async function runMigrationsLocked(
     );
     // The migrations' DDL names no schema, and a pooler between here and Postgres drops the
     // startup `search_path`, which put a first run's tables in `public`.
-    if ("schema" in dataSource.options && dataSource.options.schema) {
-      await runner.query(postgresSetLocalSearchPath(dataSource.options.schema));
+    const schema =
+      "schema" in dataSource.options ? dataSource.options.schema : undefined;
+    if (schema) {
+      await runner.query(postgresSetLocalSearchPath(schema));
     }
     // Given the runner, the executor joins its open transaction and leaves the commit to this function.
     await new MigrationExecutor(dataSource, runner).executePendingMigrations();
+    if (schema) await grantReader(runner, schema);
     await runner.commitTransaction();
   } catch (error) {
     try {
@@ -324,6 +334,31 @@ function assertUnquotedSchema(schema: string): void {
       `Schema '${schema}' must match ${String(PROJECT_NAME_PATTERN)} to be set as the search path unquoted.`,
     );
   }
+}
+
+// Never `pg_read_all_data` or DuckLake access: DuckDB reads server files. Relations
+// the owner cannot grant are skipped, since granting one raises and would block the start.
+/** Lets the read-only login, where it exists, read what `schema` holds. */
+async function grantReader(runner: QueryRunner, schema: string): Promise<void> {
+  if (POSTGRES_READER_REFUSED_SCHEMA_PATTERN.test(schema)) return;
+
+  await runner.query(`do $$
+declare relation regclass;
+begin
+  if not exists (select from pg_roles where rolname = '${POSTGRES_READER_ROLE}') then
+    return;
+  end if;
+  grant usage on schema ${schema} to ${POSTGRES_READER_ROLE};
+  alter default privileges in schema ${schema} grant select on tables to ${POSTGRES_READER_ROLE};
+  alter default privileges in schema ${schema} grant select on sequences to ${POSTGRES_READER_ROLE};
+  for relation in
+    select oid from pg_class
+    where relnamespace = '${schema}'::regnamespace
+      and relkind in ('r', 'p', 'v', 'm', 'f', 'S') and pg_has_role(relowner, 'usage')
+  loop
+    execute format('grant select on table %s to ${POSTGRES_READER_ROLE}', relation);
+  end loop;
+end $$`);
 }
 
 // TypeORM's `ColumnType` lists only the types it knows, so the list is widened to push to it.

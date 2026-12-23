@@ -34,6 +34,11 @@ run "the_secret_holds_the_login_where_the_chart_reads_it" {
   }
 
   assert {
+    condition     = kubernetes_secret_v1.reader.metadata[0].labels["cnpg.io/reload"] == "true"
+    error_message = "postgres-reader must be labeled for CloudNativePG to reload it."
+  }
+
+  assert {
     condition     = output.name == "postgres-reader"
     error_message = "The name output must be the Secret's name."
   }

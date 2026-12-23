@@ -741,7 +741,12 @@ to `local` brings cluster data down, `local` to `production` sends it up, and
 shared read-only login in the `postgres-reader` Secret, and a cluster target is
 written as the project's own role, from the `<project>-postgres` Secret; only
 the Secrets a run needs are read, so copying from the cluster to `local` needs
-no write credential. The command reads them with `kubectl`, forwards a free
+no write credential. The read-only login may read only each project's own
+schema, has no write grant on any table, and cannot read DuckLake tables. It
+gets its grants when the project's API or CLI starts against a database and
+applies its migrations, so a database none has started against cannot be a
+source yet. Never give it `pg_read_all_data` or DuckLake access: DuckDB reads
+server files. The command reads the Secrets with `kubectl`, forwards a free
 local port to the cluster's `postgres-rw` service once for both ends, moves the
 tables, and closes the forward afterwards, whether the run finished, failed, or
 was interrupted. `ingest-analytical-data` always writes, so it always uses the

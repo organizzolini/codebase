@@ -107,8 +107,12 @@ inline; `infrastructure/terraform/postgres-backups-bucket` and
 `postgres-backups` Secret. The bucket, key, and Secret are new, created through
 the modules, so the roots carry no `moved` blocks.
 `postgres-reader-secret` writes the `postgres-reader` Secret holding the
-password of the chart's `postgres_reader` role, which reads every project's
-tables through `pg_read_all_data` and writes none.
+password of the chart's `postgres_reader` role. That login may read only each
+project's own schema and has no write grant on any table; it gets its grants
+when a migrating application of the project (API or CLI) starts
+(`runMigrationsLocked`), and it cannot read DuckLake tables. Never give it
+`pg_read_all_data` or DuckLake access: DuckDB reads server files as the
+database server, so either would expose them.
 
 ## Rules this package holds
 

@@ -20,7 +20,7 @@ tests:
           path: spec.managed.roles[0].passwordSecret.name
           value: caelundas-postgres
 
-  - it: declares the read-only login once, however many projects there are
+  - it: declares the read-only login once, with no inherited role
     template: templates/cluster.yaml
     values:
       - ../values/base.yaml
@@ -33,8 +33,6 @@ tests:
             name: postgres_reader
             ensure: present
             login: true
-            inRoles:
-              - pg_read_all_data
             passwordSecret:
               name: postgres-reader
           count: 1
