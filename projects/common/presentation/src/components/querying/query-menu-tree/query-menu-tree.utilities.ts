@@ -24,41 +24,24 @@ export function listDefaultOpen(
     const key = toKey(parent, node.value);
     const inner = listDefaultOpen(node.children ?? [], key);
 
+    if (node.disabled === true) {
+      return [];
+    }
+
     return node.defaultOpen === true && isBranch(node)
       ? [{ key, node }, ...inner]
       : inner;
   });
 }
 
-/** The options at or beneath a node, and checkable branches when asked. */
+/** The enabled options at or beneath a node, and checkable branches when asked. */
 export function listLeaves(
   node: QueryMenuNode,
   branches = false,
 ): QueryMenuNode[] {
-  const leaves: QueryMenuNode[] = [];
-  const pending = [node];
-
-  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
-    if (next.children === undefined && next.lazy !== true) {
-      leaves.push(next);
-    } else {
-      if (branches && next.checkable === true) {
-        leaves.push(next);
-      }
-
-      const children = next.children ?? [];
-
-      for (let index = children.length - 1; index >= 0; index -= 1) {
-        const child = children[index];
-
-        if (child !== undefined) {
-          pending.push(child);
-        }
-      }
-    }
-  }
-
-  return leaves;
+  return walkLeaves(node, branches)
+    .filter((found) => !found.isDisabled)
+    .map((found) => found.node);
 }
 
 /** What each ellipsis menu item takes from beneath a branch, distinct. */
@@ -66,7 +49,8 @@ export function listRelations(
   node: QueryMenuNode,
 ): Record<"children" | "descendants" | "leaves", string[]> {
   const pickable = (node.children ?? []).filter(
-    (child) => !isBranch(child) || child.checkable === true,
+    (child) =>
+      child.disabled !== true && (!isBranch(child) || child.checkable === true),
   );
 
   return {
@@ -87,38 +71,14 @@ export function listRows(
   state: Readonly<{ open: readonly string[]; query: string }>,
 ): QueryMenuRow[] {
   const query = state.query.trim().toLowerCase();
-  const rows: QueryMenuRow[] = [];
-  const listed = new Set<string>();
 
-  for (const item of items) {
-    if (query === "") {
-      rows.push(
-        ...listOpenRows(item, {
-          depth: 0,
-          open: state.open,
-          parent: undefined,
-        }),
-      );
-    } else {
-      for (const node of listLeaves(item, true)) {
-        const text = `${node.label} ${node.note ?? ""}`.toLowerCase();
-
-        if (!listed.has(node.value) && text.includes(query)) {
-          listed.add(node.value);
-          rows.push({
-            depth: 0,
-            isBranch: false,
-            isExpanded: false,
-            key: node.value,
-            node,
-            parent: undefined,
-          });
-        }
-      }
-    }
+  if (query !== "") {
+    return listMatches(items, query);
   }
 
-  return rows;
+  return items.flatMap((item) =>
+    listOpenRows(item, { depth: 0, open: state.open, parent: undefined }),
+  );
 }
 
 /** The distinct values of some nodes. */
@@ -288,6 +248,38 @@ function isPress(key: string, row: QueryMenuRow): boolean {
   );
 }
 
+/** A flat row for each value matching the search, an enabled one if any. */
+function listMatches(
+  items: readonly QueryMenuNode[],
+  query: string,
+): QueryMenuRow[] {
+  const rows = new Map<string, QueryMenuRow>();
+
+  for (const { isDisabled, node } of items.flatMap((item) =>
+    walkLeaves(item, true),
+  )) {
+    const text = `${node.label} ${node.note ?? ""}`.toLowerCase();
+    const listed = rows.get(node.value);
+
+    if (
+      text.includes(query) &&
+      (listed === undefined || (listed.isDisabled === true && !isDisabled))
+    ) {
+      rows.set(node.value, {
+        depth: 0,
+        isBranch: false,
+        isDisabled,
+        isExpanded: false,
+        key: node.value,
+        node,
+        parent: undefined,
+      });
+    }
+  }
+
+  return [...rows.values()];
+}
+
 /** A node's row, then its children's when it is open. */
 function listOpenRows(
   node: QueryMenuNode,
@@ -298,11 +290,13 @@ function listOpenRows(
   }>,
 ): QueryMenuRow[] {
   const key = toKey(place.parent, node.value);
-  const isExpanded = isBranch(node) && place.open.includes(key);
-  const rows = [
+  const isDisabled = node.disabled === true;
+  const isExpanded = !isDisabled && isBranch(node) && place.open.includes(key);
+  const rows: QueryMenuRow[] = [
     {
       depth: place.depth,
       isBranch: isBranch(node),
+      isDisabled,
       isExpanded,
       key,
       node,
@@ -356,4 +350,38 @@ function toStep(
   }
 
   return key === "ArrowUp" ? rows[index - 1]?.key : undefined;
+}
+
+/** Every option at or beneath a node in order, and whether it is disabled. */
+function walkLeaves(
+  node: QueryMenuNode,
+  branches: boolean,
+): { isDisabled: boolean; node: QueryMenuNode }[] {
+  const leaves: { isDisabled: boolean; node: QueryMenuNode }[] = [];
+  const pending = [{ isDisabled: false, node }];
+
+  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    const { node: found } = next;
+    const isDisabled = next.isDisabled || found.disabled === true;
+
+    if (isBranch(found)) {
+      if (branches && found.checkable === true) {
+        leaves.push({ isDisabled, node: found });
+      }
+
+      const children = found.children ?? [];
+
+      for (let index = children.length - 1; index >= 0; index -= 1) {
+        const child = children[index];
+
+        if (child !== undefined) {
+          pending.push({ isDisabled, node: child });
+        }
+      }
+    } else {
+      leaves.push({ isDisabled, node: found });
+    }
+  }
+
+  return leaves;
 }

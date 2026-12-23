@@ -26,7 +26,7 @@ export interface UseQueryMenuPicksOptions {
 export interface UseQueryMenuPicksResult {
   /** What ellipsis menus share, when branches have them. */
   ellipsis: QueryMenuEllipsis | undefined;
-  /** Whether a row cannot be picked, a cap being reached. */
+  /** Whether a row cannot be picked, disabled or past a cap. */
   isBlocked: (row: QueryMenuRow) => boolean;
   /** Picks a leaf, or what a branch's box stands for. */
   pick: (row: QueryMenuRow) => void;

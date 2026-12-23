@@ -1,4 +1,11 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { QueryMenuTree } from "../../query-menu-tree";
@@ -25,6 +32,43 @@ const ITEMS: readonly QueryMenuNode[] = [
     defaultOpen: true,
     label: "Even",
     value: "even",
+  },
+];
+
+const NODES: readonly QueryMenuNode[] = [
+  {
+    checkable: "leaves",
+    children: [
+      { icon: <svg data-testid="icon" />, label: "Open", value: "open" },
+      { disabled: true, label: "Shut", value: "shut" },
+      {
+        checkable: true,
+        children: [{ label: "Deep", value: "deep" }],
+        defaultOpen: true,
+        disabled: true,
+        label: "Locked",
+        value: "locked",
+      },
+      { label: "Round", radio: true, trailing: "new", value: "round" },
+    ],
+    defaultOpen: true,
+    label: "All",
+    value: "all",
+  },
+];
+
+const LINKED: readonly QueryMenuNode[] = [
+  {
+    label: "Docs",
+    links: [{ href: "/help", label: "Help" }],
+    render: createElement("a", { href: "/docs" }),
+    value: "docs",
+  },
+  {
+    disabled: true,
+    label: "Gone",
+    render: createElement("a", { href: "/gone" }),
+    value: "gone",
   },
 ];
 
@@ -288,6 +332,120 @@ describe("bulk picking from a branch", () => {
       fireEvent.click(button);
 
       expect(screen.getByRole("menu")).toBeDefined();
+    });
+  });
+
+  describe("what a row can carry", () => {
+    it("draws an icon no screen reader meets", () => {
+      renderTree({ items: NODES });
+
+      const icon = screen.getByTestId("icon");
+
+      expect(row(/^Open/).contains(icon)).toBe(true);
+      expect(icon.closest('[aria-hidden="true"]')).not.toBeNull();
+    });
+
+    it.each([/^Shut/, /^Locked/])("never picks or opens %s", (name) => {
+      const onValueChange = renderTree({ items: NODES, verb: "Filter" });
+
+      fireEvent.click(row(name));
+      fireEvent.keyDown(row(name), { key: "Enter" });
+      fireEvent.keyDown(row(name), { key: " " });
+      fireEvent.keyDown(row(name), { key: "ArrowRight" });
+
+      expect(row(name).getAttribute("aria-disabled")).toBe("true");
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(screen.queryByRole("treeitem", { name: /^Deep/ })).toBeNull();
+      expect(
+        screen.queryByRole("button", { name: "Locked options" }),
+      ).toBeNull();
+      expect(screen.queryByRole("status")).toBeNull();
+    });
+
+    it("leaves disabled rows out of a branch's box, count and menu", () => {
+      const onValueChange = renderTree({
+        items: NODES,
+        value: ["open", "round"],
+        verb: "Filter",
+      });
+
+      expect(row(/^All/).getAttribute("aria-checked")).toBe("true");
+      expect(screen.getByTestId("query-option-counts").textContent).toBe("2/2");
+
+      openMenu("All");
+      fireEvent.click(item("Filter by descendants"));
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith([]);
+    });
+
+    it("lists a disabled branch's leaves in a search, still disabled", () => {
+      renderTree({ items: NODES });
+
+      fireEvent.change(screen.getByRole("textbox"), {
+        target: { value: "deep" },
+      });
+
+      expect(row(/^Deep/).getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("draws a round radio that reports its press", () => {
+      const onValueChange = renderTree({ items: NODES, value: ["round"] });
+      const radio = row(/^Round/);
+
+      expect(radio.getAttribute("aria-checked")).toBe("true");
+      expect(
+        within(radio).getByTestId("query-option-check").className,
+      ).toContain("rounded-full");
+      expect(
+        within(row(/^Open/)).getByTestId("query-option-check").className,
+      ).not.toContain("rounded-full");
+
+      fireEvent.click(radio);
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith([]);
+    });
+
+    it("draws trailing text", () => {
+      renderTree({ items: NODES });
+
+      expect(
+        within(row(/^Round/)).getByTestId("query-option-trailing").textContent,
+      ).toBe("new");
+    });
+
+    it.each(["Enter", " "])("follows a linked row's link on %j", (key) => {
+      const onValueChange = renderTree({ items: LINKED });
+      const link = screen.getByRole("link", { name: /^Docs/ });
+      const clicked = vi.fn<(event: Event) => void>((event) => {
+        event.preventDefault();
+      });
+      link.addEventListener("click", clicked);
+
+      fireEvent.keyDown(row(/^Docs/), { key });
+
+      expect(clicked).toHaveBeenCalledTimes(1);
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["docs"]);
+    });
+
+    it("keeps a linked row's one tab stop, and its other links apart", () => {
+      renderTree({ items: LINKED });
+      const link = screen.getByRole("link", { name: /^Docs/ });
+
+      expect(link.getAttribute("href")).toBe("/docs");
+      expect(link.tabIndex).toBe(-1);
+      expect(link.contains(screen.getByRole("link", { name: "Help" }))).toBe(
+        false,
+      );
+
+      link.focus();
+
+      expect(document.activeElement).toBe(row(/^Docs/));
+    });
+
+    it("draws a disabled linked row without its link", () => {
+      renderTree({ items: LINKED });
+
+      expect(screen.queryByRole("link", { name: /^Gone/ })).toBeNull();
     });
   });
 });

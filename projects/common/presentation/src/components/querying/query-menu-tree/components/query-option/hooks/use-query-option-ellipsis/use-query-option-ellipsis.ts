@@ -22,7 +22,10 @@ export function useQueryOptionEllipsis(
   // 🏗 Setup
   const { children, plain } = row.node;
   const ellipsis =
-    row.isBranch && plain !== true && (children?.length ?? 0) > 0
+    row.isBranch &&
+    row.isDisabled !== true &&
+    plain !== true &&
+    (children?.length ?? 0) > 0
       ? shared
       : undefined;
 

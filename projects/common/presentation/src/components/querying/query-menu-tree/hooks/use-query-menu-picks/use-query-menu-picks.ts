@@ -25,18 +25,22 @@ export function useQueryMenuPicks(
 
   // 🏗 Setup
   const state = { limit, multiple, picked: value };
-  const isBlocked = (row: QueryMenuRow): boolean =>
+  const isOverLimit = (row: QueryMenuRow): boolean =>
+    row.isDisabled !== true &&
     !row.isBranch &&
     !value.includes(row.node.value) &&
     limit?.blocks(row.node.value) === true;
   // A leaves branch whose box the cap keeps from changing anything.
   const isCapped = (row: QueryMenuRow): boolean =>
+    row.isDisabled !== true &&
     row.isBranch &&
     row.node.checkable === "leaves" &&
     hasBox(row.node, multiple) &&
     listLeaves(row.node).length > 0 &&
     toNextPicks(row, state) === undefined;
-  const reason = rows.some((row) => isBlocked(row) || isCapped(row))
+  const isBlocked = (row: QueryMenuRow): boolean =>
+    row.isDisabled === true || isOverLimit(row);
+  const reason = rows.some((row) => isOverLimit(row) || isCapped(row))
     ? limit?.reason
     : undefined;
   const shared = relations ?? (multiple ? { onValueChange, value } : undefined);

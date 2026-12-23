@@ -1,5 +1,5 @@
 import type { QueryCatalogLink } from "../query-bar/query-bar.types";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 
 // 🏷️ Types
 
@@ -40,6 +40,10 @@ export interface QueryMenuNode {
   children?: readonly QueryMenuNode[] | undefined;
   /** A branch open when the menu mounts, which can be closed. */
   defaultOpen?: boolean | undefined;
+  /** Listed, never picked or opened; so is all beneath. */
+  disabled?: boolean | undefined;
+  /** Drawn before the label, hidden from screen readers. */
+  icon?: ReactNode;
   label: string;
   /**
    * A branch whose children are not loaded yet; expanding it calls `onExpand`.
@@ -53,10 +57,16 @@ export interface QueryMenuNode {
   partial?: boolean | undefined;
   /** A branch with no ellipsis menu. */
   plain?: boolean | undefined;
+  /** A round radio in a multiple tree; the caller settles the set. */
+  radio?: boolean | undefined;
+  /** An element, as a link, that a leaf is drawn inside. */
+  render?: ReactElement | undefined;
   /**
    * Said beneath the open branch while it has no children.
    */
   status?: string | undefined;
+  /** Muted text at the right, in place of the picked count. */
+  trailing?: string | undefined;
   value: string;
 }
 
@@ -64,6 +74,8 @@ export interface QueryMenuNode {
 export interface QueryMenuRow {
   depth: number;
   isBranch: boolean;
+  /** Whether it, or a branch above, is disabled. */
+  isDisabled?: boolean | undefined;
   isExpanded: boolean;
   /**
    * Where the row sits: the values from the root to it.
@@ -87,7 +99,7 @@ export interface QueryOptionTree {
    */
   ellipsis?: QueryMenuEllipsis | undefined;
   /**
-   * Whether a row cannot be picked, a cap being reached.
+   * Whether a row cannot be picked, disabled or past a cap.
    */
   isBlocked: (row: QueryMenuRow) => boolean;
   /**

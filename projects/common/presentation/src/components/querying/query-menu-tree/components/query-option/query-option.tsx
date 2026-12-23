@@ -5,8 +5,11 @@ import { useId } from "react";
 import { hasBox, toChecked, toCounts } from "../../query-menu-tree.utilities";
 
 import { QueryOptionBox } from "./components/query-option-box/query-option-box";
+import { QueryOptionContent } from "./components/query-option-content/query-option-content";
 import { QueryOptionEllipsis } from "./components/query-option-ellipsis/query-option-ellipsis";
+import { QueryOptionLink } from "./components/query-option-link/query-option-link";
 import { useQueryOptionEllipsis } from "./hooks/use-query-option-ellipsis/use-query-option-ellipsis";
+import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
 
 import type {
   QueryMenuNestedRow,
@@ -47,6 +50,25 @@ export function QueryOption(
   const checked = toChecked(row, tree.picked);
 
   const isBlocked = tree.isBlocked(row);
+  // Only a leaf that can be picked is a link.
+  const render = row.isBranch || isBlocked ? undefined : node.render;
+  const indent = { paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` };
+  const content = (
+    <>
+      {toMark(row, checked, tree.multiple)}
+      <QueryOptionContent
+        counts={counts}
+        labelId={labelId}
+        node={node}
+      >
+        {render === undefined ? toLinks(node.links) : null}
+      </QueryOptionContent>
+    </>
+  );
+  const handlers = useQueryOptionHandlers(row, tree, {
+    isLink: render !== undefined,
+    openMenuFromKey: menu.openFromKey,
+  });
 
   // 💪 Handlers
 
@@ -69,66 +91,31 @@ export function QueryOption(
       data-key={row.key}
       data-testid="query-option"
       data-value={node.value}
-      onClick={(event) => {
-        // A click inside a nested row reaches here too, but is that row's.
-        if (
-          event.target instanceof Element &&
-          event.target.closest('[role="treeitem"]') === event.currentTarget
-        ) {
-          if (event.target.closest('[data-slot="query-option-box"]')) {
-            tree.onCheck(row);
-          } else {
-            tree.onPress(row);
-          }
-        }
-      }}
-      onFocus={(event) => {
-        // A nested row's focus bubbles here; only the row itself is the tab stop.
-        if (event.target === event.currentTarget) {
-          tree.onFocus(row.key);
-        }
-      }}
-      onKeyDown={(event) => {
-        // A key on a link, or in a nested row, is not this row's.
-        if (event.target === event.currentTarget && !menu.openFromKey(event)) {
-          tree.onKeyDown(event, row);
-        }
-      }}
+      {...handlers}
       role="treeitem"
       tabIndex={tree.active === row.key ? 0 : -1}
     >
       <div
         className={cn(
-          "hover:bg-accent flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-sm select-none",
+          "hover:bg-accent flex min-h-11 cursor-default items-center gap-2 rounded-sm text-sm select-none",
+          // A link takes the padding, so that all of it follows.
+          render === undefined && "px-2 py-1",
           isBlocked && "opacity-50 hover:bg-transparent",
         )}
-        style={{ paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` }}
+        style={render === undefined ? indent : undefined}
       >
-        {toMark(row, checked, tree.multiple)}
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span
-            className="min-w-0 truncate"
-            id={labelId}
-          >
-            {node.label}
-          </span>
-          {node.note === undefined ? null : (
-            <span
-              className="text-muted-foreground truncate text-xs"
-              data-testid="query-option-note"
+        {render === undefined ? (
+          content
+        ) : (
+          <>
+            <QueryOptionLink
+              render={render}
+              style={indent}
             >
-              {node.note}
-            </span>
-          )}
-          {toLinks(node.links)}
-        </span>
-        {counts === undefined ? null : (
-          <span
-            className="bg-muted text-muted-foreground rounded px-1 text-xs tabular-nums"
-            data-testid="query-option-counts"
-          >
-            {counts}
-          </span>
+              {content}
+            </QueryOptionLink>
+            {toLinks(node.links, "pe-2")}
+          </>
         )}
         {menu.ellipsis === undefined ? null : (
           <QueryOptionEllipsis
@@ -172,9 +159,12 @@ function toAria(
 }
 
 /** A row's links, which open apart from picking the row. */
-function toLinks(links: QueryMenuRow["node"]["links"]): ReactNode {
+function toLinks(
+  links: QueryMenuRow["node"]["links"],
+  className?: string,
+): ReactNode {
   return links === undefined ? null : (
-    <span className="flex gap-2 text-xs">
+    <span className={cn("flex gap-2 text-xs", className)}>
       {links.map((link) => (
         <a
           key={link.href}
@@ -202,7 +192,7 @@ function toMark(
   const box = (
     <QueryOptionBox
       checked={checked}
-      radio={!multiple}
+      radio={!multiple || row.node.radio === true}
     />
   );
 
