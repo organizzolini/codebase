@@ -16,7 +16,12 @@ the tags, buckets, fields, measures, metrics and OEIS sequences.
 | `divisors`     | Divisor sums and counts, plain, unitary, bi-unitary, infinitary |
 | `friendliness` | Friendly and solitary numbers                                   |
 | `sequences`    | Aliquot and quasi-aliquot sequences and their fates             |
-| `sieves`       | Passes over a whole range, such as the untouchable search       |
+| `sieves`       | Divisor tables, semi-perfect numbers and the untouchable search |
+
+## Cost
+
+At 1,000,000 numbers, `createRangeContext` takes about 0.5 s and holds 26 MB of
+typed arrays, and classifying every number takes about 0.9 s more.
 
 ## Exceptions and known results
 

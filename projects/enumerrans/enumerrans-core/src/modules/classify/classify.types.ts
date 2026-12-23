@@ -1,21 +1,19 @@
+import type { DivisorSieve } from "../sieves/sieves.types";
+
 // 🏷️ Types
 
 /** A range's precomputed tables, built once by `createRangeContext`. */
-export interface RangeContext {
-  /** s(n) = sigma(n) - n for n = 1 to max, indexed by n. */
-  readonly aliquot: Float64Array;
+export interface RangeContext extends DivisorSieve {
   /** The colossally abundant numbers up to max. */
   readonly colossallyAbundant: ReadonlySet<number>;
-  /** d(n) for n = 1 to max, indexed by n. */
-  readonly divisorCount: Float64Array;
   /** The highly composite numbers up to max. */
   readonly highlyComposite: ReadonlySet<number>;
   /** Largest n the context classifies. */
   readonly max: number;
   /** Flags each value some s(m) takes, up to max + 1. */
   readonly reached: Uint8Array;
-  /** sigma(n) for n = 1 to max, indexed by n. */
-  readonly sigma: Float64Array;
+  /** Flags the semi-perfect numbers. */
+  readonly semiPerfect: Uint8Array;
   /** The superabundant numbers up to max. */
   readonly superabundant: ReadonlySet<number>;
 }

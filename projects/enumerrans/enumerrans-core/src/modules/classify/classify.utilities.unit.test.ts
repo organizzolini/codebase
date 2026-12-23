@@ -1,33 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_TAGS, readValues } from "../../../testing/classify.fixtures";
-import {
-  divisorCount,
-  divisorSum,
-} from "../divisors/divisors.utilities";
+import { divisorSum } from "../divisors/divisors.utilities";
 
 import { classify, createRangeContext } from "./classify.utilities";
 
-import type { RangeContext, TagSlug } from "./classify.types";
+import type { TagSlug } from "./classify.types";
 
 const MAX = 1000;
 const context = createRangeContext(MAX);
-
-/** A context holding only n's own entries: building the whole range is too slow. */
-function contextOnlyFor(n: number): RangeContext {
-  const sigma = new Float64Array(n + 1);
-  const counts = new Float64Array(n + 1);
-  sigma[n] = Number(divisorSum(BigInt(n)));
-  counts[n] = Number(divisorCount(BigInt(n)));
-
-  return {
-    ...context,
-    divisorCount: counts,
-    max: n,
-    reached: new Uint8Array(n + 2),
-    sigma,
-  };
-}
 
 /** The integers 1 to MAX that carry a tag, by the tag's classify result. */
 function taggedBy(tag: TagSlug): number[] {
@@ -109,6 +90,8 @@ describe(classify, () => {
   });
 
   describe("magnitude and touchability", () => {
+    const largest = createRangeContext(1_000_001);
+
     it.each([
       [1, "magnitude-1-10"],
       [10, "magnitude-1-10"],
@@ -123,7 +106,7 @@ describe(classify, () => {
       [100_001, "magnitude-100001-1000000"],
       [1_000_000, "magnitude-100001-1000000"],
     ])("tags %d as %s", (n, expected) => {
-      const tags = [...classify(BigInt(n), contextOnlyFor(n))];
+      const tags = [...classify(BigInt(n), largest)];
 
       expect(tags.filter((tag) => tag.startsWith("magnitude"))).toStrictEqual([
         expected,
@@ -131,9 +114,7 @@ describe(classify, () => {
     });
 
     it("throws a RangeError above the largest magnitude", () => {
-      expect(() => classify(1_000_001n, contextOnlyFor(1_000_001))).toThrow(
-        /magnitude/,
-      );
+      expect(() => classify(1_000_001n, largest)).toThrow(/magnitude/);
     });
 
     it("tags as touchable every number it does not tag untouchable", () => {
@@ -169,7 +150,7 @@ describe(classify, () => {
 
   describe("input range", () => {
     it("throws a RangeError rather than read past a sigma table shorter than max", () => {
-      const truncated = { ...context, sigma: new Float64Array(3) };
+      const truncated = { ...context, sigma: new Int32Array(3) };
 
       expect(() => classify(5n, truncated)).toThrow(RangeError);
     });

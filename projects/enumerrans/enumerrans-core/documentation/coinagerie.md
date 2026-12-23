@@ -24,6 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **divide**: The metric operator that divides one measure's total by another's, as the mean divisor sum does.
 - **divisor**: A number that divides another with no remainder.
 - **euler**: In `EULER_GAMMA`, the Euler-Mascheroni constant that Robin's inequality uses.
+- **excess**: sigma(n) - 2n. A number is semi-perfect when some of its proper divisors sum to it, the ones the semi-perfect sieve looks for.
 - **exponent**: How many times a prime divides n; each divisor variant keeps only certain exponents, chosen by `allowedExponents`.
 - **factorize**: To split n into its primes and their exponents by trial division, in `factorize` of `divisors.utilities.ts`.
 - **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
@@ -42,6 +43,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **longer**: The `CYCLE_TAGS` key for a sequence cycle of more than two numbers.
 - **magnitude**: The tag for how large a number is: one of six ranges ending at powers of ten up to 1,000,000, from `MAGNITUDE_TAGS`.
 - **mersenne**: Only in Mersenne prime: a prime one less than a power of two (OEIS A000668).
+- **million**: 1,000,000, the largest number a magnitude tag holds and the range the tests count tags over.
 - **numerator**: The top of the abundancy fraction in lowest terms.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags and fields.
 - **perfect**: A number equal to its aliquot sum, such as 6 and 28; qualified names apply the idea to other divisor sums or multiples.
@@ -53,7 +55,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quad**: Only in quad-perfect: a number whose abundancy is exactly 4.
 - **rich**: Only in divisor-rich: the branch over numbers with unusually many or large divisors, such as highly composite ones.
 - **robin**: In Robin violator: Robin's inequality sigma(n) < e^gamma n ln ln n, whose failure above 5040 would disprove the Riemann Hypothesis.
-- **sieve**: A pass that marks a whole range at once: primes by Eratosthenes, the smallest prime factor of each number, and the values some s(m) takes.
+- **sieve**: A pass that marks a whole range at once: primes by Eratosthenes, the divisor tables, the semi-perfect numbers and the values some s(m) takes.
 - **sociable**: An aliquot fate: a number in a cycle of more than two numbers under the aliquot sum.
 - **socially**: Only in socially aspiring: an aliquot sequence that ends in an amicable or sociable cycle it did not start in.
 - **solitary**: A number whose abundancy no other number shares.

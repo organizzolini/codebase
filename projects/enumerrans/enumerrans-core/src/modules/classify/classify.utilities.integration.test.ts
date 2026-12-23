@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { FIXTURE_TAGS, readValues } from "../../../testing/classify.fixtures";
@@ -19,19 +21,66 @@ function taggedBy(tag: TagSlug): number[] {
   return tagsByN.flatMap((tags, index) => (tags.has(tag) ? [index + 1] : []));
 }
 
-describe("classify over n = 1 to 10000", () => {
-  beforeAll(() => {
-    context = createRangeContext(MAX);
-    tagsByN = Array.from({ length: MAX }, (_, index) =>
-      classify(BigInt(index + 1), context),
-    );
-  }, TIMEOUT);
+// Counts published apart from this code; semi-perfect is abundant plus perfect less weird.
+const COUNTS_TO_A_MILLION: [TagSlug, number][] = [
+  ["deficient", 752_451], // OEIS A303736
+  ["perfect", 4], // OEIS A000396
+  ["multi-perfect", 9], // OEIS A007691, without 1
+  ["near-perfect", 45], // OEIS A181595 b-file
+  ["abundant", 247_545], // the rest
+  ["primitive-abundant", 1734], // OEIS A071395 b-file
+  ["weird", 1765], // OEIS A006037 b-file
+  ["semi-perfect", 245_784],
+  ["untouchable", 150_232], // OEIS A057978
+  ["highly-composite", 38], // OEIS A002182 b-file
+  ["superabundant", 31], // OEIS A004394 b-file
+  ["colossally-abundant", 10], // OEIS A004490 b-file
+  ["harmonic", 31], // OEIS A001599 b-file
+];
 
-  it.each(FIXTURE_TAGS)(
-    "tags %s as its full OEIS sequence",
-    (tag, fixture) => {
-      expect(taggedBy(tag)).toStrictEqual(readValues(fixture));
-    },
-    TIMEOUT,
-  );
+describe(classify, () => {
+  describe("over n = 1 to 10000", () => {
+    beforeAll(() => {
+      context = createRangeContext(MAX);
+      tagsByN = Array.from({ length: MAX }, (_, index) =>
+        classify(BigInt(index + 1), context),
+      );
+    }, TIMEOUT);
+
+    it("tags every number as the trial-division search did", () => {
+      const lines = tagsByN.map(
+        (tags, index) => `${index + 1}:${[...tags].toSorted().join(",")}`,
+      );
+
+      // Taken from the code that factorized each number on its own.
+      expect(
+        createHash("sha256").update(lines.join("\n")).digest("base64"),
+      ).toBe("fmScc8b5gXw9au0ZU0m2QSf/+zRrgkyQDiWrrF6UHzE=");
+    });
+
+    it.each(FIXTURE_TAGS)(
+      "tags %s as its full OEIS sequence",
+      (tag, fixture) => {
+        expect(taggedBy(tag)).toStrictEqual(readValues(fixture));
+      },
+      TIMEOUT,
+    );
+  });
+
+  describe("over n = 1 to 1000000", () => {
+    const counts = new Map<TagSlug, number>();
+
+    beforeAll(() => {
+      const million = createRangeContext(1_000_000);
+      for (let n = 1n; n <= 1_000_000n; n++) {
+        for (const tag of classify(n, million)) {
+          counts.set(tag, (counts.get(tag) ?? 0) + 1);
+        }
+      }
+    }, TIMEOUT);
+
+    it.each(COUNTS_TO_A_MILLION)("tags %s %d times", (tag, count) => {
+      expect(counts.get(tag)).toBe(count);
+    });
+  });
 });
