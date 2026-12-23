@@ -1,4 +1,5 @@
 import { nameOf, toEditedValues } from "../../../../query-bar.utilities";
+import { listTextOperators, toMoveMenu } from "../../move-menu.utilities";
 
 import { TEXT_OPERATORS } from "./text-panel.constants";
 
@@ -29,26 +30,6 @@ export function isTextRule(
   }
 
   return false;
-}
-
-/** The text operators an attribute offers, in the order offered. */
-export function listTextOperators(
-  attribute: QueryAttribute | undefined,
-): QueryOperator[] {
-  const offered: QueryOperator[] = [];
-
-  if (attribute?.continuous?.kind !== "text") return offered;
-
-  const { operators } = attribute.continuous;
-
-  for (const { operator } of TEXT_OPERATORS) {
-    // An attribute's IS picks its options, where it has any.
-    const isPicked = operator === "IS" && attribute.discrete !== undefined;
-
-    if (!isPicked && operators.includes(operator)) offered.push(operator);
-  }
-
-  return offered;
 }
 
 /** The operator button: each offered operator, and its negative if any. */
@@ -126,7 +107,7 @@ export function toTextFacet(
   return {
     key: JSON.stringify(rule),
     label: name,
-    menu: context.toMenu(rule, context),
+    menu: toMoveMenu(rule, context),
     options: {
       ...options,
       onAnother: () => {
@@ -140,23 +121,6 @@ export function toTextFacet(
       toOperatorSegment(rule, context, listTextOperators(attribute)),
       toValueSegment(rule, context, { blocked, label: `${name} value` }),
     ],
-  };
-}
-
-/** A valueless text rule, keeping the operator of one it replaces if offered. */
-export function toTextRule(
-  field: string,
-  offered: readonly QueryOperator[],
-  replaced?: QueryFilterRule,
-): QueryFilterRule {
-  const isKept = replaced !== undefined && offered.includes(replaced.operator);
-  const operator = isKept ? replaced.operator : (offered[0] ?? "MATCHES");
-
-  return {
-    field,
-    ...(isKept && replaced.negated === true ? { negated: true } : {}),
-    operator,
-    values: [],
   };
 }
 

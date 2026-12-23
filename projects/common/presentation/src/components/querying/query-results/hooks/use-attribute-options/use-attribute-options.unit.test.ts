@@ -1,13 +1,13 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useGroupFilters } from "./use-group-filters";
+import { useAttributeOptions } from "./use-attribute-options";
 
 import type {
   QueryCatalog,
   QueryCatalogOption,
 } from "../../../query-bar/query-bar.types";
-import type { UseGroupFiltersResult } from "./use-group-filters.types";
+import type { UseAttributeOptionsResult } from "./use-attribute-options.types";
 import type { RenderHookResult } from "@testing-library/react";
 
 const CATALOG: QueryCatalog = {
@@ -23,33 +23,33 @@ const CATALOG: QueryCatalog = {
 const OPTIONS = [{ name: "Red", slug: "red" }];
 
 /** The hook over a read of options, a new function each render. */
-function renderFilters(
+function renderOptions(
   readOptions: (slug: string) => Promise<readonly QueryCatalogOption[]>,
-): RenderHookResult<UseGroupFiltersResult<QueryCatalog>, unknown> {
+): RenderHookResult<UseAttributeOptionsResult<QueryCatalog>, unknown> {
   return renderHook(() =>
-    useGroupFilters(CATALOG, async (slug) => readOptions(slug)),
+    useAttributeOptions(CATALOG, async (slug) => readOptions(slug)),
   );
 }
 
-describe(useGroupFilters, () => {
+describe(useAttributeOptions, () => {
   it("returns its result", () => {
-    const { result } = renderFilters(vi.fn());
+    const { result } = renderOptions(vi.fn());
 
     expect(result.current).toStrictEqual({
       catalog: CATALOG,
       failures: {},
-      loadFilters: result.current.loadFilters,
+      loadOptions: result.current.loadOptions,
     });
   });
 
-  it("fills a group with its options, reading it once", async () => {
+  it("fills an attribute with its options, reading it once", async () => {
     const readOptions = vi.fn<() => Promise<QueryCatalogOption[]>>();
     readOptions.mockResolvedValue(OPTIONS);
-    const { result } = renderFilters(readOptions);
+    const { result } = renderOptions(readOptions);
 
     act(() => {
-      result.current.loadFilters("color");
-      result.current.loadFilters("color");
+      result.current.loadOptions("color");
+      result.current.loadOptions("color");
     });
 
     await waitFor(() => {
@@ -58,7 +58,7 @@ describe(useGroupFilters, () => {
       ).toStrictEqual(OPTIONS);
     });
     act(() => {
-      result.current.loadFilters("color");
+      result.current.loadOptions("color");
     });
     expect(readOptions).toHaveBeenCalledExactlyOnceWith("color");
   });
@@ -66,10 +66,10 @@ describe(useGroupFilters, () => {
   it("keeps the failure of a read, and clears it as it asks again", async () => {
     const readOptions = vi.fn<() => Promise<QueryCatalogOption[]>>();
     readOptions.mockRejectedValueOnce("Down.").mockResolvedValue(OPTIONS);
-    const { result } = renderFilters(readOptions);
+    const { result } = renderOptions(readOptions);
 
     act(() => {
-      result.current.loadFilters("color");
+      result.current.loadOptions("color");
     });
     await waitFor(() => {
       expect(result.current.failures["color"]?.message).toBe("Down.");
@@ -79,7 +79,7 @@ describe(useGroupFilters, () => {
     ).toBeUndefined();
 
     act(() => {
-      result.current.loadFilters("color");
+      result.current.loadOptions("color");
     });
 
     expect(result.current.failures).toStrictEqual({});

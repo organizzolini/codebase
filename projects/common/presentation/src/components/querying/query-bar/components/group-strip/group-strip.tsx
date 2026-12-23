@@ -28,7 +28,7 @@ export interface GroupStripProperties extends QueryBarStripProperties {
   /**
    * Groups whose filters failed to load.
    */
-  failedGroups?: readonly string[] | undefined;
+  failedAttributes?: readonly string[] | undefined;
   /**
    * Given a level, counted from 0, the outermost.
    */
@@ -37,7 +37,7 @@ export interface GroupStripProperties extends QueryBarStripProperties {
   /**
    * Called with a group's slug as a menu opens needing its filters.
    */
-  onLoadFilters?: ((group: string) => void) | undefined;
+  onLoadOptions?: ((group: string) => void) | undefined;
 }
 
 // 🧩 Component
@@ -51,12 +51,12 @@ export function GroupStrip(
   const {
     catalog,
     className,
-    failedGroups = [],
+    failedAttributes = [],
     icon = Layers,
     onChange,
     onCollapseAll,
     onExpandAll,
-    onLoadFilters,
+    onLoadOptions,
     value,
   } = properties;
 
@@ -119,11 +119,11 @@ export function GroupStrip(
     facets.push(
       toLevelFacet({
         catalog,
-        failedGroups,
+        failedAttributes,
         filters,
         level,
         limit,
-        onLoadFilters,
+        onLoadOptions,
         onToggle: handleToggle,
         options,
       }),
@@ -147,13 +147,13 @@ export function GroupStrip(
             toGroupNodes(
               listOffered(catalog.attributes, "group"),
               true,
-              failedGroups,
+              failedAttributes,
             ),
             filters,
           ),
           limit,
           multiple: true,
-          onExpand: onLoadFilters,
+          onExpand: onLoadOptions,
           onValueChange: (next) => {
             handleToggle(toToggled(picked, next));
           },

@@ -4,8 +4,12 @@ import {
   SCORED_OPERATORS,
 } from "../query-bar/query-bar.constants";
 
-import { fitOpen } from "./hooks/use-open-paths/use-open-paths.utilities";
-import { searchSchema } from "./query-link.constants";
+import {
+  OPEN_COUNTED_PAGE,
+  OPEN_MAXIMUM_LENGTH,
+  PATH_SEPARATOR,
+  searchSchema,
+} from "./query-link.constants";
 
 import type {
   QueryAttribute,
@@ -41,6 +45,26 @@ export function findUnknownSlug(
   }
 
   return undefined;
+}
+
+/** The query with only the first open paths the link has room for. */
+export function fitOpen(value: QueryState): QueryState {
+  const entries = Object.entries(value.open ?? {});
+  let length = toEncodedLength("open") + toEncodedLength("{}") + 1;
+  let fitting = 0;
+
+  for (const [key] of entries) {
+    const entry = `${JSON.stringify(key)}:${OPEN_COUNTED_PAGE}`;
+
+    length += toEncodedLength(entry);
+    if (fitting > 0) length += toEncodedLength(",");
+    if (length > OPEN_MAXIMUM_LENGTH) break;
+    fitting += 1;
+  }
+
+  return fitting === entries.length
+    ? value
+    : withOpenPaths(value, entries.slice(0, fitting));
 }
 
 /**
@@ -81,6 +105,39 @@ export function toChosen(
     ...(selecting === defaults.selecting ? {} : { selecting }),
     ...(sorting && { sorting }),
   };
+}
+
+/** The name a heading's path goes by in the query's `open`. */
+export function toPathKey(path: readonly string[]): string {
+  return path.join(PATH_SEPARATOR);
+}
+
+/**
+ * Opens a heading at its first page, or closes it and what it holds.
+ */
+export function withOpen(
+  value: QueryState,
+  path: readonly string[],
+  isOpen: boolean,
+): QueryState {
+  const key = toPathKey(path);
+  const others = Object.entries(value.open ?? {}).filter(
+    ([other]) => other !== key && !other.startsWith(`${key}${PATH_SEPARATOR}`),
+  );
+
+  return withOpenPaths(value, isOpen ? [...others, [key, 1]] : others);
+}
+
+/** The query with these headings open; none leaves no `open` behind. */
+export function withOpenPaths(
+  value: QueryState,
+  entries: readonly (readonly [string, number])[],
+): QueryState {
+  const { open: _open, ...rest } = value;
+
+  return entries.length === 0
+    ? rest
+    : { ...rest, open: Object.fromEntries(entries) };
 }
 
 // 🔏 Private Functions
@@ -207,6 +264,11 @@ function toChosenSorting(
   return viewSorting && viewing?.view === previous.viewing?.view
     ? { levels: [] }
     : undefined;
+}
+
+/** How long text is once written into a link's search. */
+function toEncodedLength(text: string): number {
+  return new URLSearchParams([["", text]]).toString().length - 1;
 }
 
 /** What each strip offers: its attributes, and for sorting the extra sorts. */

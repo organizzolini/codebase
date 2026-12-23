@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { toRankedQuery } from "../query-bar/query-bar.utilities";
 
-import { findUnknownSlug, readQuery, toChosen } from "./query-link.utilities";
+import {
+  findUnknownSlug,
+  fitOpen,
+  readQuery,
+  toChosen,
+  withOpen,
+} from "./query-link.utilities";
 
 import type {
   QueryCatalog,
@@ -19,6 +25,8 @@ const EMPTY: QueryCatalog = {
   layouts: [],
   views: [],
 };
+
+const NOTHING_OPEN: QueryState = { display: [], layout: "grid" };
 
 /** A query as a router writes it into a link, one parameter per part. */
 function writeQuery(query: Partial<QueryState>): Record<string, unknown> {
@@ -321,6 +329,56 @@ describe("query-link utilities", () => {
         kind,
         slug,
       });
+    });
+  });
+
+  describe(fitOpen, () => {
+    it("keeps the first paths that fit, counting any page", () => {
+      const keys = Array.from({ length: 500 }, (_, index) => `a/${index}`);
+      const { open = {} } = fitOpen({
+        ...NOTHING_OPEN,
+        open: Object.fromEntries(keys.map((key) => [key, 1])),
+      });
+      const kept = Object.keys(open);
+      const paged = Object.fromEntries(kept.map((key) => [key, 999_999]));
+
+      expect(kept).toStrictEqual(keys.slice(0, kept.length));
+      expect(kept.length).toBeGreaterThan(100);
+      expect(
+        new URLSearchParams({ open: JSON.stringify(paged) }).toString().length,
+      ).toBeLessThanOrEqual(6000);
+    });
+
+    it("leaves a query that fits as it was", () => {
+      const state = { ...NOTHING_OPEN, open: { "a/1": 2 } };
+
+      expect(fitOpen(state)).toBe(state);
+      expect(fitOpen(NOTHING_OPEN)).toBe(NOTHING_OPEN);
+    });
+  });
+
+  describe(withOpen, () => {
+    it("opens a heading at its first page", () => {
+      expect(withOpen(NOTHING_OPEN, ["a/x", "b/y"], true).open).toStrictEqual({
+        "a/x>b/y": 1,
+      });
+    });
+
+    it("closes a heading and what it holds, leaving no empty open", () => {
+      const state = {
+        ...NOTHING_OPEN,
+        open: { "a/x": 2, "a/x-b": 4, "a/x>b/y": 3 },
+      };
+
+      expect(withOpen(state, ["a/x"], false).open).toStrictEqual({
+        "a/x-b": 4,
+      });
+      expect(withOpen(state, ["a/x-b"], false).open).not.toHaveProperty(
+        "a/x-b",
+      );
+      expect(
+        withOpen({ ...NOTHING_OPEN, open: { "a/x": 1 } }, ["a/x"], false),
+      ).toStrictEqual(NOTHING_OPEN);
     });
   });
 

@@ -1,7 +1,7 @@
 import {
   toPathKey,
   withOpen,
-} from "../../../../../query-link/hooks/use-open-paths/use-open-paths.utilities";
+} from "../../../../../query-link/query-link.utilities";
 
 import type {
   QueryHeading,

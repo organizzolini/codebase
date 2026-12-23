@@ -3,18 +3,18 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CATALOG } from "../../query-results.fixtures";
 
-import { GroupFilterFailures } from "./group-filter-failures";
+import { OptionFailures } from "./option-failures";
 
 const FAILURES = { color: new Error("Down."), gone: new Error("Lost.") };
 
-describe(GroupFilterFailures, () => {
+describe(OptionFailures, () => {
   it("applies its class name to each failure", () => {
     render(
-      <GroupFilterFailures
+      <OptionFailures
         catalog={CATALOG}
         className="mt-4"
         failures={FAILURES}
-        onRetry={vi.fn<(group: string) => void>()}
+        onRetry={vi.fn<(attribute: string) => void>()}
       />,
     );
 
@@ -23,12 +23,12 @@ describe(GroupFilterFailures, () => {
     ).toStrictEqual(["mt-4", "mt-4"]);
   });
 
-  it("names each group, by its slug if the catalog lacks it", () => {
+  it("names each attribute, by its slug if the catalog lacks it", () => {
     render(
-      <GroupFilterFailures
+      <OptionFailures
         catalog={CATALOG}
         failures={FAILURES}
-        onRetry={vi.fn<(group: string) => void>()}
+        onRetry={vi.fn<(attribute: string) => void>()}
       />,
     );
 
@@ -41,10 +41,10 @@ describe(GroupFilterFailures, () => {
     expect(screen.getByText("Down.")).toBeDefined();
   });
 
-  it("asks to read the failed group again", () => {
-    const onRetry = vi.fn<(group: string) => void>();
+  it("asks to read the failed attribute again", () => {
+    const onRetry = vi.fn<(attribute: string) => void>();
     render(
-      <GroupFilterFailures
+      <OptionFailures
         catalog={CATALOG}
         failures={{ color: FAILURES.color }}
         onRetry={onRetry}
@@ -58,11 +58,11 @@ describe(GroupFilterFailures, () => {
 
   it("lets the application describe a failure", () => {
     render(
-      <GroupFilterFailures
+      <OptionFailures
         catalog={CATALOG}
         describeFailure={() => ({ title: "Not found" })}
         failures={{ color: FAILURES.color }}
-        onRetry={vi.fn<(group: string) => void>()}
+        onRetry={vi.fn<(attribute: string) => void>()}
       />,
     );
 
@@ -72,11 +72,11 @@ describe(GroupFilterFailures, () => {
 
   it("keeps its title where the application gives none", () => {
     render(
-      <GroupFilterFailures
+      <OptionFailures
         catalog={CATALOG}
         describeFailure={() => ({ title: undefined })}
         failures={{ color: FAILURES.color }}
-        onRetry={vi.fn<(group: string) => void>()}
+        onRetry={vi.fn<(attribute: string) => void>()}
       />,
     );
 

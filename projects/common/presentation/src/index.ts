@@ -27,11 +27,11 @@ export {
 } from "./components/querying/query-link/query-link.utilities";
 export * from "./components/querying/query-pager/query-pager";
 export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.constants";
-export * from "./components/querying/query-results/components/group-filter-failures/group-filter-failures";
 export * from "./components/querying/query-results/components/open-notice-region/open-notice-region";
+export * from "./components/querying/query-results/components/option-failures/option-failures";
 export * from "./components/querying/query-results/components/query-failure/query-failure";
-export * from "./components/querying/query-results/hooks/use-group-filters/use-group-filters";
-export type * from "./components/querying/query-results/hooks/use-group-filters/use-group-filters.types";
+export * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options";
+export type * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options.types";
 export * from "./components/querying/query-results/hooks/use-results/use-results";
 export type * from "./components/querying/query-results/hooks/use-results/use-results.types";
 export * from "./components/querying/query-results/query-results";

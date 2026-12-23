@@ -1,5 +1,5 @@
 import { DEFAULT_PAGE_SIZE } from "../../../query-bar/query-bar.constants";
-import { toPathKey } from "../use-open-paths/use-open-paths.utilities";
+import { toPathKey } from "../../query-link.utilities";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
 import type { UseLevelPageResult } from "./use-level-page.types";

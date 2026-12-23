@@ -8,10 +8,10 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * Properties for the GroupFilterFailures component.
+ * Properties for the OptionFailures component.
  */
-export interface GroupFilterFailuresProperties {
-  /** What the groups are named by. */
+export interface OptionFailuresProperties {
+  /** What the attributes are named by. */
   catalog: QueryCatalog;
   /** Given to each failure. */
   className?: string;
@@ -19,19 +19,19 @@ export interface GroupFilterFailuresProperties {
   describeFailure?:
     | ((error: Error) => QueryFailureDescription | undefined)
     | undefined;
-  /** From `useGroupFilters`. */
+  /** From `useAttributeOptions`. */
   failures: Readonly<Record<string, Error>>;
-  /** Reads a group's options again. */
-  onRetry: (group: string) => void;
+  /** Reads an attribute's options again. */
+  onRetry: (attribute: string) => void;
 }
 
 // 🧩 Component
 
 /**
- * Renders why each group's filters could not be read, with a retry.
+ * Renders why each attribute's options could not be read, with a retry.
  */
-export function GroupFilterFailures(
-  properties: Readonly<GroupFilterFailuresProperties>,
+export function OptionFailures(
+  properties: Readonly<OptionFailuresProperties>,
 ): ReactNode {
   const { catalog, className, describeFailure, failures, onRetry } = properties;
 
@@ -46,21 +46,21 @@ export function GroupFilterFailures(
   // 🏁 Early Returns
 
   // 🎨 Markup
-  return Object.entries(failures).map(([group, error]) => {
+  return Object.entries(failures).map(([attribute, error]) => {
     const described = describeFailure?.(error);
 
     return (
       <QueryFailure
-        key={group}
+        key={attribute}
         action={described?.action}
         className={className}
         error={error}
         onRetry={() => {
-          onRetry(group);
+          onRetry(attribute);
         }}
         title={
           described?.title ??
-          `The filters of ${nameOf(catalog.attributes, group)} could not be read`
+          `The filters of ${nameOf(catalog.attributes, attribute)} could not be read`
         }
       />
     );

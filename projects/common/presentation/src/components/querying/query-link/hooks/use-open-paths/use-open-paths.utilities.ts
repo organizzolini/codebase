@@ -1,10 +1,6 @@
 import { DEFAULT_PAGE_SIZE } from "../../../query-bar/query-bar.constants";
-
-import {
-  OPEN_COUNTED_PAGE,
-  OPEN_MAXIMUM_LENGTH,
-  PATH_SEPARATOR,
-} from "./use-open-paths.constants";
+import { PATH_SEPARATOR } from "../../query-link.constants";
+import { toPathKey, withOpenPaths } from "../../query-link.utilities";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
 import type { Refusal } from "./use-open-paths.types";
@@ -33,26 +29,6 @@ export function expandLevel(
   return withOpenPaths(value, Object.entries(open));
 }
 
-/** The query with only the first open paths the link has room for. */
-export function fitOpen(value: QueryState): QueryState {
-  const entries = Object.entries(value.open ?? {});
-  let length = toEncodedLength("open") + toEncodedLength("{}") + 1;
-  let fitting = 0;
-
-  for (const [key] of entries) {
-    const entry = `${JSON.stringify(key)}:${OPEN_COUNTED_PAGE}`;
-
-    length += toEncodedLength(entry);
-    if (fitting > 0) length += toEncodedLength(",");
-    if (length > OPEN_MAXIMUM_LENGTH) break;
-    fitting += 1;
-  }
-
-  return fitting === entries.length
-    ? value
-    : withOpenPaths(value, entries.slice(0, fitting));
-}
-
 /** The drawn headings of a level, counted from 0, in the order drawn. */
 export function listDrawn(
   drawn: ReadonlyMap<string, readonly string[]>,
@@ -69,11 +45,6 @@ export function listDrawn(
   }
 
   return listed;
-}
-
-/** The name a heading's path goes by in the query's `open`. */
-export function toPathKey(path: readonly string[]): string {
-  return path.join(PATH_SEPARATOR);
 }
 
 /** A refusal numbered after the last one, or none without words. */
@@ -129,28 +100,7 @@ export function withHeadingPagination(
   );
 }
 
-/**
- * Opens a heading at its first page, or closes it and what it holds.
- */
-export function withOpen(
-  value: QueryState,
-  path: readonly string[],
-  isOpen: boolean,
-): QueryState {
-  const key = toPathKey(path);
-  const others = Object.entries(value.open ?? {}).filter(
-    ([other]) => other !== key && !other.startsWith(`${key}${PATH_SEPARATOR}`),
-  );
-
-  return withOpenPaths(value, isOpen ? [...others, [key, 1]] : others);
-}
-
 // 🔏 Private Functions
-
-/** How long text is once written into a link's search. */
-function toEncodedLength(text: string): number {
-  return new URLSearchParams([["", text]]).toString().length - 1;
-}
 
 /** By each level above a path, the drawn row that leads down it. */
 function toHeldRows(
@@ -167,16 +117,4 @@ function toHeldRows(
   }
 
   return held;
-}
-
-/** The query with these headings open; none leaves no `open` behind. */
-function withOpenPaths(
-  value: QueryState,
-  entries: readonly (readonly [string, number])[],
-): QueryState {
-  const { open: _open, ...rest } = value;
-
-  return entries.length === 0
-    ? rest
-    : { ...rest, open: Object.fromEntries(entries) };
 }

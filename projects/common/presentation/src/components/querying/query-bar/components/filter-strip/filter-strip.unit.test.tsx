@@ -67,16 +67,16 @@ async function clearFrom(name: RegExp): Promise<void> {
 function Harness(
   properties: Readonly<{
     catalog?: QueryCatalog;
-    failedGroups?: readonly string[];
+    failedAttributes?: readonly string[];
     initial?: readonly QueryFilterRule[];
-    onLoadFilters?: (group: string) => void;
+    onLoadOptions?: (attribute: string) => void;
   }>,
 ): ReactNode {
   const {
     catalog = CATALOG,
-    failedGroups,
+    failedAttributes,
     initial,
-    onLoadFilters,
+    onLoadOptions,
   } = properties;
   const [value, setValue] = useState<QueryState>(
     initial === undefined
@@ -87,12 +87,12 @@ function Harness(
   return (
     <QueryBar
       catalog={catalog}
-      failedGroups={failedGroups}
+      failedAttributes={failedAttributes}
       onChange={(next) => {
         emitted.push(next);
         setValue(next);
       }}
-      onLoadFilters={onLoadFilters}
+      onLoadOptions={onLoadOptions}
       value={value}
     />
   );
@@ -212,14 +212,14 @@ describe("filter strip", () => {
   });
 
   it("loads a group's filters when the menu opens it", async () => {
-    const onLoadFilters = vi.fn<(group: string) => void>();
+    const onLoadOptions = vi.fn<(attribute: string) => void>();
 
-    render(<Harness onLoadFilters={onLoadFilters} />);
+    render(<Harness onLoadOptions={onLoadOptions} />);
     const tree = await open("Filter");
 
     press(tree, /^Primes/);
 
-    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
+    expect(onLoadOptions).toHaveBeenCalledExactlyOnceWith("primes");
   });
 
   it("draws a rule as group, operator and values, then its ellipsis", () => {
@@ -252,12 +252,12 @@ describe("filter strip", () => {
   });
 
   it("moves a rule to another group with no values", async () => {
-    const onLoadFilters = vi.fn<(group: string) => void>();
+    const onLoadOptions = vi.fn<(attribute: string) => void>();
 
     render(
       <Harness
         initial={[{ ...EVEN, negated: true }]}
-        onLoadFilters={onLoadFilters}
+        onLoadOptions={onLoadOptions}
       />,
     );
     press(await open("Parity"), /^Primes/);
@@ -309,24 +309,24 @@ describe("filter strip", () => {
   });
 
   it("loads the filters when the values button opens", async () => {
-    const onLoadFilters = vi.fn<(group: string) => void>();
+    const onLoadOptions = vi.fn<(attribute: string) => void>();
 
     render(
       <Harness
         initial={[{ field: "primes", operator: "IS", values: [] }]}
-        onLoadFilters={onLoadFilters}
+        onLoadOptions={onLoadOptions}
       />,
     );
 
-    expect(onLoadFilters).not.toHaveBeenCalled();
+    expect(onLoadOptions).not.toHaveBeenCalled();
 
     await open("Any value");
 
-    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
+    expect(onLoadOptions).toHaveBeenCalledExactlyOnceWith("primes");
   });
 
   it("asks once for the filters a link names, then names them", () => {
-    const onLoadFilters = vi.fn<(group: string) => void>();
+    const onLoadOptions = vi.fn<(attribute: string) => void>();
     const initial: QueryFilterRule[] = [
       { field: "primes", operator: "IS", values: ["two"] },
       { field: "primes", negated: true, operator: "IS", values: ["three"] },
@@ -334,11 +334,11 @@ describe("filter strip", () => {
     const { rerender } = render(
       <Harness
         initial={initial}
-        onLoadFilters={onLoadFilters}
+        onLoadOptions={onLoadOptions}
       />,
     );
 
-    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
+    expect(onLoadOptions).toHaveBeenCalledExactlyOnceWith("primes");
     expect(button("two")).toBeDefined();
 
     rerender(
@@ -355,7 +355,7 @@ describe("filter strip", () => {
           ),
         }}
         initial={initial}
-        onLoadFilters={onLoadFilters}
+        onLoadOptions={onLoadOptions}
       />,
     );
 
@@ -467,7 +467,7 @@ describe("filter strip", () => {
   it("says a rule's failed filters could not load", async () => {
     render(
       <Harness
-        failedGroups={["primes"]}
+        failedAttributes={["primes"]}
         initial={[{ field: "primes", operator: "IS", values: [] }]}
       />,
     );
@@ -508,11 +508,11 @@ describe("filter strip", () => {
     [["length"], "Could not load"],
   ])(
     "says %j options are not there, beside the range",
-    async (failedGroups, said) => {
+    async (failedAttributes, said) => {
       render(
         <Harness
           catalog={{ ...CATALOG, attributes: [{ ...LENGTH, discrete: {} }] }}
-          failedGroups={failedGroups}
+          failedAttributes={failedAttributes}
         />,
       );
       const tree = await open("Filter");

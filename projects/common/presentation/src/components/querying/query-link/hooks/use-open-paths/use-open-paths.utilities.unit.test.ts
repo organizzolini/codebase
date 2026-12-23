@@ -1,63 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  fitOpen,
-  withHeadingPagination,
-  withOpen,
-} from "./use-open-paths.utilities";
+import { withHeadingPagination } from "./use-open-paths.utilities";
 
 import type { QueryState } from "../../../query-bar/query-bar.types";
 
 const STATE: QueryState = { display: [], layout: "grid" };
 
 describe("use-open-paths utilities", () => {
-  describe(fitOpen, () => {
-    it("keeps the first paths that fit, counting any page", () => {
-      const keys = Array.from({ length: 500 }, (_, index) => `a/${index}`);
-      const { open = {} } = fitOpen({
-        ...STATE,
-        open: Object.fromEntries(keys.map((key) => [key, 1])),
-      });
-      const kept = Object.keys(open);
-      const paged = Object.fromEntries(kept.map((key) => [key, 999_999]));
-
-      expect(kept).toStrictEqual(keys.slice(0, kept.length));
-      expect(kept.length).toBeGreaterThan(100);
-      expect(
-        new URLSearchParams({ open: JSON.stringify(paged) }).toString().length,
-      ).toBeLessThanOrEqual(6000);
-    });
-
-    it("leaves a query that fits as it was", () => {
-      const state = { ...STATE, open: { "a/1": 2 } };
-
-      expect(fitOpen(state)).toBe(state);
-      expect(fitOpen(STATE)).toBe(STATE);
-    });
-  });
-
-  describe(withOpen, () => {
-    it("opens a heading at its first page", () => {
-      expect(withOpen(STATE, ["a/x", "b/y"], true).open).toStrictEqual({
-        "a/x>b/y": 1,
-      });
-    });
-
-    it("closes a heading and what it holds, leaving no empty open", () => {
-      const state = { ...STATE, open: { "a/x": 2, "a/x-b": 4, "a/x>b/y": 3 } };
-
-      expect(withOpen(state, ["a/x"], false).open).toStrictEqual({
-        "a/x-b": 4,
-      });
-      expect(withOpen(state, ["a/x-b"], false).open).not.toHaveProperty(
-        "a/x-b",
-      );
-      expect(
-        withOpen({ ...STATE, open: { "a/x": 1 } }, ["a/x"], false),
-      ).toStrictEqual(STATE);
-    });
-  });
-
   describe(withHeadingPagination, () => {
     it("turns only the heading's page while the size stays", () => {
       const next = withHeadingPagination(

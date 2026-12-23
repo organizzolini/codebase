@@ -1,8 +1,6 @@
 import { DEFAULT_PAGE_SIZE } from "../../../query-bar/query-bar.constants";
-import {
-  toPathKey,
-  withHeadingPagination,
-} from "../use-open-paths/use-open-paths.utilities";
+import { toPathKey } from "../../query-link.utilities";
+import { withHeadingPagination } from "../use-open-paths/use-open-paths.utilities";
 
 import type {
   UseHeadingPagingProperties,

@@ -74,7 +74,7 @@ export function hasScoredRule(value: QueryState): boolean {
 }
 
 /** The attributes a query names options of, whose names need loading. */
-export function listNamedGroups(value: QueryState): string[] {
+export function listNamedAttributes(value: QueryState): string[] {
   const named = new Set<string>();
 
   for (const reference of value.grouping?.filters ?? []) {
@@ -132,7 +132,7 @@ export function nameOf(
   return slug;
 }
 
-/** A group newly failed may be asked again; one no longer listed has been. */
+/** An attribute newly failed may be asked again; one no longer listed has been. */
 export function noteFailures(
   requested: Set<string>,
   before: readonly string[],
@@ -238,7 +238,7 @@ export function toFold(
 export function toGroupNodes(
   attributes: readonly QueryAttribute[],
   checkable: boolean,
-  failedGroups: readonly string[] = [],
+  failedAttributes: readonly string[] = [],
 ): QueryMenuNode[] {
   const nodes: QueryMenuNode[] = [];
 
@@ -255,7 +255,7 @@ export function toGroupNodes(
       lazy: options === undefined,
       links: attribute.links,
       note: attribute.note,
-      status: toLoadStatus(attribute, failedGroups),
+      status: toLoadStatus(attribute, failedAttributes),
       value: attribute.slug,
     });
   }
@@ -303,13 +303,15 @@ export function toListOptions<T>(
 /** What an attribute's menu says while its options are absent. */
 export function toLoadStatus(
   attribute: QueryAttribute | undefined,
-  failedGroups: readonly string[],
+  failedAttributes: readonly string[],
 ): string | undefined {
   if (attribute === undefined || attribute.discrete?.options !== undefined) {
     return undefined;
   }
 
-  return failedGroups.includes(attribute.slug) ? "Could not load" : "Loading…";
+  return failedAttributes.includes(attribute.slug)
+    ? "Could not load"
+    : "Loading…";
 }
 
 /** A menu's tree of the options, a leaf each, valued by `${prefix}${slug}`. */

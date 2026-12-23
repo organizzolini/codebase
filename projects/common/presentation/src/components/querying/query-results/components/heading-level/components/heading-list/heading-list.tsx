@@ -1,6 +1,6 @@
 import { Fragment, useEffect } from "react";
 
-import { toPathKey } from "../../../../../query-link/hooks/use-open-paths/use-open-paths.utilities";
+import { toPathKey } from "../../../../../query-link/query-link.utilities";
 import { LevelFooter } from "../../../level-footer/level-footer";
 import { HeadingItem } from "../heading-item/heading-item";
 

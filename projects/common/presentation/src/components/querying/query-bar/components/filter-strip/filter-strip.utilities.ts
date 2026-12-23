@@ -7,23 +7,24 @@ import {
   toToggled,
 } from "../../query-bar.utilities";
 
-import {
-  isTextRule,
-  listTextOperators,
-  toTextRule,
-} from "./components/text-panel/text-panel.utilities";
+import { isTextRule } from "./components/text-panel/text-panel.utilities";
 import {
   KINDS,
   OPERATOR_NAMES,
   RANGE_PREFIX,
   TEXT_PREFIX,
 } from "./filter-strip.constants";
+import {
+  listTextOperators,
+  toDiscreteRule,
+  toMoveMenu,
+  toRangeRule,
+  toReplacedRules,
+  toTextRule,
+} from "./move-menu.utilities";
 
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
-import type {
-  QueryFacetModel,
-  QueryMenuModel,
-} from "../../../query-strip/query-strip.types";
+import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
   QueryAttribute,
   QueryCatalog,
@@ -39,9 +40,9 @@ export function toDiscreteFacet(
   rule: QueryFilterRule,
   context: FilterFacetContext,
 ): QueryFacetModel {
-  const { catalog, index, onLoadFilters, onRules, options, rules } = context;
-  const group = findDiscrete(catalog.attributes, rule.field);
-  const offered = group?.discrete?.options ?? [];
+  const { catalog, index, onLoadOptions, onRules, options, rules } = context;
+  const attribute = findDiscrete(catalog.attributes, rule.field);
+  const offered = attribute?.discrete?.options ?? [];
   const names: string[] = [];
   const values: string[] = [];
 
@@ -116,11 +117,11 @@ export function toDiscreteFacet(
               onRules(toToggledRules(rules, index, slug));
             }
           },
-          status: toLoadStatus(group, context.failedGroups),
+          status: toLoadStatus(attribute, context.failedAttributes),
           value: values,
         },
         onOpen: () => {
-          onLoadFilters?.(rule.field);
+          onLoadOptions?.(rule.field);
         },
         title: names.length > 1 ? names.join(", ") : undefined,
       },
@@ -139,34 +140,6 @@ export function toFilterLimit(
           blocks: (next) => countFilterNodes(toNext(next)) > maximum,
           reason: `Filter limit reached: ${maximum} parts.`,
         };
-}
-
-/** The menu that moves a rule to another attribute, valueless. */
-export function toMoveMenu(
-  rule: QueryFilterRule,
-  context: FilterFacetContext,
-): QueryMenuModel {
-  const { index, onRules, rules, targets, texts } = context;
-  let current = rule.field;
-
-  if (rule.operator === "BETWEEN") {
-    current = `${RANGE_PREFIX}${rule.field}`;
-  } else if (texts.has(rule)) {
-    current = `${TEXT_PREFIX}${rule.field}`;
-  }
-
-  return {
-    items: targets,
-    multiple: false,
-    onValueChange: ([next]) => {
-      if (next !== undefined && next !== current) {
-        onRules(
-          toReplacedRules(rules, index, toMovedRule(rule, next, context)),
-        );
-      }
-    },
-    value: [current],
-  };
 }
 
 /** The opener's menu, what it ticks, where rules move, and what is text. */
@@ -390,37 +363,6 @@ function toBranches(
   return { items, targets };
 }
 
-/** A rule picking options, negated for "is none of". */
-function toDiscreteRule(
-  field: string,
-  values: readonly string[],
-  negated = false,
-): QueryFilterRule {
-  return { field, ...(negated ? { negated } : {}), operator: "IS", values };
-}
-
-/** The valueless rule a move to a target leaves. */
-function toMovedRule(
-  rule: QueryFilterRule,
-  target: string,
-  { catalog, texts }: FilterFacetContext,
-): QueryFilterRule {
-  if (target.startsWith(RANGE_PREFIX)) {
-    return toRangeRule(target.slice(RANGE_PREFIX.length));
-  }
-
-  if (target.startsWith(TEXT_PREFIX)) {
-    const field = target.slice(TEXT_PREFIX.length);
-    const attribute = catalog.attributes.find((entry) => entry.slug === field);
-
-    return toTextRule(field, listTextOperators(attribute), rule);
-  }
-
-  const isPick = rule.operator === "IS" && !texts.has(rule);
-
-  return toDiscreteRule(target, [], isPick && rule.negated === true);
-}
-
 /** Leads each attribute's range or text in the menus, where it has either. */
 function toPrefixes(
   attributes: readonly QueryAttribute[],
@@ -441,31 +383,6 @@ function toPrefixes(
   }
 
   return prefixes;
-}
-
-/** A range rule of the bounds, an open side written "". */
-function toRangeRule(
-  field: string,
-  { end, start }: QueryRangeBounds = {},
-): QueryFilterRule {
-  return {
-    field,
-    operator: "BETWEEN",
-    values: [String(start ?? ""), String(end ?? "")],
-  };
-}
-
-/** The rules with the one at an index replaced. */
-function toReplacedRules(
-  rules: readonly QueryFilterRule[],
-  index: number,
-  rule: QueryFilterRule,
-): QueryFilterRule[] {
-  const next = [...rules];
-
-  next.splice(index, 1, rule);
-
-  return next;
 }
 
 /** The rules with one option toggled, less a rule left with none. */

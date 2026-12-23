@@ -1,10 +1,10 @@
 import {
-  GroupFilterFailures,
   OpenNoticeRegion,
+  OptionFailures,
   QueryBar,
   QueryFailure,
   QueryResults,
-  useGroupFilters,
+  useAttributeOptions,
 } from "@codebase/presentation";
 
 import { NumberEntry } from "./components/number-entry/number-entry";
@@ -46,7 +46,7 @@ export function NumbersPage(
   const { catalog, className, onChange, value } = properties;
 
   // 🪝 Hooks
-  const filled = useGroupFilters(catalog, readFilterOptions);
+  const filled = useAttributeOptions(catalog, readFilterOptions);
   const query = useNumbersQuery(catalog, value, onChange);
 
   // 🏗 Setup
@@ -66,22 +66,22 @@ export function NumbersPage(
     >
       <QueryBar
         catalog={filled.catalog}
-        failedGroups={Object.keys(filled.failures)}
+        failedAttributes={Object.keys(filled.failures)}
         icons={false}
         onChange={handleChange}
         onCollapseAll={query.collapseAll}
         onExpandAll={query.expandAll}
-        onLoadFilters={filled.loadFilters}
+        onLoadOptions={filled.loadOptions}
         total={query.total}
         value={shown}
       />
       <OpenNoticeRegion notice={query.notice} />
-      <GroupFilterFailures
+      <OptionFailures
         catalog={filled.catalog}
         className="mt-4"
         describeFailure={describeFailure}
         failures={filled.failures}
-        onRetry={filled.loadFilters}
+        onRetry={filled.loadOptions}
       />
       {unknownError ? (
         <QueryFailure

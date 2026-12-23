@@ -2,10 +2,7 @@ import type {
   QueryMenuLimit,
   QueryMenuNode,
 } from "../../../query-menu-tree/query-menu-tree.types";
-import type {
-  QueryFacetOptions,
-  QueryMenuModel,
-} from "../../../query-strip/query-strip.types";
+import type { QueryFacetOptions } from "../../../query-strip/query-strip.types";
 import type {
   QueryCatalog,
   QueryFilterRule,
@@ -19,9 +16,9 @@ import type { ReactElement } from "react";
 /** What one rule's facet reads, and how it writes rules. */
 export interface FilterFacetContext {
   catalog: QueryCatalog;
-  failedGroups: readonly string[];
+  failedAttributes: readonly string[];
   index: number;
-  onLoadFilters: ((group: string) => void) | undefined;
+  onLoadOptions: ((attribute: string) => void) | undefined;
   onRules: (rules: readonly QueryFilterRule[]) => void;
   /**
    * The ellipsis options every facet has.
@@ -48,11 +45,4 @@ export interface FilterFacetContext {
   toLimit: (
     toNext: (value: string) => readonly QueryFilterRule[],
   ) => QueryMenuLimit | undefined;
-  /**
-   * The menu that moves a rule, for facets built elsewhere.
-   */
-  toMenu: (
-    rule: QueryFilterRule,
-    context: FilterFacetContext,
-  ) => QueryMenuModel;
 }

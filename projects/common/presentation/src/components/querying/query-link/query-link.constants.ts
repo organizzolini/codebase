@@ -71,6 +71,15 @@ const filterRuleSchema: z.ZodType<QueryFilterRule> = z
 
 // 🔑 Public Constants
 
+/** The most of the link `open` takes: proxies stop near 8 KB. */
+export const OPEN_MAXIMUM_LENGTH = 6000;
+
+/** The page every heading is counted at, so paging never overflows. */
+export const OPEN_COUNTED_PAGE = 999_999;
+
+/** Joins a heading's filters into its key in `open`. */
+export const PATH_SEPARATOR = ">";
+
 /** The link's search as a query, invalid parts dropped. */
 export const searchSchema = z.object({
   display: z.array(z.string()).catch([]),

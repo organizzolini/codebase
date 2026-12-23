@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { SEARCH_CATALOG } from "../../../../query-bar.fixtures";
+import { listTextOperators } from "../../move-menu.utilities";
 
-import { isTextRule, listTextOperators } from "./text-panel.utilities";
+import { isTextRule } from "./text-panel.utilities";
 
 import type { QueryOperator } from "../../../../query-bar.types";
 

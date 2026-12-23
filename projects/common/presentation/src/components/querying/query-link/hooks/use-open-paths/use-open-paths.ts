@@ -1,10 +1,11 @@
 import { useState } from "react";
 
+import { fitOpen } from "../../query-link.utilities";
+
 import { IN_PLACE, OPEN_REFUSED_NOTICE } from "./use-open-paths.constants";
 import {
   collapseLevel,
   expandLevel,
-  fitOpen,
   listDrawn,
   toRefusal,
 } from "./use-open-paths.utilities";

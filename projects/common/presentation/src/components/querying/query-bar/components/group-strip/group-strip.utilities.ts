@@ -35,8 +35,9 @@ export function toGrouping({
 
 /** A level's facet: its filters' names, their menu and its options. */
 export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
-  const { catalog, failedGroups, filters, level, onToggle, options } = context;
-  const { limit, onLoadFilters } = context;
+  const { catalog, failedAttributes, filters, level, onToggle, options } =
+    context;
+  const { limit, onLoadOptions } = context;
   const group = findDiscrete(catalog.attributes, level);
   const offered = group?.discrete?.options ?? [];
   const chosen: string[] = [];
@@ -62,11 +63,11 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
       onValueChange: (next) => {
         onToggle(toToggled(chosen, next));
       },
-      status: toLoadStatus(group, failedGroups),
+      status: toLoadStatus(group, failedAttributes),
       value: chosen,
     },
     onOpen: () => {
-      onLoadFilters?.(level);
+      onLoadOptions?.(level);
     },
     options,
     title: label,

@@ -5,29 +5,29 @@ import {
   useRef as useReference,
 } from "react";
 
-import { reduceGroupFilters } from "./use-group-filters.utilities";
+import { reduceAttributeOptions } from "./use-attribute-options.utilities";
 
 import type {
   QueryCatalog,
   QueryCatalogOption,
 } from "../../../query-bar/query-bar.types";
-import type { UseGroupFiltersResult } from "./use-group-filters.types";
+import type { UseAttributeOptionsResult } from "./use-attribute-options.types";
 
 // 🧩 Hook
 
 /**
  * Fills a catalog with the options asked for, keeping read failures.
  */
-export function useGroupFilters<TCatalog extends QueryCatalog>(
+export function useAttributeOptions<TCatalog extends QueryCatalog>(
   catalog: TCatalog,
   readOptions: (slug: string) => Promise<readonly QueryCatalogOption[]>,
-): UseGroupFiltersResult<TCatalog> {
+): UseAttributeOptionsResult<TCatalog> {
   // 🪝 Hooks
-  const [{ failures, filters }, dispatch] = useReducer(reduceGroupFilters, {
+  const [{ failures, loaded }, dispatch] = useReducer(reduceAttributeOptions, {
     failures: {},
-    filters: {},
+    loaded: {},
   });
-  // Groups read or being read; a failed group leaves it, so asking again retries.
+  // Attributes read or being read; a failed one leaves it, so asking again retries.
   const asked = useReference(new Set<string>());
 
   // 🏗 Setup
@@ -35,30 +35,30 @@ export function useGroupFilters<TCatalog extends QueryCatalog>(
     () => ({
       ...catalog,
       attributes: catalog.attributes.map((attribute) => {
-        const options = filters[attribute.slug];
+        const options = loaded[attribute.slug];
 
         return attribute.discrete === undefined || options === undefined
           ? attribute
           : { ...attribute, discrete: { options } };
       }),
     }),
-    [catalog, filters],
+    [catalog, loaded],
   );
 
   // 💪 Handlers
-  const loadFilters = useCallback(
-    (group: string): void => {
-      if (asked.current.has(group)) return;
+  const loadOptions = useCallback(
+    (attribute: string): void => {
+      if (asked.current.has(attribute)) return;
 
-      asked.current.add(group);
-      dispatch({ group });
-      readOptions(group).then(
+      asked.current.add(attribute);
+      dispatch({ attribute });
+      readOptions(attribute).then(
         (options) => {
-          dispatch({ group, options });
+          dispatch({ attribute, options });
         },
         (error: unknown) => {
-          asked.current.delete(group);
-          dispatch({ group, thrown: error });
+          asked.current.delete(attribute);
+          dispatch({ attribute, thrown: error });
         },
       );
     },
@@ -68,5 +68,5 @@ export function useGroupFilters<TCatalog extends QueryCatalog>(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { catalog: filled, failures, loadFilters };
+  return { catalog: filled, failures, loadOptions };
 }

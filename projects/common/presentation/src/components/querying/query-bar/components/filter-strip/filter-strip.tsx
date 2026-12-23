@@ -17,7 +17,6 @@ import {
 import { toTextFacet } from "./components/text-panel/text-panel.utilities";
 import {
   toDiscreteFacet,
-  toMoveMenu,
   toOpener,
   toPickedRules,
   toRangeFacet,
@@ -32,16 +31,16 @@ import type { ReactElement, ReactNode } from "react";
 
 // 🔖 Type
 
-/** The strip's properties, and what loads a group's filters. */
+/** The strip's properties, and what loads an attribute's options. */
 export interface FilterStripProperties extends QueryBarStripProperties {
   /**
-   * Groups whose filters failed to load.
+   * Attributes whose options failed to load.
    */
-  failedGroups?: readonly string[] | undefined;
+  failedAttributes?: readonly string[] | undefined;
   /**
-   * Called with a group's slug as a menu opens needing its filters.
+   * Called with an attribute's slug as a menu opens needing its options.
    */
-  onLoadFilters?: ((group: string) => void) | undefined;
+  onLoadOptions?: ((attribute: string) => void) | undefined;
 }
 
 // 🧩 Component
@@ -55,10 +54,10 @@ export function FilterStrip(
   const {
     catalog,
     className,
-    failedGroups = [],
+    failedAttributes = [],
     icon = Filter,
     onChange,
-    onLoadFilters,
+    onLoadOptions,
     value,
   } = properties;
 
@@ -69,7 +68,7 @@ export function FilterStrip(
   const { items, picked, targets, texts, toLimit, toPicked } = toOpener(
     catalog,
     rules,
-    toGroupNodes(catalog.attributes, false, failedGroups),
+    toGroupNodes(catalog.attributes, false, failedAttributes),
   );
 
   // 💪 Handlers
@@ -95,9 +94,9 @@ export function FilterStrip(
   for (const [index, rule] of rules.entries()) {
     const context = {
       catalog,
-      failedGroups,
+      failedAttributes,
       index,
-      onLoadFilters,
+      onLoadOptions,
       onRules: handleRules,
       options: toListOptions(rules, index, handleRules),
       renderPanel: (
@@ -123,7 +122,6 @@ export function FilterStrip(
       targets,
       texts,
       toLimit,
-      toMenu: toMoveMenu,
     };
 
     if (rule.operator === "BETWEEN") {
@@ -151,7 +149,7 @@ export function FilterStrip(
           items,
           limit: toLimit(toPicked),
           multiple: true,
-          onExpand: onLoadFilters,
+          onExpand: onLoadOptions,
           onValueChange: handlePick,
           value: picked,
         },
