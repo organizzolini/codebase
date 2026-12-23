@@ -54,6 +54,17 @@ describe("bucket utilities", () => {
       ["divisor-sum-by-magnitude", "12"],
       ["divisor-sum-by-magnitude", "111"],
       ["divisor-sum-by-magnitude", "10000000000000001"],
+      ["abundancy-by-0-1", "1.70"],
+      ["abundancy-by-1", "01"],
+      ["abundancy-by-1", "+1"],
+      ["abundancy-by-1", " 1"],
+      ["abundancy-by-1", "1e1"],
+      ["abundancy-by-1", "-1"],
+      ["divisor-sum-by-magnitude", "01"],
+      ["divisor-sum-by-magnitude", "+1"],
+      ["divisor-sum-by-magnitude", " 1"],
+      ["divisor-sum-by-magnitude", "1e1"],
+      ["divisor-sum-by-magnitude", "-1"],
     ] as const)("finds no %s bucket starting at %j", (slug, start) => {
       expect(bucketBoundsOf(bucketOf(slug), start)).toBeUndefined();
     });
