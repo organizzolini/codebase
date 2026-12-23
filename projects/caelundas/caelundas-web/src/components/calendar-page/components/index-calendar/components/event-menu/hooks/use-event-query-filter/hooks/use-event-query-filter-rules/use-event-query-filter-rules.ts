@@ -9,7 +9,7 @@ import type { UseEventQueryFilterRulesResult } from "./use-event-query-filter-ru
 // 🧩 Hook
 
 /**
- * Decides whether a menu pick is on, toggles its rule in the filter, and scopes the menu's rules.
+ * Decides whether a menu pick is on, and toggles its rule in the filter.
  */
 export function useEventQueryFilterRules(): UseEventQueryFilterRulesResult {
   // 🪝 Hooks
@@ -21,7 +21,7 @@ export function useEventQueryFilterRules(): UseEventQueryFilterRulesResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { isPickOn, scopeFilter, togglePick };
+  return { isPickOn, togglePick };
 }
 
 // 🔏 Private Functions

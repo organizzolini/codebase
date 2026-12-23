@@ -53,8 +53,22 @@ describe(useGroupQuery, () => {
       fold: "group",
       group: [{ field: "type" }],
     });
+    expect(getSearch()).not.toHaveProperty("filter");
     expect(getSearch().page).toBeUndefined();
     expect(getHistoryLength()).toBe(before + 1);
+  });
+
+  it("never adds a filter rule for the tags a level narrows to", async () => {
+    const { getSearch, wrapper } = await createSearchWrapper();
+    const { result } = renderHook(() => useGroupQuery(), { wrapper });
+
+    await act(async () => {
+      result.current.onChange([{ field: "body", tags: ["sun"] }]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch().group).toStrictEqual([{ field: "body", tags: ["sun"] }]);
+    expect(getSearch()).not.toHaveProperty("filter");
   });
 
   it("drops an empty grouping from the link, the default standing for none", async () => {
@@ -95,12 +109,12 @@ describe(useGroupQuery, () => {
         group: [{ field: "during-day" }, { field: "type" }],
       });
       const month = renderHook(
-        () => useGroupQuery([], { layout: "calendar-month" }),
+        () => useGroupQuery({ layout: "calendar-month" }),
         {
           wrapper,
         },
       );
-      const table = renderHook(() => useGroupQuery([], { layout: "table" }), {
+      const table = renderHook(() => useGroupQuery({ layout: "table" }), {
         wrapper,
       });
 
@@ -120,7 +134,7 @@ describe(useGroupQuery, () => {
         group: [{ field: "during-day" }],
       });
       const month = renderHook(
-        () => useGroupQuery([], { layout: "calendar-month" }),
+        () => useGroupQuery({ layout: "calendar-month" }),
         {
           wrapper,
         },
@@ -143,7 +157,7 @@ describe(useGroupQuery, () => {
         group: [{ field: "during-day" }, { field: "type" }],
       });
       const { result } = renderHook(
-        () => useGroupQuery([], { layout: "calendar-month" }),
+        () => useGroupQuery({ layout: "calendar-month" }),
         { wrapper },
       );
 

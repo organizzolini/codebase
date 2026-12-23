@@ -173,7 +173,9 @@ describe(useCharts, () => {
   describe(findSeriesPaint, () => {
     it("paints a piece in its color with no border, or the default fill", () => {
       expect(findSeriesPaint("red", false)).toStrictEqual({ fill: "red" });
-      expect(findSeriesPaint(undefined, false).fill).toBe("var(--primary)");
+      expect(findSeriesPaint(undefined, false).fill).toBe(
+        "hsl(var(--primary))",
+      );
     });
 
     it("paints a piece black with a white border when colors are off", () => {

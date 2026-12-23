@@ -140,6 +140,25 @@ describe(ViewStrip, () => {
     }
   });
 
+  // Picking a grouping writes no filter rule, so each view names its own.
+  it("names in its filter every root it groups by, bodies apart", () => {
+    const missing = VIEWS.flatMap((view) => {
+      const named = new Set(
+        view.search.filter?.rules.flatMap((rule) =>
+          rule.type === "rule" && rule.operator === "is_any_of"
+            ? rule.path
+            : [],
+        ),
+      );
+
+      return (view.search.group ?? [])
+        .map((level) => level.field)
+        .filter((field) => field !== "body" && !named.has(field));
+    });
+
+    expect(missing).toStrictEqual([]);
+  });
+
   it("groups Aspects by pattern alone, without the Moon, asteroids or points", () => {
     expect(ASPECTS?.search).toStrictEqual({
       filter: {

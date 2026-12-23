@@ -79,7 +79,6 @@ export function CalendarProviders(
             <EventQueryProvider
               className="contents"
               effectiveFilter={effectiveFilter}
-              facets={facets}
               fields={fields}
               layout={layout}
               onFilterChange={onFilterChange}

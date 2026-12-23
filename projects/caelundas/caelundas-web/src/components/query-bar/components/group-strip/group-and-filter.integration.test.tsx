@@ -14,12 +14,9 @@ vi.mock(import("../../../../router"), async (importOriginal) => {
 
 vi.setConfig({ testTimeout: 45_000 });
 
-interface LinkedRule {
-  id: string;
-  operator: string;
-  path: string[];
-  value: string[];
-}
+const ALL_EVENTS = encodeURIComponent(
+  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
+);
 
 /**
  * The row of the open Group list with a name.
@@ -37,28 +34,20 @@ function findRow(name: string): HTMLElement {
 }
 
 /**
- * The rules the Group facet owns in the link's filter.
+ * The open link's parameters.
  */
-function readGroupRules(): LinkedRule[] {
+function readSearch(): Record<string, unknown> {
   const router = vi.mocked(getRouter).mock.results.at(-1)?.value;
-  const filter: unknown = router?.state.location.search.filter;
-  const rules = (filter as undefined | { rules?: LinkedRule[] })?.rules ?? [];
 
-  return rules.filter((rule) => rule.id.startsWith("group:"));
+  return { ...router?.state.location.search };
 }
 
-const ALL_EVENTS = encodeURIComponent(
-  JSON.stringify({ combinator: "and", id: "root", rules: [], type: "group" }),
-);
-
-describe("the Group facet's filter rules", () => {
-  it("adds a rule for an explicit pick, and removes it when the pick is cleared", async () => {
+describe("the Group facet beside the filter", () => {
+  it("writes no filter rule when the grouping is narrowed to a tag", async () => {
     await renderCalendarRoute(`/?layout.date=2026-03-01&filter=${ALL_EVENTS}`);
 
     const strip = await screen.findByTestId("group-strip");
-
-    // The default grouping holds no rule.
-    expect(readGroupRules()).toStrictEqual([]);
+    const before = readSearch()["filter"];
 
     fireEvent.click(within(strip).getByRole("button", { name: "Tags" }));
     await screen.findByTestId("query-menu-tree");
@@ -68,18 +57,23 @@ describe("the Group facet's filter rules", () => {
     fireEvent.click(await waitFor(() => findRow("Transit")));
 
     await waitFor(() => {
-      expect(readGroupRules()).toHaveLength(1);
+      expect(readSearch()["group"]).toBeDefined();
     });
 
-    expect(readGroupRules()[0]).toMatchObject({
-      operator: "is_any_of",
-      value: ["sign_transit_full"],
-    });
+    expect(readSearch()["filter"]).toStrictEqual(before);
+  });
 
-    fireEvent.click(findRow("Transit"));
+  it("draws an event in none of the groups under Other", async () => {
+    const group = encodeURIComponent(
+      JSON.stringify([{ field: "body", tags: ["body_planet_mercury"] }]),
+    );
+
+    await renderCalendarRoute(
+      `/?layout=table&layout.date=2026-03-01&filter=${ALL_EVENTS}&group=${group}`,
+    );
 
     await waitFor(() => {
-      expect(readGroupRules()).toStrictEqual([]);
+      expect(document.body.textContent).toContain("Other");
     });
   });
 });

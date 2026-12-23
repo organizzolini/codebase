@@ -1,14 +1,12 @@
 import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
-import type { EventFilterQuery } from "../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { LayoutName } from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 
 // 🏷️ Types
 
 /**
- * The filter a grouping edits, and the layout it reads.
+ * The layout a grouping reads.
  */
 export interface UseGroupQueryOptions {
-  effectiveFilter?: EventFilterQuery | undefined;
   /**
    * Limits it to this layout's groups; the whole link when absent.
    */
@@ -21,7 +19,7 @@ export interface UseGroupQueryOptions {
 export interface UseGroupQueryResult {
   /** Whether the link names no grouping the layout offers. */
   isDefault: boolean;
-  /** Writes a grouping, and mirrors its tags as filter rules. */
+  /** Writes a grouping. */
   onChange: (grouping: readonly EventGroupLevelInput[]) => void;
   /** Clears the grouping to the default. */
   onReset: () => void;

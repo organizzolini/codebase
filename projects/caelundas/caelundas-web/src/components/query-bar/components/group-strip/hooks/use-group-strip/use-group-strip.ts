@@ -30,14 +30,10 @@ import type {
 export function useGroupStrip(
   properties: Readonly<UseGroupStripProperties>,
 ): UseGroupStripResult {
-  const { effectiveFilter, facets: data, fold, layout } = properties;
+  const { facets: data, fold, layout } = properties;
 
   // 🪝 Hooks
-  const {
-    isDefault,
-    onChange,
-    value: levels,
-  } = useGroupQuery(data, { effectiveFilter, layout });
+  const { isDefault, onChange, value: levels } = useGroupQuery({ layout });
   const { fields, items } = useFacetTree({
     capability: "group",
     facets: data,

@@ -48,7 +48,7 @@ export function useDisplayStrip(
   // 🪝 Hooks
   const { onChange, value: linked } = useDisplayQuery();
   const { onChange: onLayoutChange, value: layoutValue } = useLayoutQuery();
-  const { value: levels } = useGroupQuery([], { layout });
+  const { value: levels } = useGroupQuery({ layout });
   const sky = useDisplaySky();
   const { display: skyfieldDisplay } = useSkyfieldDisplay({
     enabled: layout === "skyfield",

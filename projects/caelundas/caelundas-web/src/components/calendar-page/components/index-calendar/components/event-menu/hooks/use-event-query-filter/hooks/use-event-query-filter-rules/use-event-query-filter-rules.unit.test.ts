@@ -9,7 +9,6 @@ describe(useEventQueryFilterRules, () => {
 
     expect(result.current).toStrictEqual({
       isPickOn: expect.anything(),
-      scopeFilter: expect.anything(),
       togglePick: expect.anything(),
     });
   });

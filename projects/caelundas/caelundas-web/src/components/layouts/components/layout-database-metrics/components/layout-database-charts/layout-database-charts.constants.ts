@@ -67,4 +67,4 @@ export const PREVIOUS_SERIES = "previous";
 /**
  * The fill of a bar whose group has no color.
  */
-export const DEFAULT_FILL = "var(--primary)";
+export const DEFAULT_FILL = "hsl(var(--primary))";

@@ -247,8 +247,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   exists only if an event in the days shown has its key, while the metric layouts
   also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event (a link still carrying the
   removed `hideEmpty` is read and the parameter ignored). A Group level that
-  picks tags narrows the events through a real Filter rule instead (see below),
-  never by pruning. Colors are shaped from the groups loaded; a total is its own read with no grouping, never the visible groups' sum. The
+  picks tags never narrows the events: the rest show under Other. Colors are shaped from the groups loaded; a total is its own read with no grouping, never the visible groups' sum. The
   clustering of crowded hours in the day and week views is always on (the retired
   `clusters` parameter is ignored and dropped from a rewritten link). A metric's unit drives its formatting in
   `formatMetricValue`, `formatMetricValueCompact` and `formatMetricChange`
@@ -263,23 +262,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the shared open groups gain no id. Their Select strip
   lists metrics, there is no Page strip, and Sort may order by a metric (`key:
   "metric"`).
-- **Group levels own Filter rules.** A level that picks tags of one tag root
-  (`{ field: "<root>", tags }`, what the Group menu and the event menu's
-  Group by write) is mirrored as a top-level Filter rule `is_any_of` (the
-  union of the picks, an event falls in every group it matches) on that root, id `group:<field>`, valued with the tags, so events
-  outside the picked tags are excluded for real and the rule shows as a facet the
-  user may edit or remove. The default (no `group`, or every root with no picked tags), an empty
-  grouping, and a `tags` level own no rule. Both directions are in
-  `useGroupQuery` (its `useGroupRules`), in the same `navigate`
-  call as the edit: `useGroupQuery`'s `onChange` runs `applyGroupRules` over the link's
-  filter (or the default view's when the link has none), rewriting, adding or
-  removing the owned rules, one per root, in the same history entry;
-  `useFilterQuery`'s `onChange` syncs the grouping, so a changed owned rule
-  moves its level's tags and a removed or emptied one makes the level pick the
-  whole root. A rule is owned while its id begins `group:` and it is a plain
-  not-negated "is any of" on one tag root, at the top level
-  of an AND (an OR is wrapped in an AND first); edit it into anything else and it is an ordinary rule.
-  The View strip's views set filter and group together and bypass this.
+- **Group and Filter are unlinked.** Grouping writes `group` alone and
+  filtering writes `filter` alone; an event in none of the picked groups shows
+  under Other. A view names in its own filter what it narrows to.
 - **One strip, one facet.** Select, Group, Sort and Filter are all drawn by
   `QueryStripView` over the model `useQueryStrip` builds (its button, facets
   and fold, wrapped as one by `useStripLines`) with `QueryFacet` as the facet:
@@ -697,7 +682,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   opens, when a tag beneath it is offered, and goes with none, so no folder is empty.
   `caelundas-api` rejects a tag that `isGroupable`, `isSortable` or `isSelectable` keeps out with a 400
   error, so a direct link naming one in `group` fails the page load and shows `LayoutError`.
-  `isFilterable` is menu-only: `filter` keeps every pick, a group level's too, and the menu only hides
+  `isFilterable` is menu-only: `filter` keeps every pick, and the menu only hides
   the tag, a pick of which is still named (`valueNames`). Once a page's facets have loaded,
   `dropUnofferedTags` (`useUnofferedTags`) rewrites the link in place without unoffered tags in group
   levels, sorts and columns.

@@ -15,10 +15,6 @@ export interface UseEventQueryFilterRulesResult {
     pick: Readonly<EventQueryPick>,
   ) => boolean;
   /**
-   * The menu's rules ANDed in one filter, an OR of several.
-   */
-  scopeFilter: (filter: Readonly<EventFilterQuery>) => EventFilterQuery;
-  /**
    * The filter with a pick added, or removed when on: values.
    */
   togglePick: (

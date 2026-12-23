@@ -84,18 +84,6 @@ export const WEEKDAY_LABELS: readonly string[] = WEEKDAYS.map(
 );
 
 /**
- * The id prefix of a filter rule mirroring a Group level's tags.
- */
-export const GROUP_RULE_PREFIX = "group:";
-
-/**
- * The operators a Group-owned rule may carry.
- */
-export const OWNED_OPERATORS: ReadonlySet<string> = new Set([
-  DISCRETE_OPERATORS.isAnyOf,
-]);
-
-/**
  * The API's operator for each operator name.
  */
 export const FILTER_OPERATORS: Readonly<Record<string, FilterOperator>> = {

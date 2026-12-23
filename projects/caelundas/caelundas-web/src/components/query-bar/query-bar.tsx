@@ -89,7 +89,6 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
           />
           <GroupStrip
             className="contents"
-            effectiveFilter={effectiveFilter}
             facets={facets}
             fold={folds.group}
             layout={layout}
