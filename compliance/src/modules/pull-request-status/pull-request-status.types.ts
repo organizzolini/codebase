@@ -6,23 +6,23 @@ import type {
 
 // 🏷️ Types
 
-/** One issue to move, and why. */
-export interface IssueMove {
-  readonly issue: number;
-  /** Why, to follow "since". */
-  readonly reason: string;
-  readonly status: PullRequestStatus;
-}
-
 /** A status this command gives. */
 export type PullRequestStatus =
   | typeof IN_PROGRESS_STATUS
   | typeof IN_REVIEW_STATUS
   | typeof TODO_STATUS;
 
-/** What one run says, could not read, and has yet to move. */
+/** What one pull request's issues are due. */
 export interface PullRequestStatusPlan {
   readonly failures: readonly string[];
+  readonly issues: readonly number[];
   readonly lines: readonly string[];
-  readonly moves: readonly IssueMove[];
+  /** Undefined when nothing should be set. */
+  readonly status: PullRequestStatus | undefined;
+}
+
+/** The pull requests to act on, and whether to move issues. */
+export interface PullRequestStatusTargets {
+  readonly numbers: readonly number[];
+  readonly writable: boolean;
 }

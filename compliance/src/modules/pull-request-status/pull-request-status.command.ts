@@ -3,23 +3,26 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { WRITE_ARGUMENT } from "../issue/issue.constants";
 import { IssueHierarchyService } from "../issue/modules/issue-hierarchy/issue-hierarchy.service";
 import { PullRequestBodyLinksService } from "../pull-request/modules/pull-request-body/pull-request-body-links.service";
 import { PullRequestContextService } from "../pull-request/modules/pull-request-context/pull-request-context.service";
 import { PullRequestReportService } from "../pull-request/pull-request-report.service";
-import { PULL_REQUEST_USAGE_LINES } from "../pull-request/pull-request.constants";
+import { USAGE_LINES } from "../pull-request/pull-request.constants";
 
 import { PullRequestMergeabilityService } from "./modules/pull-request-mergeability/pull-request-mergeability.service";
 import { PullRequestSweepService } from "./modules/pull-request-sweep/pull-request-sweep.service";
+import { TODO_STATUS } from "./pull-request-status.constants";
 
-import type { PullRequestStatusPlan } from "./pull-request-status.types";
+import type { PullRequestResult } from "../pull-request/pull-request.types";
+import type {
+  PullRequestStatusPlan,
+  PullRequestStatusTargets,
+} from "./pull-request-status.types";
 
 /**
  * CLI command that moves the issues one pull request closes: In progress while
- * open, In review once its checks pass, Todo if closed unmerged. With `--all`
- * it catches up on every one whose events ran nothing. It only reports without
- * `write`.
+ * it is open, In review once its checks pass, Todo if it closes unmerged. With
+ * `--all` it catches up on conflicts. Without `write` it only reports.
  */
 @Command({
   arguments: "[number] [write]",
@@ -50,119 +53,154 @@ export class PullRequestStatusCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
-  /** Reports one line that ended the run before any write. */
-  private abort(failure: string): never {
-    this.pullRequestReportService.publish([failure]);
+  /** Decides one pull request's status, and which of its issues to give it. */
+  private async plan(
+    number: number,
+    sweeping: boolean,
+  ): Promise<PullRequestStatusPlan> {
+    const mergeability = await this.pullRequestMergeabilityService.evaluate(
+      number,
+      { conflictsOnly: sweeping },
+    );
 
-    return process.exit(1);
+    if (!mergeability.ok) {
+      return {
+        failures: [mergeability.failure],
+        issues: [],
+        lines: [],
+        status: undefined,
+      };
+    }
+
+    const { body, closedAt, reason, status } = mergeability.value;
+    const linked =
+      this.pullRequestBodyLinksService.extractClosingIssueNumbers(body);
+    // A sweep sees a closing again each time, so it moves only what is left.
+    const { failures, issues } =
+      sweeping && status === TODO_STATUS && closedAt !== null
+        ? this.pullRequestSweepService.findLeftBehind(linked, closedAt)
+        : { failures: [], issues: linked };
+
+    return {
+      failures,
+      issues,
+      lines:
+        sweeping && (status === undefined || issues.length === 0)
+          ? []
+          : [
+              `🚥 Pull request ${String(number)}: ${status ?? "no status to set"}, since ${reason}`,
+            ],
+      status,
+    };
   }
 
-  /** Decides one pull request's status, for the issues it closes. */
-  private async planOne(
+  /** The one pull request the arguments or the event name. */
+  private resolveOne(
     passedParameters: readonly string[],
-  ): Promise<PullRequestStatusPlan> {
+  ): PullRequestResult<PullRequestStatusTargets> {
     const invocation = this.pullRequestContextService.resolveInvocation(
       passedParameters,
       process.env,
     );
 
     if (!invocation.ok) {
-      this.abort(invocation.failure);
+      return invocation;
     }
 
     const { number, writable } = invocation.value;
+
     // As a number, so no text from outside reaches a command line.
-    const mergeability = await this.pullRequestMergeabilityService.evaluate(
-      Number(number),
-    );
+    return { ok: true, value: { numbers: [Number(number)], writable } };
+  }
 
-    if (!mergeability.ok) {
-      this.abort(mergeability.failure);
-    }
+  /** Every pull request whose events may have run nothing. */
+  private resolveSweep(
+    passedParameters: readonly string[],
+  ): PullRequestResult<PullRequestStatusTargets> {
+    const [mode = "write"] = passedParameters;
 
-    const { body, reason, status } = mergeability.value;
-
-    if (status === undefined || !writable) {
+    if (passedParameters.length > 1 || mode !== "write") {
       return {
-        failures: [],
-        lines: [
-          `ℹ️ Pull request ${number}: ${status ?? "no status to set"}, since ${reason}`,
-        ],
-        moves: [],
+        failure: `❌ Expected only "write" after --all\n${USAGE_LINES.join("\n")}`,
+        ok: false,
       };
     }
 
-    return {
-      failures: [],
-      lines: [`🚥 Pull request ${number} is ${status}, since ${reason}`],
-      moves: this.pullRequestBodyLinksService
-        .extractClosingIssueNumbers(body)
-        .map((issue) => ({ issue, reason, status })),
-    };
-  }
+    const candidates = this.pullRequestSweepService.listCandidates();
 
-  /** Catches up on every pull request whose events started no workflow. */
-  private async planSweep(
-    passedParameters: readonly string[],
-  ): Promise<PullRequestStatusPlan> {
-    const [mode, ...surplus] = passedParameters;
-
-    if (surplus.length > 0 || (mode ?? WRITE_ARGUMENT) !== WRITE_ARGUMENT) {
-      this.abort(
-        [
-          '❌ Expected only "write" after --all',
-          ...PULL_REQUEST_USAGE_LINES,
-        ].join("\n"),
-      );
-    }
-
-    const { failures, moves } = await this.pullRequestSweepService.plan();
-
-    return {
-      failures,
-      lines:
-        moves.length === 0 && failures.length === 0
-          ? ["✅ Every issue is in step with its pull request"]
-          : moves.map(
-              ({ issue, reason, status }) =>
-                `🚥 Issue ${String(issue)} is due ${status}, since ${reason}`,
-            ),
-      moves: mode === WRITE_ARGUMENT ? moves : [],
-    };
+    return candidates.ok
+      ? {
+          ok: true,
+          value: {
+            numbers: candidates.value,
+            writable: passedParameters.length === 1,
+          },
+        }
+      : candidates;
   }
 
   // 🌎 Public Methods
 
   /** Option parser for catching up on every pull request. */
   @Option({
-    description: "Catch up on every pull request whose events ran nothing",
+    description: "Catch up on every pull request with a conflict",
     flags: "-a, --all",
   })
   public parseAllOption(): boolean {
     return true;
   }
 
-  /** Plans for one pull request or all, moves their issues, and exits 1 on a failure. */
+  /** Decides each status, sets it on the closed issues, and exits 1 on any failure. */
   public async run(
     passedParameters: string[],
     options?: { readonly all?: boolean },
   ): Promise<void> {
-    const plan = await (options?.all
-      ? this.planSweep(passedParameters)
-      : this.planOne(passedParameters));
-    const outcomes = plan.moves.map(({ issue, status }) =>
-      this.issueHierarchyService.move(String(issue), status),
+    const sweeping = options?.all ?? false;
+    const targets = sweeping
+      ? this.resolveSweep(passedParameters)
+      : this.resolveOne(passedParameters);
+
+    if (!targets.ok) {
+      this.pullRequestReportService.publish([targets.failure]);
+
+      return process.exit(1);
+    }
+
+    const { numbers, writable } = targets.value;
+    const writeFailures: string[] = [];
+    const writeLines: string[] = [];
+
+    // Side by side, so one still settling neither delays nor outdates the rest.
+    await Promise.all(
+      numbers.map(async (number) => {
+        const plan = await this.plan(number, sweeping);
+
+        writeFailures.push(...plan.failures);
+        writeLines.push(...plan.lines);
+
+        if (plan.status === undefined || !writable) {
+          return;
+        }
+
+        for (const issue of plan.issues) {
+          const moved = this.issueHierarchyService.move(
+            String(issue),
+            plan.status,
+          );
+
+          writeFailures.push(...moved.failures);
+          writeLines.push(...moved.lines);
+        }
+      }),
     );
+
     const report = this.pullRequestReportService.compose({
       outcomes: [],
-      writeFailures: [
-        ...plan.failures,
-        ...outcomes.flatMap((outcome) => outcome.failures),
-      ],
-      writeLines: [
-        ...plan.lines,
-        ...outcomes.flatMap((outcome) => outcome.lines),
-      ],
+      writeFailures,
+      writeLines:
+        writeFailures.length === 0 && writeLines.length === 0
+          ? ["✅ Every issue is in step with its pull request"]
+          : writeLines,
     });
 
     this.pullRequestReportService.publish(report.lines);

@@ -7,8 +7,9 @@ import {
 
 // 🔐 Private Constants
 
+// Forks are left out, since their authors may not move issues.
 const SWEPT_PULL_REQUEST_QUERY =
-  '.[] | {body: (.body // ""), closedAt: .closed_at, internal: (.head.repo.full_name == .base.repo.full_name), merged: (.merged_at != null), number}';
+  '.[] | select(.head.repo.full_name == .base.repo.full_name) | {body: (.body // ""), closedAt: .closed_at, merged: (.merged_at != null), number}';
 
 // 🔑 Public Constants
 
@@ -46,7 +47,6 @@ export const STARTED_STATUSES: ReadonlySet<null | string> = new Set([
 export const sweptPullRequestSchema = z.object({
   body: z.string(),
   closedAt: z.iso.datetime().nullable(),
-  internal: z.boolean(),
   merged: z.boolean(),
   number: z.number().int().positive(),
 });

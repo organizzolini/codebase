@@ -25,7 +25,6 @@ import type { GithubCliResult } from "../../../pull-request/modules/pull-request
 import type { PullRequestResult } from "../../../pull-request/pull-request.types";
 import type {
   ChecksVerdict,
-  ConflictingPullRequests,
   MergeabilityVerdict,
   PullRequestMergeability,
   PullRequestSnapshot,
@@ -52,13 +51,11 @@ export class PullRequestMergeabilityService {
 
   // 🔏 Private Methods
 
-  /** Says why one pull request could not be evaluated. */
-  private describeUnreadable(number: number, error: unknown): string {
-    return `❌ Unable to evaluate pull request ${String(number)}: ${this.executionService.describeError(error)}`;
-  }
-
   /** Judges one snapshot, reading the checks only when they decide it. */
-  private judge(snapshot: PullRequestSnapshot): MergeabilityVerdict {
+  private judge(
+    snapshot: PullRequestSnapshot,
+    conflictsOnly: boolean,
+  ): MergeabilityVerdict {
     if (snapshot.state !== "open") {
       return snapshot.merged
         ? { reason: "it is merged", settled: true, status: undefined }
@@ -86,6 +83,10 @@ export class PullRequestMergeabilityService {
 
     if (!snapshot.mergeable) {
       return { ...waiting, reason: "it has a conflict" };
+    }
+
+    if (conflictsOnly) {
+      return { reason: "nothing conflicts", settled: true, status: undefined };
     }
 
     const checks = this.judgeChecks(snapshot.sha);
@@ -138,45 +139,6 @@ export class PullRequestMergeabilityService {
     return conclusions.includes(null) ? "pending" : "passed";
   }
 
-  /** Reads one pull request as it is now, or throws why it could not. */
-  private readSnapshot(number: number): PullRequestSnapshot {
-    return pullRequestMergeabilitySchema.parse(
-      JSON.parse(
-        this.unwrap(
-          this.pullRequestGithubService.run([
-            "api",
-            `repos/{owner}/{repo}/pulls/${String(number)}`,
-            "--jq",
-            PULL_REQUEST_MERGEABILITY_QUERY,
-          ]),
-        ),
-      ),
-    );
-  }
-
-  /** Looks once at each pull request, and sorts them by what it says. */
-  private sortByConflict(numbers: readonly number[]): ConflictingPullRequests {
-    const conflicting = new Set<number>();
-    const failures: string[] = [];
-    const unknown: number[] = [];
-
-    for (const number of numbers) {
-      try {
-        const { mergeable, state } = this.readSnapshot(number);
-
-        if (state === "open" && mergeable === null) {
-          unknown.push(number);
-        } else if (state === "open" && !mergeable) {
-          conflicting.add(number);
-        }
-      } catch (error) {
-        failures.push(this.describeUnreadable(number, error));
-      }
-    }
-
-    return { conflicting, failures, unknown };
-  }
-
   /** What `gh` printed, or throws why it failed. */
   private unwrap(result: GithubCliResult): string {
     if (!result.succeeded) {
@@ -189,21 +151,38 @@ export class PullRequestMergeabilityService {
   // 🌎 Public Methods
 
   /**
-   * The status one pull request has earned. Looks again while the answer is
-   * settling, and takes the last one if it never does.
+   * The status one pull request has earned, looking again while it settles.
+   * With `conflictsOnly`, a workflow is left to judge its checks.
    */
   public async evaluate(
     number: number,
+    { conflictsOnly = false }: { readonly conflictsOnly?: boolean } = {},
   ): Promise<PullRequestResult<PullRequestMergeability>> {
     try {
       for (let attempt = 1; ; attempt += 1) {
-        const snapshot = this.readSnapshot(number);
-        const { reason, settled, status } = this.judge(snapshot);
+        const snapshot = pullRequestMergeabilitySchema.parse(
+          JSON.parse(
+            this.unwrap(
+              this.pullRequestGithubService.run([
+                "api",
+                `repos/{owner}/{repo}/pulls/${String(number)}`,
+                "--jq",
+                PULL_REQUEST_MERGEABILITY_QUERY,
+              ]),
+            ),
+          ),
+        );
+        const { reason, settled, status } = this.judge(snapshot, conflictsOnly);
 
         if (settled || attempt === MERGEABILITY_ATTEMPTS) {
           return {
             ok: true,
-            value: { body: snapshot.body, reason, status },
+            value: {
+              body: snapshot.body,
+              closedAt: snapshot.closedAt,
+              reason,
+              status,
+            },
           };
         }
 
@@ -211,37 +190,9 @@ export class PullRequestMergeabilityService {
       }
     } catch (error) {
       return {
-        failure: this.describeUnreadable(number, error),
+        failure: `❌ Unable to evaluate pull request ${String(number)}: ${this.executionService.describeError(error)}`,
         ok: false,
       };
     }
-  }
-
-  /**
-   * Which of these pull requests are open with a conflict. Looks again only at
-   * those GitHub has yet to work out.
-   */
-  public async findConflicting(
-    numbers: readonly number[],
-  ): Promise<ConflictingPullRequests> {
-    let found = this.sortByConflict(numbers);
-
-    for (
-      let attempt = 1;
-      found.unknown.length > 0 && attempt < MERGEABILITY_ATTEMPTS;
-      attempt += 1
-    ) {
-      await setTimeout(MERGEABILITY_INTERVAL_MILLISECONDS);
-
-      const next = this.sortByConflict(found.unknown);
-
-      found = {
-        conflicting: new Set([...found.conflicting, ...next.conflicting]),
-        failures: [...found.failures, ...next.failures],
-        unknown: next.unknown,
-      };
-    }
-
-    return found;
   }
 }

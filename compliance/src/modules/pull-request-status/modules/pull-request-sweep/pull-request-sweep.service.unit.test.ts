@@ -4,24 +4,23 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PullRequestBodyLinksService } from "../../../pull-request/modules/pull-request-body/pull-request-body-links.service";
 import { PullRequestGithubService } from "../../../pull-request/modules/pull-request-github/pull-request-github.service";
-import { PullRequestMergeabilityService } from "../pull-request-mergeability/pull-request-mergeability.service";
 
 import { PullRequestSweepService } from "./pull-request-sweep.service";
 
 import type { GithubCliResult } from "../../../pull-request/modules/pull-request-github/pull-request-github.types";
-import type { IssueMove } from "../../pull-request-status.types";
-import type { SweepPlan, SweptPullRequest } from "./pull-request-sweep.types";
+import type { SweptPullRequest } from "./pull-request-sweep.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 const DEPENDENCIES = {
-  mocks: [PullRequestGithubService, PullRequestMergeabilityService],
+  mocks: [PullRequestGithubService],
   providers: [PullRequestBodyLinksService],
 } satisfies TestingModuleOptions;
+
+const CLOSED_AT = "2026-12-23T12:00:00Z";
 
 describe(PullRequestSweepService, () => {
   let service: PullRequestSweepService;
   let github: PullRequestGithubService;
-  let mergeability: PullRequestMergeabilityService;
 
   let open: SweptPullRequest[];
   let closed: SweptPullRequest[];
@@ -38,21 +37,12 @@ describe(PullRequestSweepService, () => {
     succeeded: true,
   });
 
-  const nothing: SweepPlan = { failures: [], moves: [] };
-
-  const returned: IssueMove = {
-    issue: 7,
-    reason: "pull request 12 closed without merging",
-    status: "Todo",
-  };
-
   /** Open pull request 12, which closes issue 7. */
   const pullRequest = (
     fields: Partial<SweptPullRequest> = {},
   ): SweptPullRequest => ({
     body: "- Closes #7",
     closedAt: null,
-    internal: true,
     merged: false,
     number: 12,
     ...fields,
@@ -61,8 +51,7 @@ describe(PullRequestSweepService, () => {
   /** The same pull request, closed at noon. */
   const closedPullRequest = (
     fields: Partial<SweptPullRequest> = {},
-  ): SweptPullRequest =>
-    pullRequest({ closedAt: "2026-12-23T12:00:00Z", ...fields });
+  ): SweptPullRequest => pullRequest({ closedAt: CLOSED_AT, ...fields });
 
   /** Answers one `gh api` call from the state above. */
   const answer = (commandArguments: readonly string[]): GithubCliResult => {
@@ -93,7 +82,6 @@ describe(PullRequestSweepService, () => {
 
     service = built.instance;
     github = built.mock(PullRequestGithubService);
-    mergeability = built.mock(PullRequestMergeabilityService);
 
     open = [];
     closed = [];
@@ -101,11 +89,6 @@ describe(PullRequestSweepService, () => {
     changes = { "7": ["2026-12-23T10:00:00Z"] };
     vi.mocked(github.run).mockImplementation(answer);
     vi.mocked(github.describeFailure).mockReturnValue("HTTP 500");
-    vi.mocked(mergeability.findConflicting).mockResolvedValue({
-      conflicting: new Set(),
-      failures: [],
-      unknown: [],
-    });
   });
 
   afterEach(() => {
@@ -121,154 +104,68 @@ describe(PullRequestSweepService, () => {
     expect(instance).toBeInstanceOf(PullRequestSweepService);
   });
 
-  it("starts the issues of an open pull request with a conflict", async () => {
-    open = [pullRequest(), pullRequest({ body: "Closes #8", number: 13 })];
-    vi.mocked(mergeability.findConflicting).mockResolvedValue({
-      conflicting: new Set([12]),
-      failures: [],
-      unknown: [],
-    });
+  it("lists open pull requests and those lately closed unmerged", () => {
+    open = [pullRequest(), pullRequest({ number: 13 })];
+    closed = [
+      closedPullRequest({ number: 14 }),
+      closedPullRequest({ merged: true, number: 15 }),
+      closedPullRequest({ closedAt: "2026-12-22T12:00:00Z", number: 17 }),
+    ];
 
-    await expect(service.plan()).resolves.toStrictEqual({
-      failures: [],
-      moves: [
-        {
-          issue: 7,
-          reason: "pull request 12 has a conflict",
-          status: "In progress",
-        },
-      ],
+    expect(service.listCandidates()).toStrictEqual({
+      ok: true,
+      value: [12, 13, 14],
     });
-    expect(mergeability.findConflicting).toHaveBeenCalledWith([12, 13]);
+  });
+
+  it("says why it could not list them", () => {
+    vi.mocked(github.run).mockReturnValue({ ...print([]), succeeded: false });
+
+    expect(service.listCandidates()).toStrictEqual({
+      failure: "❌ Unable to list pull requests: Error: HTTP 500",
+      ok: false,
+    });
   });
 
   it.each(["In progress", "In review"])(
-    "returns an issue left %s by a closed pull request to Todo",
-    async (status) => {
+    "finds an issue left %s when its pull request closed",
+    (status) => {
       statuses = { "7": status };
-      closed = [closedPullRequest()];
 
-      await expect(service.plan()).resolves.toStrictEqual({
+      expect(service.findLeftBehind([7], CLOSED_AT)).toStrictEqual({
         failures: [],
-        moves: [returned],
+        issues: [7],
       });
     },
   );
 
-  it.each([
-    ["merged", { merged: true }],
-    ["came from a fork", { internal: false }],
-    ["closed over a day ago", { closedAt: "2026-12-22T12:00:00Z" }],
-    ["closes no issue", { body: "Related to #7" }],
-  ])("leaves the issue when the pull request %s", async (_, fields) => {
-    closed = [closedPullRequest(fields)];
-
-    await expect(service.plan()).resolves.toStrictEqual(nothing);
-  });
-
-  it("leaves an issue whose status changed after the closing", async () => {
-    closed = [closedPullRequest()];
+  it("leaves an issue whose status changed after the closing", () => {
     changes = { "7": ["2026-12-23T10:00:00Z", "2026-12-23T12:30:00Z"] };
 
-    await expect(service.plan()).resolves.toStrictEqual(nothing);
+    expect(service.findLeftBehind([7], CLOSED_AT).issues).toStrictEqual([]);
   });
 
-  it("judges an issue by the latest pull request that closed", async () => {
-    closed = [
-      closedPullRequest({ closedAt: "2026-12-23T12:45:00Z", number: 13 }),
-      closedPullRequest(),
-    ];
-    changes = { "7": ["2026-12-23T12:30:00Z"] };
-
-    const { moves } = await service.plan();
-
-    expect(moves).toStrictEqual([
-      { ...returned, reason: "pull request 13 closed without merging" },
-    ]);
-  });
-
-  it("leaves an issue that is not started", async () => {
-    closed = [closedPullRequest()];
+  it("leaves an issue that is not started", () => {
     statuses = {};
 
-    await expect(service.plan()).resolves.toStrictEqual(nothing);
+    expect(service.findLeftBehind([7], CLOSED_AT).issues).toStrictEqual([]);
   });
 
-  it("leaves an issue another open pull request closes", async () => {
-    closed = [closedPullRequest()];
+  it("leaves an issue another open pull request closes", () => {
     open = [pullRequest({ number: 13 })];
 
-    await expect(service.plan()).resolves.toStrictEqual(nothing);
+    expect(service.findLeftBehind([7], CLOSED_AT).issues).toStrictEqual([]);
   });
 
-  it("does not let a fork hold or move an issue", async () => {
-    closed = [closedPullRequest()];
-    open = [pullRequest({ internal: false, number: 13 })];
+  it("fails rather than guesses when no status change is visible", () => {
+    statuses = { "7": "In progress", "8": "In progress" };
+    changes = { "8": ["2026-12-23T10:00:00Z"] };
 
-    const { moves } = await service.plan();
-
-    expect(mergeability.findConflicting).toHaveBeenCalledWith([]);
-    expect(moves).toStrictEqual([returned]);
-  });
-
-  it("judges by the pull requests as they are after the wait", async () => {
-    open = [pullRequest()];
-    vi.mocked(mergeability.findConflicting).mockImplementation(async () => {
-      await Promise.resolve();
-      open = [pullRequest({ body: "Closes #8", number: 13 })];
-      closed = [
-        closedPullRequest(),
-        closedPullRequest({ body: "Closes #8", number: 11 }),
-      ];
-      statuses = { "7": "In review", "8": "In review" };
-      changes = { ...changes, "8": ["2026-12-23T10:00:00Z"] };
-
-      return {
-        conflicting: new Set([12]),
-        failures: [],
-        unknown: [],
-      };
-    });
-
-    await expect(service.plan()).resolves.toStrictEqual({
-      failures: [],
-      moves: [returned],
-    });
-  });
-
-  it("fails rather than guesses when no status change is visible", async () => {
-    closed = [closedPullRequest()];
-    changes = {};
-
-    await expect(service.plan()).resolves.toStrictEqual({
+    expect(service.findLeftBehind([7, 8], CLOSED_AT)).toStrictEqual({
       failures: [
         "❌ Unable to check issue 7: Error: GitHub lists no change of its status",
       ],
-      moves: [],
+      issues: [8],
     });
-  });
-
-  it("reports what it could not read and still plans the rest", async () => {
-    closed = [closedPullRequest()];
-    vi.mocked(mergeability.findConflicting).mockResolvedValue({
-      conflicting: new Set(),
-      failures: ["unread"],
-      unknown: [],
-    });
-
-    await expect(service.plan()).resolves.toStrictEqual({
-      failures: ["unread"],
-      moves: [returned],
-    });
-  });
-
-  it("plans nothing when the pull requests cannot be listed", async () => {
-    vi.mocked(github.run).mockReturnValue({ ...print([]), succeeded: false });
-
-    await expect(service.plan()).resolves.toStrictEqual({
-      failures: ["❌ Unable to list pull requests: Error: HTTP 500"],
-      moves: [],
-    });
-    expect(mergeability.findConflicting).not.toHaveBeenCalled();
   });
 });

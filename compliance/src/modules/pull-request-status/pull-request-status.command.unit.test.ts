@@ -24,7 +24,6 @@ import { PullRequestStatusCommand } from "./pull-request-status.command";
 import { PullRequestStatusModule } from "./pull-request-status.module";
 
 import type { PullRequestMergeability } from "./modules/pull-request-mergeability/pull-request-mergeability.types";
-import type { IssueMove } from "./pull-request-status.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 
 /** What PullRequestStatusCommand is built with. */
@@ -44,13 +43,10 @@ const DEPENDENCIES = {
 
 const mergeability: PullRequestMergeability = {
   body: "- Closes #7\n- Closes #8",
+  closedAt: null,
   reason: "every check passed",
   status: "In review",
 };
-
-const moves: readonly IssueMove[] = [
-  { issue: 7, reason: "it closed", status: "Todo" },
-];
 
 describe(PullRequestStatusCommand, () => {
   let command: PullRequestStatusCommand;
@@ -114,7 +110,9 @@ describe(PullRequestStatusCommand, () => {
   it("moves every issue the event's pull request closes", async () => {
     await command.run([]);
 
-    expect(mergeabilityService.evaluate).toHaveBeenCalledWith(12);
+    expect(mergeabilityService.evaluate).toHaveBeenCalledWith(12, {
+      conflictsOnly: false,
+    });
     expect(vi.mocked(issues.move).mock.calls).toStrictEqual([
       ["7", "In review"],
       ["8", "In review"],
@@ -127,7 +125,7 @@ describe(PullRequestStatusCommand, () => {
 
     expect(issues.move).not.toHaveBeenCalled();
     expect(console.info).toHaveBeenCalledWith(
-      "ℹ️ Pull request 12: In review, since every check passed",
+      "🚥 Pull request 12: In review, since every check passed",
     );
   });
 
@@ -141,7 +139,7 @@ describe(PullRequestStatusCommand, () => {
 
     expect(issues.move).not.toHaveBeenCalled();
     expect(console.info).toHaveBeenCalledWith(
-      "ℹ️ Pull request 12: no status to set, since it is closed",
+      "🚥 Pull request 12: no status to set, since it is closed",
     );
   });
 
@@ -170,72 +168,134 @@ describe(PullRequestStatusCommand, () => {
     expect(issues.move).not.toHaveBeenCalled();
   });
 
-  it("parses the all option", () => {
-    expect(command.parseAllOption()).toBe(true);
-  });
+  describe("with --all", () => {
+    const closing: PullRequestMergeability = {
+      ...mergeability,
+      closedAt: "2026-12-23T12:00:00Z",
+      reason: "it closed without merging",
+      status: "Todo",
+    };
 
-  it.each([[["write"]], [[]]])(
-    "says so when the sweep finds nothing to move, given %j",
-    async (parameters) => {
-      vi.mocked(sweepService.plan).mockResolvedValue({
-        failures: [],
-        moves: [],
+    beforeEach(() => {
+      vi.mocked(sweepService.listCandidates).mockReturnValue({
+        ok: true,
+        value: [12],
       });
-
-      await command.run(parameters, { all: true });
-
-      expect(mergeabilityService.evaluate).not.toHaveBeenCalled();
-      expect(console.info).toHaveBeenCalledWith(
-        "✅ Every issue is in step with its pull request",
-      );
-      expect(process.exit).not.toHaveBeenCalled();
-    },
-  );
-
-  it("moves what the sweep planned", async () => {
-    vi.mocked(sweepService.plan).mockResolvedValue({ failures: [], moves });
-
-    await command.run(["write"], { all: true });
-
-    expect(vi.mocked(issues.move).mock.calls).toStrictEqual([["7", "Todo"]]);
-    expect(console.info).toHaveBeenNthCalledWith(
-      1,
-      "🚥 Issue 7 is due Todo, since it closed",
-    );
-    expect(console.info).toHaveBeenNthCalledWith(2, "moved");
-  });
-
-  it("only reports the sweep without the write argument", async () => {
-    vi.mocked(sweepService.plan).mockResolvedValue({ failures: [], moves });
-
-    await command.run([], { all: true });
-
-    expect(issues.move).not.toHaveBeenCalled();
-    expect(console.info).toHaveBeenCalledWith(
-      "🚥 Issue 7 is due Todo, since it closed",
-    );
-  });
-
-  it("moves the rest, then exits 1, when part of the sweep failed", async () => {
-    vi.mocked(sweepService.plan).mockResolvedValue({
-      failures: ["bad"],
-      moves,
+      vi.mocked(sweepService.findLeftBehind).mockReturnValue({
+        failures: [],
+        issues: [8],
+      });
     });
 
-    await expect(command.run(["write"], { all: true })).rejects.toThrow(
-      "process.exit:1",
-    );
-    expect(issues.move).toHaveBeenCalledTimes(1);
-    expect(console.info).toHaveBeenCalledWith("- bad");
-  });
+    it("parses the option", () => {
+      expect(command.parseAllOption()).toBe(true);
+    });
 
-  it.each([[["12"]], [["write", "12"]]])(
-    "refuses to sweep, given %j",
-    async (parameters) => {
-      await expect(command.run(parameters, { all: true })).rejects.toThrow(
+    it("moves every issue of a pull request with a conflict", async () => {
+      vi.mocked(mergeabilityService.evaluate).mockResolvedValue({
+        ok: true,
+        value: { ...mergeability, status: "In progress" },
+      });
+
+      await command.run(["write"], { all: true });
+
+      expect(mergeabilityService.evaluate).toHaveBeenCalledWith(12, {
+        conflictsOnly: true,
+      });
+      expect(vi.mocked(issues.move).mock.calls).toStrictEqual([
+        ["7", "In progress"],
+        ["8", "In progress"],
+      ]);
+    });
+
+    it("moves only the issues a closed pull request left behind", async () => {
+      vi.mocked(mergeabilityService.evaluate).mockResolvedValue({
+        ok: true,
+        value: closing,
+      });
+
+      await command.run(["write"], { all: true });
+
+      expect(sweepService.findLeftBehind).toHaveBeenCalledWith(
+        [7, 8],
+        "2026-12-23T12:00:00Z",
+      );
+      expect(vi.mocked(issues.move).mock.calls).toStrictEqual([["8", "Todo"]]);
+    });
+
+    it("moves one pull request's issues while another settles", async () => {
+      let settle = (): void => {};
+
+      vi.mocked(sweepService.listCandidates).mockReturnValue({
+        ok: true,
+        value: [12, 13],
+      });
+      vi.mocked(mergeabilityService.evaluate).mockImplementationOnce(
+        async () => {
+          await new Promise<void>((resolve) => {
+            settle = resolve;
+          });
+
+          return { failure: "unread", ok: false };
+        },
+      );
+
+      const running = command.run(["write"], { all: true });
+
+      await vi.waitFor(() => {
+        expect(issues.move).toHaveBeenCalledTimes(2);
+      });
+      settle();
+
+      await expect(running).rejects.toThrow("process.exit:1");
+      expect(console.info).toHaveBeenCalledWith("- unread");
+    });
+
+    it("says so when nothing is left to move", async () => {
+      vi.mocked(mergeabilityService.evaluate).mockResolvedValue({
+        ok: true,
+        value: closing,
+      });
+      vi.mocked(sweepService.findLeftBehind).mockReturnValue({
+        failures: [],
+        issues: [],
+      });
+
+      await command.run(["write"], { all: true });
+
+      expect(issues.move).not.toHaveBeenCalled();
+      expect(vi.mocked(console.info)).toHaveBeenCalledExactlyOnceWith(
+        "✅ Every issue is in step with its pull request",
+      );
+    });
+
+    it("only reports without the write argument", async () => {
+      await command.run([], { all: true });
+
+      expect(issues.move).not.toHaveBeenCalled();
+      expect(process.exit).not.toHaveBeenCalled();
+    });
+
+    it.each([[["12"]], [["write", "12"]]])(
+      "exits 1 before any read, given %j",
+      async (parameters) => {
+        await expect(command.run(parameters, { all: true })).rejects.toThrow(
+          "process.exit:1",
+        );
+        expect(sweepService.listCandidates).not.toHaveBeenCalled();
+      },
+    );
+
+    it("exits 1 when the pull requests cannot be listed", async () => {
+      vi.mocked(sweepService.listCandidates).mockReturnValue({
+        failure: "no",
+        ok: false,
+      });
+
+      await expect(command.run(["write"], { all: true })).rejects.toThrow(
         "process.exit:1",
       );
-      expect(sweepService.plan).not.toHaveBeenCalled();
-    },
-  );
+      expect(mergeabilityService.evaluate).not.toHaveBeenCalled();
+    });
+  });
 });

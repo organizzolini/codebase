@@ -2,11 +2,6 @@ import { Injectable } from "@nestjs/common";
 
 import { PullRequestBodyLinksService } from "../../../pull-request/modules/pull-request-body/pull-request-body-links.service";
 import { PullRequestGithubService } from "../../../pull-request/modules/pull-request-github/pull-request-github.service";
-import {
-  IN_PROGRESS_STATUS,
-  TODO_STATUS,
-} from "../../pull-request-status.constants";
-import { PullRequestMergeabilityService } from "../pull-request-mergeability/pull-request-mergeability.service";
 
 import {
   CLOSED_AGE_LIMIT_MILLISECONDS,
@@ -20,20 +15,13 @@ import {
   sweptPullRequestSchema,
 } from "./pull-request-sweep.constants";
 
-import type { IssueMove } from "../../pull-request-status.types";
-import type { ConflictingPullRequests } from "../pull-request-mergeability/pull-request-mergeability.types";
-import type {
-  PullRequestClosing,
-  SweepPlan,
-  SweptPullRequest,
-} from "./pull-request-sweep.types";
+import type { PullRequestResult } from "../../../pull-request/pull-request.types";
+import type { LeftBehindIssues } from "./pull-request-sweep.types";
 import type { z } from "zod";
 
 /**
- * Finds the issues to move for pull requests whose events started no workflow,
- * as GitHub starts none on a pull request with a conflict.
- *
- * Reads live state, so a second run finds nothing new to do.
+ * Finds the pull requests whose events may have started no workflow, as GitHub
+ * starts none on one with a conflict, and the issues their closing left behind.
  */
 @Injectable()
 export class PullRequestSweepService {
@@ -42,7 +30,6 @@ export class PullRequestSweepService {
   constructor(
     private readonly pullRequestBodyLinksService: PullRequestBodyLinksService,
     private readonly pullRequestGithubService: PullRequestGithubService,
-    private readonly pullRequestMergeabilityService: PullRequestMergeabilityService,
   ) {}
 
   // 🔐 Private Fields
@@ -51,36 +38,11 @@ export class PullRequestSweepService {
 
   // 🔏 Private Methods
 
-  /** The latest unmerged closing for each issue no open pull request closes. */
-  private findClosings(
-    closed: readonly SweptPullRequest[],
-    open: readonly SweptPullRequest[],
-  ): PullRequestClosing[] {
-    const held = new Set(open.flatMap((entry) => this.linkedIssues(entry)));
-    const oldest = Date.now() - CLOSED_AGE_LIMIT_MILLISECONDS;
-    const closings = closed
-      .filter((entry) => !entry.merged)
-      .flatMap((entry) =>
-        this.linkedIssues(entry).map((issue) => ({
-          closedAt: Date.parse(entry.closedAt ?? ""),
-          issue,
-          pullRequest: entry.number,
-        })),
-      )
-      .filter(({ closedAt, issue }) => closedAt >= oldest && !held.has(issue))
-      .toSorted((first, second) => first.closedAt - second.closedAt);
-
-    // A later closing replaces an earlier one of the same issue.
-    return [
-      ...new Map(closings.map((closing) => [closing.issue, closing])).values(),
-    ];
-  }
-
   /**
    * Whether nothing has moved a started issue since its pull request closed. A
    * later change means that was handled, or the work resumed.
    */
-  private isLeftBehind({ closedAt, issue }: PullRequestClosing): boolean {
+  private isLeftBehind(issue: number, closedAt: number): boolean {
     const endpoint = `repos/{owner}/{repo}/issues/${String(issue)}`;
     const [current] = this.read(
       [endpoint, "--jq", ISSUE_STATUS_QUERY],
@@ -106,40 +68,15 @@ export class PullRequestSweepService {
       throw new Error("GitHub lists no change of its status");
     }
 
-    return changes.every(({ changedAt }) => Date.parse(changedAt) < closedAt);
-  }
-
-  /** The issues one pull request closes. */
-  private linkedIssues(pullRequest: SweptPullRequest): number[] {
-    return this.pullRequestBodyLinksService.extractClosingIssueNumbers(
-      pullRequest.body,
+    return (
+      changes.every(({ changedAt }) => Date.parse(changedAt) < closedAt) &&
+      !this.read(OPEN_PULL_REQUESTS_ARGUMENTS, sweptPullRequestSchema).some(
+        (entry) =>
+          this.pullRequestBodyLinksService
+            .extractClosingIssueNumbers(entry.body)
+            .includes(issue),
+      )
     );
-  }
-
-  /** Returns the issues left behind by a closed pull request to Todo. */
-  private planReturns(closings: readonly PullRequestClosing[]): SweepPlan {
-    const failures: string[] = [];
-    const moves: IssueMove[] = [];
-
-    for (const closing of closings) {
-      const { issue, pullRequest } = closing;
-
-      try {
-        if (this.isLeftBehind(closing)) {
-          moves.push({
-            issue,
-            reason: `pull request ${String(pullRequest)} closed without merging`,
-            status: TODO_STATUS,
-          });
-        }
-      } catch (error) {
-        failures.push(
-          `❌ Unable to check issue ${String(issue)}: ${String(error)}`,
-        );
-      }
-    }
-
-    return { failures, moves };
   }
 
   /** Reads JSON documents, one per line, or throws why it could not. */
@@ -162,57 +99,57 @@ export class PullRequestSweepService {
       .map((line) => schema.parse(JSON.parse(line)));
   }
 
-  /** Reads one listing, less the forks: their authors may not move issues. */
-  private readPullRequests(
-    listingArguments: readonly string[],
-  ): SweptPullRequest[] {
-    return this.read(listingArguments, sweptPullRequestSchema).filter(
-      (entry) => entry.internal,
-    );
-  }
-
   // 🌎 Public Methods
 
-  /**
-   * Plans In progress for the issues of open pull requests with a conflict,
-   * and Todo for those left behind by one that closed.
-   */
-  public async plan(): Promise<SweepPlan> {
-    let closed: SweptPullRequest[];
-    let conflicts: ConflictingPullRequests;
-    let open: SweptPullRequest[];
+  /** The issues a closed pull request started that nothing has moved since. */
+  public findLeftBehind(
+    issues: readonly number[],
+    closedAt: string,
+  ): LeftBehindIssues {
+    const failures: string[] = [];
+    const found: number[] = [];
 
-    try {
-      const waiting = this.readPullRequests(OPEN_PULL_REQUESTS_ARGUMENTS);
-
-      conflicts = await this.pullRequestMergeabilityService.findConflicting(
-        waiting.map((entry) => entry.number),
-      );
-      // Read after that wait, which can outlast a listing. Closed comes first,
-      // so one reopened in between counts as open.
-      closed = this.readPullRequests(CLOSED_PULL_REQUESTS_ARGUMENTS);
-      open = this.readPullRequests(OPEN_PULL_REQUESTS_ARGUMENTS);
-    } catch (error) {
-      return {
-        failures: [`❌ Unable to list pull requests: ${String(error)}`],
-        moves: [],
-      };
+    for (const issue of issues) {
+      try {
+        if (this.isLeftBehind(issue, Date.parse(closedAt))) {
+          found.push(issue);
+        }
+      } catch (error) {
+        failures.push(
+          `❌ Unable to check issue ${String(issue)}: ${String(error)}`,
+        );
+      }
     }
 
-    const starts = open
-      .filter((entry) => conflicts.conflicting.has(entry.number))
-      .flatMap((entry) =>
-        this.linkedIssues(entry).map((issue): IssueMove => ({
-          issue,
-          reason: `pull request ${String(entry.number)} has a conflict`,
-          status: IN_PROGRESS_STATUS,
-        })),
-      );
-    const returns = this.planReturns(this.findClosings(closed, open));
+    return { failures, issues: found };
+  }
 
-    return {
-      failures: [...conflicts.failures, ...returns.failures],
-      moves: [...starts, ...returns.moves],
-    };
+  /** Every open pull request, and those lately closed without merging. */
+  public listCandidates(): PullRequestResult<readonly number[]> {
+    const oldest = Date.now() - CLOSED_AGE_LIMIT_MILLISECONDS;
+
+    try {
+      const closed = this.read(
+        CLOSED_PULL_REQUESTS_ARGUMENTS,
+        sweptPullRequestSchema,
+      ).filter(
+        (entry) => !entry.merged && Date.parse(entry.closedAt ?? "") >= oldest,
+      );
+      const open = this.read(
+        OPEN_PULL_REQUESTS_ARGUMENTS,
+        sweptPullRequestSchema,
+      );
+
+      return {
+        ok: true,
+        // One reopened between the two reads is in both.
+        value: [...new Set([...open, ...closed].map((entry) => entry.number))],
+      };
+    } catch (error) {
+      return {
+        failure: `❌ Unable to list pull requests: ${String(error)}`,
+        ok: false,
+      };
+    }
   }
 }
