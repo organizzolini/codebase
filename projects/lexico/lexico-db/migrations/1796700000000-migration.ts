@@ -25,7 +25,7 @@ export class Migration1796700000000 implements MigrationInterface {
       `COMMENT ON COLUMN "lexemes"."frequency" IS 'Number of library tokens linked to the lemma''s words'`,
     );
     await queryRunner.query(
-      `UPDATE "lexemes" AS lexeme SET "frequency" = counted.frequency FROM (SELECT link.lexeme_id, sum(spellings.occurrences) AS frequency FROM (SELECT token.word_id, count(*) AS occurrences FROM "tokens" AS token LEFT JOIN "texts" AS source_text ON source_text.id = token.text_id WHERE token.deleted_at IS NULL AND source_text.deleted_at IS NULL GROUP BY token.word_id) AS spellings JOIN "words" AS word ON word.id = spellings.word_id AND word.deleted_at IS NULL JOIN "word_lexemes" AS link ON link.word_id = word.id AND link.deleted_at IS NULL GROUP BY link.lexeme_id) AS counted WHERE counted.lexeme_id = lexeme.id`,
+      `UPDATE "lexemes" AS lexeme SET "frequency" = counted.frequency FROM (SELECT link.lexeme_id, sum(spellings.occurrences) AS frequency FROM (SELECT token.word_id, count(*) AS occurrences FROM "tokens" AS token LEFT JOIN "texts" AS source_text ON token.text_id = source_text.id WHERE token.deleted_at IS NULL AND source_text.deleted_at IS NULL GROUP BY token.word_id) AS spellings INNER JOIN "words" AS word ON spellings.word_id = word.id AND word.deleted_at IS NULL INNER JOIN "word_lexemes" AS link ON word.id = link.word_id AND link.deleted_at IS NULL GROUP BY link.lexeme_id) AS counted WHERE counted.lexeme_id = lexeme.id`,
     );
   }
 
