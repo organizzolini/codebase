@@ -290,4 +290,48 @@ describe("classification of what moved with its folder", () => {
       "updated component Card web/new/card/card.tsx",
     ]);
   });
+
+  // Accepted: two pages of one name still pair on what their tags alone share.
+  it("still pairs two pages of one name whose tags are most of them", async () => {
+    expect.hasAssertions();
+
+    const page = (lines: string[]): string =>
+      `export function Page() {\n  return (\n${lines.join("\n")}\n  );\n}\n`;
+    const result = await classify({
+      before: {
+        "a/page.tsx": page([
+          "<main>",
+          "<div>",
+          "<div>",
+          "<div>",
+          "<p>No orders</p>",
+          "</div>",
+          "</div>",
+          "</div>",
+          "</main>",
+        ]),
+        "a/project.json": "{}\n",
+        "b/project.json": "{}\n",
+      },
+      change: ({ remove, write }) => {
+        remove("a/page.tsx");
+        write({
+          "b/page.tsx": page([
+            "<div>",
+            "<div>",
+            "<b>{total}</b>",
+            "</div>",
+            "</div>",
+          ]),
+        });
+      },
+      types: TYPES.filter(({ label }) => label === "manifest").map((type) => ({
+        ...type,
+        files: ["**/page.tsx"],
+        label: "page",
+      })),
+    });
+
+    expect(rows(result)).toStrictEqual(["updated page page.tsx b/page.tsx"]);
+  });
 });

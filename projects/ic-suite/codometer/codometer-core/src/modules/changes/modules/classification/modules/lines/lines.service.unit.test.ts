@@ -36,6 +36,23 @@ describe(LinesService, () => {
   });
 
   it.each([
+    [
+      "brackets alone in common",
+      ["a = 1", "});", "});", "});"],
+      ["b = 2", "});", "});", "});"],
+    ],
+    ["brackets alone in both", ["{", "}"], ["{", "}"]],
+  ])("does not call codes with %s alike", (_, before, after) => {
+    expect(service.areAlike(before.join("\n"), after.join("\n"))).toBe(false);
+  });
+
+  it("weighs no bracket line, so none dilutes what is shared", () => {
+    expect(
+      service.areAlike("a = 1\n});\n});\n});", "a = 1\n}]);\n}]);\n}]);"),
+    ).toBe(true);
+  });
+
+  it.each([
     ["a line changed", ["a", "b"], ["a", "c"], 2],
     ["a line repeated", ["a"], ["a", "a"], 1],
     ["all of it new", [], ["a", "b"], 2],

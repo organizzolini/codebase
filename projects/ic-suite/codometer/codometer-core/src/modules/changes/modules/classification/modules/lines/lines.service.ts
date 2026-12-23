@@ -50,16 +50,21 @@ export class LinesService {
       .join("\n");
   }
 
+  /** A line's length; one of punctuation alone says nothing of its file. */
+  private weighContent(line: string): number {
+    return /[\p{L}\p{N}]/u.test(line) ? line.length : 0;
+  }
+
   // 🌎 Public Methods
 
   /**
-   * Whether at least half of the larger code is lines both have, indentation aside, each weighing its length, as git weighs a rename.
+   * Whether at least half of the larger code is lines both have, by length as git weighs a rename, indentation and punctuation-only lines aside.
    */
   areAlike(before: string, after: string): boolean {
     const totals = this.compare(
       this.trimLines(before),
       this.trimLines(after),
-      (line) => line.length,
+      (line) => this.weighContent(line),
     );
 
     return (
