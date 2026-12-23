@@ -611,6 +611,9 @@ describe("classification of a real branch", () => {
         write({ "b/image.png": Buffer.from([0, 1, 2]) });
         symlinkSync("../secret.txt", path.join(root, "a", "link.ts"));
         git("init", "c/vendor");
+        git("-C", "c/vendor", "config", "user.name", "Test");
+        git("-C", "c/vendor", "config", "user.email", "test@example.com");
+        git("-C", "c/vendor", "config", "commit.gpgsign", "false");
         git("-C", "c/vendor", "commit", "--allow-empty", "--message", "x");
       },
     });
