@@ -66,6 +66,21 @@ describe("codometer-interface index", () => {
 
     expect(error.name).toBe("InvalidConfigurationError");
     expect(error.message).toContain("format: required");
+    expect(error.issues).toBe("format: required");
+    expect(error.cause).toBeUndefined();
+  });
+
+  it("names the configuration file it could not read, keeping why", () => {
+    const cause = new SyntaxError("Unexpected token");
+    const error = new InvalidConfigurationError("Unexpected token", {
+      cause,
+      path: "/repo/codometer.config.json",
+    });
+
+    expect(error.message).toBe(
+      'Cannot read the codometer configuration "/repo/codometer.config.json".\nUnexpected token',
+    );
+    expect(error.cause).toBe(cause);
   });
 
   it("names the limit whose value could not be read", () => {

@@ -16,8 +16,17 @@ export class ConfigurationFileNotFoundError extends Error {
  * objects where a sentence saying what to write would do.
  */
 export class InvalidConfigurationError extends Error {
-  constructor(issues: string) {
-    super(`Cannot read the codometer configuration.\n${issues}`);
+  constructor(
+    /** What is wrong, without the file's name. */
+    readonly issues: string,
+    file?: { cause: unknown; path: string },
+  ) {
+    const named = file === undefined ? "" : ` "${file.path}"`;
+
+    super(
+      `Cannot read the codometer configuration${named}.\n${issues}`,
+      file && { cause: file.cause },
+    );
     this.name = "InvalidConfigurationError";
   }
 }
