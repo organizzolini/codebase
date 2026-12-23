@@ -1,0 +1,326 @@
+import { describe, expect, it } from "vitest";
+
+import { findUnknownSlug, readQuery, toChosen } from "./query-link.utilities";
+
+import type {
+  QueryCatalog,
+  QueryFilterRule,
+  QueryState,
+} from "../query-bar/query-bar.types";
+import type { QueryReadOptions } from "./query-link.types";
+
+const OPTIONS: QueryReadOptions = { layout: "grid", layouts: ["grid", "rows"] };
+
+const EMPTY: QueryCatalog = {
+  attributes: [],
+  displays: [],
+  layouts: [],
+  views: [],
+};
+
+/** A query as a router writes it into a link, one parameter per part. */
+function writeQuery(query: Partial<QueryState>): Record<string, unknown> {
+  const written = new URLSearchParams();
+
+  for (const [key, part] of Object.entries<unknown>(query)) {
+    written.set(key, JSON.stringify(part));
+  }
+
+  return Object.fromEntries(
+    [...new URLSearchParams(written.toString())].map(
+      ([key, text]): [string, unknown] => [key, JSON.parse(text)],
+    ),
+  );
+}
+
+describe("query-link utilities", () => {
+  describe(readQuery, () => {
+    it("falls back to the defaults for a link that holds nothing valid", () => {
+      const query = readQuery(
+        {
+          display: "mean",
+          grouping: 3,
+          layout: 5,
+          pagination: { page: 0, size: 50 },
+        },
+        OPTIONS,
+      );
+
+      expect(query).toMatchObject({ display: [], layout: "grid" });
+      expect(query.grouping).toBeUndefined();
+      expect(query.pagination).toBeUndefined();
+    });
+
+    it("keeps a layout it knows and replaces one it does not", () => {
+      expect(readQuery({ layout: "rows" }, OPTIONS).layout).toBe("rows");
+      expect(readQuery({ layout: "globe" }, OPTIONS).layout).toBe("grid");
+    });
+
+    it("returns a written query whole, with every kind of rule", () => {
+      const text = ["a/b", "c,d", 'say "e"', "ā", " spaced "];
+      const query: QueryState = {
+        display: ["notes"],
+        filtering: {
+          rules: [
+            { field: "color", negated: true, operator: "IS", values: ["red"] },
+            { field: "weight", operator: "BETWEEN", values: ["", "9"] },
+            { field: "title", operator: "CONTAINS", values: text },
+            { field: "title", operator: "STARTS_WITH", values: text },
+            { field: "title", operator: "MATCHES", values: text },
+            { field: "title", operator: "MEANS", values: text },
+            { field: "title", operator: "SIMILAR_TO", values: text },
+            { field: "title", operator: "IS", values: text },
+            { field: "color", operator: "IS", values: [] },
+            { field: "title", operator: "CONTAINS", values: [] },
+          ],
+        },
+        folded: ["sort", "display"],
+        grouping: { filters: ["color/red"], levels: ["color"] },
+        layout: "rows",
+        open: { "color/red>shape/round": 3 },
+        pagination: { page: 2, size: 25 },
+        selecting: { attributes: ["weight"], metrics: ["mean"] },
+        sorting: { levels: [{ direction: "DESCENDING", slug: "weight" }] },
+        viewing: { view: "by-color" },
+      };
+
+      expect(readQuery(writeQuery(query), OPTIONS)).toStrictEqual(query);
+    });
+
+    it.each([0.000_000_1, -0.000_000_15, 1e21, -1.5e300, 123_456.789, -4, 0])(
+      "reads back the bound written for %d",
+      (bound) => {
+        const rules: QueryFilterRule[] = [
+          {
+            field: "weight",
+            operator: "BETWEEN",
+            values: [String(bound), String(bound)],
+          },
+        ];
+
+        expect(
+          readQuery(writeQuery({ filtering: { rules } }), OPTIONS).filtering,
+        ).toStrictEqual({ rules });
+      },
+    );
+
+    it.each([
+      ["one bound", ["4"]],
+      ["three bounds", ["1", "2", "3"]],
+      ["text", ["abc", ""]],
+      ["a space", [" ", "4"]],
+      ["a padded number", [" 4", ""]],
+      ["an exponent with no sign", ["1e3", ""]],
+      ["hexadecimal", ["0x10", ""]],
+      ["infinity", ["Infinity", ""]],
+      ["no number", ["NaN", ""]],
+      ["a number too large", ["9".repeat(400), ""]],
+      ["an exponent too large", ["", "1e+400"]],
+    ])("drops a range of %s alone, keeping the rest", (_name, values) => {
+      const kept = { field: "color", operator: "IS", values: ["red"] };
+      const query = readQuery(
+        {
+          filtering: {
+            rules: [{ field: "weight", operator: "BETWEEN", values }, kept],
+          },
+          layout: "rows",
+        },
+        OPTIONS,
+      );
+
+      expect(query.filtering).toStrictEqual({ rules: [kept] });
+      expect(query.layout).toBe("rows");
+    });
+
+    it("keeps a range of plain decimals, either side open", () => {
+      const rules = [
+        { field: "weight", operator: "BETWEEN", values: ["-4.50", ""] },
+        { field: "weight", operator: "BETWEEN", values: ["", "007"] },
+      ];
+
+      expect(
+        readQuery({ filtering: { rules } }, OPTIONS).filtering,
+      ).toStrictEqual({ rules });
+    });
+
+    it("drops the filters of a link with no valid rule", () => {
+      const query = readQuery(
+        { filtering: { rules: [{ field: "weight", start: 1 }] } },
+        OPTIONS,
+      );
+
+      expect(query.filtering).toBeUndefined();
+    });
+
+    it("keeps the latest sort of each slug and of each exclusive set", () => {
+      const query = readQuery(
+        {
+          sorting: {
+            levels: [
+              { direction: "ASCENDING", slug: "weight" },
+              { direction: "ASCENDING", slug: "count" },
+              { direction: "DESCENDING", slug: "title" },
+              { direction: "DESCENDING", slug: "count" },
+            ],
+          },
+        },
+        { ...OPTIONS, exclusiveSorts: [["weight", "title"]] },
+      );
+
+      expect(query.sorting?.levels).toStrictEqual([
+        { direction: "DESCENDING", slug: "title" },
+        { direction: "DESCENDING", slug: "count" },
+      ]);
+    });
+
+    it("keeps different sorts that no set holds", () => {
+      const levels = [
+        { direction: "ASCENDING", slug: "weight" },
+        { direction: "ASCENDING", slug: "title" },
+      ];
+
+      expect(
+        readQuery({ sorting: { levels } }, OPTIONS).sorting?.levels,
+      ).toStrictEqual(levels);
+    });
+
+    it("keeps the first open paths of a link over the budget", () => {
+      const keys = Array.from({ length: 500 }, (_, index) => `a/${index}`);
+      const query = readQuery(
+        { open: Object.fromEntries(keys.map((key) => [key, 1])) },
+        OPTIONS,
+      );
+      const kept = Object.keys(query.open ?? {});
+
+      expect(kept.length).toBeLessThan(500);
+      expect(kept).toStrictEqual(keys.slice(0, kept.length));
+    });
+  });
+
+  describe(findUnknownSlug, () => {
+    const catalog: QueryCatalog = {
+      ...EMPTY,
+      attributes: [
+        { name: "Narrow", slug: "narrow", strips: ["filter"] },
+        { name: "Nest", slug: "nest", strips: ["group"] },
+        { name: "Shown", slug: "shown", strips: ["select", "sort"] },
+      ],
+      metrics: [{ name: "Mean", slug: "mean" }],
+      sorts: [{ name: "Count", slug: "count" }],
+    };
+    const query: QueryState = { display: [], layout: "grid" };
+
+    it("finds nothing in a query the catalog holds, relevance included", () => {
+      expect(
+        findUnknownSlug(catalog, {
+          ...query,
+          filtering: {
+            rules: [{ field: "narrow", operator: "IS", values: ["a"] }],
+          },
+          grouping: { filters: ["nest/a"], levels: ["nest"] },
+          selecting: { attributes: ["shown"], metrics: ["mean"] },
+          sorting: {
+            levels: [
+              { direction: "ASCENDING", slug: "shown" },
+              { direction: "ASCENDING", slug: "count" },
+              { direction: "DESCENDING", slug: "relevance" },
+            ],
+          },
+        }),
+      ).toBeUndefined();
+    });
+
+    it.each<[string, Partial<QueryState>, string, string]>([
+      [
+        "a picked filter",
+        {
+          filtering: {
+            rules: [{ field: "nest", operator: "IS", values: [] }],
+          },
+        },
+        "group",
+        "nest",
+      ],
+      [
+        "a compared filter",
+        {
+          filtering: {
+            rules: [{ field: "gone", operator: "CONTAINS", values: [] }],
+          },
+        },
+        "field",
+        "gone",
+      ],
+      ["a level", { grouping: { levels: ["narrow"] } }, "group", "narrow"],
+      ["a selection", { selecting: { attributes: ["nest"] } }, "field", "nest"],
+      [
+        "a sort",
+        { sorting: { levels: [{ direction: "ASCENDING", slug: "gone" }] } },
+        "field",
+        "gone",
+      ],
+      [
+        "a metric",
+        { selecting: { attributes: [], metrics: ["gone"] } },
+        "metric",
+        "gone",
+      ],
+    ])("names the slug of %s the catalog lacks", (_name, part, kind, slug) => {
+      expect(findUnknownSlug(catalog, { ...query, ...part })).toStrictEqual({
+        kind,
+        slug,
+      });
+    });
+  });
+
+  describe(toChosen, () => {
+    const defaults = {
+      selecting: { attributes: ["weight"] },
+      sorting: {
+        levels: [{ direction: "DESCENDING" as const, slug: "count" }],
+      },
+    };
+    const value = { display: [], layout: "grid", viewing: { view: "v" } };
+    const cleared = { ...value, sorting: { levels: [] } };
+
+    it("leaves out the defaults a change comes back with", () => {
+      expect(
+        toChosen({ ...value, ...defaults }, value, defaults),
+      ).toStrictEqual(value);
+    });
+
+    it("keeps what the reader chose", () => {
+      const chosen = {
+        ...value,
+        selecting: { attributes: [] },
+        sorting: {
+          levels: [{ direction: "ASCENDING" as const, slug: "weight" }],
+        },
+      };
+
+      expect(toChosen(chosen, value, defaults)).toStrictEqual(chosen);
+    });
+
+    it("writes the removal of a view's sort, which its absence would restore", () => {
+      const next = { ...value, selecting: defaults.selecting };
+
+      expect(toChosen(next, value, defaults)).toStrictEqual(cleared);
+      expect(toChosen(cleared, cleared, defaults).sorting).toStrictEqual({
+        levels: [],
+      });
+    });
+
+    it("forgets that removal once the view changes", () => {
+      const next = {
+        ...cleared,
+        selecting: defaults.selecting,
+        viewing: { view: "w" },
+      };
+
+      expect(toChosen(next, cleared, defaults)).toStrictEqual({
+        ...value,
+        viewing: { view: "w" },
+      });
+    });
+  });
+});

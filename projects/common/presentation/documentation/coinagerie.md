@@ -39,6 +39,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quarter**: A three-month calendar period, one of the period choices for date filters and the quarter string value.
 - **radius**: Corner rounding value, such as rounded-lg in the shadcn components, which the theme tokens scale per style variant.
 - **relevance**: How well a result matches a search, the sort offered while a scored filter rule has a value.
+- **similar**: In the `SIMILAR_TO` operator, spelled near a value, as a fuzzy match.
 - **square**: Shape term for equal width and height, as in the square code block copy button and square corner radius styles.
 - **star**: Rating icon glyph, the StarIcon that the rating component fills for each step and leaves empty otherwise.
 - **tile**: Square product or workspace mark in the sidebar, sized as a 24px tile that the example scales with its frame.
@@ -47,5 +48,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **visible**: Shown on screen, such as the visible label text that an aria-label would replace in accessible names.
 - **weekday**: Day-of-week value, such as the EEEE formatted weekday heading in the agenda view group header.
 - **window**: The browser's global window object, listened to for keyboard shortcuts and measured for media queries and mobile breakpoints.
+- **xy**:
 
 <!-- coinagerie:end -->

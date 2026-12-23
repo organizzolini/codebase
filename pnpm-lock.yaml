@@ -2292,6 +2292,9 @@ importers:
       tailwindcss-animate:
         specifier: 'catalog:'
         version: 1.0.7(tailwindcss@4.3.5)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@codebase/testing':
         specifier: workspace:*

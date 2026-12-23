@@ -1,0 +1,207 @@
+import { RELEVANCE_SORT } from "../query-bar/query-bar.constants";
+
+import { fitOpen } from "./hooks/use-open-paths/use-open-paths.utilities";
+import { searchSchema } from "./query-link.constants";
+
+import type {
+  QueryAttribute,
+  QueryCatalog,
+  QueryCatalogOption,
+  QueryState,
+} from "../query-bar/query-bar.types";
+import type {
+  QueryChosenDefaults,
+  QueryReadOptions,
+  QueryUnknownSlug,
+} from "./query-link.types";
+
+// 🌎 Public Functions
+
+/** The first slug the query names that the catalog lacks, so that no read is made for it. */
+export function findUnknownSlug(
+  catalog: QueryCatalog,
+  value: QueryState,
+): QueryUnknownSlug | undefined {
+  const filtered = listFilterSlugs(value);
+
+  for (const { kind, known, slugs } of listNamedSlugs(
+    catalog,
+    value,
+    filtered,
+  )) {
+    const slug = slugs.find(
+      (named) => !known.some((option) => option.slug === named),
+    );
+
+    if (slug !== undefined) return { kind, slug };
+  }
+
+  return undefined;
+}
+
+/**
+ * Reads the query out of a link's search, dropping what is invalid or too long.
+ */
+export function readQuery(
+  search: Record<string, unknown>,
+  options: Readonly<QueryReadOptions>,
+): QueryState {
+  const { exclusiveSorts = [], layout, layouts } = options;
+  const read = searchSchema.parse(search);
+  const state = fitOpen({
+    ...read,
+    layout: layouts.includes(read.layout) ? read.layout : layout,
+  });
+
+  return state.sorting === undefined
+    ? state
+    : {
+        ...state,
+        sorting: {
+          levels: latestSortLevels(state.sorting.levels, exclusiveSorts),
+        },
+      };
+}
+
+/** A changed query less the defaults drawn with it; a view's removed sort becomes no levels. */
+export function toChosen(
+  next: QueryState,
+  previous: QueryState,
+  defaults: Readonly<QueryChosenDefaults>,
+): QueryState {
+  const { selecting, sorting: _sorting, ...chosen } = next;
+  const sorting = toChosenSorting(next, previous, defaults.sorting);
+
+  return {
+    ...chosen,
+    ...(selecting === defaults.selecting ? {} : { selecting }),
+    ...(sorting && { sorting }),
+  };
+}
+
+// 🔏 Private Functions
+
+/** The sort levels that apply: the latest of each slug and of each exclusive set. */
+function latestSortLevels<TLevel extends { slug: string }>(
+  levels: readonly TLevel[],
+  exclusiveSorts: readonly (readonly string[])[],
+): TLevel[] {
+  const latest = new Map<readonly string[] | string, TLevel>();
+
+  for (const level of levels) {
+    const key =
+      exclusiveSorts.find((set) => set.includes(level.slug)) ?? level.slug;
+
+    // Deleted first, so that the order is that of the levels kept.
+    latest.delete(key);
+    latest.set(key, level);
+  }
+
+  return [...latest.values()];
+}
+
+/** The groups the grouping names, and the attributes the rules pick or compare. */
+function listFilterSlugs(value: QueryState): {
+  grouped: string[];
+  picked: string[];
+  ranged: string[];
+} {
+  const grouped = listGroupingSlugs(value.grouping ?? {});
+  const picked: string[] = [];
+  const ranged: string[] = [];
+
+  for (const { field, operator } of value.filtering?.rules ?? []) {
+    if (operator === "IS") picked.push(field);
+    else ranged.push(field);
+  }
+
+  return { grouped, picked, ranged };
+}
+
+/** The groups a grouping's levels and chosen headings name. */
+function listGroupingSlugs({
+  filters = [],
+  levels = [],
+}:
+  | NonNullable<QueryState["grouping"]>
+  | { filters?: never; levels?: never }): string[] {
+  const slugs = [...levels];
+
+  for (const reference of filters) {
+    slugs.push(reference.slice(0, reference.indexOf("/")));
+  }
+
+  return slugs;
+}
+
+/** Every slug the query names, by the kind of catalog option it must be. */
+function listNamedSlugs(
+  catalog: QueryCatalog,
+  value: QueryState,
+  { grouped, picked, ranged }: ReturnType<typeof listFilterSlugs>,
+): {
+  kind: string;
+  known: readonly QueryCatalogOption[];
+  slugs: readonly string[];
+}[] {
+  const selected: NonNullable<QueryState["selecting"]> = value.selecting ?? {
+    attributes: [],
+  };
+  const sorted: string[] = [];
+  const offered = toOffered(catalog);
+
+  // Relevance is the strips' own sort, which no catalog need list.
+  for (const { slug } of value.sorting?.levels ?? []) {
+    if (slug !== RELEVANCE_SORT) sorted.push(slug);
+  }
+
+  return [
+    { kind: "field", known: offered.select, slugs: selected.attributes },
+    { kind: "field", known: offered.filter, slugs: ranged },
+    { kind: "field", known: offered.sort, slugs: sorted },
+    { kind: "group", known: offered.filter, slugs: picked },
+    { kind: "group", known: offered.group, slugs: grouped },
+    {
+      kind: "metric",
+      known: catalog.metrics ?? [],
+      slugs: selected.metrics ?? [],
+    },
+  ];
+}
+
+/** The sort the reader chose; no levels says they removed the view's, and lasts as long as the view. */
+function toChosenSorting(
+  next: QueryState,
+  previous: QueryState,
+  viewSorting: QueryState["sorting"],
+): QueryState["sorting"] {
+  const { sorting, viewing } = next;
+
+  if (sorting !== undefined && sorting.levels.length > 0) {
+    return sorting === viewSorting ? undefined : sorting;
+  }
+
+  return viewSorting && viewing?.view === previous.viewing?.view
+    ? { levels: [] }
+    : undefined;
+}
+
+/** What each strip offers: its attributes, and for sorting the extra sorts. */
+function toOffered({
+  attributes,
+  sorts = [],
+}: QueryCatalog): Record<
+  QueryAttribute["strips"][number],
+  QueryCatalogOption[]
+> {
+  const offered: Record<
+    QueryAttribute["strips"][number],
+    QueryCatalogOption[]
+  > = { filter: [], group: [], select: [], sort: [...sorts] };
+
+  for (const attribute of attributes) {
+    for (const strip of attribute.strips) offered[strip].push(attribute);
+  }
+
+  return offered;
+}
