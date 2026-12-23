@@ -1,7 +1,11 @@
-import { nameOf, toNodes } from "../../query-bar.utilities";
+import {
+  findOption,
+  toNodes,
+  toPlainWhenFlat,
+} from "../../query-bar.utilities";
 
 import type { QueryCatalog, QueryState } from "../../query-bar.types";
-import type { SelectMenu } from "./select-strip.types";
+import type { SelectKind, SelectMenu } from "./select-strip.types";
 
 // 🌎 Public Functions
 
@@ -39,18 +43,23 @@ export function toSelectMenu(
 
   for (const { key, label, options, prefix, slugs, ...rest } of kinds) {
     if (key !== "metrics" || options.length > 0) {
-      menu.items.push({
-        ...rest,
-        children: toNodes(options, prefix),
-        label,
-        value: key,
-      });
+      menu.items.push(
+        toPlainWhenFlat({
+          ...rest,
+          children: toNodes(options, prefix),
+          label,
+          value: key,
+        }),
+      );
     }
 
-    const kind = { chosen: new Map<string, string>(), key, prefix };
+    const kind = { chosen: new Map(), key, prefix } satisfies SelectKind;
 
     for (const slug of slugs) {
-      kind.chosen.set(`${prefix}${slug}`, nameOf(options, slug));
+      kind.chosen.set(
+        `${prefix}${slug}`,
+        findOption(options, slug) ?? { name: slug },
+      );
     }
 
     menu.kinds.push(kind);

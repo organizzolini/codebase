@@ -137,6 +137,7 @@ export function FilterStrip(
           onExpand: onLoadFilters,
           onValueChange: handlePick,
           value: picked,
+          verb: "Filter",
         },
         title: "Filter",
       }}

@@ -1,6 +1,14 @@
+import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
 import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 // 🏷️ Types
+
+/** A node and the category it is listed beneath. */
+export interface CategorizedNode {
+  category: string | undefined;
+  node: QueryMenuNode;
+}
 
 /** Icons in place of the strips' own, by strip; null draws none. */
 export type QueryBarIcons = Partial<
@@ -81,6 +89,20 @@ export interface QueryCatalogLink {
 
 /** One strip option, with what a reader needs to choose it. */
 export interface QueryCatalogOption {
+  /**
+   * The heading it is listed beneath; none leaves it at the top.
+   */
+  category?: string | undefined;
+  /**
+   * A group's filter's own filters; it stays pickable unless a folder.
+   */
+  children?: readonly QueryCatalogOption[] | undefined;
+  /** Listed, never picked; so is all beneath. */
+  disabled?: boolean | undefined;
+  /** A parent that only opens, never picked. */
+  folder?: boolean | undefined;
+  /** Drawn in menus and facets, hidden from screen readers. */
+  icon?: ReactNode;
   /**
    * References opened in a new tab beside the note.
    */

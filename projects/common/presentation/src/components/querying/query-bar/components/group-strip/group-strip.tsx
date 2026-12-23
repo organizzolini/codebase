@@ -158,6 +158,7 @@ export function GroupStrip(
             handleChanges(toChanges(picked, next));
           },
           value: picked,
+          verb: "Group",
         },
         title: "Group",
       }}

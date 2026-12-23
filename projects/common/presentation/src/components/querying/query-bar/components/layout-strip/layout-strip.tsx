@@ -1,7 +1,12 @@
 import { LayoutDashboard } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
-import { nameOf, toNodes, toSingle } from "../../query-bar.utilities";
+import {
+  findOption,
+  nameOf,
+  toNodes,
+  toSingle,
+} from "../../query-bar.utilities";
 
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../query-bar.types";
@@ -49,6 +54,7 @@ export function LayoutStrip(
         closeOnPick: true,
         facets: [
           {
+            icon: findOption(catalog.layouts, value.layout)?.icon,
             key: value.layout,
             label: nameOf(catalog.layouts, value.layout),
             menu,

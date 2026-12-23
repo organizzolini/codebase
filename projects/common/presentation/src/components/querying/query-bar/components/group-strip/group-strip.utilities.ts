@@ -1,3 +1,4 @@
+import { CATEGORY_PREFIX } from "../../query-bar.constants";
 import {
   nameOf,
   toChanges,
@@ -73,6 +74,7 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
   const label = names.length === 0 ? name : `${name}: ${names.join(", ")}`;
 
   return {
+    icon: group?.icon,
     key: level,
     label,
     menu: {
@@ -84,6 +86,7 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
       },
       status: toLoadStatus(group, failedGroups),
       value: chosen,
+      verb: "Group",
     },
     onOpen: () => {
       onLoadFilters?.(level);
@@ -101,6 +104,14 @@ export function toPartialNodes(
   const nodes: QueryMenuNode[] = [];
 
   for (const node of groups) {
+    // A category is no group: its groups are marked instead.
+    if (node.value.startsWith(CATEGORY_PREFIX)) {
+      const children = toPartialNodes(node.children ?? [], filters);
+
+      nodes.push({ ...node, children });
+      continue;
+    }
+
     let partial = false;
 
     for (const filter of filters) {

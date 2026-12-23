@@ -1,9 +1,11 @@
 import {
   countFilterNodes,
+  findOption,
   nameOf,
   toChanges,
   toLoadStatus,
   toNodes,
+  toPlainWhenFlat,
 } from "../../query-bar.utilities";
 
 import { OPERATOR_NAMES, RANGE_PREFIX } from "./filter-strip.constants";
@@ -70,8 +72,10 @@ export function toGroupFacet(
   }
 
   const [first = "Any value"] = names;
+  const [only] = rule.filters.length === 1 ? rule.filters : [];
 
   return {
+    icon: group?.icon,
     key: JSON.stringify(rule),
     label: nameOf(catalog.groups, rule.group),
     menu: toMoveMenu(rule, context),
@@ -112,6 +116,10 @@ export function toGroupFacet(
         },
       },
       {
+        icon:
+          only === undefined
+            ? undefined
+            : findOption(group?.filters ?? [], only)?.icon,
         key: "values",
         label: names.length > 1 ? `${first} +${names.length - 1}` : first,
         menu: {
@@ -135,6 +143,7 @@ export function toGroupFacet(
           },
           status: toLoadStatus(group, context.failedGroups),
           value: values,
+          verb: "Filter",
         },
         onOpen: () => {
           onLoadFilters?.(rule.group);
@@ -161,11 +170,11 @@ export function toOpener(
     if (field.numeric) numeric.push(field);
   }
 
-  const ranges: QueryMenuNode = {
+  const ranges = toPlainWhenFlat({
     children: toNodes(numeric, RANGE_PREFIX),
     label: "Range",
     value: RANGE_PREFIX,
-  };
+  });
 
   return {
     picked: toPickedValues(rules),
@@ -246,6 +255,7 @@ export function toRangeFacet(
     isUnbounded && limit?.blocks([field]) === true ? limit.reason : undefined;
 
   return {
+    icon: findOption(catalog.fields, field)?.icon,
     key: JSON.stringify(rule),
     label: nameOf(catalog.fields, field),
     menu: toMoveMenu(rule, context),

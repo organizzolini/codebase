@@ -11,7 +11,12 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { QueryBar } from "./query-bar";
-import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
+import {
+  CATALOG,
+  EMPTY_QUERY,
+  FULL_QUERY,
+  NESTED_CATALOG,
+} from "./query-bar.fixtures";
 
 import type { QueryBarProperties } from "./query-bar";
 import type {
@@ -1298,5 +1303,148 @@ describe(QueryBar, () => {
     });
 
     expect(from.value).toBe("5");
+  });
+
+  describe("a catalog with categories and a tree of filters", () => {
+    /** Chooses an item of a branch's ellipsis in a strip's menu. */
+    const take = async (
+      strip: string,
+      branch: string,
+      item: string,
+      value: QueryState = EMPTY_QUERY,
+    ): Promise<QueryState> => {
+      const onChange = renderBar(value, { catalog: NESTED_CATALOG });
+      const tree = await openMenu(strip);
+
+      // A select kind starts closed over its categories.
+      if (strip === "Select") {
+        press(tree, /^Tags/);
+      }
+
+      fireEvent.click(
+        within(tree).getByRole("button", { name: `${branch} options` }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitemcheckbox", { name: item }),
+      );
+
+      return changed(onChange);
+    };
+    const filtered: QueryState = {
+      ...EMPTY_QUERY,
+      filtering: {
+        rules: [
+          {
+            filters: ["even", "two", "four", "odd"],
+            group: "parity",
+            operator: "any",
+          },
+        ],
+      },
+    };
+    const grouped: QueryState = {
+      ...EMPTY_QUERY,
+      grouping: {
+        filters: ["parity/even", "parity/two", "parity/four", "parity/odd"],
+        levels: ["parity"],
+      },
+    };
+    const selected: QueryState = {
+      ...EMPTY_QUERY,
+      selecting: { fields: [], tags: ["prime", "square"] },
+    };
+    const sorted: QueryState = {
+      ...EMPTY_QUERY,
+      sorting: {
+        levels: [
+          { field: "digits", order: "ASCENDING" },
+          { field: "length", order: "ASCENDING" },
+        ],
+      },
+    };
+
+    it.each([
+      ["Filter", "Kinds", "Filter by descendants", filtered.filtering],
+      ["Group", "Kinds", "Group by descendants", grouped.grouping],
+      ["Select", "Shape", "Select by leaves", selected.selecting],
+      ["Sort", "Size", "Sort by children", sorted.sorting],
+    ])("adds several from %s", async (strip, branch, item, slice) => {
+      const next = await take(strip, branch, item);
+      const key = (
+        {
+          Filter: "filtering",
+          Group: "grouping",
+          Select: "selecting",
+          Sort: "sorting",
+        } as const
+      )[strip as "Filter"];
+
+      expect(next[key]).toStrictEqual(slice);
+    });
+
+    it.each([
+      ["Filter", "Kinds", "Filter by descendants", filtered, "filtering"],
+      ["Sort", "Size", "Sort by children", sorted, "sorting"],
+    ] as const)(
+      "clears several from %s",
+      async (strip, branch, item, value, key) => {
+        await expect(
+          take(strip, branch, item, value),
+        ).resolves.not.toHaveProperty(key);
+      },
+    );
+
+    it("clears several filters of a grouping, keeping its level", async () => {
+      const next = await take(
+        "Group",
+        "Parity",
+        "Group by descendants",
+        grouped,
+      );
+
+      expect(next.grouping).toStrictEqual({ levels: ["parity"] });
+    });
+
+    it("clears several from Select", async () => {
+      const next = await take("Select", "Shape", "Select by leaves", selected);
+
+      expect(next.selecting).toStrictEqual({ fields: [], tags: [] });
+    });
+
+    it("lists categories open, a filter's own filters beneath it, icons drawn", async () => {
+      renderBar(filtered, { catalog: NESTED_CATALOG });
+      const tree = await openMenu("Filter");
+
+      press(tree, /^Parity/);
+      press(tree, /^Even/);
+
+      expect(
+        within(tree).getByRole("treeitem", { name: /^Two/ }),
+      ).toBeDefined();
+      expect(within(tree).getByTestId("even-icon")).toBeDefined();
+      expect(
+        screen.getByRole("group", { name: "Filter" }).textContent,
+      ).toContain("Even +3");
+    });
+
+    it("draws a lone filter's icon in its facet, and disables a disabled", async () => {
+      renderBar(
+        {
+          ...EMPTY_QUERY,
+          filtering: {
+            rules: [{ filters: ["even"], group: "parity", operator: "any" }],
+          },
+        },
+        { catalog: NESTED_CATALOG },
+      );
+
+      expect(
+        within(screen.getByRole("group", { name: "Filter" })).getByTestId(
+          "even-icon",
+        ),
+      ).toBeDefined();
+      await openMenu("Sort");
+      await expect(isDisabled(/^Parity/)).resolves.toBe(true);
+    });
   });
 });

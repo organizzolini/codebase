@@ -199,6 +199,60 @@ describe("query-bar utilities", () => {
     });
   });
 
+  describe("options with categories and children", () => {
+    const options = [
+      { name: "Loose", slug: "loose" },
+      { category: "Kinds", disabled: true, name: "One", slug: "one" },
+      {
+        children: [{ name: "Deep", slug: "deep" }],
+        folder: true,
+        name: "Folder",
+        slug: "folder",
+      },
+      { category: "Kinds", name: "Two", slug: "two" },
+    ];
+
+    it("lists a category open where it first appears", () => {
+      expect(toNodes(options, "x:")).toMatchObject([
+        { value: "x:loose" },
+        {
+          children: [{ disabled: true, value: "x:one" }, { value: "x:two" }],
+          defaultOpen: true,
+          label: "Kinds",
+          value: "category:x:Kinds",
+        },
+        {
+          checkable: false,
+          children: [{ value: "x:deep" }],
+          value: "x:folder",
+        },
+      ]);
+    });
+
+    it("names an option at any depth", () => {
+      expect(nameOf(options, "deep")).toBe("Deep");
+    });
+
+    it("keeps the ellipsis off a branch over leaves alone", () => {
+      const [group] = toGroupNodes(
+        [{ filters: [{ name: "A", slug: "a" }], name: "G", slug: "g" }],
+        true,
+      );
+
+      expect(group?.plain).toBe(true);
+    });
+
+    it("drops a category emptied by others' picks from a replace menu", () => {
+      const picks = { current: "loose", picked: ["loose", "one", "two"] };
+
+      expect(
+        toReplaceMenu(toNodes(options), picks, () => {}).items.map(
+          (node) => node.value,
+        ),
+      ).toStrictEqual(["loose", "folder"]);
+    });
+  });
+
   describe(toSingle, () => {
     it("hands over the one value, and nothing when there is none", () => {
       const onPick = vi.fn<(value: string) => void>();

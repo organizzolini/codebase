@@ -2,6 +2,7 @@ import { ArrowUpDown } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
+  findOption,
   nameOf,
   setSlice,
   toFold,
@@ -91,6 +92,7 @@ export function SortStrip(
     const picks = { current: level.field, picked: slugs };
 
     facets.push({
+      icon: findOption(options, level.field)?.icon,
       key: level.field,
       label: nameOf(options, level.field),
       menu: toReplaceMenu(items, picks, (field) => {
@@ -138,6 +140,7 @@ export function SortStrip(
           multiple: true,
           onValueChange: handlePick,
           value: slugs,
+          verb: "Sort",
         },
         title: "Sort",
       }}

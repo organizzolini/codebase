@@ -1,4 +1,8 @@
-import { DEFAULT_PAGE_SIZE, PAGE_KEEPING_SLICES } from "./query-bar.constants";
+import {
+  CATEGORY_PREFIX,
+  DEFAULT_PAGE_SIZE,
+  PAGE_KEEPING_SLICES,
+} from "./query-bar.constants";
 
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
 import type {
@@ -7,6 +11,7 @@ import type {
   QueryStripFold,
 } from "../query-strip/query-strip.types";
 import type {
+  CategorizedNode,
   QueryBarStripProperties,
   QueryCatalogGroup,
   QueryCatalogOption,
@@ -37,6 +42,23 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   return count === 0 ? 0 : count + 1;
 }
 
+/** The option with a slug, at any depth. */
+export function findOption(
+  options: readonly QueryCatalogOption[],
+  slug: string,
+): QueryCatalogOption | undefined {
+  for (const option of options) {
+    const found =
+      option.slug === slug ? option : findOption(option.children ?? [], slug);
+
+    if (found !== undefined) {
+      return found;
+    }
+  }
+
+  return undefined;
+}
+
 /** The groups a query names filters of, whose names need loading. */
 export function listNamedGroups(value: QueryState): string[] {
   const named = new Set<string>();
@@ -59,13 +81,7 @@ export function nameOf(
   options: readonly QueryCatalogOption[],
   slug: string,
 ): string {
-  for (const option of options) {
-    if (option.slug === slug) {
-      return option.name;
-    }
-  }
-
-  return slug;
+  return findOption(options, slug)?.name ?? slug;
 }
 
 /** A group newly failed may be asked again; one no longer listed has been. */
@@ -171,25 +187,26 @@ export function toGroupNodes(
   checkable: boolean,
   failedGroups: readonly string[] = [],
 ): QueryMenuNode[] {
-  const nodes: QueryMenuNode[] = [];
+  const entries: CategorizedNode[] = [];
 
   for (const group of groups) {
-    nodes.push({
-      checkable,
-      children:
-        group.filters === undefined
-          ? undefined
-          : toNodes(group.filters, `${group.slug}/`),
-      label: group.name,
-      lazy: group.filters === undefined,
-      links: group.links,
-      note: group.note,
-      status: toLoadStatus(group, failedGroups),
-      value: group.slug,
+    entries.push({
+      category: group.category,
+      node: toPlainWhenFlat({
+        checkable,
+        children:
+          group.filters === undefined
+            ? undefined
+            : toNodes(group.filters, `${group.slug}/`),
+        ...toShared(group),
+        lazy: group.filters === undefined,
+        status: toLoadStatus(group, failedGroups),
+        value: group.slug,
+      }),
     });
   }
 
-  return nodes;
+  return toCategorized(entries);
 }
 
 /**
@@ -241,23 +258,39 @@ export function toLoadStatus(
   return failedGroups.includes(group.slug) ? "Could not load" : "Loading…";
 }
 
-/** A menu's tree of the options, a leaf each, valued by `${prefix}${slug}`. */
+/** A menu's tree of the options, by category, valued `${prefix}${slug}`. */
 export function toNodes(
   options: readonly QueryCatalogOption[],
   prefix = "",
 ): QueryMenuNode[] {
-  const nodes: QueryMenuNode[] = [];
+  const entries: CategorizedNode[] = [];
 
   for (const option of options) {
-    nodes.push({
-      label: option.name,
-      links: option.links,
-      note: option.note,
-      value: `${prefix}${option.slug}`,
+    const { category, children, folder } = option;
+
+    entries.push({
+      category,
+      node: {
+        ...toShared(option),
+        value: `${prefix}${option.slug}`,
+        ...(children === undefined
+          ? {}
+          : {
+              checkable: folder !== true,
+              children: toNodes(children, prefix),
+            }),
+      },
     });
   }
 
-  return nodes;
+  return toCategorized(entries, prefix);
+}
+
+/** The node, without an ellipsis menu when no branch sits beneath it. */
+export function toPlainWhenFlat(node: QueryMenuNode): QueryMenuNode {
+  return node.children?.some((child) => child.children !== undefined) === true
+    ? node
+    : { ...node, plain: true };
 }
 
 /**
@@ -311,21 +344,10 @@ export function toReplaceMenu(
 ): QueryMenuModel {
   const { current, picked } = picks;
   const others = new Set(picked);
-  const free: QueryMenuNode[] = [];
   others.delete(current);
 
-  // A loop rather than nested callbacks keeps the call stacks shallow.
-  for (const node of items) {
-    if (!others.has(node.value)) {
-      free.push({
-        ...node,
-        children: node.children?.filter((leaf) => !others.has(leaf.value)),
-      });
-    }
-  }
-
   return {
-    items: free,
+    items: toFree(items, others),
     multiple: false,
     onValueChange: toSingle((next) => {
       if (next !== current) {
@@ -349,6 +371,39 @@ export function toSingle(
 
 // 🔏 Private Functions
 
+/** The nodes with each category's gathered beneath one open branch. */
+function toCategorized(
+  entries: readonly CategorizedNode[],
+  prefix = "",
+): QueryMenuNode[] {
+  const nodes: QueryMenuNode[] = [];
+  const branches = new Map<string, QueryMenuNode[]>();
+
+  for (const { category, node } of entries) {
+    if (category === undefined) {
+      nodes.push(node);
+      continue;
+    }
+
+    let children = branches.get(category);
+
+    if (children === undefined) {
+      children = [];
+      branches.set(category, children);
+      nodes.push({
+        children,
+        defaultOpen: true,
+        label: category,
+        value: `${CATEGORY_PREFIX}${prefix}${category}`,
+      });
+    }
+
+    children.push(node);
+  }
+
+  return nodes;
+}
+
 /** A rule as the API's nodes: none while it names no filter or bound. */
 function toClauses(rule: QueryFilterRule): QueryFilterNode[] {
   if ("field" in rule) {
@@ -366,4 +421,39 @@ function toClauses(rule: QueryFilterRule): QueryFilterNode[] {
   }
 
   return [rule.operator === "any" ? { or: filters } : { not: { or: filters } }];
+}
+
+/** The nodes less others' picks, and less any category that empties. */
+function toFree(
+  nodes: readonly QueryMenuNode[],
+  others: ReadonlySet<string>,
+): QueryMenuNode[] {
+  const free: QueryMenuNode[] = [];
+
+  for (const node of nodes) {
+    const children = node.children && toFree(node.children, others);
+    const isEmptied =
+      node.value.startsWith(CATEGORY_PREFIX) && children?.length === 0;
+
+    if (!others.has(node.value) && !isEmptied) {
+      free.push(children === undefined ? node : { ...node, children });
+    }
+  }
+
+  return free;
+}
+
+/** What a node takes from its option, absent parts left off. */
+function toShared(
+  option: QueryCatalogOption,
+): Pick<QueryMenuNode, "disabled" | "icon" | "label" | "links" | "note"> {
+  const { disabled, icon, links, name, note } = option;
+
+  return {
+    label: name,
+    links,
+    note,
+    ...(disabled === undefined ? {} : { disabled }),
+    ...(icon === undefined ? {} : { icon }),
+  };
 }

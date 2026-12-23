@@ -64,15 +64,16 @@ export function SelectStrip(
     const own = [...chosen.keys()];
     const others = values.filter((entry) => !chosen.has(entry));
 
-    for (const [current, label] of chosen) {
+    for (const [current, { icon: drawn, name }] of chosen) {
       // A pick moves among its own kind, since the kinds are listed in turn.
       const moves = toListOptions(own, own.indexOf(current), (next) => {
         handleChange([...others, ...next]);
       });
 
       facets.push({
+        icon: drawn,
         key: current,
-        label,
+        label: name,
         menu: toReplaceMenu(items, { current, picked: values }, (next) => {
           handleChange(
             values.map((entry) => (entry === current ? next : entry)),
@@ -104,6 +105,7 @@ export function SelectStrip(
           multiple: true,
           onValueChange: handleChange,
           value: values,
+          verb: "Select",
         },
         title: "Select",
       }}

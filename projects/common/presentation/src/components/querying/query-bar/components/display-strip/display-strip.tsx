@@ -2,6 +2,7 @@ import { SlidersHorizontal } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
+  findOption,
   nameOf,
   toFold,
   toListOptions,
@@ -45,6 +46,7 @@ export function DisplayStrip(
     const picks = { current: slug, picked: value.display };
 
     facets.push({
+      icon: findOption(catalog.displays, slug)?.icon,
       key: slug,
       label: nameOf(catalog.displays, slug),
       menu: toReplaceMenu(items, picks, (next) => {
