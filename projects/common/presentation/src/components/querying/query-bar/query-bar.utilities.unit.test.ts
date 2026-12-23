@@ -46,7 +46,7 @@ interface InterfaceQueryInput {
   path?: null | string[];
   selecting?: null | { attributes: string[] };
   sorting?: null | {
-    levels: { direction: "ASCENDING" | "DESCENDING"; slug: string }[];
+    levels: { field: string; order: "ASCENDING" | "DESCENDING" }[];
   };
   viewing?: null | { view: string };
 }
@@ -161,8 +161,8 @@ describe("query-bar utilities", () => {
   });
 
   describe("a sort by relevance", () => {
-    const relevance = { direction: "DESCENDING", slug: "relevance" } as const;
-    const digits = { direction: "ASCENDING", slug: "digits" } as const;
+    const relevance = { field: "relevance", order: "DESCENDING" } as const;
+    const digits = { field: "digits", order: "ASCENDING" } as const;
     const matches: QueryFilterRule = {
       field: "title",
       operator: "MATCHES",
@@ -333,7 +333,7 @@ describe("query-bar utilities", () => {
         grouping: { levels: ["parity"] },
         pagination: { page: 3, size: 25 },
         selecting: { attributes: ["digits", "prime"] },
-        sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
+        sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
         viewing: { view: "overview" },
       });
     });

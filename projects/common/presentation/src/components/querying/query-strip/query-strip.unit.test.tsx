@@ -116,7 +116,7 @@ describe(QueryStrip, () => {
     expect(onExpandAll).toHaveBeenCalledTimes(1);
   });
 
-  it("names the reverse option by the direction it goes to", async () => {
+  it("names the reverse option by the order it goes to", async () => {
     renderStrip([
       {
         key: "a",

@@ -310,7 +310,7 @@ describe("numbers-page utilities", () => {
   describe(toShown, () => {
     it("fills the defaults in where the reader chose nothing", () => {
       const sorting = {
-        levels: [{ direction: "DESCENDING" as const, slug: "count" }],
+        levels: [{ field: "count", order: "DESCENDING" as const }],
       };
       const views = [{ grouping: [], name: "V", slug: "v", sorting }];
       const value = { display: [], layout: "list", viewing: { view: "v" } };
@@ -369,7 +369,7 @@ describe("numbers-page utilities", () => {
           display: [],
           layout: "list",
           sorting: {
-            levels: [{ direction: "DESCENDING", slug: "relevance" }],
+            levels: [{ field: "relevance", order: "DESCENDING" }],
           },
         }),
       ).toStrictEqual(
@@ -508,7 +508,7 @@ describe("numbers-page utilities", () => {
         layout: "table",
         pagination: { page: 2, size: 25 },
         selecting: { attributes: ["digit-sum", "prime"] },
-        sorting: { levels: [{ direction: "DESCENDING", slug: "digit-sum" }] },
+        sorting: { levels: [{ field: "digit-sum", order: "DESCENDING" }] },
         viewing: { view: "by-parity" },
       };
 
@@ -563,17 +563,17 @@ describe("numbers-page utilities", () => {
       const search = validateNumbersSearch({
         sorting: {
           levels: [
-            { direction: "ASCENDING", slug: "digit-sum" },
-            { direction: "ASCENDING", slug: "count" },
-            { direction: "DESCENDING", slug: "value" },
-            { direction: "DESCENDING", slug: "count" },
+            { field: "digit-sum", order: "ASCENDING" },
+            { field: "count", order: "ASCENDING" },
+            { field: "value", order: "DESCENDING" },
+            { field: "count", order: "DESCENDING" },
           ],
         },
       });
 
       expect(search.sorting?.levels).toStrictEqual([
-        { direction: "DESCENDING", slug: "value" },
-        { direction: "DESCENDING", slug: "count" },
+        { field: "value", order: "DESCENDING" },
+        { field: "count", order: "DESCENDING" },
       ]);
     });
 

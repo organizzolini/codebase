@@ -69,7 +69,7 @@ describe(ViewsService, () => {
     const views = instance.list();
 
     expect(views.map(({ sorting }) => sorting)).toStrictEqual([
-      [{ direction: "descending", slug: "count" }],
+      [{ field: "count", order: "descending" }],
       null,
       null,
     ]);
@@ -82,8 +82,8 @@ describe(ViewsService, () => {
         for (const group of query.grouping.levels) {
           expect(GROUP_SLUGS.has(group)).toBe(true);
         }
-        for (const { slug } of query.sorting?.levels ?? []) {
-          expect(slug === "count" || FIELD_SLUGS.has(slug)).toBe(true);
+        for (const { field } of query.sorting?.levels ?? []) {
+          expect(field === "count" || FIELD_SLUGS.has(field)).toBe(true);
         }
         for (const slug of query.selecting?.attributes ?? []) {
           expect(FIELD_SLUGS.has(slug) || TAG_SLUGS.has(slug)).toBe(true);

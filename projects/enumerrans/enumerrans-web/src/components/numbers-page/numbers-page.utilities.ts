@@ -366,11 +366,11 @@ export function validateNumbersSearch(
 // 🔏 Private Functions
 
 /** The sort levels the API takes: only the latest chosen count level and field level. */
-function latestSortLevels<TLevel extends { slug: string }>(
+function latestSortLevels<TLevel extends { field: string }>(
   levels: readonly TLevel[],
 ): TLevel[] {
-  const lastCount = levels.findLastIndex(({ slug }) => slug === COUNT_SORT);
-  const lastField = levels.findLastIndex(({ slug }) => slug !== COUNT_SORT);
+  const lastCount = levels.findLastIndex(({ field }) => field === COUNT_SORT);
+  const lastField = levels.findLastIndex(({ field }) => field !== COUNT_SORT);
 
   return levels.filter(
     (_level, index) => index === lastCount || index === lastField,

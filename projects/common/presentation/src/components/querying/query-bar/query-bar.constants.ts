@@ -46,8 +46,8 @@ export const RELEVANCE_SORT = "relevance";
 
 /** How results order while a scored rule has a value. */
 export const RELEVANCE_DEFAULT: QuerySortLevel = {
-  direction: "DESCENDING",
-  slug: RELEVANCE_SORT,
+  field: RELEVANCE_SORT,
+  order: "DESCENDING",
 };
 
 /** The relevance sort, where the catalog does not describe it. */

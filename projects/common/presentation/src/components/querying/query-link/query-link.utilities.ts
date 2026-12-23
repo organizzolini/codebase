@@ -97,8 +97,8 @@ function canScore(attributes: readonly QueryAttribute[]): boolean {
   return false;
 }
 
-/** The sort levels that apply: the latest of each slug and of each exclusive set. */
-function latestSortLevels<TLevel extends { slug: string }>(
+/** The sort levels that apply: the latest of each field and of each exclusive set. */
+function latestSortLevels<TLevel extends { field: string }>(
   levels: readonly TLevel[],
   exclusiveSorts: readonly (readonly string[])[],
 ): TLevel[] {
@@ -106,7 +106,7 @@ function latestSortLevels<TLevel extends { slug: string }>(
 
   for (const level of levels) {
     const key =
-      exclusiveSorts.find((set) => set.includes(level.slug)) ?? level.slug;
+      exclusiveSorts.find((set) => set.includes(level.field)) ?? level.field;
 
     // Deleted first, so that the order is that of the levels kept.
     latest.delete(key);
@@ -169,7 +169,7 @@ function listNamedSlugs(
   // Relevance is the strips' own sort, which no catalog need list.
   if (canScore(catalog.attributes)) offered.sort.push(RELEVANCE_OPTION);
 
-  for (const { slug } of value.sorting?.levels ?? []) sorted.push(slug);
+  for (const { field } of value.sorting?.levels ?? []) sorted.push(field);
 
   return [
     { kind: "field", known: offered.select, slugs: selected.attributes },

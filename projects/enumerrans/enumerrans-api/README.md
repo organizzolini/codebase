@@ -100,7 +100,7 @@ query Open($query: QueryInput!) {
     "grouping": { "levels": ["primality"] },
     "path": ["primality/composite"],
     "selecting": { "attributes": ["divisor-sum", "perfect"] },
-    "sorting": { "levels": [{ "direction": "ASCENDING", "slug": "value" }] },
+    "sorting": { "levels": [{ "field": "value", "order": "ASCENDING" }] },
     "pagination": { "page": 1, "size": 10 }
   }
 }

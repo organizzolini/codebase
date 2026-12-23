@@ -4,7 +4,7 @@ import type {
   QueryFilterRule,
   QueryFoldableStrip,
   QueryOperator,
-  QuerySortDirection,
+  QuerySortOrder,
 } from "../query-bar/query-bar.types";
 
 // 🔐 Private Constants
@@ -50,11 +50,11 @@ const STRIPS = {
   sort: "sort",
 } as const satisfies { [Strip in QueryFoldableStrip]: Strip };
 
-/** Every sort direction. */
-const DIRECTIONS = {
+/** Every sort order. */
+const ORDERS = {
   ASCENDING: "ASCENDING",
   DESCENDING: "DESCENDING",
-} as const satisfies { [Direction in QuerySortDirection]: Direction };
+} as const satisfies { [Order in QuerySortOrder]: Order };
 
 const filterRuleSchema: z.ZodType<QueryFilterRule> = z
   .object({
@@ -109,8 +109,8 @@ export const searchSchema = z.object({
     z.object({
       levels: z.array(
         z.object({
-          direction: z.enum(DIRECTIONS),
-          slug: z.string(),
+          field: z.string(),
+          order: z.enum(ORDERS),
         }),
       ),
     }),

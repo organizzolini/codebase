@@ -179,17 +179,17 @@ function conditionNodeOf({
 
 /** The member sort of a level: the number itself for `value`, else a field's column. */
 function memberSortOf({
-  direction,
-  slug,
+  field,
+  order,
 }: {
-  direction: string;
-  slug: string;
+  field: string;
+  order: string;
 }): BitmapSort {
-  const descending = direction === "descending";
+  const descending = order === "descending";
 
-  return slug === VALUE_SORT
+  return field === VALUE_SORT
     ? { descending }
-    : { column: fieldOf(slug).column, descending };
+    : { column: fieldOf(field).column, descending };
 }
 
 /** Whether a validated optional value was given. */
@@ -205,12 +205,12 @@ function referenceOf(text: string): FilterReference {
 }
 
 /** The heading sort and the member sort a query's sorting asks for. @throws RangeError for more than one count level or field level. */
-function sortsOf(levels: readonly { direction: string; slug: string }[]): {
+function sortsOf(levels: readonly { field: string; order: string }[]): {
   headings: BitmapSort;
   members: BitmapSort;
 } {
-  const counts = levels.filter(({ slug }) => slug === COUNT_SORT);
-  const fields = levels.filter(({ slug }) => slug !== COUNT_SORT);
+  const counts = levels.filter(({ field }) => field === COUNT_SORT);
+  const fields = levels.filter(({ field }) => field !== COUNT_SORT);
 
   if (counts.length > 1 || fields.length > 1) {
     throw new RangeError(
@@ -223,9 +223,7 @@ function sortsOf(levels: readonly { direction: string; slug: string }[]): {
 
   return {
     headings:
-      count === undefined
-        ? {}
-        : { descending: count.direction === "descending" },
+      count === undefined ? {} : { descending: count.order === "descending" },
     members: field === undefined ? {} : memberSortOf(field),
   };
 }

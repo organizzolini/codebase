@@ -26,8 +26,8 @@ import type { FakeReads, Item } from "./query-results.fixtures";
 import type { ReactElement } from "react";
 
 const RULE = { field: "weight", operator: "IS" as const, values: ["1"] };
-const ASCENDING = { direction: "ASCENDING" as const, slug: "weight" };
-const RELEVANCE = { direction: "DESCENDING" as const, slug: RELEVANCE_SORT };
+const ASCENDING = { field: "weight", order: "ASCENDING" as const };
+const RELEVANCE = { field: RELEVANCE_SORT, order: "DESCENDING" as const };
 
 const QUERY: QueryState = {
   display: [],
@@ -137,8 +137,8 @@ describe("query-results utilities", () => {
         false,
       ],
       [
-        "another direction",
-        { sorting: { levels: [{ ...ASCENDING, direction: "DESCENDING" }] } },
+        "another order",
+        { sorting: { levels: [{ ...ASCENDING, order: "DESCENDING" }] } },
         true,
       ],
       [

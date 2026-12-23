@@ -112,7 +112,7 @@ export function listSortLevels(
   const listed: QuerySortLevel[] = [];
 
   for (const level of levels) {
-    if (isScored || level.slug !== RELEVANCE_SORT) listed.push(level);
+    if (isScored || level.field !== RELEVANCE_SORT) listed.push(level);
   }
 
   return listed;

@@ -50,8 +50,8 @@ export {
   QueryInput,
   SelectingInput,
   SortingInput,
-  SortLevelDirection,
   SortLevelInput,
+  SortOrder,
   ViewingInput,
 } from "./modules/query-inputs/query-inputs.entities";
 export type { QueryInputValue } from "./modules/query-inputs/query-inputs.types";

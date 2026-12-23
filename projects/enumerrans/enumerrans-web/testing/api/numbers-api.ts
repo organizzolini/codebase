@@ -168,7 +168,7 @@ export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
       note: "",
       selecting: null,
       slug: "biggest-first",
-      sorting: [{ direction: "DESCENDING", slug: "count" }],
+      sorting: [{ field: "count", order: "DESCENDING" }],
     },
   ],
 };

@@ -24,8 +24,8 @@ export const SORTS: readonly QueryCatalogOption[] = [
 
 /** How the API orders numbers when a query names no sort. */
 export const DEFAULT_SORT = {
-  direction: "ASCENDING",
-  slug: VALUE_SORT,
+  field: VALUE_SORT,
+  order: "ASCENDING",
 } as const;
 
 /** The API's default GraphQL URL, when the build variable is unset. */

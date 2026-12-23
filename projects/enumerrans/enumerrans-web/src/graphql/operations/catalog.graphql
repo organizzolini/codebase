@@ -38,8 +38,8 @@ query Catalog {
       }
       slug
       sorting {
-        direction
-        slug
+        field
+        order
       }
     }
   }

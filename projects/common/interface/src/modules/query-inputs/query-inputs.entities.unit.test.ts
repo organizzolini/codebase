@@ -40,7 +40,7 @@ describe("query inputs schema", () => {
     ]) {
       expect(sdl).toContain(`input ${name} {`);
     }
-    expect(sdl).toContain("enum SortLevelDirection {");
+    expect(sdl).toContain("enum SortOrder {");
     for (const operator of [
       "BETWEEN",
       "CONTAINS",

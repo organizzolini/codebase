@@ -167,7 +167,7 @@ function renderBar(
   return onChange;
 }
 
-/** The button of a sort level, by its name and direction. */
+/** The button of a sort level, by its name and order. */
 function sortedBy(name: string): HTMLElement | null {
   return screen.queryByRole("button", { name: `Sorted by ${name}` });
 }
@@ -248,7 +248,7 @@ describe(QueryBar, () => {
   describe("relevance", () => {
     const catalog: QueryCatalog = {
       ...SEARCH_CATALOG,
-      defaultSort: { direction: "ASCENDING", slug: "digits" },
+      defaultSort: { field: "digits", order: "ASCENDING" },
     };
     const scored: QueryState = {
       ...EMPTY_QUERY,
@@ -268,7 +268,7 @@ describe(QueryBar, () => {
         {
           ...EMPTY_QUERY,
           sorting: {
-            levels: [{ direction: "DESCENDING", slug: "relevance" }],
+            levels: [{ field: "relevance", order: "DESCENDING" }],
           },
         },
         { catalog },
@@ -288,7 +288,7 @@ describe(QueryBar, () => {
       press(await openMenu("Sort"), /^Digits/);
 
       expect(changed(onChange).sorting?.levels).toStrictEqual([
-        { direction: "ASCENDING", slug: "digits" },
+        { field: "digits", order: "ASCENDING" },
       ]);
     });
 
@@ -296,7 +296,7 @@ describe(QueryBar, () => {
       const onChange = renderBar(
         {
           ...scored,
-          sorting: { levels: [{ direction: "ASCENDING", slug: "parity" }] },
+          sorting: { levels: [{ field: "parity", order: "ASCENDING" }] },
         },
         { catalog },
       );
@@ -304,8 +304,8 @@ describe(QueryBar, () => {
       press(await openMenu("Sort"), /^Relevance/);
 
       expect(changed(onChange).sorting?.levels).toStrictEqual([
-        { direction: "ASCENDING", slug: "parity" },
-        { direction: "DESCENDING", slug: "relevance" },
+        { field: "parity", order: "ASCENDING" },
+        { field: "relevance", order: "DESCENDING" },
       ]);
     });
 
@@ -313,7 +313,7 @@ describe(QueryBar, () => {
       const onChange = renderBar(
         {
           ...scored,
-          sorting: { levels: [{ direction: "ASCENDING", slug: "parity" }] },
+          sorting: { levels: [{ field: "parity", order: "ASCENDING" }] },
         },
         { catalog },
       );
@@ -324,7 +324,7 @@ describe(QueryBar, () => {
       );
 
       expect(changed(onChange).sorting?.levels).toStrictEqual([
-        { direction: "DESCENDING", slug: "relevance" },
+        { field: "relevance", order: "DESCENDING" },
       ]);
     });
 
@@ -332,7 +332,7 @@ describe(QueryBar, () => {
       renderBar(
         {
           ...scored,
-          sorting: { levels: [{ direction: "ASCENDING", slug: "parity" }] },
+          sorting: { levels: [{ field: "parity", order: "ASCENDING" }] },
         },
         { catalog: { ...catalog, exclusiveSorts: [["relevance", "title"]] } },
       );
@@ -347,8 +347,8 @@ describe(QueryBar, () => {
           ...scored,
           sorting: {
             levels: [
-              { direction: "DESCENDING", slug: "relevance" },
-              { direction: "ASCENDING", slug: "parity" },
+              { field: "relevance", order: "DESCENDING" },
+              { field: "parity", order: "ASCENDING" },
             ],
           },
         },
@@ -371,7 +371,7 @@ describe(QueryBar, () => {
           catalog={catalog}
           initial={{
             ...scored,
-            sorting: { levels: [{ direction: "ASCENDING", slug: "parity" }] },
+            sorting: { levels: [{ field: "parity", order: "ASCENDING" }] },
           }}
         />,
       );
@@ -403,7 +403,7 @@ describe(QueryBar, () => {
           initial={{
             ...scored,
             sorting: {
-              levels: [{ direction: "ASCENDING", slug: "relevance" }],
+              levels: [{ field: "relevance", order: "ASCENDING" }],
             },
           }}
         />,
@@ -418,7 +418,7 @@ describe(QueryBar, () => {
   describe("the default sort", () => {
     const catalog: QueryCatalog = {
       ...CATALOG,
-      defaultSort: { direction: "ASCENDING", slug: "digits" },
+      defaultSort: { field: "digits", order: "ASCENDING" },
     };
     const renderSort = (
       value: QueryState = EMPTY_QUERY,
@@ -453,7 +453,7 @@ describe(QueryBar, () => {
     it("gives way to a sort of the query's own", () => {
       renderSort({
         ...EMPTY_QUERY,
-        sorting: { levels: [{ direction: "ASCENDING", slug: "parity" }] },
+        sorting: { levels: [{ field: "parity", order: "ASCENDING" }] },
       });
 
       expect(
@@ -467,7 +467,7 @@ describe(QueryBar, () => {
       await choose("Sort", "Digits", "Descending");
 
       expect(changed(onChange).sorting?.levels).toStrictEqual([
-        { direction: "DESCENDING", slug: "digits" },
+        { field: "digits", order: "DESCENDING" },
       ]);
     });
 
@@ -477,7 +477,7 @@ describe(QueryBar, () => {
       press(await openMenu("Sort"), /^Parity/);
 
       expect(changed(onChange).sorting?.levels).toStrictEqual([
-        { direction: "ASCENDING", slug: "parity" },
+        { field: "parity", order: "ASCENDING" },
       ]);
     });
 
@@ -487,7 +487,7 @@ describe(QueryBar, () => {
       press(await openFacet("Sort", "Sorted by Digits, ascending"), /^Parity/);
 
       expect(changed(onChange).sorting?.levels).toStrictEqual([
-        { direction: "ASCENDING", slug: "parity" },
+        { field: "parity", order: "ASCENDING" },
       ]);
     });
 
@@ -499,7 +499,7 @@ describe(QueryBar, () => {
       };
       const counted: QueryState = {
         ...EMPTY_QUERY,
-        sorting: { levels: [{ direction: "DESCENDING", slug: "count" }] },
+        sorting: { levels: [{ field: "count", order: "DESCENDING" }] },
       };
 
       it("stands, and is not written as the other is picked", async () => {
@@ -508,7 +508,7 @@ describe(QueryBar, () => {
         press(await openMenu("Sort"), /^Count/);
 
         expect(changed(onChange).sorting?.levels).toStrictEqual([
-          { direction: "ASCENDING", slug: "count" },
+          { field: "count", order: "ASCENDING" },
         ]);
       });
 
@@ -524,8 +524,8 @@ describe(QueryBar, () => {
         await choose("Sort", "Digits", "Descending");
 
         expect(changed(onChange).sorting?.levels).toStrictEqual([
-          { direction: "DESCENDING", slug: "count" },
-          { direction: "DESCENDING", slug: "digits" },
+          { field: "count", order: "DESCENDING" },
+          { field: "digits", order: "DESCENDING" },
         ]);
       });
 
@@ -533,7 +533,7 @@ describe(QueryBar, () => {
         renderSort(
           {
             ...EMPTY_QUERY,
-            sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
+            sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
           },
           beside,
         );
@@ -551,8 +551,8 @@ describe(QueryBar, () => {
         ...EMPTY_QUERY,
         sorting: {
           levels: [
-            { direction: "ASCENDING", slug: "parity" },
-            { direction: "ASCENDING", slug: "digits" },
+            { field: "parity", order: "ASCENDING" },
+            { field: "digits", order: "ASCENDING" },
           ],
         },
       });
@@ -930,24 +930,24 @@ describe(QueryBar, () => {
       ...FIRST_PAGE_QUERY,
       sorting: {
         levels: [
-          { direction: "ASCENDING", slug: "digits" },
-          { direction: "ASCENDING", slug: "parity" },
+          { field: "digits", order: "ASCENDING" },
+          { field: "parity", order: "ASCENDING" },
         ],
       },
     });
   });
 
-  it("replaces a sort level's slug from its facet, keeping its direction", async () => {
+  it("replaces a sort level's field from its facet, keeping its order", async () => {
     const onChange = renderBar({
       ...FULL_QUERY,
-      sorting: { levels: [{ direction: "DESCENDING", slug: "digits" }] },
+      sorting: { levels: [{ field: "digits", order: "DESCENDING" }] },
     });
 
     press(await openFacet("Sort", "Sorted by Digits, descending"), /^Parity/);
 
     expect(changed(onChange)).toStrictEqual({
       ...FIRST_PAGE_QUERY,
-      sorting: { levels: [{ direction: "DESCENDING", slug: "parity" }] },
+      sorting: { levels: [{ field: "parity", order: "DESCENDING" }] },
     });
   });
 
@@ -964,8 +964,8 @@ describe(QueryBar, () => {
       ...FULL_QUERY,
       sorting: {
         levels: [
-          { direction: "ASCENDING", slug: "digits" },
-          { direction: "DESCENDING", slug: "parity" },
+          { field: "digits", order: "ASCENDING" },
+          { field: "parity", order: "DESCENDING" },
         ],
       },
     });
@@ -973,8 +973,8 @@ describe(QueryBar, () => {
     await choose("Sort", "Parity", "Ascending");
 
     expect(changed(onChange).sorting?.levels).toStrictEqual([
-      { direction: "ASCENDING", slug: "digits" },
-      { direction: "ASCENDING", slug: "parity" },
+      { field: "digits", order: "ASCENDING" },
+      { field: "parity", order: "ASCENDING" },
     ]);
   });
 
@@ -1001,7 +1001,7 @@ describe(QueryBar, () => {
     press(await openMenu("Sort"), /^Count/);
 
     const sorting = {
-      levels: [{ direction: "ASCENDING" as const, slug: "count" }],
+      levels: [{ field: "count", order: "ASCENDING" as const }],
     };
 
     expect(onChange).toHaveBeenLastCalledWith({ ...EMPTY_QUERY, sorting });
@@ -1220,7 +1220,7 @@ describe(QueryBar, () => {
     it.each([
       {
         initial: {
-          sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
+          sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
         },
         next: "Sorted by Parity, ascending",
         opener: "Sorted by Digits, ascending",
@@ -1404,8 +1404,8 @@ describe(QueryBar, () => {
       ...EMPTY_QUERY,
       sorting: {
         levels: [
-          { direction: "ASCENDING", slug: "count" },
-          { direction: "DESCENDING", slug: "digits" },
+          { field: "count", order: "ASCENDING" },
+          { field: "digits", order: "DESCENDING" },
         ],
       },
     };
@@ -1427,8 +1427,8 @@ describe(QueryBar, () => {
       );
 
       expect(changed(onChange).sorting?.levels).toStrictEqual([
-        { direction: "ASCENDING", slug: "count" },
-        { direction: "ASCENDING", slug: "parity" },
+        { field: "count", order: "ASCENDING" },
+        { field: "parity", order: "ASCENDING" },
       ]);
     });
 
@@ -1450,7 +1450,7 @@ describe(QueryBar, () => {
       );
 
       expect(changed(onChange).sorting?.levels).toStrictEqual([
-        { direction: "ASCENDING", slug: "parity" },
+        { field: "parity", order: "ASCENDING" },
       ]);
     });
   });

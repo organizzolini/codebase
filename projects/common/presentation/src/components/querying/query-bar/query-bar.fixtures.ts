@@ -75,7 +75,7 @@ export const FULL_QUERY: QueryState = {
   layout: "table",
   pagination: { page: 3, size: 25 },
   selecting: { attributes: ["digits", "prime"] },
-  sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
+  sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
   viewing: { view: "overview" },
 };
 

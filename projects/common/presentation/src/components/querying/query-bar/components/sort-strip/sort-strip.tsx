@@ -23,8 +23,8 @@ import type {
   QueryBarStripProperties,
   QueryCatalog,
   QueryCatalogOption,
-  QuerySortDirection,
   QuerySortLevel,
+  QuerySortOrder,
   QueryState,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
@@ -45,7 +45,7 @@ interface SortingDrawn {
 // 🧩 Component
 
 /**
- * Renders the sort strip: what the results order by, most significant first, each with its direction.
+ * Renders the sort strip: what the results order by, most significant first, each with its order.
  */
 export function SortStrip(
   properties: Readonly<QueryBarStripProperties>,
@@ -77,16 +77,18 @@ export function SortStrip(
   };
   const handlePick = (picked: readonly string[]): void => {
     // Unpicking the default leaves it the default.
-    if (standing !== undefined && !picked.includes(standing.slug)) return;
+    if (standing !== undefined && !picked.includes(standing.field)) return;
 
     const next = picked.map(
-      (slug) =>
-        levels.find((level) => level.slug === slug) ??
-        (slug === RELEVANCE_SORT
+      (field) =>
+        levels.find((level) => level.field === field) ??
+        (field === RELEVANCE_SORT
           ? RELEVANCE_DEFAULT
-          : { direction: "ASCENDING" as const, slug }),
+          : { field, order: "ASCENDING" as const }),
     );
-    const added = picked.find((slug) => !levels.some((l) => l.slug === slug));
+    const added = picked.find(
+      (field) => !levels.some((l) => l.field === field),
+    );
 
     // The default is written only once the reader changes it.
     handleLevels(
@@ -103,22 +105,21 @@ export function SortStrip(
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const [index, level] of levels.entries()) {
-    const direction: QuerySortDirection =
-      level.direction === "ASCENDING" ? "DESCENDING" : "ASCENDING";
-    const picks = { current: level.slug, picked: slugs };
+    const reversed: QuerySortOrder =
+      level.order === "ASCENDING" ? "DESCENDING" : "ASCENDING";
+    const picks = { current: level.field, picked: slugs };
 
     facets.push({
-      direction: level.direction,
-      key: level.slug,
-      label: nameOf(options, level.slug),
-      menu: toReplaceMenu(items, picks, (slug) => {
+      key: level.field,
+      label: nameOf(options, level.field),
+      menu: toReplaceMenu(items, picks, (field) => {
         const replacement =
-          slug === RELEVANCE_SORT ? RELEVANCE_DEFAULT : { ...level, slug };
+          field === RELEVANCE_SORT ? RELEVANCE_DEFAULT : { ...level, field };
         const next = levels.map((entry) =>
           entry === level ? replacement : entry,
         );
 
-        const applied = toApplied(next, slug, catalog.exclusiveSorts);
+        const applied = toApplied(next, field, catalog.exclusiveSorts);
 
         // Not through the handler, which would deepen the call stack.
         onChange(setSlice(value, "sorting", { levels: applied }));
@@ -131,12 +132,13 @@ export function SortStrip(
         onReverse: () => {
           handleLevels(
             levels.map((entry) =>
-              entry === level ? { ...level, direction } : entry,
+              entry === level ? { ...level, order: reversed } : entry,
             ),
           );
         },
-        reverseTo: direction,
+        reverseTo: reversed,
       },
+      order: level.order,
     });
   }
 
@@ -195,7 +197,7 @@ function toApplied(
   replaced.delete(added ?? "");
 
   for (const level of levels) {
-    if (!replaced.has(level.slug)) applied.push(level);
+    if (!replaced.has(level.field)) applied.push(level);
   }
 
   return applied;
@@ -214,31 +216,31 @@ function toSorting(value: QueryState, catalog: QueryCatalog): SortingDrawn {
       [...sorts, ...listOffered(attributes, "sort")],
       isScored,
     ),
-    slugs: levels.map((level) => level.slug),
+    slugs: levels.map((level) => level.field),
     standing: undefined,
   };
 
   if (defaultSort === undefined) return all;
 
-  const { direction, slug } = defaultSort;
+  const { field, order } = defaultSort;
   // Any other level replaces relevance, which the API applies to no sort only,
   // and a default that no set holds.
-  const exclusive = findExclusive(exclusiveSorts, slug);
+  const exclusive = findExclusive(exclusiveSorts, field);
   const chosen: QuerySortLevel[] = [];
   const slugs: string[] = [];
 
   for (const level of levels) {
-    if (level.slug === slug && level.direction === direction) continue;
-    if (isScored || !exclusive || exclusive.includes(level.slug)) return all;
+    if (level.field === field && level.order === order) continue;
+    if (isScored || !exclusive || exclusive.includes(level.field)) return all;
 
     chosen.push(level);
-    slugs.push(level.slug);
+    slugs.push(level.field);
   }
 
   return {
     chosen,
     options: all.options,
-    slugs: [...slugs, slug],
+    slugs: [...slugs, field],
     standing: defaultSort,
   };
 }

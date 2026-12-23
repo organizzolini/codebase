@@ -86,7 +86,7 @@ describe("query-link utilities", () => {
         open: { "color/red>shape/round": 3 },
         pagination: { page: 2, size: 25 },
         selecting: { attributes: ["weight"], metrics: ["mean"] },
-        sorting: { levels: [{ direction: "DESCENDING", slug: "weight" }] },
+        sorting: { levels: [{ field: "weight", order: "DESCENDING" }] },
         viewing: { view: "by-color" },
       };
 
@@ -163,10 +163,10 @@ describe("query-link utilities", () => {
         {
           sorting: {
             levels: [
-              { direction: "ASCENDING", slug: "weight" },
-              { direction: "ASCENDING", slug: "count" },
-              { direction: "DESCENDING", slug: "title" },
-              { direction: "DESCENDING", slug: "count" },
+              { field: "weight", order: "ASCENDING" },
+              { field: "count", order: "ASCENDING" },
+              { field: "title", order: "DESCENDING" },
+              { field: "count", order: "DESCENDING" },
             ],
           },
         },
@@ -174,15 +174,15 @@ describe("query-link utilities", () => {
       );
 
       expect(query.sorting?.levels).toStrictEqual([
-        { direction: "DESCENDING", slug: "title" },
-        { direction: "DESCENDING", slug: "count" },
+        { field: "title", order: "DESCENDING" },
+        { field: "count", order: "DESCENDING" },
       ]);
     });
 
     it("keeps different sorts that no set holds", () => {
       const levels = [
-        { direction: "ASCENDING", slug: "weight" },
-        { direction: "ASCENDING", slug: "title" },
+        { field: "weight", order: "ASCENDING" },
+        { field: "title", order: "ASCENDING" },
       ];
 
       expect(
@@ -240,9 +240,9 @@ describe("query-link utilities", () => {
           selecting: { attributes: ["shown"], metrics: ["mean"] },
           sorting: {
             levels: [
-              { direction: "ASCENDING", slug: "shown" },
-              { direction: "ASCENDING", slug: "count" },
-              { direction: "DESCENDING", slug: "relevance" },
+              { field: "shown", order: "ASCENDING" },
+              { field: "count", order: "ASCENDING" },
+              { field: "relevance", order: "DESCENDING" },
             ],
           },
         }),
@@ -272,7 +272,7 @@ describe("query-link utilities", () => {
           {
             ...query,
             sorting: {
-              levels: [{ direction: "DESCENDING", slug: "relevance" }],
+              levels: [{ field: "relevance", order: "DESCENDING" }],
             },
           },
         ),
@@ -304,7 +304,7 @@ describe("query-link utilities", () => {
       ["a selection", { selecting: { attributes: ["nest"] } }, "field", "nest"],
       [
         "a sort",
-        { sorting: { levels: [{ direction: "ASCENDING", slug: "gone" }] } },
+        { sorting: { levels: [{ field: "gone", order: "ASCENDING" }] } },
         "field",
         "gone",
       ],
@@ -326,7 +326,7 @@ describe("query-link utilities", () => {
     const defaults = {
       selecting: { attributes: ["weight"] },
       sorting: {
-        levels: [{ direction: "DESCENDING" as const, slug: "count" }],
+        levels: [{ field: "count", order: "DESCENDING" as const }],
       },
     };
     const value = { display: [], layout: "grid", viewing: { view: "v" } };
@@ -343,7 +343,7 @@ describe("query-link utilities", () => {
         ...value,
         selecting: { attributes: [] },
         sorting: {
-          levels: [{ direction: "ASCENDING" as const, slug: "weight" }],
+          levels: [{ field: "weight", order: "ASCENDING" as const }],
         },
       };
 
