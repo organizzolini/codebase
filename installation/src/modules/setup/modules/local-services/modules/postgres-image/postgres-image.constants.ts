@@ -4,11 +4,11 @@ import { z } from "zod";
 
 // 🔑 Public Constants
 
-/** The parts of a Docker configuration a temporary copy changes. */
-export const DOCKER_CONFIG_SCHEMA = z.looseObject({
-  auths: z.record(z.string(), z.unknown()).optional(),
-  credHelpers: z.unknown().optional(),
-  credsStore: z.unknown().optional(),
+/** What a temporary configuration copies: never another registry's login. */
+export const DOCKER_CONFIG_SCHEMA = z.object({
+  cliPluginsExtraDirs: z.unknown().optional(),
+  currentContext: z.unknown().optional(),
+  proxies: z.unknown().optional(),
 });
 
 /** Where an image build writes its output, under home. */

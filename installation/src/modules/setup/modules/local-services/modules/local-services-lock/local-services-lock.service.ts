@@ -62,6 +62,24 @@ export class LocalServicesLockService {
       .filter((number) => Number.isInteger(number));
   }
 
+  /** Whether a process of this id runs, whoever owns it. */
+  private isAlive(pid: number): boolean {
+    // Zero and below would signal a whole process group.
+    if (!(pid > 0)) {
+      return false;
+    }
+
+    try {
+      process.kill(pid, 0);
+
+      return true;
+    } catch (error: unknown) {
+      return (
+        error instanceof Error && "code" in error && error.code === "EPERM"
+      );
+    }
+  }
+
   /** Whether a claim's process still runs. A released claim is empty. */
   private isHeld(file: string): boolean {
     let owner: string;
@@ -74,13 +92,17 @@ export class LocalServicesLockService {
     }
 
     const separator = owner.indexOf(" ");
-    const startTime = owner.slice(separator + 1);
+    const pid = Number(owner.slice(0, separator));
+    const claimed = owner.slice(separator + 1);
 
-    // A reused process id belongs to a process that started at another time.
-    return (
-      startTime !== "" &&
-      this.startTimeOf(Number(owner.slice(0, separator))) === startTime
-    );
+    if (!this.isAlive(pid)) {
+      return false;
+    }
+
+    const current = this.startTimeOf(pid);
+
+    // Another start time means a reused id. Unable to tell means still held.
+    return claimed === "" || current === "" || current === claimed;
   }
 
   /** Says which process and claim kept this run waiting. */
@@ -93,15 +115,18 @@ export class LocalServicesLockService {
     );
   }
 
-  /** When a process started, on Linux and macOS; empty when it is gone. */
+  /** When a process started, on Linux and macOS; empty when `ps` cannot say. */
   private startTimeOf(pid: number): string {
-    return this.execution
-      .execute(["ps", "-o", "lstart=", "-p", String(pid)], {
+    const result = this.execution.execute(
+      ["ps", "-o", "lstart=", "-p", String(pid)],
+      {
         // Two runs must write the same moment the same way.
         env: { LC_ALL: "C", TZ: "UTC" },
         timeout: PROCESS_QUERY_TIMEOUT,
-      })
-      .stdout.trim();
+      },
+    );
+
+    return result.status === 0 ? result.stdout.trim() : "";
   }
 
   /** Claims the lock, returning the claim's file, unless another holds it. */

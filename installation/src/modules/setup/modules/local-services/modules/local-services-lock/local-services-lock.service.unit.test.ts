@@ -28,6 +28,9 @@ const GONE_PROCESS = 99_999_999;
 
 const WAITING = "⏳ Another run is starting local services. Waiting for it...";
 
+/** A process that runs on every machine and is not this one. */
+const OTHER_PROCESS = 1;
+
 /** When the fake `ps` says this process started. */
 const STARTED = "Wed Dec 23 20:00:00 2026";
 
@@ -147,15 +150,15 @@ describe(LocalServicesLockService, () => {
   });
 
   it.each([
-    ["a process that is gone", `${String(GONE_PROCESS)} ${STARTED}`, ""],
-    ["a reused process id", `42 ${STARTED}`, "Wed Dec 23 21:00:00 2026"],
-    ["a process whose start time was never read", "42 ", ""],
+    ["a process that is gone", `${String(GONE_PROCESS)} ${STARTED}`, STARTED],
+    ["a reused process id", `1 ${STARTED}`, "Wed Dec 23 21:00:00 2026"],
     ["a release", "", ""],
+    ["a claim that names no process", `0 ${STARTED}`, STARTED],
   ])("takes over a lock left by %s", async (_name, owner, started) => {
     expect.hasAssertions();
 
     const { subject } = await createService({
-      responses: { [startTimeOf(42)]: { stdout: started } },
+      responses: { [startTimeOf(OTHER_PROCESS)]: { stdout: started } },
     });
     leaveLock(owner);
     const task = vi.fn<() => Promise<void>>();
@@ -164,6 +167,46 @@ describe(LocalServicesLockService, () => {
 
     expect(task).toHaveBeenCalledTimes(1);
     expect(report).toStrictEqual([]);
+  });
+
+  it.each([
+    ["is missing", `1 ${STARTED}`, { status: 1 }],
+    ["runs out of time", `1 ${STARTED}`, { status: 1, timedOut: true }],
+    ["prints nothing", `1 ${STARTED}`, {}],
+    ["was unreadable when it claimed", "1 ", { stdout: STARTED }],
+  ])(
+    "leaves a living holder its lock when ps %s",
+    async (_case, owner, answer) => {
+      expect.hasAssertions();
+
+      const { subject } = await createService({
+        responses: { [startTimeOf(OTHER_PROCESS)]: answer },
+      });
+      leaveLock(owner);
+      const task = vi.fn<() => Promise<void>>();
+
+      await subject.hold(task);
+
+      expect(task).not.toHaveBeenCalled();
+      expect(report).toHaveLength(2);
+    },
+  );
+
+  it("counts a process it may not signal as living", async () => {
+    expect.hasAssertions();
+
+    vi.spyOn(process, "kill").mockImplementation(() => {
+      throw Object.assign(new Error("not permitted"), { code: "EPERM" });
+    });
+    const { subject } = await createService({
+      responses: { [startTimeOf(OTHER_PROCESS)]: { stdout: STARTED } },
+    });
+    leaveLock(`1 ${STARTED}`);
+    const task = vi.fn<() => Promise<void>>();
+
+    await subject.hold(task);
+
+    expect(task).not.toHaveBeenCalled();
   });
 
   it("reads a start time the same way in every locale and time zone", async () => {
@@ -185,9 +228,9 @@ describe(LocalServicesLockService, () => {
     expect.hasAssertions();
 
     const { fake, subject } = await createService({
-      responses: { [startTimeOf(42)]: { stdout: STARTED } },
+      responses: { [startTimeOf(OTHER_PROCESS)]: { stdout: STARTED } },
     });
-    leaveLock(`42 ${STARTED}`);
+    leaveLock(`1 ${STARTED}`);
     const task = vi.fn<() => Promise<void>>();
 
     await expect(subject.hold(task)).resolves.toBeUndefined();
@@ -198,7 +241,7 @@ describe(LocalServicesLockService, () => {
     ).toHaveLength(LOCK_WAIT_ATTEMPTS);
     expect(report).toStrictEqual([
       WAITING,
-      `⚠️  Process 42 still holds ${path.join(lockPath, "1")}, so local services were not started.`,
+      `⚠️  Process 1 still holds ${path.join(lockPath, "1")}, so local services were not started.`,
     ]);
   });
 

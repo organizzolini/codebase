@@ -185,7 +185,7 @@ describe(PostgresImageService, () => {
     );
   });
 
-  it("keeps what the real configuration has, without its credential stores", async () => {
+  it("copies only what a build needs, and no other login", async () => {
     expect.hasAssertions();
 
     vi.stubEnv("GITHUB_PACKAGES_TOKEN", TOKEN);
@@ -195,6 +195,7 @@ describe(PostgresImageService, () => {
       path.join(real, "config.json"),
       JSON.stringify({
         auths: { "docker.io": { auth: "made-up" } },
+        cliPluginsExtraDirs: ["/plugins"],
         credHelpers: { "ghcr.io": "helper" },
         credsStore: "keychain",
         currentContext: "desktop-linux",
@@ -227,7 +228,8 @@ describe(PostgresImageService, () => {
     expect(seen).toStrictEqual([
       path.join(real, "buildx"),
       {
-        auths: { "docker.io": { auth: "made-up" }, "ghcr.io": {} },
+        auths: { "ghcr.io": {} },
+        cliPluginsExtraDirs: ["/plugins"],
         currentContext: "desktop-linux",
         proxies: { default: { httpProxy: "http://proxy" } },
       },

@@ -18,8 +18,8 @@ export const CLUSTER_READER_KUBECONFIG_VARIABLE = "CLUSTER_READER_KUBECONFIG";
 
 /** The parts a kubeconfig must have to reach a cluster. */
 export const givenKubeconfigSchema = z.object({
-  clusters: z.array(z.unknown()).min(1),
-  users: z.array(z.unknown()).min(1),
+  clusters: z.array(z.looseObject({})).min(1),
+  users: z.array(z.looseObject({})).min(1),
 });
 
 /** What `linode-cli lke clusters-list --json` prints, kept to what is read. */

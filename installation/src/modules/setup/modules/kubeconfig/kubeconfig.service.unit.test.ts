@@ -228,6 +228,18 @@ describe(KubeconfigService, () => {
         "YAML without clusters and users",
         Buffer.from("token: hidden-token\n").toString("base64"),
       ],
+      [
+        "clusters that hold no object",
+        Buffer.from("clusters: [null]\nusers: [{}]\n# hidden\n").toString(
+          "base64",
+        ),
+      ],
+      [
+        "users that hold no object",
+        Buffer.from("clusters: [{}]\nusers: [1]\n# hidden\n").toString(
+          "base64",
+        ),
+      ],
     ])("writes nothing when the variable is %s", async (_case, value) => {
       writeExisting("old\n");
 
@@ -240,6 +252,19 @@ describe(KubeconfigService, () => {
       expect(report[0]).not.toContain("\n");
       expect(report[0]).not.toContain("hidden");
       expect(report[0]).not.toContain(value);
+    });
+
+    it("keeps the parser's warnings, which quote the value, to itself", async () => {
+      expect.hasAssertions();
+
+      const warn = vi.spyOn(process, "emitWarning").mockReturnValue();
+
+      // A collection as a key is what the parser warns about.
+      await downloadGiven(
+        Buffer.from("? [hidden-token]\n: 1\n").toString("base64"),
+      );
+
+      expect(warn).not.toHaveBeenCalled();
     });
   });
 });

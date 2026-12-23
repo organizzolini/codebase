@@ -85,10 +85,7 @@ export class PostgresImageService {
     return false;
   }
 
-  /**
-   * Copies the real configuration into a temporary one, without the stores
-   * that would keep the token.
-   */
+  /** Gives a temporary configuration what a build needs from the real one. */
   private configureDocker(folder: string): void {
     const real =
       process.env["DOCKER_CONFIG"] ?? path.join(os.homedir(), ".docker");
@@ -100,16 +97,11 @@ export class PostgresImageService {
     }
 
     const config = this.readConfig(path.join(real, "config.json"));
-    delete config.credHelpers;
-    delete config.credsStore;
 
     // An `auths` entry stops `docker login` picking a credential store itself.
     fs.writeFileSync(
       path.join(folder, "config.json"),
-      JSON.stringify({
-        ...config,
-        auths: { ...config.auths, [REGISTRY]: {} },
-      }),
+      JSON.stringify({ ...config, auths: { [REGISTRY]: {} } }),
       { mode: 0o600 },
     );
   }

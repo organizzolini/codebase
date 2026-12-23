@@ -43,11 +43,13 @@ fi
 
 # 🐘 Postgres
 
-if [[ ${#MISSING[@]} -eq 0 ]]; then
+if [[ ${#MISSING[@]} -eq 0 ]] &&
+	! { mkdir -p "$(dirname "${LOG_FILE}")" && true >>"${LOG_FILE}"; } 2>/dev/null; then
+	CONTEXT="🐘 Postgres was not started, because its log ${LOG_FILE} cannot be written. ${BEFORE}, fix that, then ${SEED}."
+elif [[ ${#MISSING[@]} -eq 0 ]]; then
 	# Detached, because building the image can take an hour.
-	mkdir -p "$(dirname "${LOG_FILE}")"
 	NODE_OPTIONS='' setsid nohup "${MAIN[@]}" local-services >>"${LOG_FILE}" 2>&1 </dev/null &
-	CONTEXT="🐘 Postgres is starting in the background, and its databases may be empty. ${BEFORE}, ${SEED}. It waits for Postgres, migrates, and loads production data for caelundas (this month's events; pass \`-- --start\` and \`--end\` for others) and enumerrans."
+	CONTEXT="🐘 Postgres is starting in the background, and its databases may be empty. ${BEFORE}, ${SEED}. It waits for Postgres, migrates, and loads production data for caelundas (this month's events; pass \`-- --start\` and \`--end\` for others) and enumerrans. If it fails, ${LOG_FILE} says why."
 else
 	NAMES="${MISSING[*]}"
 	CONTEXT="🐘 Postgres was not started, because ${NAMES// / and } is missing. ${BEFORE}, fix that (\`pnpm install\` provides node_modules), then ${SEED}."
