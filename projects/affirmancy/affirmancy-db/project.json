@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "projects/affirmancy/affirmancy-db",
   "tags": [
+    "domain:affirmancy",
     "framework:nestjs",
     "framework:typeorm",
     "generator:nestjs-database-project",
