@@ -1,7 +1,6 @@
 import { SlidersHorizontal } from "lucide-react";
 
 import {
-  toCallerMenu,
   toNodes,
   toReplaceMenu,
 } from "../../../query-menu-nodes/query-menu-nodes.utilities";
@@ -41,10 +40,6 @@ export function DisplayStrip(
   const handleChange = (display: readonly string[]): void => {
     onChange({ ...value, display });
   };
-  const menu = toCallerMenu(
-    { items, onChange: handleChange, value: value.display },
-    { items: added, onPick, picked },
-  );
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -81,12 +76,18 @@ export function DisplayStrip(
   return (
     <QueryStrip
       added={properties.facets}
+      caller={{ items: added, onPick, picked }}
       className={className}
       fold={toFold(properties, "display")}
       model={{
         facets,
         icon,
-        menu: { ...menu, multiple: true },
+        menu: {
+          items,
+          multiple: true,
+          onValueChange: handleChange,
+          value: value.display,
+        },
         title: "Display",
       }}
     />

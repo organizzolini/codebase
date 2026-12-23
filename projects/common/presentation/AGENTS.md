@@ -150,7 +150,8 @@ or `QueryMenuTree` instead of `QueryBar`. Every strip takes `facets.before` and
 `facets.after`; the layout, display and filter strips take `items`, rows
 appended to their opener's menu; only the catalog's picks reach the query. The
 display and filter strips tick the rows in `picked` and hand `onPick` every one
-a menu change toggles. The group strip takes a `hint`, its opener's tooltip.
+a menu change toggles. A strip of your own does the same by giving `QueryStrip`
+those three as `caller`. The group strip takes a `hint`, its opener's tooltip.
 Lazy filter loading is then yours to wire.
 
 The group and sort strips read their ellipsis menus through `relations`, so a
