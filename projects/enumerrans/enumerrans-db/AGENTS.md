@@ -11,6 +11,9 @@
   an advisory lock, reading the `ENUMERRANS_DATABASE_MIGRATIONS` glob, so every
   migration must stay a file an image can build and must stay expand-only, since
   old pods run while the first new pod migrates.
+- The edge and root guard triggers name their tables without a schema, so
+  `nx run enumerrans-db:sync` fails on `group_edges` unless run with
+  `PGOPTIONS="-c search_path=enumerrans"`.
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 
