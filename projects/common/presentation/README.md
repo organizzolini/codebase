@@ -411,13 +411,9 @@ function UserMenu() {
 }
 ```
 
-### Tailwind Config ([tailwind.config.cjs](tailwind.config.cjs))
+### Tailwind Config ([tailwind.config.cjs](configuration/tailwind.config.cjs))
 
-Extends shared Tailwind configuration with component-specific patterns:
-
-```js
-content: ["./src/**/*.{ts,tsx}", "../components/src/**/*.{ts,tsx}"];
-```
+The config holds the theme and plugins, not a list of files. Tailwind finds an application's own classes itself, and `@source` in [globals.css](src/styles/globals.css) adds this package's source, without its tests, fixtures and examples. An application leaves out a shared component it never draws with `@source not` in its own stylesheet, as Lexico's [application.css](../../lexico/lexico-web/src/styles/application.css) does.
 
 ## Accessibility
 

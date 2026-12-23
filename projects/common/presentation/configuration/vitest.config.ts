@@ -31,6 +31,10 @@ export default mergeConfig(
       environment: "jsdom",
       // Runs after the shared setup the base config lists.
       setupFiles: ["@codebase/testing/react/setup"],
+      // Fifteen seconds per test, where Vitest's default is five: two
+      // filter-strip tests driving jsdom menus took 5.8 and 5.9 seconds on a
+      // loaded CI runner.
+      testTimeout: 15_000,
     },
   }),
 );
