@@ -183,7 +183,12 @@ export class PostgresImageService {
 
     const token = process.env["GITHUB_PACKAGES_TOKEN"];
 
-    if (token) {
+    // Docker pulls a single-platform image on any host, to run it emulated.
+    if (token && process.arch !== "x64") {
+      console.info(
+        "🐳 The published Postgres image is amd64 only, so this machine builds its own.",
+      );
+    } else if (token) {
       this.signedIn(token, (environment, isSignedIn) => {
         if (isSignedIn) {
           this.nx.run(["run", POSTGRES_IMAGE_PULL_TARGET, STREAMED_OUTPUT], {

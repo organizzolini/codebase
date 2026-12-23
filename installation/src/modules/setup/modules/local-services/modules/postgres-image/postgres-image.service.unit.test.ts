@@ -56,7 +56,15 @@ describe(PostgresImageService, () => {
   const configFolderOf = (fake: FakeMachineRecord, line: string): string =>
     fake.options.get(line)?.env?.["DOCKER_CONFIG"] ?? "";
 
+  const architecture = process.arch;
+
+  /** Runs the service as though on the given processor. */
+  const stubArchitecture = (value: string): void => {
+    Object.defineProperty(process, "arch", { value });
+  };
+
   beforeEach(() => {
+    stubArchitecture("x64");
     workspace = createTemporaryWorkspace();
     report = captureReport();
     enterWorkspace(workspace);
@@ -71,6 +79,7 @@ describe(PostgresImageService, () => {
   });
 
   afterEach(() => {
+    stubArchitecture(architecture);
     workspace.remove();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
@@ -151,6 +160,23 @@ describe(PostgresImageService, () => {
     expect(fake.commands).not.toContain(PULL);
     expect(fake.commands).toContain(build("persistence:postgres-image:ci"));
     expect(report).toContain("⚠️  Could not sign in to ghcr.io: denied");
+  });
+
+  it("builds, saying why, where the published image is not for the processor", async () => {
+    expect.hasAssertions();
+
+    stubArchitecture("arm64");
+    vi.stubEnv("GITHUB_PACKAGES_TOKEN", TOKEN);
+    const { fake, subject } = await createService({
+      responses: { [IMAGE_CHECK]: { status: 1 } },
+    });
+
+    expect(subject.ensureImage()).toBe(true);
+    expect(fake.commands).not.toContain(PULL);
+    expect(fake.commands).toContain(build("persistence:postgres-image:ci"));
+    expect(report[0]).toBe(
+      "🐳 The published Postgres image is amd64 only, so this machine builds its own.",
+    );
   });
 
   it("builds without pulling or signing in when there is no token", async () => {
