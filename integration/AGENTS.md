@@ -123,7 +123,9 @@ once per project pays its start-up once per project.
 an editor and re-reads the whole project graph for every file, which made
 `caelundas-web` three times slower. `eslint.constants.ts` sets each worker's heap
 limit and the memory budget that decides how many run: raise them together, or
-the largest projects run out of memory.
+the largest projects run out of memory. Between projects a worker asks V8 for a
+`last-resort` collection, since a plain `gc()` keeps the last project's types. A
+project in `HEAVY_ROOT_PATTERNS` gets a worker to itself.
 
 `knip` runs one `knip --reporter json --workspace <root> --workspace <root> …` for
 every task Nx batches, reads which workspace each issue's file sits in, and fails

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.20.0](https://github.com/organizzolini/codebase/compare/v7.19.0...v7.20.0) (2026-12-23)
+
+### ✨ Features
+
+* **caelundas,persistence:** ✨ query Caelundas metrics from DuckLake analytical tables ([#3515](https://github.com/organizzolini/codebase/issues/3515)) ([e906023](https://github.com/organizzolini/codebase/commit/e906023f89db966b6c7516952ebd007a66eda9ad)), closes [#3211](https://github.com/organizzolini/codebase/issues/3211), references [#3201](https://github.com/organizzolini/codebase/issues/3201) [#3437](https://github.com/organizzolini/codebase/issues/3437) [#3202](https://github.com/organizzolini/codebase/issues/3202)
+
 ## [7.19.0](https://github.com/organizzolini/codebase/compare/v7.18.1...v7.19.0) (2026-12-23)
 
 ### ✨ Features
