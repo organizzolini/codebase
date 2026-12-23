@@ -6,6 +6,8 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryColumn,
+  ViewColumn,
+  ViewEntity,
 } from "typeorm";
 
 import {
@@ -67,7 +69,7 @@ export abstract class MenuEntity extends CatalogEntity {
 /**
  * One node of the `tags` graph: a category a number can carry, under any number of parents.
  *
- * Seeded. `tag_edges` runs from parent to child; a number's tags are the tag filters whose bitmap holds it, so there is no table of them.
+ * Seeded. `tag_edges` runs from parent to child, `number_tags` links a number to its tags, and `tag_trees` lists the descendants.
  */
 @Entity()
 @Graph({ directed: true, edge: "TagEdge", nodes: () => Tag })
@@ -76,6 +78,10 @@ export class Tag extends MenuEntity {
   /** The edges to the tags this one refines into. */
   @GraphOutgoingEdges("TagEdge")
   childEdges?: Relation<GraphEdgeRow<Tag>>[];
+
+  /** Whether the menus show it but refuse to pick it, as it has no known members. */
+  @Column("boolean", { default: false })
+  isDisabled!: boolean;
 
   /** The edges from the tags this one refines. */
   @GraphIncomingEdges("TagEdge")
@@ -190,4 +196,30 @@ export class TagOeisSequence {
   /** The tag that cites it. */
   @PrimaryColumn("uuid")
   tagId!: string;
+}
+
+/**
+ * One row of the view `tag_trees`: a tag and one of its descendants, itself included.
+ *
+ * Every path of `tag_edges` is walked, so a pair appears once however many paths join it.
+ */
+@ViewEntity({
+  expression: `with recursive walk as (
+    select id as ancestor_id, id as descendant_id from tags
+    union
+    select w.ancestor_id, e.target_node
+    from walk as w
+    inner join tag_edges as e on e.source_node = w.descendant_id
+)
+select ancestor_id, descendant_id from walk`,
+  name: "tag_trees",
+})
+export class TagTree {
+  /** The tag that holds the descendant. */
+  @ViewColumn()
+  ancestorId!: string;
+
+  /** The tag beneath, or the ancestor itself. */
+  @ViewColumn()
+  descendantId!: string;
 }

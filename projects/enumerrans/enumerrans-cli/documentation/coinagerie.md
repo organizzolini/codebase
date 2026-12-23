@@ -7,6 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **abundance**: Whether a number's aliquot sum is below, equal to or above the number; also the tag group of that name.
 - **abundancy**: The ratio sigma(n) / n, how abundant a number is, stored as a double for sorting and as a reduced fraction.
 - **aliquot**: Relating to s(n), the sum of the proper divisors of n, as in the aliquot sum and the aliquot sequence n, s(n), s(s(n)).
+- **analytical**: Of the DuckLake copies: a test database asks for it so the migrations that create them can run.
 - **bi**: Prefix of bi-unitary: a divisor d of n counts when d and n / d have no common unitary divisor but 1.
 - **cardinality**: The number of integers a roaringbitmap holds, as `rb_cardinality` returns it, not persistence's ERD relation category.
 - **coarser**: A group with wider ranges that a finer group rolls up into, such as hundreds over tens.

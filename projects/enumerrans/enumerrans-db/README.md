@@ -23,6 +23,19 @@ at a time. `ENUMERRANS_DATABASE_MIGRATIONS` is the glob it reads (`.ts` beside t
 source, `.js` in an image), and the API and the CLI bundle the folder. It never
 synchronizes the schema.
 
+### Tags and analytical copies
+
+`number_tags` links a number to its tags, and the view `tag_trees` lists every
+tag's descendants, itself included. `tags.is_disabled` marks a tag with no known
+members.
+
+`enumerrans_analytical` mirrors `numbers` (sorted by `value`), `number_tags`
+(sorted by `tag_id`, `value`), `tags`, `tag_edges` and `tag_trees` in DuckLake.
+A write to a source table marks a change, and the pg_cron job copies the tables
+within about a minute, as the shared
+[analytical ingest](../../common/persistence/README.md#analytical-ingest) does.
+The migrations therefore need a database with `pg_duckdb` and `pg_ducklake`.
+
 ### Entity relationship diagram
 
 The entity relationship diagram is generated from every TypeORM entity file
