@@ -11,6 +11,7 @@ import {
   INGEST_PROCEDURE_SQL,
   MAX_CONCURRENT_ANALYTICAL_QUERIES,
   RECYCLE_DUCKLAKE_SQL,
+  RECYCLE_TIMEOUT_MILLISECONDS,
   SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL,
   SET_DUCKLAKE_MEMORY_LIMIT_SQL,
   SET_DUCKLAKE_SPILL_DIRECTORY_SQL,
@@ -206,6 +207,28 @@ async function queryInTransaction<Row extends object>(
   }
 }
 
+/**
+ * Recycles the session's DuckDB, failing when that hangs: ending the connection
+ * is then what frees the query's place.
+ */
+async function recycleWithinDeadline(runner: QueryRunner): Promise<void> {
+  let timer: NodeJS.Timeout | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(
+        new Error(
+          `The recycle did not finish in ${String(RECYCLE_TIMEOUT_MILLISECONDS)} ms`,
+        ),
+      );
+    }, RECYCLE_TIMEOUT_MILLISECONDS);
+  });
+  try {
+    await Promise.race([runner.query(RECYCLE_DUCKLAKE_SQL), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Rolls back, then recycles DuckDB; a session either fails on is destroyed. */
 async function repairSession(runner: QueryRunner): Promise<void> {
   const failures: string[] = [];
@@ -220,7 +243,7 @@ async function repairSession(runner: QueryRunner): Promise<void> {
   if (runner.isTransactionActive) {
     await attempt(async () => runner.rollbackTransaction());
   }
-  await attempt(async () => runner.query(RECYCLE_DUCKLAKE_SQL));
+  await attempt(async () => recycleWithinDeadline(runner));
   if (failures.length === 0) return;
 
   // The pool drops an ended connection on release, rather than reusing it.
