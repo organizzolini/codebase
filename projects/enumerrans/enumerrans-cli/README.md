@@ -37,8 +37,8 @@ the old rows until the commit.
 
 ## `--max` and its cap
 
-`--max <n>` is the largest number to ingest, 10,000 by default. It accepts a whole
-number up to 50,000.
+`--max <n>` is the largest number to ingest, a whole number up to 1,000,000, which
+is also the default. Write it without commas.
 
 The bound appears in four places, each on purpose: this command's default
 (`DEFAULT_MAX`), the Job's `args` in `infrastructure/helm-values.yaml`, the workflow's
@@ -47,7 +47,7 @@ The bound appears in four places, each on purpose: this command's default
 
 ## At 1,000,000
 
-Measured with the cap lifted in the built bundle, run in a container limited as the
+Measured in a container limited as the
 Job is (1,536 MiB, 1 CPU), against the repository's Postgres image limited to 1 GB
 and 2 CPUs on the same machine. It writes 1,000,000 numbers, 9,249,518 tag links,
 2,853,708 divisor edges and 1,921,500 aliquot edges.

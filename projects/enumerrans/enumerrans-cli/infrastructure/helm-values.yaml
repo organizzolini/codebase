@@ -15,7 +15,7 @@ args:
   - main.js
   - ingest
   - --max
-  - "10000"
+  - "1000000"
 
 # The ingestion workflow replaces this with the database its `environment` input names.
 database: enumerrans_staging

@@ -62,6 +62,7 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [src/modules/database/database.module.ts](src/modules/database/database.module.ts): NestJS database module
 - [src/modules/database/database.service.ts](src/modules/database/database.service.ts): Database service
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
+- [documentation/timings.md](documentation/timings.md): API timings at 1,000,000 numbers, and how to repeat them
 
 ## Conformetry
 

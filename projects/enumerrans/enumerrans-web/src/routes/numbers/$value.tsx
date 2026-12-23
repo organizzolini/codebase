@@ -38,7 +38,7 @@ function NumberNotFound(): ReactNode {
   return (
     <RouteNotFound
       className="flex flex-col gap-4 p-4"
-      message={`Only the numbers from 1 to ${MAX_NUMBER} have pages.`}
+      message={`Only the numbers from 1 to ${MAX_NUMBER.toLocaleString("en-US")} have pages.`}
     />
   );
 }

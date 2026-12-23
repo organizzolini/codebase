@@ -37,7 +37,7 @@ describe(NumberSequence, () => {
         sequence={{
           ending: "beyond-range",
           kind: "aliquot",
-          terms: [6, 20000],
+          terms: [6, 2_000_000],
         }}
       />,
       { wrapper: RouterWrapper },
