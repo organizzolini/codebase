@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { ConfigModule } from "@nestjs/config";
@@ -165,7 +165,7 @@ describe("enumerrans database", () => {
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
-  it("runs its migrations as the project role where roaringbitmap was never created", async () => {
+  it("runs its migrations as the project role where roaringbitmap is not available", async () => {
     expect.hasAssertions();
 
     const applied = await countMigrationFiles();
@@ -183,21 +183,9 @@ describe("enumerrans database", () => {
     ).resolves.toStrictEqual([{ search_path: "enumerrans" }]);
     await expect(
       database.dataSource.query<unknown[]>(
-        "select from pg_extension where extname = 'roaringbitmap'",
+        "select from pg_available_extensions where name = 'roaringbitmap'",
       ),
     ).resolves.toStrictEqual([]);
-  });
-
-  it("names the bitmap extension in no migration", () => {
-    expect.hasAssertions();
-
-    const naming = readdirSync(MIGRATIONS_DIRECTORY).filter((file) =>
-      /roaring|\brb_/iu.test(
-        readFileSync(path.join(MIGRATIONS_DIRECTORY, file), "utf8"),
-      ),
-    );
-
-    expect(naming).toStrictEqual([]);
   });
 
   it("matches the entities exactly, so a later migration:generate has nothing to add", async () => {

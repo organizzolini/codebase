@@ -2,8 +2,8 @@
 # This is a YAML-formatted file.
 
 # Each entry gets a managed role `<name>_username` and one Database per
-# `databases` item, named `<name>_<database>`, with schema `<name>`. The admin
-# creates its `extensions` there; `analytical` adds DuckLake and its role grant.
+# `databases` item, named `<name>_<database>`, with schema `<name>`.
+# `analytical` adds DuckLake and its role grant.
 # Every role may schedule pg_cron jobs as itself.
 projects:
   - name: caelundas
@@ -16,8 +16,6 @@ projects:
     databases:
       - production
       - staging
-    extensions:
-      - roaringbitmap
 
 # The analytical extension image. push-images writes the release tag into the
 # persistence project's helm-values.yaml, which layers over this file.

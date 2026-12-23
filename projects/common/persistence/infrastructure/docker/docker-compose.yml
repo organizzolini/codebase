@@ -33,7 +33,7 @@ services:
       POSTGRES_PROJECTS: affirmancy caelundas enumerrans lexico meanderaw sempientor
       # Project:extension pairs created in that project's schema as admin,
       # since an untrusted extension such as vector needs a superuser.
-      POSTGRES_EXTENSIONS: enumerrans:roaringbitmap sempientor:vector
+      POSTGRES_EXTENSIONS: sempientor:vector
       # Projects whose database gets DuckLake (pg_duckdb, pg_ducklake, and the
       # ducklake_superuser grant): those the chart marks `analytical`. The rest
       # stay off, since the extensions break an import of a table the target lacks.

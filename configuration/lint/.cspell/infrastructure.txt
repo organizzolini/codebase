@@ -5,7 +5,6 @@ adrelid
 AKIA
 alertmanager
 amname
-andnot
 apikey
 aquasecurity
 attgenerated
