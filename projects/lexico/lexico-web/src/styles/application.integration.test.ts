@@ -10,22 +10,18 @@ const shared = path.resolve(project, "../../common/presentation/src");
 const styles = path.join(import.meta.dirname, "application.css");
 
 /** The paths the stylesheet tells Tailwind not to read, with their lines. */
-const leftOut = postcss
-  .parse(readFileSync(styles, "utf8"))
-  .nodes.flatMap((node) => {
-    if (node.type !== "atrule" || node.name !== "source") return [];
+const leftOut: { line: string; path: string }[] = [];
 
-    const target = /^not\s+"(.+)"$/.exec(node.params)?.[1];
+postcss.parse(readFileSync(styles, "utf8")).walkAtRules("source", (rule) => {
+  const target = /^not\s+"(.+)"$/.exec(rule.params)?.[1];
 
-    return target === undefined
-      ? []
-      : [
-          {
-            line: `@source not "${target}";`,
-            path: path.resolve(import.meta.dirname, target),
-          },
-        ];
-  });
+  if (target !== undefined) {
+    leftOut.push({
+      line: `@source not "${target}";`,
+      path: path.resolve(import.meta.dirname, target),
+    });
+  }
+});
 
 /** Every source file the application ships or draws from the shared package. */
 function findDrawnFiles(): Set<string> {
@@ -128,6 +124,7 @@ describe("application.css", () => {
   it("draws no component it leaves out of the stylesheet", () => {
     const drawn = [...findDrawnFiles()];
 
+    expect(leftOut).not.toHaveLength(0);
     // Guards against the walk resolving nothing and passing for that reason.
     expect(drawn.filter((file) => file.startsWith(shared))).not.toHaveLength(0);
     expect(
