@@ -2,6 +2,9 @@
 
 // 🔑 Public Constants
 
+/** The log the session hook's run writes, under home. */
+export const LOCAL_SERVICES_LOG_PATH = ".local/state/local-services.log";
+
 /** The lock's folder, under home. */
 export const LOCK_PATH = ".local/state/local-services.lock";
 

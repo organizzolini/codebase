@@ -26,7 +26,9 @@ import type { TemporaryWorkspace } from "../../../../../../../testing/temporary-
 /** A process id above any the kernel hands out. */
 const GONE_PROCESS = 99_999_999;
 
-const WAITING = "⏳ Another run is starting local services. Waiting for it...";
+const WAITING = expect.stringMatching(
+  /^⏳ Another run is starting local services\. Waiting for it\.\.\. Its logs are .+\/\.local\/state\/local-services\.log \(a session hook's run\) and .+\/\.local\/state\/postgres-image-build\.log \(an image build\)\.$/u,
+) as unknown;
 
 /** A process that runs on every machine and is not this one. */
 const OTHER_PROCESS = 1;

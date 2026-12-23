@@ -7,7 +7,10 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService, SupervisorService } from "@codebase/processes";
 
+import { IMAGE_BUILD_LOG_PATH } from "../postgres-image/postgres-image.constants";
+
 import {
+  LOCAL_SERVICES_LOG_PATH,
   LOCK_PATH,
   LOCK_WAIT_ATTEMPTS,
   PROCESS_QUERY_TIMEOUT,
@@ -170,8 +173,11 @@ export class LocalServicesLockService {
     let file = this.take(folder);
 
     if (file === undefined) {
+      const hookLog = path.join(os.homedir(), LOCAL_SERVICES_LOG_PATH);
+      const buildLog = path.join(os.homedir(), IMAGE_BUILD_LOG_PATH);
+
       console.info(
-        "⏳ Another run is starting local services. Waiting for it...",
+        `⏳ Another run is starting local services. Waiting for it... Its logs are ${hookLog} (a session hook's run) and ${buildLog} (an image build).`,
       );
     }
 
