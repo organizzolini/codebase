@@ -194,13 +194,24 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     );
   });
 
-  it("answers every request as the in-memory code did", async () => {
+  it("answers every request as the in-memory code did, with one analytical statement and no names", async () => {
     expect.hasAssertions();
 
+    const events = application.database.module.get(EventsService, {
+      strict: false,
+    });
+    const statements = vi.spyOn(events, "query");
+    // Only a read of a column of every event, such as its name, builds one.
+    const columnReads = vi.spyOn(
+      application.database.repository(CalendarEvent),
+      "createQueryBuilder",
+    );
+    const counts: [string, number][] = [];
     const digests: Record<string, number> = {};
     const answers: Record<string, unknown> = {};
 
     for (const [name, variables] of requests) {
+      statements.mockClear();
       const body = await application.query(
         name.startsWith("tags ") ? TAGS : CALENDAR_EVENTS,
         variables,
@@ -212,7 +223,13 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         .update(answer)
         .digest()
         .readUIntBE(0, 6);
+
+      if (body.errors === undefined) {
+        counts.push([name, statements.mock.calls.length]);
+      }
     }
+
+    statements.mockRestore();
 
     if (process.env["RECORD_ANSWERS"] !== undefined) {
       await mkdir(new URL(".", RECORDED), { recursive: true });
@@ -220,6 +237,9 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     }
 
     expect(digests).toStrictEqual(JSON.parse(await readFile(ANSWERS, "utf8")));
+    expect(columnReads).not.toHaveBeenCalled();
+    expect(counts.length).toBeGreaterThan(200);
+    expect(counts.filter(([, count]) => count !== 1)).toStrictEqual([]);
   });
 
   it("sorts by the name the last ingest read, not a later rename", async () => {
@@ -246,39 +266,6 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     await events.update({ id }, { name });
 
     expect(after).toStrictEqual(before);
-  });
-
-  it("reads each answer with one analytical statement and no names", async () => {
-    expect.hasAssertions();
-
-    const events = application.database.module.get(EventsService, {
-      strict: false,
-    });
-    const statements = vi.spyOn(events, "query");
-    // Only a read of a column of every event, such as its name, builds one.
-    const columnReads = vi.spyOn(
-      application.database.repository(CalendarEvent),
-      "createQueryBuilder",
-    );
-    const counts: [string, number][] = [];
-
-    for (const [name, variables] of requests) {
-      statements.mockClear();
-      const body = await application.query(
-        name.startsWith("tags ") ? TAGS : CALENDAR_EVENTS,
-        variables,
-      );
-
-      if (body.errors === undefined) {
-        counts.push([name, statements.mock.calls.length]);
-      }
-    }
-
-    statements.mockRestore();
-
-    expect(columnReads).not.toHaveBeenCalled();
-    expect(counts.length).toBeGreaterThan(200);
-    expect(counts.filter(([, count]) => count !== 1)).toStrictEqual([]);
   });
 
   // Its events sit in their own year, so no answer above reads them.
