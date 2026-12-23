@@ -165,9 +165,13 @@ function conditionNodeOf({
     };
   }
   if (isGroup || isField || TAGS.some(({ slug }) => slug === field)) {
-    const name = operator.toUpperCase().replaceAll("-", "_");
+    const names = new Map<string, string>(
+      Object.entries(ConditionOperator).map(([name, value]) => [value, name]),
+    );
 
-    throw new RangeError(`${name} does not apply to ${field}.`);
+    throw new RangeError(
+      `${String(names.get(operator))} does not apply to ${field}.`,
+    );
   }
 
   throw notFound(field, "attribute");

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   FIELDS,
@@ -9,14 +9,32 @@ import {
   TAGS,
 } from "@codebase/enumerrans-core";
 import {
+  ConditionOperator,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_FILTERS,
 } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { filterNodeOf } from "../requests/requests.utilities";
 import { ViewsService } from "../views/views.service";
 
 import { CatalogService } from "./catalog.service";
+
+import type * as Core from "@codebase/enumerrans-core";
+
+// Every real group filters and groups, so one is closed to both.
+vi.mock("@codebase/enumerrans-core", async (importOriginal) => {
+  const core = await importOriginal<typeof Core>();
+
+  return {
+    ...core,
+    GROUPS: core.GROUPS.map((group) =>
+      group.slug === "number-hundreds"
+        ? { ...group, isFilterable: false, isGroupable: false }
+        : group,
+    ),
+  };
+});
 
 const build = async (): Promise<CatalogService> => {
   const { instance } = await buildTestingModule(CatalogService, {
@@ -130,6 +148,35 @@ describe(CatalogService, () => {
     expect(attribute).toMatchObject({ ...kind, strips });
     expect(attribute?.name).not.toBe("");
     expect(attribute?.note).not.toBe("");
+  });
+
+  it("offers no strip that a group's flags forbid", async () => {
+    const service = await build();
+    const attribute = service
+      .catalog()
+      .attributes.find(({ slug }) => slug === "number-hundreds");
+
+    expect(attribute?.strips).toStrictEqual([]);
+  });
+
+  it("lists exactly the operators a filter on each attribute takes", async () => {
+    const service = await build();
+
+    for (const { operators, slug } of service.catalog().attributes) {
+      const accepted = Object.values(ConditionOperator).filter((operator) => {
+        try {
+          filterNodeOf({
+            condition: { field: slug, operator, values: ["1", "2"] },
+          });
+
+          return true;
+        } catch {
+          return false;
+        }
+      });
+
+      expect({ accepted, slug }).toStrictEqual({ accepted: operators, slug });
+    }
   });
 
   it("leaves a group's filters to the level query", async () => {

@@ -416,6 +416,21 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         "no-such-field",
       ],
       [
+        "a condition's option",
+        {
+          filtering: {
+            root: {
+              condition: {
+                field: "abundance",
+                operator: "IS",
+                values: ["no-such-option"],
+              },
+            },
+          },
+        },
+        "no-such-option",
+      ],
+      [
         "a grouping filter",
         {
           grouping: {
@@ -627,18 +642,29 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     );
 
     it.each([
-      ["a filter leaf", "filtering", { root: { filter: "primality/prime" } }],
+      [
+        "a filter leaf",
+        "filtering",
+        { root: { filter: "primality/prime" } },
+        "filter",
+      ],
       [
         "a range leaf",
         "filtering",
         { root: { range: { field: "divisor-sum", start: 1 } } },
+        "range",
       ],
-      ["selected fields", "selecting", { attributes: [], fields: [] }],
-      ["selected tags", "selecting", { attributes: [], tags: [] }],
-      ["no selected attributes", "selecting", {}],
+      [
+        "selected fields",
+        "selecting",
+        { attributes: [], fields: [] },
+        "fields",
+      ],
+      ["selected tags", "selecting", { attributes: [], tags: [] }, "tags"],
+      ["no selected attributes", "selecting", {}, "attributes"],
     ])(
       "refuses the old shape of %s with BAD_USER_INPUT",
-      async (_what, strip, value) => {
+      async (_what, strip, value, key) => {
         const error = await application.fail(BOTH, {
           level: { pagination: PAGE },
           numbers: { pagination: PAGE, [strip]: value },
@@ -646,6 +672,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
 
         expect(error.extensions?.code).toBe("BAD_USER_INPUT");
         expect(error.message).toContain("$numbers");
+        expect(error.message).toContain(`"${key}"`);
       },
     );
 
