@@ -10,6 +10,14 @@ import { Star } from "lucide-react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { DisplayStrip } from "./components/display-strip/display-strip";
+import { FilterStrip } from "./components/filter-strip/filter-strip";
+import { GroupStrip } from "./components/group-strip/group-strip";
+import { LayoutStrip } from "./components/layout-strip/layout-strip";
+import { PageStrip } from "./components/page-strip/page-strip";
+import { SelectStrip } from "./components/select-strip/select-strip";
+import { SortStrip } from "./components/sort-strip/sort-strip";
+import { ViewStrip } from "./components/view-strip/view-strip";
 import { QueryBar } from "./query-bar";
 import {
   CATALOG,
@@ -1445,6 +1453,96 @@ describe(QueryBar, () => {
       ).toBeDefined();
       await openMenu("Sort");
       await expect(isDisabled(/^Parity/)).resolves.toBe(true);
+    });
+  });
+
+  describe("a view that says what it sets", () => {
+    const catalog: QueryCatalog = {
+      ...CATALOG,
+      views: [
+        {
+          name: "Evens",
+          query: { grouping: { levels: ["parity"] } },
+          slug: "evens",
+        },
+      ],
+    };
+
+    it("sets it on picking", async () => {
+      const onChange = renderBar(EMPTY_QUERY, { catalog });
+
+      press(await openMenu("View"), "Evens");
+
+      expect(changed(onChange)).toStrictEqual({
+        ...EMPTY_QUERY,
+        grouping: { levels: ["parity"] },
+        viewing: { view: "evens" },
+      });
+    });
+
+    it("says Custom once the query leaves it, and sets it again", async () => {
+      const onChange = renderBar(
+        { ...EMPTY_QUERY, viewing: { view: "evens" } },
+        { catalog },
+      );
+
+      press(await openFacet("View", "Custom"), "Evens");
+
+      expect(changed(onChange).grouping).toStrictEqual({ levels: ["parity"] });
+    });
+  });
+
+  describe("the caller's own facets and rows", () => {
+    const own = { key: "own", label: "Mine" };
+
+    it.each([
+      ["Layout", LayoutStrip],
+      ["Display", DisplayStrip],
+      ["View", ViewStrip],
+      ["Select", SelectStrip],
+      ["Group", GroupStrip],
+      ["Sort", SortStrip],
+      ["Filter", FilterStrip],
+      ["Page", PageStrip],
+    ])("draws facets around those of %s", (title, Strip) => {
+      render(
+        <Strip
+          catalog={CATALOG}
+          facets={{
+            after: [{ key: "last", label: "Last" }],
+            before: [own],
+          }}
+          onChange={() => {}}
+          value={FULL_QUERY}
+        />,
+      );
+
+      const labels = within(screen.getByRole("group", { name: title }))
+        .getAllByTestId("query-facet")
+        .map((facet) => facet.textContent);
+
+      expect(labels.at(0)).toContain("Mine");
+      expect(labels.at(-1)).toContain("Last");
+    });
+
+    it.each([
+      ["Layout", LayoutStrip],
+      ["Display", DisplayStrip],
+    ])("appends rows to the menu of %s", async (title, Strip) => {
+      render(
+        <Strip
+          catalog={{ ...CATALOG, displays: [] }}
+          items={[{ label: "Width", value: "width" }]}
+          onChange={() => {}}
+          value={EMPTY_QUERY}
+        />,
+      );
+
+      const tree = await openMenu(title);
+
+      expect(
+        within(tree).getByRole("treeitem", { name: /^Width/ }),
+      ).toBeDefined();
     });
   });
 });

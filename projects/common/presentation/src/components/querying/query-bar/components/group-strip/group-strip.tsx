@@ -141,6 +141,7 @@ export function GroupStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       fold={toFold(properties, "group")}
       model={{

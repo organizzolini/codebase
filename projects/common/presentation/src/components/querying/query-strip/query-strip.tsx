@@ -14,6 +14,7 @@ import {
 } from "./query-strip.constants";
 import { observeStripLines } from "./query-strip.utilities";
 
+import type { QueryStripAdditions } from "../query-bar/query-bar.types";
 import type {
   QueryFacetModel,
   QueryStripFold,
@@ -25,6 +26,10 @@ import type { ReactNode } from "react";
 
 /** A strip's model and its fold. */
 export interface QueryStripProperties {
+  /**
+   * The caller's own facets, drawn before and after the model's.
+   */
+  added?: QueryStripAdditions | undefined;
   className?: string | undefined;
   /**
    * How the strip folds; it does not when absent.
@@ -41,8 +46,13 @@ export interface QueryStripProperties {
 export function QueryStrip(
   properties: Readonly<QueryStripProperties>,
 ): ReactNode {
-  const { className = "contents", fold, model } = properties;
-  const { closeOnPick, extra, facets, hint, menu, panel, title } = model;
+  const { added, className = "contents", fold, model } = properties;
+  const { closeOnPick, extra, hint, menu, panel, title } = model;
+  const facets = [
+    ...(added?.before ?? []),
+    ...model.facets,
+    ...(added?.after ?? []),
+  ];
   const Icon = model.icon;
 
   // 🪝 Hooks

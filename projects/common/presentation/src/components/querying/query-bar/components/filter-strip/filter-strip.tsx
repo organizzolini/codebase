@@ -125,6 +125,7 @@ export function FilterStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       fold={toFold(properties, "filter")}
       model={{

@@ -130,6 +130,7 @@ export function SortStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       fold={toFold(properties, "sort")}
       model={{

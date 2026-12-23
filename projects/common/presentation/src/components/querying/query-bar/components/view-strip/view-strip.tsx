@@ -10,6 +10,8 @@ import {
   toSingle,
 } from "../../query-bar.utilities";
 
+import { toShownView, toViewed } from "./view-strip.utilities";
+
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
@@ -28,7 +30,7 @@ export function ViewStrip(
 
   // 🏗 Setup
   const views = [CUSTOM_VIEW, ...catalog.views];
-  const view = value.viewing?.view ?? CUSTOM_VIEW.slug;
+  const view = toShownView(catalog.views, value) ?? CUSTOM_VIEW.slug;
   const menu: QueryMenuModel = {
     items: toNodes(views),
     multiple: false,
@@ -39,7 +41,11 @@ export function ViewStrip(
       if (isCleared && value.viewing === undefined) return;
 
       onChange(
-        setSlice(value, "viewing", isCleared ? undefined : { view: next }),
+        isCleared
+          ? setSlice(value, "viewing", undefined)
+          : setSlice(toViewed(value, findOption(views, next)), "viewing", {
+              view: next,
+            }),
       );
     }),
     value: [view],
@@ -54,6 +60,7 @@ export function ViewStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       model={{
         closeOnPick: true,

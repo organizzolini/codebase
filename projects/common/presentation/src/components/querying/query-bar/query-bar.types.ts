@@ -1,4 +1,5 @@
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
+import type { QueryFacetModel } from "../query-strip/query-strip.types";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -15,10 +16,22 @@ export type QueryBarIcons = Partial<
   Record<"layout" | "page" | "view" | QueryFoldableStrip, LucideIcon | null>
 >;
 
+/** A strip that also lists the caller's own rows. */
+export interface QueryBarInputStripProperties extends QueryBarStripProperties {
+  /**
+   * Appended to the opener's menu, such as rows holding inputs.
+   */
+  items?: readonly QueryMenuNode[] | undefined;
+}
+
 /** What every strip takes: the catalog, the query and how it changes. */
 export interface QueryBarStripProperties {
   catalog: QueryCatalog;
   className?: string | undefined;
+  /**
+   * The caller's own facets, drawn before and after the strip's.
+   */
+  facets?: QueryStripAdditions | undefined;
   /**
    * Drawn in the opener: the strip's own when absent, none when null.
    */
@@ -112,6 +125,10 @@ export interface QueryCatalogOption {
    * What the option adds to its name.
    */
   note?: string | undefined;
+  /**
+   * A view's: what picking it sets, else the view is Custom.
+   */
+  query?: Partial<QueryState> | undefined;
   slug: string;
 }
 
@@ -211,4 +228,10 @@ export interface QueryState {
       };
   sorting?: undefined | { levels: readonly QuerySortLevel[] };
   viewing?: undefined | { view: string };
+}
+
+/** Facets a caller draws around a strip's own. */
+export interface QueryStripAdditions {
+  after?: readonly QueryFacetModel[] | undefined;
+  before?: readonly QueryFacetModel[] | undefined;
 }

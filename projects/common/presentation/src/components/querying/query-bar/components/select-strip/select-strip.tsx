@@ -95,6 +95,7 @@ export function SelectStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       fold={toFold(properties, "select")}
       model={{

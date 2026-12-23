@@ -9,7 +9,7 @@ import {
 } from "../../query-bar.utilities";
 
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
-import type { QueryBarStripProperties } from "../../query-bar.types";
+import type { QueryBarInputStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component
@@ -18,12 +18,13 @@ import type { ReactNode } from "react";
  * Renders the layout strip: the one layout the results are drawn in.
  */
 export function LayoutStrip(
-  properties: Readonly<QueryBarStripProperties>,
+  properties: Readonly<QueryBarInputStripProperties>,
 ): ReactNode {
   const {
     catalog,
     className,
     icon = LayoutDashboard,
+    items = [],
     onChange,
     value,
   } = properties;
@@ -49,6 +50,7 @@ export function LayoutStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       model={{
         closeOnPick: true,
@@ -61,7 +63,7 @@ export function LayoutStrip(
           },
         ],
         icon,
-        menu,
+        menu: { ...menu, items: [...menu.items, ...items] },
         title: "Layout",
       }}
     />
