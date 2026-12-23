@@ -581,3 +581,36 @@ jobs:
             exclude: "*,!projects/meanderaw/**"
             shard: meanderaw
     steps: *steps
+
+  # Moves the pull request to In review when this is the last workflow to finish.
+  # Continuous Compliance ends with the same job, and explains it.
+  status:
+    name: 🚥 Status
+    needs: [continuous-integration, test-code]
+    runs-on: ubuntu-latest
+    permissions:
+      checks: read
+      contents: read
+      issues: write
+      pull-requests: read
+    timeout-minutes: 10
+    # Both workflows end with this job, so the two take turns.
+    concurrency:
+      group: pull-request-status-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
+    # A fork's token cannot write.
+    if: >-
+      !cancelled() &&
+      github.event_name == 'pull_request' && !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 🚥 Update Pull Request Status
+        uses: ./.github/actions/update-pull-request-status
+        with:
+          github-token: ${{ github.token }}

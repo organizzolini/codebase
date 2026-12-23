@@ -14,4 +14,4 @@ Most suites already use `buildTestingModule` and the `@codebase/testing` helpers
 
 `Test.createTestingModule` still has a place where a test needs real providers wired together — an integration test over several real services — and `bootModule` covers a root module.
 
-After moving a suite, run `nx run <project>:conformetry-validate` and the coverage gate in [validate-code](../../validate-code/SKILL.md#quality-gates): both must pass without lowering anything.
+After moving a suite, run `nx run <project>:conformetry-validate` and the coverage gate in [local-validation](../../triage-integration/references/local-validation.md#quality-gates): both must pass without lowering anything.

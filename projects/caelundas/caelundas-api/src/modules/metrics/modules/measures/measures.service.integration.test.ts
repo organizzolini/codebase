@@ -1,15 +1,23 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { queryAnalytical } from "@codebase/persistence";
+
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startEventsApplication,
 } from "../../../../../testing/events-application";
 import { createSeedCatalog } from "../../../../../testing/metrics/metric-catalog";
 
+import { EXPRESSION_OPERATORS } from "./measures.constants";
 import { MeasuresService } from "./measures.service";
 
 import type { EventsApplication } from "../../../../../testing/events-application";
-import type { MetricCatalog } from "./measures.types";
+import type {
+  EmptyValue,
+  ExpressionNode,
+  ExpressionOperator,
+  MetricCatalog,
+} from "./measures.types";
 
 /** What of a catalog the statements depend on: not names, notes or ids. */
 function shape(catalog: MetricCatalog): unknown {
@@ -32,6 +40,27 @@ function shape(catalog: MetricCatalog): unknown {
         zeroIfEmpty: metric.zeroIfEmpty,
       })),
   };
+}
+
+/** Values a measure may read, some dividing unevenly. */
+const READINGS: readonly EmptyValue[] = [null, 0, 3, 7.25, 1_000_000.5];
+
+/** Rows of readings: all none, all zero, then a repeatable mix. */
+function toReadings(slugs: readonly string[]): Map<string, EmptyValue>[] {
+  let state = 20_260_101;
+  const next = (): EmptyValue => {
+    state = (state * 48_271) % 2_147_483_647;
+
+    return READINGS[state % READINGS.length] ?? null;
+  };
+  const filled = (value: () => EmptyValue): Map<string, EmptyValue> =>
+    new Map(slugs.map((slug) => [slug, value()]));
+
+  return [
+    filled(() => null),
+    filled(() => 0),
+    ...Array.from({ length: 60 }, () => filled(next)),
+  ];
 }
 
 /**
@@ -79,6 +108,59 @@ describe(
         expect(entry.icon.length).toBeGreaterThan(0);
         expect(entry.note.length).toBeGreaterThan(0);
       }
+    });
+
+    it("compiles each metric to SQL that reads as evaluating it does", async () => {
+      expect.hasAssertions();
+
+      const catalog = await service.getCatalog();
+      const slugs = [...catalog.measures.keys()];
+      const [first = "", second = ""] = slugs;
+      // The catalog names few operators, so each is also tried alone.
+      const operators = (
+        Object.keys(EXPRESSION_OPERATORS) as ExpressionOperator[]
+      ).map((operator): ExpressionNode => ({
+        kind: "operator",
+        operands: [
+          { kind: "measure", slug: first },
+          { kind: "measure", slug: second },
+        ],
+        operator,
+      }));
+      const expressions = [
+        ...[...catalog.metrics.values()].map(({ expression }) => expression),
+        ...operators,
+      ];
+      const selected = expressions.map(
+        (expression, at) =>
+          `${service.compileExpression(expression, catalog, ({ slug }) => `m.c${String(slugs.indexOf(slug))}`)} as e${String(at)}`,
+      );
+      const readings = toReadings(slugs);
+      const values = readings.map(
+        (reading, row) =>
+          `(${[row, ...slugs.map((slug) => `cast(${String(reading.get(slug) ?? "null")} as double precision)`)].join(", ")})`,
+      );
+      const rows = await queryAnalytical<Record<string, null | number>>(
+        application.database.dataSource,
+        `select m.n, ${selected.join(", ")} from (values ${values.join(", ")}) as m(n, ${slugs.map((_, at) => `c${String(at)}`).join(", ")}) order by m.n`,
+        [],
+      );
+
+      expect(
+        rows.map((row) =>
+          expressions.map((_, at) => row[`e${String(at)}`] ?? null),
+        ),
+      ).toStrictEqual(
+        readings.map((reading) =>
+          expressions.map((expression) =>
+            service.evaluate(
+              expression,
+              catalog,
+              ({ slug }) => reading.get(slug) ?? null,
+            ),
+          ),
+        ),
+      );
     });
   },
 );

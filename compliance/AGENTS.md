@@ -7,7 +7,7 @@ copies. The commit and push checks live in `integration`.
 
 ## Commands
 
-This project owns five commands, each backed by one service per concern:
+This project owns six commands, each backed by one service per concern:
 
 - `pull-request` (`src/modules/pull-request/`): merge-group context
   resolution, non-closing parent references and label reconciliation (pull
@@ -22,6 +22,14 @@ This project owns five commands, each backed by one service per concern:
   closed issue and starts the waiting ancestors of one in progress. It walks
   the whole tree in one run, since a write with the workflow's token triggers
   no other run. A `closed` or `status_changed` event repairs without auditing.
+- `pull-request-status` (`src/modules/pull-request-status/`): moves the issues a
+  pull request closes to In progress, or to In review once every check
+  passed and nothing conflicts, or back to Todo if it closed unmerged, through
+  `issue-hierarchy`, which brings open sub-issues along. Continuous Compliance
+  and Continuous Integration both end with it, because `workflow_run` fails zizmor.
+  It ignores `mergeable_state`, which the workflow's token reads as `blocked`.
+  It leaves the status alone while mergeability is unknown, as it is in the
+  merge queue.
 - `audit-files`: repository governance checks.
 - `organization-project`: manual synchronization of repository issues and pull
   requests into the organization project.

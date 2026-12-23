@@ -7,16 +7,11 @@ import {
 } from "../event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
-import type { EventRecord } from "../../../events/events.types";
 import type { TagIndex } from "../../../tags/tags.types";
-import type {
-  EventFilterRule,
-  EventPredicate,
-  NumberCondition,
-} from "../../filtering.types";
+import type { EventFilterRule, NumberCondition } from "../../filtering.types";
 
 /**
- * Compares the numbers a rule names with an event's: its hour, its duration
+ * Reads the number comparisons a rule names, on an event's hour, its duration
  * and the number a tag's name ends in.
  */
 @Injectable()
@@ -45,27 +40,6 @@ export class EventFilterNumbersService {
   // 🌎 Public Methods
 
   /**
-   * A rule on the hour or the duration in minutes, as a test of an event.
-   */
-  public compileCalendarNumberRule(
-    rule: EventFilterRule,
-    fieldId: string,
-  ): EventPredicate | null {
-    const condition = this.compileNumberCondition(rule);
-
-    if (condition === null) {
-      return null;
-    }
-
-    const read = (event: EventRecord): number =>
-      fieldId === CALENDAR_FIELD_IDS.hour
-        ? event.startLocalHour
-        : event.durationMinutes;
-
-    return (event) => condition.test(read(event)) !== condition.negated;
-  }
-
-  /**
    * Reads a rule's operands and operator as a test of one number.
    */
   public compileNumberCondition(rule: EventFilterRule): null | NumberCondition {
@@ -86,6 +60,7 @@ export class EventFilterNumbersService {
     if (second !== undefined) {
       return {
         negated,
+        operands: [first, second],
         test: (value) => value >= first && value <= second,
       };
     }
@@ -96,45 +71,11 @@ export class EventFilterNumbersService {
 
     return compare === undefined
       ? null
-      : { negated, test: (value) => compare(value, first) };
-  }
-
-  /**
-   * A rule on a tag field's numbers: some tag the event carries beneath the root meets it.
-   */
-  public compileTagNumberRule(
-    rootKey: string,
-    rule: EventFilterRule,
-    index: TagIndex,
-  ): EventPredicate | null {
-    const condition = this.compileNumberCondition(rule);
-
-    if (condition === null) {
-      return null;
-    }
-
-    const rootId = index.idByKey.get(rootKey);
-
-    return (event) => {
-      let found = false;
-
-      for (const id of event.allTagIds) {
-        const number = this.readTagNumber(index.nodes.get(id)?.name);
-
-        if (
-          rootId !== undefined &&
-          (index.primary.get(id)?.rootId === rootId ||
-            index.ancestors.get(id)?.has(rootId) === true) &&
-          number !== null &&
-          condition.test(number)
-        ) {
-          found = true;
-          break;
-        }
-      }
-
-      return found !== condition.negated;
-    };
+      : {
+          negated,
+          operands: [first],
+          test: (value) => compare(value, first),
+        };
   }
 
   /**
@@ -168,5 +109,33 @@ export class EventFilterNumbersService {
       operator === NUMBER_OPERATORS.BETWEEN ||
       operator === NUMBER_OPERATORS.NOT_BETWEEN
     );
+  }
+
+  /**
+   * The tags at or beneath a root whose name ends in a number meeting the condition.
+   */
+  public listTagNumberIds(
+    rootKey: string,
+    condition: NumberCondition,
+    index: TagIndex,
+  ): string[] {
+    const rootId = index.idByKey.get(rootKey);
+
+    if (rootId === undefined) {
+      return [];
+    }
+
+    return [...index.nodes.values()]
+      .filter((node) => {
+        const number = this.readTagNumber(node.name);
+
+        return (
+          (index.primary.get(node.id)?.rootId === rootId ||
+            index.ancestors.get(node.id)?.has(rootId) === true) &&
+          number !== null &&
+          condition.test(number)
+        );
+      })
+      .map((node) => node.id);
   }
 }

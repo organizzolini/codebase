@@ -3,10 +3,10 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import {
   TAG_FIELD_PREFIX,
+  TIME_MILLISECONDS_PER_DAY,
   TIME_PERIOD_IDS,
 } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
-import { EventFilterValuesService } from "../../../../../filtering/modules/event-filter-values/event-filter-values.service";
 import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { SortKey } from "../../../../events.entities";
@@ -21,11 +21,18 @@ import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { RESERVED_METRIC_SLUGS } from "../../../sorting/sorting.constants";
 import { SortingService } from "../../../sorting/sorting.service";
-import { MAXIMUM_SPANS } from "../../calendar-events.constants";
+import {
+  DAYS_RANGE_MESSAGE,
+  MAXIMUM_COUNTED_DAYS,
+} from "../../calendar-events.constants";
 
 import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
+import { CalendarEventsSpansService } from "./modules/calendar-events-spans/calendar-events-spans.service";
 
-import type { EventFilterGroupInput } from "../../../../../filtering/filtering.types";
+import type {
+  DateRange,
+  EventFilterGroupInput,
+} from "../../../../../filtering/filtering.types";
 import type {
   CatalogMetric,
   MetricCatalog,
@@ -35,7 +42,7 @@ import type {
   EventGroupLevel,
   EventGroupLevelInput,
 } from "../../../grouping/grouping.types";
-import type { SortLevel } from "../../../sorting/sorting.types";
+import type { GroupSortLevel, SortLevel } from "../../../sorting/sorting.types";
 import type {
   EventSpanInputEntity,
   FilterItemInputEntity,
@@ -44,8 +51,6 @@ import type {
 } from "../../calendar-events.entities";
 import type {
   CalendarEventsInput,
-  CalendarSortLevel,
-  DaySpan,
   ParsedCalendarEventsInput,
   ParsedCalendarSort,
   ParsedSelection,
@@ -63,7 +68,7 @@ export class CalendarEventsInputService {
   constructor(
     private readonly eventFilterCalendarFieldsService: EventFilterCalendarFieldsService,
     private readonly calendarEventsFilterService: CalendarEventsFilterService,
-    private readonly eventFilterValuesService: EventFilterValuesService,
+    private readonly calendarEventsSpansService: CalendarEventsSpansService,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
@@ -95,6 +100,23 @@ export class CalendarEventsInputService {
   }
 
   /**
+   * Rejects day counts without a date filter, or over too long a one: the
+   * answer grows by groups times days.
+   */
+  private assertDaysRange(dates: DateRange | null): void {
+    const days =
+      dates === null
+        ? Number.POSITIVE_INFINITY
+        : (Date.parse(dates[1]) - Date.parse(dates[0])) /
+            TIME_MILLISECONDS_PER_DAY +
+          1;
+
+    if (days > MAXIMUM_COUNTED_DAYS) {
+      throw new BadRequestException(DAYS_RANGE_MESSAGE);
+    }
+  }
+
+  /**
    * Rejects a selection tag that is prefixed, or that the tag index does not know.
    */
   private assertKnownTag(raw: string, index: TagIndex): void {
@@ -115,7 +137,7 @@ export class CalendarEventsInputService {
 
     if (chosen.length !== 1) {
       throw new BadRequestException(
-        "A selection item must set exactly one of column, tag, metric, or span.",
+        "A selection item must set exactly one of column, tag, metric, span, or days.",
       );
     }
   }
@@ -128,14 +150,24 @@ export class CalendarEventsInputService {
     buckets: {
       columns: string[];
       metrics: string[];
-      spans: DaySpan[];
+      spans: GraphQLData<EventSpanInputEntity>[];
       tags: string[];
     },
     index: TagIndex,
   ): void {
-    const { column, metric, span, tag } = item;
+    const { column, days, metric, span, tag } = item;
+    // A false `days` sets nothing.
+    this.assertOneField([
+      column,
+      tag,
+      metric,
+      span,
+      days === true ? days : null,
+    ]);
 
-    this.assertOneField([column, metric, span, tag]);
+    if (days === true) {
+      return;
+    }
 
     if (column !== null && column !== undefined) {
       buckets.columns.push(column);
@@ -150,7 +182,7 @@ export class CalendarEventsInputService {
     }
 
     if (span !== null && span !== undefined) {
-      buckets.spans.push(this.toDaySpan(span));
+      buckets.spans.push(span);
 
       return;
     }
@@ -182,9 +214,7 @@ export class CalendarEventsInputService {
     return options.catalog.metrics.has(slug) || !this.reservedMetrics.has(slug);
   }
 
-  /**
-   * Whether an entry names a known time period, time key, or tag key.
-   */
+  /** Whether an entry names a known time period, time key, or tag key. */
   private isValidGroupEntry(entry: string, index: TagIndex): boolean {
     return (
       this.timePeriods.has(this.groupingPeriodsService.normalizeField(entry)) ||
@@ -203,7 +233,7 @@ export class CalendarEventsInputService {
       grouped: boolean;
       index: TagIndex;
     }>,
-  ): CalendarSortLevel {
+  ): GroupSortLevel {
     if (this.isCatalogMetricSort(level, options)) {
       const [metric] = this.measuresService.resolveMetrics(options.catalog, [
         level.metric,
@@ -228,37 +258,6 @@ export class CalendarEventsInputService {
       kind: "standard",
       level: standard ?? { direction: "asc", key: "order" },
     };
-  }
-
-  /**
-   * Reads one YYYY-MM-DD day that is a real calendar day, or rejects it.
-   */
-  private readDay(raw: string): string {
-    const day = this.eventFilterValuesService.readDay(raw);
-
-    if (day === null) {
-      throw new BadRequestException(
-        `A span day must be a real YYYY-MM-DD date: "${raw}".`,
-      );
-    }
-
-    return day;
-  }
-
-  /**
-   * Validates one span's first and last days, which must be real and in order.
-   */
-  private toDaySpan(span: GraphQLData<EventSpanInputEntity>): DaySpan {
-    const first = this.readDay(span.first);
-    const last = this.readDay(span.last);
-
-    if (first > last) {
-      throw new BadRequestException(
-        `A span's first day must not be after its last day: "${first}" > "${last}".`,
-      );
-    }
-
-    return { first, last };
   }
 
   /**
@@ -297,9 +296,7 @@ export class CalendarEventsInputService {
     return { field: ALL_TAGS_FIELD, tags: [...entries] };
   }
 
-  /**
-   * Converts a single-entry grouping level into an EventGroupLevelInput.
-   */
+  /** Converts a single-entry grouping level into an EventGroupLevelInput. */
   private toSingleEntryLevel(
     entry: string,
     index: TagIndex,
@@ -371,6 +368,11 @@ export class CalendarEventsInputService {
     const grouped = firstLevel.length > 0;
     const selection = this.toSelection(input.selection, index, catalog);
     const sort = this.toSort(input.sorting, { catalog, grouped, index });
+
+    if (grouped && selection.days) {
+      this.assertDaysRange(overlapDates);
+    }
+
     const page = this.paginationService.sanitize(input.pagination);
 
     return {
@@ -434,19 +436,17 @@ export class CalendarEventsInputService {
     const buckets = {
       columns: [] as string[],
       metrics: [] as string[],
-      spans: [] as DaySpan[],
+      spans: [] as GraphQLData<EventSpanInputEntity>[],
       tags: [] as string[],
     };
+
+    const days = (selection ?? []).some((item) => item.days === true);
 
     for (const item of selection ?? []) {
       this.collectSelectionItem(item, buckets, index);
     }
 
-    if (buckets.spans.length > MAXIMUM_SPANS) {
-      throw new BadRequestException(
-        `A read may ask for at most ${String(MAXIMUM_SPANS)} spans.`,
-      );
-    }
+    const spans = this.calendarEventsSpansService.toDaySpans(buckets.spans);
 
     const columns = [...new Set(buckets.columns)];
     const tags = [...new Set(buckets.tags)];
@@ -464,9 +464,10 @@ export class CalendarEventsInputService {
 
     return {
       columns,
+      days,
       eventSelection,
       metrics,
-      spans: buckets.spans,
+      spans,
       tags,
     };
   }
@@ -482,7 +483,7 @@ export class CalendarEventsInputService {
       index: TagIndex;
     }>,
   ): ParsedCalendarSort {
-    const groupLevels: CalendarSortLevel[] = [];
+    const groupLevels: GroupSortLevel[] = [];
     const eventLevels: SortLevel[] = [];
     const metricMap = new Map<string, CatalogMetric>();
 

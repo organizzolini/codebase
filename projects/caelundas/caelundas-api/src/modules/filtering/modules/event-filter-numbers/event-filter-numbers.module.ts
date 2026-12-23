@@ -5,7 +5,7 @@ import { EventFilterValuesModule } from "../event-filter-values/event-filter-val
 import { EventFilterNumbersService } from "./event-filter-numbers.service";
 
 /**
- * Event filter numbers module: compares the numbers a rule names with an event's: its hour, its duration and the number a tag's name ends in.
+ * Event filter numbers module: reads the number comparisons a rule names, on an event's hour, its duration and the number a tag's name ends in.
  */
 @Module({
   controllers: [],

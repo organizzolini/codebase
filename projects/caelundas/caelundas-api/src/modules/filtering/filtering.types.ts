@@ -1,4 +1,4 @@
-import type { EventRecord } from "../events/events.types";
+import type { TagIndex } from "../tags/tags.types";
 import type { EventFilterCombinator } from "./event-filter-combinator.entities";
 import type { FilterOperator } from "./event-filter-rule.entities";
 
@@ -41,12 +41,18 @@ export interface EventFilterRuleInput {
   values?: null | string[];
 }
 
-/** Whether an event meets a filter. */
-export type EventPredicate = (event: EventRecord) => boolean;
+/** What tag rules compile against. */
+export interface FilterScope {
+  readonly index: TagIndex;
+  /** A condition on `calendar_events b`, ANDed with the filter. */
+  readonly window?: string;
+}
 
 /** A number comparison; neq and not-between are negated, flipping it. */
 export interface NumberCondition {
   negated: boolean;
+  /** The one number compared with, or the range's two ends. */
+  operands: readonly [number, number] | readonly [number];
   test: (value: number) => boolean;
 }
 

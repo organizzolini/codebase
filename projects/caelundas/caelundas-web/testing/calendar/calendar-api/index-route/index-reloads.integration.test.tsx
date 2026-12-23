@@ -193,8 +193,13 @@ describe("index", () => {
       const toolbar = await findToolbar();
       const first = vi.mocked(loadCalendar).mock.calls.length;
 
+      // April's load waits on its groups through both later clicks, however
+      // long each takes to draw.
+      const held = readServedApi().hold("groupPages");
+
       fireEvent.click(within(toolbar).getByRole("button", { name: /Next/u }));
       await screen.findByRole("grid", { name: "April 2026" });
+      await held.requested;
       fireEvent.click(
         within(screen.getByTestId("calendar-toolbar")).getByRole("button", {
           name: /Next/u,
@@ -207,6 +212,7 @@ describe("index", () => {
         }),
       );
       await screen.findByRole("grid", { name: "April 2026" });
+      held.release();
 
       // April's own data, which March's and May's lack.
       await expect(

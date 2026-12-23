@@ -7,6 +7,7 @@ import { PostgresqlErdModule } from "./modules/postgresql-erd/postgresql-erd.mod
 import { PostgresqlSyncModule } from "./modules/postgresql-sync/postgresql-sync.module";
 import { PostgresqlExportModule } from "./modules/postgresql-utilities/modules/postgresql-export/postgresql-export.module";
 import { PostgresqlImportModule } from "./modules/postgresql-utilities/modules/postgresql-import/postgresql-import.module";
+import { IngestAnalyticalDataModule } from "./modules/postgresql/modules/ingest-analytical-data/ingest-analytical-data.module";
 import { RenderDirectedAcyclicGraphDataModule } from "./modules/render/modules/render-command/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data.module";
 import { RenderGraphDataModule } from "./modules/render/modules/render-command/modules/render-graph-data/render-graph-data.module";
 import { RenderTreeDataModule } from "./modules/render/modules/render-command/modules/render-tree-data/render-tree-data.module";
@@ -21,6 +22,7 @@ import { TypeormMigrationSqlModule } from "./modules/typeorm-migration-sql/typeo
 @Module({
   imports: [
     DiscoveryModule,
+    IngestAnalyticalDataModule,
     LoggerModule,
     PostgresqlErdModule,
     PostgresqlExportModule,

@@ -1265,15 +1265,9 @@ describe(loadCalendar, () => {
       expect(layoutCalendarCalls(api)[0]).toMatchObject({
         pagination: { limit: 500, page: 1 },
       });
-      expect(
-        api.requests.calendarEvents.some(
-          (call) =>
-            Array.isArray(call.grouping) &&
-            call.grouping.length === 1 &&
-            Array.isArray(call.grouping[0]) &&
-            call.grouping[0][0] === "during_day",
-        ),
-      ).toBe(true);
+      expect(layoutCalendarCalls(api)[0]?.selection).toContainEqual({
+        days: true,
+      });
       expect(
         readCalendarEventsDays(layoutCalendarCalls(api)[0]?.filtering),
       ).toStrictEqual(
@@ -1356,13 +1350,8 @@ describe(loadCalendar, () => {
       expect(
         api.requests.calendarEvents
           .slice(0, afterMonth)
-          .some(
-            (call) =>
-              Array.isArray(call.grouping) &&
-              Array.isArray(call.grouping[0]) &&
-              call.grouping[0][0] === "during_day",
-          ),
-      ).toBe(true);
+          .flatMap((call) => call.selection ?? []),
+      ).toContainEqual({ days: true });
 
       setViewportWidth(375);
       await loadCalendar({ ...GROUPED });
@@ -1400,11 +1389,6 @@ describe(loadCalendar, () => {
       const monthOpenKeys = layoutCalendarCalls(api)
         .filter(
           (call) =>
-            !(
-              Array.isArray(call.grouping) &&
-              Array.isArray(call.grouping[0]) &&
-              call.grouping[0][0] === "during_day"
-            ) &&
             !(
               isCalendarEventsEventPageCall(call) &&
               readCalendarEventsOpenKeys(call.filtering).length === 0

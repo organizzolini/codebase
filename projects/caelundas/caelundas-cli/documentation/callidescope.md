@@ -6,13 +6,13 @@ Call stacks traced through `projects/caelundas/caelundas-cli`, deepest first. Ea
 
 | Measure | Value |
 | --- | --- |
-| Callables | 1536 |
-| Files | 283 |
-| Calls traced | 1997 |
-| Call stacks | 163 |
+| Callables | 1523 |
+| Files | 275 |
+| Calls traced | 1983 |
+| Call stacks | 162 |
 | Deepest stack | 16 |
-| Stacks through recursion | 3 |
-| Unfollowable calls | 58 |
+| Stacks through recursion | 2 |
+| Unfollowable calls | 57 |
 
 ### Limits
 
@@ -130,7 +130,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>160 more call stacks</summary>
+<summary>159 more call stacks</summary>
 
 **4. `PerfectiveService.detect`** — depth ≥ 15 · orphan-root
 
@@ -170,14 +170,14 @@ What this project is judged against, as declared in its own `callidescope.config
 
 ```text
 🚀 ProgressiveService.anonymous(): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:182]
-  └─> RetrogradesService.detectProgressive(events: DetectedCalendarEvent[], window?: SweepWindow): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:457]
+  └─> RetrogradesService.detectProgressive(events: DetectedCalendarEvent[], window?: SweepWindow): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:475]
      ↳ Pairs a planet's stations into retrograde and direct periods; with the sweep window, edge stations complete the cut-off…
-    └─> RetrogradesService.flatMap(…)(…): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:463]
-      └─> RetrogradesService.getEdgeStations(body: RetrogradeBody, window: SweepWindow): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:141]
+    └─> RetrogradesService.flatMap(…)(…): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:481]
+      └─> RetrogradesService.getEdgeStations(body: RetrogradeBody, window: SweepWindow): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:142]
          ↳ The stations just outside a window: the one beginning its first stay, the one ending its last.
-        └─> RetrogradesService.findStation(…): { kind: OrbitalDirection; minute: Moment; } | undefined [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:80]
+        └─> RetrogradesService.findStation(…): { kind: OrbitalDirection; minute: Moment; } | undefined [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:81]
            ↳ The station ending the stay a planet is in at `from`: probed daily, then scanned; the range's limit where it ends first.
-          └─> RetrogradesService.isRetrogradeAt(body: RetrogradeBody, minute: Moment): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:346]
+          └─> RetrogradesService.isRetrogradeAt(body: RetrogradeBody, minute: Moment): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:364]
              ↳ Whether a planet moves backward at a minute: its longitude falls over the next minute.
             └─> EphemerisService.getCoordinateEphemerisByBody(…): Partial<Record<"mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune" | "pluto" | "mercury aphelion" | "mercury empty focus" | "mercury north node" | "mercury perihelion" | ... 78 more ... | "vesta", CoordinateEphemeris>> [projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.service.ts:257]
                ↳ Computes minute-by-minute ecliptic coordinates for all requested bodies.
@@ -198,58 +198,34 @@ What this project is judged against, as declared in its own `callidescope.config
 **6. `MetricExpressionsCommand.run`** — depth ≥ 11 · decorated-method
 
 ```text
-🚀 MetricExpressionsCommand.run(…): Promise<void> [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.command.ts:64]
+🚀 MetricExpressionsCommand.run(…): Promise<void> [projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.command.ts:64]
    ↳ Writes or checks the marker block of the Markdown file.
-  └─> MetricExpressionsService.sync({ check, outputMarkdown }: MetricExpressionsSync): Promise<void> [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:420]
+  └─> MetricExpressionsService.sync({ check, outputMarkdown }: MetricExpressionsSync): Promise<void> [projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:420]
      ↳ Writes the marker block from the database; with `check`, only fails when it differs.
-    └─> MetricExpressionsService.spliceMetricExpressionsMarkdown(content: string | undefined, trees: readonly MetricExpressionTree[]): string [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:391]
+    └─> MetricExpressionsService.spliceMetricExpressionsMarkdown(content: string | undefined, trees: readonly MetricExpressionTree[]): string [projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:391]
        ↳ Splices the block into `content` between its anchors, or after its prose.
-      └─> MetricExpressionsService.renderMetricExpressionsBlock(trees: readonly MetricExpressionTree[]): string [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:356]
+      └─> MetricExpressionsService.renderMetricExpressionsBlock(trees: readonly MetricExpressionTree[]): string [projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:356]
          ↳ The generated block of the Markdown file: a table of the metrics and their infix expressions, each linking to its…
-        └─> MetricExpressionsService.flatMap(…)(this: undefined, unit: string): string[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:374]
-          └─> MetricExpressionsService.renderFlowchart(trees: readonly MetricExpressionTree[]): string[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:228]
+        └─> MetricExpressionsService.flatMap(…)(this: undefined, unit: string): string[] [projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:374]
+          └─> MetricExpressionsService.renderFlowchart(trees: readonly MetricExpressionTree[]): string[] [projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:228]
              ↳ The metrics as one flowchart: a subgraph each, top to bottom inside, laid out in rows.
-            └─> MetricExpressionsService.entriesOfMetric(…): MetricExpressionEntry[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:93]
+            └─> MetricExpressionsService.entriesOfMetric(…): MetricExpressionEntry[] [projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:93]
                ↳ A metric's nodes: its root, then its expression, or only its measure when that is all it reads.
-              └─> MetricExpressionsService.entriesOf(…): void (cycle) [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:64]
+              └─> MetricExpressionsService.entriesOf(…): void (cycle) [projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:64]
                  ↳ Adds the node, then its operands, numbering them when their order matters.
-                └─> MetricExpressionsService.forEach(…)(child: MetricExpressionNode, index: number): void (cycle) [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:79]
-                  └─> MetricExpressionsService.labelOf(node: MetricExpressionNode): string [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:119]
+                └─> MetricExpressionsService.forEach(…)(child: MetricExpressionNode, index: number): void (cycle) [projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:79]
+                  └─> MetricExpressionsService.labelOf(node: MetricExpressionNode): string [projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:119]
                      ↳ A node's text, with no HTML: `"` becomes `'` and angle brackets go.
-                    └─> MetricExpressionsService.plainText(text: string): string [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:202]
+                    └─> MetricExpressionsService.plainText(text: string): string [projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:202]
                        ↳ The text with `"` as `'` and angle brackets removed.
 ```
 
-**7. `RefreshMetricsCommand.run`** — depth ≥ 11 · decorated-method
-
-```text
-🚀 RefreshMetricsCommand.run(): Promise<void> [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/refresh-metrics.command.ts:38]
-   ↳ Seeds the known tag taxonomy, refreshes the tag sets and facts, and logs how long it took.
-  └─> CalendarEventsService.seedKnownTags(): Promise<void> [projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:191]
-     ↳ Seeds every node of the known taxonomy into `tags` so rare tags exist before events carry them.
-    └─> CalendarEventsService.transaction(…)(manager: EntityManager): Promise<void> [projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:192]
-      └─> TagsService.resolve(…): Promise<Map<string, string>> [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/tags.service.ts:246]
-         ↳ Maps each path to its last node's id, saving missing nodes in the caller's transaction.
-        └─> TagsService.ensureExtraParents(…): Promise<void> (cycle) [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/tags.service.ts:89]
-           ↳ Gives the node an edge from each other parent its path declares, saving the parents on the way.
-          └─> TagsService.ensurePath(manager: EntityManager, path: TagPath, known: KnownTags): Promise<string> (cycle) [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/tags.service.ts:112]
-             ↳ The id of a path's last node, saving missing nodes on the way down and recording them in `known`.
-            └─> TagsService.saveNode(…): Promise<string> [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/tags.service.ts:184]
-               ↳ Saves the node a path ends in, under its parent, and returns its id.
-              └─> TagPathsService.tagKey(path: readonly string[]): string [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-paths.service.ts:428]
-                 ↳ A tag's stable identity across databases: slugs joined by `_` along its shortest path, ties by text.
-                └─> TagPathsService.map(…)(nodePath: string[]): string [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-paths.service.ts:429]
-                  └─> TagPathsService.map(…)(name: string): string [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-paths.service.ts:430]
-                    └─> TagPathsService.tagSlug(name: string): string [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-paths.service.ts:464]
-                       ↳ A tag name as its `tags.slug` column holds it: lowercase, runs of other characters as one `-`, trimmed.
-```
-
-**8. `DetectEventsCommand.store`** — depth ≥ 11 · orphan-root
+**7. `DetectEventsCommand.store`** — depth ≥ 11 · orphan-root
 
 ```text
 🚀 DetectEventsCommand.store(events: DetectedCalendarEvent[]): Promise<void> [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/detect-events.command.ts:119]
   └─> CalendarEventsService.upsert(…): Promise<void> [projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:249]
-     ↳ Writes one observer's events in a single transaction, then rebuilds the read model, once it commits, unless…
+     ↳ Writes one observer's events in a single transaction, then rebuilds the read tag trees, once it commits, unless…
     └─> CalendarEventsService.transaction(…)(manager: EntityManager): Promise<void> [projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:276]
       └─> TagsService.resolve(…): Promise<Map<string, string>> [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/tags.service.ts:246]
          ↳ Maps each path to its last node's id, saving missing nodes in the caller's transaction.
@@ -267,7 +243,7 @@ What this project is judged against, as declared in its own `callidescope.config
                        ↳ A tag name as its `tags.slug` column holds it: lowercase, runs of other characters as one `-`, trimmed.
 ```
 
-**9. `SignTransitsService.getSignAt`** — depth ≥ 10 · orphan-root
+**8. `SignTransitsService.getSignAt`** — depth ≥ 10 · orphan-root
 
 ```text
 🚀 SignTransitsService.getSignAt(body: Body, minute: Moment): Sign [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/modules/sign-transits/sign-transits.service.ts:137]
@@ -292,7 +268,7 @@ What this project is judged against, as declared in its own `callidescope.config
                      ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**10. `PhasesEdgesService.detectAt`** — depth ≥ 10 · orphan-root
+**9. `PhasesEdgesService.detectAt`** — depth ≥ 10 · orphan-root
 
 ```text
 🚀 PhasesEdgesService.detectAt(minute: moment.Moment): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/phases-edges/phases-edges.service.ts:256]
@@ -316,7 +292,7 @@ What this project is judged against, as declared in its own `callidescope.config
                      ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**11. `TwilightsEdgesService.stateAt`** — depth ≥ 10 · orphan-root
+**10. `TwilightsEdgesService.stateAt`** — depth ≥ 10 · orphan-root
 
 ```text
 🚀 TwilightsEdgesService.stateAt(minute: Moment): number [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/twilights-edges/twilights-edges.service.ts:89]
@@ -339,7 +315,7 @@ What this project is judged against, as declared in its own `callidescope.config
                   └─> EphemerisUnavailableError.constructor(…): EphemerisUnavailableError [projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.constants.ts:216]
 ```
 
-**12. `AspectEdgesService.measure`** — depth ≥ 9 · orphan-root
+**11. `AspectEdgesService.measure`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 AspectEdgesService.measure(minute: Moment): number [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspect-edges/aspect-edges.service.ts:208]
@@ -361,7 +337,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**13. `SignTransitsService.measure`** — depth ≥ 9 · orphan-root
+**12. `SignTransitsService.measure`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 SignTransitsService.measure(minute: Moment): number [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/modules/sign-transits/sign-transits.service.ts:72]
@@ -383,7 +359,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**14. `PhasesService.detect`** — depth 9 · orphan-root
+**13. `PhasesService.detect`** — depth 9 · orphan-root
 
 ```text
 🚀 PhasesService.detect(args: DetectPlanetaryEventsArguments): DetectedCalendarEvent[] ⚠ deprecated [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/phases.service.ts:54]
@@ -406,11 +382,11 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**15. `RetrogradesService.isInside`** — depth ≥ 9 · orphan-root
+**14. `RetrogradesService.isInside`** — depth ≥ 9 · orphan-root
 
 ```text
-🚀 RetrogradesService.isInside(minute: moment.Moment): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:95]
-  └─> RetrogradesService.isRetrogradeAt(body: RetrogradeBody, minute: Moment): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:346]
+🚀 RetrogradesService.isInside(minute: moment.Moment): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:96]
+  └─> RetrogradesService.isRetrogradeAt(body: RetrogradeBody, minute: Moment): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:364]
      ↳ Whether a planet moves backward at a minute: its longitude falls over the next minute.
     └─> EphemerisService.getCoordinateEphemerisByBody(…): Partial<Record<"mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune" | "pluto" | "mercury aphelion" | "mercury empty focus" | "mercury north node" | "mercury perihelion" | ... 78 more ... | "vesta", CoordinateEphemeris>> [projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.service.ts:257]
        ↳ Computes minute-by-minute ecliptic coordinates for all requested bodies.
@@ -428,7 +404,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**16. `AnnualSolarCycleEdgesService.anonymous`** — depth ≥ 9 · orphan-root
+**15. `AnnualSolarCycleEdgesService.anonymous`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 AnnualSolarCycleEdgesService.anonymous(minute: Moment): number [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/annual-solar-cycle-edges/annual-solar-cycle-edges.service.ts:111]
@@ -450,7 +426,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**17. `AnnualSolarCycleEdgesService.detectAt`** — depth ≥ 9 · orphan-root
+**16. `AnnualSolarCycleEdgesService.detectAt`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 AnnualSolarCycleEdgesService.detectAt(minute: Moment): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/annual-solar-cycle-edges/annual-solar-cycle-edges.service.ts:116]
@@ -472,7 +448,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**18. `AnnualSolarCycleEdgesService.detectAt`** — depth ≥ 9 · orphan-root
+**17. `AnnualSolarCycleEdgesService.detectAt`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 AnnualSolarCycleEdgesService.detectAt(minute: Moment): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/annual-solar-cycle-edges/annual-solar-cycle-edges.service.ts:122]
@@ -494,7 +470,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**19. `DailyCyclesEdgesService.detectAt`** — depth ≥ 9 · orphan-root
+**18. `DailyCyclesEdgesService.detectAt`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 DailyCyclesEdgesService.detectAt(minute: Moment): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/daily-cycles-edges/daily-cycles-edges.service.ts:71]
@@ -515,7 +491,7 @@ What this project is judged against, as declared in its own `callidescope.config
                 └─> EphemerisUnavailableError.constructor(…): EphemerisUnavailableError [projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.constants.ts:216]
 ```
 
-**20. `DailyCyclesEdgesService.stateAt`** — depth ≥ 9 · orphan-root
+**19. `DailyCyclesEdgesService.stateAt`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 DailyCyclesEdgesService.stateAt(minute: Moment): boolean [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/daily-cycles-edges/daily-cycles-edges.service.ts:78]
@@ -536,7 +512,7 @@ What this project is judged against, as declared in its own `callidescope.config
                 └─> EphemerisUnavailableError.constructor(…): EphemerisUnavailableError [projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.constants.ts:216]
 ```
 
-**21. `MonthlyLunarCycleEdgesService.detectAt`** — depth ≥ 9 · orphan-root
+**20. `MonthlyLunarCycleEdgesService.detectAt`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 MonthlyLunarCycleEdgesService.detectAt(minute: Moment): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/monthly-lunar-cycle-edges/monthly-lunar-cycle-edges.service.ts:127]
@@ -558,7 +534,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**22. `MonthlyLunarCycleEdgesService.stateAt`** — depth ≥ 9 · orphan-root
+**21. `MonthlyLunarCycleEdgesService.stateAt`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 MonthlyLunarCycleEdgesService.stateAt(minute: Moment): number [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/monthly-lunar-cycle-edges/monthly-lunar-cycle-edges.service.ts:128]
@@ -580,7 +556,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**23. `PhasesEdgesService.isInside`** — depth ≥ 9 · orphan-root
+**22. `PhasesEdgesService.isInside`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 PhasesEdgesService.isInside(minute: moment.Moment): boolean [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/phases-edges/phases-edges.service.ts:137]
@@ -602,7 +578,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**24. `PhasesEdgesService.stateAt`** — depth ≥ 9 · orphan-root
+**23. `PhasesEdgesService.stateAt`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 PhasesEdgesService.stateAt(minute: moment.Moment): number [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/phases-edges/phases-edges.service.ts:261]
@@ -624,7 +600,7 @@ What this project is judged against, as declared in its own `callidescope.config
                    ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**25. `TwilightsEdgesService.detectAt`** — depth ≥ 9 · orphan-root
+**24. `TwilightsEdgesService.detectAt`** — depth ≥ 9 · orphan-root
 
 ```text
 🚀 TwilightsEdgesService.detectAt(minute: Moment): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/twilights-edges/twilights-edges.service.ts:84]
@@ -645,7 +621,7 @@ What this project is judged against, as declared in its own `callidescope.config
                 └─> EphemerisUnavailableError.constructor(…): EphemerisUnavailableError [projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.constants.ts:216]
 ```
 
-**26. `SkyfieldCommand.run`** — depth 8 · decorated-method
+**25. `SkyfieldCommand.run`** — depth 8 · decorated-method
 
 ```text
 🚀 SkyfieldCommand.run(_passedParameters: string[], options?: SkyfieldCommandOptions): Promise<void> [projects/caelundas/caelundas-cli/src/modules/skyfield/skyfield.command.ts:83]
@@ -664,7 +640,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ The degrees between a star and a vertex, along the sky, close enough for the small separations matching compares.
 ```
 
-**27. `MajorAspectsService.detect`** — depth ≥ 8 · orphan-root
+**26. `MajorAspectsService.detect`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 MajorAspectsService.detect(…): DetectedCalendarEvent | null [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/major-aspects.service.ts:153]
@@ -684,7 +660,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**28. `TripleAspectsService.detectProgressive`** — depth 8 · orphan-root
+**27. `TripleAspectsService.detectProgressive`** — depth 8 · orphan-root
 
 ```text
 🚀 TripleAspectsService.detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/triple-aspects/triple-aspects.service.ts:114]
@@ -704,7 +680,7 @@ What this project is judged against, as declared in its own `callidescope.config
                  ↳ Inverts `bodyDisplayName`: returns the body a display name belongs to, or `undefined` when the name is not a body's…
 ```
 
-**29. `AnnualSolarCycleEdgesService.detectAt`** — depth ≥ 8 · orphan-root
+**28. `AnnualSolarCycleEdgesService.detectAt`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 AnnualSolarCycleEdgesService.detectAt(minute: Moment): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/annual-solar-cycle-edges/annual-solar-cycle-edges.service.ts:128]
@@ -723,7 +699,7 @@ What this project is judged against, as declared in its own `callidescope.config
               └─> EphemerisUnavailableError.constructor(…): EphemerisUnavailableError [projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.constants.ts:216]
 ```
 
-**30. `MonthlyLunarCycleEdgesService.detectAt`** — depth ≥ 8 · orphan-root
+**29. `MonthlyLunarCycleEdgesService.detectAt`** — depth ≥ 8 · orphan-root
 
 ```text
 🚀 MonthlyLunarCycleEdgesService.detectAt(minute: Moment): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/monthly-lunar-cycle-edges/monthly-lunar-cycle-edges.service.ts:134]
@@ -742,7 +718,7 @@ What this project is judged against, as declared in its own `callidescope.config
               └─> EphemerisUnavailableError.constructor(…): EphemerisUnavailableError [projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.constants.ts:216]
 ```
 
-**31. `IngressesService.buildDecanIngressEvent`** — depth 7 · orphan-root
+**30. `IngressesService.buildDecanIngressEvent`** — depth 7 · orphan-root
 
 ```text
 🚀 IngressesService.buildDecanIngressEvent(args: { body: Body; date: Moment; longitude: number; }): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.service.ts:122]
@@ -760,7 +736,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> IngressesComposerService.find(…)(…): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/modules/ingresses-composer/ingresses-composer.service.ts:72]
 ```
 
-**32. `ProgressiveService.anonymous`** — depth 7 · orphan-root
+**31. `ProgressiveService.anonymous`** — depth 7 · orphan-root
 
 ```text
 🚀 ProgressiveService.anonymous(): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:186]
@@ -777,7 +753,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> ProgressiveUtilitiesService.byStart(first: DetectedCalendarEvent, second: DetectedCalendarEvent): number [projects/caelundas/caelundas-cli/src/modules/progressive-utilities/progressive-utilities.service.ts:37]
 ```
 
-**33. `ProgressiveService.anonymous`** — depth ≥ 7 · orphan-root
+**32. `ProgressiveService.anonymous`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 ProgressiveService.anonymous(): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:195]
@@ -794,7 +770,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> ProgressiveUtilitiesService.byStart(first: DetectedCalendarEvent, second: DetectedCalendarEvent): number [projects/caelundas/caelundas-cli/src/modules/progressive-utilities/progressive-utilities.service.ts:37]
 ```
 
-**34. `ProgressiveService.anonymous`** — depth 7 · orphan-root
+**33. `ProgressiveService.anonymous`** — depth 7 · orphan-root
 
 ```text
 🚀 ProgressiveService.anonymous(): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:196]
@@ -811,7 +787,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> ProgressiveUtilitiesService.byStart(first: DetectedCalendarEvent, second: DetectedCalendarEvent): number [projects/caelundas/caelundas-cli/src/modules/progressive-utilities/progressive-utilities.service.ts:37]
 ```
 
-**35. `MinorAspectsService.detect`** — depth ≥ 7 · orphan-root
+**34. `MinorAspectsService.detect`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 MinorAspectsService.detect(…): DetectedCalendarEvent | null [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/minor-aspects.service.ts:168]
@@ -829,7 +805,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ The ISO 8601 UTC string an ephemeris is keyed by, the same as the moment's `toISOString()` but without the clone and…
 ```
 
-**36. `MinorAspectsComposerService.processAspectGroup`** — depth 7 · orphan-root
+**35. `MinorAspectsComposerService.processAspectGroup`** — depth 7 · orphan-root
 
 ```text
 🚀 MinorAspectsComposerService.processAspectGroup(…): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-composer/minor-aspects-composer.service.ts:219]
@@ -845,7 +821,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**37. `SpecialtyAspectsService.detect`** — depth ≥ 7 · orphan-root
+**36. `SpecialtyAspectsService.detect`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsService.detect(…): DetectedCalendarEvent | null [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/specialty-aspects.service.ts:198]
@@ -863,7 +839,7 @@ What this project is judged against, as declared in its own `callidescope.config
                ↳ The ISO 8601 UTC string an ephemeris is keyed by, the same as the moment's `toISOString()` but without the clone and…
 ```
 
-**38. `AnnualSolarCycleEdgesService.stateAt`** — depth ≥ 7 · orphan-root
+**37. `AnnualSolarCycleEdgesService.stateAt`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 AnnualSolarCycleEdgesService.stateAt(minute: Moment): boolean [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/annual-solar-cycle-edges/annual-solar-cycle-edges.service.ts:129]
@@ -880,7 +856,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> EphemerisUnavailableError.constructor(…): EphemerisUnavailableError [projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.constants.ts:216]
 ```
 
-**39. `MonthlyLunarCycleEdgesService.stateAt`** — depth ≥ 7 · orphan-root
+**38. `MonthlyLunarCycleEdgesService.stateAt`** — depth ≥ 7 · orphan-root
 
 ```text
 🚀 MonthlyLunarCycleEdgesService.stateAt(minute: Moment): boolean [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/monthly-lunar-cycle-edges/monthly-lunar-cycle-edges.service.ts:135]
@@ -897,7 +873,7 @@ What this project is judged against, as declared in its own `callidescope.config
             └─> EphemerisUnavailableError.constructor(…): EphemerisUnavailableError [projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.constants.ts:216]
 ```
 
-**40. `AspectsUtilitiesService.getValue`** — depth 6 · orphan-root
+**39. `AspectsUtilitiesService.getValue`** — depth 6 · orphan-root
 
 ```text
 🚀 AspectsUtilitiesService.getValue({ body1, body2 }: { body1: Body; body2: Body; }): AspectBodies | null [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/aspects-utilities.service.ts:316]
@@ -911,7 +887,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**41. `AspectsUtilitiesService.anonymous`** — depth 6 · orphan-root
+**40. `AspectsUtilitiesService.anonymous`** — depth 6 · orphan-root
 
 ```text
 🚀 AspectsUtilitiesService.anonymous(longitudes: LongitudesWindow): "forming" | "perfective" | "dissolving" | null [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/aspects-utilities.service.ts:341]
@@ -927,7 +903,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**42. `MajorAspectProgressiveService.getProgressiveEvent`** — depth ≥ 6 · orphan-root
+**41. `MajorAspectProgressiveService.getProgressiveEvent`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 MajorAspectProgressiveService.getProgressiveEvent(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service.ts:106]
@@ -942,7 +918,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**43. `MajorAspectProgressiveService.getProgressiveEvent`** — depth ≥ 6 · orphan-root
+**42. `MajorAspectProgressiveService.getProgressiveEvent`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 MajorAspectProgressiveService.getProgressiveEvent(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service.ts:132]
@@ -957,7 +933,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**44. `MajorAspectsService.getLongitudesWindow`** — depth 6 · orphan-root
+**43. `MajorAspectsService.getLongitudesWindow`** — depth 6 · orphan-root
 
 ```text
 🚀 MajorAspectsService.getLongitudesWindow(…): { current: number; next: number; previous: number; } [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/major-aspects.service.ts:168]
@@ -973,7 +949,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The ISO 8601 UTC string an ephemeris is keyed by, the same as the moment's `toISOString()` but without the clone and…
 ```
 
-**45. `TagPathsService.constructor`** — depth ≥ 6 · orphan-root
+**44. `TagPathsService.constructor`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 TagPathsService.constructor(ephemerisConstantsService: EphemerisConstantsService): TagPathsService [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-paths.service.ts:43]
@@ -987,7 +963,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**46. `ProgressiveService.anonymous`** — depth 6 · orphan-root
+**45. `ProgressiveService.anonymous`** — depth 6 · orphan-root
 
 ```text
 🚀 ProgressiveService.anonymous(): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:199]
@@ -1002,7 +978,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> ProgressiveUtilitiesService.byStart(first: DetectedCalendarEvent, second: DetectedCalendarEvent): number [projects/caelundas/caelundas-cli/src/modules/progressive-utilities/progressive-utilities.service.ts:37]
 ```
 
-**47. `MinorAspectsProgressiveService.getProgressiveEvent`** — depth ≥ 6 · orphan-root
+**46. `MinorAspectsProgressiveService.getProgressiveEvent`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 MinorAspectsProgressiveService.getProgressiveEvent(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service.ts:86]
@@ -1017,7 +993,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**48. `MinorAspectsProgressiveService.getProgressiveEvent`** — depth ≥ 6 · orphan-root
+**47. `MinorAspectsProgressiveService.getProgressiveEvent`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 MinorAspectsProgressiveService.getProgressiveEvent(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service.ts:132]
@@ -1032,7 +1008,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**49. `MinorAspectsService.getLongitudesWindow`** — depth 6 · orphan-root
+**48. `MinorAspectsService.getLongitudesWindow`** — depth 6 · orphan-root
 
 ```text
 🚀 MinorAspectsService.getLongitudesWindow(…): { current: number; next: number; previous: number; } [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/minor-aspects.service.ts:182]
@@ -1048,7 +1024,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ The ISO 8601 UTC string an ephemeris is keyed by, the same as the moment's `toISOString()` but without the clone and…
 ```
 
-**50. `SpecialtyAspectsProgressiveService.getProgressiveEvent`** — depth ≥ 6 · orphan-root
+**49. `SpecialtyAspectsProgressiveService.getProgressiveEvent`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsProgressiveService.getProgressiveEvent(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service.ts:47]
@@ -1063,7 +1039,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**51. `SpecialtyAspectsProgressiveService.getProgressiveEvent`** — depth ≥ 6 · orphan-root
+**50. `SpecialtyAspectsProgressiveService.getProgressiveEvent`** — depth ≥ 6 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsProgressiveService.getProgressiveEvent(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service.ts:121]
@@ -1078,7 +1054,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**52. `CompoundShapesService.matchShape`** — depth 6 · orphan-root
+**51. `CompoundShapesService.matchShape`** — depth 6 · orphan-root
 
 ```text
 🚀 CompoundShapesService.matchShape(shape: CompoundShape<string>, edges: readonly AspectBodies[]): Body[][] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/compound-shapes/compound-shapes.service.ts:199]
@@ -1094,7 +1070,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> AspectGraphService.toSorted(…)(…): number [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service.ts:40]
 ```
 
-**53. `QuadrupleAspectsComposerService.checkPatternExists`** — depth 6 · orphan-root
+**52. `QuadrupleAspectsComposerService.checkPatternExists`** — depth 6 · orphan-root
 
 ```text
 🚀 QuadrupleAspectsComposerService.checkPatternExists(edges: AspectBodies[]): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/quadruple-aspects/modules/quadruple-aspects-composer/quadruple-aspects-composer.service.ts:242]
@@ -1109,7 +1085,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> AspectGraphService.some(…)(edge: AspectBodies): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service.ts:90]
 ```
 
-**54. `QuadrupleAspectsService.detectProgressive`** — depth 6 · orphan-root
+**53. `QuadrupleAspectsService.detectProgressive`** — depth 6 · orphan-root
 
 ```text
 🚀 QuadrupleAspectsService.detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/quadruple-aspects/quadruple-aspects.service.ts:73]
@@ -1123,7 +1099,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**55. `QuintupleAspectsService.detectProgressive`** — depth 6 · orphan-root
+**54. `QuintupleAspectsService.detectProgressive`** — depth 6 · orphan-root
 
 ```text
 🚀 QuintupleAspectsService.detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/quintuple-aspects/quintuple-aspects.service.ts:50]
@@ -1137,7 +1113,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**56. `SextupleAspectsService.checkPatternExists`** — depth 6 · orphan-root
+**55. `SextupleAspectsService.checkPatternExists`** — depth 6 · orphan-root
 
 ```text
 🚀 SextupleAspectsService.checkPatternExists(edges: AspectBodies[]): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/sextuple-aspects/sextuple-aspects.service.ts:92]
@@ -1152,7 +1128,7 @@ What this project is judged against, as declared in its own `callidescope.config
           └─> SextupleAspectsComposerService.find(…)(x: number): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/sextuple-aspects/sextuple-aspects-composer.service.ts:429]
 ```
 
-**57. `SextupleAspectsService.detectProgressive`** — depth 6 · orphan-root
+**56. `SextupleAspectsService.detectProgressive`** — depth 6 · orphan-root
 
 ```text
 🚀 SextupleAspectsService.detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/sextuple-aspects/sextuple-aspects.service.ts:134]
@@ -1166,7 +1142,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**58. `StelliumService.detectProgressive`** — depth 6 · orphan-root
+**57. `StelliumService.detectProgressive`** — depth 6 · orphan-root
 
 ```text
 🚀 StelliumService.detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/stellium/stellium.service.ts:283]
@@ -1180,7 +1156,7 @@ What this project is judged against, as declared in its own `callidescope.config
              ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**59. `MajorAspectProgressiveService.castAspectPartsToTypes`** — depth ≥ 5 · orphan-root
+**58. `MajorAspectProgressiveService.castAspectPartsToTypes`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 MajorAspectProgressiveService.castAspectPartsToTypes(…): { aspect: MajorAspect; body1: Body; body2: Body; } [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service.ts:72]
@@ -1194,7 +1170,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**60. `MajorAspectProgressiveService.getAspectGroupKey`** — depth 5 · orphan-root
+**59. `MajorAspectProgressiveService.getAspectGroupKey`** — depth 5 · orphan-root
 
 ```text
 🚀 MajorAspectProgressiveService.getAspectGroupKey(event: DetectedCalendarEvent): string [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service.ts:105]
@@ -1207,7 +1183,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**61. `MajorAspectsService.detectProgressive`** — depth ≥ 5 · orphan-root
+**60. `MajorAspectsService.detectProgressive`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 MajorAspectsService.detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/major-aspects.service.ts:180]
@@ -1221,7 +1197,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> ProgressiveAspectService.filter(…)(event: DetectedCalendarEvent): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service.ts:90]
 ```
 
-**62. `MajorAspectsService.getMajorAspect`** — depth 5 · orphan-root
+**61. `MajorAspectsService.getMajorAspect`** — depth 5 · orphan-root
 
 ```text
 🚀 MajorAspectsService.getMajorAspect(…): "conjunct" | "opposite" | "sextile" | "square" | "trine" | null [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/major-aspects.service.ts:187]
@@ -1236,7 +1212,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**63. `mapClasses`** — depth ≥ 5 · orphan-root
+**62. `mapClasses`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 mapClasses(…): Readonly<Record<string, readonly TagPath[]>> [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-map.functions.ts:18]
@@ -1249,7 +1225,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ A raw tag that stands for exactly one node.
 ```
 
-**64. `ProgressiveService.anonymous`** — depth 5 · orphan-root
+**63. `ProgressiveService.anonymous`** — depth 5 · orphan-root
 
 ```text
 🚀 ProgressiveService.anonymous(): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:193]
@@ -1262,7 +1238,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> MonthlyLunarCycleService.map(…)(…): string [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/monthly-lunar-cycle/monthly-lunar-cycle.service.ts:71]
 ```
 
-**65. `MinorAspectsProgressiveService.castAspectComponentsToTypes`** — depth ≥ 5 · orphan-root
+**64. `MinorAspectsProgressiveService.castAspectComponentsToTypes`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 MinorAspectsProgressiveService.castAspectComponentsToTypes(…): { aspect: MinorAspect; body1: Body; body2: Body; } [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service.ts:52]
@@ -1276,7 +1252,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**66. `MinorAspectsProgressiveService.getAspectGroupKey`** — depth 5 · orphan-root
+**65. `MinorAspectsProgressiveService.getAspectGroupKey`** — depth 5 · orphan-root
 
 ```text
 🚀 MinorAspectsProgressiveService.getAspectGroupKey(event: DetectedCalendarEvent): string [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service.ts:85]
@@ -1289,7 +1265,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**67. `MinorAspectsService.detectProgressive`** — depth ≥ 5 · orphan-root
+**66. `MinorAspectsService.detectProgressive`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 MinorAspectsService.detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/minor-aspects.service.ts:195]
@@ -1303,7 +1279,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> ProgressiveAspectService.filter(…)(event: DetectedCalendarEvent): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service.ts:90]
 ```
 
-**68. `MinorAspectsComposerService.getLongitudesWindowForBody`** — depth 5 · orphan-root
+**67. `MinorAspectsComposerService.getLongitudesWindowForBody`** — depth 5 · orphan-root
 
 ```text
 🚀 MinorAspectsComposerService.getLongitudesWindowForBody(…): { current: number; next: number; previous: number; } [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-composer/minor-aspects-composer.service.ts:179]
@@ -1318,7 +1294,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ The ISO 8601 UTC string an ephemeris is keyed by, the same as the moment's `toISOString()` but without the clone and…
 ```
 
-**69. `SpecialtyAspectsComposerService.getSpecialtyAspectProgressiveEvent`** — depth 5 · orphan-root
+**68. `SpecialtyAspectsComposerService.getSpecialtyAspectProgressiveEvent`** — depth 5 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsComposerService.getSpecialtyAspectProgressiveEvent(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-composer/specialty-aspects-composer.service.ts:161]
@@ -1331,7 +1307,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**70. `SpecialtyAspectsProgressiveService.getAspectGroupKey`** — depth 5 · orphan-root
+**69. `SpecialtyAspectsProgressiveService.getAspectGroupKey`** — depth 5 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsProgressiveService.getAspectGroupKey(event: DetectedCalendarEvent): string [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service.ts:46]
@@ -1344,7 +1320,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**71. `SpecialtyAspectsProgressiveService.extractTypedAspectValues`** — depth ≥ 5 · orphan-root
+**70. `SpecialtyAspectsProgressiveService.extractTypedAspectValues`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsProgressiveService.extractTypedAspectValues(…): { aspect: SpecialtyAspect; body1: Body; body2: Body; } [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service.ts:63]
@@ -1358,7 +1334,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**72. `SpecialtyAspectsService.getLongitudesWindow`** — depth 5 · orphan-root
+**71. `SpecialtyAspectsService.getLongitudesWindow`** — depth 5 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsService.getLongitudesWindow(…): { current: number; next: number; previous: number; } [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/specialty-aspects.service.ts:211]
@@ -1372,7 +1348,7 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ The ISO 8601 UTC string an ephemeris is keyed by, the same as the moment's `toISOString()` but without the clone and…
 ```
 
-**73. `SpecialtyAspectsService.detectProgressive`** — depth ≥ 5 · orphan-root
+**72. `SpecialtyAspectsService.detectProgressive`** — depth ≥ 5 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsService.detectProgressive(events: DetectedCalendarEvent[]): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/specialty-aspects.service.ts:227]
@@ -1386,7 +1362,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> ProgressiveAspectService.filter(…)(event: DetectedCalendarEvent): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service.ts:90]
 ```
 
-**74. `QuadrupleAspectsComposerService.checkPatternExists`** — depth 5 · orphan-root
+**73. `QuadrupleAspectsComposerService.checkPatternExists`** — depth 5 · orphan-root
 
 ```text
 🚀 QuadrupleAspectsComposerService.checkPatternExists(edges: AspectBodies[]): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/quadruple-aspects/modules/quadruple-aspects-composer/quadruple-aspects-composer.service.ts:295]
@@ -1399,7 +1375,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> AspectGraphService.some(…)(edge: AspectBodies): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service.ts:90]
 ```
 
-**75. `TripleAspectsDetectorService.checkPatternExists`** — depth 5 · orphan-root
+**74. `TripleAspectsDetectorService.checkPatternExists`** — depth 5 · orphan-root
 
 ```text
 🚀 TripleAspectsDetectorService.checkPatternExists(edges: AspectBodies[]): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/triple-aspects/modules/triple-aspects-detector/triple-aspects-detector.service.ts:68]
@@ -1412,7 +1388,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> AspectGraphService.some(…)(edge: AspectBodies): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service.ts:90]
 ```
 
-**76. `TripleAspectsDetectorService.checkPatternExists`** — depth 5 · orphan-root
+**75. `TripleAspectsDetectorService.checkPatternExists`** — depth 5 · orphan-root
 
 ```text
 🚀 TripleAspectsDetectorService.checkPatternExists(edges: AspectBodies[]): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/triple-aspects/modules/triple-aspects-detector/triple-aspects-detector.service.ts:118]
@@ -1425,7 +1401,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> AspectGraphService.some(…)(edge: AspectBodies): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service.ts:90]
 ```
 
-**77. `TripleAspectsDetectorService.checkPatternExists`** — depth 5 · orphan-root
+**76. `TripleAspectsDetectorService.checkPatternExists`** — depth 5 · orphan-root
 
 ```text
 🚀 TripleAspectsDetectorService.checkPatternExists(edges: AspectBodies[]): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/triple-aspects/modules/triple-aspects-detector/triple-aspects-detector.service.ts:169]
@@ -1438,7 +1414,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> AspectGraphService.some(…)(edge: AspectBodies): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service.ts:90]
 ```
 
-**78. `MajorAspectProgressiveService.pairProgressiveEvents`** — depth 4 · orphan-root
+**77. `MajorAspectProgressiveService.pairProgressiveEvents`** — depth 4 · orphan-root
 
 ```text
 🚀 MajorAspectProgressiveService.pairProgressiveEvents(…): [DetectedCalendarEvent, DetectedCalendarEvent][] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service.ts:108]
@@ -1449,7 +1425,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> ProgressiveUtilitiesService.byStart(first: DetectedCalendarEvent, second: DetectedCalendarEvent): number [projects/caelundas/caelundas-cli/src/modules/progressive-utilities/progressive-utilities.service.ts:37]
 ```
 
-**79. `MajorAspectProgressiveService.processAspectGroup`** — depth ≥ 4 · orphan-root
+**78. `MajorAspectProgressiveService.processAspectGroup`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 MajorAspectProgressiveService.processAspectGroup(…): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service.ts:122]
@@ -1461,7 +1437,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> ProgressiveAspectService.filter(…)(event: DetectedCalendarEvent): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service.ts:90]
 ```
 
-**80. `MajorAspectProgressiveService.pairProgressiveEvents`** — depth 4 · orphan-root
+**79. `MajorAspectProgressiveService.pairProgressiveEvents`** — depth 4 · orphan-root
 
 ```text
 🚀 MajorAspectProgressiveService.pairProgressiveEvents(…): [DetectedCalendarEvent, DetectedCalendarEvent][] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service.ts:134]
@@ -1472,7 +1448,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> ProgressiveUtilitiesService.byStart(first: DetectedCalendarEvent, second: DetectedCalendarEvent): number [projects/caelundas/caelundas-cli/src/modules/progressive-utilities/progressive-utilities.service.ts:37]
 ```
 
-**81. `IngressesService.buildPeakIngressEvent`** — depth 4 · orphan-root
+**80. `IngressesService.buildPeakIngressEvent`** — depth 4 · orphan-root
 
 ```text
 🚀 IngressesService.buildPeakIngressEvent(args: { body: Body; date: Moment; longitude: number; }): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.service.ts:134]
@@ -1484,7 +1460,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> IngressesComposerService.find(…)(…): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/modules/ingresses-composer/ingresses-composer.service.ts:72]
 ```
 
-**82. `IngressesService.buildSignIngressEvent`** — depth 4 · orphan-root
+**81. `IngressesService.buildSignIngressEvent`** — depth 4 · orphan-root
 
 ```text
 🚀 IngressesService.buildSignIngressEvent(args: { body: Body; date: Moment; longitude: number; }): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.service.ts:147]
@@ -1497,7 +1473,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**83. `ProgressiveService.anonymous`** — depth 4 · orphan-root
+**82. `ProgressiveService.anonymous`** — depth 4 · orphan-root
 
 ```text
 🚀 ProgressiveService.anonymous(): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:185]
@@ -1508,7 +1484,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Builds the span the Moon is above the horizon, from moonrise to moonset.
 ```
 
-**84. `MinorAspectsEventService.isMatchingAspect`** — depth 4 · orphan-root
+**83. `MinorAspectsEventService.isMatchingAspect`** — depth 4 · orphan-root
 
 ```text
 🚀 MinorAspectsEventService.isMatchingAspect(aspect: "quincunx" | "semisextile" | "semisquare" | "sesquiquadrate"): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-event/minor-aspects-event.service.ts:92]
@@ -1520,7 +1496,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**85. `MinorAspectsProgressiveService.pairProgressiveEvents`** — depth 4 · orphan-root
+**84. `MinorAspectsProgressiveService.pairProgressiveEvents`** — depth 4 · orphan-root
 
 ```text
 🚀 MinorAspectsProgressiveService.pairProgressiveEvents(…): [DetectedCalendarEvent, DetectedCalendarEvent][] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service.ts:88]
@@ -1531,7 +1507,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> ProgressiveUtilitiesService.byStart(first: DetectedCalendarEvent, second: DetectedCalendarEvent): number [projects/caelundas/caelundas-cli/src/modules/progressive-utilities/progressive-utilities.service.ts:37]
 ```
 
-**86. `MinorAspectsProgressiveService.processAspectGroup`** — depth ≥ 4 · orphan-root
+**85. `MinorAspectsProgressiveService.processAspectGroup`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 MinorAspectsProgressiveService.processAspectGroup(…): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service.ts:122]
@@ -1543,7 +1519,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> ProgressiveAspectService.filter(…)(event: DetectedCalendarEvent): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service.ts:90]
 ```
 
-**87. `MinorAspectsProgressiveService.pairProgressiveEvents`** — depth 4 · orphan-root
+**86. `MinorAspectsProgressiveService.pairProgressiveEvents`** — depth 4 · orphan-root
 
 ```text
 🚀 MinorAspectsProgressiveService.pairProgressiveEvents(…): [DetectedCalendarEvent, DetectedCalendarEvent][] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service.ts:134]
@@ -1554,7 +1530,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> ProgressiveUtilitiesService.byStart(first: DetectedCalendarEvent, second: DetectedCalendarEvent): number [projects/caelundas/caelundas-cli/src/modules/progressive-utilities/progressive-utilities.service.ts:37]
 ```
 
-**88. `MinorAspectsComposerService.buildGroupKey`** — depth 4 · orphan-root
+**87. `MinorAspectsComposerService.buildGroupKey`** — depth 4 · orphan-root
 
 ```text
 🚀 MinorAspectsComposerService.buildGroupKey(event: DetectedCalendarEvent): string [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-composer/minor-aspects-composer.service.ts:97]
@@ -1565,7 +1541,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**89. `SpecialtyAspectsComposerService.getBodyLongitudesWindow`** — depth 4 · orphan-root
+**88. `SpecialtyAspectsComposerService.getBodyLongitudesWindow`** — depth 4 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsComposerService.getBodyLongitudesWindow(…): { current: number; next: number; previous: number; } [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-composer/specialty-aspects-composer.service.ts:143]
@@ -1578,7 +1554,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ The ISO 8601 UTC string an ephemeris is keyed by, the same as the moment's `toISOString()` but without the clone and…
 ```
 
-**90. `SpecialtyAspectsComposerService.specialtyAspectGroupKey`** — depth 4 · orphan-root
+**89. `SpecialtyAspectsComposerService.specialtyAspectGroupKey`** — depth 4 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsComposerService.specialtyAspectGroupKey(event: DetectedCalendarEvent): string [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-composer/specialty-aspects-composer.service.ts:228]
@@ -1589,7 +1565,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**91. `SpecialtyAspectsEventService.isMatchingAspect`** — depth 4 · orphan-root
+**90. `SpecialtyAspectsEventService.isMatchingAspect`** — depth 4 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsEventService.isMatchingAspect(…): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-event/specialty-aspects-event.service.ts:97]
@@ -1601,7 +1577,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Normalizes an angle in degrees to [0, 360).
 ```
 
-**92. `SpecialtyAspectsProgressiveService.pairProgressiveEvents`** — depth 4 · orphan-root
+**91. `SpecialtyAspectsProgressiveService.pairProgressiveEvents`** — depth 4 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsProgressiveService.pairProgressiveEvents(…): [DetectedCalendarEvent, DetectedCalendarEvent][] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service.ts:49]
@@ -1612,7 +1588,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> ProgressiveUtilitiesService.byStart(first: DetectedCalendarEvent, second: DetectedCalendarEvent): number [projects/caelundas/caelundas-cli/src/modules/progressive-utilities/progressive-utilities.service.ts:37]
 ```
 
-**93. `SpecialtyAspectsProgressiveService.processAspectGroup`** — depth ≥ 4 · orphan-root
+**92. `SpecialtyAspectsProgressiveService.processAspectGroup`** — depth ≥ 4 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsProgressiveService.processAspectGroup(…): DetectedCalendarEvent[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service.ts:111]
@@ -1624,7 +1600,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> ProgressiveAspectService.filter(…)(event: DetectedCalendarEvent): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service.ts:90]
 ```
 
-**94. `SpecialtyAspectsProgressiveService.pairProgressiveEvents`** — depth 4 · orphan-root
+**93. `SpecialtyAspectsProgressiveService.pairProgressiveEvents`** — depth 4 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsProgressiveService.pairProgressiveEvents(…): [DetectedCalendarEvent, DetectedCalendarEvent][] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service.ts:123]
@@ -1635,7 +1611,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> ProgressiveUtilitiesService.byStart(first: DetectedCalendarEvent, second: DetectedCalendarEvent): number [projects/caelundas/caelundas-cli/src/modules/progressive-utilities/progressive-utilities.service.ts:37]
 ```
 
-**95. `QuintupleAspectsComposerService.checkPatternExists`** — depth 4 · orphan-root
+**94. `QuintupleAspectsComposerService.checkPatternExists`** — depth 4 · orphan-root
 
 ```text
 🚀 QuintupleAspectsComposerService.checkPatternExists(edges: AspectBodies[]): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/quintuple-aspects/quintuple-aspects-composer.service.ts:366]
@@ -1646,7 +1622,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> QuintupleAspectsComposerService.find(…)(…): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/quintuple-aspects/quintuple-aspects-composer.service.ts:398]
 ```
 
-**96. `EphemerisDownloadCommand.run`** — depth 3 · decorated-method
+**95. `EphemerisDownloadCommand.run`** — depth 3 · decorated-method
 
 ```text
 🚀 EphemerisDownloadCommand.run(): Promise<void> [projects/caelundas/caelundas-cli/src/modules/ephemeris-download/ephemeris-download.command.ts:42]
@@ -1657,7 +1633,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The absolute directory the data files live in, from the working directory.
 ```
 
-**97. `map(…)`** — depth 3 · orphan-root
+**96. `map(…)`** — depth 3 · orphan-root
 
 ```text
 🚀 map(…)(…): ["mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune" | "pluto" | "mercury aphelion" | "mercury empty focus" | "mercury north node" | "mercury perihelion" | ... 78 more ... | "vesta", ReadonlySet<...>] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/aspects.constants.ts:235]
@@ -1666,7 +1642,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Whether the tiers pair two bodies, in either order.
 ```
 
-**98. `map(…)`** — depth 3 · orphan-root
+**97. `map(…)`** — depth 3 · orphan-root
 
 ```text
 🚀 map(…)(…): [string, Readonly<Record<string, readonly TagPath[]>>] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-map.constants.ts:300]
@@ -1675,7 +1651,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ A raw tag that stands for exactly one node.
 ```
 
-**99. `flatMap(…)`** — depth 3 · orphan-root
+**98. `flatMap(…)`** — depth 3 · orphan-root
 
 ```text
 🚀 flatMap(…)(…): [string, readonly TagPath[]][] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata-parents.constants.ts:34]
@@ -1684,7 +1660,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The nodes an aspect's nature and harmonic stand for; both sit under Aspect.
 ```
 
-**100. `flatMap(…)`** — depth 3 · orphan-root
+**99. `flatMap(…)`** — depth 3 · orphan-root
 
 ```text
 🚀 flatMap(…)(…): [string, readonly TagPath[]][] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata-parents.constants.ts:65]
@@ -1693,7 +1669,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ The nodes an aspect's nature and harmonic stand for; both sit under Aspect.
 ```
 
-**101. `TagMetadataService.constructor`** — depth ≥ 3 · orphan-root
+**100. `TagMetadataService.constructor`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 TagMetadataService.constructor(ephemerisConstantsService: EphemerisConstantsService): TagMetadataService [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata.service.ts:23]
@@ -1702,7 +1678,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**102. `DailyCyclesService.buildLunarNadirEvent`** — depth ≥ 3 · orphan-root
+**101. `DailyCyclesService.buildLunarNadirEvent`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 DailyCyclesService.buildLunarNadirEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles.service.ts:171]
@@ -1713,7 +1689,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Builds a one-minute-point event where start and end are the same timestamp.
 ```
 
-**103. `DailyCyclesService.buildLunarZenithEvent`** — depth ≥ 3 · orphan-root
+**102. `DailyCyclesService.buildLunarZenithEvent`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 DailyCyclesService.buildLunarZenithEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles.service.ts:178]
@@ -1724,7 +1700,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Builds a one-minute-point event where start and end are the same timestamp.
 ```
 
-**104. `DailyCyclesService.buildMoonriseEvent`** — depth ≥ 3 · orphan-root
+**103. `DailyCyclesService.buildMoonriseEvent`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 DailyCyclesService.buildMoonriseEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles.service.ts:185]
@@ -1735,7 +1711,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Builds a one-minute-point event where start and end are the same timestamp.
 ```
 
-**105. `DailyCyclesService.buildMoonsetEvent`** — depth ≥ 3 · orphan-root
+**104. `DailyCyclesService.buildMoonsetEvent`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 DailyCyclesService.buildMoonsetEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles.service.ts:192]
@@ -1746,7 +1722,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Builds a one-minute-point event where start and end are the same timestamp.
 ```
 
-**106. `DailyCyclesService.buildSolarNadirEvent`** — depth ≥ 3 · orphan-root
+**105. `DailyCyclesService.buildSolarNadirEvent`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 DailyCyclesService.buildSolarNadirEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles.service.ts:199]
@@ -1757,7 +1733,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Builds a one-minute-point event where start and end are the same timestamp.
 ```
 
-**107. `DailyCyclesService.buildSolarZenithEvent`** — depth ≥ 3 · orphan-root
+**106. `DailyCyclesService.buildSolarZenithEvent`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 DailyCyclesService.buildSolarZenithEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles.service.ts:206]
@@ -1768,7 +1744,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Builds a one-minute-point event where start and end are the same timestamp.
 ```
 
-**108. `DailyCyclesService.buildSunriseEvent`** — depth ≥ 3 · orphan-root
+**107. `DailyCyclesService.buildSunriseEvent`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 DailyCyclesService.buildSunriseEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles.service.ts:213]
@@ -1779,7 +1755,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Builds a one-minute-point event where start and end are the same timestamp.
 ```
 
-**109. `DailyCyclesService.buildSunsetEvent`** — depth ≥ 3 · orphan-root
+**108. `DailyCyclesService.buildSunsetEvent`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 DailyCyclesService.buildSunsetEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles.service.ts:220]
@@ -1790,7 +1766,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Builds a one-minute-point event where start and end are the same timestamp.
 ```
 
-**110. `EclipsesService.buildLunarEclipseEvent`** — depth 3 · orphan-root
+**109. `EclipsesService.buildLunarEclipseEvent`** — depth 3 · orphan-root
 
 ```text
 🚀 EclipsesService.buildLunarEclipseEvent(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/eclipses/eclipses.service.ts:48]
@@ -1801,7 +1777,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Builds one eclipse contact event, titled with its type, body and phase, for example "🌐🌙🐉▶️ Total Lunar Eclipse…
 ```
 
-**111. `EclipsesService.buildSolarEclipseEvent`** — depth 3 · orphan-root
+**110. `EclipsesService.buildSolarEclipseEvent`** — depth 3 · orphan-root
 
 ```text
 🚀 EclipsesService.buildSolarEclipseEvent(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/eclipses/eclipses.service.ts:60]
@@ -1812,7 +1788,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Builds one eclipse contact event, titled with its type, body and phase, for example "🌐🌙🐉▶️ Total Lunar Eclipse…
 ```
 
-**112. `TwilightsService.buildAstronomicalDawnEvent`** — depth 3 · orphan-root
+**111. `TwilightsService.buildAstronomicalDawnEvent`** — depth 3 · orphan-root
 
 ```text
 🚀 TwilightsService.buildAstronomicalDawnEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/twilights.service.ts:61]
@@ -1823,7 +1799,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Creates a timestamped twilight transition event and logs the detected boundary.
 ```
 
-**113. `TwilightsService.buildAstronomicalDuskEvent`** — depth 3 · orphan-root
+**112. `TwilightsService.buildAstronomicalDuskEvent`** — depth 3 · orphan-root
 
 ```text
 🚀 TwilightsService.buildAstronomicalDuskEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/twilights.service.ts:71]
@@ -1834,7 +1810,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Creates a timestamped twilight transition event and logs the detected boundary.
 ```
 
-**114. `TwilightsService.buildCivilDawnEvent`** — depth 3 · orphan-root
+**113. `TwilightsService.buildCivilDawnEvent`** — depth 3 · orphan-root
 
 ```text
 🚀 TwilightsService.buildCivilDawnEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/twilights.service.ts:81]
@@ -1845,7 +1821,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Creates a timestamped twilight transition event and logs the detected boundary.
 ```
 
-**115. `TwilightsService.buildCivilDuskEvent`** — depth 3 · orphan-root
+**114. `TwilightsService.buildCivilDuskEvent`** — depth 3 · orphan-root
 
 ```text
 🚀 TwilightsService.buildCivilDuskEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/twilights.service.ts:91]
@@ -1856,7 +1832,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Creates a timestamped twilight transition event and logs the detected boundary.
 ```
 
-**116. `TwilightsService.buildNauticalDawnEvent`** — depth 3 · orphan-root
+**115. `TwilightsService.buildNauticalDawnEvent`** — depth 3 · orphan-root
 
 ```text
 🚀 TwilightsService.buildNauticalDawnEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/twilights.service.ts:101]
@@ -1867,7 +1843,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Creates a timestamped twilight transition event and logs the detected boundary.
 ```
 
-**117. `TwilightsService.buildNauticalDuskEvent`** — depth 3 · orphan-root
+**116. `TwilightsService.buildNauticalDuskEvent`** — depth 3 · orphan-root
 
 ```text
 🚀 TwilightsService.buildNauticalDuskEvent(date: Moment): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/twilights.service.ts:111]
@@ -1878,7 +1854,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Creates a timestamped twilight transition event and logs the detected boundary.
 ```
 
-**118. `CompoundShapesService.checkPatternExists`** — depth 3 · orphan-root
+**117. `CompoundShapesService.checkPatternExists`** — depth 3 · orphan-root
 
 ```text
 🚀 CompoundShapesService.checkPatternExists(edges: AspectBodies[]): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/compound-shapes/compound-shapes.service.ts:168]
@@ -1887,7 +1863,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> CompoundShapesService.every(…)([from, to, aspect]: ShapeEdge): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/compound-shapes/compound-shapes.service.ts:82]
 ```
 
-**119. `main`** — depth 2 · module-bootstrap
+**118. `main`** — depth 2 · module-bootstrap
 
 ```text
 🚀 main(): Promise<void> [projects/caelundas/caelundas-cli/src/caelundas-cli.main.ts:8]
@@ -1896,7 +1872,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
 ```
 
-**120. `main`** — depth 2 · module-bootstrap
+**119. `main`** — depth 2 · module-bootstrap
 
 ```text
 🚀 main(): Promise<void> [projects/caelundas/caelundas-cli/src/ephemeris-download-cli.main.ts:8]
@@ -1905,14 +1881,14 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Builds the options for `CommandFactory.run`, creating the logger when called.
 ```
 
-**121. `flatMap(…)`** — depth 2 · orphan-root
+**120. `flatMap(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 flatMap(…)(…): { kind: "aphelion" | "empty focus" | "north node" | "perihelion" | "south node"; name: "mercury aphelion" | "mercury empty focus" | "mercury north node" | "mercury perihelion" | ... 35 more ... | "pluto south node"; planet: "mercury" | ... 6 more ... | "pluto"; symbol: string; }[] [projects/caelundas/caelundas-cli/src/modules/ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants.ts:153]
   └─> map(…)(…): { kind: "aphelion" | "empty focus" | "north node" | "perihelion" | "south node"; name: "mercury aphelion" | "mercury empty focus" | "mercury north node" | "mercury perihelion" | ... 35 more ... | "pluto south node"; planet: "mercury" | ... 6 more ... | "pluto"; symbol: string; } [projects/caelundas/caelundas-cli/src/modules/ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants.ts:154]
 ```
 
-**122. `EphemerisConstantsService.map(…)`** — depth 2 · orphan-root
+**121. `EphemerisConstantsService.map(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 EphemerisConstantsService.map(…)(…): [string, "mercury" | "venus" | "mars" | "jupiter" | "saturn" | "uranus" | "neptune" | "pluto" | "mercury aphelion" | "mercury empty focus" | "mercury north node" | "mercury perihelion" | ... 78 more ... | "vesta"] [projects/caelundas/caelundas-cli/src/modules/ephemeris/modules/ephemeris-constants/ephemeris-constants.service.ts:43]
@@ -1920,7 +1896,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**123. `EphemerisService.constructor`** — depth 2 · orphan-root
+**122. `EphemerisService.constructor`** — depth 2 · orphan-root
 
 ```text
 🚀 EphemerisService.constructor(…): EphemerisService [projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.service.ts:41]
@@ -1928,7 +1904,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Points the Swiss Ephemeris at its data files at startup.
 ```
 
-**124. `MajorAspectProgressiveService.isAspect`** — depth 2 · orphan-root
+**123. `MajorAspectProgressiveService.isAspect`** — depth 2 · orphan-root
 
 ```text
 🚀 MajorAspectProgressiveService.isAspect(value: string): value is MajorAspect [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service.ts:60]
@@ -1936,7 +1912,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Narrows an arbitrary string to the `MajorAspect` union at runtime.
 ```
 
-**125. `MajorAspectProgressiveService.isBody`** — depth 2 · orphan-root
+**124. `MajorAspectProgressiveService.isBody`** — depth 2 · orphan-root
 
 ```text
 🚀 MajorAspectProgressiveService.isBody(value: string): value is Body [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service.ts:62]
@@ -1944,7 +1920,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Narrows an arbitrary string to the `Body` union at runtime.
 ```
 
-**126. `MajorAspectProgressiveService.isAspect`** — depth 2 · orphan-root
+**125. `MajorAspectProgressiveService.isAspect`** — depth 2 · orphan-root
 
 ```text
 🚀 MajorAspectProgressiveService.isAspect(value: string): value is MajorAspect [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service.ts:83]
@@ -1952,7 +1928,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Narrows an arbitrary string to the `MajorAspect` union at runtime.
 ```
 
-**127. `MajorAspectProgressiveService.isBody`** — depth 2 · orphan-root
+**126. `MajorAspectProgressiveService.isBody`** — depth 2 · orphan-root
 
 ```text
 🚀 MajorAspectProgressiveService.isBody(value: string): value is Body [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/modules/major-aspect-progressive/major-aspect-progressive.service.ts:85]
@@ -1960,7 +1936,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Narrows an arbitrary string to the `Body` union at runtime.
 ```
 
-**128. `MajorAspectsService.constructor`** — depth 2 · orphan-root
+**127. `MajorAspectsService.constructor`** — depth 2 · orphan-root
 
 ```text
 🚀 MajorAspectsService.constructor(…): MajorAspectsService [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/major-aspects.service.ts:40]
@@ -1968,21 +1944,21 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Returns a phase detector for the aspects, reading three minutes; conjunctions and oppositions are perfective on a…
 ```
 
-**129. `flatMap(…)`** — depth 2 · orphan-root
+**128. `flatMap(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 flatMap(…)(…): { decan: "1" | "2" | "3"; sign: "aquarius" | "aries" | "cancer" | "capricorn" | "gemini" | "leo" | "libra" | "pisces" | "sagittarius" | "scorpio" | "taurus" | "virgo"; }[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.constants.ts:52]
   └─> map(…)(…): { decan: "1" | "2" | "3"; sign: "aquarius" | "aries" | "cancer" | "capricorn" | "gemini" | "leo" | "libra" | "pisces" | "sagittarius" | "scorpio" | "taurus" | "virgo"; } [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.constants.ts:53]
 ```
 
-**130. `flatMap(…)`** — depth 2 · orphan-root
+**129. `flatMap(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 flatMap(…)(…): { half: "1" | "2"; sign: "aquarius" | "aries" | "cancer" | "capricorn" | "gemini" | "leo" | "libra" | "pisces" | "sagittarius" | "scorpio" | "taurus" | "virgo"; }[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.constants.ts:57]
   └─> map(…)(…): { half: "1" | "2"; sign: "aquarius" | "aries" | "cancer" | "capricorn" | "gemini" | "leo" | "libra" | "pisces" | "sagittarius" | "scorpio" | "taurus" | "virgo"; } [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.constants.ts:58]
 ```
 
-**131. `mapNone`** — depth 2 · orphan-root
+**130. `mapNone`** — depth 2 · orphan-root
 
 ```text
 🚀 mapNone(names: readonly string[]): TagMap [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-map.functions.ts:55]
@@ -1990,7 +1966,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> map(…)(name: string): [string, readonly TagPath[]] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-map.functions.ts:57]
 ```
 
-**132. `map(…)`** — depth 2 · orphan-root
+**131. `map(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 map(…)(…): [string, readonly TagPath[]] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-map.constants.ts:132]
@@ -1998,7 +1974,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The nodes an aspect's nature and harmonic stand for; both sit under Aspect.
 ```
 
-**133. `map(…)`** — depth 2 · orphan-root
+**132. `map(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 map(…)(…): [string, readonly TagPath[]] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-map.constants.ts:163]
@@ -2006,7 +1982,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The nodes an aspect's nature and harmonic stand for; both sit under Aspect.
 ```
 
-**134. `map(…)`** — depth 2 · orphan-root
+**133. `map(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 map(…)(…): [string, readonly TagPath[]] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-map.constants.ts:228]
@@ -2014,7 +1990,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The nodes a sign stands for: the sign itself, and beneath Zodiac, the element, modality and polarity it implies.
 ```
 
-**135. `map(…)`** — depth 2 · orphan-root
+**134. `map(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 map(…)([rawTag, name]: [string, string]): [string, readonly TagPath[]] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-map.constants.ts:241]
@@ -2022,7 +1998,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ A raw tag that stands for exactly one node.
 ```
 
-**136. `map(…)`** — depth 2 · orphan-root
+**135. `map(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 map(…)(…): [string, readonly TagPath[]] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata-parents.constants.ts:60]
@@ -2030,28 +2006,28 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ The nodes a sign stands for: the sign itself, and beneath Zodiac, the element, modality and polarity it implies.
 ```
 
-**137. `flatMap(…)`** — depth 2 · orphan-root
+**136. `flatMap(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 flatMap(…)(…): (readonly [`Aspect / Simple / ${string} / ${string}`, string])[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata-notes.constants.ts:360]
   └─> map(…)(kind: string): readonly [`Aspect / Simple / ${string} / ${string}`, string] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata-notes.constants.ts:362]
 ```
 
-**138. `flatMap(…)`** — depth 2 · orphan-root
+**137. `flatMap(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 flatMap(…)(…): (readonly [`Aspect / Compound / ${string} / ${string}`, string])[] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata-notes.constants.ts:367]
   └─> map(…)(kind: string): readonly [`Aspect / Compound / ${string} / ${string}`, string] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata-notes.constants.ts:369]
 ```
 
-**139. `flatMap(…)`** — depth 2 · orphan-root
+**138. `flatMap(…)`** — depth 2 · orphan-root
 
 ```text
 🚀 flatMap(…)(…): [readonly [`Aspect / Compound / Focal Body / ${string} Focal`, `The pattern points at ${string}.`], ...(readonly [`Body / ${string} / ${string}`, string])[]] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata-notes.constants.ts:413]
   └─> map(…)(bodyClass: string): readonly [`Body / ${string} / ${string}`, string] [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata-notes.constants.ts:425]
 ```
 
-**140. `AspectEdgesService.leapMinutes`** — depth 2 · orphan-root
+**139. `AspectEdgesService.leapMinutes`** — depth 2 · orphan-root
 
 ```text
 🚀 AspectEdgesService.leapMinutes(_minute: Moment, margin: number): number [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspect-edges/aspect-edges.service.ts:205]
@@ -2059,7 +2035,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Minutes a body moving at most `speedDegreesPerDay` surely stays inside a boundary `distanceDegrees` away, with a safety…
 ```
 
-**141. `SignTransitsService.leapMinutes`** — depth 2 · orphan-root
+**140. `SignTransitsService.leapMinutes`** — depth 2 · orphan-root
 
 ```text
 🚀 SignTransitsService.leapMinutes(_minute: Moment, longitude: number): number [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/modules/sign-transits/sign-transits.service.ts:63]
@@ -2067,7 +2043,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Minutes a body moving at most `speedDegreesPerDay` surely stays inside a boundary `distanceDegrees` away, with a safety…
 ```
 
-**142. `IngressesService.getSign`** — depth 2 · orphan-root
+**141. `IngressesService.getSign`** — depth 2 · orphan-root
 
 ```text
 🚀 IngressesService.getSign(longitude: number): Sign [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.service.ts:78]
@@ -2075,7 +2051,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> IngressesService.find(…)(…): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.service.ts:79]
 ```
 
-**143. `TwilightsComposerService.builder`** — depth 2 · orphan-root
+**142. `TwilightsComposerService.builder`** — depth 2 · orphan-root
 
 ```text
 🚀 TwilightsComposerService.builder(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/modules/twilights-composer/twilights-composer.service.ts:39]
@@ -2083,7 +2059,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Builds morning astronomical-twilight interval from transition boundaries.
 ```
 
-**144. `TwilightsComposerService.builder`** — depth 2 · orphan-root
+**143. `TwilightsComposerService.builder`** — depth 2 · orphan-root
 
 ```text
 🚀 TwilightsComposerService.builder(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/modules/twilights-composer/twilights-composer.service.ts:49]
@@ -2091,7 +2067,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Builds morning nautical-twilight interval from transition boundaries.
 ```
 
-**145. `TwilightsComposerService.builder`** — depth 2 · orphan-root
+**144. `TwilightsComposerService.builder`** — depth 2 · orphan-root
 
 ```text
 🚀 TwilightsComposerService.builder(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/modules/twilights-composer/twilights-composer.service.ts:79]
@@ -2099,7 +2075,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Builds daylight interval between civil dawn and civil dusk boundaries.
 ```
 
-**146. `TwilightsComposerService.builder`** — depth 2 · orphan-root
+**145. `TwilightsComposerService.builder`** — depth 2 · orphan-root
 
 ```text
 🚀 TwilightsComposerService.builder(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/modules/twilights-composer/twilights-composer.service.ts:89]
@@ -2107,7 +2083,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Builds evening nautical-twilight interval from transition boundaries.
 ```
 
-**147. `TwilightsComposerService.builder`** — depth 2 · orphan-root
+**146. `TwilightsComposerService.builder`** — depth 2 · orphan-root
 
 ```text
 🚀 TwilightsComposerService.builder(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/modules/twilights-composer/twilights-composer.service.ts:99]
@@ -2115,7 +2091,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Builds evening astronomical-twilight interval from transition boundaries.
 ```
 
-**148. `TwilightsService.builder`** — depth 2 · orphan-root
+**147. `TwilightsService.builder`** — depth 2 · orphan-root
 
 ```text
 🚀 TwilightsService.builder(…): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/twilights.service.ts:171]
@@ -2123,7 +2099,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Builds night interval spanning from astronomical dusk to next astronomical dawn.
 ```
 
-**149. `MinorAspectsProgressiveService.isAspect`** — depth 2 · orphan-root
+**148. `MinorAspectsProgressiveService.isAspect`** — depth 2 · orphan-root
 
 ```text
 🚀 MinorAspectsProgressiveService.isAspect(value: string): value is MinorAspect [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service.ts:63]
@@ -2131,7 +2107,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Narrows an arbitrary string to the `MinorAspect` union at runtime.
 ```
 
-**150. `MinorAspectsProgressiveService.isBody`** — depth 2 · orphan-root
+**149. `MinorAspectsProgressiveService.isBody`** — depth 2 · orphan-root
 
 ```text
 🚀 MinorAspectsProgressiveService.isBody(value: string): value is Body [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service.ts:65]
@@ -2139,7 +2115,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Narrows an arbitrary string to the `Body` union at runtime.
 ```
 
-**151. `MinorAspectsProgressiveService.isAspect`** — depth 2 · orphan-root
+**150. `MinorAspectsProgressiveService.isAspect`** — depth 2 · orphan-root
 
 ```text
 🚀 MinorAspectsProgressiveService.isAspect(value: string): value is MinorAspect [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service.ts:112]
@@ -2147,7 +2123,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Narrows an arbitrary string to the `MinorAspect` union at runtime.
 ```
 
-**152. `MinorAspectsProgressiveService.isBody`** — depth 2 · orphan-root
+**151. `MinorAspectsProgressiveService.isBody`** — depth 2 · orphan-root
 
 ```text
 🚀 MinorAspectsProgressiveService.isBody(value: string): value is Body [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-progressive/minor-aspects-progressive.service.ts:114]
@@ -2155,7 +2131,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Narrows an arbitrary string to the `Body` union at runtime.
 ```
 
-**153. `MinorAspectsService.constructor`** — depth 2 · orphan-root
+**152. `MinorAspectsService.constructor`** — depth 2 · orphan-root
 
 ```text
 🚀 MinorAspectsService.constructor(…): MinorAspectsService [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/minor-aspects.service.ts:41]
@@ -2163,7 +2139,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Returns a phase detector for the aspects, reading three minutes; conjunctions and oppositions are perfective on a…
 ```
 
-**154. `MinorAspectsComposerService.assembleMinorAspectEvent`** — depth 2 · orphan-root
+**153. `MinorAspectsComposerService.assembleMinorAspectEvent`** — depth 2 · orphan-root
 
 ```text
 🚀 MinorAspectsComposerService.assembleMinorAspectEvent(args: AssembleMinorAspectEventArguments): DetectedCalendarEvent [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/minor-aspects/modules/minor-aspects-composer/minor-aspects-composer.service.ts:56]
@@ -2172,7 +2148,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Names a body as every summary, description and tag does, via lodash start case.
 ```
 
-**155. `SpecialtyAspectsProgressiveService.isAspect`** — depth 2 · orphan-root
+**154. `SpecialtyAspectsProgressiveService.isAspect`** — depth 2 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsProgressiveService.isAspect(value: string): value is SpecialtyAspect [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service.ts:74]
@@ -2180,7 +2156,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Narrows an arbitrary string to the `SpecialtyAspect` union at runtime.
 ```
 
-**156. `SpecialtyAspectsProgressiveService.isBody`** — depth 2 · orphan-root
+**155. `SpecialtyAspectsProgressiveService.isBody`** — depth 2 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsProgressiveService.isBody(value: string): value is Body [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service.ts:76]
@@ -2188,7 +2164,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Narrows an arbitrary string to the `Body` union at runtime.
 ```
 
-**157. `SpecialtyAspectsProgressiveService.isAspect`** — depth 2 · orphan-root
+**156. `SpecialtyAspectsProgressiveService.isAspect`** — depth 2 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsProgressiveService.isAspect(value: string): value is SpecialtyAspect [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service.ts:101]
@@ -2196,7 +2172,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Narrows an arbitrary string to the `SpecialtyAspect` union at runtime.
 ```
 
-**158. `SpecialtyAspectsProgressiveService.isBody`** — depth 2 · orphan-root
+**157. `SpecialtyAspectsProgressiveService.isBody`** — depth 2 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsProgressiveService.isBody(value: string): value is Body [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service.ts:103]
@@ -2204,7 +2180,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Narrows an arbitrary string to the `Body` union at runtime.
 ```
 
-**159. `SpecialtyAspectsService.constructor`** — depth 2 · orphan-root
+**158. `SpecialtyAspectsService.constructor`** — depth 2 · orphan-root
 
 ```text
 🚀 SpecialtyAspectsService.constructor(…): SpecialtyAspectsService [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/specialty-aspects/specialty-aspects.service.ts:42]
@@ -2212,7 +2188,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Returns a phase detector for the aspects, reading three minutes; conjunctions and oppositions are perfective on a…
 ```
 
-**160. `QuadrupleAspectsService.getOtherBody`** — depth 2 · orphan-root
+**159. `QuadrupleAspectsService.getOtherBody`** — depth 2 · orphan-root
 
 ```text
 🚀 QuadrupleAspectsService.getOtherBody(edge: AspectBodies, body: Body): Body | null [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/quadruple-aspects/quadruple-aspects.service.ts:98]
@@ -2221,7 +2197,7 @@ What this project is judged against, as declared in its own `callidescope.config
      ↳ Returns the other body in an aspect edge relative to the given body.
 ```
 
-**161. `TripleAspectsService.findBodiesWithAspectTo`** — depth 2 · orphan-root
+**160. `TripleAspectsService.findBodiesWithAspectTo`** — depth 2 · orphan-root
 
 ```text
 🚀 TripleAspectsService.findBodiesWithAspectTo(body: Body, aspectType: Aspect, edges: AspectBodies[]): Body[] [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/triple-aspects/triple-aspects.service.ts:38]
@@ -2229,7 +2205,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> TripleAspectsService.map(…)(…): "jupiter" | "mars" | "mercury" | "moon" | "neptune" | "pluto" | "saturn" | "sun" | "uranus" | "venus" | "astraea" | "ceres" | "chiron" | "eris" | "gonggong" | "haumea" | "hebe" | ... 73 more ... | "supergalactic center" [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/triple-aspects/triple-aspects.service.ts:49]
 ```
 
-**162. `TripleAspectsService.haveAspect`** — depth 2 · orphan-root
+**161. `TripleAspectsService.haveAspect`** — depth 2 · orphan-root
 
 ```text
 🚀 TripleAspectsService.haveAspect(…): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/triple-aspects/triple-aspects.service.ts:57]
@@ -2237,7 +2213,7 @@ What this project is judged against, as declared in its own `callidescope.config
   └─> TripleAspectsService.some(…)(edge: AspectBodies): boolean [projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/triple-aspects/triple-aspects.service.ts:65]
 ```
 
-**163. `PhasesEdgesService.isBoundary`** — depth 2 · orphan-root
+**162. `PhasesEdgesService.isBoundary`** — depth 2 · orphan-root
 
 ```text
 🚀 PhasesEdgesService.isBoundary(event: DetectedCalendarEvent): boolean [projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/phases-edges/phases-edges.service.ts:257]
@@ -2251,25 +2227,24 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `EphemerisService.getBodyCoordinateEphemeris` | 8 | `EphemerisConstantsService.isCalculatedPoint`, `EphemerisService.getConstantsService`, `EphemerisCoordinateService.computeCalculatedPointBodyMinutes`, `EphemerisService.getCoordinateService`, `EphemerisTimeService.generateMinutes`, `EphemerisService.getTimeService`, `EphemerisTimeService.dateToJulianDays`, `EphemerisCoordinateService.computeBodyCoordinate` | `projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.service.ts:83` |
-| `FactsService.refresh` | 8 | `FactsService.groupIds`, `FactsService.addDayFilters`, `FactsService.addTagFilters`, `FactsService.deleteUnwantedFilters`, `FactsService.deleteUnusedFacts`, `FactsService.readStoredMeasures`, `FactsService.upsertFacts`, `FactsService.deleteGoneFacts` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/facts/facts.service.ts:274` |
 | `CompositeAspectsService.detect` | 8 | `CompositeAspectsService.keepCompoundAspects`, `CompositeAspectsService.isUnchanged`, `QuadrupleAspectsService.detect`, `QuintupleAspectsService.detect`, `SextupleAspectsService.detect`, `StelliumService.detect`, `TripleAspectsService.detect`, `CompositeAspectsService.compoundEventKey` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/composite-aspects.service.ts:77` |
+| `EclipseTopocentricService.getTopocentricEvents` | 8 | `EclipseTopocentricService.isInProgressGeocentrically(…)`, `EclipseTopocentricService.isInProgressGeocentrically`, `EclipseTopocentricService.isInProgressGeocentrically(…)`, `EclipseGeometryService.getAllTopocentricSamples`, `EclipseTopocentricService.getSolarTopocentricPhases`, `EclipseTopocentricService.continueSolarOccurrence`, `EclipseTopocentricService.getLunarTopocentricPhases`, `EclipseTopocentricService.buildTopocentricEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/eclipses/modules/eclipse-topocentric/eclipse-topocentric.service.ts:370` |
 
 <details>
-<summary>944 more callables</summary>
+<summary>939 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `EclipseTopocentricService.getTopocentricEvents` | 8 | `EclipseTopocentricService.isInProgressGeocentrically(…)`, `EclipseTopocentricService.isInProgressGeocentrically`, `EclipseTopocentricService.isInProgressGeocentrically(…)`, `EclipseGeometryService.getAllTopocentricSamples`, `EclipseTopocentricService.getSolarTopocentricPhases`, `EclipseTopocentricService.continueSolarOccurrence`, `EclipseTopocentricService.getLunarTopocentricPhases`, `EclipseTopocentricService.buildTopocentricEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/eclipses/modules/eclipse-topocentric/eclipse-topocentric.service.ts:370` |
 | `AnnualSolarCycleEventsService.getAutumnEvents` | 8 | `AnnualSolarCycleEventsService.isAutumnalEquinox`, `AnnualSolarCycleEventsService.buildAutumnalEquinoxEvent`, `AnnualSolarCycleEventsService.isNinthHexadecan`, `AnnualSolarCycleEventsService.buildNinthHexadecanEvent`, `AnnualSolarCycleEventsService.isSamhain`, `AnnualSolarCycleEventsService.buildSamhainEvent`, `AnnualSolarCycleEventsService.isEleventhHexadecan`, `AnnualSolarCycleEventsService.buildEleventhHexadecanEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle-events.service.ts:60` |
 | `AnnualSolarCycleEventsService.getSpringEvents` | 8 | `AnnualSolarCycleEventsService.isVernalEquinox`, `AnnualSolarCycleEventsService.buildVernalEquinoxEvent`, `AnnualSolarCycleEventsService.isFirstHexadecan`, `AnnualSolarCycleEventsService.buildFirstHexadecanEvent`, `AnnualSolarCycleEventsService.isBeltane`, `AnnualSolarCycleEventsService.buildBeltaneEvent`, `AnnualSolarCycleEventsService.isThirdHexadecan`, `AnnualSolarCycleEventsService.buildThirdHexadecanEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle-events.service.ts:81` |
 | `AnnualSolarCycleEventsService.getSummerEvents` | 8 | `AnnualSolarCycleEventsService.isSummerSolstice`, `AnnualSolarCycleEventsService.buildSummerSolsticeEvent`, `AnnualSolarCycleEventsService.isFifthHexadecan`, `AnnualSolarCycleEventsService.buildFifthHexadecanEvent`, `AnnualSolarCycleEventsService.isLammas`, `AnnualSolarCycleEventsService.buildLammasEvent`, `AnnualSolarCycleEventsService.isSeventhHexadecan`, `AnnualSolarCycleEventsService.buildSeventhHexadecanEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle-events.service.ts:102` |
 | `AnnualSolarCycleEventsService.getWinterEvents` | 8 | `AnnualSolarCycleEventsService.isWinterSolstice`, `AnnualSolarCycleEventsService.buildWinterSolsticeEvent`, `AnnualSolarCycleEventsService.isThirteenthHexadecan`, `AnnualSolarCycleEventsService.buildThirteenthHexadecanEvent`, `AnnualSolarCycleEventsService.isImbolc`, `AnnualSolarCycleEventsService.buildImbolcEvent`, `AnnualSolarCycleEventsService.isFifteenthHexadecan`, `AnnualSolarCycleEventsService.buildFifteenthHexadecanEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle-events.service.ts:123` |
-| `DetectEventsCommand.run` | 8 | `EphemerisService.verifyFiles`, `InputService.parse`, `DetectEventsCommand.storeByDay`, `ProgressiveService.detect`, `DetectEventsCommand.storeInChunks`, `DetectEventsCommand.storeBoundaries`, `CalendarEventsService.seedKnownTags`, `CalendarEventsService.refreshMetrics` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/detect-events.command.ts:106` |
+| `DetectEventsCommand.run` | 8 | `EphemerisService.verifyFiles`, `InputService.parse`, `DetectEventsCommand.storeByDay`, `ProgressiveService.detect`, `DetectEventsCommand.storeInChunks`, `DetectEventsCommand.storeBoundaries`, `CalendarEventsService.seedKnownTags`, `CalendarEventsService.refreshTagTrees` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/detect-events.command.ts:106` |
 | `TagPathsService.constructor` | 7 | `TagPathsService.map(…)`, `TagPathsService.mapEach(…)`, `mapEach`, `TagPathsService.map(…)`, `TagPathsService.map(…)`, `TagPathsService.bodyExtraParents`, `TagPathsService.bodyChildRanks` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-paths.service.ts:43` |
 | `TagsService.saveNode` | 7 | `TagsService.claimSlug`, `TagMetadataService.tagMetadata`, `TagPathsService.tagRank`, `TagMetadataService.tagMenuFlags`, `TagPathsService.tagKey`, `TagPathsService.tagEdgeKey`, `TagPathsService.tagNodeKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/tags.service.ts:184` |
 | `AnnualSolarCycleService.detectProgressive` | 7 | `AnnualSolarCycleService.filter(…)`, `AnnualSolarCycleService.filter(…)`, `AnnualSolarCycleService.filter(…)`, `AnnualSolarCycleService.getAdvancingProgressiveEvents`, `AnnualSolarCycleService.getRetreatingProgressiveEvents`, `AnnualSolarCycleService.getSeasonProgressiveEvents`, `AnnualSolarCycleService.getIntervalProgressiveEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.service.ts:255` |
 | `MartianPhaseService.detectMartianPhases` | 7 | `PhaseCalculationService.isMorningRise`, `PhaseCalculationService.isMorningSet`, `PhaseCalculationService.isEveningRise`, `PhaseCalculationService.isEveningSet`, `PhaseCalculationService.isOpposition`, `PhaseCalculationService.isWestwardConjunction`, `MartianPhaseService.buildMartianPhaseEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/modules/martian-phase/martian-phase.service.ts:48` |
-| `RetrogradesService.flatMap(…)` | 7 | `EphemerisConstantsService.bodyDisplayName`, `RetrogradesService.getEdgeStations`, `RetrogradesService.filter(…)`, `RetrogradesService.filter(…)`, `RetrogradesService.map(…)`, `ProgressiveUtilitiesService.pairProgressiveEvents`, `RetrogradesService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:463` |
+| `RetrogradesService.flatMap(…)` | 7 | `EphemerisConstantsService.bodyDisplayName`, `RetrogradesService.getEdgeStations`, `RetrogradesService.filter(…)`, `RetrogradesService.filter(…)`, `RetrogradesService.map(…)`, `ProgressiveUtilitiesService.pairProgressiveEvents`, `RetrogradesService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:481` |
 | `PerfectiveService.ephemerisNeedsFor` | 7 | `PerfectiveService.map(…)`, `PerfectiveService.filter(…)`, `PerfectiveService.filter(…)`, `PerfectiveService.filter(…)`, `PerfectiveService.filter(…)`, `PerfectiveService.some(…)`, `PerfectiveService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/perfective.service.ts:253` |
 | `ProgressiveService.getEventsWithEdges` | 7 | `AnnualSolarCycleEdgesService.findEdgeEvents`, `DailyCyclesEdgesService.findEdgeEvents`, `EclipsesEdgesService.findEdgeEvents`, `MonthlyLunarCycleEdgesService.findEdgeEvents`, `PhasesEdgesService.findEdgeEvents`, `TwilightsEdgesService.findEdgeEvents`, `BoundarySearchService.withEdgeEvents` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:87` |
 | `SkyfieldRowsService.buildSkyfieldRows` | 7 | `SkyfieldRowsService.parseStarCatalog`, `SkyfieldRowsService.traceConstellationEdges`, `SkyfieldRowsService.indexStars`, `SkyfieldRowsService.parseConstellations`, `SkyfieldRowsService.parseConstellationBoundaries`, `SkyfieldRowsService.map(…)`, `SkyfieldRowsService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:202` |
@@ -2284,6 +2259,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MercurianPhaseService.detectMercurianMorningPhases` | 6 | `PhaseCalculationService.isWestwardConjunction`, `PhaseCalculationService.isMorningRise`, `PhaseCalculationService.isWesternBrightest`, `PhaseCalculationService.isWesternElongation`, `PhaseCalculationService.isMorningSet`, `MercurianPhaseService.buildMercurianPhaseEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/modules/mercurian-phase/mercurian-phase.service.ts:94` |
 | `VenusianPhaseService.detectVenusianEveningPhases` | 6 | `PhaseCalculationService.isEastwardConjunction`, `PhaseCalculationService.isEveningRise`, `PhaseCalculationService.isEasternElongation`, `PhaseCalculationService.isEasternBrightest`, `PhaseCalculationService.isEveningSet`, `VenusianPhaseService.buildVenusianPhaseEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/modules/venusian-phase/venusian-phase.service.ts:60` |
 | `VenusianPhaseService.detectVenusianMorningPhases` | 6 | `PhaseCalculationService.isWestwardConjunction`, `PhaseCalculationService.isMorningRise`, `PhaseCalculationService.isWesternBrightest`, `PhaseCalculationService.isWesternElongation`, `PhaseCalculationService.isMorningSet`, `VenusianPhaseService.buildVenusianPhaseEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/modules/venusian-phase/venusian-phase.service.ts:92` |
+| `RetrogradesService.getStationDirections` | 6 | `RetrogradesService.longitudeAt`, `RetrogradesService.beside`, `RetrogradesService.getNextLongitudes`, `RetrogradesService.getPreviousLongitudes`, `RetrogradesService.isRetrograde`, `RetrogradesService.isDirect` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:236` |
 | `OrbitalEventsService.detect` | 6 | `RetrogradesService.detect`, `IngressesService.detect`, `OrbitalEventsService.detectLunarCycle`, `AnnualSolarCycleService.detect`, `EphemerisService.getBodyEphemeris`, `OrbitalEventsService.detectPlanetaryPhases` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/orbital-events.service.ts:125` |
 | `TwilightsDetectorService.buildDawnEvents` | 6 | `TwilightsDetectorService.isAstronomicalDawn`, `TwilightsBuilderService.buildAstronomicalDawnEvent`, `TwilightsDetectorService.isNauticalDawn`, `TwilightsBuilderService.buildNauticalDawnEvent`, `TwilightsDetectorService.isCivilDawn`, `TwilightsBuilderService.buildCivilDawnEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/modules/twilights-detector/twilights-detector.service.ts:36` |
 | `TwilightsDetectorService.buildDuskEvents` | 6 | `TwilightsDetectorService.isCivilDusk`, `TwilightsBuilderService.buildCivilDuskEvent`, `TwilightsDetectorService.isNauticalDusk`, `TwilightsBuilderService.buildNauticalDuskEvent`, `TwilightsDetectorService.isAstronomicalDusk`, `TwilightsBuilderService.buildAstronomicalDuskEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/modules/twilights-detector/twilights-detector.service.ts:58` |
@@ -2291,12 +2267,12 @@ What this project is judged against, as declared in its own `callidescope.config
 | `EclipsesEdgesService.isUnderway` | 6 | `EphemerisService.computeAllEphemerides`, `EclipseCalculationService.getAllEclipseCoordinates`, `EphemerisService.getBodyEphemeris`, `EclipsesEdgesService.some(…)`, `EclipseGeometryService.getLunarContactGeometry`, `EclipseGeometryService.getSolarContactGeometry` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/eclipses-edges/eclipses-edges.service.ts:105` |
 | `PhasesEdgesService.detectAt` | 6 | `EphemerisService.getCoordinateEphemerisByBody`, `EphemerisService.getBodyEphemeris`, `EphemerisService.getIlluminationEphemerisByBody`, `PhasesService.getMartianPhaseEvents`, `PhasesService.getMercurianPhaseEvents`, `PhasesService.getVenusianPhaseEvents` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/phases-edges/phases-edges.service.ts:62` |
 | `PhasesEdgesService.findElongation` | 6 | `PhasesEdgesService.getVisibility`, `PhasesEdgesService.search`, `PhasesEdgesService.findPeak`, `PhasesEdgesService.find(…)`, `PhasesEdgesService.detectAt`, `BoundarySearchService.clip` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/phases-edges/phases-edges.service.ts:120` |
-| `MetricExpressionsService.renderFlowchart` | 6 | `MetricExpressionsService.entriesOfMetric`, `MetricExpressionsService.plainText`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.nodeLines`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:228` |
+| `MetricExpressionsService.renderFlowchart` | 6 | `MetricExpressionsService.entriesOfMetric`, `MetricExpressionsService.plainText`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.nodeLines`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:228` |
 | `EphemerisCoordinateService.computeCalculatedPointCoordinate` | 5 | `EphemerisCoordinateService.computeLunarPerigeeCoordinate`, `EphemerisCoordinateService.isDeepSkyPoint`, `EphemerisCoordinateService.computeDeepSkyCoordinate`, `EphemerisCoordinateService.computeOrbitalPointCoordinate`, `EphemerisCoordinateService.computeRegularCalculatedPointCoordinate` | `projects/caelundas/caelundas-cli/src/modules/ephemeris/modules/ephemeris-coordinate/ephemeris-coordinate.service.ts:91` |
 | `EphemerisAggregationService.processNonCalculatedPointBodyMinute` | 5 | `EphemerisTimeService.dateToJulianDays`, `EphemerisCoordinateService.getBodyCoordinatesWithDistance`, `EphemerisConstantsService.isHorizonBody`, `EphemerisHorizonService.computeAzimuthElevationForMinute`, `EphemerisPhenomenaService.computePhenoForMinute` | `projects/caelundas/caelundas-cli/src/modules/ephemeris/modules/ephemeris-aggregation/ephemeris-aggregation.service.ts:100` |
 | `EphemerisService.computeAllEphemerides` | 5 | `EphemerisService.getAggregationService`, `EphemerisAggregationService.buildEphemerisFeatureSets`, `EphemerisAggregationService.buildEphemerisEntries`, `EphemerisAggregationService.accumulateBodyEphemeris`, `EphemerisAggregationService.entriesToEphemerides` | `projects/caelundas/caelundas-cli/src/modules/ephemeris/ephemeris.service.ts:162` |
 | `ProgressiveAspectService.buildProgressiveAspectEvents` | 5 | `ProgressiveAspectService.filter(…)`, `ProgressiveAspectService.groupBy(…)`, `ProgressiveAspectService.filter(…)`, `ProgressiveAspectService.filter(…)`, `ProgressiveAspectService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service.ts:68` |
-| `CalendarEventsService.upsert` | 5 | `CalendarEventsService.tidyText`, `CalendarEventsService.calendarEventKey`, `TagPathsService.classifyEvent`, `CalendarEventsService.transaction(…)`, `CalendarEventsService.refreshMetrics` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:249` |
+| `CalendarEventsService.upsert` | 5 | `CalendarEventsService.tidyText`, `CalendarEventsService.calendarEventKey`, `TagPathsService.classifyEvent`, `CalendarEventsService.transaction(…)`, `CalendarEventsService.refreshTagTrees` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:249` |
 | `AspectEdgesService.buildBoundaryEvent` | 5 | `AspectEdgesService.filter(…)`, `AspectEdgesService.getEphemerisAround`, `AspectEdgesService.clipEphemeris`, `AspectEdgesService.find(…)`, `AspectEdgesService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspect-edges/aspect-edges.service.ts:70` |
 | `AspectEdgesService.findEdge` | 5 | `AspectEdgesService.isInOrb`, `AspectEdgesService.every(…)`, `AspectEdgesService.getRelativeSpeed`, `BoundarySearchService.getLimit`, `BoundarySearchService.find` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspect-edges/aspect-edges.service.ts:187` |
 | `EclipseClassificationService.getLunarEclipseType` | 5 | `EclipseClassificationService.isInProgress(…)`, `EclipseClassificationService.isInProgress`, `EclipseClassificationService.getClosestApproach(…)`, `EclipseClassificationService.getClosestApproach`, `EclipseGeometryService.getDiscAngles` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/eclipses/modules/eclipse-classification/eclipse-classification.service.ts:153` |
@@ -2306,7 +2282,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `IngressesService.buildWindowSpansForBody` | 5 | `SignTransitsService.getEntry`, `IngressesComposerService.buildProgressiveSpansForBody`, `EphemerisConstantsService.bodyDisplayName`, `IngressesComposerService.buildSignEntryEvent`, `SignTransitsService.getExit` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.service.ts:96` |
 | `IngressesService.getDecanIngressEvents` | 5 | `EphemerisService.getBodyEphemeris`, `IngressesComposerService.getLongitudes`, `IngressesComposerService.isSignIngress`, `IngressesComposerService.isDecanIngress`, `IngressesComposerService.buildDecanIngressEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.service.ts:221` |
 | `PhasesService.detectProgressive` | 5 | `PhasesService.filter(…)`, `VenusianPhaseService.getVenusianPhaseProgressiveEvents`, `PhasesService.byPlanet`, `MercurianPhaseService.getMercurianPhaseProgressiveEvents`, `ElongationSpansService.detectProgressive` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/phases.service.ts:117` |
-| `RetrogradesService.getStationDirections` | 5 | `EphemerisService.getCoordinateFromEphemeris`, `RetrogradesService.getNextLongitudes`, `RetrogradesService.getPreviousLongitudes`, `RetrogradesService.isRetrograde`, `RetrogradesService.isDirect` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:235` |
 | `TwilightsService.detectProgressive` | 5 | `TwilightsService.filter(…)`, `TwilightsService.getEventsByTag`, `TwilightsComposerService.buildDawnProgressiveEvents`, `TwilightsComposerService.buildDuskProgressiveEvents`, `TwilightsComposerService.pairAndBuild` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/twilights.service.ts:141` |
 | `PerfectiveService.detectDayEvents` | 5 | `EphemerisService.getEphemerides`, `PerfectiveService.ephemerisNeedsFor`, `AspectsService.seed`, `DatetimeService.generateMinutes`, `PerfectiveService.detectMinuteEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/perfective.service.ts:68` |
 | `AspectGraphService.keepChangedCombinations` | 5 | `AspectGraphService.map(…)`, `AspectGraphService.map(…)`, `AspectGraphService.filter(…)`, `AspectGraphService.filter(…)`, `AspectGraphService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-graph/aspect-graph.service.ts:101` |
@@ -2318,7 +2293,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TripleAspectsDetectorService.composeTSquares` | 5 | `AspectGraphService.unionAspectBodies`, `TripleAspectsDetectorService.groupAspectsByType`, `TripleAspectsDetectorService.canonicalPair`, `TripleAspectsComposerService.findBodiesWithAspectTo`, `TripleAspectsDetectorService.checkTSquareFocalBody` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/triple-aspects/modules/triple-aspects-detector/triple-aspects-detector.service.ts:376` |
 | `TripleAspectsDetectorService.composeYods` | 5 | `AspectGraphService.unionAspectBodies`, `TripleAspectsDetectorService.groupAspectsByType`, `TripleAspectsDetectorService.canonicalPair`, `TripleAspectsComposerService.findBodiesWithAspectTo`, `TripleAspectsDetectorService.checkYodApexBody` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/triple-aspects/modules/triple-aspects-detector/triple-aspects-detector.service.ts:431` |
 | `TripleAspectsService.detect` | 5 | `TripleAspectsDetectorService.composeTSquares`, `TripleAspectsDetectorService.composeYods`, `TripleAspectsDetectorService.composeGrandTrines`, `TripleAspectsService.flatMap(…)`, `CompoundShapesService.detect` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/triple-aspects/triple-aspects.service.ts:75` |
-| `MetricExpressionsService.nodeLines` | 5 | `MetricExpressionsService.filter(…)`, `MetricExpressionsService.reference`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:150` |
+| `MetricExpressionsService.nodeLines` | 5 | `MetricExpressionsService.filter(…)`, `MetricExpressionsService.reference`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:150` |
 | `EphemerisPhenomenaService.computeIlluminationForBody` | 4 | `EphemerisConstantsService.getSwissEphemerisConstantForBody`, `EphemerisTimeService.generateMinutes`, `EphemerisTimeService.dateToJulianDays`, `EphemerisConstantsService.assertSwissEphemerisResult` | `projects/caelundas/caelundas-cli/src/modules/ephemeris/modules/ephemeris-phenomena/ephemeris-phenomena.service.ts:48` |
 | `EphemerisAggregationService.accumulateBodyEphemeris` | 4 | `EphemerisConstantsService.isCalculatedPoint`, `EphemerisCoordinateService.computeCalculatedPointBodyMinutes`, `EphemerisConstantsService.getSwissEphemerisConstantForBody`, `EphemerisAggregationService.computeNonCalculatedPointBodyMinutes` | `projects/caelundas/caelundas-cli/src/modules/ephemeris/modules/ephemeris-aggregation/ephemeris-aggregation.service.ts:154` |
 | `ProgressiveAspectService.buildAspectGroupKeyFromTags` | 4 | `ProgressiveAspectService.map(…)`, `ProgressiveAspectService.map(…)`, `ProgressiveAspectService.filter(…)`, `ProgressiveAspectService.find(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/progressive-aspect/progressive-aspect.service.ts:37` |
@@ -2347,8 +2322,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MonthlyLunarCycleService.detectProgressive` | 4 | `MonthlyLunarCycleService.filter(…)`, `MonthlyLunarCycleService.sortBy(…)`, `MonthlyLunarCycleService.getMonthlyLunarCycleProgressiveEvent`, `MonthlyLunarCycleService.getApsisProgressiveEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/monthly-lunar-cycle/monthly-lunar-cycle.service.ts:294` |
 | `ElongationSpansService.flatMap(…)` | 4 | `ElongationSpansService.filter(…)`, `ElongationSpansService.map(…)`, `ProgressiveUtilitiesService.pairProgressiveEvents`, `ElongationSpansService.withTag` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/modules/elongation-spans/elongation-spans.service.ts:88` |
 | `PhasesService.detect` | 4 | `PhasesService.getMartianPhaseEvents`, `EphemerisService.getBodyEphemeris`, `PhasesService.getMercurianPhaseEvents`, `PhasesService.getVenusianPhaseEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/phases.service.ts:54` |
-| `RetrogradesService.findStation` | 4 | `RetrogradesService.isRetrogradeAt`, `BoundarySearchService.getLimit`, `BoundarySearchService.find`, `RetrogradesService.scanForStation` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:80` |
-| `RetrogradesService.isRetrogradeAt` | 4 | `EphemerisService.getBodyEphemeris`, `EphemerisService.getCoordinateEphemerisByBody`, `EphemerisService.getCoordinateFromEphemeris`, `MathService.normalizeForComparison` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:346` |
+| `RetrogradesService.findStation` | 4 | `RetrogradesService.isRetrogradeAt`, `BoundarySearchService.getLimit`, `BoundarySearchService.find`, `RetrogradesService.scanForStation` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:81` |
+| `RetrogradesService.isRetrogradeAt` | 4 | `EphemerisService.getBodyEphemeris`, `EphemerisService.getCoordinateEphemerisByBody`, `EphemerisService.getCoordinateFromEphemeris`, `MathService.normalizeForComparison` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:364` |
 | `OrbitalEventsService.detectPlanetaryPhases` | 4 | `PhasesService.getMartianPhaseEvents`, `EphemerisService.getBodyEphemeris`, `PhasesService.getMercurianPhaseEvents`, `PhasesService.getVenusianPhaseEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/orbital-events.service.ts:67` |
 | `PerfectiveService.detectObservationalEvents` | 4 | `EclipsesService.detect`, `EphemerisService.getBodyEphemeris`, `DailyCyclesService.detect`, `TwilightsService.detect` | `projects/caelundas/caelundas-cli/src/modules/perfective/perfective.service.ts:137` |
 | `ProgressiveService.detect` | 4 | `ProgressiveService.getSweepWindow`, `ProgressiveService.getEventsWithEdges`, `ProgressiveService.flatMap(…)`, `ProgressiveService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:162` |
@@ -2364,10 +2339,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `StelliumService.detectProgressive` | 4 | `StelliumService.filter(…)`, `StelliumService.groupBy(…)`, `ProgressiveUtilitiesService.pairCompoundBoundaries`, `StelliumService.buildProgressiveStelliumEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/stellium/stellium.service.ts:283` |
 | `TripleAspectsComposerService.buildProgressiveBodiesMeta` | 4 | `TripleAspectsComposerService.map(…)`, `TripleAspectsComposerService.filter(…)`, `TripleAspectsComposerService.resolveAspectType`, `TripleAspectsComposerService.resolveProgressiveMeta` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/composite-aspects/modules/triple-aspects/modules/triple-aspects-composer/triple-aspects-composer.service.ts:57` |
 | `EclipsesEdgesService.findEdgeEvents` | 4 | `EclipsesEdgesService.map(…)`, `EclipsesEdgesService.filter(…)`, `EclipsesEdgesService.flatMap(…)`, `EclipsesEdgesService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/eclipses-edges/eclipses-edges.service.ts:148` |
-| `MetricExpressionsService.nodeOf` | 4 | `MetricExpressionsService.measureNodeOf`, `MetricExpressionsService.metricNodeOf`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.toSorted(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:178` |
-| `MetricExpressionsService.renderTable` | 4 | `MetricExpressionsService.map(…)`, `MetricExpressionsService.line`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:266` |
-| `MetricExpressionsService.renderMetricExpressionsBlock` | 4 | `MetricExpressionsService.map(…)`, `MetricExpressionsService.renderTable`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:356` |
-| `MetricExpressionsService.sync` | 4 | `MetricExpressionsService.readCurrent`, `MetricExpressionsService.spliceMetricExpressionsMarkdown`, `MetricExpressionsService.read`, `MetricExpressionsCheckError.constructor` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:420` |
+| `MetricExpressionsService.nodeOf` | 4 | `MetricExpressionsService.measureNodeOf`, `MetricExpressionsService.metricNodeOf`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.toSorted(…)` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:178` |
+| `MetricExpressionsService.renderTable` | 4 | `MetricExpressionsService.map(…)`, `MetricExpressionsService.line`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:266` |
+| `MetricExpressionsService.renderMetricExpressionsBlock` | 4 | `MetricExpressionsService.map(…)`, `MetricExpressionsService.renderTable`, `MetricExpressionsService.map(…)`, `MetricExpressionsService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:356` |
+| `MetricExpressionsService.sync` | 4 | `MetricExpressionsService.readCurrent`, `MetricExpressionsService.spliceMetricExpressionsMarkdown`, `MetricExpressionsService.read`, `MetricExpressionsCheckError.constructor` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:420` |
 | `SkyfieldRowsService.findStar` | 4 | `SkyfieldRowsService.toBand`, `SkyfieldRowsService.flatMap(…)`, `SkyfieldRowsService.toSorted(…)`, `SkyfieldRowsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:239` |
 | `SkyfieldService.ingest` | 4 | `SkyfieldRowsService.buildSkyfieldRows`, `SkyfieldSourcesService.read`, `SkyfieldService.transaction(…)`, `SkyfieldService.reduce(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/skyfield.service.ts:98` |
 | `EphemerisDownloadService.download` | 3 | `EphemerisDownloadService.resolveEphemerisDirectory`, `EphemerisDownloadService.isEphemerisFilePresent`, `EphemerisDownloadService.fetchFile` | `projects/caelundas/caelundas-cli/src/modules/ephemeris-download/ephemeris-download.service.ts:86` |
@@ -2421,7 +2396,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `VenusianPhaseService.getVenusianEveningProgressiveEvents` | 3 | `ProgressiveUtilitiesService.pairProgressiveEvents`, `PhaseCalculationService.filterByTag`, `VenusianPhaseService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/modules/venusian-phase/venusian-phase.service.ts:175` |
 | `VenusianPhaseService.getVenusianMorningProgressiveEvents` | 3 | `ProgressiveUtilitiesService.pairProgressiveEvents`, `PhaseCalculationService.filterByTag`, `VenusianPhaseService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/modules/venusian-phase/venusian-phase.service.ts:191` |
 | `VenusianPhaseService.getVenusianPhaseEvents` | 3 | `PhaseCalculationService.gatherPhaseParameters`, `VenusianPhaseService.detectVenusianMorningPhases`, `VenusianPhaseService.detectVenusianEveningPhases` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/modules/venusian-phase/venusian-phase.service.ts:207` |
-| `RetrogradesService.scanForStation` | 3 | `EphemerisService.getBodyEphemeris`, `EphemerisService.getCoordinateEphemerisByBody`, `RetrogradesService.getStationDirections` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:375` |
+| `RetrogradesService.scanForStation` | 3 | `EphemerisService.getBodyEphemeris`, `EphemerisService.getCoordinateEphemerisByBody`, `RetrogradesService.getStationDirections` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:393` |
 | `OrbitalEventsService.detectLunarCycle` | 3 | `MonthlyLunarCycleService.detect`, `EphemerisService.getBodyEphemeris`, `MonthlyLunarCycleService.detectApsides` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/orbital-events.service.ts:39` |
 | `PerfectiveService.detectMinuteEvents` | 3 | `AspectsService.detect`, `PerfectiveService.detectObservationalEvents`, `OrbitalEventsService.detect` | `projects/caelundas/caelundas-cli/src/modules/perfective/perfective.service.ts:114` |
 | `ProgressiveService.tagSpanBoundaries` | 3 | `ProgressiveService.map(…)`, `ProgressiveService.map(…)`, `ProgressiveService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/progressive.service.ts:216` |
@@ -2457,7 +2432,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PhasesEdgesService.getSeparation` | 3 | `EphemerisService.getCoordinateEphemerisByBody`, `MathService.getAngularSeparation`, `PhasesEdgesService.position` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/phases-edges/phases-edges.service.ts:192` |
 | `PhasesEdgesService.getVisibility` | 3 | `EphemerisService.getCoordinateEphemerisByBody`, `MathService.normalizeDegrees`, `PhasesEdgesService.longitude` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/phases-edges/phases-edges.service.ts:222` |
 | `TwilightsEdgesService.getTwilightBand` | 3 | `EphemerisService.getAzimuthElevationFromEphemeris`, `TwilightsEdgesService.getSunHorizon`, `TwilightsEdgesService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/twilights-edges/twilights-edges.service.ts:66` |
-| `MetricExpressionsService.buildMetricExpressionTrees` | 3 | `MetricExpressionsService.map(…)`, `MetricExpressionsService.flatMap(…)`, `MetricExpressionsService.toSorted(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:293` |
+| `MetricExpressionsService.buildMetricExpressionTrees` | 3 | `MetricExpressionsService.map(…)`, `MetricExpressionsService.flatMap(…)`, `MetricExpressionsService.toSorted(…)` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:293` |
 | `SkyfieldRowsService.parseStarCatalog` | 3 | `SkyfieldRowsService.splitCsvLine`, `SkyfieldRowsService.map(…)`, `SkyfieldRowsService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:344` |
 | `SkyfieldRowsService.flatMap(…)` | 3 | `SkyfieldRowsService.splitCsvLine`, `SkyfieldRowsService.readCatalogStar`, `SkyfieldRowsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:355` |
 | `SkyfieldRowsService.traceConstellationEdges` | 3 | `SkyfieldRowsService.map(…)`, `SkyfieldRowsService.toSorted(…)`, `SkyfieldRowsService.groupEdges` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:370` |
@@ -2476,8 +2451,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `AspectCalculationSupportService.getLongitudesWindowForBody` | 2 | `EphemerisService.getBodyEphemeris`, `EphemerisService.getLongitudesWindow` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/aspects-utilities/modules/aspect-calculation-support/aspect-calculation-support.service.ts:89` |
 | `MajorAspectEventService.buildMajorAspectEvent` | 2 | `MajorAspectEventService.getMajorAspect`, `MajorAspectEventService.assembleMajorAspectEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/modules/major-aspect-event/major-aspect-event.service.ts:119` |
 | `ProgressiveUtilitiesService.boundariesFor` | 2 | `ProgressiveUtilitiesService.uniqBy(…)`, `ProgressiveUtilitiesService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/progressive-utilities/progressive-utilities.service.ts:77` |
-| `FactsService.deleteGoneFacts` | 2 | `FactsService.measureDays`, `FactsService.measureTags` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/facts/facts.service.ts:95` |
-| `FactsService.upsertFacts` | 2 | `FactsService.measureDays`, `FactsService.measureTags` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/facts/facts.service.ts:249` |
 | `map(…)` | 2 | `one`, `map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-map.constants.ts:300` |
 | `flatMap(…)` | 2 | `map(…)`, `flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata-parents.constants.ts:34` |
 | `TagPathsService.map(…)` | 2 | `EphemerisConstantsService.bodyDisplayName`, `TagPathsService.bodyPaths` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-paths.service.ts:48` |
@@ -2493,8 +2466,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TagsService.claimSibling` | 2 | `TagPathsService.tagNodeKey`, `TagsService.claimSlug` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/tags.service.ts:43` |
 | `TagsService.claimSlug` | 2 | `TagPathsService.tagSlug`, `TagPathsService.tagNodeKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/tags.service.ts:67` |
 | `TagsService.readTree` | 2 | `TagPathsService.tagNodeKey`, `TagPathsService.tagEdgeKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/tags.service.ts:148` |
-| `CalendarEventsService.writeRows` | 2 | `CalendarEventsService.mapWrittenIds`, `CalendarEventsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:110` |
-| `CalendarEventsService.refreshMetrics` | 2 | `DatabaseService.refreshViews`, `FactsService.refresh` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:183` |
+| `CalendarEventsService.writeRows` | 2 | `CalendarEventsService.mapWrittenIds`, `CalendarEventsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:108` |
 | `CalendarEventsService.transaction(…)` | 2 | `TagsService.resolve`, `TagPathsService.knownTagPaths` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:192` |
 | `BoundarySearchService.clip` | 2 | `BoundarySearchService.getLimit`, `BoundarySearchService.bound` | `projects/caelundas/caelundas-cli/src/modules/boundary-search/boundary-search.service.ts:102` |
 | `BoundarySearchService.find` | 2 | `BoundarySearchService.read`, `BoundarySearchService.narrow` | `projects/caelundas/caelundas-cli/src/modules/boundary-search/boundary-search.service.ts:124` |
@@ -2551,12 +2523,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MartianPhaseService.getMartianPhaseEvents` | 2 | `PhaseCalculationService.gatherPhaseParameters`, `MartianPhaseService.detectMartianPhases` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/modules/martian-phase/martian-phase.service.ts:114` |
 | `MercurianPhaseService.getMercurianPhaseProgressiveEvents` | 2 | `MercurianPhaseService.getMercurianMorningProgressiveEvents`, `MercurianPhaseService.getMercurianEveningProgressiveEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/modules/mercurian-phase/mercurian-phase.service.ts:222` |
 | `VenusianPhaseService.getVenusianPhaseProgressiveEvents` | 2 | `VenusianPhaseService.getVenusianMorningProgressiveEvents`, `VenusianPhaseService.getVenusianEveningProgressiveEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/modules/venusian-phase/venusian-phase.service.ts:233` |
-| `RetrogradesService.detectBodyStations` | 2 | `RetrogradesService.map(…)`, `RetrogradesService.getStationDirections` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:66` |
-| `RetrogradesService.getEdgeStations` | 2 | `RetrogradesService.findStation`, `RetrogradesService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:141` |
-| `RetrogradesService.isDirect` | 2 | `RetrogradesService.every(…)`, `RetrogradesService.every(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:285` |
-| `RetrogradesService.isRetrograde` | 2 | `RetrogradesService.every(…)`, `RetrogradesService.every(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:315` |
-| `RetrogradesService.detect` | 2 | `EphemerisService.getBodyEphemeris`, `RetrogradesService.detectBodyStations` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:433` |
-| `RetrogradesService.detectProgressive` | 2 | `RetrogradesService.filter(…)`, `RetrogradesService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:457` |
+| `RetrogradesService.detectBodyStations` | 2 | `RetrogradesService.map(…)`, `RetrogradesService.getStationDirections` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:67` |
+| `RetrogradesService.getEdgeStations` | 2 | `RetrogradesService.findStation`, `RetrogradesService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:142` |
+| `RetrogradesService.beside` | 2 | `MathService.normalizeForComparison`, `RetrogradesService.longitudeAt` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:250` |
+| `RetrogradesService.isDirect` | 2 | `RetrogradesService.every(…)`, `RetrogradesService.every(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:303` |
+| `RetrogradesService.isRetrograde` | 2 | `RetrogradesService.every(…)`, `RetrogradesService.every(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:333` |
+| `RetrogradesService.detect` | 2 | `EphemerisService.getBodyEphemeris`, `RetrogradesService.detectBodyStations` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:451` |
+| `RetrogradesService.detectProgressive` | 2 | `RetrogradesService.filter(…)`, `RetrogradesService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:475` |
 | `TwilightsComposerService.pairAndBuild` | 2 | `ProgressiveUtilitiesService.pairProgressiveEvents`, `TwilightsComposerService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/modules/twilights-composer/twilights-composer.service.ts:113` |
 | `TwilightsDetectorService.buildTwilightTransitionEvents` | 2 | `TwilightsDetectorService.buildDawnEvents`, `TwilightsDetectorService.buildDuskEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/modules/twilights-detector/twilights-detector.service.ts:84` |
 | `TwilightsService.detect` | 2 | `TwilightsDetectorService.getSunElevations`, `TwilightsDetectorService.buildTwilightTransitionEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/twilights.service.ts:118` |
@@ -2623,14 +2596,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PhasesEdgesService.flatMap(…)` | 2 | `BoundarySearchService.findEdgeEvents`, `PhasesEdgesService.flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/phases-edges/phases-edges.service.ts:254` |
 | `TwilightsEdgesService.getSunHorizon` | 2 | `EphemerisService.getBodyEphemeris`, `EphemerisService.getAzimuthElevationEphemerisByBody` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/twilights-edges/twilights-edges.service.ts:45` |
 | `TwilightsEdgesService.detectAt` | 2 | `TwilightsService.detect`, `TwilightsEdgesService.getSunHorizon` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/twilights-edges/twilights-edges.service.ts:84` |
-| `MetricExpressionsService.entriesOf` | 2 | `MetricExpressionsService.labelOf`, `MetricExpressionsService.forEach(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:64` |
-| `MetricExpressionsService.entriesOfMetric` | 2 | `MetricExpressionsService.labelOf`, `MetricExpressionsService.entriesOf` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:93` |
-| `MetricExpressionsService.flatMap(…)` | 2 | `metricExpressionsMissingMessage`, `MetricExpressionsService.nodeOf` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:313` |
-| `MetricExpressionsService.map(…)` | 2 | `MetricExpressionsService.unitSlug`, `MetricExpressionsService.infixOf` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:367` |
-| `MetricExpressionsService.flatMap(…)` | 2 | `MetricExpressionsService.renderFlowchart`, `MetricExpressionsService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:374` |
-| `MetricExpressionsService.spliceMetricExpressionsMarkdown` | 2 | `MetricExpressionsService.renderMetricExpressionsBlock`, `MetricExpressionsAnchorError.constructor` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:391` |
-| `MetricExpressionsCommand.run` | 2 | `MetricExpressionsOptionError.constructor`, `MetricExpressionsService.sync` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.command.ts:64` |
-| `RefreshMetricsCommand.run` | 2 | `CalendarEventsService.seedKnownTags`, `CalendarEventsService.refreshMetrics` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/refresh-metrics.command.ts:38` |
+| `MetricExpressionsService.entriesOf` | 2 | `MetricExpressionsService.labelOf`, `MetricExpressionsService.forEach(…)` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:64` |
+| `MetricExpressionsService.entriesOfMetric` | 2 | `MetricExpressionsService.labelOf`, `MetricExpressionsService.entriesOf` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:93` |
+| `MetricExpressionsService.flatMap(…)` | 2 | `metricExpressionsMissingMessage`, `MetricExpressionsService.nodeOf` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:313` |
+| `MetricExpressionsService.map(…)` | 2 | `MetricExpressionsService.unitSlug`, `MetricExpressionsService.infixOf` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:367` |
+| `MetricExpressionsService.flatMap(…)` | 2 | `MetricExpressionsService.renderFlowchart`, `MetricExpressionsService.filter(…)` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:374` |
+| `MetricExpressionsService.spliceMetricExpressionsMarkdown` | 2 | `MetricExpressionsService.renderMetricExpressionsBlock`, `MetricExpressionsAnchorError.constructor` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:391` |
+| `MetricExpressionsCommand.run` | 2 | `MetricExpressionsOptionError.constructor`, `MetricExpressionsService.sync` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.command.ts:64` |
 | `SkyfieldRowsService.readCatalogStar` | 2 | `SkyfieldRowsService.some(…)`, `SkyfieldRowsService.roundStar` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:117` |
 | `SkyfieldRowsService.parseConstellationBoundaries` | 2 | `SkyfieldRowsService.readBorderPair`, `SkyfieldRowsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:285` |
 | `flatMap(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-cli/src/modules/ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants.ts:153` |
@@ -2704,9 +2676,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `MajorAspectsService.getLongitudesWindow` | 1 | `MajorAspectsService.getLongitudesWindowForBody` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/major-aspects.service.ts:168` |
 | `MajorAspectsService.detectProgressive` | 1 | `MajorAspectProgressiveService.detectProgressive` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/major-aspects.service.ts:180` |
 | `MajorAspectsService.getMajorAspect` | 1 | `MajorAspectEventService.getMajorAspect` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/aspects/modules/major-aspects/major-aspects.service.ts:187` |
-| `FactsService.deleteUnwantedFilters` | 1 | `FactsService.wanted` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/facts/facts.service.ts:131` |
-| `FactsService.measureDays` | 1 | `FactsService.measured` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/facts/facts.service.ts:192` |
-| `FactsService.measureTags` | 1 | `FactsService.measured` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/facts/facts.service.ts:210` |
 | `flatMap(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.constants.ts:52` |
 | `flatMap(…)` | 1 | `map(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/ingresses/ingresses.constants.ts:57` |
 | `mapClasses` | 1 | `flatMap(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tag-paths/tag-map.functions.ts:18` |
@@ -2753,9 +2722,10 @@ What this project is judged against, as declared in its own `callidescope.config
 | `TagMetadataService.map(…)` | 1 | `EphemerisConstantsService.bodyDisplayName` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata.service.ts:27` |
 | `TagMetadataService.tagMenuFlags` | 1 | `TagMetadataService.offers` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata.service.ts:75` |
 | `TagMetadataService.tagMetadata` | 1 | `TagMetadataService.tagIcon` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/tags/modules/tag-metadata/tag-metadata.service.ts:93` |
-| `CalendarEventsService.toRow` | 1 | `CalendarEventsService.formatCoordinate` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:91` |
-| `CalendarEventsService.map(…)` | 1 | `CalendarEventsService.calendarEventKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:132` |
-| `CalendarEventsService.mapWrittenIds` | 1 | `CalendarEventsService.calendarEventKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:165` |
+| `CalendarEventsService.toRow` | 1 | `CalendarEventsService.formatCoordinate` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:89` |
+| `CalendarEventsService.map(…)` | 1 | `CalendarEventsService.calendarEventKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:130` |
+| `CalendarEventsService.mapWrittenIds` | 1 | `CalendarEventsService.calendarEventKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:163` |
+| `CalendarEventsService.refreshTagTrees` | 1 | `DatabaseService.refreshViews` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:184` |
 | `CalendarEventsService.seedKnownTags` | 1 | `CalendarEventsService.transaction(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:191` |
 | `CalendarEventsService.toTagLinks` | 1 | `TagPathsService.tagPathKey` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:212` |
 | `CalendarEventsService.map(…)` | 1 | `CalendarEventsService.toRow` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/calendar-events.service.ts:290` |
@@ -2949,23 +2919,24 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PhasesService.getMartianPhaseEvents` | 1 | `MartianPhaseService.getMartianPhaseEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/phases.service.ts:145` |
 | `PhasesService.getMercurianPhaseEvents` | 1 | `MercurianPhaseService.getMercurianPhaseEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/phases.service.ts:154` |
 | `PhasesService.getVenusianPhaseEvents` | 1 | `VenusianPhaseService.getVenusianPhaseEvents` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/phases/phases.service.ts:163` |
-| `RetrogradesService.map(…)` | 1 | `RetrogradesService.buildRetrogradeEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:71` |
-| `RetrogradesService.isInside` | 1 | `RetrogradesService.isRetrogradeAt` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:95` |
-| `RetrogradesService.getDirectProgressiveEvent` | 1 | `EphemerisConstantsService.bodyDisplayName` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:120` |
-| `RetrogradesService.flatMap(…)` | 1 | `RetrogradesService.getStationEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:160` |
-| `RetrogradesService.getNextLongitudes` | 1 | `RetrogradesService.from(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:176` |
-| `RetrogradesService.from(…)` | 1 | `EphemerisService.getCoordinateFromEphemeris` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:180` |
-| `RetrogradesService.getPreviousLongitudes` | 1 | `RetrogradesService.from(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:193` |
-| `RetrogradesService.from(…)` | 1 | `EphemerisService.getCoordinateFromEphemeris` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:197` |
-| `RetrogradesService.getRetrogradeProgressiveEvent` | 1 | `EphemerisConstantsService.bodyDisplayName` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:210` |
-| `RetrogradesService.getStationEvent` | 1 | `EphemerisConstantsService.bodyDisplayName` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:259` |
-| `RetrogradesService.every(…)` | 1 | `MathService.normalizeForComparison` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:292` |
-| `RetrogradesService.every(…)` | 1 | `MathService.normalizeForComparison` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:301` |
-| `RetrogradesService.every(…)` | 1 | `MathService.normalizeForComparison` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:322` |
-| `RetrogradesService.every(…)` | 1 | `MathService.normalizeForComparison` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:331` |
-| `RetrogradesService.buildRetrogradeEvent` | 1 | `RetrogradesService.getStationEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:414` |
-| `RetrogradesService.map(…)` | 1 | `RetrogradesService.getRetrogradeProgressiveEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:482` |
-| `RetrogradesService.map(…)` | 1 | `RetrogradesService.getDirectProgressiveEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:487` |
+| `RetrogradesService.map(…)` | 1 | `RetrogradesService.buildRetrogradeEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:72` |
+| `RetrogradesService.isInside` | 1 | `RetrogradesService.isRetrogradeAt` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:96` |
+| `RetrogradesService.getDirectProgressiveEvent` | 1 | `EphemerisConstantsService.bodyDisplayName` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:121` |
+| `RetrogradesService.flatMap(…)` | 1 | `RetrogradesService.getStationEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:161` |
+| `RetrogradesService.getNextLongitudes` | 1 | `RetrogradesService.from(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:177` |
+| `RetrogradesService.from(…)` | 1 | `EphemerisService.getCoordinateFromEphemeris` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:181` |
+| `RetrogradesService.getPreviousLongitudes` | 1 | `RetrogradesService.from(…)` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:194` |
+| `RetrogradesService.from(…)` | 1 | `EphemerisService.getCoordinateFromEphemeris` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:198` |
+| `RetrogradesService.getRetrogradeProgressiveEvent` | 1 | `EphemerisConstantsService.bodyDisplayName` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:211` |
+| `RetrogradesService.longitudeAt` | 1 | `EphemerisService.getCoordinateFromEphemeris` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:241` |
+| `RetrogradesService.getStationEvent` | 1 | `EphemerisConstantsService.bodyDisplayName` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:277` |
+| `RetrogradesService.every(…)` | 1 | `MathService.normalizeForComparison` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:310` |
+| `RetrogradesService.every(…)` | 1 | `MathService.normalizeForComparison` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:319` |
+| `RetrogradesService.every(…)` | 1 | `MathService.normalizeForComparison` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:340` |
+| `RetrogradesService.every(…)` | 1 | `MathService.normalizeForComparison` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:349` |
+| `RetrogradesService.buildRetrogradeEvent` | 1 | `RetrogradesService.getStationEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:432` |
+| `RetrogradesService.map(…)` | 1 | `RetrogradesService.getRetrogradeProgressiveEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:500` |
+| `RetrogradesService.map(…)` | 1 | `RetrogradesService.getDirectProgressiveEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/orbital-events/modules/retrogrades/retrogrades.service.ts:505` |
 | `TwilightsBuilderService.buildAstronomicalDawnEvent` | 1 | `TwilightsBuilderService.buildTransitionEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/modules/twilights-builder/twilights-builder.service.ts:58` |
 | `TwilightsBuilderService.buildAstronomicalDuskEvent` | 1 | `TwilightsBuilderService.buildTransitionEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/modules/twilights-builder/twilights-builder.service.ts:65` |
 | `TwilightsBuilderService.buildCivilDawnEvent` | 1 | `TwilightsBuilderService.buildTransitionEvent` | `projects/caelundas/caelundas-cli/src/modules/perfective/modules/twilights/modules/twilights-builder/twilights-builder.service.ts:72` |
@@ -3181,17 +3152,17 @@ What this project is judged against, as declared in its own `callidescope.config
 | `PhasesEdgesService.flatMap(…)` | 1 | `PhasesEdgesService.findElongation` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/phases-edges/phases-edges.service.ts:266` |
 | `TwilightsEdgesService.findEdgeEvents` | 1 | `BoundarySearchService.findEdgeEvents` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/twilights-edges/twilights-edges.service.ts:82` |
 | `TwilightsEdgesService.stateAt` | 1 | `TwilightsEdgesService.getTwilightBand` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/detect-events/modules/progressive/modules/twilights-edges/twilights-edges.service.ts:89` |
-| `MetricExpressionsService.forEach(…)` | 1 | `MetricExpressionsService.entriesOf` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:79` |
-| `MetricExpressionsService.labelOf` | 1 | `MetricExpressionsService.plainText` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:119` |
-| `MetricExpressionsService.reference` | 1 | `MetricExpressionsService.declarationOf` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:152` |
-| `MetricExpressionsService.map(…)` | 1 | `MetricExpressionsService.reference` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:167` |
-| `MetricExpressionsService.map(…)` | 1 | `MetricExpressionsService.nodeOf` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:193` |
-| `MetricExpressionsService.map(…)` | 1 | `MetricExpressionsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:268` |
-| `MetricExpressionsService.line` | 1 | `MetricExpressionsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:271` |
-| `MetricExpressionsService.map(…)` | 1 | `MetricExpressionsService.line` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:277` |
-| `MetricExpressionsService.infixOf` | 1 | `MetricExpressionsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:326` |
-| `MetricExpressionsService.map(…)` | 1 | `MetricExpressionsService.infixOf` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:333` |
-| `MetricExpressionsService.read` | 1 | `MetricExpressionsService.buildMetricExpressionTrees` | `projects/caelundas/caelundas-cli/src/modules/calendar-events/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts:340` |
+| `MetricExpressionsService.forEach(…)` | 1 | `MetricExpressionsService.entriesOf` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:79` |
+| `MetricExpressionsService.labelOf` | 1 | `MetricExpressionsService.plainText` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:119` |
+| `MetricExpressionsService.reference` | 1 | `MetricExpressionsService.declarationOf` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:152` |
+| `MetricExpressionsService.map(…)` | 1 | `MetricExpressionsService.reference` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:167` |
+| `MetricExpressionsService.map(…)` | 1 | `MetricExpressionsService.nodeOf` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:193` |
+| `MetricExpressionsService.map(…)` | 1 | `MetricExpressionsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:268` |
+| `MetricExpressionsService.line` | 1 | `MetricExpressionsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:271` |
+| `MetricExpressionsService.map(…)` | 1 | `MetricExpressionsService.line` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:277` |
+| `MetricExpressionsService.infixOf` | 1 | `MetricExpressionsService.map(…)` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:326` |
+| `MetricExpressionsService.map(…)` | 1 | `MetricExpressionsService.infixOf` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:333` |
+| `MetricExpressionsService.read` | 1 | `MetricExpressionsService.buildMetricExpressionTrees` | `projects/caelundas/caelundas-cli/src/modules/metric-expressions/metric-expressions.service.ts:340` |
 | `SkyfieldRowsService.map(…)` | 1 | `SkyfieldRowsService.measureSeparation` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:248` |
 | `SkyfieldRowsService.indexStars` | 1 | `SkyfieldRowsService.toBand` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:264` |
 | `SkyfieldRowsService.map(…)` | 1 | `SkyfieldRowsService.toHoursPoint` | `projects/caelundas/caelundas-cli/src/modules/skyfield/modules/skyfield-rows/skyfield-rows.service.ts:310` |

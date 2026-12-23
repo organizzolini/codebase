@@ -51,35 +51,35 @@ neither setting. It had DuckDB's defaults, taken from the container limits: 80%
 of its memory, and one thread per CPU. So every pod row ran 2 threads, every
 candidate row 4, and differences between settings at one size are noise.
 
-| Phase | CPUs | Memory | duckdb.max_memory | threads | Window | Cold, events | Median / p95, events | Cold, start | Median / p95, start |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| pod | 2 | 1g | 24 MB | 2 | year | 582 ms | 200 / 341 ms | 36 ms | 10 / 15 ms |
-| pod | 2 | 1g | 24 MB | 2 | decade | 439 ms | 317 / 411 ms | 105 ms | 49 / 54 ms |
-| pod | 2 | 1g | 24 MB | 2 | century | 1130 ms | 533 / 663 ms | 292 ms | 276 / 323 ms |
-| candidate | 4 | 6g | 24 MB | 2 | year | 526 ms | 158 / 203 ms | 91 ms | 26 / 30 ms |
-| candidate | 4 | 6g | 24 MB | 2 | decade | 304 ms | 210 / 294 ms | 90 ms | 44 / 49 ms |
-| candidate | 4 | 6g | 24 MB | 2 | century | 681 ms | 317 / 612 ms | 217 ms | 186 / 304 ms |
-| candidate | 4 | 6g | 24 MB | 4 | year | 416 ms | 163 / 186 ms | 77 ms | 26 / 37 ms |
-| candidate | 4 | 6g | 24 MB | 4 | decade | 267 ms | 191 / 294 ms | 92 ms | 39 / 100 ms |
-| candidate | 4 | 6g | 24 MB | 4 | century | 785 ms | 391 / 508 ms | 290 ms | 162 / 202 ms |
-| candidate | 4 | 6g | 256 MB | 2 | year | 704 ms | 165 / 206 ms | 63 ms | 30 / 55 ms |
-| candidate | 4 | 6g | 256 MB | 2 | decade | 326 ms | 227 / 288 ms | 100 ms | 48 / 62 ms |
-| candidate | 4 | 6g | 256 MB | 2 | century | 585 ms | 406 / 469 ms | 307 ms | 207 / 445 ms |
-| candidate | 4 | 6g | 256 MB | 4 | year | 695 ms | 220 / 452 ms | 71 ms | 24 / 28 ms |
-| candidate | 4 | 6g | 256 MB | 4 | decade | 290 ms | 194 / 211 ms | 65 ms | 21 / 22 ms |
-| candidate | 4 | 6g | 256 MB | 4 | century | 392 ms | 361 / 421 ms | 316 ms | 163 / 217 ms |
-| candidate | 4 | 6g | 1024 MB | 2 | year | 349 ms | 165 / 185 ms | 66 ms | 21 / 24 ms |
-| candidate | 4 | 6g | 1024 MB | 2 | decade | 322 ms | 206 / 933 ms | 81 ms | 32 / 33 ms |
-| candidate | 4 | 6g | 1024 MB | 2 | century | 533 ms | 388 / 1068 ms | 201 ms | 141 / 193 ms |
-| candidate | 4 | 6g | 1024 MB | 4 | year | 224 ms | 134 / 168 ms | 56 ms | 18 / 20 ms |
-| candidate | 4 | 6g | 1024 MB | 4 | decade | 223 ms | 177 / 196 ms | 77 ms | 30 / 32 ms |
-| candidate | 4 | 6g | 1024 MB | 4 | century | 489 ms | 325 / 359 ms | 169 ms | 145 / 187 ms |
-| candidate | 4 | 6g | 2048 MB | 2 | year | 335 ms | 150 / 197 ms | 65 ms | 21 / 23 ms |
-| candidate | 4 | 6g | 2048 MB | 2 | decade | 240 ms | 192 / 254 ms | 88 ms | 35 / 42 ms |
-| candidate | 4 | 6g | 2048 MB | 2 | century | 860 ms | 400 / 635 ms | 601 ms | 155 / 326 ms |
-| candidate | 4 | 6g | 2048 MB | 4 | year | 523 ms | 177 / 269 ms | 75 ms | 24 / 29 ms |
-| candidate | 4 | 6g | 2048 MB | 4 | decade | 276 ms | 199 / 266 ms | 85 ms | 38 / 55 ms |
-| candidate | 4 | 6g | 2048 MB | 4 | century | 663 ms | 413 / 609 ms | 323 ms | 162 / 283 ms |
+| Phase     | CPUs | Memory | duckdb.max_memory | threads | Window  | Cold, events | Median / p95, events | Cold, start | Median / p95, start |
+| --------- | ---- | ------ | ----------------- | ------- | ------- | ------------ | -------------------- | ----------- | ------------------- |
+| pod       | 2    | 1g     | 24 MB             | 2       | year    | 582 ms       | 200 / 341 ms         | 36 ms       | 10 / 15 ms          |
+| pod       | 2    | 1g     | 24 MB             | 2       | decade  | 439 ms       | 317 / 411 ms         | 105 ms      | 49 / 54 ms          |
+| pod       | 2    | 1g     | 24 MB             | 2       | century | 1130 ms      | 533 / 663 ms         | 292 ms      | 276 / 323 ms        |
+| candidate | 4    | 6g     | 24 MB             | 2       | year    | 526 ms       | 158 / 203 ms         | 91 ms       | 26 / 30 ms          |
+| candidate | 4    | 6g     | 24 MB             | 2       | decade  | 304 ms       | 210 / 294 ms         | 90 ms       | 44 / 49 ms          |
+| candidate | 4    | 6g     | 24 MB             | 2       | century | 681 ms       | 317 / 612 ms         | 217 ms      | 186 / 304 ms        |
+| candidate | 4    | 6g     | 24 MB             | 4       | year    | 416 ms       | 163 / 186 ms         | 77 ms       | 26 / 37 ms          |
+| candidate | 4    | 6g     | 24 MB             | 4       | decade  | 267 ms       | 191 / 294 ms         | 92 ms       | 39 / 100 ms         |
+| candidate | 4    | 6g     | 24 MB             | 4       | century | 785 ms       | 391 / 508 ms         | 290 ms      | 162 / 202 ms        |
+| candidate | 4    | 6g     | 256 MB            | 2       | year    | 704 ms       | 165 / 206 ms         | 63 ms       | 30 / 55 ms          |
+| candidate | 4    | 6g     | 256 MB            | 2       | decade  | 326 ms       | 227 / 288 ms         | 100 ms      | 48 / 62 ms          |
+| candidate | 4    | 6g     | 256 MB            | 2       | century | 585 ms       | 406 / 469 ms         | 307 ms      | 207 / 445 ms        |
+| candidate | 4    | 6g     | 256 MB            | 4       | year    | 695 ms       | 220 / 452 ms         | 71 ms       | 24 / 28 ms          |
+| candidate | 4    | 6g     | 256 MB            | 4       | decade  | 290 ms       | 194 / 211 ms         | 65 ms       | 21 / 22 ms          |
+| candidate | 4    | 6g     | 256 MB            | 4       | century | 392 ms       | 361 / 421 ms         | 316 ms      | 163 / 217 ms        |
+| candidate | 4    | 6g     | 1024 MB           | 2       | year    | 349 ms       | 165 / 185 ms         | 66 ms       | 21 / 24 ms          |
+| candidate | 4    | 6g     | 1024 MB           | 2       | decade  | 322 ms       | 206 / 933 ms         | 81 ms       | 32 / 33 ms          |
+| candidate | 4    | 6g     | 1024 MB           | 2       | century | 533 ms       | 388 / 1068 ms        | 201 ms      | 141 / 193 ms        |
+| candidate | 4    | 6g     | 1024 MB           | 4       | year    | 224 ms       | 134 / 168 ms         | 56 ms       | 18 / 20 ms          |
+| candidate | 4    | 6g     | 1024 MB           | 4       | decade  | 223 ms       | 177 / 196 ms         | 77 ms       | 30 / 32 ms          |
+| candidate | 4    | 6g     | 1024 MB           | 4       | century | 489 ms       | 325 / 359 ms         | 169 ms      | 145 / 187 ms        |
+| candidate | 4    | 6g     | 2048 MB           | 2       | year    | 335 ms       | 150 / 197 ms         | 65 ms       | 21 / 23 ms          |
+| candidate | 4    | 6g     | 2048 MB           | 2       | decade  | 240 ms       | 192 / 254 ms         | 88 ms       | 35 / 42 ms          |
+| candidate | 4    | 6g     | 2048 MB           | 2       | century | 860 ms       | 400 / 635 ms         | 601 ms      | 155 / 326 ms        |
+| candidate | 4    | 6g     | 2048 MB           | 4       | year    | 523 ms       | 177 / 269 ms         | 75 ms       | 24 / 29 ms          |
+| candidate | 4    | 6g     | 2048 MB           | 4       | decade  | 276 ms       | 199 / 266 ms         | 85 ms       | 38 / 55 ms          |
+| candidate | 4    | 6g     | 2048 MB           | 4       | century | 663 ms       | 413 / 609 ms         | 323 ms      | 162 / 283 ms        |
 
 ## Timed SQL and the final files
 
@@ -102,9 +102,10 @@ timings), but the full table was not measured again on them.
   to keep the pod at 1Gi. This benchmark does not support a value. pg_ducklake has
   no memory setting, so nothing here bounds a DuckLake query's memory, and its 80%
   default applies per pooled backend.
-- **Threads: 2**, as `duckdb.threads` and `ducklake.threads`, matching the pod
-  size measured here (2 CPUs). The pod has no CPU limit and its node has 4 CPUs.
-  The sweep did not compare 2 threads with 4.
+- **Threads: 2 here**, as `duckdb.threads` and `ducklake.threads`, matching the pod
+  size measured (2 CPUs). The pod has no CPU limit and its node has 4 CPUs. The
+  sweep did not compare 2 threads with 4. `ducklake.threads` is now 1: on 2, the
+  API's heaviest reads needed all of the 96 MB cap.
 - **Pod memory: keep 1Gi.** The decade target is met at the pod-equal limits, so the
   pod does not need more memory for it.
 - **Node type: shared `g6-standard-4`** (about $48 a month, against about $72 for

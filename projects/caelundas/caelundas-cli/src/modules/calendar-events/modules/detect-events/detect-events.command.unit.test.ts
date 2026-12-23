@@ -82,7 +82,7 @@ describe(DetectEventsCommand, () => {
       callOrder.push("seed");
       await Promise.resolve();
     });
-    calendarEventsService.refreshMetrics.mockImplementation(async () => {
+    calendarEventsService.refreshTagTrees.mockImplementation(async () => {
       callOrder.push("refresh");
       await Promise.resolve();
     });
@@ -155,7 +155,7 @@ describe(DetectEventsCommand, () => {
         longitude: input.longitude,
         timezone: input.timezone,
       });
-      expect(options).toStrictEqual({ refreshMetrics: false });
+      expect(options).toStrictEqual({ refreshTagTrees: false });
     });
 
     it("writes the progressive events in chunks", async () => {
@@ -205,7 +205,7 @@ describe(DetectEventsCommand, () => {
       await command.run();
 
       expect(
-        calendarEventsService.refreshMetrics,
+        calendarEventsService.refreshTagTrees,
       ).toHaveBeenCalledExactlyOnceWith();
     });
   });

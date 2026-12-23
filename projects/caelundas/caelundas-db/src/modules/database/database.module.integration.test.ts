@@ -1,8 +1,11 @@
+import path from "node:path";
+
 import moment from "moment-timezone";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
+import { Migration1798200000000 } from "../../../migrations/1798200000000-migration";
 import { undoMigrationsThrough } from "../../../testing/undo-migrations";
 
 import {
@@ -42,6 +45,7 @@ describe(DatabaseModule, () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
+      analytical: true,
       database: DatabaseModule,
       entities: [...DATABASE_ENTITIES],
       migrations: [...CAELUNDAS_DATABASE_MIGRATIONS],
@@ -54,7 +58,36 @@ describe(DatabaseModule, () => {
     await database.close();
   });
 
-  it("merges per-cycle synodic stages under planetary_synodic, drops their stale filters, and rewrites keys between / and _", async () => {
+  it("drops the metrics facts, filters, groups, dimensions, tag sets and their functions, and keeps the tag trees, measures and metrics", async () => {
+    expect.hasAssertions();
+
+    const relations = await database.dataSource.query<{ name: string }[]>(
+      `select relname as name from pg_class where relnamespace = current_schema()::regnamespace and relkind in ('r', 'm') order by relname`,
+    );
+    const functions = await database.dataSource.query<{ name: string }[]>(
+      `select routine_name as name from information_schema.routines where routine_schema = current_schema() order by routine_name`,
+    );
+
+    expect(relations.map(({ name }) => name)).not.toContain(
+      "calendar_event_facts",
+    );
+    expect(relations.map(({ name }) => name)).not.toContain(
+      "calendar_event_tag_sets",
+    );
+    expect(relations.map(({ name }) => name)).not.toContain("dimensions");
+    expect(relations.map(({ name }) => name)).not.toContain("dimension_edges");
+    expect(relations.map(({ name }) => name)).not.toContain("filters");
+    expect(relations.map(({ name }) => name)).not.toContain("group_dimensions");
+    expect(relations.map(({ name }) => name)).not.toContain("groups");
+    expect(functions.map(({ name }) => name)).not.toContain("expand_keys");
+    expect(functions.map(({ name }) => name)).not.toContain("expand_tags");
+    expect(functions.map(({ name }) => name)).not.toContain("window_events");
+    expect(relations.map(({ name }) => name)).toStrictEqual(
+      expect.arrayContaining(["measures", "metrics", "tag_trees", "tags"]),
+    );
+  });
+
+  it("merges per-cycle synodic stages under planetary_synodic and rewrites keys between / and _", async () => {
     expect.hasAssertions();
 
     const idsByKey = new Map<string, string>();
@@ -93,16 +126,6 @@ describe(DatabaseModule, () => {
         }
       }
       return parentId ?? "";
-    };
-    const addTagFact = async (tagId: string): Promise<void> => {
-      const [filter] = await database.dataSource.query<{ id: string }[]>(
-        `insert into filters (group_id, "date", tag_id) select id, '2026-03-04', $1 from groups where slug = 'tag' returning id`,
-        [tagId],
-      );
-      await database.dataSource.query(
-        `insert into calendar_event_facts (filter_id, measure_id, measurement) select $1, id, 1 from measures where slug = 'events'`,
-        [filter?.id ?? ""],
-      );
     };
 
     await undoMigrationsThrough(database.dataSource, "1797400000000");
@@ -261,14 +284,7 @@ describe(DatabaseModule, () => {
         thirdStage,
       ],
     );
-    await addTagFact(firstStage);
-    await addTagFact(secondStage);
-    await addTagFact(thirdStage);
-    await addTagFact(untouchedTag);
     await database.dataSource.query(`refresh materialized view tag_trees`);
-    await database.dataSource.query(
-      `refresh materialized view calendar_event_tag_sets`,
-    );
 
     await database.dataSource.runMigrations();
 
@@ -287,19 +303,10 @@ describe(DatabaseModule, () => {
     const treeAncestors = await database.dataSource.query<{ key: string }[]>(
       `select a."key" from tag_trees as tt inner join tags as a on tt.ancestor_id = a.id inner join tags as d on tt.descendant_id = d.id where d."key" = 'planetary_synodic_conjunction_full' order by a."key"`,
     );
-    const tagSetMatches = await database.dataSource.query<{ total: string }[]>(
-      `select count(*)::text as total from calendar_event_tag_sets as s inner join tags as t on t."key" = 'planetary_synodic_conjunction' where s.calendar_event_id in ($1, $2) and s.tag_ids @> array[t.id]`,
-      [firstEvent.id, secondEvent.id],
-    );
     const untouchedRows = await database.dataSource.query<
       { id: string; name: string; note: null | string; rank: number }[]
     >(
       `select id, name, note, rank from tags where "key" = 'aspect_simple_major_conjunction'`,
-    );
-    const remainingFactTags = await database.dataSource.query<
-      { key: string }[]
-    >(
-      `select t."key" from calendar_event_facts as f inner join filters as fl on f.filter_id = fl.id inner join tags as t on fl.tag_id = t.id`,
     );
     const stageRanks = await database.dataSource.query<
       { key: string; rank: number }[]
@@ -392,7 +399,6 @@ describe(DatabaseModule, () => {
       "planetary_synodic_conjunction",
       "planetary_synodic_conjunction_full",
     ]);
-    expect(tagSetMatches).toStrictEqual([{ total: "2" }]);
     expect(untouchedRows).toStrictEqual([
       {
         id: untouchedTag,
@@ -401,10 +407,6 @@ describe(DatabaseModule, () => {
         rank: 1,
       },
     ]);
-    expect(remainingFactTags).toStrictEqual([
-      { key: "aspect_simple_major_conjunction" },
-    ]);
-
     await undoMigrationsThrough(database.dataSource, "1797400000000");
 
     const revertedKeys = await database.dataSource.query<{ key: string }[]>(
@@ -437,12 +439,8 @@ describe(DatabaseModule, () => {
       `delete from calendar_events where id in ($1, $2, $3)`,
       [firstEvent.id, secondEvent.id, thirdEvent.id],
     );
-    await database.dataSource.query(`delete from filters`);
     await database.dataSource.query(`delete from tags`);
     await database.dataSource.query(`refresh materialized view tag_trees`);
-    await database.dataSource.query(
-      `refresh materialized view calendar_event_tag_sets`,
-    );
 
     await database.dataSource.runMigrations();
   });
@@ -572,5 +570,59 @@ describe(DatabaseModule, () => {
     ]);
 
     await database.dataSource.query(`delete from tags`);
+  });
+
+  /** Reverting the drop on its own, from the schema as it stood just before it. */
+  describe(Migration1798200000000, () => {
+    let database: DatabaseTestingModule;
+
+    /** Each function's whole catalog row, less its newly given id. */
+    const definitions = async (): Promise<{ definition: unknown }[]> =>
+      database.dataSource.query(
+        `select to_jsonb(f) - 'oid' as definition from pg_proc as f where f.oid in (select substring(specific_name from '[0-9]+$')::oid from information_schema.routines where routine_schema = current_schema() and routine_name in ('expand_keys', 'expand_tags', 'window_events')) order by 1`,
+      );
+
+    beforeAll(async () => {
+      database = await startDatabaseTestingModule({
+        analytical: true,
+        entities: [...DATABASE_ENTITIES],
+        // Every migration before 1798200000000.
+        migrations: [
+          path.join(
+            import.meta.dirname,
+            "../../../migrations/179[5-7]*-migration.ts",
+          ),
+        ],
+        project: "caelundas",
+      });
+    }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+    afterAll(async () => {
+      await database.close();
+    });
+
+    it("restores the dropped functions as they stood, and drops them again", async () => {
+      expect.hasAssertions();
+
+      const migration = new Migration1798200000000();
+      const queryRunner = database.dataSource.createQueryRunner();
+      const before = await definitions();
+
+      await migration.up(queryRunner);
+
+      await expect(definitions()).resolves.toStrictEqual([]);
+
+      await migration.down(queryRunner);
+
+      await expect(definitions()).resolves.toStrictEqual(before);
+
+      await migration.up(queryRunner);
+
+      await expect(definitions()).resolves.toStrictEqual([]);
+
+      await queryRunner.release();
+
+      expect(before).toHaveLength(3);
+    });
   });
 });
