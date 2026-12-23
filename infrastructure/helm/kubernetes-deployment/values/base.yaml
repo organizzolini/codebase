@@ -1,7 +1,8 @@
 # Default values for kubernetes-deployment.
 # This is a YAML-formatted file.
 
-replicaCount: 1
+# Two, so one pod restarting leaves the other serving
+replicaCount: 2
 
 image:
   repository: my-application
@@ -65,5 +66,3 @@ resources:
 nodeSelector: {}
 
 tolerations: []
-
-affinity: {}

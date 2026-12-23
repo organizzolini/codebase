@@ -51,6 +51,8 @@ infrastructure/
 - `image.tag: ""` (default) renders nothing, so Argo CD reports the app Synced/Healthy before the first release. The release commit sets the tag to the project's own version, from its `package.json`.
 - The Deployment exposes `containerPort` (8080 for every application) as `http`, and a `probes` port when liveness probes use another port (Lightship uses 9000).
 - The Deployment pods and the Service selector both carry `app.kubernetes.io/component: server`.
+- `replicaCount` is 2, and the pods prefer different nodes, so one restarting leaves the other serving. While the pool has one node, losing that node still takes both down. Limits kept in a process multiply by the count: before raising it, check `MAX_CONCURRENT_ANALYTICAL_QUERIES` in persistence, which protects the 1Gi Postgres, and the pooler's 100 client connections.
+- An API's memory limit is 1Gi over a 192Mi request. Node sizes its heap from the limit (about 268 MiB at 384Mi, 536 MiB at 1Gi) and aborts at the heap's end, so a crash there shows as exit code 134, not `OOMKilled`.
 
 Each application owns its values: `projects/caelundas/caelundas-api/infrastructure/helm-values.yaml` and `projects/caelundas/caelundas-web/infrastructure/helm-values.yaml` layer over this chart's `values/base.yaml`, next to the application's `docker-compose.yml`.
 

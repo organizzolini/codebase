@@ -4,6 +4,7 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
+- **anti**: The half of `podAntiAffinity` that keeps the pods of one Deployment on different nodes when the pool has more than one, in `helm/kubernetes-deployment/templates/deployment.yaml`.
 - **configmap**: Kubernetes object that holds non-secret text, here the dotenv file a job mounts for the CLI.
 - **dimension**: Length of an embedding vector, here the 4096 native dimensions of the sempientor embedding model, which the pgvector column must match.
 - **encryption**: Whether a node pool's local disks are encrypted; the provider replaces the pool when this differs from the live value.

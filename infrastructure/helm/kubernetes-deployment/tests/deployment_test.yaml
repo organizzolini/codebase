@@ -45,6 +45,24 @@ tests:
           path: spec.ports[0].port
           value: 80
 
+  - it: runs two replicas that prefer different nodes
+    set:
+      image.tag: 1.0.0
+    template: templates/deployment.yaml
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 2
+      - equal:
+          path: spec.template.spec.affinity.podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].podAffinityTerm
+          value:
+            topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: kubernetes-deployment
+                app.kubernetes.io/instance: RELEASE-NAME
+                app.kubernetes.io/component: server
+
   - it: runs the pod as non-root
     set:
       image.tag: 1.0.0
