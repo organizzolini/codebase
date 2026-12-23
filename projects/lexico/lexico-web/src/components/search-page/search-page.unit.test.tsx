@@ -6,6 +6,10 @@ import { SearchPage } from "./search-page";
 import type { LexemeResult } from "../lexeme-card/lexeme-card.types";
 import type { ReactNode } from "react";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const navigate = vi.fn<(options: unknown) => void>();
 const recordSearch = vi.fn<(query: string) => void>();
 const results = [{ forms: [], id: "lexeme-1" }] as unknown as LexemeResult[];

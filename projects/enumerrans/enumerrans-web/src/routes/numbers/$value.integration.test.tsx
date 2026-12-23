@@ -2,11 +2,13 @@ import { screen, within } from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
-import { settleGraphqlMockServer } from "@codebase/interface/testing";
+import {
+  serveGraphqlApi,
+  settleGraphqlMockServer,
+} from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
 
 import { enumerransApi } from "../../../testing/api/enumerrans-api";
-import { serveGraphqlApi } from "../../../testing/api/graphql-api";
 import { renderNumbersRoute } from "../../../testing/render-route";
 import { NumberDocument } from "../../graphql/generated/operations";
 import { getRouter } from "../../router";
@@ -59,8 +61,10 @@ describe("$value", () => {
     expect(within(tags).getByText("Composite")).toBeDefined();
     expect(within(tags).getByText("Abundant")).toBeDefined();
     expect(
-      screen.getByRole("region", { name: "Divisors" }).textContent,
-    ).toContain("1, 2, 3, 4, 6, 12");
+      within(screen.getByRole("region", { name: "Divisors" }))
+        .getAllByRole("link")
+        .map((divisor) => divisor.textContent),
+    ).toStrictEqual(["1", "2", "3", "4", "6", "12"]);
 
     const terms = screen.getByRole("list", { name: "aliquot terms" });
 

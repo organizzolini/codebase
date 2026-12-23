@@ -36,11 +36,11 @@ Use this skill when:
 ## Related Skills
 
 - [Write comment](../write-comments/SKILL.md)
-- [Validate code](../validate-code/SKILL.md)
+- [Triage integration](../triage-integration/SKILL.md)
 
 ## Verification
 
-After TypeScript changes, run the [validate-code skill](../validate-code/SKILL.md): `typecheck-code` covers `tsc` and type coverage, and `lint-code` covers ESLint and oxlint.
+After TypeScript changes, run `typecheck` and the affected tests of the project. CI covers type coverage, ESLint, and oxlint; fix what it reports with [triage-integration](../triage-integration/SKILL.md).
 
 ## Notes
 

@@ -12,6 +12,7 @@ import {
   HEAVY_ROOT_PATTERNS,
   MAXIMUM_WORKERS,
   MINIMUM_WORKERS,
+  WORKER_HEAP_MEGABYTES,
 } from "./eslint.constants";
 import { WORKER_SCRIPT_PATH } from "./eslint.worker";
 
@@ -217,6 +218,7 @@ async function driveWorker(args: {
     const child = spawn(
       process.execPath,
       [
+        `--max-old-space-size=${String(WORKER_HEAP_MEGABYTES)}`,
         "--expose-gc",
         "--import",
         "@swc-node/register/esm-register",

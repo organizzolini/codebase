@@ -68,11 +68,10 @@ describe(ImportPrTaskCacheCommand, () => {
     await subject.run();
   };
 
-  /** Makes `unzip` lay out the cache, or answer as given. */
-  const unzipping = (
+  /** Makes `tar` lay out the cache, or answer as given. */
+  const unpacking = (
     fake: ProcessesFake,
-    hashes?: string[],
-    answer: Partial<ExecutionResult> = {},
+    hashes: string[],
   ): Map<string, ExecutionOptions> => {
     const execution: ExecutionService = fake.execution;
     const execute = execution.execute.bind(execution);
@@ -83,28 +82,37 @@ describe(ImportPrTaskCacheCommand, () => {
 
       const answered = execute(command, runOptions);
 
-      if (command[0] !== "unzip") {
+      if (command[0] !== "tar") {
         return answered;
       }
 
       const destination = command.at(-1) ?? "";
 
-      if (hashes !== undefined) {
-        writeTaskDatabase(
-          path.join(destination, "workspace-data", "theirs-v3.db"),
-          hashes,
-        );
-        for (const hash of hashes) {
-          writeFileTree(destination, {
-            [`cache/${hash}`]: `output of ${hash}`,
-          });
-        }
+      writeTaskDatabase(
+        path.join(destination, "workspace-data", "theirs-v3.db"),
+        hashes,
+      );
+      for (const hash of hashes) {
+        writeFileTree(destination, {
+          [`cache/${hash}`]: `output of ${hash}`,
+        });
       }
 
-      return { ...answered, ...answer };
+      return answered;
     });
 
     return options;
+  };
+
+  /** Makes every run of one program fail. */
+  const failing = (fake: ProcessesFake, program: string): void => {
+    const execution: ExecutionService = fake.execution;
+    const execute = execution.execute.bind(execution);
+
+    vi.spyOn(execution, "execute").mockImplementation((command, options) => ({
+      ...execute(command, options),
+      ...(command[0] === program ? failed("HTTP 500") : {}),
+    }));
   };
 
   /** A processes fake scripted with the given answers. */
@@ -167,7 +175,7 @@ describe(ImportPrTaskCacheCommand, () => {
     ]);
     const fake = scripted();
 
-    unzipping(fake, ["theirs"]);
+    unpacking(fake, ["theirs"]);
 
     await runCommand(fake);
 
@@ -180,12 +188,26 @@ describe(ImportPrTaskCacheCommand, () => {
     ]);
   });
 
+  it("unpacks the tar the pull request's run uploaded, which keeps empty folders", async () => {
+    expect.hasAssertions();
+
+    const fake = scripted();
+
+    unpacking(fake, []);
+
+    await runCommand(fake);
+
+    expect(fake.commands).toContainEqual(
+      expect.stringMatching(/^tar -xf .*\/nx-cache\.tar -C .*$/v),
+    );
+  });
+
   it("asks only for an unexpired artifact of this repository's run of the head commit", async () => {
     expect.hasAssertions();
 
     const fake = scripted();
 
-    unzipping(fake, []);
+    unpacking(fake, []);
 
     await runCommand(fake);
 
@@ -196,7 +218,7 @@ describe(ImportPrTaskCacheCommand, () => {
     expect.hasAssertions();
 
     const fake = scripted();
-    const options = unzipping(fake, []);
+    const options = unpacking(fake, []);
 
     await runCommand(fake);
 
@@ -279,6 +301,7 @@ describe(ImportPrTaskCacheCommand, () => {
     ["listing the artifacts", ARTIFACTS],
     ["downloading the artifact", DOWNLOAD],
     ["unzipping the artifact", "unzip"],
+    ["unpacking the cache", "tar"],
   ])("warns and runs cold when %s fails", async (_step, line) => {
     expect.hasAssertions();
 
@@ -287,10 +310,12 @@ describe(ImportPrTaskCacheCommand, () => {
     ]);
     const fake = scripted({
       ...sameRepository(),
-      ...(line === "unzip" ? {} : { [line]: failed("HTTP 500") }),
+      ...(line === "unzip" || line === "tar"
+        ? {}
+        : { [line]: failed("HTTP 500") }),
     });
 
-    unzipping(fake, undefined, line === "unzip" ? failed("HTTP 500") : {});
+    failing(fake, line);
 
     await runCommand(fake);
 

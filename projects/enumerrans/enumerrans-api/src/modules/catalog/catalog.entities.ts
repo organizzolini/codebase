@@ -66,6 +66,16 @@ export class CatalogGroupEntity {
   width?: null | number;
 }
 
+/** The most of each part a query may hold. */
+@ObjectType("CatalogLimits")
+export class CatalogLimitsEntity {
+  @Field(() => Int, { description: "Nodes of a filter tree, its root one." })
+  filterNodes!: number;
+
+  @Field(() => Int, { description: "Filters narrowing a grouping." })
+  groupingFilters!: number;
+}
+
 /** A total over a set of numbers. */
 @ObjectType("CatalogMeasure")
 export class CatalogMeasureEntity {
@@ -156,6 +166,9 @@ export class CatalogEntity {
 
   @Field(() => [CatalogGroupEntity])
   groups!: CatalogGroupEntity[];
+
+  @Field(() => CatalogLimitsEntity)
+  limits!: CatalogLimitsEntity;
 
   @Field(() => [CatalogMeasureEntity])
   measures!: CatalogMeasureEntity[];

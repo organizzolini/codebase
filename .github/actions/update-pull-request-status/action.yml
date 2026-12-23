@@ -1,0 +1,39 @@
+name: 🚥 Update Pull Request Status
+description: |
+  Move the issues a pull request closes to In progress, or to In review once
+  every check passes (requires checkout first)
+
+inputs:
+  github-token:
+    description: The workflow's token, which reads checks and writes issues
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: 🧑‍🍳 Setup Codebase
+      uses: ./.github/actions/setup-codebase
+      with:
+        install: "false"
+        node-cache: pnpm
+        nx-cache: "false"
+        nx-graph-cache: "false"
+        nx-shas: "false"
+        python-dependencies: "false"
+        uv: "false"
+
+    - name: 📚 Install Root Dependencies
+      shell: bash
+      run: |
+        CI=true pnpm install --frozen-lockfile --reporter=append-only \
+          --filter . --filter compliance... \
+          --ignore-scripts
+
+    - name: 🚥 Update Status
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+          compliance/src/compliance.main.ts pull-request-status

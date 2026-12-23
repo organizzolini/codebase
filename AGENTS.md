@@ -6,8 +6,8 @@
 # Run tasks via Nx (always prefer this), queued behind the shared semaphore
 # (skip `sem` where it is missing, or in CI)
 nx run <project>:<target>:<configuration>
-sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx run-many --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --all
-sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx affected --target=vitest --base=main
+sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx run <project>:typecheck
+sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx run <project>:vitest:unit
 
 # Install dependencies
 pnpm add --filter <project> <package>
@@ -94,19 +94,31 @@ opening first saves progress. It runs
 [conformetry-review](.agents/skills/conformetry-review/SKILL.md)). Passing the
 IC-Suite checks is not a review, and no prompt or handoff needs to ask for it.
 
-Validate with it every time, unprompted:
-[validate-code](.agents/skills/validate-code/SKILL.md), gated by
-[verification-before-completion](.agents/skills/verification-before-completion/SKILL.md),
-and again after any review fix. CI runs the same checks, so a pull request that
-skips it does not pass.
+### Validation Runs in CI
+
+Several agents share one machine, and the full suite in each fills its memory.
+So **run only the tests and `typecheck` of what you changed, open the pull
+request ready for review, and let CI run everything else**. CI skips drafts, so
+submit a stack with `gh stack submit --auto --open`. Slower feedback is the
+accepted price of more agents working at once.
+
+- **Watch the pull request until CI is green**, and fix each red check with
+  [triage-integration](.agents/skills/triage-integration/SKILL.md). The work is
+  not complete before then, as
+  [verification-before-completion](.agents/skills/verification-before-completion/SKILL.md)
+  requires.
+- **Run the full suite locally only when the user asks**, following
+  [local-validation](.agents/skills/triage-integration/references/local-validation.md).
+- A skill or subagent prompt that says to run the full suite means the checks
+  above; this file wins.
 
 ### Submitting
 
-Validate before opening or updating a pull request, then submit with
+Test what you changed, then submit with
 [submit-changes](.agents/skills/submit-changes/SKILL.md). Apply maintainer
 feedback with
 [receiving-code-review](.agents/skills/receiving-code-review/SKILL.md), and
-validate again before pushing the fixes.
+retest what the fixes touched before pushing them.
 
 **Try every change a person could see, and show it.** Before opening the pull
 request, run the app, use what changed in a browser, and commit a screenshot, or
@@ -189,7 +201,7 @@ invented scope fails validation.
 
 ## Code Quality & Conventions
 
-**Every coding agent MUST run the [validate-code skill](.agents/skills/validate-code/SKILL.md) before declaring any implementation task complete, and must not commit until it passes.** It names the write-then-check commands and the coverage, type-coverage, and size gates. If a check fails, use [triage-integration](.agents/skills/triage-integration/SKILL.md).
+**Before committing, run the affected tests and `typecheck` of each project you touched.** The commit hook adds `oxlint`, `oxfmt`, and the glossary check, and [CI runs the full suite](#validation-runs-in-ci), including ESLint and the coverage, type-coverage, and size gates. If a check fails, use [triage-integration](.agents/skills/triage-integration/SKILL.md).
 
 - **Queue heavy Nx runs** with the `sem` prefix in [Essential Commands](#essential-commands): agents share one machine, and Nx caps concurrency per run, not across runs.
 - **Keep the Nx cache on.** Never pass `--skip-nx-cache` to rerun or double-check a target; clear a stale result with `nx reset`.
@@ -224,7 +236,7 @@ requires.
 
 ### Testing & Coverage
 
-Tests must accompany code. Run tests via `nx run <project>:vitest:<unit|integration>`. Coverage and size gates are strictly enforced; do not lower thresholds to pass CI. Consult the [write-tests skill](.agents/skills/write-tests/SKILL.md) for testing patterns, and [validate-code's quality gates](.agents/skills/validate-code/SKILL.md#quality-gates) for the thresholds.
+Tests must accompany code. Run tests via `nx run <project>:vitest:<unit|integration>`. Coverage and size gates are strictly enforced; do not lower thresholds to pass CI. Consult the [write-tests skill](.agents/skills/write-tests/SKILL.md) for testing patterns, and [the quality gates](.agents/skills/triage-integration/references/local-validation.md#quality-gates) for the thresholds.
 
 ### Language Conventions & Size Limits
 

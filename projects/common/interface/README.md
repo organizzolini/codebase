@@ -54,6 +54,7 @@ The `QueryInput` shape every query API takes: `filtering` (a tree of `and`, `or`
 `query-inputs.constants.ts`: a filter tree nests 8 levels and holds 64 nodes, grouping
 and sorting hold 8 levels, a selection holds 64 fields and 64 tags, a level query asks
 for at most 8 `metrics`, a `path` holds 8 slugs, and a page holds at most 100 rows.
+`grouping.filters` names up to 64 filters, each of one of its levels, to keep as headings.
 
 ## Start
 
@@ -72,7 +73,9 @@ From `@codebase/interface/testing`:
   before dropping its handlers, so none answers with the next test's;
   `settleGraphqlMockServer` waits the same way while keeping the handlers.
   `startGraphqlMockServer`, `resetGraphqlMockServer` and
-  `stopGraphqlMockServer` stay exported for a setup with its own hooks.
+  `stopGraphqlMockServer` stay exported for a setup with its own hooks. A unit
+  test that resets the module registry needs the entry in its own module graph:
+  see [Shared Module Registry](../testing/AGENTS.md#shared-module-registry).
 - For a server: `paginateArray`, `paginationMatrix`, `expectedPage`, and
   `summarize`, the oracle a SQL-backed page is checked against.
 

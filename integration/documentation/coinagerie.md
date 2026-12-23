@@ -17,8 +17,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gc**: The garbage collector, exposed to a persistent ESLint worker by `--expose-gc` so it can free a finished project's TypeScript program before starting the next; called as `globalThis.gc` in `eslint.worker.ts`.
 - **gigabyte**: The unit of the memory budget for one persistent ESLint worker, `GIGABYTES_PER_WORKER` in `eslint.constants.ts`, which with the CPU count bounds the worker pool size in `chooseWorkerCount`.
 - **grace**: The initial startup window (`STARTUP_GRACE_MILLISECONDS`) during which `VerifyCodeqlService` waits for GitHub to create a CodeQL run or check run before failing for a missing check.
+- **heap**: The V8 memory one persistent ESLint worker may fill before it crashes, capped by `WORKER_HEAP_MEGABYTES` in `eslint.constants.ts` and passed as `--max-old-space-size`.
 - **heaviest**: First in the scheduling order: the projects whose roots match `HEAVY_ROOT_PATTERNS` run before the rest so a large project never straggles at the tail, by `orderTasksHeaviestFirst` in `eslint.utilities.ts`.
 - **heavy**: Large to lint, as the roots listed in `HEAVY_ROOT_PATTERNS` in `eslint.constants.ts` are; they are handed to a worker first.
+- **megabyte**: The unit of a worker's heap limit, `WORKER_HEAP_MEGABYTES` in `eslint.constants.ts`; the memory budget that also covers what sits outside the heap is in gigabytes.
 - **occupy**: To hold a path as a regular file or directory, so `agent-instructions write` refuses to put a link there.
 - **overlong**: A skill description holding more words than the `skill-descriptions` check allows, which it names with its word count.
 - **pluto**: The Kubernetes API-version linter that scans the rendered Helm charts for deprecated or removed `apiVersion`s: a removed one fails the check, a deprecated one prints and passes. Defined as the `pluto` target in `nx.json` and applied to this project by its `name:integration` tag, reading what `deployment:helm-render` writes.

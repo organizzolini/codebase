@@ -195,7 +195,7 @@ describe(ConventionalConfigIoService, () => {
       "    ['@semantic-release/release-notes-generator', {",
       "      presetConfig: {",
       "        types: [",
-      '          { type: "feat", section: "Features", hidden: false },',
+      '          { type: "feat", section: "Features" },',
       "        ],",
       "      },",
       "    }],",
@@ -216,7 +216,7 @@ describe(ConventionalConfigIoService, () => {
 
     expect(withTypes).toContain('{ type: "fix", release: false }');
     expect(withTypes).toContain(
-      '{ type: "fix", section: "⚠️ Fix", hidden: true }',
+      '{ type: "fix", section: "⚠️ Fix", effect: "hidden" }',
     );
   });
 
@@ -457,7 +457,7 @@ describe(ConventionalConfigIoService, () => {
       '      { type: "feat", release: "minor" },',
       "    ] }],",
       "    ['@semantic-release/release-notes-generator', { presetConfig: { types: [",
-      '      { type: "feat", section: "Features", hidden: false },',
+      '      { type: "feat", section: "Features" },',
       "    ] } }],",
       "  ],",
       "};",

@@ -42,7 +42,7 @@ For each file in scope, cross-check every command, path, target, and claim again
 
 ### 3. Validate
 
-Run the [validate-code skill](../validate-code/SKILL.md) on what changed, which covers markdownlint, cspell, and the skill and README checks.
+CI runs markdownlint, cspell, and the skill and README checks on the pull request; fix what it reports with [triage-integration](../triage-integration/SKILL.md).
 
 ## References
 

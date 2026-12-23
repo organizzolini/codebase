@@ -73,6 +73,47 @@ describe("the bitmap query compiler", () => {
       ).toThrow(BitmapIdentifierError);
     });
 
+    it("keeps only the chosen headings of the level's group", () => {
+      const { parameters, text } = compileLevel(
+        TABLES,
+        { ...QUERY, chosenHeadings: [{ group: "parity", slug: "even" }] },
+        { page: PAGE, path: [] },
+      );
+
+      expect(text).toContain('and f."slug" = any($2::text[])');
+      expect(parameters[1]).toStrictEqual(["even"]);
+    });
+
+    it("keeps only the opened level's headings when both levels name some", () => {
+      const { parameters, text } = compileLevel(
+        TABLES,
+        {
+          ...QUERY,
+          chosenHeadings: [
+            { group: "parity", slug: "even" },
+            { group: "size", slug: "small" },
+          ],
+          levels: ["parity", "size"],
+        },
+        { page: PAGE, path: [{ group: "parity", slug: "even" }] },
+      );
+
+      expect(text.match(/= any\(/g)).toHaveLength(1);
+      expect(parameters).toContainEqual(["small"]);
+      expect(parameters).not.toContainEqual(["even"]);
+    });
+
+    it.each([
+      ["no headings", []],
+      ["headings of another group", [{ group: "size", slug: "small" }]],
+    ])("compiles %s as though none were named", (_name, headings) => {
+      const position = { page: PAGE, path: [] };
+
+      expect(
+        compileLevel(TABLES, { ...QUERY, chosenHeadings: headings }, position),
+      ).toStrictEqual(compileLevel(TABLES, QUERY, position));
+    });
+
     it("binds every slug and page number, even an injected one", () => {
       const { parameters, text } = compileLevel(
         TABLES,
@@ -360,6 +401,16 @@ describe("the bitmap query compiler", () => {
           rows,
         ),
       ).toBe("span");
+    });
+
+    it("names a missing heading", () => {
+      expect(
+        firstUnknownSlug(
+          { ...QUERY, chosenHeadings: [{ group: "parity", slug: "odd" }] },
+          [],
+          rows,
+        ),
+      ).toBe("parity/odd");
     });
 
     it("names a missing filter by its group and slug", () => {

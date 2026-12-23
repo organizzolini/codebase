@@ -1,15 +1,14 @@
 import { useEffect, useRef as useReference, useState } from "react";
 
-import { QueryOption } from "./components/query-option/query-option";
+import { QueryMenuList } from "./components/query-menu-list/query-menu-list";
 import { QuerySearch } from "./components/query-search/query-search";
-import {
-  listRows,
-  nestRows,
-  readKey,
-  toggleValue,
-} from "./query-menu-tree.utilities";
+import { listRows, readKey, toggleValue } from "./query-menu-tree.utilities";
 
-import type { QueryMenuNode, QueryMenuRow } from "./query-menu-tree.types";
+import type {
+  QueryMenuLimit,
+  QueryMenuNode,
+  QueryMenuRow,
+} from "./query-menu-tree.types";
 import type { KeyboardEvent, ReactNode } from "react";
 
 // 🔖 Type
@@ -23,6 +22,10 @@ export interface QueryMenuTreeProperties {
    */
   label?: string;
   /**
+   * Disables the leaves that would pass a cap.
+   */
+  limit?: QueryMenuLimit | undefined;
+  /**
    * Whether several leaves can be picked, else one.
    */
   multiple: boolean;
@@ -31,6 +34,10 @@ export interface QueryMenuTreeProperties {
    */
   onExpand?: ((value: string) => void) | undefined;
   onValueChange: (value: string[]) => void;
+  /**
+   * Said in place of "No results", as while options are on their way.
+   */
+  status?: string | undefined;
   value: readonly string[];
 }
 
@@ -46,9 +53,11 @@ export function QueryMenuTree(
     className = "flex min-w-0 flex-col",
     items,
     label = "Search",
+    limit,
     multiple,
     onExpand,
     onValueChange,
+    status,
     value,
   } = properties;
 
@@ -66,9 +75,19 @@ export function QueryMenuTree(
     ? active
     : rows[0]?.node.value;
 
+  const isBlocked = (row: QueryMenuRow): boolean =>
+    !row.isBranch &&
+    !value.includes(row.node.value) &&
+    limit?.blocks(row.node.value) === true;
+  const blocked = rows.some((row) => isBlocked(row)) ? limit : undefined;
+
   // 💪 Handlers
-  const handlePress = (row: QueryMenuRow): void => {
-    if (!row.isBranch) {
+  const handlePress = (row: QueryMenuRow, isCheck = false): void => {
+    if (isBlocked(row)) {
+      return;
+    }
+
+    if (isCheck || !row.isBranch) {
       onValueChange(
         multiple ? toggleValue(value, row.node.value) : [row.node.value],
       );
@@ -101,7 +120,7 @@ export function QueryMenuTree(
     if (action.kind === "move") {
       moveTo(action.value);
     } else {
-      handlePress(row);
+      handlePress(row, action.kind === "check");
     }
   };
 
@@ -133,33 +152,24 @@ export function QueryMenuTree(
         onChange={setQuery}
         query={query}
       />
-      <div
-        ref={treeReference}
-        aria-multiselectable={multiple || undefined}
-        className="max-h-[min(40rem,75vh)] overflow-y-auto p-1"
-        role="tree"
-        tabIndex={-1}
-      >
-        {rows.length === 0 ? (
-          <p className="text-muted-foreground px-2 py-1.5 text-sm">
-            No results
-          </p>
-        ) : null}
-        {nestRows(rows).map((nested) => (
-          <QueryOption
-            key={nested.row.node.value}
-            nested={nested}
-            tree={{
-              active: activeValue,
-              multiple,
-              onFocus: setActive,
-              onKeyDown: handleKeyDown,
-              onPress: handlePress,
-              picked: value,
-            }}
-          />
-        ))}
-      </div>
+      <QueryMenuList
+        reason={blocked?.reason}
+        rows={rows}
+        status={status}
+        tree={{
+          active: activeValue,
+          isBlocked,
+          multiple,
+          onCheck: (checked) => {
+            handlePress(checked, true);
+          },
+          onFocus: setActive,
+          onKeyDown: handleKeyDown,
+          onPress: handlePress,
+          picked: value,
+        }}
+        treeReference={treeReference}
+      />
     </div>
   );
 }

@@ -74,6 +74,9 @@ export interface BitmapPosition {
 
 /** The selection, the levels it opens, and the headings' order. */
 export interface BitmapQuery {
+  /** Filters kept as headings; a level naming none keeps all. */
+  readonly chosenHeadings?: readonly FilterReference[];
+
   readonly filter?: FilterNode;
 
   /** Group slugs, top level first; `path` opens them one at a time. */

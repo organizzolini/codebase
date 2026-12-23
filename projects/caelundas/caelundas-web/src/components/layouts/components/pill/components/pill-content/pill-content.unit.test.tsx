@@ -79,4 +79,33 @@ describe(PillContent, () => {
     expect(screen.getByTestId("pill-caret").classList).toContain("-ms-1");
     expect(screen.getByTestId("pill-count").classList).toContain("-me-1");
   });
+
+  it("gives up its caret for its icon when narrow, and keeps the caret with no icon", () => {
+    const { rerender } = render(
+      <PillContent
+        dense={false}
+        icon={<svg />}
+        label="Type"
+        labelClassName="truncate"
+        isButton
+      />,
+    );
+
+    expect(screen.getByTestId("pill-caret").classList).toContain(
+      "@max-[3.5rem]:hidden",
+    );
+
+    rerender(
+      <PillContent
+        dense={false}
+        label="Type"
+        labelClassName="truncate"
+        isButton
+      />,
+    );
+
+    expect(screen.getByTestId("pill-caret").classList).not.toContain(
+      "@max-[3.5rem]:hidden",
+    );
+  });
 });

@@ -5,6 +5,10 @@ import { LibraryPage } from "./library-page";
 
 import type { ReactNode } from "react";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const navigate = vi.fn<(options: unknown) => void>();
 const facets = { inscriptionTypes: [], materials: [], provinces: [] };
 let library = { authors: [], pageCount: 3, totalCount: 60 };

@@ -19,14 +19,15 @@ import {
 import {
   EMBEDDED_AFTER_SQL,
   NEW_SENSE_SIMILARITY,
-  PENDING_EMBEDS_SQL,
+  NEXT_WAVE_SQL,
   READING_JUDGE_INSTRUCTIONS,
   readingJudgmentsSchema,
   SENSE_WORDS_SQL,
   STORE_EMBEDDINGS_SQL,
   STORE_JUDGMENTS_SQL,
   STORE_PLACEMENTS_SQL,
-  UNJUDGED_SQL,
+  WAVE_EMBEDS_SQL,
+  WAVE_UNJUDGED_SQL,
 } from "./assay-phases.constants";
 import { ScoreCoinagesService } from "./modules/score-coinages/score-coinages.service";
 
@@ -123,11 +124,11 @@ export class AssayPhasesService {
     return [...rated.values()];
   }
 
-  /** Embeds the next readings still lacking a gloss embedding by the model, best first, and returns how many. */
-  async embedGlosses(surveyId: string, limit: number): Promise<number> {
+  /** Embeds the wave's next coinages still lacking a gloss embedding by the model, and returns how many. */
+  async embedGlosses(wave: readonly string[], limit: number): Promise<number> {
     const readings = await this.dataSource.query<PendingReading[]>(
-      PENDING_EMBEDS_SQL,
-      [surveyId, this.model.embeddingModel, limit],
+      WAVE_EMBEDS_SQL,
+      [wave, this.model.embeddingModel, limit],
     );
 
     if (readings.length === 0) {
@@ -156,17 +157,16 @@ export class AssayPhasesService {
     return readings.length;
   }
 
-  /** Has the model judge the next unrated readings in one request, records the ratings and scores those readings again. */
+  /** Has the model judge the wave's next unrated coinages in one request, records the ratings and scores those coinages again. */
   async judgeReadings(
-    surveyId: string,
+    { surveyId, wave }: { surveyId: string; wave: readonly string[] },
     limit: number,
     tried: readonly string[],
   ): Promise<JudgedBatch> {
-    const group = await this.dataSource.query<PendingReading[]>(UNJUDGED_SQL, [
-      surveyId,
-      tried,
-      limit,
-    ]);
+    const group = await this.dataSource.query<PendingReading[]>(
+      WAVE_UNJUDGED_SQL,
+      [wave, tried, limit],
+    );
 
     if (group.length === 0) {
       return { attempted: 0, judged: 0, unrated: [] };
@@ -199,15 +199,30 @@ export class AssayPhasesService {
     };
   }
 
-  /** Places the next embedded readings after the cursor against the nearest word, database only. */
-  async placeReadings(
+  /** The next unjudged coinages of the survey, each affix sense's best before any sense's next, leaving out those tried. */
+  async nextWave(
     surveyId: string,
+    tried: readonly string[],
+    size: number,
+  ): Promise<string[]> {
+    const rows = await this.dataSource.query<{ id: string }[]>(NEXT_WAVE_SQL, [
+      surveyId,
+      tried,
+      size,
+    ]);
+
+    return rows.map(({ id }) => id);
+  }
+
+  /** Places the wave's next embedded coinages after the cursor against the nearest word, database only. */
+  async placeReadings(
+    wave: readonly string[],
     after: null | string,
     limit: number,
   ): Promise<PlacedBatch> {
     const readings = await this.dataSource.query<
       { id: string; vector: string }[]
-    >(EMBEDDED_AFTER_SQL, [surveyId, this.model.embeddingModel, after, limit]);
+    >(EMBEDDED_AFTER_SQL, [wave, this.model.embeddingModel, after, limit]);
     const nearest: (undefined | { senseId: string; similarity: number })[] = [];
 
     for (const { vector } of readings) {

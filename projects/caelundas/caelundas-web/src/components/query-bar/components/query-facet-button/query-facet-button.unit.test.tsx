@@ -65,4 +65,27 @@ describe(QueryFacetButton, () => {
 
     expect(screen.getByRole("button", { name: "Name" })).toBeDefined();
   });
+
+  it("cuts a long label short rather than widening the page", () => {
+    render(<QueryFacetButton label="temporality_perfective_boundary" />);
+
+    expect(screen.getByRole("button").classList).toContain("shrink");
+    expect(
+      screen.getByText("temporality_perfective_boundary").classList,
+    ).toContain("truncate");
+  });
+
+  it("draws no label box, and never shrinks, for an icon alone", () => {
+    render(
+      <QueryFacetButton
+        aria-label="Next"
+        icon={<svg />}
+        label=""
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Next" });
+
+    expect(button.querySelector("span")).toBeNull();
+    expect(button.classList).not.toContain("shrink");
+  });
 });

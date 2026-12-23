@@ -1,14 +1,20 @@
-import { useState } from "react";
-
 import { QueryBar } from "@codebase/presentation";
 
 import { HeadingLevel } from "./components/heading-level/heading-level";
+import { NumbersTable } from "./components/numbers-table/numbers-table";
 import { NumbersView } from "./components/numbers-view/numbers-view";
 import { QueryFailure } from "./components/query-failure/query-failure";
 import { useGroupFilters } from "./hooks/use-group-filters/use-group-filters";
-import { toGroupingLevels, toGroupName } from "./numbers-page.utilities";
+import { useOpenPaths } from "./hooks/use-open-paths/use-open-paths";
+import { useResults } from "./hooks/use-results/use-results";
+import { ResultsContext } from "./numbers-page.constants";
+import {
+  findUnknownSlug,
+  toChosen,
+  toGroupName,
+} from "./numbers-page.utilities";
 
-import type { NumbersCatalog } from "./numbers-page.types";
+import type { NavigationOptions, NumbersCatalog } from "./numbers-page.types";
 import type { QueryState } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -20,14 +26,14 @@ import type { ReactNode } from "react";
 export interface NumbersPageProperties {
   catalog: NumbersCatalog;
   className?: string;
-  onChange: (next: QueryState) => void;
+  onChange: (next: QueryState, options?: NavigationOptions) => void;
   value: QueryState;
 }
 
 // 🧩 Component
 
 /**
- * Renders the query bar over the numbers it describes: under lazy headings when grouped, else the page of numbers.
+ * Renders the query bar over one table, or cards, of the numbers it describes, under lazy headings when grouped.
  */
 export function NumbersPage(
   properties: Readonly<NumbersPageProperties>,
@@ -36,11 +42,43 @@ export function NumbersPage(
 
   // 🪝 Hooks
   const { catalog: filled, failures, loadFilters } = useGroupFilters(catalog);
-
-  const [total, setTotal] = useState<number>();
+  const { defaults, handleTotal, results, shown, total } = useResults(
+    catalog,
+    value,
+  );
 
   // 🏗 Setup
-  const depth = toGroupingLevels(catalog, value).length;
+  const layout = value.layout === "table" ? "table" : "list";
+  const unknown = findUnknownSlug(filled, value);
+  const { changeQuery, collapseAll, expandAll, notice } = useOpenPaths({
+    drawn: results.drawn,
+    onChange,
+    value,
+  });
+  // Changes come back with the defaults in them, which the reader never chose.
+  const handleChange = (
+    next: QueryState,
+    options?: NavigationOptions,
+  ): void => {
+    changeQuery(toChosen(next, value, defaults), options);
+  };
+  const level = {
+    catalog: filled,
+    layout,
+    onChange: handleChange,
+    onTotal: handleTotal,
+    path: [],
+    value: shown,
+  } as const;
+  const content =
+    defaults.depth > 0 ? (
+      <HeadingLevel
+        {...level}
+        depth={defaults.depth}
+      />
+    ) : (
+      <NumbersView {...level} />
+    );
 
   // 💪 Handlers
 
@@ -56,11 +94,30 @@ export function NumbersPage(
     >
       <QueryBar
         catalog={filled}
-        onChange={onChange}
+        failedGroups={Object.keys(failures)}
+        icons={false}
+        onChange={handleChange}
+        onCollapseAll={collapseAll}
+        onExpandAll={expandAll}
         onLoadFilters={loadFilters}
         total={total}
-        value={value}
+        value={shown}
       />
+      {/* Fixed, so that it shows however far down the refusal happened; always
+          drawn, and its words redrawn each time, so that each is announced. */}
+      <div
+        className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex justify-center"
+        role="status"
+      >
+        {notice === undefined ? null : (
+          <p
+            key={notice.key}
+            className="rounded-md border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md"
+          >
+            {notice.text}
+          </p>
+        )}
+      </div>
       {Object.entries(failures).map(([group, error]) => (
         <QueryFailure
           key={group}
@@ -72,24 +129,25 @@ export function NumbersPage(
           title={`The filters of ${toGroupName(filled, group)} could not be read`}
         />
       ))}
-      {depth > 0 ? (
-        <HeadingLevel
-          catalog={filled}
-          className="mt-4"
-          depth={depth}
-          onTotal={setTotal}
-          path={[]}
-          value={value}
-        />
-      ) : (
-        <NumbersView
-          catalog={filled}
-          className="mt-4"
-          onTotal={setTotal}
-          path={[]}
-          value={value}
-        />
-      )}
+      <ResultsContext value={results}>
+        <div className="mt-4">
+          {unknown === undefined ? (
+            layout === "table" ? (
+              <NumbersTable
+                fields={filled.fields}
+                isGrouped={defaults.depth > 0}
+                selecting={shown.selecting}
+              >
+                {content}
+              </NumbersTable>
+            ) : (
+              content
+            )
+          ) : (
+            <QueryFailure error={unknown} />
+          )}
+        </div>
+      </ResultsContext>
     </div>
   );
 }

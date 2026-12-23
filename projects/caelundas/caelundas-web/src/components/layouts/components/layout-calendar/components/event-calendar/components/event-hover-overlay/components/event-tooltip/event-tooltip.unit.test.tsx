@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { EventTooltip } from "./event-tooltip";
@@ -16,6 +16,17 @@ const EVENT: CalendarEventRecord = {
   tags: [],
   timezone: "America/New_York",
 };
+
+/**
+ * One tap of a finger, as a browser sends it.
+ */
+function tap(target: HTMLElement): void {
+  fireEvent.pointerDown(target, { pointerType: "touch" });
+  fireEvent.pointerUp(target, { pointerType: "touch" });
+  fireEvent.mouseDown(target);
+  fireEvent.mouseUp(target);
+  fireEvent.click(target);
+}
 
 describe(EventTooltip, () => {
   it("applies its class name", () => {
@@ -111,5 +122,22 @@ describe(EventTooltip, () => {
     await screen.findByText("2 events");
 
     expect(screen.queryByTestId("calendar-event-tooltip-symbols")).toBeNull();
+  });
+
+  it("opens on a tap and closes on the next, as a finger cannot hover", async () => {
+    render(<EventTooltip event={EVENT}>♂ □ ♄</EventTooltip>);
+    const trigger = screen.getByText("♂ □ ♄");
+
+    tap(trigger);
+
+    await expect(
+      screen.findByText("Mars perfective square Saturn"),
+    ).resolves.toBeDefined();
+
+    tap(trigger);
+
+    await waitFor(() => {
+      expect(screen.queryByText("Mars perfective square Saturn")).toBeNull();
+    });
   });
 });

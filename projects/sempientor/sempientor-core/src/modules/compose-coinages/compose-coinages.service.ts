@@ -138,6 +138,7 @@ export class ComposeCoinagesService {
       batch.map(({ partsKey }) => partsKey),
       batch.map(({ breaksSpelling }) => breaksSpelling),
       batch.map(({ matches }) => matches),
+      batch.map(({ sense }) => sense.senseId),
     ]);
     await this.insertParts(manager, surveyId, batch);
   }

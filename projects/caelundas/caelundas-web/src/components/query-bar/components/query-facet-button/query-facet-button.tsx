@@ -75,7 +75,7 @@ export function QueryFacetButton(
     >
       <Button
         aria-label={sorted?.ariaLabel}
-        className={`bg-background dark:bg-input/30 ${buttonClassName ?? ""}`.trim()}
+        className={`bg-background dark:bg-input/30 ${label === "" ? "" : "min-w-0 shrink"} ${buttonClassName ?? ""}`.trim()}
         size="sm"
         title={title}
         variant="outline"
@@ -90,7 +90,9 @@ export function QueryFacetButton(
           />
         )}
         {icon}
-        {label}
+        {label === "" ? null : (
+          <span className="min-w-0 truncate">{label}</span>
+        )}
         {sorted && <sorted.Arrow aria-hidden="true" />}
       </Button>
     </div>
