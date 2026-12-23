@@ -387,20 +387,20 @@ type NumberedPageInfo {
   """How many pages the whole list takes: at least one."""
   count: Int!
 
-  """The most rows a page holds."""
-  limit: Int!
-
   """The page's place, from 1, kept within the pages there are."""
   page: Int!
+
+  """The most rows a page holds."""
+  size: Int!
 }
 
 """One-based page number and page size from 1 to 1000 (default 100)."""
 input PaginationInput {
-  """The most rows a page holds; the API's default when absent."""
-  limit: Int
-
   """The page's place among the pages, from 1; the first when absent."""
   page: Int
+
+  """The most rows a page holds; the API's default when absent."""
+  size: Int
 }
 
 type Query {

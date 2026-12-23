@@ -87,7 +87,7 @@ async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
     groupSort: [],
     index: await createIndex(),
     measures: [],
-    page: { limit: 10, page: 1 },
+    page: { page: 1, size: 10 },
     ranks: {
       prefixes: new Map([["planet", "planet_"]]),
       ranks: new Map([["planet_mars", 0]]),
@@ -157,7 +157,7 @@ describe(EventsQueryService, () => {
 
       const service = await create();
       const { sql } = service.compile(
-        await query({ page: { limit: 5, page: 3 } }),
+        await query({ page: { page: 3, size: 5 } }),
       );
 
       expect(sql).toContain("order by o.start, o.name, o.id limit 15)");
@@ -204,7 +204,7 @@ describe(EventsQueryService, () => {
       const { sql } = service.compile(
         await query({
           group: { ...BY_MONTH, days: true },
-          page: { limit: 3, page: 2 },
+          page: { page: 2, size: 3 },
         }),
       );
 

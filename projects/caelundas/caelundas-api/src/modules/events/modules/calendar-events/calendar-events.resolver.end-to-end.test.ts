@@ -58,8 +58,8 @@ interface MetricValueAnswer {
 /** Page info returned in GraphQL responses. */
 interface PageInfoAnswer {
   count: number;
-  limit: number;
   page: number;
+  size: number;
 }
 
 const CALENDAR_EVENTS_FIELDS = `
@@ -67,7 +67,7 @@ const CALENDAR_EVENTS_FIELDS = `
   values { metric value previous }
   groupPage {
     totalCount
-    pageInfo { count limit page }
+    pageInfo { count size page }
     nodes {
       key
       label
@@ -76,7 +76,7 @@ const CALENDAR_EVENTS_FIELDS = `
   }
   eventPage {
     totalCount
-    pageInfo { count limit page }
+    pageInfo { count size page }
     nodes {
       id
       name
@@ -234,7 +234,7 @@ describe(
       const metricSlugs = ["events", "duration", "first-start", "last-start"];
       const unified = await read({
         filtering: [MARCH_RULE],
-        pagination: { limit: 3, page: 1 },
+        pagination: { page: 1, size: 3 },
         selection: metricSlugs.map((metric) => ({ metric })),
       });
 
@@ -257,8 +257,8 @@ describe(
       expect(unified.eventPage?.totalCount).toBe(6);
       expect(unified.eventPage?.pageInfo).toStrictEqual({
         count: 2,
-        limit: 3,
         page: 1,
+        size: 3,
       });
       expect(unified.eventPage?.nodes.map((event) => event.name)).toStrictEqual(
         ["Mars Retrograde", "Moon Conjunct Mars", "Venus Trine Jupiter"],
@@ -452,7 +452,7 @@ describe(
         c0: calendarEvents(
           filtering: [{ field: "date", operator: BETWEEN, values: ["2026-03-01", "2026-03-31"] }]
           selection: [{ metric: "events" }]
-          pagination: { page: 1, limit: 2 }
+          pagination: { page: 1, size: 2 }
         ) { ${CALENDAR_EVENTS_FIELDS} }
         c1: calendarEvents(
           filtering: [{ field: "date", operator: BETWEEN, values: ["2026-03-01", "2026-03-31"] }]
@@ -471,7 +471,7 @@ describe(
       const [s0, s1, s2] = await Promise.all([
         read({
           filtering: [MARCH_RULE],
-          pagination: { limit: 2, page: 1 },
+          pagination: { page: 1, size: 2 },
           selection: [{ metric: "events" }],
         }),
         read({
@@ -953,7 +953,7 @@ describe(
 
         const months = await read({ grouping: [["during_month"]] });
         const summary = await read({
-          pagination: { limit: 1, page: 1 },
+          pagination: { page: 1, size: 1 },
           selection: [{ metric: "first-start" }, { metric: "last-start" }],
         });
 
@@ -1294,7 +1294,7 @@ describe(
               values: ["2026-12-06", "2026-12-12"],
             },
           ],
-          pagination: { limit: 1, page: 1 },
+          pagination: { page: 1, size: 1 },
           selection: [{ span: { first: "2026-12-06", last: "2026-12-12" } }],
         });
 

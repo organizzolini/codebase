@@ -113,7 +113,7 @@ export class CalendarEventsReadService {
 
   /**
    * Whether a query asks only for unfiltered dataset span metrics on page 1
-   * with limit 1, which reads in the dataset's most common zone.
+   * with size 1, which reads in the dataset's most common zone.
    */
   private isDatasetSummary(parsed: ParsedCalendarEventsInput): boolean {
     return (
@@ -198,7 +198,7 @@ export class CalendarEventsReadService {
       parsed.filter === null &&
       parsed.sort.eventLevels.length === 0 &&
       parsed.page.page === 1 &&
-      parsed.page.limit === 1
+      parsed.page.size === 1
     );
   }
 

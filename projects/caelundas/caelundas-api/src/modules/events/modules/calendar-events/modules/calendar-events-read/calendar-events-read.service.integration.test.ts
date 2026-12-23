@@ -49,8 +49,8 @@ const CALENDAR_EVENTS = `
     calendarEvents(filtering: $filtering, grouping: $grouping, sorting: $sorting, selection: $selection, pagination: $pagination) {
       timezone
       values { metric value previous }
-      groupPage { totalCount pageInfo { count limit page } nodes { key label values { metric value previous } } }
-      eventPage { totalCount pageInfo { count limit page } nodes { name start end durationMinutes startLocalDay startLocalHour note timezone tags { id name path depth slug } } }
+      groupPage { totalCount pageInfo { count limit: size page } nodes { key label values { metric value previous } } }
+      eventPage { totalCount pageInfo { count limit: size page } nodes { name start end durationMinutes startLocalDay startLocalHour note timezone tags { id name path depth slug } } }
     }
   }
 `;
@@ -248,7 +248,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     const events = application.database.repository(CalendarEvent);
     const read = async (): Promise<string[]> => {
       const body = await application.query(CALENDAR_EVENTS, {
-        pagination: { limit: 1000 },
+        pagination: { size: 1000 },
         sorting: [{ metric: "name", sortKey: "METRIC" }],
       });
 

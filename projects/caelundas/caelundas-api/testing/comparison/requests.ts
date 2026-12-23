@@ -98,12 +98,12 @@ export function listCalendarEventsRequests(
   metrics: readonly string[],
 ): ComparisonRequest[] {
   const selection = selectAll(metrics);
-  const pagination = { limit: 1000 };
+  const pagination = { size: 1000 };
   const measured = metrics.map((metric) => ({ metric }));
   const windows = WINDOWS.flatMap(([name, filtering]): ComparisonRequest[] => [
     [
       `${name} events`,
-      { filtering, pagination: { limit: 40 }, selection: measured },
+      { filtering, pagination: { size: 40 }, selection: measured },
     ],
     [
       `${name} by during month`,
@@ -150,7 +150,7 @@ export function listCalendarEventsRequests(
       {
         filtering: year,
         grouping: [[level]],
-        pagination: { limit: 7 },
+        pagination: { size: 7 },
         selection: [{ metric: "events" }],
         sorting: [sort, { metric: "name", sortKey: "METRIC" }],
       },
@@ -172,14 +172,14 @@ export function listCalendarEventsRequests(
     [{ sortKey: "TAG" }, { sortKey: "TAG", tag: "aspect" }],
   ].map((sorting): ComparisonRequest => [
     `events sorted ${JSON.stringify(sorting)}`,
-    { filtering: year, pagination: { limit: 60 }, sorting },
+    { filtering: year, pagination: { size: 60 }, sorting },
   ]);
   const filters = RULES.flatMap(([field, operator, values]) =>
     [false, true].map((negated): ComparisonRequest => [
       `filter ${negated ? "not " : ""}${field} ${operator} ${values.join(",")}`,
       {
         filtering: [rule(field, operator, values, negated)],
-        pagination: { limit: 15 },
+        pagination: { size: 15 },
         selection: [{ metric: "events" }, { metric: "covered-duration" }],
       },
     ]),
@@ -253,17 +253,17 @@ export function listCalendarEventsRequests(
         selection,
       },
     ],
-    ["page two", { filtering: year, pagination: { limit: 7, page: 2 } }],
+    ["page two", { filtering: year, pagination: { page: 2, size: 7 } }],
     [
       "past the last page",
-      { filtering: year, pagination: { limit: 7, page: 999 } },
+      { filtering: year, pagination: { page: 999, size: 7 } },
     ],
     [
       "group page two",
       {
         filtering: year,
         grouping: [["during_month"]],
-        pagination: { limit: 3, page: 2 },
+        pagination: { page: 2, size: 3 },
         selection: [{ metric: "events" }],
       },
     ],
@@ -272,13 +272,13 @@ export function listCalendarEventsRequests(
       {
         filtering: year,
         grouping: [["sign"]],
-        pagination: { limit: 3, page: 99 },
+        pagination: { page: 99, size: 3 },
       },
     ],
     [
       "dataset summary",
       {
-        pagination: { limit: 1 },
+        pagination: { size: 1 },
         selection: ["events", "first-start", "last-start"].map((metric) => ({
           metric,
         })),
@@ -355,7 +355,7 @@ function listDayKeys(prefix: string, first: number, last: number): string[] {
 
 /** Reads of only the events that start or end in a fortnight of March. */
 function listEdgeRequests(
-  pagination: Readonly<{ limit: number }>,
+  pagination: Readonly<{ size: number }>,
 ): ComparisonRequest[] {
   const filtering = [
     rule("date", "BETWEEN", ["2026-03-08", "2026-03-21"]),
@@ -378,7 +378,7 @@ function listEdgeRequests(
 /** Span counts, per group: days, weeks and months, and the most a read asks. */
 function listSpanRequests(
   year: readonly unknown[],
-  pagination: Readonly<{ limit: number }>,
+  pagination: Readonly<{ size: number }>,
 ): ComparisonRequest[] {
   const spans = [
     ["2026-03-01", "2026-03-31"],
@@ -433,7 +433,7 @@ function listSpanRequests(
     ],
     [
       "spans ungrouped",
-      { filtering: year, pagination: { limit: 5 }, selection: spans },
+      { filtering: year, pagination: { size: 5 }, selection: spans },
     ],
   ];
 }

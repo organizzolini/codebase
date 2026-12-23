@@ -20,7 +20,7 @@ const FRAGMENTS = `fragment MetricValueFields on MetricValue {
 
 fragment PageInfoFields on NumberedPageInfo {
   count
-  limit
+  size
   page
 }
 
@@ -218,7 +218,7 @@ export function dayCountsRequest(): RecordedRequest {
     DAY_TAGS.map((tag) => ({
       filtering: [...VIEW_FILTER, { operator: "IS_ANY_OF", values: [tag] }],
       grouping: [["during_day"]],
-      pagination: { limit: 100, page: 1 },
+      pagination: { page: 1, size: 100 },
       selection: [{ metric: "events" }],
     })),
   );
@@ -231,7 +231,7 @@ export function groupsRequest({ days }: { days: boolean }): RecordedRequest {
     sortKey: "TAG",
     tag,
   }));
-  const pagination = { limit: 500, page: 1 };
+  const pagination = { page: 1, size: 500 };
   const weeks = WEEKS.map((week) => ({
     combinator: "AND",
     items: week.map((day) => ({

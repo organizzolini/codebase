@@ -190,7 +190,7 @@ export class EventsQueryService {
    * last page reading as the last. `isLimited` numbers only the rows up to it.
    */
   private compilePage(
-    { limit, page }: Page,
+    { page, size }: Page,
     source: Readonly<{
       isLimited: boolean;
       order: string;
@@ -199,8 +199,8 @@ export class EventsQueryService {
     }>,
   ): string[] {
     const { isLimited, order, relation, total } = source;
-    const top = Math.min(page * limit, Number.MAX_SAFE_INTEGER);
-    const offset = `least(${String((page - 1) * limit)}, floor(greatest(d.total - 1, 0) / ${String(limit)}) * ${String(limit)})`;
+    const top = Math.min(page * size, Number.MAX_SAFE_INTEGER);
+    const offset = `least(${String((page - 1) * size)}, floor(greatest(d.total - 1, 0) / ${String(size)}) * ${String(size)})`;
     const limited = isLimited
       ? [
           `top as (select * from ${relation} o order by ${order} limit ${String(top)})`,
@@ -210,7 +210,7 @@ export class EventsQueryService {
     return [
       ...limited,
       `numbered as (select o.id, row_number() over (order by ${order}) as p from ${isLimited ? "top" : relation} o)`,
-      `page as (select n.id, n.p from numbered n cross join ${total} d where n.p > ${offset} and n.p <= ${offset} + ${String(limit)})`,
+      `page as (select n.id, n.p from numbered n cross join ${total} d where n.p > ${offset} and n.p <= ${offset} + ${String(size)})`,
     ];
   }
 

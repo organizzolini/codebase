@@ -24,7 +24,7 @@ describe(CalendarEventsResolver, () => {
     const answer: CalendarEventsAnswer = {
       eventPage: {
         nodes: [],
-        pageInfo: { count: 1, limit: 100, page: 1 },
+        pageInfo: { count: 1, page: 1, size: 100 },
         totalCount: 0,
       },
       groupPage: null,
@@ -37,7 +37,7 @@ describe(CalendarEventsResolver, () => {
     const { instance } = await buildTestingModule(CalendarEventsResolver, {
       providers: [{ provide: CalendarEventsReadService, useValue: { read } }],
     });
-    const input = { pagination: { limit: 10, page: 1 } };
+    const input = { pagination: { page: 1, size: 10 } };
 
     await expect(instance.calendarEvents(input)).resolves.toBe(answer);
     expect(read).toHaveBeenCalledWith(input);

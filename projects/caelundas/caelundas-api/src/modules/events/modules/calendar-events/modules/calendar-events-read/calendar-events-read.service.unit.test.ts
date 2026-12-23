@@ -133,7 +133,7 @@ describe(CalendarEventsReadService, () => {
     await expect(service.read({})).resolves.toStrictEqual({
       eventPage: {
         nodes: [],
-        pageInfo: { count: 1, limit: 100, page: 1 },
+        pageInfo: { count: 1, page: 1, size: 100 },
         totalCount: 0,
       },
       groupPage: null,
@@ -154,15 +154,15 @@ describe(CalendarEventsReadService, () => {
       ],
     });
     const answer = await service.read({
-      pagination: { limit: 5, page: 2 },
+      pagination: { page: 2, size: 5 },
       sorting: [{ metric: "name", sortKey: SortKey.METRIC }],
     });
 
     expect(answer.timezone).toBe("America/New_York");
     expect(answer.eventPage?.pageInfo).toStrictEqual({
       count: 3,
-      limit: 5,
       page: 2,
+      size: 5,
     });
     expect(events["findRecords"]).toHaveBeenCalledExactlyOnceWith(
       ["a", "b"],
@@ -179,7 +179,7 @@ describe(CalendarEventsReadService, () => {
     const { compile, service } = await create();
 
     await service.read({
-      pagination: { limit: 1, page: 1 },
+      pagination: { page: 1, size: 1 },
       selection: [{ metric: "events" }, { metric: "first-start" }],
     });
 
@@ -213,7 +213,7 @@ describe(CalendarEventsReadService, () => {
       { key: "month_2026_03", label: "March 2026", values: [] },
     ]);
     expect(answer.groupPage).toMatchObject({
-      pageInfo: { count: 1, limit: 100, page: 1 },
+      pageInfo: { count: 1, page: 1, size: 100 },
       totalCount: 7,
     });
     expect(compile).toHaveBeenCalledExactlyOnceWith(
