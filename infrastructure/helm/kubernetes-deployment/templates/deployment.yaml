@@ -84,7 +84,7 @@ spec:
       nodeSelector:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      # Preferred, not required: the pool usually has one node, which must still take every replica
+      # Preferred, not required: the pool has one node, which must still take every replica
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
