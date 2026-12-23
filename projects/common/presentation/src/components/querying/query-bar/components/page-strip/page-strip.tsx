@@ -52,6 +52,7 @@ export function PageStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       model={{
         extra: <QueryPager {...shared} />,

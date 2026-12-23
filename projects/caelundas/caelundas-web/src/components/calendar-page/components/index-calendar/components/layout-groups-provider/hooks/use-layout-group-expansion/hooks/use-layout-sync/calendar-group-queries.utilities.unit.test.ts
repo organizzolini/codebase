@@ -37,18 +37,14 @@ const TABLE_OPTIONS: ToTableQueryOptions = {
   shown: [GROUP_COLUMN, ...BASE_COLUMNS.slice(0, 1)],
 };
 
-// The month, its weeks, and the weeks and days that reach into April together with the month.
+// The grid of March, its first cell to its last, and its weeks.
 const MARCH_SPANS = [
-  { first: "2026-03-01", last: "2026-03-31" },
+  { first: "2026-03-01", last: "2026-04-04" },
   { first: "2026-03-01", last: "2026-03-07" },
   { first: "2026-03-08", last: "2026-03-14" },
   { first: "2026-03-15", last: "2026-03-21" },
   { first: "2026-03-22", last: "2026-03-28" },
   { first: "2026-03-29", last: "2026-04-04" },
-  { first: "2026-03-01", last: "2026-04-04" },
-  { first: "2026-03-01", last: "2026-04-01" },
-  { first: "2026-03-01", last: "2026-04-02" },
-  { first: "2026-03-01", last: "2026-04-03" },
 ];
 
 describe("calendar group queries utilities", () => {
@@ -135,7 +131,7 @@ describe("calendar group queries utilities", () => {
       expect(query.pageSize).toBe(500);
     });
 
-    it("leaves a metric sort out, which the API rejects on groups", () => {
+    it("leaves a metric sort out, which the web leaves out of a group read", () => {
       const query = toCalendarInputQuery({
         anchor: ANCHOR,
         grouping: GROUPING,
@@ -258,7 +254,10 @@ describe("calendar group queries utilities", () => {
     it("reads the page and the rows the link asks for, in groups and events alike", () => {
       expect(
         toTableQuery({ ...TABLE_OPTIONS, pageQuery: { limit: 25, page: 3 } }),
-      ).toMatchObject({ page: 3, pageSize: 25 });
+      ).toMatchObject({
+        page: 3,
+        pageSize: 25,
+      });
     });
 
     it("selects the columns the link names, and every tag when the events are colored", () => {
@@ -361,7 +360,7 @@ describe("calendar group queries utilities", () => {
       expect(query.pageSize).toBe(500);
     });
 
-    it("leaves a metric sort out, which the API rejects on groups", () => {
+    it("leaves a metric sort out, which the web leaves out of a group read", () => {
       const query = toTimelineInputQuery({
         anchor: ANCHOR,
         grouping: [{ field: "year" }],

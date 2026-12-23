@@ -4,7 +4,7 @@ import { Button } from "@codebase/presentation";
 
 import { SORT_DIRECTIONS } from "./chart-sort-button.constants";
 
-import type { SortDirection } from "../../../../../../../../../../graphql/generated/operations";
+import type { SortDirection } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

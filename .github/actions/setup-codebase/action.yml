@@ -81,9 +81,6 @@ inputs:
       the job needs `packages: read` to pull a cache and `packages: write` to
       push.
     default: "false"
-  eslint-cache:
-    description: Restore and save the ESLint cache
-    default: "false"
   node-cache:
     description: |
       Package manager whose store `setup-node` caches, such as `pnpm`, or empty
@@ -307,19 +304,6 @@ runs:
       # workspace definition in configuration/python/pyproject.toml.
       run: uv sync --frozen --quiet --project configuration/python
       shell: bash
-
-    - name: ♻️ Sync ESLint Cache
-      if: inputs.eslint-cache == 'true'
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: .eslintcache
-        key: >-
-          eslint-cache-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml',
-          'configuration/eslint.config.ts',
-          'configuration/lint/codebase-structure.json') }}-${{ github.sha }}
-        restore-keys: |
-          eslint-cache-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'configuration/eslint.config.ts', 'configuration/lint/codebase-structure.json') }}-
-          eslint-cache-${{ runner.os }}-
 
     # pnpm's bundled node-gyp lands `gyp/gyp_main.py` without an executable bit, and
     # the Makefile it generates re-runs that script as an executable. Make sometimes

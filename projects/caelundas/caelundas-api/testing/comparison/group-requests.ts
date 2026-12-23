@@ -77,7 +77,7 @@ export function listGroupRequests(): ComparisonRequest[] {
     name,
     {
       filtering: YEAR,
-      pagination: { limit: 1000 },
+      pagination: { size: 1000 },
       selection: [{ metric: "events" }],
       ...variables,
     },
@@ -108,9 +108,9 @@ export function listGroupRequests(): ComparisonRequest[] {
   const byCount = { metric: "count", sortDirection: "DESC", sortKey: "METRIC" };
   const paged = ["planet", "during_week"].flatMap((level) =>
     [
-      { limit: 3, page: 2 },
-      { limit: 3, page: 999 },
-      { limit: 1, page: 1 },
+      { page: 2, size: 3 },
+      { page: 999, size: 3 },
+      { page: 1, size: 1 },
     ].map((pagination) =>
       read(`groups ${level} paged ${JSON.stringify(pagination)}`, {
         grouping: [[level]],
@@ -132,7 +132,7 @@ export function listGroupRequests(): ComparisonRequest[] {
       },
     ],
     grouping: [["month"]],
-    pagination: { limit: 5, page: 3 },
+    pagination: { page: 3, size: 5 },
     sorting: [byCount],
   });
 

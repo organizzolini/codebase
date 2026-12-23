@@ -34,9 +34,10 @@ describe(useLayoutPaging, () => {
   it("returns its result", () => {
     const { result } = renderHook(() =>
       useLayoutPaging({
+        failed: new Set<string>(),
         groups: [],
-        loadMore: vi.fn(async () => {}),
-        loadMoreEvents: vi.fn(async () => {}),
+        loadMore: vi.fn<(parent: string) => void>(),
+        loadMoreEvents: vi.fn<(parent: string) => void>(),
         open: new Set(),
         pages: new Map(),
       }),
@@ -46,8 +47,8 @@ describe(useLayoutPaging, () => {
   });
 
   it("reads the next page of a level with pages left, and of a leaf's events", () => {
-    const loadMore = vi.fn(async () => {});
-    const loadMoreEvents = vi.fn(async () => {});
+    const loadMore = vi.fn<(parent: string) => void>();
+    const loadMoreEvents = vi.fn<(parent: string) => void>();
     const parent: LoadedGroup = {
       ...leaf("/0:a", null),
       children: [leaf("/0:a/1:x", 3)],
@@ -56,6 +57,7 @@ describe(useLayoutPaging, () => {
 
     renderHook(() => {
       useLayoutPaging({
+        failed: new Set<string>(),
         groups: [parent],
         loadMore,
         loadMoreEvents,
@@ -72,11 +74,12 @@ describe(useLayoutPaging, () => {
   });
 
   it("reads nothing once every page is in, or for a leaf that is closed", () => {
-    const loadMore = vi.fn(async () => {});
-    const loadMoreEvents = vi.fn(async () => {});
+    const loadMore = vi.fn<(parent: string) => void>();
+    const loadMoreEvents = vi.fn<(parent: string) => void>();
 
     renderHook(() => {
       useLayoutPaging({
+        failed: new Set<string>(),
         groups: [leaf("/0:a", 1), leaf("/0:b", null)],
         loadMore,
         loadMoreEvents,
@@ -90,8 +93,8 @@ describe(useLayoutPaging, () => {
   });
 
   it("reads nothing for a leaf, or a level, that is closed, however many pages it has kept", () => {
-    const loadMore = vi.fn(async () => {});
-    const loadMoreEvents = vi.fn(async () => {});
+    const loadMore = vi.fn<(parent: string) => void>();
+    const loadMoreEvents = vi.fn<(parent: string) => void>();
     const parent: LoadedGroup = {
       ...leaf("/0:a", null),
       children: [leaf("/0:a/1:x", 3)],
@@ -100,6 +103,7 @@ describe(useLayoutPaging, () => {
 
     renderHook(() => {
       useLayoutPaging({
+        failed: new Set<string>(),
         groups: [parent, leaf("/0:b", 3)],
         loadMore,
         loadMoreEvents,

@@ -31,7 +31,9 @@ imports `CheckpointerModule.forRoot({ project })`.
   prefix) after `RateLimiterService.acquire()`, with the key and a two-minute
   timeout. It returns the vectors in input order, the model OpenRouter says
   produced them, and token usage. A non-success status throws
-  `InferenceHttpError`; a malformed or short body throws an `InferenceMissError`.
+  `InferenceHttpError` naming the status and OpenRouter's `error.message`, or
+  else the body's text, cut to 500 characters with any key redacted; a
+  malformed or short body throws an `InferenceMissError`.
   It never retries. `InferenceService.embed(model, texts, options)` does:
   batches of 500 texts, each through `withRetries` with an embedding policy of
   ten attempts, a 60-second backoff ceiling and jitter, so backing off outlasts a

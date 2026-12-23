@@ -29,9 +29,6 @@ inputs:
       import. Set it only on a pull request from this repository, whose head
       commit names the artifact.
     default: "false"
-  eslint-cache:
-    description: Save the ESLint cache
-    default: "false"
 
 runs:
   using: composite
@@ -92,13 +89,3 @@ runs:
           .nx/cache
           .nx/workspace-data/*.db*
         key: ${{ inputs.nx-cache-primary-key }}
-
-    - name: ♻️ Save ESLint Cache
-      if: always() && inputs.eslint-cache == 'true'
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: .eslintcache
-        key: >-
-          eslint-cache-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml',
-          'configuration/eslint.config.ts',
-          'configuration/lint/codebase-structure.json') }}-${{ github.sha }}

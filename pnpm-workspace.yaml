@@ -26,9 +26,9 @@ packages:
   - projects/sempientor/*
   - "!projects/sempientor"
 allowBuilds:
-  '@apollo/protobufjs': true
-  '@nestjs/core': true
-  '@swc/core': true
+  "@apollo/protobufjs": true
+  "@nestjs/core": true
+  "@swc/core": true
   better-sqlite3: true
   cpu-features: true
   esbuild: true
@@ -184,6 +184,7 @@ catalog:
   nx: ^24.1.0
   oxfmt: ^0.82.0
   oxlint: ^1.95.0
+  oxlint-tsgolint: ^7.0.2009
   pg: ^8.23.1
   pino: ^10.4.0
   pluralize: ^8.0.0
@@ -234,21 +235,22 @@ catalog:
   pino-pretty: ^13.2.0
   dataloader: ^2.2.3
   cn: ^0.5.2
-  '@base-ui/react': ^1.9.0
-  '@tanstack/react-virtual': ^3.14.29
-  '@dnd-kit/core': ^6.3.1
-  '@dnd-kit/modifiers': ^9.0.0
-  '@dnd-kit/sortable': ^10.0.0
-  '@dnd-kit/utilities': ^3.2.2
-  '@tanstack/react-table': ^9.3.1
+  "@base-ui/react": ^1.9.0
+  "@tanstack/react-virtual": ^3.14.29
+  "@dnd-kit/core": ^6.3.1
+  "@dnd-kit/modifiers": ^9.0.0
+  "@dnd-kit/sortable": ^10.0.0
+  "@dnd-kit/utilities": ^3.2.2
+  "@tanstack/react-table": ^9.3.1
   shiki: ^4.6.0
   date-fns: ^4.4.0
-  '@headless-tree/core': ^1.8.1
-  '@date-fns/tz': ^1.5.0
+  "@headless-tree/core": ^1.8.1
+  "@date-fns/tz": ^1.5.0
   react-phone-number-input: ^3.4.18
   astronomy-engine: 2.1.19
   compression: ^1.8.2
-  '@types/compression': ^1.8.1
+  "@types/compression": ^1.8.1
+  "@tanstack/react-query": ^5.108.7
 catalogs:
   # Only the ic-suite packages published to npm use this catalog
   # (`catalog:ic-suite`). Their manifests must admit NestJS 11, because

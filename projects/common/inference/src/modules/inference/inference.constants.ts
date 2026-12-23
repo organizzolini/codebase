@@ -47,6 +47,17 @@ export const embeddingResponseSchema = z.object({
     .optional(),
 });
 
+/** The slice of OpenRouter's error response this module reads. */
+export const errorResponseSchema = z.object({
+  error: z.object({ message: z.string().min(1) }),
+});
+
+/** Characters of a failed response's reason kept in its error message. */
+export const MAXIMUM_REASON_LENGTH = 500;
+
+/** Anything shaped like an OpenRouter key. */
+export const OPENROUTER_KEY_PATTERN = /sk-or-[\w-]+/gu;
+
 /** The environment this module reads: OpenRouter key, models, reasoning cap. */
 export const inferenceEnvironmentSchema = z.object({
   OPENROUTER_API_KEY: z.string().min(1),

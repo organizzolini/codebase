@@ -144,7 +144,7 @@ describe(useLayoutGroupsState, () => {
       expect(
         reduceLayoutGroups(second, { levels: [0], type: "collapse-all" })
           .expansion,
-      ).toStrictEqual({ levels: [0, 1], serial: 2 });
+      ).toStrictEqual({ levels: [1], serial: 2 });
     });
 
     it("leaves the groups of other levels as they are", () => {

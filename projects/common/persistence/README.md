@@ -86,9 +86,11 @@ Key exports and responsibilities:
   testing module connected to such a container
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
   [analytical tables](#analytical-ingest) in step with its transactional ones
-- `queryAnalytical`: Reads the analytical tables at the memory cap, two queries
-  at once per process, each statement bounded at 30 s, and repairs the session
-  when one fails, or drops it when the repair fails
+- `queryAnalytical`: Reads the analytical tables at the memory cap, one query
+  at a time per process, so an API's three replicas run three at once, each statement
+  bounded at 30 s. It then frees the query's memory, since each pooled session would
+  otherwise keep it (270 MB, measured at the 384 MB cap), and repairs the session
+  when a query fails, or drops it when the repair fails
 - `SET_DUCKLAKE_MEMORY_LIMIT_SQL`: Caps a session's DuckLake queries at
   `duckdb.max_memory`
 
@@ -754,7 +756,7 @@ pnpm exec nx run caelundas-db:sync -- --source staging --target production
 | `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`         |
 | `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                          |
 | `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
-| `--dry-run`           | Connect and read, write nothing, and say what would change                                             |
+| `--dry-run`           | Say what would change: a merge runs in full, locks included, then rolls back                           |
 
 `merge` inserts the rows the target lacks and updates the ones whose values
 differ, and never deletes. **The source always wins**: a row that differs is

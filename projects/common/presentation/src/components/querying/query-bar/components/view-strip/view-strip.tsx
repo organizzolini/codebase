@@ -2,7 +2,15 @@ import { Eye } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { CUSTOM_VIEW } from "../../query-bar.constants";
-import { nameOf, setSlice, toNodes, toSingle } from "../../query-bar.utilities";
+import {
+  findOption,
+  nameOf,
+  setSlice,
+  toNodes,
+  toSingle,
+} from "../../query-bar.utilities";
+
+import { toShownView, toViewed } from "./view-strip.utilities";
 
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../query-bar.types";
@@ -22,7 +30,7 @@ export function ViewStrip(
 
   // 🏗 Setup
   const views = [CUSTOM_VIEW, ...catalog.views];
-  const view = value.viewing?.view ?? CUSTOM_VIEW.slug;
+  const view = toShownView(catalog.views, value) ?? CUSTOM_VIEW.slug;
   const menu: QueryMenuModel = {
     items: toNodes(views),
     multiple: false,
@@ -33,7 +41,11 @@ export function ViewStrip(
       if (isCleared && value.viewing === undefined) return;
 
       onChange(
-        setSlice(value, "viewing", isCleared ? undefined : { view: next }),
+        isCleared
+          ? setSlice(value, "viewing", undefined)
+          : setSlice(toViewed(value, findOption(views, next)), "viewing", {
+              view: next,
+            }),
       );
     }),
     value: [view],
@@ -48,10 +60,18 @@ export function ViewStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       model={{
         closeOnPick: true,
-        facets: [{ key: view, label: nameOf(views, view), menu }],
+        facets: [
+          {
+            icon: findOption(views, view)?.icon,
+            key: view,
+            label: nameOf(views, view),
+            menu,
+          },
+        ],
         icon,
         menu,
         title: "View",

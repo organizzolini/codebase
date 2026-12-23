@@ -1,12 +1,12 @@
-import type {
-  FacetValueFieldsFragment,
-  SortDirection,
-} from "../../../../../../graphql/generated/operations";
+import type { FacetValueFieldsFragment } from "../../../../../../graphql/generated/operations";
 import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
 import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type {
+  QuerySortLevel,
+  SortDirection,
+} from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types

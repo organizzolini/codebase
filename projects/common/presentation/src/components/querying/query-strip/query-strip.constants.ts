@@ -24,6 +24,7 @@ export const QUERY_STRIP_CLASS_NAME = [
   "[&>[data-slot=query-facet]>:where([data-facet-part])_:where(button)]:border-l-0",
   "[&>[data-slot=query-facet][data-line-start]>:first-child_:where(button)]:border-l!",
   "[&>[data-slot=query-facet]:has(~[data-slot=query-facet])>[data-facet-part]:not(:has(~[data-facet-part]))_:where(button)]:rounded-r-none!",
+  "[&:has(>[data-slot=query-facet])_[data-testid=query-facet-folded-button]_button]:rounded-r-none!",
   "data-attached:[&>[data-strip-item]>[data-strip-trigger]>[data-facet-part]_:where(button)]:rounded-r-none!",
 ].join(" ");
 

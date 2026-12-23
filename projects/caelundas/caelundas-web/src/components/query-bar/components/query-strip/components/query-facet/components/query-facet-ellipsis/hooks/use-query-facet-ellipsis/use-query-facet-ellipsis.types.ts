@@ -1,4 +1,4 @@
-import type { SortDirection } from "../../../../../../../../../../graphql/generated/operations";
+import type { SortDirection } from "../../../../../../../sort-strip/sort-strip.types";
 import type { LucideIcon } from "lucide-react";
 
 // 🏷️ Types

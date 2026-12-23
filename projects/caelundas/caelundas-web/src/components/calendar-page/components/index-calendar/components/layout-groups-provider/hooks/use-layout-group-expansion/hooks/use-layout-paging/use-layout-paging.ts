@@ -15,7 +15,7 @@ import type {
 export function useLayoutPaging(
   properties: Readonly<UseLayoutPagingProperties>,
 ): UseLayoutPagingResult {
-  const { groups, loadMore, loadMoreEvents, open, pages } = properties;
+  const { failed, groups, loadMore, loadMoreEvents, open, pages } = properties;
 
   // 🪝 Hooks
 
@@ -25,9 +25,9 @@ export function useLayoutPaging(
 
   // ♻️ Lifecycle
   useEffect(() => {
-    readOnLevels({ loadMore, open, pages });
-    readOnLeaves({ groups, loadMoreEvents, open });
-  }, [groups, loadMore, loadMoreEvents, open, pages]);
+    readOnLevels({ failed, loadMore, open, pages });
+    readOnLeaves({ failed, groups, loadMoreEvents, open });
+  }, [failed, groups, loadMore, loadMoreEvents, open, pages]);
 
   // 🎁 Result
   return {};

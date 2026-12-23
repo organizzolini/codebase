@@ -2,7 +2,7 @@ query CalendarEvents(
   $filtering: [FilterItemInput!]
   $grouping: [[String!]!]
   $sorting: [SortLevelInput!]
-  $selection: [SelectionItemInput!]
+  $selection: [String!]
   $pagination: PaginationInput
 ) {
   calendarEvents(
@@ -18,9 +18,6 @@ query CalendarEvents(
 
 fragment CalendarEventsResultFields on CalendarEventsResult {
   timezone
-  values {
-    ...MetricValueFields
-  }
   groupPage {
     totalCount
     pageInfo {
@@ -42,8 +39,10 @@ fragment CalendarEventsResultFields on CalendarEventsResult {
 }
 
 fragment CalendarGroupFields on CalendarGroup {
-  key
-  label
+  levels {
+    key
+    label
+  }
   values {
     ...MetricValueFields
   }
@@ -73,13 +72,12 @@ fragment EventTagFields on CalendarEventTag {
 }
 
 fragment MetricValueFields on MetricValue {
-  metric
-  previous
+  field
   value
 }
 
 fragment PageInfoFields on NumberedPageInfo {
   count
-  limit
   page
+  size
 }

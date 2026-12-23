@@ -16,15 +16,13 @@ import type { Tag } from "@codebase/caelundas-db";
 
 /** One group returned by calendarEvents. */
 interface MeasuredGroup {
-  key: null | string;
-  label: string;
+  levels: { label: string }[];
   values: MeasuredValue[];
 }
 
 /** One metric's value in a response. */
 interface MeasuredValue {
-  metric: string;
-  previous: null | number;
+  field: string;
   value: null | number;
 }
 
@@ -45,20 +43,18 @@ const PERCENTS = [
 const DAYS: [string, string] = ["2026-05-01", "2026-05-10"];
 
 const QUERY = `
-  fragment Values on MetricValue { metric value previous }
   query CalendarEvents(
     $filtering: [FilterItemInput!]
     $grouping: [[String!]!]
-    $selection: [SelectionItemInput!]
+    $selection: [String!]
   ) {
     calendarEvents(
       filtering: $filtering
       grouping: $grouping
       selection: $selection
     ) {
-      values { ...Values }
       groupPage {
-        nodes { key label values { ...Values } }
+        nodes { levels { label } values { field value } }
       }
     }
   }
@@ -84,27 +80,33 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
     });
   }
 
-  /** Reads the percents, failing on any error. */
-  async function measure(days: [string, string]): Promise<MetricsResponse> {
+  /** The groups of one percents read, failing on any error. */
+  async function readGroups(
+    variables: Record<string, unknown>,
+  ): Promise<MeasuredGroup[]> {
     const body = await application.query(QUERY, {
-      filtering: [{ field: "date", operator: "BETWEEN", values: days }],
-      grouping: [[kind.key]],
-      selection: PERCENTS.map((metric) => ({ metric })),
+      ...variables,
+      selection: PERCENTS,
     });
 
     expect(body.errors).toBeUndefined();
 
     const { calendarEvents } = body.data as {
-      calendarEvents: {
-        groupPage: null | { nodes: MeasuredGroup[] };
-        values: MeasuredValue[];
-      };
+      calendarEvents: { groupPage: { nodes: MeasuredGroup[] } };
     };
 
-    return {
-      groups: calendarEvents.groupPage?.nodes ?? [],
-      total: calendarEvents.values,
-    };
+    return calendarEvents.groupPage.nodes;
+  }
+
+  /** Reads the percents of each kind and of the whole set. */
+  async function measure(days: [string, string]): Promise<MetricsResponse> {
+    const filtering = [{ field: "date", operator: "BETWEEN", values: days }];
+    const [groups, [whole]] = await Promise.all([
+      readGroups({ filtering, grouping: [[kind.key]] }),
+      readGroups({ filtering }),
+    ]);
+
+    return { groups, total: whole?.values ?? [] };
   }
 
   /** The values of a list, in the order of the percents, to six decimals. */
@@ -116,7 +118,7 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
 
   /** The values of the group with a label. */
   function valuesOf(groups: MeasuredGroup[], label: string): MeasuredValue[] {
-    const group = groups.find((candidate) => candidate.label === label);
+    const group = groups.find(({ levels }) => levels[0]?.label === label);
 
     if (group === undefined) {
       throw new Error(`No group ${label}`);
@@ -229,7 +231,7 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
 
     const { total } = await measure(DAYS);
 
-    expect(total.map(({ metric }) => metric)).toStrictEqual(PERCENTS);
+    expect(total.map(({ field }) => field)).toStrictEqual(PERCENTS);
     expect(percents(total)).toStrictEqual([20, 22.5, 12.5, 15]);
   });
 

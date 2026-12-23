@@ -10,11 +10,7 @@ import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 import { NO_ICONS } from "./query-bar.constants";
-import {
-  listNamedAttributes,
-  noteFailures,
-  toRankedQuery,
-} from "./query-bar.utilities";
+import { toRankedQuery } from "./query-bar.utilities";
 
 import type {
   QueryBarIcons,
@@ -28,7 +24,7 @@ import type { ReactNode } from "react";
 /** The catalog, the query, its changes and filter loading. */
 export interface QueryBarProperties extends Omit<
   QueryBarStripProperties,
-  "icon"
+  "facets" | "icon"
 > {
   /**
    * Attributes whose options failed to load; drop one as it is asked for again.
@@ -182,4 +178,42 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       />
     </div>
   );
+}
+
+// 🔏 Private Functions
+
+/** The attributes a query names options of, whose names need loading. */
+function listNamedAttributes(value: QueryState): string[] {
+  const named = new Set<string>();
+
+  for (const reference of value.grouping?.filters ?? []) {
+    named.add(reference.slice(0, reference.indexOf("/")));
+  }
+
+  for (const rule of value.filtering?.rules ?? []) {
+    if (rule.operator === "IS" && rule.values.length > 0) {
+      named.add(rule.field);
+    }
+  }
+
+  return [...named];
+}
+
+/** An attribute newly failed may be asked again; one no longer listed has been. */
+function noteFailures(
+  requested: Set<string>,
+  before: readonly string[],
+  after: readonly string[],
+): void {
+  for (const slug of after) {
+    if (!before.includes(slug)) {
+      requested.delete(slug);
+    }
+  }
+
+  for (const slug of before) {
+    if (!after.includes(slug)) {
+      requested.add(slug);
+    }
+  }
 }

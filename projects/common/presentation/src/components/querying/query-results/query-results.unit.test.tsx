@@ -8,7 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useOpenPaths } from "../query-link/hooks/use-open-paths/use-open-paths";
 
@@ -154,6 +154,11 @@ const NESTED = { grouping: { levels: ["color", "shape"] } };
 const GROUPED = { grouping: { levels: ["color"] } };
 
 describe(QueryResults, () => {
+  // jsdom lacks it, and a resize's late look may scroll during any test.
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = vi.fn<Element["scrollIntoView"]>();
+  });
+
   it("applies its class name", () => {
     renderPage({}, serveReads(), { className: "query-results" });
 
