@@ -1,11 +1,8 @@
 import { ListChecks } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
-import {
-  toFold,
-  toListOptions,
-  toReplaceMenu,
-} from "../../query-bar.utilities";
+import { toListOptions } from "../../../query-strip/query-strip.utilities";
+import { toFold, toReplaceMenu } from "../../query-bar.utilities";
 
 import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
 import { toSelectMenu } from "./select-strip.utilities";
@@ -69,15 +66,16 @@ export function SelectStrip(
     const own = [...section.keys()];
     const others = values.filter((entry) => !section.has(entry));
 
-    for (const [current, label] of section) {
+    for (const [current, { icon: drawn, name }] of section) {
       // A pick moves among its own heading's, since headings are listed in turn.
       const moves = toListOptions(own, own.indexOf(current), (next) => {
         handleChange([...others, ...next]);
       });
 
       facets.push({
+        icon: drawn,
         key: current,
-        label,
+        label: name,
         menu: toReplaceMenu(items, { current, picked: values }, (next) => {
           handleChange(
             values.map((entry) => (entry === current ? next : entry)),
@@ -99,6 +97,7 @@ export function SelectStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       fold={toFold(properties, "select")}
       model={{
@@ -109,6 +108,7 @@ export function SelectStrip(
           multiple: true,
           onValueChange: handleChange,
           value: values,
+          verb: "Select",
         },
         title: "Select",
       }}

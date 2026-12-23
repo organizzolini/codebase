@@ -1,24 +1,29 @@
 import { Layers } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
+import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import {
   listOffered,
   setSlice,
+  toChanges,
   toFold,
   toGroupNodes,
-  toListOptions,
-  toToggled,
 } from "../../query-bar.utilities";
 
 import {
+  toBulkChanges,
   toGrouping,
+  toGroupOpener,
   toLevelFacet,
-  toPartialNodes,
   toPicks,
+  toToggleOrder,
 } from "./group-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
-import type { QueryBarStripProperties } from "../../query-bar.types";
+import type {
+  QueryBarStripProperties,
+  QueryPickChanges,
+} from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -65,25 +70,15 @@ export function GroupStrip(
   // 🏗 Setup
   const levels = value.grouping?.levels ?? [];
   const filters = value.grouping?.filters ?? [];
-  // The opener ticks each unrestricted level, and each narrowed level's filters.
-  const picked: string[] = [...filters];
-
-  for (const level of levels) {
-    if (!filters.some((filter) => filter.startsWith(`${level}/`))) {
-      picked.push(level);
-    }
-  }
-
-  const maximum = catalog.limits?.groupingFilters;
-  // A group's own box adds no filter, so only a `group/filter` is capped.
-  const limit =
-    maximum === undefined
-      ? undefined
-      : {
-          blocks: (next: string): boolean =>
-            next.includes("/") && filters.length >= maximum,
-          reason: `Filter limit reached for this grouping: ${maximum}.`,
-        };
+  const { items, limit, picked } = toGroupOpener(
+    { filters, levels },
+    toGroupNodes(
+      listOffered(catalog.attributes, "group"),
+      true,
+      failedAttributes,
+    ),
+    catalog.limits?.groupingFilters,
+  );
 
   // 💪 Handlers
   const handleLevels = (next: readonly string[]): void => {
@@ -91,9 +86,9 @@ export function GroupStrip(
       setSlice(value, "grouping", toGrouping({ filters, levels: next })),
     );
   };
-  const handleToggle = (toggled: string | undefined): void => {
-    if (toggled !== undefined) {
-      const picks = toPicks({ filters, levels }, toggled);
+  const handleChanges = (changes: QueryPickChanges): void => {
+    if (changes.added.length > 0 || changes.removed.length > 0) {
+      const picks = toPicks({ filters, levels }, ...toToggleOrder(changes));
 
       onChange(setSlice(value, "grouping", toGrouping(picks)));
     }
@@ -123,8 +118,8 @@ export function GroupStrip(
         filters,
         level,
         limit,
+        onChanges: handleChanges,
         onLoadOptions,
-        onToggle: handleToggle,
         options,
       }),
     );
@@ -137,27 +132,29 @@ export function GroupStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       fold={toFold(properties, "group")}
       model={{
         facets,
         icon,
         menu: {
-          items: toPartialNodes(
-            toGroupNodes(
-              listOffered(catalog.attributes, "group"),
-              true,
-              failedAttributes,
-            ),
-            filters,
-          ),
+          items,
           limit,
           multiple: true,
           onExpand: onLoadOptions,
           onValueChange: (next) => {
-            handleToggle(toToggled(picked, next));
+            handleChanges(toChanges(picked, next));
+          },
+          // Bulk picks count a narrowed level as picked, so keep its filters.
+          relations: {
+            onValueChange: (next) => {
+              handleChanges(toBulkChanges({ filters, levels }, next));
+            },
+            value: [...levels, ...filters],
           },
           value: picked,
+          verb: "Group",
         },
         title: "Group",
       }}

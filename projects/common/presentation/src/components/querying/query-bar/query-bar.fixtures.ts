@@ -1,3 +1,5 @@
+import { createElement } from "react";
+
 import type { QueryCatalog, QueryState } from "./query-bar.types";
 
 // 🔑 Public Constants
@@ -59,6 +61,64 @@ export const CATALOG: QueryCatalog = {
   views: [
     { name: "Overview", slug: "overview" },
     { name: "Detail", slug: "detail" },
+  ],
+};
+
+/** A catalog with categories, a tree of options, icons and a disabled. */
+export const NESTED_CATALOG: QueryCatalog = {
+  ...CATALOG,
+  attributes: [
+    {
+      category: "Size",
+      continuous: { kind: "number" },
+      name: "Digits",
+      select: { heading: "Fields" },
+      slug: "digits",
+      strips: ["filter", "select", "sort"],
+    },
+    {
+      category: "Size",
+      continuous: { kind: "number" },
+      name: "Length",
+      select: { heading: "Fields" },
+      slug: "length",
+      strips: ["filter", "select", "sort"],
+    },
+    { disabled: true, name: "Weight", slug: "weight", strips: ["sort"] },
+    {
+      category: "Kinds",
+      discrete: {
+        options: [
+          {
+            children: [
+              { name: "Two", slug: "two" },
+              { name: "Four", slug: "four" },
+            ],
+            icon: createElement("svg", { "data-testid": "even-icon" }),
+            name: "Even",
+            slug: "even",
+          },
+          { name: "Odd", slug: "odd" },
+        ],
+      },
+      name: "Parity",
+      slug: "parity",
+      strips: ["filter", "group"],
+    },
+    {
+      category: "Shape",
+      name: "Prime",
+      select: { heading: "Tags" },
+      slug: "prime",
+      strips: ["select"],
+    },
+    {
+      category: "Shape",
+      name: "Square",
+      select: { heading: "Tags" },
+      slug: "square",
+      strips: ["select"],
+    },
   ],
 };
 

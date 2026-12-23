@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { CATALOG } from "../../query-bar.fixtures";
+import { toGroupNodes } from "../../query-bar.utilities";
 
-import { toPickedRules, toPickedValues } from "./filter-strip.utilities";
+import {
+  toChangedRules,
+  toFilterLimit,
+  toOpener,
+  toPickedValues,
+} from "./filter-strip.utilities";
 
 import type { QueryFilterRule } from "../../query-bar.types";
 
@@ -35,19 +41,19 @@ describe("filter strip utilities", () => {
     });
   });
 
-  describe(toPickedRules, () => {
+  describe(toChangedRules, () => {
     it("toggles a filter in the group's first any rule, dropping it empty", () => {
       expect(
-        toPickedRules(RULES, "parity/odd", CATALOG.attributes),
+        toChangedRules(RULES, ["parity/odd"], CATALOG.attributes),
       ).toStrictEqual([RULES[0], RULES[2], RULES[3]]);
     });
 
     it("starts a rule for a group without an any rule, or a field", () => {
-      expect(toPickedRules([], "parity/odd", CATALOG.attributes)).toStrictEqual(
-        [RULES[1]],
-      );
       expect(
-        toPickedRules([], "range:digits", CATALOG.attributes),
+        toChangedRules([], ["parity/odd"], CATALOG.attributes),
+      ).toStrictEqual([RULES[1]]);
+      expect(
+        toChangedRules([], ["range:digits"], CATALOG.attributes),
       ).toStrictEqual([{ ...RANGE, values: ["", ""] }]);
     });
 
@@ -57,21 +63,87 @@ describe("filter strip utilities", () => {
         operator: "CONTAINS",
         values: [],
       };
-      const added = toPickedRules(RULES, "text:parity", CATALOG.attributes);
+      const added = toChangedRules(RULES, ["text:parity"], CATALOG.attributes);
 
       expect(added).toStrictEqual([...RULES, contains]);
       expect(toPickedValues(added, new Set(added.slice(-1)))).toContain(
         "text:parity",
       );
       expect(
-        toPickedRules(added, "text:parity", CATALOG.attributes),
+        toChangedRules(added, ["text:parity"], CATALOG.attributes),
       ).toStrictEqual(RULES);
     });
 
     it("removes a ticked field's rules", () => {
       expect(
-        toPickedRules(RULES, "range:digits", CATALOG.attributes),
+        toChangedRules(RULES, ["range:digits"], CATALOG.attributes),
       ).toStrictEqual(RULES.slice(0, 3));
+    });
+
+    it("adds several picks, and clears several", () => {
+      const added = ["parity/even", "parity/odd", "range:digits"];
+      const rules = toChangedRules([], added, CATALOG.attributes);
+
+      expect(rules).toStrictEqual([
+        { ...EVEN, values: ["even", "odd"] },
+        { ...RANGE, values: ["", ""] },
+      ]);
+      expect(toChangedRules(rules, added, CATALOG.attributes)).toStrictEqual(
+        [],
+      );
+    });
+  });
+
+  describe(toOpener, () => {
+    it("keeps a category, a disabled and a solo text leaf on an attribute", () => {
+      const parity = {
+        category: "Kinds",
+        continuous: { kind: "text", operators: ["CONTAINS"] },
+        disabled: true,
+        discrete: { options: [{ name: "Even", slug: "even" }] },
+        name: "Parity",
+        slug: "parity",
+        strips: ["filter"],
+      } as const;
+      const { items, targets } = toOpener(
+        { ...CATALOG, attributes: [parity] },
+        [],
+        toGroupNodes([parity], false),
+      );
+
+      expect(items).toMatchObject([
+        {
+          children: [
+            {
+              children: [
+                { value: "parity/even" },
+                { solo: true, value: "text:parity" },
+              ],
+              disabled: true,
+              value: "parity",
+            },
+          ],
+          label: "Kinds",
+        },
+      ]);
+      expect(targets).toMatchObject([
+        { children: [{ disabled: true, value: "both:parity" }] },
+      ]);
+    });
+  });
+
+  describe(toFilterLimit, () => {
+    it("weighs every value a change would add together", () => {
+      const toLimit = toFilterLimit(4);
+      const limit = toLimit((added) =>
+        toChangedRules([], added, CATALOG.attributes),
+      );
+
+      expect(limit?.blocks(["parity/even"])).toBe(false);
+      expect(limit?.blocks(["parity/even", "parity/odd"])).toBe(false);
+      expect(limit?.blocks(["parity/even", "parity/odd", "parity/two"])).toBe(
+        true,
+      );
     });
   });
 });

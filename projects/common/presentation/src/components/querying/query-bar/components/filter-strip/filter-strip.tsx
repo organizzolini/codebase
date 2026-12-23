@@ -1,12 +1,12 @@
 import { Filter } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
+import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import {
   setSlice,
+  toChanges,
   toFold,
   toGroupNodes,
-  toListOptions,
-  toToggled,
 } from "../../query-bar.utilities";
 
 import { RangePanel } from "./components/range-panel/range-panel";
@@ -16,9 +16,9 @@ import {
 } from "./components/text-panel/text-panel";
 import { toTextFacet } from "./components/text-panel/text-panel.utilities";
 import {
+  toChangedRules,
   toDiscreteFacet,
   toOpener,
-  toPickedRules,
   toRangeFacet,
 } from "./filter-strip.utilities";
 
@@ -82,10 +82,11 @@ export function FilterStrip(
     );
   };
   const handlePick = (next: readonly string[]): void => {
-    const toggled = toToggled(picked, next);
+    const { added, removed } = toChanges(picked, next);
+    const toggled = [...added, ...removed];
 
-    if (toggled !== undefined) {
-      handleRules(toPickedRules(rules, toggled, catalog.attributes));
+    if (toggled.length > 0) {
+      handleRules(toChangedRules(rules, toggled, catalog.attributes));
     }
   };
   const facets: QueryFacetModel[] = [];
@@ -140,6 +141,7 @@ export function FilterStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       fold={toFold(properties, "filter")}
       model={{
@@ -152,6 +154,7 @@ export function FilterStrip(
           onExpand: onLoadOptions,
           onValueChange: handlePick,
           value: picked,
+          verb: "Filter",
         },
         title: "Filter",
       }}

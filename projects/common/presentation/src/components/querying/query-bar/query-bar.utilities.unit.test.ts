@@ -8,16 +8,15 @@ import {
   hasScoredRule,
   nameOf,
   setSlice,
+  toChanges,
   toFold,
   toGroupNodes,
-  toListOptions,
   toLoadStatus,
   toNodes,
   toQueryInput,
   toRankedQuery,
   toReplaceMenu,
   toSingle,
-  toToggled,
 } from "./query-bar.utilities";
 
 import type {
@@ -65,7 +64,10 @@ describe("query-bar utilities", () => {
     it("sets a slice and removes it, leaving the rest", () => {
       expect(
         setSlice(EMPTY_QUERY, "viewing", { view: "overview" }),
-      ).toStrictEqual({ ...EMPTY_QUERY, viewing: { view: "overview" } });
+      ).toStrictEqual({
+        ...EMPTY_QUERY,
+        viewing: { view: "overview" },
+      });
       expect(setSlice(FULL_QUERY, "viewing", undefined)).not.toHaveProperty(
         "viewing",
       );
@@ -88,10 +90,16 @@ describe("query-bar utilities", () => {
     it("keeps the page when only the page or the fields shown change", () => {
       expect(
         setSlice(FULL_QUERY, "pagination", { page: 2, size: 25 }).pagination,
-      ).toStrictEqual({ page: 2, size: 25 });
+      ).toStrictEqual({
+        page: 2,
+        size: 25,
+      });
       expect(
         setSlice(FULL_QUERY, "selecting", undefined).pagination,
-      ).toStrictEqual({ page: 3, size: 25 });
+      ).toStrictEqual({
+        page: 3,
+        size: 25,
+      });
     });
   });
 
@@ -115,7 +123,10 @@ describe("query-bar utilities", () => {
     it("returns them to page 1 for a new page size only", () => {
       expect(
         setSlice(opened, "pagination", { page: 1, size: 100 }).open,
-      ).toStrictEqual({ even: 1, "even>two": 1 });
+      ).toStrictEqual({
+        even: 1,
+        "even>two": 1,
+      });
       expect(
         setSlice(opened, "pagination", { page: 4, size: 25 }).open,
       ).toStrictEqual(opened.open);
@@ -245,11 +256,16 @@ describe("query-bar utilities", () => {
     });
   });
 
-  describe(toToggled, () => {
-    it("is the one value added or taken away", () => {
-      expect(toToggled(["a"], ["a", "b"])).toBe("b");
-      expect(toToggled(["a", "b"], ["b"])).toBe("a");
-      expect(toToggled(["a"], ["a"])).toBeUndefined();
+  describe(toChanges, () => {
+    it("lists every value added and taken away, each once", () => {
+      expect(toChanges(["a", "b", "b"], ["c", "d"])).toStrictEqual({
+        added: ["c", "d"],
+        removed: ["a", "b"],
+      });
+      expect(toChanges(["a"], ["a"])).toStrictEqual({
+        added: [],
+        removed: [],
+      });
     });
   });
 
@@ -300,6 +316,67 @@ describe("query-bar utilities", () => {
           value: "tag:prime",
         },
       ]);
+    });
+  });
+
+  describe("options with categories and children", () => {
+    const options = [
+      { name: "Loose", slug: "loose" },
+      { category: "Kinds", disabled: true, name: "One", slug: "one" },
+      {
+        children: [{ name: "Deep", slug: "deep" }],
+        folder: true,
+        name: "Folder",
+        slug: "folder",
+      },
+      { category: "Kinds", name: "Two", slug: "two" },
+    ];
+
+    it("lists a category open where it first appears", () => {
+      expect(toNodes(options, "x:")).toMatchObject([
+        { value: "x:loose" },
+        {
+          children: [{ disabled: true, value: "x:one" }, { value: "x:two" }],
+          defaultOpen: true,
+          label: "Kinds",
+          value: "category:x:Kinds",
+        },
+        {
+          checkable: false,
+          children: [{ value: "x:deep" }],
+          value: "x:folder",
+        },
+      ]);
+    });
+
+    it("names an option at any depth", () => {
+      expect(nameOf(options, "deep")).toBe("Deep");
+    });
+
+    it("keeps the ellipsis off a branch over leaves alone", () => {
+      const [group] = toGroupNodes(
+        [
+          {
+            discrete: { options: [{ name: "A", slug: "a" }] },
+            name: "G",
+            slug: "g",
+            strips: ["group"],
+          },
+        ],
+        true,
+      );
+
+      expect(group?.plain).toBe(true);
+    });
+
+    it("drops a category emptied by others' picks from a replace menu", () => {
+      const picks = { current: "loose", picked: ["loose", "one", "two"] };
+
+      expect(
+        toReplaceMenu(toNodes(options), picks, () => {}).items.map(
+          (node) => node.value,
+        ),
+      ).toStrictEqual(["loose", "folder"]);
     });
   });
 
@@ -447,44 +524,6 @@ describe("query-bar utilities", () => {
       toFold({ onChange, value }, "group").onUnfold();
 
       expect(onChange).toHaveBeenLastCalledWith({ ...value, folded: [] });
-    });
-  });
-
-  describe(toListOptions, () => {
-    /** What each handler of one item hands on, by name. */
-    function run(items: readonly string[], index: number): unknown {
-      const results: Record<string, unknown> = {};
-      let key = "";
-      const options = toListOptions(items, index, (next) => {
-        results[key] = next;
-      });
-
-      for (const [name, handler] of Object.entries(options)) {
-        key = name;
-        handler?.();
-      }
-
-      return results;
-    }
-
-    it("moves, keeps only and removes an item in the middle", () => {
-      expect(run(["a", "b", "c"], 1)).toStrictEqual({
-        onMoveLeft: ["b", "a", "c"],
-        onMoveRight: ["a", "c", "b"],
-        onOnly: ["b"],
-        onRemove: ["a", "c"],
-      });
-    });
-
-    it("cannot move past either end", () => {
-      expect(toListOptions(["a", "b"], 0, () => {}).onMoveLeft).toBeUndefined();
-      expect(
-        toListOptions(["a", "b"], 1, () => {}).onMoveRight,
-      ).toBeUndefined();
-    });
-
-    it("can only remove the one item of a list", () => {
-      expect(run(["a"], 0)).toStrictEqual({ onRemove: [] });
     });
   });
 

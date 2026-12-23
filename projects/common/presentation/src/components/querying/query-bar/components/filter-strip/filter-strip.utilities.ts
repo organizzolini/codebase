@@ -1,10 +1,11 @@
+import { CATEGORY_PREFIX } from "../../query-bar.constants";
 import {
   countFilterNodes,
   findDiscrete,
-  nameOf,
+  findOption,
+  toChanges,
   toLoadStatus,
   toNodes,
-  toToggled,
 } from "../../query-bar.utilities";
 
 import {
@@ -32,8 +33,52 @@ import type {
   QueryRangeBounds,
 } from "../../query-bar.types";
 import type { FilterFacetContext } from "./filter-strip.types";
+import type { ReactNode } from "react";
 
 // 🌎 Public Functions
+
+/** The rules after the opener ticks or clears each of some values. */
+export function toChangedRules(
+  rules: readonly QueryFilterRule[],
+  toggled: readonly string[],
+  attributes: readonly QueryAttribute[],
+): QueryFilterRule[] {
+  let next = [...rules];
+
+  // One function, so that a pick's call stack has room for its callees.
+  for (const value of toggled) {
+    const isText = value.startsWith(TEXT_PREFIX);
+
+    if (isText || value.startsWith(RANGE_PREFIX)) {
+      const field = value.slice(value.indexOf(":") + 1);
+      const attribute = attributes.find((entry) => entry.slug === field);
+      const others = toWithoutKind(next, attribute, { field, isText });
+
+      if (others.length === next.length) {
+        others.push(
+          isText
+            ? toTextRule(field, listTextOperators(attribute))
+            : toRangeRule(field),
+        );
+      }
+
+      next = others;
+      continue;
+    }
+
+    const [field = "", slug = ""] = value.split("/");
+    const index = next.findIndex(
+      (rule) => rule.operator === "IS" && !rule.negated && rule.field === field,
+    );
+
+    next =
+      index === -1
+        ? [...next, { field, operator: "IS", values: [slug] }]
+        : toToggledRules(next, index, [slug]);
+  }
+
+  return next;
+}
 
 /** A discrete rule's facet: its attribute, operator and values buttons. */
 export function toDiscreteFacet(
@@ -46,8 +91,13 @@ export function toDiscreteFacet(
   const names: string[] = [];
   const values: string[] = [];
 
+  const icons: ReactNode[] = [];
+
   for (const slug of rule.values) {
-    names.push(nameOf(offered, slug));
+    const option = findOption(offered, slug);
+
+    icons.push(option?.icon);
+    names.push(option?.name ?? slug);
     values.push(`${rule.field}/${slug}`);
   }
 
@@ -55,8 +105,9 @@ export function toDiscreteFacet(
   const operator = rule.negated === true ? "none" : "any";
 
   return {
+    icon: attribute?.icon,
     key: JSON.stringify(rule),
-    label: nameOf(catalog.attributes, rule.field),
+    label: attribute?.name ?? rule.field,
     menu: toMoveMenu(rule, context),
     options: {
       ...options,
@@ -76,7 +127,7 @@ export function toDiscreteFacet(
             { label: OPERATOR_NAMES.any, value: "any" },
             { label: OPERATOR_NAMES.none, value: "none" },
           ],
-          limit: context.toLimit((next) => [
+          limit: context.toLimit(([next]) => [
             ...rules.slice(0, index),
             { ...rule, negated: next === "none" },
             ...rules.slice(index + 1),
@@ -95,30 +146,36 @@ export function toDiscreteFacet(
         },
       },
       {
+        icon: icons.length === 1 ? icons[0] : undefined,
         key: "values",
         label: names.length > 1 ? `${first} +${names.length - 1}` : first,
         menu: {
           items: toNodes(offered, `${rule.field}/`),
-          limit: context.toLimit((next) => [
-            ...rules.slice(0, index),
-            {
-              ...rule,
-              values: [...rule.values, next.slice(rule.field.length + 1)],
-            },
-            ...rules.slice(index + 1),
-          ]),
+          limit: context.toLimit((added) => {
+            const next = [...rule.values];
+
+            for (const value of added) {
+              next.push(value.slice(rule.field.length + 1));
+            }
+
+            return [
+              ...rules.slice(0, index),
+              { ...rule, values: next },
+              ...rules.slice(index + 1),
+            ];
+          }),
           multiple: true,
           onValueChange: (next) => {
-            const toggled = toToggled(values, next);
+            const { added, removed } = toChanges(values, next);
+            const toggled = toSlugs(rule.field, [...added, ...removed]);
 
-            if (toggled !== undefined) {
-              const slug = toggled.slice(rule.field.length + 1);
-
-              onRules(toToggledRules(rules, index, slug));
+            if (toggled.length > 0) {
+              onRules(toToggledRules(rules, index, toggled));
             }
           },
           status: toLoadStatus(attribute, context.failedAttributes),
           value: values,
+          verb: "Filter",
         },
         onOpen: () => {
           onLoadOptions?.(rule.field);
@@ -137,7 +194,7 @@ export function toFilterLimit(
     maximum === undefined
       ? undefined
       : {
-          blocks: (next) => countFilterNodes(toNext(next)) > maximum,
+          blocks: (added) => countFilterNodes(toNext(added)) > maximum,
           reason: `Filter limit reached: ${maximum} parts.`,
         };
 }
@@ -153,11 +210,12 @@ export function toOpener(
   targets: QueryMenuNode[];
   texts: ReadonlySet<QueryFilterRule>;
   toLimit: FilterFacetContext["toLimit"];
-  toPicked: (toggled: string) => QueryFilterRule[];
+  toPicked: (toggled: readonly string[]) => QueryFilterRule[];
 } {
   const { attributes } = catalog;
-  const prefixes = toPrefixes(attributes);
-  const { items, targets } = toBranches(attributes, branches, prefixes);
+  const { discrete, kinds } = toKinds(attributes);
+  const items = toBranches(branches, discrete, false);
+  const targets = toBranches(branches, discrete, true);
   const texts = new Set<QueryFilterRule>();
 
   for (const rule of rules) {
@@ -166,16 +224,10 @@ export function toOpener(
 
   // Those with no options of their own are listed under their kind.
   for (const { label, prefix } of KINDS) {
-    const offered = attributes.filter(
-      ({ discrete, slug, strips }) =>
-        discrete === undefined &&
-        strips.includes("filter") &&
-        prefixes.get(slug) === prefix,
-    );
+    const offered = kinds.get(prefix);
 
-    if (offered.length > 0) {
-      const children = toNodes(offered, prefix);
-      const branch = { children, label, value: prefix };
+    if (offered !== undefined) {
+      const branch = toKindBranch(label, prefix, toNodes(offered, prefix));
 
       items.push(branch);
       targets.push(branch);
@@ -188,50 +240,8 @@ export function toOpener(
     targets,
     texts,
     toLimit: toFilterLimit(catalog.limits?.filterNodes),
-    toPicked: (toggled) => toPickedRules(rules, toggled, attributes),
+    toPicked: (toggled) => toChangedRules(rules, toggled, attributes),
   };
-}
-
-/** The rules after the opener ticks a value, or clears its tick. */
-export function toPickedRules(
-  rules: readonly QueryFilterRule[],
-  toggled: string,
-  attributes: readonly QueryAttribute[],
-): QueryFilterRule[] {
-  const isText = toggled.startsWith(TEXT_PREFIX);
-
-  if (isText || toggled.startsWith(RANGE_PREFIX)) {
-    const prefix = isText ? TEXT_PREFIX : RANGE_PREFIX;
-    const field = toggled.slice(prefix.length);
-    const attribute = attributes.find((entry) => entry.slug === field);
-    const others = rules.filter((rule) => {
-      // An IS beside options picks them, so it is no text rule.
-      const isPick = rule.operator === "IS" && attribute?.discrete;
-      const isTicked = isText
-        ? rule.operator !== "BETWEEN" && !isPick
-        : rule.operator === "BETWEEN";
-
-      return rule.field !== field || !isTicked;
-    });
-
-    if (others.length < rules.length) return others;
-
-    const added = isText
-      ? toTextRule(field, listTextOperators(attribute))
-      : toRangeRule(field);
-
-    return [...rules, added];
-  }
-
-  const [field = "", slug = ""] = toggled.split("/");
-
-  for (const [index, rule] of rules.entries()) {
-    if (rule.operator === "IS" && !rule.negated && rule.field === field) {
-      return toToggledRules(rules, index, slug);
-    }
-  }
-
-  return [...rules, toDiscreteRule(field, [slug])];
 }
 
 /** What the opener ticks: ranges, texts, and each first "any" rule. */
@@ -270,6 +280,7 @@ export function toRangeFacet(
 ): QueryFacetModel {
   const { catalog, index, onRules, options, renderPanel, rules } = context;
   const { field } = rule;
+  const option = findOption(catalog.attributes, field);
   const [start = "", end = ""] = rule.values;
   let label = end === "" ? "any value" : `below ${end}`;
 
@@ -288,11 +299,12 @@ export function toRangeFacet(
   ]);
   const wasBounded = start !== "" || end !== "";
   const blocked =
-    !wasBounded && limit?.blocks(field) === true ? limit.reason : undefined;
+    !wasBounded && limit?.blocks([field]) === true ? limit.reason : undefined;
 
   return {
+    icon: option?.icon,
     key: JSON.stringify(rule),
-    label: nameOf(catalog.attributes, field),
+    label: option?.name ?? field,
     menu: toMoveMenu(rule, context),
     options,
     segments: [
@@ -326,70 +338,116 @@ export function toRangeFacet(
 
 // 🔏 Private Functions
 
-/** Each discrete attribute's branch and move target, with its range or text. */
+/**
+ * The attributes' branches that filter by options, or their move targets,
+ * within their categories.
+ */
 function toBranches(
-  attributes: readonly QueryAttribute[],
   branches: readonly QueryMenuNode[],
-  prefixes: ReadonlyMap<string, string>,
-): { items: QueryMenuNode[]; targets: QueryMenuNode[] } {
-  const items: QueryMenuNode[] = [];
-  const targets: QueryMenuNode[] = [];
-  const nodes = new Map<string, QueryMenuNode>();
+  discrete: ReadonlyMap<string, string | undefined>,
+  isTarget: boolean,
+): QueryMenuNode[] {
+  const found: QueryMenuNode[] = [];
 
-  for (const node of branches) nodes.set(node.value, node);
+  for (const branch of branches) {
+    const { children = [], disabled, icon, label, links, note, value } = branch;
 
-  for (const { discrete, slug, strips } of attributes) {
-    const node = nodes.get(slug);
+    if (value.startsWith(CATEGORY_PREFIX)) {
+      const within = toBranches(children, discrete, isTarget);
 
-    if (!discrete || !node || !strips.includes("filter")) continue;
+      if (within.length > 0) found.push({ ...branch, children: within });
 
-    const { children = [], label, links, note } = node;
-    const prefix = prefixes.get(slug);
+      continue;
+    }
+
+    if (!discrete.has(value)) continue;
+
+    const prefix = discrete.get(value);
+    const target = { disabled, icon, label, links, note, value };
+
+    if (prefix === undefined) {
+      found.push(isTarget ? target : branch);
+      continue;
+    }
+
+    // An ellipsis would add its valueless rule in bulk, so it is solo.
     const kind = {
       label: prefix === RANGE_PREFIX ? "Range" : "Text",
-      value: `${prefix}${slug}`,
-    };
-    const target = { label, links, note, value: slug };
-    const both = {
-      ...target,
-      children: [{ label: "Values", value: slug }, kind],
-      value: `both:${slug}`,
+      solo: true,
+      value: `${prefix}${value}`,
     };
 
-    items.push(prefix ? { ...node, children: [...children, kind] } : node);
-    targets.push(prefix ? both : target);
+    found.push(
+      isTarget
+        ? {
+            ...target,
+            children: [{ label: "Values", value }, kind],
+            value: `both:${value}`,
+          }
+        : { ...branch, children: [...children, kind] },
+    );
   }
 
-  return { items, targets };
+  return found;
 }
 
-/** Leads each attribute's range or text in the menus, where it has either. */
-function toPrefixes(
-  attributes: readonly QueryAttribute[],
-): ReadonlyMap<string, string> {
-  const prefixes = new Map<string, string>();
+/** A kind's branch, with no ellipsis: valueless rules mean nothing in bulk. */
+function toKindBranch(
+  label: string,
+  value: string,
+  children: QueryMenuNode[],
+): QueryMenuNode {
+  for (const child of children) {
+    if (child.children !== undefined) child.plain = true;
+  }
 
-  for (const { continuous, discrete, slug } of attributes) {
-    if (continuous?.kind === "number") prefixes.set(slug, RANGE_PREFIX);
+  return { children, label, plain: true, value };
+}
 
-    if (continuous?.kind !== "text") continue;
+/**
+ * The attributes filtered by options, with their range or text, and the rest
+ * by kind.
+ */
+function toKinds(attributes: readonly QueryAttribute[]): {
+  discrete: ReadonlyMap<string, string | undefined>;
+  kinds: ReadonlyMap<string, readonly QueryAttribute[]>;
+} {
+  const discrete = new Map<string, string | undefined>();
+  const kinds = new Map<string, QueryAttribute[]>();
+
+  for (const attribute of attributes) {
+    if (!attribute.strips.includes("filter")) continue;
+
+    const { continuous } = attribute;
+    let prefix = continuous?.kind === "number" ? RANGE_PREFIX : undefined;
+
+    const operators = continuous?.kind === "text" ? continuous.operators : [];
 
     // An IS beside options picks them, so alone it is no text to offer.
-    for (const operator of continuous.operators) {
-      if (operator !== "IS" || discrete === undefined) {
-        prefixes.set(slug, TEXT_PREFIX);
-      }
+    for (const operator of operators) {
+      if (operator !== "IS" || !attribute.discrete) prefix = TEXT_PREFIX;
+    }
+
+    if (attribute.discrete) {
+      discrete.set(attribute.slug, prefix);
+    } else if (prefix !== undefined) {
+      kinds.set(prefix, [...(kinds.get(prefix) ?? []), attribute]);
     }
   }
 
-  return prefixes;
+  return { discrete, kinds };
 }
 
-/** The rules with one option toggled, less a rule left with none. */
+/** The filter slugs of an attribute's menu values. */
+function toSlugs(field: string, values: readonly string[]): string[] {
+  return values.map((value) => value.slice(field.length + 1));
+}
+
+/** The rules with a rule's options toggled, less a rule left with none. */
 function toToggledRules(
   rules: readonly QueryFilterRule[],
   index: number,
-  slug: string,
+  slugs: readonly string[],
 ): QueryFilterRule[] {
   const rule = rules[index];
   const next = [...rules];
@@ -397,8 +455,10 @@ function toToggledRules(
   if (rule !== undefined) {
     const values = new Set(rule.values);
 
-    if (!values.delete(slug)) {
-      values.add(slug);
+    for (const slug of slugs) {
+      if (!values.delete(slug)) {
+        values.add(slug);
+      }
     }
 
     next.splice(
@@ -409,4 +469,25 @@ function toToggledRules(
   }
 
   return next;
+}
+
+/** The rules less those of an attribute's range, or of its text. */
+function toWithoutKind(
+  rules: readonly QueryFilterRule[],
+  attribute: QueryAttribute | undefined,
+  { field, isText }: Readonly<{ field: string; isText: boolean }>,
+): QueryFilterRule[] {
+  const others: QueryFilterRule[] = [];
+
+  for (const rule of rules) {
+    // An IS beside options picks them, so it is no text rule.
+    const isPick = rule.operator === "IS" && attribute?.discrete;
+    const isTicked = isText
+      ? rule.operator !== "BETWEEN" && !isPick
+      : rule.operator === "BETWEEN";
+
+    if (rule.field !== field || !isTicked) others.push(rule);
+  }
+
+  return others;
 }

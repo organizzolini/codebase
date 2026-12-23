@@ -118,6 +118,35 @@ how a row is drawn, and `useResults` what it remembers. `OptionFailures` draws
 what `useAttributeOptions` could not read. A read's answer may
 depend only on what an API is sent of the query, its metrics and the path.
 
+**Catalog attributes and options** take a `note`, `links`, `icon`, `disabled`
+and `category` (a branch, open at first, gathering those that share it); an
+attribute's `select.heading` nests its categories in the Select menu. Options
+nest through `children`, one allowed under several parents; a parent can be
+picked unless `folder`. An attribute is listed once, so has one `category`. A view's `query` is what picking it sets, and the strip
+says Custom once filter, group, sort or another slice it sets differs.
+
+**Your own strips.** An application composes the exported strips, `QueryStrip`
+or `QueryMenuTree` instead of `QueryBar`. Every strip takes `facets.before` and
+`facets.after`; the layout and display strips take `items`, rows appended to
+their opener's menu; only the catalog's picks reach the query. Lazy filter loading is then yours to wire.
+
+The group and sort strips read their ellipsis menus through `relations`, so a
+bulk pick keeps a level's filters and a standing default sort. A `QueryMenuTree`
+takes a search `placeholder`.
+
+**Menu rows** (`QueryMenuNode`) may hold an `input` (buttons, color or slider), an
+`icon`, `trailing` text, a `render` element (a router's link), `radio`,
+`disabled`, `defaultOpen`, and may sit under several branches. A `checkable`
+branch picks itself, or with `"leaves"` every leaf beneath, its box disabled
+until a lazy one loads, or while a cap rules its pick out. A tree given a `verb` adds an ellipsis menu (by
+descendants, children or leaves) to branches that are not `plain`; the strips
+keep it off the Range and Text branches and off a branch holding leaves alone,
+and a `solo` row (an attribute's Range or Text leaf) is never taken by one. A `QueryMenuLimit` is asked
+about every value a change would add at once.
+
+**Facets** (`QueryFacetModel`) can be locked with a `lockedReason`, `pinned`
+(drawn while the strip is folded), icon-only, or a plain button with `onPress`.
+
 ### Theming Strategy
 
 - Tailwind CSS + CSS variables

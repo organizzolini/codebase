@@ -10,11 +10,20 @@ import { Star } from "lucide-react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { DisplayStrip } from "./components/display-strip/display-strip";
+import { FilterStrip } from "./components/filter-strip/filter-strip";
+import { GroupStrip } from "./components/group-strip/group-strip";
+import { LayoutStrip } from "./components/layout-strip/layout-strip";
+import { PageStrip } from "./components/page-strip/page-strip";
+import { SelectStrip } from "./components/select-strip/select-strip";
+import { SortStrip } from "./components/sort-strip/sort-strip";
+import { ViewStrip } from "./components/view-strip/view-strip";
 import { QueryBar } from "./query-bar";
 import {
   CATALOG,
   EMPTY_QUERY,
   FULL_QUERY,
+  NESTED_CATALOG,
   SEARCH_CATALOG,
 } from "./query-bar.fixtures";
 import { toQueryInput } from "./query-bar.utilities";
@@ -170,6 +179,29 @@ function renderBar(
 /** The button of a sort level, by its name and order. */
 function sortedBy(name: string): HTMLElement | null {
   return screen.queryByRole("button", { name: `Sorted by ${name}` });
+}
+
+/** Takes the Size fields over a default sort, giving what's written. */
+async function takeSize(
+  offered: Partial<QueryCatalog>,
+): Promise<QueryState["sorting"]> {
+  const onChange = renderBar(EMPTY_QUERY, {
+    catalog: {
+      ...NESTED_CATALOG,
+      defaultSort: { field: "digits", order: "DESCENDING" },
+      ...offered,
+    },
+  });
+  const tree = await openMenu("Sort");
+
+  fireEvent.click(within(tree).getByRole("button", { name: "Size options" }));
+  fireEvent.click(
+    await screen.findByRole("menuitemcheckbox", {
+      name: "Sort by children",
+    }),
+  );
+
+  return changed(onChange).sorting;
 }
 
 const RULES: QueryState["filtering"] = {
@@ -1455,6 +1487,70 @@ describe(QueryBar, () => {
     });
   });
 
+  describe("several sorts taken with the standing default among them", () => {
+    it("keeps the default, in its own order", async () => {
+      await expect(takeSize({})).resolves.toStrictEqual({
+        levels: [
+          { field: "digits", order: "DESCENDING" },
+          { field: "length", order: "ASCENDING" },
+        ],
+      });
+    });
+
+    it("still keeps one of an exclusive set", async () => {
+      await expect(
+        takeSize({ exclusiveSorts: [["digits", "length"]] }),
+      ).resolves.toStrictEqual({
+        levels: [{ field: "length", order: "ASCENDING" }],
+      });
+    });
+
+    it("draws a default written first ahead of what follows it", () => {
+      renderBar(
+        {
+          ...EMPTY_QUERY,
+          sorting: {
+            levels: [
+              { field: "digits", order: "DESCENDING" },
+              { field: "length", order: "ASCENDING" },
+            ],
+          },
+        },
+        {
+          catalog: {
+            ...NESTED_CATALOG,
+            defaultSort: { field: "digits", order: "DESCENDING" },
+            exclusiveSorts: [["digits", "weight"]],
+          },
+        },
+      );
+
+      expect(
+        within(screen.getByRole("group", { name: "Sort" }))
+          .getAllByRole("button", { name: /^Sorted by/ })
+          .map((button) => button.getAttribute("aria-label")),
+      ).toStrictEqual([
+        "Sorted by Digits, descending",
+        "Sorted by Length, ascending",
+      ]);
+    });
+  });
+
+  it("gives the Range branch and its categories no ellipsis", async () => {
+    renderBar(EMPTY_QUERY, { catalog: NESTED_CATALOG });
+    const tree = await openMenu("Filter");
+
+    press(tree, /^Range/);
+
+    expect(within(tree).getByRole("treeitem", { name: /^Size/ })).toBeDefined();
+    expect(
+      within(tree).queryByRole("button", { name: "Range options" }),
+    ).toBeNull();
+    expect(
+      within(tree).queryByRole("button", { name: "Size options" }),
+    ).toBeNull();
+  });
+
   it("shows the bounds of a range replaced while its panel is open", async () => {
     const bar = (start: string): ReactNode => (
       <QueryBar
@@ -1481,5 +1577,259 @@ describe(QueryBar, () => {
     });
 
     expect(from.value).toBe("5");
+  });
+
+  describe("a catalog with categories and a tree of filters", () => {
+    /** Chooses an item of a branch's ellipsis in a strip's menu. */
+    const take = async (
+      strip: string,
+      branch: string,
+      item: string,
+      value: QueryState = EMPTY_QUERY,
+    ): Promise<QueryState> => {
+      const onChange = renderBar(value, { catalog: NESTED_CATALOG });
+      const tree = await openMenu(strip);
+
+      // A select kind starts closed over its categories.
+      if (strip === "Select") {
+        press(tree, /^Tags/);
+      }
+
+      fireEvent.click(
+        within(tree).getByRole("button", { name: `${branch} options` }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitemcheckbox", { name: item }),
+      );
+
+      return changed(onChange);
+    };
+    const filtered: QueryState = {
+      ...EMPTY_QUERY,
+      filtering: {
+        rules: [
+          {
+            field: "parity",
+            operator: "IS",
+            values: ["even", "two", "four", "odd"],
+          },
+        ],
+      },
+    };
+    const grouped: QueryState = {
+      ...EMPTY_QUERY,
+      grouping: {
+        filters: ["parity/even", "parity/two", "parity/four", "parity/odd"],
+        levels: ["parity"],
+      },
+    };
+    const selected: QueryState = {
+      ...EMPTY_QUERY,
+      selecting: { attributes: ["prime", "square"] },
+    };
+    const sorted: QueryState = {
+      ...EMPTY_QUERY,
+      sorting: {
+        levels: [
+          { field: "digits", order: "ASCENDING" },
+          { field: "length", order: "ASCENDING" },
+        ],
+      },
+    };
+
+    it.each([
+      {
+        branch: "Kinds",
+        item: "Filter by descendants",
+        key: "filtering",
+        strip: "Filter",
+        value: filtered,
+      },
+      {
+        branch: "Kinds",
+        item: "Group by descendants",
+        key: "grouping",
+        strip: "Group",
+        value: grouped,
+      },
+      {
+        branch: "Shape",
+        item: "Select by leaves",
+        key: "selecting",
+        strip: "Select",
+        value: selected,
+      },
+      {
+        branch: "Size",
+        item: "Sort by children",
+        key: "sorting",
+        strip: "Sort",
+        value: sorted,
+      },
+    ] as const)(
+      "adds several from $strip",
+      async ({ branch, item, key, strip, value }) => {
+        const next = await take(strip, branch, item);
+
+        expect(next[key]).toStrictEqual(value[key]);
+      },
+    );
+
+    it.each([
+      ["Filter", "Kinds", "Filter by descendants", filtered, "filtering"],
+      ["Sort", "Size", "Sort by children", sorted, "sorting"],
+    ] as const)(
+      "clears several from %s",
+      async (strip, branch, item, value, key) => {
+        await expect(
+          take(strip, branch, item, value),
+        ).resolves.not.toHaveProperty(key);
+      },
+    );
+
+    it("clears several filters of a grouping, keeping its level", async () => {
+      const next = await take(
+        "Group",
+        "Parity",
+        "Group by descendants",
+        grouped,
+      );
+
+      expect(next.grouping).toStrictEqual({ levels: ["parity"] });
+    });
+
+    it("clears several from Select", async () => {
+      const next = await take("Select", "Shape", "Select by leaves", selected);
+
+      expect(next.selecting).toStrictEqual({ attributes: [] });
+    });
+
+    it("lists categories open, a filter's own filters beneath it, icons drawn", async () => {
+      renderBar(filtered, { catalog: NESTED_CATALOG });
+      const tree = await openMenu("Filter");
+
+      press(tree, /^Parity/);
+      press(tree, /^Even/);
+
+      expect(
+        within(tree).getByRole("treeitem", { name: /^Two/ }),
+      ).toBeDefined();
+      expect(within(tree).getByTestId("even-icon")).toBeDefined();
+      expect(
+        screen.getByRole("group", { name: "Filter" }).textContent,
+      ).toContain("Even +3");
+    });
+
+    it("draws a lone filter's icon in its facet, and disables a disabled", async () => {
+      renderBar(
+        {
+          ...EMPTY_QUERY,
+          filtering: {
+            rules: [{ field: "parity", operator: "IS", values: ["even"] }],
+          },
+        },
+        { catalog: NESTED_CATALOG },
+      );
+
+      expect(
+        within(screen.getByRole("group", { name: "Filter" })).getByTestId(
+          "even-icon",
+        ),
+      ).toBeDefined();
+      await openMenu("Sort");
+      await expect(isDisabled(/^Weight/)).resolves.toBe(true);
+    });
+  });
+
+  describe("a view that says what it sets", () => {
+    const catalog: QueryCatalog = {
+      ...CATALOG,
+      views: [
+        {
+          name: "Evens",
+          query: { grouping: { levels: ["parity"] } },
+          slug: "evens",
+        },
+      ],
+    };
+
+    it("sets it on picking", async () => {
+      const onChange = renderBar(EMPTY_QUERY, { catalog });
+
+      press(await openMenu("View"), "Evens");
+
+      expect(changed(onChange)).toStrictEqual({
+        ...EMPTY_QUERY,
+        grouping: { levels: ["parity"] },
+        viewing: { view: "evens" },
+      });
+    });
+
+    it("says Custom once the query leaves it, and sets it again", async () => {
+      const onChange = renderBar(
+        { ...EMPTY_QUERY, viewing: { view: "evens" } },
+        { catalog },
+      );
+
+      press(await openFacet("View", "Custom"), "Evens");
+
+      expect(changed(onChange).grouping).toStrictEqual({ levels: ["parity"] });
+    });
+  });
+
+  describe("the caller's own facets and rows", () => {
+    const own = { key: "own", label: "Mine" };
+
+    it.each([
+      ["Layout", LayoutStrip],
+      ["Display", DisplayStrip],
+      ["View", ViewStrip],
+      ["Select", SelectStrip],
+      ["Group", GroupStrip],
+      ["Sort", SortStrip],
+      ["Filter", FilterStrip],
+      ["Page", PageStrip],
+    ])("draws facets around those of %s", (title, Strip) => {
+      render(
+        <Strip
+          catalog={CATALOG}
+          facets={{
+            after: [{ key: "last", label: "Last" }],
+            before: [own],
+          }}
+          onChange={() => {}}
+          value={FULL_QUERY}
+        />,
+      );
+
+      const labels = within(screen.getByRole("group", { name: title }))
+        .getAllByTestId("query-facet")
+        .map((facet) => facet.textContent);
+
+      expect(labels.at(0)).toContain("Mine");
+      expect(labels.at(-1)).toContain("Last");
+    });
+
+    it.each([
+      ["Layout", LayoutStrip],
+      ["Display", DisplayStrip],
+    ])("appends rows to the menu of %s", async (title, Strip) => {
+      const onChange = vi.fn<(next: QueryState) => void>();
+
+      render(
+        <Strip
+          catalog={{ ...CATALOG, displays: [] }}
+          items={[{ label: "Width", value: "width" }]}
+          onChange={onChange}
+          value={EMPTY_QUERY}
+        />,
+      );
+
+      const tree = await openMenu(title);
+
+      press(tree, /^Width/);
+
+      expect(onChange).not.toHaveBeenCalled();
+    });
   });
 });
