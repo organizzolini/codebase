@@ -10,7 +10,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **bitmap**: A roaringbitmap of numbers, one per filter, which persistence's `BitmapQueryService` intersects to count, sort and page.
 - **db**: Suffix of the enumerrans-db library, which owns the enumerrans entities, migrations and data source.
 - **denominator**: The bottom of the abundancy fraction in lowest terms.
-- **discrete**: An attribute whose options can be listed, such as a group and its filters; see `CatalogService`.
+- **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.
 - **divisor**: A number that divides another with no remainder.
 - **filterable**: Whether the Filter menu offers the tag or group.
 - **fractional**: A field whose values may fall between whole numbers, such as abundancy; its range headings are named by half-open bounds. See `FieldDefinition.isFractional`.

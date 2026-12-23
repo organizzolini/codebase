@@ -17,7 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **cut**: Cell-selection action that clears the source cells after a copy, applied as a clear-or-cut batch in data-grid.
 - **degree**: Angle unit in gantt arrow geometry, where a 45-degree bend shapes the pointer of a dependency bubble.
 - **dimension**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no measurement in this project.
-- **discrete**: Said of a query attribute with a set of options to pick from, as the `discrete` key of `QueryAttribute` in `query-bar.types.ts`.
+- **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.
 - **epoch**: Counter ref in cascader async loading that increments on each request, so stale responses can be detected and dropped.
 - **estimate**: Verb or pre-measurement value in data-grid and cascader virtualization, used to size rows before real measurement.
 - **family**: Pinning family in data-grid, the group of pinned columns whose ids carry a shared prefix above the leaf row.
