@@ -69,7 +69,16 @@ describe(PullRequestSweepService, () => {
 
     return endpoint.includes("/timeline")
       ? print((changes[issue] ?? []).map((changedAt) => ({ changedAt })))
-      : print([{ status: statuses[issue] ?? null }]);
+      : print([
+          {
+            number: Number(issue),
+            parent: null,
+            reason: null,
+            repository: "repository",
+            state: "open",
+            status: statuses[issue] ?? null,
+          },
+        ]);
   };
 
   beforeEach(async () => {

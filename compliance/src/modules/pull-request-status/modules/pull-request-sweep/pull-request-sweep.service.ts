@@ -1,15 +1,18 @@
 import { Injectable } from "@nestjs/common";
 
+import {
+  DESCENDANT_STATUSES,
+  ISSUE_NODE_QUERY,
+  issueNodeSchema,
+} from "../../../issue/modules/issue-hierarchy/issue-hierarchy.constants";
 import { PullRequestBodyLinksService } from "../../../pull-request/modules/pull-request-body/pull-request-body-links.service";
 import { PullRequestGithubService } from "../../../pull-request/modules/pull-request-github/pull-request-github.service";
+import { TODO_STATUS } from "../../pull-request-status.constants";
 
 import {
   CLOSED_AGE_LIMIT_MILLISECONDS,
   CLOSED_PULL_REQUESTS_ARGUMENTS,
-  ISSUE_STATUS_QUERY,
-  issueStatusSchema,
   OPEN_PULL_REQUESTS_ARGUMENTS,
-  STARTED_STATUSES,
   STATUS_CHANGES_QUERY,
   statusChangeSchema,
   sweptPullRequestSchema,
@@ -45,11 +48,11 @@ export class PullRequestSweepService {
   private isLeftBehind(issue: number, closedAt: number): boolean {
     const endpoint = `repos/{owner}/{repo}/issues/${String(issue)}`;
     const [current] = this.read(
-      [endpoint, "--jq", ISSUE_STATUS_QUERY],
-      issueStatusSchema,
+      [endpoint, "--jq", ISSUE_NODE_QUERY],
+      issueNodeSchema,
     );
 
-    if (!STARTED_STATUSES.has(current?.status ?? null)) {
+    if (!DESCENDANT_STATUSES.get(TODO_STATUS)?.has(current?.status ?? null)) {
       return false;
     }
 

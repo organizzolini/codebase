@@ -117,9 +117,9 @@ export class PullRequestStatusCommand extends CommandRunner {
   private resolveSweep(
     passedParameters: readonly string[],
   ): PullRequestResult<PullRequestStatusTargets> {
-    const [mode = "write"] = passedParameters;
+    const writable = passedParameters[0] === "write";
 
-    if (passedParameters.length > 1 || mode !== "write") {
+    if (passedParameters.length > Number(writable)) {
       return {
         failure: `❌ Expected only "write" after --all\n${USAGE_LINES.join("\n")}`,
         ok: false,
@@ -131,10 +131,7 @@ export class PullRequestStatusCommand extends CommandRunner {
     return candidates.ok
       ? {
           ok: true,
-          value: {
-            numbers: candidates.value,
-            writable: passedParameters.length === 1,
-          },
+          value: { numbers: candidates.value, writable },
         }
       : candidates;
   }

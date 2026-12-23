@@ -200,6 +200,12 @@ describe(PullRequestMergeabilityService, () => {
   it.each([
     ["In progress in conflict", { mergeable: false }, "In progress"],
     ["no status without one", {}, undefined],
+    ["no status as a draft without one", { draft: true }, undefined],
+    [
+      "In progress as a draft in conflict",
+      { draft: true, mergeable: false },
+      "In progress",
+    ],
   ])(
     "earns %s, without reading checks, when only conflicts matter",
     async (_, fields, status) => {

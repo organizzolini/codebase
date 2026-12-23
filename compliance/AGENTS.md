@@ -33,7 +33,7 @@ This project owns six commands, each backed by one service per concern:
   conflict, so the Pull Request Status workflow runs `--all` on each push to
   `main` and every 15 minutes. `pull_request_target` would fail zizmor. That sweep
   returns an issue to Todo only if its status has not changed since the pull
-  request closed, so work taken up again stays put. It skips forks.
+  request closed, so an issue taken up again stays put. It skips forks.
 - `audit-files`: repository governance checks.
 - `organization-project`: manual synchronization of repository issues and pull
   requests into the organization project.

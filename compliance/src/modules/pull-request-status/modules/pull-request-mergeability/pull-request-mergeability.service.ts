@@ -68,7 +68,7 @@ export class PullRequestMergeabilityService {
 
     const waiting = { settled: true, status: IN_PROGRESS_STATUS } as const;
 
-    if (snapshot.draft) {
+    if (snapshot.draft && !conflictsOnly) {
       return { ...waiting, reason: "it is a draft" };
     }
 
