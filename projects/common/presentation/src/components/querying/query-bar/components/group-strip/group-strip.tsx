@@ -1,11 +1,11 @@
 import { Layers } from "lucide-react";
 
+import { toGroupNodes } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
   setSlice,
   toChanges,
   toFold,
-  toGroupNodes,
   toListOptions,
 } from "../../query-bar.utilities";
 
@@ -34,6 +34,8 @@ export interface GroupStripProperties extends QueryBarStripProperties {
    * Groups whose filters failed to load.
    */
   failedGroups?: readonly string[] | undefined;
+  /** The opener's tooltip. */
+  hint?: string | undefined;
   /**
    * Given a level, counted from 0, the outermost.
    */
@@ -57,6 +59,7 @@ export function GroupStrip(
     catalog,
     className,
     failedGroups = [],
+    hint,
     icon = Layers,
     onChange,
     onCollapseAll,
@@ -149,11 +152,12 @@ export function GroupStrip(
       fold={toFold(properties, "group")}
       model={{
         facets,
+        hint,
         icon,
         menu: {
           items: toPartialNodes(
             toGroupNodes(catalog.groups, true, failedGroups),
-            filters,
+            [...levels, ...filters],
           ),
           limit,
           multiple: true,

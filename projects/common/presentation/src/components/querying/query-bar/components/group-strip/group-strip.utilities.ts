@@ -1,10 +1,8 @@
-import { CATEGORY_PREFIX } from "../../query-bar.constants";
 import {
-  findOption,
-  toChanges,
   toLoadStatus,
   toNodes,
-} from "../../query-bar.utilities";
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { findOption, toChanges } from "../../query-bar.utilities";
 
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
@@ -58,7 +56,7 @@ export function toGrouping({
 export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
   const { catalog, failedGroups, filters, level, onChanges, options } = context;
   const { limit, onLoadFilters } = context;
-  const group = catalog.groups.find((entry) => entry.slug === level);
+  const group = findOption(catalog.groups, level);
   const chosen: string[] = [];
   const names: string[] = [];
 
@@ -71,7 +69,7 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
     }
   }
 
-  const name = findOption(catalog.groups, level)?.name ?? level;
+  const name = group?.name ?? level;
   const label = names.length === 0 ? name : `${name}: ${names.join(", ")}`;
 
   return {
@@ -97,29 +95,22 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
   };
 }
 
-/** The opener's branches, each partial when a filter narrows it. */
+/** The opener's branches, each partial when anything beneath is picked. */
 export function toPartialNodes(
   groups: readonly QueryMenuNode[],
-  filters: readonly string[],
+  picked: readonly string[],
 ): QueryMenuNode[] {
   const nodes: QueryMenuNode[] = [];
 
   for (const node of groups) {
-    // A category is no group: its groups are marked instead.
-    if (node.value.startsWith(CATEGORY_PREFIX)) {
-      const children = toPartialNodes(node.children ?? [], filters);
+    const children = node.children && toPartialNodes(node.children, picked);
+    let partial = picked.some((entry) => entry.startsWith(`${node.value}/`));
 
-      nodes.push({ ...node, children });
-      continue;
+    for (const child of children ?? []) {
+      partial ||= child.partial === true || picked.includes(child.value);
     }
 
-    let partial = false;
-
-    for (const filter of filters) {
-      partial ||= filter.startsWith(`${node.value}/`);
-    }
-
-    nodes.push({ ...node, partial });
+    nodes.push({ ...node, ...(children && { children }), partial });
   }
 
   return nodes;

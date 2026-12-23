@@ -9,7 +9,11 @@ import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 import { NO_ICONS } from "./query-bar.constants";
-import { listNamedGroups, noteFailures } from "./query-bar.utilities";
+import {
+  listGroups,
+  listNamedGroups,
+  noteFailures,
+} from "./query-bar.utilities";
 
 import type { QueryBarIcons, QueryBarStripProperties } from "./query-bar.types";
 import type { ReactNode } from "react";
@@ -72,9 +76,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   // 🏗 Setup
   const strip = { catalog, onChange, value };
   const drawn = icons === false ? NO_ICONS : icons;
+  const groups = listGroups(catalog.groups);
 
   // A group whose filters arrived is answered; one still without may be asked again.
-  for (const group of catalog.groups) {
+  for (const group of groups) {
     if (group.filters !== undefined) {
       requested.current.delete(group.slug);
     }
@@ -87,7 +92,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   // Once per group: asking again while the first answer is awaited helps no one.
   const handleLoadFilters = (slug: string): void => {
     // Only a group of the catalog's, still without filters, is asked for.
-    for (const group of catalog.groups) {
+    for (const group of groups) {
       if (
         group.slug === slug &&
         group.filters === undefined &&

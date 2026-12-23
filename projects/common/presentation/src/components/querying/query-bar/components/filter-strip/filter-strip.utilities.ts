@@ -1,9 +1,12 @@
 import {
+  splitCallerValues,
+  toLoadStatus,
+  toNodes,
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import {
   countFilterNodes,
   findOption,
   toChanges,
-  toLoadStatus,
-  toNodes,
 } from "../../query-bar.utilities";
 
 import { OPERATOR_NAMES, RANGE_PREFIX } from "./filter-strip.constants";
@@ -17,7 +20,7 @@ import type {
   QueryCatalog,
   QueryCatalogOption,
   QueryFilterRule,
-  QueryRangeBounds,
+  QueryRangeFilter,
 } from "../../query-bar.types";
 import type {
   FilterFacetContext,
@@ -78,7 +81,7 @@ export function toGroupFacet(
   context: FilterFacetContext,
 ): QueryFacetModel {
   const { catalog, index, onLoadFilters, onRules, options, rules } = context;
-  const group = catalog.groups.find((entry) => entry.slug === rule.group);
+  const group = findOption(catalog.groups, rule.group);
   const names: string[] = [];
   const values: string[] = [];
 
@@ -93,7 +96,7 @@ export function toGroupFacet(
   return {
     icon: group?.icon,
     key: JSON.stringify(rule),
-    label: findOption(catalog.groups, rule.group)?.name ?? rule.group,
+    label: group?.name ?? rule.group,
     menu: toMoveMenu(rule, context),
     options: {
       ...options,
@@ -183,6 +186,7 @@ export function toOpener(
   picked: string[];
   ranges: QueryMenuNode;
   targets: QueryMenuNode[];
+  toLimit: FilterFacetContext["toLimit"];
   toPicked: (toggled: readonly string[]) => QueryFilterRule[];
 } {
   const numeric: QueryCatalogOption[] = [];
@@ -205,7 +209,10 @@ export function toOpener(
     picked: toPickedValues(rules),
     ranges,
     targets: [...toNodes(catalog.groups), ranges],
-    toPicked: (toggled) => toChangedRules(rules, toggled),
+    // The caller's rows make no rule.
+    toLimit: toFilterLimit(catalog.limits?.filterNodes),
+    toPicked: (toggled) =>
+      toChangedRules(rules, splitCallerValues(toggled).catalog),
   };
 }
 
@@ -236,8 +243,8 @@ export function toRangeFacet(
 ): QueryFacetModel {
   const { catalog, index, onRules, options, renderPanel, rules } = context;
   const { field, ...bounds } = rule;
-  const option = findOption(catalog.fields, field);
-  const { end, start } = bounds;
+  const option = findOption<QueryCatalogOption>(catalog.fields, field);
+  const { end, outside, start } = bounds;
   let label = end === undefined ? "any value" : `below ${end}`;
 
   if (start !== undefined) {
@@ -245,11 +252,29 @@ export function toRangeFacet(
       end === undefined ? `from ${start}` : `from ${start} to below ${end}`;
   }
 
-  // A first bound adds a part, which a full filter has no room for.
-  const limit = context.toLimit(() => [...rules, { field, start: 0 }]);
   const isUnbounded = start === undefined && end === undefined;
-  const blocked =
-    isUnbounded && limit?.blocks([field]) === true ? limit.reason : undefined;
+
+  if (outside === true && !isUnbounded) {
+    label =
+      start !== undefined && end !== undefined
+        ? `outside ${start} to below ${end}`
+        : `outside ${label}`;
+  }
+
+  // Any bounds take the same room, so one stands for those not yet typed.
+  const toBlocked = (isOutside: boolean): string | undefined => {
+    const next = toReplacedRules(rules, index, {
+      field,
+      outside: isOutside,
+      start: 0,
+    });
+    const limit =
+      countFilterNodes(next) > countFilterNodes(rules)
+        ? context.toLimit(() => next)
+        : undefined;
+
+    return limit?.blocks([field]) === true ? limit.reason : undefined;
+  };
 
   return {
     icon: option?.icon,
@@ -262,7 +287,7 @@ export function toRangeFacet(
         key: "bounds",
         label,
         panel: (close) =>
-          renderPanel(bounds, blocked, (next: QueryRangeBounds) => {
+          renderPanel(bounds, toBlocked, (next: QueryRangeFilter) => {
             close();
 
             const isBounded =

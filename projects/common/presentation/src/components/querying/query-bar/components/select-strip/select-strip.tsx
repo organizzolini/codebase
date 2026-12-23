@@ -1,11 +1,8 @@
 import { ListChecks } from "lucide-react";
 
+import { toReplaceMenu } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
-import {
-  toFold,
-  toListOptions,
-  toReplaceMenu,
-} from "../../query-bar.utilities";
+import { toFold, toListOptions } from "../../query-bar.utilities";
 
 import { toSelectMenu } from "./select-strip.utilities";
 

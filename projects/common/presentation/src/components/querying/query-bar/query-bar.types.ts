@@ -21,6 +21,18 @@ export interface QueryBarInputStripProperties extends QueryBarStripProperties {
   items?: readonly QueryMenuNode[] | undefined;
 }
 
+/** A strip whose menu also ticks the caller's own rows. */
+export interface QueryBarPickStripProperties extends QueryBarInputStripProperties {
+  /**
+   * Told of the caller's rows one menu change ticks or clears.
+   */
+  onPick?: ((slugs: readonly string[]) => void) | undefined;
+  /**
+   * The caller's rows that are ticked.
+   */
+  picked?: readonly string[] | undefined;
+}
+
 /** What every strip takes: the catalog, the query and how it changes. */
 export interface QueryBarStripProperties {
   catalog: QueryCatalog;
@@ -62,6 +74,8 @@ export interface QueryCatalog {
    * What the select strip offers over a group's items.
    */
   metrics?: readonly QueryCatalogOption[] | undefined;
+  /** The page sizes offered. */
+  pageSizes?: readonly number[] | undefined;
   /**
    * Sorts the API takes beside the fields.
    */
@@ -77,6 +91,10 @@ export interface QueryCatalogField extends QueryCatalogOption {
 
 /** A group, whose filters may arrive after the group is first drawn. */
 export interface QueryCatalogGroup extends QueryCatalogOption {
+  /**
+   * Groups listed beneath, after its filters.
+   */
+  children?: readonly QueryCatalogGroup[] | undefined;
   /**
    * Absent until loaded; the filter menu asks for them on expanding.
    */
@@ -118,6 +136,8 @@ export interface QueryCatalogOption {
   folder?: boolean | undefined;
   /** Drawn in menus and facets, hidden from screen readers. */
   icon?: ReactNode;
+  /** Searched, never shown. */
+  keywords?: readonly string[] | undefined;
   /**
    * References opened in a new tab beside the note.
    */
@@ -144,7 +164,7 @@ export type QueryFilterNode =
 
 /** One filter facet: a group's filters, or a field's range. */
 export type QueryFilterRule =
-  | (QueryRangeBounds & { field: string })
+  | (QueryRangeFilter & { field: string })
   | {
       filters: readonly string[];
       group: string;
@@ -180,6 +200,12 @@ export interface QueryPickChanges {
 export interface QueryRangeBounds {
   end?: number;
   start?: number;
+}
+
+/** Bounds a range rule keeps, or with `outside` leaves out. */
+export interface QueryRangeFilter extends QueryRangeBounds {
+  /** Everything not in [start, end), records with no value included. */
+  outside?: boolean;
 }
 
 /** An optional query slice, which the bar may remove. */
