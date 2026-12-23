@@ -19,7 +19,7 @@ export function useLayoutToolbar(
 ): UseLayoutToolbarResult {
   const {
     compact = false,
-    layout = "month",
+    layout = "calendar-month",
     scale = DEFAULT_TIMELINE_SCALE,
   } = properties;
 

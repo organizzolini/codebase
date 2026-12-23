@@ -78,7 +78,8 @@ async function setup(
 ): Promise<SearchWrapper & { result: { current: UseFilterStripResult } }> {
   const harness = await createSearchWrapper(search);
   const hook = renderHook(
-    () => useFilterStrip({ facets: FACETS, layout: "month", ...options }),
+    () =>
+      useFilterStrip({ facets: FACETS, layout: "calendar-month", ...options }),
     {
       wrapper: harness.wrapper,
     },
@@ -95,7 +96,7 @@ describe(useFilterStrip, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper();
     const { result } = renderHook(
-      () => useFilterStrip({ facets: FACETS, layout: "month" }),
+      () => useFilterStrip({ facets: FACETS, layout: "calendar-month" }),
       {
         wrapper,
       },

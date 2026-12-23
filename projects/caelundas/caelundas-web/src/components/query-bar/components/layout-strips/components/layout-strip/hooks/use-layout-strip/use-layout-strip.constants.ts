@@ -17,7 +17,7 @@ export const LAYOUT_GROUPS: readonly UseLayoutGroup[] = [
     description: "Days in a grid or by the hour.",
     icon: Calendar,
     label: "Calendar",
-    layouts: ["month", "week", "day"],
+    layouts: ["calendar-month", "calendar-week", "calendar-day"],
     value: "group:calendar",
   },
   {

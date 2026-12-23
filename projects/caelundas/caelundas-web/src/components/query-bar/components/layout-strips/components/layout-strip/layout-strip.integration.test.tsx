@@ -50,7 +50,7 @@ describe("layout menu", () => {
       "group:calendar",
       "group:timeline",
       "group:database",
-      "layout:month",
+      "layout:calendar-month",
       "scale:year",
       "layout:totals",
     ]) {
@@ -100,10 +100,10 @@ describe("layout menu", () => {
 
   it("keeps the menu open on a pick, so the next pick is one press away", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-01&layout=table");
-    fireEvent.click(await findLayoutOption("layout:week"));
+    fireEvent.click(await findLayoutOption("layout:calendar-week"));
 
     await waitFor(() => {
-      expect(readSearch()).toMatchObject({ layout: "week" });
+      expect(readSearch()).toMatchObject({ layout: "calendar-week" });
     });
 
     expect(screen.queryByLabelText("Layout menu")).not.toBeNull();

@@ -27,7 +27,7 @@ describe(FilterStrip, () => {
       <FilterStrip
         className="filter-strip"
         facets={[]}
-        layout="month"
+        layout="calendar-month"
       />,
       { wrapper },
     );
@@ -40,7 +40,7 @@ describe(FilterStrip, () => {
     await renderWithSearch(
       <FilterStrip
         facets={[]}
-        layout="month"
+        layout="calendar-month"
       />,
     );
 
@@ -57,7 +57,7 @@ describe(FilterStrip, () => {
     await renderWithSearch(
       <FilterStrip
         facets={[]}
-        layout="month"
+        layout="calendar-month"
       />,
     );
 
@@ -94,7 +94,7 @@ describe(FilterStrip, () => {
       const { setSearch } = await renderWithSearch(
         <FilterStrip
           facets={[]}
-          layout="month"
+          layout="calendar-month"
         />,
         {
           filter: VIEW.filter,
@@ -137,7 +137,7 @@ describe(FilterStrip, () => {
               ],
             }),
           ]}
-          layout="month"
+          layout="calendar-month"
         />,
         {
           filter: filterGroup(
@@ -207,7 +207,7 @@ describe(FilterStrip, () => {
           date={DATE}
           facets={FACETS}
           fold={fold}
-          layout="month"
+          layout="calendar-month"
         />,
         { filter: QUERY },
       );
@@ -259,7 +259,7 @@ describe(FilterStrip, () => {
       await renderWithSearch(
         <FilterStrip
           facets={FACETS}
-          layout="month"
+          layout="calendar-month"
         />,
         {
           filter: QUERY,
@@ -337,7 +337,7 @@ describe(FilterStrip, () => {
             ],
           }),
         ]}
-        layout="month"
+        layout="calendar-month"
       />,
     );
 

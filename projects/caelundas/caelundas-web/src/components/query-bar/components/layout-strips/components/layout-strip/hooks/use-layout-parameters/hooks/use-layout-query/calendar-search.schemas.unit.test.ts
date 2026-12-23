@@ -299,7 +299,8 @@ describe("calendar search schemas", () => {
 
   describe("the layout's keys", () => {
     it("reads the layout and the timeline's scale, and forgets what names none", () => {
-      expect(read({ layout: "week" })["layout"]).toBe("week");
+      expect(read({ layout: "calendar-week" })["layout"]).toBe("calendar-week");
+      expect(read({ layout: "month" })["layout"]).toBeUndefined();
       expect(read({ layout: "nope" })["layout"]).toBeUndefined();
       expect(read({ "layout.scale": "year" })["layout.scale"]).toBe("year");
       expect(read({ "layout.scale": "eon" })["layout.scale"]).toBeUndefined();
@@ -357,19 +358,19 @@ describe("calendar search schemas", () => {
 
     it("is the layout's keys alone through the layout schema", () => {
       expect(
-        layoutSearchSchema.parse({ layout: "week", page: 2, ...SKY }),
-      ).toMatchObject({ layout: "week" });
+        layoutSearchSchema.parse({ layout: "calendar-week", page: 2, ...SKY }),
+      ).toMatchObject({ layout: "calendar-week" });
       expect(
-        layoutSearchSchema.parse({ layout: "week", page: 2, ...SKY }),
+        layoutSearchSchema.parse({ layout: "calendar-week", page: 2, ...SKY }),
       ).not.toHaveProperty("page");
     });
   });
 
   describe("the backdrop's keys", () => {
     it("passes the sky keys through untouched, for the backdrop to read", () => {
-      expect(read({ ...SKY, layout: "month" })).toMatchObject({
+      expect(read({ ...SKY, layout: "calendar-month" })).toMatchObject({
         ...SKY,
-        layout: "month",
+        layout: "calendar-month",
       });
     });
 

@@ -14,7 +14,7 @@ import { loadCalendar } from "../../calendar-loader.utilities";
 import type { FixtureEvent } from "../../../../../../../testing/calendar/calendar-fixture";
 
 // A week, whose hour grid reads its events flat; a grouped month reads none.
-const MARCH = { layout: "week", "layout.date": "2026-03-15" } as const;
+const MARCH = { layout: "calendar-week", "layout.date": "2026-03-15" } as const;
 
 const client = createTestQueryClient();
 
@@ -147,7 +147,7 @@ describe(loadCalendar, () => {
         });
         const data = await loadCalendar(client, {
           ...BUSY,
-          layout: "day",
+          layout: "calendar-day",
           "layout.date": "2026-03-12",
           sort: [{ direction: "asc", key: "start" }],
         });
@@ -176,7 +176,7 @@ describe(loadCalendar, () => {
         });
         const data = await loadCalendar(client, {
           ...BUSY,
-          layout: "day",
+          layout: "calendar-day",
           "layout.date": "2026-03-12",
         });
 
@@ -206,7 +206,7 @@ describe(loadCalendar, () => {
 
         const data = await loadCalendar(client, {
           ...BUSY,
-          layout: "day",
+          layout: "calendar-day",
           "layout.date": "2026-03-12",
         });
 
@@ -247,9 +247,9 @@ describe(loadCalendar, () => {
 
     it.each([
       ["a grouped week", MARCH, undefined],
-      ["an ungrouped week", { ...MARCH, layout: "week" }, []],
-      ["a grouped day", { ...MARCH, layout: "day" }, undefined],
-      ["an ungrouped day", { ...MARCH, layout: "day" }, []],
+      ["an ungrouped week", { ...MARCH, layout: "calendar-week" }, []],
+      ["a grouped day", { ...MARCH, layout: "calendar-day" }, undefined],
+      ["an ungrouped day", { ...MARCH, layout: "calendar-day" }, []],
     ] as const)(
       "names nothing for %s holding only an event running through it",
       async (_, link, tags) => {
@@ -269,7 +269,7 @@ describe(loadCalendar, () => {
 
     it.each([
       ["a grouped week", MARCH],
-      ["a grouped day", { ...MARCH, layout: "day" }],
+      ["a grouped day", { ...MARCH, layout: "calendar-day" }],
     ] as const)(
       "names the empty notice for %s holding only an event that ends at the midnight it opens on",
       async (_, link) => {
@@ -286,7 +286,7 @@ describe(loadCalendar, () => {
 
     it.each([
       ["a grouped week", MARCH],
-      ["a grouped day", { ...MARCH, layout: "day" }],
+      ["a grouped day", { ...MARCH, layout: "calendar-day" }],
     ] as const)(
       "names the filter for %s when it hides an event ending later than one at the midnight it opens on",
       async (_, link) => {
@@ -319,7 +319,7 @@ describe(loadCalendar, () => {
 
     it.each([
       ["a grouped week", MARCH],
-      ["a grouped day", { ...MARCH, layout: "day" }],
+      ["a grouped day", { ...MARCH, layout: "calendar-day" }],
     ] as const)(
       "draws no empty notice for %s holding only an event that starts on its first day",
       async (_, link) => {

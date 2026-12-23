@@ -5,7 +5,10 @@ import {
   parseCalendarDate,
 } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import { useCalendarDays } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
-import { TIMELINE_SCALES } from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
+import {
+  LAYOUT_LABELS,
+  TIMELINE_SCALES,
+} from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 import { isMetricLayout } from "../../../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
 import {
@@ -177,7 +180,7 @@ function getLayoutHint(
     return undefined;
   }
 
-  return `The ${layout} view shows the ${unit} of the start.`;
+  return `The ${LAYOUT_LABELS[layout].toLowerCase()} view shows the ${unit} of the start.`;
 }
 
 /**
@@ -244,7 +247,7 @@ function getPickerRange(
 ): DateRangeValue {
   const day = toDay(anchor.getTime());
 
-  if (layout === "month") {
+  if (layout === "calendar-month") {
     return getPeriod("month", day);
   }
 

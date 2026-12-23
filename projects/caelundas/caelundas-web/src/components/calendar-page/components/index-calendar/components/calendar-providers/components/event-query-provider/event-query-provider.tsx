@@ -42,7 +42,7 @@ export function EventQueryProvider(
     effectiveFilter,
     facets = [],
     fields = [],
-    layout = "month",
+    layout = "calendar-month",
     onFilterChange = () => {},
     onSortChange = () => {},
     sort,

@@ -11,7 +11,7 @@ vi.mock(import("@tanstack/react-router"), () => ({
   useNavigate: () => vi.fn<() => Promise<void>>(),
   useSearch: ((options: {
     select: (search: Record<string, unknown>) => unknown;
-  }) => options.select({ layout: "week" })) as never,
+  }) => options.select({ layout: "calendar-week" })) as never,
 }));
 
 describe(useLayoutParameters, () => {
@@ -28,7 +28,7 @@ describe(useLayoutParameters, () => {
       handleRangeChange: expect.any(Function),
       handleScaleChange: expect.any(Function),
       handleSymbolsChange: expect.any(Function),
-      params: expect.objectContaining({ layout: "week" }),
+      params: expect.objectContaining({ layout: "calendar-week" }),
     });
   });
 });

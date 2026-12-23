@@ -31,7 +31,7 @@ const LOADED: CalendarData = {
   filter: undefined,
   grouping: [],
   groups: null,
-  layout: "month",
+  layout: "calendar-month",
   metrics: null,
   page: null,
 };
@@ -44,7 +44,7 @@ describe(IndexCalendar, () => {
     render(
       <IndexCalendar
         className="index-calendar"
-        layout="month"
+        layout="calendar-month"
         layoutHandlers={HANDLERS}
         loaded={LOADED}
         shown={{ groups: null, metrics: null }}
@@ -74,7 +74,7 @@ describe(IndexCalendar, () => {
 
     const { rerender } = render(
       <IndexCalendar
-        layout="month"
+        layout="calendar-month"
         layoutHandlers={HANDLERS}
         loaded={emptyLoaded}
         shown={{ groups: null, metrics: null }}
@@ -90,7 +90,7 @@ describe(IndexCalendar, () => {
     rerender(
       <IndexCalendar
         isFetching={false}
-        layout="month"
+        layout="calendar-month"
         layoutHandlers={HANDLERS}
         loaded={emptyLoaded}
         shown={{ groups: null, metrics: null }}

@@ -151,15 +151,15 @@ describe(useCalendarDatePicker, () => {
         from: "2026-11-01",
         to: "2026-11-30",
       });
-      expect(getPickerRange("month", ANCHOR, {})).toStrictEqual({
+      expect(getPickerRange("calendar-month", ANCHOR, {})).toStrictEqual({
         from: "2026-11-01",
         to: "2026-11-30",
       });
-      expect(getPickerRange("week", ANCHOR, {})).toStrictEqual({
+      expect(getPickerRange("calendar-week", ANCHOR, {})).toStrictEqual({
         from: "2026-11-22",
         to: "2026-11-28",
       });
-      expect(getPickerRange("day", ANCHOR, {})).toStrictEqual({
+      expect(getPickerRange("calendar-day", ANCHOR, {})).toStrictEqual({
         from: TODAY,
         to: TODAY,
       });
@@ -228,13 +228,13 @@ describe(useCalendarDatePicker, () => {
     });
 
     it("opens the other views on the first day alone", () => {
-      expect(toDateSearch("month", november)).toStrictEqual({
+      expect(toDateSearch("calendar-month", november)).toStrictEqual({
         "layout.date": "2026-11-01",
       });
-      expect(toDateSearch("week", november)).toStrictEqual({
+      expect(toDateSearch("calendar-week", november)).toStrictEqual({
         "layout.date": "2026-11-01",
       });
-      expect(toDateSearch("day", november)).toStrictEqual({
+      expect(toDateSearch("calendar-day", november)).toStrictEqual({
         "layout.date": "2026-11-01",
       });
     });
@@ -244,7 +244,7 @@ describe(useCalendarDatePicker, () => {
     it("offers every mode to the day, table and timeline layouts", () => {
       const all = ["day", "week", "month", "year"];
 
-      expect(listOfferedModes("day")).toStrictEqual(all);
+      expect(listOfferedModes("calendar-day")).toStrictEqual(all);
       expect(listOfferedModes("table")).toStrictEqual(all);
       expect(listOfferedModes("charts")).toStrictEqual(all);
       expect(listOfferedModes("totals")).toStrictEqual(all);
@@ -252,25 +252,32 @@ describe(useCalendarDatePicker, () => {
     });
 
     it("drops the modes finer than the week and month layouts", () => {
-      expect(listOfferedModes("week")).toStrictEqual(["week", "month", "year"]);
-      expect(listOfferedModes("month")).toStrictEqual(["month", "year"]);
+      expect(listOfferedModes("calendar-week")).toStrictEqual([
+        "week",
+        "month",
+        "year",
+      ]);
+      expect(listOfferedModes("calendar-month")).toStrictEqual([
+        "month",
+        "year",
+      ]);
     });
 
     it("falls back to the smallest offered mode", () => {
-      expect(resolveMode("day", "month")).toBe("month");
-      expect(resolveMode("day", "week")).toBe("week");
-      expect(resolveMode("year", "month")).toBe("year");
+      expect(resolveMode("day", "calendar-month")).toBe("month");
+      expect(resolveMode("day", "calendar-week")).toBe("week");
+      expect(resolveMode("year", "calendar-month")).toBe("year");
       expect(resolveMode("day", "table")).toBe("day");
     });
 
     it("says a layout shows the unit of the start of a longer span", () => {
-      expect(getLayoutHint("month", "year")).toBe(
+      expect(getLayoutHint("calendar-month", "year")).toBe(
         "The month view shows the month of the start.",
       );
-      expect(getLayoutHint("week", "month")).toBe(
+      expect(getLayoutHint("calendar-week", "month")).toBe(
         "The week view shows the week of the start.",
       );
-      expect(getLayoutHint("month", "month")).toBeUndefined();
+      expect(getLayoutHint("calendar-month", "month")).toBeUndefined();
       expect(getLayoutHint("table", "year")).toBeUndefined();
     });
   });

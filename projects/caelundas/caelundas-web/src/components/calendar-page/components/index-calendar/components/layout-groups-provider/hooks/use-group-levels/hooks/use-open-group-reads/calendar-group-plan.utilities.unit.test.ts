@@ -65,7 +65,7 @@ describe(planGroupTree, () => {
     client.clear();
   });
 
-  it.each([undefined, "month"] as const)(
+  it.each([undefined, "calendar-month"] as const)(
     "reads the month's tree by the month's query, to the last page, for %s",
     async (layout) => {
       const planned = await plan({ ...MARCH, layout });
@@ -75,7 +75,7 @@ describe(planGroupTree, () => {
           anchor: ANCHOR,
           filter: null,
           grouping: GROUPING,
-          layout: "month",
+          layout: "calendar-month",
           sort: [],
         }),
       );
@@ -208,7 +208,7 @@ describe(planGroupTree, () => {
     const filter = toEventFilterInput(EMPTY_EVENT_FILTER);
     const search: CalendarSearch = {
       ...MARCH,
-      layout: "month",
+      layout: "calendar-month",
       sort: [
         { direction: "asc", key: "name" },
         { direction: "desc", key: "metric", metric: "events" },
@@ -220,7 +220,7 @@ describe(planGroupTree, () => {
     expect(planned?.query.sort).toHaveLength(1);
   });
 
-  it.each(["week", "day"] as const)(
+  it.each(["calendar-week", "calendar-day"] as const)(
     "reads the %s's tree by the calendar's query, to the last page",
     async (layout) => {
       const planned = await plan({ ...MARCH, layout });
@@ -239,9 +239,9 @@ describe(planGroupTree, () => {
   );
 
   it.each([
-    "month",
-    "week",
-    "day",
+    "calendar-month",
+    "calendar-week",
+    "calendar-day",
     "timeline",
     "table",
     "charts",
@@ -256,7 +256,11 @@ describe(planGroupTree, () => {
     const OPEN = ["/0:2026", "2026-03-04/0:2026/1:2026-03"];
 
     it("holds the groups open on a day for the month alone, which draws them there", async () => {
-      const month = await plan({ ...MARCH, layout: "month", open: OPEN });
+      const month = await plan({
+        ...MARCH,
+        layout: "calendar-month",
+        open: OPEN,
+      });
       const table = await plan({ ...MARCH, layout: "table", open: OPEN });
       const timeline = await plan({ ...MARCH, layout: "timeline", open: OPEN });
 
@@ -268,7 +272,7 @@ describe(planGroupTree, () => {
       expect(timeline?.options.open).toStrictEqual(["/0:2026"]);
     });
 
-    it.each(["week", "day"] as const)(
+    it.each(["calendar-week", "calendar-day"] as const)(
       "holds for the %s the groups open in an all-day column, and none open only in an hour-grid block",
       async (layout) => {
         const planned = await plan({
@@ -284,7 +288,7 @@ describe(planGroupTree, () => {
     it("leaves out a group whose parent the link does not hold open, which the page never seeds", async () => {
       const planned = await plan({
         ...MARCH,
-        layout: "month",
+        layout: "calendar-month",
         open: ["/0:2026/1:2026-03"],
       });
 

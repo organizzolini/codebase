@@ -160,7 +160,7 @@ describe("index", () => {
   describe("loading every page", () => {
     it("reads a week's pages in order and draws the events of all of them", async () => {
       await renderCalendarRoute(
-        `/?layout=week&layout.date=2026-03-12${ALL_EVENTS}`,
+        `/?layout=calendar-week&layout.date=2026-03-12${ALL_EVENTS}`,
         {
           api: {
             events: [
@@ -199,7 +199,7 @@ describe("index", () => {
 
     it("draws the week with the events of every page, and reads no page once it has settled", async () => {
       await renderCalendarRoute(
-        `/?layout=week&layout.date=2026-03-12${ALL_EVENTS}`,
+        `/?layout=calendar-week&layout.date=2026-03-12${ALL_EVENTS}`,
         {
           api: {
             delay: 100,
@@ -252,7 +252,7 @@ describe("index", () => {
     it.each([
       [
         "month",
-        `/?layout=month&layout.date=2026-03-04&group=${tags}${openSimple}`,
+        `/?layout=calendar-month&layout.date=2026-03-04&group=${tags}${openSimple}`,
         SIMPLE,
         /^Mars/u,
       ],
@@ -410,7 +410,7 @@ describe("index", () => {
       const body = encodeURIComponent(JSON.stringify([{ field: "tag:body" }]));
 
       await renderCalendarRoute(
-        `/?layout=month&layout.date=2026-03-04&group=${body}`,
+        `/?layout=calendar-month&layout.date=2026-03-04&group=${body}`,
         {
           api: { groupPagesDelay: 300 },
         },
@@ -458,7 +458,7 @@ describe("index", () => {
     });
 
     it("shows the table's skeleton, not the month's groups, from the pick of Table until its load lands", async () => {
-      await renderCalendarRoute(createLevelsLink("month"), {
+      await renderCalendarRoute(createLevelsLink("calendar-month"), {
         api: { groupPagesDelay: 300 },
       });
       await settle();

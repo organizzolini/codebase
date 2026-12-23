@@ -78,7 +78,7 @@ vi.setConfig({ testTimeout: 30_000 });
 describe("calendar layouts read their groups one level at a time", () => {
   it("draws a month's day as pills with that day's counts and no events, reading no flat page and no whole tree", async () => {
     await renderCalendarRoute(
-      `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+      `/?layout=calendar-month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
 
     const cell = await findDayCell("2026-03-04");
@@ -106,7 +106,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
   it("counts a day's events alone in a group that runs over several", async () => {
     await renderCalendarRoute(
-      `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+      `/?layout=calendar-month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
 
     // Mercury's retrograde runs from February to March 20th, so it counts on every day of the week it ends in.
@@ -119,7 +119,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
   it("draws an open group's events that run through a week in its band, and the others on the day stay pills", async () => {
     await renderCalendarRoute(
-      `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:body_planet_mercury")}`,
+      `/?layout=calendar-month&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:body_planet_mercury")}`,
     );
 
     await waitFor(() => {
@@ -150,7 +150,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
   it("opens a group when its pill is pressed, in its own day alone", async () => {
     await renderCalendarRoute(
-      `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+      `/?layout=calendar-month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
 
     const early = await findDayCell("2026-03-16");
@@ -180,7 +180,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
   it("offers a Retry when an opened group's events could not be read, and Retry draws them", async () => {
     await renderCalendarRoute(
-      `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+      `/?layout=calendar-month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
 
     const early = await findDayCell("2026-03-16");
@@ -208,7 +208,7 @@ describe("calendar layouts read their groups one level at a time", () => {
     );
 
     await renderCalendarRoute(
-      `/?layout=month&layout.date=2026-03-04&group=${nested}${openGroups("/0:aspect_simple")}`,
+      `/?layout=calendar-month&layout.date=2026-03-04&group=${nested}${openGroups("/0:aspect_simple")}`,
     );
 
     const cell = await findDayCell("2026-03-04");
@@ -228,7 +228,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
   it("draws a week's all-day row as pills, reading its events flat for the hour grid and no order of groups", async () => {
     await renderCalendarRoute(
-      `/?layout=week&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+      `/?layout=calendar-week&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
 
     await waitFor(() => {
@@ -247,7 +247,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
   it("still draws a week's timed events in the hour grid with every group closed, each at its own time", async () => {
     await renderCalendarRoute(
-      `/?layout=week&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+      `/?layout=calendar-week&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
 
     // The week of the fourth holds one timed event: the conjunction, which starts at 15:20 UTC.
@@ -263,7 +263,7 @@ describe("calendar layouts read their groups one level at a time", () => {
   describe("the month's bands", () => {
     it("draws the week bands with every group closed, and leaves their events out of the days' counts", async () => {
       await renderCalendarRoute(
-        `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+        `/?layout=calendar-month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
       );
 
       // Mercury's retrograde fills the weeks of the first and the eighth, then ends within the third.
@@ -284,7 +284,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     it("keeps an event that fills one week in the days of a week it only partly covers", async () => {
       await renderCalendarRoute(
-        `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+        `/?layout=calendar-month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
       );
 
       await waitFor(() => {
@@ -309,7 +309,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       };
 
       await renderCalendarRoute(
-        `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+        `/?layout=calendar-month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
         { api: { events: [...FIXTURE_EVENTS, transit] } },
       );
 
@@ -327,7 +327,7 @@ describe("calendar layouts read their groups one level at a time", () => {
 
     it("draws an open group's whole-week event as a week band, and not in the days it runs through", async () => {
       await renderCalendarRoute(
-        `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:body_planet_mercury")}`,
+        `/?layout=calendar-month&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:body_planet_mercury")}`,
       );
 
       // Mercury's retrograde fills the weeks of the first and the eighth.
@@ -355,7 +355,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       "starts its bands in the state the link names: %s",
       async (state, mode) => {
         await renderCalendarRoute(
-          `/?layout=month&layout.date=2026-03-04&layout.ad=${state}&group=${BODY_GROUPING}${openGroups("/0:body_planet_mercury")}`,
+          `/?layout=calendar-month&layout.date=2026-03-04&layout.ad=${state}&group=${BODY_GROUPING}${openGroups("/0:body_planet_mercury")}`,
         );
 
         await waitFor(() => {
@@ -370,7 +370,7 @@ describe("calendar layouts read their groups one level at a time", () => {
   describe("the week's all-day row", () => {
     it("holds the groups of the week's all-day events by their own keys, not the timed ones the hour grid draws", async () => {
       await renderCalendarRoute(
-        `/?layout=week&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+        `/?layout=calendar-week&layout.date=2026-03-04&group=${BODY_GROUPING}`,
       );
 
       const row = await screen.findByTestId("calendar-all-day");
@@ -394,7 +394,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       };
 
       await renderCalendarRoute(
-        `/?layout=week&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:body_planet_venus")}`,
+        `/?layout=calendar-week&layout.date=2026-03-04&group=${BODY_GROUPING}${openGroups("/0:body_planet_venus")}`,
         { api: { events: [...FIXTURE_EVENTS, venusRetrograde] } },
       );
 
@@ -463,7 +463,7 @@ describe("calendar layouts read their groups one level at a time", () => {
   describe("the hour grid's groups", () => {
     it("names the events with no key at the first level as Other", async () => {
       await renderCalendarRoute(
-        `/?layout=week&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+        `/?layout=calendar-week&layout.date=2026-03-04&group=${BODY_GROUPING}`,
         {
           api: {
             events: [
@@ -498,7 +498,7 @@ describe("calendar layouts read their groups one level at a time", () => {
       }));
 
       await renderCalendarRoute(
-        `/?layout=week&layout.date=2026-03-04&group=${nested}`,
+        `/?layout=calendar-week&layout.date=2026-03-04&group=${nested}`,
         {
           api: { events: [...FIXTURE_EVENTS, ...squares] },
         },
@@ -539,7 +539,7 @@ describe("calendar layouts read their groups one level at a time", () => {
   });
 
   describe("the Group menu's Expand all and Collapse all", () => {
-    it.each(["month", "week", "day"])(
+    it.each(["calendar-month", "calendar-week", "calendar-day"])(
       "open and close every card on the page in the %s",
       async (layout) => {
         await renderCalendarRoute(

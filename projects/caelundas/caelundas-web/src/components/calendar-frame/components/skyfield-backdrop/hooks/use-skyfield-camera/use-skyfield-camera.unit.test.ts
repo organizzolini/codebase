@@ -354,7 +354,7 @@ describe(useSkyfieldCamera, () => {
     rerender({ sky: `${container.innerHTML} ` });
 
     // Leaving skyfield layout resets motion state
-    router.search = { layout: "month" };
+    router.search = { layout: "calendar-month" };
     rerender({ sky: container.innerHTML });
 
     // Invalid viewBox or missing groups are ignored safely
@@ -956,7 +956,7 @@ describe(useSkyfieldCamera, () => {
   it("ignores the focus outside the Skyfield layout", () => {
     const run = controlFrames();
 
-    router.search = { layout: "month", "skyfield.focus": "body:mars" };
+    router.search = { layout: "calendar-month", "skyfield.focus": "body:mars" };
 
     const { container } = mountCamera(buildFocusSvg({ mars: [300, 200] }));
 
@@ -974,7 +974,7 @@ describe(useSkyfieldCamera, () => {
 
     expect(getSkyfieldCameraPose()?.zoom).toBe(2);
 
-    router.search = { layout: "month" };
+    router.search = { layout: "calendar-month" };
     draw();
 
     expect(getSkyfieldCameraPose()).toBeUndefined();

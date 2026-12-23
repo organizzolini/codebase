@@ -56,7 +56,7 @@ export function LayoutCalendarFrame(
       className={className}
       data-testid="layout-calendar-frame"
     >
-      {layout === "month" ? (
+      {layout === "calendar-month" ? (
         <LayoutCalendarMonth
           anchor={anchor}
           calendar={calendar}
@@ -72,7 +72,7 @@ export function LayoutCalendarFrame(
           calendar={calendar}
           onDateChange={onDateChange}
           onNavigationChange={onNavigationChange}
-          scale={layout}
+          scale={layout === "calendar-day" ? "day" : "week"}
         />
       )}
     </div>

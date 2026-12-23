@@ -26,7 +26,7 @@ export interface LayoutStripsProperties {
 export function LayoutStrips(
   properties: Readonly<LayoutStripsProperties>,
 ): ReactNode {
-  const { className, layout = "month", page } = properties;
+  const { className, layout = "calendar-month", page } = properties;
 
   // 🪝 Hooks
 

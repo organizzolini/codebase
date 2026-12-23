@@ -21,7 +21,7 @@ const GROUPING: readonly EventGroupLevelInput[] = [];
 function Harness(properties: Readonly<{ scale: "day" | "week" }>): ReactNode {
   return (
     <LayoutCalendarWeek
-      calendar={useScale(properties.scale)}
+      calendar={useScale(`calendar-${properties.scale}`)}
       onDateChange={vi.fn<(date: Date) => void>()}
       onNavigationChange={vi.fn<(navigation: ToolbarNavigation) => void>()}
       scale={properties.scale}
@@ -32,7 +32,9 @@ function Harness(properties: Readonly<{ scale: "day" | "week" }>): ReactNode {
 /**
  * Reads what the layout draws one scale of the calendar from.
  */
-function useScale(scale: "day" | "week"): UseLayoutCalendarResult {
+function useScale(
+  scale: "calendar-day" | "calendar-week",
+): UseLayoutCalendarResult {
   return useLayoutCalendar({
     anchor: ANCHOR,
     compact: false,
@@ -47,7 +49,7 @@ function useScale(scale: "day" | "week"): UseLayoutCalendarResult {
 
 describe(LayoutCalendarWeek, () => {
   it("applies its class name", () => {
-    const { result } = renderHook(() => useScale("week"));
+    const { result } = renderHook(() => useScale("calendar-week"));
 
     render(
       <LayoutCalendarWeek
@@ -65,7 +67,7 @@ describe(LayoutCalendarWeek, () => {
   });
 
   it("lets a swipe that starts on an event scroll", () => {
-    const { result } = renderHook(() => useScale("week"));
+    const { result } = renderHook(() => useScale("calendar-week"));
 
     const { container } = render(
       <LayoutCalendarWeek

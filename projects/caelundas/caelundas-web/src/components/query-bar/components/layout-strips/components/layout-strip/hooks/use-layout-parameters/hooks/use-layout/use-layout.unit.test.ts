@@ -60,7 +60,7 @@ describe(useLayout, () => {
     expect(readWritten()).toStrictEqual({
       replace: false,
       search: {
-        layout: "week",
+        layout: "calendar-week",
         "layout.ad": undefined,
         "layout.date": "2026-03-12",
         "layout.end": undefined,
@@ -82,10 +82,10 @@ describe(useLayout, () => {
   it("leaves the timeline's scale behind with any other layout", () => {
     const { result } = renderHook(() => useLayout());
 
-    result.current.handleLayoutChange("month");
+    result.current.handleLayoutChange("calendar-month");
 
     expect(readWritten({ "layout.scale": "week" }).search).toStrictEqual({
-      layout: "month",
+      layout: "calendar-month",
       "layout.ad": undefined,
       "layout.end": undefined,
       "layout.scale": undefined,
@@ -155,7 +155,7 @@ describe(useLayout, () => {
       page: undefined,
     });
 
-    result.current.handleRangeChange("month", november);
+    result.current.handleRangeChange("calendar-month", november);
 
     expect(readWritten().search).toStrictEqual({
       "layout.date": "2026-11-01",

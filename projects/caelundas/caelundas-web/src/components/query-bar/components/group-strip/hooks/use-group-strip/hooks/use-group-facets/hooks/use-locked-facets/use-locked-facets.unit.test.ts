@@ -41,9 +41,9 @@ describe(useLockedFacets, () => {
   });
 
   it.each([
-    { after: [], before: ["Month", "Week", "Day"], layout: "month" },
-    { after: [], before: ["Week", "Day"], layout: "week" },
-    { after: [], before: ["Day"], layout: "day" },
+    { after: [], before: ["Month", "Week", "Day"], layout: "calendar-month" },
+    { after: [], before: ["Week", "Day"], layout: "calendar-week" },
+    { after: [], before: ["Day"], layout: "calendar-day" },
     { after: [], before: [], layout: "table" },
     { after: [], before: [], layout: "charts" },
     { after: [], before: [], layout: "totals" },
@@ -77,7 +77,9 @@ describe(useLockedFacets, () => {
 
   it("names the facets for a folded strip to count", async () => {
     const { wrapper } = await createSearchWrapper({});
-    const { result } = renderHook(() => useLockedFacets("week"), { wrapper });
+    const { result } = renderHook(() => useLockedFacets("calendar-week"), {
+      wrapper,
+    });
 
     await act(async () => {
       await Promise.resolve();
@@ -91,7 +93,9 @@ describe(useLockedFacets, () => {
 
   it("gives each facet the layout's reason, a key and no menu", async () => {
     const { wrapper } = await createSearchWrapper({});
-    const { result } = renderHook(() => useLockedFacets("month"), { wrapper });
+    const { result } = renderHook(() => useLockedFacets("calendar-month"), {
+      wrapper,
+    });
 
     await act(async () => {
       await Promise.resolve();

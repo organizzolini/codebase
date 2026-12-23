@@ -67,7 +67,7 @@ describe(FilterFacetDateRange, () => {
   });
 
   it("hides the modes its layout cannot show", () => {
-    renderPanel({ picker: { ...PICKER, layout: "month" } });
+    renderPanel({ picker: { ...PICKER, layout: "calendar-month" } });
 
     expect(screen.queryByRole("button", { name: "Day" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Half-year" })).toBeNull();

@@ -17,7 +17,7 @@ const LOADED: CalendarData = {
   filter: undefined,
   grouping: [],
   groups: null,
-  layout: "month",
+  layout: "calendar-month",
   metrics: null,
   page: null,
 };

@@ -45,7 +45,7 @@ describe(useDisplayQuery, () => {
 
   it("reads the display keys, leaving the layout's out", async () => {
     const { result } = await setup({
-      layout: "week",
+      layout: "calendar-week",
       "layout.ad": "c",
       "layout.colors": false,
       "layout.symbols": "emojis",
@@ -61,7 +61,7 @@ describe(useDisplayQuery, () => {
 
   it("writes a change in place, the rest of the link staying", async () => {
     const { getHistoryLength, getSearch, result } = await setup({
-      layout: "week",
+      layout: "calendar-week",
     });
     const before = getHistoryLength();
 
@@ -71,7 +71,7 @@ describe(useDisplayQuery, () => {
     });
 
     expect(getSearch()).toMatchObject({
-      layout: "week",
+      layout: "calendar-week",
       "layout.colors": false,
     });
     expect(getHistoryLength()).toBe(before);
@@ -79,7 +79,7 @@ describe(useDisplayQuery, () => {
 
   it("clears every display key in place on reset", async () => {
     const { getHistoryLength, getSearch, result } = await setup({
-      layout: "week",
+      layout: "calendar-week",
       "layout.ad": "e",
       "layout.symbols": "emojis",
     });
@@ -90,7 +90,7 @@ describe(useDisplayQuery, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch()).toMatchObject({ layout: "week" });
+    expect(getSearch()).toMatchObject({ layout: "calendar-week" });
     expect(getSearch()).not.toHaveProperty("layout.ad");
     expect(getSearch()).not.toHaveProperty("layout.symbols");
     expect(getHistoryLength()).toBe(before);

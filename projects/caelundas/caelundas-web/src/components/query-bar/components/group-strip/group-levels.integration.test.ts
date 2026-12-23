@@ -211,7 +211,7 @@ describe("event grouping", () => {
 
   it("colors the month by the first group, shown as Tags", async () => {
     await renderCalendarRoute(
-      `/?layout=month&layout.date=2026-03-04${ALL_EVENTS}`,
+      `/?layout=calendar-month&layout.date=2026-03-04${ALL_EVENTS}`,
     );
 
     await expect(readGrouping()).resolves.toBe("GroupMonthWeekDayTags");

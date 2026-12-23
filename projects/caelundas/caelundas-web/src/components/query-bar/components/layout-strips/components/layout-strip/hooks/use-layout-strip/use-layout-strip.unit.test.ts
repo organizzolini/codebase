@@ -92,7 +92,7 @@ describe(useLayoutStrip, () => {
   });
 
   it("names the layout shown on its one facet, without an ellipsis", async () => {
-    const { result } = await render("week");
+    const { result } = await render("calendar-week");
 
     expect(result.current.facets).toHaveLength(1);
     expect(result.current.facets[0]?.label).toBe("Week");
@@ -120,11 +120,11 @@ describe(useLayoutStrip, () => {
     const before = getHistoryLength();
 
     act(() => {
-      result.current.menu.onValueChange(["layout:week"]);
+      result.current.menu.onValueChange(["layout:calendar-week"]);
     });
 
     await waitFor(() => {
-      expect(getSearch().layout).toBe("week");
+      expect(getSearch().layout).toBe("calendar-week");
     });
 
     expect(getSearch().page).toBeUndefined();

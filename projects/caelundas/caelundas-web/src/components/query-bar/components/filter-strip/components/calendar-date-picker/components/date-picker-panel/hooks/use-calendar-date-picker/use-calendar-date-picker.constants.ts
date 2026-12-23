@@ -20,9 +20,9 @@ export const DATE_PICKER_MODES: readonly {
 export const LAYOUT_UNITS: Readonly<
   Partial<Record<LayoutName, DatePickerMode>>
 > = {
-  day: "day",
-  month: "month",
-  week: "week",
+  "calendar-day": "day",
+  "calendar-month": "month",
+  "calendar-week": "week",
 };
 
 /** The modes' sizes, finest first, to compare them. */

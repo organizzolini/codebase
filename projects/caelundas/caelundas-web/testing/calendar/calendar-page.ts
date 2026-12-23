@@ -159,9 +159,14 @@ export async function findToolbar(): Promise<HTMLElement> {
  * Picks a layout by its label from the Layout menu; the Timeline is picked at its default scale, Month.
  */
 export async function pickCalendarLayout(label: string): Promise<void> {
+  const name = label.toLowerCase();
+  const layout = ["day", "month", "week"].includes(name)
+    ? `calendar-${name}`
+    : name;
+
   fireEvent.click(
     await findLayoutOption(
-      label === "Timeline" ? "scale:month" : `layout:${label.toLowerCase()}`,
+      label === "Timeline" ? "scale:month" : `layout:${layout}`,
     ),
   );
 }

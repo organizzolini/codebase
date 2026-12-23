@@ -46,7 +46,7 @@ export function toCalendarInputQuery(
 ): GroupLevelsQuery {
   const { anchor, filter, groupableParents, grouping, layout, sort } = options;
   const { read, visible } = getLayoutDays(layout, anchor);
-  const isMonth = layout === "month";
+  const isMonth = layout === "calendar-month";
   // A week or day column draws what runs through its day, which no event of a day around them does.
   const days = toDays(isMonth ? read : visible);
   const daySpans: EventSpan[] = [];

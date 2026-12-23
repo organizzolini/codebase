@@ -381,11 +381,17 @@ describe("calendar reads", () => {
 
   describe(readEvents, () => {
     const SELECTED = resolveQueries(
-      { layout: "week" },
+      { layout: "calendar-week" },
       { facets: [], read: READ },
     ).selected;
 
-    it.each(["table", "month", "timeline", "charts", "totals"] as const)(
+    it.each([
+      "table",
+      "calendar-month",
+      "timeline",
+      "charts",
+      "totals",
+    ] as const)(
       "reads no events for a grouped month, table, timeline or metric layout like %s",
       async (layout) => {
         const api = serveCalendarApi();
@@ -473,7 +479,7 @@ describe("calendar reads", () => {
 
       const read = await readEvents(
         client,
-        { layout: "week" },
+        { layout: "calendar-week" },
         { ...CONTEXT, selected: SELECTED },
       );
 

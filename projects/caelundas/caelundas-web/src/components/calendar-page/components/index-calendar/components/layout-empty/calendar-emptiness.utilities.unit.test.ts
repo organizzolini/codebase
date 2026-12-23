@@ -108,7 +108,7 @@ describe(describeLoad, () => {
     await expect(
       describeLoad(
         client,
-        { layout: "month" },
+        { layout: "calendar-month" },
         {
           ...SETTLE,
           events: Promise.resolve({ events: [] }),
@@ -125,7 +125,7 @@ describe(describeLoad, () => {
     await expect(
       describeLoad(
         client,
-        { layout: "week" },
+        { layout: "calendar-week" },
         {
           ...SETTLE,
           events: Promise.resolve({ events: [] }),
@@ -136,7 +136,7 @@ describe(describeLoad, () => {
     await expect(
       describeLoad(
         client,
-        { layout: "week" },
+        { layout: "calendar-week" },
         {
           ...SETTLE,
           events: Promise.resolve({ events: [INSIDE] }),
@@ -168,7 +168,7 @@ describe(describeLoad, () => {
     await expect(
       describeLoad(
         client,
-        { layout: "week" },
+        { layout: "calendar-week" },
         {
           ...SETTLE,
           events: Promise.resolve({ events: [] }),
@@ -184,7 +184,7 @@ describe(describeLoad, () => {
     await expect(
       describeLoad(
         client,
-        { layout: "day" },
+        { layout: "calendar-day" },
         {
           ...SETTLE,
           events: Promise.resolve({ events: [] }),
@@ -201,7 +201,7 @@ describe(describeLoad, () => {
     await expect(
       describeLoad(
         client,
-        { layout: "day" },
+        { layout: "calendar-day" },
         {
           ...SETTLE,
           events: Promise.resolve({ events: [] }),

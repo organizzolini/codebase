@@ -24,7 +24,7 @@ const calendar = renderHook(() =>
     events: [],
     fields: [],
     grouping: GROUPING,
-    layout: "month",
+    layout: "calendar-month",
     opening: OPENING,
     timeZone: "UTC",
   }),

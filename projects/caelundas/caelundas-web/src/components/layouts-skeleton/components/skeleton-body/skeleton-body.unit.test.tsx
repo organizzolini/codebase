@@ -8,7 +8,7 @@ describe(SkeletonBody, () => {
     render(
       <SkeletonBody
         className="skeleton-body"
-        layout="month"
+        layout="calendar-month"
       />,
     );
 
@@ -16,7 +16,7 @@ describe(SkeletonBody, () => {
   });
 
   it("draws six weeks of seven days for the month", () => {
-    render(<SkeletonBody layout="month" />);
+    render(<SkeletonBody layout="calendar-month" />);
 
     expect(screen.getAllByTestId("layout-calendar-skeleton-day")).toHaveLength(
       42,
@@ -28,8 +28,8 @@ describe(SkeletonBody, () => {
     ["timeline", "layout-timeline-skeleton"],
     ["charts", "layout-skeleton"],
     ["totals", "layout-skeleton"],
-    ["week", "skeleton-columns"],
-    ["day", "skeleton-columns"],
+    ["calendar-week", "skeleton-columns"],
+    ["calendar-day", "skeleton-columns"],
   ] as const)("draws the %s layout's own stand-in", (layout, testId) => {
     render(<SkeletonBody layout={layout} />);
 

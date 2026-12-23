@@ -149,7 +149,7 @@ export function planGroupTree(
   } = inputs;
   const { scale, sort, table } = inputs;
   // A link that names no layout, and no window to measure, reads as the month.
-  const layout = search.layout ?? "month";
+  const layout = search.layout ?? "calendar-month";
 
   if (grouping.length === 0 || layout === "skyfield") {
     return null;
@@ -269,7 +269,9 @@ export function toSpanRead(
 function readGridLayout(
   layout: LayoutName | undefined,
 ): GridLayoutName | undefined {
-  return layout === "month" || layout === "week" || layout === "day"
+  return layout === "calendar-month" ||
+    layout === "calendar-week" ||
+    layout === "calendar-day"
     ? layout
     : undefined;
 }

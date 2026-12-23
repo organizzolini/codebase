@@ -139,9 +139,9 @@ describe(GroupStrip, () => {
   });
 
   it.each([
-    { layout: "month", names: "GroupMonthWeekDayTags" },
-    { layout: "week", names: "GroupWeekDayTags" },
-    { layout: "day", names: "GroupDayTags" },
+    { layout: "calendar-month", names: "GroupMonthWeekDayTags" },
+    { layout: "calendar-week", names: "GroupWeekDayTags" },
+    { layout: "calendar-day", names: "GroupDayTags" },
     { layout: "table", names: "GroupTags" },
     { layout: "timeline", names: "GroupTagsMonthDay" },
   ] as const)(
@@ -347,7 +347,7 @@ describe(GroupStrip, () => {
     ).toBe(false);
   });
 
-  it.each(["month", "week", "day"] as const)(
+  it.each(["calendar-month", "calendar-week", "calendar-day"] as const)(
     "draws in the %s view too, saying it colors events by the first group",
     async (layout) => {
       await renderWithSearch(

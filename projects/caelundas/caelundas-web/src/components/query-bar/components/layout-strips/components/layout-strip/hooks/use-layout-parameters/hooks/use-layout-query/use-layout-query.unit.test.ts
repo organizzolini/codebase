@@ -72,14 +72,17 @@ describe(useLayoutQuery, () => {
 
     await act(async () => {
       result.current.onChange({
-        layout: "week",
+        layout: "calendar-week",
         "layout.end": undefined,
         page: undefined,
       });
       await Promise.resolve();
     });
 
-    expect(getSearch()).toMatchObject({ fold: "sort", layout: "week" });
+    expect(getSearch()).toMatchObject({
+      fold: "sort",
+      layout: "calendar-week",
+    });
     expect(getSearch()).not.toHaveProperty("layout.end");
     expect(getSearch().page).toBeUndefined();
     expect(getHistoryLength()).toBe(before + 1);
@@ -100,7 +103,7 @@ describe(useLayoutQuery, () => {
 
   it("clears every layout key and the page on reset, the display staying", async () => {
     const { getSearch, result } = await setup({
-      layout: "week",
+      layout: "calendar-week",
       "layout.colors": false,
       "layout.compare": true,
       "layout.date": "2026-03-12",

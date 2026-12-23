@@ -138,7 +138,7 @@ describe("date range facet in the Filter strip", () => {
   });
 
   it("offers no Day, Week, or Half-year mode in the month layout", async () => {
-    await renderCalendarRoute("/?layout=month&layout.date=2026-03-15");
+    await renderCalendarRoute("/?layout=calendar-month&layout.date=2026-03-15");
     await findToolbar();
     fireEvent.click(
       within(await screen.findByTestId("filter-strip")).getByRole("button", {
@@ -156,7 +156,7 @@ describe("date range facet in the Filter strip", () => {
   });
 
   it("offers weekdays in the main Filter menu rather than inside the date picker", async () => {
-    await renderCalendarRoute("/?layout=month&layout.date=2026-03-15");
+    await renderCalendarRoute("/?layout=calendar-month&layout.date=2026-03-15");
     await findToolbar();
     const filterStrip = within(await screen.findByTestId("filter-strip"));
 
@@ -182,7 +182,7 @@ describe("date range facet in the Filter strip", () => {
   });
 
   it("moves the days from the arrows beside the range button", async () => {
-    await renderCalendarRoute("/?layout=month&layout.date=2026-03-15");
+    await renderCalendarRoute("/?layout=calendar-month&layout.date=2026-03-15");
     await findToolbar();
     fireEvent.click(
       within(await screen.findByTestId("filter-strip")).getByRole("button", {
@@ -196,7 +196,7 @@ describe("date range facet in the Filter strip", () => {
   });
 
   it("jumps back to today from the Today button beside the arrows", async () => {
-    await renderCalendarRoute("/?layout=month&layout.date=2026-03-15");
+    await renderCalendarRoute("/?layout=calendar-month&layout.date=2026-03-15");
     await findToolbar();
     fireEvent.click(
       within(await screen.findByTestId("filter-strip")).getByRole("button", {

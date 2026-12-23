@@ -28,8 +28,8 @@ export function useLayout(): UseLayoutResult {
       write(toCompareChange(enabled), true);
     },
     // A new history entry, so back returns to the layout above; everything else in the link stays.
-    handleDayOpen: (layout, day) => {
-      const opened = layoutNameSchema.safeParse(layout);
+    handleDayOpen: (level, day) => {
+      const opened = layoutNameSchema.safeParse(`calendar-${level}`);
 
       if (opened.success) {
         write(toDayOpenChange(opened.data, day));

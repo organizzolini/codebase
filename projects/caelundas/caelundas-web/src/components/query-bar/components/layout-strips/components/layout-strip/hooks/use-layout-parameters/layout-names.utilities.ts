@@ -19,14 +19,14 @@ import type {
  * phone's width, or the whole month on anything wider.
  */
 export function getDefaultLayout(isWide: boolean): LayoutName {
-  return isWide ? "month" : "table";
+  return isWide ? "calendar-month" : "table";
 }
 
 /**
  * Whether a layout reads only its events starting or ending on shown days: the week and the day.
  */
 export function isEdgesLayout(layout: LayoutName | undefined): boolean {
-  return layout === "week" || layout === "day";
+  return layout === "calendar-week" || layout === "calendar-day";
 }
 
 /**

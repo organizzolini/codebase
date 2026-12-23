@@ -58,9 +58,9 @@ describe("the Group strip's locked facets", () => {
   });
 
   it.each([
-    { facets: ["Month", "Week", "Day", "Body"], link: "layout=month" },
-    { facets: ["Week", "Day", "Body"], link: "layout=week" },
-    { facets: ["Day", "Body"], link: "layout=day" },
+    { facets: ["Month", "Week", "Day", "Body"], link: "layout=calendar-month" },
+    { facets: ["Week", "Day", "Body"], link: "layout=calendar-week" },
+    { facets: ["Day", "Body"], link: "layout=calendar-day" },
     {
       facets: ["Body", "Year", "Month"],
       link: "layout=timeline&layout.scale=year",
@@ -103,7 +103,7 @@ describe("the Group strip's locked facets", () => {
       },
     ],
   ])("explains itself on %s, and opens nothing", async (_name, act) => {
-    await renderCalendarRoute(`/?layout=month&${DAYS}${BODY}`);
+    await renderCalendarRoute(`/?layout=calendar-month&${DAYS}${BODY}`);
 
     act(await findLocked("Month"));
 
@@ -116,7 +116,7 @@ describe("the Group strip's locked facets", () => {
   });
 
   it("looks like any facet, without the pointer", async () => {
-    await renderCalendarRoute(`/?layout=month&${DAYS}${BODY}`);
+    await renderCalendarRoute(`/?layout=calendar-month&${DAYS}${BODY}`);
 
     const button = await findLocked("Month");
 
@@ -128,7 +128,9 @@ describe("the Group strip's locked facets", () => {
   });
 
   it("counts the locked facets when folded", async () => {
-    await renderCalendarRoute(`/?layout=month&${DAYS}${BODY}&fold=group`);
+    await renderCalendarRoute(
+      `/?layout=calendar-month&${DAYS}${BODY}&fold=group`,
+    );
 
     const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
 
@@ -144,7 +146,7 @@ describe("the Group strip's locked facets", () => {
       { field: "tag:sign" },
     ]);
 
-    await renderCalendarRoute(`/?layout=month&${DAYS}&group=${three}`);
+    await renderCalendarRoute(`/?layout=calendar-month&${DAYS}&group=${three}`);
 
     await expect(readFacets(6)).resolves.toStrictEqual([
       "Month",
@@ -157,7 +159,7 @@ describe("the Group strip's locked facets", () => {
   });
 
   it("writes nothing to the link", async () => {
-    await renderCalendarRoute(`/?layout=month&${DAYS}${BODY}`);
+    await renderCalendarRoute(`/?layout=calendar-month&${DAYS}${BODY}`);
 
     const week = await findLocked("Week");
 

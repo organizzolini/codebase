@@ -21,7 +21,7 @@ const BODY_GROUPING = encodeURIComponent(
   JSON.stringify([{ field: "tag:body" }]),
 );
 
-const WEEK = `/?layout=week&layout.date=2026-03-04&group=${BODY_GROUPING}`;
+const WEEK = `/?layout=calendar-week&layout.date=2026-03-04&group=${BODY_GROUPING}`;
 
 /** An event of Mars, its times New York's, where 05:00 UTC is midnight this week. */
 function mars(name: string, start: string, end: string): FixtureEvent {
@@ -199,7 +199,7 @@ describe("the week draws the groups and events the API read", () => {
 
   it("shows three placeholder pills in each column while the week's groups first load", async () => {
     await renderCalendarRoute(
-      `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+      `/?layout=calendar-month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
     await screen.findAllByTestId(
       "calendar-group-pill",

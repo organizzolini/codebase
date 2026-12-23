@@ -163,7 +163,7 @@ describe(DatePickerPanel, () => {
   });
 
   it("offers neither Day nor Week in the month layout, and says what it shows", () => {
-    renderPanel("month");
+    renderPanel("calendar-month");
 
     expect(screen.queryByRole("button", { name: "Day" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Week" })).toBeNull();
@@ -182,7 +182,7 @@ describe(DatePickerPanel, () => {
   });
 
   it("offers Week pills but no Day in the week layout", () => {
-    renderPanel("week");
+    renderPanel("calendar-week");
 
     expect(screen.queryByRole("button", { name: "Day" })).toBeNull();
     expect(screen.getByTestId("date-picker-weeks")).toBeDefined();

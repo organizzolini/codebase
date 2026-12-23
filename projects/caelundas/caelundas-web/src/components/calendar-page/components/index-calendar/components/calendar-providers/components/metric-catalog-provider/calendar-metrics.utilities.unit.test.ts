@@ -159,7 +159,7 @@ describe("calendar metrics", () => {
 
       await expect(
         chooseMetrics(client, {
-          layout: "month",
+          layout: "calendar-month",
           linked: ["events"],
           sort: [],
         }),

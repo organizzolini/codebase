@@ -38,7 +38,13 @@ const COUNT_DESC: UrlSort = { direction: "desc", key: "count" };
 async function renderStrip(
   sort: readonly UrlSort[] | undefined,
   options: Readonly<{
-    layout?: "charts" | "day" | "month" | "timeline" | "totals" | "week";
+    layout?:
+      | "calendar-day"
+      | "calendar-month"
+      | "calendar-week"
+      | "charts"
+      | "timeline"
+      | "totals";
     metrics?: readonly string[];
   }> = {},
 ): ReturnType<typeof renderWithSearch> {
@@ -90,7 +96,7 @@ describe(SortStrip, () => {
     ).toBeGreaterThan(0);
   });
 
-  it.each(["month", "week", "day"] as const)(
+  it.each(["calendar-month", "calendar-week", "calendar-day"] as const)(
     "draws on the %s, ordering its groups",
     async (layout) => {
       await renderStrip(NO_SORT, { layout });

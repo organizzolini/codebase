@@ -195,9 +195,9 @@ export const DERIVED_GROUPS_BY_ID: ReadonlyMap<string, DerivedGroupDefinition> =
  * Layouts that already divide events by date.
  */
 export const DATED_LAYOUTS: ReadonlySet<LayoutName> = new Set([
-  "day",
-  "month",
-  "week",
+  "calendar-day",
+  "calendar-month",
+  "calendar-week",
 ]);
 
 /**

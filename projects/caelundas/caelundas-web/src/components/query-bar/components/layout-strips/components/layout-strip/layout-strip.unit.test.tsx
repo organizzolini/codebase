@@ -132,7 +132,7 @@ describe(LayoutStrip, () => {
   });
 
   it("finds a layout by searching for it", async () => {
-    const { getSearch } = await renderStrip("month");
+    const { getSearch } = await renderStrip("calendar-month");
 
     fireEvent.click(screen.getByRole("button", { name: "Layout" }));
     fireEvent.change(await screen.findByPlaceholderText("Search layouts..."), {

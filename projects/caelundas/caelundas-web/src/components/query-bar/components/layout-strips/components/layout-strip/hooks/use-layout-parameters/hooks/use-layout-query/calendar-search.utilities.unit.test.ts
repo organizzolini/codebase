@@ -142,11 +142,11 @@ describe("calendar search", () => {
         desktop,
       );
 
-      const phone = getCalendarReloadKey({ layout: "week" });
+      const phone = getCalendarReloadKey({ layout: "calendar-week" });
 
       setViewportWidth(1280);
 
-      expect(getCalendarReloadKey({ layout: "week" })).toBe(phone);
+      expect(getCalendarReloadKey({ layout: "calendar-week" })).toBe(phone);
     });
 
     it("keeps the all-day state, open groups and folded strips out of what decides a reload", () => {

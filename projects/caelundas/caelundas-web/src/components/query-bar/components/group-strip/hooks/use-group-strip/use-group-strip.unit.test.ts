@@ -96,13 +96,13 @@ describe(useGroupStrip, () => {
   });
 
   it("says where the first group only colors, in a layout with no rows", async () => {
-    const result = await renderStrip(undefined, "month");
+    const result = await renderStrip(undefined, "calendar-month");
 
     expect(result.hint).toBe("Colors events by the first group");
   });
 
   it("offers no Collapse all while no group is loaded", async () => {
-    const result = await renderStrip([{ field: "tag:type" }], "month");
+    const result = await renderStrip([{ field: "tag:type" }], "calendar-month");
 
     const type = result.facets.find((item) => item.label === "Type");
 
@@ -149,7 +149,7 @@ describe(useGroupStrip, () => {
   it("names only the groups the layout offers, the others waiting in the link", async () => {
     const group = [{ field: "year" }, { field: "tag:type" }];
 
-    const month = await renderStrip(group, "month");
+    const month = await renderStrip(group, "calendar-month");
     const table = await renderStrip(group, "table");
 
     expect(month.names).toStrictEqual(["Month", "Week", "Day", "Type"]);
@@ -157,7 +157,7 @@ describe(useGroupStrip, () => {
   });
 
   it("reads as the default where the link names only groups the layout does not offer", async () => {
-    const result = await renderStrip([{ field: "year" }], "month");
+    const result = await renderStrip([{ field: "year" }], "calendar-month");
 
     expect(result.names).toStrictEqual(["Month", "Week", "Day", "Tags"]);
   });

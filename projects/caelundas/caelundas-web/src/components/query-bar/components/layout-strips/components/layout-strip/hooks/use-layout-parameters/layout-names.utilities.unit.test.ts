@@ -29,7 +29,7 @@ describe("layout-names utilities", () => {
     it("is the month on a wide page and the table on a phone, for a link naming none", () => {
       setViewportWidth(1280);
 
-      expect(readOpeningLayout(undefined)).toBe("month");
+      expect(readOpeningLayout(undefined)).toBe("calendar-month");
 
       setViewportWidth(375);
 

@@ -8,9 +8,9 @@ import { z } from "zod";
  * Every layout the calendar offers, in the order the toolbar lists them.
  */
 export const LAYOUT_NAMES = [
-  "month",
-  "week",
-  "day",
+  "calendar-month",
+  "calendar-week",
+  "calendar-day",
   "timeline",
   "table",
   "charts",
@@ -24,14 +24,14 @@ export const LAYOUT_NAMES = [
 export const LAYOUT_LABELS: Readonly<
   Record<(typeof LAYOUT_NAMES)[number], string>
 > = {
+  "calendar-day": "Day",
+  "calendar-month": "Month",
+  "calendar-week": "Week",
   charts: "Charts",
-  day: "Day",
-  month: "Month",
   skyfield: "Skyfield",
   table: "Table",
   timeline: "Timeline",
   totals: "Totals",
-  week: "Week",
 };
 
 /**
@@ -40,14 +40,14 @@ export const LAYOUT_LABELS: Readonly<
 export const LAYOUT_PERIODS: Readonly<
   Record<(typeof LAYOUT_NAMES)[number], string>
 > = {
+  "calendar-day": "this day",
+  "calendar-month": "this month",
+  "calendar-week": "this week",
   charts: "in these days",
-  day: "this day",
-  month: "this month",
   skyfield: "in these days",
   table: "in these days",
   timeline: "in this period",
   totals: "in these days",
-  week: "this week",
 };
 
 /**

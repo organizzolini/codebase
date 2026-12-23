@@ -64,7 +64,7 @@ export function getLayoutDays(
   options: LayoutDaysOptions = {},
 ): LayoutDays {
   if (layout === undefined) {
-    const month = getLayoutDays("month", anchor);
+    const month = getLayoutDays("calendar-month", anchor);
     const table = getLayoutDays("table", anchor, options);
 
     return {
@@ -74,9 +74,9 @@ export function getLayoutDays(
   }
 
   const gridUnits: Partial<Record<LayoutName, GridLayoutName>> = {
-    day: "day",
-    month: "month",
-    week: "week",
+    "calendar-day": "calendar-day",
+    "calendar-month": "calendar-month",
+    "calendar-week": "calendar-week",
   };
   const gridUnit = gridUnits[layout];
   const visible =
@@ -287,7 +287,7 @@ function getVisibleDays(layout: GridLayoutName, anchor: Date): DateSpan {
     ),
   );
 
-  if (layout === "month") {
+  if (layout === "calendar-month") {
     const first = new Date(
       Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), 1),
     );
@@ -301,7 +301,7 @@ function getVisibleDays(layout: GridLayoutName, anchor: Date): DateSpan {
     };
   }
 
-  if (layout === "week") {
+  if (layout === "calendar-week") {
     // Weeks start on Sunday, as the calendar draws them.
     const sunday = new Date(
       day.getTime() + -day.getUTCDay() * DAY_MILLISECONDS,

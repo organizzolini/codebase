@@ -149,7 +149,7 @@ export function Layouts(properties: Readonly<LayoutsProperties>): ReactNode {
     events: loadedEvents,
     facets,
     grouping,
-    layout = "month",
+    layout = "calendar-month",
     scale = DEFAULT_TIMELINE_SCALE,
     timeZone,
     tree,

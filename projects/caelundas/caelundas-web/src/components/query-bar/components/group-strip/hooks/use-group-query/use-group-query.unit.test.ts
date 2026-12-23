@@ -94,9 +94,12 @@ describe(useGroupQuery, () => {
       const { wrapper } = await createSearchWrapper({
         group: [{ field: "during-day" }, { field: "tag:type" }],
       });
-      const month = renderHook(() => useGroupQuery([], { layout: "month" }), {
-        wrapper,
-      });
+      const month = renderHook(
+        () => useGroupQuery([], { layout: "calendar-month" }),
+        {
+          wrapper,
+        },
+      );
       const table = renderHook(() => useGroupQuery([], { layout: "table" }), {
         wrapper,
       });
@@ -116,9 +119,12 @@ describe(useGroupQuery, () => {
       const { wrapper } = await createSearchWrapper({
         group: [{ field: "during-day" }],
       });
-      const month = renderHook(() => useGroupQuery([], { layout: "month" }), {
-        wrapper,
-      });
+      const month = renderHook(
+        () => useGroupQuery([], { layout: "calendar-month" }),
+        {
+          wrapper,
+        },
+      );
       const whole = renderHook(() => useGroupQuery(), { wrapper });
 
       await act(async () => {
@@ -137,7 +143,7 @@ describe(useGroupQuery, () => {
         group: [{ field: "during-day" }, { field: "tag:type" }],
       });
       const { result } = renderHook(
-        () => useGroupQuery([], { layout: "month" }),
+        () => useGroupQuery([], { layout: "calendar-month" }),
         { wrapper },
       );
 

@@ -49,7 +49,7 @@ describe(CalendarDatePicker, () => {
   it("hides the modes its layout cannot show", () => {
     render(
       <CalendarDatePicker
-        layout="month"
+        layout="calendar-month"
         onApply={() => {}}
         onClose={() => {}}
         range={RANGE}

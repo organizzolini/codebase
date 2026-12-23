@@ -41,7 +41,7 @@ describe(DatePickerModes, () => {
   it("lists only the modes a layout can show", () => {
     render(
       <DatePickerModes
-        layout="month"
+        layout="calendar-month"
         mode="month"
         onModeChange={() => {}}
       />,

@@ -54,7 +54,7 @@ describe("calendar group queries utilities", () => {
         toCalendarInputQuery({
           anchor: ANCHOR,
           grouping: GROUPING,
-          layout: "month",
+          layout: "calendar-month",
         }),
       ).toStrictEqual({
         days: ["2026-02-21", "2026-04-15"],
@@ -69,21 +69,26 @@ describe("calendar group queries utilities", () => {
     });
 
     it("reads the days around the month, and the week's and day's own days alone", () => {
-      const days = (layout: "day" | "month" | "week"): unknown =>
+      const days = (
+        layout: "calendar-day" | "calendar-month" | "calendar-week",
+      ): unknown =>
         toCalendarInputQuery({ anchor: ANCHOR, grouping: GROUPING, layout })
           .days;
 
-      expect(days("month")).toStrictEqual(["2026-02-21", "2026-04-15"]);
+      expect(days("calendar-month")).toStrictEqual([
+        "2026-02-21",
+        "2026-04-15",
+      ]);
       // A day around them holds nothing their all-day columns count.
-      expect(days("week")).toStrictEqual(["2026-03-01", "2026-03-07"]);
-      expect(days("day")).toStrictEqual(["2026-03-04", "2026-03-04"]);
+      expect(days("calendar-week")).toStrictEqual(["2026-03-01", "2026-03-07"]);
+      expect(days("calendar-day")).toStrictEqual(["2026-03-04", "2026-03-04"]);
     });
 
     it("counts the week's events running through each day, from the day before to the day after, and no day's events", () => {
       const query = toCalendarInputQuery({
         anchor: ANCHOR,
         grouping: GROUPING,
-        layout: "week",
+        layout: "calendar-week",
       });
 
       expect(query.grouping).toStrictEqual(toEventGroupingInput(GROUPING));
@@ -104,7 +109,7 @@ describe("calendar group queries utilities", () => {
       const query = toCalendarInputQuery({
         anchor: ANCHOR,
         grouping: GROUPING,
-        layout: "day",
+        layout: "calendar-day",
       });
 
       expect(query.grouping).toStrictEqual(toEventGroupingInput(GROUPING));
@@ -121,7 +126,7 @@ describe("calendar group queries utilities", () => {
       const query = toCalendarInputQuery({
         anchor: ANCHOR,
         grouping: GROUPING,
-        layout: "month",
+        layout: "calendar-month",
       });
 
       expect(query.extras).toStrictEqual({ days: true, spans: MARCH_SPANS });
@@ -135,7 +140,7 @@ describe("calendar group queries utilities", () => {
       const query = toCalendarInputQuery({
         anchor: ANCHOR,
         grouping: GROUPING,
-        layout: "week",
+        layout: "calendar-week",
         sort: [
           { metric: "events", sortDirection: "ASC", sortKey: "METRIC" },
           { sortDirection: "DESC", sortKey: "NAME" },

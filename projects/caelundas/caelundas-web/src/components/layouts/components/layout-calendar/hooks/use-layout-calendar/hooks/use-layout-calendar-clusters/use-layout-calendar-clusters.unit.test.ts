@@ -118,11 +118,11 @@ function draw(
 }
 
 function pickLimit(layout: LayoutName, compact: boolean): number | undefined {
-  if (layout === "month") {
+  if (layout === "calendar-month") {
     return undefined;
   }
 
-  return layout === "day" && !compact
+  return layout === "calendar-day" && !compact
     ? CROWDING_LIMITS.day
     : CROWDING_LIMITS.week;
 }
@@ -168,7 +168,7 @@ describe(useLayoutCalendarClusters, () => {
         crowdingLimit: CROWDING_LIMITS.week,
         events: [],
         grouping: [],
-        layout: "week",
+        layout: "calendar-week",
         opening: OPENING,
         timeZone: "UTC",
       }),
@@ -191,7 +191,7 @@ describe(useLayoutCalendarClusters, () => {
         crowdingLimit: CROWDING_LIMITS.week,
         events: EVENTS,
         grouping: GROUPING,
-        layout: "week",
+        layout: "calendar-week",
         opening: OPENING,
         timeZone: "UTC",
       }),
@@ -212,7 +212,7 @@ describe(useLayoutCalendarClusters, () => {
     it("draws no block for four events side by side", () => {
       const events = crowd(4);
 
-      expect(draw("week", events)).toStrictEqual({
+      expect(draw("calendar-week", events)).toStrictEqual({
         alone: ids(events),
         blocks: {},
       });
@@ -221,7 +221,7 @@ describe(useLayoutCalendarClusters, () => {
     it("draws one block of five events of one group side by side", () => {
       const events = crowd(5);
 
-      expect(draw("week", events)).toStrictEqual({
+      expect(draw("calendar-week", events)).toStrictEqual({
         alone: [],
         blocks: { "5 Aspect": ids(events) },
       });
@@ -231,7 +231,7 @@ describe(useLayoutCalendarClusters, () => {
       const events = crowd(4);
 
       expect(
-        draw("week", [...events, ...crowd(1, "s", ["Sign"])]),
+        draw("calendar-week", [...events, ...crowd(1, "s", ["Sign"])]),
       ).toStrictEqual({ alone: ["s0"], blocks: { "4 Aspect": ids(events) } });
     });
 
@@ -242,7 +242,7 @@ describe(useLayoutCalendarClusters, () => {
         between("c", ["15:00", "16:00"]),
       ];
 
-      expect(draw("week", [...morning, ...later])).toStrictEqual({
+      expect(draw("calendar-week", [...morning, ...later])).toStrictEqual({
         alone: ["b", "c"],
         blocks: { "5 Aspect": ids(morning) },
       });
@@ -257,7 +257,7 @@ describe(useLayoutCalendarClusters, () => {
         between("e", ["11:00", "12:00"]),
       ];
 
-      expect(draw("week", events)).toStrictEqual({
+      expect(draw("calendar-week", events)).toStrictEqual({
         alone: ids(events),
         blocks: {},
       });
@@ -275,10 +275,10 @@ describe(useLayoutCalendarClusters, () => {
         between("far", ["10:30", "10:30"]),
       ];
 
-      expect(draw("week", instants).blocks).toStrictEqual({
+      expect(draw("calendar-week", instants).blocks).toStrictEqual({
         "5 Aspect": ids(instants),
       });
-      expect(draw("week", past).blocks).toStrictEqual({});
+      expect(draw("calendar-week", past).blocks).toStrictEqual({});
     });
 
     it("makes one stretch of two that share an event", () => {
@@ -288,7 +288,9 @@ describe(useLayoutCalendarClusters, () => {
         between(id, ["15:00", "16:00"]),
       );
 
-      expect(draw("week", [long, ...early, ...late]).blocks).toStrictEqual({
+      expect(
+        draw("calendar-week", [long, ...early, ...late]).blocks,
+      ).toStrictEqual({
         "9 Aspect": ["long", ...ids(early), ...ids(late)],
       });
     });
@@ -297,7 +299,7 @@ describe(useLayoutCalendarClusters, () => {
       const both = crowd(3, "b", ["Aspect", "Sign"]);
       const signs = crowd(2, "s", ["Sign"]);
 
-      expect(draw("week", [...both, ...signs])).toStrictEqual({
+      expect(draw("calendar-week", [...both, ...signs])).toStrictEqual({
         alone: [],
         blocks: { "2 Sign": ids(signs), "3 Aspect": ids(both) },
       });
@@ -308,7 +310,7 @@ describe(useLayoutCalendarClusters, () => {
       const signs = crowd(2, "s", ["Sign"]);
 
       expect(
-        draw("week", [...both, ...signs], ["id-Sign", "id-Aspect"]),
+        draw("calendar-week", [...both, ...signs], ["id-Sign", "id-Aspect"]),
       ).toStrictEqual({
         alone: [],
         blocks: { "5 Sign": [...ids(both), ...ids(signs)] },
@@ -323,7 +325,7 @@ describe(useLayoutCalendarClusters, () => {
       );
       const events = crowd(4);
 
-      expect(draw("week", [long, ...events]).blocks).toStrictEqual({
+      expect(draw("calendar-week", [long, ...events]).blocks).toStrictEqual({
         "5 Aspect": [...ids(events), "edge:start:long"],
       });
     });
@@ -333,7 +335,7 @@ describe(useLayoutCalendarClusters, () => {
     it("draws no block for twelve events side by side", () => {
       const events = crowd(12);
 
-      expect(draw("day", events)).toStrictEqual({
+      expect(draw("calendar-day", events)).toStrictEqual({
         alone: ids(events),
         blocks: {},
       });
@@ -342,7 +344,7 @@ describe(useLayoutCalendarClusters, () => {
     it("draws a block for thirteen", () => {
       const events = crowd(13);
 
-      expect(draw("day", events)).toStrictEqual({
+      expect(draw("calendar-day", events)).toStrictEqual({
         alone: [],
         blocks: { "13 Aspect": ids(events) },
       });
@@ -353,26 +355,28 @@ describe(useLayoutCalendarClusters, () => {
     const aspects = crowd(3, "a", ["Aspect"]);
     const signs = crowd(2, "s", ["Sign"]);
 
-    expect(draw("week", [...aspects, ...signs]).blocks).toStrictEqual({
+    expect(draw("calendar-week", [...aspects, ...signs]).blocks).toStrictEqual({
       "2 Sign": ids(signs),
       "3 Aspect": ids(aspects),
     });
   });
 
   it("merges crowded events in a week, where the columns are narrow", () => {
-    expect(shown("week")).toStrictEqual(["cluster:a"]);
+    expect(shown("calendar-week")).toStrictEqual(["cluster:a"]);
   });
 
   it("leaves them in a day, which has room", () => {
-    expect(shown("day")).toStrictEqual(["a", "b", "c", "d", "e"]);
+    expect(shown("calendar-day")).toStrictEqual(["a", "b", "c", "d", "e"]);
   });
 
   it("merges on a phone as a week does, in any view", () => {
-    expect(shown("day", { compact: true })).toStrictEqual(["cluster:a"]);
+    expect(shown("calendar-day", { compact: true })).toStrictEqual([
+      "cluster:a",
+    ]);
   });
 
   it("merges nothing in a view that has its own overflow", () => {
-    expect(shown("month")).toStrictEqual(["a", "b", "c", "d", "e"]);
+    expect(shown("calendar-month")).toStrictEqual(["a", "b", "c", "d", "e"]);
   });
 
   it("opens a cluster that is clicked, growing it to fit its events, and closes it", () => {
@@ -384,7 +388,7 @@ describe(useLayoutCalendarClusters, () => {
         crowdingLimit: CROWDING_LIMITS.week,
         events: EVENTS,
         grouping: GROUPING,
-        layout: "week",
+        layout: "calendar-week",
         opening: {
           expanded,
           groups: null,
@@ -438,7 +442,7 @@ describe(useLayoutCalendarClusters, () => {
       new Date(Date.UTC(2026, 2, 3, 8)),
       new Date(Date.UTC(2026, 2, 6, 20)),
     );
-    const { result } = render("week", [long]);
+    const { result } = render("calendar-week", [long]);
 
     expect(result.current.events.map((merged) => merged.id)).toStrictEqual([
       "edge:start:long",
@@ -453,7 +457,7 @@ describe(useLayoutCalendarClusters, () => {
       new Date(Date.UTC(2026, 2, 3, 8)),
       new Date(Date.UTC(2026, 2, 6, 20)),
     );
-    const { result } = render("month", [long]);
+    const { result } = render("calendar-month", [long]);
 
     expect(result.current.events).toStrictEqual([long]);
   });

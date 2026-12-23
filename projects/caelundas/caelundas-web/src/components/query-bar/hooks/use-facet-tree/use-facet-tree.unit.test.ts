@@ -687,7 +687,7 @@ describe(useFacetTree, () => {
       ]);
     });
 
-    it.each(["month", "week", "day"] as const)(
+    it.each(["calendar-month", "calendar-week", "calendar-day"] as const)(
       "lists no Date folder in %s",
       (layout) => {
         expect(withLayout(layout)).toStrictEqual([]);
@@ -699,7 +699,7 @@ describe(useFacetTree, () => {
         useFacetTree({
           capability: "group",
           facets: [facet({ id: "body", name: "Body" }), ...DERIVED_FACETS],
-          layout: "month",
+          layout: "calendar-month",
         }),
       ).result.current.items;
 

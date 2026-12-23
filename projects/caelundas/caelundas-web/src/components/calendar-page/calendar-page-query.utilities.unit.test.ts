@@ -30,7 +30,7 @@ describe(calendarPageOptions, () => {
     await expect(
       client.query(
         calendarPageOptions(client, {
-          layout: "month",
+          layout: "calendar-month",
           "layout.date": "2026-03-01",
         }),
       ),
@@ -43,7 +43,7 @@ describe(calendarPageOptions, () => {
     const readKey = (now: string): unknown => {
       vi.setSystemTime(new Date(now));
 
-      return calendarPageOptions(client, { layout: "month" }).queryKey;
+      return calendarPageOptions(client, { layout: "calendar-month" }).queryKey;
     };
 
     expect(readKey("2026-03-01T12:00:00")).not.toStrictEqual(

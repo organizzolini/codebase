@@ -33,7 +33,7 @@ export function SkeletonBody(
   // 🏗 Setup
   let content: ReactNode;
 
-  if (layout === "day" || layout === "week") {
+  if (layout === "calendar-day" || layout === "calendar-week") {
     content = <SkeletonColumns count={COLUMN_COUNTS[layout]} />;
   } else if (layout === "charts" || layout === "totals") {
     content = (
@@ -43,7 +43,7 @@ export function SkeletonBody(
     );
   } else {
     const simpleBodies: Partial<Record<LayoutName, () => ReactNode>> = {
-      month: () => <LayoutCalendarSkeleton />,
+      "calendar-month": () => <LayoutCalendarSkeleton />,
       table: () => <LayoutDatabaseTableSkeleton />,
       timeline: () => <LayoutTimelineSkeleton />,
     };

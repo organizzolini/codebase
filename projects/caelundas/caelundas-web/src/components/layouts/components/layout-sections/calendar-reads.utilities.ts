@@ -197,7 +197,7 @@ export function resolveTreeInputs(
     open: [
       ...listReadGroups(
         new Set(keepOpenGroups(search.open ?? [])),
-        DRAWN_PLACES[search.layout ?? "month"],
+        DRAWN_PLACES[search.layout ?? "calendar-month"],
       ),
     ],
     ...(previews && previews.length > 0 ? { previews } : {}),
@@ -269,7 +269,7 @@ function isGroupedLayout(
     (search.layout === undefined ||
       search.layout === "table" ||
       search.layout === "timeline" ||
-      search.layout === "month" ||
+      search.layout === "calendar-month" ||
       isMetricLayout(search.layout)) &&
     grouping.length > 0
   );

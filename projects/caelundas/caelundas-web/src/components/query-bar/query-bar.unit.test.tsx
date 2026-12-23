@@ -93,7 +93,7 @@ describe(QueryBar, () => {
   });
 
   it("draws Group in every view, the month's only coloring events", async () => {
-    await renderBar({ layout: "week" });
+    await renderBar({ layout: "calendar-week" });
 
     expect(screen.queryByRole("group", { name: "Group" })).not.toBeNull();
   });

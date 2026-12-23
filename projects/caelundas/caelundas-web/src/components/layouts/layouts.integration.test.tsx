@@ -123,7 +123,7 @@ describe("calendar views", () => {
   it.each([
     {
       hidden: "Venus",
-      link: `/?layout=day&layout.date=2026-03-20${ALL_EVENTS}`,
+      link: `/?layout=calendar-day&layout.date=2026-03-20${ALL_EVENTS}`,
       shown: "Sun",
     },
   ])("shows only the days $link names", async ({ hidden, link, shown }) => {
@@ -185,7 +185,7 @@ describe("calendar views", () => {
   it("keeps the view the link names whatever the width", async () => {
     setViewportWidth(375);
     await renderCalendarRoute(
-      `/?layout=week&layout.date=2026-03-04${ALL_EVENTS}`,
+      `/?layout=calendar-week&layout.date=2026-03-04${ALL_EVENTS}`,
     );
 
     await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
@@ -211,16 +211,16 @@ describe("calendar views", () => {
   it.each([
     {
       days: ["2026-02-21 to 2026-04-15"],
-      link: "month&layout.date=2026-03-04",
+      link: "calendar-month&layout.date=2026-03-04",
     },
     {
       // The hour grid's events starting or ending on the days shown, and the all-day row's groups on the same days.
       days: ["2026-03-01 to 2026-03-07"],
-      link: "week&layout.date=2026-03-04",
+      link: "calendar-week&layout.date=2026-03-04",
     },
     {
       days: ["2026-03-04 to 2026-03-04"],
-      link: "day&layout.date=2026-03-04",
+      link: "calendar-day&layout.date=2026-03-04",
     },
     {
       days: ["2026-03-01 to 2026-03-31"],
@@ -299,7 +299,7 @@ describe("calendar views", () => {
 
   it("says which days hold no events in the view shown", async () => {
     await renderCalendarRoute(
-      `/?layout=week&layout.date=2026-05-06${ALL_EVENTS}`,
+      `/?layout=calendar-week&layout.date=2026-05-06${ALL_EVENTS}`,
     );
 
     await expect(
@@ -309,7 +309,7 @@ describe("calendar views", () => {
 
   it("reads a week already seen only once", async () => {
     await renderCalendarRoute(
-      `/?layout=week&layout.date=2026-03-04${ALL_EVENTS}`,
+      `/?layout=calendar-week&layout.date=2026-03-04${ALL_EVENTS}`,
     );
     const api = readServedApi();
     const layoutCalls = (): typeof api.requests.calendarEvents =>
@@ -335,7 +335,7 @@ describe("calendar views", () => {
   it("scrolls a phone's week sideways under a sticky hour column", async () => {
     setViewportWidth(375);
     await renderCalendarRoute(
-      `/?layout=week&layout.date=2026-03-04${ALL_EVENTS}`,
+      `/?layout=calendar-week&layout.date=2026-03-04${ALL_EVENTS}`,
     );
 
     const event = await screen.findByRole("button", {
@@ -396,8 +396,8 @@ describe("calendar views", () => {
   });
 
   it.each([
-    { hasDate: false, layout: "month" },
-    { hasDate: false, layout: "day" },
+    { hasDate: false, layout: "calendar-month" },
+    { hasDate: false, layout: "calendar-day" },
     { hasDate: true, layout: "table" },
     { hasDate: true, layout: "charts" },
   ])(

@@ -64,7 +64,7 @@ const ALL_EVENTS = `&filter=${encodeURIComponent(
 describe("the event menu on every surface", () => {
   it("opens from the box of a time-grid event in the week", async () => {
     await renderCalendarRoute(
-      `/?layout=week&layout.date=2026-03-04${ALL_EVENTS}`,
+      `/?layout=calendar-week&layout.date=2026-03-04${ALL_EVENTS}`,
     );
 
     rightClick(
@@ -80,7 +80,7 @@ describe("the event menu on every surface", () => {
 
   it("opens from the box of a time-grid event in the day", async () => {
     await renderCalendarRoute(
-      `/?layout=day&layout.date=2026-03-04${ALL_EVENTS}`,
+      `/?layout=calendar-day&layout.date=2026-03-04${ALL_EVENTS}`,
     );
 
     rightClick(
@@ -99,7 +99,7 @@ describe("the event menu on every surface", () => {
     "opens from the pill of an event in the all-day row (state %j)",
     async (state) => {
       await renderCalendarRoute(
-        `/?layout=week&layout.date=2026-03-04&layout.ad=${state}${ALL_EVENTS}`,
+        `/?layout=calendar-week&layout.date=2026-03-04&layout.ad=${state}${ALL_EVENTS}`,
       );
 
       const [pill] = await findPills("Mercury");

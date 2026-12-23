@@ -16,7 +16,7 @@ export const DEFAULT_PAGE_SIZE = 100;
 
 // Which kind of place draws a layout's read groups: a month's days, a week's or day's all-day columns.
 export const DRAWN_PLACES: Partial<Record<LayoutName, "all-day" | "month">> = {
-  day: "all-day",
-  month: "month",
-  week: "all-day",
+  "calendar-day": "all-day",
+  "calendar-month": "month",
+  "calendar-week": "all-day",
 };

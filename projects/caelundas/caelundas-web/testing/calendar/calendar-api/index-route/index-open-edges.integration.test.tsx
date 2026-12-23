@@ -38,9 +38,9 @@ vi.setConfig({ testTimeout: 30_000 });
 describe("open edges in every layout", () => {
   it.each(
     [
-      { api: {}, layout: "day", link: OPEN_MERCURY },
-      { api: {}, layout: "week", link: OPEN_MERCURY },
-      { api: {}, layout: "month", link: OPEN_MERCURY },
+      { api: {}, layout: "calendar-day", link: OPEN_MERCURY },
+      { api: {}, layout: "calendar-week", link: OPEN_MERCURY },
+      { api: {}, layout: "calendar-month", link: OPEN_MERCURY },
       { api: { tags: [] }, layout: "table", link: "" },
       { api: { tags: [] }, layout: "timeline", link: "" },
     ].flatMap((view) =>

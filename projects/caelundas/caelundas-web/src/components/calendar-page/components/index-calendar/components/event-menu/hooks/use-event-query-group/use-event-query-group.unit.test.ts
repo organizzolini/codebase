@@ -199,7 +199,7 @@ describe(useEventQueryGroup, () => {
   it("lists no period in a month, as its days divide the events already", () => {
     const { timings } = buildGroupSections(
       QUERY_EVENT,
-      createQueryValue({ layout: "month" }),
+      createQueryValue({ layout: "calendar-month" }),
     );
 
     expect(timings).toStrictEqual([]);

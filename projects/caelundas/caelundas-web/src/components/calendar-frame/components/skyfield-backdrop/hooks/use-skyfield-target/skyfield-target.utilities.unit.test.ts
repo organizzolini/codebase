@@ -174,7 +174,7 @@ describe("skyfield-target.utilities", () => {
     it.each([
       { layout: "skyfield" },
       { layout: "skyfield", "skyfield.focus": "planet:mars" },
-      { layout: "month", "skyfield.focus": "body:mars" },
+      { layout: "calendar-month", "skyfield.focus": "body:mars" },
       { "skyfield.focus": "body:mars" },
     ])("merges plainly over %o", (previous) => {
       const next = { "skyfield.lon": 15, "skyfield.vFov": undefined };

@@ -14,9 +14,9 @@ import type { DerivedPeriodId } from "../../../../../use-group-query/event-group
 export const LOCKED_CALENDAR_GROUPS: Readonly<
   Partial<Record<LayoutName, readonly DerivedPeriodId[]>>
 > = {
-  day: ["day"],
-  month: ["month", "week", "day"],
-  week: ["week", "day"],
+  "calendar-day": ["day"],
+  "calendar-month": ["month", "week", "day"],
+  "calendar-week": ["week", "day"],
 };
 
 /**

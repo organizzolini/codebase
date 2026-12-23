@@ -23,7 +23,7 @@ describe("event group layouts utilities", () => {
       expect(isOfferedGroup("tag:*", layout)).toBe(true);
     });
 
-    it.each(["month", "week", "day"] as const)(
+    it.each(["calendar-month", "calendar-week", "calendar-day"] as const)(
       "offers no date group in %s",
       (layout) => {
         expect(isOfferedGroup("during-day", layout)).toBe(false);
@@ -99,9 +99,9 @@ describe("event group layouts utilities", () => {
 
   describe(pickOfferedGroups, () => {
     it("keeps the levels the layout offers, in order", () => {
-      expect(pickOfferedGroups([day, planet, hour], "month")).toStrictEqual([
-        planet,
-      ]);
+      expect(
+        pickOfferedGroups([day, planet, hour], "calendar-month"),
+      ).toStrictEqual([planet]);
       expect(pickOfferedGroups([day, planet, hour], "timeline")).toStrictEqual([
         planet,
         hour,
@@ -116,31 +116,42 @@ describe("event group layouts utilities", () => {
 
   describe(mergeDormantGroups, () => {
     it("keeps a dormant level in its place", () => {
-      expect(mergeDormantGroups([sign], [day, planet], "month")).toStrictEqual([
-        day,
-        sign,
-      ]);
+      expect(
+        mergeDormantGroups([sign], [day, planet], "calendar-month"),
+      ).toStrictEqual([day, sign]);
     });
 
     it("drops the dormant levels past three, the last of them first", () => {
       expect(
-        mergeDormantGroups([planet, sign], [day, planet, hour], "month"),
+        mergeDormantGroups(
+          [planet, sign],
+          [day, planet, hour],
+          "calendar-month",
+        ),
       ).toStrictEqual([day, planet, sign]);
       expect(
-        mergeDormantGroups([planet, sign, body], [day, planet, sign], "month"),
+        mergeDormantGroups(
+          [planet, sign, body],
+          [day, planet, sign],
+          "calendar-month",
+        ),
       ).toStrictEqual([planet, sign, body]);
     });
 
     it("drops the dormant levels, and none of the visible, when the visible alone pass three", () => {
       expect(
-        mergeDormantGroups([planet, sign, body, hour], [day, planet], "month"),
+        mergeDormantGroups(
+          [planet, sign, body, hour],
+          [day, planet],
+          "calendar-month",
+        ),
       ).toStrictEqual([planet, sign, body, hour]);
     });
 
     it("keeps the dormant levels when the visible ones are cleared", () => {
-      expect(mergeDormantGroups([], [day, planet], "month")).toStrictEqual([
-        day,
-      ]);
+      expect(
+        mergeDormantGroups([], [day, planet], "calendar-month"),
+      ).toStrictEqual([day]);
     });
 
     it("keeps nothing dormant where every level is offered", () => {
