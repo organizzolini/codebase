@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { TAGS } from "@codebase/enumerrans-core";
+import { CARRIED_BRANCHES, TAGS } from "@codebase/enumerrans-core";
 import {
   ConditionOperator,
   FILTER_MAXIMUM_NODES,
@@ -14,7 +14,6 @@ import {
   startNumbersDatabase,
 } from "../../../../../testing/enumerrans-application";
 
-import { CARRIED_BRANCHES } from "./filtering-sql.constants";
 import { FilteringSqlModule } from "./filtering-sql.module";
 import { FilteringSqlService } from "./filtering-sql.service";
 

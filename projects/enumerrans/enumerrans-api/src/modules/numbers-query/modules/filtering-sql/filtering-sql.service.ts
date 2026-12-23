@@ -1,6 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
-import { BUCKETS, FIELDS, TAGS } from "@codebase/enumerrans-core";
+import {
+  BUCKETS,
+  CARRIED_BRANCHES,
+  childrenOf,
+  FIELDS,
+  TAGS,
+} from "@codebase/enumerrans-core";
 import { ConditionOperator } from "@codebase/interface";
 
 import { notFound } from "../../../requests/requests.utilities";
@@ -8,7 +14,6 @@ import { notFound } from "../../../requests/requests.utilities";
 import {
   ABUNDANCY_BOUND_LIMIT,
   ABUNDANCY_MAXIMUM_DENOMINATOR,
-  CARRIED_BRANCHES,
   FIELD_BOUND_LIMIT,
   OTHER,
 } from "./filtering-sql.constants";
@@ -16,7 +21,6 @@ import {
   boundsAt,
   checkBelow,
   checkFilterable,
-  childrenOf,
   columnOf,
   smallestFractionAtLeast,
   tagColumnOf,

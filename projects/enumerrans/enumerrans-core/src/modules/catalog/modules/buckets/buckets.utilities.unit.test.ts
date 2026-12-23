@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BUCKETS } from "./buckets.constants";
+import { BELOW_ONE, BUCKETS, POWER_OF_TEN_STARTS } from "./buckets.constants";
 import { bucketBoundsOf, bucketNameOf } from "./buckets.utilities";
 
 import type { BucketDefinition, BucketSlug } from "../../catalog.types";
@@ -79,6 +79,20 @@ describe("bucket utilities", () => {
     ] as const)("finds no %s bucket starting at %j", (slug, start) => {
       expect(bucketBoundsOf(bucketOf(slug), start)).toBeUndefined();
     });
+  });
+
+  it("lays the powers of ten end to end, over one bucket below 1", () => {
+    const magnitude = bucketOf("divisor-sum-by-magnitude");
+    const bounds = POWER_OF_TEN_STARTS.map((start) =>
+      bucketBoundsOf(magnitude, start === 0 ? BELOW_ONE : String(start)),
+    );
+
+    expect(bounds.map((bound) => bound?.start ?? 0)).toStrictEqual([
+      ...POWER_OF_TEN_STARTS,
+    ]);
+    expect(bounds.slice(0, -1).map((bound) => bound?.end)).toStrictEqual(
+      POWER_OF_TEN_STARTS.slice(1),
+    );
   });
 
   describe(bucketNameOf, () => {

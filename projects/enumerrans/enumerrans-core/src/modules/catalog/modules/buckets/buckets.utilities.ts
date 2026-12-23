@@ -1,5 +1,7 @@
 import { FIELD_DEFINITIONS } from "../groups/fields.constants";
 
+import { BELOW_ONE } from "./buckets.constants";
+
 import type { BucketBounds, BucketDefinition } from "../../catalog.types";
 
 // 🌎 Public Functions
@@ -37,7 +39,7 @@ export function bucketNameOf(
 
 /** Magnitude's edges, 1–10 then 11–100 and on, over one bucket below 1. */
 function powerOfTenBoundsOf(start: string): BucketBounds | undefined {
-  if (start === "below-1") return { end: 1 };
+  if (start === BELOW_ONE) return { end: 1 };
   if (!/^(?:1|10*1)$/.test(start)) return undefined;
   const end = 10 ** start.length + 1;
 

@@ -1,6 +1,5 @@
-import { FIELDS, TAGS } from "@codebase/enumerrans-core";
+import { childrenOf, FIELDS, TAGS } from "@codebase/enumerrans-core";
 
-import { childrenOf } from "../numbers-query/modules/filtering-sql/filtering-sql.utilities";
 import { notFound } from "../requests/requests.utilities";
 
 import type {

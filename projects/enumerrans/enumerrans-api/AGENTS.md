@@ -27,7 +27,7 @@ Each statement and condition runs on the DuckLake table `enumerrans_analytical.n
 - Every condition is true or false, never null, so `not` keeps the numbers without a value.
 - A tag is a never-null boolean column of `n`, its slug with `-` as `_`, true for the tag and anything beneath it: never join the tag tables.
 - Abundancy bounds compare `abundancy_numerator` and `abundancy_denominator`, never the stored double.
-- A tag may be named under any ancestor (`isBelow`, from core's `TAG_ANCESTORS`): a filter may pick the filterable or disabled ones; a chosen heading or path, any, or `other` (none of the direct children). A level with nothing chosen lists direct children. `other` of a branch numbers carry (`CARRIED_BRANCHES`) keeps only that branch's numbers.
+- A tag may be named under any ancestor (`isBelow`, from core): a filter may pick the filterable or disabled ones; a chosen heading or path, any, or `other` (none of the direct children). A level with nothing chosen lists direct children. `other` of a branch numbers carry (`CARRIED_BRANCHES`) keeps only that branch's numbers.
 - A statement's CTEs are `filtering`, `grouping`, `measures`, `metrics`, `sorting` and `pagination`, one left out when its input is absent. No `union`: the total comes from a `left join`, so a page past the end keeps it.
 - `filtering` selects only the columns read: all of the wide table costs 344 ms at 1,000,000 numbers.
 - `/` divides integers in Postgres but not in DuckDB, and pg_duckdb drops a cast Postgres sees as needless, such as `::bigint` on a bigint quotient: divide an exact multiple as `double precision`, then cast.

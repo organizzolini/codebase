@@ -1,4 +1,4 @@
-import { bucketBoundsOf, TAG_ANCESTORS, TAGS } from "@codebase/enumerrans-core";
+import { bucketBoundsOf, isBelow, TAGS } from "@codebase/enumerrans-core";
 
 import { fieldOf, notFound } from "../../../requests/requests.utilities";
 
@@ -46,21 +46,9 @@ export function checkFilterable(
   }
 }
 
-/** The slugs of a tag's direct children. */
-export function childrenOf(branch: string): string[] {
-  return TAGS.filter(({ parents }) =>
-    (parents as readonly string[]).includes(branch),
-  ).map(({ slug }) => slug);
-}
-
 /** The number column a bucket set reads. */
 export function columnOf(bucket: BucketDefinition): string {
   return fieldOf(bucket.field).column;
-}
-
-/** Whether a tag is anywhere below a branch: its child, or further down. */
-export function isBelow(slug: string, branch: string): boolean {
-  return TAG_ANCESTORS.get(slug)?.has(branch) === true;
 }
 
 /**

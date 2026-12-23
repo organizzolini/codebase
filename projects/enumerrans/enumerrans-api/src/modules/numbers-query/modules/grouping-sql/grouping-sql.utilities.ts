@@ -1,10 +1,12 @@
-import { MEASURES } from "@codebase/enumerrans-core";
+import {
+  BELOW_ONE,
+  MEASURES,
+  POWER_OF_TEN_STARTS,
+} from "@codebase/enumerrans-core";
 
 import { fieldOf } from "../../../requests/requests.utilities";
 import { OTHER } from "../filtering-sql/filtering-sql.constants";
 import { boundsAt, columnOf } from "../filtering-sql/filtering-sql.utilities";
-
-import { POWER_OF_TEN_STARTS } from "./grouping-sql.constants";
 
 import type {
   MeasureDefinition,
@@ -62,7 +64,7 @@ export function bucketSlugSql(bucket: BucketDefinition): string {
   let start = `${rank}::text`;
 
   if (bucket.kind === "power-of-ten") {
-    start = `case when ${rank} = 0 then 'below-1' else ${rank}::text end`;
+    start = `case when ${rank} = 0 then '${BELOW_ONE}' else ${rank}::text end`;
   } else if (isFractional(bucket)) {
     const tenth = bucket.width < 1 ? ` || '-' || (${rank} % 10)::text` : "";
     start = `${dividedSql(rank, "10")}::text${tenth}`;

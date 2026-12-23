@@ -1,15 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
-import { TAGS } from "@codebase/enumerrans-core";
+import { childrenOf, TAGS } from "@codebase/enumerrans-core";
 
 import { COUNT_SORT, VALUE_SORT } from "../requests/requests.constants";
 import { fieldOf } from "../requests/requests.utilities";
 
 import { FilteringSqlService } from "./modules/filtering-sql/filtering-sql.service";
-import {
-  childrenOf,
-  tagColumnOf,
-} from "./modules/filtering-sql/filtering-sql.utilities";
+import { tagColumnOf } from "./modules/filtering-sql/filtering-sql.utilities";
 import { GroupingSqlService } from "./modules/grouping-sql/grouping-sql.service";
 import { directionOf } from "./numbers-query.utilities";
 

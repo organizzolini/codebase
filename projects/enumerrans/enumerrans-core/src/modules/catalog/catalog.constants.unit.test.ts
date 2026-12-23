@@ -8,6 +8,9 @@ import { FIELD_DEFINITIONS, FIELDS } from "./modules/groups/fields.constants";
 import { GROUPS } from "./modules/groups/groups.constants";
 import { OEIS_SEQUENCES } from "./modules/tags/oeis.constants";
 import {
+  CARRIED_BRANCHES,
+  childrenOf,
+  isBelow,
   NO_KNOWN_MEMBERS,
   NO_MEMBERS_IN_RANGE,
   TAG_ANCESTORS,
@@ -166,6 +169,24 @@ describe("catalog", () => {
       expect([...(TAG_ANCESTORS.get(slug) ?? [])].toSorted()).toStrictEqual(
         [...above].toSorted(),
       );
+    });
+
+    it("answers children in rank order, and what is anywhere below", () => {
+      expect(childrenOf("abundant")).toStrictEqual([
+        "primitive-abundant",
+        "weird",
+      ]);
+      expect(childrenOf("weird")).toStrictEqual([]);
+      expect(isBelow("weird", "abundance")).toBe(true);
+      expect(isBelow("abundance", "weird")).toBe(false);
+      expect(isBelow("abundance", "abundance")).toBe(false);
+      expect(isBelow("no-such-tag", "abundance")).toBe(false);
+    });
+
+    it("carries only branches with children", () => {
+      expect(
+        CARRIED_BRANCHES.filter((slug) => childrenOf(slug).length === 0),
+      ).toStrictEqual([]);
     });
 
     it("follows every parent of a tag with several", () => {

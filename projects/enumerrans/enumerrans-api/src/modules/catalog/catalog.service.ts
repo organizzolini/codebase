@@ -2,7 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import {
   BUCKETS,
+  childrenOf,
   FIELDS,
+  isBelow,
   MEASURES,
   METRICS,
   OEIS_SEQUENCES,
@@ -15,10 +17,6 @@ import {
   QueryStrip,
 } from "@codebase/interface";
 
-import {
-  childrenOf,
-  isBelow,
-} from "../numbers-query/modules/filtering-sql/filtering-sql.utilities";
 import { ViewsService } from "../requests/modules/views/views.service";
 import { fieldOf } from "../requests/requests.utilities";
 
