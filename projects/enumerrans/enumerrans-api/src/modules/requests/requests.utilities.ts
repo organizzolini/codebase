@@ -148,6 +148,13 @@ function conditionNodeOf({
   const isField = FIELDS.some(({ slug }) => slug === field);
 
   if (operator === ConditionOperator.IS && isGroup) {
+    // The database takes no null byte, so no stored option holds one.
+    const missing = values.find((value) => value.includes("\0"));
+
+    if (missing !== undefined) {
+      throw notFound(`${field}/${missing}`, "group or filter");
+    }
+
     return {
       or: values.map((slug) => ({ filter: { group: field, slug } })),
     };

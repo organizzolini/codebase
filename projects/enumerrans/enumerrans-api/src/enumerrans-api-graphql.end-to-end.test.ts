@@ -431,6 +431,51 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         "no-such-option",
       ],
       [
+        "a malformed option",
+        {
+          filtering: {
+            root: {
+              condition: {
+                field: "abundance",
+                operator: "IS",
+                values: ["Is Amor"],
+              },
+            },
+          },
+        },
+        "Is Amor",
+      ],
+      [
+        "an option with a slash",
+        {
+          filtering: {
+            root: {
+              condition: {
+                field: "abundance",
+                operator: "IS",
+                values: ["perfect/deficient"],
+              },
+            },
+          },
+        },
+        "perfect/deficient",
+      ],
+      [
+        "an option with a null byte",
+        {
+          filtering: {
+            root: {
+              condition: {
+                field: "abundance",
+                operator: "IS",
+                values: ["perfect\u0000"],
+              },
+            },
+          },
+        },
+        "perfect\u0000",
+      ],
+      [
         "a grouping filter",
         {
           grouping: {
