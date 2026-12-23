@@ -5,7 +5,7 @@ import { flattenFilterRules } from "@codebase/presentation";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { TAG_NODE_DATA } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.constants";
-import { PATH_SEPARATOR } from "../../../../../group-strip/group-strip.constants";
+import { ROW_PATH_SEPARATOR } from "../../../../../group-strip/group-strip.constants";
 import {
   DERIVED_FIELD_IDS,
   TAG_FIELD_PREFIX,
@@ -416,6 +416,6 @@ function toRowValue(
   const { path } = TAG_PARENTS.safeParse(option.data).data ?? {};
 
   return `${field.id}${VALUE_SEPARATOR}${option.value}${
-    path === undefined ? "" : `${PATH_SEPARATOR}${path}`
+    path === undefined ? "" : `${ROW_PATH_SEPARATOR}${path}`
   }`;
 }

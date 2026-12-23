@@ -10,7 +10,7 @@ import {
 } from "../../components/filter-strip/hooks/use-filter-query/event-filter-fields.constants";
 import { TAG_FIELD_PREFIX } from "../../components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
-  PATH_SEPARATOR,
+  ROW_PATH_SEPARATOR,
   TAG_PARENT,
 } from "../../components/group-strip/group-strip.constants";
 import { isOfferedGroup } from "../../components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
@@ -402,7 +402,9 @@ function toTagItemRows(
         }),
         keywords: [value.name, value.names.join(NAME_SEPARATOR)],
         label: value.name,
-        value: leaves ? `${value.id}${PATH_SEPARATOR}${value.path}` : value.id,
+        value: leaves
+          ? `${value.id}${ROW_PATH_SEPARATOR}${value.path}`
+          : value.id,
       },
     });
   }

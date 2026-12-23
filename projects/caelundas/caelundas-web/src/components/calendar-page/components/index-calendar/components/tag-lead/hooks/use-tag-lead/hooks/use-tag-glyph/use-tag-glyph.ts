@@ -1,4 +1,7 @@
-import { NAME_SEPARATOR } from "../../../../../../../../../calendar-frame/events-api.constants";
+import {
+  NAME_SEPARATOR,
+  PATH_SEPARATOR,
+} from "../../../../../../../../../calendar-frame/events-api.constants";
 import { GLYPH_BY_TAG_NAME } from "../../../../tag-lead-icons.constants";
 
 import { ROOT_PREFIX } from "./use-tag-glyph.constants";
@@ -20,7 +23,7 @@ export function useTagGlyph(label: string, id?: string): UseTagGlyphResult {
       : findGlyph(
           id
             .replace(ROOT_PREFIX, "")
-            .split("_")
+            .split(PATH_SEPARATOR)
             .map((part) => toName(part)),
         );
 

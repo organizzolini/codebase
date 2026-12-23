@@ -1,4 +1,4 @@
-import { PATH_SEPARATOR } from "../../components/group-strip/group-strip.constants";
+import { ROW_PATH_SEPARATOR } from "../../components/group-strip/group-strip.constants";
 import { ALL_TAGS_FIELD } from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
 
 import { TAG_NODE_DATA } from "./use-group-strip-items.constants";
@@ -61,7 +61,7 @@ function toRowValues(
     for (const value of field.values) {
       if (ids.includes(value.id)) {
         listed.add(value.id);
-        values.push(`${value.id}${PATH_SEPARATOR}${value.path}`);
+        values.push(`${value.id}${ROW_PATH_SEPARATOR}${value.path}`);
       }
     }
   }
@@ -107,5 +107,5 @@ function toTaggedIds(
  * The tag id a row's value holds.
  */
 function toTagId(value: string): string {
-  return value.split(PATH_SEPARATOR)[0] ?? value;
+  return value.split(ROW_PATH_SEPARATOR)[0] ?? value;
 }
