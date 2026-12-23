@@ -1,5 +1,5 @@
 # The cron_scheduler role, whose members may schedule pg_cron jobs as themselves.
-# An extension, since a CloudNativePG Database can declare one but not a grant.
+# An extension, since a CloudNativePG Database can declare one but not these grants.
 comment = 'role whose members may schedule pg_cron jobs as themselves'
 default_version = '1.0'
 relocatable = false

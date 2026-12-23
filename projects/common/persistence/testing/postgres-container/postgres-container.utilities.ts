@@ -58,7 +58,7 @@ export function analyticalSettingValue(
 
 /**
  * First-start SQL: the local Docker init's role, database, and schema, plus
- * extensions. `analytical` adds DuckLake and pg_cron, as Compose does.
+ * extensions. `analytical` adds DuckLake, pg_cron, and their role grants.
  */
 export function postgresInitializationSql(
   connection: PostgresConnection,

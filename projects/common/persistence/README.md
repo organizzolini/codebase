@@ -112,9 +112,11 @@ Compiling the bundled query engine takes a long time on a cold layer cache.
 The image also carries `cron_scheduler`, this repository's own SQL-only extension,
 in `infrastructure/docker/cron-scheduler`. It gives the `cron_scheduler` role the
 right to schedule pg_cron jobs. It is an extension because a CloudNativePG
-`Database` can declare extensions but not grants. To change its grants, add a
-`cron_scheduler--<from>--<to>.sql` script and set the `version` of the extension in
-the chart: CloudNativePG updates an installed extension only to a version it names.
+`Database` can declare extensions but not grants on a schema or function. To change
+its grants, add a `cron_scheduler--<from>--<to>.sql` script, raise `default_version`
+in its control file, and set the extension's `version` in the chart: CloudNativePG
+updates an installed extension only to a version it names. An existing local volume
+needs `ALTER EXTENSION cron_scheduler UPDATE`.
 
 Each extension is pinned by commit in that Dockerfile, so bump one by hand:
 Dependabot does not watch them. `roaringbitmap` is not a trusted extension, so an
@@ -172,7 +174,7 @@ The timings print as `first DuckDB query per fresh connection (ms)`.
 
 A migration keeps DuckLake copies of its tables in `<schema>_analytical`. It
 cannot import `@codebase/persistence`, so it freezes a copy of the SQL below:
-[caelundas-db's migration `1797950000000`](../../caelundas/caelundas-db/migrations/1797950000000-migration.ts)
+[caelundas-db's migration `1798100000000`](../../caelundas/caelundas-db/migrations/1798100000000-migration.ts)
 is the example. In `up`, set the DuckLake path before the first `USING ducklake`
 table, create each table under the same name as its source, and schedule the job
 last. In `down`, unschedule it last.
@@ -230,6 +232,8 @@ the Testcontainers harness. Only a local volume created earlier needs it by hand
 once, on the rebuilt image:
 
 ```bash
+pnpm exec nx run persistence:postgres-image:build
+pnpm exec nx run persistence:postgres:up   # restarts on the new image, keeping the volume
 docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d cron -c "CREATE EXTENSION cron_scheduler;" -c "GRANT cron_scheduler TO caelundas_username;"'
 ```
 
