@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { runCliCommandLine } from "../../../../../testing/command-line-runner";
@@ -29,6 +30,13 @@ async function runSeed(
 
 /** Stands in for the steps, so no command starts anything. */
 function stubSteps(): MockInstance<PostgresqlSeedService["run"]> {
+  // No step may start anything, whatever route reaches it.
+  vi.spyOn(ExecutionService.prototype, "executeAsync").mockResolvedValue({
+    status: 1,
+    stderr: "",
+    stdout: "",
+    timedOut: false,
+  });
   return vi.spyOn(PostgresqlSeedService.prototype, "run").mockResolvedValue();
 }
 
