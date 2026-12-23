@@ -2,12 +2,14 @@
 export * from "./components/querying/query-bar/query-bar";
 export { DEFAULT_PAGE_SIZE } from "./components/querying/query-bar/query-bar.constants";
 export type {
+  QueryAttribute,
   QueryBarIcons,
   QueryCatalog,
   QueryCatalogOption,
   QueryFilterNode,
   QueryFilterRule,
   QueryInputShape,
+  QueryOperator,
   QueryState,
 } from "./components/querying/query-bar/query-bar.types";
 export {
@@ -15,8 +17,29 @@ export {
   setSlice,
   toQueryInput,
 } from "./components/querying/query-bar/query-bar.utilities";
+export * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths";
+export type * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths.types";
+export type * from "./components/querying/query-link/query-link.types";
+export {
+  findUnknownSlug,
+  readQuery,
+  toChosen,
+} from "./components/querying/query-link/query-link.utilities";
 export * from "./components/querying/query-pager/query-pager";
 export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.constants";
+export * from "./components/querying/query-results/components/open-notice-region/open-notice-region";
+export * from "./components/querying/query-results/components/option-failures/option-failures";
+export * from "./components/querying/query-results/components/query-failure/query-failure";
+export * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options";
+export type * from "./components/querying/query-results/hooks/use-attribute-options/use-attribute-options.types";
+export * from "./components/querying/query-results/hooks/use-results/use-results";
+export type * from "./components/querying/query-results/hooks/use-results/use-results.types";
+export * from "./components/querying/query-results/query-results";
+export type * from "./components/querying/query-results/query-results.types";
+export {
+  formatValue,
+  toError,
+} from "./components/querying/query-results/query-results.utilities";
 // ReUI Components
 export {
   Badge as PillBadge,

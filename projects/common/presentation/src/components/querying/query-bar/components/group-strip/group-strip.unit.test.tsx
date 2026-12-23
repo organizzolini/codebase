@@ -20,10 +20,13 @@ import type { ReactNode } from "react";
 /** The catalog once the Primes filters arrived. */
 const LOADED: QueryCatalog = {
   ...CATALOG,
-  groups: CATALOG.groups.map((group) =>
-    group.slug === "primes"
-      ? { ...group, filters: [{ name: "Two", slug: "two" }] }
-      : group,
+  attributes: CATALOG.attributes.map((attribute) =>
+    attribute.slug === "primes"
+      ? {
+          ...attribute,
+          discrete: { options: [{ name: "Two", slug: "two" }] },
+        }
+      : attribute,
   ),
 };
 
@@ -113,40 +116,40 @@ describe("group strip", () => {
   });
 
   it("loads a group's filters when it first opens", async () => {
-    const onLoadFilters = vi.fn<(group: string) => void>();
+    const onLoadOptions = vi.fn<(group: string) => void>();
 
-    render(<Harness onLoadFilters={onLoadFilters} />);
+    render(<Harness onLoadOptions={onLoadOptions} />);
     const tree = await openGroups();
 
     fireEvent.click(row(tree, /^Parity/));
     tick(tree, /^Primes/);
 
-    expect(onLoadFilters).not.toHaveBeenCalled();
+    expect(onLoadOptions).not.toHaveBeenCalled();
 
     fireEvent.click(row(tree, /^Primes/));
     fireEvent.click(row(tree, /^Primes/));
     fireEvent.click(row(tree, /^Primes/));
 
-    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
+    expect(onLoadOptions).toHaveBeenCalledExactlyOnceWith("primes");
   });
 
   it("asks again when the filters came and went", async () => {
-    const onLoadFilters = vi.fn<(group: string) => void>();
-    const { rerender } = render(<Harness onLoadFilters={onLoadFilters} />);
+    const onLoadOptions = vi.fn<(group: string) => void>();
+    const { rerender } = render(<Harness onLoadOptions={onLoadOptions} />);
     const tree = await openGroups();
 
     fireEvent.click(row(tree, /^Primes/));
     rerender(
       <Harness
         catalog={LOADED}
-        onLoadFilters={onLoadFilters}
+        onLoadOptions={onLoadOptions}
       />,
     );
-    rerender(<Harness onLoadFilters={onLoadFilters} />);
+    rerender(<Harness onLoadOptions={onLoadOptions} />);
     fireEvent.click(row(tree, /^Primes/));
     fireEvent.click(row(tree, /^Primes/));
 
-    expect(onLoadFilters).toHaveBeenCalledTimes(2);
+    expect(onLoadOptions).toHaveBeenCalledTimes(2);
   });
 
   it("does not fail when no one loads filters", async () => {
@@ -261,25 +264,25 @@ describe("group strip", () => {
   });
 
   it("loads a facet's filters when it opens", async () => {
-    const onLoadFilters = vi.fn<(group: string) => void>();
+    const onLoadOptions = vi.fn<(group: string) => void>();
 
     render(
       <Harness
         initial={{ ...EMPTY_QUERY, grouping: { levels: ["primes"] } }}
-        onLoadFilters={onLoadFilters}
+        onLoadOptions={onLoadOptions}
       />,
     );
 
-    expect(onLoadFilters).not.toHaveBeenCalled();
+    expect(onLoadOptions).not.toHaveBeenCalled();
 
     fireEvent.click(button("Primes"));
     await screen.findByRole("tree");
 
-    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
+    expect(onLoadOptions).toHaveBeenCalledExactlyOnceWith("primes");
   });
 
   it("asks once for the filters a link names, and then names them", () => {
-    const onLoadFilters = vi.fn<(group: string) => void>();
+    const onLoadOptions = vi.fn<(group: string) => void>();
     const initial = {
       ...EMPTY_QUERY,
       grouping: {
@@ -290,24 +293,24 @@ describe("group strip", () => {
     const { rerender } = render(
       <Harness
         initial={initial}
-        onLoadFilters={onLoadFilters}
+        onLoadOptions={onLoadOptions}
       />,
     );
     rerender(
       <Harness
         initial={initial}
-        onLoadFilters={onLoadFilters}
+        onLoadOptions={onLoadOptions}
       />,
     );
 
-    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("primes");
+    expect(onLoadOptions).toHaveBeenCalledExactlyOnceWith("primes");
     expect(button("Primes: two")).toBeDefined();
 
     rerender(
       <Harness
         catalog={LOADED}
         initial={initial}
-        onLoadFilters={onLoadFilters}
+        onLoadOptions={onLoadOptions}
       />,
     );
 
@@ -399,11 +402,11 @@ describe("group strip", () => {
   it("says a failed load could not load, and asks once more on reopening", async () => {
     const load = vi.fn<(group: string) => void>();
     const initial = { ...EMPTY_QUERY, grouping: { levels: ["primes"] } };
-    const draw = (failedGroups: string[]): ReactNode => (
+    const draw = (failedAttributes: string[]): ReactNode => (
       <Harness
-        failedGroups={failedGroups}
+        failedAttributes={failedAttributes}
         initial={initial}
-        onLoadFilters={load}
+        onLoadOptions={load}
       />
     );
     const { rerender } = render(draw([]));
@@ -439,10 +442,10 @@ describe("group strip", () => {
 
   it("says so under an expanded group, and asks again on expanding it", async () => {
     const load = vi.fn<(group: string) => void>();
-    const draw = (failedGroups: string[]): ReactNode => (
+    const draw = (failedAttributes: string[]): ReactNode => (
       <Harness
-        failedGroups={failedGroups}
-        onLoadFilters={load}
+        failedAttributes={failedAttributes}
+        onLoadOptions={load}
       />
     );
     const { rerender } = render(draw([]));
@@ -470,14 +473,14 @@ describe("group strip", () => {
 
   it("never retries a failed group a link names by itself", () => {
     const load = vi.fn<(group: string) => void>();
-    const draw = (failedGroups: string[]): ReactNode => (
+    const draw = (failedAttributes: string[]): ReactNode => (
       <Harness
-        failedGroups={failedGroups}
+        failedAttributes={failedAttributes}
         initial={{
           ...EMPTY_QUERY,
           grouping: { filters: ["primes/two"], levels: ["primes"] },
         }}
-        onLoadFilters={load}
+        onLoadOptions={load}
       />
     );
     const { rerender } = render(draw([]));

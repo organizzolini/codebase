@@ -7,11 +7,11 @@ import type { QueryCatalog } from "../../query-bar.types";
 /** What one level's facet reads, and what a pick calls. */
 export interface LevelFacetContext {
   catalog: QueryCatalog;
-  failedGroups: readonly string[];
+  failedAttributes: readonly string[];
   filters: readonly string[];
   level: string;
   limit: QueryMenuLimit | undefined;
-  onLoadFilters: ((group: string) => void) | undefined;
+  onLoadOptions: ((attribute: string) => void) | undefined;
   onToggle: (toggled: string | undefined) => void;
   options: QueryFacetOptions;
 }

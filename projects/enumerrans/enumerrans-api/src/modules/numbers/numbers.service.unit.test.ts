@@ -92,7 +92,7 @@ describe(NumbersService, () => {
       await expect(
         service.numbers({
           pagination: { page: 2, size: 2 },
-          selecting: { fields: [], tags: [] },
+          selecting: { attributes: [] },
         }),
       ).resolves.toStrictEqual({
         numbers: [
@@ -108,6 +108,31 @@ describe(NumbersService, () => {
         expect.anything(),
         expect.objectContaining({ page: { limit: 2, offset: 2 } }),
       );
+    });
+
+    it("answers selected attributes as fields and tags", async () => {
+      const service = await build();
+      members.mockResolvedValue({ members: [12n], total: 1 });
+      answer(
+        [{ divisor_sum: "28", value: "12" }],
+        [
+          { slug: "abundant", value: 12 },
+          { slug: "composite", value: 12 },
+        ],
+      );
+
+      const { numbers } = await service.numbers({
+        pagination: { page: 1, size: 1 },
+        selecting: { attributes: ["divisor-sum", "composite"] },
+      });
+
+      expect(numbers).toStrictEqual([
+        {
+          fields: [{ slug: "divisor-sum", value: 28 }],
+          tags: ["composite"],
+          value: 12,
+        },
+      ]);
     });
 
     it("turns an unknown slug into NOT_FOUND", async () => {

@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { FIELDS } from "@codebase/enumerrans-core";
 
-import { fieldsOf, fieldValuesOf, tagsOf } from "./numbers.utilities";
+import {
+  fieldsOf,
+  fieldValuesOf,
+  selectionOf,
+  tagsOf,
+} from "./numbers.utilities";
 
 describe("enumerrans-api numbers", () => {
   describe(fieldsOf, () => {
@@ -45,13 +50,28 @@ describe("enumerrans-api numbers", () => {
     });
   });
 
-  describe("tags the catalog does not serve", () => {
-    it.each(["magnitude-1-10", "touchable", "perfection", "perfection-family"])(
-      "names %s NOT_FOUND",
-      (slug) => {
-        expect(() => tagsOf([slug])).toThrow(slug);
-      },
-    );
+  describe(selectionOf, () => {
+    it("selects nothing in particular when a query names no selection", () => {
+      expect(selectionOf(undefined)).toStrictEqual({});
+    });
+
+    it("sorts attributes into fields and tags", () => {
+      expect(
+        selectionOf({ attributes: ["divisor-sum", "abundance", "prime"] }),
+      ).toStrictEqual({
+        fields: ["divisor-sum"],
+        tags: ["abundance", "prime"],
+      });
+    });
+
+    it.each([
+      "no-such-attribute",
+      "number-tens",
+      "magnitude-1-10",
+      "perfection-family",
+    ])("names %s, which selects nothing, NOT_FOUND", (slug) => {
+      expect(() => selectionOf({ attributes: [slug] })).toThrow(slug);
+    });
   });
 
   describe(fieldValuesOf, () => {

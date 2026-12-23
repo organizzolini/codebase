@@ -5,6 +5,7 @@ import * as shared from "../../../index";
 import { EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 import {
   countFilterNodes,
+  hasScoredRule,
   nameOf,
   setSlice,
   toFold,
@@ -13,24 +14,29 @@ import {
   toLoadStatus,
   toNodes,
   toQueryInput,
+  toRankedQuery,
   toReplaceMenu,
   toSingle,
   toToggled,
 } from "./query-bar.utilities";
 
 import type {
-  QueryFilterNode,
+  QueryAttribute,
   QueryFilterRule,
   QueryInputShape,
+  QueryOperator,
 } from "./query-bar.types";
 
 /** The interface's `QueryInput`, copied by shape: its optional slices, a required pagination. */
 interface InterfaceFilterNodeInput {
   and?: InterfaceFilterNodeInput[] | null;
-  filter?: null | string;
+  condition?: null | {
+    field: string;
+    operator: QueryOperator;
+    values: string[];
+  };
   not?: InterfaceFilterNodeInput | null;
   or?: InterfaceFilterNodeInput[] | null;
-  range?: null | { end?: null | number; field: string; start?: null | number };
 }
 
 interface InterfaceQueryInput {
@@ -38,7 +44,7 @@ interface InterfaceQueryInput {
   grouping?: null | { filters?: null | string[]; levels: string[] };
   pagination: { page: number; size: number };
   path?: null | string[];
-  selecting?: null | { fields: string[]; tags: string[] };
+  selecting?: null | { attributes: string[] };
   sorting?: null | {
     levels: { field: string; order: "ASCENDING" | "DESCENDING" }[];
   };
@@ -130,6 +136,115 @@ describe("query-bar utilities", () => {
     });
   });
 
+  describe(hasScoredRule, () => {
+    it.each<[QueryOperator, string[], boolean | undefined, boolean]>([
+      ["MATCHES", ["am"], undefined, true],
+      ["SIMILAR_TO", ["am"], undefined, true],
+      ["MEANS", ["am"], undefined, true],
+      ["CONTAINS", ["am"], undefined, false],
+      ["MATCHES", [], undefined, false],
+      ["MATCHES", [" "], undefined, false],
+      ["MATCHES", ["am"], true, false],
+    ])(
+      "reads %s %j, negated %s, as %s",
+      (operator, values, negated, scored) => {
+        expect(
+          hasScoredRule({
+            ...EMPTY_QUERY,
+            filtering: {
+              rules: [{ field: "title", negated, operator, values }],
+            },
+          }),
+        ).toBe(scored);
+      },
+    );
+  });
+
+  describe("a sort by relevance", () => {
+    const relevance = { field: "relevance", order: "DESCENDING" } as const;
+    const digits = { field: "digits", order: "ASCENDING" } as const;
+    const matches: QueryFilterRule = {
+      field: "title",
+      operator: "MATCHES",
+      values: ["am"],
+    };
+
+    it.each([
+      [[relevance], undefined],
+      [[digits, relevance], { levels: [digits] }],
+    ])("leaves %j with the last scored rule", (levels, sorting) => {
+      const next = toRankedQuery({ ...EMPTY_QUERY, sorting: { levels } });
+
+      expect(next.sorting).toStrictEqual(sorting);
+    });
+
+    it("stays while a scored rule does, and is not sent without one", () => {
+      const scored = {
+        ...EMPTY_QUERY,
+        filtering: { rules: [matches] },
+        sorting: { levels: [relevance] },
+      };
+
+      expect(toRankedQuery(scored)).toBe(scored);
+
+      expect(toQueryInput(scored).sorting).toStrictEqual({
+        levels: [relevance],
+      });
+      expect(
+        toQueryInput({ ...EMPTY_QUERY, sorting: { levels: [relevance] } }),
+      ).not.toHaveProperty("sorting");
+    });
+
+    it("is left to the API while it is only the default", () => {
+      expect(
+        toQueryInput({ ...EMPTY_QUERY, filtering: { rules: [matches] } }),
+      ).not.toHaveProperty("sorting");
+    });
+  });
+
+  describe("text values", () => {
+    it.each(["a/b", "a, b", `"a" 'b'`, "amāre "])(
+      "sends %j as typed",
+      (text) => {
+        const rule: QueryFilterRule = {
+          field: "title",
+          operator: "CONTAINS",
+          values: [text, " "],
+        };
+
+        expect(
+          toQueryInput({ ...EMPTY_QUERY, filtering: { rules: [rule] } })
+            .filtering,
+        ).toStrictEqual({
+          root: {
+            and: [
+              {
+                condition: {
+                  field: "title",
+                  operator: "CONTAINS",
+                  values: [text],
+                },
+              },
+            ],
+          },
+        });
+      },
+    );
+
+    it("neither sends nor counts a blank one", () => {
+      const rule: QueryFilterRule = {
+        field: "title",
+        operator: "MATCHES",
+        values: ["  "],
+      };
+
+      expect(countFilterNodes([rule])).toBe(0);
+      expect(
+        toQueryInput({ ...EMPTY_QUERY, filtering: { rules: [rule] } }),
+      ).not.toHaveProperty("filtering");
+    });
+  });
+
   describe(toToggled, () => {
     it("is the one value added or taken away", () => {
       expect(toToggled(["a"], ["a", "b"])).toBe("b");
@@ -144,11 +259,17 @@ describe("query-bar utilities", () => {
         toGroupNodes(
           [
             {
-              filters: [{ name: "Even", slug: "even" }],
+              discrete: { options: [{ name: "Even", slug: "even" }] },
               name: "Parity",
               slug: "parity",
+              strips: ["group"],
             },
-            { name: "Primes", slug: "primes" },
+            {
+              discrete: {},
+              name: "Primes",
+              slug: "primes",
+              strips: ["group"],
+            },
           ],
           true,
         ),
@@ -196,48 +317,82 @@ describe("query-bar utilities", () => {
   describe(toQueryInput, () => {
     it("drops the layout and display and keeps every other slice", () => {
       expect(toQueryInput(FULL_QUERY)).toStrictEqual({
-        filtering: { root: { and: [{ or: [{ filter: "parity/even" }] }] } },
+        filtering: {
+          root: {
+            and: [
+              {
+                condition: {
+                  field: "parity",
+                  operator: "IS",
+                  values: ["even"],
+                },
+              },
+            ],
+          },
+        },
         grouping: { levels: ["parity"] },
         pagination: { page: 3, size: 25 },
-        selecting: { fields: ["digits"], tags: ["prime"] },
+        selecting: { attributes: ["digits", "prime"] },
         sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
         viewing: { view: "overview" },
       });
     });
 
-    it("compiles the rules, OR within one and AND between them", () => {
+    it("writes each rule as a condition, under not when negated", () => {
+      const range: QueryFilterRule = {
+        field: "digits",
+        operator: "BETWEEN",
+        values: ["40", "100"],
+      };
+      const primes: QueryFilterRule = {
+        field: "primes",
+        negated: true,
+        operator: "IS",
+        values: ["two", "three"],
+      };
+
       expect(
         toQueryInput({
           ...EMPTY_QUERY,
-          filtering: {
-            rules: [
-              { filters: ["even", "odd"], group: "parity", operator: "any" },
-              { filters: ["two"], group: "primes", operator: "none" },
-              { end: 100, field: "digits", start: 40 },
-              { field: "digits", start: 0 },
-            ],
-          },
+          filtering: { rules: [range, primes] },
         }).filtering,
       ).toStrictEqual({
         root: {
           and: [
-            { or: [{ filter: "parity/even" }, { filter: "parity/odd" }] },
-            { not: { or: [{ filter: "primes/two" }] } },
-            { range: { end: 100, field: "digits", start: 40 } },
-            { range: { field: "digits", start: 0 } },
+            {
+              condition: {
+                field: "digits",
+                operator: "BETWEEN",
+                values: ["40", "100"],
+              },
+            },
+            {
+              not: {
+                condition: {
+                  field: "primes",
+                  operator: "IS",
+                  values: ["two", "three"],
+                },
+              },
+            },
           ],
         },
       });
     });
 
-    it("leaves out a rule with no filters or no bound, and then filtering", () => {
+    it("leaves out a rule with no values, and then filtering", () => {
       expect(
         toQueryInput({
           ...EMPTY_QUERY,
           filtering: {
             rules: [
-              { filters: [], group: "parity", operator: "none" },
-              { field: "digits" },
+              {
+                field: "parity",
+                negated: true,
+                operator: "IS",
+                values: [],
+              },
+              { field: "digits", operator: "BETWEEN", values: ["", ""] },
             ],
           },
         }),
@@ -373,11 +528,18 @@ describe("query-bar utilities", () => {
 
   describe(toLoadStatus, () => {
     it("says only an absent group of filters is loading or failed", () => {
-      const group = { name: "Primes", slug: "primes" };
+      const group: QueryAttribute = {
+        discrete: {},
+        name: "Primes",
+        slug: "primes",
+        strips: ["group"],
+      };
 
       expect(toLoadStatus(group, [])).toBe("Loading…");
       expect(toLoadStatus(group, ["primes"])).toBe("Could not load");
-      expect(toLoadStatus({ ...group, filters: [] }, [])).toBeUndefined();
+      expect(
+        toLoadStatus({ ...group, discrete: { options: [] } }, []),
+      ).toBeUndefined();
       expect(toLoadStatus(undefined, [])).toBeUndefined();
     });
   });
@@ -387,35 +549,48 @@ describe("query-bar utilities", () => {
   });
 
   describe(countFilterNodes, () => {
-    const nodes = (node: QueryFilterNode): number => {
-      if ("not" in node) return 1 + nodes(node.not);
-      const children = "and" in node ? node.and : "or" in node ? node.or : [];
+    it("is the nodes sent, each value but a range's counting as one", () => {
+      const rules: QueryFilterRule[] = [
+        { field: "parity", operator: "IS", values: ["even", "odd"] },
+        {
+          field: "digits",
+          negated: true,
+          operator: "BETWEEN",
+          values: ["1", ""],
+        },
+        { field: "title", operator: "CONTAINS", values: ["am", " "] },
+      ];
+      const sent = JSON.stringify(
+        toQueryInput({ ...EMPTY_QUERY, filtering: { rules } }).filtering,
+      );
+      // The root, three conditions and one not, then three values.
+      const nodes = sent.match(/"(?:and|condition|not)":/g) ?? [];
 
-      return children.reduce((sum, child) => sum + nodes(child), 1);
-    };
+      expect(nodes).toHaveLength(5);
+      expect(countFilterNodes(rules)).toBe(nodes.length + 3);
+    });
 
-    it.each<[string, QueryFilterRule[]]>([
-      ["no rules", []],
-      ["a rule still empty", [{ filters: [], group: "a", operator: "any" }]],
-      ["an unbounded range", [{ field: "digits" }]],
+    const rule = (
+      values: readonly string[],
+      operator: QueryOperator = "IS",
+    ): QueryFilterRule => ({ field: "a", operator, values });
+
+    // Each value counts, so no condition is sent more values than the cap.
+    it.each<[string, QueryFilterRule[], number]>([
+      ["no rules", [], 0],
+      ["a rule still empty", [rule([])], 0],
+      ["an unbounded range", [rule(["", ""], "BETWEEN")], 0],
       [
         "every kind of rule",
         [
-          { filters: ["x", "y"], group: "a", operator: "any" },
-          { filters: ["x"], group: "b", operator: "none" },
-          { field: "digits", start: 1 },
+          rule(["x", "y"]),
+          { ...rule(["x"]), negated: true },
+          rule(["1", ""], "BETWEEN"),
         ],
+        8,
       ],
-    ])("counts the nodes the API is sent for %s", (_name, rules) => {
-      const root = toQueryInput({
-        display: [],
-        filtering: { rules },
-        layout: "list",
-      }).filtering?.root;
-
-      expect(countFilterNodes(rules)).toBe(
-        root === undefined ? 0 : nodes(root),
-      );
+    ])("counts the parts of %s", (_name, rules, count) => {
+      expect(countFilterNodes(rules)).toBe(count);
     });
   });
 });

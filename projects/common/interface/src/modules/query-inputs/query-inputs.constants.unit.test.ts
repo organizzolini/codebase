@@ -9,8 +9,6 @@ import {
   metricsSchema,
   PATH_MAXIMUM_LENGTH,
   queryInputSchema,
-  SELECTING_MAXIMUM_FIELDS,
-  SELECTING_MAXIMUM_TAGS,
   SORTING_MAXIMUM_LEVELS,
 } from "./query-inputs.constants";
 
@@ -18,21 +16,21 @@ const pagination = { page: 1, size: 10 };
 
 const filter = "size-by-10/0-9";
 
+const leaf = {
+  condition: { field: "size-by-10", operator: "is", values: ["0-9"] },
+};
+
 /** A filter leaf wrapped in NOT nodes, so the leaf sits at the given depth. */
 function chain(depth: number): unknown {
-  let node: unknown = { filter };
+  let node: unknown = leaf;
   for (let level = 1; level < depth; level++) node = { not: node };
 
   return node;
 }
 
-/** An AND of the given number of leaves, so the tree holds one more node. */
+/** An AND of one-valued leaves: two nodes each, and one for the AND. */
 function flat(leaves: number): unknown {
-  return {
-    and: Array.from({ length: leaves }, (_, index) => ({
-      filter: `size-by-10/filter-${index}`,
-    })),
-  };
+  return { and: Array.from({ length: leaves }, () => leaf) };
 }
 
 /** Whether a query with only the given filtering root parses. */
@@ -60,16 +58,22 @@ describe("queryInputSchema", () => {
           filtering: {
             root: {
               and: [
-                { filter },
-                { range: { end: 5, field: "weight", start: 1 } },
-                { not: { or: [{ filter: "size-by-10/1-9" }] } },
+                leaf,
+                {
+                  condition: {
+                    field: "weight",
+                    operator: "between",
+                    values: ["1", "5"],
+                  },
+                },
+                { not: { or: [leaf] } },
               ],
             },
           },
           grouping: { levels: ["size-by-10", "weight-by-kind"] },
           pagination,
           path: ["size-by-10/0-9"],
-          selecting: { fields: ["weight"], tags: ["color"] },
+          selecting: { attributes: ["weight", "color"] },
           sorting: { levels: [{ field: "weight", order: "descending" }] },
           viewing: { view: "heaviest-first" },
         }),
@@ -114,7 +118,7 @@ describe("queryInputSchema", () => {
       expect(
         parses({
           pagination,
-          selecting: { fields: ["weight"], tags: ["color"] },
+          selecting: { attributes: ["weight", "color"] },
         }),
       ).toBe(true);
       expect(parses({ pagination, viewing: { view: "heaviest-first" } })).toBe(
@@ -202,57 +206,36 @@ describe("queryInputSchema", () => {
 
       expect(
         parseFiltering({
-          and: [{ filter }],
-          filter,
+          and: [leaf],
+          ...leaf,
         }),
       ).toBe(false);
     });
 
-    it.each(["abundant", "a//b", "a/b/c"])(
-      "rejects the malformed filter slug %s",
-      (slug) => {
-        expect.hasAssertions();
-
-        expect(parseFiltering({ filter: slug })).toBe(false);
-      },
-    );
-
-    it("accepts a range with a start, an end, or both", () => {
+    it.each([
+      ["filter", { filter }],
+      ["range", { range: { field: "weight", start: 1 } }],
+    ])("rejects the old %s leaf", (_key, node) => {
       expect.hasAssertions();
 
-      expect(parseFiltering({ range: { field: "weight", start: 1 } })).toBe(
-        true,
-      );
-      expect(parseFiltering({ range: { end: 5, field: "weight" } })).toBe(true);
-      expect(
-        parseFiltering({ range: { end: 5, field: "weight", start: 1 } }),
-      ).toBe(true);
-    });
-
-    it("rejects a range with no bounds", () => {
-      expect.hasAssertions();
-
-      expect(parseFiltering({ range: { field: "weight" } })).toBe(false);
-    });
-
-    it("rejects a range that starts after it ends", () => {
-      expect.hasAssertions();
-
-      expect(
-        parseFiltering({ range: { end: 5, field: "weight", start: 6 } }),
-      ).toBe(false);
+      expect(parseFiltering(node)).toBe(false);
     });
 
     it("accepts a tree of the most nodes", () => {
       expect.hasAssertions();
 
-      expect(parseFiltering(flat(FILTER_MAXIMUM_NODES - 1))).toBe(true);
+      // 31 leaves, their 31 values, the AND and the NOT make 64.
+      expect(
+        parseFiltering({ not: flat((FILTER_MAXIMUM_NODES - 2) / 2) }),
+      ).toBe(true);
     });
 
     it("rejects a tree one node past the most", () => {
       expect.hasAssertions();
 
-      expect(parseFiltering(flat(FILTER_MAXIMUM_NODES))).toBe(false);
+      expect(
+        parseFiltering({ not: { not: flat((FILTER_MAXIMUM_NODES - 2) / 2) } }),
+      ).toBe(false);
     });
   });
 
@@ -364,44 +347,6 @@ describe("queryInputSchema", () => {
     });
   });
 
-  describe("selecting", () => {
-    it("accepts the most fields and the most tags", () => {
-      expect.hasAssertions();
-
-      expect(
-        parses({
-          pagination,
-          selecting: {
-            fields: slugs(SELECTING_MAXIMUM_FIELDS),
-            tags: slugs(SELECTING_MAXIMUM_TAGS),
-          },
-        }),
-      ).toBe(true);
-    });
-
-    it("rejects one field past the most", () => {
-      expect.hasAssertions();
-
-      expect(
-        parses({
-          pagination,
-          selecting: { fields: slugs(SELECTING_MAXIMUM_FIELDS + 1), tags: [] },
-        }),
-      ).toBe(false);
-    });
-
-    it("rejects one tag past the most", () => {
-      expect.hasAssertions();
-
-      expect(
-        parses({
-          pagination,
-          selecting: { fields: [], tags: slugs(SELECTING_MAXIMUM_TAGS + 1) },
-        }),
-      ).toBe(false);
-    });
-  });
-
   describe("metrics", () => {
     it("accepts the most metric slugs", () => {
       expect.hasAssertions();
@@ -422,17 +367,20 @@ describe("queryInputSchema", () => {
   });
 
   describe("path", () => {
-    it("rejects a path entry that is not a filter slug", () => {
-      expect.hasAssertions();
+    it.each(["abundant", "a//b", "a/b/c"])(
+      "rejects the path entry %s, which is not a filter slug",
+      (slug) => {
+        expect.hasAssertions();
 
-      expect(
-        parses({
-          grouping: { levels: ["size-by-10"] },
-          pagination,
-          path: ["abundant"],
-        }),
-      ).toBe(false);
-    });
+        expect(
+          parses({
+            grouping: { levels: ["a"] },
+            pagination,
+            path: [slug],
+          }),
+        ).toBe(false);
+      },
+    );
 
     it("accepts a path as deep as the grouping levels, up to the most", () => {
       expect.hasAssertions();

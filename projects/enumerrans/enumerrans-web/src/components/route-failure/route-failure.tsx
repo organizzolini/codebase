@@ -1,5 +1,6 @@
-import { QueryFailure } from "../numbers-page/components/query-failure/query-failure";
-import { toError } from "../numbers-page/numbers-page.utilities";
+import { QueryFailure, toError } from "@codebase/presentation";
+
+import { describeFailure } from "../numbers-page/numbers-page.utilities";
 
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -26,6 +27,7 @@ export function RouteFailure(
   // 🪝 Hooks
 
   // 🏗 Setup
+  const failure = toError(error);
 
   // 💪 Handlers
 
@@ -40,7 +42,11 @@ export function RouteFailure(
       data-testid="route-failure"
     >
       <h1 className="text-xl font-semibold">Something went wrong</h1>
-      <QueryFailure error={toError(error)} />
+      <QueryFailure
+        error={failure}
+        title="The numbers could not be read"
+        {...describeFailure(failure)}
+      />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 
@@ -81,7 +81,7 @@ describe(NumbersPage, () => {
     );
 
     expect(screen.getByTestId("numbers-page").className).toBe("numbers-page");
-    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
+    await expect(screen.findByTestId("results-entries")).resolves.toBeDefined();
   });
 
   it("draws the numbers under the query bar when nothing is grouped", async () => {
@@ -97,7 +97,7 @@ describe(NumbersPage, () => {
     );
 
     expect(screen.getByTestId("query-bar")).toBeDefined();
-    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
+    await expect(screen.findByTestId("results-entries")).resolves.toBeDefined();
   });
 
   it("draws headings when grouped", async () => {
@@ -129,7 +129,7 @@ describe(NumbersPage, () => {
     fireEvent.click(await screen.findByRole("button", { name: /even/ }));
     fireEvent.click(await screen.findByRole("button", { name: /large/ }));
 
-    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
+    await expect(screen.findByTestId("results-entries")).resolves.toBeDefined();
     expect(api.numbersRequests.at(-1)?.query).toMatchObject({
       path: ["parity/even", "size/large"],
       viewing: { view: "by-parity" },
@@ -140,7 +140,7 @@ describe(NumbersPage, () => {
   it("draws one table with a column for each selected field", async () => {
     serveNumbersApi();
     renderPage({
-      selecting: { fields: ["divisor-count", "digit-sum"], tags: [] },
+      selecting: { attributes: ["divisor-count", "digit-sum"] },
     });
 
     await screen.findByRole("rowheader", { name: "4" });
@@ -154,7 +154,7 @@ describe(NumbersPage, () => {
 
   it("adds a Tags column only when a tag is selected", async () => {
     serveNumbersApi();
-    renderPage({ selecting: { fields: [], tags: ["prime"] } });
+    renderPage({ selecting: { attributes: ["prime"] } });
 
     await screen.findByRole("rowheader", { name: "4" });
 
@@ -171,8 +171,7 @@ describe(NumbersPage, () => {
     await screen.findByRole("rowheader", { name: "4" });
 
     expect(api.numbersRequests[0]?.query.selecting).toStrictEqual({
-      fields: ["divisor-count", "divisor-sum", "aliquot-sum"],
-      tags: [],
+      attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
     });
     expect(
       within(screen.getByRole("group", { name: "Select" })).getByRole(
@@ -187,7 +186,7 @@ describe(NumbersPage, () => {
   it.each([
     ["by-parity", undefined, DEFAULTS],
     ["digit-sums", undefined, ["digit-sum"]],
-    ["digit-sums", { fields: ["repetend-length"], tags: [] }, undefined],
+    ["digit-sums", { attributes: ["repetend-length"] }, undefined],
   ])(
     "selects as %s does under the choice %j, writing none of its own",
     async (view, selecting, fallback) => {
@@ -212,8 +211,8 @@ describe(NumbersPage, () => {
       await press("odd");
       await screen.findByRole("rowheader", { name: "4" });
 
-      expect(api.numbersRequests[0]?.query.selecting?.fields).toStrictEqual(
-        selecting?.fields ?? fallback,
+      expect(api.numbersRequests[0]?.query.selecting?.attributes).toStrictEqual(
+        selecting?.attributes ?? fallback,
       );
       expect(onChange.mock.lastCall?.[0].selecting).toStrictEqual(selecting);
     },
@@ -260,13 +259,12 @@ describe(NumbersPage, () => {
 
   it("draws no attribute for an empty selection", async () => {
     const api = serveNumbersApi();
-    renderPage({ layout: "list", selecting: { fields: [], tags: [] } });
+    renderPage({ layout: "list", selecting: { attributes: [] } });
 
     await screen.findByRole("link", { name: "4" });
 
     expect(api.numbersRequests[0]?.query.selecting).toStrictEqual({
-      fields: [],
-      tags: [],
+      attributes: [],
     });
     expect(
       screen.getAllByRole("listitem").map((item) => item.textContent),
@@ -293,7 +291,7 @@ describe(NumbersPage, () => {
 
   it("nests headings and numbers as rows of the one table", async () => {
     serveNumbersApi();
-    renderPage({ ...NESTED, selecting: { fields: [], tags: [] } });
+    renderPage({ ...NESTED, selecting: { attributes: [] } });
 
     await press("odd");
     await press("large");
@@ -525,14 +523,26 @@ describe(NumbersPage, () => {
   });
 
   it.each([
-    [{ selecting: { fields: ["gone"], tags: [] } }, "field"],
-    [{ selecting: { fields: [], tags: ["gone"] } }, "tag"],
+    [{ selecting: { attributes: ["gone"] } }, "field"],
     [{ grouping: { levels: ["gone"] } }, "group"],
-    [{ filtering: { rules: [{ field: "gone", start: 1 }] } }, "field"],
     [
       {
         filtering: {
-          rules: [{ filters: ["x"], group: "gone", operator: "any" as const }],
+          rules: [
+            {
+              field: "gone",
+              operator: "BETWEEN" as const,
+              values: ["1", ""],
+            },
+          ],
+        },
+      },
+      "field",
+    ],
+    [
+      {
+        filtering: {
+          rules: [{ field: "gone", operator: "IS" as const, values: ["x"] }],
         },
       },
       "group",
@@ -562,6 +572,31 @@ describe(NumbersPage, () => {
       expect(api.numbersRequests).toHaveLength(0);
     },
   );
+
+  it("offers the way back from a slug the catalog lacks", async () => {
+    serveNumbersApi();
+    renderPage({ selecting: { attributes: ["gone"] } });
+
+    await expect(
+      screen.findByRole("link", { name: "Back to the defaults" }),
+    ).resolves.toHaveProperty("pathname", "/");
+    expect(screen.getByText("Not found")).toBeDefined();
+    expect(screen.queryByTestId("query-results")).toBeNull();
+  });
+
+  it.each([
+    ["NOT_FOUND", "Not found", 1],
+    ["INTERNAL", "The numbers could not be read", 0],
+  ])("says a read that failed with %s is: %s", async (code, title, links) => {
+    serveNumbersApi().fail("Down.", code);
+    renderPage();
+
+    await expect(screen.findByText(title)).resolves.toBeDefined();
+    expect(
+      screen.queryAllByRole("link", { name: "Back to the defaults" }),
+    ).toHaveLength(links);
+    expect(screen.getByRole("button", { name: "Try again" })).toBeDefined();
+  });
 
   it("says when there is nothing to show", async () => {
     const api = serveNumbersApi();
@@ -636,7 +671,7 @@ describe(NumbersPage, () => {
     api.totals.numbers = 60;
     renderPage({
       layout: "list",
-      selecting: { fields: ["digit-sum"], tags: [] },
+      selecting: { attributes: ["digit-sum"] },
     });
     await screen.findByRole("button", { name: /1 to 50 of 60/u });
 
@@ -670,8 +705,10 @@ describe(NumbersPage, () => {
   ])(
     "keeps %s drawn and in view at a smaller page",
     async (_what, grouping, open, names) => {
-      const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
-      Element.prototype.scrollIntoView = scrollIntoView;
+      const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
+      onTestFinished(() => {
+        scrollIntoView.mockRestore();
+      });
       const api = serveNumbersApi();
       api.headingCounts = { parity: 120, size: 120 };
       api.totals.numbers = 120;

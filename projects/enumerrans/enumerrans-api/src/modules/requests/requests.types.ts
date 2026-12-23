@@ -23,11 +23,8 @@ export interface BitmapRequest {
 
   readonly query: BitmapQuery;
 
-  /** The fields and tags to return; absent means all. */
-  readonly selecting?: {
-    readonly fields: readonly string[];
-    readonly tags: readonly string[];
-  };
+  /** The attributes to return; absent means every field and tag. */
+  readonly selecting?: NonNullable<QueryInputValue["selecting"]>;
 }
 
 /** A field of the numbers table, from the catalog. */
