@@ -1,4 +1,8 @@
-import { QUERY_MENU_KEY_SEPARATOR } from "./query-menu-tree.constants";
+import {
+  QUERY_MENU_CUT_REASON,
+  QUERY_MENU_KEY_SEPARATOR,
+  QUERY_MENU_MATCH_LIMIT,
+} from "./query-menu-tree.constants";
 
 import type {
   QueryMenuKeyAction,
@@ -9,6 +13,16 @@ import type {
 } from "./query-menu-tree.types";
 
 // 🌎 Public Functions
+
+/** Why a search's rows may not be all its matches, when they may not. */
+export function cutReason(
+  rows: readonly QueryMenuRow[],
+  query: string,
+): string | undefined {
+  return query.trim() !== "" && rows.length === QUERY_MENU_MATCH_LIMIT
+    ? QUERY_MENU_CUT_REASON
+    : undefined;
+}
 
 /** Whether a branch draws a box; one standing for its leaves needs multiple picks. */
 export function hasBox(node: QueryMenuNode, multiple: boolean): boolean {
@@ -308,7 +322,7 @@ function listMatches(
     }
   }
 
-  return [...matches.values()];
+  return [...matches.values()].slice(0, QUERY_MENU_MATCH_LIMIT);
 }
 
 /** A row per node, followed by its children's while it is open. */

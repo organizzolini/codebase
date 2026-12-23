@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  cutReason,
   listDefaultOpen,
   listLeaves,
   listRelations,
@@ -170,6 +171,21 @@ describe("query-menu-tree utilities", () => {
       const twice = { children: [PARITY, PARITY], label: "T", value: "t" };
 
       expect(toCounts(twice, ["deep"])).toBe("1/2");
+    });
+  });
+
+  describe(cutReason, () => {
+    it("says a search drew only its first matches", () => {
+      const many = Array.from({ length: 201 }, (_, at) => ({
+        label: `Row ${String(at)}`,
+        value: String(at),
+      }));
+      const rows = listRows(many, { open: [], query: "row" });
+
+      expect(rows).toHaveLength(200);
+      expect(cutReason(rows, "row")).toBe("Showing the first 200 matches.");
+      expect(cutReason(rows, " ")).toBeUndefined();
+      expect(cutReason(rows.slice(1), "row")).toBeUndefined();
     });
   });
 

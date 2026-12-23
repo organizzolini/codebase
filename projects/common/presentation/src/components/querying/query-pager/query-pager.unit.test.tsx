@@ -104,6 +104,52 @@ describe(QueryPager, () => {
     expect(onChange).toHaveBeenCalledExactlyOnceWith({ page: 3, size: 25 });
   });
 
+  it("lists many pages in branches, the current page's open", async () => {
+    const onChange = renderPager({ page: 251, size: 50, total: 1_000_000 });
+
+    fireEvent.click(button(/^Even 12,501/));
+    const tree = await screen.findByRole("tree");
+    const rows = within(tree).getAllByRole("treeitem");
+
+    // 200 branches of 100 pages, and the open one's pages.
+    expect(rows).toHaveLength(300);
+    expect(rows.slice(1, 4).map((row) => row.textContent)).toStrictEqual([
+      "5,001 to 10,000",
+      expect.stringContaining("10,001 to 15,000"),
+      "10,001 to 10,050",
+    ]);
+
+    fireEvent.click(
+      within(tree).getByRole("treeitem", { name: "12,551 to 12,600" }),
+    );
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({ page: 252, size: 50 });
+  });
+
+  it("searches every page of many, showing the first matches", async () => {
+    const onChange = renderPager({ page: 1, size: 50, total: 1_000_000 });
+
+    fireEvent.click(button(/^Even 1 /));
+    const search = await screen.findByRole("textbox");
+
+    fireEvent.change(search, { target: { value: "1" } });
+
+    expect(screen.getAllByRole("treeitem")).toHaveLength(200);
+    expect(screen.getByRole("status").textContent).toBe(
+      "Showing the first 200 matches.",
+    );
+
+    fireEvent.change(search, { target: { value: "999,951" } });
+    fireEvent.click(
+      screen.getByRole("treeitem", { name: "999,951 to 1,000,000" }),
+    );
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({
+      page: 20_000,
+      size: 50,
+    });
+  });
+
   it("returns to the first page for another size, and not for the same", async () => {
     const onChange = renderPager({ page: 2, size: 25, total: 60 });
 

@@ -105,7 +105,7 @@ against a `QueryCatalog`; `toQueryInput` maps the state to the API's query input
 Its `PageStrip` takes the rows' `total` to show the last page and stop the next
 button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names none.
 `QueryPager`, in `querying/query-pager/`, is the same pager for a caller's own
-rows, and `COUNT_FORMAT` writes its counts.
+rows, and `COUNT_FORMAT` writes its counts. Past 100 pages its menu lists them in branches, and a menu search draws its first 200 matches: thousands of rows freeze a browser.
 
 `querying/query-link/` keeps the query in the page's link, without a router:
 `readQuery` reads it, dropping each invalid part, `findUnknownSlug` checks it

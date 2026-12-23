@@ -4,7 +4,12 @@ import { QueryMenuList } from "./components/query-menu-list/query-menu-list";
 import { QuerySearch } from "./components/query-search/query-search";
 import { useQueryMenuOpen } from "./hooks/use-query-menu-open/use-query-menu-open";
 import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-picks";
-import { hasBox, listRows, readKey } from "./query-menu-tree.utilities";
+import {
+  cutReason,
+  hasBox,
+  listRows,
+  readKey,
+} from "./query-menu-tree.utilities";
 
 import type {
   QueryMenuLimit,
@@ -168,7 +173,7 @@ export function QueryMenuTree(
         query={query}
       />
       <QueryMenuList
-        reason={picks.reason}
+        reason={picks.reason ?? cutReason(rows, query)}
         rows={rows}
         status={status}
         tree={{
