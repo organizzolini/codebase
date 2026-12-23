@@ -52,4 +52,37 @@ describe(useQueryMenuOpen, () => {
     expect(result.current.open).not.toContain("c");
     expect(onExpand).toHaveBeenCalledTimes(2);
   });
+
+  it("opens defaults that arrive later, loading a lazy one once", () => {
+    const onExpand = vi.fn<(value: string) => void>();
+    const { rerender, result } = renderHook(
+      (items: readonly QueryMenuNode[]) => useQueryMenuOpen(items, onExpand),
+      { initialProps: [] as readonly QueryMenuNode[] },
+    );
+
+    expect(result.current.open).toStrictEqual([]);
+
+    rerender(ITEMS);
+    rerender([...ITEMS]);
+
+    expect(result.current.open).toStrictEqual(["a", "b\u001Fa"]);
+    expect(onExpand).toHaveBeenCalledExactlyOnceWith("a");
+  });
+
+  it("keeps a default the reader closed closed as items change", () => {
+    const { rerender, result } = renderHook(
+      (items: readonly QueryMenuNode[]) => useQueryMenuOpen(items, undefined),
+      { initialProps: ITEMS },
+    );
+    const [first] = listRows(ITEMS, { open: result.current.open, query: "" });
+
+    act(() => {
+      if (first !== undefined) {
+        result.current.toggle(first);
+      }
+    });
+    rerender([...ITEMS]);
+
+    expect(result.current.open).toStrictEqual(["b\u001Fa"]);
+  });
 });

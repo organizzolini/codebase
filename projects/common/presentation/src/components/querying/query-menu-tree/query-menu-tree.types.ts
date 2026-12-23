@@ -152,6 +152,10 @@ export interface QueryOptionTree {
    */
   isBlocked: (row: QueryMenuRow) => boolean;
   /**
+   * Whether a cap rules out a branch's box, its row still opening.
+   */
+  isCapped?: ((row: QueryMenuRow) => boolean) | undefined;
+  /**
    * Whether several leaves can be picked, so a box and a check, else a radio.
    */
   multiple: boolean;

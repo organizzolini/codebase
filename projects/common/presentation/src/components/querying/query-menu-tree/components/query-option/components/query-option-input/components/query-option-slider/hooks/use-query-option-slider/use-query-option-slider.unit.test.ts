@@ -41,4 +41,27 @@ describe(useQueryOptionSlider, () => {
 
     expect(onValueChange).toHaveBeenLastCalledWith(1);
   });
+
+  it("drops the held value once the value changes, though it changes back", () => {
+    const input: QueryMenuSliderInput = {
+      kind: "slider",
+      maximum: 10,
+      minimum: 0,
+      onValueChange: () => {},
+      step: 1,
+      value: 2,
+    };
+    const { rerender, result } = renderHook(
+      (value: number) => useQueryOptionSlider({ ...input, value }),
+      { initialProps: 2 },
+    );
+
+    act(() => {
+      result.current.onChange(7);
+    });
+    rerender(5);
+    rerender(2);
+
+    expect(result.current.shown).toBe(2);
+  });
 });

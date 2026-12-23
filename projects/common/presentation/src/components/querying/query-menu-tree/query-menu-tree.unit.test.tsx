@@ -487,4 +487,65 @@ describe(QueryMenuTree, () => {
     expect(screen.getByText("Loading…")).toBeDefined();
     expect(screen.queryByText("No results")).toBeNull();
   });
+
+  it("disables a checkable branch's box a cap rules out, still opening it", () => {
+    const onValueChange = vi.fn<(value: string[]) => void>();
+
+    render(
+      <QueryMenuTree
+        items={CHECKABLE}
+        limit={{ blocks: () => true, reason: "Full." }}
+        onValueChange={onValueChange}
+        value={["primes"]}
+        multiple
+      />,
+    );
+
+    const parity = within(row(/^Parity/)).getByTestId("query-option-check");
+
+    expect(parity.dataset["disabled"]).toBe("true");
+    expect(screen.getByRole("status").textContent).toBe("Full.");
+
+    fireEvent.click(box(/^Parity/));
+    fireEvent.keyDown(row(/^Parity/), { key: " " });
+
+    expect(onValueChange).not.toHaveBeenCalled();
+
+    fireEvent.click(row(/^Parity/));
+
+    expect(row(/^Parity/).getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.click(box(/^Primes/));
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith([]);
+  });
+
+  it("names its search box's placeholder as told, else Search", () => {
+    const { rerender } = render(
+      <QueryMenuTree
+        items={ITEMS}
+        onValueChange={() => {}}
+        value={[]}
+        multiple
+      />,
+    );
+
+    expect(screen.getByRole("textbox").getAttribute("placeholder")).toBe(
+      "Search…",
+    );
+
+    rerender(
+      <QueryMenuTree
+        items={ITEMS}
+        onValueChange={() => {}}
+        placeholder="Search tags…"
+        value={[]}
+        multiple
+      />,
+    );
+
+    expect(screen.getByRole("textbox").getAttribute("placeholder")).toBe(
+      "Search tags…",
+    );
+  });
 });

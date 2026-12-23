@@ -14,20 +14,24 @@ export function useQueryOptionSlider(
   const { maximum, minimum, onValueChange, step, value } = input;
 
   // 🪝 Hooks
-  const [dragged, setDragged] = useState<
-    undefined | { from: number; to: number }
-  >();
+  const [held, setHeld] = useState<{ seen: number; to?: number }>({
+    seen: value,
+  });
+
+  // A new value drops the held one, set during render so it never shows stale.
+  if (held.seen !== value) {
+    setHeld({ seen: value });
+  }
 
   // 🏗 Setup
   const range = { maximum, minimum, step };
-  // A drag made from another value has given way to the input's.
-  const shown = dragged?.from === value ? dragged.to : value;
+  const shown = held.seen === value ? (held.to ?? value) : value;
 
   // 💪 Handlers
   const onChange: UseQueryOptionSliderResult["onChange"] = (next) => {
     const stepped = toStep(next, range);
 
-    setDragged({ from: value, to: stepped });
+    setHeld({ seen: value, to: stepped });
 
     // A move within a step writes nothing.
     if (stepped !== shown) {

@@ -28,6 +28,8 @@ export interface UseQueryMenuPicksResult {
   ellipsis: QueryMenuEllipsis | undefined;
   /** Whether a row cannot be picked, disabled or past a cap. */
   isBlocked: (row: QueryMenuRow) => boolean;
+  /** Whether a cap rules out a branch's box, its row still opening. */
+  isCapped: (row: QueryMenuRow) => boolean;
   /** Picks a leaf, or what a branch's box stands for. */
   pick: (row: QueryMenuRow) => void;
   /** Why something cannot be picked, when something cannot. */

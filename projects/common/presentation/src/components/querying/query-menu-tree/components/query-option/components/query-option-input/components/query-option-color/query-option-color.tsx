@@ -26,16 +26,20 @@ export function QueryOptionColor(
   const { onValueChange, value } = input;
 
   // 🪝 Hooks
-  // A pick made over another value has given way to the input's.
-  const [picked, setPicked] = useState<
-    undefined | { from: string; to: string }
-  >();
+  const [held, setHeld] = useState<{ seen: string; to?: string | undefined }>({
+    seen: value,
+  });
+
+  // A new value drops the held pick, set during render so it never shows stale.
+  if (held.seen !== value) {
+    setHeld({ seen: value });
+  }
 
   // 🏗 Setup
 
   // 💪 Handlers
   const handleChange = (next: null | string): void => {
-    setPicked(next === null ? undefined : { from: value, to: next });
+    setHeld({ seen: value, to: next ?? undefined });
   };
   const handleCommit = (next: null | string): void => {
     if (next !== null) {
@@ -58,7 +62,7 @@ export function QueryOptionColor(
         className="w-full"
         onValueChange={handleChange}
         onValueCommit={handleCommit}
-        value={picked?.from === value ? picked.to : value}
+        value={held.seen === value ? (held.to ?? value) : value}
       />
     </div>
   );

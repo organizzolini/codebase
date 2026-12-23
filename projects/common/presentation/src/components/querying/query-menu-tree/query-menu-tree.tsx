@@ -36,6 +36,8 @@ export interface QueryMenuTreeProperties {
    */
   onExpand?: ((value: string) => void) | undefined;
   onValueChange: (value: string[]) => void;
+  /** What the empty search box says, else "Search…". */
+  placeholder?: string | undefined;
   /**
    * The picks ellipsis menus read and edit, when not the tree's own.
    */
@@ -72,6 +74,7 @@ export function QueryMenuTree(
     multiple,
     onExpand,
     onValueChange,
+    placeholder,
     relations,
     status,
     value,
@@ -161,6 +164,7 @@ export function QueryMenuTree(
           }
         }}
         onChange={setQuery}
+        placeholder={placeholder}
         query={query}
       />
       <QueryMenuList
@@ -171,6 +175,7 @@ export function QueryMenuTree(
           active: activeKey,
           ellipsis: picks.ellipsis,
           isBlocked: picks.isBlocked,
+          isCapped: picks.isCapped,
           multiple,
           onCheck: (checked) => {
             handlePress(checked, true);

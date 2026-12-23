@@ -1,6 +1,6 @@
 import { useEffect, useRef as useReference, useState } from "react";
 
-import { listDefaultOpen, toggleValue } from "../../query-menu-tree.utilities";
+import { listDefaultOpen } from "../../query-menu-tree.utilities";
 
 import type { QueryMenuNode, QueryMenuRow } from "../../query-menu-tree.types";
 import type { UseQueryMenuOpenResult } from "./use-query-menu-open.types";
@@ -8,20 +8,24 @@ import type { UseQueryMenuOpenResult } from "./use-query-menu-open.types";
 // 🧩 Hook
 
 /**
- * Holds a menu's open branches, starting with those open by default.
+ * Holds a menu's open branches: those open by default, as the reader left them.
  */
 export function useQueryMenuOpen(
   items: readonly QueryMenuNode[],
   onExpand: ((value: string) => void) | undefined,
 ): UseQueryMenuOpenResult {
   // 🪝 Hooks
-  const [defaults] = useState(() => listDefaultOpen(items));
-  const [open, setOpen] = useState<readonly string[]>(() =>
-    defaults.map((branch) => branch.key),
+  // Each branch the reader opened or closed, and which.
+  const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(
+    new Map(),
   );
-  const hasLoadedDefaults = useReference(false);
+  const loaded = useReference(new Set<string>());
 
   // 🏗 Setup
+  const defaults = listDefaultOpen(items);
+  const open = [
+    ...new Set([...defaults.map((branch) => branch.key), ...toggled.keys()]),
+  ].filter((key) => toggled.get(key) !== false);
 
   // 💪 Handlers
   const toggle = (row: QueryMenuRow): void => {
@@ -29,24 +33,19 @@ export function useQueryMenuOpen(
       onExpand?.(row.node.value);
     }
 
-    setOpen(toggleValue(open, row.key));
+    setToggled(new Map(toggled).set(row.key, !row.isExpanded));
   };
 
   // ♻️ Lifecycle
-  // Once, though strict mode runs effects twice.
+  // Once a value, however late it arrives and though strict mode runs twice.
   useEffect(() => {
-    if (hasLoadedDefaults.current) {
-      return;
+    for (const { node } of defaults) {
+      if (node.lazy === true && !loaded.current.has(node.value)) {
+        loaded.current.add(node.value);
+        onExpand?.(node.value);
+      }
     }
-
-    hasLoadedDefaults.current = true;
-
-    const lazy = defaults.filter((branch) => branch.node.lazy === true);
-
-    for (const value of new Set(lazy.map((branch) => branch.node.value))) {
-      onExpand?.(value);
-    }
-  }, [defaults, hasLoadedDefaults, onExpand]);
+  }, [defaults, loaded, onExpand]);
 
   // 🎁 Result
   return { open, toggle };

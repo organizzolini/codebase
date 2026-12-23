@@ -31,14 +31,26 @@ export function useQueryMenuPicks(
     row.node.input === undefined &&
     !value.includes(row.node.value) &&
     limit?.blocks([row.node.value]) === true;
-  // A leaves branch whose box the cap keeps from changing anything.
-  const isCapped = (row: QueryMenuRow): boolean =>
-    row.isDisabled !== true &&
-    row.isBranch &&
-    row.node.checkable === "leaves" &&
-    hasBox(row.node, multiple) &&
-    listLeaves(row.node).length > 0 &&
-    toNextPicks(row, state) === undefined;
+  // A branch whose box the cap rules out; the row still opens and closes.
+  const isCapped = (row: QueryMenuRow): boolean => {
+    const { checkable, value: own } = row.node;
+
+    if (row.isDisabled === true || !row.isBranch) {
+      return false;
+    }
+
+    if (!hasBox(row.node, multiple)) {
+      return false;
+    }
+
+    if (checkable === "leaves") {
+      return (
+        listLeaves(row.node).length > 0 && toNextPicks(row, state) === undefined
+      );
+    }
+
+    return !value.includes(own) && limit?.blocks([own]) === true;
+  };
   const isBlocked = (row: QueryMenuRow): boolean =>
     row.isDisabled === true || isOverLimit(row);
   const reason = rows.some((row) => isOverLimit(row) || isCapped(row))
@@ -57,7 +69,7 @@ export function useQueryMenuPicks(
 
   // 💪 Handlers
   const pick = (row: QueryMenuRow): void => {
-    const next = toNextPicks(row, state);
+    const next = isCapped(row) ? undefined : toNextPicks(row, state);
 
     if (next !== undefined) {
       onValueChange(next);
@@ -67,5 +79,5 @@ export function useQueryMenuPicks(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { ellipsis, isBlocked, pick, reason };
+  return { ellipsis, isBlocked, isCapped, pick, reason };
 }

@@ -58,7 +58,7 @@ export function QueryOption(
   const indent = { paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` };
   const content = (
     <>
-      {toMark(row, checked, tree.multiple)}
+      {toMark(row, checked, tree)}
       <QueryOptionContent
         counts={counts}
         labelId={labelId}
@@ -205,12 +205,14 @@ function toLinks(
 function toMark(
   row: QueryMenuRow,
   checked: "mixed" | boolean,
-  multiple: boolean,
+  tree: QueryOptionTree,
 ): ReactNode {
+  const { multiple } = tree;
+  const isOff = isUnloaded(row) || tree.isCapped?.(row) === true;
   const box = (
     <QueryOptionBox
       checked={checked}
-      disabled={isUnloaded(row)}
+      disabled={isOff}
       radio={!multiple || row.node.radio === true}
     />
   );
@@ -239,10 +241,7 @@ function toMark(
       {hasBox(row.node, multiple) ? (
         // The padding widens what a finger can hit.
         <span
-          className={cn(
-            "-m-2 flex shrink-0 p-2",
-            !isUnloaded(row) && "cursor-pointer",
-          )}
+          className={cn("-m-2 flex shrink-0 p-2", !isOff && "cursor-pointer")}
           data-slot="query-option-box"
           data-testid="query-option-box"
         >
