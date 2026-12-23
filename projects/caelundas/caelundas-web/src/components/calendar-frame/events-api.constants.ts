@@ -19,16 +19,16 @@ export const PATH_SEPARATOR = "_";
 /** Separates a tag path's names where a person reads them. */
 export const NAME_SEPARATOR = " / ";
 
-/** An open start: a day before any event, sorted and drawn like others. */
+/** An open start: a day before any event. */
 export const OPEN_START = new Date("1001-01-01T00:00:00.000Z");
 
-/** An open end: after any event, four digits so days compare as text. */
+/** An open end: a day after any event, comparable as text. */
 export const OPEN_END = new Date("9998-12-31T00:00:00.000Z");
 
-/** What every text writes for an open edge and an endless length. */
+/** How every text writes an open edge or length. */
 export const OPEN_EDGE_LABEL = "∞";
 
-/** The times of the open edges, which no text shows as a date. */
+/** The open edges' times, which no text shows. */
 export const OPEN_EDGE_TIMES: ReadonlySet<number> = new Set([
   OPEN_END.getTime(),
   OPEN_START.getTime(),

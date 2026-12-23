@@ -249,7 +249,7 @@ export const DURATION_BUCKETS: readonly {
   { maximum: 1439, minimum: 60, value: "hours" },
   { maximum: 10_079, minimum: 1440, value: "days" },
   { maximum: 43_199, minimum: 10_080, value: "weeks" },
-  { maximum: Number.MAX_SAFE_INTEGER, minimum: 43_200, value: "months" },
+  { maximum: Infinity, minimum: 43_200, value: "months" },
 ];
 
 /** Milliseconds in one UTC calendar day. */

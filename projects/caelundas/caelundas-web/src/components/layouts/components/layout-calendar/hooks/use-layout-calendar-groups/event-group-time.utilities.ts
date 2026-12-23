@@ -41,7 +41,7 @@ export function formatTimeKey(key: string): string {
 }
 
 /**
- * Matches a canonical time period or specific time key against one event; an open edge is in none.
+ * Matches a canonical time period or specific time key against one event; an open edge is in no period.
  */
 export function matchTimeEntry(
   event: CalendarEventRecord,
@@ -49,6 +49,7 @@ export function matchTimeEntry(
   normalized: string,
 ): string[] {
   const edges: Readonly<Record<string, readonly Date[]>> = {
+    duration: [],
     during: [event.start, event.end],
     end: [event.end],
   };

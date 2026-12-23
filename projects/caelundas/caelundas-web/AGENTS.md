@@ -711,8 +711,9 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
 - An [open edge](../caelundas-db/AGENTS.md#open-edges) reaches the web as null, and
   `mapBatchEventPage` alone turns it into `OPEN_START` or `OPEN_END`, days outside
   any event, with an infinite duration. Views then draw, sort and cluster it like
-  any other date. Only what writes a time asks `OPEN_EDGE_TIMES`, to write `∞`
-  (`OPEN_EDGE_LABEL`) in its place. "Ongoing" is another thing: a list row that
+  any other date. What writes a time asks `OPEN_EDGE_TIMES`, to write `∞`
+  (`OPEN_EDGE_LABEL`) in its place, and `matchTimeEntry` and `useTimingPicks` ask
+  it because an open edge is on no day to group or filter by. "Ongoing" is another thing: a list row that
   began before the first day shown.
 
 - While the API answers, `LayoutSkeleton` stands in for the page: a

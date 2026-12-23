@@ -121,10 +121,12 @@ describe("event group time utilities", () => {
       },
     );
 
-    it("has no length or covered periods, and leaves the other edge its own", () => {
+    it("is in the longest duration and no covered period, and leaves the other edge its own", () => {
       const ended = { ...open, end: new Date("2026-04-05T23:45:00.000Z") };
 
-      expect(matchTimeEntry(open, "duration", "duration")).toStrictEqual([]);
+      expect(matchTimeEntry(open, "duration", "duration")).toStrictEqual([
+        "duration_months",
+      ]);
       expect(matchTimeEntry(ended, "during_day", "during_day")).toStrictEqual(
         [],
       );
