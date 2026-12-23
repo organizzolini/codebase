@@ -1,5 +1,4 @@
 import { Injectable } from "@nestjs/common";
-import { DataSource } from "typeorm";
 
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
@@ -12,6 +11,7 @@ import {
 } from "./postgresql-refresh.constants";
 
 import type { PostgresqlRefreshOptions } from "./postgresql-refresh.types";
+import type { DataSource } from "typeorm";
 
 /**
  * Refreshes every materialized view of a schema, those it reads first, so a
@@ -34,19 +34,16 @@ export class PostgresqlRefreshService {
   // 🔏 Private Methods
 
   /**
-   * Analyzes `tables`, so the views are planned on the rows just written, then
+   * Analyzes the quoted `tables`, so views are planned on the new rows, then
    * refreshes `views` in order.
    * @throws PostgresqlRefreshError naming the view that failed.
    */
   private async refreshInOrder(
     dataSource: DataSource,
-    { connection, tables }: PostgresqlRefreshOptions,
-    views: readonly string[],
+    { connection }: PostgresqlRefreshOptions,
+    { tables, views }: { tables: string; views: readonly string[] },
   ): Promise<void> {
-    const quoted = tables.map((table) =>
-      this.tableNames.quotePostgresTable(table),
-    );
-    await dataSource.query(`ANALYZE ${quoted.join(", ")}`);
+    await dataSource.query(`ANALYZE ${tables}`);
     for (const view of views) {
       try {
         await dataSource.query(`REFRESH MATERIALIZED VIEW ${view}`);
@@ -71,17 +68,7 @@ export class PostgresqlRefreshService {
    * this is a dry run. @throws PostgresqlRefreshError.
    */
   async refresh(options: PostgresqlRefreshOptions): Promise<string[]> {
-    const { database, host, password, port, username } = options.connection;
-    const dataSource = new DataSource({
-      applicationName: "database",
-      database,
-      host,
-      logging: false,
-      password,
-      port,
-      type: "postgres",
-      username,
-    });
+    const dataSource = this.credentials.dataSource(options.connection);
     await dataSource.initialize();
 
     try {
@@ -93,7 +80,10 @@ export class PostgresqlRefreshService {
         ({ name }) => name,
       );
       if (!options.dryRun && views.length > 0) {
-        await this.refreshInOrder(dataSource, options, views);
+        const tables = options.tables
+          .map((table) => this.tableNames.quotePostgresTable(table))
+          .join(", ");
+        await this.refreshInOrder(dataSource, options, { tables, views });
       }
       return views;
     } finally {

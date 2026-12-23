@@ -1,5 +1,4 @@
 import { Injectable } from "@nestjs/common";
-import { DataSource } from "typeorm";
 
 import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 
@@ -89,19 +88,10 @@ export class PostgresqlMergeService {
 
   /** A connection of its own to `connection`, with no schema on its search path. */
   private connect(
-    { database, host, password, port, username }: PostgresUriConnection,
+    connection: PostgresUriConnection,
     { singleStatements = false } = {},
   ): PostgresMergeSession {
-    const dataSource = new DataSource({
-      applicationName: "database",
-      database,
-      host,
-      logging: false,
-      password,
-      port,
-      type: "postgres",
-      username,
-    });
+    const dataSource = this.credentials.dataSource(connection);
     const runner = dataSource.createQueryRunner();
     const query = singleStatements
       ? this.singleStatementOn(runner)

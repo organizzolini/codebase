@@ -38,10 +38,9 @@ import type {
 } from "./postgresql-transfer.types";
 
 /**
- * Moves a project's tables between its local database and its database in the
- * cluster, over a port forward that closes afterwards. `merge` inserts what
- * the target lacks and updates what differs, deleting nothing; `replace` drops
- * the tables and creates them again from the source. Asked to, it then
+ * Moves a project's tables between its local and cluster databases, over a port
+ * forward that closes afterwards. `merge` inserts and updates rows, deleting
+ * nothing; `replace` drops and recreates the tables. Asked to, it then
  * refreshes the target's materialized views.
  */
 @Injectable()
