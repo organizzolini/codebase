@@ -105,13 +105,13 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
                   .nullable(),
                 slug: z.string(),
                 sorting: z
-                  .array(z.object({ direction: z.string(), slug: z.string() }))
+                  .array(z.object({ field: z.string(), order: z.string() }))
                   .nullable(),
               }),
             ),
           }),
         }),
-        `{ catalog { groups { slug note } fields { slug } metrics { slug } views { slug selecting { fields tags } sorting { direction slug } } } }`,
+        `{ catalog { groups { slug note } fields { slug } metrics { slug } views { slug selecting { fields tags } sorting { field order } } } }`,
       );
 
       expect(catalog.groups.map(({ slug }) => slug).toSorted()).toStrictEqual(
@@ -127,7 +127,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         null,
       ]);
       expect(catalog.views.map(({ sorting }) => sorting)).toStrictEqual([
-        [{ direction: "DESCENDING", slug: "count" }],
+        [{ field: "count", order: "DESCENDING" }],
         null,
       ]);
       expect(catalog.fields.length).toBeGreaterThan(0);
@@ -398,7 +398,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         "a sort slug",
         {
           sorting: {
-            levels: [{ direction: "ASCENDING", slug: "no-such-sort" }],
+            levels: [{ field: "no-such-sort", order: "ASCENDING" }],
           },
         },
         "no-such-sort",
@@ -449,8 +449,8 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
           pagination: PAGE,
           sorting: {
             levels: [
-              { direction: "ASCENDING", slug: "count" },
-              { direction: "DESCENDING", slug: "count" },
+              { field: "count", order: "ASCENDING" },
+              { field: "count", order: "DESCENDING" },
             ],
           },
         },
@@ -528,10 +528,10 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       });
     });
 
-    it("orders by a field and its direction", async () => {
+    it("orders by a field and its order", async () => {
       const { numbers: ordered } = await numbers({
         pagination: { page: 1, size: 3 },
-        sorting: { levels: [{ direction: "DESCENDING", slug: "divisor-sum" }] },
+        sorting: { levels: [{ field: "divisor-sum", order: "DESCENDING" }] },
       });
       const expected = VALUES.toSorted(
         (left, right) => sigma(right) - sigma(left) || left - right,
@@ -543,7 +543,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     it("orders by the number itself for the slug value", async () => {
       const { numbers: ordered } = await numbers({
         pagination: { page: 1, size: 3 },
-        sorting: { levels: [{ direction: "DESCENDING", slug: "value" }] },
+        sorting: { levels: [{ field: "value", order: "DESCENDING" }] },
       });
 
       expect(ordered.map(({ value }) => value)).toStrictEqual([

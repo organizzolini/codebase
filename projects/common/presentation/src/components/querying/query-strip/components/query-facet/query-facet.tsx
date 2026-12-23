@@ -34,12 +34,12 @@ export function QueryFacet(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const Arrow = facet.direction === "ASCENDING" ? ArrowUp : ArrowDown;
-  const name = facet.direction === "ASCENDING" ? "ascending" : "descending";
+  const Arrow = facet.order === "ASCENDING" ? ArrowUp : ArrowDown;
+  const name = facet.order === "ASCENDING" ? "ascending" : "descending";
   const first = {
     ...facet,
     title:
-      facet.direction === undefined
+      facet.order === undefined
         ? facet.title
         : `Sorted by ${facet.label}, ${name}`,
   };
@@ -99,7 +99,7 @@ export function QueryFacet(
     >
       {toButton(
         first,
-        facet.direction === undefined ? null : <Arrow aria-hidden="true" />,
+        facet.order === undefined ? null : <Arrow aria-hidden="true" />,
       )}
       {facet.segments?.map((segment) => toButton(segment))}
       {facet.options === undefined ? null : (

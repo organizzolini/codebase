@@ -269,18 +269,18 @@ input SelectingInput {
   tags: [String!]!
 }
 
-"""Which way a sort level orders."""
-enum SortLevelDirection {
-  ASCENDING
-  DESCENDING
+input SortLevelInput {
+  """The slug to order by."""
+  field: String!
+
+  """Which way to order."""
+  order: SortOrder!
 }
 
-input SortLevelInput {
-  """Which way to order."""
-  direction: SortLevelDirection!
-
-  """The slug to order by."""
-  slug: String!
+"""Which way a sort level orders."""
+enum SortOrder {
+  ASCENDING
+  DESCENDING
 }
 
 input SortingInput {
@@ -313,11 +313,11 @@ type ViewSelecting {
 }
 
 type ViewSortLevel {
-  """Which way it orders."""
-  direction: SortLevelDirection!
-
   """The slug it orders by."""
-  slug: String!
+  field: String!
+
+  """Which way it orders."""
+  order: SortOrder!
 }
 
 input ViewingInput {

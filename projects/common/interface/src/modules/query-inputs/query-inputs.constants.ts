@@ -125,8 +125,8 @@ const sortingSchema = z.object({
   levels: z
     .array(
       z.object({
-        direction: z.enum(["ascending", "descending"]),
-        slug: kebabSlugSchema,
+        field: kebabSlugSchema,
+        order: z.enum(["ascending", "descending"]),
       }),
     )
     .max(SORTING_MAXIMUM_LEVELS),

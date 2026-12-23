@@ -127,9 +127,9 @@ describe("enumerrans-api query mapping", () => {
       ).toThrow(/no-such-field/);
     });
 
-    it("orders headings by count in the level's direction", () => {
+    it("orders headings by count in the level's order", () => {
       const { position, query } = requestOf({
-        sorting: { levels: [{ direction: "descending", slug: "count" }] },
+        sorting: { levels: [{ field: "count", order: "descending" }] },
       });
 
       expect(query.sort).toStrictEqual({ descending: true });
@@ -147,15 +147,15 @@ describe("enumerrans-api query mapping", () => {
       [
         "two count levels",
         [
-          { direction: "ascending", slug: "count" },
-          { direction: "descending", slug: "count" },
+          { field: "count", order: "ascending" },
+          { field: "count", order: "descending" },
         ],
       ],
       [
         "two field levels",
         [
-          { direction: "descending", slug: "aliquot-sum" },
-          { direction: "ascending", slug: "divisor-sum" },
+          { field: "aliquot-sum", order: "descending" },
+          { field: "divisor-sum", order: "ascending" },
         ],
       ],
     ] as const)(
@@ -175,8 +175,8 @@ describe("enumerrans-api query mapping", () => {
       const { position, query } = requestOf({
         sorting: {
           levels: [
-            { direction: "ascending", slug: "count" },
-            { direction: "descending", slug: "aliquot-sum" },
+            { field: "count", order: "ascending" },
+            { field: "aliquot-sum", order: "descending" },
           ],
         },
       });
@@ -193,9 +193,9 @@ describe("enumerrans-api query mapping", () => {
       ["ascending", false],
     ] as const)(
       "orders members by their own value %s for the slug value",
-      (direction, descending) => {
+      (order, descending) => {
         const { position } = requestOf({
-          sorting: { levels: [{ direction, slug: "value" }] },
+          sorting: { levels: [{ field: "value", order }] },
         });
 
         expect(position.sort).toStrictEqual({ descending });
@@ -213,7 +213,7 @@ describe("enumerrans-api query mapping", () => {
       expect(() =>
         requestOf({
           sorting: {
-            levels: [{ direction: "ascending", slug: "no-such-sort" }],
+            levels: [{ field: "no-such-sort", order: "ascending" }],
           },
         }),
       ).toThrow(/no-such-sort/);

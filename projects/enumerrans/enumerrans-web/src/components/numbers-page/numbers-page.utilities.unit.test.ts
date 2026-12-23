@@ -262,7 +262,7 @@ describe("numbers-page utilities", () => {
     const defaults = {
       selecting: { fields: ["ds"], tags: [] },
       sorting: {
-        levels: [{ direction: "DESCENDING" as const, slug: "count" }],
+        levels: [{ field: "count", order: "DESCENDING" as const }],
       },
     };
     const value = { display: [], layout: "list", viewing: { view: "v" } };
@@ -278,7 +278,7 @@ describe("numbers-page utilities", () => {
       const chosen = {
         ...value,
         selecting: { fields: [], tags: [] },
-        sorting: { levels: [{ direction: "ASCENDING" as const, slug: "ds" }] },
+        sorting: { levels: [{ field: "ds", order: "ASCENDING" as const }] },
       };
 
       expect(toChosen(chosen, value, defaults)).toStrictEqual(chosen);
@@ -390,7 +390,7 @@ describe("numbers-page utilities", () => {
           metrics: ["mean"],
           tags: ["prime"],
         },
-        sorting: { levels: [{ direction: "DESCENDING", slug: "digit-sum" }] },
+        sorting: { levels: [{ field: "digit-sum", order: "DESCENDING" }] },
         viewing: { view: "by-parity" },
       };
 
@@ -401,17 +401,17 @@ describe("numbers-page utilities", () => {
       const search = validateNumbersSearch({
         sorting: {
           levels: [
-            { direction: "ASCENDING", slug: "digit-sum" },
-            { direction: "ASCENDING", slug: "count" },
-            { direction: "DESCENDING", slug: "value" },
-            { direction: "DESCENDING", slug: "count" },
+            { field: "digit-sum", order: "ASCENDING" },
+            { field: "count", order: "ASCENDING" },
+            { field: "value", order: "DESCENDING" },
+            { field: "count", order: "DESCENDING" },
           ],
         },
       });
 
       expect(search.sorting?.levels).toStrictEqual([
-        { direction: "DESCENDING", slug: "value" },
-        { direction: "DESCENDING", slug: "count" },
+        { field: "value", order: "DESCENDING" },
+        { field: "count", order: "DESCENDING" },
       ]);
     });
 
