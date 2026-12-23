@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.26.0](https://github.com/organizzolini/codebase/compare/v7.25.0...v7.26.0) (2026-12-23)
+
+### ✨ Features
+
+* **enumerrans:** ✨ tag every number and copy the tags to ducklake ([#3706](https://github.com/organizzolini/codebase/issues/3706)) ([fe6808f](https://github.com/organizzolini/codebase/commit/fe6808f157dcb1e04c707c728f17365fc234515c)), closes [#3673](https://github.com/organizzolini/codebase/issues/3673) [#3678](https://github.com/organizzolini/codebase/issues/3678) [#3679](https://github.com/organizzolini/codebase/issues/3679) [#3680](https://github.com/organizzolini/codebase/issues/3680) [#3681](https://github.com/organizzolini/codebase/issues/3681) [#3682](https://github.com/organizzolini/codebase/issues/3682), references [#3696](https://github.com/organizzolini/codebase/issues/3696) [#3671](https://github.com/organizzolini/codebase/issues/3671) [#3696](https://github.com/organizzolini/codebase/issues/3696)
+
 ## [7.25.0](https://github.com/organizzolini/codebase/compare/v7.24.0...v7.25.0) (2026-12-23)
 
 ### ✨ Features
