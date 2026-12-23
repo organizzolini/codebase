@@ -63,7 +63,9 @@ export class ItemsService {
     state: ItemSearchState,
     closed: (filePath: string) => string | undefined,
   ): ChangeItem[] {
-    return state.snapshot.paths.flatMap((filePath) => {
+    const items: ChangeItem[] = [];
+
+    for (const filePath of state.snapshot.paths) {
       const reaching = state.configuration.types.filter(
         (type) =>
           type.files.length > 0 &&
@@ -73,10 +75,12 @@ export class ItemsService {
           this.counts(state, type, filePath),
       );
 
-      return reaching.length > 0 && closed(filePath) === undefined
-        ? this.itemsOfFile(state, filePath, reaching)
-        : [];
-    });
+      if (reaching.length > 0 && closed(filePath) === undefined) {
+        items.push(...this.itemsOfFile(state, filePath, reaching));
+      }
+    }
+
+    return items;
   }
 
   /** One item for each touched folder a `folders` type matches. */
@@ -157,29 +161,34 @@ export class ItemsService {
     const extents = { declaration: filePath, file: filePath, folder, stem };
     const project = this.projectOf(state, filePath);
 
-    return types.flatMap((type) => {
-      const { extent, selector } = type;
+    const items: ChangeItem[] = [];
+
+    for (const { extent, label, name, selector } of types) {
       const declared = tree && selector && this.syntax.query(tree, selector);
       const matches = selector === undefined ? [undefined] : declared || [];
 
-      return matches.map((match) => ({
-        extent: { kind: extent, path: extents[extent] },
-        name: this.names.name({
-          folder,
-          match,
+      for (const match of matches) {
+        items.push({
+          extent: { kind: extent, path: extents[extent] },
+          name: this.names.name({
+            folder,
+            match,
+            path: filePath,
+            tree,
+            type: name,
+          }),
           path: filePath,
-          tree,
-          type: type.name,
-        }),
-        path: filePath,
-        project,
-        span:
-          extent === "declaration" && match
-            ? { end: match.end, start: match.start }
-            : undefined,
-        type: type.label,
-      }));
-    });
+          project,
+          span:
+            extent === "declaration" && match
+              ? { end: match.end, start: match.start }
+              : undefined,
+          type: label,
+        });
+      }
+    }
+
+    return items;
   }
 
   /** Whether any glob matches. `**` never enters a dot folder. */
