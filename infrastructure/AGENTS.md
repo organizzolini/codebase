@@ -46,12 +46,14 @@ infrastructure/
 
 ### kubernetes-deployment Chart
 
-**Purpose**: Deploy long-running services as a Deployment and Service. The application migrates its own database at startup, under a Postgres advisory lock, so replicas starting together migrate one at a time and the chart has no hook.
+**Purpose**: Deploy long-running services as a Deployment, Service, and PodDisruptionBudget. The application migrates its own database at startup, under a Postgres advisory lock, so replicas starting together migrate one at a time and the chart has no hook.
 
 - `image.tag: ""` (default) renders nothing, so Argo CD reports the app Synced/Healthy before the first release. The release commit sets the tag to the project's own version, from its `package.json`.
 - The Deployment exposes `containerPort` (8080 for every application) as `http`, and a `probes` port when liveness probes use another port (Lightship uses 9000).
 - The Deployment pods and the Service selector both carry `app.kubernetes.io/component: server`.
 - `replicaCount` is 2, and the pods prefer different nodes, so one restarting leaves the other serving. While the pool has one node, losing that node still takes both down. Limits kept in a process multiply by the count: before raising it, check `MAX_CONCURRENT_ANALYTICAL_QUERIES` in persistence, which protects the 1Gi Postgres, and the pooler's 100 client connections.
+- A rollout starts one new pod and waits for its readiness before stopping an old one (`maxUnavailable: 0`), so a release that never becomes ready leaves the old pods serving. A stopping pod leaves the Service, then sleeps 35 seconds to finish its requests, past the 30-second limit on an analytical query. A PodDisruptionBudget makes a node drain evict one pod at a time.
+- Old and new pods serve side by side during a rollout, and the first new pod migrates the database. So a migration must keep the running release working: add in one release, and drop or rename only in a later one.
 - An API's memory limit is 1Gi over a 192Mi request. Node sizes its heap from the limit (about 268 MiB at 384Mi, 536 MiB at 1Gi) and aborts at the heap's end, so a crash there shows as exit code 134, not `OOMKilled`.
 
 Each application owns its values: `projects/caelundas/caelundas-api/infrastructure/helm-values.yaml` and `projects/caelundas/caelundas-web/infrastructure/helm-values.yaml` layer over this chart's `values/base.yaml`, next to the application's `docker-compose.yml`.

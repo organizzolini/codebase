@@ -1,6 +1,7 @@
 suite: kubernetes-deployment
 templates:
   - templates/deployment.yaml
+  - templates/poddisruptionbudget.yaml
   - templates/service.yaml
 values:
   - ../values/base.yaml
@@ -13,6 +14,9 @@ tests:
       image.tag: ""
     asserts:
       - template: templates/deployment.yaml
+        hasDocuments:
+          count: 0
+      - template: templates/poddisruptionbudget.yaml
         hasDocuments:
           count: 0
       - template: templates/service.yaml
@@ -62,6 +66,38 @@ tests:
                 app.kubernetes.io/name: kubernetes-deployment
                 app.kubernetes.io/instance: RELEASE-NAME
                 app.kubernetes.io/component: server
+
+  - it: keeps every replica serving through a rollout
+    set:
+      image.tag: 1.0.0
+    template: templates/deployment.yaml
+    asserts:
+      - equal:
+          path: spec.strategy.rollingUpdate
+          value:
+            maxSurge: 1
+            maxUnavailable: 0
+      - equal:
+          path: spec.template.spec.containers[0].lifecycle.preStop.sleep.seconds
+          value: 35
+      - equal:
+          path: spec.template.spec.terminationGracePeriodSeconds
+          value: 60
+
+  - it: lets a node drain evict one server pod at a time
+    set:
+      image.tag: 1.0.0
+    template: templates/poddisruptionbudget.yaml
+    asserts:
+      - equal:
+          path: spec.maxUnavailable
+          value: 1
+      - equal:
+          path: spec.selector.matchLabels
+          value:
+            app.kubernetes.io/name: kubernetes-deployment
+            app.kubernetes.io/instance: RELEASE-NAME
+            app.kubernetes.io/component: server
 
   - it: runs the pod as non-root
     set:
