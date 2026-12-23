@@ -25,7 +25,7 @@ This skill is the single place that decides **which issue** a change belongs to.
 | No ticket, and the work has not started              | **File**     | File an issue now, before the first test  |
 | No ticket, and the work is already done              | **Backfill** | File an issue from the diff, then link it |
 
-**A follow-up is none of these cases.** Work noticed along the way that this pull request will not do gets an issue only when the user picks it: ask first, as [Followups](../../../AGENTS.md#followups) says.
+**A follow-up is none of these cases.** Never file or suggest an issue for work noticed along the way: fix the task's root issue in this pull request and leave the rest, as [The Best Solution, Never a Patch](../../../AGENTS.md#the-best-solution-never-a-patch) says.
 
 Search before filing, so a duplicate is never created:
 
