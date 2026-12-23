@@ -4,7 +4,7 @@ The full quality suite, run on this machine. **CI runs it on every pull request,
 
 ## What the Five Targets Cover
 
-Each target is an aggregator that hangs its tools off `dependsOn`, so one `nx affected` invocation builds one task graph. CI runs the first four in its Static leg and `guard-code` in its Guard leg.
+Each target is an aggregator that hangs its tools off `dependsOn`, so one invocation builds one task graph. CI runs the first four in its Static leg and `guard-code` in its Guard leg.
 
 | Target           | Runs                                                                                                                                                                                      |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -21,12 +21,14 @@ Each target is an aggregator that hangs its tools off `dependsOn`, so one `nx af
 Fix what fixes itself, review what that changed, then check. Drop the `sem` prefix where it is not installed:
 
 ```bash
-sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx affected --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --configuration=write --base=main
-sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx affected --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --configuration=check --base=main
+export NX_LEGACY_AFFECTED=false NX_BASE=origin/main NX_HEAD=HEAD
+export TARGET=typecheck-code,lint-code,format-code,deprecate-code,guard-code
+ARGUMENTS=--configuration=write sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx run integration:start:run-affected
+ARGUMENTS=--configuration=check sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx run integration:start:run-affected
 sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx affected --target=codometer-limit,erd --configuration=check --base=main
 ```
 
-The last command covers two CI legs the five targets leave out. Fix a failure with [tool-fixes.md](tool-fixes.md).
+`run-affected` reads committed changes only, so commit first, and again after the write pass. It asks for each group's checks, because `nx affected` on a group misses a changed file that only one of its checks reads. The last command covers two CI legs the five targets leave out. Fix a failure with [tool-fixes.md](tool-fixes.md).
 
 - **New, untracked files** are invisible to `nx affected`: use `run-many --projects=<project>` instead, with `--parallel=1` for the write pass, since two tools can rewrite one file at once.
 - **"No tasks were run" is not a pass.** A change to only a skill also needs `--target=skill-descriptions`, which CI names itself.
