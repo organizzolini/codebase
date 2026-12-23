@@ -60,8 +60,9 @@ and 2 CPUs on the same machine. It writes 1,000,000 numbers, 9,249,518 tag links
 
 The ranges are two passes on a machine shared with other work. A rerun straight after the
 first load also writes about 1.3 GB of WAL, once, as Postgres marks the loaded rows as
-committed. The database is then 2.1 GB, 1.4 GB of it `number_tags`, and the DuckLake copy
-158 MB. The copy job took up to 31 s.
+committed. The database is then 2.1 GB, 1.4 GB of it `number_tags`, and the DuckLake
+folder held 143 MB after three rewrites: the current 44 MB copy and two superseded ones
+that a later ingest cleans up. The copy job took up to 31 s.
 
 Deleting and reinserting every row instead, measured inside the server alone, took over
 4 minutes, wrote 6.5 GB of WAL and left the database at 4.3 GB. Computing every row
