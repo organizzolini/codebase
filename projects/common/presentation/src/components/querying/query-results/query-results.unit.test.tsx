@@ -1,5 +1,6 @@
 import {
   act,
+  configure,
   fireEvent,
   render,
   screen,
@@ -26,6 +27,9 @@ import type { QueryState } from "../query-bar/query-bar.types";
 import type { QueryResultsProperties } from "./query-results";
 import type { Item } from "./query-results.fixtures";
 import type { ReactNode } from "react";
+
+// A loaded CI runner can take over a second, the default, to draw a hundred headings; a wait that succeeds ends at once either way.
+configure({ asyncUtilTimeout: 4000 });
 
 interface PageProperties {
   initial: QueryState;
