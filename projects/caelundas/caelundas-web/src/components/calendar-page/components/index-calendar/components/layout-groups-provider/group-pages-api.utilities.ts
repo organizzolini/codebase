@@ -9,8 +9,8 @@ import {
   buildExtraCalls,
   buildPathFiltering,
   parseGroupPath,
-} from "./hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-extras.utilities";
-import { appendCountCalls } from "./hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-plan.utilities";
+} from "./hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-extras.utilities";
+import { appendCountCalls } from "./hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities";
 import { toGroupPages } from "./hooks/use-group-levels/use-group-levels.utilities";
 
 import type {
@@ -126,10 +126,11 @@ export async function findGroupPages(
       });
     }
 
-    const answers = await readCalendarEvents(client, [
-      ...plan.calls,
-      ...plan.counts,
-    ]);
+    const answers = await readCalendarEvents(
+      client,
+      [...plan.calls, ...plan.counts],
+      options.signal,
+    );
     const levels = toGroupPages(answers, plan.levelSlots, wave.query);
     const extraBatch = buildExtraCalls(
       bases,
@@ -143,7 +144,7 @@ export async function findGroupPages(
 
     applyExtraAnswers(
       extraBatch,
-      await readCalendarEvents(client, extraBatch.calls),
+      await readCalendarEvents(client, extraBatch.calls, options.signal),
       options.extras,
     );
     wave = advanceExpandWave(levels, answers, {

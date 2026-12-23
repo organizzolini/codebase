@@ -16,7 +16,7 @@ import {
 } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.utilities";
 import { describeLoad } from "./components/layout-empty/calendar-emptiness.utilities";
 import { readGroupTree } from "./components/layout-groups-provider/calendar-group-reads.utilities";
-import { planGroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-plan.utilities";
+import { planGroupTree } from "./components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities";
 import {
   getLayoutDays,
   parseCalendarDate,

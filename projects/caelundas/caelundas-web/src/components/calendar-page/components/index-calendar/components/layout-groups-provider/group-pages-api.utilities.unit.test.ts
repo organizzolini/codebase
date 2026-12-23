@@ -11,7 +11,7 @@ import {
   toOpenGroupCall,
 } from "./group-pages-api.utilities";
 import { toCalendarEventsInput } from "./hooks/use-group-levels/calendar-events-api.utilities";
-import { parseGroupPath } from "./hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-extras.utilities";
+import { parseGroupPath } from "./hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-extras.utilities";
 
 import type { PaginationInput } from "../../../../../../graphql/generated/operations";
 import type {

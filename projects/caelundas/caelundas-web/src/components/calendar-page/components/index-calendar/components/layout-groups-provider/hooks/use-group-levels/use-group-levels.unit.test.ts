@@ -6,6 +6,7 @@ import {
   A,
   A_X,
   B,
+  B_X,
   defer,
   EVENT_ONE,
   EVENT_TWO,
@@ -16,18 +17,14 @@ import {
   OTHER,
   PAGE_ONE_OF_TWO,
   PAGE_TWO_OF_TWO,
-  QUERY,
   tree,
 } from "../../../../../../../../../testing/calendar/calendar-api/calendar-group-levels";
 
 import { useGroupLevels } from "./use-group-levels";
 
-import type {
-  GroupBatchRead,
-  GroupPageRead,
-} from "../../../../../../../calendar-frame/events-api.types";
+import type { GroupBatchRead } from "../../../../../../../calendar-frame/events-api.types";
 import type * as GroupPagesApi from "../../group-pages-api.utilities";
-import type { GroupLevelsQuery } from "./hooks/use-group-level-store/calendar-group-tree.types";
+import type { GroupTree } from "./hooks/use-group-level-store/calendar-group-tree.types";
 
 vi.hoisted(() => {
   vi.resetModules();
@@ -44,29 +41,70 @@ vi.mock(import("../../group-pages-api.utilities"), async (importOriginal) => ({
   readGroupBatch,
 }));
 
-/**
- * Queues the answers to `readGroupBatch` requests in order.
- */
-function serveBatch(...answers: GroupBatchRead[]): void {
-  for (const batch of answers) {
-    readGroupBatch.mockResolvedValueOnce(batch);
-  }
+const TWO_PAGES = { count: 2, limit: 1, page: 1, total: 2 };
+const SECOND_PAGE = { count: 2, limit: 1, page: 2, total: 2 };
+
+/** What the API answers, by parent and page: `/0:a@1`. */
+const answers = new Map<string, GroupBatchRead>();
+/** The pages whose next read fails. */
+const failing = new Set<string>();
+
+/** Draws the hook, its tree and open ids changeable. */
+function draw(
+  loaded: GroupTree | null,
+  open: string[] = [],
+  onOpenChange?: (ids: string[]) => void,
+): ReturnType<
+  typeof renderHook<
+    ReturnType<typeof useGroupLevels>,
+    { loaded: GroupTree | null; open: string[] }
+  >
+> {
+  return renderHook(
+    (properties) =>
+      useGroupLevels(properties.loaded, new Set(properties.open), onOpenChange),
+    { initialProps: { loaded, open }, wrapper: createQueryWrapper() },
+  );
 }
 
-/**
- * Queues the answers to `findGroupPages` requests in order.
- */
-function servePages(...answers: GroupPageRead[][]): void {
-  for (const pages of answers) {
-    findGroupPages.mockResolvedValueOnce(pages);
+/** The pages sent, in order. */
+function listSent(): string[] {
+  return readGroupBatch.mock.calls.map((call) => {
+    const [target] = [...call[2].events, ...call[2].levels];
+
+    return `${String(target?.parent)}@${String(target?.page)}`;
+  });
+}
+
+/** Answers a parent's page of groups. */
+function serveLevel(...pages: GroupBatchRead["levels"]): void {
+  for (const read of pages) {
+    answers.set(`${read.parent}@${String(read.page.page)}`, {
+      events: [],
+      levels: [read],
+    });
   }
 }
 
 describe(useGroupLevels, () => {
   beforeEach(() => {
+    answers.clear();
+    failing.clear();
     findGroupPages.mockReset();
     readGroupBatch.mockReset();
-    readGroupBatch.mockResolvedValue({ events: [], levels: [] });
+    readGroupBatch.mockImplementation(
+      async (_client, _query, { events, levels }) => {
+        await Promise.resolve();
+        const [target] = [...events, ...levels];
+        const key = `${String(target?.parent)}@${String(target?.page)}`;
+
+        if (failing.delete(key)) {
+          throw new Error(`no ${key}`);
+        }
+
+        return answers.get(key) ?? { events: [], levels: [] };
+      },
+    );
   });
 
   it("returns its result", () => {
@@ -86,12 +124,13 @@ describe(useGroupLevels, () => {
     });
   });
 
-  it("reads nothing for a layout the load gave no tree", () => {
-    const { result } = renderHook(() => useGroupLevels(null, new Set([B])), {
-      wrapper: createQueryWrapper(),
-    });
+  it("reads nothing for a layout the load gave no tree", async () => {
+    const { result } = draw(null, [B]);
 
     expect(result.current.groups).toBeNull();
+    await expect(
+      result.current.expandAll(1, new AbortController().signal),
+    ).resolves.toStrictEqual([]);
     expect(findGroupPages).not.toHaveBeenCalled();
     expect(readGroupBatch).not.toHaveBeenCalled();
   });
@@ -102,9 +141,7 @@ describe(useGroupLevels, () => {
       level("", [node(A, true), node(B, false)]),
       level(A, [node(A_X, false)]),
     );
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set([A])), {
-      wrapper: createQueryWrapper(),
-    });
+    const { result } = draw(loaded, [A]);
 
     expect(result.current.groups?.map((group) => group.id)).toStrictEqual([
       A,
@@ -113,439 +150,456 @@ describe(useGroupLevels, () => {
     expect(result.current.groups?.[0]?.children?.[0]?.id).toBe(A_X);
     expect(result.current.groups?.[1]?.children).toStrictEqual([]);
     expect(result.current.pages.get("")).toMatchObject({ total: 2 });
-    expect(findGroupPages).not.toHaveBeenCalled();
     expect(readGroupBatch).not.toHaveBeenCalled();
   });
 
-  it("replaces the kept levels with those of a new tree, whatever its query", async () => {
-    expect.hasAssertions();
-
-    serveBatch({ events: [], levels: [level(A, [node(A_X, false)])] });
-
-    const { rerender, result } = renderHook(
-      ({ loaded, open }) => useGroupLevels(loaded, open),
-      {
-        initialProps: {
-          loaded: tree(GROUPED, level("", [node(A, true)])),
-          open: new Set<string>(),
-        },
-        wrapper: createQueryWrapper(),
-      },
+  it("draws a new tree's groups, whatever its query", () => {
+    const { rerender, result } = draw(
+      tree(GROUPED, level("", [node(A, false)])),
     );
 
-    rerender({
-      loaded: tree(GROUPED, level("", [node(A, true)])),
-      open: new Set([A]),
-    });
-    await waitFor(() => {
-      expect(result.current.groups?.[0]?.children).toHaveLength(1);
-    });
-    rerender({
-      loaded: tree(OTHER, level("", [node(B, false)])),
-      open: new Set([A]),
-    });
+    rerender({ loaded: tree(GROUPED, level("", [node(B, false)])), open: [] });
 
     expect(result.current.groups?.map((group) => group.id)).toStrictEqual([B]);
+
+    rerender({ loaded: tree(OTHER, level("", [node(A, false)])), open: [] });
+
+    expect(result.current.groups?.map((group) => group.id)).toStrictEqual([A]);
     expect(result.current.pages.size).toBe(1);
   });
 
-  it("starts over for a new tree of the same query, so a Retry's answer is kept", () => {
-    const { rerender, result } = renderHook(
-      ({ loaded }) => useGroupLevels(loaded, new Set()),
-      {
-        initialProps: { loaded: tree(GROUPED, level("", [node(A, false)])) },
-        wrapper: createQueryWrapper(),
-      },
-    );
-
-    expect(result.current.groups?.map((group) => group.id)).toStrictEqual([A]);
-
-    rerender({ loaded: tree(GROUPED, level("", [node(B, false)])) });
-
-    expect(result.current.groups?.map((group) => group.id)).toStrictEqual([B]);
-  });
-
-  it("reads once for a group opened, by the tree's own query, and none for a cached one", async () => {
+  it("reads a group opened once, by the tree's query, and none when opened again", async () => {
     expect.hasAssertions();
 
-    serveBatch({ events: [], levels: [level(A, [node(A_X, false)])] });
-
+    serveLevel(level(A, [node(A_X, false)]));
     const loaded = tree(GROUPED, level("", [node(A, true)]));
-    const { rerender, result } = renderHook(
-      ({ open }) => useGroupLevels(loaded, open),
-      {
-        initialProps: { open: new Set<string>() },
-        wrapper: createQueryWrapper(),
-      },
-    );
+    const { rerender, result } = draw(loaded);
 
     expect(readGroupBatch).not.toHaveBeenCalled();
 
-    rerender({ open: new Set([A]) });
+    rerender({ loaded, open: [A] });
     await waitFor(() => {
       expect(result.current.groups?.[0]?.children).toHaveLength(1);
     });
+    rerender({ loaded, open: [] });
 
-    expect(readGroupBatch).toHaveBeenCalledTimes(1);
-    expect(readGroupBatch.mock.calls[0]?.[1]).toBe(loaded.query);
-    expect(readGroupBatch.mock.calls[0]?.[2]).toStrictEqual({
-      events: [],
-      levels: [{ page: 1, parent: A }],
-    });
+    // A closed group keeps what it read.
+    expect(result.current.groups?.[0]?.children).toHaveLength(1);
 
-    rerender({ open: new Set() });
-    rerender({ open: new Set([A]) });
+    rerender({ loaded, open: [A] });
 
-    expect(readGroupBatch).toHaveBeenCalledTimes(1);
+    expect(readGroupBatch.mock.calls.map((call) => call[1])).toStrictEqual([
+      loaded.query,
+    ]);
   });
 
-  it("reads a group the tree lacks once for each tree, when it was opened while the load ran", async () => {
+  it("draws a group read since another tree of its query loaded, with no request", async () => {
     expect.hasAssertions();
 
-    serveBatch(
-      { events: [], levels: [level(A, [node(A_X, false)])] },
-      { events: [], levels: [level(A, [node(A_X, false)])] },
-    );
-
-    const first = tree(GROUPED, level("", [node(A, true)]));
-    const second = tree(GROUPED, level("", [node(A, true)]));
-    const { rerender, result } = renderHook(
-      ({ loaded }) => useGroupLevels(loaded, new Set([A])),
-      {
-        initialProps: { loaded: first },
-        wrapper: createQueryWrapper(),
-      },
+    serveLevel(level(A, [node(A_X, false)]));
+    const { rerender, result } = draw(
+      tree(GROUPED, level("", [node(A, true)])),
+      [A],
     );
 
     await waitFor(() => {
       expect(result.current.groups?.[0]?.children).toHaveLength(1);
     });
-    rerender({ loaded: second });
-
-    expect(result.current.groups?.[0]?.children).toBeNull();
-
-    await waitFor(() => {
-      expect(result.current.groups?.[0]?.children).toHaveLength(1);
+    rerender({
+      loaded: tree(GROUPED, level("", [node(A, true)])),
+      open: [A],
     });
 
-    expect(readGroupBatch).toHaveBeenCalledTimes(2);
-    expect(
-      readGroupBatch.mock.calls.map((call) => call[2].levels),
-    ).toStrictEqual([[{ page: 1, parent: A }], [{ page: 1, parent: A }]]);
+    expect(result.current.groups?.[0]?.children).toHaveLength(1);
+    expect(listSent()).toStrictEqual([`${A}@1`]);
   });
 
-  it("reads the events of an open group that has none in one read", async () => {
+  it("reads each open group apart, so opening another sends only its read", async () => {
     expect.hasAssertions();
 
-    serveBatch({ events: [{ parent: B, read: EVENTS }], levels: [] });
-
-    const loaded = tree(GROUPED, level("", [node(B, false)]));
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set([B])), {
-      wrapper: createQueryWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.groups?.[0]?.events).toStrictEqual(EVENTS);
-    });
-
-    expect(readGroupBatch).toHaveBeenCalledTimes(1);
-    expect(readGroupBatch.mock.calls[0]?.[2]).toStrictEqual({
-      events: [{ page: 1, parent: B }],
+    const loaded = tree(GROUPED, level("", [node(A, true), node(B, false)]));
+    answers.set(`${B}@1`, {
+      events: [{ parent: B, read: EVENTS }],
       levels: [],
     });
-    expect(findGroupPages).not.toHaveBeenCalled();
+    serveLevel(level(A, [node(A_X, false)]));
+    const { rerender, result } = draw(loaded, [B]);
+
+    await waitFor(() => {
+      expect(result.current.groups?.[1]?.events).toStrictEqual(EVENTS);
+    });
+    rerender({ loaded, open: [B, A] });
+    await waitFor(() => {
+      expect(result.current.groups?.[0]?.children).toHaveLength(1);
+    });
+
+    expect(listSent()).toStrictEqual([`${B}@1`, `${A}@1`]);
   });
 
-  it("reads every level beneath a parent with one call on expand-all", async () => {
+  it("stops the read of a group closed before it answers", async () => {
     expect.hasAssertions();
 
-    servePages([
+    const late = defer<GroupBatchRead>();
+    let sent: AbortSignal | undefined;
+    readGroupBatch.mockImplementation(async (_client, _query, { signal }) => {
+      sent = signal;
+
+      return await late.promise;
+    });
+    const loaded = tree(GROUPED, level("", [node(A, true)]));
+    const { rerender, result } = draw(loaded, [A]);
+
+    await waitFor(() => {
+      expect(sent).toBeDefined();
+    });
+    rerender({ loaded, open: [] });
+
+    await waitFor(() => {
+      expect(sent?.aborted).toBe(true);
+    });
+    expect(result.current.groups?.[0]?.children).toBeNull();
+  });
+
+  it("reads every level beneath the top at once on expand-all, and none again for the groups it opens", async () => {
+    expect.hasAssertions();
+
+    findGroupPages.mockResolvedValueOnce([
       level("", [node(A, true)]),
       level(A, [node(A_X, false, EVENTS)]),
     ]);
-
     const loaded = tree(GROUPED, level("", [node(A, true)]));
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set()), {
-      wrapper: createQueryWrapper(),
-    });
+    const { rerender, result } = draw(loaded);
 
-    const opened = await result.current.expandAll("", 2);
-
-    await waitFor(() => {
-      expect(result.current.groups?.[0]?.children?.[0]?.events).toStrictEqual(
-        EVENTS,
-      );
-    });
+    const opened = await act(async () =>
+      result.current.expandAll(2, new AbortController().signal),
+    );
+    rerender({ loaded, open: opened });
 
     expect(opened).toStrictEqual([A, A_X]);
-    expect(findGroupPages).toHaveBeenCalledTimes(1);
+    expect(result.current.groups?.[0]?.children?.[0]?.events).toStrictEqual(
+      EVENTS,
+    );
     expect(findGroupPages.mock.calls[0]?.[1]).toBe(loaded.query);
     expect(findGroupPages.mock.calls[0]?.[2]).toMatchObject({
       depth: 2,
       parents: [],
     });
-    expect(readGroupBatch).not.toHaveBeenCalled();
+    expect(listSent()).not.toContain(`${A}@1`);
   });
 
-  it("keeps the events an expand-all brings to a level already read", async () => {
+  it("shows an expand-all's failure, and reads it again on retry", async () => {
     expect.hasAssertions();
 
-    servePages([
-      level("", [node(A, true)]),
-      level(A, [node(A_X, false, EVENTS)]),
-    ]);
-
-    const loaded = tree(
-      GROUPED,
-      level("", [node(A, true)]),
-      level(A, [node(A_X, false)]),
-    );
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set([A])), {
-      wrapper: createQueryWrapper(),
-    });
+    findGroupPages.mockRejectedValueOnce(new Error("no api"));
+    findGroupPages.mockResolvedValueOnce([]);
+    const { result } = draw(tree(GROUPED, level("", [node(A, true)])));
 
     await act(async () => {
-      await result.current.expandAll("", 2);
+      await result.current.expandAll(2, new AbortController().signal);
+    });
+    await waitFor(() => {
+      expect(result.current.error?.message).toBe("no api");
+    });
+    act(() => {
+      result.current.retry();
+    });
+    await waitFor(() => {
+      expect(result.current.error).toBeNull();
     });
 
-    expect(result.current.groups?.[0]?.children?.[0]?.events).toStrictEqual(
-      EVENTS,
-    );
+    expect(findGroupPages).toHaveBeenCalledTimes(2);
   });
 
-  it("drops the open ids a loaded level no longer holds, with no request", async () => {
+  it("shows no error of an expand-all stopped, or of a query left", async () => {
+    expect.hasAssertions();
+
+    const stopped = new AbortController();
+    stopped.abort();
+    findGroupPages.mockRejectedValue(new Error("no api"));
+    const { rerender, result } = draw(
+      tree(GROUPED, level("", [node(A, true)])),
+    );
+
+    await act(async () => {
+      await result.current.expandAll(2, stopped.signal);
+    });
+
+    expect(result.current.error).toBeNull();
+
+    await act(async () => {
+      await result.current.expandAll(2, new AbortController().signal);
+    });
+    rerender({ loaded: tree(OTHER, level("", [node(B, false)])), open: [] });
+
+    await waitFor(() => {
+      expect(result.current.error).toBeNull();
+    });
+  });
+
+  it("drops the open ids a loaded level no longer holds, once, with no request", async () => {
     expect.hasAssertions();
 
     const onOpenChange = vi.fn<(open: string[]) => void>();
-
     const loaded = tree(
       GROUPED,
       level("", [node(A, true)]),
       level(A, [node(A_X, false, EVENTS)]),
     );
-
-    renderHook(
-      () =>
-        useGroupLevels(
-          loaded,
-          new Set(["/0:a/1:gone", "/0:gone", A]),
-          onOpenChange,
-        ),
-      { wrapper: createQueryWrapper() },
-    );
+    const open = ["/0:a/1:gone", "/0:gone", A];
+    const { rerender } = draw(loaded, open, onOpenChange);
 
     await waitFor(() => {
-      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange).toHaveBeenCalledExactlyOnceWith([A]);
     });
-
-    expect(onOpenChange).toHaveBeenCalledWith([A]);
-    expect(findGroupPages).not.toHaveBeenCalled();
-    expect(readGroupBatch).not.toHaveBeenCalled();
-  });
-
-  it("prunes once for each tree", async () => {
-    expect.hasAssertions();
-
-    const onOpenChange = vi.fn<(open: string[]) => void>();
-    const loaded = tree(GROUPED, level("", [node(A, false)]));
-    const { rerender } = renderHook(
-      ({ open }) => useGroupLevels(loaded, open, onOpenChange),
-      {
-        initialProps: { open: new Set(["/0:gone"]) },
-        wrapper: createQueryWrapper(),
-      },
-    );
-
-    await waitFor(() => {
-      expect(onOpenChange).toHaveBeenCalledTimes(1);
-    });
-    rerender({ open: new Set(["/0:gone", "/0:other"]) });
-    rerender({ open: new Set(["/0:gone", "/0:other"]) });
+    rerender({ loaded, open });
 
     expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(readGroupBatch).not.toHaveBeenCalled();
   });
 
   it("keeps open ids under a level that holds more pages than it shows", () => {
     const onOpenChange = vi.fn<(open: string[]) => void>();
+    const loaded = tree(GROUPED, level("", [node(A, true)], TWO_PAGES));
 
-    readGroupBatch.mockResolvedValue({
-      events: [],
-      levels: [level("/0:later", [])],
-    });
-    const loaded = tree(
-      GROUPED,
-      level("", [node(A, true)], { count: 2, limit: 1, page: 1, total: 2 }),
-    );
-
-    renderHook(
-      () => useGroupLevels(loaded, new Set(["/0:later"]), onOpenChange),
-      { wrapper: createQueryWrapper() },
-    );
+    draw(loaded, ["/0:later"], onOpenChange);
 
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  it("reads the next page of a level and appends it", async () => {
+  it("reads the next page of a level once, however often asked, and appends it", async () => {
     expect.hasAssertions();
 
-    servePages([
-      level("", [node(B, false)], { count: 2, limit: 1, page: 2, total: 2 }),
-    ]);
+    serveLevel(level("", [node(B, false)], SECOND_PAGE));
+    const loaded = tree(GROUPED, level("", [node(A, false)], TWO_PAGES));
+    const { result } = draw(loaded);
 
-    const loaded = tree(
-      GROUPED,
-      level("", [node(A, false)], { count: 2, limit: 1, page: 1, total: 2 }),
-    );
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set()), {
-      wrapper: createQueryWrapper(),
+    act(() => {
+      result.current.loadMore("");
+      result.current.loadMore("");
     });
-
-    await result.current.loadMore("");
     await waitFor(() => {
       expect(result.current.groups?.map((group) => group.id)).toStrictEqual([
         A,
         B,
       ]);
     });
+    act(() => {
+      result.current.loadMore("");
+    });
 
     expect(result.current.pages.get("")).toMatchObject({ page: 2, total: 2 });
-
-    await result.current.loadMore("");
-
-    expect(findGroupPages).toHaveBeenCalledTimes(1);
+    expect(listSent()).toStrictEqual(["@2"]);
   });
 
-  it("keeps the first page when the next page is asked for twice", async () => {
+  it("shows only the first page again on a query returned to", async () => {
     expect.hasAssertions();
 
-    const second = defer<GroupPageRead[]>();
-
-    findGroupPages.mockReturnValueOnce(second.promise);
-
-    const loaded = tree(
-      GROUPED,
-      level("", [node(A, false)], { count: 3, limit: 1, page: 1, total: 3 }),
-    );
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set()), {
-      wrapper: createQueryWrapper(),
-    });
-
-    await act(async () => {
-      const first = result.current.loadMore("");
-      const again = result.current.loadMore("");
-
-      second.resolve([
-        level("", [node(B, false)], { count: 3, limit: 1, page: 2, total: 3 }),
-      ]);
-      await Promise.all([first, again]);
-    });
-
-    expect(findGroupPages).toHaveBeenCalledTimes(1);
-    expect(result.current.groups?.map((group) => group.id)).toStrictEqual([
-      A,
-      B,
-    ]);
-  });
-
-  it("reports a failed read of an open group, and reads it again on retry", async () => {
-    expect.hasAssertions();
-
-    readGroupBatch.mockRejectedValueOnce(new Error("no api"));
-    serveBatch({ events: [], levels: [level(A, [node(A_X, false)])] });
-
-    const loaded = tree(GROUPED, level("", [node(A, true)]));
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set([A])), {
-      wrapper: createQueryWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.error?.message).toBe("no api");
-    });
-
-    expect(result.current.groups).toHaveLength(1);
-
-    let retried: string[] = [];
+    serveLevel(level("", [node(B, false)], SECOND_PAGE));
+    const loaded = tree(GROUPED, level("", [node(A, false)], TWO_PAGES));
+    const { rerender, result } = draw(loaded);
 
     act(() => {
-      retried = result.current.retry();
+      result.current.loadMore("");
+    });
+    await waitFor(() => {
+      expect(result.current.groups).toHaveLength(2);
+    });
+    rerender({ loaded: tree(OTHER, level("", [node(B, false)])), open: [] });
+    rerender({ loaded, open: [] });
+
+    expect(result.current.groups).toHaveLength(1);
+  });
+
+  it("reads the next page of a group's events once, and appends it", async () => {
+    expect.hasAssertions();
+
+    const first = { ...EVENTS, events: [EVENT_ONE], page: PAGE_ONE_OF_TWO };
+    const second = { ...EVENTS, events: [EVENT_TWO], page: PAGE_TWO_OF_TWO };
+    answers.set(`${B}@1`, {
+      events: [{ parent: B, read: first }],
+      levels: [],
+    });
+    answers.set(`${B}@2`, {
+      events: [{ parent: B, read: second }],
+      levels: [],
+    });
+    const { result } = draw(tree(GROUPED, level("", [node(B, false)])), [B]);
+
+    await waitFor(() => {
+      expect(result.current.groups?.[0]?.events?.events).toHaveLength(1);
+    });
+    act(() => {
+      result.current.loadMoreEvents(B);
+      result.current.loadMoreEvents(B);
+    });
+    await waitFor(() => {
+      expect(result.current.groups?.[0]?.events?.events).toStrictEqual([
+        EVENT_ONE,
+        EVENT_TWO,
+      ]);
+    });
+
+    expect(result.current.groups?.[0]?.events?.page.page).toBe(2);
+    expect(listSent()).toStrictEqual([`${B}@1`, `${B}@2`]);
+  });
+
+  it("names a failed group alone, and sends it again only on retry", async () => {
+    expect.hasAssertions();
+
+    failing.add(`${A}@1`);
+    serveLevel(level(A, [node(A_X, false)]), level(B, [node(B_X, false)]));
+    const loaded = tree(GROUPED, level("", [node(A, true), node(B, true)]));
+    const { rerender, result } = draw(loaded, [A]);
+
+    await waitFor(() => {
+      expect(result.current.error?.message).toBe(`no ${A}@1`);
+    });
+
+    expect(result.current.failed).toStrictEqual(new Set([A]));
+
+    // Opening and closing another group, and a new tree, leave it be.
+    rerender({ loaded, open: [A, B] });
+    await waitFor(() => {
+      expect(result.current.groups?.[1]?.children).toHaveLength(1);
+    });
+    rerender({ loaded, open: [A] });
+    rerender({
+      loaded: tree(GROUPED, level("", [node(A, true), node(B, true)])),
+      open: [A],
+    });
+
+    expect(result.current.failed).toStrictEqual(new Set([A]));
+    expect(listSent()).toStrictEqual([`${A}@1`, `${B}@1`]);
+
+    act(() => {
+      result.current.retry();
+    });
+
+    // Forgotten the moment it is asked again, before the answer.
+    await waitFor(() => {
+      expect(result.current.failed.size).toBe(0);
     });
     await waitFor(() => {
       expect(result.current.groups?.[0]?.children).toHaveLength(1);
     });
 
-    expect(retried).toStrictEqual([A]);
     expect(result.current.error).toBeNull();
-    expect(readGroupBatch).toHaveBeenCalledTimes(2);
+    expect(listSent()).toStrictEqual([`${A}@1`, `${B}@1`, `${A}@1`]);
   });
 
-  it("shows no error of a tree it has left", async () => {
+  it("reads a failed group again once it is closed and opened", async () => {
     expect.hasAssertions();
 
-    readGroupBatch.mockRejectedValueOnce(new Error("old"));
-
-    const { rerender, result } = renderHook(
-      ({ loaded }) => useGroupLevels(loaded, new Set([A])),
-      {
-        initialProps: { loaded: tree(GROUPED, level("", [node(A, true)])) },
-        wrapper: createQueryWrapper(),
-      },
-    );
+    failing.add(`${A}@1`);
+    serveLevel(level(A, [node(A_X, false)]));
+    const loaded = tree(GROUPED, level("", [node(A, true)]));
+    const { rerender, result } = draw(loaded, [A]);
 
     await waitFor(() => {
-      expect(result.current.error?.message).toBe("old");
+      expect(result.current.error).not.toBeNull();
     });
-    rerender({
-      loaded: tree(OTHER, level("", [node(B, false)]), level(A, [])),
+    rerender({ loaded, open: [] });
+
+    // The notice stays until Retry.
+    expect(result.current.error).not.toBeNull();
+
+    rerender({ loaded, open: [A] });
+    await waitFor(() => {
+      expect(result.current.groups?.[0]?.children).toHaveLength(1);
     });
 
     expect(result.current.error).toBeNull();
   });
 
-  it("ignores an answer that arrives after a later tree", async () => {
+  it("forgets the failure of a group since closed on retry, with no read", async () => {
     expect.hasAssertions();
 
-    const late = defer<GroupBatchRead>();
+    failing.add(`${A}@1`);
+    const loaded = tree(GROUPED, level("", [node(A, true)]));
+    const { rerender, result } = draw(loaded, [A]);
 
-    readGroupBatch.mockReturnValueOnce(late.promise);
-
-    const { rerender, result } = renderHook(
-      ({ loaded }) => useGroupLevels(loaded, new Set([A])),
-      {
-        initialProps: { loaded: tree(GROUPED, level("", [node(A, true)])) },
-        wrapper: createQueryWrapper(),
-      },
-    );
-
-    rerender({
-      loaded: tree(OTHER, level("", [node(B, false)]), level(A, [])),
+    await waitFor(() => {
+      expect(result.current.error).not.toBeNull();
     });
-    await act(async () => {
-      late.resolve({ events: [], levels: [level(A, [node(A_X, false)])] });
-      await late.promise;
+    rerender({ loaded, open: [] });
+    act(() => {
+      result.current.retry();
+    });
+    await waitFor(() => {
+      expect(result.current.error).toBeNull();
     });
 
-    expect(result.current.groups?.map((group) => group.id)).toStrictEqual([B]);
-    expect(result.current.pages.has(A)).toBe(true);
-    expect(result.current.pages.get(A)?.total).toBe(0);
+    expect(listSent()).toStrictEqual([`${A}@1`]);
   });
 
-  it("ignores a failure that arrives after a later tree", async () => {
+  it("reads a failed next page again on retry, and when asked again", async () => {
+    expect.hasAssertions();
+
+    serveLevel(level("", [node(B, false)], SECOND_PAGE));
+    failing.add("@2");
+    const { result } = draw(
+      tree(GROUPED, level("", [node(A, false)], TWO_PAGES)),
+    );
+
+    act(() => {
+      result.current.loadMore("");
+    });
+    await waitFor(() => {
+      expect(result.current.failed).toStrictEqual(new Set([""]));
+    });
+    failing.add("@2");
+    act(() => {
+      result.current.retry();
+    });
+    await waitFor(() => {
+      expect(listSent()).toHaveLength(2);
+    });
+    await waitFor(() => {
+      expect(result.current.failed).toStrictEqual(new Set([""]));
+    });
+    act(() => {
+      result.current.loadMore("");
+    });
+    await waitFor(() => {
+      expect(result.current.groups).toHaveLength(2);
+    });
+
+    expect(result.current.error).toBeNull();
+  });
+
+  it("starts with nothing failed on a query returned to", async () => {
+    expect.hasAssertions();
+
+    failing.add(`${A}@1`);
+    const loaded = tree(GROUPED, level("", [node(A, true)]));
+    const { rerender, result } = draw(loaded, [A]);
+
+    await waitFor(() => {
+      expect(result.current.error).not.toBeNull();
+    });
+    rerender({ loaded: tree(OTHER, level("", [node(B, false)])), open: [] });
+
+    expect(result.current.error).toBeNull();
+
+    rerender({ loaded, open: [] });
+
+    expect(result.current.error).toBeNull();
+    expect(result.current.failed.size).toBe(0);
+  });
+
+  it("draws nothing of an answer or a failure that arrives after a later tree", async () => {
     expect.hasAssertions();
 
     const late = defer<GroupBatchRead>();
-
-    readGroupBatch.mockReturnValueOnce(late.promise);
-
-    const { rerender, result } = renderHook(
-      ({ loaded }) => useGroupLevels(loaded, new Set([A])),
-      {
-        initialProps: { loaded: tree(GROUPED, level("", [node(A, true)])) },
-        wrapper: createQueryWrapper(),
-      },
+    readGroupBatch.mockReturnValue(late.promise);
+    const { rerender, result } = draw(
+      tree(GROUPED, level("", [node(A, true)])),
+      [A],
     );
 
     rerender({
       loaded: tree(OTHER, level("", [node(B, false)]), level(A, [])),
+      open: [A],
     });
     await act(async () => {
       late.reject(new Error("late"));
@@ -553,185 +607,7 @@ describe(useGroupLevels, () => {
     });
 
     expect(result.current.error).toBeNull();
-  });
-
-  it("reads the next page of a group's events and appends it", async () => {
-    expect.hasAssertions();
-
-    const first = { ...EVENTS, events: [EVENT_ONE], page: PAGE_ONE_OF_TWO };
-    const second = { ...EVENTS, events: [EVENT_TWO], page: PAGE_TWO_OF_TWO };
-
-    serveBatch(
-      { events: [{ parent: B, read: first }], levels: [] },
-      { events: [{ parent: B, read: second }], levels: [] },
-    );
-
-    const loaded = tree(GROUPED, level("", [node(B, false)]));
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set([B])), {
-      wrapper: createQueryWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.groups?.[0]?.events?.events).toHaveLength(1);
-    });
-    await act(async () => {
-      await Promise.all([
-        result.current.loadMoreEvents(B),
-        result.current.loadMoreEvents(B),
-      ]);
-    });
-
-    expect(readGroupBatch).toHaveBeenCalledTimes(2);
-    expect(readGroupBatch.mock.calls[1]?.[2]).toStrictEqual({
-      events: [{ page: 2, parent: B }],
-      levels: [],
-    });
-    expect(result.current.groups?.[0]?.events?.events).toStrictEqual([
-      EVENT_ONE,
-      EVENT_TWO,
-    ]);
-    expect(result.current.groups?.[0]?.events?.page.page).toBe(2);
-  });
-
-  it("ignores expandAll and loadMoreEvents failures after a later tree arrives", async () => {
-    expect.hasAssertions();
-
-    const lateExpand = defer<GroupPageRead[]>();
-    const lateEvents = defer<GroupBatchRead>();
-
-    findGroupPages.mockReturnValueOnce(lateExpand.promise);
-    readGroupBatch
-      .mockResolvedValueOnce({
-        events: [
-          {
-            parent: B,
-            read: { ...EVENTS, events: [EVENT_ONE], page: PAGE_ONE_OF_TWO },
-          },
-        ],
-        levels: [],
-      })
-      .mockReturnValueOnce(lateEvents.promise);
-
-    const { rerender, result } = renderHook(
-      ({ loaded }) => useGroupLevels(loaded, new Set([B])),
-      {
-        initialProps: { loaded: tree(GROUPED, level("", [node(B, false)])) },
-        wrapper: createQueryWrapper(),
-      },
-    );
-
-    await waitFor(() => {
-      expect(result.current.groups?.[0]?.events?.events).toHaveLength(1);
-    });
-
-    const expanding = result.current.expandAll("", 1);
-    const loadingMore = result.current.loadMoreEvents(B);
-
-    rerender({ loaded: tree(OTHER, level("", [node(A, false)])) });
-
-    await act(async () => {
-      lateExpand.reject(new Error("stale expand"));
-      lateEvents.reject(new Error("stale events"));
-      await Promise.all([expanding, loadingMore]);
-    });
-
-    expect(result.current.error).toBeNull();
-  });
-
-  it("reports a failed loadMoreEvents on the current tree and returns empty expandAll without a tree", async () => {
-    expect.hasAssertions();
-
-    const { result: empty } = renderHook(
-      () => useGroupLevels(null, new Set()),
-      { wrapper: createQueryWrapper() },
-    );
-
-    await expect(empty.current.expandAll("", 1)).resolves.toStrictEqual([]);
-    await expect(empty.current.loadMoreEvents(B)).resolves.toBeUndefined();
-
-    readGroupBatch
-      .mockResolvedValueOnce({
-        events: [
-          {
-            parent: B,
-            read: { ...EVENTS, events: [EVENT_ONE], page: PAGE_ONE_OF_TWO },
-          },
-        ],
-        levels: [],
-      })
-      .mockResolvedValueOnce({ events: [], levels: [] })
-      .mockRejectedValueOnce(new Error("events page failed"));
-
-    const loaded = tree(GROUPED, level("", [node(B, false)]));
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set([B])), {
-      wrapper: createQueryWrapper(),
-    });
-
-    await waitFor(() => {
-      expect(result.current.groups?.[0]?.events?.events).toHaveLength(1);
-    });
-    await act(async () => {
-      await result.current.loadMoreEvents(B);
-    });
-    await act(async () => {
-      await result.current.loadMoreEvents(B);
-    });
-
-    expect(result.current.error?.message).toBe("events page failed");
-  });
-
-  it("retries a failed mixed open batch via readOpen and populates both child levels and leaf events", async () => {
-    expect.hasAssertions();
-
-    const twoLevels: GroupLevelsQuery = {
-      ...QUERY,
-      grouping: { levels: [{ field: "tag:body" }, { field: "tag:sign" }] },
-    };
-    const B_Y = "/0:b/1:y";
-
-    readGroupBatch
-      .mockRejectedValueOnce(new Error("mixed blip"))
-      .mockResolvedValueOnce({
-        events: [
-          {
-            parent: B_Y,
-            read: { ...EVENTS, events: [EVENT_ONE], page: PAGE_ONE_OF_TWO },
-          },
-        ],
-        levels: [level(A, [node(A_X, false)])],
-      });
-
-    const loaded = tree(
-      twoLevels,
-      level("", [node(A, true), node(B, true)]),
-      level(B, [node(B_Y, false)]),
-    );
-    const { result } = renderHook(
-      () => useGroupLevels(loaded, new Set([A, B, B_Y])),
-      { wrapper: createQueryWrapper() },
-    );
-
-    await waitFor(() => {
-      expect(result.current.error?.message).toBe("mixed blip");
-    });
-
-    act(() => {
-      result.current.retry();
-    });
-
-    await waitFor(() => {
-      expect(result.current.error).toBeNull();
-    });
-
-    expect(findGroupPages).not.toHaveBeenCalled();
-    expect(readGroupBatch).toHaveBeenCalledTimes(2);
-    expect(readGroupBatch.mock.calls[1]?.[2]).toStrictEqual({
-      events: [{ page: 1, parent: B_Y }],
-      levels: [{ page: 1, parent: A }],
-    });
-    expect(result.current.groups?.[0]?.children?.[0]?.id).toBe(A_X);
-    expect(
-      result.current.groups?.[1]?.children?.[0]?.events?.events,
-    ).toStrictEqual([EVENT_ONE]);
+    expect(result.current.groups?.map((group) => group.id)).toStrictEqual([B]);
+    expect(result.current.pages.get(A)?.total).toBe(0);
   });
 });

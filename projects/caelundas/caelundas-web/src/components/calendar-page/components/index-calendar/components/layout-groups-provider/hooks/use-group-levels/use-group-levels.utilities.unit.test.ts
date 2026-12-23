@@ -7,10 +7,8 @@ import {
 import {
   expandDepth,
   getPendingContents,
-  keepBatch,
   listLoadedGroups,
   readOpened,
-  toError,
   toGroupPages,
   toLoadedGroups,
   toPages,
@@ -66,15 +64,6 @@ describe("use-group-levels utilities", () => {
           ]),
         ]),
       ).toStrictEqual(["/0:a", "/0:a/1:x"]);
-    });
-  });
-
-  describe(toError, () => {
-    it("keeps an error and wraps anything else", () => {
-      const error = new Error("no");
-
-      expect(toError(error)).toBe(error);
-      expect(toError("no").message).toBe("no");
     });
   });
 
@@ -176,30 +165,6 @@ describe("use-group-levels utilities", () => {
 
     it("lists nothing when no group is loaded", () => {
       expect(listLoadedGroups([])).toStrictEqual({ ids: [], levels: [] });
-    });
-  });
-
-  describe(keepBatch, () => {
-    it("ignores answers belonging to a different tree and merges both levels and events for the active tree", () => {
-      const first = {
-        query: { days: ["2026-03-01", "2026-03-31"] as const },
-        store: emptyStore("a"),
-      };
-      const other = {
-        query: { days: ["2026-04-01", "2026-04-30"] as const },
-        store: emptyStore("b"),
-      };
-      const kept = { serial: 1, store: first.store, tree: first };
-
-      expect(keepBatch(kept, other, { events: [], levels: [] })).toBe(kept);
-
-      const updated = keepBatch(kept, first, {
-        events: [{ parent: "/0:a", read: EVENTS }],
-        levels: [level("", [node("/0:a", false)])],
-      });
-
-      expect(updated.store.levels.has("")).toBe(true);
-      expect(updated.store.events.has("/0:a")).toBe(true);
     });
   });
 

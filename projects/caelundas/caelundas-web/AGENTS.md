@@ -474,7 +474,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
   a range by its own length.
 - The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): the loader asks for the top-level page of its groups (`page` from 1 and `limit`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. Its headers and Show more rows show the API's counts; an open group's children and events are read when it opens, and a group's own Show more row loads its events at the link's `limit`.
-- **The loader reads the group tree.** The tree's code lives under `layout-groups-provider`, beside the hooks that fill and sync it (`use-open-group-loader`, `use-layout-sync`, and `use-group-level-store`), and calls no hook. `planGroupTree` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-plan.utilities.ts`) plans
+- **The loader reads the group tree.** The tree's code lives under `layout-groups-provider`, beside the hooks that fill and sync it (`use-open-group-reads`, `use-layout-sync`, and `use-group-level-store`), and calls no hook. `planGroupTree` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-open-group-reads/calendar-group-plan.utilities.ts`) plans
   the query each layout's tree is read by, and none for an ungrouped load: the
   month's, week's and day's are read every page (`toCalendarInputQuery`), the month's with its days'
   counts and its bars' span counts (`toMonthSpans`), the week's and day's with each day's span count; the timeline's every
@@ -484,16 +484,21 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   layouts build no query of their own: their requests come from `tree.query`. `readGroupTree`
   (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/calendar-group-reads.utilities.ts`) reads the top level, the children of each open group the link's
   `open` names, and the events of each open leaf by sending each wave's `calendarEvents` calls together (`readGroupBatch`), opening each group by filter (`toOpenGroupCall` / `buildPathFiltering` drop one level from `grouping` and append its key to `filtering`, sending only the next level, using `{ operator: "IS_ANY_OF", values: levelEntries, negated: true }` for `Other`); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
-  events are each read via `readCalendarEvents`, which `useGroupLevels` uses too. The store
-  the tree fills, and its pure functions, are in `calendar-group-store.utilities.ts` (`use-group-level-store/`).
+  events are each read via `readCalendarEvents`, which `useGroupLevels` uses too. The tree's
+  `store` shape, and its pure functions, are in `calendar-group-store.utilities.ts` (`use-group-level-store/`).
 - `useGroupLevels` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/`) draws that tree, and the client reads
-  only what a user asks for: a group the load did not read when it opens (`useOpenGroupLoader`),
-  Expand all, which walks every level beneath the top in waves of `calendarEvents` calls (`useExpandAllAnswer`), and
-  Show more (`useGroupLevelActions`). Moving the Page strip loads another page query. The open ids
-  live in `LayoutGroupsContext`, shared by every layout (`useLayoutOpen`). A failed client read is
-  kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
-  what is drawn. The failed parents are `failed`, which a retry or a re-ask of the group clears (a new tree starts with none), and
-  an open group whose contents are still unread shows one placeholder sized and placed as its first child would be
+  only what a user asks for. Nothing read is copied into state: what is drawn is the load's tree
+  with its open groups' queries merged in (`useGroupLevelStore`). Each open group the tree lacks, and
+  each later page Show more asks for, is a query of its own (`useOpenGroupReads`, keyed by
+  `toPageQuery` on the tree's query, parent and page), so a group read before draws at once, a
+  closed group's read still running is dropped, and a failed one is not sent again until Retry or
+  until the group is asked for again. The hook holds only which pages were asked, and starts over on
+  another query. Expand all (`useExpandAllRead`, a mutation) walks every level beneath the top in
+  waves of `calendarEvents` calls and leaves each page under its group's query key; `useExpandAllAnswer`
+  opens what it brought, and Collapse all aborts it. Moving the Page strip loads another page query.
+  The open ids live in `LayoutGroupsContext`, shared by every layout (`useLayoutOpen`), and those no
+  level holds are dropped from it. The failed parents are `failed`, `LayoutGroupsError` shows the
+  first failure over what is drawn, and an open group whose contents are still unread shows one placeholder sized and placed as its first child would be
   (`getPendingContents`, then `LayoutGroupPlaceholder`): a group or an event row, a subgroup or an event pill as wide as the
   open card, or a card as wide as the list, none for a failed read.
   A month cell and an all-day column draw the same for an open group (`toPlacedGroups` sets `pending` on the place's node,

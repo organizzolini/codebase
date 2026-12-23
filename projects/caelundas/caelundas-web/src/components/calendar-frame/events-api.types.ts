@@ -296,6 +296,8 @@ export interface GroupPagesOptions {
   page: PageQuery;
   /** The parents to read; none reads the top level. */
   parents: readonly string[];
+  /** Once aborted, the read rejects and sends no more requests. */
+  signal?: AbortSignal | undefined;
 }
 
 /**

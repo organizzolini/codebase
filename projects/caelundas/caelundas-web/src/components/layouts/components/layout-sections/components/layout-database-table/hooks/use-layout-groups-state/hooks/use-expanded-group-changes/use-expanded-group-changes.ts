@@ -67,20 +67,6 @@ export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
     },
     [],
   );
-  // The last Expand all, with a new serial when this action is another one.
-  const nextExpansion = useCallback(
-    (
-      state: LayoutGroupsState,
-      action: Extract<
-        LayoutGroupsAction,
-        { type: "collapse-all" | "expand-all" }
-      >,
-    ): LayoutGroupsState["expansion"] =>
-      action.type === "expand-all"
-        ? { levels: action.levels, serial: (state.expansion?.serial ?? 0) + 1 }
-        : state.expansion,
-    [],
-  );
   // The state after the groups at some levels are all closed or all opened, the other levels left as they are.
   const setLevelsExpanded = useCallback(
     (
@@ -115,7 +101,7 @@ export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
         touched: true,
       };
     },
-    [keepPickedGroups, nextExpansion],
+    [keepPickedGroups],
   );
   // The open groups with one more opened, or closed again if it was open.
   const toggleExpanded = useCallback(
@@ -142,4 +128,33 @@ export function useExpandedGroupChanges(): UseExpandedGroupChangesResult {
     setLevelsExpanded,
     toggleExpanded,
   };
+}
+
+// 🔏 Private Functions
+
+/** The last Expand all, with a new serial for another one; a Collapse all takes its levels from it. */
+function nextExpansion(
+  { expansion }: LayoutGroupsState,
+  action: Extract<LayoutGroupsAction, { type: "collapse-all" | "expand-all" }>,
+): LayoutGroupsState["expansion"] {
+  const serial = expansion?.serial ?? 0;
+
+  if (action.type === "expand-all") {
+    return { levels: action.levels, serial: serial + 1 };
+  }
+
+  if (expansion === null) {
+    return null;
+  }
+
+  const levels: number[] = [];
+
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const level of expansion.levels) {
+    if (!action.levels.includes(level)) {
+      levels.push(level);
+    }
+  }
+
+  return { levels, serial };
 }
