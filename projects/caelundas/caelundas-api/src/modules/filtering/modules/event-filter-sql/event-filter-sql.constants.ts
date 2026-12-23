@@ -4,10 +4,18 @@ import { NUMBER_OPERATORS } from "../../event-filter-rule.entities";
 
 // 🔑 Public Constants
 
-/** An event's whole minutes, rounded down as the event record's are. */
-export const DURATION_MINUTES_SQL = `floor(extract(epoch from (e."end" - e."start")) / 60)`;
+/** An event's whole minutes; none with an open edge, whose epoch is null. */
+export const toMinutesSql = (alias: string): string =>
+  `floor((extract(epoch from ${alias}."end") - extract(epoch from ${alias}.start)) / 60)`;
 
-/** The hour an event ends in, in its own zone. */
+/** An event's duration to compare: its minutes, infinite with an open edge. */
+export const toDurationSql = (alias: string): string =>
+  `coalesce(${toMinutesSql(alias)}, 'infinity'::double precision)`;
+
+/** The duration of an event `e`. */
+export const DURATION_SQL = toDurationSql("e");
+
+/** The hour an event ends in, in its own zone; none for an open end. */
 export const END_HOUR_SQL = `extract(hour from timezone(e.timezone, e."end"))`;
 
 /** Each numeric operator's comparison; neq is equality, then negated. */

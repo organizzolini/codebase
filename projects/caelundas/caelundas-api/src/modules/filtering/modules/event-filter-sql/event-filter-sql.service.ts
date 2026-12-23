@@ -18,7 +18,7 @@ import { EventFilterValuesService } from "../event-filter-values/event-filter-va
 
 import {
   COMPARISON_OPERATORS_SQL,
-  DURATION_MINUTES_SQL,
+  DURATION_SQL,
   END_HOUR_SQL,
 } from "./event-filter-sql.constants";
 
@@ -205,7 +205,7 @@ export class EventFilterSqlService {
     const column =
       rule.path.join(".") === CALENDAR_FIELD_IDS.hour
         ? "e.start_local_hour"
-        : DURATION_MINUTES_SQL;
+        : DURATION_SQL;
     const [first, second] = condition.operands;
     const operand = this.bind(parameters, first, "double precision");
     // `neq` and `not_between` compare as their opposites, then negate.
@@ -367,9 +367,9 @@ export class EventFilterSqlService {
     return conditions.length === 1 ? joined : `(${joined})`;
   }
 
-  /** The condition, or its opposite. */
+  /** The condition, or its opposite, which keeps an open edge's missing hour. */
   private negate(condition: string, negated: boolean): string {
-    return negated ? `not (${condition})` : condition;
+    return negated ? `(${condition}) is not true` : condition;
   }
 
   /** Whether the operator negates its rule; null for an operator it lacks. */
@@ -392,7 +392,7 @@ export class EventFilterSqlService {
     const minimum = this.bind(parameters, bucket.minimum, "double precision");
     const maximum = this.bind(parameters, bucket.maximum, "double precision");
 
-    return `${DURATION_MINUTES_SQL} between ${minimum} and ${maximum}`;
+    return `${DURATION_SQL} between ${minimum} and ${maximum}`;
   }
 
   /** One test for a rule's tag keys together, then one per time key. */

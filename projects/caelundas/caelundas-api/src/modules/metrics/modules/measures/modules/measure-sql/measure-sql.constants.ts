@@ -10,12 +10,12 @@ export const BASE_COLUMNS: readonly string[] = [
   "minutes",
 ];
 
-/** The aggregates of every group, giving {@link BASE_COLUMNS}. */
+/** The aggregates giving {@link BASE_COLUMNS}, open edges infinite, to sort by. */
 export const BASE_AGGREGATES: readonly string[] = [
   "e.k",
   "cast(count(*) as double precision) as events",
-  "cast(min(e.f) as double precision) as first_start",
-  "cast(min(e.t) as double precision) as first_end",
+  "cast(min(coalesce(e.f, '-infinity'::double precision)) as double precision) as first_start",
+  "cast(min(coalesce(e.t, 'infinity'::double precision)) as double precision) as first_end",
   "cast(sum(e.minutes) as double precision) as minutes",
 ];
 

@@ -3,6 +3,8 @@ import {
   CALENDAR_NON_TAG_COLUMNS,
   DAY_METRIC_PREFIX,
   DAY_MILLISECONDS,
+  OPEN_END,
+  OPEN_START,
 } from "../../../../../../../calendar-frame/events-api.constants";
 import {
   DERIVED_FIELD_IDS,
@@ -168,21 +170,23 @@ export function toCalendarEventsInput(
 
 // 🔏 Private Functions
 
-/** Maps a raw GraphQL `eventPage` fragment into `CalendarEventsRead["eventPage"]`. */
+/** Maps a raw `eventPage`. The one place that reads an open edge, which the API answers as null. */
 function mapBatchEventPage(
   rawEventPage: NonNullable<CalendarEventsResultFieldsFragment["eventPage"]>,
 ): NonNullable<CalendarEventsRead["eventPage"]> {
   const events: CalendarEventRecord[] = [];
 
   for (const event of rawEventPage.nodes) {
+    const isOpen = event.end === null || event.start === null;
+
     events.push({
       color: null,
-      durationMinutes: Number(event.durationMinutes),
-      end: new Date(event.end),
+      durationMinutes: isOpen ? Infinity : Number(event.durationMinutes),
+      end: new Date(event.end ?? OPEN_END),
       id: event.id,
       name: event.name ?? "",
       note: event.note,
-      start: new Date(event.start),
+      start: new Date(event.start ?? OPEN_START),
       startLocalDay: event.startLocalDay,
       startLocalHour: event.startLocalHour,
       tags: event.tags,

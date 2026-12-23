@@ -7,6 +7,7 @@ import { EventFilterTimeKeysService } from "../event-filter-calendar-fields/modu
 import { EventFilterNumbersService } from "../event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
+import { DURATION_SQL, toMinutesSql } from "./event-filter-sql.constants";
 import { EventFilterSqlService } from "./event-filter-sql.service";
 
 import type { TagIndex } from "../../../tags/tags.types";
@@ -109,7 +110,10 @@ describe(EventFilterSqlService, () => {
     });
     await expect(
       compile(filterOf([ruleOf("date", "between", ["soon"])])),
-    ).resolves.toStrictEqual({ parameters: [], sql: null });
+    ).resolves.toStrictEqual({
+      parameters: [],
+      sql: null,
+    });
   });
 
   it("joins event tags to tag trees for a tag rule", async () => {
@@ -136,7 +140,7 @@ describe(EventFilterSqlService, () => {
       ),
     ).resolves.toStrictEqual({
       parameters: [],
-      sql: "(false and not (false))",
+      sql: "(false and (false) is not true)",
     });
   });
 
@@ -192,7 +196,7 @@ describe(EventFilterSqlService, () => {
       ),
     ).resolves.toStrictEqual({
       parameters: [HARMONIC_6, ROOT, HARMONIC_12, ROOT],
-      sql: `(${tagged("$1::uuid", "$2::uuid")} and not (${tagged("$3::uuid", "$4::uuid")}))`,
+      sql: `(${tagged("$1::uuid", "$2::uuid")} and (${tagged("$3::uuid", "$4::uuid")}) is not true)`,
     });
   });
 
@@ -220,7 +224,7 @@ describe(EventFilterSqlService, () => {
     );
 
     expect(sql).toBe(
-      `(not (${tagged("$1::uuid")}) or (e.end_local_day::text >= $2::text and e.start_local_day::text <= $3::text))`,
+      `((${tagged("$1::uuid")}) is not true or (e.end_local_day::text >= $2::text and e.start_local_day::text <= $3::text))`,
     );
     expect(parameters).toStrictEqual([ROOT, "2026-01-01", "2026-12-31"]);
   });
@@ -234,7 +238,7 @@ describe(EventFilterSqlService, () => {
       ),
     ).resolves.toStrictEqual({
       parameters: ["2026-02-30", "2026-13-01"],
-      sql: "not ((e.end_local_day::text >= $1::text and e.start_local_day::text <= $2::text))",
+      sql: "((e.end_local_day::text >= $1::text and e.start_local_day::text <= $2::text)) is not true",
     });
   });
 
@@ -249,7 +253,10 @@ describe(EventFilterSqlService, () => {
     });
     await expect(
       compile(filterOf([ruleOf("tag:series", "lt", ["1"])])),
-    ).resolves.toStrictEqual({ parameters: [], sql: "false" });
+    ).resolves.toStrictEqual({
+      parameters: [],
+      sql: "false",
+    });
   });
 
   it("compiles time keys against their event edge", async () => {
@@ -280,7 +287,7 @@ describe(EventFilterSqlService, () => {
     );
 
     expect(sql).toBe(
-      '((strpos(lower(e.name), $1::text) > 0 or strpos(lower(e.note), $1::text) > 0) and (e.start_local_hour between $2::integer and $3::integer) and not (floor(extract(epoch from (e."end" - e."start")) / 60) between $4::double precision and $5::double precision))',
+      `((strpos(lower(e.name), $1::text) > 0 or strpos(lower(e.note), $1::text) > 0) and (e.start_local_hour between $2::integer and $3::integer) and (${DURATION_SQL} between $4::double precision and $5::double precision) is not true)`,
     );
     expect(parameters).toStrictEqual(["mars", 1, 3, 1, 2]);
   });
@@ -311,6 +318,17 @@ describe(EventFilterSqlService, () => {
     ).resolves.toStrictEqual({ parameters: [], sql: null });
   });
 
+  it("reads each edge's epoch apart, and an open span as infinitely long", () => {
+    expect.hasAssertions();
+
+    expect(toMinutesSql("d")).toBe(
+      'floor((extract(epoch from d."end") - extract(epoch from d.start)) / 60)',
+    );
+    expect(DURATION_SQL).toBe(
+      `coalesce(${toMinutesSql("e")}, 'infinity'::double precision)`,
+    );
+  });
+
   it("keeps every event for a bare period, and buckets a duration key", async () => {
     expect.hasAssertions();
 
@@ -318,7 +336,7 @@ describe(EventFilterSqlService, () => {
       compile(filterOf([ruleOf("", "is_any_of", ["year", "duration_hours"])])),
     ).resolves.toStrictEqual({
       parameters: [60, 1439],
-      sql: '(true or floor(extract(epoch from (e."end" - e."start")) / 60) between $1::double precision and $2::double precision)',
+      sql: `(true or ${DURATION_SQL} between $1::double precision and $2::double precision)`,
     });
   });
 });

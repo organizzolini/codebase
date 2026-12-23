@@ -70,21 +70,21 @@ describe("queryInputSchema", () => {
           pagination,
           path: ["size-by-10/0-9"],
           selecting: { fields: ["weight"], tags: ["color"] },
-          sorting: { levels: [{ direction: "descending", slug: "weight" }] },
+          sorting: { levels: [{ field: "weight", order: "descending" }] },
           viewing: { view: "heaviest-first" },
         }),
       ).toBe(true);
     });
 
     it.each(["ascending", "descending"])(
-      "accepts the sort direction %s",
-      (direction) => {
+      "accepts the sort order %s",
+      (order) => {
         expect.hasAssertions();
 
         expect(
           parses({
             pagination,
-            sorting: { levels: [{ direction, slug: "weight" }] },
+            sorting: { levels: [{ field: "weight", order }] },
           }),
         ).toBe(true);
       },
@@ -327,9 +327,9 @@ describe("queryInputSchema", () => {
         parses({
           pagination,
           sorting: {
-            levels: slugs(SORTING_MAXIMUM_LEVELS).map((slug) => ({
-              direction: "ascending",
-              slug,
+            levels: slugs(SORTING_MAXIMUM_LEVELS).map((field) => ({
+              field,
+              order: "ascending",
             })),
           },
         }),
@@ -343,22 +343,22 @@ describe("queryInputSchema", () => {
         parses({
           pagination,
           sorting: {
-            levels: slugs(SORTING_MAXIMUM_LEVELS + 1).map((slug) => ({
-              direction: "ascending",
-              slug,
+            levels: slugs(SORTING_MAXIMUM_LEVELS + 1).map((field) => ({
+              field,
+              order: "ascending",
             })),
           },
         }),
       ).toBe(false);
     });
 
-    it("rejects a direction other than ascending or descending", () => {
+    it("rejects an order other than ascending or descending", () => {
       expect.hasAssertions();
 
       expect(
         parses({
           pagination,
-          sorting: { levels: [{ direction: "up", slug: "weight" }] },
+          sorting: { levels: [{ field: "weight", order: "up" }] },
         }),
       ).toBe(false);
     });

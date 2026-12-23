@@ -1,6 +1,6 @@
 import { Field, ObjectType } from "@nestjs/graphql";
 
-import { SortLevelDirection } from "@codebase/interface";
+import { SortOrder } from "@codebase/interface";
 
 // 🧬 Entities
 
@@ -17,11 +17,11 @@ export class ViewSelectingEntity {
 /** One level a view sorts by. */
 @ObjectType("ViewSortLevel")
 export class ViewSortLevelEntity {
-  @Field(() => SortLevelDirection, { description: "Which way it orders." })
-  direction!: "ascending" | "descending";
-
   @Field(() => String, { description: "The slug it orders by." })
-  slug!: string;
+  field!: string;
+
+  @Field(() => SortOrder, { description: "Which way it orders." })
+  order!: "ascending" | "descending";
 }
 
 /** A preset view the number explorer offers. */

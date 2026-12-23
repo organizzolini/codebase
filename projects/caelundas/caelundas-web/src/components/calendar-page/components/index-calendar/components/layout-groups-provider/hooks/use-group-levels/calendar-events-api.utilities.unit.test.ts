@@ -9,6 +9,8 @@ import {
 import {
   CACHED_READS,
   CALENDAR_EVENTS_CACHE,
+  OPEN_END,
+  OPEN_START,
   PENDING_CALENDAR_BATCH,
 } from "../../../../../../../calendar-frame/events-api.constants";
 import {
@@ -607,9 +609,22 @@ describe("calendar events api", () => {
                     tags: [],
                     timezone: "UTC",
                   },
+                  {
+                    durationMinutes: null,
+                    end: null,
+                    groups: [],
+                    id: "e-open",
+                    name: "Open",
+                    note: "",
+                    start: null,
+                    startLocalDay: null,
+                    startLocalHour: null,
+                    tags: [],
+                    timezone: "UTC",
+                  },
                 ],
                 pageInfo: PAGE_INFO,
-                totalCount: 1,
+                totalCount: 2,
               },
               groupPage: null,
               timezone: "UTC",
@@ -625,6 +640,19 @@ describe("calendar events api", () => {
       expect(bare?.eventPage?.events[0]).toMatchObject({
         durationMinutes: 0,
         name: "",
+      });
+      expect(bare?.eventPage?.events[1]).toStrictEqual({
+        color: null,
+        durationMinutes: Infinity,
+        end: OPEN_END,
+        id: "e-open",
+        name: "Open",
+        note: "",
+        start: OPEN_START,
+        startLocalDay: null,
+        startLocalHour: null,
+        tags: [],
+        timezone: "UTC",
       });
 
       CALENDAR_EVENTS_CACHE.clear();

@@ -21,6 +21,7 @@ export const AGGREGATE_KINDS = [
   "maximum",
   "minimum",
   "period",
+  "progressive-count",
   "progressive-max",
   "progressive-min",
   "progressive-percentile",
@@ -82,6 +83,7 @@ export const EMPTY_VALUES: Readonly<Record<AggregateKind, EmptyValue>> = {
   maximum: null,
   minimum: null,
   period: 1,
+  "progressive-count": 0,
   "progressive-max": null,
   "progressive-min": null,
   "progressive-percentile": null,
@@ -93,6 +95,8 @@ export const EMPTY_VALUES: Readonly<Record<AggregateKind, EmptyValue>> = {
 export const PERIOD_AGGREGATES: Readonly<Record<string, AggregateKind>> = {
   "covered-duration": "clipped-union",
   duration: "clipped-sum",
+  // Counts an open span, whose clipped part the duration counts.
+  "progressive-events": "progressive-count",
 };
 
 /** What an operator makes of its operands; a none operand or a zero divisor makes none. */

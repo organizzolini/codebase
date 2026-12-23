@@ -6,6 +6,7 @@ import {
   COUNT_FORMAT,
   DURATION_UNITS,
   MINUTES_PER_YEAR,
+  NAMED_DURATIONS,
 } from "./calendar-format.constants";
 import { useEventStamps } from "./hooks/use-event-stamps/use-event-stamps";
 
@@ -28,8 +29,10 @@ export function useEventFormat(): UseEventFormatResult {
    * Names a duration from centuries to minutes, skipping zeros; "Instant" for none.
    */
   const formatDuration = useCallback((minutes: number): string => {
-    if (minutes === 0) {
-      return "Instant";
+    const named = NAMED_DURATIONS.get(minutes);
+
+    if (named !== undefined) {
+      return named;
     }
 
     const parts: string[] = [];

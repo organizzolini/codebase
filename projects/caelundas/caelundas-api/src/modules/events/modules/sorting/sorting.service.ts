@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
+import { toDurationSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 import { PATH_SEPARATOR, TAG_ROOT_PREFIX } from "../../../tags/tags.constants";
 import { TagsService } from "../../../tags/tags.service";
 
@@ -52,7 +53,7 @@ export class SortingService {
     }
 
     if (level.key === "duration") {
-      return `floor(extract(epoch from (m."end" - m.start)) / 60)`;
+      return toDurationSql("m");
     }
 
     // By code point, as the analytical engine orders text.

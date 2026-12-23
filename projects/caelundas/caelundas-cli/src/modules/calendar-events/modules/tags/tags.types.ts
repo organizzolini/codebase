@@ -1,18 +1,18 @@
 // 🏷️ Types
-import type { DetectedCalendarEvent } from "../../calendar-events.types";
+import type { StoredCalendarEvent } from "../../calendar-events.types";
 
 /** The orbital group an asteroid sits in beneath `body_asteroid`. */
 export type AsteroidSubgroup = "Centaur" | "Main Belt" | "Trans-Neptunian";
 
 /** What classifying an event reads: raw tags, start and end. */
 export type ClassifiableEvent = Pick<
-  DetectedCalendarEvent,
+  StoredCalendarEvent,
   "end" | "start" | "tags"
 >;
 
 /** An event to write, with the tag paths it is classified under. */
 export interface ClassifiedCalendarEvent {
-  event: DetectedCalendarEvent;
+  event: StoredCalendarEvent;
   paths: readonly TagPath[];
 }
 

@@ -37,7 +37,7 @@ const DURATION_BUCKETS: readonly DurationBucket[] = [
   { maximum: 1439, minimum: 60, value: "hours" },
   { maximum: 10_079, minimum: 1440, value: "days" },
   { maximum: 43_199, minimum: 10_080, value: "weeks" },
-  { maximum: Number.MAX_SAFE_INTEGER, minimum: 43_200, value: "months" },
+  { maximum: Infinity, minimum: 43_200, value: "months" },
 ];
 
 // 🏷️ Types
@@ -927,23 +927,25 @@ function measureGroupBucket(
   }
 
   // An event runs through a span when its local days hold both ends, its last
-  // being the day before a midnight it ends on.
+  // being the day before a midnight it ends on, or when that edge is open.
   for (const { first, last } of selection.spans) {
     result.push({
       metric: `span:${first}:${last}`,
       previous: null,
       value: bucket.events.filter(
         (event) =>
-          readLocalDay(event.start, event.timezone) <= first &&
-          readLocalDay(
-            new Date(
-              Math.max(
-                new Date(event.start).getTime(),
-                new Date(event.end).getTime() - 1,
-              ),
-            ).toISOString(),
-            event.timezone,
-          ) >= last,
+          (event.isStartOpen === true ||
+            readLocalDay(event.start, event.timezone) <= first) &&
+          (event.isEndOpen === true ||
+            readLocalDay(
+              new Date(
+                Math.max(
+                  new Date(event.start).getTime(),
+                  new Date(event.end).getTime() - 1,
+                ),
+              ).toISOString(),
+              event.timezone,
+            ) >= last),
       ).length,
     });
   }
@@ -1507,21 +1509,29 @@ function shapeEvent(
           tree.appearances(id).map((appearance) => appearance.path),
         );
 
+  const isStartOpen = event.isStartOpen === true;
+  const isOpen = isStartOpen || event.isEndOpen === true;
+
   return {
     durationMinutes:
-      selection.columns.length === 0 || selection.columns.includes("duration")
+      !isOpen &&
+      (selection.columns.length === 0 || selection.columns.includes("duration"))
         ? minutes
         : null,
-    end: event.end,
+    end: event.isEndOpen === true ? null : event.end,
     id: event.id,
     name:
       selection.columns.length === 0 || selection.columns.includes("name")
         ? event.name
         : null,
     note: event.note,
-    start: event.start,
-    startLocalDay: readLocalDay(event.start, event.timezone),
-    startLocalHour: Number(readLocalHour(event.start, event.timezone)),
+    start: isStartOpen ? null : event.start,
+    startLocalDay: isStartOpen
+      ? null
+      : readLocalDay(event.start, event.timezone),
+    startLocalHour: isStartOpen
+      ? null
+      : Number(readLocalHour(event.start, event.timezone)),
     tags: event.tagIds
       .flatMap((id) => {
         const hidden = tree.byId.get(id)?.hiddenFrom ?? [];

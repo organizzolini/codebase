@@ -35,9 +35,9 @@ services:
       # since an untrusted extension such as vector needs a superuser.
       POSTGRES_EXTENSIONS: enumerrans:roaringbitmap sempientor:vector
       # Projects whose database gets DuckLake (pg_duckdb, pg_ducklake, and the
-      # ducklake_superuser grant) and whose role may schedule pg_cron jobs. Only
-      # caelundas, the one project the chart marks `analytical`; the rest stay off,
-      # since the extensions break an import of a table the target lacks.
+      # ducklake_superuser grant). Only caelundas, the one project the chart marks
+      # `analytical`; the rest stay off, since the extensions break an import of a
+      # table the target lacks.
       POSTGRES_ANALYTICAL_PROJECTS: caelundas
     ports:
       - 5432:5432
@@ -91,7 +91,7 @@ configs:
           '' | [!a-z]* | *[!a-z0-9_]*) echo "bad project: $$project" >&2; exit 1 ;;
         esac
         psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" <<SQL
-      CREATE ROLE $${project}_username LOGIN PASSWORD '$${project}_password';
+      CREATE ROLE $${project}_username LOGIN PASSWORD '$${project}_password' IN ROLE cron_scheduler;
       CREATE DATABASE $${project}_development OWNER $${project}_username;
       \connect $${project}_development
       CREATE SCHEMA $${project} AUTHORIZATION $${project}_username;
@@ -113,7 +113,7 @@ configs:
             psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$${project}_development" <<SQL
       CREATE EXTENSION pg_duckdb;
       CREATE EXTENSION pg_ducklake;
-      GRANT ducklake_superuser, cron_scheduler TO $${project}_username;
+      GRANT ducklake_superuser TO $${project}_username;
       SQL
           fi
         done

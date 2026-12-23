@@ -133,6 +133,7 @@ export class MeasureSqlService {
       case "maximum":
       case "minimum":
       case "period":
+      case "progressive-count":
       case "progressive-max":
       case "progressive-min":
       case "progressive-percentile":
@@ -267,6 +268,7 @@ export class MeasureSqlService {
       maximum: `max(${read})`,
       minimum: `min(${read})`,
       period: "max(e.se - e.ss) / 60000",
+      "progressive-count": "count(case when e.lasting then 1 end)",
       "progressive-max": `max(${only(lasting)})`,
       "progressive-min": `min(${only(lasting)})`,
       "progressive-percentile": `percentile_cont(${String(measure.argument ?? 0.5)}) within group (order by ${only(lasting)})`,
@@ -276,15 +278,15 @@ export class MeasureSqlService {
     return `cast(${aggregates[kind] ?? "0"} as double precision)`;
   }
 
-  /** The value of a column whose distinct values are counted, a number. */
+  /** The value of a column whose distinct values are counted, -1 for an open edge. */
   private toColumnValue(column: string): string {
     if (column === "duration") {
-      return "e.minutes";
+      return "coalesce(e.minutes, -1)";
     }
 
     const instant = column === "end" ? 'e."end"' : "e.start";
 
-    return `cast(extract(epoch from date_trunc('minute', timezone(e.zone, ${instant}))) as bigint)`;
+    return `coalesce(cast(extract(epoch from date_trunc('minute', timezone(e.zone, ${instant}))) as bigint), -1)`;
   }
 
   /**

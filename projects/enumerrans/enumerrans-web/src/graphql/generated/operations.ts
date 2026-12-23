@@ -66,15 +66,15 @@ export type SelectingInput = {
   tags: Array<string>;
 };
 
-/** Which way a sort level orders. */
-export type SortLevelDirection = "ASCENDING" | "DESCENDING";
-
 export type SortLevelInput = {
-  /** Which way to order. */
-  direction: SortLevelDirection;
   /** The slug to order by. */
-  slug: string;
+  field: string;
+  /** Which way to order. */
+  order: SortOrder;
 };
+
+/** Which way a sort level orders. */
+export type SortOrder = "ASCENDING" | "DESCENDING";
 
 export type SortingInput = {
   /** Sort levels, most significant first; at most 8. */
@@ -115,7 +115,7 @@ export type CatalogQuery = {
       note: string;
       slug: string;
       selecting: { fields: Array<string>; tags: Array<string> } | null;
-      sorting: Array<{ direction: SortLevelDirection; slug: string }> | null;
+      sorting: Array<{ field: string; order: SortOrder }> | null;
     }>;
   };
 };
@@ -279,11 +279,11 @@ export const CatalogDocument = {
                           selections: [
                             {
                               kind: "Field",
-                              name: { kind: "Name", value: "direction" },
+                              name: { kind: "Name", value: "field" },
                             },
                             {
                               kind: "Field",
-                              name: { kind: "Name", value: "slug" },
+                              name: { kind: "Name", value: "order" },
                             },
                           ],
                         },

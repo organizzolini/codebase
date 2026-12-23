@@ -430,7 +430,8 @@
         ],
         "options": {
           "configuration": "configuration/eslint.config.ts"
-        }
+        },
+        "outputs": ["{workspaceRoot}/.eslintcache/{projectName}.json"]
       }
     ],
     "fallow": [

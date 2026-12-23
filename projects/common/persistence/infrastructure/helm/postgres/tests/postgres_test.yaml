@@ -140,8 +140,9 @@ tests:
           path: spec.managed.roles[1].name
           value: enumerrans_username
       - template: templates/cluster.yaml
-        notExists:
+        notContains:
           path: spec.managed.roles[1].inRoles
+          content: ducklake_superuser
 
   - it: archives WAL through the Barman Cloud plugin
     template: templates/cluster.yaml
@@ -330,7 +331,7 @@ tests:
           path: spec.managed.roles[0].inRoles
           content: ducklake_superuser
 
-  - it: lets an analytical project role schedule pg_cron jobs, and no other
+  - it: lets every project role schedule pg_cron jobs, analytical or not
     template: templates/cluster.yaml
     asserts:
       - contains:
@@ -339,8 +340,10 @@ tests:
       - equal:
           path: spec.managed.roles[1].name
           value: enumerrans_username
-      - notExists:
+      - equal:
           path: spec.managed.roles[1].inRoles
+          value:
+            - cron_scheduler
       - contains:
           path: spec.managed.roles
           content:

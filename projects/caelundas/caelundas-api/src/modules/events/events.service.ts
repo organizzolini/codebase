@@ -15,6 +15,7 @@ import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { CalendarEventEntity } from "./events.entities";
+import type { CalendarEdge } from "@codebase/caelundas-db";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -63,6 +64,13 @@ export class EventsService {
   }
 
   /**
+   * An instant as a date. JSON has no infinity, so an open edge is null.
+   */
+  private toDate(instant: CalendarEdge): Date | null {
+    return typeof instant === "number" ? null : instant.toDate();
+  }
+
+  /**
    * An event row with its tags, as the queries read it.
    */
   private toRecord(
@@ -70,8 +78,8 @@ export class EventsService {
     direct: readonly string[],
     index: TagIndex,
   ): GraphQLData<CalendarEventEntity> {
-    const start = row.start.toDate();
-    const end = row.end.toDate();
+    const start = this.toDate(row.start);
+    const end = this.toDate(row.end);
     const tags = direct
       .flatMap((id) => index.paths.get(id) ?? [])
       .toSorted((left, right) =>
@@ -87,15 +95,18 @@ export class EventsService {
       }));
 
     return {
-      durationMinutes: Math.floor(
-        (end.getTime() - start.getTime()) / MILLISECONDS_PER_MINUTE,
-      ),
+      durationMinutes:
+        start === null || end === null
+          ? null
+          : Math.floor(
+              (end.getTime() - start.getTime()) / MILLISECONDS_PER_MINUTE,
+            ),
       end,
       id: row.id,
       name: row.name,
       note: row.note,
       start,
-      startLocalDay: row.startLocalDay,
+      startLocalDay: start === null ? null : row.startLocalDay,
       startLocalHour: row.startLocalHour,
       tags,
       timezone: row.timezone,

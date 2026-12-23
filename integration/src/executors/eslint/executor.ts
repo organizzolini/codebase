@@ -1,40 +1,34 @@
 // 🛠️ Utilities
 
-import { resolveEslintOptions, runEslintAlone } from "./eslint.utilities";
+import eslintBatchExecutor from "./batch-executor";
 
 import type {
   EslintExecutorContext,
   EslintExecutorOptions,
 } from "./eslint.types";
 
-/**
- * Fails one project's task when ESLint reports an error under its root.
- * Runs when batching is off or a task stands alone.
- */
+/** Runs one project's task as a batch of one, so that it reuses results too. */
 export default async function eslintExecutor(
   options: EslintExecutorOptions,
   context: EslintExecutorContext,
 ): Promise<{ success: boolean }> {
-  if (context.projectName === undefined) {
+  const { projectName } = context;
+
+  if (projectName === undefined) {
     throw new Error("The eslint executor must be run against a project.");
   }
 
-  const root = context.projectGraph.nodes[context.projectName]?.data.root;
+  const results = await eslintBatchExecutor(
+    { tasks: { [projectName]: { target: { project: projectName } } } },
+    { [projectName]: options },
+    {},
+    context,
+  );
+  const { success = false, terminalOutput = "" } = results[projectName] ?? {};
 
-  if (root === undefined) {
-    throw new Error(
-      `The project graph has no project named ${context.projectName}.`,
-    );
+  if (success && terminalOutput !== "") {
+    process.stdout.write(`${terminalOutput}\n`);
   }
 
-  const resolved = resolveEslintOptions(options);
-  const result = await runEslintAlone({
-    ...resolved,
-    projectRoot: root,
-    workspaceRoot: context.root,
-  });
-
-  process.stdout.write(`${result.stdout}${result.stderr}`);
-
-  return { success: result.status === 0 };
+  return { success };
 }

@@ -1,4 +1,4 @@
-import type { QuerySortDirection } from "../query-bar/query-bar.types";
+import type { QuerySortOrder } from "../query-bar/query-bar.types";
 import type { QueryMenuTreeProperties } from "../query-menu-tree/query-menu-tree";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -8,13 +8,13 @@ import type { ReactNode } from "react";
 /** One facet: its button and joined buttons. */
 export interface QueryFacetModel extends QueryFacetSegmentModel {
   /**
-   * A sort's direction, drawn as an arrow.
-   */
-  direction?: QuerySortDirection | undefined;
-  /**
    * The ellipsis menu; the facet has none when absent.
    */
   options?: QueryFacetOptions | undefined;
+  /**
+   * A sort's order, drawn as an arrow.
+   */
+  order?: QuerySortOrder | undefined;
   segments?: readonly QueryFacetSegmentModel[] | undefined;
 }
 
@@ -30,9 +30,9 @@ export interface QueryFacetOptions {
   onRemove?: (() => void) | undefined;
   onReverse?: (() => void) | undefined;
   /**
-   * The direction reversing goes to, which names the option.
+   * The order reversing goes to, which names the option.
    */
-  reverseTo?: QuerySortDirection | undefined;
+  reverseTo?: QuerySortOrder | undefined;
 }
 
 /** A button beside a facet's first, with what it may open. */

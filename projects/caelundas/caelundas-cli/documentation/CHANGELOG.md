@@ -1,3 +1,13 @@
+## 0.0.67 (2026-12-23)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ split the methods over the complexity limit ([#3625](https://github.com/organizzolini/codebase/pull/3625), [#3624](https://github.com/organizzolini/codebase/issues/3624))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.7
+
 ## 0.0.66 (2026-12-23)
 
 ### 🚀 Features
