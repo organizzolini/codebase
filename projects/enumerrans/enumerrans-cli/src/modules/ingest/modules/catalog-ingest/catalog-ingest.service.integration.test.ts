@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { TAGS } from "@codebase/enumerrans-core";
 import {
   ENUMERRANS_DATABASE_ENTITIES,
   ENUMERRANS_DATABASE_MIGRATIONS,
@@ -39,6 +40,7 @@ describe("catalog ingest against a database", () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
+      analytical: true,
       database: EnumerransDatabaseModule,
       entities: [...ENUMERRANS_DATABASE_ENTITIES],
       extensions: ["roaringbitmap"],
@@ -52,6 +54,33 @@ describe("catalog ingest against a database", () => {
   afterAll(async () => {
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+  it("writes every menu flag of each tag, and restores one changed by hand", async () => {
+    await ingest();
+    await database.dataSource.query(
+      "update tags set is_disabled = not is_disabled, is_sortable = not is_sortable",
+    );
+
+    await ingest();
+
+    const rows = await database.dataSource.query<{ slug: string }[]>(
+      `select slug, is_disabled as "isDisabled", is_filterable as "isFilterable",
+         is_groupable as "isGroupable", is_selectable as "isSelectable", is_sortable as "isSortable"
+       from tags`,
+    );
+    const written = new Map(rows.map((row) => [row.slug, row]));
+
+    expect(TAGS.map(({ slug }) => written.get(slug))).toStrictEqual(
+      TAGS.map((tag) => ({
+        isDisabled: tag.isDisabled,
+        isFilterable: tag.isFilterable,
+        isGroupable: tag.isGroupable,
+        isSelectable: tag.isSelectable,
+        isSortable: tag.isSortable,
+        slug: tag.slug,
+      })),
+    );
+  });
 
   it("replaces an edge the catalog has since reversed", async () => {
     await ingest();

@@ -64,10 +64,19 @@ describe("enumerrans-api numbers", () => {
       });
     });
 
-    it.each(["no-such-attribute", "number-tens"])(
+    it.each(["no-such-attribute", "number-tens", "touchable"])(
       "names %s, which selects nothing, NOT_FOUND",
       (slug) => {
         expect(() => selectionOf({ attributes: [slug] })).toThrow(slug);
+      },
+    );
+  });
+
+  describe("tags the catalog does not serve", () => {
+    it.each(["magnitude-1-10", "touchable", "perfection", "perfection-family"])(
+      "names %s NOT_FOUND",
+      (slug) => {
+        expect(() => tagsOf([slug])).toThrow(slug);
       },
     );
   });

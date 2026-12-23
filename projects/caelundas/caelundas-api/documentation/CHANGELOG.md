@@ -1,3 +1,13 @@
+## 0.0.70 (2026-12-23)
+
+### 💅 Refactors
+
+- **infrastructure,persistence:** ♻️ serve every project's database from one terraform module ([#3800](https://github.com/organizzolini/codebase/pull/3800), [#3462](https://github.com/organizzolini/codebase/issues/3462))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.11
+
 ## 0.0.69 (2026-12-23)
 
 ### 💅 Refactors

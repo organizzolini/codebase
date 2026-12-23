@@ -1,5 +1,6 @@
-import { FIELDS, TAGS } from "@codebase/enumerrans-core";
+import { FIELDS } from "@codebase/enumerrans-core";
 
+import { SERVED_TAGS } from "../catalog/catalog.constants";
 import { notFound } from "../requests/requests.utilities";
 
 import type {
@@ -58,7 +59,7 @@ export function selectionOf(selecting: BitmapRequest["selecting"]): {
   for (const attribute of selecting.attributes) {
     if (FIELDS.some(({ slug }) => slug === attribute)) {
       fields.push(attribute);
-    } else if (TAGS.some(({ slug }) => slug === attribute)) {
+    } else if (SERVED_TAGS.some(({ slug }) => slug === attribute)) {
       tags.push(attribute);
     } else {
       throw notFound(attribute, "selectable attribute");
@@ -68,12 +69,12 @@ export function selectionOf(selecting: BitmapRequest["selecting"]): {
   return { fields, tags };
 }
 
-/** The tags named; undefined, meaning all, when none are asked for. @throws a NOT_FOUND error for an unknown slug. */
+/** The tags named; undefined, meaning all, when none are asked for. @throws a NOT_FOUND error for a slug the catalog does not serve. */
 export function tagsOf(
   slugs: readonly string[] | undefined,
 ): ReadonlySet<string> | undefined {
   for (const slug of slugs ?? []) {
-    if (!TAGS.some((tag) => tag.slug === slug)) {
+    if (!SERVED_TAGS.some((tag) => tag.slug === slug)) {
       throw notFound(slug, "tag");
     }
   }

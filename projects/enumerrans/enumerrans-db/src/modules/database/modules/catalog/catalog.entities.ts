@@ -6,6 +6,8 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryColumn,
+  ViewColumn,
+  ViewEntity,
 } from "typeorm";
 
 import {
@@ -67,7 +69,7 @@ export abstract class MenuEntity extends CatalogEntity {
 /**
  * One node of the `tags` graph: a category a number can carry, under any number of parents.
  *
- * Seeded. `tag_edges` runs from parent to child; a number's tags are the tag filters whose bitmap holds it, so there is no table of them.
+ * Seeded. `tag_edges` runs from parent to child, `number_tags` links a number to its tags, and `tag_trees` lists the descendants.
  */
 @Entity()
 @Graph({ directed: true, edge: "TagEdge", nodes: () => Tag })
@@ -77,6 +79,10 @@ export class Tag extends MenuEntity {
   @GraphOutgoingEdges("TagEdge")
   childEdges?: Relation<GraphEdgeRow<Tag>>[];
 
+  /** Whether menus show it but refuse it, having no known members. */
+  @Column("boolean", { default: false })
+  isDisabled!: boolean;
+
   /** The edges from the tags this one refines. */
   @GraphIncomingEdges("TagEdge")
   parentEdges?: Relation<GraphEdgeRow<Tag>>[];
@@ -85,7 +91,7 @@ export class Tag extends MenuEntity {
 /**
  * One row of `groups`: a way to slice the numbers, whose filters are its values.
  *
- * Seeded. `group_edges` runs finer to coarser. A `tag` group reads the children of `tag_id`, a `field-*` group the column `field`, a `*-range` group buckets by `width`.
+ * Seeded. `group_edges` runs finer to coarser. A `tag` group's filters are the tags `enumerrans-core` lists for it, a `field-*` group the column `field`, a `*-range` group buckets by `width`.
  */
 @Check(
   "groups_kind",
@@ -115,7 +121,7 @@ export class Group extends MenuEntity {
   @ManyToOne(() => Tag, { nullable: true, onDelete: "RESTRICT" })
   tag?: null | Relation<Tag>;
 
-  /** The tag whose children a `tag` group lists as its filters. */
+  /** Always null: a `tag` group's filters come from `enumerrans-core`. */
   @Column("uuid", { nullable: true })
   tagId?: null | string;
 
@@ -190,4 +196,30 @@ export class TagOeisSequence {
   /** The tag that cites it. */
   @PrimaryColumn("uuid")
   tagId!: string;
+}
+
+/**
+ * One row of the view `tag_trees`: a tag and one of its descendants, itself included.
+ *
+ * Every path of `tag_edges` is walked, so a pair appears once however many paths join it.
+ */
+@ViewEntity({
+  expression: `with recursive walk as (
+    select id as ancestor_id, id as descendant_id from tags
+    union
+    select w.ancestor_id, e.target_node
+    from walk as w
+    inner join tag_edges as e on w.descendant_id = e.source_node
+)
+select ancestor_id, descendant_id from walk`,
+  name: "tag_trees",
+})
+export class TagTree {
+  /** The tag that holds the descendant. */
+  @ViewColumn()
+  ancestorId!: string;
+
+  /** The tag beneath, or the ancestor itself. */
+  @ViewColumn()
+  descendantId!: string;
 }
