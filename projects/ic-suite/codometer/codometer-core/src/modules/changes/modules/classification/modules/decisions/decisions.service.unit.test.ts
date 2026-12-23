@@ -3,13 +3,17 @@ import { describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ContentsService } from "../contents/contents.service";
+import { LinesService } from "../lines/lines.service";
 import { OwnershipService } from "../ownership/ownership.service";
 
 import { DecisionsService } from "./decisions.service";
 
 import type { ChangeItem } from "../../../items/items.types";
 
-const MOCKS = { mocks: [ContentsService], providers: [OwnershipService] };
+const MOCKS = {
+  mocks: [ContentsService],
+  providers: [LinesService, OwnershipService],
+};
 
 const item: ChangeItem = {
   extent: { kind: "file", path: "a.ts" },

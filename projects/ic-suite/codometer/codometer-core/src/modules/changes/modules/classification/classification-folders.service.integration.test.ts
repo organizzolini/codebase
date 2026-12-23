@@ -1,0 +1,196 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  classify,
+  moduleOf,
+  rows,
+} from "../../../../../testing/branch-scenario";
+
+/** Lines no other file of a test shares. */
+const body = (topic: string): string =>
+  Array.from(
+    { length: 8 },
+    (_, index) => `export const ${topic}${index} = "${topic} ${index}";\n`,
+  ).join("");
+
+/** A resolver class with one query of its own. */
+const resolver = (name: string, lines: string[]): string =>
+  `export const ${name}Marker = "${name}";\nexport class ${name} {\n  @Query()\n  ancestors() {\n${lines.map((line) => `    ${line}\n`).join("")}  }\n}\n`;
+
+/** A module rewritten beyond recognition. */
+const rewritten =
+  "@Module({\n  controllers: [],\n  exports: [],\n  imports: [],\n  providers: [],\n})\nexport class Calendar {}\n";
+
+describe("classification of what moved with its folder", () => {
+  it("updates a method moved within its project and rewritten", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "a/project.json": "{}\n",
+        "a/text.resolver.ts":
+          body("text") +
+          resolver("Text", [
+            "return this.repository.findEveryAncestorOfTheText(this.identifier);",
+          ]),
+      },
+      change: ({ remove, write }) => {
+        remove("a/text.resolver.ts");
+        write({
+          "a/tree.resolver.ts":
+            body("navigation") +
+            resolver("Text", [
+              "const found = this.tree.walk();",
+              "return found.toReversed();",
+            ]),
+        });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "updated query ancestors a/tree.resolver.ts",
+    ]);
+  });
+
+  it("updates a module whose folder moved and module file was rewritten", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "s/calendar/calendar.module.ts": moduleOf("Calendar") + body("old"),
+        "s/calendar/dates.ts": body("dates"),
+        "s/calendar/events.ts": body("events"),
+        "s/calendar/names.ts": body("names"),
+      },
+      change: ({ move, remove, write }) => {
+        move("s/calendar/dates.ts", "s/e/calendar/days.ts");
+        move("s/calendar/events.ts", "s/e/calendar/entries.ts");
+        move("s/calendar/names.ts", "s/e/calendar/titles.ts");
+        remove("s/calendar/calendar.module.ts");
+        write({ "s/e/calendar/calendar.module.ts": rewritten });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "updated module calendar s/e/calendar/calendar.module.ts",
+    ]);
+  });
+
+  it("deletes and creates like modules of two projects", async () => {
+    expect.hasAssertions();
+
+    const module = moduleOf("LoggerModule");
+    const result = await classify({
+      before: {
+        "a/logger/logger.module.ts": module,
+        "a/logger/logger.service.ts": body("pino"),
+        "a/project.json": "{}\n",
+        "b/project.json": "{}\n",
+      },
+      change: ({ remove, write }) => {
+        remove("a/logger");
+        write({
+          "b/logger/logger.module.ts": module,
+          "b/logger/logger.service.ts": body("winston"),
+        });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "created module logger b/logger/logger.module.ts",
+      "deleted module logger a/logger/logger.module.ts",
+    ]);
+  });
+
+  it("follows a module folder renamed along with its files", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "foo/foo.constants.ts": body("constants"),
+        "foo/foo.module.ts": moduleOf("Foo"),
+        "foo/foo.service.ts": body("service"),
+      },
+      change: ({ move, remove, write }) => {
+        move("foo/foo.constants.ts", "bar/bar.constants.ts");
+        move("foo/foo.service.ts", "bar/bar.service.ts");
+        remove("foo/foo.module.ts");
+        write({ "bar/bar.module.ts": moduleOf("Bar") });
+      },
+    });
+
+    expect(result.items).toHaveLength(1);
+    expect(rows(result)[0]).toContain("module bar bar/bar.module.ts");
+  });
+
+  it.each([
+    ["moved", 'import { A } from "./a";', 'import type { A } from "./a";'],
+    ["moved", 'import { A } from "./a";', 'import { type A } from "./a";'],
+    ["updated", 'import "reflect-metadata";', 'import "./polyfill-fetch";'],
+    ["moved", 'import "./a/setup";', 'import "../b/setup";'],
+  ])("calls a module %s when %s becomes %s", async (change, old, now) => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "a/a.module.ts": moduleOf("A"),
+        "a/x.ts": `${old}\nexport const x = 1;\n`,
+      },
+      change: ({ write }) => {
+        write({ "a/x.ts": `${now}\nexport const x = 1;\n` });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([`${change} module a a/x.ts`]);
+  });
+
+  it("does not give an outer module the one moved out of it", async () => {
+    expect.hasAssertions();
+
+    const inner = ["one", "two", "three", "four"];
+    const result = await classify({
+      before: {
+        "s/outer/outer.module.ts": moduleOf("Outer") + body("outer"),
+        ...Object.fromEntries(
+          inner.map((file) => [`s/outer/within/${file}.ts`, body(file)]),
+        ),
+        "s/outer/within/inner.module.ts": moduleOf("Inner") + body("inner"),
+      },
+      change: ({ move }) => {
+        move("s/outer/within", "s/inner");
+        move("s/outer/outer.module.ts", "s/holder/outer/outer.module.ts");
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "moved module inner s/inner/inner.module.ts",
+      "moved module outer s/holder/outer/outer.module.ts",
+    ]);
+  });
+
+  it("does not give a new module the folder of one deleted beside another", async () => {
+    expect.hasAssertions();
+
+    const files = ["one", "two", "three", "four"];
+    const result = await classify({
+      before: {
+        "s/back/back.module.ts": moduleOf("Back") + body("back"),
+        "s/back/mount.module.ts": moduleOf("Mount") + body("mount"),
+        ...Object.fromEntries(
+          files.map((file) => [`s/back/${file}.ts`, body(file)]),
+        ),
+      },
+      change: ({ git, move, write }) => {
+        git("rm", "--quiet", "s/back/mount.module.ts");
+        move("s/back", "s/frame/back");
+        write({ "s/frame/frame.module.ts": moduleOf("Frame") + body("frame") });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "created module frame s/frame/frame.module.ts",
+      "deleted module mount s/back/mount.module.ts",
+      "moved module back s/frame/back/back.module.ts",
+    ]);
+  });
+});

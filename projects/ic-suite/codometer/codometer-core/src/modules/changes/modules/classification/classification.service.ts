@@ -1,13 +1,11 @@
-import path from "node:path";
-
 import { CODOMETER_CHANGE_KINDS } from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 
 import { ItemsService } from "../items/items.service";
 
 import { DecisionsService } from "./modules/decisions/decisions.service";
-import { OwnershipService } from "./modules/ownership/ownership.service";
 import { PairingService } from "./modules/pairing/pairing.service";
+import { UncoveredService } from "./modules/uncovered/uncovered.service";
 
 import type { ChangeItem } from "../items/items.types";
 import type { ChangedFile } from "../snapshots/snapshots.types";
@@ -29,9 +27,9 @@ export class ClassificationService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly uncovered: UncoveredService,
     private readonly decisions: DecisionsService,
     private readonly itemSearch: ItemsService,
-    private readonly ownership: OwnershipService,
     private readonly pairing: PairingService,
   ) {}
 
@@ -60,45 +58,9 @@ export class ClassificationService {
     ];
   }
 
-  /** Rule 8: changed files on no ignore list that no listed item accounts for. */
-  private findUncovered(
-    { changes, configuration }: ClassifyArguments,
-    { items, unreadable }: Readable,
-    listed: Decision[],
-  ): string[] {
-    const covers = (
-      side: "after" | "before",
-      filePath: string | undefined,
-    ): boolean =>
-      filePath !== undefined &&
-      listed.some(({ pair }) => {
-        const item = pair[side];
-
-        return (
-          item !== undefined &&
-          (item.path === filePath ||
-            this.ownership.sitsInside(item, filePath, items[side]))
-        );
-      });
-
-    return changes.files
-      .filter((file) => {
-        const current = this.pathOf(file);
-
-        return (
-          !configuration.ignore.some((glob) =>
-            path.matchesGlob(current, glob),
-          ) &&
-          !unreadable.has(current) &&
-          !covers("after", file.after) &&
-          !covers("before", file.before)
-        );
-      })
-      .map((file) => this.pathOf(file))
-      .toSorted();
-  }
-
-  /** Rule 6: the item's own file if it changed, else its most-edited one. */
+  /**
+   * Rule 6: the item's own file if it changed, else its most-edited one. A deleted item links to where it was.
+   */
   private linkTo(
     { changes }: ClassifyArguments,
     { owned, pair }: Decision,
@@ -116,7 +78,7 @@ export class ClassificationService {
         this.pathOf(left).localeCompare(this.pathOf(right)),
     );
 
-    return most && this.pathOf(most);
+    return pair.after ? most && this.pathOf(most) : most?.before;
   }
 
   /** A changed file's path now, or the one it had. */
@@ -189,37 +151,28 @@ export class ClassificationService {
     );
   }
 
-  /** The rows of what was decided; none without a file of the diff to link. */
-  private toRows(args: ClassifyArguments, listed: Decision[]): ChangedItem[] {
-    const rows = listed.flatMap((decision) => {
-      const { change, owned, pair } = decision;
-      const item: ChangeItem = pair.after ?? pair.before;
+  /**
+   * The rows of what was decided, and the decisions that made one; none without a file of the diff to link.
+   */
+  private toRows(
+    args: ClassifyArguments,
+    decisions: Decision[],
+  ): { emitted: Decision[]; rows: ChangedItem[] } {
+    const emitted: Decision[] = [];
+    const rows: ChangedItem[] = [];
+
+    for (const decision of decisions) {
+      const { change, edits, pair } = decision;
+      const { name, project, type }: ChangeItem = pair.after ?? pair.before;
       const link = this.linkTo(args, decision);
-      // A declaration owns no file, so its edits are its file's.
-      const files =
-        item.extent.kind === "declaration"
-          ? args.changes.files.filter(
-              (file) =>
-                (pair.after && file.after === pair.after.path) ||
-                (pair.before && file.before === pair.before.path),
-            )
-          : owned;
 
-      return link === undefined
-        ? []
-        : [
-            {
-              change,
-              edits: files.reduce((total, { edits }) => total + edits, 0),
-              name: item.name,
-              path: link,
-              project: item.project,
-              type: item.type,
-            },
-          ];
-    });
+      if (link !== undefined) {
+        emitted.push(decision);
+        rows.push({ change, edits, name, path: link, project, type });
+      }
+    }
 
-    return this.sort(args, rows);
+    return { emitted, rows: this.sort(args, rows) };
   }
 
   // 🌎 Public Methods
@@ -233,12 +186,11 @@ export class ClassificationService {
     // Rules 2 and 3: pair what is one item, leaving the rest alone.
     const pairs = this.pairing.pair({
       after: readable.items.after,
-      afterSnapshot: args.changes.after,
       before: readable.items.before,
-      files: args.changes.files,
+      changes: args.changes,
     });
     // Rules 4, 5 and 7.
-    const listed = this.decisions.decide({
+    const decisions = this.decisions.decide({
       all: { after: args.after.items, before: args.before.items },
       changes: args.changes,
       configuration: args.configuration,
@@ -246,11 +198,20 @@ export class ClassificationService {
       readable: readable.items,
       unreadableFolders: readable.unreadableFolders,
     });
+    // Rules 6 and 9.
+    const { emitted, rows } = this.toRows(args, decisions);
 
     return {
       failures: this.failuresOf(args),
-      items: this.toRows(args, listed),
-      uncovered: this.findUncovered(args, readable, listed),
+      items: rows,
+      // Rule 8, from the rows really listed.
+      uncovered: this.uncovered.find({
+        changes: args.changes,
+        configuration: args.configuration,
+        emitted,
+        readable: readable.items,
+        unreadable: readable.unreadable,
+      }),
     };
   }
 }

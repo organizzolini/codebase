@@ -8,8 +8,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { ClassificationService } from "../src/modules/changes/modules/classification/classification.service";
 import { ContentsService } from "../src/modules/changes/modules/classification/modules/contents/contents.service";
 import { DecisionsService } from "../src/modules/changes/modules/classification/modules/decisions/decisions.service";
+import { LinesService } from "../src/modules/changes/modules/classification/modules/lines/lines.service";
 import { OwnershipService } from "../src/modules/changes/modules/classification/modules/ownership/ownership.service";
 import { PairingService } from "../src/modules/changes/modules/classification/modules/pairing/pairing.service";
+import { UncoveredService } from "../src/modules/changes/modules/classification/modules/uncovered/uncovered.service";
 import { ItemsService } from "../src/modules/changes/modules/items/items.service";
 import { NamesService } from "../src/modules/changes/modules/items/modules/names/names.service";
 import { ProjectsService } from "../src/modules/changes/modules/items/modules/projects/projects.service";
@@ -158,9 +160,11 @@ export async function classify({
     {
       providers: [
         ContentsService,
+        UncoveredService,
         DecisionsService,
         HclSyntaxService,
         ItemsService,
+        LinesService,
         NamesService,
         OwnershipService,
         PairingService,

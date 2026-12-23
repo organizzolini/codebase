@@ -7,8 +7,10 @@ import { ItemsService } from "../items/items.service";
 import { ClassificationService } from "./classification.service";
 import { ContentsService } from "./modules/contents/contents.service";
 import { DecisionsService } from "./modules/decisions/decisions.service";
+import { LinesService } from "./modules/lines/lines.service";
 import { OwnershipService } from "./modules/ownership/ownership.service";
 import { PairingService } from "./modules/pairing/pairing.service";
+import { UncoveredService } from "./modules/uncovered/uncovered.service";
 
 import type { ClassifyArguments } from "./classification.types";
 
@@ -16,7 +18,13 @@ describe(ClassificationService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ClassificationService, {
       mocks: [ContentsService, ItemsService],
-      providers: [DecisionsService, OwnershipService, PairingService],
+      providers: [
+        UncoveredService,
+        DecisionsService,
+        LinesService,
+        OwnershipService,
+        PairingService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(ClassificationService);
@@ -27,7 +35,13 @@ describe(ClassificationService, () => {
 
     const { instance } = await buildTestingModule(ClassificationService, {
       mocks: [ContentsService, ItemsService],
-      providers: [DecisionsService, OwnershipService, PairingService],
+      providers: [
+        UncoveredService,
+        DecisionsService,
+        LinesService,
+        OwnershipService,
+        PairingService,
+      ],
     });
     const search = { failures: [], items: [] };
 

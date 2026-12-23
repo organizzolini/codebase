@@ -309,7 +309,7 @@ describe("classification of a real branch", () => {
   it.each([
     [
       "renamed",
-      resolverOf(["order", "everyOrder"]),
+      resolverOf(["order", "orders"]).replace("  orders()", "  everyOrder()"),
       "updated query everyOrder shop/src/orders/orders.resolver.ts",
     ],
     [

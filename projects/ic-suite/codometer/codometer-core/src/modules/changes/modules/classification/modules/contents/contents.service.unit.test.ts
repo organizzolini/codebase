@@ -18,7 +18,7 @@ describe(ContentsService, () => {
   /** A file's code, imports and spans as asked. */
   const code = (
     filePath: string,
-    dropImports = false,
+    imports: "drop" | "keep" | "names" = "keep",
     spans: { end: number; start: number }[] = [],
   ): string | undefined =>
     service.code({
@@ -31,7 +31,7 @@ describe(ContentsService, () => {
         type: "thing",
       })),
       directory: tree(),
-      dropImports,
+      imports,
       path: filePath,
     });
 
@@ -42,6 +42,13 @@ describe(ContentsService, () => {
       "a.ts": 'import a from "a";\n\n  keep();  \r\nskip();\n',
       "a.yaml": "a:\n  b: 1\n",
       "broken.ts": 'import a from "a";\nclass {\n',
+      "imports.ts": [
+        'import { b as c, a } from "a";',
+        'import d, * as n from "d";',
+        'import e = require("e");',
+        'import "../e/f";',
+        "x();",
+      ].join("\n"),
     });
     writeFileSync(path.join(directory, "image.png"), Buffer.from([1, 0, 2]));
     symlinkSync("a.ts", path.join(directory, "link.ts"));
@@ -65,15 +72,21 @@ describe(ContentsService, () => {
   });
 
   it("drops blank lines, line ends and declarations, keeping imports", () => {
-    expect(code("a.ts", false, [{ end: 40, start: 33 }])).toBe(
+    expect(code("a.ts", "keep", [{ end: 40, start: 33 }])).toBe(
       'import a from "a";\n  keep();',
     );
   });
 
   it("drops imports when asked, and from a file it cannot read keeps them", () => {
-    expect(code("a.ts", true)).toBe("  keep();\nskip();");
-    expect(code("a.yaml", true)).toBe("a:\n  b: 1");
-    expect(code("broken.ts", true)).toBe('import a from "a";\nclass {');
+    expect(code("a.ts", "drop")).toBe("  keep();\nskip();");
+    expect(code("a.yaml", "drop")).toBe("a:\n  b: 1");
+    expect(code("broken.ts", "drop")).toBe('import a from "a";\nclass {');
+  });
+
+  it("reduces imports to the names they bring in", () => {
+    expect(code("imports.ts", "names")).toBe(
+      ["x();", "a", "c", "d", "e", "n", "runs f"].join("\n"),
+    );
   });
 
   it("compares a binary file whole and a link by where it points", () => {
@@ -86,7 +99,7 @@ describe(ContentsService, () => {
       service.code({
         declarations: [],
         directory: tree(),
-        dropImports: false,
+        imports: "keep",
         path: undefined,
       }),
     ).toBeUndefined();

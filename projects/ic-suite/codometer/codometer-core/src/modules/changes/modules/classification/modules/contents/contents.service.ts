@@ -5,6 +5,7 @@ import { Injectable } from "@nestjs/common";
 
 import { SyntaxService } from "../../../../../syntax/syntax.service";
 
+import type { SyntaxMatch } from "../../../../../syntax/syntax.types";
 import type { ChangeItem } from "../../../items/items.types";
 import type { CodeArguments, Span } from "./contents.types";
 
@@ -24,6 +25,33 @@ export class ContentsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /**
+   * The local names a source's imports bring in, sorted. One that brings in none counts by the base name of what it runs.
+   */
+  private importedNames(source: string, imports: SyntaxMatch[]): string[] {
+    const names: string[] = [];
+
+    for (const { node } of imports) {
+      const specifiers = "specifiers" in node ? node.specifiers : [];
+      const bound =
+        "id" in node && node.id
+          ? [node.id]
+          : specifiers.map(({ local }) => local);
+
+      for (const { end, start } of bound) {
+        names.push(source.slice(start, end));
+      }
+
+      if (bound.length === 0 && "source" in node && node.source) {
+        // The quotes around what it runs are left off.
+        const run = source.slice(node.source.start + 1, node.source.end - 1);
+        names.push(`runs ${path.basename(run)}`);
+      }
+    }
+
+    return names.toSorted();
+  }
 
   /** A file's bytes, or where a link points. A link is never followed. */
   private read(
@@ -61,7 +89,7 @@ export class ContentsService {
   code({
     declarations,
     directory,
-    dropImports,
+    imports,
     path: filePath,
   }: CodeArguments): string | undefined {
     if (filePath === undefined) {
@@ -84,10 +112,14 @@ export class ContentsService {
     }
 
     const source = found.toString("utf8");
-    const imports = dropImports ? this.syntax.importsOf(filePath, source) : [];
+    const taken =
+      imports === "keep" ? [] : this.syntax.importsOf(filePath, source);
+    const names = imports === "names" ? this.importedNames(source, taken) : [];
 
-    return this.withoutSpans(source, [...spans, ...imports])
-      .split("\n")
+    return [
+      ...this.withoutSpans(source, [...spans, ...taken]).split("\n"),
+      ...names,
+    ]
       .map((line) => line.trimEnd())
       .filter((line) => line !== "")
       .join("\n");
@@ -105,5 +137,26 @@ export class ContentsService {
       .map((line) => line.trim())
       .filter((line) => line !== "")
       .join("\n");
+  }
+
+  /**
+   * Whether two files hold the same code. Imports are parsed only when the text itself differs, which spares every plain move.
+   */
+  isSame(
+    before: Omit<CodeArguments, "imports">,
+    after: Omit<CodeArguments, "imports">,
+    imports: "keep" | "names",
+  ): boolean {
+    const written = this.code({ ...before, imports: "keep" });
+
+    if (written === undefined) {
+      return false;
+    }
+
+    return (
+      written === this.code({ ...after, imports: "keep" }) ||
+      (imports === "names" &&
+        this.code({ ...before, imports }) === this.code({ ...after, imports }))
+    );
   }
 }

@@ -25,6 +25,8 @@ export interface DecideArguments {
 /** A pair, what happened to it, and the changed files it owns. */
 export interface Decision {
   change: CodometerChangeKind;
+  /** Lines that differ: in a declaration's code, else in the files it owns. */
+  edits: number;
   owned: ChangedFile[];
   pair: ItemPair;
 }

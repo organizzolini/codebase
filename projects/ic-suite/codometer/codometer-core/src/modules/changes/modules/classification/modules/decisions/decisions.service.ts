@@ -3,12 +3,15 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { ContentsService } from "../contents/contents.service";
+import { LinesService } from "../lines/lines.service";
 import { OwnershipService } from "../ownership/ownership.service";
 
 import type { ChangeItem } from "../../../items/items.types";
 import type { ChangedFile } from "../../../snapshots/snapshots.types";
+import type { CodeArguments } from "../contents/contents.types";
 import type { ItemPair } from "../pairing/pairing.types";
 import type { DecideArguments, Decision, Ownership } from "./decisions.types";
+import type { CodometerChangeKind } from "@codometer/interface";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -21,6 +24,7 @@ export class DecisionsService {
 
   constructor(
     private readonly contents: ContentsService,
+    private readonly lines: LinesService,
     private readonly ownership: OwnershipService,
   ) {}
 
@@ -30,7 +34,46 @@ export class DecisionsService {
 
   // 🔏 Private Methods
 
-  /** Rule 5: what happened to a pair, `undefined` when nothing did. */
+  /**
+   * Rule 5: what happened to a pair, `undefined` when nothing did. Imports that only point elsewhere are a move, as a new path is.
+   */
+  private changeOf(
+    args: DecideArguments,
+    { after, before }: ItemPair,
+    owned: { moved: boolean; now: ChangedFile[]; old: ChangedFile[] },
+  ): CodometerChangeKind | undefined {
+    if (!after || !before) {
+      return after ? "created" : "deleted";
+    }
+
+    if (this.isPairEdited(args, { after, before }, owned)) {
+      return "updated";
+    }
+
+    return owned.moved || this.isPointedElsewhere(args, owned)
+      ? "moved"
+      : undefined;
+  }
+
+  /** The lines that differ: in a declaration's own code, else in its files. */
+  private countEdits(
+    { changes }: DecideArguments,
+    { after, before }: ItemPair,
+    files: ChangedFile[],
+  ): number {
+    if ((after ?? before).extent.kind !== "declaration") {
+      return files.reduce((total, file) => total + file.edits, 0);
+    }
+
+    return this.lines.countDiffering(
+      (before && this.contents.declaration(changes.before.directory, before)) ??
+        "",
+      (after && this.contents.declaration(changes.after.directory, after)) ??
+        "",
+    );
+  }
+
+  /** A pair's change, the files it owns, and how many lines differ. */
   private decidePair(
     args: DecideArguments,
     pair: ItemPair,
@@ -39,19 +82,21 @@ export class DecisionsService {
     const { after, before } = pair;
     const old = (before && owned.before.get(before)) ?? [];
     const now = (after && owned.after.get(after)) ?? [];
+    const moved = after?.path !== before?.path;
+    const change = this.changeOf(args, pair, { moved, now, old });
+
+    if (!change) {
+      return undefined;
+    }
+
     const files = [...new Set([...old, ...now])];
 
-    if (!after || !before) {
-      return { change: after ? "created" : "deleted", owned: files, pair };
-    }
-
-    const moved = after.path !== before.path;
-
-    if (this.isPairEdited(args, { after, before }, { moved, now, old })) {
-      return { change: "updated", owned: files, pair };
-    }
-
-    return moved ? { change: "moved", owned: files, pair } : undefined;
+    return {
+      change,
+      edits: this.countEdits(args, pair, files),
+      owned: files,
+      pair,
+    };
   }
 
   /** Rule 4: the changed files each item of one side owns. */
@@ -106,34 +151,6 @@ export class DecisionsService {
     );
   }
 
-  /** Whether a file's code differs, or it exists on one side only. */
-  private isFileEdited(
-    { all, changes }: DecideArguments,
-    file: ChangedFile,
-    dropImports: boolean,
-  ): boolean {
-    const before = this.contents.code({
-      declarations: all.before,
-      directory: changes.before.directory,
-      dropImports,
-      path: file.before,
-    });
-
-    if (before === undefined) {
-      return true;
-    }
-
-    return (
-      before !==
-      this.contents.code({
-        declarations: all.after,
-        directory: changes.after.directory,
-        dropImports,
-        path: file.after,
-      })
-    );
-  }
-
   /** Whether any file an item owns was created, deleted or edited. */
   private isOwnedCodeEdited(
     args: DecideArguments,
@@ -142,7 +159,14 @@ export class DecisionsService {
     const { moved, now, old } = owned;
 
     for (const file of old) {
-      if (now.includes(file) && this.isFileEdited(args, file, moved)) {
+      if (
+        now.includes(file) &&
+        !this.contents.isSame(
+          this.sideOf(args, "before", file),
+          this.sideOf(args, "after", file),
+          "names",
+        )
+      ) {
         return true;
       }
     }
@@ -179,7 +203,66 @@ export class DecisionsService {
       : this.isOwnedCodeEdited(args, owned);
   }
 
-  /** The code of some files on one side, imports aside, in no particular order. */
+  /** Whether a file an item keeps differs only in where its imports point. */
+  private isPointedElsewhere(
+    args: DecideArguments,
+    { now, old }: { now: ChangedFile[]; old: ChangedFile[] },
+  ): boolean {
+    for (const file of old) {
+      if (
+        now.includes(file) &&
+        !this.contents.isSame(
+          this.sideOf(args, "before", file),
+          this.sideOf(args, "after", file),
+          "keep",
+        )
+      ) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  /** Rule 7: whether the type lists a change. */
+  private listedChange(
+    { configuration }: DecideArguments,
+    { change, pair }: Decision,
+  ): CodometerChangeKind | undefined {
+    const label = (pair.after ?? pair.before).type;
+    const listed = new Set(
+      configuration.types.flatMap((type) =>
+        type.label === label ? type.changes : [],
+      ),
+    );
+
+    if (listed.has(change)) {
+      return change;
+    }
+
+    // What moved and was edited is still said to have moved.
+    const moved =
+      change === "updated" &&
+      pair.before !== undefined &&
+      pair.after?.path !== pair.before.path;
+
+    return moved && listed.has("moved") ? "moved" : undefined;
+  }
+
+  /** What reads one side of a file, its declarations cut out. */
+  private sideOf(
+    { all, changes }: DecideArguments,
+    side: "after" | "before",
+    file: ChangedFile,
+  ): Omit<CodeArguments, "imports"> {
+    return {
+      declarations: all[side],
+      directory: changes[side].directory,
+      path: file[side],
+    };
+  }
+
+  /** The code of some files on one side, in no particular order. */
   private sortedCode(
     { all, changes }: DecideArguments,
     side: "after" | "before",
@@ -192,7 +275,7 @@ export class DecisionsService {
         this.contents.code({
           declarations: all[side],
           directory: changes[side].directory,
-          dropImports: true,
+          imports: "names",
           path: file[side],
         }),
       );
@@ -211,7 +294,14 @@ export class DecisionsService {
 
     // A file whose rest is unchanged, declarations cut out, has no owner.
     for (const file of args.changes.files) {
-      if (file.after !== file.before || this.isFileEdited(args, file, false)) {
+      if (
+        file.after !== file.before ||
+        !this.contents.isSame(
+          this.sideOf(args, "before", file),
+          this.sideOf(args, "after", file),
+          "keep",
+        )
+      ) {
         changed.push(file);
       }
     }
@@ -224,16 +314,10 @@ export class DecisionsService {
 
     for (const pair of args.pairs) {
       const decision = this.decidePair(args, pair, owned);
-      const label = (pair.after ?? pair.before).type;
+      const change = decision && this.listedChange(args, decision);
 
-      if (
-        decision &&
-        args.configuration.types.some(
-          (type) =>
-            type.label === label && type.changes.includes(decision.change),
-        )
-      ) {
-        decisions.push(decision);
+      if (change) {
+        decisions.push({ ...decision, change });
       }
     }
 

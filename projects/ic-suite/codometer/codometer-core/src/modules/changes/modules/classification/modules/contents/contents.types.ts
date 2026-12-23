@@ -8,8 +8,10 @@ export interface CodeArguments {
   declarations: ChangeItem[];
   /** The side's folder. */
   directory: string;
-  /** Whether import declarations are left out too. */
-  dropImports: boolean;
+  /**
+   * What becomes of import declarations: kept as written, reduced to the names they bring in, or left out.
+   */
+  imports: "drop" | "keep" | "names";
   /** `undefined` for a file the side does not have. */
   path: string | undefined;
 }

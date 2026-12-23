@@ -1,18 +1,30 @@
-import path from "node:path";
-
 import { Injectable } from "@nestjs/common";
 
-import type { ChangeItem } from "../../../items/items.types";
-import type { ItemPair, PairArguments } from "./pairing.types";
+import { ContentsService } from "../contents/contents.service";
+import { LinesService } from "../lines/lines.service";
 
+import type { ChangeItem } from "../../../items/items.types";
+import type {
+  ItemPair,
+  MatchKeys,
+  PairArguments,
+  PairingState,
+  Unpaired,
+} from "./pairing.types";
+
+/* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
- * Says which item of one side is which item of the other.
+ * Says which item of one side is which item of the other. A name alone does only for a declaration that stayed in its project; folder items go by their folders' files.
  */
 @Injectable()
+/* v8 ignore stop */
 export class PairingService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly contents: ContentsService,
+    private readonly lines: LinesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -20,80 +32,95 @@ export class PairingService {
 
   // 🔏 Private Methods
 
-  /** Where a file's rename says the folder holding it went. */
-  private folderMovedTo(
-    prefix: string,
-    { after, before }: PairArguments["files"][number],
-  ): string | undefined {
-    if (!before?.startsWith(prefix)) {
-      return undefined;
-    }
-
-    const rest = `/${before.slice(prefix.length)}`;
-
-    return after?.endsWith(rest) ? after.slice(0, -rest.length) : undefined;
+  /** Whether two items share at least half of their code. */
+  private areAlike(
+    { code }: PairingState,
+    before: ChangeItem,
+    after: ChangeItem,
+  ): boolean {
+    return this.lines.areAlike(
+      code("before", before) ?? "",
+      code("after", after) ?? "",
+    );
   }
 
-  /** The folder most of a vanished folder's files were renamed into. */
-  private folderRenamedTo(
-    folder: string,
-    { afterSnapshot, files }: PairArguments,
+  /**
+   * An item's own code: a declaration's, else its declaring file's without imports. A `folders` item has none.
+   */
+  private codeOf(
+    { after, before }: PairArguments["changes"],
+    side: "after" | "before",
+    item: ChangeItem,
   ): string | undefined {
-    const prefix = `${folder}/`;
+    const { directory } = side === "after" ? after : before;
+    const code =
+      item.extent.kind === "declaration"
+        ? this.contents.declaration(directory, item)
+        : this.contents.code({
+            declarations: [],
+            directory,
+            imports: "drop",
+            path: item.path,
+          });
 
-    if (afterSnapshot.paths.some((each) => each.startsWith(prefix))) {
-      return undefined;
-    }
+    // Nothing left says nothing about which item it was.
+    return code === "" ? undefined : code;
+  }
 
-    const counts = new Map<string, number>();
+  /**
+   * The after folder item most of a folder's files were renamed into, when that is more than half of them. The deepest of equals.
+   */
+  private folderHolding(
+    { extent }: ChangeItem,
+    candidates: ChangeItem[],
+    { before: { paths }, files }: PairArguments["changes"],
+  ): ChangeItem | undefined {
+    const prefix = `${extent.path}/`;
+    const half = paths.filter((each) => each.startsWith(prefix)).length / 2;
+    const moved = files.flatMap(({ after, before }) =>
+      after && before?.startsWith(prefix) ? [after] : [],
+    );
+    let found: undefined | { count: number; item: ChangeItem };
 
-    for (const file of files) {
-      const found = this.folderMovedTo(prefix, file);
+    for (const item of candidates) {
+      const folder = `${item.extent.path}/`;
+      const count = moved.filter((each) => each.startsWith(folder)).length;
+      const better =
+        !found ||
+        count > found.count ||
+        (count === found.count &&
+          folder.length > found.item.extent.path.length + 1);
 
-      if (found !== undefined) {
-        counts.set(found, (counts.get(found) ?? 0) + 1);
+      if (count > half && better) {
+        found = { count, item };
       }
     }
 
-    return [...counts].toSorted((left, right) => right[1] - left[1])[0]?.[0];
+    return found?.item;
   }
 
-  /** Items by the key each has, in order. */
+  /** Items by the key each has, in order; one without a key is left out. */
   private groupBy(
-    items: ChangeItem[] | Set<ChangeItem>,
-    key: (item: ChangeItem) => string,
+    items: Set<ChangeItem>,
+    key: MatchKeys["after"],
   ): Map<string, ChangeItem[]> {
     const groups = new Map<string, ChangeItem[]>();
 
     for (const item of items) {
-      const group = groups.get(key(item)) ?? [];
-      group.push(item);
-      groups.set(key(item), group);
+      const found = key(item);
+
+      if (found !== undefined) {
+        const group = groups.get(found) ?? [];
+        group.push(item);
+        groups.set(found, group);
+      }
     }
 
     return groups;
   }
 
-  /**
-   * What an item goes by in any file. A file named after itself, such as a `package.json`, shares that name with unrelated files, so only git says where it moved.
-   */
-  private identityOf({ extent, name, path: at }: ChangeItem): string {
-    return extent.kind === "file" && name === path.posix.basename(at)
-      ? `${at}\0${name}`
-      : name;
-  }
-
-  /**
-   * Pairs the items left on both sides that share a key. With `lone`, only a key held once on each side.
-   */
-  private matchBy(
-    left: { after: Set<ChangeItem>; before: Set<ChangeItem> },
-    keys: {
-      after: (item: ChangeItem) => string;
-      before: (item: ChangeItem) => string;
-    },
-    lone: boolean,
-  ): ItemPair[] {
+  /** Pairs the items left on both sides that share a key. */
+  private matchBy(left: Unpaired, keys: MatchKeys): ItemPair[] {
     const after = this.groupBy(left.after, keys.after);
     const before = this.groupBy(left.before, keys.before);
     const pairs: ItemPair[] = [];
@@ -101,14 +128,11 @@ export class PairingService {
     for (const [key, old] of before) {
       const found = after.get(key) ?? [];
 
-      if (lone && (old.length > 1 || found.length > 1)) {
-        continue;
-      }
-
       for (const [index, item] of old.entries()) {
         const match = found[index];
+        const lone = old.length === 1 && found.length === 1;
 
-        if (match) {
+        if (match && (!keys.accepts || (lone && keys.accepts(item, match)))) {
           pairs.push({ after: match, before: item });
           left.before.delete(item);
           left.after.delete(match);
@@ -119,55 +143,215 @@ export class PairingService {
     return pairs;
   }
 
-  /** The pairs of one type, every unpaired item alone. */
-  private pairOfType(
-    before: ChangeItem[],
-    after: ChangeItem[],
-    translated: (item: ChangeItem) => string,
+  /** Folder items whose files say where they went, among those accepted. */
+  private matchContents(
+    left: Unpaired,
+    state: PairingState,
+    accepts: (before: ChangeItem, after: ChangeItem) => boolean,
   ): ItemPair[] {
-    const left = { after: new Set(after), before: new Set(before) };
-    const at = { after: (item: ChangeItem) => item.path, before: translated };
-    const identity = (item: ChangeItem): string => this.identityOf(item);
-    const both = {
-      after: (item: ChangeItem) => `${item.path}\0${item.name}`,
-      before: (item: ChangeItem) => `${translated(item)}\0${item.name}`,
-    };
+    const pairs: ItemPair[] = [];
+
+    for (const before of left.before) {
+      const candidates = [...left.after].filter((each) =>
+        accepts(before, each),
+      );
+      const after = this.folderHolding(before, candidates, state.changes);
+
+      if (after) {
+        pairs.push({ after, before });
+        left.before.delete(before);
+        left.after.delete(after);
+      }
+    }
+
+    return pairs;
+  }
+
+  /**
+   * The stages of folder items. The evidence is the folder, not one file of it: across projects, only its files or its staying put count.
+   */
+  private matchFolders(left: Unpaired, state: PairingState): ItemPair[] {
+    const place = (item: ChangeItem): string =>
+      this.placeOf(item.path, item.name);
+    const renamed = (item: ChangeItem): string =>
+      this.placeOf(item.project, state.translated(item));
+    const named = (item: ChangeItem): string =>
+      this.placeOf(item.project, item.name);
+    // A folder two items share is not evidence of where either one went.
+    const shared = new Set([
+      ...this.sharingFolders(left.before),
+      ...this.sharingFolders(left.after),
+    ]);
 
     return [
-      ...this.matchBy(left, both, false),
-      // The only one left at a path was renamed.
-      ...this.matchBy(left, at, true),
-      // The only one left with a name moved to another file.
-      ...this.matchBy(left, { after: identity, before: identity }, true),
+      ...this.matchBy(left, { after: place, before: place }),
+      ...this.matchContents(
+        left,
+        state,
+        (before, after) => before.name === after.name,
+      ),
+      ...this.matchBy(left, {
+        accepts: () => true,
+        after: (item) => this.placeOf(item.project, item.path),
+        before: renamed,
+      }),
+      ...this.matchContents(
+        left,
+        state,
+        (before, after) => !shared.has(before) && !shared.has(after),
+      ),
+      ...this.matchBy(left, {
+        accepts: (before, after) => this.areAlike(state, before, after),
+        after: named,
+        before: named,
+      }),
+      ...this.matchBy(left, {
+        accepts: () => true,
+        after: (item) => item.path,
+        before: (item) => item.path,
+      }),
+    ];
+  }
+
+  /** Stage 2: the same name and identical code, at any path. */
+  private matchIdentical(left: Unpaired, state: PairingState): ItemPair[] {
+    const key = (
+      side: "after" | "before",
+      item: ChangeItem,
+    ): string | undefined => {
+      const code = state.code(side, item);
+
+      return code === undefined ? undefined : `${item.name}\0${code}`;
+    };
+
+    return this.matchBy(left, {
+      after: (item) => key("after", item),
+      before: (item) => key("before", item),
+    });
+  }
+
+  /**
+   * Stage 4: the only two of a name. In one project a declaration is itself however much it changed; otherwise the two must be alike.
+   */
+  private matchName(left: Unpaired, state: PairingState): ItemPair[] {
+    const named = (item: ChangeItem): string =>
+      this.placeOf(item.project, item.name);
+
+    return [
+      ...this.matchBy(left, {
+        accepts: (before) => before.extent.kind === "declaration",
+        after: named,
+        before: named,
+      }),
+      ...this.matchBy(left, {
+        accepts: (before, after) => this.areAlike(state, before, after),
+        after: (item) => item.name,
+        before: (item) => item.name,
+      }),
+    ];
+  }
+
+  /**
+   * Stage 3: the only two left at a path. A declaration must be alike; anything else is the same file or folder.
+   */
+  private matchPath(left: Unpaired, state: PairingState): ItemPair[] {
+    return this.matchBy(left, {
+      accepts: (before, after) =>
+        before.extent.kind !== "declaration" ||
+        this.areAlike(state, before, after),
+      after: (item) => item.path,
+      before: state.translated,
+    });
+  }
+
+  /** Stage 1: the same path and name, identical code first. */
+  private matchPlace(left: Unpaired, state: PairingState): ItemPair[] {
+    const after = (item: ChangeItem): string =>
+      this.placeOf(item.path, item.name);
+    const before = (item: ChangeItem): string =>
+      this.placeOf(state.translated(item), item.name);
+
+    return [
+      ...this.matchBy(left, {
+        after: (item) => `${after(item)}\0${state.code("after", item)}`,
+        before: (item) => `${before(item)}\0${state.code("before", item)}`,
+      }),
+      ...this.matchBy(left, { after, before }),
+    ];
+  }
+
+  /** The pairs of one type, every unpaired item alone. */
+  private pairOfType(left: Unpaired, state: PairingState): ItemPair[] {
+    const [sample] = [...left.before, ...left.after];
+    const paired =
+      sample?.extent.kind === "folder"
+        ? this.matchFolders(left, state)
+        : [
+            ...this.matchPlace(left, state),
+            ...this.matchIdentical(left, state),
+            ...this.matchPath(left, state),
+            ...this.matchName(left, state),
+          ];
+
+    return [
+      ...paired,
       ...[...left.before].map((item) => ({ after: undefined, before: item })),
       ...[...left.after].map((item) => ({ after: item, before: undefined })),
     ];
   }
 
-  // 🌎 Public Methods
+  /** A path and a name, as one key. */
+  private placeOf(filePath: string, name: string): string {
+    return `${filePath}\0${name}`;
+  }
 
-  /**
-   * Pairs items of one type: by path and name, then by path, then by name, with git's renames applied to the before paths.
-   */
-  pair(args: PairArguments): ItemPair[] {
+  /** The items whose folder holds another of them. */
+  private sharingFolders(items: Set<ChangeItem>): ChangeItem[] {
+    const folders = this.groupBy(items, ({ extent }) => extent.path);
+
+    return [...folders.values()].filter(({ length }) => length > 1).flat();
+  }
+
+  /** What the stages share: git's renames applied, and each item's code once. */
+  private start({ changes }: PairArguments): PairingState {
     const renames = new Map(
-      args.files.flatMap(({ after, before }) =>
+      changes.files.flatMap(({ after, before }) =>
         before && after ? [[before, after] as const] : [],
       ),
     );
-    const translated = ({ extent, path: at }: ChangeItem): string =>
-      // A `folders` item's path is its folder, which git never renames as one.
-      (extent.path === at && extent.kind === "folder"
-        ? this.folderRenamedTo(at, args)
-        : renames.get(at)) ?? at;
-    const after = this.groupBy(args.after, (item) => item.type);
-    const before = this.groupBy(args.before, (item) => item.type);
+    const codes = new Map<ChangeItem, string | undefined>();
 
-    return [...new Set([...before.keys(), ...after.keys()])].flatMap((type) =>
+    return {
+      changes,
+      code: (side, item) => {
+        if (!codes.has(item)) {
+          codes.set(item, this.codeOf(changes, side, item));
+        }
+
+        return codes.get(item);
+      },
+      translated: ({ path }) => renames.get(path) ?? path,
+    };
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * Pairs items of one type: folder items by their folders, others by path and name, then identical code, path and name.
+   */
+  pair(args: PairArguments): ItemPair[] {
+    const state = this.start(args);
+    const types = new Set(
+      [...args.before, ...args.after].map((item) => item.type),
+    );
+
+    return [...types].flatMap((type) =>
       this.pairOfType(
-        before.get(type) ?? [],
-        after.get(type) ?? [],
-        translated,
+        {
+          after: new Set(args.after.filter((item) => item.type === type)),
+          before: new Set(args.before.filter((item) => item.type === type)),
+        },
+        state,
       ),
     );
   }
