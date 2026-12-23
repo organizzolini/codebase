@@ -125,7 +125,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **separation**: The angle between two points or two bodies in degrees; `separationDegrees` is an aspect's actual angle in the `sky` data.
 - **shallower**:
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
-- **sky**: The night sky the API renders as an SVG of stars, constellation figures, and the ecliptic.
+- **sky**: The night sky as coordinate data, in right ascension hours and declination degrees, that the skyfield query's `sky` field serves for a client to project and draw; the query's `svg` field is instead the finished drawing. Built by `SkyfieldSkyService` in `skyfield-sky.service.ts`.
 - **skyfield**: The real stars drawn as an animated SVG backdrop, served by the skyfield query.
 - **solar**: Of the Sun, as in the constants for the longitudes of perihelion and aphelion in `skyfield-almanac.constants.ts`, and the sunrise tag `daily_solar_rise` in tests.
 - **solstice**: Either of the two points in the year when the Sun reaches its highest or lowest declination, used as a fixture tag key.
