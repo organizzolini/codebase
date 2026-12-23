@@ -59,7 +59,9 @@ export function useSkyfieldPaint(
   );
 
   // 🏗 Setup
-  const period = drift && !reducedMotion ? siderealPeriod : undefined;
+  // The period is negative with the pole below the window's middle.
+  const period =
+    drift && !reducedMotion && siderealPeriod > 0 ? siderealPeriod : undefined;
 
   // 💪 Handlers
 

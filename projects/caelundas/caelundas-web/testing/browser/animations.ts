@@ -17,11 +17,18 @@ export function installAnimations(): RecordedAnimation[] {
   const animations: RecordedAnimation[] = [];
 
   Element.prototype.animate = (keyframes, options): Animation => {
+    const duration =
+      typeof options === "object" ? Number(options.duration) : Number.NaN;
+
+    // Browsers refuse these too.
+    if (!(duration >= 0)) {
+      throw new TypeError(`The duration ${String(duration)} is not valid`);
+    }
+
     const target = new EventTarget();
     const recorded: RecordedAnimation = {
       cancelled: false,
-      duration:
-        typeof options === "object" ? Number(options.duration) : Number.NaN,
+      duration,
       finish: () => {
         target.dispatchEvent(new Event("finish"));
       },

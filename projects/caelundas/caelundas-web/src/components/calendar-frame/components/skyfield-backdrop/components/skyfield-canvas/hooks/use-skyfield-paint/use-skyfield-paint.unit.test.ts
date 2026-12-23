@@ -277,6 +277,21 @@ describe(useSkyfieldPaint, () => {
     ]);
   });
 
+  // The API answers these where the pole is at or below the window's middle.
+  it.each([-5645, 0])("keeps the sky still for a period of %d", (period) => {
+    const animations = installAnimations();
+
+    installRecordingContext();
+
+    const { canvas } = paintDrifting({
+      ...driftingProperties(800, 600),
+      period,
+    });
+
+    expect(animations).toHaveLength(0);
+    expect([canvas.width, canvas.height]).toStrictEqual([800, 600]);
+  });
+
   it("stops the turn with the canvas", () => {
     const animations = installAnimations();
 
