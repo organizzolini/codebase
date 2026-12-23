@@ -1,13 +1,18 @@
 import { Inject, Injectable } from "@nestjs/common";
 
+import { ComparisonService } from "../../../comparison/comparison.service";
 import { RenderFormatService } from "../../render-format.service";
-import { TABLE_HEADER } from "../../render.constants";
+import { BEFORE_TABLE_HEADER } from "../../render.constants";
 
 import type {
   MetricRow,
   ProjectFailure,
 } from "../../../comparison/comparison.types";
-import type { RenderProjectsArguments } from "./project-metrics.types";
+import type {
+  RenderProjectsArguments,
+  RenderSizesArguments,
+} from "./project-metrics.types";
+import type { ProjectMetrics } from "@codometer/interface";
 
 /** Renders the metric tables, one block for each project. */
 @Injectable()
@@ -15,6 +20,8 @@ export class ProjectMetricsService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(ComparisonService)
+    private readonly comparisonService: ComparisonService,
     @Inject(RenderFormatService)
     private readonly formatService: RenderFormatService,
   ) {}
@@ -42,6 +49,24 @@ export class ProjectMetricsService {
       ...args.failures.map((failure) => failure.project),
     ]);
     return [...projects].toSorted();
+  }
+
+  /** What became of one size, or undefined if nothing did. */
+  private readSizeChange(
+    row: MetricRow,
+    isWholeRun: boolean,
+  ): string | undefined {
+    const { baseValue, unit, value } = row;
+    // A run that measured nothing keeps the baseline; with no failure, the size is gone.
+    if (row.removed || (!row.measured && isWholeRun)) {
+      return `gone (was ${this.formatService.formatValue(baseValue ?? value, unit)})`;
+    }
+    if (!this.hasChanged({ ...row, breach: undefined })) return undefined;
+    const delta = baseValue === undefined ? undefined : value - baseValue;
+    const change =
+      delta === undefined ? "new" : this.formatService.formatDelta(delta, unit);
+
+    return `${this.formatService.formatValue(value, unit)} (${change})`;
   }
 
   /**
@@ -78,10 +103,14 @@ export class ProjectMetricsService {
   private renderProject(
     project: string,
     rows: readonly MetricRow[],
-    failures: readonly ProjectFailure[],
+    args: RenderProjectsArguments,
   ): string[] {
+    const failures = args.failures.filter(
+      (failure) => failure.project === project,
+    );
     // A project with no report on `main` has nothing to compare, so its rows are listed once above, not tabled.
-    const absent = rows.every((row) => this.lacksBaseline(row));
+    const absent =
+      args.skipsNewProjects && rows.every((row) => this.lacksBaseline(row));
     const changed = rows.filter(
       (row) => this.hasChanged(row) && !(absent && this.lacksBaseline(row)),
     );
@@ -100,10 +129,26 @@ export class ProjectMetricsService {
       ...this.renderFailures(failures),
       ...(changed.length === 0
         ? []
-        : [...TABLE_HEADER, ...changed.map((row) => this.renderRow(row))]),
+        : [...args.header, ...changed.map((row) => this.renderRow(row))]),
       "</details>",
       "",
     ];
+  }
+
+  /** Renders each changed size of one project, saying so where it is new or gone. */
+  private renderProjectSizes(project: ProjectMetrics): string[] {
+    const { rows } = this.comparisonService.compare(project);
+    const name = this.formatService.formatCode(project.project);
+    const isWholeRun = project.after?.failures.length === 0;
+
+    return rows.flatMap((row) => {
+      const size = this.readSizeChange(row, isWholeRun);
+      if (size === undefined) return [];
+      const metric =
+        rows.length > 1 ? ` ${this.formatService.formatCode(row.label)}` : "";
+
+      return [`- ${name}${metric}: ${size}`];
+    });
   }
 
   /** Renders one table row. */
@@ -163,20 +208,50 @@ export class ProjectMetricsService {
     );
   }
 
+  /** Every changed metric of each touched project, in one closed fold. */
+  public renderFold(metrics: readonly ProjectMetrics[]): string[] {
+    const blocks = this.renderProjects({
+      failures: [],
+      header: BEFORE_TABLE_HEADER,
+      rows: metrics.flatMap(
+        (project) => this.comparisonService.compare(project).rows,
+      ),
+      skipsNewProjects: false,
+    });
+
+    return blocks.length === 0
+      ? []
+      : [
+          "<details>",
+          "<summary>📈 All metrics</summary>",
+          "",
+          ...blocks,
+          "</details>",
+        ];
+  }
+
   /** Renders one block per project with something to show, in name order. */
   public renderProjects(args: RenderProjectsArguments): string[] {
     const rowsByProject = this.groupByProject(args.rows, (row) => row.project);
-    const failuresByProject = this.groupByProject(
-      args.failures,
-      (failure) => failure.project,
-    );
-
     return this.readProjects(args).flatMap((project) =>
-      this.renderProject(
-        project,
-        rowsByProject.get(project) ?? [],
-        failuresByProject.get(project) ?? [],
-      ),
+      this.renderProject(project, rowsByProject.get(project) ?? [], args),
     );
+  }
+
+  /** The bundle sizes that changed, compared with the latest `main`. */
+  public renderSizes({ baselineUrl, sizes }: RenderSizesArguments): string[] {
+    // With no baseline at all, nothing is new or changed: there is only now.
+    const hasBaseline =
+      baselineUrl !== undefined ||
+      sizes.some((project) => project.before !== undefined);
+    const lines = hasBaseline
+      ? sizes.flatMap((project) => this.renderProjectSizes(project))
+      : [];
+    const main =
+      baselineUrl === undefined ? "`main`" : `[\`main\`](${baselineUrl})`;
+
+    return lines.length === 0
+      ? []
+      : [`**Bundle sizes**, compared with the latest ${main}:`, "", ...lines];
   }
 }

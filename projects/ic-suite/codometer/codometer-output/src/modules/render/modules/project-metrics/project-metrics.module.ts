@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { ComparisonModule } from "../../../comparison/comparison.module";
 import { RenderFormatService } from "../../render-format.service";
 
 import { ProjectMetricsService } from "./project-metrics.service";
@@ -10,7 +11,7 @@ import { ProjectMetricsService } from "./project-metrics.service";
 @Module({
   controllers: [],
   exports: [ProjectMetricsService],
-  imports: [],
+  imports: [ComparisonModule],
   providers: [ProjectMetricsService, RenderFormatService],
 })
 export class ProjectMetricsModule {}

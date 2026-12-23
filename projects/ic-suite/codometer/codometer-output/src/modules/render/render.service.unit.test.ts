@@ -1,12 +1,26 @@
+import { Test } from "@nestjs/testing";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import {
+  BASELINE_URL,
+  buildReport,
+  link,
+  PULL_REQUEST_URL,
+  TYPES,
+} from "../../../testing/change-report";
+import { ComparisonService } from "../comparison/comparison.service";
+
+import { ChangeProblemsService } from "./modules/change-problems/change-problems.service";
+import { ChangeTableService } from "./modules/change-table/change-table.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
 import { RenderFormatService } from "./render-format.service";
+import { RenderModule } from "./render.module";
 import { RenderService } from "./render.service";
 
 import type { MetricRow, ProjectFailure } from "../comparison/comparison.types";
+import type { CodometerChangeReport } from "@codometer/interface";
 
 /** Builds a row with only the fields a case cares about. */
 function buildRow(overrides: Partial<MetricRow> = {}): MetricRow {
@@ -31,7 +45,13 @@ describe(RenderService, () => {
 
   beforeAll(async () => {
     const { instance } = await buildTestingModule(RenderService, {
-      providers: [ProjectMetricsService, RenderFormatService],
+      providers: [
+        ChangeProblemsService,
+        ChangeTableService,
+        ComparisonService,
+        ProjectMetricsService,
+        RenderFormatService,
+      ],
     });
 
     service = instance;
@@ -39,7 +59,13 @@ describe(RenderService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RenderService, {
-      providers: [ProjectMetricsService, RenderFormatService],
+      providers: [
+        ChangeProblemsService,
+        ChangeTableService,
+        ComparisonService,
+        ProjectMetricsService,
+        RenderFormatService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(RenderService);
@@ -388,6 +414,81 @@ describe(RenderService, () => {
         .filter((line) => line.startsWith("| 📈")).length;
 
       expect(rowCount).toBe(205);
+    });
+  });
+
+  describe("renderChanges", () => {
+    /** Renders through the real module, linked and compared. */
+    async function render(report: CodometerChangeReport): Promise<string> {
+      const module = await Test.createTestingModule({
+        imports: [RenderModule],
+      }).compile();
+
+      return module.get(RenderService).renderChanges({
+        baselineUrl: BASELINE_URL,
+        pullRequestUrl: PULL_REQUEST_URL,
+        report,
+        types: TYPES,
+      });
+    }
+
+    it("renders every part, in order", async () => {
+      expect.hasAssertions();
+
+      const document = await render(buildReport());
+
+      expect(document).toBe(`## ⏲️ Codometer
+
+> [!CAUTION]
+> - ❌ \`web\` · \`Compiled JavaScript\`: 1.20 MB, over the limit of 1.00 MB
+> - ❌ \`store\` · \`codebase\`: \`broken\`
+
+| Change | Type | What | Where |
+| --- | --- | --- | --- |
+| 🟢 Created | 🧱 3 NestJS modules | ${link("events-query", "api/events-query")}, ${link("group-order", "api/group-order")}, ${link("ingest-run", "data/ingest-run")} | \`api\`<br>\`data\` |
+| 🟡 Updated | 🤖 1 GitHub workflow | ${link("continuous-compliance.yml", "codebase/continuous-compliance.yml")} | \`codebase\` |
+| 🟡 Updated | 🔗 2 GraphQL entities | ${link("SelectionItemInput", "api/SelectionItemInput")}, ${link("CalendarGroup", "api/CalendarGroup")} | \`api\` |
+| 🔴 Deleted | 🗄️ 2 TypeORM entities | ${link("Dimension", "store/Dimension")}, ${link("CalendarEventFact", "store/CalendarEventFact")} | \`store\` |
+| 🔵 Moved | 🪝 1 React hook | ${link("useLevelPage", "presentation/useLevelPage")} | \`presentation\` |
+
+**Also changed:** ${link("scripts/run.sh")}
+
+**Bundle sizes**, compared with the latest [\`main\`](${BASELINE_URL}):
+
+- \`web\`: 1.20 MB (+100.00 kB)
+
+<details>
+<summary>📈 All metrics</summary>
+
+<details open>
+<summary>\`web\` — 1 changed</summary>
+
+| | Metric | Value | Before | Change |
+|--|--------|-------|--------|--------|
+| ❌ | Compiled JavaScript | 1.20 MB | 1.10 MB | +100.00 kB |
+</details>
+
+</details>
+
+*Updated automatically when you push new commits.*`);
+    });
+
+    it("leaves out every part with nothing to say", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        render({
+          failures: [],
+          items: [],
+          metrics: [],
+          sizes: [],
+          uncovered: [],
+        }),
+      ).resolves.toBe(`## ⏲️ Codometer
+
+No structural changes.
+
+*Updated automatically when you push new commits.*`);
     });
   });
 });

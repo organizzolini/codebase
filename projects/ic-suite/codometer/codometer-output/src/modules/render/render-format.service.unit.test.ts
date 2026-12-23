@@ -67,4 +67,17 @@ describe(RenderFormatService, () => {
       expect(service.formatDelta(delta, unit)).toBe(expected);
     });
   });
+
+  describe("formatCode", () => {
+    it.each([
+      ["a name", "catalog", "`catalog`"],
+      ["a backtick", "a`b", "``a`b``"],
+      ["a run of backticks", "a``b`c", "```a``b`c```"],
+      ["a leading backtick", "`a", "`` `a ``"],
+      ["padding of its own", " a ", "`  a  `"],
+      ["newlines", "one\r\n  two\nthree", "`one two three`"],
+    ])("keeps %s intact in a code span", (_case, text, expected) => {
+      expect(service.formatCode(text)).toBe(expected);
+    });
+  });
 });

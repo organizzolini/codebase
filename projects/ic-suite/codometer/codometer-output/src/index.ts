@@ -62,7 +62,10 @@ export {
 } from "./modules/render/render.constants";
 export { RenderModule } from "./modules/render/render.module";
 export { RenderService } from "./modules/render/render.service";
-export type { RenderSectionArguments } from "./modules/render/render.types";
+export type {
+  RenderChangesArguments,
+  RenderSectionArguments,
+} from "./modules/render/render.types";
 export {
   codometerReportSchema,
   REPORT_GLOBS,

@@ -2,11 +2,36 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ComparisonService } from "../../../comparison/comparison.service";
 import { RenderFormatService } from "../../render-format.service";
+import { TABLE_HEADER } from "../../render.constants";
 
 import { ProjectMetricsService } from "./project-metrics.service";
 
 import type { MetricRow } from "../../../comparison/comparison.types";
+import type { ProjectMetrics } from "@codometer/interface";
+
+/** One side's report holding the byte metrics named, and their values. */
+function buildReport(values: Record<string, number>): ProjectMetrics["after"] {
+  return {
+    failures: [],
+    targets: [
+      {
+        empty: false,
+        files: 1,
+        metrics: Object.entries(values).map(([name, value]) => ({
+          instances: null,
+          limits: [],
+          name,
+          path: name,
+          unit: "bytes",
+          value,
+        })),
+        name: "dist",
+      },
+    ],
+  };
+}
 
 /** Builds a row with only the fields a case cares about. */
 function buildRow(overrides: Partial<MetricRow> = {}): MetricRow {
@@ -31,7 +56,7 @@ describe(ProjectMetricsService, () => {
 
   beforeAll(async () => {
     const { instance } = await buildTestingModule(ProjectMetricsService, {
-      providers: [RenderFormatService],
+      providers: [ComparisonService, RenderFormatService],
     });
 
     service = instance;
@@ -39,7 +64,7 @@ describe(ProjectMetricsService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ProjectMetricsService, {
-      providers: [RenderFormatService],
+      providers: [ComparisonService, RenderFormatService],
     });
 
     expect(instance).toBeInstanceOf(ProjectMetricsService);
@@ -83,10 +108,12 @@ describe(ProjectMetricsService, () => {
     it("tables the changed metrics of each project in name order", () => {
       const lines = service.renderProjects({
         failures: [],
+        header: TABLE_HEADER,
         rows: [
           buildRow({ baseValue: 1000, project: "b", value: 1200 }),
           buildRow({ baseValue: 1000, project: "a", value: 900 }),
         ],
+        skipsNewProjects: true,
       });
 
       expect(
@@ -95,6 +122,94 @@ describe(ProjectMetricsService, () => {
         "<summary>`a` — 1 changed</summary>",
         "<summary>`b` — 1 changed</summary>",
       ]);
+    });
+  });
+
+  describe("renderFold", () => {
+    it("says nothing when no project's metrics changed", () => {
+      const report = buildReport({ size: 10 });
+
+      expect(
+        service.renderFold([{ after: report, before: report, project: "api" }]),
+      ).toStrictEqual([]);
+    });
+
+    it("tables a new project's metrics with nothing under Before", () => {
+      const lines = service.renderFold([
+        { after: buildReport({ size: 1000 }), before: undefined, project: "a" },
+      ]);
+
+      expect(lines).toContain("| | Metric | Value | Before | Change |");
+      expect(lines).toContain("| 🆕 | size | 1.00 kB | — | — |");
+    });
+  });
+
+  describe("renderSizes", () => {
+    it("lists new, gone and changed sizes, naming the metric of a project with several", () => {
+      expect(
+        service.renderSizes({
+          baselineUrl: undefined,
+          sizes: [
+            {
+              after: buildReport({ new: 2000, same: 5 }),
+              before: buildReport({ gone: 1000, same: 5 }),
+              project: "api",
+            },
+            {
+              after: buildReport({}),
+              before: buildReport({ size: 3000 }),
+              project: "cli",
+            },
+            {
+              after: buildReport({ size: 900 }),
+              before: undefined,
+              project: "web",
+            },
+          ],
+        }),
+      ).toStrictEqual([
+        "**Bundle sizes**, compared with the latest `main`:",
+        "",
+        "- `api` `new`: 2.00 kB (new)",
+        "- `api` `gone`: gone (was 1.00 kB)",
+        "- `cli`: gone (was 3.00 kB)",
+        "- `web`: 0.90 kB (new)",
+      ]);
+    });
+
+    it("says nothing with nothing to compare with", () => {
+      expect(
+        service.renderSizes({
+          baselineUrl: undefined,
+          sizes: [
+            {
+              after: buildReport({ size: 900 }),
+              before: undefined,
+              project: "web",
+            },
+          ],
+        }),
+      ).toStrictEqual([]);
+    });
+
+    it("does not call a size gone when its measurement failed", () => {
+      expect(
+        service.renderSizes({
+          baselineUrl: "https://example.test/runs/1",
+          sizes: [
+            {
+              after: {
+                failures: [
+                  { kind: "input", reason: "broken", subject: "dist" },
+                ],
+                targets: [],
+              },
+              before: buildReport({ size: 3000 }),
+              project: "cli",
+            },
+          ],
+        }),
+      ).toStrictEqual([]);
     });
   });
 });

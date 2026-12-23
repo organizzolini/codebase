@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { ChangeProblemsModule } from "./modules/change-problems/change-problems.module";
+import { ChangeTableModule } from "./modules/change-table/change-table.module";
 import { ProjectMetricsModule } from "./modules/project-metrics/project-metrics.module";
 import { RenderFormatService } from "./render-format.service";
 import { RenderService } from "./render.service";
@@ -8,7 +10,7 @@ import { RenderService } from "./render.service";
 @Module({
   controllers: [],
   exports: [RenderFormatService, RenderService],
-  imports: [ProjectMetricsModule],
+  imports: [ChangeProblemsModule, ChangeTableModule, ProjectMetricsModule],
   providers: [RenderFormatService, RenderService],
 })
 export class RenderModule {}

@@ -1,9 +1,14 @@
 import { Inject, Injectable } from "@nestjs/common";
 
+import { ChangeProblemsService } from "./modules/change-problems/change-problems.service";
+import { ChangeTableService } from "./modules/change-table/change-table.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
-import { HEADING } from "./render.constants";
+import { FOOTER, HEADING, TABLE_HEADER } from "./render.constants";
 
-import type { RenderSectionArguments } from "./render.types";
+import type {
+  RenderChangesArguments,
+  RenderSectionArguments,
+} from "./render.types";
 
 /** Renders codometer's measured changes as the body of the report. */
 @Injectable()
@@ -11,6 +16,10 @@ export class RenderService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(ChangeProblemsService)
+    private readonly problems: ChangeProblemsService,
+    @Inject(ChangeTableService)
+    private readonly table: ChangeTableService,
     @Inject(ProjectMetricsService)
     private readonly projectMetrics: ProjectMetricsService,
   ) {}
@@ -73,12 +82,40 @@ export class RenderService {
       : `${projects.length} ${projects.length === 1 ? "project" : "projects"}: ${shown.join(", ")}`;
   }
 
+  /** Renders what a branch changed: problems, changes, other files, bundle sizes, and a fold of metrics. */
+  renderChanges({
+    baselineUrl,
+    pullRequestUrl,
+    report,
+    types,
+  }: RenderChangesArguments): string {
+    const { items, metrics, sizes, uncovered } = report;
+    const blocks = [
+      [HEADING],
+      this.problems.renderProblems(report),
+      this.table.renderTable({ items, pullRequestUrl, types }),
+      this.table.renderUncovered({ pullRequestUrl, uncovered }),
+      this.projectMetrics.renderSizes({ baselineUrl, sizes }),
+      this.projectMetrics.renderFold(metrics),
+      [FOOTER],
+    ];
+
+    return blocks
+      .filter((block) => block.length > 0)
+      .map((block) => block.join("\n"))
+      .join("\n\n");
+  }
+
   /**
    * Renders the report body: its heading, and one block per project with
    * something to show.
    */
   renderSection(args: RenderSectionArguments): string {
-    const blocks = this.projectMetrics.renderProjects(args);
+    const blocks = this.projectMetrics.renderProjects({
+      ...args,
+      header: TABLE_HEADER,
+      skipsNewProjects: true,
+    });
 
     const comparison = this.renderComparison(args);
     const body =
@@ -87,11 +124,7 @@ export class RenderService {
             ...comparison,
             "No codometer changes to report for this pull request.",
           ]
-        : [
-            ...comparison,
-            ...blocks,
-            "*Updated automatically when you push new commits.*",
-          ];
+        : [...comparison, ...blocks, FOOTER];
 
     return [HEADING, "", ...body].join("\n");
   }

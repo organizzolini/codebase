@@ -29,6 +29,20 @@ export class RenderFormatService {
     return `${(bytes / 1000).toFixed(2)} kB`;
   }
 
+  /**
+   * Puts text in a code span that it cannot break out of: on one line, fenced by more backticks than it holds.
+   */
+  public formatCode(text: string): string {
+    const line = text.replaceAll(/\s*[\n\r]+\s*/g, " ");
+    const runs: string[] = line.match(/`+/g) ?? [];
+    const fence = "`".repeat(Math.max(0, ...runs.map((run) => run.length)) + 1);
+    // One space each side is stripped again, so it only keeps the fence apart.
+    const isPadded = /^`|`$|^ .*[^ ].* $/.test(line);
+    const padding = isPadded ? " " : "";
+
+    return `${fence}${padding}${line}${padding}${fence}`;
+  }
+
   /** Formats a plain count, grouped with the reader's locale separators. */
   public formatCount(value: number): string {
     return value.toLocaleString();
