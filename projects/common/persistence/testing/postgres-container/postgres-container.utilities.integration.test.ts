@@ -44,6 +44,56 @@ describe(startPostgresContainer, () => {
     }
   });
 
+  it("lets a project without DuckLake schedule a pg_cron job as itself, and no role outside cron_scheduler", async () => {
+    const container = await startPostgresContainer({
+      migrations: [],
+      project: "fixture",
+    });
+    const { database, password, username } = container.connection;
+    const cronSession = (
+      login: Partial<typeof container.admin> = {},
+    ): DataSource =>
+      new DataSource(
+        postgresDataSourceOptions(
+          { ...container.admin, schema: "public", ...login },
+          { entities: [], migrations: [] },
+        ),
+      );
+    const admin = cronSession();
+    const member = cronSession({ password, username });
+    const outsider = cronSession({
+      password: "outsider",
+      username: "outsider",
+    });
+    const schedule =
+      "SELECT cron.schedule_in_database('fixture-own-job', '0 0 1 1 *', 'SELECT 1', $1)";
+
+    try {
+      await admin.initialize();
+      await admin.query("CREATE ROLE outsider LOGIN PASSWORD 'outsider'");
+      await member.initialize();
+      await outsider.initialize();
+
+      await member.query(schedule, [database]);
+
+      await expect(
+        member.query<{ jobname: string; username: string }[]>(
+          "SELECT jobname, username FROM cron.job",
+        ),
+      ).resolves.toStrictEqual([{ jobname: "fixture-own-job", username }]);
+      await expect(outsider.query(schedule, [database])).rejects.toThrow(
+        "permission denied for schema cron",
+      );
+    } finally {
+      await Promise.all(
+        [admin, member, outsider]
+          .filter((session) => session.isInitialized)
+          .map(async (session) => session.destroy()),
+      );
+      await container.stop();
+    }
+  });
+
   it("rejects with the migration's own error when one fails", async () => {
     await expect(
       startPostgresContainer({

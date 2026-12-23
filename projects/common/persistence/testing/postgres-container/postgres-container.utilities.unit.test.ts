@@ -93,19 +93,26 @@ describe("postgres-container utilities", () => {
   });
 
   describe(postgresInitializationSql, () => {
-    it("creates the role, database, and schema without DuckLake by default", () => {
-      expect(postgresInitializationSql(connection)).toBe(
+    it("creates the role, database, schema, and scheduling grant without DuckLake by default", () => {
+      expect(
+        postgresInitializationSql(connection, { cronDatabase: "cron" }),
+      ).toBe(
         [
           "CREATE ROLE sempientor_username LOGIN PASSWORD 'sempientor_password';",
           "CREATE DATABASE sempientor_testing OWNER sempientor_username;",
           String.raw`\connect sempientor_testing`,
           "CREATE SCHEMA sempientor AUTHORIZATION sempientor_username;",
+          "CREATE DATABASE cron;",
+          String.raw`\connect cron`,
+          "CREATE EXTENSION pg_cron;",
+          "CREATE EXTENSION cron_scheduler;",
+          "GRANT cron_scheduler TO sempientor_username;",
           "",
         ].join("\n"),
       );
     });
 
-    it("gives an analytical database pg_duckdb, pg_ducklake, the grants, and pg_cron", () => {
+    it("gives an analytical database pg_duckdb, pg_ducklake, and their grant", () => {
       expect(
         postgresInitializationSql(connection, {
           analytical: true,
@@ -132,6 +139,7 @@ describe("postgres-container utilities", () => {
 
     it("creates each extension in the schema after the schema exists", () => {
       const sql = postgresInitializationSql(connection, {
+        cronDatabase: "cron",
         extensions: ["vector"],
       });
 
@@ -144,6 +152,7 @@ describe("postgres-container utilities", () => {
     it("rejects an extension name that is not an identifier", () => {
       expect(() =>
         postgresInitializationSql(connection, {
+          cronDatabase: "cron",
           extensions: ["vector; select 1"],
         }),
       ).toThrow("Invalid extension name");
