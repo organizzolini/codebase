@@ -47,7 +47,7 @@ export interface ComparedMetric {
   value: number;
 }
 
-/** Rows plus unmeasured targets; rows alone would hide a failure. */
+/** Rows, plus failed inputs and limits that rows alone would hide. */
 export interface MetricCollection {
   failures: ProjectFailure[];
   rows: MetricRow[];

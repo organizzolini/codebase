@@ -238,6 +238,56 @@ describe(ComparisonService, () => {
     expect(retired?.baseValue).toBe(10);
   });
 
+  it("leaves a failed input's baseline metrics unmeasured, not removed", () => {
+    const after: CodometerReport = {
+      failures: [{ kind: "input", reason: "broken", subject: "compiled" }],
+      targets: [buildMetricTarget({ name: "codebase", value: 50 })],
+    };
+    const before = buildReport([
+      buildMetricTarget({ name: "codebase", value: 40 }),
+      buildMetricTarget({ name: "compiled", value: 10 }),
+    ]);
+
+    const { rows } = compare(after, before);
+
+    expect(
+      rows.map((row) => [row.name, row.removed, row.measured, row.value]),
+    ).toStrictEqual([
+      ["codebase.size", false, true, 50],
+      ["compiled.size", false, false, 10],
+    ]);
+  });
+
+  it("tells a failed input from a retired one whose name it starts", () => {
+    const after: CodometerReport = {
+      failures: [{ kind: "input", reason: "broken", subject: "app" }],
+      targets: [buildMetricTarget({ name: "codebase", value: 50 })],
+    };
+    const before = buildReport([
+      buildMetricTarget({ name: "app", value: 40 }),
+      buildMetricTarget({ name: "app.web", value: 10 }),
+    ]);
+
+    const { rows } = compare(after, before);
+    const removed = rows.filter((row) => row.removed).map((row) => row.name);
+
+    expect(removed).toStrictEqual(["app.web.size"]);
+  });
+
+  it("removes a metric whose name only a failed limit carries", () => {
+    const after: CodometerReport = {
+      failures: [{ kind: "limit", reason: "unbound", subject: "compiled" }],
+      targets: [buildMetricTarget({ name: "codebase", value: 50 })],
+    };
+    const before = buildReport([
+      buildMetricTarget({ name: "compiled", value: 10 }),
+    ]);
+
+    const [, row] = compare(after, before).rows;
+
+    expect(row?.removed).toBe(true);
+  });
+
   it("carries the baseline value for a project this run never rebuilt", () => {
     const [row] = compare(
       undefined,

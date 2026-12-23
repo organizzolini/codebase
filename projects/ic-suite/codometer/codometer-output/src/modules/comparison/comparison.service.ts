@@ -80,6 +80,24 @@ export class ComparisonService {
       : "warn";
   }
 
+  /** Names the baseline metrics belonging to an input this run failed on. */
+  private readFailedMetricNames(
+    after: CodometerReport | undefined,
+    before: CodometerReport | undefined,
+  ): Set<string> {
+    const failed = new Set(
+      after?.failures
+        .filter((failure) => failure.kind === "input")
+        .map((failure) => failure.subject),
+    );
+    const targets =
+      before?.targets.filter((target) => failed.has(target.name)) ?? [];
+
+    return new Set(
+      targets.flatMap((target) => target.metrics.map((metric) => metric.name)),
+    );
+  }
+
   /**
    * The limit a metric is held to: the lowest `fail` limit, or else its lowest `warn` limit, so advice still reports a limit.
    */
@@ -123,7 +141,7 @@ export class ComparisonService {
   // 🌎 Public Methods
 
   /**
-   * Joins one project's two reports. A baseline metric is removed only if this run rebuilt the project.
+   * Joins one project's two reports. A baseline metric is removed only if this run rebuilt the project and its input did not fail.
    */
   compare(args: CompareArguments): MetricCollection {
     const { after, before, project } = args;
@@ -134,6 +152,7 @@ export class ComparisonService {
       this.readMetrics(before).map((metric) => [metric.name, metric]),
     );
     const metrics = this.readMetrics(after);
+    const failedNames = this.readFailedMetricNames(after, before);
 
     const rows = metrics.map((metric) =>
       this.buildMeasuredRow(metric, baseline.get(metric.name), project),
@@ -142,7 +161,8 @@ export class ComparisonService {
 
     for (const [name, metric] of baseline) {
       if (seen.has(name)) continue;
-      rows.push(this.buildBaselineRow(metric, project, metrics.length > 0));
+      const removed = metrics.length > 0 && !failedNames.has(name);
+      rows.push(this.buildBaselineRow(metric, project, removed));
     }
 
     return {
