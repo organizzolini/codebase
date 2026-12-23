@@ -250,14 +250,23 @@ describe(ComparisonService, () => {
   });
 
   it("distinguishes a target that matched nothing from one measuring zero", () => {
-    const rows = [true, false].flatMap(
-      (empty) =>
-        compare(buildReport([buildMetricTarget({ empty, value: 0 })])).rows,
+    const rows = [
+      { empty: true, project: "lexico" },
+      { empty: false, project: "logging" },
+    ].flatMap(
+      ({ empty, project }) =>
+        compare(
+          buildReport([buildMetricTarget({ empty, value: 0 })]),
+          undefined,
+          project,
+        ).rows,
     );
 
-    expect(rows.map((row) => [row.empty, row.value])).toStrictEqual([
-      [true, 0],
-      [false, 0],
+    expect(
+      rows.map((row) => [row.project, row.empty, row.value]),
+    ).toStrictEqual([
+      ["lexico", true, 0],
+      ["logging", false, 0],
     ]);
   });
 

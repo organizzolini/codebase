@@ -248,8 +248,8 @@ describe(ReportsService, () => {
       }),
     );
 
-    expect(report?.failures.map((failure) => failure.kind)).toStrictEqual([
-      "input",
+    expect(report?.failures).toStrictEqual([
+      { kind: "input", reason: "broken", subject: "Ghost" },
     ]);
   });
 

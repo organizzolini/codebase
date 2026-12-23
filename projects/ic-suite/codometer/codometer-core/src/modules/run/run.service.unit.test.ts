@@ -1065,20 +1065,45 @@ describe(RunService, () => {
       ).toHaveLength(2);
     });
 
-    it("compares the two sides it read of every project found", async () => {
-      const after = { failures: [], targets: [] };
-      const before = { failures: [], targets: [] };
-      vi.mocked(reportsService.read).mockImplementation((filePath) =>
-        filePath === location.afterPath ? after : before,
+    it("joins every project found, each from its own two sides, in order", async () => {
+      const projects = ["lexico", "logging"];
+      vi.mocked(reportsService.find).mockReturnValue(
+        projects.map((project) => ({
+          afterPath: `/repository/${project}/after.json`,
+          beforePath: `/repository/${project}/before.json`,
+          project,
+        })),
+      );
+      // Each side says which file it was read from, so a swap shows.
+      vi.mocked(reportsService.read).mockImplementation((filePath) => ({
+        failures: [{ kind: "input", reason: filePath, subject: "read" }],
+        targets: [],
+      }));
+      vi.mocked(comparisonService.compare).mockImplementation(
+        ({ after, before, project }) => ({
+          failures: [
+            ...(after?.failures ?? []),
+            ...(before?.failures ?? []),
+          ].map((failure) => ({ ...failure, project })),
+          rows: [{ ...row, project }],
+        }),
       );
 
-      await report({ output: temporaryFile("section.md") });
-
-      expect(comparisonService.compare).toHaveBeenCalledWith({
-        after,
-        before,
-        project: "codebase",
+      const collection = await report({
+        output: temporaryFile("section.md"),
       });
+
+      expect(collection.rows.map((each) => each.project)).toStrictEqual(
+        projects,
+      );
+      expect(
+        collection.failures.map((failure) => failure.reason),
+      ).toStrictEqual([
+        "/repository/lexico/after.json",
+        "/repository/lexico/before.json",
+        "/repository/logging/after.json",
+        "/repository/logging/before.json",
+      ]);
     });
 
     it("compares against nothing where there is no baseline side", async () => {
