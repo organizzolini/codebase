@@ -25,6 +25,14 @@ if [ "$ready" != 1 ]; then
   exit 1
 fi
 
+# The build's `ca-bundle` secret must leave no file or setting in the image.
+if docker exec "$name" test -e /run/secrets/ca-bundle ||
+  docker exec "$name" env |
+  grep -E '^(APT_CONFIG|CURL_CA_BUNDLE|GIT_SSL_CAINFO|SSL_CERT_FILE)='; then
+  echo "the image holds the build's certificate or a setting that trusts it" >&2
+  exit 1
+fi
+
 docker exec "$name" psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -c "show shared_preload_libraries" \
   -c "create extension pg_duckdb" \
   -c "create extension pg_ducklake" \
