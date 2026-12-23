@@ -882,7 +882,23 @@ export default defineConfig({
         "@typescript-eslint/unbound-method": "off",
       },
     },
-    // 🔬 [15] Vitest config files (typed rules)
+    // 🧰 [15] The testing package's own source (typed rules)
+    // Its folder is called `testing`, which the patterns above take for a test
+    // folder, but only its test files are tests.
+    {
+      excludeFiles: ["**/*.test.ts", "**/*.test.tsx", "**/__tests__/**"],
+      files: ["**/projects/common/testing/src/**"],
+      plugins: ["typescript"],
+      rules: {
+        "@typescript-eslint/consistent-return": "error",
+        "@typescript-eslint/no-unsafe-assignment": "error",
+        "@typescript-eslint/no-unsafe-call": "error",
+        "@typescript-eslint/no-unsafe-member-access": "error",
+        "@typescript-eslint/no-unsafe-return": "error",
+        "@typescript-eslint/unbound-method": "error",
+      },
+    },
+    // 🔬 [16] Vitest config files (typed rules)
     {
       files: ["**/vitest.config.base.ts", "**/vitest.config.ts"],
       plugins: ["typescript"],
@@ -894,7 +910,7 @@ export default defineConfig({
         "@typescript-eslint/no-unsafe-return": "off",
       },
     },
-    // 🔧 [16] ESLint config files (typed rules)
+    // 🔧 [17] ESLint config files (typed rules)
     // ESLint plugins are loosely typed.
     {
       files: ["**/configuration/eslint.config.ts"],

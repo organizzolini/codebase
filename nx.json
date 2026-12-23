@@ -58,6 +58,13 @@
     ],
     "python-tests": ["{projectRoot}/testing/**/*.py"],
     "shared-globals": ["{workspaceRoot}/configuration/tsconfig.json"],
+    "shared-types": [
+      "{workspaceRoot}/configuration/typescript/types/**/*.d.ts",
+      "{workspaceRoot}/projects/common/observability/src/**/!(*.test.*|*.spec.*)",
+      "{workspaceRoot}/projects/common/testing/src/**/!(*.test.*|*.spec.*)",
+      "{workspaceRoot}/projects/ic-suite/*/*-interface/src/**/!(*.test.*|*.spec.*)",
+      "{workspaceRoot}/tsconfig.json"
+    ],
     "typescript-files": [
       "{projectRoot}/**/*.{ts,tsx,mts,cts}",
       "{projectRoot}/**/*.json",
@@ -857,7 +864,7 @@
           }
         },
         "defaultConfiguration": "check",
-        "description": "Fail a project when oxlint reports an error under its root. Runs through the `integration:oxlint` batch executor so read-only checks evaluate every project in one oxlint invocation. Its typed rules read the types of whatever a file imports, so the inputs cover the dependencies, the lockfile, and the testing package, whose edge some projects leave out of the graph.",
+        "description": "Fail a project when oxlint reports an error under its root. Runs through the `integration:oxlint` batch executor so read-only checks evaluate every project in one oxlint invocation. Its typed rules read the types of whatever a file imports, so the inputs cover the dependencies, the lockfile, and `shared-types`, whose edges some projects leave out of the graph.",
         "executor": "integration:oxlint",
         "filter": {
           "projects": ["tag:language:typescript"]
@@ -867,13 +874,11 @@
           "{projectRoot}/**/*.{js,jsx,mjs,cjs}",
           "{workspaceRoot}/configuration/lint/.oxlintignore",
           "{workspaceRoot}/configuration/lint/oxlint.config.ts",
-          "{workspaceRoot}/configuration/typescript/types/**/*.d.ts",
           "{workspaceRoot}/integration/executors.json",
           "{workspaceRoot}/integration/src/executors/oxlint/**/!(*.test.*|*.spec.*)",
           "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
-          "{workspaceRoot}/projects/common/testing/src/**/!(*.test.*|*.spec.*)",
-          "{workspaceRoot}/tsconfig.json",
           "dependency-versions",
+          "shared-types",
           "typescript-files",
           {
             "externalDependencies": ["oxlint", "oxlint-tsgolint"]

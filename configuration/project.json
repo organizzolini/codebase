@@ -604,9 +604,9 @@
         "{workspaceRoot}/configuration/lint/.oxlintignore",
         "{workspaceRoot}/infrastructure/**/*.ts",
         "{workspaceRoot}/scripts/**/*.ts",
-        "{workspaceRoot}/tsconfig.json",
         "dependency-versions",
         "shared-globals",
+        "shared-types",
         {
           "externalDependencies": ["oxlint", "oxlint-tsgolint"]
         }

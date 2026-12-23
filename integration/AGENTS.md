@@ -129,7 +129,7 @@ once per project pays its start-up once per project.
 `oxlint` runs once over every batched project's root. It also runs the typed
 rules of `typescript-eslint`, through the `oxlint-tsgolint` package, so its Nx
 inputs name everything a file can get types from: its dependencies, the lockfile,
-and the `testing` package, whose graph edge some projects leave out. The type
+and `shared-types`, the packages whose graph edges some projects leave out. The type
 checker picks each file's `tsconfig.json` by walking up, so the root one lists
 projects and holds no files: a file it held itself would fail as a bad reference.
 `.oxlintignore` repeats what each project's own ESLint configuration ignores.
