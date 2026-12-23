@@ -10,7 +10,7 @@ import {
 } from "../../components/filter-strip/hooks/use-filter-query/event-filter-fields.constants";
 import { TAG_FIELD_PREFIX } from "../../components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
-  SHARED_SEPARATOR,
+  PATH_SEPARATOR,
   TAG_PARENT,
 } from "../../components/group-strip/group-strip.constants";
 import { isOfferedGroup } from "../../components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
@@ -379,18 +379,16 @@ function toFieldItem(
 }
 
 /**
- * Each offered tag as a row at its depth, a shared tag's value holding its path.
+ * Each offered tag as a row at its depth, its value holding its path where a menu lists a tag under every parent.
  */
 function toTagItemRows(
   offered: readonly OfferedValue[],
   descriptions: readonly string[],
-  shared: boolean,
+  leaves: boolean,
 ): TagItemRow[] {
   const rows: TagItemRow[] = [];
 
   for (const [index, { folder, value }] of offered.entries()) {
-    const isShared = shared && value.parents.length > 0;
-
     rows.push({
       depth: value.depth,
       id: value.id,
@@ -404,9 +402,7 @@ function toTagItemRows(
         }),
         keywords: [value.name, value.names.join(NAME_SEPARATOR)],
         label: value.name,
-        value: isShared
-          ? `${value.id}${SHARED_SEPARATOR}${value.path}`
-          : value.id,
+        value: leaves ? `${value.id}${PATH_SEPARATOR}${value.path}` : value.id,
       },
     });
   }

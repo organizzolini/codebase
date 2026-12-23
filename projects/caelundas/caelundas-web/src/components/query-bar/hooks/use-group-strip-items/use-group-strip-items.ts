@@ -1,4 +1,4 @@
-import { SHARED_SEPARATOR } from "../../components/group-strip/group-strip.constants";
+import { PATH_SEPARATOR } from "../../components/group-strip/group-strip.constants";
 import { ALL_TAGS_FIELD } from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
 
 import { TAG_NODE_DATA } from "./use-group-strip-items.constants";
@@ -55,19 +55,19 @@ function toRowValues(
   fields: readonly Readonly<{ values: readonly FacetValueFieldsFragment[] }>[],
 ): string[] {
   const values: string[] = [];
-  const shared = new Set<string>();
+  const listed = new Set<string>();
 
   for (const field of fields) {
     for (const value of field.values) {
-      if (ids.includes(value.id) && value.parents.length > 0) {
-        shared.add(value.id);
-        values.push(`${value.id}${SHARED_SEPARATOR}${value.path}`);
+      if (ids.includes(value.id)) {
+        listed.add(value.id);
+        values.push(`${value.id}${PATH_SEPARATOR}${value.path}`);
       }
     }
   }
 
   for (const id of ids) {
-    if (!shared.has(id)) {
+    if (!listed.has(id)) {
       values.push(id);
     }
   }
@@ -107,5 +107,5 @@ function toTaggedIds(
  * The tag id a row's value holds.
  */
 function toTagId(value: string): string {
-  return value.split(SHARED_SEPARATOR)[0] ?? value;
+  return value.split(PATH_SEPARATOR)[0] ?? value;
 }

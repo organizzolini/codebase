@@ -5,7 +5,7 @@ import { flattenFilterRules } from "@codebase/presentation";
 import { useGroupLevels } from "../../../../../../hooks/use-group-levels/use-group-levels";
 import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items";
 import { TAG_NODE_DATA } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.constants";
-import { SHARED_SEPARATOR } from "../../../../../group-strip/group-strip.constants";
+import { PATH_SEPARATOR } from "../../../../../group-strip/group-strip.constants";
 import {
   DERIVED_FIELD_IDS,
   TAG_FIELD_PREFIX,
@@ -407,15 +407,15 @@ function toPickedValues(
 }
 
 /**
- * One row's value: the field and tag ids, plus the path for a tag under several parents.
+ * One row's value: the field and option ids, plus a tag's path, as a tag may have a row under several parents.
  */
 function toRowValue(
   field: EventFilterField,
   option: EventFilterOption,
 ): string {
-  const { parents = [], path } = TAG_PARENTS.safeParse(option.data).data ?? {};
+  const { path } = TAG_PARENTS.safeParse(option.data).data ?? {};
 
   return `${field.id}${VALUE_SEPARATOR}${option.value}${
-    parents.length > 0 && path !== undefined ? `${SHARED_SEPARATOR}${path}` : ""
+    path === undefined ? "" : `${PATH_SEPARATOR}${path}`
   }`;
 }
