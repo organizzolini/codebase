@@ -2,7 +2,10 @@ import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createDataSource } from "@codebase/persistence";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import {
+  pauseCronJob,
+  startDatabaseTestingModule,
+} from "@codebase/persistence/testing";
 
 import {
   DATABASE_ENTITIES,
@@ -67,12 +70,8 @@ describe(NumberTag, () => {
     return rows.map(({ definition }) => definition);
   };
 
-  /** Runs the job's command once. */
+  /** Runs the job's command once, while its schedule is paused. */
   const ingest = async (): Promise<void> => {
-    // The test runs the job's command itself, so the schedule must not.
-    await admin.query("update cron.job set active = false where jobname = $1", [
-      JOB,
-    ]);
     const [job] = await admin.query<{ command: string }[]>(
       "select command from cron.job where jobname = $1",
       [JOB],
@@ -151,6 +150,8 @@ describe(NumberTag, () => {
     });
     admin = new DataSource({ type: "postgres", ...database.container.admin });
     await admin.initialize();
+    // The tests run the job's command themselves, so the schedule must not.
+    await pauseCronJob(database.container.admin, JOB);
 
     await query(
       `insert into numbers (value, abundancy, abundancy_denominator, abundancy_numerator, aliquot_length, aliquot_sum,
@@ -332,6 +333,8 @@ describe(NumberTag, () => {
       await expect(installed()).resolves.toStrictEqual([0, 0, 0]);
 
       await migrator.runMigrations();
+      // Migrating again schedules the job afresh.
+      await pauseCronJob(database.container.admin, JOB);
     } finally {
       await migrator.destroy();
     }

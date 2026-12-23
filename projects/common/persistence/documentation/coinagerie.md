@@ -38,6 +38,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **keyless**:
 - **kid**:
 - **lake**: The DuckLake fixture table in the test schema, as in `lake_a`, which copies from the plain Postgres table of the same letter.
+- **launcher**: pg_cron's background process that starts, watches and cancels job runs; `pauseCronJob` allows for its lag.
 - **letter**:
 - **mem**: A stray fragment for memory; the one place it appears is the Compose service's `mem_limit` key, and the docs use the full word, so the headword carries no local role.
 - **migrator**:
@@ -47,6 +48,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **nullability**: Whether a database column accepts SQL `NULL`; the
   `postgresqlErdColumnSchema` flag is rendered by `renderColumn` in
   `postgresql-erd.utilities.ts`.
+- **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **predicate**: A `--filter` once its column is resolved, the comparison of one column with one value that becomes one WHERE term.
 - **provenance**:
 - **psql**:

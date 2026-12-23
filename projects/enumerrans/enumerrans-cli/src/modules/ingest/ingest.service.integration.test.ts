@@ -16,7 +16,10 @@ import {
   EnumerransDatabaseModule,
 } from "@codebase/enumerrans-db";
 import { LoggerModule } from "@codebase/observability";
-import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+import {
+  pauseCronJob,
+  startDatabaseTestingModule,
+} from "@codebase/persistence/testing";
 
 import { IngestService } from "./ingest.service";
 import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
@@ -36,6 +39,9 @@ const CATALOG_QUERY = `
   union all select 'metric_expressions', path, id::text from metric_expressions
   union all select 'oeis', id, id from oeis_sequences
   order by 1, 2`;
+
+/** The analytical ingest's job: its database, then its schema. */
+const ANALYTICAL_JOB = "ingest_analytical_data/enumerrans_testing/enumerrans";
 
 /** Row counts of the number tables. */
 const NUMBERS_QUERY = `
@@ -109,6 +115,8 @@ describe(IngestService, () => {
       project: "enumerrans",
       providers: [CatalogIngestService, IngestService, NumbersIngestService],
     });
+    // A test runs the analytical job's command itself, so the schedule must not.
+    await pauseCronJob(database.container.admin, ANALYTICAL_JOB);
     service = database.module.get(IngestService);
     await service.ingest(100);
   }, CONTAINER_TIMEOUT_MILLISECONDS);
@@ -198,20 +206,15 @@ describe(IngestService, () => {
     );
 
     // The analytical ingest's job, run here rather than on its schedule.
-    const job = "ingest_analytical_data/enumerrans_testing/enumerrans";
     const admin = new DataSource({
       type: "postgres",
       ...database.container.admin,
     });
     await admin.initialize();
     try {
-      await admin.query(
-        "update cron.job set active = false where jobname = $1",
-        [job],
-      );
       const [scheduled] = await admin.query<{ command: string }[]>(
         "select command from cron.job where jobname = $1",
-        [job],
+        [ANALYTICAL_JOB],
       );
       await database.dataSource.query(scheduled?.command ?? "missing job");
     } finally {

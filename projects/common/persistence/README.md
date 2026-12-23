@@ -555,6 +555,12 @@ await container.stop();
 and `environment` is the same connection as `<PROJECT>_POSTGRES_*` variables.
 Testcontainers and `@nestjs/testing` are dependencies of this entry, so a
 consuming suite imports its types from here rather than redeclaring them.
+A test that runs a pg_cron job's command itself first calls
+`pauseCronJob(container.admin, jobName)`. It pauses the job, which makes pg_cron
+cancel a run in progress up to a second later, waits until no run is still
+executing or committing, and throws after 30 s or for a job that is not
+scheduled.
+
 The entry lives under `testing/` rather than `src/`: dependency-cruiser's
 `no-test-imports-in-app` lets only a `testing/` path import test tooling, so
 import it only from tests and `testing/` harnesses.
