@@ -80,7 +80,7 @@ data/**
 projectStructure.cache.json
 
 
-# ESLint incremental cache (restored in CI by the Lint Codebase workflow)
+# Left in checkouts by an ESLint cache that nothing writes any more
 .eslintcache/
 
 .worktrees/

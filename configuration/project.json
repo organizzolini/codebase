@@ -202,7 +202,7 @@
       "cache": true,
       "configurations": {
         "check": {
-          "command": "eslint {args} --cache --cache-strategy content --cache-location \"$NX_WORKSPACE_ROOT/.eslintcache/\" --config configuration/eslint.config.ts --no-error-on-unmatched-pattern '*.ts' '*.js' '*.json' 'scripts/' 'documentation/' 'infrastructure/' '**/*.md' 'configuration/project.json'"
+          "command": "eslint {args} --config configuration/eslint.config.ts --no-error-on-unmatched-pattern '*.ts' '*.js' '*.json' 'scripts/' 'documentation/' 'infrastructure/' '**/*.md' 'configuration/project.json'"
         },
         "write": {
           "command": "eslint {args} --fix --config configuration/eslint.config.ts --no-error-on-unmatched-pattern '*.ts' '*.js' '*.json' 'scripts/' 'documentation/' 'infrastructure/' '**/*.md' 'configuration/project.json'"
@@ -215,7 +215,6 @@
         "!{projectRoot}/.cspell/**",
         "!{projectRoot}/conformetry-templates/**",
         "!{projectRoot}/cspell.config.yaml",
-        "!{workspaceRoot}/.eslintcache/**",
         "{projectRoot}/**/*",
         "{workspaceRoot}/configuration/eslint.config.ts",
         "{workspaceRoot}/configuration/lint/codebase-structure.json",
