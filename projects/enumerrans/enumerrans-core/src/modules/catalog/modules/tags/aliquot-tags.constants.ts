@@ -162,7 +162,7 @@ export const ALIQUOT_TAG_DEFINITIONS = {
   unresolved: {
     ...END_TAG,
     name: "Unresolved",
-    note: "A number whose aliquot sequence is still open past 50 digits, per Jean-Luc Garambois's aliquot database of 16 February 2026.",
+    note: "A number whose aliquot sequence passes 50 digits, where Jean-Luc Garambois's aliquot database of 16 February 2026 stops. A few are known to end further on.",
     oeis: ["A131884"],
     parents: ["aliquot-fate"],
     rank: 98,

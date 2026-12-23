@@ -47,8 +47,8 @@ terminates. Those fates have no length, since we did not walk to their end.
 No such data exists for quasi-aliquot sequences, so one that passes 10^12 is
 quasi unresolved. None up to 1,000,000 does.
 
-"Unresolved" means still open past 50 digits, so it differs from OEIS A115350,
-which follows some sequences further:
+"Unresolved" means the sequence passes 50 digits, where the database stops, so it
+differs from OEIS A115350, which follows some sequences further:
 
 - 57 numbers up to 12,572 end at a prime there but are unresolved here, such as
   1248, 3556, 4170, 6160, 8262 and 11670: they pass 10^50 on the way.

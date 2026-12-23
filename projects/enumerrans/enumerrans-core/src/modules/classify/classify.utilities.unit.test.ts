@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { FIXTURE_TAGS, readValues } from "../../../testing/classify.fixtures";
 import { divisorSum } from "../divisors/divisors.utilities";
 
 import { classify, createRangeContext } from "./classify.utilities";
 
-import type { TagSlug } from "./classify.types";
+import type { RangeContext, TagSlug } from "./classify.types";
 
 const MAX = 1000;
 const context = createRangeContext(MAX);
@@ -90,7 +90,11 @@ describe(classify, () => {
   });
 
   describe("magnitude and touchability", () => {
-    const largest = createRangeContext(1_000_001);
+    let largest: RangeContext;
+
+    beforeAll(() => {
+      largest = createRangeContext(1_000_001);
+    });
 
     it.each([
       [1, "magnitude-1-10"],

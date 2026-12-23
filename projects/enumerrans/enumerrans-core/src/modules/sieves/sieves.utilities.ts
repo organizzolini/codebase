@@ -70,7 +70,7 @@ export function reachedAliquotSums(sieve: DivisorSieve): Uint8Array {
     if (value <= largest) reached[value] = 1;
   };
 
-  // The Goldbach conjecture writes each even number from 8 as two distinct primes, so an odd v from 9 is 1 + p + q = s(p * q). 1, 3 and 7 are s(2), s(4) and s(8). No s(m) is 5.
+  // Each even number from 8 is a sum of two distinct primes: stronger than Goldbach's conjecture, but checked far past this range. So an odd v from 9 is 1 + p + q = s(p * q). s(2), s(4), s(8) give 1, 3, 7; nothing gives 5.
   for (let odd = 1; odd <= largest; odd += 2) {
     if (odd !== 5) mark(odd);
   }
