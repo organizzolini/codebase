@@ -130,8 +130,9 @@ once per project pays its start-up once per project.
 rules of `typescript-eslint`, through the `oxlint-tsgolint` package, so its Nx
 inputs name everything a file can get types from: its dependencies, the lockfile,
 and `shared-types`, the packages whose graph edges some projects leave out. The type
-checker picks each file's `tsconfig.json` by walking up, so the root one lists
-projects and holds no files: a file it held itself would fail as a bad reference.
+checker picks each file's `tsconfig.json` by walking up, then follows the root one's
+references. A linted file the root one includes itself fails as a bad reference, so a
+folder no project owns, such as `infrastructure/configuration`, has its own.
 `.oxlintignore` repeats what each project's own ESLint configuration ignores.
 
 `eslint` lints every batched task in a few persistent workers. A worker sets its

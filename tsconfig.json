@@ -1,16 +1,11 @@
 {
   "extends": "./configuration/typescript/tsconfig.workspace.json",
-  "files": [],
-  "include": [],
   "references": [
     {
       "path": "./compliance/configuration/tsconfig.json"
     },
     {
       "path": "./configuration/configuration/tsconfig.json"
-    },
-    {
-      "path": "./configuration/typescript/tsconfig.workspace.json"
     },
     {
       "path": "./deployment/configuration/tsconfig.json"
