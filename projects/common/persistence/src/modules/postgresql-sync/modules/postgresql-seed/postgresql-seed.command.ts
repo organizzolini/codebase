@@ -10,8 +10,9 @@ import type { PostgresqlSeedCommandOptions } from "./postgresql-seed.types";
 
 /**
  * Migrates a database project's local database, then loads the production rows
- * its `--filter` templates allow. Every option is validated before any step
- * runs, since the values reach a shell and a SQL condition.
+ * its `--filter` templates allow. Dates, `--maximum`, and `--project` are
+ * validated first. `--filter` and `--table` are the caller's own, and reach a
+ * shell unchecked.
  */
 @Command({
   description: POSTGRESQL_SEED_DESCRIPTION,

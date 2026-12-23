@@ -111,10 +111,31 @@ export class PostgresqlSeedService {
   }
 
   /**
+   * `--start` to `--end`, else one month from `--start`, else this UTC month.
+   * @throws PostgresqlSeedError when the dates are out of order.
+   */
+  private periodOf(
+    start: string | undefined,
+    end: string | undefined,
+  ): { end: string; start: string } {
+    if (end !== undefined && start === undefined) {
+      throw new PostgresqlSeedError("--end needs --start");
+    }
+
+    const first = start ?? `${new Date().toISOString().slice(0, 7)}-01`;
+    if (end !== undefined) {
+      if (end < first) throw new PostgresqlSeedError("--end is before --start");
+      return { end, start: first };
+    }
+
+    return { end: this.monthAfter(first), start: first };
+  }
+
+  /**
    * One `nx run` of `target`, its output shown as it comes.
    * @throws PostgresqlSeedError when it fails.
    */
-  private async nx(
+  private async runTarget(
     target: string,
     {
       args = [],
@@ -136,27 +157,6 @@ export class PostgresqlSeedService {
         `Seed stopped: nx run ${target} failed${during}${reason}`,
       );
     }
-  }
-
-  /**
-   * `--start` to `--end`, else one month from `--start`, else this UTC month.
-   * @throws PostgresqlSeedError when the dates are out of order.
-   */
-  private periodOf(
-    start: string | undefined,
-    end: string | undefined,
-  ): { end: string; start: string } {
-    if (end !== undefined && start === undefined) {
-      throw new PostgresqlSeedError("--end needs --start");
-    }
-
-    const first = start ?? `${new Date().toISOString().slice(0, 7)}-01`;
-    if (end !== undefined) {
-      if (end < first) throw new PostgresqlSeedError("--end is before --start");
-      return { end, start: first };
-    }
-
-    return { end: this.monthAfter(first), start: first };
   }
 
   // 🌎 Public Methods
@@ -203,9 +203,9 @@ export class PostgresqlSeedService {
   }: PostgresqlSeedPlan): Promise<void> {
     const kubeconfig = source === undefined ? undefined : this.kubeconfig();
 
-    await this.nx("installation:start:local-services");
-    await this.nx("persistence:postgres-ensure");
-    await this.nx(`${project}:migration:run`);
+    await this.runTarget("installation:start:local-services");
+    await this.runTarget("persistence:postgres-ensure");
+    await this.runTarget(`${project}:migration:run`);
 
     if (source === undefined || kubeconfig === undefined) {
       this.logger.log(nothingToLoadMessage(project));
@@ -214,7 +214,7 @@ export class PostgresqlSeedService {
 
     const during = period === undefined ? "" : `, loading ${period}`;
     this.logger.log(`🌱 Seeding ${project} from ${source}${during}`);
-    await this.nx(`${project}:sync`, {
+    await this.runTarget(`${project}:sync`, {
       args: [
         "--",
         "--source",
@@ -230,7 +230,7 @@ export class PostgresqlSeedService {
     });
 
     if (ingest) {
-      await this.nx(`${project}:ingest`, {
+      await this.runTarget(`${project}:ingest`, {
         args: ["--", "--environment", "local"],
       });
     }
