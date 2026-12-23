@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -57,7 +57,10 @@ describe(ResultsView, () => {
 
     await screen.findByText("item-1");
     expect(reads.rowRequests[0]?.path).toStrictEqual(["color/red"]);
-    expect(onTotal).toHaveBeenCalledWith(3);
+    // An effect tells the total, just after the rows are drawn.
+    await waitFor(() => {
+      expect(onTotal).toHaveBeenCalledWith(3);
+    });
   });
 
   it("offers to try a failed page again, keeping its pager", async () => {
