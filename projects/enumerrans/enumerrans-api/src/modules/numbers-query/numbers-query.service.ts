@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { TAGS } from "@codebase/enumerrans-core";
 
+import { COUNT_SORT, VALUE_SORT } from "../requests/requests.constants";
 import { fieldOf } from "../requests/requests.utilities";
 
 import { FilteringSqlService } from "./modules/filtering-sql/filtering-sql.service";
@@ -175,7 +176,7 @@ order by ${order.map((term) => `p.${term}`).join(", ")}`,
 
   /** What `sorting` orders numbers by; a sortable branch ranks the child carried. */
   private sortKey(field: string): SortKey {
-    if (field === "value") return { columns: [], key: `s."value"` };
+    if (field === VALUE_SORT) return { columns: [], key: `s."value"` };
 
     if (TAGS.some((tag) => tag.slug === field && tag.isSortable)) {
       const columns = childrenOf(field).map((slug) =>
@@ -201,8 +202,8 @@ order by ${order.map((term) => `p.${term}`).join(", ")}`,
     count: NumbersSorting | undefined;
     number: (Pick<NumbersSorting, "order"> & SortKey) | undefined;
   } {
-    const counts = sorting.filter(({ field }) => field === "count");
-    const others = sorting.filter(({ field }) => field !== "count");
+    const counts = sorting.filter(({ field }) => field === COUNT_SORT);
+    const others = sorting.filter(({ field }) => field !== COUNT_SORT);
 
     if (counts.length > 1 || others.length > 1) {
       throw new RangeError(

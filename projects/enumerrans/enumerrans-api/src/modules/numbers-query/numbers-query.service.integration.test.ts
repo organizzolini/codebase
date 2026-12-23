@@ -69,6 +69,11 @@ function divisorsOf(value: number): number[] {
   return ALL.filter((candidate) => value % candidate === 0);
 }
 
+/** An IS leaf. */
+function is(field: string, ...values: string[]): FilterTreeNode {
+  return { condition: { field, operator: ConditionOperator.IS, values } };
+}
+
 /** sigma(n). */
 function sigma(value: number): number {
   return divisorsOf(value).reduce((sum, divisor) => sum + divisor, 0);
@@ -169,12 +174,24 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       },
     );
 
-    it("counts a number once under each child it is in", async () => {
+    it("counts a number once under each child, however often it reaches one", async () => {
       expect.hasAssertions();
 
       // sigma(n) = 12 for 6 and 11 alone.
       const filter = between("divisor-sum", "12", "13");
 
+      // 6 reaches chosen-divisors through more than one of its tags.
+      await expect(
+        numbers({
+          filter: {
+            and: [
+              filter,
+              is("chosen-divisors", "semi-perfect"),
+              is("chosen-divisors", "unitary-perfect"),
+            ],
+          },
+        }),
+      ).resolves.toStrictEqual({ total: 1, values: [6] });
       await expect(
         headings({ filter, levels: ["perfection"] }),
       ).resolves.toStrictEqual([
@@ -187,19 +204,6 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
         total: 2,
         values: [6, 11],
       });
-    });
-
-    it("counts a number reached twice inside one child once", async () => {
-      expect.hasAssertions();
-
-      // 6 is perfect, which sits under several parents.
-      const filter = between("divisor-sum", "12", "13");
-      const found = await headings({ filter, levels: ["abundance"] });
-
-      expect(found).toStrictEqual([
-        ["deficient", 1],
-        ["perfect", 1],
-      ]);
     });
 
     it("follows the catalog rank, and keeps other last by count", async () => {
@@ -244,38 +248,62 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
       expect(found.at(-1)?.[0]).toBe("other");
     });
 
-    it("breaks equal counts by the heading's own order", async () => {
-      expect.hasAssertions();
+    it.each(["ascending", "descending"] as const)(
+      "pages headings of equal %s counts without repeating or skipping one",
+      async (order) => {
+        expect.hasAssertions();
 
-      const request = {
-        levels: ["magnitude"],
-        sorting: [{ field: "count", order: "descending" as const }],
-      };
-      const paged: [string, number][] = [];
-      for (let offset = 0; offset < 3; offset += 1) {
-        paged.push(
-          ...(await headings({ ...request, page: { limit: 1, offset } })),
-        );
-      }
-
-      expect(paged.map(([slug]) => slug)).toStrictEqual([
-        "magnitude-101-1000",
-        "magnitude-11-100",
-        "magnitude-1-10",
-      ]);
-      await expect(
-        headings({
-          ...request,
+        const request = {
           filter: between("divisor-sum", "12", "13"),
           levels: ["perfection"],
-        }),
-      ).resolves.toStrictEqual([
-        ["exact-ratio", 1],
-        ["chosen-divisors", 1],
-        ["divisor-averages", 1],
-        ["other", 1],
-      ]);
-    });
+          sorting: [{ field: "count", order }],
+        };
+        const paged: LevelRow[] = [];
+        for (let offset = 0; offset < 4; offset += 1) {
+          paged.push(
+            ...(await level({ ...request, page: { limit: 1, offset } })),
+          );
+        }
+
+        expect(paged).toStrictEqual(
+          ["exact-ratio", "chosen-divisors", "divisor-averages", "other"].map(
+            (slug) => ({ count: 1, slug, total: 4 }),
+          ),
+        );
+      },
+    );
+
+    it.each([
+      ["perfection", "exact-ratio"],
+      ["aliquot-length-by-10", "0"],
+    ])(
+      "keeps a chosen other of %s, alone or beside %s",
+      async (slug, beside) => {
+        expect.hasAssertions();
+
+        const counts = new Map(await headings({ levels: [slug] }));
+        const other: [string, number] = ["other", counts.get("other") ?? 0];
+        const alone = { chosenHeadings: [`${slug}/other`], levels: [slug] };
+        const both = {
+          chosenHeadings: [`${slug}/other`, `${slug}/${beside}`],
+          levels: [slug],
+        };
+        const past = { limit: 10, offset: 10 };
+
+        expect(other[1]).toBeGreaterThan(0);
+        await expect(headings(alone)).resolves.toStrictEqual([other]);
+        await expect(headings(both)).resolves.toStrictEqual([
+          [beside, counts.get(beside)],
+          other,
+        ]);
+        await expect(level({ ...alone, page: past })).resolves.toStrictEqual([
+          { count: null, slug: null, total: 1 },
+        ]);
+        await expect(level({ ...both, page: past })).resolves.toStrictEqual([
+          { count: null, slug: null, total: 2 },
+        ]);
+      },
+    );
 
     it("keeps only the chosen headings of the level reached", async () => {
       expect.hasAssertions();

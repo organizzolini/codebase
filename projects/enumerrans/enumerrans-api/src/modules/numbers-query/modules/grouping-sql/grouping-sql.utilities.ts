@@ -14,8 +14,8 @@ import type { BucketDefinition } from "@codebase/enumerrans-core";
 // 🌎 Public Functions
 
 /**
- * The rank of the bucket starting at `start`, as `bucketRankSql` computes it;
- * null for `other`.
+ * The rank of the bucket at `start`, as `bucketRankSql` computes it; null for
+ * `other`. @throws RangeError when none starts there.
  */
 export function bucketKeyOf(
   bucket: BucketDefinition,
@@ -23,9 +23,13 @@ export function bucketKeyOf(
 ): null | number {
   if (start === OTHER) return null;
 
-  const from = bucketBoundsOf(bucket, start)?.start ?? 0;
+  const bounds = bucketBoundsOf(bucket, start);
+  if (bounds === undefined) {
+    throw new RangeError(`No bucket of ${bucket.slug} starts at ${start}.`);
+  }
 
-  return Math.round(from * (isFractional(bucket) ? 10 : 1));
+  // `below-1` has no start, and ranks 0.
+  return Math.round((bounds.start ?? 0) * (isFractional(bucket) ? 10 : 1));
 }
 
 /** The start of a number `n`'s bucket, in tenths for a fraction. */

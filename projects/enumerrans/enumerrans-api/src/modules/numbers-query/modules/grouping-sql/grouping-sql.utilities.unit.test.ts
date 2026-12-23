@@ -71,6 +71,14 @@ describe("grouping SQL utilities", () => {
     });
   });
 
+  describe("an invalid start", () => {
+    it("is refused rather than keyed as another bucket", () => {
+      expect(() => bucketKeyOf(bucket("divisor-count-by-10"), "15")).toThrow(
+        new RangeError("No bucket of divisor-count-by-10 starts at 15."),
+      );
+    });
+  });
+
   describe(columnsOf, () => {
     it("lists each column of n once", () => {
       expect(columnsOf(`n."prime" or n."unit" or not n."prime"`)).toStrictEqual(
