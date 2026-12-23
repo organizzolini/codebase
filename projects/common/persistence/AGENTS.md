@@ -114,6 +114,14 @@ when a migrating application of the project (API or CLI) starts
 `pg_read_all_data` or DuckLake access: DuckDB reads server files as the
 database server, so either would expose them.
 
+`infrastructure/terraform/database` sets up one deployed project from its name:
+its namespace, the `ghcr-pull` Secret on the namespace's default service account,
+and the `<project>_username` role's password, written as the `<project>-postgres`
+Secret in the platform namespace, where the chart reads it, and in the project's,
+where the apps do. The Terraform root calls it once per project, so a change
+reaches every database. `infrastructure/terraform/image-pull-secret` writes the
+`ghcr-pull` Secret, there and for the Postgres cluster itself.
+
 ## Rules this package holds
 
 - **Never read an unprefixed `POSTGRES_*` variable.** They are the shared

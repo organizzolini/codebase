@@ -1,0 +1,13 @@
+diff --git a/lib/git.js b/lib/git.js
+index 7cf26280911c57bcac48ccbe869016bdc1431ff6..be74893a5f43bebbc5c42da66957ccb90fd81daf 100644
+--- a/lib/git.js
++++ b/lib/git.js
+@@ -11,7 +11,7 @@ const debug = debugFactory("semantic-release:git");
+  * @return {Array<String>} Array of modified files path.
+  */
+ export async function getModifiedFiles(execaOptions) {
+-  return (await execa("git", ["ls-files", "-m", "-o"], execaOptions)).stdout
++  return (await execa("git", ["ls-files", "-m", "-o", "--exclude-standard"], execaOptions)).stdout
+     .split("\n")
+     .map((file) => file.trim())
+     .filter((file) => Boolean(file));

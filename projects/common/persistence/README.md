@@ -149,7 +149,7 @@ to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `
 which exports every layer to the registry cache
 `ghcr.io/organizzolini/persistence:buildcache`. The test legs and the release's
 Compose build read it, so neither compiles DuckDB cold. The `ghcr-pull` Secret in
-the `organizzolini` namespace, which `infrastructure/terraform/postgres-pull-secret`
+the `organizzolini` namespace, which `infrastructure/terraform/image-pull-secret`
 writes, lets the cluster pull that image.
 
 `infrastructure/helm/postgres/files/analytical.conf` holds the settings the
