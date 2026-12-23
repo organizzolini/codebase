@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
-import { DEFAULT_SEQUENCE_CAPS, TAGS } from "@codebase/enumerrans-core";
+import { TAGS } from "@codebase/enumerrans-core";
 import {
   AliquotEdge,
   DivisorEdge,
@@ -33,23 +33,17 @@ describe(NumbersIngestService, () => {
     await expectLoggerContext(NumbersIngestService);
   });
 
-  it("computes the numbers under the given caps", async () => {
+  it("computes the numbers up to the maximum", async () => {
     const { instance } = await buildTestingModule(NumbersIngestService);
 
-    expect(instance.compute(12, DEFAULT_SEQUENCE_CAPS).numbers).toHaveLength(
-      12,
-    );
+    expect(instance.compute(12).numbers).toHaveLength(12);
   });
 
   it("empties the edges, numbers and tags, then inserts each", async () => {
     const { instance } = await buildTestingModule(NumbersIngestService);
     const manager = createMock<EntityManager>();
 
-    await instance.write(
-      manager,
-      instance.compute(3, DEFAULT_SEQUENCE_CAPS),
-      TAG_IDS,
-    );
+    await instance.write(manager, instance.compute(3), TAG_IDS);
 
     expect(manager.query.mock.calls).toStrictEqual([
       ["truncate divisor_edges, aliquot_edges"],
@@ -68,11 +62,7 @@ describe(NumbersIngestService, () => {
     const { instance } = await buildTestingModule(NumbersIngestService);
     const manager = createMock<EntityManager>();
 
-    await instance.write(
-      manager,
-      instance.compute(BATCH_SIZE + 1, DEFAULT_SEQUENCE_CAPS),
-      TAG_IDS,
-    );
+    await instance.write(manager, instance.compute(BATCH_SIZE + 1), TAG_IDS);
 
     const sizes = manager.insert.mock.calls.map(([, items]) =>
       Array.isArray(items) ? items.length : 1,

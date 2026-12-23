@@ -13,7 +13,6 @@ import { BATCH_SIZE } from "../../ingest.constants";
 import { numberRows, numberTagsOf } from "./numbers-ingest.utilities";
 
 import type { NumberRows } from "./numbers-ingest.types";
-import type { SequenceCaps } from "@codebase/enumerrans-core";
 import type {
   EntityManager,
   EntityTarget,
@@ -21,7 +20,7 @@ import type {
   QueryDeepPartialEntity,
 } from "typeorm";
 
-/** Writes every number with its tags and edges, computed under the given sequence caps. */
+/** Computes and writes every number with its tags and edges. */
 @Injectable()
 export class NumbersIngestService {
   // 🏗 Dependency Injection
@@ -49,9 +48,9 @@ export class NumbersIngestService {
 
   // 🌎 Public Methods
 
-  /** Computes every number from 1 to `maximum` under `caps`, with its tags and edges. */
-  compute(maximum: number, caps: SequenceCaps): NumberRows {
-    return numberRows(maximum, caps);
+  /** Computes every number from 1 to `maximum`, with its tags and edges. */
+  compute(maximum: number): NumberRows {
+    return numberRows(maximum);
   }
 
   /**

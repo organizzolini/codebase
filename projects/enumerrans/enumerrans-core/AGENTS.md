@@ -6,10 +6,10 @@
 
 ## Rules
 
-- A number's answers come from computation. A hard-coded result belongs only in `ALIQUOT_FATE_EXCEPTIONS` or `FRIENDLINESS_KNOWN_RESULTS`, each with its OEIS source.
+- A number's answers come from computation. A hard-coded result belongs only in the `_ROOT_GAPS` lists, from Garambois's database, or `FRIENDLINESS_KNOWN_RESULTS`, from OEIS; each names its source.
 - Check `MAX_NUMBER` in enumerrans-cli before raising a range.
 - A range's tables are typed arrays, 26 MB at 1,000,000. Keep new ones typed.
-- Keep each fixture a verbatim OEIS b-file with its source line.
+- Keep each fixture a verbatim OEIS b-file or table with its source line.
 
 ## Modules
 

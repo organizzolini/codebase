@@ -1,50 +1,22 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  createRangeContext,
-  DEFAULT_SEQUENCE_CAPS,
-  follow,
-  followWithExceptions,
-} from "@codebase/enumerrans-core";
+import { createRangeContext, sequenceFates } from "@codebase/enumerrans-core";
 
 import {
   aliquotEdgesOf,
   divisorEdgesOf,
-  fateOf,
   ingestedNumber,
   numberRows,
   numberTagsOf,
 } from "./numbers-ingest.utilities";
 
-const SMALL_CAPS = { maxSteps: 2, maxValue: 1000n };
-
 describe("numbers ingest utilities", () => {
-  describe(fateOf, () => {
-    it("applies the known exceptions under the default caps", () => {
-      expect(fateOf(6n, "aliquot", DEFAULT_SEQUENCE_CAPS)).toStrictEqual(
-        followWithExceptions(6n, "aliquot"),
-      );
-    });
-
-    it("applies the known exceptions to a copy of the default caps, which equals them by value", () => {
-      const copy = { ...DEFAULT_SEQUENCE_CAPS };
-
-      expect(fateOf(840n, "aliquot", copy).tag).toBe("terminates");
-    });
-
-    it("follows the sequence under caps other than the default", () => {
-      expect(fateOf(12n, "aliquot", SMALL_CAPS)).toStrictEqual(
-        follow(12n, "aliquot", SMALL_CAPS),
-      );
-    });
-  });
-
   describe(ingestedNumber, () => {
     it("writes the arithmetic of 12 onto its row", () => {
       const { row, tags } = ingestedNumber(
         12,
         createRangeContext(12),
-        DEFAULT_SEQUENCE_CAPS,
+        sequenceFates(12),
       );
 
       expect(row).toMatchObject({
@@ -56,31 +28,32 @@ describe("numbers ingest utilities", () => {
       expect(tags.size).toBeGreaterThan(0);
     });
 
-    it("leaves the length null and tags the sequence unresolved when a cap ends it", () => {
+    it("leaves the length null and tags an open sequence unresolved", () => {
       const { row, tags } = ingestedNumber(
-        12,
-        createRangeContext(12),
-        SMALL_CAPS,
+        276,
+        createRangeContext(276),
+        sequenceFates(276),
       );
 
       expect(row.aliquotLength).toBeNull();
       expect(tags.has("unresolved")).toBe(true);
     });
 
-    it("counts the steps of an uncapped sequence", () => {
-      const { row } = ingestedNumber(
-        6,
-        createRangeContext(6),
-        DEFAULT_SEQUENCE_CAPS,
+    it("counts the steps of a sequence that ends within the limit", () => {
+      const { row, tags } = ingestedNumber(
+        25,
+        createRangeContext(25),
+        sequenceFates(25),
       );
 
-      expect(row.aliquotLength).not.toBeNull();
+      expect(row.aliquotLength).toBe(1);
+      expect(tags.has("aspiring")).toBe(true);
     });
   });
 
   describe(numberRows, () => {
-    it("builds one number per value, with edges, under the caps", () => {
-      const rows = numberRows(12, DEFAULT_SEQUENCE_CAPS);
+    it("builds one number per value, with edges", () => {
+      const rows = numberRows(12);
 
       expect(rows.numbers).toHaveLength(12);
       expect(rows.divisorEdges).toContainEqual({ source: "6", target: "12" });
@@ -90,17 +63,10 @@ describe("numbers ingest utilities", () => {
         target: "16",
       });
     });
-
-    it("passes small caps through to every number's row", () => {
-      const rows = numberRows(12, SMALL_CAPS);
-      const twelve = rows.numbers.find(({ row }) => row.value === "12");
-
-      expect(twelve?.row.aliquotLength).toBeNull();
-    });
   });
 
   describe(numberTagsOf, () => {
-    const { numbers } = numberRows(6, DEFAULT_SEQUENCE_CAPS);
+    const { numbers } = numberRows(6);
     const last = numbers.slice(-1);
 
     it("writes one row per tag a number carries", () => {

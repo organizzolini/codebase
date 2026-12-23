@@ -1,75 +1,175 @@
 import { readFileSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import {
-  ALIQUOT_FATE_EXCEPTIONS,
-  DEFAULT_SEQUENCE_CAPS,
-} from "./sequences.constants";
-import { follow, followWithExceptions } from "./sequences.utilities";
+import { aliquotSum } from "../divisors/divisors.utilities";
 
-// The CI runner is 5 to 7 times slower than a laptop, so the build gets room.
-const TIMEOUT = 60_000;
+import { CYCLE_TAGS, MAX_SEQUENCE_TERM } from "./sequences.constants";
+import { sequenceFateOf, sequenceFates } from "./sequences.utilities";
 
-/** The OEIS A131884 terms, read from its checked-in fixture. */
-function readA131884(): bigint[] {
+import type {
+  SequenceFate,
+  SequenceFates,
+  SequenceKind,
+} from "./sequences.types";
+
+// The CI runner is 5 to 7 times slower than a laptop, so the sweeps get room.
+const TIMEOUT = 300_000;
+
+/** The last number of the OEIS A115350 table. */
+const A115350_MAXIMUM = 12_572;
+
+/** A115350 ends these at a prime; Garambois lists them open. */
+const OPEN_PAST_50_DIGITS = [
+  1248, 2280, 3556, 3612, 3630, 4170, 4392, 4920, 5898, 5910, 5946, 5958, 6160,
+  6244, 6300, 6402, 6882, 6978, 6990, 7080, 7482, 7596, 7698, 7710, 7950, 8190,
+  8262, 8346, 8358, 8476, 8632, 8648, 8802, 9000, 9008, 9354, 9366, 9786, 9798,
+  9848, 9858, 10200, 10842, 10866, 10878, 10902, 10938, 10950, 11144, 11264,
+  11298, 11394, 11502, 11670, 11696, 12138, 12450,
+];
+
+/** The one number A115350 leaves open that Garambois's database has ended. */
+const ENDED_SINCE_A115350 = 2850;
+
+/** The fate tag A115350 implies: -1 is open, else the prime or cycle it ends at. */
+function a115350Tag(n: number, end: number): string {
+  if (end === -1) return "unresolved";
+  const { cycleStart, terms } = walk(end, "aliquot");
+  // A prime, or 1, is where a terminating sequence ends.
+  if (cycleStart !== 0) return "terminates";
+  const shape =
+    terms.length === 1 ? "one" : terms.length === 2 ? "two" : "longer";
+
+  return CYCLE_TAGS.aliquot[terms.includes(n) ? "holdsN" : "missesN"][shape];
+}
+
+/** The next term of the kind's rule, computed with bigint. */
+function nextTerm(term: number, kind: SequenceKind): number {
+  return Number(aliquotSum(BigInt(term))) - (kind === "aliquot" ? 0 : 1);
+}
+
+/** The number of each line of a checked-in OEIS fixture, header lines aside. */
+function readFixture(name: string): number[][] {
   return readFileSync(
-    new URL("../../../testing/fixtures/sequences/a131884.txt", import.meta.url),
+    new URL(`../../../testing/fixtures/sequences/${name}`, import.meta.url),
     "utf8",
   )
     .split("\n")
     .filter((line) => line !== "" && !line.startsWith("#"))
-    .flatMap((line) => line.split(" ").map(BigInt));
+    .map((line) => line.split(" ").map(Number));
 }
 
-describe(follow, () => {
-  describe("aliquot fates at default caps", () => {
-    it(
-      "leaves every A131884 member up to 10000 unresolved",
-      () => {
-        const members = readA131884();
-        const tags = members.map(
-          (n) => follow(n, "aliquot", DEFAULT_SEQUENCE_CAPS).tag,
-        );
+/** The terms of n's sequence by plain walking, and where a cycle starts in them. */
+function walk(
+  n: number,
+  kind: SequenceKind,
+): { cycleStart: number; terms: number[] } {
+  const terms: number[] = [];
+  let term = n;
+  while (term > 0 && term <= MAX_SEQUENCE_TERM && !terms.includes(term)) {
+    terms.push(term);
+    term = nextTerm(term, kind);
+  }
+  if (term === 0) terms.push(0);
 
-        expect(tags).toStrictEqual(members.map(() => "unresolved"));
-      },
-      TIMEOUT,
-    );
+  return { cycleStart: terms.indexOf(term), terms };
+}
 
-    it(
-      "computes 840 as unresolved",
-      () => {
-        const fate = follow(840n, "aliquot", DEFAULT_SEQUENCE_CAPS);
+/** The fate by plain walking, or undefined when a term passes the limit. */
+function walkedFate(n: number, kind: SequenceKind): SequenceFate | undefined {
+  const { cycleStart, terms } = walk(n, kind);
+  const length = terms.length - 1;
+  if (terms.at(-1) === 0 || (n === 1 && kind === "quasi-aliquot")) {
+    const tag = kind === "aliquot" ? "terminates" : "quasi-terminates";
 
-        expect(fate.tag).toBe("unresolved");
-        expect(fate.capped).toBe(true);
-      },
-      TIMEOUT,
-    );
+    return { length, tag };
+  }
+  if (cycleStart === -1) return undefined;
+  const size = terms.length - cycleStart;
+  const shape = size === 1 ? "one" : size === 2 ? "two" : "longer";
+  const holds = cycleStart === 0 ? "holdsN" : "missesN";
 
-    it(
-      "tags 840 as terminating through its exception entry",
-      () => {
-        expect(followWithExceptions(840n, "aliquot").tag).toBe("terminates");
-      },
-      TIMEOUT,
-    );
+  return { length, tag: CYCLE_TAGS[kind][holds][shape] };
+}
+
+describe(sequenceFates, () => {
+  let fates: SequenceFates;
+
+  beforeAll(() => {
+    fates = sequenceFates(A115350_MAXIMUM);
+  }, TIMEOUT);
+
+  it.each<SequenceKind>(["aliquot", "quasi-aliquot"])(
+    "agrees to 10000 with a plain %s walk wherever it ends within the limit",
+    (kind) => {
+      const differences: {
+        fate: SequenceFate;
+        n: number;
+        walked: SequenceFate | undefined;
+      }[] = [];
+      for (let n = 1; n <= 10_000; n++) {
+        const walked = walkedFate(n, kind);
+        const fate = sequenceFateOf(fates, kind, n);
+        const agrees =
+          walked === undefined
+            ? fate.length === null
+            : walked.tag === fate.tag && walked.length === fate.length;
+        if (!agrees) differences.push({ fate, n, walked });
+      }
+
+      expect(differences).toStrictEqual([]);
+    },
+    TIMEOUT,
+  );
+
+  it(
+    "agrees with OEIS A115350 to 12572, apart from where the 10^50 stop differs",
+    () => {
+      const rows = readFixture("a115350.txt");
+      const differences = rows
+        .map(([n = 0, end = 0]) => ({
+          computed: sequenceFateOf(fates, "aliquot", n).tag,
+          listed: a115350Tag(n, end),
+          n,
+        }))
+        .filter(({ computed, listed }) => computed !== listed);
+
+      expect(rows).toHaveLength(A115350_MAXIMUM);
+      expect(differences).toStrictEqual(
+        [...OPEN_PAST_50_DIGITS, ENDED_SINCE_A115350]
+          .toSorted((a, b) => a - b)
+          .map((n) =>
+            n === ENDED_SINCE_A115350
+              ? { computed: "terminates", listed: "unresolved", n }
+              : { computed: "unresolved", listed: "terminates", n },
+          ),
+      );
+    },
+    TIMEOUT,
+  );
+
+  it("leaves every A131884 member unresolved", () => {
+    const members = readFixture("a131884.txt").flat();
+
+    expect(members).toHaveLength(45);
+    expect(
+      members.filter(
+        (n) => sequenceFateOf(fates, "aliquot", n).tag !== "unresolved",
+      ),
+    ).toStrictEqual([]);
   });
 
-  describe("aliquot fate exceptions", () => {
-    it.each(ALIQUOT_FATE_EXCEPTIONS)(
-      "keeps the computed fate of $value and reports its known fate",
-      (entry) => {
-        expect(follow(entry.value, "aliquot", DEFAULT_SEQUENCE_CAPS).tag).toBe(
-          entry.computed,
-        );
-        expect(entry.computed).not.toBe(entry.known);
-        expect(followWithExceptions(entry.value, "aliquot").tag).toBe(
-          entry.known,
-        );
-      },
-      TIMEOUT,
-    );
-  });
+  it(
+    "leaves the 178634 numbers up to 1000000 that Garambois lists as open unresolved",
+    () => {
+      const million = sequenceFates(1_000_000);
+      let open = 0;
+      for (let n = 1; n <= 1_000_000; n++) {
+        if (sequenceFateOf(million, "aliquot", n).tag === "unresolved") open++;
+      }
+
+      expect(open).toBe(178_634);
+    },
+    TIMEOUT,
+  );
 });

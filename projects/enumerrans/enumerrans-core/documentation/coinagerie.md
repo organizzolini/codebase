@@ -27,12 +27,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **excess**: sigma(n) - 2n. A number is semi-perfect when some of its proper divisors sum to it, the ones the semi-perfect sieve looks for.
 - **exponent**: How many times a prime divides n; each divisor variant keeps only certain exponents, chosen by `allowedExponents`.
 - **factorize**: To split n into its primes and their exponents by trial division, in `factorize` of `divisors.utilities.ts`.
-- **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
+- **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved where that is open. Each number gets one fate tag per sequence.
 - **filterable**: Whether the Filter menu offers the tag.
 - **fractional**: A field whose values may fall between whole numbers, such as abundancy; its range headings are named by half-open bounds. See `FieldDefinition.isFractional`.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
 - **friendly**: A number whose abundancy another number shares, such as 6 and 28.
 - **gamma**: The Euler-Mascheroni constant, about 0.5772, raised as e^gamma in Robin's inequality.
+- **gap**: In the `_ROOT_GAPS` lists, a published root less the root before it, so the lists stay small.
 - **gcd**: Greatest common divisor, which reduces the abundancy fraction.
 - **groupable**: Whether the Group menu offers the tag, grouping by its children.
 - **harmonic**: A number whose divisors have an integer harmonic mean, so sigma(n) divides n times d(n) (OEIS A001599).

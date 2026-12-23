@@ -1,133 +1,49 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import { DEFAULT_SEQUENCE_CAPS } from "./sequences.constants";
-import { follow } from "./sequences.utilities";
+import { sequenceFateOf, sequenceFates } from "./sequences.utilities";
 
-describe(follow, () => {
-  describe("aliquot fates", () => {
-    it("tags 220 and 284 as amicable", () => {
-      expect(follow(220n, "aliquot", DEFAULT_SEQUENCE_CAPS).tag).toBe(
-        "amicable",
-      );
-      expect(follow(284n, "aliquot", DEFAULT_SEQUENCE_CAPS).tag).toBe(
-        "amicable",
-      );
-    });
+import type { SequenceFates, SequenceKind } from "./sequences.types";
 
-    it("tags 12496 as sociable with a cycle of length 5", () => {
-      const fate = follow(12496n, "aliquot", DEFAULT_SEQUENCE_CAPS);
+/** The fates to 12,496, the smallest sociable number. */
+const MAXIMUM = 12_496;
 
-      expect(fate.tag).toBe("sociable");
-      expect(fate.cycle).toStrictEqual([
-        12496n,
-        14288n,
-        15472n,
-        14536n,
-        14264n,
-      ]);
-    });
+describe(sequenceFates, () => {
+  let fates: SequenceFates;
 
-    it("tags 6 as perfect", () => {
-      expect(follow(6n, "aliquot", DEFAULT_SEQUENCE_CAPS)).toStrictEqual({
-        capped: false,
-        cycle: [6n],
-        steps: [6n],
-        tag: "perfect",
-      });
-    });
-
-    it("tags 25 as aspiring, reaching the perfect 6", () => {
-      expect(follow(25n, "aliquot", DEFAULT_SEQUENCE_CAPS)).toStrictEqual({
-        capped: false,
-        cycle: [6n],
-        steps: [25n, 6n],
-        tag: "aspiring",
-      });
-    });
-
-    it("tags 562 and 1064 as socially aspiring", () => {
-      expect(follow(562n, "aliquot", DEFAULT_SEQUENCE_CAPS).tag).toBe(
-        "socially-aspiring",
-      );
-      expect(follow(1064n, "aliquot", DEFAULT_SEQUENCE_CAPS).tag).toBe(
-        "socially-aspiring",
-      );
-    });
-
-    it("tags 276 as unresolved", () => {
-      expect(follow(276n, "aliquot", DEFAULT_SEQUENCE_CAPS).tag).toBe(
-        "unresolved",
-      );
-    });
-
-    it("tags 1 as terminating at 0", () => {
-      expect(follow(1n, "aliquot", DEFAULT_SEQUENCE_CAPS)).toStrictEqual({
-        capped: false,
-        steps: [1n, 0n],
-        tag: "terminates",
-      });
-    });
+  beforeAll(() => {
+    fates = sequenceFates(MAXIMUM);
   });
 
-  describe("quasi-aliquot fates", () => {
-    it("tags 48 and 75 as betrothed", () => {
-      expect(follow(48n, "quasi-aliquot", DEFAULT_SEQUENCE_CAPS)).toStrictEqual(
-        {
-          capped: false,
-          cycle: [48n, 75n],
-          steps: [48n, 75n],
-          tag: "betrothed",
-        },
-      );
-    });
-
-    it("tags 1 as quasi-terminating at -1 without factorizing it", () => {
-      expect(follow(1n, "quasi-aliquot", DEFAULT_SEQUENCE_CAPS)).toStrictEqual({
-        capped: false,
-        steps: [1n],
-        tag: "quasi-terminates",
-      });
-    });
+  it.each<[number, SequenceKind, string, null | number]>([
+    [1, "aliquot", "terminates", 1],
+    [2, "aliquot", "terminates", 2],
+    [6, "aliquot", "perfect", 0],
+    [25, "aliquot", "aspiring", 1],
+    [95, "aliquot", "aspiring", 2],
+    [220, "aliquot", "amicable", 1],
+    [284, "aliquot", "amicable", 1],
+    [562, "aliquot", "socially-aspiring", 2],
+    [12_496, "aliquot", "sociable", 4],
+    [276, "aliquot", "unresolved", null],
+    [306, "aliquot", "unresolved", null],
+    [840, "aliquot", "terminates", null],
+    [1, "quasi-aliquot", "quasi-terminates", 0],
+    [2, "quasi-aliquot", "quasi-terminates", 1],
+    [48, "quasi-aliquot", "betrothed", 1],
+    [75, "quasi-aliquot", "betrothed", 1],
+    [92, "quasi-aliquot", "quasi-socially-aspiring", 2],
+  ])("gives %i its %s fate %s, of length %s", (n, kind, tag, length) => {
+    expect(sequenceFateOf(fates, kind, n)).toStrictEqual({ length, tag });
   });
 
-  describe("caps", () => {
-    it("ends unresolved with capped when a term passes maxValue", () => {
-      expect(
-        follow(220n, "aliquot", { maxSteps: 1000, maxValue: 250n }),
-      ).toStrictEqual({
-        capped: true,
-        steps: [220n, 284n],
-        tag: "unresolved",
-      });
-    });
+  it("refuses a number outside the range it was built for", () => {
+    expect(() => sequenceFateOf(fates, "aliquot", MAXIMUM + 1)).toThrow(
+      RangeError,
+    );
+    expect(() => sequenceFateOf(fates, "aliquot", 0)).toThrow(RangeError);
+  });
 
-    it("ends unresolved with capped when maxSteps is reached", () => {
-      expect(
-        follow(220n, "aliquot", { maxSteps: 1, maxValue: 1_000_000n }),
-      ).toStrictEqual({ capped: true, steps: [220n], tag: "unresolved" });
-    });
-
-    it("resolves to a cycle on the last allowed step", () => {
-      expect(
-        follow(25n, "aliquot", { maxSteps: 2, maxValue: 1_000_000n }),
-      ).toStrictEqual({
-        capped: false,
-        cycle: [6n],
-        steps: [25n, 6n],
-        tag: "aspiring",
-      });
-    });
-
-    it("terminates at 0 on the last allowed step", () => {
-      expect(
-        follow(1n, "aliquot", { maxSteps: 1, maxValue: 1_000_000n }),
-      ).toStrictEqual({ capped: false, steps: [1n, 0n], tag: "terminates" });
-    });
-
-    it("ends quasi-unresolved with capped when maxSteps is reached", () => {
-      expect(
-        follow(48n, "quasi-aliquot", { maxSteps: 1, maxValue: 1_000_000n }),
-      ).toStrictEqual({ capped: true, steps: [48n], tag: "quasi-unresolved" });
-    });
+  it("refuses a range the published lists do not cover", () => {
+    expect(() => sequenceFates(1_000_001)).toThrow(RangeError);
   });
 });

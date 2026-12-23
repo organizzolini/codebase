@@ -8,6 +8,8 @@ import {
 
 import {
   divisorSieve,
+  divisorSumByPrimes,
+  primesUpTo,
   reachedAliquotSums,
   semiPerfectNumbers,
 } from "./sieves.utilities";
@@ -65,6 +67,38 @@ describe("sieves", () => {
       expect([...flags.keys()].filter((n) => flags[n] === 1)).toStrictEqual(
         abundantOrPerfect.filter((n) => isSemiPerfect(n)),
       );
+    });
+  });
+
+  describe(divisorSumByPrimes, () => {
+    const primes = primesUpTo(1_000_000);
+
+    it("lists the primes up to a limit", () => {
+      expect([...primesUpTo(30)]).toStrictEqual([
+        2, 3, 5, 7, 11, 13, 17, 19, 23, 29,
+      ]);
+    });
+
+    it("matches the bigint divisor sum for small numbers and near 10^12", () => {
+      // A product of two primes, a prime, a prime square and a power near the limit, then a spread.
+      const values = [
+        999_966_000_289,
+        999_999_999_989,
+        999_983 * 999_983,
+        2 ** 39,
+        10 ** 12,
+        963_761_198_400,
+        ...Array.from({ length: 500 }, (_, index) => index + 1),
+        ...Array.from(
+          { length: 200 },
+          (_, index) => 10 ** 12 - index * 4_999_999,
+        ),
+      ];
+      const wrong = values.filter(
+        (n) => BigInt(divisorSumByPrimes(n, primes)) !== divisorSum(BigInt(n)),
+      );
+
+      expect(wrong).toStrictEqual([]);
     });
   });
 });

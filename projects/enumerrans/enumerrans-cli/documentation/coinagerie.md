@@ -13,7 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **denominator**: The bottom of the abundancy fraction in lowest terms.
 - **divisor**: A number that divides another with no remainder.
 - **factorize**: To split n into its primes and their exponents, with enumerrans-core's `factorize`.
-- **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
+- **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved where that is open. Each number gets one fate tag per sequence.
 - **filterable**: Whether the Filter menu offers the tag.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
 - **groupable**: Whether the Group menu offers the tag, grouping by its children.

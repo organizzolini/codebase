@@ -24,6 +24,24 @@ export function divisorSieve(limit: number): DivisorSieve {
   return sieve;
 }
 
+/** sigma(n) by trial division, exact while `primes` reach the square root of n. */
+export function divisorSumByPrimes(n: number, primes: Int32Array): number {
+  let rest = n;
+  let sum = 1;
+  for (const prime of primes) {
+    if (prime * prime > rest) break;
+    if (rest % prime !== 0) continue;
+    let term = 1;
+    do {
+      rest /= prime;
+      term = term * prime + 1;
+    } while (rest % prime === 0);
+    sum *= term;
+  }
+
+  return rest > 1 ? sum * (rest + 1) : sum;
+}
+
 /** The distinct primes dividing n, ascending. */
 export function primeDivisors(n: number, smallestPrime: Int32Array): number[] {
   const primes: number[] = [];
@@ -35,6 +53,13 @@ export function primeDivisors(n: number, smallestPrime: Int32Array): number[] {
   }
 
   return primes;
+}
+
+/** The primes up to limit, ascending. */
+export function primesUpTo(limit: number): Int32Array {
+  return smallestPrimeFactors(limit).filter(
+    (factor, n) => n > 1 && factor === n,
+  );
 }
 
 /** Flags each value some s(m) takes, up to the sieve's limit. */

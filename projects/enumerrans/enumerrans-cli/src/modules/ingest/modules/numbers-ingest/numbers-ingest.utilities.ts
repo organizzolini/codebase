@@ -3,14 +3,13 @@ import {
   aliquotSum,
   classify,
   createRangeContext,
-  DEFAULT_SEQUENCE_CAPS,
   divisorCount,
   divisorSum,
   factorize,
-  follow,
-  followWithExceptions,
   friendliness,
   FRIENDLINESS_TAG,
+  sequenceFateOf,
+  sequenceFates,
 } from "@codebase/enumerrans-core";
 import { NumberEntity } from "@codebase/enumerrans-db";
 
@@ -20,12 +19,7 @@ import type {
   NumberRows,
   NumberTagRow,
 } from "./numbers-ingest.types";
-import type {
-  RangeContext,
-  SequenceCaps,
-  SequenceFate,
-  SequenceKind,
-} from "@codebase/enumerrans-core";
+import type { RangeContext, SequenceFates } from "@codebase/enumerrans-core";
 
 // 🌎 Public Functions
 
@@ -54,27 +48,16 @@ export function divisorEdgesOf(n: bigint): EdgeRow[] {
   }));
 }
 
-/** The fate of n's sequence. Known exceptions apply only under the caps they were measured with. */
-export function fateOf(
-  n: bigint,
-  kind: SequenceKind,
-  caps: SequenceCaps,
-): SequenceFate {
-  return isDefaultCaps(caps)
-    ? followWithExceptions(n, kind)
-    : follow(n, kind, caps);
-}
-
 /** The row and tags of the number `value`. */
 export function ingestedNumber(
   value: number,
   range: RangeContext,
-  caps: SequenceCaps,
+  fates: SequenceFates,
 ): IngestedNumber {
   const n = BigInt(value);
   const aliquot = aliquotSum(n);
-  const aliquotFate = fateOf(n, "aliquot", caps);
-  const quasiFate = fateOf(n, "quasi-aliquot", caps);
+  const aliquotFate = sequenceFateOf(fates, "aliquot", value);
+  const quasiFate = sequenceFateOf(fates, "quasi-aliquot", value);
   const { denominator, numerator } = abundancy(n);
   const sigma = divisorSum(n);
   const unitary = divisorSum(n, "unitary");
@@ -84,13 +67,13 @@ export function ingestedNumber(
       abundancy: Number(numerator) / Number(denominator),
       abundancyDenominator: denominator.toString(),
       abundancyNumerator: numerator.toString(),
-      aliquotLength: aliquotFate.capped ? null : aliquotFate.steps.length - 1,
+      aliquotLength: aliquotFate.length,
       aliquotSum: aliquot.toString(),
       biUnitaryDivisorSum: divisorSum(n, "bi-unitary").toString(),
       divisorCount: Number(divisorCount(n)),
       divisorSum: sigma.toString(),
       infinitaryDivisorSum: divisorSum(n, "infinitary").toString(),
-      quasiAliquotLength: quasiFate.capped ? null : quasiFate.steps.length - 1,
+      quasiAliquotLength: quasiFate.length,
       quasiAliquotSum: (aliquot - 1n).toString(),
       unitaryAliquotSum: (unitary - n).toString(),
       unitaryDivisorCount: Number(divisorCount(n, "unitary")),
@@ -106,16 +89,17 @@ export function ingestedNumber(
   };
 }
 
-/** Every number from 1 to `maximum`, with its row, tags and edges, under the caps. */
-export function numberRows(maximum: number, caps: SequenceCaps): NumberRows {
+/** Every number from 1 to `maximum`, with its row, tags and edges. */
+export function numberRows(maximum: number): NumberRows {
   const range = createRangeContext(maximum);
+  const fates = sequenceFates(maximum);
   const numbers: IngestedNumber[] = [];
   const divisorEdges: EdgeRow[] = [];
   const aliquotEdges: EdgeRow[] = [];
 
   for (let value = 1; value <= maximum; value++) {
     const n = BigInt(value);
-    numbers.push(ingestedNumber(value, range, caps));
+    numbers.push(ingestedNumber(value, range, fates));
     divisorEdges.push(...divisorEdgesOf(n));
     aliquotEdges.push(...aliquotEdgesOf(n));
   }
@@ -141,11 +125,3 @@ export function numberTagsOf(
 }
 
 // 🔏 Private Functions
-
-/** Whether caps equal the defaults by value; the known exceptions hold only under those. */
-function isDefaultCaps(caps: SequenceCaps): boolean {
-  return (
-    caps.maxSteps === DEFAULT_SEQUENCE_CAPS.maxSteps &&
-    caps.maxValue === DEFAULT_SEQUENCE_CAPS.maxValue
-  );
-}

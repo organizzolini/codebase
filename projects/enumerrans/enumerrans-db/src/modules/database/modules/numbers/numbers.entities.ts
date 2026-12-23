@@ -25,7 +25,7 @@ import type { Relation } from "typeorm";
 /**
  * One row of `numbers`: a whole number and one column per field, all computed by `enumerrans-core`.
  *
- * Bigint columns are read as strings, since `pg` returns them so. A length is none for a sequence the caps left unresolved.
+ * Bigint columns are read as strings, since `pg` returns them so. A length is none for a sequence that is open or passes the search limit.
  */
 @Entity({ name: "numbers" })
 export class NumberEntity {

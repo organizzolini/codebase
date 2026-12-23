@@ -53,18 +53,16 @@ export { FriendlinessModule } from "./modules/friendliness/friendliness.module";
 export { FriendlinessService } from "./modules/friendliness/friendliness.service";
 export type { Friendliness } from "./modules/friendliness/friendliness.types";
 export { friendliness } from "./modules/friendliness/friendliness.utilities";
-export { DEFAULT_SEQUENCE_CAPS } from "./modules/sequences/sequences.constants";
 export { SequencesModule } from "./modules/sequences/sequences.module";
 export { SequencesService } from "./modules/sequences/sequences.service";
 export type {
-  FateException,
-  SequenceCaps,
   SequenceFate,
+  SequenceFates,
   SequenceKind,
 } from "./modules/sequences/sequences.types";
 export {
-  follow,
-  followWithExceptions,
+  sequenceFateOf,
+  sequenceFates,
 } from "./modules/sequences/sequences.utilities";
 export { SievesModule } from "./modules/sieves/sieves.module";
 export { SievesService } from "./modules/sieves/sieves.service";

@@ -1,94 +1,184 @@
-import { aliquotSum } from "../divisors/divisors.utilities";
+import { divisorSumByPrimes, primesUpTo } from "../sieves/sieves.utilities";
 
 import {
-  ALIQUOT_FATE_EXCEPTIONS,
+  ASPIRING_ROOT_GAPS,
   CYCLE_TAGS,
-  DEFAULT_SEQUENCE_CAPS,
+  FATE_TAGS,
+  MAX_SEQUENCE_NUMBER,
+  MAX_SEQUENCE_TERM,
+  OPEN_ROOT_GAPS,
+  SOCIALLY_ASPIRING_ROOT_GAPS,
 } from "./sequences.constants";
 
 import type { TagSlug } from "../classify/classify.types";
 import type {
-  SequenceCaps,
+  FateTable,
   SequenceFate,
+  SequenceFates,
   SequenceKind,
+  SequenceWalk,
 } from "./sequences.types";
 
 // 🌎 Public Functions
 
-/** Follows the sequence from n until it terminates, cycles, or hits a cap. Throws a RangeError for n < 1. */
-export function follow(
-  n: bigint,
+/** The fate of n's sequence. Throws a RangeError for n outside the built range. */
+export function sequenceFateOf(
+  fates: SequenceFates,
   kind: SequenceKind,
-  caps: SequenceCaps,
+  n: number,
 ): SequenceFate {
-  const steps = [n];
-  const indexByTerm = new Map<bigint, number>([[n, 0]]);
-  let current = n;
-
-  // A term past maxValue is listed as the last step and never factorized.
-  while (current <= caps.maxValue) {
-    const next = nextTerm(current, kind);
-    // Only quasi-aliquot 1 steps below 0, to -1; that term is not listed, but 0 is.
-    if (next <= 0n) {
-      const listed = next === 0n ? [...steps, 0n] : steps;
-      return { capped: false, steps: listed, tag: terminatedTag(kind) };
-    }
-
-    // A resolving term is checked before the step cap, so it still resolves on the last step.
-    const first = indexByTerm.get(next);
-    if (first !== undefined) {
-      return cycleFate(steps, first, cycleTag(kind, n, steps.slice(first)));
-    }
-    if (steps.length >= caps.maxSteps) break;
-
-    indexByTerm.set(next, steps.length);
-    steps.push(next);
-    current = next;
+  const fate = n >= 1 ? storedFate(fates[kind], n) : undefined;
+  if (fate === undefined) {
+    throw new RangeError(`no ${kind} fate was built for ${n}`);
   }
 
-  return { capped: true, steps, tag: unresolvedTag(kind) };
+  return fate;
 }
 
-/** follow with the default caps, where a known fate in the exceptions list replaces the computed tag. */
-export function followWithExceptions(
-  n: bigint,
-  kind: SequenceKind,
-): SequenceFate {
-  const fate = follow(n, kind, DEFAULT_SEQUENCE_CAPS);
-  const exception =
-    kind === "aliquot"
-      ? ALIQUOT_FATE_EXCEPTIONS.find((entry) => entry.value === n)
-      : undefined;
+/** Both kinds' fates for 1 to `maximum`. Throws a RangeError past what the published roots cover. */
+export function sequenceFates(maximum: number): SequenceFates {
+  if (maximum > MAX_SEQUENCE_NUMBER) {
+    throw new RangeError(
+      `fates are published up to ${MAX_SEQUENCE_NUMBER}, not ${maximum}`,
+    );
+  }
+  const primes = primesUpTo(Math.sqrt(MAX_SEQUENCE_TERM));
+  const fatesOf = (
+    kind: SequenceKind,
+    published: ReadonlyMap<number, TagSlug>,
+  ): FateTable => {
+    const table = {
+      lengths: new Int16Array(maximum + 1),
+      tags: new Uint8Array(maximum + 1),
+    };
+    const walk = {
+      cycleLengths: new Map<number, number>(),
+      kind,
+      primes,
+      published,
+      table,
+    };
+    // Ascending, so most walks stop at the first smaller term.
+    for (let n = 1; n <= maximum; n++) {
+      if (table.tags[n] === 0) settle(n, walk);
+    }
 
-  return exception === undefined ? fate : { ...fate, tag: exception.known };
+    return table;
+  };
+
+  return {
+    aliquot: fatesOf("aliquot", publishedRoots()),
+    "quasi-aliquot": fatesOf("quasi-aliquot", new Map()),
+  };
 }
 
 // 🔏 Private Functions
 
-/** The fate of a sequence whose cycle begins at steps[first], with its tag. */
-function cycleFate(steps: bigint[], first: number, tag: TagSlug): SequenceFate {
-  return { capped: false, cycle: steps.slice(first), steps, tag };
+/** Stores the fate of a cycle's members, and gives the fate of joining it. */
+function closeCycle(members: number[], walk: SequenceWalk): SequenceFate {
+  const { length } = members;
+  for (const member of members) {
+    walk.cycleLengths.set(member, length);
+    store(walk.table, member, {
+      length: length - 1,
+      tag: cycleTag(walk.kind, "holdsN", length),
+    });
+  }
+
+  return { length: length - 1, tag: cycleTag(walk.kind, "missesN", length) };
 }
 
-/** The tag for a sequence that entered a cycle, from the cycle's length and whether it holds n. */
-function cycleTag(kind: SequenceKind, n: bigint, cycle: bigint[]): TagSlug {
-  const shape =
-    cycle.length === 1 ? "one" : cycle.length === 2 ? "two" : "longer";
+/** The tag of a cycle of this size, for a number it holds or misses. */
+function cycleTag(
+  kind: SequenceKind,
+  holds: "holdsN" | "missesN",
+  size: number,
+): TagSlug {
+  const shape = size === 1 ? "one" : size === 2 ? "two" : "longer";
 
-  return CYCLE_TAGS[kind][cycle.includes(n) ? "holdsN" : "missesN"][shape];
+  return CYCLE_TAGS[kind][holds][shape];
 }
 
-/** The next term of the kind's rule: sigma(n) - n, or one less for quasi-aliquot. */
-function nextTerm(n: bigint, kind: SequenceKind): bigint {
-  return kind === "aliquot" ? aliquotSum(n) : aliquotSum(n) - 1n;
+/** The fate already decided at a term, if any. */
+function knownFate(term: number, walk: SequenceWalk): SequenceFate | undefined {
+  const isAliquot = walk.kind === "aliquot";
+  // Only 0 ends a sequence, and quasi-aliquot 1 steps past it to -1, so the length is the term.
+  if (term <= 0) {
+    const tag = isAliquot ? "terminates" : "quasi-terminates";
+
+    return { length: term, tag };
+  }
+  const published = walk.published.get(term);
+  if (published !== undefined) return { length: null, tag: published };
+  const size = walk.cycleLengths.get(term);
+  if (size !== undefined) {
+    return { length: size - 1, tag: cycleTag(walk.kind, "missesN", size) };
+  }
+  const stored = storedFate(walk.table, term);
+  if (stored !== undefined || term <= MAX_SEQUENCE_TERM) return stored;
+
+  // Every aliquot number that passes the limit and does not end at 0 is published.
+  return { length: null, tag: isAliquot ? "terminates" : "quasi-unresolved" };
 }
 
-/** The tag for a sequence that reaches 0. */
-function terminatedTag(kind: SequenceKind): TagSlug {
-  return kind === "aliquot" ? "terminates" : "quasi-terminates";
+/** The published roots: every number that does not terminate past the limit. */
+function publishedRoots(): Map<number, TagSlug> {
+  const roots = new Map<number, TagSlug>();
+  const lists: [string, TagSlug][] = [
+    [ASPIRING_ROOT_GAPS, "aspiring"],
+    [OPEN_ROOT_GAPS, "unresolved"],
+    [SOCIALLY_ASPIRING_ROOT_GAPS, "socially-aspiring"],
+  ];
+  for (const [gaps, tag] of lists) {
+    let root = 0;
+    for (const gap of gaps.trim().split(/\s+/u)) {
+      root += Number(gap);
+      roots.set(root, tag);
+    }
+  }
+
+  return roots;
 }
 
-/** The tag for a sequence that hit a cap. */
-function unresolvedTag(kind: SequenceKind): TagSlug {
-  return kind === "aliquot" ? "unresolved" : "quasi-unresolved";
+/** Walks from n to a known fate, then stores the fate of n and each term on the way. */
+function settle(n: number, walk: SequenceWalk): void {
+  const path: number[] = [];
+  const positions = new Map<number, number>();
+  const offset = walk.kind === "aliquot" ? 0 : 1;
+  let term = n;
+  let end = knownFate(term, walk);
+  while (end === undefined) {
+    positions.set(term, path.length);
+    path.push(term);
+    term = divisorSumByPrimes(term, walk.primes) - term - offset;
+    const first = positions.get(term);
+    end =
+      first === undefined
+        ? knownFate(term, walk)
+        : closeCycle(path.splice(first), walk);
+  }
+
+  // A published n has no path, so its fate is the end itself.
+  if (walk.table.tags[n] === 0) store(walk.table, n, end);
+  let { length } = end;
+  for (const earlier of path.toReversed()) {
+    length = length === null ? null : length + 1;
+    store(walk.table, earlier, { length, tag: end.tag });
+  }
+}
+
+/** Writes a term's fate, unless the term is past the table. */
+function store(table: FateTable, term: number, fate: SequenceFate): void {
+  if (term >= table.tags.length) return;
+  table.tags[term] = FATE_TAGS.indexOf(fate.tag) + 1;
+  table.lengths[term] = fate.length ?? -1;
+}
+
+/** The fate the table holds for a term, if any. */
+function storedFate(table: FateTable, term: number): SequenceFate | undefined {
+  const tag = FATE_TAGS[(table.tags[term] ?? 0) - 1];
+  const length = table.lengths[term];
+  if (tag === undefined || length === undefined) return undefined;
+
+  return { length: length === -1 ? null : length, tag };
 }

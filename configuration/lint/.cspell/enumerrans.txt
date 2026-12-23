@@ -2,6 +2,7 @@ abundancy
 Alaoglu
 coprime
 Erdos
+Garambois
 Goldbach
 hemi
 infinitary

@@ -9,7 +9,7 @@ import {
   vi,
 } from "vitest";
 
-import { DEFAULT_SEQUENCE_CAPS, TAGS } from "@codebase/enumerrans-core";
+import { TAGS } from "@codebase/enumerrans-core";
 import {
   ENUMERRANS_DATABASE_ENTITIES,
   ENUMERRANS_DATABASE_MIGRATIONS,
@@ -142,7 +142,7 @@ describe(IngestService, () => {
       [[6]],
     );
     // Friendliness depends on the range, so 6 is computed in the range ingested.
-    const carried = numberRows(100, DEFAULT_SEQUENCE_CAPS).numbers[5]?.tags;
+    const carried = numberRows(100).numbers[5]?.tags;
 
     expect(rows.filter(({ slug }) => slug === "perfect")).toHaveLength(1);
     expect(rows.map(({ slug }) => slug)).toStrictEqual(

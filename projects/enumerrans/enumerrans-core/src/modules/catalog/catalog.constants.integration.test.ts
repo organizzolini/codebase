@@ -2,7 +2,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { classify, createRangeContext } from "../classify/classify.utilities";
 import { friendliness } from "../friendliness/friendliness.utilities";
-import { followWithExceptions } from "../sequences/sequences.utilities";
+import {
+  sequenceFateOf,
+  sequenceFates,
+} from "../sequences/sequences.utilities";
 
 import {
   FRIENDLINESS_TAG,
@@ -43,15 +46,16 @@ const PARENTS = new Map<string, readonly string[]>(
 /** The tags of each number 1 to MAX, by classify, both sequence kinds and friendliness. */
 function tagsByNumber(): Set<string>[] {
   const context = createRangeContext(MAX);
+  const fates = sequenceFates(MAX);
 
   return Array.from({ length: MAX }, (_, index) => {
     const value = BigInt(index + 1);
 
     return new Set<string>([
       ...classify(value, context),
-      followWithExceptions(value, "aliquot").tag,
-      followWithExceptions(value, "quasi-aliquot").tag,
       FRIENDLINESS_TAG[friendliness(value, context)],
+      sequenceFateOf(fates, "aliquot", index + 1).tag,
+      sequenceFateOf(fates, "quasi-aliquot", index + 1).tag,
     ]);
   });
 }
