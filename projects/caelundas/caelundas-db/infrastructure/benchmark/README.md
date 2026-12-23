@@ -30,7 +30,8 @@ raw rows go to `output/caelundas-benchmark/results.csv` and are not committed.
   connection), then 10 warm runs. Median and p95 are over the 10 warm runs; with
   10 samples the p95 is close to the slowest run. Times are psql's client-side
   `\timing`.
-- **Limits.** Pod-equal: 2 CPUs, 1 GB, the swap limit equal to memory. Candidate:
+- **Limits.** Pod-equal: 2 CPUs and, when timed, 1 GB (the script now
+  uses the pod's 4 GB), the swap limit equal to memory. Candidate:
   4 CPUs and **6 GB**, not the 8 GB the node would have. The Docker VM here has
   7.7 GiB in total, and 8 GB does not fit beside the other containers, so 6 GB is
   the largest limit used. The sweep varies `duckdb.max_memory` (24, 256, 1024,

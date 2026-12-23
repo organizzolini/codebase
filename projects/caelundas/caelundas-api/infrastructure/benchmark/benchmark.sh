@@ -22,13 +22,13 @@ OUT="${BENCHMARK_OUT:-$ROOT/output/caelundas-api-benchmark}"
 PHASES="${*:-load measure}"
 
 # The load runs on a roomier container than the pod; the timed runs use the pod's
-# limits, which the two candidate configurations below set.
+# limits, which the candidate configurations below set.
 LOAD_CPUS=2
 LOAD_MEMORY=2g
 POD_CPUS=2
 # Each candidate: its container memory and the duckdb.max_memory cap in MB that the
 # API reads for every DuckLake session.
-CANDIDATES=("A 1g 96" "B 2g 384")
+CANDIDATES=("pod 4g 384")
 
 ADMIN_USER="$(grep -E '^POSTGRES_USER=' "$ROOT/.env" | cut -d= -f2- | tr -d '"')"
 export PGPASSWORD="$(grep -E '^POSTGRES_PASSWORD=' "$ROOT/.env" | cut -d= -f2- | tr -d '"')"

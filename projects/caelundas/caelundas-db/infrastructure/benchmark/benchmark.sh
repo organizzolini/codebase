@@ -20,7 +20,7 @@ OUT="${BENCHMARK_OUT:-$ROOT/output/caelundas-benchmark}"
 CANDIDATE_CPUS=4
 CANDIDATE_MEMORY=6g
 POD_CPUS=2
-POD_MEMORY=1g
+POD_MEMORY=4g
 
 # The superuser: admins can set duckdb.max_memory and duckdb.threads per session,
 # which the project role cannot. The queries run the same either way.

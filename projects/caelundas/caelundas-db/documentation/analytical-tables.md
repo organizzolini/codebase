@@ -50,7 +50,7 @@ with 384 MB. The cap is set with `ALTER DATABASE` on the throwaway database, sin
 `ALTER SYSTEM`. The API reads the cap for every DuckLake session.
 
 **B's 384 MB cap ships**, in `analytical.conf`, on a 4 GB pod rather than B's 2 GB.
-A was the setup when these were timed: a century `heavy` or `heavy-grouped` request
+A was the shipped setup at the time: a century `heavy` or `heavy-grouped` request
 ran out of memory there.
 
 **Method.** Each request is the whole GraphQL round trip, timed by `curl`. The cold

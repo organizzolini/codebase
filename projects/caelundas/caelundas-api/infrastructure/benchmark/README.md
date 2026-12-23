@@ -50,12 +50,13 @@ set `BENCHMARK_KEEP=1` on the `load` run.
 
 ### Candidates
 
-Both at the pod's 2 CPUs, with the pod's `ducklake.threads` and `duckdb.threads` from
-`analytical.conf`:
+At the pod's 2 CPUs, with the pod's `ducklake.threads` and `duckdb.threads` from
+`analytical.conf`. The script runs `pod`; the recorded timings are of A and B:
 
 | Candidate | Container memory | `duckdb.max_memory` |
 | --- | --- | --- |
-| A | 1 GB | 96 MB |
+| `pod`, what ships | 4 GB | 384 MB |
+| A, shipped until then | 1 GB | 96 MB |
 | B | 2 GB | 384 MB |
 
 The API caps each DuckLake session at `duckdb.max_memory` (the session runs

@@ -25,7 +25,7 @@ import type {
 /** The production pod's memory limit, which the container gets with no swap. */
 const POD_MEMORY_BYTES = 4 * 1024 ** 3;
 
-/** Before db0ddbb2d: out of memory from 350,000 events, 3/3 at 400,000. */
+/** More than the 350,000 that killed a 1 GB pod before db0ddbb2d. */
 const EVENTS = 400_000;
 
 /** A group of a calendar events answer. */
