@@ -58,7 +58,7 @@ export function analyticalSettingValue(
 
 /**
  * First-start SQL: the local Docker init's role, database, and schema, plus
- * extensions. `analytical` adds DuckLake and pg_cron, as Compose does.
+ * extensions. `analytical` adds DuckLake, pg_cron, and their role grants.
  */
 export function postgresInitializationSql(
   connection: PostgresConnection,
@@ -82,8 +82,8 @@ export function postgresInitializationSql(
         String.raw`\connect ${cronDatabase}`,
         "CREATE EXTENSION pg_cron;",
         // What a migration needs to schedule its own jobs, and no one else's.
-        `GRANT USAGE ON SCHEMA cron TO ${connection.username};`,
-        `GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO ${connection.username};`,
+        "CREATE EXTENSION cron_scheduler;",
+        `GRANT cron_scheduler TO ${connection.username};`,
       ]
     : [];
   return [

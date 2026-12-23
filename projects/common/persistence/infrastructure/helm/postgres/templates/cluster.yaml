@@ -33,6 +33,7 @@ spec:
         {{- if .analytical }}
         inRoles:
           - ducklake_superuser
+          - cron_scheduler
         {{- end }}
         passwordSecret:
           name: {{ .name }}-postgres
@@ -40,6 +41,10 @@ spec:
       # The role CREATE EXTENSION pg_ducklake creates. Declared here so inRoles
       # grants never wait for the extension; it cannot log in, so it needs no password.
       - name: ducklake_superuser
+        ensure: present
+        login: false
+      # The role CREATE EXTENSION cron_scheduler gives pg_cron scheduling to.
+      - name: cron_scheduler
         ensure: present
         login: false
   plugins:
