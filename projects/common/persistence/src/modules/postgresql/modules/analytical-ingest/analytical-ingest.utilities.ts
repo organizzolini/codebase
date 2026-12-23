@@ -7,6 +7,7 @@ import { postgresSetLocalSearchPath } from "../postgresql-connection/postgresql-
 import {
   ANALYTICAL_QUERY_QUEUE,
   CRON_DATABASE,
+  FREE_DUCKLAKE_MEMORY_SQL,
   IDENTIFIER_PATTERN,
   INGEST_PROCEDURE_SQL,
   MAX_CONCURRENT_ANALYTICAL_QUERIES,
@@ -135,7 +136,7 @@ function giveBackQueryPlace(): void {
   else ANALYTICAL_QUERY_QUEUE.running -= 1;
 }
 
-/** Sets the session's memory cap and spill directory, then runs the query on the same session. */
+/** Caps and spills the session, runs the query on it, then frees its memory. */
 async function queryCapped<Row extends object>(
   runner: QueryRunner,
   sql: string,
@@ -143,7 +144,10 @@ async function queryCapped<Row extends object>(
 ): Promise<Row[]> {
   await runner.query(SET_DUCKLAKE_MEMORY_LIMIT_SQL);
   await runner.query(SET_DUCKLAKE_SPILL_DIRECTORY_SQL);
-  return (await runner.query(sql, [...parameters])) as Row[];
+  const rows = (await runner.query(sql, [...parameters])) as Row[];
+  // Before the commit, after which the pooler may hand the session to another client.
+  await runner.query(FREE_DUCKLAKE_MEMORY_SQL);
+  return rows;
 }
 
 /** Runs one statement in the cron database, as the migration's own role. */

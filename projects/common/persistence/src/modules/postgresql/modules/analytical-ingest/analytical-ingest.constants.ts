@@ -48,6 +48,9 @@ export const RECYCLE_TIMEOUT_MILLISECONDS = 5000;
 /** Caps a session's DuckLake queries at `duckdb.max_memory`. */
 export const SET_DUCKLAKE_MEMORY_LIMIT_SQL = `SELECT ${setDuckLakeMemoryLimit("current_setting('duckdb.max_memory')")}`;
 
+/** Frees what a query left in the session's DuckDB. */
+export const FREE_DUCKLAKE_MEMORY_SQL = `SELECT ${setDuckLakeMemoryLimit("'16MB'")}`;
+
 /** Sets DuckDB's spill directory once: DuckDB refuses a second. */
 export const SET_DUCKLAKE_SPILL_DIRECTORY_SQL = `DO $spill$ DECLARE spill text; BEGIN ${setDuckLakeSpillDirectory} END $spill$`;
 

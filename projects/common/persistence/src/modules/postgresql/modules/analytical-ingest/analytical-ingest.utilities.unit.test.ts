@@ -160,6 +160,30 @@ describe("analytical-ingest utilities", () => {
     );
   });
 
+  it("frees the query's memory before the commit can hand the session on", async () => {
+    const steps: string[] = [];
+    const runner = createMock<QueryRunner>({ isTransactionActive: true });
+    runner.query.mockImplementation(async (sql: string) => {
+      steps.push(sql);
+      return [];
+    });
+    runner.commitTransaction.mockImplementation(async () => {
+      steps.push("commit");
+    });
+    const dataSource = createMock<DataSource>({
+      createQueryRunner: () => runner,
+      options: { schema: "fixture", type: "postgres" },
+    });
+
+    await queryAnalytical(dataSource, "query");
+
+    expect(steps.slice(-3)).toStrictEqual([
+      "query",
+      "SELECT ducklake.raw_query(format('SET memory_limit = %L', '16MB'))",
+      "commit",
+    ]);
+  });
+
   it("recycles when the rollback fails, then logs and destroys the session", async () => {
     const end = vi.fn<() => Promise<void>>().mockResolvedValue();
     const logged = vi

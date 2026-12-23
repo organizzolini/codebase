@@ -552,6 +552,25 @@ describe("analytical ingest", () => {
       await session.destroy();
     });
 
+    it("leaves the session holding little memory, and able to query again", async () => {
+      const session = await openSmall(1);
+      const count = "SELECT count(*)::int AS n FROM event";
+
+      await queryAnalytical(session, count);
+
+      // 16MB, which DuckDB reports in binary units.
+      await expect(
+        session.query<unknown[]>(
+          "SELECT * FROM ducklake.query('SELECT current_setting(''memory_limit'') AS memory')",
+        ),
+      ).resolves.toStrictEqual([{ memory: "15.2 MiB" }]);
+      await expect(queryAnalytical(session, count)).resolves.toStrictEqual([
+        { n: 300 },
+      ]);
+
+      await session.destroy();
+    });
+
     it("runs the query at the configured memory cap, on the session it runs in", async () => {
       await expect(
         queryAnalytical<{ memory: string }>(
