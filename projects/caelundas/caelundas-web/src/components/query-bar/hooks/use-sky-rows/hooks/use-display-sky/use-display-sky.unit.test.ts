@@ -11,7 +11,6 @@ describe(useDisplaySky, () => {
     const { result } = renderHook(() => useDisplaySky(), { wrapper });
 
     expect(result.current).toStrictEqual({
-      inputs: expect.any(Object),
       item: expect.objectContaining({
         label: "Skyfield",
         value: "branch:sky",

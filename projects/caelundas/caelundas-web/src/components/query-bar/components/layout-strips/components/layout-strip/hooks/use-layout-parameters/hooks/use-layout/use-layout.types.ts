@@ -8,8 +8,6 @@ import type { LayoutName, TimelineScale } from "../../layout-names.types";
  * The handlers that change layout, days and scale.
  */
 export interface UseLayoutResult {
-  /** Turns the comparison on or off. */
-  handleCompareChange: (enabled: boolean) => void;
   /** Opens the layout below a day. */
   handleDayOpen: DayOpener;
   /** Switches the layout. */

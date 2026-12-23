@@ -3,24 +3,39 @@ import { resolveMetrics } from "../layouts/components/layout-database-metrics/ho
 import { DEFAULT_COLUMN_IDS } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 
 import {
+  isComparable,
+  pickOfferedGroups,
+} from "./components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
+import {
   parseFoldedStrips,
   toFoldSearch,
 } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { isMetricLayout } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import {
+  ALL_DAY_SLUGS,
+  DISPLAY_SLUGS,
   METRIC_SORT_PATTERN,
+  OFFERED_DISPLAYS,
   SORT_KEYS,
   SORT_OPTIONS,
 } from "./query-string.constants";
 
 import type { SortLevelInput } from "../../graphql/generated/operations";
+import type { CalendarSymbols } from "../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
+import type { AllDayMode } from "../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { MetricCatalog } from "../layouts/components/layout-database-metrics/layout-database-metrics.types";
 import type { EventGroupField } from "./components/group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarSearch } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { DisplaySlug } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
 import type { QueryState } from "@codebase/presentation";
 
 // 🌎 Public Functions
+
+/** The display a link naming none stands for. */
+export function defaultDisplay(): DisplaySlug[] {
+  return ["colors"];
+}
 
 /** The selection a link naming none of the layout's kind stands for. */
 export function defaultSelect(
@@ -35,6 +50,29 @@ export function defaultSelect(
 /** The sort a link naming none stands for. */
 export function defaultSort(): SortLevelInput[] {
   return [{ field: "group", order: "ASCENDING" }];
+}
+
+/** How the link says the page looks. */
+export function readDisplay(
+  display: readonly DisplaySlug[] = defaultDisplay(),
+): {
+  allDayMode: AllDayMode | undefined;
+  colors: boolean;
+  compare: boolean;
+  symbols: CalendarSymbols;
+} {
+  const contracted = display.includes("all-day-contracted");
+
+  return {
+    allDayMode: contracted
+      ? "contracted"
+      : display.includes("all-day-expanded")
+        ? "expanded"
+        : undefined,
+    colors: display.includes("colors"),
+    compare: display.includes("compare"),
+    symbols: display.includes("emojis") ? "emojis" : "glyphs",
+  };
 }
 
 /** The link's columns and tags, in order; none for the defaults. */
@@ -82,6 +120,18 @@ export function restrictSortKeys(
   return keys;
 }
 
+/** The link's `display` with the all-day row in a state; the groups' one is none. */
+export function toAllDayDisplay(
+  display: readonly DisplaySlug[] = defaultDisplay(),
+  mode: AllDayMode,
+): DisplaySlug[] | undefined {
+  const next = display.filter((slug) => !ALL_DAY_SLUGS.has(slug));
+
+  if (mode !== "grouped") next.push(`all-day-${mode}`);
+
+  return toDisplayValue(next);
+}
+
 /** The shared strips' state of a link. */
 export function toCalendarQuery(
   search: Readonly<CalendarSearch>,
@@ -95,7 +145,7 @@ export function toCalendarQuery(
 
   return {
     state: {
-      display: [],
+      display: toShownDisplay(search, layout),
       layout,
       ...(folded.length === 0 ? {} : { folded }),
       ...(selecting === undefined ? {} : { selecting }),
@@ -153,6 +203,7 @@ export function toQueryString(
     JSON.stringify(sort) !== JSON.stringify(toSortSearch(previous.sort));
   const search: CalendarSearch = {
     ...previous,
+    display: toDisplaySearch(previous, state.display, layout),
     fold: toFoldSearch(parseFoldedStrips(state.folded?.join(","))),
     page: isSortChanged ? undefined : previous.page,
     sort,
@@ -204,6 +255,46 @@ function isDefaultSort(levels: readonly SortLevelInput[]): boolean {
 /** Whether two lists hold the same names in the same places. */
 function isSame(left: readonly string[], right: readonly string[]): boolean {
   return JSON.stringify(left) === JSON.stringify(right);
+}
+
+/** The link's `display` after the strip's change; what the layout hides stays. */
+function toDisplaySearch(
+  previous: Readonly<CalendarSearch>,
+  display: readonly string[],
+  layout: LayoutName,
+): DisplaySlug[] | undefined {
+  const shown = toShownDisplay(previous, layout);
+
+  if (isSame(display, shown)) return previous.display;
+
+  const shownNames: readonly string[] = shown;
+  // A newly ticked all-day state clears the other.
+  const isAllDayTicked = display.some(
+    (slug) => ALL_DAY_SLUGS.has(slug) && !shownNames.includes(slug),
+  );
+  const next: DisplaySlug[] = (previous.display ?? defaultDisplay()).filter(
+    (slug) =>
+      !shown.includes(slug) && !(isAllDayTicked && ALL_DAY_SLUGS.has(slug)),
+  );
+
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const name of display) {
+    const slug = DISPLAY_SLUGS.find((known) => known === name);
+
+    if (slug === undefined) continue;
+
+    const isReplaced =
+      isAllDayTicked && ALL_DAY_SLUGS.has(slug) && shown.includes(slug);
+
+    if (!isReplaced) next.push(slug);
+  }
+
+  return toDisplayValue(next);
+}
+
+/** A `display` as the link writes it: none for the default. */
+function toDisplayValue(display: DisplaySlug[]): DisplaySlug[] | undefined {
+  return isSame(display, defaultDisplay()) ? undefined : display;
 }
 
 /**
@@ -270,6 +361,21 @@ function toSelectSearch(
   }
 
   return toColumnsSearch(search, selecting ?? [], fields);
+}
+
+/** What the link ticks of what the layout offers; grouped by dates, nothing compares. */
+function toShownDisplay(
+  search: Readonly<CalendarSearch>,
+  layout: LayoutName,
+): DisplaySlug[] {
+  const offered = OFFERED_DISPLAYS[layout];
+  const comparable = isComparable(
+    pickOfferedGroups(search.group ?? [], layout),
+  );
+
+  return (search.display ?? defaultDisplay()).filter(
+    (slug) => offered.includes(slug) && (slug !== "compare" || comparable),
+  );
 }
 
 /** The link's sort: none for no level, or for the default alone. */

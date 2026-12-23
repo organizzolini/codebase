@@ -44,7 +44,6 @@ describe(useLayout, () => {
     const { result } = renderHook(() => useLayout());
 
     expect(result.current).toStrictEqual({
-      handleCompareChange: expect.any(Function),
       handleDayOpen: expect.any(Function),
       handleLayoutChange: expect.any(Function),
       handleRangeChange: expect.any(Function),
@@ -60,8 +59,8 @@ describe(useLayout, () => {
     expect(readWritten()).toStrictEqual({
       replace: false,
       search: {
+        display: undefined,
         layout: "calendar-week",
-        "layout.ad": undefined,
         "layout.date": "2026-03-12",
         "layout.end": undefined,
         page: undefined,
@@ -85,8 +84,8 @@ describe(useLayout, () => {
     result.current.handleLayoutChange("calendar-month");
 
     expect(readWritten({ "layout.scale": "week" }).search).toStrictEqual({
+      display: undefined,
       layout: "calendar-month",
-      "layout.ad": undefined,
       "layout.end": undefined,
       "layout.scale": undefined,
       page: undefined,
@@ -101,27 +100,12 @@ describe(useLayout, () => {
     expect(readWritten({ "layout.end": "2026-03-31" })).toStrictEqual({
       replace: false,
       search: {
+        display: undefined,
         layout: "timeline",
-        "layout.ad": undefined,
         "layout.end": undefined,
         page: undefined,
       },
     });
-  });
-
-  it("writes the comparison in place, dropping it when off", () => {
-    const { result } = renderHook(() => useLayout());
-
-    result.current.handleCompareChange(true);
-
-    expect(readWritten()).toStrictEqual({
-      replace: true,
-      search: { "layout.compare": true },
-    });
-
-    result.current.handleCompareChange(false);
-
-    expect(readWritten().search["layout.compare"]).toBeUndefined();
   });
 
   it("writes the timeline's scale", () => {

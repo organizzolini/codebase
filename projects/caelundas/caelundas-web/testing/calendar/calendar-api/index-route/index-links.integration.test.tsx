@@ -14,9 +14,7 @@ import {
   BUILDER_TEST,
   BUILDER_WAIT,
   findDisplayRow,
-  findDisplaySymbol,
   findMonthEvent,
-  findPickedDisplaySymbol,
   findToolbar,
   queryMonthEvent,
   queryMonthEvents,
@@ -334,7 +332,7 @@ describe("index", () => {
         expect(
           screen
             .getByRole("treeitem", { name: new RegExp(`^${label}`, "u") })
-            .getAttribute("aria-selected"),
+            .getAttribute("aria-checked"),
         ).toBe(String(isSelected));
       });
     }
@@ -344,13 +342,17 @@ describe("index", () => {
     await renderCalendarRoute("/?layout.date=2026-03-01");
     await screen.findByRole("heading", { level: 1 });
 
-    for (const name of ["Emojis", "Glyphs"]) {
-      fireEvent.click(await findDisplaySymbol(name));
+    for (const isChecked of [true, false]) {
+      fireEvent.click(await findDisplayRow("Emojis"));
 
-      // The link now holds the pick, and the button group reads it back.
-      const picked = await findPickedDisplaySymbol(name);
-
-      expect(picked.getAttribute("aria-pressed")).toBe("true");
+      // The link now holds the pick, and the box reads it back.
+      await waitFor(() => {
+        expect(
+          screen
+            .getByRole("treeitem", { name: /^Emojis/u })
+            .getAttribute("aria-checked"),
+        ).toBe(String(isChecked));
+      });
     }
   });
 
@@ -430,7 +432,9 @@ describe("index", () => {
   });
 
   it("opens the week from a month's day and the day from the week's heading, keeping the rest of the link", async () => {
-    await renderCalendarRoute("/?layout.date=2026-03-04&layout.symbols=emojis");
+    await renderCalendarRoute(
+      "/?layout.date=2026-03-04&display=%5B%22emojis%22%2C%22colors%22%5D",
+    );
     const router = getRenderedRouter();
 
     fireEvent.click(
@@ -441,9 +445,9 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
+        display: ["emojis", "colors"],
         layout: "calendar-week",
         "layout.date": "2026-03-12",
-        "layout.symbols": "emojis",
       });
     });
 
@@ -453,16 +457,16 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
+        display: ["emojis", "colors"],
         layout: "calendar-day",
         "layout.date": "2026-03-12",
-        "layout.symbols": "emojis",
       });
     });
   });
 
   it("opens a day's level from its right-click menu, keeping the rest of the link", async () => {
     await renderCalendarRoute(
-      "/?layout.date=2026-03-04&layout.symbols=emojis&layout.ad=c",
+      "/?layout.date=2026-03-04&display=%5B%22emojis%22%2C%22colors%22%2C%22all-day-contracted%22%5D",
     );
     const router = getRenderedRouter();
 
@@ -475,14 +479,16 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
+        display: ["emojis", "colors"],
         layout: "calendar-day",
         "layout.date": "2026-03-12",
-        "layout.symbols": "emojis",
       });
     });
 
     // The all-day state belongs to the layout it was set in, so the day opens in Name.
-    expect(router.state.location.search).not.toHaveProperty("layout.ad");
+    expect(router.state.location.search).toMatchObject({
+      display: ["emojis", "colors"],
+    });
 
     fireEvent.contextMenu(
       await screen.findByRole("button", { name: "Open 2026-03-12" }),
@@ -581,7 +587,7 @@ describe("index", () => {
     const columns = encodeURIComponent(JSON.stringify(["name", "body"]));
 
     await renderCalendarRoute(
-      `/?layout=table&layout.colors=false&layout.date=2026-03-01&select=${columns}${ALL_EVENTS}`,
+      `/?layout=table&display=%5B%5D&layout.date=2026-03-01&select=${columns}${ALL_EVENTS}`,
       {
         api: {
           tags: FIXTURE_TAGS.map((tag) =>
@@ -631,7 +637,7 @@ describe("index", () => {
     );
 
     await renderCalendarRoute(
-      `${staleFilter}&layout=table&layout.colors=false&group=${staleGroup}&sort=${staleSort}&select=${staleColumns}`,
+      `${staleFilter}&layout=table&display=%5B%5D&group=${staleGroup}&sort=${staleSort}&select=${staleColumns}`,
     );
 
     await screen.findAllByText("Aries", {}, BUILDER_WAIT);
@@ -704,7 +710,9 @@ describe("index", () => {
     );
     await screen.findByRole("button", { name: /^W\d+: Card/u });
 
-    expect(router.state.location.search).toMatchObject({ "layout.ad": "e" });
+    expect(router.state.location.search).toMatchObject({
+      display: ["colors", "all-day-expanded"],
+    });
     expect(
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
     ).toHaveLength(1);

@@ -9,9 +9,7 @@ import { createBusyEvents, FIXTURE_EVENTS } from "../../calendar-fixture";
 import {
   BUILDER_WAIT,
   findDisplayRow,
-  findDisplaySymbol,
   findMonthEvent,
-  findPickedDisplaySymbol,
   findToolbar,
   pickCalendarLayout,
   queryMonthEvent,
@@ -79,16 +77,20 @@ describe("index", () => {
       fireEvent.click(await findDisplayRow("Colors"));
       await waitFor(() => {
         expect(router.state.location.search).toMatchObject({
-          "layout.colors": false,
+          display: [],
         });
       });
-      fireEvent.click(await findDisplaySymbol("Emojis"));
-      await findPickedDisplaySymbol("Emojis");
+      fireEvent.click(await findDisplayRow("Emojis"));
+      await waitFor(() => {
+        expect(router.state.location.search).toMatchObject({
+          display: ["emojis"],
+        });
+      });
       await waitFor(() => {
         expect(
           screen
             .getByRole("treeitem", { name: /^Colors/u })
-            .getAttribute("aria-selected"),
+            .getAttribute("aria-checked"),
         ).toBe("false");
       });
       await new Promise((resolve) => {
@@ -115,7 +117,7 @@ describe("index", () => {
 
     it("reads a comparison set on the month once Charts is opened", async () => {
       await renderCalendarRoute(
-        "/?layout=calendar-month&layout.date=2026-03-01&layout.compare=true",
+        "/?layout=calendar-month&layout.date=2026-03-01&display=%5B%22colors%22%2C%22compare%22%5D",
       );
       await screen.findByRole("grid", { name: "March 2026" });
       await settle();

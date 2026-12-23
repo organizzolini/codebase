@@ -4,7 +4,6 @@ import {
   clampCardPosition,
   clampNumber,
   eclipticToEquatorial,
-  findToggledLeaf,
   normalizeSlug,
   roundAngle,
   wrapLongitude,
@@ -63,9 +62,5 @@ describe("skyfield-geometry.utilities", () => {
     expect(wrapLongitude(190)).toBe(-170);
     expect(wrapLongitude(-180)).toBe(180);
     expect(wrapLongitude(-0.01)).toBe(0);
-
-    expect(findToggledLeaf(["a"], ["a", "b"])).toBe("b");
-    expect(findToggledLeaf(["a", "b"], ["a"])).toBe("b");
-    expect(findToggledLeaf(["a"], ["a"])).toBeUndefined();
   });
 });

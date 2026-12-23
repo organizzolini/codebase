@@ -145,7 +145,6 @@ function toGroupNode(group: Readonly<UseLayoutGroup>): CascaderNode {
 function toLayoutChange(layout: LayoutName): LayoutQueryChange {
   return {
     layout,
-    "layout.ad": undefined,
     "layout.end": undefined,
     page: undefined,
   };

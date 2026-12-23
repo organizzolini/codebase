@@ -41,6 +41,15 @@ function listGroups(): string[] {
     .flatMap((group) => group.getAttribute("aria-label") ?? []);
 }
 
+async function openDisplay(): Promise<void> {
+  fireEvent.click(
+    within(screen.getByTestId("display-strip")).getByRole("button", {
+      name: "Display",
+    }),
+  );
+  await screen.findByRole("tree");
+}
+
 async function renderBar(
   properties: Partial<QueryBarProperties> = {},
   search: Readonly<Record<string, unknown>> = {},
@@ -59,6 +68,10 @@ async function renderFolded(
   fold?: string,
 ): ReturnType<typeof renderWithSearch> {
   return renderBar({ layout: "table" }, { filter: EMPTY_EVENT_FILTER, fold });
+}
+
+function row(name: RegExp): HTMLElement {
+  return screen.getByRole("treeitem", { name });
 }
 
 describe(QueryBar, () => {
@@ -196,6 +209,104 @@ describe(QueryBar, () => {
         .getByRole("treeitem", { name: /^Metrics/u })
         .getAttribute("aria-expanded"),
     ).toBe("true");
+  });
+
+  describe("display", () => {
+    it("draws a facet per ticked display, colors on by default", async () => {
+      await renderBar({ layout: "table" });
+
+      expect(screen.getByRole("group", { name: "Display" }).textContent).toBe(
+        "DisplayColors",
+      );
+    });
+
+    it("lists Emojis, Colors and Skyfield, then the all-day states on a calendar", async () => {
+      await renderBar({ layout: "calendar-week" });
+      await openDisplay();
+
+      expect(row(/^Emojis/u)).toBeDefined();
+      expect(row(/^Colors/u)).toBeDefined();
+      expect(row(/^All-day icons/u)).toBeDefined();
+      expect(row(/^All-day cards/u)).toBeDefined();
+      expect(row(/^Skyfield/u)).toBeDefined();
+      expect(
+        screen.queryByRole("treeitem", { name: /Compare to previous/u }),
+      ).toBeNull();
+    });
+
+    it("ticks the emojis and clears the colors, in the link", async () => {
+      const { getSearch } = await renderBar({ layout: "table" });
+
+      await openDisplay();
+      fireEvent.click(row(/^Emojis/u));
+
+      await waitFor(() => {
+        expect(getSearch().display).toStrictEqual(["colors", "emojis"]);
+      });
+
+      fireEvent.click(row(/^Colors/u));
+
+      await waitFor(() => {
+        expect(getSearch().display).toStrictEqual(["emojis"]);
+      });
+    });
+
+    it("writes a skyfield row's tick to its own key, not the display", async () => {
+      const { getSearch } = await renderBar({ layout: "skyfield" });
+
+      await openDisplay();
+      fireEvent.click(within(row(/^Stars/u)).getByTestId("query-option-box"));
+
+      await waitFor(() => {
+        expect(getSearch()["skyfield.stars"]).toBe(false);
+      });
+
+      expect(getSearch().display).toBeUndefined();
+    });
+
+    it("opens the Skyfield to its opacity slider, color pickers and figure boxes", async () => {
+      await renderBar({ layout: "table" });
+      await openDisplay();
+      fireEvent.click(row(/^Skyfield/u));
+
+      const opacity = await screen.findByRole("treeitem", { name: /Opacity/u });
+
+      expect(
+        within(opacity)
+          .getByRole("slider", { hidden: true })
+          .getAttribute("step"),
+      ).toBe("0.05");
+
+      fireEvent.click(row(/^Background/u));
+
+      expect(
+        within(
+          await screen.findByRole("treeitem", { name: /Skyfield top color/u }),
+        ).getByTestId("query-option-color"),
+      ).toBeDefined();
+    });
+
+    it("offers the comparison on a metric layout, disabled while grouped by dates", async () => {
+      await renderBar({ layout: "charts" }, { group: [{ field: "month" }] });
+      await openDisplay();
+
+      const compare = row(/^Compare to previous period/u);
+
+      expect(compare.getAttribute("aria-disabled")).toBe("true");
+      expect(compare.textContent).toContain(
+        "Not available while grouped by dates",
+      );
+    });
+
+    it("folds where the link says, beside the other strips", async () => {
+      await renderBar({ layout: "table" }, { fold: "display" });
+
+      expect(
+        within(screen.getByTestId("display-strip")).getByRole("button", {
+          name: /1 facet,/u,
+        }),
+      ).toBeDefined();
+    });
   });
 
   describe("folding", () => {

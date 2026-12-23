@@ -44,7 +44,13 @@ export const QUERY_STRIP_MENU_CLASS_NAME =
   "max-h-(--available-height) w-[min(32rem,calc(100vw-2rem))] max-w-none overflow-y-auto p-0";
 
 /** The strips that fold, in the order the link lists them. */
-export const FOLDABLE_STRIPS = ["select", "group", "sort", "filter"] as const;
+export const FOLDABLE_STRIPS = [
+  "display",
+  "select",
+  "group",
+  "sort",
+  "filter",
+] as const;
 
 /** The opener and extras, which never part across a line. */
 export const QUERY_STRIP_HEAD_CLASS_NAME = "flex shrink-0";

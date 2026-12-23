@@ -32,10 +32,10 @@ const KEY_PARAMETERS: readonly {
   name: string;
   reads: readonly string[];
 }[] = [
-  { change: { "layout.symbols": "emojis" }, name: "layout.symbols", reads: [] },
+  { change: { display: ["emojis", "colors"] }, name: "emojis", reads: [] },
   {
-    change: { "layout.colors": false },
-    name: "layout.colors",
+    change: { display: [] },
+    name: "colors",
     reads: ["table"],
   },
   {
@@ -51,8 +51,8 @@ const KEY_PARAMETERS: readonly {
     reads: ["timeline"],
   },
   {
-    change: { "layout.compare": true },
-    name: "layout.compare",
+    change: { display: ["colors", "compare"] },
+    name: "compare",
     reads: METRIC_LAYOUTS,
   },
   {
@@ -154,8 +154,8 @@ describe("calendar search", () => {
     it("keeps the all-day state, open groups and folded strips out of what decides a reload", () => {
       expect(
         getCalendarReloadKey({
+          display: ["colors", "all-day-contracted"],
           fold: "select",
-          "layout.ad": "c",
           open: ["/0:Body"],
         }),
       ).toBe(getCalendarReloadKey({}));
@@ -178,14 +178,14 @@ describe("calendar search", () => {
     it("reads a link with no layout as the month does, for the parameters a layout reads", () => {
       setViewportWidth(1280);
 
-      expect(getCalendarReloadKey({ "layout.compare": true })).toBe(
+      expect(getCalendarReloadKey({ display: ["colors", "compare"] })).toBe(
         getCalendarReloadKey({}),
       );
 
       setViewportWidth(375);
 
       // The phone opens on the table, which reads the colors.
-      expect(getCalendarReloadKey({ "layout.colors": false })).not.toBe(
+      expect(getCalendarReloadKey({ display: [] })).not.toBe(
         getCalendarReloadKey({}),
       );
 

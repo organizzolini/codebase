@@ -11,7 +11,13 @@ describe(LayoutStrips, () => {
     serveCalendarApi();
     const { wrapper } = await createSearchWrapper();
 
-    render(<LayoutStrips className="layout-strips" />, { wrapper });
+    render(
+      <LayoutStrips
+        className="layout-strips"
+        display={<div data-testid="display-strip" />}
+      />,
+      { wrapper },
+    );
 
     expect(screen.getByTestId("layout-strips").className).toBe("layout-strips");
     expect(screen.getByTestId("layout-strip")).toBeDefined();

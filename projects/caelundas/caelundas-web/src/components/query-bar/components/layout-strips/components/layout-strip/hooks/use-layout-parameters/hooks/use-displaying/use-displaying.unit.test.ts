@@ -45,8 +45,6 @@ describe(useDisplaying, () => {
 
     expect(result.current).toStrictEqual({
       handleAllDayModeChange: expect.any(Function),
-      handleColorsChange: expect.any(Function),
-      handleSymbolsChange: expect.any(Function),
     });
   });
 
@@ -57,41 +55,23 @@ describe(useDisplaying, () => {
 
     expect(readWritten()).toStrictEqual({
       replace: true,
-      search: { "layout.ad": "c" },
+      search: { display: ["colors", "all-day-contracted"] },
     });
 
     result.current.handleAllDayModeChange("grouped");
 
-    expect(readWritten().search["layout.ad"]).toBeUndefined();
+    expect(
+      readWritten({ display: ["colors", "all-day-contracted"] }).search.display,
+    ).toBeUndefined();
   });
 
-  it("writes the colors in place, dropping them when on", () => {
+  it("swaps one all-day state for the other, keeping the rest of the display", () => {
     const { result } = renderHook(() => useDisplaying());
 
-    result.current.handleColorsChange(false);
+    result.current.handleAllDayModeChange("expanded");
 
-    expect(readWritten()).toStrictEqual({
-      replace: true,
-      search: { "layout.colors": false },
-    });
-
-    result.current.handleColorsChange(true);
-
-    expect(readWritten().search["layout.colors"]).toBeUndefined();
-  });
-
-  it("writes the symbols in place, dropping the icons that stand for none", () => {
-    const { result } = renderHook(() => useDisplaying());
-
-    result.current.handleSymbolsChange("emojis");
-
-    expect(readWritten()).toStrictEqual({
-      replace: true,
-      search: { "layout.symbols": "emojis" },
-    });
-
-    result.current.handleSymbolsChange("glyphs");
-
-    expect(readWritten().search["layout.symbols"]).toBeUndefined();
+    expect(
+      readWritten({ display: ["emojis", "all-day-contracted"] }).search,
+    ).toStrictEqual({ display: ["emojis", "all-day-expanded"] });
   });
 });

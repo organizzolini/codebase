@@ -39,8 +39,7 @@ describe(useIndexCalendar, () => {
           page: { count: 3, limit: 25, page: 2, total: 60 },
           query: useCalendarQuery({ facets: [] }),
           search: {
-            "layout.colors": false,
-            "layout.compare": true,
+            display: ["compare"],
             "layout.date": "2026-03-04",
           },
         }),

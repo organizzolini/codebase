@@ -1,4 +1,3 @@
-import { DisplayStrip } from "./components/display-strip/display-strip";
 import { LayoutStrip } from "./components/layout-strip/layout-strip";
 import { PageStrip } from "./components/page-strip/page-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
@@ -14,6 +13,8 @@ import type { ReactNode } from "react";
  */
 export interface LayoutStripsProperties {
   className?: string;
+  /** The Display strip, drawn after Layout. */
+  display?: ReactNode;
   layout?: LayoutName;
   page?: null | PageData | undefined;
 }
@@ -21,12 +22,12 @@ export interface LayoutStripsProperties {
 // 🧩 Component
 
 /**
- * Renders the leading Layout, Display, View, and Page strips of the query bar.
+ * Renders the leading Layout, Display, View and Page strips of the query bar.
  */
 export function LayoutStrips(
   properties: Readonly<LayoutStripsProperties>,
 ): ReactNode {
-  const { className, layout = "calendar-month", page } = properties;
+  const { className, display, layout = "calendar-month", page } = properties;
 
   // 🪝 Hooks
 
@@ -48,10 +49,7 @@ export function LayoutStrips(
         className="contents"
         layout={layout}
       />
-      <DisplayStrip
-        className="contents"
-        layout={layout}
-      />
+      {display}
       <ViewStrip className="contents" />
       {layout === "skyfield" ? null : (
         <PageStrip

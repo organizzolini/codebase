@@ -1,8 +1,7 @@
 import { useCallback, useMemo } from "react";
 
-import { parseAllDayMode } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
 import { createEventGroupFields } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { DEFAULT_CALENDAR_SYMBOLS } from "../../components/event-glyphs/calendar-symbols.constants";
+import { readDisplay } from "../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities";
 
 import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
@@ -33,7 +32,6 @@ export function useIndexCalendar(
       ? undefined
       : (page.page - 1) * page.limit + 1;
   const sort = value.sorting?.levels;
-  const symbols = search["layout.symbols"] ?? DEFAULT_CALENDAR_SYMBOLS;
 
   // 💪 Handlers
   // The table's headers and the Charts layout still hand over no sorts as `undefined`.
@@ -48,14 +46,11 @@ export function useIndexCalendar(
 
   // 🎁 Result
   return {
-    allDayMode: parseAllDayMode(search["layout.ad"]),
+    ...readDisplay(search.display),
     anchor,
-    colors: search["layout.colors"] !== false,
-    compare: search["layout.compare"] === true,
     fields,
     firstPosition,
     handleSortChange,
     sort,
-    symbols,
   };
 }

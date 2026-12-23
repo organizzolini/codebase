@@ -18,7 +18,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads the link as the shared strips' state and writes their changes: new sorts and selections as history entries, folding in place.
+ * Reads the link as the shared strips' state and writes their changes: new sorts and selections as history entries, folding and display in place.
  */
 export function useCalendarQuery(
   properties: Readonly<UseCalendarQueryProperties>,
@@ -29,8 +29,10 @@ export function useCalendarQuery(
   const navigate = useNavigate({ from: "/" });
   const search = useSearch({
     from: "/",
-    select: ({ fold, layout, select, sort }) => ({
+    select: ({ display, fold, group, layout, select, sort }) => ({
+      display,
       fold,
+      group,
       layout,
       select,
       sort,

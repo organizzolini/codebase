@@ -1,6 +1,8 @@
 import { useMemo } from "react";
 
 import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
+import { isComparable } from "../../../../components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
+import { useGroupQuery } from "../../../../components/group-strip/hooks/use-group-query/use-group-query";
 import { isMetricLayout } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { restrictSortKeys } from "../../../../query-string.utilities";
 import { useFacetTree } from "../../../use-facet-tree/use-facet-tree";
@@ -24,6 +26,7 @@ export function useCalendarCatalog(
 
   // 🪝 Hooks
   const { catalog: metricCatalog } = useMetricCatalog();
+  const { value: levels } = useGroupQuery({ layout });
   const columns = useMemo(() => selecting ?? [], [selecting]);
   const { fields, items: tags } = useFacetTree({
     capability: "sort",
@@ -37,6 +40,7 @@ export function useCalendarCatalog(
   const catalog = useMemo(
     () =>
       toCalendarCatalog({
+        comparable: isComparable(levels),
         fields,
         keys: layout === "table" ? restrictSortKeys(columns) : undefined,
         layout,
@@ -50,6 +54,7 @@ export function useCalendarCatalog(
       columns,
       fields,
       layout,
+      levels,
       metricCatalog,
       selecting,
       selectTags,

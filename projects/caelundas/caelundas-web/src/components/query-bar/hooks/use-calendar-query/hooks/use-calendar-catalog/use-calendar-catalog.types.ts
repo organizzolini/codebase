@@ -15,6 +15,8 @@ import type {
 
 /** What the catalog is built from. */
 export interface CalendarCatalogSources {
+  /** Whether the grouping leaves a period before to compare with. */
+  comparable?: boolean | undefined;
   /** Every tag root with all its tags, offered or not. */
   fields: readonly EventGroupField[];
   /** The sort keys offered; every one when absent. */

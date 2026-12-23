@@ -347,13 +347,13 @@ describe("calendar layouts read their groups one level at a time", () => {
     });
 
     it.each([
-      ["c", "contracted"],
-      ["e", "expanded"],
+      ["all-day-contracted", "contracted"],
+      ["all-day-expanded", "expanded"],
     ])(
       "starts its bands in the state the link names: %s",
       async (state, mode) => {
         await renderCalendarRoute(
-          `/?layout=calendar-month&layout.date=2026-03-04&layout.ad=${state}&group=${BODY_GROUPING}${openGroups("/0:body_planet_mercury")}`,
+          `/?layout=calendar-month&layout.date=2026-03-04&display=${encodeURIComponent(JSON.stringify(["colors", state]))}&group=${BODY_GROUPING}${openGroups("/0:body_planet_mercury")}`,
         );
 
         await waitFor(() => {

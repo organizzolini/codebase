@@ -1,7 +1,7 @@
 import { MousePointer2 } from "lucide-react";
 import { useMemo } from "react";
 
-import { SelectStrip, SortStrip } from "@codebase/presentation";
+import { DisplayStrip, SelectStrip, SortStrip } from "@codebase/presentation";
 
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
@@ -12,6 +12,8 @@ import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calenda
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
 import { useFoldQuery } from "./hooks/use-fold-query/use-fold-query";
 import { useQueryStrip } from "./hooks/use-query-strip/use-query-strip";
+import { useSkyRows } from "./hooks/use-sky-rows/use-sky-rows";
+import { DISPLAY_MENUS } from "./query-string.constants";
 
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
 import type { PageData } from "../calendar-frame/events-api.types";
@@ -56,6 +58,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     selecting: query.value.selecting,
     sorting: query.value.sorting?.levels,
   });
+  const sky = useSkyRows({ layout });
 
   // 🏗 Setup
   const filterStrip = (
@@ -83,6 +86,23 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     >
       <LayoutStrips
         className="contents"
+        display={
+          <div
+            className="contents"
+            data-testid="display-strip"
+          >
+            <DisplayStrip
+              catalog={catalog}
+              className="contents"
+              items={sky.items}
+              menus={DISPLAY_MENUS}
+              onChange={query.onChange}
+              onPick={sky.onPick}
+              picked={sky.picked}
+              value={query.value}
+            />
+          </div>
+        }
         layout={layout}
         page={page}
       />

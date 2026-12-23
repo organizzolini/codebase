@@ -20,14 +20,11 @@ describe(useLayoutParameters, () => {
 
     expect(result.current).toStrictEqual({
       handleAllDayModeChange: expect.any(Function),
-      handleColorsChange: expect.any(Function),
-      handleCompareChange: expect.any(Function),
       handleDateChange: expect.any(Function),
       handleDayOpen: expect.any(Function),
       handleLayoutChange: expect.any(Function),
       handleRangeChange: expect.any(Function),
       handleScaleChange: expect.any(Function),
-      handleSymbolsChange: expect.any(Function),
       params: expect.objectContaining({ layout: "calendar-week" }),
     });
   });

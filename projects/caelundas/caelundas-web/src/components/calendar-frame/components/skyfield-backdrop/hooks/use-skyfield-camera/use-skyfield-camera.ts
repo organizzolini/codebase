@@ -6,8 +6,6 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { DEFAULT_CALENDAR_SYMBOLS } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
-import { parseCalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.utilities";
 import { parseLayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { applySkyfieldAlmanacSvg } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-almanac-svg.utilities";
 import { positionBodyLabels } from "../../components/layout-skyfield/components/skyfield-hover-card/skyfield-body-shapes.utilities";
@@ -271,8 +269,11 @@ function readTargetCamera(
 function selectCalendarSymbols(state: {
   location: { search: Readonly<Record<string, unknown>> };
 }): CalendarSymbols {
-  return (
-    parseCalendarSymbols(state.location.search["layout.symbols"]) ??
-    DEFAULT_CALENDAR_SYMBOLS
-  );
+  // Read raw, as the sky stays drawn behind a link that cannot be read.
+  return toSymbols(state.location.search["display"]);
+}
+
+/** The symbols a link's `display` names. */
+function toSymbols(display: unknown): CalendarSymbols {
+  return [display].flat().includes("emojis") ? "emojis" : "glyphs";
 }

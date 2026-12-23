@@ -9,7 +9,7 @@ import type { UseLayoutResult } from "./use-layout.types";
 // 🧩 Hook
 
 /**
- * Writes the changes of the layout, its days and its scale; a day opens as a new history entry, the comparison replaces it.
+ * Writes the changes of the layout, its days and its scale; a day opens as a new history entry.
  */
 export function useLayout(): UseLayoutResult {
   // 🪝 Hooks
@@ -24,9 +24,6 @@ export function useLayout(): UseLayoutResult {
 
   // 🎁 Result
   return {
-    handleCompareChange: (enabled) => {
-      write(toCompareChange(enabled), true);
-    },
     // A new history entry, so back returns to the layout above; everything else in the link stays.
     handleDayOpen: (level, day) => {
       const opened = layoutNameSchema.safeParse(`calendar-${level}`);
@@ -50,19 +47,11 @@ export function useLayout(): UseLayoutResult {
 // 🔏 Private Functions
 
 /**
- * The link change for the comparison: on is written, off leaves it out.
- */
-function toCompareChange(enabled: boolean): LayoutQueryChange {
-  return { "layout.compare": enabled ? true : undefined };
-}
-
-/**
  * The link change for opening the layout below a day: its day, with the range's end and pages left behind.
  */
 function toDayOpenChange(layout: LayoutName, day: string): LayoutQueryChange {
   return {
     layout,
-    "layout.ad": undefined,
     "layout.date": day,
     "layout.end": undefined,
     page: undefined,
@@ -75,7 +64,6 @@ function toDayOpenChange(layout: LayoutName, day: string): LayoutQueryChange {
 function toLayoutChange(layout: LayoutName): LayoutQueryChange {
   return {
     layout,
-    "layout.ad": undefined,
     "layout.end": undefined,
     ...(layout === "timeline" ? {} : { "layout.scale": undefined }),
     page: undefined,

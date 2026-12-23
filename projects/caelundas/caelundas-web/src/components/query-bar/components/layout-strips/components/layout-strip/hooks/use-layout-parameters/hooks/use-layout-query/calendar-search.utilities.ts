@@ -4,6 +4,7 @@ import { NAME_SEPARATOR } from "../../../../../../../../../calendar-frame/events
 import { TagIcon } from "../../../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { TagLead } from "../../../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import {
+  readDisplay,
   readSelectedColumns,
   readSelectedMetrics,
 } from "../../../../../../../../query-string.utilities";
@@ -165,14 +166,14 @@ export function getCalendarReloadKey(
 
   return JSON.stringify({
     ...read,
+    // Only colors on the table and comparing on a metric layout are read.
+    colors: isTable ? readDisplay(read.display).colors : undefined,
     columns: isTable ? readSelectedColumns(read.select) : undefined,
+    compare: isMetric ? readDisplay(read.display).compare : undefined,
+    display: undefined,
     fold: undefined,
     layout,
-    "layout.ad": undefined,
-    "layout.colors": isTable ? read["layout.colors"] : undefined,
-    "layout.compare": isMetric ? read["layout.compare"] : undefined,
     "layout.scale": layout === "timeline" ? read["layout.scale"] : undefined,
-    "layout.symbols": undefined,
     limit: isTable ? read.limit : undefined,
     metrics: isMetric ? readSelectedMetrics(read.select) : undefined,
     open: undefined,

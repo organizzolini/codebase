@@ -17,8 +17,8 @@ import {
   CENTER_ALTITUDE_OFFSET_DEGREES,
   EMPTY_SKYFIELD_ALMANAC,
 } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
-import { useSkyfieldControls } from "../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
-import { useSkyfieldSettings } from "../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
+import { useSkyfieldControls } from "../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
+import { useSkyfieldSettings } from "../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
 import {
   buildSkyfieldFocusMenu,

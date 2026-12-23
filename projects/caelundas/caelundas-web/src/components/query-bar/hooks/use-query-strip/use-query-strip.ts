@@ -34,6 +34,7 @@ function createStripFolds(
   onChange: ((folded: readonly FoldableStrip[]) => void) | undefined,
 ): Record<FoldableStrip, StripFold | undefined> {
   const folds: Record<FoldableStrip, StripFold | undefined> = {
+    display: undefined,
     filter: undefined,
     group: undefined,
     select: undefined,

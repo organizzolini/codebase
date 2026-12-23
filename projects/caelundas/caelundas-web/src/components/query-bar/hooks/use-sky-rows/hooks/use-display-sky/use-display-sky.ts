@@ -4,22 +4,18 @@ import { createElement } from "react";
 import {
   CONSTELLATION_CHOICES,
   CONSTELLATION_OPTIONS,
-  DISPLAY_DESCRIPTIONS,
   SKY_BRANCHES,
-} from "../../use-display-strip.constants";
+  SKY_DESCRIPTIONS,
+} from "../../use-sky-rows.constants";
 
 import { OPACITY_SLIDER } from "./hooks/use-skyfield-controls/skyfield-controls.constants";
 import { useSkyfieldControls } from "./hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "./hooks/use-skyfield-settings/use-skyfield-settings";
 
-import type { QueryMenuInput } from "../../../../../query-menu-tree/hooks/use-query-menu-tree/use-query-menu-tree.types";
-import type {
-  DisplayBranch,
-  DisplayOption,
-} from "../../use-display-strip.types";
+import type { SkyBranch, SkyOption } from "../../use-sky-rows.types";
 import type { SkySliderControl } from "./hooks/use-skyfield-controls/skyfield-controls.types";
 import type { SkyTools, UseDisplaySkyResult } from "./use-display-sky.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryMenuNode } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -33,14 +29,11 @@ export function useDisplaySky(): UseDisplaySkyResult {
 
   // 🏗 Setup
   const tools: SkyTools = { controls, sky };
-  const inputs: Record<string, QueryMenuInput> = {
-    [OPACITY_SLIDER.key]: toSliderInput(OPACITY_SLIDER, tools),
-  };
-  const branches: CascaderNode[] = [];
-  const options = toOptions(CONSTELLATION_OPTIONS, tools, inputs);
+  const branches: QueryMenuNode[] = [];
+  const options = toOptions(CONSTELLATION_OPTIONS, tools);
 
   for (const branch of SKY_BRANCHES) {
-    branches.push(toBranch(branch, tools, inputs));
+    branches.push(toBranch(branch, tools));
   }
 
   // 💪 Handlers
@@ -50,13 +43,14 @@ export function useDisplaySky(): UseDisplaySkyResult {
 
   // 🎁 Result
   return {
-    inputs,
     item: {
       ...toNode("Skyfield", "branch:sky"),
       children: [
         toNode("Show the skyfield", "sky:visible"),
         toNode("Default skyfield", "sky:reset"),
-        toNode(OPACITY_SLIDER.label, OPACITY_SLIDER.key),
+        toNode(OPACITY_SLIDER.label, OPACITY_SLIDER.key, {
+          input: toSliderInput(OPACITY_SLIDER, tools),
+        }),
         toFigures(sky.constellations, options),
         ...branches,
       ],
@@ -173,18 +167,13 @@ function pickLeaf(leaf: string, tools: SkyTools): boolean {
 }
 
 /**
- * A branch of settings, each option a row, its slider or color picker filed by link key.
+ * A branch of settings, each option a row holding its slider or color picker.
  */
-function toBranch(
-  branch: Readonly<DisplayBranch>,
-  tools: SkyTools,
-  inputs: Record<string, QueryMenuInput>,
-): CascaderNode {
-  const children: CascaderNode[] = [];
+function toBranch(branch: Readonly<SkyBranch>, tools: SkyTools): QueryMenuNode {
+  const children: QueryMenuNode[] = [];
 
   for (const option of branch.options) {
-    children.push(toOptionNode(option));
-    toOptionInput(option, tools, inputs);
+    children.push(toOptionNode(option, tools));
   }
 
   return toNode(branch.label, branch.value, { children });
@@ -195,11 +184,11 @@ function toBranch(
  */
 function toFigures(
   listing: SkyTools["sky"]["constellations"],
-  options: readonly CascaderNode[],
-): CascaderNode {
-  const choices: CascaderNode[] = [];
-  const zodiac: CascaderNode[] = [];
-  const others: CascaderNode[] = [];
+  options: readonly QueryMenuNode[],
+): QueryMenuNode {
+  const choices: QueryMenuNode[] = [];
+  const zodiac: QueryMenuNode[] = [];
+  const others: QueryMenuNode[] = [];
 
   for (const choice of CONSTELLATION_CHOICES) {
     choices.push(
@@ -226,17 +215,17 @@ function toFigures(
 }
 
 /**
- * A row of the menu, described from its value.
+ * A row of the menu, noted from its value.
  */
 function toNode(
   label: string,
   value: string,
-  extra: Partial<CascaderNode> = {},
-): CascaderNode {
-  const description = DISPLAY_DESCRIPTIONS[value];
+  extra: Partial<QueryMenuNode> = {},
+): QueryMenuNode {
+  const note = SKY_DESCRIPTIONS[value];
 
   return {
-    ...(description === undefined ? {} : { description }),
+    ...(note === undefined ? {} : { note }),
     ...extra,
     label,
     value,
@@ -244,52 +233,46 @@ function toNode(
 }
 
 /**
- * Files an option's slider or color picker by its link key; a checkbox has none.
- */
-function toOptionInput(
-  option: Readonly<DisplayOption>,
-  tools: SkyTools,
-  inputs: Record<string, QueryMenuInput>,
-): void {
-  if (option.kind === "slider") {
-    inputs[option.control.key] = toSliderInput(option.control, tools);
-  } else if (option.kind === "color") {
-    const { control } = option;
-
-    inputs[control.key] = {
-      kind: "color",
-      onValueChange: (next) => {
-        tools.sky.change(
-          tools.controls.toSkyParameterChange(control.key, next),
-        );
-      },
-      value: tools.sky.settings[control.field],
-    };
-  }
-}
-
-/**
  * The row an option is drawn as: its box, or the name its input sits beneath.
  */
-function toOptionNode(option: Readonly<DisplayOption>): CascaderNode {
-  return option.kind === "checkbox"
-    ? toNode(option.label, option.value)
-    : toNode(option.control.label, option.control.key);
+function toOptionNode(
+  option: Readonly<SkyOption>,
+  tools: SkyTools,
+): QueryMenuNode {
+  if (option.kind === "checkbox") return toNode(option.label, option.value);
+
+  const { key, label } = option.control;
+
+  if (option.kind === "slider") {
+    return toNode(label, key, {
+      input: toSliderInput(option.control, tools),
+    });
+  }
+
+  const { field } = option.control;
+
+  return toNode(label, key, {
+    input: {
+      kind: "color",
+      onValueChange: (next) => {
+        tools.sky.change(tools.controls.toSkyParameterChange(key, next));
+      },
+      value: tools.sky.settings[field],
+    },
+  });
 }
 
 /**
- * The rows of some options, each slider or color picker filed by link key.
+ * The rows of some options.
  */
 function toOptions(
-  options: readonly DisplayOption[],
+  options: readonly SkyOption[],
   tools: SkyTools,
-  inputs: Record<string, QueryMenuInput>,
-): CascaderNode[] {
-  const nodes: CascaderNode[] = [];
+): QueryMenuNode[] {
+  const nodes: QueryMenuNode[] = [];
 
   for (const option of options) {
-    nodes.push(toOptionNode(option));
-    toOptionInput(option, tools, inputs);
+    nodes.push(toOptionNode(option, tools));
   }
 
   return nodes;
@@ -301,7 +284,7 @@ function toOptions(
 function toSliderInput(
   control: Readonly<SkySliderControl>,
   tools: SkyTools,
-): QueryMenuInput {
+): QueryMenuNode["input"] {
   return {
     kind: "slider",
     maximum: control.maximum,

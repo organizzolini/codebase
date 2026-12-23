@@ -1,5 +1,7 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
+import { toAllDayDisplay } from "../../../../../../../../query-string.utilities";
+
 import { layoutSearchSchema } from "./calendar-search.schemas";
 
 import type {
@@ -28,13 +30,19 @@ export function useLayoutQuery(): UseLayoutQueryResult {
   const onChange = (change: LayoutQueryChange, replace = false): void => {
     void navigate({
       replace,
-      search: (previous) => ({ ...previous, ...change }),
+      search: (previous) => ({
+        ...previous,
+        // A layout opens with its all-day rows as they come.
+        ...("layout" in change
+          ? { display: toAllDayDisplay(previous.display, "grouped") }
+          : {}),
+        ...change,
+      }),
     });
   };
   const onReset = (): void => {
     onChange({
       layout: undefined,
-      "layout.compare": undefined,
       "layout.date": undefined,
       "layout.end": undefined,
       "layout.scale": undefined,
@@ -61,9 +69,9 @@ export function useLayoutQuery(): UseLayoutQueryResult {
 function toLayoutValue(parameters: LayoutQueryValue): LayoutQueryValue {
   return {
     ...(parameters.layout === undefined ? {} : { layout: parameters.layout }),
-    ...(parameters["layout.compare"] === undefined
+    ...(parameters.display === undefined
       ? {}
-      : { "layout.compare": parameters["layout.compare"] }),
+      : { display: parameters.display }),
     ...(parameters["layout.date"] === undefined
       ? {}
       : { "layout.date": parameters["layout.date"] }),

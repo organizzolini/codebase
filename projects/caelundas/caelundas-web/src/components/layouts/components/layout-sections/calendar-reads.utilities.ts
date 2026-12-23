@@ -12,7 +12,7 @@ import {
   toRangeDates,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 import {
-  isComparing,
+  isLinkComparing,
   pickOfferedGroups,
 } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import { ALL_TAGS_FIELD } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
@@ -30,7 +30,10 @@ import {
   METRIC_SORT_PATTERN,
   SORT_KEYS,
 } from "../../../query-bar/query-string.constants";
-import { readSelectedColumns } from "../../../query-bar/query-string.utilities";
+import {
+  readDisplay,
+  readSelectedColumns,
+} from "../../../query-bar/query-string.utilities";
 import {
   keepEdgeEvents,
   readEveryEvent,
@@ -194,7 +197,7 @@ export function resolveTreeInputs(
   return {
     anchor,
     chosen,
-    compare: isComparing(search["layout.compare"], grouping),
+    compare: isLinkComparing(search.display, grouping),
     days: [first, last],
     filter,
     ...(needsGroupableParents(facets, grouping) ? { groupableParents } : {}),
@@ -409,7 +412,7 @@ function resolveTableInputs(
 
   return {
     columnIds,
-    hasColors: search["layout.colors"] !== false,
+    hasColors: readDisplay(search.display).colors,
     lastDay: search["layout.end"],
     pageQuery: toPageQuery(search),
     shown: [
@@ -473,7 +476,7 @@ function toQueries(
               readSelectedColumns(search.select),
               context.facets,
             ),
-            search["layout.colors"] !== false,
+            readDisplay(search.display).colors,
           )
         : undefined,
     sort: sort.length > 0 ? sort : undefined,

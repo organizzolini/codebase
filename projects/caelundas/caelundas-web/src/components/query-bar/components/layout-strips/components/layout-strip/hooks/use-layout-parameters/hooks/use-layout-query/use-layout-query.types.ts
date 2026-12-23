@@ -4,20 +4,18 @@ import type { QueryParameters } from "./calendar-search.types";
 // 🏷️ Types
 
 /**
- * A change to the layout's keys, the all-day mode and the page.
+ * A change to the layout's keys and the page.
  */
 export type LayoutQueryChange = Partial<
-  LayoutQueryValue &
-    Pick<LayoutParameters, "layout.ad"> &
-    Pick<QueryParameters, "page">
+  LayoutQueryValue & Pick<QueryParameters, "page">
 >;
 
 /**
- * The layout, day, range end, scale and comparison the link names.
+ * The layout, day, range end, scale and display the link names.
  */
 export type LayoutQueryValue = Pick<
   LayoutParameters,
-  "layout" | "layout.compare" | "layout.date" | "layout.end" | "layout.scale"
+  "display" | "layout" | "layout.date" | "layout.end" | "layout.scale"
 >;
 
 /**

@@ -2,12 +2,10 @@ import { z } from "zod";
 
 import { SKYFIELD_KEYS } from "../../../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-parameters/use-skyfield-parameters.constants";
 import { capOpenGroups } from "../../../../../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-groups.utilities";
-import { parseCalendarSymbols } from "../../../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.utilities";
 import {
-  parseAllDayMode,
-  toAllDaySearch,
-} from "../../../../../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
-import { sortSchema } from "../../../../../../../../query-string.constants";
+  displaySchema,
+  sortSchema,
+} from "../../../../../../../../query-string.constants";
 import { FILTER_OPERATORS } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   MAXIMUM_GROUP_DEPTH,
@@ -108,20 +106,11 @@ const positiveInteger = forgiving((value) => {
 });
 
 const layoutShape = {
+  display: displaySchema.optional(),
   layout: forgiving(parseLayoutName),
-  "layout.ad": forgiving((value) =>
-    toAllDaySearch(parseAllDayMode(value) ?? "grouped"),
-  ),
-  "layout.colors": forgiving((value) =>
-    value === false || value === "false" ? false : undefined,
-  ),
-  "layout.compare": forgiving((value) =>
-    value === true || value === "true" ? true : undefined,
-  ),
   "layout.date": forgiving((value) => calendarDateSchema.safeParse(value).data),
   "layout.end": forgiving((value) => calendarDateSchema.safeParse(value).data),
   "layout.scale": forgiving(parseTimelineScale),
-  "layout.symbols": forgiving(parseCalendarSymbols),
 };
 
 const queryShape = {

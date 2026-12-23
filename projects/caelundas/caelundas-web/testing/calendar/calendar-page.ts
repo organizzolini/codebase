@@ -53,7 +53,8 @@ export async function findDisplayRow(label: string): Promise<HTMLElement> {
       .getAllByRole("treeitem")
       .find(
         (item) =>
-          item.getAttribute("aria-level") === "1" && getRowName(item) === label,
+          item.getAttribute("aria-level") === "1" &&
+          readRowName(item) === label,
       );
 
     if (row === undefined) {
@@ -62,19 +63,6 @@ export async function findDisplayRow(label: string): Promise<HTMLElement> {
 
     return row;
   }, BUILDER_WAIT);
-}
-
-/**
- * Finds a symbols button of the Display menu, such as Emojis, opening the menu as needed.
- */
-export async function findDisplaySymbol(name: string): Promise<HTMLElement> {
-  await openDisplayMenu();
-
-  return within(await screen.findByLabelText("Display menu")).findByRole(
-    "button",
-    { name },
-    BUILDER_WAIT,
-  );
 }
 
 /**
@@ -126,26 +114,6 @@ export async function findMonthEvents(name: RegExp): Promise<HTMLElement[]> {
 
     return found;
   }, MONTH_WAIT);
-}
-
-/**
- * Waits, without clicking, until an open Display menu's symbols button reads as pressed.
- */
-export async function findPickedDisplaySymbol(
-  name: string,
-): Promise<HTMLElement> {
-  return waitFor(() => {
-    const button = within(screen.getByLabelText("Display menu")).getByRole(
-      "button",
-      { name },
-    );
-
-    if (button.getAttribute("aria-pressed") !== "true") {
-      throw new Error(`${name} is not the symbols drawn`);
-    }
-
-    return button;
-  }, BUILDER_WAIT);
 }
 
 /**
@@ -217,15 +185,6 @@ export async function readCalendarLayout(): Promise<string> {
 }
 
 /**
- * A menu row's own name: the text of its name part, without its note, counts and input.
- */
-function getRowName(row: Element): string {
-  return (
-    row.querySelector('[data-testid="query-option-name"]')?.textContent ?? ""
-  ).trim();
-}
-
-/**
  * Opens the toolbar's Display menu unless it is open already.
  */
 async function openDisplayMenu(): Promise<void> {
@@ -236,4 +195,13 @@ async function openDisplayMenu(): Promise<void> {
   }
 
   await screen.findByLabelText("Display menu", {}, BUILDER_WAIT);
+}
+
+/**
+ * A menu row's own name: the text that labels it, without its note.
+ */
+function readRowName(row: Element): string {
+  const labelled = row.getAttribute("aria-labelledby") ?? "";
+
+  return (row.querySelector(`[id="${labelled}"]`)?.textContent ?? "").trim();
 }

@@ -71,7 +71,7 @@ export async function loadCalendar(
       ? Promise.resolve(null)
       : readLayoutMetrics(client, {
           chosen,
-          compare: search["layout.compare"],
+          compare: search.display?.includes("compare"),
           days: inputs.days,
           filter: queries.filter,
           grouping: queries.grouping,

@@ -496,10 +496,10 @@ describe(loadCalendar, () => {
 
       await loadCalendar(client, {
         ...MARCH,
+        display: [],
         filter: EMPTY_EVENT_FILTER,
         group: [{ field: "body" }],
         layout: "table",
-        "layout.colors": false,
         open: ["/0:body_planet_venus"],
         select: ["name", "duration", "body"],
         sort: [{ field: "name", order: "ASCENDING" }],
@@ -517,8 +517,8 @@ describe(loadCalendar, () => {
 
       await loadCalendar(client, {
         ...MARCH,
+        display: [],
         layout: "table",
-        "layout.colors": false,
       });
 
       expect(layoutCalendarCalls(api)[0]?.selection).toStrictEqual([
@@ -548,10 +548,10 @@ describe(loadCalendar, () => {
 
       const data = await loadCalendar(client, {
         ...MARCH,
+        display: [],
         filter: EMPTY_EVENT_FILTER,
         group: [{ field: "body" }],
         layout: "table",
-        "layout.colors": false,
         open: ["/0:body_planet_venus"],
         select: ["name", "body"],
       });
@@ -568,16 +568,16 @@ describe(loadCalendar, () => {
       ).toBe(true);
     });
 
-    it("keeps tags when an ungrouped table has zero tag columns, because SelectionItemInput omits tags for layout.colors", async () => {
+    it("keeps tags when an ungrouped table has zero tag columns, because SelectionItemInput omits tags for colors", async () => {
       const api = serveCalendarApi({ tags: [] });
 
       const data = await loadCalendar(client, {
         ...MARCH,
+        display: [],
         layout: "table",
-        "layout.colors": false,
       });
 
-      // SelectionItemInput cannot distinguish tags: undefined (layout.colors: true) from tags: []
+      // SelectionItemInput cannot distinguish tags: undefined (colors on) from tags: []
       // (zero tag columns), so CalendarEventsInputService.toSelection and shapeEvent both leave tags unconstrained.
       expect(data.groups).toBeNull();
       expect(data.events.length).toBeGreaterThan(0);
@@ -1108,13 +1108,13 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi();
       const comparable = await loadCalendar(client, {
         ...TOTALS,
+        display: ["colors", "compare"],
         group: [{ field: "weekday" }],
-        "layout.compare": true,
       });
       const dateGrouped = await loadCalendar(client, {
         ...TOTALS,
+        display: ["colors", "compare"],
         group: [{ field: "month" }],
-        "layout.compare": true,
       });
       const plain = await loadCalendar(client, {
         ...TOTALS,
@@ -1138,7 +1138,10 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi();
 
       await loadCalendar(client, TOTALS);
-      await loadCalendar(client, { ...TOTALS, "layout.ad": "e" });
+      await loadCalendar(client, {
+        ...TOTALS,
+        display: ["colors", "all-day-expanded"],
+      });
 
       expect(
         api.requests.calendarEvents.filter(isCalendarEventsTotalsCall),
@@ -1197,8 +1200,8 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi();
       const data = await loadCalendar(client, {
         ...TOTALS,
+        display: ["colors", "compare"],
         group: [{ field: "weekday" }],
-        "layout.compare": true,
       });
 
       expect(api.requests.calendarEvents).toHaveLength(5);

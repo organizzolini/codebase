@@ -50,7 +50,7 @@ describe(useQueryStrip, () => {
     it("gives no strip a fold when a change cannot be written", () => {
       expect(
         Object.values(createStripFolds(["select"], undefined)),
-      ).toStrictEqual([undefined, undefined, undefined, undefined]);
+      ).toStrictEqual([undefined, undefined, undefined, undefined, undefined]);
     });
 
     it("writes the strips folded after one is folded or unfolded", () => {

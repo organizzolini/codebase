@@ -7,6 +7,9 @@ import { METRIC_BRANCHES } from "../../../../../layouts/components/layout-databa
 import { isMetricLayout } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import {
   COLUMN_OPTIONS,
+  COMPARE_UNAVAILABLE_NOTE,
+  DISPLAY_OPTIONS,
+  OFFERED_DISPLAYS,
   SORT_OPTIONS,
 } from "../../../../query-string.constants";
 import { defaultSort } from "../../../../query-string.utilities";
@@ -38,11 +41,10 @@ export function toCalendarCatalog(
 
   return {
     defaultSort: defaultSort()[0],
-    displays: [],
     fields: [],
     groups: [],
     layouts: [],
-    ...toSelectable(sources),
+    ...toPicks(sources),
     sorts: [...offered, ...carried],
     views: [],
   };
@@ -89,6 +91,30 @@ function toCarriedOptions(
   }
 
   return carried;
+}
+
+/** The displays the layout offers; comparing is off while grouped by dates. */
+function toDisplayOptions({
+  comparable = true,
+  layout,
+}: Readonly<CalendarCatalogSources>): QueryCatalogOption[] {
+  const offered = OFFERED_DISPLAYS[layout];
+  const options: QueryCatalogOption[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const option of DISPLAY_OPTIONS) {
+    if (!offered.includes(option.slug)) continue;
+
+    options.push({
+      ...option,
+      ...(option.slug === "compare" && !comparable
+        ? { disabled: true, note: COMPARE_UNAVAILABLE_NOTE }
+        : {}),
+      icon: createElement(TagIcon, { name: option.icon }),
+    });
+  }
+
+  return options;
 }
 
 /** A sort the calendar itself names. */
@@ -184,16 +210,21 @@ function toMetricOptions(
   return options;
 }
 
-/** What the Select menu offers: the table's columns and tags, or the metrics. */
-function toSelectable(
+/** What the layout can tick: its displays and what it selects. */
+function toPicks(
   sources: Readonly<CalendarCatalogSources>,
-): Pick<QueryCatalog, "describeSelect" | "requiresSelect" | "selects"> {
+): Pick<
+  QueryCatalog,
+  "describeSelect" | "displays" | "requiresSelect" | "selects"
+> {
+  const displays = toDisplayOptions(sources);
+
   if (isMetricLayout(sources.layout)) {
     // A chart or total always measures something.
-    return { requiresSelect: true, selects: toMeasured(sources) };
+    return { displays, requiresSelect: true, selects: toMeasured(sources) };
   }
 
-  if (sources.layout !== "table") return { selects: [] };
+  if (sources.layout !== "table") return { displays, selects: [] };
 
   const selects: QueryCatalogOption[] = [];
 
@@ -221,6 +252,7 @@ function toSelectable(
 
   return {
     describeSelect: (slug) => toUnofferedOption(slug, sources.fields),
+    displays,
     selects,
   };
 }

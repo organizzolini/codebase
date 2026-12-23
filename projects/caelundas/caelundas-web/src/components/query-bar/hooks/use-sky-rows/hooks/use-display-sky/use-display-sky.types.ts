@@ -1,7 +1,6 @@
-import type { QueryMenuInput } from "../../../../../query-menu-tree/hooks/use-query-menu-tree/use-query-menu-tree.types";
 import type { UseSkyfieldControlsResult } from "./hooks/use-skyfield-controls/use-skyfield-controls.types";
 import type { UseSkyfieldSettingsResult } from "./hooks/use-skyfield-settings/use-skyfield-settings.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryMenuNode } from "@codebase/presentation";
 
 // 🏷️ Types
 
@@ -16,13 +15,9 @@ export interface SkyTools {
  */
 export interface UseDisplaySkyResult {
   /**
-   * The slider and color rows of the Skyfield, by link key.
-   */
-  inputs: Readonly<Record<string, QueryMenuInput>>;
-  /**
    * The Skyfield branch, its switches, figures and settings beneath it.
    */
-  item: CascaderNode;
+  item: QueryMenuNode;
   /**
    * Writes a pick of a Skyfield row to the link; false for any other row.
    */

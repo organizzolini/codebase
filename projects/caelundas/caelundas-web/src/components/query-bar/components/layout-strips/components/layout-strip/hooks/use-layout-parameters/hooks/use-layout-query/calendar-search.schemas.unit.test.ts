@@ -71,17 +71,14 @@ describe("calendar search schemas", () => {
 
     it("reads again what it read, so a written link round trips", () => {
       const search = {
+        display: ["compare", "emojis", "all-day-expanded"],
         filter: { combinator: "and", id: "f", rules: [], type: "group" },
         fold: "group",
         group: [{ field: "type" }],
         layout: "table",
-        "layout.ad": "e",
-        "layout.colors": false,
-        "layout.compare": true,
         "layout.date": "2026-03-01",
         "layout.end": "2026-04-30",
         "layout.scale": "week",
-        "layout.symbols": "emojis",
         select: ["name", "events"],
         sort: [{ field: "name", order: "ASCENDING" }],
         ...SKY,
@@ -265,41 +262,23 @@ describe("calendar search schemas", () => {
       expect(read({ "layout.end": 30 })["layout.end"]).toBeUndefined();
     });
 
-    it("reads colors turned off, and leaves them on for anything else", () => {
-      expect(read({ "layout.colors": false })["layout.colors"]).toBe(false);
-      expect(read({ "layout.colors": "false" })["layout.colors"]).toBe(false);
-
-      for (const colors of [undefined, true, "true", 0, null, "off"]) {
-        expect(
-          read({ "layout.colors": colors })["layout.colors"],
-        ).toBeUndefined();
-      }
-    });
-
-    it("reads the comparison turned on, and leaves it off for anything else", () => {
-      expect(read({ "layout.compare": true })["layout.compare"]).toBe(true);
-      expect(read({ "layout.compare": "true" })["layout.compare"]).toBe(true);
-
-      for (const compare of [undefined, false, "false", 1, null, "yes"]) {
-        expect(
-          read({ "layout.compare": compare })["layout.compare"],
-        ).toBeUndefined();
-      }
-    });
-
-    it("reads the all-day state as c or e, the groups standing for none", () => {
-      expect(read({ "layout.ad": "c" })["layout.ad"]).toBe("c");
-      expect(read({ "layout.ad": "e" })["layout.ad"]).toBe("e");
-      expect(read({ "layout.ad": "x" })["layout.ad"]).toBeUndefined();
-    });
-
-    it("reads the symbols as emojis, or as icons when absent", () => {
-      expect(read({ "layout.symbols": "emojis" })["layout.symbols"]).toBe(
-        "emojis",
-      );
+    it("reads the display's names, an empty list turning everything off", () => {
+      expect(read({ display: [] })["display"]).toStrictEqual([]);
       expect(
-        read({ "layout.symbols": "other" })["layout.symbols"],
-      ).toBeUndefined();
+        read({ display: ["emojis", "all-day-contracted"] })["display"],
+      ).toStrictEqual(["emojis", "all-day-contracted"]);
+    });
+
+    it.each([
+      { display: "colors", name: "a lone name" },
+      { display: ["glyphs"], name: "an unknown name" },
+      { display: ["colors", "colors"], name: "a name twice" },
+      {
+        display: ["all-day-contracted", "all-day-expanded"],
+        name: "both all-day states",
+      },
+    ])("rejects a display holding $name", ({ display }) => {
+      expect(() => read({ display })).toThrow(/display/u);
     });
 
     it("is the layout's keys alone through the layout schema", () => {

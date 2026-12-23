@@ -36,6 +36,14 @@ export function isComparing(
   return compare === true && isComparable(group);
 }
 
+/** Whether a link's `display` compares, as `isComparing` allows. */
+export function isLinkComparing(
+  display: readonly string[] = [],
+  group: readonly EventGroupLevelInput[],
+): boolean {
+  return display.includes("compare") && isComparable(group);
+}
+
 /**
  * Whether the layout offers a field as a group: every tag, and the date groups it does not divide by.
  */

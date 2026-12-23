@@ -3,45 +3,29 @@ import {
   Orbit,
   Palette,
   PieChart,
-  Shapes,
-  SlidersHorizontal,
   Sparkles,
   Waypoints,
 } from "lucide-react";
 import { createElement } from "react";
 
-import {
-  findToggledLeaf,
-  normalizeSlug,
-} from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
+import { normalizeSlug } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import { CONSTELLATIONS } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
-import { DEFAULT_CALENDAR_SYMBOLS } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
-import { useDisplayQuery } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-display-query/use-display-query";
-import {
-  CONSTELLATION_OPTION_VALUES,
-  DISPLAY_DESCRIPTIONS,
-  DISPLAY_MENU_TITLE,
-  DISPLAY_PLACEHOLDER,
-  SYMBOL_CHOICES,
-} from "../../use-display-strip.constants";
+import { CONSTELLATION_OPTION_VALUES } from "../../use-sky-rows.constants";
 import { useSkyfieldControls } from "../use-display-sky/hooks/use-skyfield-controls/use-skyfield-controls";
 import { useSkyfieldSettings } from "../use-display-sky/hooks/use-skyfield-settings/use-skyfield-settings";
 
 import type { ConstellationRegion } from "../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
-import type { CalendarSymbols } from "../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
-import type { QueryMenuInput } from "../../../../../query-menu-tree/hooks/use-query-menu-tree/use-query-menu-tree.types";
-import type { QueryMenuModel } from "../../../../components/query-strip/query-strip.types";
 import type { SkySearchChange } from "../use-display-sky/hooks/use-skyfield-controls/skyfield-controls.types";
 import type {
   UseSkyfieldDisplayParameters,
   UseSkyfieldDisplayResult,
 } from "./use-skyfield-display.types";
-import type { CascaderNode } from "@codebase/presentation";
+import type { QueryMenuNode } from "@codebase/presentation";
 
 // 🧩 Hook
 
 /**
- * Builds the consolidated Skyfield Display strip folding Symbols, Stars, Constellations, Ecliptic, Info cards, and colors.
+ * Builds the skyfield's Display rows: Stars, Constellations, Ecliptic, Info cards and sky colors.
  */
 export function useSkyfieldDisplay(
   parameters: Readonly<UseSkyfieldDisplayParameters>,
@@ -49,18 +33,16 @@ export function useSkyfieldDisplay(
   const { enabled = true, sky } = parameters;
 
   // 🪝 Hooks
-  const { onChange: onDisplayChange, value: displayValue } = useDisplayQuery();
   const { change, settings } = useSkyfieldSettings();
   const controls = useSkyfieldControls();
 
   // 🏗 Setup
-  const symbols: CalendarSymbols =
-    displayValue["layout.symbols"] ?? DEFAULT_CALENDAR_SYMBOLS;
-  const label = SYMBOL_CHOICES[symbols].label;
   const shownConstellations = enabled
     ? controls.listShownFigures(settings.constellations, CONSTELLATIONS)
     : new Set<string>();
-  const value = enabled
+  const items = enabled ? buildDisplayItems(sky.item.children ?? []) : [];
+  const branches = listBranchLeaves(items);
+  const picked = enabled
     ? buildDisplayValues({
         boundaries: settings.boundaries,
         constellationCards: settings.constellationCards,
@@ -72,73 +54,33 @@ export function useSkyfieldDisplay(
         stars: settings.stars,
       })
     : [];
-  const items = enabled ? buildDisplayItems(sky.item.children ?? []) : [];
-  const inputs: Record<string, QueryMenuInput> = {
-    ...sky.inputs,
-    symbols: {
-      kind: "buttons",
-      label: "Symbols",
-      onValueChange: (next) => {
-        onDisplayChange({
-          "layout.symbols": next === "emojis" ? "emojis" : undefined,
-        });
-      },
-      options: (["glyphs", "emojis"] as const).map((name) => ({
-        label: SYMBOL_CHOICES[name].label,
-        value: name,
-      })),
-      value: symbols,
-    },
-  };
+
+  // A constellation branch is ticked when everything beneath it is.
+  for (const [branch, leaves] of branches) {
+    if (leaves.every((leaf) => picked.includes(leaf))) {
+      picked.push(branch);
+    }
+  }
 
   // 💪 Handlers
-  const menu: QueryMenuModel = {
-    branchBoxes: true,
-    cascade: false,
-    inputs,
-    items,
-    multiple: true,
-    onValueChange: (next) => {
-      handleDisplayChange({
+  const onPick = (slugs: readonly string[]): void => {
+    for (const slug of slugs.slice(0, 1)) {
+      pickRows(branches.get(slug) ?? [slug], {
         change,
         controls,
-        next,
+        isTicked: picked.includes(slug),
         onSkyPick: sky.onPick,
+        picked,
         settings,
         shownConstellations,
-        value,
       });
-    },
-    placeholder: DISPLAY_PLACEHOLDER,
-    selectable: (node) =>
-      node.value === "sky:stars" ||
-      node.value === "sky:ecliptic" ||
-      ((node.children ?? []).length === 0 && inputs[node.value] === undefined),
-    value,
+    }
   };
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return {
-    display: {
-      facets: [
-        {
-          icon: createElement(SYMBOL_CHOICES[symbols].icon, {
-            "aria-hidden": "true",
-          }),
-          key: "display",
-          label,
-          menu,
-        },
-      ],
-      hint: undefined,
-      icon: SlidersHorizontal,
-      menu,
-      names: [label],
-      title: DISPLAY_MENU_TITLE,
-    },
-  };
+  return { items, onPick, picked };
 }
 
 // 🔏 Private Functions
@@ -172,9 +114,9 @@ function applyDisplayPick(
 
 /** Builds the cascading checkbox tree for all 88 constellations plus line and boundary styling controls. */
 function buildConstellationsBranch(
-  lineControls: readonly CascaderNode[],
-): CascaderNode {
-  const buckets: Record<ConstellationRegion, CascaderNode[]> = {
+  lineControls: readonly QueryMenuNode[],
+): QueryMenuNode {
+  const buckets: Record<ConstellationRegion, QueryMenuNode[]> = {
     equatorial: [],
     northern: [],
     "south-polar": [],
@@ -190,59 +132,65 @@ function buildConstellationsBranch(
   }
 
   return {
+    checkable: true,
     children: [
       {
+        checkable: true,
         children: buckets.zodiac,
-        description: "The twelve zodiac constellations along the ecliptic.",
         label: "Zodiac",
+        note: "The twelve zodiac constellations along the ecliptic.",
         value: "branch:constellations-zodiac",
       },
       {
+        checkable: true,
         children: [
           {
+            checkable: true,
             children: buckets.northern,
-            description: "Constellations north of +20° declination.",
             label: "Northern sky",
+            note: "Constellations north of +20° declination.",
             value: "branch:constellations-northern",
           },
           {
+            checkable: true,
             children: buckets.equatorial,
-            description: "Constellations along the celestial equator.",
             label: "Equatorial sky",
+            note: "Constellations along the celestial equator.",
             value: "branch:constellations-equatorial",
           },
           {
+            checkable: true,
             children: buckets.southern,
-            description: "Mid-southern constellations (-20° to -45°).",
             label: "Southern sky",
+            note: "Mid-southern constellations (-20° to -45°).",
             value: "branch:constellations-southern",
           },
           {
+            checkable: true,
             children: buckets["south-polar"],
-            description: "Deep southern constellations below -45°.",
             label: "South polar",
+            note: "Deep southern constellations below -45°.",
             value: "branch:constellations-south-polar",
           },
         ],
-        description: "Non-zodiac constellations grouped by sky region.",
         label: "Other",
+        note: "Non-zodiac constellations grouped by sky region.",
         value: "branch:constellations-other",
       },
       ...lineControls,
     ],
-    description:
-      "Check or uncheck constellations and adjust constellation line and boundary style.",
     icon: createElement(Waypoints, { "aria-hidden": "true" }),
     label: "Constellations",
+    note: "Check or uncheck constellations and adjust constellation line and boundary style.",
     value: "branch:lines-constellations",
   };
 }
 
 /** Composes all Skyfield Display top-level folders (Stars, Constellations, Ecliptic, Info cards, styling). */
 function buildDisplayItems(
-  skyChildren: readonly CascaderNode[],
-): CascaderNode[] {
-  const byValue = new Map<string, CascaderNode>();
+  skyChildren: readonly QueryMenuNode[],
+): QueryMenuNode[] {
+  const byValue = new Map<string, QueryMenuNode>();
 
   for (const child of skyChildren) {
     byValue.set(child.value, child);
@@ -257,17 +205,11 @@ function buildDisplayItems(
 
   return [
     {
-      description: DISPLAY_DESCRIPTIONS["symbols"] ?? "",
-      icon: createElement(Shapes, { "aria-hidden": "true" }),
-      label: "Symbols",
-      value: "symbols",
-    },
-    {
+      checkable: true,
       children: starSliders,
-      data: { folder: true },
-      description: "Toggle catalog stars and adjust magnitude and dot size.",
       icon: createElement(Sparkles, { "aria-hidden": "true" }),
       label: "Stars",
+      note: "Toggle catalog stars and adjust magnitude and dot size.",
       value: "sky:stars",
     },
     buildConstellationsBranch(
@@ -276,49 +218,44 @@ function buildDisplayItems(
       ),
     ),
     {
+      checkable: true,
       children: [
         ...eclipticStyle,
         {
-          description:
-            "Extend zodiac sign divisions all the way across the skyfield like a pie.",
           icon: createElement(PieChart, { "aria-hidden": "true" }),
           label: "Pie divisions across sky",
+          note: "Extend zodiac sign divisions all the way across the skyfield like a pie.",
           value: "signs:pie",
         },
       ],
-      data: { folder: true },
-      description: "Toggle the ecliptic path, pie divisions, and line style.",
       icon: createElement(Orbit, { "aria-hidden": "true" }),
       label: "Ecliptic",
+      note: "Toggle the ecliptic path, pie divisions, and line style.",
       value: "sky:ecliptic",
     },
     {
       children: [
         {
-          description:
-            "Show name, designation, star/edge counts, and stars when hovering a constellation.",
           label: "Constellation info cards",
+          note: "Show name, designation, star/edge counts, and stars when hovering a constellation.",
           value: "sky:constellationCards",
         },
         {
-          description:
-            "Show Hipparcos number, magnitude, and coordinates when hovering individual stars.",
           label: "Star info cards",
+          note: "Show Hipparcos number, magnitude, and coordinates when hovering individual stars.",
           value: "sky:starCards",
         },
       ],
-      data: { folder: true },
-      description: "Toggle hover info cards for constellations and stars.",
       icon: createElement(Info, { "aria-hidden": "true" }),
       label: "Info cards",
+      note: "Toggle hover info cards for constellations and stars.",
       value: "branch:display-cards",
     },
     {
       children: readBranchChildren(byValue, "branch:background"),
-      data: { folder: true },
-      description: "Top and bottom gradient colors of the sky background.",
       icon: createElement(Palette, { "aria-hidden": "true" }),
       label: "Sky colors",
+      note: "Top and bottom gradient colors of the sky background.",
       value: "branch:background",
     },
   ];
@@ -386,53 +323,87 @@ function compactConstellationSelection(names: readonly string[]): string[] {
   return names.map((name) => normalizeSlug(name));
 }
 
-/** Applies either a multi-constellation branch checkbox toggle or a single leaf pick. */
-function handleDisplayChange(
+/** The values of the leaves beneath each constellation branch. */
+function listBranchLeaves(
+  items: readonly QueryMenuNode[],
+): Map<string, string[]> {
+  const branches = new Map<string, string[]>();
+  const pending = [...items];
+
+  // The loop also reaches what it appends.
+  for (const node of pending) {
+    pending.push(...(node.children ?? []));
+
+    if (node.checkable === true && node.value.startsWith("branch:")) {
+      branches.set(node.value, listLeafValues(node));
+    }
+  }
+
+  return branches;
+}
+
+/** The values of the leaves beneath a branch, sliders and color pickers apart. */
+function listLeafValues(branch: QueryMenuNode): string[] {
+  const values: string[] = [];
+  const beneath = [...(branch.children ?? [])];
+
+  for (const node of beneath) {
+    if (node.children !== undefined) beneath.push(...node.children);
+    else if (node.input === undefined) values.push(node.value);
+  }
+
+  return values;
+}
+
+/** Turns the rows beneath a press: its figures together, else its one other row. */
+function pickRows(
+  leaves: readonly string[],
   context: Readonly<{
     change: (next: SkySearchChange) => void;
     controls: ReturnType<typeof useSkyfieldControls>;
-    next: readonly string[];
+    isTicked: boolean;
     onSkyPick: (leaf: string) => boolean;
+    picked: readonly string[];
     settings: ReturnType<typeof useSkyfieldSettings>["settings"];
     shownConstellations: ReadonlySet<string>;
-    value: readonly string[];
   }>,
 ): void {
-  const nextConstellations = context.next
-    .filter((entry) => entry.startsWith("constellation:"))
-    .map((entry) => entry.slice("constellation:".length));
+  // A ticked branch clears its rows; any other ticks the ones missing.
+  const turned = leaves.filter(
+    (leaf) => context.picked.includes(leaf) === context.isTicked,
+  );
+  const figures = new Set(context.shownConstellations);
+  let hasFigures = false;
 
-  if (!sameSet(context.shownConstellations, nextConstellations)) {
+  for (const leaf of turned) {
+    if (!leaf.startsWith("constellation:")) continue;
+
+    const name = leaf.slice("constellation:".length);
+
+    hasFigures = true;
+
+    if (!figures.delete(name)) figures.add(name);
+  }
+
+  if (hasFigures) {
     context.change(
       context.controls.toConstellationsChange(
-        compactConstellationSelection(nextConstellations),
+        compactConstellationSelection([...figures]),
       ),
     );
 
     return;
   }
 
-  const picked = findToggledLeaf(context.value, context.next);
-
-  if (picked !== undefined) {
-    applyDisplayPick(picked, context);
+  for (const leaf of turned.slice(0, 1)) {
+    applyDisplayPick(leaf, context);
   }
 }
 
 /** Returns child nodes for a named sky settings branch, or an empty list. */
 function readBranchChildren(
-  byValue: ReadonlyMap<string, CascaderNode>,
+  byValue: ReadonlyMap<string, QueryMenuNode>,
   key: string,
-): CascaderNode[] {
+): QueryMenuNode[] {
   return [...(byValue.get(key)?.children ?? [])];
-}
-
-/** Whether a set and array contain the exact same strings. */
-function sameSet(
-  previous: ReadonlySet<string>,
-  next: readonly string[],
-): boolean {
-  return (
-    previous.size === next.length && next.every((entry) => previous.has(entry))
-  );
 }

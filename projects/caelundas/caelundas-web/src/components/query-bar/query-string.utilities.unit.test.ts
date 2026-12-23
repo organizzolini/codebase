@@ -6,8 +6,10 @@ import { CATALOG } from "../../../testing/metrics/metric-catalog";
 import { createEventGroupFields } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { METRIC_SORT_PATTERN, sortSchema } from "./query-string.constants";
 import {
+  defaultDisplay,
   defaultSelect,
   defaultSort,
+  readDisplay,
   readSelectedColumns,
   readSelectedMetrics,
   restrictSortKeys,
@@ -88,7 +90,7 @@ describe("query string", () => {
           { layout: "timeline", metricCatalog: CATALOG },
         ).state,
       ).toStrictEqual({
-        display: [],
+        display: ["colors"],
         folded: ["sort"],
         layout: "timeline",
         sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
@@ -97,7 +99,7 @@ describe("query string", () => {
 
     it("names no sort for a link that names none", () => {
       expect(read({}, "timeline")).toStrictEqual({
-        display: [],
+        display: ["colors"],
         layout: "timeline",
       });
     });
@@ -126,6 +128,7 @@ describe("query string", () => {
           previous: search,
         }),
       ).toStrictEqual({
+        display: undefined,
         fold: undefined,
         page: undefined,
         sort: undefined,
@@ -145,6 +148,7 @@ describe("query string", () => {
       };
 
       expect(toQueryString({ state }, context)).toStrictEqual({
+        display: undefined,
         fold: undefined,
         page: 2,
         sort: undefined,
@@ -153,7 +157,7 @@ describe("query string", () => {
 
     it("returns to the first page when the sort changes", () => {
       const state = {
-        display: [],
+        display: ["colors"],
         layout: "table",
         sorting: { levels: [{ field: "name", order: "ASCENDING" as const }] },
       };
@@ -165,6 +169,109 @@ describe("query string", () => {
       };
 
       expect(toQueryString({ state }, context).page).toBeUndefined();
+    });
+  });
+
+  describe("display", () => {
+    /** The link's display after the strip hands over one. */
+    function write(
+      previous: CalendarSearch,
+      layout: LayoutName,
+      display: readonly string[],
+    ): CalendarSearch["display"] {
+      return toQueryString(
+        { state: { ...read(previous, layout), display } },
+        { ...CONTEXT, layout, previous },
+      ).display;
+    }
+
+    it("stands for colors where the link names none", () => {
+      expect(defaultDisplay()).toStrictEqual(["colors"]);
+      expect(read({}, "table").display).toStrictEqual(["colors"]);
+      expect(read({ display: [] }, "table").display).toStrictEqual([]);
+    });
+
+    it.each([
+      ["colors", "table"],
+      ["compare", "charts"],
+      ["emojis", "skyfield"],
+      ["all-day-contracted", "calendar-month"],
+      ["all-day-expanded", "calendar-week"],
+    ] as const)("writes %s back as it was read", (slug, layout) => {
+      const previous: CalendarSearch = { display: [slug] };
+      const shown = read(previous, layout).display;
+
+      expect(shown).toStrictEqual([slug]);
+      expect(write({ display: [] }, layout, [slug])).toStrictEqual(
+        slug === "colors" ? undefined : [slug],
+      );
+    });
+
+    it("writes colors off as the list without it, all off as an empty one", () => {
+      expect(write({}, "table", [])).toStrictEqual([]);
+      expect(
+        write({ display: ["colors", "emojis"] }, "table", ["emojis"]),
+      ).toStrictEqual(["emojis"]);
+    });
+
+    it("offers a layout only its own, keeping what another reads", () => {
+      const previous: CalendarSearch = {
+        display: ["colors", "compare", "all-day-expanded"],
+      };
+
+      expect(read(previous, "table").display).toStrictEqual(["colors"]);
+      expect(read(previous, "skyfield").display).toStrictEqual([]);
+      expect(write(previous, "skyfield", ["emojis"])).toStrictEqual([
+        "colors",
+        "compare",
+        "all-day-expanded",
+        "emojis",
+      ]);
+    });
+
+    it("clears one all-day state for the other", () => {
+      const previous: CalendarSearch = {
+        display: ["colors", "all-day-contracted"],
+      };
+
+      expect(
+        write(previous, "calendar-week", [
+          "colors",
+          "all-day-contracted",
+          "all-day-expanded",
+        ]),
+      ).toStrictEqual(["colors", "all-day-expanded"]);
+    });
+
+    it("ticks no comparison while grouped by dates, the link keeping it", () => {
+      const previous: CalendarSearch = {
+        display: ["colors", "compare"],
+        group: [{ field: "month" }],
+      };
+
+      expect(read(previous, "charts").display).toStrictEqual(["colors"]);
+      expect(write(previous, "charts", ["colors", "emojis"])).toStrictEqual([
+        "compare",
+        "colors",
+        "emojis",
+      ]);
+    });
+
+    it("reads what the page draws", () => {
+      expect(readDisplay()).toStrictEqual({
+        allDayMode: undefined,
+        colors: true,
+        compare: false,
+        symbols: "glyphs",
+      });
+      expect(
+        readDisplay(["emojis", "compare", "all-day-expanded"]),
+      ).toStrictEqual({
+        allDayMode: "expanded",
+        colors: false,
+        compare: true,
+        symbols: "emojis",
+      });
     });
   });
 

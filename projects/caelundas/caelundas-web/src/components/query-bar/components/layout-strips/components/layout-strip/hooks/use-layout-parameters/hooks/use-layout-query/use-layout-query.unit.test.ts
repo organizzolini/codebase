@@ -43,19 +43,18 @@ describe(useLayoutQuery, () => {
     });
   });
 
-  it("reads the layout's keys, leaving the display's and the query's out", async () => {
+  it("reads the layout's keys, leaving the query's out", async () => {
     const { result } = await setup({
+      display: ["compare"],
       layout: "timeline",
-      "layout.colors": false,
-      "layout.compare": true,
       "layout.date": "2026-03-12",
       "layout.scale": "year",
       page: 2,
     });
 
     expect(result.current.value).toStrictEqual({
+      display: ["compare"],
       layout: "timeline",
-      "layout.compare": true,
       "layout.date": "2026-03-12",
       "layout.scale": "year",
     });
@@ -93,19 +92,18 @@ describe(useLayoutQuery, () => {
     const before = getHistoryLength();
 
     await act(async () => {
-      result.current.onChange({ "layout.compare": true }, true);
+      result.current.onChange({ display: ["compare"] }, true);
       await Promise.resolve();
     });
 
-    expect(getSearch()["layout.compare"]).toBe(true);
+    expect(getSearch().display).toStrictEqual(["compare"]);
     expect(getHistoryLength()).toBe(before);
   });
 
   it("clears every layout key and the page on reset, the display staying", async () => {
     const { getSearch, result } = await setup({
+      display: [],
       layout: "calendar-week",
-      "layout.colors": false,
-      "layout.compare": true,
       "layout.date": "2026-03-12",
       "layout.end": "2026-03-31",
       "layout.scale": "year",
@@ -117,9 +115,8 @@ describe(useLayoutQuery, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch()).toMatchObject({ "layout.colors": false });
+    expect(getSearch()).toMatchObject({ display: [] });
     expect(getSearch()).not.toHaveProperty("layout");
-    expect(getSearch()).not.toHaveProperty("layout.compare");
     expect(getSearch()).not.toHaveProperty("layout.date");
     expect(getSearch()).not.toHaveProperty("layout.end");
     expect(getSearch()).not.toHaveProperty("layout.scale");

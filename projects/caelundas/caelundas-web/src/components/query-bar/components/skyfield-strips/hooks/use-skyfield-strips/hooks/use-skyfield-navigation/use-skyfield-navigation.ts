@@ -38,8 +38,8 @@ import {
   WHOLE_ECLIPTIC_FIELD_OF_VIEW,
   ZOOM_STEP_FACTOR,
 } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.constants";
-import { ANGLE_SLIDERS } from "../../../../../../hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
-import { DISPLAY_DESCRIPTIONS } from "../../../../../../hooks/use-display-strip/use-display-strip.constants";
+import { ANGLE_SLIDERS } from "../../../../../../hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
+import { SKY_DESCRIPTIONS } from "../../../../../../hooks/use-sky-rows/use-sky-rows.constants";
 import { SKYFIELD_STRIP_PLACEHOLDERS } from "../../use-skyfield-strips.constants";
 
 import type { SkyfieldPlaybackState } from "../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
@@ -497,7 +497,7 @@ function toSliderNodes(keys: readonly string[]): CascaderNode[] {
 
   for (const slider of ANGLE_SLIDERS) {
     if (keys.includes(slider.key)) {
-      const description = DISPLAY_DESCRIPTIONS[slider.key];
+      const description = SKY_DESCRIPTIONS[slider.key];
 
       nodes.push({
         ...(description === undefined ? {} : { description }),

@@ -249,7 +249,7 @@ describe("metric layouts", () => {
 
   it("compares from the start when the link says so", async () => {
     await renderCalendarRoute(
-      "/?layout=totals&layout.date=2026-03-04&layout.compare=true",
+      "/?layout=totals&layout.date=2026-03-04&display=%5B%22colors%22%2C%22compare%22%5D",
     );
     await screen.findAllByTestId("totals-card");
 

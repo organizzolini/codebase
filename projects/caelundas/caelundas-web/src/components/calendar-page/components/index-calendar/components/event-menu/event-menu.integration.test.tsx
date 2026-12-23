@@ -95,11 +95,11 @@ describe("the event menu on every surface", () => {
   });
 
   // The contracted row shows counts only, so it has no pill to open.
-  it.each(["", "e"])(
+  it.each(["", "all-day-expanded"])(
     "opens from the pill of an event in the all-day row (state %j)",
     async (state) => {
       await renderCalendarRoute(
-        `/?layout=calendar-week&layout.date=2026-03-04&layout.ad=${state}${ALL_EVENTS}`,
+        `/?layout=calendar-week&layout.date=2026-03-04&display=${encodeURIComponent(JSON.stringify(state === "" ? [] : ["colors", state]))}${ALL_EVENTS}`,
       );
 
       const [pill] = await findPills("Mercury");

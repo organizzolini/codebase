@@ -108,6 +108,7 @@ describe("calendar reads", () => {
         },
       ];
       const search: CalendarSearch = {
+        display: [],
         filter: {
           combinator: "and",
           id: "root",
@@ -137,7 +138,6 @@ describe("calendar reads", () => {
           type: "group",
         },
         layout: "table",
-        "layout.colors": false,
         "layout.date": "2026-03-15",
         select: ["name", "sign", "hidden_select", "unknown"],
         sort: [
@@ -438,8 +438,8 @@ describe("calendar reads", () => {
       const api = serveCalendarApi();
       const tableQueries = resolveQueries(
         {
+          display: [],
           layout: "table",
-          "layout.colors": false,
           "layout.date": "2026-03-15",
           select: ["name", "body"],
         },

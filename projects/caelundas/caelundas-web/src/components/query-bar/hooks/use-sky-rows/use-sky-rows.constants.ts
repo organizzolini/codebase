@@ -1,5 +1,3 @@
-import { Shapes, Smile } from "lucide-react";
-
 import {
   ANGLE_SLIDERS,
   BACKGROUND_COLORS,
@@ -12,33 +10,11 @@ import {
   STAR_SLIDERS,
 } from "./hooks/use-display-sky/hooks/use-skyfield-controls/skyfield-controls.constants";
 
-import type { CalendarSymbols } from "../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
-import type { DisplayBranch, DisplayOption } from "./use-display-strip.types";
-import type { LucideIcon } from "lucide-react";
+import type { SkyBranch, SkyOption } from "./use-sky-rows.types";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
-
-export const DISPLAY_MENU_TITLE = "Display";
-
-/** What the display search asks for. */
-export const DISPLAY_PLACEHOLDER = "Search displays...";
-
-/** The comparison row while grouped by dates: disabled, with its reason. */
-export const COMPARE_UNAVAILABLE = {
-  description:
-    "Not available while grouped by dates: the period before has different ones.",
-  disabled: true,
-} as const;
-
-/** The icon and name of each symbol set. */
-export const SYMBOL_CHOICES: Readonly<
-  Record<CalendarSymbols, { icon: LucideIcon; label: string }>
-> = {
-  emojis: { icon: Smile, label: "Emojis" },
-  glyphs: { icon: Shapes, label: "Glyphs" },
-};
 
 /** The figure choices the sky can draw, each named. */
 export const CONSTELLATION_CHOICES = [
@@ -48,7 +24,7 @@ export const CONSTELLATION_CHOICES = [
 ] as const;
 
 /** The lines rows, then the boundaries rows, beneath Constellations. */
-export const CONSTELLATION_OPTIONS: readonly DisplayOption[] = [
+export const CONSTELLATION_OPTIONS: readonly SkyOption[] = [
   { kind: "checkbox", label: "Show constellation lines", value: "sky:lines" },
   { control: LINE_COLOR, kind: "color" },
   ...LINE_SLIDERS.map((control) => ({ control, kind: "slider" as const })),
@@ -74,7 +50,7 @@ export const CONSTELLATION_OPTION_VALUES: ReadonlySet<string> = new Set(
 /**
  * The branches of settings beneath Skyfield, each option by its control.
  */
-export const SKY_BRANCHES: readonly DisplayBranch[] = [
+export const SKY_BRANCHES: readonly SkyBranch[] = [
   {
     label: "Ecliptic",
     options: [
@@ -116,7 +92,7 @@ export const SKY_BRANCHES: readonly DisplayBranch[] = [
 /**
  * What each row does, by the value of its row.
  */
-export const DISPLAY_DESCRIPTIONS: Readonly<Record<string, string>> = {
+export const SKY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "branch:angles": "Where and how wide the sky is viewed.",
   "branch:background": "The colors the sky fades between.",
   "branch:constellations":
@@ -126,8 +102,6 @@ export const DISPLAY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "branch:sky": "The skyfield drawn behind the calendar.",
   "branch:stars": "How the stars are drawn.",
   "branch:zodiac": "The figures of the twelve signs.",
-  colors: "Color events by their first group.",
-  compare: "Show each metric's change from the period before.",
   "constellations:all": "Draw every figure.",
   "constellations:none": "Draw no figures.",
   "constellations:zodiac": "Draw only the zodiac figures.",
@@ -155,5 +129,4 @@ export const DISPLAY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "skyfield.starScale": "How large the stars are drawn.",
   "skyfield.top": "The color at the top of the sky.",
   "skyfield.vFov": "How much of the sky fits the height of the view.",
-  symbols: "How bodies and signs are drawn.",
 };

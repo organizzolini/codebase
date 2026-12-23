@@ -162,8 +162,8 @@ or empty) selects the figures, `skyfield.lines` (drawn unless `false`, which the
 writes when hidden) their lines, `skyfield.boundaries` (off by default) the constellation borders
 with `skyfield.boundaryColor`, `skyfield.boundaryOpacity` and `skyfield.boundaryWidth`
 (`ffffff`, `0.24`, `0.8`), and `skyfield.ecliptic` with its three style keys
-the ecliptic, all drawn by the API. the skyfield controls (`src/components/query-bar/hooks/use-display-strip/hooks/use-display-sky/hooks/use-skyfield-controls/`)
-are in the query bar's Display strip (`useDisplayStrip`), under its Skyfield branch: each
+the ecliptic, all drawn by the API. the skyfield controls (`src/components/query-bar/hooks/use-sky-rows/hooks/use-display-sky/hooks/use-skyfield-controls/`)
+are in the query bar's Display strip (`useSkyRows`), under its Skyfield branch: each
 number is a slider over the range its control declares (`minimum`, `maximum`, `step`; the
 opacities step by 0.05), each color the ReUI color picker writing the same six-digit
 hexadecimal the link always held, and each option's label says what it sets ("Skyfield
@@ -172,8 +172,8 @@ is the zodiac everywhere: `useSkyfieldSettings` reads the keys through
 `readSkyfieldOverrides` and writes them with `navigate({ replace: true })`, the
 `use-skyfield-controls` mappings remove a key set back to its default, and the
 Default skyfield row removes them all but `skyfield.debug`. The strip's rows are
-data (`use-display-strip.constants.ts`): checkbox, button group, slider or color
-picker, drawn by the query menu tree's input parts and written to the link as a
+data (`use-sky-rows.constants.ts`): checkbox, slider or color
+picker, drawn by the shared query menu tree's input parts and written to the link as a
 drag or pick goes, a slider on each step its thumb reaches.
 
 **Focus.** `skyfield.focus` in the link (`body:mars`, `star:32349`,
@@ -223,7 +223,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   The page load reads the `metrics` catalog query (`chooseMetrics` picks the metrics, from the catalog,
   and `readLayoutMetrics` reads their whole-set numbers via `calendarEvents`, reading a second time on `shiftPreviousDays(days)` when comparing) and the groups of the same
   days and filter (`toMetricInputQuery`), so the layouts draw what the load passes down: `loadedMetrics`
-  holds the totals and `tree` the groups. `layout.compare` and the metrics in `select` load the page anew.
+  holds the totals and `tree` the groups. `compare` in `display` and the metrics in `select` load the page anew.
   Each layout's top hook draws those groups through `useGroupLevels`: a closed group draws its own
   bar or card from its `values`, stacked by the child tags `buildExtraCalls` fetches as `previews`, and opening it
   (`LayoutGroupsContext`, written to the link's `open`, so groups open everywhere carry across every
@@ -240,7 +240,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   search parameter names metrics by slug (`average-duration`); `resolveMetrics`
   drops the slugs the loaded catalog lacks, falling back to the layout's
   defaults.
-  `layout.compare` adds a second `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
+  `compare` adds a second `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
   that splits the period (see Date groups below). No group is ever hidden: every layout
   draws its groups from the loaded tree, which the client builds one level at a time via `calendarEvents` calls, so a group
   exists only if an event in the days shown has its key, while the metric layouts
@@ -269,12 +269,16 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   and fold, wrapped as one by `useStripLines`) with `QueryFacet` as the facet:
   connected buttons of field, operator or value, and an ellipsis menu. A strip's facets flow beside its button and
   wrap like text rather than taking a line each.
+- **The Display strip** is `@codebase/presentation`'s: `display` names what is ticked
+  (`colors`, `compare`, `emojis`, `all-day-contracted`, `all-day-expanded`, never both
+  all-day ones), absent for colors alone and `[]` for none. Each layout offers its own
+  (`OFFERED_DISPLAYS`) and keeps the rest in the link; the sky's rows write `skyfield.*`.
 - **One row size.** Every strip's menu (Layout, Display, View, Page, Select,
   Group, Sort, Filter) draws its rows with the one `QueryOption`, which alone
   sets the row (at least 2.75rem high, 0.5rem of padding), its 16px icon (the
   symbol's `[&_svg]:size-4`), the name in `text-sm` and the note in `text-xs`;
   no menu passes its own classes. A slider, color or button group sits at the
-  row's right, so no row is taller for its input.
+  row's right, except in the shared strips' menus, which draw it beneath the note.
 - **Tag glyphs.** A tag with an astrological symbol leads with it, from
   `GLYPH_BY_TAG_NAME` (`tag-lead-icons.constants.ts`), and a tag that names a category
   (Dignity, Season, Temporality) keeps a plain icon. A point that belongs to a body joins
@@ -341,7 +345,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - The month is drawn by the app (`LayoutCalendarMonth`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header draws the groups of the events running through every day of the drawn grid, its first cell to its last; the
-  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). A level read counts a span by reading the same groups filtered by a `date` rule on its first day and one on its last, a group missing from that read counting 0, and counts days by reading them grouped by `during_day` too. Those count reads go out with the level's (`appendCountCalls`), every later page of one beside the previews. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toBandView`); and a day cell its `dayCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, each bar draws three placeholder pills, and one with nothing in it then disappears. The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one `layout.ad` state is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
+  day cells do not repeat them. An All week bar above each week draws those running through its whole Sunday to Saturday, less the month's, which its day cells do not repeat either (a month-long event is in All month alone, and a week with none has no bar). The bars and cells read no events while closed: every figure is a `spanCounts` entry of the month's group reads (`toMonthSpans`: the grid and its weeks). A level read counts a span by reading the same groups filtered by a `date` rule on its first day and one on its last, a group missing from that read counting 0, and counts days by reading them grouped by `during_day` too. Those count reads go out with the level's (`appendCountCalls`), every later page of one beside the previews. "Runs through A and B" covers the first day of A to the last of B, an event ending at a midnight counting that day, as the API does. So the month bar counts the grid; a week bar the week's span less the grid's (`toBandView`); and a day cell its `dayCounts` entry less the week bar's figure (`toCellView`), which holds the month bar's. An open group in a bar lists only the events that run through its span. While the month's counts are unread, each bar draws three placeholder pills, and one with nothing in it then disappears. The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one all-day state in `display` is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
 - Busy cells show **facet groups**, never per-event bars or kind counters.
@@ -374,9 +378,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   While the top level is unread each column draws three placeholder pills, and an open group's card draws one for its
   unread contents, as a month cell does.
   The row
-  has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of
-  icon and count pills; none Name, pills with icon, name and count; `e` Card,
-  every group open as a card), which a reload ignores and a change of layout drops, so every layout opens in Name. One "All day" button
+  has three states, kept in the link's `display` (`all-day-contracted` Icon, one slim row of
+  icon and count pills; neither Name, pills with icon, name and count; `all-day-expanded` Card,
+  every group open as a card), which the Display strip also ticks, a reload ignores and a change of layout drops, so every layout opens in Name. One "All day" button
   draws the icon of the state the row is in; a click steps to the next (Icon to
   Name to Card and back), a right click lists the three with the current one
   checked, and its label says both; on a month bar the menu also has "Set all to" Icon, Name or Card, which sets every bar of the month at once. A click or a menu pick resets every card of its bar (`usePlaceMode`), open in Card and closed in Icon and Name, whatever was opened one by one; a bar that arrives in Card, from a link or a step to another week, opens only the places with no choice of their own. In Icon a pill that is pressed opens its
@@ -389,7 +393,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   of exactly one event is drawn as a group like any other, with its pill or card and a count of
   one. Each group is colored by its own tag in the scheme (`createColorScheme`; a level
   under a `parent` gives each child of that tag a palette color), nothing when
-  `layout.colors=false`.
+  `display` lacks `colors`.
 - Everything a mouse can do on an event, a finger can too. A tap opens and closes the hover card
   (`useTapTooltip`, which the locked facets share), since the vendored tooltip answers only a mouse and the
   keyboard; a long press opens the right-click menu and no card; and a swipe that starts on an event
@@ -507,11 +511,11 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - **The page is a query.** `calendarPageOptions` (`calendar-page-query.utilities.ts`) keys it by
   `getCalendarReloadKey` and the day it anchors on (so a link with no `layout.date` loads anew on
   another day). The key is the link's calendar search with `layout` as the layout the page opens
-  on, without what that layout's load does not read. Never in it: `fold`, `layout.ad`,
-  `layout.symbols` and `open` (a load reads the open groups, but a change to `open` alone loads
-  nothing; `useGroupLevels` reads those). Only on the table: `layout.colors`, the columns in `select`,
+  on, without what that layout's load does not read. Never in it: `fold`, `display`
+  and `open` (a load reads the open groups, but a change to `open` alone loads
+  nothing; `useGroupLevels` reads those). Only on the table: whether `display` has `colors`, the columns in `select`,
   `page` and `limit`. Only on the timeline: `layout.scale`. Only on Charts and Totals:
-  `layout.compare` and the metrics in `select`. With no window to measure, the link reads as the month.
+  whether `display` has `compare`, and the metrics in `select`. With no window to measure, the link reads as the month.
   With no `layout` in the link, a width change that changes the layout it opens on changes the key.
 - `routes/index.tsx` draws it with `useQuery` and the previous answer as placeholder, so that stays,
   `aria-busy`, while another loads (a failed link shows the skeleton on Retry instead), and one
@@ -574,7 +578,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   is disabled: `isComparable` is false for such a level. Weekday, Hour and tag levels
   stay comparable, as every period has the same weekdays and hours. The Display strip's
   Compare to previous period row then shows with no tick and disabled, with its note, and
-  `layout.compare` stays as the link has it, so the comparison returns when the date
+  `compare` stays in the link's `display`, so the comparison returns when the date
   group goes. `Layouts` passes `compare` to the metric layouts only when `isComparing`
   finds a comparable `loaded.grouping`, so no comparison is requested either.
 - Events are colored by a level picked the way a grouping's level is: the
@@ -588,7 +592,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   period. An event with several values, such as an aspect between two planets,
   takes the first in the legend's order; one with none keeps the color of its
   kind, the API storing no color of its own. With no `color`, events are colored by type, kind by kind
-  (`EVENT_COLOR_RULES`); `layout.colors=false` draws none.
+  (`EVENT_COLOR_RULES`); a `display` without `colors` draws none.
 - The timeline is the vendored ReUI Gantt, composed in `LayoutTimeline`:
   one row per group of the tree, nested only under its parent group and
   collapsible, so a tag with no group of its own has no row, and a column counting each
@@ -740,8 +744,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 ### Link keys
 
 Each key is named for the strip or area it drives, read by one hook:
-`useLayoutParameters` owns `layout` and `layout.*` (`date`, `days`, `scale`,
-`compare`, `colors`, `symbols`, `ad`), the `use*Query` hooks own the strips'
+`useLayoutParameters` owns `layout`, `layout.*` (`date`, `days`, `scale`)
+and `display`, the `use*Query` hooks own the strips'
 keys (`filter`, `group`, `sort`, `select`, `fold`,
 `page`, `limit`; a view is the strips' keys set together) and
 `useSkyfieldParameters` owns `skyfield.*`. Wherever a link names a tag (a

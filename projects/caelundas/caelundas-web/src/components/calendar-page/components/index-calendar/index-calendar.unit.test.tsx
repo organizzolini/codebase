@@ -11,14 +11,11 @@ import type { CalendarData } from "./calendar-loader.types";
 
 const HANDLERS: UseLayoutParametersResult = {
   handleAllDayModeChange: () => {},
-  handleColorsChange: () => {},
-  handleCompareChange: () => {},
   handleDateChange: () => {},
   handleDayOpen: () => {},
   handleLayoutChange: () => {},
   handleRangeChange: () => {},
   handleScaleChange: () => {},
-  handleSymbolsChange: () => {},
   params: {},
 };
 

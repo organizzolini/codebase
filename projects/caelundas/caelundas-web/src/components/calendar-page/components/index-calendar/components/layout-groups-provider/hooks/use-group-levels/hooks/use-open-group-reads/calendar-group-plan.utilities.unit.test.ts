@@ -145,8 +145,8 @@ describe(planGroupTree, () => {
   it("selects every tag for the table's colors only while they are on, and counts the default columns when the link names none", async () => {
     const planned = await plan({
       ...MARCH,
+      display: [],
       layout: "table",
-      "layout.colors": false,
     });
 
     expect(planned?.query.select).toStrictEqual({
@@ -190,8 +190,8 @@ describe(planGroupTree, () => {
   it("compares only when the link compares and the grouping allows", async () => {
     const compared = {
       ...MARCH,
+      display: ["colors", "compare"] as ("colors" | "compare")[],
       layout: "totals",
-      "layout.compare": true,
       select: SELECT,
     } as const;
 

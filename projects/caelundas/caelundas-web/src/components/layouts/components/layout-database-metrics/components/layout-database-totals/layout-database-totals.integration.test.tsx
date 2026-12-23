@@ -194,7 +194,7 @@ describe("totals layout", () => {
     it("shows each group's change against the period before when the link compares", async () => {
       await renderCalendarRoute(
         createLevelsLink("totals", {
-          extra: "&layout.compare=true",
+          extra: "&display=%5B%22colors%22%2C%22compare%22%5D",
           group: [{ field: "weekday" }],
           metrics: ["events"],
         }),
@@ -277,7 +277,7 @@ describe("totals layout", () => {
 
   it("shows each metric's change when the link compares", async () => {
     await renderCalendarRoute(
-      "/?layout=totals&layout.date=2026-03-04&layout.compare=true",
+      "/?layout=totals&layout.date=2026-03-04&display=%5B%22colors%22%2C%22compare%22%5D",
     );
 
     const events = await screen.findByRole(

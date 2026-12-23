@@ -201,7 +201,7 @@ describe("charts layout", () => {
     it("measures the period before when the link compares", async () => {
       await renderCalendarRoute(
         createLevelsLink("charts", {
-          extra: "&layout.compare=true",
+          extra: "&display=%5B%22colors%22%2C%22compare%22%5D",
           group: [{ field: "weekday" }],
           metrics: ["events"],
         }),
