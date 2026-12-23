@@ -138,6 +138,8 @@ Problems, not here. So a file is listed when:
 - it holds `declaration` items, only code outside them changed, and no other row
   holds it;
 - its item's type does not list that kind of change;
+- its item stayed in place with only its imports edited, and the item's type
+  leaves out `updated` (a changed path still reads as moved);
 - its only row says moved, and its code changed beyond its imports.
 
 When a file that matters keeps appearing there, declare a type for it. When it

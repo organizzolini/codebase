@@ -235,16 +235,19 @@ export class DecisionsService {
         type.label === label ? type.changes : [],
       ),
     );
+    const hasNewPath = pair.after?.path !== pair.before?.path;
+
+    // In the same place, a move is an edit of imports alone, which this type leaves out.
+    if (change === "moved" && !hasNewPath && !listed.has("updated")) {
+      return undefined;
+    }
 
     if (listed.has(change)) {
       return change;
     }
 
     // What moved and was edited is still said to have moved.
-    const moved =
-      change === "updated" &&
-      pair.before !== undefined &&
-      pair.after?.path !== pair.before.path;
+    const moved = change === "updated" && hasNewPath;
 
     return moved && listed.has("moved") ? "moved" : undefined;
   }

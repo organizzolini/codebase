@@ -502,6 +502,10 @@ one of `files` and `folders`. The rest is optional:
 | `name.trimSuffix` | none | An ending to drop from the name |
 | `name.prefix` | none | A selector whose value goes in front, with a dot: from the item's class, else from the file. Not with `folders` |
 
+An edit of imports alone, in an item that stayed where it was, reads as moved.
+A type whose `changes` leaves out `updated` gives it no row, and its files go to
+"Also changed". An item whose path changed is moved for either.
+
 Unknown keys under `changes` are refused, as is a selector `esquery` cannot
 read.
 

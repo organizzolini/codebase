@@ -202,6 +202,64 @@ describe("classification of a real branch", () => {
     ]);
   });
 
+  it.each([
+    [
+      "that never lists updates",
+      ["created", "deleted", "moved"],
+      [],
+      ["shop/index.ts"],
+    ],
+    [
+      "that lists updates",
+      ["created", "updated", "deleted", "moved"],
+      ["moved project shop shop/index.ts"],
+      [],
+    ],
+  ] as const)(
+    "reads an edit of imports alone, for a type %s",
+    async (_, changes, listed, others) => {
+      expect.hasAssertions();
+
+      const result = await classify({
+        before: {
+          "shop/index.ts": 'import { x } from "./old";\nx();\n',
+          "shop/project.json": "{}",
+        },
+        change: ({ write }) => {
+          write({ "shop/index.ts": 'import { x } from "./new";\nx();\n' });
+        },
+        types: TYPES.filter(({ label }) => label === "project").map((type) => ({
+          ...type,
+          changes: [...changes],
+        })),
+      });
+
+      expect(rows(result)).toStrictEqual(listed);
+      expect(result.uncovered).toStrictEqual(others);
+    },
+  );
+
+  it("still moves a project whose imports were rewritten, without updates listed", async () => {
+    expect.hasAssertions();
+
+    const result = await classify({
+      before: {
+        "shop/a.ts": "export const a = 1;\n",
+        "shop/index.ts": 'import { x } from "./old";\nx();\n',
+        "shop/project.json": "{}\n",
+      },
+      change: ({ move, write }) => {
+        move("shop", "store");
+        write({ "store/index.ts": 'import { x } from "./new";\nx();\n' });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "moved project store store/project.json",
+    ]);
+    expect(result.uncovered).toStrictEqual([]);
+  });
+
   it("says nothing of a module whose tests or README alone changed", async () => {
     expect.hasAssertions();
 
