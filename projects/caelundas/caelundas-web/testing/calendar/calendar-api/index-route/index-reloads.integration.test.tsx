@@ -219,9 +219,10 @@ describe("index", () => {
         findMonthEvent(/^Mars Square Saturn/u),
       ).resolves.toBeDefined();
       expect(queryMonthEvent(/^Mars Conjunct Venus/u)).toBeNull();
+      // One load for each link asked for: a dropped load ends at once, so May's starts before Previous drops it.
       expect(
         vi.mocked(loadCalendar).mock.calls.length - first,
-      ).toBeLessThanOrEqual(2);
+      ).toBeLessThanOrEqual(3);
     });
 
     it("asks for no further page of the week left behind when two weeks are stepped through in one load, and ends on the last week's data", async () => {
@@ -348,11 +349,13 @@ describe("index", () => {
       const gate = createGate();
 
       // The first load waits for the test, and nothing else navigates, so nothing reloads it.
-      vi.mocked(loadCalendar).mockImplementationOnce(async (search, signal) => {
-        await gate.wait;
+      vi.mocked(loadCalendar).mockImplementationOnce(
+        async (client, search, signal) => {
+          await gate.wait;
 
-        return original.loadCalendar(search, signal);
-      });
+          return original.loadCalendar(client, search, signal);
+        },
+      );
       await renderCalendarRoute(
         `/?layout=month&layout.date=2026-03-01${ALL_EVENTS}`,
         {
@@ -390,7 +393,7 @@ describe("index", () => {
       expect(
         vi
           .mocked(loadCalendar)
-          .mock.calls.map(([search]) => search["layout.date"]),
+          .mock.calls.map(([, search]) => search["layout.date"]),
       ).toStrictEqual(["2026-03-01", "2026-04-01"]);
     });
 
@@ -401,10 +404,10 @@ describe("index", () => {
       const gate = createGate();
 
       // The first load waits, so it ends after the second link's own load.
-      vi.mocked(loadCalendar).mockImplementationOnce(async (search) => {
+      vi.mocked(loadCalendar).mockImplementationOnce(async (client, search) => {
         await gate.wait;
 
-        return original.loadCalendar(search);
+        return original.loadCalendar(client, search);
       });
       await renderCalendarRoute(
         `/?layout=month&layout.date=2026-03-01${ALL_EVENTS}`,
@@ -447,7 +450,7 @@ describe("index", () => {
         expect(
           vi
             .mocked(loadCalendar)
-            .mock.calls.map(([search]) => search["layout.date"])
+            .mock.calls.map(([, search]) => search["layout.date"])
             .at(-1),
         ).toBe("2026-03-01");
       }, BUILDER_WAIT);

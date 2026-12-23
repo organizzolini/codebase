@@ -13,7 +13,11 @@ import { resetFollowing } from "../../../../src/components/calendar-page/compone
 import { getRouter } from "../../../../src/router";
 import { fieldRule, filterGroup } from "../../../event-filters";
 import { createLevelsLink } from "../../../metrics/calendar-links";
-import { readOpenLink, renderCalendarRoute } from "../../../render-route";
+import {
+  forgetCachedReads,
+  readOpenLink,
+  renderCalendarRoute,
+} from "../../../render-route";
 import { createBusyEvents, FIXTURE_EVENTS } from "../../calendar-fixture";
 import {
   BUILDER_TEST,
@@ -24,7 +28,6 @@ import {
   pickCalendarLayout,
 } from "../../calendar-page";
 import {
-  forgetCachedReads,
   isCalendarEventsCountCall,
   isCalendarEventsDatasetCall,
   isCalendarEventsEventPageCall,
@@ -572,7 +575,6 @@ describe("index", () => {
       const { cleanup } = await import("@testing-library/react");
 
       cleanup();
-      forgetCachedReads();
 
       await renderCalendarRoute(href);
       await settle();
@@ -588,7 +590,6 @@ describe("index", () => {
 
     it("opens a link with none of filter, group and sort on Signs at once, without waiting for facets", async () => {
       vi.mocked(loadCalendar).mockClear();
-      forgetCachedReads();
 
       await renderCalendarRoute(
         "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
@@ -660,7 +661,6 @@ describe("index", () => {
       const signals: AbortSignal[] = [];
 
       serveCalendarApi();
-      forgetCachedReads();
 
       const router = getRouter();
 
@@ -685,15 +685,17 @@ describe("index", () => {
       });
 
       vi.mocked(loadCalendar).mockClear();
-      vi.mocked(loadCalendar).mockImplementationOnce(async (search, signal) => {
-        if (signal !== undefined) {
-          signals.push(signal);
-        }
+      vi.mocked(loadCalendar).mockImplementationOnce(
+        async (client, search, signal) => {
+          if (signal !== undefined) {
+            signals.push(signal);
+          }
 
-        await gate.wait;
+          await gate.wait;
 
-        return original.loadCalendar(search, signal);
-      });
+          return original.loadCalendar(client, search, signal);
+        },
+      );
 
       const loading = router.load();
 

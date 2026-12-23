@@ -23,6 +23,7 @@ import type {
   GroupTreeOptions,
 } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { OpenGroupLoaderInput } from "./hooks/use-group-levels/hooks/use-open-group-loader/use-open-group-loader.types";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
@@ -31,6 +32,7 @@ import type { OpenGroupLoaderInput } from "./hooks/use-group-levels/hooks/use-op
  * through `calendarEvents`, together; every remaining page when asked.
  */
 export async function readGroupTree(
+  client: QueryClient,
   query: GroupLevelsQuery,
   options: Readonly<GroupTreeOptions>,
 ): Promise<GroupTree> {
@@ -53,11 +55,11 @@ export async function readGroupTree(
     let wave = buildInitialWave(missing, query);
 
     while (wave.levels.length > 0 || wave.events.length > 0) {
-      signal?.throwIfAborted();
+      const answered = await readGroupBatch(client, query, {
+        ...wave,
+        signal,
+      });
 
-      const answered = await readGroupBatch(query, wave);
-
-      signal?.throwIfAborted();
       store = mergeWave(store, key, answered);
       wave = buildNextWave(wave, answered, isEveryPage);
     }

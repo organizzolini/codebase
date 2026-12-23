@@ -48,7 +48,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **butterfly**: Emoji-keyed icon image, butterfly-icon.png, the calendar shows for one of its event label symbols.
 - **camera**: Interactive altitude, longitude, and zoom transform smoothly animated in `useSkyfieldCamera`.
 - **cancer**: Zodiac sign whose ingress event, such as event-sun-ingress-cancer, the filter tests and collections reference by id.
-- **capacity**: Maximum number of batched calendar-event read promises retained in the in-memory LRU cache.
 - **capricorn**: Zodiac sign whose glyph maps to capricorn-icon.svg, which the calendar icon utilities test checks by name.
 - **cardinal**: Modality value for a zodiac sign, one of cardinal, fixed or mutable, offered as a filter value.
 - **cartesian**:
@@ -118,6 +117,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **fov**: The vertical angle in degrees the night sky shows, set by the skyfield.vFov link key read from the page link.
 - **funnel**:
 - **gap**: The spacing between a flex or grid layout's items, set with Tailwind gap utilities such as gap-2 in the calendar.
+- **gc**: Short for garbage collection, the dropping of an unused read from the query client after `gcTime`.
 - **gemini**: The zodiac sign of the twins, mapped from ♊ to its icon and drawn as a night-sky constellation figure.
 - **geocentric**: An Earth-centered eclipse marker, drawn as a globe emoji with its own SVG icon in the event glyph table.
 - **gibbous**: The Moon's phase between quarter and full, as the phase filter and its waxing and waning icons name it.
@@ -244,8 +244,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **race**:
 - **radial**: A radialGradient SVG fill, the star glow and ground shading drawn behind the night sky.
 - **radius**:
+- **reconnect**: The browser coming back online, on which the query client is set not to read again.
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own PNG icon via a door emoji.
 - **redraw**: Rendering the camera strips again once the pose they show changes.
+- **refetch**: Reading a query again from the API, as a Retry button does after a failed read.
 - **retain**:
 - **retrograde**: Apparent backward motion of a planet, a station event with its own icon in the glyph set.
 - **rise**: A planet stage relative to the Sun, such as rising or setting, in the planetary phase filter.

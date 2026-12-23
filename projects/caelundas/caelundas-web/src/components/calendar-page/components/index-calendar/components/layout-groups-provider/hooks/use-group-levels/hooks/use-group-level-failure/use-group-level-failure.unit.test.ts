@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createQueryWrapper } from "../../../../../../../../../../../testing/api/query-client";
 import {
   A,
   A_X,
@@ -54,8 +55,9 @@ const latest = { current: { key: "k", open: ["P"] } } as unknown as Parameters<
 
 describe(useGroupLevelFailure, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() =>
-      useGroupLevelFailure({ key: "k", latest }),
+    const { result } = renderHook(
+      () => useGroupLevelFailure({ key: "k", latest }),
+      { wrapper: createQueryWrapper() },
     );
 
     expect(result.current).toStrictEqual({
@@ -69,8 +71,9 @@ describe(useGroupLevelFailure, () => {
   });
 
   it("holds a failure with its query and parent, and ends it for that parent only", () => {
-    const { result } = renderHook(() =>
-      useGroupLevelFailure({ key: "k", latest }),
+    const { result } = renderHook(
+      () => useGroupLevelFailure({ key: "k", latest }),
+      { wrapper: createQueryWrapper() },
     );
 
     act(() => {
@@ -107,8 +110,9 @@ describe(useGroupLevelFailure, () => {
       readOpen: vi.fn<GroupLevelRetries["readOpen"]>(),
       readParents: vi.fn<GroupLevelRetries["readParents"]>(),
     };
-    const { result } = renderHook(() =>
-      useGroupLevelFailure({ key: "k", latest }),
+    const { result } = renderHook(
+      () => useGroupLevelFailure({ key: "k", latest }),
+      { wrapper: createQueryWrapper() },
     );
 
     act(() => {
@@ -127,8 +131,9 @@ describe(useGroupLevelFailure, () => {
   });
 
   it("ends a batch's failure once every parent it names has been answered, across separate answers", () => {
-    const { result } = renderHook(() =>
-      useGroupLevelFailure({ key: "k", latest }),
+    const { result } = renderHook(
+      () => useGroupLevelFailure({ key: "k", latest }),
+      { wrapper: createQueryWrapper() },
     );
 
     act(() => {
@@ -156,7 +161,7 @@ describe(useGroupLevelFailure, () => {
     it("starts a query returned to with nothing failed, on its first render", () => {
       const { rerender, result } = renderHook(
         ({ key }: { key: string }) => useGroupLevelFailure({ key, latest }),
-        { initialProps: { key: "A" } },
+        { initialProps: { key: "A" }, wrapper: createQueryWrapper() },
       );
 
       act(() => {
@@ -178,7 +183,7 @@ describe(useGroupLevelFailure, () => {
     it("shows no error on a query returned to, though it failed before", () => {
       const { rerender, result } = renderHook(
         ({ key }: { key: string }) => useGroupLevelFailure({ key, latest }),
-        { initialProps: { key: "A" } },
+        { initialProps: { key: "A" }, wrapper: createQueryWrapper() },
       );
 
       act(() => {
@@ -196,7 +201,7 @@ describe(useGroupLevelFailure, () => {
     it("names nothing for a read that failed for an earlier query", () => {
       const { rerender, result } = renderHook(
         ({ key }: { key: string }) => useGroupLevelFailure({ key, latest }),
-        { initialProps: { key: "A" } },
+        { initialProps: { key: "A" }, wrapper: createQueryWrapper() },
       );
 
       rerender({ key: "B" });
@@ -226,8 +231,9 @@ describe(useGroupLevelFailure, () => {
         readGroupBatch.mockRejectedValueOnce(new Error("no api"));
 
         const loaded = tree(GROUPED, level("", [node(A, true), node(B, true)]));
-        const { result } = renderHook(() =>
-          useGroupLevels(loaded, new Set([A])),
+        const { result } = renderHook(
+          () => useGroupLevels(loaded, new Set([A])),
+          { wrapper: createQueryWrapper() },
         );
 
         await waitFor(() => {
@@ -247,8 +253,9 @@ describe(useGroupLevelFailure, () => {
           .mockReturnValueOnce(again.promise);
 
         const loaded = tree(GROUPED, level("", [node(A, true)]));
-        const { result } = renderHook(() =>
-          useGroupLevels(loaded, new Set([A])),
+        const { result } = renderHook(
+          () => useGroupLevels(loaded, new Set([A])),
+          { wrapper: createQueryWrapper() },
         );
 
         await waitFor(() => {
@@ -275,7 +282,10 @@ describe(useGroupLevelFailure, () => {
         const loaded = tree(GROUPED, level("", [node(A, true), node(B, true)]));
         const { rerender, result } = renderHook(
           ({ open }) => useGroupLevels(loaded, open),
-          { initialProps: { open: new Set([A]) } },
+          {
+            initialProps: { open: new Set([A]) },
+            wrapper: createQueryWrapper(),
+          },
         );
 
         await waitFor(() => {
@@ -305,7 +315,10 @@ describe(useGroupLevelFailure, () => {
         const other = tree(OTHER, level("", [node(B, true)]));
         const { rerender, result } = renderHook(
           ({ loaded: current, open }) => useGroupLevels(current, open),
-          { initialProps: { loaded, open: new Set([A]) } },
+          {
+            initialProps: { loaded, open: new Set([A]) },
+            wrapper: createQueryWrapper(),
+          },
         );
 
         await waitFor(() => {
@@ -339,7 +352,10 @@ describe(useGroupLevelFailure, () => {
         const other = tree(OTHER, level("", [node(B, true)]));
         const { rerender, result } = renderHook(
           ({ loaded: current, open }) => useGroupLevels(current, open),
-          { initialProps: { loaded, open: new Set([A]) } },
+          {
+            initialProps: { loaded, open: new Set([A]) },
+            wrapper: createQueryWrapper(),
+          },
         );
 
         rerender({ loaded: other, open: new Set() });

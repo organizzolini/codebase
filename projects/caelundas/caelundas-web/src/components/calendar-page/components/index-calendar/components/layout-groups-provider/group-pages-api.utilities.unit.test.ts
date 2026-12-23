@@ -1,9 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { stubFetch } from "@codebase/testing";
 
+import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import { toReadResponse } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
-import { CALENDAR_EVENTS_CACHE } from "../../../../../calendar-frame/events-api.constants";
 
 import {
   findGroupPages,
@@ -80,9 +80,14 @@ function readBody(stub: ReturnType<typeof stubFetch>, at = 0): string {
   return typeof body === "string" ? body : "";
 }
 
+const client = createTestQueryClient();
+
 describe("group pages api", () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   afterEach(() => {
-    CALENDAR_EVENTS_CACHE.clear();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
@@ -359,6 +364,7 @@ describe("group pages api", () => {
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       await readGroupBatch(
+        client,
         {
           days: ["2026-02-23", "2026-04-05"],
           extras: {
@@ -446,6 +452,7 @@ describe("group pages api", () => {
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const pages = await findGroupPages(
+        client,
         {
           days: ["2026-03-01", "2026-03-31"],
           grouping: {
@@ -509,6 +516,7 @@ describe("group pages api", () => {
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const pages = await findGroupPages(
+        client,
         {
           days: ["2026-03-01", "2026-03-31"],
           grouping: { levels: [{ field: "tag:body" }] },
@@ -534,6 +542,7 @@ describe("group pages api", () => {
 
       await expect(
         readGroupBatch(
+          client,
           { days: ["2026-03-01", "2026-03-31"] },
           { events: [], levels: [] },
         ),
@@ -562,7 +571,7 @@ describe("group pages api", () => {
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const pages = await findGroupPages(MARCH_ASPECTS, {
+      const pages = await findGroupPages(client, MARCH_ASPECTS, {
         depth: 1,
         extras: { days: true },
         page: { limit: 100, page: 1 },
@@ -603,7 +612,7 @@ describe("group pages api", () => {
       vi.stubGlobal("fetch", stub);
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const pages = await findGroupPages(MARCH_ASPECTS, {
+      const pages = await findGroupPages(client, MARCH_ASPECTS, {
         depth: 1,
         extras: { days: true },
         page: { limit: 100, page: 1 },
@@ -630,7 +639,7 @@ describe("group pages api", () => {
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const pages = await findGroupPages(MARCH_ASPECTS, {
+      const pages = await findGroupPages(client, MARCH_ASPECTS, {
         depth: 1,
         extras: {
           spans: [
@@ -657,6 +666,7 @@ describe("group pages api", () => {
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       await findGroupPages(
+        client,
         {
           days: ["2026-03-01", "2026-03-31"],
           grouping: {
@@ -679,7 +689,7 @@ describe("group pages api", () => {
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const pages = await findGroupPages(MARCH_ASPECTS, {
+      const pages = await findGroupPages(client, MARCH_ASPECTS, {
         depth: 1,
         extras: { compareToPrevious: true, days: true, metrics: ["events"] },
         page: { limit: 100, page: 1 },
@@ -823,6 +833,7 @@ describe("group pages api", () => {
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const pages = await findGroupPages(
+        client,
         {
           days: ["2026-03-01", "2026-03-31"],
           grouping: { levels: [{ field: "tag:aspect" }] },
@@ -891,6 +902,7 @@ describe("group pages api", () => {
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const pages = await findGroupPages(
+        client,
         {
           days: ["2026-03-01", "2026-03-31"],
           grouping: { levels: [{ field: "tag:body" }] },
@@ -956,6 +968,7 @@ describe("group pages api", () => {
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const pages = await findGroupPages(
+        client,
         {
           days: ["2026-03-01", "2026-03-31"],
           grouping: {
@@ -1017,6 +1030,7 @@ describe("group pages api", () => {
 
       await expect(
         readGroupBatch(
+          client,
           {
             days: ["2026-03-01", "2026-03-31"],
             grouping: { levels: [{ field: "tag:body" }] },

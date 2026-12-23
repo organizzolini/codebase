@@ -39,11 +39,11 @@ flows one way:
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
 2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping level asked, with metrics), `tags` (facets), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `view-strip.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
-3. The browser sends `tags`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals/previews) as a request of its own via `readCalendarEvents`, which caches answers and shares identical calls in flight. The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
+3. The browser sends `tags`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals/previews) as a request of its own via `readCalendarEvents`. Every read but the sky's goes through the router's TanStack Query client (see Reads below). The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
 in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
-from `testing/api/graphql-api.ts` serves handlers on it. Importing `graphql-api.ts` registers the shared server, with a reset that also clears the calendar and catalog caches, for `@codebase/testing/react/setup` to run around each test file. The server then runs for later files in the same worker, when `isolate` is false, until one resets the registry. A test file that reaches the API must import it. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`.
+from `@codebase/interface/testing` serves handlers on it; importing that registers the shared server for `@codebase/testing/react/setup` to run around each test file. The server then runs for later files in the same worker, when `isolate` is false, until one resets the registry. A test file that reaches the API must import it. A test gets its own query client from `testing/api/query-client.tsx` (retrying at once), and each rendered route its own. Fixtures come from `testing/calendar/calendar-api/calendar-api.ts`.
 
 ## GraphQL Code Generation
 
@@ -63,13 +63,19 @@ nx run caelundas-web:codegen-watch    # Regenerate on change
 
 The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
 
-`src/components/calendar-frame/events-api.utilities.ts` sends `tags`
-and `calendarEvents` to the API with `queryApi`; `readCalendarEvents` caches one
-request a `calendarEvents` call (used by `describeDataset`, `findEventPage`,
-`readLayoutMetrics`, and `readGroupBatch`), while `calendar-events-api.utilities.ts` builds
-`calendarEvents` variables (`toCalendarEventsInput`, `shiftPreviousDays`). The API's address is the
-`VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when
-unset.
+**Reads.** `getRouter` makes one `QueryClient` per router (`createQueryClient`), puts
+it in the router context and provides it to the tree. It never reads an answer twice
+while it keeps it (30 minutes unused; a reload of the page reads again), shares
+identical reads in flight, keeps no failed read, and sends again, at most twice, after
+a network failure or an HTTP 5xx, never after an error the API reports. `events-api.utilities.ts`
+holds the `queryOptions` factories (`calendarEventsOptions`, `metricCatalogOptions`,
+and the facets'), each passing its `signal` to `fetch` in `queryApi`. A function that
+reads takes the client and calls `readShared`, through which an aborted caller leaves
+the query, whose fetch stops once nothing else waits on it; a component uses `useQuery`.
+The sky's frames are queued by `useSkyfield` and are not queries.
+`calendar-events-api.utilities.ts` builds `calendarEvents` variables
+(`toCalendarEventsInput`, `shiftPreviousDays`). The API's address is the
+`VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when unset.
 
 - **Calendar**: the vendored ReUI event calendar from `@codebase/presentation`, composed here and never edited.
 
@@ -88,7 +94,7 @@ strip). A hook never owns a component, and there are no topic folders: `src/` ha
 src/
   components/                    # What the routes render, each with its own tree beneath it
     calendar-frame/              # The root document shell wrapping routes over skyfield-backdrop and events-api
-    calendar-page/               # The `/` page wrapper (calendar-cache) and its index-calendar/ subtree:
+    calendar-page/               # The `/` page wrapper and its index-calendar/ subtree:
                                  # loader (calendar-loader), providers (calendar-providers,
                                  # layout-groups-provider), emptiness notice (layout-empty), and shared
                                  # primitives (event-glyphs, event-menu, tag-icon, tag-lead)
@@ -105,7 +111,7 @@ src/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents
 testing/
-  api/graphql-api.ts             # Serves handlers on the typed link; importing it starts the shared server
+  api/                           # The typed link (caelundas-api.ts) and each test's query client (query-client.tsx)
   calendar/calendar-api/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
   calendar/calendar-api/index-route/
@@ -462,8 +468,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   week, a week's day heading its day (`onDayOpen`), keeping every other link
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
-  (a week's or day's events excepted, which start or end on the days shown alone; `getLayoutDays` in `src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), through a cache
-  keyed by days and filter. The table, Charts and Totals show the whole month
+  (a week's or day's events excepted, which start or end on the days shown alone; `getLayoutDays` in `src/components/calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities.ts`), each read
+  kept by what it sends. The table, Charts and Totals show the whole month
   of the date, or from the date through the day the `layout.end` search
   parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
   a range by its own length.
@@ -499,7 +505,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   keeps an open group's own bar and pulses it (`findBarClassName`, `animate-pulse`) until its subgroups replace it.
   The top level's page is the Page strip's (`findPagePlace`).
 - **The route loader reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
-  read (caching constants and facets through `src/components/calendar-page/calendar-cache.utilities.ts`), reading `tags` facets, dataset span (`describeDataset` via `calendarEvents` with `events`, `first-start`, and `last-start`), and the `metrics` catalog beside them, and reads, for
+  read through the router's query client, reading `tags` facets, dataset span (`describeDataset` via `calendarEvents` with `events`, `first-start`, and `last-start`), and the `metrics` catalog beside them, and reads, for
   the layout the link names, what that layout draws (`readEvents` in `src/components/layouts/components/layout-sections/calendar-reads.utilities.ts`, using `readEveryEvent` in `src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities.ts`): the month, week, day and timeline their group tree; the
   table its top-level page of groups over the table's days, or its page of events when nothing is
   grouped; the week and day every page of the events starting or ending on the days shown (`edgesOnly`, which keeps an event whose first or last day is one of them: one ending at a midnight is last on the day before), with the events running through them left to their groups; the
@@ -527,9 +533,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   skeleton on every change.
 - A load nobody waits for stops. `readFollowing` gives each read an `AbortSignal`, aborted when a
   link with another reload key is asked for, or when the router aborts its own controller;
-  `loadCalendar` adds one aborted when any of its reads fails. `readEveryEvent` and the loops of
-  `readGroupTree` check it before each request, so a request already sent finishes but no more
-  follow, and an aborted read rejects, with nothing partial kept in a cache. A read dropped for a
+  `loadCalendar` adds one aborted when any of its reads fails. `readShared` sends nothing once it
+  is aborted and aborts the fetches nothing else waits on, and an aborted read rejects, with nothing
+  partial kept. A read dropped for a
   later link is read again for the last link asked for, even one with its own key (March, April,
   then March ends on March's whole data), and its abort is never the page's error.
 
@@ -696,7 +702,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   actions: a facet pick replaces that facet, while its branch actions add or
   remove selections without replacing the facet or unrelated selections.
   A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
-  shows (the facets are read for those days and cached per range of days), not of
+  shows (the facets are read for those days and kept per range of days), not of
   the whole dataset.
 - Each facet is an OR within itself, and facets are ANDed: a tag rule is `is_any_of` (any listed tag) or `is_none_of` (none). An intersection is a second facet.
 - The fields come from the data: one per tag root, offering every tag beneath
@@ -804,14 +810,14 @@ before measuring: a background tab windows the timeline differently.
 ## Unit tests share a module registry
 
 Follow the [shared registry rules](../../common/testing/AGENTS.md#shared-module-registry).
-Here, restore stores and caches such as Skyfield playback and
-`CALENDAR_EVENTS_CACHE`, and in a file that resets, do not call
+Here, restore stores such as Skyfield playback, clear a query client kept across
+tests, and in a file that resets, do not call
 `setViewportWidth` from a static import of `testing/viewport`.
 
 ## Key files
 
 - [src/components/calendar-frame/events-api.types.ts](src/components/calendar-frame/events-api.types.ts): The event, facet, dataset and `calendarEvents` types the views share
-- [src/components/calendar-frame/events-api.utilities.ts](src/components/calendar-frame/events-api.utilities.ts): `queryApi`, `readCalendarEvents`, `findFacets`, `findEventPage`, and `describeDataset`
+- [src/components/calendar-frame/events-api.utilities.ts](src/components/calendar-frame/events-api.utilities.ts): `createQueryClient`, the query options, `queryApi`, `readShared`, `readCalendarEvents`, `findFacets`, `findEventPage`, and `describeDataset`
 - [src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities.ts](src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities.ts): `toCalendarEventsInput` and `shiftPreviousDays`
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

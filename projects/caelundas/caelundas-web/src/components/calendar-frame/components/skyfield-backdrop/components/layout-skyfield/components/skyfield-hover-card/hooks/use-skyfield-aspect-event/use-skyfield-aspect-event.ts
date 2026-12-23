@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo, useSyncExternalStore } from "react";
 
-import { findEventPage } from "../../../../../../../../events-api.utilities";
+import { toCalendarEventsInput } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+import { calendarEventsOptions } from "../../../../../../../../events-api.utilities";
 import { SKYFIELD_BODY_EMOJIS } from "../../../../../../hooks/use-skyfield-camera/use-skyfield-camera.constants";
 import { clampCardPosition } from "../../../../../../hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import {
@@ -10,15 +12,12 @@ import {
 } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 import { SKYFIELD_BODIES } from "../../../../../../hooks/use-skyfield/skyfield.constants";
 
-import {
-  DAY_ASPECT_EVENTS_CACHE,
-  FAILED_DAY_READS,
-  FAILED_DAY_RETRY_MILLISECONDS,
-  IN_FLIGHT_DAY_READS,
-  MAXIMUM_CACHED_ASPECT_DAYS,
-} from "./use-skyfield-aspect-event.constants";
+import { FAILED_DAY_RETRY_MILLISECONDS } from "./use-skyfield-aspect-event.constants";
 
-import type { CalendarEventRecord } from "../../../../../../../../events-api.types";
+import type {
+  CalendarEventRecord,
+  CalendarEventsRead,
+} from "../../../../../../../../events-api.types";
 import type { SkyfieldHoveredAspect } from "../../../../hooks/use-skyfield-explorer/use-skyfield-explorer.types";
 import type {
   UseSkyfieldAspectEventParameters,
@@ -43,9 +42,6 @@ export function useSkyfieldAspectEvent(
     getSkyfieldEvents,
     getEmptySkyfieldEvents,
   );
-  const [loadedDay, setLoadedDay] = useState<string | undefined>(() =>
-    DAY_ASPECT_EVENTS_CACHE.has(day) ? day : undefined,
-  );
 
   // 🏗 Setup
   const matchedFromStore = useMemo(
@@ -55,44 +51,34 @@ export function useSkyfieldAspectEvent(
         : matchAspectEvent(loadedEvents, aspect, activeTimeMs),
     [activeTimeMs, aspect, loadedEvents],
   );
+  const { data: dayEvents } = useQuery({
+    ...calendarEventsOptions(
+      toCalendarEventsInput({
+        days: [day, day],
+        page: { limit: 500, page: 1 },
+      }),
+    ),
+    // A day that just failed is left alone, so hovering does not flood the API.
+    enabled: ({ state }) =>
+      aspect !== undefined &&
+      matchedFromStore === undefined &&
+      Date.now() - state.errorUpdatedAt >= FAILED_DAY_RETRY_MILLISECONDS,
+    select: selectAspectEvents,
+  });
   const event = useMemo(
     () =>
       aspect === undefined
         ? undefined
         : (matchedFromStore ??
-          matchAspectEvent(
-            loadedDay === day ? (DAY_ASPECT_EVENTS_CACHE.get(day) ?? []) : [],
-            aspect,
-            activeTimeMs,
-          ) ??
+          matchAspectEvent(dayEvents ?? [], aspect, activeTimeMs) ??
           buildFallbackAspectEvent(aspect, activeTimeMs, timeZone)),
-    [activeTimeMs, aspect, day, loadedDay, matchedFromStore, timeZone],
+    [activeTimeMs, aspect, dayEvents, matchedFromStore, timeZone],
   );
   const position = clampCardPosition(x, y);
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  useEffect(() => {
-    let cancelled = false;
-
-    if (
-      aspect !== undefined &&
-      matchedFromStore === undefined &&
-      !DAY_ASPECT_EVENTS_CACHE.has(day) &&
-      !isDayInRetryCooldown(day)
-    ) {
-      void readDayAspectEvents(day).then((ok) => {
-        if (!cancelled && ok) {
-          setLoadedDay(day);
-        }
-      });
-    }
-
-    return () => {
-      cancelled = true;
-    };
-  }, [aspect, day, loadedDay, matchedFromStore]);
 
   // 🎁 Result
   return { event, position };
@@ -193,16 +179,6 @@ function inspectEventTags(
   return { bodies, matchesTarget };
 }
 
-/** Whether a day fetch recently errored and is still within retry cooldown. */
-function isDayInRetryCooldown(day: string): boolean {
-  const failedAt = FAILED_DAY_READS.get(day);
-
-  return (
-    failedAt !== undefined &&
-    Date.now() - failedAt < FAILED_DAY_RETRY_MILLISECONDS
-  );
-}
-
 /** Picks the best matching database aspect or eclipse event active at `activeTimeMs`. */
 function matchAspectEvent(
   events: readonly CalendarEventRecord[],
@@ -247,43 +223,6 @@ function readBodyInfo(slug: string): { glyph: string; name: string } {
   return { glyph: "", name: slug };
 }
 
-/** Fetches and LRU-caches aspect & eclipse events intersecting one calendar day via `calendarEvents`. */
-async function readDayAspectEvents(day: string): Promise<boolean> {
-  const pending = IN_FLIGHT_DAY_READS.get(day);
-
-  if (pending !== undefined) {
-    await pending;
-
-    return DAY_ASPECT_EVENTS_CACHE.has(day);
-  }
-
-  const request = (async (): Promise<CalendarEventRecord[]> => {
-    try {
-      const { events } = await findEventPage({
-        days: [day, day],
-        page: { limit: 500, page: 1 },
-      });
-      const records = events.filter((item) => hasAspectOrEclipseTag(item.tags));
-
-      FAILED_DAY_READS.delete(day);
-      storeDayCacheEntry(day, records);
-
-      return records;
-    } catch {
-      FAILED_DAY_READS.set(day, Date.now());
-
-      return [];
-    } finally {
-      IN_FLIGHT_DAY_READS.delete(day);
-    }
-  })();
-
-  IN_FLIGHT_DAY_READS.set(day, request);
-  await request;
-
-  return DAY_ASPECT_EVENTS_CACHE.has(day);
-}
-
 /** Evaluates whether a candidate event matches the hovered bodies and aspect/eclipse, returning its score. */
 function scoreAspectEvent(
   candidate: Readonly<CalendarEventRecord>,
@@ -313,15 +252,11 @@ function scoreAspectEvent(
   );
 }
 
-/** Writes one day's events into the bounded LRU cache. */
-function storeDayCacheEntry(day: string, records: CalendarEventRecord[]): void {
-  if (DAY_ASPECT_EVENTS_CACHE.size >= MAXIMUM_CACHED_ASPECT_DAYS) {
-    const oldest = DAY_ASPECT_EVENTS_CACHE.keys().next().value;
-
-    if (oldest !== undefined) {
-      DAY_ASPECT_EVENTS_CACHE.delete(oldest);
-    }
-  }
-
-  DAY_ASPECT_EVENTS_CACHE.set(day, records);
+/** Keeps a day's aspect and eclipse events. */
+function selectAspectEvents({
+  eventPage,
+}: CalendarEventsRead): CalendarEventRecord[] {
+  return (
+    eventPage?.events.filter((item) => hasAspectOrEclipseTag(item.tags)) ?? []
+  );
 }

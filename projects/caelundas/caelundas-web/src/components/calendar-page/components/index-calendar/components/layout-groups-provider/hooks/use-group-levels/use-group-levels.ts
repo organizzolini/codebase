@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
 import { toGroupPagesOptions } from "../../calendar-group-reads.utilities";
@@ -37,6 +38,7 @@ export function useGroupLevels(
   onOpenChange?: (open: string[]) => void,
 ): UseGroupLevelsResult {
   // 🪝 Hooks
+  const client = useQueryClient();
   const held = useGroupLevelStore(tree, open, onOpenChange);
   const { pruneOpenGroups } = usePruneOpenGroups(held);
 
@@ -59,6 +61,7 @@ export function useGroupLevels(
 
       try {
         const answered = await findGroupPages(
+          client,
           asked.query,
           toGroupPagesOptions(asked.query, options),
         );
@@ -77,7 +80,7 @@ export function useGroupLevels(
         throw error;
       }
     },
-    [latest, pruneOpenGroups, setKept],
+    [client, latest, pruneOpenGroups, setKept],
   );
 
   const readEvents = useCallback(
@@ -88,7 +91,7 @@ export function useGroupLevels(
       }
 
       try {
-        const { events } = await readGroupBatch(asked.query, {
+        const { events } = await readGroupBatch(client, asked.query, {
           events: [{ page, parent }],
           levels: [],
         });
@@ -102,7 +105,7 @@ export function useGroupLevels(
         }
       }
     },
-    [latest, setKept],
+    [client, latest, setKept],
   );
 
   const readOpen = useCallback(
@@ -115,7 +118,7 @@ export function useGroupLevels(
       }
 
       try {
-        const batch = await readGroupBatch(asked.query, {
+        const batch = await readGroupBatch(client, asked.query, {
           events: options.events.map((parent) => ({ page: 1, parent })),
           levels: options.parents.map((parent) => ({ page: 1, parent })),
         });
@@ -131,7 +134,7 @@ export function useGroupLevels(
         }
       }
     },
-    [latest, pruneOpenGroups, setKept],
+    [client, latest, pruneOpenGroups, setKept],
   );
 
   const readers: GroupLevelReaders = { readEvents, readLevels, readOpen };
@@ -139,9 +142,7 @@ export function useGroupLevels(
 
   // ♻️ Lifecycle
   useOpenGroupLoader({
-    clear: actions.clear,
-    fail: actions.fail,
-    forgetFailed: actions.forgetFailed,
+    ...actions,
     held,
     pruneOpenGroups,
     readers,

@@ -7,6 +7,7 @@ import { renderRoute } from "@codebase/testing/react";
 import { resetFollowing } from "../src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
 import { getRouter } from "../src/router";
 
+import { retryAtOnce } from "./api/query-client";
 import { serveCalendarApi } from "./calendar/calendar-api/calendar-api";
 
 import type {
@@ -43,6 +44,13 @@ export interface RenderRouteOptions {
 
 // The router the last route test rendered, which `readOpenLink` reads the link from.
 let rendered: ReturnType<typeof getRouter> | undefined;
+
+/**
+ * Forgets every read the last rendered route keeps, so the next load asks the API again.
+ */
+export function forgetCachedReads(): void {
+  rendered?.options.context.queryClient.clear();
+}
 
 /**
  * Moves the last rendered route to another link on the same router, as a strip change does, without rendering it again.
@@ -88,6 +96,7 @@ export async function renderCalendarRoute(
 
   const router = getRouter();
 
+  retryAtOnce(router.options.context.queryClient);
   rendered = router;
 
   if (options.waitForLoad === false) {

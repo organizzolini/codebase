@@ -1,15 +1,13 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { stubFetch } from "@codebase/testing";
 
+import { createTestQueryClient } from "../../../../../../../../../testing/api/query-client";
 import {
-  forgetCachedReads,
   serveCalendarApi,
   toReadResponse,
 } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import {
-  CACHED_READS,
-  CALENDAR_EVENTS_CACHE,
   OPEN_END,
   OPEN_START,
 } from "../../../../../../../calendar-frame/events-api.constants";
@@ -21,9 +19,22 @@ import type { CalendarEventsResultFieldsFragment } from "../../../../../../../..
 
 const PAGE_INFO = { count: 1, page: 1, size: 10 };
 
+const client = createTestQueryClient();
+
+/** The reads the client holds an answer for. */
+function listKeptReads(): unknown[] {
+  return client
+    .getQueryCache()
+    .findAll()
+    .filter((query) => query.state.data !== undefined);
+}
+
 describe("calendar events api", () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   afterEach(() => {
-    CALENDAR_EVENTS_CACHE.clear();
     vi.unstubAllEnvs();
   });
 
@@ -375,7 +386,7 @@ describe("calendar events api", () => {
 
       const stub = stubFetch(Response.json({ data: {} }));
 
-      await expect(readCalendarEvents([])).resolves.toStrictEqual([]);
+      await expect(readCalendarEvents(client, [])).resolves.toStrictEqual([]);
       expect(stub).not.toHaveBeenCalled();
     });
 
@@ -431,7 +442,7 @@ describe("calendar events api", () => {
         { grouping: [["aspect"]], pagination: { page: 1, size: 10 } },
         { pagination: { page: 1, size: 10 } },
       ];
-      const firstRead = await readCalendarEvents(calls);
+      const firstRead = await readCalendarEvents(client, calls);
 
       expect(stub).toHaveBeenCalledTimes(3);
 
@@ -464,14 +475,17 @@ describe("calendar events api", () => {
         total: 1,
       });
 
-      const cachedRead = await readCalendarEvents([secondCall, firstCall]);
+      const cachedRead = await readCalendarEvents(client, [
+        secondCall,
+        firstCall,
+      ]);
 
       expect(stub).toHaveBeenCalledTimes(3);
       expect(cachedRead[0]?.groupPage?.nodes[0]?.label).toBe("Second");
       expect(cachedRead[1]?.groupPage?.nodes[0]?.label).toBe("First");
     });
 
-    it("deduplicates identical calls in flight and evicts oldest cache entries past limit", async () => {
+    it("deduplicates identical calls in flight", async () => {
       expect.hasAssertions();
 
       const stub = stubFetch(
@@ -486,39 +500,14 @@ describe("calendar events api", () => {
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const duplicate = { pagination: { page: 1, size: 1 } };
-      const results = await readCalendarEvents([duplicate, duplicate]);
+      const results = await readCalendarEvents(client, [duplicate, duplicate]);
 
       expect(stub).toHaveBeenCalledTimes(1);
       expect(results).toHaveLength(2);
       expect(results[0]).toStrictEqual(results[1]);
-
-      for (let index = 2; index <= CACHED_READS + 2; index += 1) {
-        CALENDAR_EVENTS_CACHE.set(
-          `extra-${String(index)}`,
-          Promise.resolve({
-            eventPage: null,
-            groupPage: null,
-            timezone: "UTC",
-            values: [],
-          }),
-        );
-      }
-
-      stubFetch(
-        toReadResponse({
-          eventPage: null,
-          groupPage: null,
-          timezone: "UTC",
-          values: [],
-        }),
-      );
-
-      await readCalendarEvents([{ pagination: { page: 99, size: 2 } }]);
-
-      expect(CALENDAR_EVENTS_CACHE.size).toBe(CACHED_READS);
     });
 
-    it("evicts failed entries from cache so retries ask the API again", async () => {
+    it("keeps no failed read, so retries ask the API again", async () => {
       expect.hasAssertions();
 
       stubFetch(Response.json({ errors: [{ message: "boom" }] }));
@@ -526,8 +515,8 @@ describe("calendar events api", () => {
 
       const call = { pagination: { page: 1, size: 5 } };
 
-      await expect(readCalendarEvents([call])).rejects.toThrow("boom");
-      expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
+      await expect(readCalendarEvents(client, [call])).rejects.toThrow("boom");
+      expect(listKeptReads()).toStrictEqual([]);
     });
 
     it("rejects a null result with a validation error instead of TypeError", async () => {
@@ -540,14 +529,14 @@ describe("calendar events api", () => {
       let caught: unknown;
 
       try {
-        await readCalendarEvents([call]);
+        await readCalendarEvents(client, [call]);
       } catch (error) {
         caught = error;
       }
 
       expect(caught).toBeInstanceOf(Error);
       expect(caught).not.toBeInstanceOf(TypeError);
-      expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
+      expect(listKeptReads()).toStrictEqual([]);
     });
 
     it("supports bare no-argument calls, prunes empty nested filter groups, and rejects a missing result", async () => {
@@ -604,7 +593,7 @@ describe("calendar events api", () => {
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const [bare] = await readCalendarEvents([{}]);
+      const [bare] = await readCalendarEvents(client, [{}]);
 
       expect(bare?.eventPage?.events[0]).toMatchObject({
         durationMinutes: 0,
@@ -624,75 +613,15 @@ describe("calendar events api", () => {
         timezone: "UTC",
       });
 
-      CALENDAR_EVENTS_CACHE.clear();
+      client.clear();
       stubFetch(Response.json({ data: {} }));
 
       await expect(
-        readCalendarEvents([{ pagination: { page: 1, size: 1 } }]),
+        readCalendarEvents(client, [{ pagination: { page: 1, size: 1 } }]),
       ).rejects.toThrow("calendarEvents");
     });
 
-    it("asks again once forgetCachedReads forgets a read in flight", async () => {
-      expect.hasAssertions();
-
-      const api = serveCalendarApi();
-      const call = { pagination: { page: 1, size: 1 } };
-      const pending = readCalendarEvents([call]);
-
-      forgetCachedReads();
-
-      expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
-
-      const [afterReset] = await readCalendarEvents([call]);
-      await pending;
-
-      expect(api.requests.calendarEvents).toHaveLength(2);
-      expect(afterReset?.eventPage?.events.length).toBeGreaterThan(0);
-    });
-
-    it("keeps in-flight entries of a call list longer than the cache when followed by a 1-call cache hit", async () => {
-      expect.hasAssertions();
-
-      const fullBatch = Array.from(
-        { length: CACHED_READS + 1 },
-        (_, index) => ({
-          pagination: { limit: 1, page: index + 1 },
-        }),
-      );
-
-      stubFetch(
-        ...fullBatch.map((_, index) =>
-          toReadResponse({
-            eventPage: null,
-            groupPage: null,
-            timezone: "UTC",
-            values: [{ metric: "events", previous: null, value: index }],
-          }),
-        ),
-      );
-      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
-
-      const batchPromise = readCalendarEvents(fullBatch);
-      const [firstCall] = fullBatch;
-
-      if (firstCall === undefined) {
-        throw new Error("Expected first call");
-      }
-
-      const hitPromise = readCalendarEvents([firstCall]);
-
-      expect(CALENDAR_EVENTS_CACHE.size).toBe(CACHED_READS + 1);
-
-      const [batchResults, hitResults] = await Promise.all([
-        batchPromise,
-        hitPromise,
-      ]);
-
-      expect(batchResults).toHaveLength(CACHED_READS + 1);
-      expect(hitResults[0]).toStrictEqual(batchResults[0]);
-    });
-
-    it("rejects every read and evicts each from cache when GraphQL returns errors", async () => {
+    it("rejects every read and keeps none when GraphQL returns errors", async () => {
       expect.hasAssertions();
 
       const failure = { data: null, errors: [{ message: "c1 failed" }] };
@@ -700,24 +629,26 @@ describe("calendar events api", () => {
       stubFetch(Response.json(failure), Response.json(failure));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const first = readCalendarEvents([{ pagination: { page: 1, size: 1 } }]);
-      const second = readCalendarEvents([
+      const first = readCalendarEvents(client, [
+        { pagination: { page: 1, size: 1 } },
+      ]);
+      const second = readCalendarEvents(client, [
         { grouping: [["body"]], pagination: { page: 1, size: 1 } },
       ]);
 
       await expect(first).rejects.toThrow("c1 failed");
       await expect(second).rejects.toThrow("c1 failed");
-      expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
+      expect(listKeptReads()).toStrictEqual([]);
     });
 
     it("answers a read with no arguments, and concurrent reads each by its own request", async () => {
       const api = serveCalendarApi();
-      const [plain] = await readCalendarEvents([{}]);
+      const [plain] = await readCalendarEvents(client, [{}]);
 
       expect(plain?.eventPage?.events.length).toBeGreaterThan(0);
 
       const [first, second] = await Promise.all([
-        readCalendarEvents([
+        readCalendarEvents(client, [
           {
             filtering: [
               {
@@ -729,7 +660,7 @@ describe("calendar events api", () => {
             selection: ["events"],
           },
         ]),
-        readCalendarEvents([
+        readCalendarEvents(client, [
           {
             filtering: [
               {

@@ -1,5 +1,7 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { Router } from "@tanstack/react-router";
 
+import { createQueryClient } from "./components/calendar-frame/events-api.utilities";
 import { PageNotFound } from "./components/page-not-found/page-not-found";
 import { routeTree } from "./routeTree.gen";
 
@@ -8,7 +10,10 @@ import { routeTree } from "./routeTree.gen";
  * on the server and once on the client.
  */
 export function getRouter(): Router<typeof routeTree, "never", true> {
+  const queryClient = createQueryClient();
+
   return new Router({
+    context: { queryClient },
     defaultNotFoundComponent: () => <PageNotFound />,
     defaultPreload: "intent",
     // A page that selects part of the search is rendered again only when that
@@ -17,6 +22,9 @@ export function getRouter(): Router<typeof routeTree, "never", true> {
     defaultStructuralSharing: true,
     routeTree,
     scrollRestoration: true,
+    Wrap: ({ children }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    ),
   });
 }
 

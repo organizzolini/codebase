@@ -9,6 +9,7 @@ import type {
   SortLevelInput,
 } from "../../graphql/generated/operations";
 import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
+import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
 
@@ -450,6 +451,12 @@ export interface PreviewSlot {
   currentIndex: number;
   node: GroupNodeRead;
   previousIndex?: number;
+}
+
+/** A read the client keeps: its key and its fetch. */
+export interface ReadOptions<TData> {
+  queryFn: QueryFunction<TData>;
+  queryKey: QueryKey;
 }
 
 /**

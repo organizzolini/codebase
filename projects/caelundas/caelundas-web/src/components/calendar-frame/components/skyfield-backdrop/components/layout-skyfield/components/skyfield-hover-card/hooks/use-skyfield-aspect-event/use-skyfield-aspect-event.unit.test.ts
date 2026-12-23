@@ -1,16 +1,16 @@
 import { renderHook, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import {
+  createQueryWrapper,
+  createTestQueryClient,
+} from "../../../../../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-api";
+import { toCalendarEventsInput } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
+import { calendarEventsOptions } from "../../../../../../../../events-api.utilities";
 import { publishSkyfieldEvents } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import { useSkyfieldAspectEvent } from "./use-skyfield-aspect-event";
-import {
-  DAY_ASPECT_EVENTS_CACHE,
-  FAILED_DAY_READS,
-  MAXIMUM_CACHED_ASPECT_DAYS,
-} from "./use-skyfield-aspect-event.constants";
-
 const ASPECT = {
   actualAngleDegrees: 60.1,
   aspectGlyph: "⚹\uFE0E",
@@ -20,16 +20,32 @@ const ASPECT = {
   bodyBSlug: "pluto",
 };
 
+/** The key of one day's read. */
+function toDayKey(day: string): readonly unknown[] {
+  return calendarEventsOptions(
+    toCalendarEventsInput({
+      days: [day, day],
+      page: { limit: 500, page: 1 },
+    }),
+  ).queryKey;
+}
+
+const client = createTestQueryClient();
+const options = { wrapper: createQueryWrapper(client) };
+
 describe(useSkyfieldAspectEvent, () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   afterEach(() => {
     publishSkyfieldEvents([]);
-    DAY_ASPECT_EVENTS_CACHE.clear();
-    FAILED_DAY_READS.clear();
   });
 
   it("returns its result", () => {
-    const { result } = renderHook(() =>
-      useSkyfieldAspectEvent({ aspect: undefined }),
+    const { result } = renderHook(
+      () => useSkyfieldAspectEvent({ aspect: undefined }),
+      options,
     );
 
     expect(result.current).toStrictEqual({
@@ -124,8 +140,9 @@ describe(useSkyfieldAspectEvent, () => {
     });
 
     const timeMs = Date.parse("2026-12-01T12:00:00.000Z");
-    const concurrent = renderHook(() =>
-      useSkyfieldAspectEvent({ aspect: ASPECT, timeMs }),
+    const concurrent = renderHook(
+      () => useSkyfieldAspectEvent({ aspect: ASPECT, timeMs }),
+      options,
     );
     const { rerender, result } = renderHook(
       (parameters: {
@@ -134,6 +151,7 @@ describe(useSkyfieldAspectEvent, () => {
         timeZone?: string;
       }) => useSkyfieldAspectEvent(parameters),
       {
+        ...options,
         initialProps: { aspect: ASPECT, timeMs, timeZone: "America/New_York" },
       },
     );
@@ -191,7 +209,7 @@ describe(useSkyfieldAspectEvent, () => {
     );
   });
 
-  it("matches published store events by exact eventId or eclipse tag and handles invalid timezone and LRU cache eviction", async () => {
+  it("matches published store events by exact eventId or eclipse tag and handles invalid timezone and a day already read", async () => {
     const start = new Date("2026-08-12T17:00:00.000Z");
     const end = new Date("2026-08-12T19:00:00.000Z");
 
@@ -234,7 +252,7 @@ describe(useSkyfieldAspectEvent, () => {
     const { rerender, result } = renderHook(
       (parameters: Parameters<typeof useSkyfieldAspectEvent>[0]) =>
         useSkyfieldAspectEvent(parameters),
-      { initialProps },
+      { ...options, initialProps },
     );
 
     expect(result.current.event?.id).toBe("eclipse-exact-1");
@@ -271,70 +289,71 @@ describe(useSkyfieldAspectEvent, () => {
     expect(result.current.event?.id).toBe("eclipse-exact-1");
 
     // Pre-populated day cache resolves immediately on mount without firing another request
-    DAY_ASPECT_EVENTS_CACHE.set("2026-08-14", [
-      {
-        color: null,
-        durationMinutes: 60,
-        end: new Date("2026-08-14T15:00:00.000Z"),
-        id: "ev-grand-trine",
-        name: "Grand Trine",
-        note: "Grand Trine",
-        start: new Date("2026-08-14T14:00:00.000Z"),
-        tags: [
+    client.setQueryData(toDayKey("2026-08-14"), {
+      eventPage: {
+        events: [
           {
-            depth: 2,
-            id: "aspect_compound_grand_trine",
+            color: null,
+            durationMinutes: 60,
+            end: new Date("2026-08-14T15:00:00.000Z"),
+            id: "ev-grand-trine",
             name: "Grand Trine",
-            names: ["Aspect", "Compound", "Grand Trine"],
-            path: "aspect_compound_grand-trine",
-          },
-          {
-            depth: 2,
-            id: "body_luminary_sun",
-            name: "Sun",
-            names: ["Body", "Sun"],
-            path: "body_sun",
-          },
-          {
-            depth: 2,
-            id: "body_planet_jupiter",
-            name: "Jupiter",
-            names: ["Body", "Jupiter"],
-            path: "body_jupiter",
+            note: "Grand Trine",
+            start: new Date("2026-08-14T14:00:00.000Z"),
+            tags: [
+              {
+                depth: 2,
+                id: "aspect_compound_grand_trine",
+                name: "Grand Trine",
+                names: ["Aspect", "Compound", "Grand Trine"],
+                path: "aspect_compound_grand-trine",
+              },
+              {
+                depth: 2,
+                id: "body_luminary_sun",
+                name: "Sun",
+                names: ["Body", "Sun"],
+                path: "body_sun",
+              },
+              {
+                depth: 2,
+                id: "body_planet_jupiter",
+                name: "Jupiter",
+                names: ["Body", "Jupiter"],
+                path: "body_jupiter",
+              },
+            ],
+            timezone: "UTC",
           },
         ],
-        timezone: "UTC",
+        page: { count: 1, limit: 500, page: 1, total: 1 },
       },
-    ]);
+      groupPage: null,
+      timezone: "UTC",
+      values: [],
+    });
 
-    const cachedHook = renderHook(() =>
-      useSkyfieldAspectEvent({
-        aspect: {
-          actualAngleDegrees: 120,
-          aspectGlyph: "△\uFE0E",
-          aspectName: "Trine",
-          aspectSlug: "trine",
-          bodyASlug: "sun",
-          bodyBSlug: "jupiter",
-          compoundSlug: "grand_trine",
-        },
-        timeMs: Date.parse("2026-08-14T14:30:00.000Z"),
-        timeZone: "UTC",
-      }),
+    const cachedHook = renderHook(
+      () =>
+        useSkyfieldAspectEvent({
+          aspect: {
+            actualAngleDegrees: 120,
+            aspectGlyph: "△\uFE0E",
+            aspectName: "Trine",
+            aspectSlug: "trine",
+            bodyASlug: "sun",
+            bodyBSlug: "jupiter",
+            compoundSlug: "grand_trine",
+          },
+          timeMs: Date.parse("2026-08-14T14:30:00.000Z"),
+          timeZone: "UTC",
+        }),
+      options,
     );
 
     expect(cachedHook.result.current.event?.id).toBe("ev-grand-trine");
 
-    // Pre-fill LRU cache to capacity and verify eviction on next day load
-    DAY_ASPECT_EVENTS_CACHE.clear();
     publishSkyfieldEvents([]);
-
-    for (let index = 0; index < MAXIMUM_CACHED_ASPECT_DAYS; index += 1) {
-      DAY_ASPECT_EVENTS_CACHE.set(
-        `2025-01-${String(index + 1).padStart(2, "0")}`,
-        [],
-      );
-    }
 
     serveCalendarApi({
       events: [
@@ -375,9 +394,6 @@ describe(useSkyfieldAspectEvent, () => {
     await waitFor(() => {
       expect(result.current.event?.id).toBe("ev-ecl-api");
     });
-
-    expect(DAY_ASPECT_EVENTS_CACHE.size).toBe(MAXIMUM_CACHED_ASPECT_DAYS);
-    expect(DAY_ASPECT_EVENTS_CACHE.has("2025-01-01")).toBe(false);
 
     // Lunar eclipse without body tags also matches Eclipse / Lunar tag path
     publishSkyfieldEvents([

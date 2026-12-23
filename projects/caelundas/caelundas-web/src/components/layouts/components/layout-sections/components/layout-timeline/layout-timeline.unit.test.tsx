@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createQueryWrapper } from "../../../../../../../testing/api/query-client";
+
 import { LayoutTimeline } from "./layout-timeline";
 
 describe(LayoutTimeline, () => {
@@ -16,6 +18,7 @@ describe(LayoutTimeline, () => {
         timeZone="America/New_York"
         tree={null}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     expect(screen.getByTestId("layout-timeline").className).toBe(
@@ -34,6 +37,7 @@ describe(LayoutTimeline, () => {
         timeZone="America/New_York"
         tree={null}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     expect(container.innerHTML).toContain("[data-slot=gantt-bar]]:touch-auto");
@@ -50,6 +54,7 @@ describe(LayoutTimeline, () => {
         timeZone="America/New_York"
         tree={null}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     expect(screen.getByText("Groups")).toBeDefined();
@@ -68,6 +73,7 @@ describe(LayoutTimeline, () => {
         timeZone="America/New_York"
         tree={null}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     expect(screen.getByText("All events")).toBeDefined();
@@ -90,6 +96,7 @@ describe(LayoutTimeline, () => {
         tree={null}
         compact
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
@@ -110,6 +117,7 @@ describe(LayoutTimeline, () => {
         timeZone="America/New_York"
         tree={null}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     expect(

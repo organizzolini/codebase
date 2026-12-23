@@ -1,10 +1,6 @@
 import { z } from "zod";
 
-import type {
-  CalendarEventsResultFieldsFragment,
-  FacetFieldsFragment,
-} from "../../graphql/generated/operations";
-import type { CalendarEventsRead, EventsDataset } from "./events-api.types";
+import type { CalendarEventsResultFieldsFragment } from "../../graphql/generated/operations";
 
 // 🔐 Private Constants
 
@@ -35,6 +31,12 @@ export const OPEN_EDGE_TIMES: ReadonlySet<number> = new Set([
  * The API's default GraphQL URL, when the build variable is unset.
  */
 export const DEFAULT_CAELUNDAS_API_URL = "http://localhost:6173/graphql";
+
+/** How long the query client keeps a read nothing uses. */
+export const KEPT_READ_MILLISECONDS = 30 * 60_000;
+
+/** How often a read that may pass is sent again. */
+export const MAXIMUM_RETRIES = 2;
 
 /**
  * Validates a GraphQL response envelope: data and errors.
@@ -91,16 +93,3 @@ export const EXTRA_CALL_LIMIT = 100;
 /** Pattern matching derived time-period keys on any edge. */
 export const TIME_KEY_PATTERN =
   /^(?:(?:end_|during_)?(?:year|month|week|day|weekday|hour)|duration)_.+/u;
-
-// What each read cache keeps. A month view is 8 or 9 calendar reads, 36 with
-// three open groups, so several views are stepped through without reading twice.
-export const CACHED_READS = 256;
-
-export const CALENDAR_EVENTS_CACHE = new Map<
-  string,
-  Promise<CalendarEventsRead>
->();
-
-export const CONSTANTS_CACHE = new Map<string, Promise<EventsDataset | null>>();
-
-export const FACETS_CACHE = new Map<string, Promise<FacetFieldsFragment[]>>();

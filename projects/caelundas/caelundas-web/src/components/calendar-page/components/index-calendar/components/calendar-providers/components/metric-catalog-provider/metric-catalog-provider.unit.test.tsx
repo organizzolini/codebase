@@ -1,27 +1,31 @@
-import {
-  fireEvent,
-  render,
-  renderHook,
-  screen,
-  waitFor,
-} from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
 
+import {
+  createQueryWrapper,
+  createTestQueryClient,
+} from "../../../../../../../../../testing/api/query-client";
 import {
   readServedApi,
   serveCalendarApi,
 } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { CATALOG } from "../../../../../../../../../testing/metrics/metric-catalog";
+import {
+  metricCatalogOptions,
+  readShared,
+} from "../../../../../../../calendar-frame/events-api.utilities";
 import { useMetricCatalog } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 
-import { useCatalogStatus } from "./hooks/use-catalog-status/use-catalog-status";
 import { MetricCatalogProvider } from "./metric-catalog-provider";
-import { CATALOG_CACHE } from "./metric-catalog-provider.constants";
 
 import type { ReactNode } from "react";
 
-const { readMetricCatalog } = renderHook(() => useCatalogStatus()).result
-  .current;
+const client = createTestQueryClient();
+const options = { wrapper: createQueryWrapper(client) };
+
+async function readCatalog(): Promise<unknown> {
+  return readShared(client, metricCatalogOptions());
+}
 
 function Reader(): ReactNode {
   const { catalog, error, retry, status } = useMetricCatalog();
@@ -44,9 +48,16 @@ function Reader(): ReactNode {
 }
 
 describe(MetricCatalogProvider, () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   it("applies its class name", () => {
     serveCalendarApi();
-    render(<MetricCatalogProvider className="metric-catalog-provider" />);
+    render(
+      <MetricCatalogProvider className="metric-catalog-provider" />,
+      options,
+    );
 
     expect(screen.getByTestId("metric-catalog-provider").className).toBe(
       "metric-catalog-provider",
@@ -59,6 +70,7 @@ describe(MetricCatalogProvider, () => {
       <MetricCatalogProvider>
         <Reader />
       </MetricCatalogProvider>,
+      options,
     );
 
     expect(screen.getByTestId("status").textContent).toBe("loading");
@@ -80,6 +92,7 @@ describe(MetricCatalogProvider, () => {
       <MetricCatalogProvider>
         <Reader />
       </MetricCatalogProvider>,
+      options,
     );
 
     await waitFor(() => {
@@ -90,6 +103,7 @@ describe(MetricCatalogProvider, () => {
       <MetricCatalogProvider>
         <Reader />
       </MetricCatalogProvider>,
+      options,
     );
     await waitFor(() => {
       expect(screen.getByTestId("status").textContent).toBe("ready");
@@ -105,24 +119,26 @@ describe(MetricCatalogProvider, () => {
       <MetricCatalogProvider>
         <Reader />
       </MetricCatalogProvider>,
+      options,
     );
 
     first.unmount();
 
-    await expect(readMetricCatalog()).resolves.toBeDefined();
+    await expect(readCatalog()).resolves.toBeDefined();
 
-    CATALOG_CACHE.clear();
+    client.clear();
     serveCalendarApi({ catalogError: "The catalog is down" });
 
     const second = render(
       <MetricCatalogProvider>
         <Reader />
       </MetricCatalogProvider>,
+      options,
     );
 
     second.unmount();
 
-    await expect(readMetricCatalog()).rejects.toThrow("The catalog is down");
+    await expect(readCatalog()).rejects.toThrow("The catalog is down");
     expect(screen.queryByTestId("status")).toBeNull();
   });
 
@@ -133,6 +149,7 @@ describe(MetricCatalogProvider, () => {
       <MetricCatalogProvider>
         <Reader />
       </MetricCatalogProvider>,
+      options,
     );
 
     await waitFor(() => {

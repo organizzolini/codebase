@@ -1,13 +1,11 @@
 import { HttpResponse } from "msw";
 
-import { settleGraphqlMockServer } from "@codebase/interface/testing";
-
 import {
-  CALENDAR_EVENTS_CACHE,
-  CONSTANTS_CACHE,
-  COUNT_PAGE_SIZE,
-  FACETS_CACHE,
-} from "../../../src/components/calendar-frame/events-api.constants";
+  serveGraphqlApi,
+  settleGraphqlMockServer,
+} from "@codebase/interface/testing";
+
+import { COUNT_PAGE_SIZE } from "../../../src/components/calendar-frame/events-api.constants";
 import {
   CalendarEventsDocument,
   MetricsDocument,
@@ -15,7 +13,6 @@ import {
   TagsDocument,
 } from "../../../src/graphql/generated/operations";
 import { caelundasApi } from "../../api/caelundas-api";
-import { serveGraphqlApi } from "../../api/graphql-api";
 import {
   listMetricParts,
   readPreviousShare,
@@ -173,16 +170,6 @@ interface Tree {
 }
 
 let served: CalendarApi | undefined;
-
-/**
- * Forgets every read the loader keeps, so the next load asks the API again and
- * the requests count the loads.
- */
-export function forgetCachedReads(): void {
-  CALENDAR_EVENTS_CACHE.clear();
-  CONSTANTS_CACHE.clear();
-  FACETS_CACHE.clear();
-}
 
 /**
  * Whether a `calendarEvents` call counts a level's groups by day or through a span, beside its page's read.

@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { createQueryWrapper } from "../../../../../../../../../testing/api/query-client";
 import {
   A,
   A_X,
@@ -69,7 +70,9 @@ describe(useGroupLevels, () => {
   });
 
   it("returns its result", () => {
-    const { result } = renderHook(() => useGroupLevels(null, new Set()));
+    const { result } = renderHook(() => useGroupLevels(null, new Set()), {
+      wrapper: createQueryWrapper(),
+    });
 
     expect(result.current).toStrictEqual({
       error: null,
@@ -84,7 +87,9 @@ describe(useGroupLevels, () => {
   });
 
   it("reads nothing for a layout the load gave no tree", () => {
-    const { result } = renderHook(() => useGroupLevels(null, new Set([B])));
+    const { result } = renderHook(() => useGroupLevels(null, new Set([B])), {
+      wrapper: createQueryWrapper(),
+    });
 
     expect(result.current.groups).toBeNull();
     expect(findGroupPages).not.toHaveBeenCalled();
@@ -97,7 +102,9 @@ describe(useGroupLevels, () => {
       level("", [node(A, true), node(B, false)]),
       level(A, [node(A_X, false)]),
     );
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set([A])));
+    const { result } = renderHook(() => useGroupLevels(loaded, new Set([A])), {
+      wrapper: createQueryWrapper(),
+    });
 
     expect(result.current.groups?.map((group) => group.id)).toStrictEqual([
       A,
@@ -122,6 +129,7 @@ describe(useGroupLevels, () => {
           loaded: tree(GROUPED, level("", [node(A, true)])),
           open: new Set<string>(),
         },
+        wrapper: createQueryWrapper(),
       },
     );
 
@@ -146,6 +154,7 @@ describe(useGroupLevels, () => {
       ({ loaded }) => useGroupLevels(loaded, new Set()),
       {
         initialProps: { loaded: tree(GROUPED, level("", [node(A, false)])) },
+        wrapper: createQueryWrapper(),
       },
     );
 
@@ -166,6 +175,7 @@ describe(useGroupLevels, () => {
       ({ open }) => useGroupLevels(loaded, open),
       {
         initialProps: { open: new Set<string>() },
+        wrapper: createQueryWrapper(),
       },
     );
 
@@ -177,8 +187,8 @@ describe(useGroupLevels, () => {
     });
 
     expect(readGroupBatch).toHaveBeenCalledTimes(1);
-    expect(readGroupBatch.mock.calls[0]?.[0]).toBe(loaded.query);
-    expect(readGroupBatch.mock.calls[0]?.[1]).toStrictEqual({
+    expect(readGroupBatch.mock.calls[0]?.[1]).toBe(loaded.query);
+    expect(readGroupBatch.mock.calls[0]?.[2]).toStrictEqual({
       events: [],
       levels: [{ page: 1, parent: A }],
     });
@@ -203,6 +213,7 @@ describe(useGroupLevels, () => {
       ({ loaded }) => useGroupLevels(loaded, new Set([A])),
       {
         initialProps: { loaded: first },
+        wrapper: createQueryWrapper(),
       },
     );
 
@@ -219,7 +230,7 @@ describe(useGroupLevels, () => {
 
     expect(readGroupBatch).toHaveBeenCalledTimes(2);
     expect(
-      readGroupBatch.mock.calls.map(([, options]) => options.levels),
+      readGroupBatch.mock.calls.map((call) => call[2].levels),
     ).toStrictEqual([[{ page: 1, parent: A }], [{ page: 1, parent: A }]]);
   });
 
@@ -229,14 +240,16 @@ describe(useGroupLevels, () => {
     serveBatch({ events: [{ parent: B, read: EVENTS }], levels: [] });
 
     const loaded = tree(GROUPED, level("", [node(B, false)]));
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set([B])));
+    const { result } = renderHook(() => useGroupLevels(loaded, new Set([B])), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.groups?.[0]?.events).toStrictEqual(EVENTS);
     });
 
     expect(readGroupBatch).toHaveBeenCalledTimes(1);
-    expect(readGroupBatch.mock.calls[0]?.[1]).toStrictEqual({
+    expect(readGroupBatch.mock.calls[0]?.[2]).toStrictEqual({
       events: [{ page: 1, parent: B }],
       levels: [],
     });
@@ -252,7 +265,9 @@ describe(useGroupLevels, () => {
     ]);
 
     const loaded = tree(GROUPED, level("", [node(A, true)]));
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set()));
+    const { result } = renderHook(() => useGroupLevels(loaded, new Set()), {
+      wrapper: createQueryWrapper(),
+    });
 
     const opened = await result.current.expandAll("", 2);
 
@@ -264,8 +279,8 @@ describe(useGroupLevels, () => {
 
     expect(opened).toStrictEqual([A, A_X]);
     expect(findGroupPages).toHaveBeenCalledTimes(1);
-    expect(findGroupPages.mock.calls[0]?.[0]).toBe(loaded.query);
-    expect(findGroupPages.mock.calls[0]?.[1]).toMatchObject({
+    expect(findGroupPages.mock.calls[0]?.[1]).toBe(loaded.query);
+    expect(findGroupPages.mock.calls[0]?.[2]).toMatchObject({
       depth: 2,
       parents: [],
     });
@@ -285,7 +300,9 @@ describe(useGroupLevels, () => {
       level("", [node(A, true)]),
       level(A, [node(A_X, false)]),
     );
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set([A])));
+    const { result } = renderHook(() => useGroupLevels(loaded, new Set([A])), {
+      wrapper: createQueryWrapper(),
+    });
 
     await act(async () => {
       await result.current.expandAll("", 2);
@@ -307,12 +324,14 @@ describe(useGroupLevels, () => {
       level(A, [node(A_X, false, EVENTS)]),
     );
 
-    renderHook(() =>
-      useGroupLevels(
-        loaded,
-        new Set(["/0:a/1:gone", "/0:gone", A]),
-        onOpenChange,
-      ),
+    renderHook(
+      () =>
+        useGroupLevels(
+          loaded,
+          new Set(["/0:a/1:gone", "/0:gone", A]),
+          onOpenChange,
+        ),
+      { wrapper: createQueryWrapper() },
     );
 
     await waitFor(() => {
@@ -333,6 +352,7 @@ describe(useGroupLevels, () => {
       ({ open }) => useGroupLevels(loaded, open, onOpenChange),
       {
         initialProps: { open: new Set(["/0:gone"]) },
+        wrapper: createQueryWrapper(),
       },
     );
 
@@ -357,8 +377,9 @@ describe(useGroupLevels, () => {
       level("", [node(A, true)], { count: 2, limit: 1, page: 1, total: 2 }),
     );
 
-    renderHook(() =>
-      useGroupLevels(loaded, new Set(["/0:later"]), onOpenChange),
+    renderHook(
+      () => useGroupLevels(loaded, new Set(["/0:later"]), onOpenChange),
+      { wrapper: createQueryWrapper() },
     );
 
     expect(onOpenChange).not.toHaveBeenCalled();
@@ -375,7 +396,9 @@ describe(useGroupLevels, () => {
       GROUPED,
       level("", [node(A, false)], { count: 2, limit: 1, page: 1, total: 2 }),
     );
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set()));
+    const { result } = renderHook(() => useGroupLevels(loaded, new Set()), {
+      wrapper: createQueryWrapper(),
+    });
 
     await result.current.loadMore("");
     await waitFor(() => {
@@ -403,7 +426,9 @@ describe(useGroupLevels, () => {
       GROUPED,
       level("", [node(A, false)], { count: 3, limit: 1, page: 1, total: 3 }),
     );
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set()));
+    const { result } = renderHook(() => useGroupLevels(loaded, new Set()), {
+      wrapper: createQueryWrapper(),
+    });
 
     await act(async () => {
       const first = result.current.loadMore("");
@@ -429,7 +454,9 @@ describe(useGroupLevels, () => {
     serveBatch({ events: [], levels: [level(A, [node(A_X, false)])] });
 
     const loaded = tree(GROUPED, level("", [node(A, true)]));
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set([A])));
+    const { result } = renderHook(() => useGroupLevels(loaded, new Set([A])), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.error?.message).toBe("no api");
@@ -460,6 +487,7 @@ describe(useGroupLevels, () => {
       ({ loaded }) => useGroupLevels(loaded, new Set([A])),
       {
         initialProps: { loaded: tree(GROUPED, level("", [node(A, true)])) },
+        wrapper: createQueryWrapper(),
       },
     );
 
@@ -484,6 +512,7 @@ describe(useGroupLevels, () => {
       ({ loaded }) => useGroupLevels(loaded, new Set([A])),
       {
         initialProps: { loaded: tree(GROUPED, level("", [node(A, true)])) },
+        wrapper: createQueryWrapper(),
       },
     );
 
@@ -511,6 +540,7 @@ describe(useGroupLevels, () => {
       ({ loaded }) => useGroupLevels(loaded, new Set([A])),
       {
         initialProps: { loaded: tree(GROUPED, level("", [node(A, true)])) },
+        wrapper: createQueryWrapper(),
       },
     );
 
@@ -537,7 +567,9 @@ describe(useGroupLevels, () => {
     );
 
     const loaded = tree(GROUPED, level("", [node(B, false)]));
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set([B])));
+    const { result } = renderHook(() => useGroupLevels(loaded, new Set([B])), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.groups?.[0]?.events?.events).toHaveLength(1);
@@ -550,7 +582,7 @@ describe(useGroupLevels, () => {
     });
 
     expect(readGroupBatch).toHaveBeenCalledTimes(2);
-    expect(readGroupBatch.mock.calls[1]?.[1]).toStrictEqual({
+    expect(readGroupBatch.mock.calls[1]?.[2]).toStrictEqual({
       events: [{ page: 2, parent: B }],
       levels: [],
     });
@@ -584,6 +616,7 @@ describe(useGroupLevels, () => {
       ({ loaded }) => useGroupLevels(loaded, new Set([B])),
       {
         initialProps: { loaded: tree(GROUPED, level("", [node(B, false)])) },
+        wrapper: createQueryWrapper(),
       },
     );
 
@@ -608,7 +641,10 @@ describe(useGroupLevels, () => {
   it("reports a failed loadMoreEvents on the current tree and returns empty expandAll without a tree", async () => {
     expect.hasAssertions();
 
-    const { result: empty } = renderHook(() => useGroupLevels(null, new Set()));
+    const { result: empty } = renderHook(
+      () => useGroupLevels(null, new Set()),
+      { wrapper: createQueryWrapper() },
+    );
 
     await expect(empty.current.expandAll("", 1)).resolves.toStrictEqual([]);
     await expect(empty.current.loadMoreEvents(B)).resolves.toBeUndefined();
@@ -627,7 +663,9 @@ describe(useGroupLevels, () => {
       .mockRejectedValueOnce(new Error("events page failed"));
 
     const loaded = tree(GROUPED, level("", [node(B, false)]));
-    const { result } = renderHook(() => useGroupLevels(loaded, new Set([B])));
+    const { result } = renderHook(() => useGroupLevels(loaded, new Set([B])), {
+      wrapper: createQueryWrapper(),
+    });
 
     await waitFor(() => {
       expect(result.current.groups?.[0]?.events?.events).toHaveLength(1);
@@ -668,8 +706,9 @@ describe(useGroupLevels, () => {
       level("", [node(A, true), node(B, true)]),
       level(B, [node(B_Y, false)]),
     );
-    const { result } = renderHook(() =>
-      useGroupLevels(loaded, new Set([A, B, B_Y])),
+    const { result } = renderHook(
+      () => useGroupLevels(loaded, new Set([A, B, B_Y])),
+      { wrapper: createQueryWrapper() },
     );
 
     await waitFor(() => {
@@ -686,7 +725,7 @@ describe(useGroupLevels, () => {
 
     expect(findGroupPages).not.toHaveBeenCalled();
     expect(readGroupBatch).toHaveBeenCalledTimes(2);
-    expect(readGroupBatch.mock.calls[1]?.[1]).toStrictEqual({
+    expect(readGroupBatch.mock.calls[1]?.[2]).toStrictEqual({
       events: [{ page: 1, parent: B_Y }],
       levels: [{ page: 1, parent: A }],
     });

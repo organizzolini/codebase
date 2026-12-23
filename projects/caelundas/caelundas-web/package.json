@@ -4,6 +4,7 @@
     "@codebase/presentation": "workspace:*",
     "@graphql-codegen/cli": "catalog:",
     "@graphql-typed-document-node/core": "catalog:",
+    "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",
     "graphql": "catalog:",

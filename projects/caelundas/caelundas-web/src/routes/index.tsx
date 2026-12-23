@@ -53,12 +53,16 @@ export const Route = createFileRoute("/")({
   validateSearch: validateCalendarSearch,
 
   // A link that arrives while this runs is read before it returns, as the router hands that link the running load's answer.
-  loader: async ({ abortController, location, preload }) =>
+  loader: async ({ abortController, context, location, preload }) =>
     readFollowing(location.search, {
       abortController,
       isPreload: preload,
       read: async (search, signal) =>
-        loadCalendar(validateCalendarSearch(search), signal),
+        loadCalendar(
+          context.queryClient,
+          validateCalendarSearch(search),
+          signal,
+        ),
     }),
 });
 
