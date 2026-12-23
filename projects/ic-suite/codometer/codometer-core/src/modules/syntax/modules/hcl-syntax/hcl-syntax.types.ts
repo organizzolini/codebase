@@ -31,8 +31,8 @@ export type HclNode = HclAttribute | HclBlock;
 
 /** How far the parser has read into one source. */
 export interface HclParseState {
-  /** The attribute whose value is being read, and its open brackets. */
-  attribute: undefined | { depth: number; node: HclAttribute };
+  /** The attribute being read, and the closers its value awaits. */
+  attribute: undefined | { closers: string[]; node: HclAttribute };
   /** The kind and labels, or name, read since the last statement. */
   head: HclToken[];
   /** The file, then each block still open inside it. */

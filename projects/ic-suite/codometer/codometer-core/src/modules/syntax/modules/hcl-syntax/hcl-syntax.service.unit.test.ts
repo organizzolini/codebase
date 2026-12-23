@@ -87,8 +87,14 @@ describe(HclSyntaxService, () => {
     ["here documents", "a = <<EOF\n}\n  EOF_NOT\nEOF\nb = <<-END\n  {\n  END"],
     ["object values", "a = {\n  b = { c = 1 }\n}"],
     ["CRLF line endings", "a = <<EOF\r\n}\r\nEOF\r\nb = 1 # }\r"],
+    ["a marker starting a body line", "a = <<EOF\nEOF is the marker\n}\nEOF"],
+    ["comments in templates", 'a = "${\n # }\n // \\" }\n 1}"'],
   ])("ignores braces in %s", (_, body) => {
     expect(declared(`locals {\n ${body}\n}\n`)).toStrictEqual(["locals"]);
+  });
+
+  it("reads identifiers holding combining marks", () => {
+    expect(declared("cafe\u0301 {}")).toStrictEqual(["cafe\u0301"]);
   });
 
   it("nests blocks", () => {
@@ -127,6 +133,10 @@ describe(HclSyntaxService, () => {
     ["= 1", "Unexpected = on line 1"],
     ["{}", "Unexpected { on line 1"],
     ["a ( )", "Unexpected ( on line 1"],
+    ["a = )\nb = 2\n", "Unexpected ) on line 1"],
+    ['a = ))\nresource "x" "y" {}\n', "Unexpected ) on line 1"],
+    ["a = (]", "Unexpected ] on line 1"],
+    ["a = [\n1\n}\n", "Unexpected } on line 3"],
   ])("refuses %j", (source, message) => {
     expect(() => service.parse(source)).toThrow(message);
   });

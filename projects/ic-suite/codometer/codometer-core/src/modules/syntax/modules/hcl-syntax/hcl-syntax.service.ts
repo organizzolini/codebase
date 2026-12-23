@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
 import {
+  HCL_BRACKET_CLOSERS,
   HCL_CLOSING_BRACKETS,
-  HCL_OPENING_BRACKETS,
   HCL_STRING_PART_PATTERN,
   HCL_TEMPLATE_PART_PATTERN,
   HCL_TOKEN_KINDS,
@@ -54,7 +54,7 @@ export class HclSyntaxService {
   private finish(state: HclParseState): void {
     const { attribute, open, source } = state;
 
-    if (attribute !== undefined && attribute.depth > 0) {
+    if (attribute !== undefined && attribute.closers.length > 0) {
       const { start } = attribute.node;
       throw new HclSyntaxError("Unclosed bracket", source, start);
     }
@@ -197,18 +197,15 @@ export class HclSyntaxService {
 
     if (
       attribute === undefined ||
-      (attribute.depth === 0 && (token.text === "\n" || token.text === "}"))
+      (attribute.closers.length === 0 &&
+        (token.text === "\n" || token.text === "}"))
     ) {
       state.attribute = undefined;
       this.readStatement(state, token);
       return;
     }
 
-    if (HCL_OPENING_BRACKETS.has(token.text)) {
-      attribute.depth++;
-    } else if (HCL_CLOSING_BRACKETS.has(token.text)) {
-      attribute.depth--;
-    }
+    this.trackBracket(state, attribute.closers, token);
 
     if (token.text !== "\n") {
       attribute.node.end = token.end;
@@ -230,7 +227,7 @@ export class HclSyntaxService {
       type: "Attribute" as const,
     };
     state.open.at(-1)?.body.push(node);
-    state.attribute = { depth: 0, node };
+    state.attribute = { closers: [], node };
     state.head = [];
   }
 
@@ -251,6 +248,21 @@ export class HclSyntaxService {
     }
 
     return tokens;
+  }
+
+  /** Holds each bracket of a value to the closer it opened. */
+  private trackBracket(
+    { source }: HclParseState,
+    closers: string[],
+    { start, text }: HclToken,
+  ): void {
+    const closer = HCL_BRACKET_CLOSERS.get(text);
+
+    if (closer !== undefined) {
+      closers.push(closer);
+    } else if (HCL_CLOSING_BRACKETS.has(text) && closers.pop() !== text) {
+      throw new HclSyntaxError(`Unexpected ${text}`, source, start);
+    }
   }
 
   // 🌎 Public Methods
