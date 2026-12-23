@@ -1,0 +1,23 @@
+import type { RefObject } from "react";
+
+// 🏷️ Types
+
+/** The tree's one tab stop, and how focus moves. */
+export interface UseQueryMenuFocusResult {
+  /**
+   * The key of the row holding the tab stop.
+   */
+  activeKey: string | undefined;
+  /**
+   * Moves the tab stop to a row and focuses it.
+   */
+  moveTo: (key: string) => void;
+  /**
+   * Moves the tab stop to a row that took focus itself.
+   */
+  setActive: (key: string) => void;
+  /**
+   * The element holding the rows.
+   */
+  treeReference: RefObject<HTMLDivElement | null>;
+}

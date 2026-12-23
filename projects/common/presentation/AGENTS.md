@@ -115,8 +115,12 @@ no value included: the API gets the range under a `not`. A `ViewStrip` given
 `toHref` draws each view's row as a link to the query it sets, a plain click
 still calling `onChange`.
 
-**Catalog options** take a `note`, searched `keywords`, `links`, `icon`, `disabled` and `category`
-(a branch, open at first, gathering the options that share it). A group's filters
+**Catalog options** take a `note`, searched `keywords`, `links`, `icon`, `disabled`, `defaultOpen`,
+a `title` (a sort or select facet's tooltip) and `category` (a branch, open at
+first, gathering the options that share its name, with an `icon` and `note`).
+A field's `minimum`, `maximum` and `step` bound its typed range. A group's
+`placeholder` words its filters' search; a `folder` group has no box, and one
+with `filters: []` is a leaf. A group's filters
 nest through `children`, one filter allowed under several parents; a parent can
 be picked unless `folder`. A group's own `children` are groups listed after its
 filters. A view's `query` is what picking it sets, and the strip
@@ -129,6 +133,11 @@ appended to their opener's menu; only the catalog's picks reach the query. The
 display and filter strips tick the rows in `picked` and hand `onPick` every one
 a menu change toggles. The group strip takes a `hint`, its opener's tooltip.
 Lazy filter loading is then yours to wire.
+
+Every strip takes `menus`: a search `placeholder`, `revealPicks` (open the
+branches leading to a pick), `noteBranches` (tell apart matches sharing a name)
+and `pickOnEnter`. The sort and select strips take `bulkFacets`, which gives
+their facet menus the ellipsis; the group strip `canCollapse` and `canExpand`.
 
 The group and sort strips read their ellipsis menus through `relations`, so a
 bulk pick keeps a level's filters and a standing default sort. A `QueryMenuTree`

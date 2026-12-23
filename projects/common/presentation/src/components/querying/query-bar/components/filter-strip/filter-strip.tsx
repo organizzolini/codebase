@@ -20,6 +20,7 @@ import type {
   QueryBarPickStripProperties,
   QueryFilterRule,
   QueryRangeFilter,
+  QueryRangeLimits,
 } from "../../query-bar.types";
 import type { ReactElement, ReactNode } from "react";
 
@@ -98,7 +99,13 @@ export function FilterStrip(
       onRules: handleRules,
       options: toListOptions(rules, index, handleRules),
       renderPanel: (
-        bounds: QueryRangeFilter,
+        {
+          bounds,
+          limits,
+        }: {
+          bounds: QueryRangeFilter;
+          limits: QueryRangeLimits | undefined;
+        },
         toBlocked: (outside: boolean) => string | undefined,
         onApply: (next: QueryRangeFilter) => void,
       ): ReactElement => (
@@ -106,6 +113,7 @@ export function FilterStrip(
         <RangePanel
           key={JSON.stringify(bounds)}
           bounds={bounds}
+          limits={limits}
           onApply={onApply}
           toBlocked={toBlocked}
         />
@@ -132,6 +140,7 @@ export function FilterStrip(
       added={properties.facets}
       className={className}
       fold={toFold(properties, "filter")}
+      menus={properties.menus}
       model={{
         facets,
         icon,

@@ -68,6 +68,47 @@ function row(name: RegExp): HTMLElement {
   return screen.getByRole("treeitem", { name });
 }
 
+/** Two branches holding rows of one name, one of them nested. */
+const SHARED_NAMES: readonly QueryMenuNode[] = [
+  {
+    children: [{ label: "Venus", note: "Planet", value: "body/venus" }],
+    label: "Body",
+    value: "body",
+  },
+  {
+    children: [
+      {
+        children: [{ label: "Venus", value: "benefic/venus" }],
+        label: "Benefic",
+        value: "benefic",
+      },
+    ],
+    label: "Nature",
+    value: "nature",
+  },
+];
+
+/** Renders the shared names with a search typed. */
+function search(
+  options: Readonly<{ noteBranches?: boolean; pickOnEnter?: boolean }>,
+  query = "venus",
+): (value: string[]) => void {
+  const onValueChange = vi.fn<(value: string[]) => void>();
+
+  render(
+    <QueryMenuTree
+      {...options}
+      items={SHARED_NAMES}
+      onValueChange={onValueChange}
+      value={[]}
+      multiple
+    />,
+  );
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: query } });
+
+  return onValueChange;
+}
+
 describe(QueryMenuTree, () => {
   it.each([true, false])(
     "puts focus in the search box when focusSearch is %s",
@@ -566,5 +607,76 @@ describe(QueryMenuTree, () => {
     expect(screen.getByRole("textbox").getAttribute("placeholder")).toBe(
       "Search tags…",
     );
+  });
+
+  describe("how a menu searches and opens", () => {
+    it.each([true, false])(
+      "notes the branch of matches sharing a name when noteBranches is %s",
+      (noteBranches) => {
+        search({ noteBranches });
+
+        expect(screen.queryByText("Body: Planet") !== null).toBe(noteBranches);
+        expect(screen.queryByText("Benefic") !== null).toBe(noteBranches);
+      },
+    );
+
+    it("leaves the note of a match no other shares a name with", () => {
+      search({ noteBranches: true }, "planet");
+
+      expect(screen.getByText("Planet")).toBeDefined();
+    });
+
+    it.each([true, false])(
+      "picks the first match on Enter when pickOnEnter is %s",
+      (pickOnEnter) => {
+        const onValueChange = search({ pickOnEnter });
+
+        fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
+
+        expect(onValueChange).toHaveBeenCalledTimes(pickOnEnter ? 1 : 0);
+      },
+    );
+
+    it("picks nothing on Enter with no search", () => {
+      const onValueChange = search({ pickOnEnter: true }, "");
+
+      fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
+
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it.each([true, false])(
+      "opens the branches leading to a pick when revealPicks is %s",
+      (revealPicks) => {
+        render(
+          <QueryMenuTree
+            items={SHARED_NAMES}
+            onValueChange={() => {}}
+            revealPicks={revealPicks}
+            value={["benefic/venus"]}
+            multiple
+          />,
+        );
+
+        expect(
+          screen.queryByRole("treeitem", { name: /^Venus/u }) !== null,
+        ).toBe(revealPicks);
+      },
+    );
+
+    it("lets a revealed branch be closed", () => {
+      render(
+        <QueryMenuTree
+          items={SHARED_NAMES}
+          onValueChange={() => {}}
+          value={["body/venus"]}
+          multiple
+          revealPicks
+        />,
+      );
+      fireEvent.click(row(/^Body/u));
+
+      expect(row(/^Body/u).getAttribute("aria-expanded")).toBe("false");
+    });
   });
 });

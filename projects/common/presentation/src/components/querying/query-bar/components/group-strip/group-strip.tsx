@@ -14,6 +14,7 @@ import {
   toChangedPicks,
   toGrouping,
   toLevelFacet,
+  toLevelHandlers,
   toPartialNodes,
   toPicks,
   toToggleOrder,
@@ -30,6 +31,11 @@ import type { ReactNode } from "react";
 
 /** The strip's properties, what loads filters, and what opens headings. */
 export interface GroupStripProperties extends QueryBarStripProperties {
+  /**
+   * Whether a level can collapse; every one can when absent.
+   */
+  canCollapse?: ((level: number) => boolean) | undefined;
+  canExpand?: ((level: number) => boolean) | undefined;
   /**
    * Groups whose filters failed to load.
    */
@@ -62,8 +68,6 @@ export function GroupStrip(
     hint,
     icon = Layers,
     onChange,
-    onCollapseAll,
-    onExpandAll,
     onLoadFilters,
     value,
   } = properties;
@@ -114,16 +118,7 @@ export function GroupStrip(
   for (const [index, level] of levels.entries()) {
     const options = {
       ...toListOptions(levels, index, handleLevels),
-      onCollapseAll:
-        onCollapseAll &&
-        (() => {
-          onCollapseAll(index);
-        }),
-      onExpandAll:
-        onExpandAll &&
-        (() => {
-          onExpandAll(index);
-        }),
+      ...toLevelHandlers(index, properties),
     };
 
     facets.push(
@@ -150,6 +145,7 @@ export function GroupStrip(
       added={properties.facets}
       className={className}
       fold={toFold(properties, "group")}
+      menus={properties.menus}
       model={{
         facets,
         hint,

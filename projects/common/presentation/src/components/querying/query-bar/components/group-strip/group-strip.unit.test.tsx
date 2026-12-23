@@ -116,6 +116,21 @@ function tick(tree: HTMLElement, name: RegExp): void {
   fireEvent.click(box);
 }
 
+/** A folder over a group with no filters. */
+const FOLDERS: QueryCatalog = {
+  ...CATALOG,
+  groups: [
+    {
+      children: [{ filters: [], name: "Year", slug: "year" }],
+      filters: [],
+      folder: true,
+      name: "Date",
+      placeholder: "Search dates…",
+      slug: "date",
+    },
+  ],
+};
+
 describe("group strip", () => {
   beforeEach(() => {
     emitted.length = 0;
@@ -659,5 +674,68 @@ describe("group strip", () => {
     fireEvent.click(row(tree, /^Mersenne/));
 
     expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith("mersenne");
+  });
+
+  describe("folders, leaves and what can collapse", () => {
+    it("draws a folder without a box over a group without filters as a leaf", async () => {
+      render(
+        <GroupStrip
+          catalog={FOLDERS}
+          onChange={() => {}}
+          value={EMPTY_QUERY}
+        />,
+      );
+      fireEvent.click(button("Group"));
+      const date = await screen.findByRole("treeitem", { name: /^Date/u });
+
+      expect(within(date).queryByTestId("query-option-box")).toBeNull();
+
+      fireEvent.click(date);
+      const year = screen.getByRole("treeitem", { name: /^Year/u });
+
+      expect(year.getAttribute("aria-expanded")).toBeNull();
+    });
+
+    it("words the search of a level's filters as its group says", async () => {
+      render(
+        <GroupStrip
+          catalog={FOLDERS}
+          menus={{ placeholder: "Group by..." }}
+          onChange={() => {}}
+          value={{ ...EMPTY_QUERY, grouping: { levels: ["date"] } }}
+        />,
+      );
+      fireEvent.click(button("Date"));
+
+      await expect(
+        screen.findByPlaceholderText("Search dates…"),
+      ).resolves.toBeDefined();
+    });
+
+    it.each([true, false])(
+      "offers Collapse all and Expand all only when a level can: %s",
+      async (can) => {
+        render(
+          <GroupStrip
+            canCollapse={() => can}
+            canExpand={() => can}
+            catalog={CATALOG}
+            onChange={() => {}}
+            onCollapseAll={() => {}}
+            onExpandAll={() => {}}
+            value={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+          />,
+        );
+        fireEvent.click(button("Parity options"));
+        await screen.findByRole("menuitem", { name: "Fold" });
+
+        expect(
+          screen.queryByRole("menuitem", { name: "Collapse all" }) !== null,
+        ).toBe(can);
+        expect(
+          screen.queryByRole("menuitem", { name: "Expand all" }) !== null,
+        ).toBe(can);
+      },
+    );
   });
 });

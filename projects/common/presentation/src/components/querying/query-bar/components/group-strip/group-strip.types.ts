@@ -4,6 +4,14 @@ import type { QueryCatalog, QueryPickChanges } from "../../query-bar.types";
 
 // 🏷️ Types
 
+/** How the levels collapse and expand, and which can. */
+export interface LevelCapabilities {
+  canCollapse?: ((level: number) => boolean) | undefined;
+  canExpand?: ((level: number) => boolean) | undefined;
+  onCollapseAll?: ((level: number) => void) | undefined;
+  onExpandAll?: ((level: number) => void) | undefined;
+}
+
 /** What one level's facet reads, and what a pick calls. */
 export interface LevelFacetContext {
   catalog: QueryCatalog;

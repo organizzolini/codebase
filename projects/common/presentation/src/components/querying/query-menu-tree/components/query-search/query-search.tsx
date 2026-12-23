@@ -19,6 +19,7 @@ export interface QuerySearchProperties {
   label: string;
   onArrowDown: () => void;
   onChange: (query: string) => void;
+  onEnter?: (() => void) | undefined;
   placeholder?: string | undefined;
   query: string;
 }
@@ -37,6 +38,7 @@ export function QuerySearch(
     label,
     onArrowDown,
     onChange,
+    onEnter,
     placeholder = "Search…",
     query,
   } = properties;
@@ -78,6 +80,8 @@ export function QuerySearch(
             if (event.key === "ArrowDown") {
               event.preventDefault();
               onArrowDown();
+            } else if (event.key === "Enter") {
+              onEnter?.();
             }
           }}
           placeholder={placeholder}

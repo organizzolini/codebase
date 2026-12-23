@@ -27,6 +27,22 @@ export function toApplied(
   return applied;
 }
 
+/** The levels with one re-pointed, its field leaving any level of its own. */
+export function toMovedLevels(
+  levels: readonly QuerySortLevel[],
+  moved: QuerySortLevel,
+  field: string,
+): QuerySortLevel[] {
+  const next: QuerySortLevel[] = [];
+
+  for (const entry of levels) {
+    if (entry === moved) next.push({ ...moved, field });
+    else if (entry.field !== field) next.push(entry);
+  }
+
+  return next;
+}
+
 /** The levels to write after the opener's picks change, if they do. */
 export function toPickedLevels(
   picked: readonly string[],
@@ -57,6 +73,16 @@ export function toPickedLevels(
   }
 
   return next;
+}
+
+/** The levels with the default, asked for with others, in its own order. */
+export function toStanding(
+  levels: readonly QuerySortLevel[] | undefined,
+  standing: QuerySortLevel | undefined,
+): QuerySortLevel[] | undefined {
+  return levels?.map((level) =>
+    level.field === standing?.field ? standing : level,
+  );
 }
 
 // 🔏 Private Functions

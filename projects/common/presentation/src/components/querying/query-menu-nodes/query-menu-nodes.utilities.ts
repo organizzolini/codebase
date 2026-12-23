@@ -5,6 +5,7 @@ import {
 import { toChanges } from "../query-bar/query-bar.utilities";
 
 import type {
+  QueryCatalogCategory,
   QueryCatalogGroup,
   QueryCatalogNodeOption,
 } from "../query-bar/query-bar.types";
@@ -83,11 +84,15 @@ export function toGroupNodes(
       group.filters === undefined
         ? undefined
         : toNodes(group.filters, `${group.slug}/`);
+    // A group picked whole, with no filters to open, is a leaf.
+    const isLeaf = checkable && filters?.length === 0 && nested === undefined;
     const node = toPlainWhenFlat({
-      checkable,
+      checkable: checkable && group.folder !== true,
       children:
         nested === undefined
-          ? filters
+          ? isLeaf
+            ? undefined
+            : filters
           : [
               ...(filters ?? []),
               ...toGroupNodes(nested, checkable, failedGroups),
@@ -125,12 +130,13 @@ export function toNodes(
   const branches = new Map<string, QueryMenuNode[]>();
 
   for (const option of options) {
-    const { category, children, disabled, folder, icon, name } = option;
-    const { keywords, links, note } = option;
+    const { category, children, defaultOpen, disabled, folder, icon } = option;
+    const { keywords, links, name, note } = option;
     const node: QueryMenuNode = {
       label: name,
       links,
       note,
+      ...(defaultOpen === undefined ? {} : { defaultOpen }),
       ...(disabled === undefined ? {} : { disabled }),
       ...(icon === undefined ? {} : { icon }),
       ...(keywords === undefined ? {} : { keywords }),
@@ -149,16 +155,19 @@ export function toNodes(
       continue;
     }
 
-    let branch = branches.get(category);
+    const heading: QueryCatalogCategory =
+      typeof category === "string" ? { name: category } : category;
+    const branch = branches.get(heading.name) ?? [];
 
-    if (branch === undefined) {
-      branch = [];
-      branches.set(category, branch);
+    if (!branches.has(heading.name)) {
+      branches.set(heading.name, branch);
       nodes.push({
         children: branch,
         defaultOpen: true,
-        label: category,
-        value: `${CATEGORY_PREFIX}${prefix}${category}`,
+        ...(heading.icon === undefined ? {} : { icon: heading.icon }),
+        label: heading.name,
+        ...(heading.note === undefined ? {} : { note: heading.note }),
+        value: `${CATEGORY_PREFIX}${prefix}${heading.name}`,
       });
     }
 
@@ -185,14 +194,21 @@ export function toPlainWhenFlat(node: QueryMenuNode): QueryMenuNode {
  */
 export function toReplaceMenu(
   items: readonly QueryMenuNode[],
-  picks: Readonly<{ current: string; picked: readonly string[] }>,
+  picks: Readonly<{
+    /** The ellipsis, acting on every pick. */
+    bulk?: Pick<QueryMenuModel, "relations" | "verb"> | undefined;
+    current: string;
+    picked: readonly string[];
+  }>,
   onReplace: (next: string) => void,
 ): QueryMenuModel {
-  const { current, picked } = picks;
-  const others = new Set(picked);
+  const { bulk, current, picked } = picks;
+  // A bulk pick reads every pick, so its menu lists them all.
+  const others = new Set(bulk === undefined ? picked : []);
   others.delete(current);
 
   return {
+    ...bulk,
     items: toFree(items, others),
     multiple: false,
     onValueChange: toSingle((next) => {

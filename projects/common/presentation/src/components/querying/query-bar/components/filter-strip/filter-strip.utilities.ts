@@ -20,7 +20,6 @@ import type {
   QueryCatalog,
   QueryCatalogOption,
   QueryFilterRule,
-  QueryRangeFilter,
 } from "../../query-bar.types";
 import type {
   FilterFacetContext,
@@ -168,6 +167,9 @@ export function toGroupFacet(
           status: toLoadStatus(group, context.failedGroups),
           value: values,
           verb: "Filter",
+          ...(group?.placeholder === undefined
+            ? {}
+            : { placeholder: group.placeholder }),
         },
         onOpen: () => {
           onLoadFilters?.(rule.group);
@@ -243,7 +245,8 @@ export function toRangeFacet(
 ): QueryFacetModel {
   const { catalog, index, onRules, options, renderPanel, rules } = context;
   const { field, ...bounds } = rule;
-  const option = findOption<QueryCatalogOption>(catalog.fields, field);
+  // A range's field is one of the listed ones, never nested.
+  const option = catalog.fields.find((entry) => entry.slug === field);
   const { end, outside, start } = bounds;
   let label = end === undefined ? "any value" : `below ${end}`;
 
@@ -287,7 +290,7 @@ export function toRangeFacet(
         key: "bounds",
         label,
         panel: (close) =>
-          renderPanel(bounds, toBlocked, (next: QueryRangeFilter) => {
+          renderPanel({ bounds, limits: option }, toBlocked, (next) => {
             close();
 
             const isBounded =

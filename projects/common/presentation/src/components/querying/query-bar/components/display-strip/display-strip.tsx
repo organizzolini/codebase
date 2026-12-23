@@ -82,6 +82,7 @@ export function DisplayStrip(
       added={properties.facets}
       className={className}
       fold={toFold(properties, "display")}
+      menus={properties.menus}
       model={{
         facets,
         icon,

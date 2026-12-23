@@ -16,6 +16,7 @@ import { observeStripLines } from "./query-strip.utilities";
 
 import type {
   QueryFacetModel,
+  QueryMenuOptions,
   QueryStripAdditions,
   QueryStripFold,
   QueryStripModel,
@@ -35,6 +36,10 @@ export interface QueryStripProperties {
    * How the strip folds; it does not when absent.
    */
   fold?: QueryStripFold | undefined;
+  /**
+   * How every menu of the strip searches and opens.
+   */
+  menus?: QueryMenuOptions | undefined;
   model: QueryStripModel;
 }
 
@@ -46,7 +51,7 @@ export interface QueryStripProperties {
 export function QueryStrip(
   properties: Readonly<QueryStripProperties>,
 ): ReactNode {
-  const { added, className = "contents", fold, model } = properties;
+  const { added, className = "contents", fold, menus, model } = properties;
   const { closeOnPick, extra, hint, menu, panel, title } = model;
   const facets = [
     ...(added?.before ?? []),
@@ -98,7 +103,7 @@ export function QueryStrip(
               >
                 <QueryMenuPopover
                   closeOnPick={closeOnPick === true}
-                  menu={menu}
+                  menu={menu && { ...menus, ...menu }}
                   panel={panel}
                   title={title}
                   trigger={
@@ -127,6 +132,7 @@ export function QueryStrip(
               <QueryFacet
                 key={keys[index]}
                 facet={withFold(facet, fold)}
+                menus={menus}
               />
             ) : null,
           )}

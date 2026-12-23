@@ -5,9 +5,16 @@ import {
 import { findOption, toChanges } from "../../query-bar.utilities";
 
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
-import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
+import type {
+  QueryFacetModel,
+  QueryFacetOptions,
+} from "../../../query-strip/query-strip.types";
 import type { QueryPickChanges, QueryState } from "../../query-bar.types";
-import type { LevelFacetContext, LevelPicks } from "./group-strip.types";
+import type {
+  LevelCapabilities,
+  LevelFacetContext,
+  LevelPicks,
+} from "./group-strip.types";
 
 // 🌎 Public Functions
 
@@ -86,12 +93,38 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
       status: toLoadStatus(group, failedGroups),
       value: chosen,
       verb: "Group",
+      ...(group?.placeholder === undefined
+        ? {}
+        : { placeholder: group.placeholder }),
     },
     onOpen: () => {
       onLoadFilters?.(level);
     },
     options,
     title: label,
+  };
+}
+
+/** A level's Collapse all and Expand all, each only where it can act. */
+export function toLevelHandlers(
+  level: number,
+  handlers: Readonly<LevelCapabilities>,
+): Pick<QueryFacetOptions, "onCollapseAll" | "onExpandAll"> {
+  const { canCollapse, canExpand, onCollapseAll, onExpandAll } = handlers;
+
+  return {
+    onCollapseAll:
+      onCollapseAll && canCollapse?.(level) !== false
+        ? () => {
+            onCollapseAll(level);
+          }
+        : undefined,
+    onExpandAll:
+      onExpandAll && canExpand?.(level) !== false
+        ? () => {
+            onExpandAll(level);
+          }
+        : undefined,
   };
 }
 

@@ -57,7 +57,10 @@ export function toSelectMenu(
       );
     }
 
-    const chosen = new Map<string, Pick<QueryCatalogOption, "icon" | "name">>();
+    const chosen = new Map<
+      string,
+      Pick<QueryCatalogOption, "icon" | "name" | "title">
+    >();
     const kind = { chosen, key, prefix } satisfies SelectKind;
 
     for (const slug of slugs) {

@@ -7,7 +7,7 @@ import { toFold, toListOptions } from "../../query-bar.utilities";
 import { toSelectMenu } from "./select-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
-import type { QueryBarStripProperties } from "../../query-bar.types";
+import type { QueryBarFacetStripProperties } from "../../query-bar.types";
 import type { SelectKind } from "./select-strip.types";
 import type { ReactNode } from "react";
 
@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
  * Renders the select strip: the fields and tags each item returns, and the metrics each group does.
  */
 export function SelectStrip(
-  properties: Readonly<QueryBarStripProperties>,
+  properties: Readonly<QueryBarFacetStripProperties>,
 ): ReactNode {
   const { catalog, className, icon = ListChecks, onChange, value } = properties;
 
@@ -61,7 +61,7 @@ export function SelectStrip(
     const own = [...chosen.keys()];
     const others = values.filter((entry) => !chosen.has(entry));
 
-    for (const [current, { icon: drawn, name }] of chosen) {
+    for (const [current, { icon: drawn, name, title }] of chosen) {
       // A pick moves among its own kind, since the kinds are listed in turn.
       const moves = toListOptions(own, own.indexOf(current), (next) => {
         handleChange([...others, ...next]);
@@ -71,16 +71,32 @@ export function SelectStrip(
         icon: drawn,
         key: current,
         label: name,
-        menu: toReplaceMenu(items, { current, picked: values }, (next) => {
-          handleChange(
-            values.map((entry) => (entry === current ? next : entry)),
-          );
-        }),
+        menu: toReplaceMenu(
+          items,
+          {
+            bulk: properties.bulkFacets
+              ? {
+                  relations: { onValueChange: handleChange, value: values },
+                  verb: "Select",
+                }
+              : undefined,
+            current,
+            picked: values,
+          },
+          (next) => {
+            const replaced = values.map((entry) =>
+              entry === current ? next : entry,
+            );
+
+            handleChange([...new Set(replaced)]);
+          },
+        ),
         options: {
           ...toListOptions(values, values.indexOf(current), handleChange),
           onMoveLeft: moves.onMoveLeft,
           onMoveRight: moves.onMoveRight,
         },
+        title,
       });
     }
   }
@@ -95,6 +111,7 @@ export function SelectStrip(
       added={properties.facets}
       className={className}
       fold={toFold(properties, "select")}
+      menus={properties.menus}
       model={{
         facets,
         icon,

@@ -12,14 +12,19 @@ import {
   toListOptions,
 } from "../../query-bar.utilities";
 
-import { toApplied, toPickedLevels } from "./sort-strip.utilities";
+import {
+  toApplied,
+  toMovedLevels,
+  toPickedLevels,
+  toStanding,
+} from "./sort-strip.utilities";
 
 import type {
   QueryFacetModel,
   QuerySortOrder,
 } from "../../../query-strip/query-strip.types";
 import type {
-  QueryBarStripProperties,
+  QueryBarFacetStripProperties,
   QueryCatalog,
   QuerySortLevel,
 } from "../../query-bar.types";
@@ -32,6 +37,8 @@ interface SortingDrawn {
   /** The query's own levels, less the default while it stands. */
   chosen: readonly QuerySortLevel[];
   /** The chosen levels' fields. */
+  /** The levels drawn: the standing default too, though never named. */
+  levels: readonly QuerySortLevel[];
   named: readonly string[];
   slugs: readonly string[];
   /** The default sort, while no chosen level replaces it. */
@@ -44,7 +51,7 @@ interface SortingDrawn {
  * Renders the sort strip: what the results order by, most significant first, each with its order.
  */
 export function SortStrip(
-  properties: Readonly<QueryBarStripProperties>,
+  properties: Readonly<QueryBarFacetStripProperties>,
 ): ReactNode {
   const {
     catalog,
@@ -57,16 +64,16 @@ export function SortStrip(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const { chosen, named, slugs, standing } = toSorting(
+  const { chosen, levels, named, slugs, standing } = toSorting(
     value.sorting?.levels ?? [],
     catalog,
   );
-  // The standing default is drawn while it orders the results, though never named.
-  const levels = standing === undefined ? chosen : [...chosen, standing];
   const options = [...(catalog.sorts ?? []), ...catalog.fields];
 
   // 💪 Handlers
-  const handleLevels = (next: readonly QuerySortLevel[]): void => {
+  const handleLevels = (next: readonly QuerySortLevel[] | undefined): void => {
+    if (next === undefined) return;
+
     onChange(
       setSlice(
         value,
@@ -80,29 +87,16 @@ export function SortStrip(
     levels,
     standing,
   };
-  const handlePick = (picked: readonly string[]): void => {
-    const next = toPickedLevels(picked, context);
-
-    if (next !== undefined) {
-      handleLevels(next);
-    }
-  };
-
-  const handleBulkPick = (picked: readonly string[]): void => {
-    const own = { ...context, levels: chosen, standing: undefined };
-    const next = toPickedLevels(picked, own);
-
-    if (next !== undefined) {
-      // Asked for with others, the default is written in its own order.
-      handleLevels(
-        next.map((level) =>
-          level.field === standing?.field ? standing : level,
-        ),
-      );
-    }
-  };
-
   const items = toNodes(options);
+  // Without the standing default, so that a bulk pick asks for it too.
+  const relations = {
+    onValueChange: (picked: readonly string[]): void => {
+      const own = { ...context, levels: chosen, standing: undefined };
+
+      handleLevels(toStanding(toPickedLevels(picked, own), standing));
+    },
+    value: named,
+  };
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -112,19 +106,25 @@ export function SortStrip(
     const picks = { current: level.field, picked: slugs };
     const option = findOption(options, level.field);
 
+    const replace = (field: string): void => {
+      const next = toMovedLevels(levels, level, field);
+      const applied = toApplied(next, field, catalog.exclusiveSorts);
+      // Not through the handler, which would deepen the call stack.
+      onChange(setSlice(value, "sorting", { levels: applied }));
+    };
+
     facets.push({
       icon: option?.icon,
       key: level.field,
       label: option?.name ?? level.field,
-      menu: toReplaceMenu(items, picks, (field) => {
-        const next = levels.map((entry) =>
-          entry === level ? { ...level, field } : entry,
-        );
-
-        const applied = toApplied(next, field, catalog.exclusiveSorts);
-        // Not through the handler, which would deepen the call stack.
-        onChange(setSlice(value, "sorting", { levels: applied }));
-      }),
+      menu: toReplaceMenu(
+        items,
+        {
+          ...picks,
+          bulk: properties.bulkFacets ? { relations, verb: "Sort" } : undefined,
+        },
+        replace,
+      ),
       options: {
         // The default stands until replaced, so it can be neither moved nor removed.
         ...(level === standing
@@ -140,6 +140,7 @@ export function SortStrip(
         reverseTo: reversed,
       },
       order: level.order,
+      title: option?.title,
     });
   }
 
@@ -153,15 +154,17 @@ export function SortStrip(
       added={properties.facets}
       className={className}
       fold={toFold(properties, "sort")}
+      menus={properties.menus}
       model={{
         facets,
         icon,
         menu: {
           items,
           multiple: true,
-          onValueChange: handlePick,
-          // Without the standing default, so that a bulk pick asks for it too.
-          relations: { onValueChange: handleBulkPick, value: named },
+          onValueChange: (picked) => {
+            handleLevels(toPickedLevels(picked, context));
+          },
+          relations,
           value: slugs,
           verb: "Sort",
         },
@@ -192,6 +195,7 @@ function toSorting(
   const fields = levels.map((level) => level.field);
   const all = {
     chosen: levels,
+    levels,
     named: fields,
     slugs: fields,
     standing: undefined,
@@ -221,6 +225,7 @@ function toSorting(
 
   return {
     chosen,
+    levels: [...chosen, defaultSort],
     named: slugs,
     slugs: [...slugs, field],
     standing: defaultSort,

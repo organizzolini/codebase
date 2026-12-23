@@ -92,6 +92,34 @@ export function listLeaves(
   return leaves;
 }
 
+/** The key of every branch with a picked value beneath it. */
+export function listPickedBranches(
+  items: readonly QueryMenuNode[],
+  picked: readonly string[],
+): string[] {
+  const found = new Set<string>();
+  const pending: { node: QueryMenuNode; path: readonly string[] }[] = [];
+
+  for (const node of items) {
+    pending.push({ node, path: [] });
+  }
+
+  // The loop also reaches what it appends.
+  for (const { node, path } of pending) {
+    if (picked.includes(node.value)) {
+      for (const [at] of path.entries()) {
+        found.add(path.slice(0, at + 1).join(QUERY_MENU_KEY_SEPARATOR));
+      }
+    }
+
+    for (const child of node.children ?? []) {
+      pending.push({ node: child, path: [...path, node.value] });
+    }
+  }
+
+  return [...found];
+}
+
 /** What each ellipsis menu item takes from beneath a branch, distinct. */
 export function listRelations(
   node: QueryMenuNode,
@@ -144,6 +172,41 @@ export function nestRows(rows: readonly QueryMenuRow[]): QueryMenuNestedRow[] {
   }
 
   return roots;
+}
+
+/** Matches sharing a name, each noting the branch it is listed beneath. */
+export function noteShared(
+  items: readonly QueryMenuNode[],
+  matches: readonly QueryMenuRow[],
+): QueryMenuRow[] {
+  const branches = new Map<QueryMenuNode, string>();
+  const pending = [...items];
+
+  // The loop also reaches what it appends.
+  for (const node of pending) {
+    for (const child of node.children ?? []) {
+      branches.set(child, node.label);
+      pending.push(child);
+    }
+  }
+
+  const rows: QueryMenuRow[] = [];
+
+  for (const row of matches) {
+    const branch = branches.get(row.node);
+    const isShared = matches.some(
+      (other) => other !== row && other.node.label === row.node.label,
+    );
+    const note = [branch, row.node.note].filter(Boolean).join(": ");
+
+    rows.push(
+      isShared && branch !== undefined
+        ? { ...row, node: { ...row.node, note } }
+        : row,
+    );
+  }
+
+  return rows;
 }
 
 /** What a key does on the row at an index, if anything: arrows move, Enter and Space press. */

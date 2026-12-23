@@ -1,5 +1,6 @@
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
 import type {
+  QueryMenuOptions,
   QuerySortOrder,
   QueryStripAdditions,
 } from "../query-strip/query-strip.types";
@@ -7,6 +8,14 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
+
+/** A strip whose facets replace one pick each. */
+export interface QueryBarFacetStripProperties extends QueryBarStripProperties {
+  /**
+   * Gives facet menus the ellipsis, acting on all of the strip's picks.
+   */
+  bulkFacets?: boolean | undefined;
+}
 
 /** Icons in place of the strips' own, by strip; null draws none. */
 export type QueryBarIcons = Partial<
@@ -46,6 +55,10 @@ export interface QueryBarStripProperties {
    */
   icon?: LucideIcon | null | undefined;
   /**
+   * How the strip's menus search and open.
+   */
+  menus?: QueryMenuOptions | undefined;
+  /**
    * Hands over the whole next query, with only this strip's slice changed.
    */
   onChange: (next: QueryState) => void;
@@ -84,8 +97,17 @@ export interface QueryCatalog {
   views: readonly QueryCatalogOption[];
 }
 
+/** A heading options are gathered beneath, open from the start. */
+export interface QueryCatalogCategory {
+  icon?: ReactNode;
+  name: string;
+  /** What the category adds to its name. */
+  note?: string | undefined;
+}
+
 /** A field, which a range filter can bound when numeric. */
-export interface QueryCatalogField extends QueryCatalogOption {
+export interface QueryCatalogField
+  extends QueryCatalogOption, QueryRangeLimits {
   numeric: boolean;
 }
 
@@ -99,6 +121,8 @@ export interface QueryCatalogGroup extends QueryCatalogOption {
    * Absent until loaded; the filter menu asks for them on expanding.
    */
   filters?: readonly QueryCatalogOption[] | undefined;
+  /** What the search box of its filters says. */
+  placeholder?: string | undefined;
 }
 
 /** The most of each part an API takes in one query. */
@@ -125,11 +149,13 @@ export interface QueryCatalogOption {
   /**
    * The heading it is listed beneath; none leaves it at the top.
    */
-  category?: string | undefined;
+  category?: QueryCatalogCategory | string | undefined;
   /**
    * A group's filter's own filters; it can still be picked unless a folder.
    */
   children?: readonly QueryCatalogOption[] | undefined;
+  /** A branch open from the start. */
+  defaultOpen?: boolean | undefined;
   /** Listed, never picked; so is all beneath. */
   disabled?: boolean | undefined;
   /** A parent that only opens, never picked. */
@@ -152,6 +178,8 @@ export interface QueryCatalogOption {
    */
   query?: Partial<QueryState> | undefined;
   slug: string;
+  /** Its facet's full text, as a path: the tooltip. */
+  title?: string | undefined;
 }
 
 /** One node of a filter tree: exactly one key is set. */
@@ -206,6 +234,14 @@ export interface QueryRangeBounds {
 export interface QueryRangeFilter extends QueryRangeBounds {
   /** Everything not in [start, end), records with no value included. */
   outside?: boolean;
+}
+
+/** What a range's typed bounds must keep to. */
+export interface QueryRangeLimits {
+  maximum?: number | undefined;
+  minimum?: number | undefined;
+  /** The spacing of allowed values; any when absent. */
+  step?: number | undefined;
 }
 
 /** An optional query slice, which the bar may remove. */
