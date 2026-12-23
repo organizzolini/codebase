@@ -21,6 +21,24 @@ import type {
 
 // 🌎 Public Functions
 
+/** The roots a gap list spells. Throws a RangeError for a gap that is not a positive integer. */
+export function rootsOfGaps(gaps: string): number[] {
+  let root = 0;
+
+  return gaps
+    .trim()
+    .split(/\s+/u)
+    .map((word) => {
+      const gap = Number(word);
+      if (!Number.isInteger(gap) || gap <= 0) {
+        throw new RangeError(`"${word}" is not a gap between roots`);
+      }
+      root += gap;
+
+      return root;
+    });
+}
+
 /** The fate of n's sequence. Throws a RangeError for n outside the built range. */
 export function sequenceFateOf(
   fates: SequenceFates,
@@ -130,11 +148,7 @@ function publishedRoots(): Map<number, TagSlug> {
     [SOCIALLY_ASPIRING_ROOT_GAPS, "socially-aspiring"],
   ];
   for (const [gaps, tag] of lists) {
-    let root = 0;
-    for (const gap of gaps.trim().split(/\s+/u)) {
-      root += Number(gap);
-      roots.set(root, tag);
-    }
+    for (const root of rootsOfGaps(gaps)) roots.set(root, tag);
   }
 
   return roots;

@@ -160,15 +160,30 @@ describe(sequenceFates, () => {
   });
 
   it(
-    "leaves the 178634 numbers up to 1000000 that Garambois lists as open unresolved",
+    "gives as many numbers up to 1000000 each fate as Garambois's database does",
     () => {
       const million = sequenceFates(1_000_000);
-      let open = 0;
-      for (let n = 1; n <= 1_000_000; n++) {
-        if (sequenceFateOf(million, "aliquot", n).tag === "unresolved") open++;
+      const counts: Partial<Record<string, number>> = {};
+      for (const kind of ["aliquot", "quasi-aliquot"] as const) {
+        for (let n = 1; n <= 1_000_000; n++) {
+          const { tag } = sequenceFateOf(million, kind, n);
+          counts[tag] = (counts[tag] ?? 0) + 1;
+        }
       }
 
-      expect(open).toBe(178_634);
+      // No quasi-unresolved: no quasi walk up to here passes the search limit.
+      expect(counts).toStrictEqual({
+        amicable: 82,
+        aspiring: 6805,
+        betrothed: 33,
+        perfect: 4,
+        "quasi-socially-aspiring": 17_867,
+        "quasi-terminates": 982_100,
+        sociable: 33,
+        "socially-aspiring": 10_989,
+        terminates: 803_453,
+        unresolved: 178_634,
+      });
     },
     TIMEOUT,
   );

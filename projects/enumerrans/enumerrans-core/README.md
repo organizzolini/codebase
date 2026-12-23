@@ -68,8 +68,9 @@ From the rows up to 1,000,000:
 4. Write each list ascending, as the gap from the root before it (the first from
    0), separated by spaces, into its `_ROOT_GAPS` constant.
 
-The integration test pins the number of unresolved numbers up to 1,000,000,
-178,634 for this file.
+The integration test pins how many numbers up to 1,000,000 carry each fate of
+both kinds, such as 178,634 unresolved for this file, and that none is quasi
+unresolved.
 
 ## OEIS fixtures
 

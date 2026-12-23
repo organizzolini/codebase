@@ -41,7 +41,7 @@ export class NumberEntity {
   @Column("bigint")
   abundancyNumerator!: string;
 
-  /** Steps of its aliquot sequence before it ends or is capped. */
+  /** Steps of its aliquot sequence; none when open or past our limit. */
   @Column("smallint", { nullable: true })
   aliquotLength?: null | number;
 
@@ -65,7 +65,7 @@ export class NumberEntity {
   @Column("bigint")
   infinitaryDivisorSum!: string;
 
-  /** Steps of its quasi-aliquot sequence before it ends or is capped. */
+  /** Steps of its quasi-aliquot sequence; none past our limit. */
   @Column("smallint", { nullable: true })
   quasiAliquotLength?: null | number;
 
