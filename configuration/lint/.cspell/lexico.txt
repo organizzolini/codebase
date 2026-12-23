@@ -35,6 +35,7 @@ circumfix
 Clauss
 CSEL
 cæsar
+damerau
 Datenbank
 decima
 decimo

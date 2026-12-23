@@ -13,6 +13,15 @@
     "type:package"
   ],
   "targets": {
+    "benchmark": {
+      "cache": false,
+      "description": "Time dictionary search on DuckLake: copy a loaded Lexico database (LEXICO_POSTGRES_*, only read) into a throwaway analytical Postgres at pod size (its own compose project on port 5441), BENCHMARK_COPIES times over, then time the searches. Needs the persistence-postgres:local image and Docker; results go to output/lexico-benchmark",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bash infrastructure/benchmark/benchmark.sh",
+        "cwd": "{projectRoot}"
+      }
+    },
     "build": {
       "executor": "@nx/js:tsc",
       "options": {
