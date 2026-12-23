@@ -36,7 +36,10 @@ const groupSchema = z.object({
 
 /** One alias of an answer, as far as the counts go. */
 const resultSchema = z.object({
-  groupPage: z.object({ nodes: z.array(groupSchema) }),
+  groupPage: z.object({
+    nodes: z.array(groupSchema),
+    pageInfo: z.object({ count: z.number(), page: z.number() }),
+  }),
 });
 
 /** Runs one Docker command, resolving with all it printed. */
@@ -175,13 +178,18 @@ describe("the recorded Aspects month view", () => {
       });
 
       const aliases = z.record(z.string(), resultSchema).parse(dayCounts.data);
-      // The three pages of the groups by day, after the groups themselves.
-      const pairs = view
-        .slice(1, 4)
-        .flatMap(
-          ({ data }) =>
-            z.object({ c0: resultSchema }).parse(data).c0.groupPage.nodes,
+      // Every page of the groups by day, after the groups themselves.
+      const pages = view
+        .slice(1, 3)
+        .map(
+          ({ data }) => z.object({ c0: resultSchema }).parse(data).c0.groupPage,
         );
+      const pairs = pages.flatMap(({ nodes }) => nodes);
+
+      expect(pages.map(({ pageInfo }) => pageInfo)).toStrictEqual([
+        { count: 2, page: 1 },
+        { count: 2, page: 2 },
+      ]);
 
       for (const [index, tag] of DAY_TAGS.entries()) {
         const expected = aliases[`c${index}`]?.groupPage.nodes.map((day) => [

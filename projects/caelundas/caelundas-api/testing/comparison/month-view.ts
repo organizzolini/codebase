@@ -239,7 +239,7 @@ export function monthViewRequests(): RecordedRequest[] {
     sorting,
   };
   // Each of the view's groups on each of its days overflows one page.
-  const days = [1, 2, 3].map((page) => ({
+  const days = [1, 2].map((page) => ({
     ...groups,
     grouping: [GROUP_TAGS, ["during_day"]],
     pagination: { page, size: 1000 },
