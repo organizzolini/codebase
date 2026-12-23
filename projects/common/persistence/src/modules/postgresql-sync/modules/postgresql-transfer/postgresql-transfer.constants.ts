@@ -40,6 +40,17 @@ export const mergedTableMessage = (
     ? `📋 Previewed ${table}: ${String(inserted)} to insert, ${String(updated)} to update`
     : `📋 Merged ${table}: ${String(inserted)} inserted, ${String(updated)} updated`;
 
+/** Log: the views refreshed, or what a dry run would refresh. */
+export const refreshedViewsMessage = (
+  views: readonly string[],
+  dryRun: boolean,
+  target: string,
+): string => {
+  if (views.length === 0) return `🔁 No materialized views in ${target}`;
+  const verb = dryRun ? "Would refresh" : "Refreshed";
+  return `🔁 ${verb} the materialized views of ${target}: ${views.join(", ")}`;
+};
+
 /** Log: what a sync is about to do. */
 export const transferStartMessage = (
   { mode }: Pick<PostgresqlTransferPlan, "mode">,

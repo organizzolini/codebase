@@ -804,6 +804,7 @@ pnpm exec nx run caelundas-db:sync -- --source staging --target production
 | `--mode <mode>`                | `merge` (the default) or `replace`; see below                                                          |
 | `--table <name>`               | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
 | `--filter <table>=<condition>` | Repeatable, merge only. Copy only the rows of `<table>` meeting a SQL condition; see below             |
+| `--refresh-views`              | Refresh the target's materialized views afterwards; see below                                          |
 | `--dry-run`                    | Say what would change: a merge runs in full, locks included, then rolls back                           |
 
 `--filter` copies part of a table, such as one month of a large one:
@@ -823,6 +824,16 @@ on one table, or a foreign-key cycle among the limited tables, a self-reference
 included. A condition matching no rows fails the sync. A filtered sync reads the
 source in a read-only transaction, one statement per message, so a condition can
 neither write nor end its statement.
+
+`--refresh-views` then refreshes every materialized view in the target's
+project schema, so whatever reads them shows the synced rows. A view is
+refreshed after those it reads, directly or through plain views. It runs after
+every successful sync, even one that changed nothing, so views an interrupted
+run left stale come right. The synced tables are analyzed first, and each view
+is refreshed without `CONCURRENTLY`, which locks its readers out meanwhile but
+also fills a view never populated. A view that fails is named; the synced rows,
+and the views already refreshed, stay. `--dry-run` names the views and
+refreshes none.
 
 `merge` inserts the rows the target lacks and updates the ones whose values
 differ, and never deletes. **The source always wins**: a row that differs is
@@ -893,7 +904,7 @@ them.
 Some limits to know before a first real run:
 
 - **Materialized views are derived data and are not refreshed**, by either
-  mode. Refresh them in the target afterwards.
+  mode, without `--refresh-views`.
 - **A self-reference inside the natural key, or a NOT NULL one,** cannot wait
   be deferred, so its parent row must have been written by an earlier
   page, and pages follow the natural key's order. A parent on the same page, or a later one, is refused with an error

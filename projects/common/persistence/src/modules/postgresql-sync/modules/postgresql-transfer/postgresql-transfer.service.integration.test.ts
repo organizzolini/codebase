@@ -36,6 +36,7 @@ import { PostgresqlMergeRowsService } from "../postgresql-merge/modules/postgres
 import { PostgresqlMergeSqlService } from "../postgresql-merge/modules/postgresql-merge-sql/postgresql-merge-sql.service";
 import { PostgresqlMergeService } from "../postgresql-merge/postgresql-merge.service";
 import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgresql-port-forward.service";
+import { PostgresqlRefreshService } from "../postgresql-refresh/postgresql-refresh.service";
 
 import { PostgresqlTransferService } from "./postgresql-transfer.service";
 
@@ -105,6 +106,7 @@ describe(PostgresqlTransferService, () => {
         PostgresqlMergeRowsService,
         PostgresqlMergeService,
         PostgresqlMergeSqlService,
+        PostgresqlRefreshService,
         PostgresqlTablesService,
         PostgresqlUtilitiesService,
       ],
@@ -150,6 +152,7 @@ describe(PostgresqlTransferService, () => {
     local: local.connection,
     mode: "merge",
     project: "fixture",
+    refreshViews: false,
     source: "local",
     target: "production",
     ...overrides,
@@ -520,6 +523,95 @@ describe(PostgresqlTransferService, () => {
         { label: "kept part" },
         { label: "loose part" },
       ]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "shows the merged rows in the target's materialized views, only when asked",
+    async () => {
+      expect.hasAssertions();
+
+      await local.query(
+        "CREATE MATERIALIZED VIEW fixture.part_labels AS SELECT label FROM fixture.parts",
+      );
+      onTestFinished(async () => {
+        await local.query("DROP MATERIALIZED VIEW fixture.part_labels");
+      });
+      await cluster.query(
+        "INSERT INTO fixture.parts (label) VALUES ('seeded')",
+      );
+      const options = { source: "production", target: "local" } as const;
+
+      await service.run(plan(options));
+
+      await expect(
+        local.query("SELECT label FROM fixture.part_labels"),
+      ).resolves.toStrictEqual([]);
+
+      // Nothing left to merge: the stale view still comes right.
+      await service.run(plan({ ...options, refreshViews: true }));
+
+      await expect(
+        local.query("SELECT label FROM fixture.part_labels"),
+      ).resolves.toStrictEqual([{ label: "seeded" }]);
+      expect(logged().join("\n")).toContain("fixture.part_labels");
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "refreshes the target's materialized views after a replace",
+    async () => {
+      expect.hasAssertions();
+
+      // It reads no table, since a replace cannot drop one a view reads.
+      await cluster.query(
+        "CREATE MATERIALIZED VIEW fixture.constant AS SELECT 1 AS one WITH NO DATA",
+      );
+      onTestFinished(async () => {
+        await cluster.query("DROP MATERIALIZED VIEW fixture.constant");
+      });
+
+      await service.run(plan({ mode: "replace", refreshViews: true }));
+
+      await expect(
+        cluster.query("SELECT one FROM fixture.constant"),
+      ).resolves.toStrictEqual([{ one: 1 }]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "names the materialized views on a dry run, and refreshes none",
+    async () => {
+      expect.hasAssertions();
+
+      await cluster.query(
+        "CREATE MATERIALIZED VIEW fixture.part_labels AS SELECT label FROM fixture.parts WITH NO DATA",
+      );
+      onTestFinished(async () => {
+        await cluster.query("DROP MATERIALIZED VIEW fixture.part_labels");
+      });
+
+      await service.run(plan({ dryRun: true, refreshViews: true }));
+
+      await expect(
+        cluster.query("SELECT label FROM fixture.part_labels"),
+      ).rejects.toThrow(/has not been populated/u);
+      expect(logged().join("\n")).toContain("fixture.part_labels");
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "succeeds when the target's schema has no materialized views",
+    async () => {
+      expect.hasAssertions();
+
+      await service.run(plan({ refreshViews: true }));
+
+      expect(logged().join("\n")).toContain("No materialized views");
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

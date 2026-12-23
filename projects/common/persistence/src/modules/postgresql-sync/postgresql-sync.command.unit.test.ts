@@ -91,6 +91,7 @@ describe(PostgresqlSyncCommand, () => {
       local: DEFAULT_LOCAL,
       mode: "merge",
       project: "fixture",
+      refreshViews: false,
       source: "production",
       tables: undefined,
       target: "local",
@@ -117,6 +118,7 @@ describe(PostgresqlSyncCommand, () => {
         "--table",
         "fixture.parts",
         "--dry-run",
+        "--refresh-views",
       ],
       { FIXTURE_POSTGRES_PORT: "5433" },
     );
@@ -127,6 +129,7 @@ describe(PostgresqlSyncCommand, () => {
       local: { ...DEFAULT_LOCAL, port: 5433 },
       mode: "replace",
       project: "fixture",
+      refreshViews: true,
       source: "local",
       tables: ["widgets", "fixture.parts"],
       target: "staging",

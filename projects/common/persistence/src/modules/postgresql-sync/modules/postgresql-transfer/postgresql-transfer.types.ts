@@ -35,6 +35,9 @@ export interface PostgresqlTransferPlan {
   /** The project whose databases are synced. */
   readonly project: string;
 
+  /** Refresh the target schema's materialized views afterwards. */
+  readonly refreshViews: boolean;
+
   /** Where the tables are read from. */
   readonly source: PostgresqlTransferEndpoint;
 

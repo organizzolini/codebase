@@ -96,8 +96,8 @@ export class PostgresqlSyncCommand extends CommandRunner {
       );
     }
 
-    const { dryRun, filter, mode, project, source, table, target } =
-      parsed.data;
+    const { data } = parsed;
+    const { dryRun, filter, mode, project, source, table, target } = data;
     const local = this.localOf(project);
     const filters = this.filtersOf(filter, local.schema);
     if (mode === "replace" && filters.size > 0) {
@@ -111,6 +111,7 @@ export class PostgresqlSyncCommand extends CommandRunner {
       local,
       mode,
       project,
+      refreshViews: data.refreshViews === true,
       source,
       tables: table,
       target,
@@ -157,6 +158,16 @@ export class PostgresqlSyncCommand extends CommandRunner {
   })
   parseProject(value: string): string {
     return value;
+  }
+
+  /** Parses `--refresh-views`. */
+  @Option({
+    description:
+      "After the sync, refresh every materialized view of the project's schema in the target, those read first",
+    flags: "--refresh-views",
+  })
+  parseRefreshViews(): boolean {
+    return true;
   }
 
   /** Parses `--source`, where the tables are read from. */

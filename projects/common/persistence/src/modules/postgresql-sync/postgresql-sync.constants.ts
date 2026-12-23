@@ -63,6 +63,7 @@ export const POSTGRESQL_SYNC_OPTIONS_SCHEMA = z
         PROJECT_NAME_PATTERN,
         "--project must be lowercase letters, digits, and underscores, starting with a letter",
       ),
+    refreshViews: z.boolean().optional(),
     source: z.enum(POSTGRESQL_SYNC_ENDPOINTS, {
       error: endpointMessage("--source"),
     }),

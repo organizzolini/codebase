@@ -6,6 +6,7 @@ export interface PostgresqlSyncCommandOptions {
   filter?: string[];
   mode?: string;
   project?: string;
+  refreshViews?: boolean;
   source?: string;
   table?: string[];
   target?: string;
