@@ -149,6 +149,19 @@ describe(FilteringSqlService, () => {
     });
   });
 
+  it("checks headings as a path would open them", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(FilteringSqlService);
+
+    expect(() => {
+      instance.checkHeadings(["abundance/weird"]);
+    }).not.toThrow();
+    expect(() => {
+      instance.checkHeadings(["abundance/prime"]);
+    }).toThrow("No filter is named abundance/prime.");
+  });
+
   it("refuses a node that says nothing", async () => {
     expect.hasAssertions();
 

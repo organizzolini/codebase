@@ -1,4 +1,4 @@
-import type { NumbersSorting } from "./numbers-query.types";
+import type { NumbersSorting } from "../requests/requests.types";
 
 // 🌎 Public Functions
 

@@ -1,14 +1,18 @@
 import { GraphQLError } from "graphql";
 import { ZodError } from "zod";
 
-import { FIELDS } from "@codebase/enumerrans-core";
+import { FIELDS, METRICS } from "@codebase/enumerrans-core";
 import { queryInputSchema } from "@codebase/interface";
 
 import { VIEWS } from "./modules/views/views.constants";
 
-import type { NumbersQueryRequest } from "../numbers-query/numbers-query.types";
 import type { View } from "./modules/views/views.types";
-import type { FieldDefinition, QueryRequest } from "./requests.types";
+import type {
+  FieldDefinition,
+  MetricDefinition,
+  NumbersQueryRequest,
+  QueryRequest,
+} from "./requests.types";
 import type {
   GraphQLData,
   QueryInput,
@@ -49,6 +53,19 @@ export async function guarded<Result>(
 
     throw error;
   }
+}
+
+/** The metrics named, in order. @throws a NOT_FOUND error for an unknown slug. */
+export function metricsOf(slugs: readonly string[]): MetricDefinition[] {
+  return slugs.map((slug) => {
+    const metric = METRICS.find((candidate) => candidate.slug === slug);
+
+    if (metric === undefined) {
+      throw notFound(slug, "metric");
+    }
+
+    return metric;
+  });
 }
 
 /** A NOT_FOUND error that names the slug. */

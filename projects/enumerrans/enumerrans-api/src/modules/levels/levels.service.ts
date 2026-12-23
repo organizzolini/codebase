@@ -7,9 +7,13 @@ import { queryAnalytical } from "@codebase/persistence";
 
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { totalOf } from "../numbers-query/numbers-query.utilities";
-import { guarded, toQueryRequest } from "../requests/requests.utilities";
+import {
+  guarded,
+  metricsOf,
+  toQueryRequest,
+} from "../requests/requests.utilities";
 
-import { headingsOf, metricsOf } from "./levels.utilities";
+import { headingsOf } from "./levels.utilities";
 
 import type { LevelRow } from "../numbers-query/numbers-query.types";
 import type { GraphQLData, LevelPage, QueryInput } from "@codebase/interface";

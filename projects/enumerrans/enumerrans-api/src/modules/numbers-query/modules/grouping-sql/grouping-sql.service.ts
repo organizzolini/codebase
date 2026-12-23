@@ -2,9 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { BUCKETS, childrenOf, FIELDS, TAGS } from "@codebase/enumerrans-core";
 
-import { metricsOf } from "../../../levels/levels.utilities";
-import { notFound } from "../../../requests/requests.utilities";
-import { OTHER } from "../filtering-sql/filtering-sql.constants";
+import { OTHER } from "../../../requests/requests.constants";
+import { metricsOf, notFound } from "../../../requests/requests.utilities";
 import { FilteringSqlService } from "../filtering-sql/filtering-sql.service";
 import { columnOf } from "../filtering-sql/filtering-sql.utilities";
 
@@ -19,7 +18,7 @@ import {
   metricSql,
 } from "./grouping-sql.utilities";
 
-import type { MetricDefinition } from "../../../levels/levels.types";
+import type { MetricDefinition } from "../../../requests/requests.types";
 import type {
   GroupingRequest,
   GroupingSql,
@@ -186,7 +185,7 @@ export class GroupingSqlService {
     }
 
     // A chosen heading is one a path could open, so the same rules refuse it.
-    this.filteringSqlService.compile(undefined, chosenHeadings);
+    this.filteringSqlService.checkHeadings(chosenHeadings);
     metricsOf(metrics);
   }
 

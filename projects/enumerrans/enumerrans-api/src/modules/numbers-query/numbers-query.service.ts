@@ -10,13 +10,15 @@ import { tagColumnOf } from "./modules/filtering-sql/filtering-sql.utilities";
 import { GroupingSqlService } from "./modules/grouping-sql/grouping-sql.service";
 import { directionOf } from "./numbers-query.utilities";
 
+import type {
+  NumbersQueryRequest,
+  NumbersSorting,
+} from "../requests/requests.types";
 import type { FilteringCondition } from "./modules/filtering-sql/filtering-sql.types";
 import type { GroupingSql } from "./modules/grouping-sql/grouping-sql.types";
 import type {
   LevelStatementInput,
-  NumbersQueryRequest,
   NumbersRelation,
-  NumbersSorting,
   NumbersStatement,
   SortKey,
 } from "./numbers-query.types";
@@ -61,24 +63,6 @@ export class NumbersQueryService {
     const selected = columns.map((column) => `n."${column}"`);
 
     return `"filtering" as (select ${selected.join(", ")} from ${relation} as n where ${condition})`;
-  }
-
-  /** The CTEs of the reached level, or undefined when it can have no heading. */
-  private headingsOf(
-    { chosenHeadings = [], levels = [], path = [] }: NumbersQueryRequest,
-    metrics: readonly string[],
-    parameters: unknown[],
-  ): GroupingSql | undefined {
-    const level = levels[path.length];
-
-    return level === undefined
-      ? undefined
-      : this.groupingSqlService.compile({
-          chosenHeadings,
-          level,
-          metrics,
-          parameters,
-        });
   }
 
   /** A level's own CTEs, and the last of them, which is paged. */
@@ -159,6 +143,24 @@ order by ${order.map((term) => `p.${term}`).join(", ")}`,
     ];
   }
 
+  /** The CTEs of the reached level, or undefined when it can have no heading. */
+  private reachedLevelSql(
+    { chosenHeadings = [], levels = [], path = [] }: NumbersQueryRequest,
+    metrics: readonly string[],
+    parameters: unknown[],
+  ): GroupingSql | undefined {
+    const level = levels[path.length];
+
+    return level === undefined
+      ? undefined
+      : this.groupingSqlService.compile({
+          chosenHeadings,
+          level,
+          metrics,
+          parameters,
+        });
+  }
+
   /**
    * A query's condition and sorts, every slug it names checked.
    * @throws NOT_FOUND or RangeError.
@@ -233,7 +235,7 @@ order by ${order.map((term) => `p.${term}`).join(", ")}`,
   ): NumbersStatement {
     const { metrics = [] } = request;
     const { condition, count, parameters } = this.readRequest(request, metrics);
-    const headings = this.headingsOf(request, metrics, parameters);
+    const headings = this.reachedLevelSql(request, metrics, parameters);
     if (headings === undefined) return this.emptyLevel(metrics);
 
     return this.levelStatement(headings, {

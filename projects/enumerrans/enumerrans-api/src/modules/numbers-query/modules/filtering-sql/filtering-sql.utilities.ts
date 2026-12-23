@@ -1,8 +1,7 @@
 import { bucketBoundsOf, isBelow, TAGS } from "@codebase/enumerrans-core";
 
+import { OTHER } from "../../../requests/requests.constants";
 import { fieldOf, notFound } from "../../../requests/requests.utilities";
-
-import { OTHER } from "./filtering-sql.constants";
 
 import type { Fraction } from "./filtering-sql.types";
 import type { BucketBounds, BucketDefinition } from "@codebase/enumerrans-core";

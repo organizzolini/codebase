@@ -1,4 +1,7 @@
-import type { FilterTreeNode } from "../requests/requests.types";
+import type {
+  NumbersQueryRequest,
+  NumbersSorting,
+} from "../requests/requests.types";
 
 // 🏷️ Types
 
@@ -22,21 +25,6 @@ export interface LevelStatementInput {
   readonly request: NumbersQueryRequest;
 }
 
-/** A validated query, as the two statements read it. */
-export interface NumbersQueryRequest {
-  /** `group/filter` headings; a level naming none keeps all. */
-  readonly chosenHeadings?: readonly string[];
-  readonly filter?: FilterTreeNode;
-  /** The grouping's slugs, top level first. */
-  readonly levels?: readonly string[];
-  /** Metric slugs, measured per heading. */
-  readonly metrics?: readonly string[];
-  readonly page: { readonly limit: number; readonly offset: number };
-  /** The `group/filter` headings opened. */
-  readonly path?: readonly string[];
-  readonly sorting?: readonly NumbersSorting[];
-}
-
 /** Where the statements read: DuckLake's table, or the view it copies. */
 export type NumbersRelation =
   | "enumerrans_analytical.numbers"
@@ -48,12 +36,6 @@ export interface NumbersRow {
   readonly total: number;
   /** Null when the page holds no number. */
   readonly value: null | number;
-}
-
-/** A sorting level: `count`, `value`, a field or sortable tag. */
-export interface NumbersSorting {
-  readonly field: string;
-  readonly order: "ascending" | "descending";
 }
 
 /** One statement and the values its placeholders bind. */

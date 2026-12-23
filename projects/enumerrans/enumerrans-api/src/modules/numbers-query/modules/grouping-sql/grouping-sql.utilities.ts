@@ -4,15 +4,15 @@ import {
   POWER_OF_TEN_STARTS,
 } from "@codebase/enumerrans-core";
 
+import { OTHER } from "../../../requests/requests.constants";
 import { fieldOf } from "../../../requests/requests.utilities";
-import { OTHER } from "../filtering-sql/filtering-sql.constants";
 import { boundsAt, columnOf } from "../filtering-sql/filtering-sql.utilities";
 
 import type {
   MeasureDefinition,
   MetricDefinition,
   MetricNode,
-} from "../../../levels/levels.types";
+} from "../../../requests/requests.types";
 import type { BucketDefinition } from "@codebase/enumerrans-core";
 
 // 🌎 Public Functions

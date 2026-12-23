@@ -1,15 +1,9 @@
-import {
-  bucketNameOf,
-  BUCKETS,
-  METRICS,
-  TAGS,
-} from "@codebase/enumerrans-core";
+import { bucketNameOf, BUCKETS, TAGS } from "@codebase/enumerrans-core";
 
-import { OTHER } from "../numbers-query/modules/filtering-sql/filtering-sql.constants";
-import { notFound } from "../requests/requests.utilities";
+import { OTHER } from "../requests/requests.constants";
 
 import type { LevelRow } from "../numbers-query/numbers-query.types";
-import type { MetricDefinition } from "./levels.types";
+import type { MetricDefinition } from "../requests/requests.types";
 import type { GraphQLData, Heading } from "@codebase/interface";
 
 // 🌎 Public Functions
@@ -38,19 +32,6 @@ export function headingsOf(
       }),
       ...label,
     }));
-  });
-}
-
-/** The metrics named, in order. @throws a NOT_FOUND error for an unknown slug. */
-export function metricsOf(slugs: readonly string[]): MetricDefinition[] {
-  return slugs.map((slug) => {
-    const metric = METRICS.find((candidate) => candidate.slug === slug);
-
-    if (metric === undefined) {
-      throw notFound(slug, "metric");
-    }
-
-    return metric;
   });
 }
 

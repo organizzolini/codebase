@@ -24,7 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags, groups and fields.
 - **partner**: Another member of the aliquot cycle that returns to the number, such as 284 for 220.
 - **perfect**: A number equal to its aliquot sum, such as 6 and 28.
-- **power**: How many places a power of ten moves a bound's digits, or a bucket set of powers of ten.
+- **power**: Ten raised to a whole number, such as 100.
 - **primality**: Whether a number is prime, composite or the unit 1; the root tag and group over those three.
 - **prime**: A number greater than 1 with no factors but 1 and itself.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.

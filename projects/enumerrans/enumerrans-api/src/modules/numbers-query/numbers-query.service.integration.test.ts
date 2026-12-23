@@ -14,12 +14,11 @@ import {
 import { NumbersQueryModule } from "./numbers-query.module";
 import { NumbersQueryService } from "./numbers-query.service";
 
-import type { FilterTreeNode } from "../requests/requests.types";
 import type {
+  FilterTreeNode,
   NumbersQueryRequest,
-  NumbersRelation,
-  NumbersStatement,
-} from "./numbers-query.types";
+} from "../requests/requests.types";
+import type { NumbersRelation, NumbersStatement } from "./numbers-query.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Every ingested number. */

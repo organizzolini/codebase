@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { headingsOf, metricsOf } from "./levels.utilities";
+import { metricsOf } from "../requests/requests.utilities";
+
+import { headingsOf } from "./levels.utilities";
 
 import type { LevelRow } from "../numbers-query/numbers-query.types";
 
@@ -12,12 +14,6 @@ const row = (slug: null | string, extra: Partial<LevelRow> = {}): LevelRow => ({
 });
 
 describe("enumerrans-api headings", () => {
-  describe(metricsOf, () => {
-    it("names an unknown metric NOT_FOUND", () => {
-      expect(() => metricsOf(["no-such-metric"])).toThrow(/no-such-metric/);
-    });
-  });
-
   describe(headingsOf, () => {
     it("names a branch's child from its tag, with its note, and Other", () => {
       const headings = headingsOf(

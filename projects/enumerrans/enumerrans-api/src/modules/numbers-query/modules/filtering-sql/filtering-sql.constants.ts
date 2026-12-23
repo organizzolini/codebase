@@ -10,6 +10,3 @@ export const ABUNDANCY_BOUND_LIMIT = 1000;
 
 /** Whole bounds beyond this keep the same numbers. */
 export const FIELD_BOUND_LIMIT = 1_000_000_000_000_000;
-
-/** The value for numbers fitting no child or bucket. */
-export const OTHER = "other";

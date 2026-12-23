@@ -9,13 +9,13 @@ import {
 } from "@codebase/enumerrans-core";
 import { ConditionOperator } from "@codebase/interface";
 
+import { OTHER } from "../../../requests/requests.constants";
 import { notFound } from "../../../requests/requests.utilities";
 
 import {
   ABUNDANCY_BOUND_LIMIT,
   ABUNDANCY_MAXIMUM_DENOMINATOR,
   FIELD_BOUND_LIMIT,
-  OTHER,
 } from "./filtering-sql.constants";
 import {
   boundsAt,
@@ -128,7 +128,7 @@ export class FilteringSqlService {
     const column = FIELDS.find(({ slug }) => slug === field)?.column;
 
     if (operator === ConditionOperator.IS) {
-      return this.isSql(bindings, field, values);
+      return this.oneOfSql(bindings, field, values);
     }
     if (operator === ConditionOperator.BETWEEN && column !== undefined) {
       // Validated as two numbers, an empty one an open side.
@@ -159,23 +159,6 @@ export class FilteringSqlService {
     return this.branchSql(group, [value]);
   }
 
-  /** Picks among a bucket set's buckets or the tags below a branch. */
-  private isSql(
-    bindings: Bindings,
-    field: string,
-    values: readonly string[],
-  ): string {
-    const bucket = BUCKETS.find(({ slug }) => slug === field);
-    if (bucket !== undefined) {
-      return this.bucketSql(bindings, bucket, values);
-    }
-    if (childrenOf(field).length > 0) {
-      return this.pickSql(field, values);
-    }
-
-    throw this.refusalOf(field, ConditionOperator.IS);
-  }
-
   /** One node of the tree as a condition on a number `n`. */
   private nodeSql(bindings: Bindings, node: FilterTreeNode): string {
     const all = node.and ?? node.or;
@@ -191,6 +174,23 @@ export class FilteringSqlService {
     throw new RangeError(
       "A filter node sets none of and, or, not or condition.",
     );
+  }
+
+  /** Picks among a bucket set's buckets or the tags below a branch. */
+  private oneOfSql(
+    bindings: Bindings,
+    field: string,
+    values: readonly string[],
+  ): string {
+    const bucket = BUCKETS.find(({ slug }) => slug === field);
+    if (bucket !== undefined) {
+      return this.bucketSql(bindings, bucket, values);
+    }
+    if (childrenOf(field).length > 0) {
+      return this.pickSql(field, values);
+    }
+
+    throw this.refusalOf(field, ConditionOperator.IS);
   }
 
   /** A filter's picks among the tags below a branch, once each is allowed. */
@@ -244,6 +244,12 @@ export class FilteringSqlService {
   /** The condition of a tag below a checked branch, or `other`, binding nothing. */
   public branchCondition(branch: string, pick: string): string {
     return this.branchSql(branch, [pick]);
+  }
+
+  /** Refuses a heading a path could not open. @throws as `compile` does. */
+  public checkHeadings(headings: readonly string[]): void {
+    const bindings: Bindings = { parameters: [], placeholders: new Map() };
+    for (const heading of headings) this.headingSql(bindings, heading);
   }
 
   /**

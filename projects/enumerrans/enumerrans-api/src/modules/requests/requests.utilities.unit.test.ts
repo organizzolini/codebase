@@ -5,6 +5,7 @@ import { ZodError } from "zod";
 import {
   fieldOf,
   guarded,
+  metricsOf,
   notFound,
   toQueryRequest,
 } from "./requests.utilities";
@@ -145,6 +146,12 @@ describe("enumerrans-api query mapping", () => {
   describe(fieldOf, () => {
     it("names an unknown field NOT_FOUND", () => {
       expect(() => fieldOf("no-such-field")).toThrow(/no-such-field/);
+    });
+  });
+
+  describe(metricsOf, () => {
+    it("names an unknown metric NOT_FOUND", () => {
+      expect(() => metricsOf(["no-such-metric"])).toThrow(/no-such-metric/);
     });
   });
 
