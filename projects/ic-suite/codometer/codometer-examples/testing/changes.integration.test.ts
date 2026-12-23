@@ -91,6 +91,17 @@ const buildBranch = (directory: string): void => {
       `typescript/orders/${name}`,
     );
   }
+  const pricing = path.join(
+    directory,
+    "typescript/orders/pricing.utilities.ts",
+  );
+  writeFileSync(
+    pricing,
+    readFileSync(pricing, "utf8").replace(
+      "../orders/orders.types.js",
+      "./orders.types.js",
+    ),
+  );
   // Covered by no type, and left out.
   write(directory, {
     "css/theme.css": "\n.refund {\n  color: red;\n}\n",
@@ -134,16 +145,40 @@ describe("every example configuration this package ships", () => {
             "| 🔵 Moved | 🧮 1 Utility | `pricing.utilities.ts` | `typescript` |",
             "",
             "**Also changed:** `css/theme.css`",
+            "",
+            "<details>",
+            "<summary>📈 All metrics</summary>",
           ].join("\n"),
         );
         expect(plain.standardOutput).not.toContain("handbook.md");
 
         expect(plain.standardOutput).toContain(
-          "<summary>📈 All metrics</summary>",
+          "<summary><code>codebase</code>",
         );
-        expect(plain.standardOutput).toContain("<code>typescript</code>");
+        expect(plain.standardOutput).toContain(
+          "<summary><code>typescript</code>",
+        );
         expect(plain.standardOutput).not.toContain("Bundle sizes");
 
+        // The guide shows what is printed, its columns padded.
+        const guide = readFileSync(
+          exampleConfiguration("changes", "README.md"),
+          "utf8",
+        ).replaceAll(/ +/g, " ");
+        const quoted = guide
+          .slice(guide.indexOf("## What prints"))
+          .split("\n")
+          .filter((line) => /^(\| [^-]|\*\*Also changed)/.test(line));
+
+        expect(quoted).toHaveLength(9);
+
+        for (const line of quoted.slice(0, 8)) {
+          expect(`${plain.standardOutput}${linked.standardOutput}`).toContain(
+            line,
+          );
+        }
+
+        expect(linked.standardOutput).toContain(quoted[8]);
         expect(linked.standardOutput).toContain(
           "| 🟡 Updated | 📊 1 Report | [`reporting.sql`](https://github.com/example/shop/pull/1/files#diff-8de7f85e2d78507600ddce432e3402aa854db4c8822d341f35cf6b13ecd0818a) | `codebase` |",
         );

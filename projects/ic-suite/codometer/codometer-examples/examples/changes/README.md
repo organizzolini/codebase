@@ -29,6 +29,10 @@ editing that item. All four are in [`codometer.config.ts`](codometer.config.ts).
 | Utility   | `file`        | a `*.utilities.ts` file  | that file                                      |
 | Report    | `stem`        | a `sql/*.sql` file       | it, or a file beside it starting with its name |
 
+One rule comes first: a change only inside a `declaration` item edits that item
+alone, not the file, folder or stem around it. That holds even when the
+declaration's type gives the change no row.
+
 A `folders` type always has the `folder` extent. A type with a `selector`
 defaults to `declaration`, and one without to `file`. A `selector` is an
 [esquery](https://github.com/estools/esquery) selector, as in ESLint's
@@ -65,12 +69,15 @@ Reading it:
 
 - **Report is updated** although `reporting.sql` did not change: its stem did.
 - **Utility is moved**, not updated: only its place and imports changed.
-- **`css/theme.css`** is in no type, so it is listed under "Also changed".
+- **`css/theme.css`** has no row, so it is listed under "Also changed". No type
+  owns it. A file also goes there when its type's `changes` leaves that kind of
+  change out.
 - **`handbook.md` and the deleted test** are on `ignore`, so they are nowhere.
   `countsIgnored` lets a skill count, though its `SKILL.md` is markdown.
 - **Where** names the project. A file in no project belongs to `codebase`.
 
-A closed "All metrics" fold follows, for the `typescript` project. There are no
+A closed "All metrics" fold follows, for the `typescript` project and for
+`codebase`, which holds the files in no project. There are no
 bundle sizes, since nothing was built and no `--baseline` was given.
 
 ## Link each name

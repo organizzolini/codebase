@@ -163,14 +163,14 @@ needs the numbers. That is the last row of the
 [`--output-*` / `--check` matrix](examples/write-check/README.md), and it is
 exactly what this repository's own `codometer` Nx target runs per project.
 
-To list what a branch created, updated, deleted and moved, run
-`codometer changes --base <ref>`: see [changes](examples/changes/README.md).
-
 The second is the report a reviewer reads: `codometer changes --baseline` joins each
 project's fresh `codometer-report.json` against a snapshot of the base branch's
 and renders what moved. The join key is the metric's `name` — its target's name
 then its path — which is why a target's name is worth choosing once and leaving
 alone. Rename a target and every metric under it reads as removed and re-added.
+
+To list what a branch created, updated, deleted and moved, run
+`codometer changes --base <ref>`: see [changes](examples/changes/README.md).
 
 Three things are worth knowing before wiring this up:
 
