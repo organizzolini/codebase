@@ -390,7 +390,11 @@ const tables: BitmapTables = {
   groups: { id: "id", slug: "slug", table: "groups" },
   members: { key: "value", table: "numbers" },
 };
-await service.level(tables, { levels: ["parity"], sort: {} }, { page, path: [] });
+await service.level(
+  tables,
+  { levels: ["parity"], sort: {} },
+  { page, path: [] },
+);
 await service.members(tables, query, { page, path, sort: { column: "size" } });
 ```
 
@@ -792,14 +796,33 @@ pnpm exec nx run caelundas-db:sync -- --source local --target staging --mode rep
 pnpm exec nx run caelundas-db:sync -- --source staging --target production
 ```
 
-| Option                | Does                                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                       |
-| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                      |
-| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`         |
-| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                          |
-| `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
-| `--dry-run`           | Say what would change: a merge runs in full, locks included, then rolls back                           |
+| Option                         | Does                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `--project <name>`             | Required. The project whose databases to sync; each `*-db` target passes its own                       |
+| `--source <endpoint>`          | Required. Where to read from: `local`, `production`, or `staging`                                      |
+| `--target <endpoint>`          | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`         |
+| `--mode <mode>`                | `merge` (the default) or `replace`; see below                                                          |
+| `--table <name>`               | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
+| `--filter <table>=<condition>` | Repeatable, merge only. Copy only the rows of `<table>` meeting a SQL condition; see below             |
+| `--dry-run`                    | Say what would change: a merge runs in full, locks included, then rolls back                           |
+
+`--filter` copies part of a table, such as one month of a large one:
+
+```bash
+pnpm exec nx run caelundas-db:sync -- --source production --target local --filter "calendar_events=start_at >= '2026-01-01' and start_at < '2026-02-01'"
+```
+
+The condition is SQL the source evaluates, on the limited table: it may name its
+columns bare, and must name any other table with its schema. Every synced table
+with a foreign key to a limited table copies only the rows whose parents are all
+copied, and so on down; a row whose key is null (any column of a composite one)
+is kept, and every other table is copied in full. Rows already in the target are
+never deleted, so a second month adds to the first. A sync is refused, naming
+the table, for `--mode replace`, a table that is not being synced, two filters
+on one table, or a foreign-key cycle among the limited tables, a self-reference
+included. A condition matching no rows fails the sync. A filtered sync reads the
+source in a read-only transaction, one statement per message, so a condition can
+neither write nor end its statement.
 
 `merge` inserts the rows the target lacks and updates the ones whose values
 differ, and never deletes. **The source always wins**: a row that differs is

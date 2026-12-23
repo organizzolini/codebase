@@ -30,10 +30,27 @@ export const endpointMessage = (option: string) => {
       : `${option} must be local, production, or staging`;
 };
 
+/** Message: a `--filter` that is not a table and a condition. */
+export const POSTGRESQL_SYNC_FILTER_MESSAGE =
+  "--filter must be <table>=<condition>";
+
+/** A `--filter` value, split on its first `=`. */
+export const POSTGRESQL_SYNC_FILTER_SCHEMA = z
+  .string()
+  .regex(/^[^=]+=[^]*\S[^]*$/u, POSTGRESQL_SYNC_FILTER_MESSAGE)
+  .transform((value) => {
+    const split = value.indexOf("=");
+    return {
+      condition: value.slice(split + 1),
+      table: value.slice(0, split),
+    };
+  });
+
 /** The options, their defaults, and the message each bad one fails with. */
 export const POSTGRESQL_SYNC_OPTIONS_SCHEMA = z
   .object({
     dryRun: z.boolean().optional(),
+    filter: z.array(POSTGRESQL_SYNC_FILTER_SCHEMA).default([]),
     mode: z
       .enum(POSTGRESQL_SYNC_MODES, { error: "--mode must be merge or replace" })
       .default("merge"),
@@ -58,6 +75,14 @@ export const POSTGRESQL_SYNC_OPTIONS_SCHEMA = z
     error: "--source and --target must differ",
     path: ["target"],
   });
+
+/** Message: two filters on one table. */
+export const repeatedFilterMessage = (table: string): string =>
+  `--filter names ${table} twice: give one condition per table, joined with and`;
+
+/** Message: a filtered replace, which would drop the rows left out. */
+export const replaceFilterMessage = (tables: readonly string[]): string =>
+  `--filter needs --mode merge: replace drops ${tables.join(", ")}, so it cannot copy only some rows`;
 
 /** A `postgresql-sync` command line that cannot run. */
 export class PostgresqlSyncOptionsError extends Error {

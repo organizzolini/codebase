@@ -3,6 +3,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { PostgresqlTablesService } from "../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { postgresConnection } from "../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 
 import { PostgresqlTransferService } from "./modules/postgresql-transfer/postgresql-transfer.service";
@@ -10,6 +11,8 @@ import {
   POSTGRESQL_SYNC_DESCRIPTION,
   POSTGRESQL_SYNC_OPTIONS_SCHEMA,
   PostgresqlSyncOptionsError,
+  repeatedFilterMessage,
+  replaceFilterMessage,
 } from "./postgresql-sync.constants";
 
 import type { PostgresqlTransferPlan } from "./modules/postgresql-transfer/postgresql-transfer.types";
@@ -31,6 +34,7 @@ export class PostgresqlSyncCommand extends CommandRunner {
 
   constructor(
     private readonly logger: LoggerService,
+    private readonly tableNames: PostgresqlTablesService,
     private readonly transfer: PostgresqlTransferService,
   ) {
     super();
@@ -42,6 +46,28 @@ export class PostgresqlSyncCommand extends CommandRunner {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /**
+   * Each `--filter` condition by its qualified table.
+   * @throws PostgresqlSyncOptionsError for a table named twice.
+   */
+  private filtersOf(
+    filters: readonly { condition: string; table: string }[],
+    schema: string,
+  ): Map<string, string> {
+    const byTable = new Map<string, string>();
+    const tables = this.tableNames.qualifyTableNames(
+      filters.map(({ table }) => table),
+      schema,
+    );
+    for (const [index, table] of tables.entries()) {
+      if (byTable.has(table)) {
+        throw new PostgresqlSyncOptionsError(repeatedFilterMessage(table));
+      }
+      byTable.set(table, filters[index]?.condition ?? "");
+    }
+    return byTable;
+  }
 
   /**
    * The project's local connection, from its `<PROJECT>_POSTGRES_*` variables.
@@ -70,10 +96,19 @@ export class PostgresqlSyncCommand extends CommandRunner {
       );
     }
 
-    const { dryRun, mode, project, source, table, target } = parsed.data;
+    const { dryRun, filter, mode, project, source, table, target } =
+      parsed.data;
+    const local = this.localOf(project);
+    const filters = this.filtersOf(filter, local.schema);
+    if (mode === "replace" && filters.size > 0) {
+      throw new PostgresqlSyncOptionsError(
+        replaceFilterMessage([...filters.keys()]),
+      );
+    }
     return {
       dryRun: dryRun === true,
-      local: this.localOf(project),
+      filters,
+      local,
       mode,
       project,
       source,
@@ -92,6 +127,16 @@ export class PostgresqlSyncCommand extends CommandRunner {
   })
   parseDryRun(): boolean {
     return true;
+  }
+
+  /** Collects each repeated `--filter` into one list. */
+  @Option({
+    description:
+      "Copy only the rows of a table meeting a SQL condition on the source, and only the rows of other synced tables whose parents are copied; repeat for several tables",
+    flags: "--filter <table=condition>",
+  })
+  parseFilter(value: string, previous: string[] = []): string[] {
+    return [...previous, value];
   }
 
   /** Parses `--mode`. */

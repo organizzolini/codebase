@@ -223,6 +223,7 @@ export class PostgresqlTransferService {
       if (plan.mode === "merge") {
         results = await this.merge.merge({
           dryRun: plan.dryRun,
+          filters: plan.filters,
           source,
           tables,
           target,

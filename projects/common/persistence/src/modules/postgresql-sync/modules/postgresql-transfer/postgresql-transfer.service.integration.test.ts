@@ -30,6 +30,7 @@ import {
 } from "../../../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
 import { POSTGRES_READER_ROLE } from "../../../postgresql/postgresql.constants";
 import { PostgresqlMergeCatalogService } from "../postgresql-merge/modules/postgresql-merge-catalog/postgresql-merge-catalog.service";
+import { PostgresqlMergeLimitsService } from "../postgresql-merge/modules/postgresql-merge-limits/postgresql-merge-limits.service";
 import { PostgresqlMergeLinksService } from "../postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service";
 import { PostgresqlMergeRowsService } from "../postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service";
 import { PostgresqlMergeSqlService } from "../postgresql-merge/modules/postgresql-merge-sql/postgresql-merge-sql.service";
@@ -99,6 +100,7 @@ describe(PostgresqlTransferService, () => {
         PostgresqlCredentialsService,
         PostgresqlDumpService,
         PostgresqlMergeCatalogService,
+        PostgresqlMergeLimitsService,
         PostgresqlMergeLinksService,
         PostgresqlMergeRowsService,
         PostgresqlMergeService,
@@ -144,6 +146,7 @@ describe(PostgresqlTransferService, () => {
     overrides: Partial<PostgresqlTransferPlan> = {},
   ): PostgresqlTransferPlan => ({
     dryRun: false,
+    filters: new Map<string, string>(),
     local: local.connection,
     mode: "merge",
     project: "fixture",
@@ -482,6 +485,41 @@ describe(PostgresqlTransferService, () => {
       await expect(
         local.query("SELECT label FROM fixture.parts"),
       ).resolves.toStrictEqual([{ label: "child" }]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "copies only the filtered rows and their children from a cluster source",
+    async () => {
+      expect.hasAssertions();
+
+      await cluster.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'kept'), ($2, 'left out')",
+        [WIDGET_ONE, WIDGET_TWO],
+      );
+      await cluster.query(
+        "INSERT INTO fixture.parts (label, widget_id) VALUES ('kept part', $1), ('left part', $2), ('loose part', NULL)",
+        [WIDGET_ONE, WIDGET_TWO],
+      );
+
+      await service.run(
+        plan({
+          filters: new Map([["fixture.widgets", "display_name = 'kept'"]]),
+          source: "production",
+          target: "local",
+        }),
+      );
+
+      await expect(widgetsOf(local)).resolves.toStrictEqual({
+        [WIDGET_ONE]: "kept",
+      });
+      await expect(
+        local.query("SELECT label FROM fixture.parts ORDER BY label"),
+      ).resolves.toStrictEqual([
+        { label: "kept part" },
+        { label: "loose part" },
+      ]);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
