@@ -1,5 +1,18 @@
 // 📤 Exports
 
+export { ChangesModule } from "./modules/changes/changes.module";
+export { ChangesService } from "./modules/changes/changes.service";
+export {
+  NoSharedCommitError,
+  NotARepositoryError,
+  UnknownRevisionError,
+} from "./modules/changes/modules/snapshots/snapshots.constants";
+export type {
+  ChangedFile,
+  ChangeSet,
+  CompareArguments,
+  Snapshot,
+} from "./modules/changes/modules/snapshots/snapshots.types";
 export { CommentsModule } from "./modules/comments/comments.module";
 export { CommentsService } from "./modules/comments/comments.service";
 export type {

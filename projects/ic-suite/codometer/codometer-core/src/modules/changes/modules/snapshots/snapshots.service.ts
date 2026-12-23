@@ -1,0 +1,298 @@
+import { execFileSync } from "node:child_process";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import { Injectable } from "@nestjs/common";
+
+import {
+  CHECKOUT_ARGUMENTS,
+  DIFF_ARGUMENTS,
+  GIT_LOCATION_VARIABLES,
+  GIT_SETTINGS,
+  MAXIMUM_OUTPUT_BYTES,
+  NoSharedCommitError,
+  NotARepositoryError,
+  SUBMODULE_MODE,
+  UnknownRevisionError,
+} from "./snapshots.constants";
+
+import type {
+  ChangedFile,
+  ChangeSet,
+  CompareArguments,
+  GitArguments,
+  Snapshot,
+} from "./snapshots.types";
+
+/* v8 ignore start -- the decorator helper emits a branch no test can reach */
+/**
+ * Reads both sides of a branch through git into temporary folders, never touching the repository's index or files.
+ */
+@Injectable()
+/* v8 ignore stop */
+export class SnapshotsService {
+  // 🏗 Dependency Injection
+
+  constructor() {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** Adds the file a `--raw` record names, and says how many fields it took. */
+  private addFile(
+    files: Map<string, ChangedFile>,
+    [header = "", ...paths]: string[],
+  ): number {
+    const status = header.split(" ")[4] ?? "";
+    const count = status.startsWith("R") ? 2 : 1;
+    const [first = "", last = first] = paths.slice(0, count);
+
+    files.set(last, {
+      after: status === "D" ? undefined : last,
+      before: status === "A" ? undefined : first,
+      edits: 0,
+    });
+
+    return count + 1;
+  }
+
+  /** Fills in each file's edits from the `--numstat` records, which follow `--raw`'s. */
+  private countEdits(files: Map<string, ChangedFile>, records: string[]): void {
+    let position = 0;
+
+    // Counts and a path, or for a rename an empty path and then both.
+    while (records[position]) {
+      const [added, removed, ...rest] = (records[position] ?? "").split("\t");
+      const name = rest.join("\t");
+      const file = files.get(name || (records[position + 2] ?? ""));
+
+      if (file) {
+        // A binary file's counts are both `-`.
+        file.edits = added === "-" ? 0 : Number(added) + Number(removed);
+      }
+
+      position += name ? 1 : 3;
+    }
+  }
+
+  /** The files two trees differ in. */
+  private diff(root: string, before: string, after: string): ChangedFile[] {
+    const records = this.git({
+      args: [...DIFF_ARGUMENTS, before, after],
+      directory: root,
+    }).split("\0");
+    const files = new Map<string, ChangedFile>();
+    let position = 0;
+
+    // `--raw` records come first: a header, then one path, or two for a rename.
+    while (records[position]?.startsWith(":")) {
+      position += this.addFile(files, records.slice(position, position + 3));
+    }
+
+    this.countEdits(files, records.slice(position));
+
+    return [...files.values()];
+  }
+
+  /** The commit both sides grew from. */
+  private findMergeBase(
+    root: string,
+    sides: { base: [string, string]; head: [string, string] },
+  ): string {
+    const [baseName, baseCommit] = sides.base;
+    const [headName, headCommit] = sides.head;
+
+    try {
+      return this.git({
+        args: ["merge-base", baseCommit, headCommit],
+        directory: root,
+      }).trim();
+    } catch (error: unknown) {
+      if (this.readExitStatus(error) === 1) {
+        throw new NoSharedCommitError(baseName, headName);
+      }
+
+      throw error;
+    }
+  }
+
+  /** The root of the working tree holding a folder. */
+  private findRoot(workingDirectory: string): string {
+    try {
+      return this.git({
+        args: ["rev-parse", "--show-toplevel"],
+        directory: workingDirectory,
+      }).replace(/\n$/, "");
+    } catch (error: unknown) {
+      // 128 is git refusing; anything else, such as a missing git, is not.
+      if (error instanceof Error && this.readExitStatus(error) === 128) {
+        throw new NotARepositoryError(workingDirectory, error);
+      }
+
+      throw error;
+    }
+  }
+
+  /** Runs git with an argument list, never a shell, and returns what it printed. */
+  private git(args: GitArguments): string {
+    const environment = Object.fromEntries(
+      Object.entries(process.env).filter(
+        ([name]) => !GIT_LOCATION_VARIABLES.has(name),
+      ),
+    );
+
+    return execFileSync(
+      "git",
+      ["-C", args.directory, ...GIT_SETTINGS, ...args.args],
+      {
+        encoding: "utf8",
+        env: {
+          ...environment,
+          // Writing a side out must not download into the repository.
+          GIT_LFS_SKIP_SMUDGE: "1",
+          ...(args.index === undefined ? {} : { GIT_INDEX_FILE: args.index }),
+        },
+        maxBuffer: MAXIMUM_OUTPUT_BYTES,
+        stdio: "pipe",
+      },
+    );
+  }
+
+  /** The exit status of a failed command, when it ran at all. */
+  private readExitStatus(error: unknown): unknown {
+    return error instanceof Error && "status" in error
+      ? error.status
+      : undefined;
+  }
+
+  /** The commit a ref names. A leading `-` would read as an option. */
+  private resolveCommit(root: string, reference: string): string {
+    if (reference.startsWith("-")) {
+      throw new UnknownRevisionError(reference);
+    }
+
+    try {
+      return this.git({
+        args: ["rev-parse", "--verify", "--quiet", `${reference}^{commit}`],
+        directory: root,
+      }).trim();
+    } catch (error: unknown) {
+      if (typeof this.readExitStatus(error) === "number") {
+        throw new UnknownRevisionError(reference);
+      }
+
+      throw error;
+    }
+  }
+
+  /** Writes a commit or tree out as plain files under `directory`. */
+  private writeSnapshot(
+    root: string,
+    tree: string,
+    directory: string,
+  ): Snapshot {
+    const index = `${directory}.index`;
+
+    mkdirSync(directory);
+    this.git({ args: ["read-tree", tree], directory: root, index });
+    this.git({
+      args: [...CHECKOUT_ARGUMENTS, `--prefix=${directory}/`],
+      directory: root,
+      index,
+    });
+
+    const paths = this.git({
+      args: ["ls-tree", "-r", "-z", "--full-tree", tree],
+      directory: root,
+    })
+      .split("\0")
+      .filter((entry) => entry !== "" && !entry.startsWith(SUBMODULE_MODE))
+      .map((entry) => entry.slice(entry.indexOf("\t") + 1))
+      .toSorted();
+
+    return { directory, paths };
+  }
+
+  /**
+   * The tree a commit of everything in the working tree would hold, built on a copy of the index.
+   */
+  private writeWorkingTree(
+    root: string,
+    head: string,
+    scratch: string,
+  ): string {
+    const index = path.join(scratch, "working.index");
+    const own = path.resolve(
+      root,
+      this.git({
+        args: ["rev-parse", "--git-path", "index"],
+        directory: root,
+      }).replace(/\n$/, ""),
+    );
+
+    if (existsSync(own)) {
+      // The timestamp is how git spots a file edited in the second it was staged.
+      cpSync(own, index, { preserveTimestamps: true });
+    } else {
+      this.git({ args: ["read-tree", head], directory: root, index });
+    }
+
+    // `--sparse` takes in new files outside a sparse checkout instead of failing.
+    this.git({ args: ["add", "--all", "--sparse"], directory: root, index });
+
+    return this.git({ args: ["write-tree"], directory: root, index }).trim();
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * Hands `use` the branch and the point where it left `base`, both written out in temporary folders that are removed once it settles.
+   */
+  async compare<Result>(
+    args: CompareArguments,
+    use: (changes: ChangeSet) => Promise<Result>,
+  ): Promise<Result> {
+    const root = this.findRoot(args.workingDirectory);
+    const baseCommit = this.resolveCommit(root, args.base);
+    const headName = args.head ?? "HEAD";
+    const headCommit = this.resolveCommit(root, headName);
+    const mergeBase = this.findMergeBase(root, {
+      base: [args.base, baseCommit],
+      head: [headName, headCommit],
+    });
+    const scratch = realpathSync(
+      mkdtempSync(path.join(tmpdir(), "codometer-changes-")),
+    );
+
+    try {
+      const tree =
+        args.head === undefined
+          ? this.writeWorkingTree(root, headCommit, scratch)
+          : headCommit;
+
+      return await use({
+        after: this.writeSnapshot(root, tree, path.join(scratch, "after")),
+        before: this.writeSnapshot(
+          root,
+          mergeBase,
+          path.join(scratch, "before"),
+        ),
+        files: this.diff(root, mergeBase, tree),
+        root,
+      });
+    } finally {
+      rmSync(scratch, { force: true, recursive: true });
+    }
+  }
+}

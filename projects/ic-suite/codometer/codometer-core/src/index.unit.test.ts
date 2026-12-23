@@ -6,6 +6,8 @@ describe("codometer-core index", () => {
   it("exports the analysis components of the folded packages", () => {
     expect(Object.keys(core).toSorted()).toStrictEqual(
       [
+        "ChangesModule",
+        "ChangesService",
         "CommentsModule",
         "CommentsService",
         "CONFIGURATION_FORMATS",
@@ -43,6 +45,8 @@ describe("codometer-core index", () => {
         "MeasureModule",
         "MeasureService",
         "MetricIndexService",
+        "NoSharedCommitError",
+        "NotARepositoryError",
         "PythonModule",
         "PythonService",
         "ReportModule",
@@ -64,6 +68,7 @@ describe("codometer-core index", () => {
         "TypescriptModule",
         "TypescriptService",
         "UnboundMetricError",
+        "UnknownRevisionError",
         "UnsupportedConfigurationFormatError",
         "UnreadableTargetFileError",
         "YamlCommentsService",
