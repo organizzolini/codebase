@@ -4,7 +4,7 @@
 const setDuckLakeMemoryLimit = (value: string): string =>
   `ducklake.raw_query(format('SET memory_limit = %L', ${value}))`;
 
-/** Above the query cap; the README records its measured peak. */
+/** Below the query cap; the README records its measured peak. */
 const INGEST_MEMORY_LIMIT = "256MB";
 
 /** How young a snapshot must be to stay. */

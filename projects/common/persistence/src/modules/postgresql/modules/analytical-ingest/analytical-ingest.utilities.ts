@@ -185,8 +185,8 @@ async function queryCronDatabase(
 }
 
 /**
- * Recycles the session's DuckDB, failing when that hangs: ending the connection
- * is then what frees the query's place.
+ * Recycles the session's DuckDB, failing when that hangs: ending the
+ * connection is then what frees it.
  */
 async function recycleWithinDeadline(runner: QueryRunner): Promise<void> {
   let timer: NodeJS.Timeout | undefined;
