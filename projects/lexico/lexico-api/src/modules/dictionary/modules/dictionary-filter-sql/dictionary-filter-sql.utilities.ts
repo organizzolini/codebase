@@ -1,0 +1,176 @@
+/* cspell:words FULLTEXT */
+
+import { ConditionOperator } from "@codebase/interface";
+
+import {
+  SCORE_ENCLITIC,
+  SCORE_FUZZY,
+  SCORE_FUZZY_STEP,
+  SCORE_LEMMA_EXACT,
+  SCORE_PREFIX,
+  SCORE_TRANSLATION_EXACT,
+  SCORE_TRANSLATION_FULLTEXT,
+  SCORE_TRANSLATION_PREFIX,
+  SCORE_WORD_EXACT,
+} from "../search/modules/search-matching/search-matching.constants";
+
+import type {
+  DictionaryExpression,
+  FilterWriter,
+  TextSource,
+} from "./dictionary-filter-sql.types";
+
+// 🌎 Public Functions
+
+/** The host's enclitic, as the lemma `-que`, when the host is a word. */
+export function encliticTier(
+  writer: FilterWriter,
+  enclitic: string,
+  host: string,
+): string {
+  const { lexemes, words } = writer.tables;
+  const term = writer.bind(host);
+
+  return tier(writer, {
+    condition: (column) =>
+      `${column} = ${writer.bind(`-${enclitic}`)} and (exists (select 1 from ${lexemes} as hosts where lower(hosts.lemma) = ${term} and hosts.deleted_at is null) or exists (select 1 from ${words} as hosts where lower(hosts.data) = ${term} and hosts.deleted_at is null))`,
+    score: String(SCORE_ENCLITIC),
+    source: "lemma",
+  });
+}
+
+/** A column only some inflections have; empty for the rest. */
+export function inflectionValue(
+  column: string,
+  ...types: readonly string[]
+): DictionaryExpression {
+  const list = types.map((type) => `'${type}'`).join(", ");
+
+  return {
+    join: "inflections",
+    value: `coalesce(case when inflections.type in (${list}) then inflections.${column}::text end, '')`,
+  };
+}
+
+/** Text compared as written by `is`, `starts with` or `contains`; with no score. */
+export function literalTier(
+  writer: FilterWriter,
+  source: TextSource,
+  {
+    operator,
+    values,
+  }: { operator: ConditionOperator; values: readonly string[] },
+): string {
+  const isExact = operator === ConditionOperator.IS;
+  const opening = operator === ConditionOperator.CONTAINS ? "%" : "";
+  const patterns = isExact
+    ? [...values]
+    : values.map((value) => `${opening}${escapePattern(value)}%`);
+
+  return tier(writer, {
+    condition: (column) =>
+      `${column} ${isExact ? "=" : "like"} any (${writer.bind(patterns)})`,
+    score: "null::numeric",
+    source,
+  });
+}
+
+/** A lemma or word that is the term, or for a lemma starts with it. */
+export function matchTier(
+  writer: FilterWriter,
+  source: "forms" | "lemma",
+  term: string,
+): string {
+  const exact = writer.bind(term);
+
+  if (source === "forms") {
+    return tier(writer, {
+      condition: (column) => `${column} = ${exact}`,
+      score: String(SCORE_WORD_EXACT),
+      source,
+    });
+  }
+
+  return tier(writer, {
+    condition: (column) =>
+      `${column} like ${writer.bind(`${escapePattern(term)}%`)}`,
+    score: `case when lower(lexemes.lemma) = ${exact} then ${String(SCORE_LEMMA_EXACT)} else ${String(SCORE_PREFIX)} end`,
+    source,
+  });
+}
+
+/** A lemma, word or translation within `edits` of the term, closer first. */
+export function similarTier(
+  writer: FilterWriter,
+  source: TextSource,
+  { edits, term }: { edits: number; term: string },
+): string {
+  const text = writer.bind(term);
+  const allowed = String(edits);
+  const score = (column: string): string =>
+    `${String(SCORE_FUZZY)} - ${String(SCORE_FUZZY_STEP)} * levenshtein(${column}, ${text})`;
+  const within = (column: string): string =>
+    `levenshtein_less_equal(${column}, ${text}, ${allowed}) <= ${allowed}`;
+
+  // Translations have no trigram index; the length bound also keeps them short.
+  return tier(writer, {
+    condition: (column) =>
+      source === "translation"
+        ? `case when length(${column}) between length(${text}) - ${allowed} and length(${text}) + ${allowed} then ${within(column)} else false end`
+        : `${column} % ${text} and ${within(column)}`,
+    score: score(columnOf(source)),
+    source,
+  });
+}
+
+/** A translation that is the query, starts with it, holds it or its stem. */
+export function translationTier(writer: FilterWriter, query: string): string {
+  const text = writer.bind(query);
+  const column = columnOf("translation");
+
+  return tier(writer, {
+    condition: () =>
+      `(strpos(${column}, ${text}) > 0 or translations.translation_full_text_search @@ plainto_tsquery('english', ${text}))`,
+    score: `case when ${column} = ${text} then ${String(SCORE_TRANSLATION_EXACT)} when starts_with(${column}, ${text}) then ${String(SCORE_TRANSLATION_PREFIX)} else ${String(SCORE_TRANSLATION_FULLTEXT)} end`,
+    source: "translation",
+  });
+}
+
+/** The indexed expression a source is compared on. */
+function columnOf(source: TextSource): string {
+  if (source === "lemma") return "lower(lexemes.lemma)";
+
+  return source === "forms" ? "lower(words.data)" : "lower(translations.data)";
+}
+
+// 🔏 Private Functions
+
+/** Text with `like`'s wildcards made plain. */
+function escapePattern(text: string): string {
+  return text.replaceAll(/[%\\_]/g, String.raw`\$&`);
+}
+
+/** One `lexeme_id, score` select over the live rows a condition holds for. */
+function tier(
+  { tables }: FilterWriter,
+  {
+    condition,
+    score,
+    source,
+  }: {
+    condition: (column: string) => string;
+    score: string;
+    source: TextSource;
+  },
+): string {
+  const where = condition(columnOf(source));
+
+  if (source === "lemma") {
+    return `select lexemes.id as lexeme_id, ${score} as score from ${tables.lexemes} as lexemes where lexemes.deleted_at is null and ${where}`;
+  }
+  if (source === "forms") {
+    return `select links.lexeme_id, ${score} as score from ${tables.words} as words inner join ${tables.wordLexemes} as links on links.word_id = words.id and links.deleted_at is null where words.deleted_at is null and ${where}`;
+  }
+
+  return `select translations.lexeme_id, ${score} as score from ${tables.translations} as translations where translations.deleted_at is null and ${where}`;
+}

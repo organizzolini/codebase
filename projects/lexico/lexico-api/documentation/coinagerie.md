@@ -34,6 +34,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pronunciation**: Lexeme field recording how a word is pronounced, with phonemes, phonetic spelling, and variant data mapped to GraphQL.
 - **provenance**:
 - **recognise**: Stem of recognisedWordCount, the count of a text's Tokens linked to a dictionary Word.
+- **recorder**:
 - **similar**: Of the similar-to filter operator: matching near spellings of a text.
 - **spot**: Part of findSpot, the place where an inscription was found.
 - **translation**: English sense of a lexeme, a Translation entity joined to lexemes and returned in search results and lexeme types.
@@ -41,5 +42,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **verb**: Part of speech whose finite forms, such as indicative or subjunctive, are modeled and tested across the search and forms code.
 - **vergil**: Latin poet whose Aeneid, Eclogues, and Georgics seed most literature search and integration test fixtures.
 - **window**: Slice of ordered row ids bounded by the before and after cursors, which cursor pagination cuts to the first or last count and loads one page at a time.
+- **writer**: What a compiling dictionary filter writes its statement with: the table names, and a binder giving each reader value a placeholder.
 
 <!-- coinagerie:end -->
