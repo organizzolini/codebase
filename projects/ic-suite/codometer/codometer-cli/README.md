@@ -649,9 +649,9 @@ what to list under
 | `--base <ref>`             | Compare with the point where the branch left this ref                                        |
 | `--head <ref>`             | Compare this ref instead of the working tree, which includes uncommitted and new files       |
 | `--config <path>`          | **Required.** The configuration that declares `changes`, read from where the command runs    |
-| `-d, --directory <path>`   | Where the comparison runs                                                                    |
+| `-d, --directory <path>`   | A folder of the repository to compare. The whole repository is compared                      |
 | `--pull-request-url <url>` | Link every name to its file in this pull request                                             |
-| `--maximum-characters <n>` | Most characters the section may hold, markers included                                       |
+| `--maximum-characters <n>` | Length to cut the section to where it can be, markers included                               |
 | `--baseline <folder>`      | Saved reports from `main`, to compare bundle sizes with. Read against `--directory`          |
 | `--baseline-url <url>`     | The run those reports came from, linked from the bundle sizes                                |
 | `--markdown <file>`        | Splice the section into this document, between `<!-- codometer-changes:start -->` and `:end` |
@@ -664,10 +664,12 @@ The section holds, in this order:
 1. **Problems**, if any: breached limits, and what could not be read or measured.
 2. **One table**, a row for each change and type, naming every item and its
    projects. Or "No structural changes."
-3. **Also changed**: each changed file that no type covers and `ignore` does not
-   name.
-4. **Bundle sizes** that changed, compared with the latest `main`. They come
-   from each project's `codometer-report.json`, so only built projects have any.
+3. **Also changed**: each changed file that has no row and `ignore` does not
+   name. No type owns it, or its type's `changes` leaves that change out. A file
+   that cannot be parsed is under Problems only.
+4. **Bundle sizes** that changed, compared with the latest `main`. They need
+   each project built, so it has a `codometer-report.json`, and `--baseline`.
+   Without `--baseline`, only a breached size is reported, under Problems.
 5. **All metrics**, a closed fold of the source metrics that changed, for the
    projects the branch touched. Both sides are measured with the configuration
    in the working tree.
