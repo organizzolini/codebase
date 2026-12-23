@@ -224,6 +224,9 @@ views on the analytical tables: a rebuild replaces the table.
 
 The procedure:
 
+- Copies an enum column as text, since pg_ducklake cannot read one: give the
+  analytical column `text`. Such a table's rows are first staged in a temporary
+  table.
 - Rebuilds a table whose files are missing, as after a restore, or every table
   with `rebuild => true`: an empty table like it, with the same partition and sort
   keys, then every table reloaded.
