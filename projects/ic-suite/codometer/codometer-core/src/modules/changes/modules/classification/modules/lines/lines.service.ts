@@ -42,13 +42,25 @@ export class LinesService {
     return totals;
   }
 
+  /** A code's lines without their indentation. */
+  private trimLines(code: string): string {
+    return code
+      .split("\n")
+      .map((line) => line.trim())
+      .join("\n");
+  }
+
   // 🌎 Public Methods
 
   /**
-   * Whether at least half of the larger code is lines both have, each line weighing its length, as git weighs a rename.
+   * Whether at least half of the larger code is lines both have, indentation aside, each weighing its length, as git weighs a rename.
    */
   areAlike(before: string, after: string): boolean {
-    const totals = this.compare(before, after, (line) => line.length);
+    const totals = this.compare(
+      this.trimLines(before),
+      this.trimLines(after),
+      (line) => line.length,
+    );
 
     return (
       totals.shared > 0 &&

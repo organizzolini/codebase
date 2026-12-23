@@ -4,6 +4,7 @@ import {
   classify,
   moduleOf,
   rows,
+  TYPES,
 } from "../../../../../testing/branch-scenario";
 
 /** Lines no other file of a test shares. */
@@ -244,5 +245,49 @@ describe("classification of what moved with its folder", () => {
     });
 
     expect(rows(result)).toStrictEqual([`updated module a ${to}a.module.ts`]);
+  });
+
+  it("pairs a moved component that lost a wrapper and was indented again", async () => {
+    expect.hasAssertions();
+
+    const items = Array.from(
+      { length: 8 },
+      (_, index) => `<Item key="${index}" value={values[${index}]} />`,
+    );
+    const component = (lines: string[]): string =>
+      `export function Card({ values }) {\n  return (\n${lines.map((line) => `${line}\n`).join("")}  );\n}\n`;
+    const result = await classify({
+      before: {
+        "web/old/card/card.tsx": component([
+          "    <Wrapper>",
+          "      <List>",
+          ...items.map((item) => `        ${item}`),
+          "      </List>",
+          "    </Wrapper>",
+        ]),
+        "web/project.json": "{}\n",
+      },
+      change: ({ remove, write }) => {
+        remove("web/old/card/card.tsx");
+        write({
+          "web/new/card/card.tsx": component([
+            "    <List>",
+            ...items.map((item) => `      ${item}`),
+            "    </List>",
+          ]),
+        });
+      },
+      types: TYPES.filter(({ label }) => label === "module").map((type) => ({
+        ...type,
+        files: ["**/*.tsx"],
+        label: "component",
+        name: { ...type.name, from: "declaration" as const },
+        selector: "FunctionDeclaration",
+      })),
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "updated component Card web/new/card/card.tsx",
+    ]);
   });
 });

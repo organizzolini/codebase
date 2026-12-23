@@ -30,6 +30,11 @@ describe(LinesService, () => {
     );
   });
 
+  it("says codes indented differently are alike, yet counts them as edits", () => {
+    expect(service.areAlike("  one\n  two", "one\n    two")).toBe(true);
+    expect(service.countDiffering("  one", "one")).toBe(2);
+  });
+
   it.each([
     ["a line changed", ["a", "b"], ["a", "c"], 2],
     ["a line repeated", ["a"], ["a", "a"], 1],
