@@ -130,7 +130,9 @@ must trust its certificates. When `SSL_CERT_FILE` is set, the `build` and `ci`
 configurations pass that file as the optional build secret `ca-bundle`, which
 each downloading step trusts through `infrastructure/docker/trust-ca-bundle.sh`,
 leaving no copy or setting in the image. `docker compose` passes no secret, so
-build or pull the image before `postgres:up` there.
+there, run `nx run persistence:postgres-image:build` before `postgres:up`.
+Pulling the image instead needs a `read:packages` login, which a cloud session
+may lack.
 
 To skip the compile, pull the `local` target that CI publishes from `main` as
 `ghcr.io/organizzolini/persistence:local`, for linux/amd64. The package is private,
@@ -867,7 +869,9 @@ pnpm exec nx run caelundas-db:sync -- --source production --target local --filte
 ```
 
 The condition is SQL the source evaluates, on the limited table: it may name its
-columns bare, and must name any other table with its schema. Every synced table
+columns bare, and must name any other table with its schema. Its parentheses
+must balance: `month = 1) or (true` passes the sync's checks and copies every
+row. Every synced table
 with a foreign key to a limited table copies only the rows whose parents are all
 copied, and so on down; a row whose key is null (any column of a composite one)
 is kept, and every other table is copied in full. Rows already in the target are
@@ -876,7 +880,9 @@ the table, for `--mode replace`, a table that is not being synced, two filters
 on one table, or a foreign-key cycle among the limited tables, a self-reference
 included. A condition matching no rows fails the sync. A filtered sync reads the
 source in a read-only transaction, one statement per message, so a condition can
-neither write nor end its statement.
+neither write a table nor end its statement. A function that acts outside the
+transaction, such as `pg_terminate_backend`, `pg_advisory_lock`, or
+`pg_logical_emit_message`, still runs, within the login's rights.
 
 `--refresh-views` then refreshes every materialized view in the target's
 project schema, so whatever reads them shows the synced rows. A view is
@@ -950,9 +956,10 @@ drops. Postgres will not drop a table that a view or materialized view reads,
 so `replace` fails for such a table, with the target unchanged; use `merge`
 for it. It also fails for a table the target lacks, since every database has
 DuckLake; migrate the target first. `--dry-run` checks that the client tools are installed and names the
-tables it would replace. It reads the database only to list tables when
-`--table` is not given, and it cannot see views or other objects that depend on
-them.
+tables it would replace. It reads the source only to list tables when `--table`
+is not given, and, with `--refresh-views`, the target's catalog to name the
+views. It cannot see views or other objects that depend on the replaced
+tables.
 
 Some limits to know before a first real run:
 
