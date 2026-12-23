@@ -10,8 +10,14 @@ import type {
   SkyfieldView,
 } from "../../../../../skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
 import type { SkyfieldHoveredAspect } from "../../use-skyfield-explorer.types";
+import type { SkyfieldCandidate } from "../use-skyfield-hover/use-skyfield-hover.types";
 
 // 🏷️ Types
+
+/** A candidate, and how bright it is. */
+export type RankedCandidate = SkyfieldCandidate<SkyfieldHitItem> & {
+  magnitude: number;
+};
 
 /** An aspect or eclipse chord. */
 export interface SkyfieldHitChord {

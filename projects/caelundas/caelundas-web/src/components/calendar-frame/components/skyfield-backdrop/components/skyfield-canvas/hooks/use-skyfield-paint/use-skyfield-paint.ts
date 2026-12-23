@@ -44,6 +44,9 @@ export function useSkyfieldPaint(
     readReducedMotion,
   );
 
+  // A window moved to another screen changes this alone.
+  const pixelRatio = useSyncExternalStore(subscribePixelRatio, readPixelRatio);
+
   // Re-read on subscribing, so a load after the first paint is still seen.
   const iconsLoaded = useSyncExternalStore(
     subscribeSkyfieldIcons,
@@ -71,7 +74,7 @@ export function useSkyfieldPaint(
     canvas.style.top = `${String(pole.y - drawn.pole.y)}px`;
     // A canvas wider than its container must not be shrunk to fit it.
     canvas.style.setProperty("max-width", "none");
-  }, [drawn, hidden, iconsLoaded, pole, shapes]);
+  }, [drawn, hidden, iconsLoaded, pixelRatio, pole, shapes]);
 
   useLayoutEffect(() => {
     const canvas = canvasReference.current;
@@ -109,9 +112,37 @@ function readHidden(): boolean {
   return document.visibilityState === "hidden";
 }
 
+/** How many device pixels a CSS pixel takes. */
+function readPixelRatio(): number {
+  return globalThis.devicePixelRatio;
+}
+
 /** Whether the user prefers reduced motion. */
 function readReducedMotion(): boolean {
   return globalThis.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+/** Calls back when the pixel ratio changes, watching the new one each time. */
+function subscribePixelRatio(listener: () => void): () => void {
+  let query: MediaQueryList | undefined;
+
+  const watch = (): void => {
+    query?.removeEventListener("change", change);
+    query = globalThis.matchMedia(
+      `(resolution: ${String(globalThis.devicePixelRatio)}dppx)`,
+    );
+    query.addEventListener("change", change);
+  };
+  const change = (): void => {
+    watch();
+    listener();
+  };
+
+  watch();
+
+  return () => {
+    query?.removeEventListener("change", change);
+  };
 }
 
 /** Calls back when the motion preference changes. */

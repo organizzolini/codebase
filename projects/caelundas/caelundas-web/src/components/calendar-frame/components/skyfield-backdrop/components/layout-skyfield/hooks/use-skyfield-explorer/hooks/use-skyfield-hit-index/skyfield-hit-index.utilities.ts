@@ -17,6 +17,7 @@ import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target
 import type { ScreenPoint } from "../../../../../skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
 import type { SkyfieldCandidate } from "../use-skyfield-hover/use-skyfield-hover.types";
 import type {
+  RankedCandidate,
   SkyfieldHitIndex,
   SkyfieldHitItem,
 } from "./use-skyfield-hit-index.types";
@@ -62,7 +63,11 @@ export function findSkyfieldHit(
   point: ScreenPoint,
   radius: number,
 ): SkyfieldHitItem | undefined {
-  const ranks: SkyfieldCandidate<SkyfieldHitItem>[][] = [];
+  const ranks: RankedCandidate[][] = [];
+
+  for (const rank of Object.values(SKYFIELD_HIT_RANKS)) {
+    ranks[rank] = [];
+  }
 
   for (const order of listCandidates(index, point, radius)) {
     const item = index.items[order];
@@ -79,27 +84,13 @@ export function findSkyfieldHit(
       // Not readSkyfieldHitTarget: that frame passes the call depth limit.
       parseSkyfieldTarget(formatFocus(item)) !== undefined
     ) {
-      (ranks[readRank(item)] ??= []).push({ distance, found: item });
+      const magnitude = readMagnitude(item);
+
+      ranks[readRank(item)]?.push({ distance, found: item, magnitude });
     }
   }
 
-  // Ranks with nothing under the pointer are holes.
-  for (const candidates of ranks.filter(Boolean)) {
-    // The brighter of two stars that tie wins.
-    const best = pickNearest(
-      candidates.toSorted(
-        (first, second) =>
-          readMagnitude(second.found) - readMagnitude(first.found),
-      ),
-      DRAWN_OVER_PIXELS,
-    );
-
-    if (best !== undefined) {
-      return best;
-    }
-  }
-
-  return undefined;
+  return pickByRank(ranks);
 }
 
 /** The nearest candidate; a later one, drawn on top, wins within a tie. */
@@ -262,6 +253,27 @@ function measureDistance(item: SkyfieldHitItem, point: ScreenPoint): number {
   }
 
   return best;
+}
+
+/** The nearest in the lowest rank that holds any. */
+function pickByRank(
+  ranks: readonly RankedCandidate[][],
+): SkyfieldHitItem | undefined {
+  for (const candidates of ranks) {
+    // The brighter of two stars that tie wins.
+    const best = pickNearest(
+      candidates.toSorted(
+        (first, second) => second.magnitude - first.magnitude,
+      ),
+      DRAWN_OVER_PIXELS,
+    );
+
+    if (best !== undefined) {
+      return best;
+    }
+  }
+
+  return undefined;
 }
 
 /** A star's magnitude; everything else is as bright as each other. */

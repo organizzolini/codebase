@@ -96,6 +96,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
 - **dusk**: Evening twilight stage, labeled Astronomical Dusk, Astronomical Twilight Evening or Civil Dusk, each with its own icon.
 - **earth**: Earth-centered reference in the Eclipse Frame filter, and the element name of earth signs in the Element filter.
+- **ease**: To move the camera, the turn and the bodies one damped step toward where they are heading.
 - **eclipse**: Event type for solar or lunar eclipses, colored red in the Type color scheme and offered in the Eclipse Frame filter.
 - **ecliptic**: Yearly path the Sun appears to follow across the sky, drawn as a line with style keys for color and width.
 - **either**:
@@ -231,7 +232,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **polarity**:
 - **pole**: The north celestial pole at the top of the night-sky view, where altitude equals declination.
 - **polygon**: Closed straight-sided shape in the skyfield: a synodic stage's outline (`SKYFIELD_SYNODIC_STYLES`), a motion arrowhead, or a compound aspect's chords.
-- **pose**: Live altitude, longitude, and zoom camera state applied to the skyfield SVG in `useSkyfieldCamera`.
+- **pose**: Where the camera stands, as altitude, longitude and zoom, published by `useSkyfieldCamera` for the controls.
 - **predicate**:
 - **preprocess**: Step that rewrites the raw link before the search schema reads it, so an old `sky` key is read as its `skyfield` key.
 - **prograde**: Direction of a planet moving forward through the zodiac, mapped to its own SVG icon.
@@ -244,7 +245,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quintile**: The 72-degree aspect, a fifth-harmonic, mapped to its own PNG icon in the glyph set.
 - **quintuple**: Label for a compound aspect or stellium of five bodies.
 - **race**:
-- **radial**: A radialGradient SVG fill, the star glow and ground shading drawn behind the night sky.
+- **radial**: A canvas radial gradient, the star glow and ground shading drawn behind the night sky.
 - **radius**:
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own PNG icon via a door emoji.
 - **redraw**: Rendering the camera strips again once the pose they show changes.
@@ -269,7 +270,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sesquiquadrate**:
 - **sextile**: The 60-degree aspect, a harmonic-six pattern, shown in event names with the star glyph.
 - **sextuple**: Stellium label for six bodies clustered together, mapped to its own PNG icon in the glyph set.
-- **sidereal**: Local sidereal rotation angle read from `[data-skyfield-spin]` by `readBaseLocalSiderealDegrees` and `useSkyfieldCamera`.
+- **sidereal**: Local sidereal time as an angle, which turns the sky; `computePolarView` and `computeBackdropView` take it.
 - **sirius**: The brightest star in the night sky, `star:32349`, the example of a named star in skyfield tests.
 - **sizer**:
 - **sky**: The night-sky backdrop behind the calendar, also the old spelling of the skyfield link keys, which links still read.

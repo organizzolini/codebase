@@ -3,12 +3,27 @@ import {
   getSkyfieldPlaybackClockMs,
 } from "../../../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
+  createPlaneFrame,
+  projectSkyPoint,
+  unprojectScreenPoint,
+} from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.utilities";
+import {
   DEFAULT_OBSERVER,
   DEFAULT_OPTIONS,
+  SKYFIELD_DETAILS_STORE,
 } from "../../../use-skyfield/skyfield.constants";
+import {
+  BODY_MOTION_DAMPING_RATE,
+  BODY_SETTLE_PIXELS,
+  CAMERA_DAMPING_RATE,
+  SETTLE_EPSILON,
+} from "../../use-skyfield-camera.constants";
 
 import type { SkyfieldInput } from "../../../../../../../../graphql/generated/operations";
-import type { SkyPoint } from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
+import type {
+  SkyfieldFrame,
+  SkyPoint,
+} from "../../../../components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
 import type {
   SkyfieldSceneBody,
   SkyfieldStyle,
@@ -16,11 +31,32 @@ import type {
 import type { SkyfieldBodyDetail } from "../../../use-skyfield/skyfield.types";
 import type { SkyfieldCommitted } from "../../../use-skyfield/use-skyfield.types";
 import type {
+  SkyfieldCameraState,
   SkyfieldMotionState,
   SkyfieldMotionStyle,
 } from "../../use-skyfield-camera.types";
 
 // 🌎 Public Functions
+
+/** Eases the camera and the sky one damped step, saying whether both have arrived. */
+export function easeMotion(
+  motion: SkyfieldMotionState,
+  seconds: number,
+): boolean {
+  const alpha = 1 - Math.exp(-BODY_MOTION_DAMPING_RATE * seconds);
+  const siderealDone = advanceSidereal(motion, alpha);
+  const bodiesDone = advanceBodies(motion, alpha);
+  const next = interpolateCamera(
+    motion.camera,
+    motion.targetCamera,
+    1 - Math.exp(-CAMERA_DAMPING_RATE * seconds),
+  );
+  const cameraDone = isCameraSettled(next, motion.targetCamera);
+
+  motion.camera = cameraDone ? motion.targetCamera : next;
+
+  return cameraDone && siderealDone && bodiesDone;
+}
 
 /** The plotted bodies where they now stand. */
 export function listDrawnBodies(
@@ -54,8 +90,11 @@ export function readBodyTargets(
   return map;
 }
 
-/** What the motion has to draw: null while a left sky holds its last drawing. */
-export function readDrawable(motion: Readonly<SkyfieldMotionState>):
+/** What the motion has to draw: null while the last drawing is to be held. */
+export function readDrawable(
+  motion: Readonly<SkyfieldMotionState>,
+  fromPlayback: boolean,
+):
   | null
   | undefined
   | {
@@ -65,7 +104,12 @@ export function readDrawable(motion: Readonly<SkyfieldMotionState>):
     } {
   const { sky, style, viewport } = motion;
 
-  if (sky?.input.fullDome === true && !motion.initialized) {
+  // Held until a first sky; after it, left to the next playback frame.
+  if (
+    motion.initialized
+      ? !fromPlayback && SKYFIELD_DETAILS_STORE.playbackDrawing
+      : sky?.input.fullDome === true
+  ) {
     return null;
   }
 
@@ -101,6 +145,11 @@ export function sampleAndApplyPlaybackFrame(
   motion.targetBodies = interpolated;
 
   return true;
+}
+
+/** Shortest signed angle difference from `from` to `to`, in (-180, 180]. */
+export function shortestAngleDelta(from: number, to: number): number {
+  return ((((to - from + 540) % 360) + 360) % 360) - 180;
 }
 
 /** Whether the sky dome's sidereal orientation should stay locked across incoming skies. */
@@ -164,6 +213,49 @@ export function updateTargetSidereal(
 
 // 🔏 Private Functions
 
+/** Advances bodies one damped step across the plane and reports whether all have settled. */
+function advanceBodies(motion: SkyfieldMotionState, alpha: number): boolean {
+  const { viewport } = motion;
+  let settled = true;
+
+  if (viewport === undefined) {
+    return settled;
+  }
+
+  const plane = createPlaneFrame(viewport);
+
+  for (const [slug, goal] of motion.targetBodies) {
+    const from = motion.currentBodies.get(slug) ?? goal;
+    const next = stepBody(plane, { alpha, from, goal });
+
+    settled &&= next === undefined;
+    motion.currentBodies.set(slug, next ?? goal);
+  }
+
+  return settled;
+}
+
+/** Advances sidereal rotation one damped step along the shortest arc and reports whether settled. */
+function advanceSidereal(motion: SkyfieldMotionState, alpha: number): boolean {
+  const { currentSidereal, targetSidereal } = motion;
+
+  if (currentSidereal === undefined || targetSidereal === undefined) {
+    return true;
+  }
+
+  const delta = shortestAngleDelta(currentSidereal, targetSidereal);
+
+  if (Math.abs(delta) < SETTLE_EPSILON) {
+    motion.currentSidereal = targetSidereal;
+
+    return true;
+  }
+
+  motion.currentSidereal = currentSidereal + delta * alpha;
+
+  return false;
+}
+
 /** Linearly interpolates each body's `(RA, Dec)` between two keyframes. */
 function interpolateBracketBodies(
   bracket: Readonly<{
@@ -217,6 +309,68 @@ function interpolateBracketBodies(
   }
 
   return result;
+}
+
+/** Moves camera state one damped step toward the target, wrapping longitude along the shortest arc. */
+function interpolateCamera(
+  current: Readonly<SkyfieldCameraState>,
+  target: Readonly<SkyfieldCameraState>,
+  alpha: number,
+): SkyfieldCameraState {
+  const deltaLon = shortestAngleDelta(
+    current.longitudeDegrees,
+    target.longitudeDegrees,
+  );
+  const nextLogZoom =
+    Math.log(current.zoom) +
+    (Math.log(target.zoom) - Math.log(current.zoom)) * alpha;
+
+  return {
+    active: target.active,
+    altitudeDegrees:
+      current.altitudeDegrees +
+      (target.altitudeDegrees - current.altitudeDegrees) * alpha,
+    longitudeDegrees: current.longitudeDegrees + deltaLon * alpha,
+    zoom: Math.exp(nextLogZoom),
+  };
+}
+
+/** Whether current camera state has settled close enough to the target to stop animating. */
+function isCameraSettled(
+  current: Readonly<SkyfieldCameraState>,
+  target: Readonly<SkyfieldCameraState>,
+): boolean {
+  return (
+    Math.abs(target.altitudeDegrees - current.altitudeDegrees) <
+      SETTLE_EPSILON &&
+    Math.abs(
+      shortestAngleDelta(current.longitudeDegrees, target.longitudeDegrees),
+    ) < SETTLE_EPSILON &&
+    Math.abs(Math.log(target.zoom) - Math.log(current.zoom)) < SETTLE_EPSILON
+  );
+}
+
+/** Where a body stands after one damped step, or nothing once it has arrived. */
+function stepBody(
+  plane: SkyfieldFrame,
+  step: Readonly<{ alpha: number; from: SkyPoint; goal: SkyPoint }>,
+): SkyPoint | undefined {
+  const from = projectSkyPoint(plane, step.from);
+  const to = projectSkyPoint(plane, step.goal);
+
+  if (!from || !to) {
+    return undefined;
+  }
+
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+
+  return Math.hypot(dx, dy) < BODY_SETTLE_PIXELS
+    ? undefined
+    : unprojectScreenPoint(plane, {
+        x: from.x + dx * step.alpha,
+        y: from.y + dy * step.alpha,
+      });
 }
 
 /** The backdrop's gradient and where its camera looks. */

@@ -1,4 +1,4 @@
-import { renderHook } from "@testing-library/react";
+import { act, renderHook } from "@testing-library/react";
 import { useLayoutEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -55,6 +55,51 @@ describe(useSkyfieldPaint, () => {
     expect(view.result.current.canvasReference.current?.width).toBe(800);
     expect(recording.named("clearRect").length).toBeGreaterThan(0);
 
+    vi.unstubAllGlobals();
+  });
+
+  it("repaints at a new pixel ratio, and stops listening with the canvas", () => {
+    const listeners = new Set<() => void>();
+
+    vi.spyOn(globalThis, "matchMedia").mockReturnValue({
+      addEventListener: (_type: string, listener: () => void) => {
+        listeners.add(listener);
+      },
+      matches: false,
+      removeEventListener: (_type: string, listener: () => void) => {
+        listeners.delete(listener);
+      },
+    } as unknown as MediaQueryList);
+    installRecordingContext();
+    vi.stubGlobal("devicePixelRatio", 1);
+    const canvas = document.createElement("canvas");
+    const view = renderHook(() => {
+      const painted = useSkyfieldPaint(properties);
+
+      painted.canvasReference.current ??= canvas;
+
+      return painted;
+    });
+
+    expect(canvas.width).toBe(800);
+
+    vi.stubGlobal("devicePixelRatio", 2);
+    act(() => {
+      // A copy: each listener joins the set again as it subscribes again.
+      const subscribed = [...listeners];
+
+      for (const listener of subscribed) {
+        listener();
+      }
+    });
+
+    expect(canvas.width).toBe(1600);
+
+    view.unmount();
+
+    expect(listeners.size).toBe(0);
+
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 });

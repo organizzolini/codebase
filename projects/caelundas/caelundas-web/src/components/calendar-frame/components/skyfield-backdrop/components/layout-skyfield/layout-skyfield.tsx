@@ -10,6 +10,7 @@ import {
   advanceSkyfieldPlayback,
   getEmptySkyfieldPlayback,
   getSkyfieldPlayback,
+  releaseSkyfieldPlaybackFrames,
   setSkyfieldPlaybackRange,
   subscribeSkyfieldPlayback,
 } from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
@@ -124,6 +125,8 @@ export function LayoutSkyfield(
 
     return () => {
       cancelAnimationFrame(frameId);
+      // Left while playing, no frame is coming.
+      releaseSkyfieldPlaybackFrames();
     };
   }, [playback.playing]);
 

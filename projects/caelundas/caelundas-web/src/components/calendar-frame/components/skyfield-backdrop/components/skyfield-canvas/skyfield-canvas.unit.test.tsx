@@ -10,6 +10,7 @@ import {
   createSkyfieldStyle,
 } from "../../../../../../../testing/browser/skyfield-scene";
 import { setReducedMotion } from "../../../../../../../testing/browser/viewport";
+import { getSkyfieldProjection } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import { SkyfieldCanvas } from "./skyfield-canvas";
 
@@ -73,6 +74,16 @@ describe(SkyfieldCanvas, () => {
 
   beforeEach(() => {
     recording = installRecordingContext();
+  });
+
+  it("leaves a pointer nothing to read while the disc drifts", () => {
+    const { update } = mount({ drift: false });
+
+    expect(getSkyfieldProjection()).toBeDefined();
+
+    update({ drift: true });
+
+    expect(getSkyfieldProjection()).toBeUndefined();
   });
 
   it("applies its class name", () => {

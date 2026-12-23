@@ -70,9 +70,12 @@ export function SkyfieldCanvas(
     const canvas = canvasReference.current;
 
     if (canvas) {
-      publishSkyfieldProjection({ canvas, labelShapes, view });
+      // A turning disc is not where its view says, so a pointer reads nothing.
+      publishSkyfieldProjection(
+        drift ? undefined : { canvas, labelShapes, view },
+      );
     }
-  }, [canvasReference, labelShapes, view]);
+  }, [canvasReference, drift, labelShapes, view]);
 
   useLayoutEffect(
     () => () => {

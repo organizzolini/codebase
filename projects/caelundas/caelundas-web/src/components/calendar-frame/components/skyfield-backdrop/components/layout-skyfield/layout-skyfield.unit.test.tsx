@@ -23,6 +23,8 @@ import {
 import {
   getSkyfieldPlaybackClockMs,
   resetSkyfieldPlayback,
+  setSkyfieldPlaybackRange,
+  subscribeSkyfieldPlaybackFrame,
   toggleSkyfieldPlayback,
 } from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import { LayoutSkyfield } from "./layout-skyfield";
@@ -167,5 +169,38 @@ describe(LayoutSkyfield, () => {
     fireEvent.pointerMove(surface, { clientX: 500, clientY: 300 });
 
     expect(screen.getByTestId("skyfield-hover-card")).toBeDefined();
+  });
+
+  it("leaves nothing waiting for a playback frame when it goes while playing", async () => {
+    let frameCallback: FrameRequestCallback | undefined;
+
+    const { wrapper } = await createSearchWrapper({ layout: "skyfield" });
+    const view = render(<LayoutSkyfield timeZone="UTC" />, { wrapper });
+    await screen.findByTestId("layout-skyfield");
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation(
+      (callback) => {
+        frameCallback = callback;
+
+        return 1;
+      },
+    );
+    vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation(() => {});
+    setSkyfieldPlaybackRange(0, 86_400_000);
+    act(() => {
+      toggleSkyfieldPlayback();
+    });
+    act(() => {
+      frameCallback?.(performance.now() + 50);
+    });
+
+    const listener = vi.fn<(elapsedSeconds?: number) => void>();
+    const unsubscribe = subscribeSkyfieldPlaybackFrame(listener);
+
+    view.unmount();
+
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    unsubscribe();
+    vi.restoreAllMocks();
   });
 });

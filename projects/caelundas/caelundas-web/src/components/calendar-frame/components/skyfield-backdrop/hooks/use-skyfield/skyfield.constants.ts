@@ -410,7 +410,9 @@ export const SKYFIELD_DETAILS_STORE: {
   listeners: Set<() => void>;
   playback: SkyfieldPlaybackState;
   playbackClockMs: number;
-  playbackFrameListeners: Set<() => void>;
+  /** Playback frames are coming, each of which draws what has changed. */
+  playbackDrawing: boolean;
+  playbackFrameListeners: Set<(elapsedSeconds?: number) => void>;
   playbackKeyframes: SkyfieldPlaybackKeyframe[];
   playbackLastUiSyncMs: number;
   playbackListeners: Set<() => void>;
@@ -432,6 +434,7 @@ export const SKYFIELD_DETAILS_STORE: {
   listeners: new Set(),
   playback: EMPTY_SKYFIELD_PLAYBACK,
   playbackClockMs: 0,
+  playbackDrawing: false,
   playbackFrameListeners: new Set(),
   playbackKeyframes: [],
   playbackLastUiSyncMs: 0,

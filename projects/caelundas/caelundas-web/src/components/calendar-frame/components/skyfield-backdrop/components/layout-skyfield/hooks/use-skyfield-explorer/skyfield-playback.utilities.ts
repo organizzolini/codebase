@@ -1,3 +1,5 @@
+import { flushSync } from "react-dom";
+
 import { clampNumber } from "../../../../hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import {
   getSkyfieldDetails,
@@ -34,6 +36,9 @@ export function advanceSkyfieldPlayback(elapsedSeconds: number): void {
   const ceiling = readBufferedCeiling(clockMs, state.rangeEndMs, stepMs);
 
   if (ceiling <= clockMs && clockMs < state.rangeEndMs) {
+    // Stalled, so what waited for a frame is drawn now.
+    releaseSkyfieldPlaybackFrames();
+
     return;
   }
 
@@ -46,7 +51,7 @@ export function advanceSkyfieldPlayback(elapsedSeconds: number): void {
     return;
   }
 
-  commitPlaybackClock(state, nextMs);
+  commitPlaybackClock(state, nextMs, elapsedSeconds);
 }
 
 /** Clears buffered playback keyframes (called when filters, range, or visual layers change). */
@@ -118,6 +123,14 @@ export function isEventActiveAt(
     ? Math.abs(start.getTime() - activeMs) <= 12 * 3_600_000
     : start.getTime() - 60_000 <= activeMs &&
         end.getTime() + 60_000 >= activeMs;
+}
+
+/** Has listeners draw what they left to a frame that is not coming. */
+export function releaseSkyfieldPlaybackFrames(): void {
+  if (SKYFIELD_DETAILS_STORE.playbackDrawing) {
+    SKYFIELD_DETAILS_STORE.playbackDrawing = false;
+    notifyPlaybackFrames();
+  }
 }
 
 /** Resets Skyfield playback to the start of the active date range and pauses. */
@@ -209,7 +222,7 @@ export function subscribeSkyfieldPlayback(listener: () => void): () => void {
 
 /** Subscribes to 60fps Skyfield playback animation frames without React re-renders. */
 export function subscribeSkyfieldPlaybackFrame(
-  listener: () => void,
+  listener: (elapsedSeconds?: number) => void,
 ): () => void {
   SKYFIELD_DETAILS_STORE.playbackFrameListeners.add(listener);
 
@@ -235,6 +248,8 @@ export function toggleSkyfieldPlayback(): void {
   SKYFIELD_DETAILS_STORE.playbackClockMs = currentTimeMs;
   SKYFIELD_DETAILS_STORE.playbackLastUiSyncMs = Date.now();
   syncLiveBodyDetails(currentTimeMs);
+  // Pausing, so what waited for a frame is drawn now.
+  releaseSkyfieldPlaybackFrames();
   setPlayback({
     ...state,
     currentTimeMs,
@@ -255,9 +270,10 @@ export function toggleSkyfieldPlaybackLoop(): void {
 function commitPlaybackClock(
   state: Readonly<SkyfieldPlaybackState>,
   nextMs: number,
+  elapsedSeconds: number,
 ): void {
   SKYFIELD_DETAILS_STORE.playbackClockMs = nextMs;
-  notifyPlaybackFrames();
+  SKYFIELD_DETAILS_STORE.playbackDrawing = true;
 
   const now = Date.now();
 
@@ -266,8 +282,13 @@ function commitPlaybackClock(
   if (elapsedMs >= UI_SYNC_INTERVAL_MILLISECONDS) {
     SKYFIELD_DETAILS_STORE.playbackLastUiSyncMs = now;
     syncLiveBodyDetails(nextMs);
-    setPlayback({ ...state, currentTimeMs: nextMs });
+    // Flushed, so the almanac this dates is in place before the frame draws.
+    flushSync(() => {
+      setPlayback({ ...state, currentTimeMs: nextMs });
+    });
   }
+
+  notifyPlaybackFrames(elapsedSeconds);
 }
 
 /** Handles reaching the end of the playback range (stopping or looping cleanly from range start). */
@@ -282,7 +303,7 @@ function finishPlaybackRange(state: Readonly<SkyfieldPlaybackState>): void {
   SKYFIELD_DETAILS_STORE.playbackLastUiSyncMs = Date.now();
   syncLiveBodyDetails(targetMs);
   setPlayback({ ...state, currentTimeMs: targetMs, playing: state.loop });
-  notifyPlaybackFrames();
+  notifyPlaybackFrames(0);
 }
 
 /** Linearly interpolates body metadata between two bracket keyframes at `timeMs`. */
@@ -338,9 +359,9 @@ function interpolateBodyDetails(
 }
 
 /** Notifies 60fps playback frame subscribers (used by `useSkyfieldCamera`). */
-function notifyPlaybackFrames(): void {
+function notifyPlaybackFrames(elapsedSeconds?: number): void {
   for (const listener of SKYFIELD_DETAILS_STORE.playbackFrameListeners) {
-    listener();
+    listener(elapsedSeconds);
   }
 }
 
@@ -385,6 +406,8 @@ function retainRangeStartKeyframe(rangeStartMs: number): void {
 
 /** Stores a new playback snapshot and notifies all playback subscribers. */
 function setPlayback(next: SkyfieldPlaybackState): void {
+  // Stopped playback sends no frames.
+  SKYFIELD_DETAILS_STORE.playbackDrawing &&= next.playing;
   SKYFIELD_DETAILS_STORE.playback = next;
 
   for (const listener of SKYFIELD_DETAILS_STORE.playbackListeners) {

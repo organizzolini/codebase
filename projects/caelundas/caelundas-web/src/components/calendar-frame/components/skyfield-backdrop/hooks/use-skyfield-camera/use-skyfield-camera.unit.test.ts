@@ -8,6 +8,7 @@ import {
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
   storeSkyfieldPlaybackKeyframe,
+  subscribeSkyfieldPlayback,
   toggleSkyfieldPlayback,
 } from "../../components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import { projectSkyPoint } from "../../components/skyfield-canvas/hooks/use-skyfield-view/skyfield-projection.utilities";
@@ -17,6 +18,7 @@ import {
   publishLiveSkyfieldCamera,
   publishSkyfieldAlmanac,
   publishSkyfieldDetails,
+  subscribeSkyfieldDrawing,
 } from "../use-skyfield-overrides/skyfield-store.utilities";
 import { EMPTY_SKYFIELD_ALMANAC } from "../use-skyfield/skyfield.constants";
 
@@ -327,11 +329,20 @@ describe(useSkyfieldCamera, () => {
 
     // A sky arriving during playback keeps the turn and prunes filtered bodies
     draw(buildSky({ sun: [100, 200] }, { lst: 280 }));
+    // Playing, the next playback frame draws it.
+    act(() => {
+      advanceSkyfieldPlayback(0);
+    });
 
     expect(
       getSkyfieldDrawing()?.scene.bodies.map((body) => body.slug),
     ).toStrictEqual(["sun"]);
     expect(getSkyfieldDrawing()?.frame.rotationDegrees).toBe(-120);
+
+    // Paused, every change is drawn at once.
+    act(() => {
+      toggleSkyfieldPlayback();
+    });
 
     // Reduced motion snaps the camera without scheduling frames
     reduceMotion();
@@ -599,6 +610,11 @@ describe(useSkyfieldCamera, () => {
     step();
 
     expect(offCenter("venus")).toBeLessThan(1);
+
+    act(() => {
+      toggleSkyfieldPlayback();
+    });
+
     expect(run()).toBe(0);
     expect(router.navigate).not.toHaveBeenCalled();
   });
@@ -611,8 +627,10 @@ describe(useSkyfieldCamera, () => {
     mountCamera(buildSky({ moon: [100, 0] }));
     const advance = playBodies((day) => ({ moon: [day, 3 * day] }));
 
-    advance();
-    frames();
+    for (let step = 0; step < 90; step += 1) {
+      advance();
+      frames(1);
+    }
 
     // The almanac redraws discs and lines here, before another frame can run.
     for (let step = 0; step < 5; step += 1) {
@@ -659,6 +677,41 @@ describe(useSkyfieldCamera, () => {
     }
   });
 
+  it("publishes each playback frame once, with the almanac its clock dates", () => {
+    const run = controlFrames();
+
+    router.search = focused("body:mars");
+
+    mountCamera(buildSky({ mars: [300, 200] }));
+    const step = playBodies((day) => ({ mars: [2 + day, 10 + day] }));
+    let almanac = EMPTY_SKYFIELD_ALMANAC;
+    let published = 0;
+    // As the sky hook does when the clock is synced to the interface.
+    const offPlayback = subscribeSkyfieldPlayback(() => {
+      almanac = { ...EMPTY_SKYFIELD_ALMANAC };
+      publishSkyfieldAlmanac(almanac);
+    });
+    const offDrawing = subscribeSkyfieldDrawing(() => {
+      published += 1;
+    });
+    const counts: number[] = [];
+    const startMs = Date.now();
+
+    for (let frame = 0; frame < 20; frame += 1) {
+      published = 0;
+      vi.spyOn(Date, "now").mockReturnValue(startMs + frame * 1000);
+      step();
+      run(1);
+      counts.push(published);
+    }
+
+    offPlayback();
+    offDrawing();
+
+    expect(counts).toStrictEqual(Array.from({ length: 20 }, () => 1));
+    expect(getSkyfieldDrawing()?.scene.almanac).toBe(almanac);
+  });
+
   it("stops following on release and keeps following through a zoom", () => {
     const run = controlFrames();
 
@@ -678,6 +731,8 @@ describe(useSkyfieldCamera, () => {
         "zoom",
       );
     });
+    // Playing, the next playback frame draws it.
+    step();
 
     expect(cameraOf()).toHaveProperty("zoom", 2);
     expect(offCenter("mars")).toBeLessThan(1);
@@ -694,6 +749,7 @@ describe(useSkyfieldCamera, () => {
         "release",
       );
     });
+    step();
     const released = cameraOf();
 
     for (let frame = 0; frame < 30; frame += 1) {
@@ -713,6 +769,71 @@ describe(useSkyfieldCamera, () => {
     }
 
     expect(offCenter("mars")).toBeLessThan(1);
+  });
+
+  it("draws what waited for a playback frame once playback pauses or stalls", () => {
+    const run = controlFrames();
+
+    router.search = { layout: "skyfield", "skyfield.lon": -74 };
+
+    mountCamera(buildSky({ mars: [300, 200] }));
+    const step = playBodies((day) => ({ mars: [2 + day, 10 + day] }));
+    let published = 0;
+    const offDrawing = subscribeSkyfieldDrawing(() => {
+      published += 1;
+    });
+    const publishZoom = (zoom: number): void => {
+      act(() => {
+        publishLiveSkyfieldCamera(
+          { altitudeDegrees: 20, longitudeDegrees: -30, zoom },
+          "zoom",
+        );
+      });
+    };
+
+    step();
+    published = 0;
+    publishZoom(2);
+
+    expect(published).toBe(0);
+
+    // Past the last keyframe it holds, the clock stalls.
+    act(() => {
+      clearSkyfieldPlaybackKeyframes();
+      storeSkyfieldPlaybackKeyframe({
+        bodies: [buildBody("mars", 2, 10)],
+        timeMs: PLAYBACK_START,
+      });
+    });
+    published = 0;
+    act(() => {
+      advanceSkyfieldPlayback(1 / 30);
+    });
+
+    expect(published).toBe(1);
+    expect(cameraOf()).toHaveProperty("zoom", 2);
+
+    act(() => {
+      storeSkyfieldPlaybackKeyframe({
+        bodies: [buildBody("mars", 3, 11)],
+        timeMs: PLAYBACK_START + DAY,
+      });
+    });
+    step();
+    published = 0;
+    publishZoom(3);
+
+    expect(published).toBe(0);
+
+    act(() => {
+      toggleSkyfieldPlayback();
+    });
+
+    expect(published).toBeGreaterThan(0);
+    expect(cameraOf()).toHaveProperty("zoom", 3);
+
+    run();
+    offDrawing();
   });
 
   it("stays centered when a pinch is written during playback", () => {
