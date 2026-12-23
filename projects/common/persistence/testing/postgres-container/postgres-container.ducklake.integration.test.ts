@@ -251,7 +251,9 @@ describe("duckLake transactions and pg_cron", () => {
     await member.query(schedule, [database]);
 
     await expect(
-      member.query("SELECT jobname, username FROM cron.job"),
+      member.query<{ jobname: string; username: string }[]>(
+        "SELECT jobname, username FROM cron.job",
+      ),
     ).resolves.toStrictEqual([{ jobname: "fixture-own-job", username }]);
     await expect(outsider.query(schedule, [database])).rejects.toThrow(
       "permission denied for schema cron",
