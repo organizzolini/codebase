@@ -315,7 +315,9 @@ export function toRangeFacet(
     ...(rule.negated === true ? { outside: true } : {}),
   };
 
-  if (rule.negated === true && wasBounded) label = `not ${label}`;
+  if (rule.negated === true && wasBounded) {
+    label = `outside ${start !== "" && end !== "" ? `${start} to below ${end}` : label}`;
+  }
 
   // Any bounds take the same room, so one stands for those not yet typed.
   const toBlocked = (isOutside: boolean): string | undefined => {

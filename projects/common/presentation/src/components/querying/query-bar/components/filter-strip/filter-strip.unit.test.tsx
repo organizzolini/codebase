@@ -403,9 +403,9 @@ describe("filter strip", () => {
     [["40", ""], false, "from 40"],
     [["", "100"], false, "below 100"],
     [["", ""], false, "any value"],
-    [["3", "5"], true, "not from 3 to below 5"],
-    [["40", ""], true, "not from 40"],
-    [["", "100"], true, "not below 100"],
+    [["3", "5"], true, "outside 3 to below 5"],
+    [["40", ""], true, "outside from 40"],
+    [["", "100"], true, "outside below 100"],
     [["", ""], true, "any value"],
   ])("draws the range %j, negated %s, as %s", (values, negated, label) => {
     render(<Harness initial={[{ ...DIGITS, negated, values }]} />);
@@ -537,7 +537,7 @@ describe("filter strip", () => {
     expect(names()).toStrictEqual([
       "Filter",
       "Digits",
-      "not from 40",
+      "outside from 40",
       "Digits options",
     ]);
   });
