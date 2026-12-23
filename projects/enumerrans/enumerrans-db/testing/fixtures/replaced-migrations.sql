@@ -1,7 +1,7 @@
 -- The enumerrans schema as the three migrations the baseline replaced left it,
 -- with the record TypeORM kept of them in its `migrations` table.
--- `filters.numbers` is `bytea` here, not the bitmap type those migrations used,
--- so this builds on an image without that extension. No test reads the column.
+-- `filters.numbers` is `bytea` here, not the extension type those migrations
+-- used, so this builds on an image without it. No test reads the column.
 insert into migrations ("timestamp", "name") values
     (1797114638828, 'Migration1797114638828'),
     (1797144194559, 'Migration1797144194559'),

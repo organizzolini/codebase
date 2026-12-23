@@ -165,7 +165,7 @@ describe("enumerrans database", () => {
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
-  it("runs its migrations as the project role where roaringbitmap was never created", async () => {
+  it("runs its migrations as the project role where roaringbitmap is not available", async () => {
     expect.hasAssertions();
 
     const applied = await countMigrationFiles();
@@ -183,7 +183,7 @@ describe("enumerrans database", () => {
     ).resolves.toStrictEqual([{ search_path: "enumerrans" }]);
     await expect(
       database.dataSource.query<unknown[]>(
-        "select from pg_extension where extname = 'roaringbitmap'",
+        "select from pg_available_extensions where name = 'roaringbitmap'",
       ),
     ).resolves.toStrictEqual([]);
   });
