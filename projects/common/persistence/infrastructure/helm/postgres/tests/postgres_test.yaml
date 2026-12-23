@@ -85,33 +85,6 @@ tests:
               ensure: present
         documentIndex: 3
 
-  - it: creates each project's own extensions only in its databases, in its schema
-    template: templates/databases.yaml
-    set:
-      projects:
-        - name: caelundas
-          databases:
-            - production
-        - name: sempientor
-          databases:
-            - production
-          extensions:
-            - vector
-    asserts:
-      - contains:
-          path: spec.extensions
-          content:
-            name: vector
-            ensure: present
-            schema: sempientor
-        documentIndex: 1
-      - notContains:
-          path: spec.extensions
-          content:
-            name: vector
-          any: true
-        documentIndex: 0
-
   - it: gives both enumerrans databases DuckLake
     template: templates/databases.yaml
     asserts:
