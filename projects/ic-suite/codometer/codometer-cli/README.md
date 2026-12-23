@@ -628,6 +628,70 @@ three broken limits is one run to diagnose rather than three. A failure fails
 any run that writes or gates; a run that neither writes nor gates reports it and exits clean, exactly as
 the flag table promises.
 
+## What a branch changed
+
+`codometer changes` writes one markdown section about a branch, for its pull
+request. It posts nothing itself. It has two forms.
+
+```bash
+codometer changes --base main --config codometer.config.ts
+```
+
+With `--base`, it lists what the branch created, updated, deleted and moved. It
+compares with the point where the branch left that ref, and reads both sides
+through git. It needs git 2.34 or later, and enough history to find that point.
+It needs no build, and leaves your index and working tree alone. You declare
+what to list under
+[`changes`](../codometer-input/README.md#changes).
+
+| Flag                       | Purpose                                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `--base <ref>`             | Compare with the point where the branch left this ref                                        |
+| `--head <ref>`             | Compare this ref instead of the working tree, which includes uncommitted and new files       |
+| `--config <path>`          | **Required.** The configuration that declares `changes`, read from where the command runs    |
+| `-d, --directory <path>`   | Where the comparison runs                                                                    |
+| `--pull-request-url <url>` | Link every name to its file in this pull request                                             |
+| `--maximum-characters <n>` | Most characters the section may hold, markers included                                       |
+| `--baseline <folder>`      | Saved reports from `main`, to compare bundle sizes with. Read against `--directory`          |
+| `--baseline-url <url>`     | The run those reports came from, linked from the bundle sizes                                |
+| `--markdown <file>`        | Splice the section into this document, between `<!-- codometer-changes:start -->` and `:end` |
+| `--output <file>`          | Write the section to this file                                                               |
+
+With neither `--markdown` nor `--output`, the section is printed.
+
+The section holds, in this order:
+
+1. **Problems**, if any: breached limits, and what could not be read or measured.
+2. **One table**, a row for each change and type, naming every item and its
+   projects. Or "No structural changes."
+3. **Also changed**: each changed file that no type covers and `ignore` does not
+   name.
+4. **Bundle sizes** that changed, compared with the latest `main`. They come
+   from each project's `codometer-report.json`, so only built projects have any.
+5. **All metrics**, a closed fold of the source metrics that changed, for the
+   projects the branch touched. Both sides are measured with the configuration
+   in the working tree.
+
+Created and deleted items exist on one side only. A moved item changed only its
+place or its imports. Any other edit is an update.
+
+When the section would pass `--maximum-characters`, it cuts the metrics, then
+the "Also changed" names, then the names in the table from the bottom row up.
+Each cut says so. Problems and bundle sizes are never cut. A section still too
+long is written whole, with a warning.
+
+It exits 0 whenever it writes the section, breaches and problems included: it
+reports, and never gates. It exits 1, saying why, when it cannot compare: a bad
+flag, a ref git does not know, or a configuration without `changes`.
+
+```bash
+codometer changes --baseline <folder>
+```
+
+Without `--base`, it compares each project's `codometer-report.json` with the
+copy under `--baseline`, and lists the metrics that moved. It takes
+`--directory`, `--baseline-url`, `--markdown` and `--output` as above.
+
 ## Packages
 
 | Package                                                  | Role                                                                                                                    |
