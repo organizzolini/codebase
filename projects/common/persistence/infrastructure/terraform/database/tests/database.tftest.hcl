@@ -27,6 +27,11 @@ run "the_namespace_carries_the_project_name_and_the_pull_secret" {
   }
 
   assert {
+    condition     = module.image_pull_secret.namespace == "caelundas"
+    error_message = "The pull secret must live in the project's namespace, where its pods can read it."
+  }
+
+  assert {
     condition     = kubernetes_default_service_account_v1.default.metadata[0].namespace == "caelundas" && one(kubernetes_default_service_account_v1.default.image_pull_secret).name == "ghcr-pull"
     error_message = "The namespace's default service account must carry the pull secret, so every pod in it pulls with it."
   }
