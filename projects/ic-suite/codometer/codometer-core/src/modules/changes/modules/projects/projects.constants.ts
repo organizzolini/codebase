@@ -2,5 +2,5 @@
 
 // 🔑 Public Constants
 
-/** The project of a file that is in none, and of the tree itself. */
+/** The project of the tree and of unclaimed files. */
 export const ROOT_PROJECT_NAME = "codebase";

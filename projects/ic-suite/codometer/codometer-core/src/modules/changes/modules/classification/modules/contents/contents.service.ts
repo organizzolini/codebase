@@ -93,9 +93,7 @@ export class ContentsService {
     );
   }
 
-  /**
-   * A file's code: blank lines and line ends dropped. A link or binary file is compared whole, and anything else, such as a submodule, is `undefined`.
-   */
+  /** A file's code, blank lines and line ends dropped. A link or binary file is whole; a submodule is `undefined`. */
   readCode({
     declarations,
     directory,

@@ -31,9 +31,8 @@ export interface CodometerChangeType {
   emoji: string;
   exclude?: string[] | undefined;
   /**
-   * Which files count as editing an item: its declaration, file, folder, or stem.
-   *
-   * A stem is the files beside it starting with its name. Defaults to `declaration` with a `selector`, else `file`.
+   * What counts as editing an item. A `stem` is the sibling files starting with its name.
+   * Defaults to `declaration` with a `selector`, else `file`.
    */
   extent?: "declaration" | "file" | "folder" | "stem" | undefined;
   /** Globs of item files, not with `folders`. `**` skips dot folders. */

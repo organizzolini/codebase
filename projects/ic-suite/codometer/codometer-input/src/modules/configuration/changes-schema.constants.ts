@@ -60,7 +60,7 @@ const describeFieldProblems = (type: CodometerChangeType): string[] => {
   return problems;
 };
 
-/** Says which of a type's fields need a selector it does not have. */
+/** A type's fields that need a missing selector. */
 const describeDeclarationProblems = (type: CodometerChangeType): string[] => {
   if (type.selector !== undefined) {
     return [];

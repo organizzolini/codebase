@@ -80,9 +80,8 @@ export class OwnershipService {
   // 🌎 Public Methods
 
   /**
-   * The items a file belongs to: its `file` items, else its `stem` items, else the nearest `folder` items.
-   *
-   * An unreadable folder is one whose own item cannot be read; no folder above it takes its files.
+   * A file's `file` items, else `stem` items, else nearest `folder` items.
+   * No folder above an unreadable one takes its files.
    */
   ownersOf(
     items: TreeItem[],

@@ -37,7 +37,7 @@ export interface PreparedProject {
   target: ProjectTarget;
 }
 
-/** What measuring one project gave: a measurement of each side, or what was thrown. */
+/** What measuring one project gave: each side's measurement, or what was thrown. */
 export interface ProjectOutcome {
   measured: {
     after: MeasurementResult | undefined;

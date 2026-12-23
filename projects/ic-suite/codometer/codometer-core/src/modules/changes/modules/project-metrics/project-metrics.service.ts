@@ -227,9 +227,7 @@ export class ProjectMetricsService {
     );
   }
 
-  /**
-   * The projects to measure: those a changed file sits in on either side. A file in no configured project is covered by the repository root.
-   */
+  /** The projects holding a changed file on either side. A file in no configured project counts for the root. */
   private selectTargets(args: MeasureProjectsArguments): ProjectTarget[] {
     const { branch, configurationPath, settings } = args;
     const { configuration, marker } = settings.projects;

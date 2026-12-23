@@ -16,7 +16,7 @@ export interface FindItemsArguments {
   snapshot: Snapshot;
 }
 
-/** The items of one tree, and the files that could not be read. */
+/** One tree's items, and the files that could not be read. */
 export interface ItemSearch {
   failures: ReportFailure[];
   items: TreeItem[];

@@ -20,5 +20,5 @@ export const CHANGE_TABLE_HEADER = [
   "| --- | --- | --- | --- |",
 ];
 
-/** What a row says in place of its names when they do not fit. */
+/** Stands in for names that do not fit. */
 export const UNNAMED_CELL = `_Not listed, ${TOO_LONG}_`;

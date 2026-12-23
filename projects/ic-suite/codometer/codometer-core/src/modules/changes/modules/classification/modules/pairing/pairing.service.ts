@@ -168,9 +168,7 @@ export class PairingService {
     return pairs;
   }
 
-  /**
-   * The stages of folder items. The evidence is the folder, not one file of it: across projects, only its files or its staying put count.
-   */
+  /** The stages of folder items. Evidence is the folder, not one file: across projects, only its files or staying put count. */
   private matchFolders(left: Unpaired, state: PairingState): ItemPair[] {
     const place = (item: TreeItem): string =>
       this.placeOf(item.path, item.name);
@@ -231,9 +229,7 @@ export class PairingService {
     });
   }
 
-  /**
-   * Stage 4: the only two of a name. In one project a declaration is itself however much it changed; otherwise the two must be alike.
-   */
+  /** Stage 4: the only two of a name. A declaration in one project is itself; otherwise the two must be alike. */
   private matchName(left: Unpaired, state: PairingState): ItemPair[] {
     const named = (item: TreeItem): string =>
       this.placeOf(item.project, item.name);

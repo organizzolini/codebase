@@ -51,7 +51,7 @@ export interface CodeStatisticsResult {
 /** One thing that can happen to an item between two trees. */
 export type CodometerChangeKind = "created" | "deleted" | "moved" | "updated";
 
-/** What a branch changed: its items, and its projects measured on both sides. */
+/** A branch's changed items, and its projects on both sides. */
 export interface CodometerChangeReport {
   /** What could not be read or measured, and the project holding it. */
   failures: ChangeFailure[];

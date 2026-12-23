@@ -3,7 +3,7 @@ import type { Branch } from "../../../snapshots/snapshots.types";
 
 // 🏷️ Types
 
-/** One item on the sides that have it, at least one of them. */
+/** One item, on at least one of the two sides. */
 export type ItemPair =
   | { after: TreeItem; before: TreeItem | undefined }
   | { after: undefined; before: TreeItem };

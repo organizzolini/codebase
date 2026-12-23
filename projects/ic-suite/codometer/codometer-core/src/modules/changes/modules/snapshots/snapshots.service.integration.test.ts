@@ -34,7 +34,7 @@ import { SnapshotsService } from "./snapshots.service";
 
 import type { Branch, ChangedFile } from "./snapshots.types";
 
-/** Ten lines, so a rename with one edited line still reads as a rename. */
+/** Ten lines, so one edit still reads as a rename. */
 const LINES = "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n";
 
 /** A reader for tests that only care whether the comparison succeeds. */

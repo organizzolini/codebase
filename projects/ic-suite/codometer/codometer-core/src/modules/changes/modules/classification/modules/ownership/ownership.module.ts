@@ -2,9 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { OwnershipService } from "./ownership.service";
 
-/**
- * TODO: Document the ownership module.
- */
+/** Ownership module: says which items a file belongs to. */
 @Module({
   controllers: [],
   exports: [OwnershipService],

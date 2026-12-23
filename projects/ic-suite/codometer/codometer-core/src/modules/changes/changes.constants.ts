@@ -2,7 +2,7 @@
 
 // 🔑 Public Constants
 
-/** Opens the reason of a failure only the side before the branch has. */
+/** Opens the reason of a failure only the before side has. */
 export const BEFORE_BRANCH_PREFIX = "Before the branch: ";
 
 // 🚨 Errors
