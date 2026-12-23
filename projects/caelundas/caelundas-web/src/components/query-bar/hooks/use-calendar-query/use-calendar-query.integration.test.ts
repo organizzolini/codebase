@@ -376,6 +376,10 @@ describe("query strips", () => {
       fireEvent.click(await screen.findByRole("menuitem", { name: action }));
     }
 
+    function getRow(name: RegExp): HTMLElement {
+      return screen.getByRole("treeitem", { name });
+    }
+
     async function openMenu(): Promise<void> {
       fireEvent.click(
         within(selectStrip()).getByRole("button", { name: "Select" }),
@@ -449,16 +453,12 @@ describe("query strips", () => {
       const { getSearch } = await renderSelect(["events"], "charts");
 
       await openMenu();
-      fireEvent.keyDown(screen.getByRole("treeitem", { name: /^Metrics/u }), {
-        key: "ArrowRight",
-      });
 
-      expect(screen.getByRole("treeitem", { name: /^Counts/u })).toBeDefined();
+      expect(screen.queryByRole("treeitem", { name: /^Metrics/u })).toBeNull();
+      expect(getRow(/^Counts/u)).toBeDefined();
       expect(screen.queryByText("Times")).toBeNull();
+      expect(screen.queryByText("First start")).toBeNull();
 
-      fireEvent.keyDown(screen.getByRole("treeitem", { name: /^Durations/u }), {
-        key: "ArrowRight",
-      });
       fireEvent.click(
         screen.getByRole("treeitem", { name: /^Duration(?!s)/u }),
       );
@@ -468,6 +468,124 @@ describe("query strips", () => {
       });
 
       expect(facetNames()).toStrictEqual(["Events", "Duration"]);
+    });
+
+    it("ticks every metric of a unit from its box, and clears them, leaving the others", async () => {
+      const { getSearch } = await renderSelect(
+        ["events", "total-duration"],
+        "totals",
+      );
+
+      await openMenu();
+
+      expect(getRow(/^Counts/u).getAttribute("aria-checked")).toBe("mixed");
+
+      fireEvent.click(
+        within(getRow(/^Counts/u)).getByTestId("query-option-box"),
+      );
+
+      await waitFor(() => {
+        expect(getRow(/^Counts/u).getAttribute("aria-checked")).toBe("true");
+      });
+
+      expect(getSearch().select?.slice(0, 2)).toStrictEqual([
+        "events",
+        "total-duration",
+      ]);
+      expect(getSearch().select).toStrictEqual(
+        expect.arrayContaining(["unique-names", "unique-tags"]),
+      );
+
+      fireEvent.click(
+        within(getRow(/^Counts/u)).getByTestId("query-option-box"),
+      );
+
+      await waitFor(() => {
+        expect(getSearch().select).toStrictEqual(["total-duration"]);
+      });
+
+      // The only metric left stays, whatever clears its unit.
+      expect(getRow(/^Durations/u).getAttribute("aria-checked")).toBe("mixed");
+    });
+
+    it("moves and keeps only a metric, and cannot remove the last", async () => {
+      const { getSearch } = await renderSelect(
+        ["events", "progressive-events"],
+        "totals",
+      );
+      const expectSelect = async (select: unknown): Promise<void> => {
+        await waitFor(() => {
+          expect(getSearch().select).toStrictEqual(select);
+        });
+      };
+
+      await act("Events", "Move right");
+      await expectSelect(["progressive-events", "events"]);
+      await act("Events", "Move left");
+      await expectSelect(["events", "progressive-events"]);
+      await act("Events", "Only");
+      await expectSelect(["events"]);
+
+      fireEvent.click(
+        within(selectStrip()).getByRole("button", { name: "Events options" }),
+      );
+      const remove = await screen.findByRole("menuitem", { name: "Remove" });
+
+      expect(remove.getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("lists the columns, then the tags under a Tag row open from the start", async () => {
+      await renderSelect(["name"]);
+      await openMenu();
+
+      expect(screen.queryByRole("treeitem", { name: /^Fields/u })).toBeNull();
+      expect(screen.queryByRole("treeitem", { name: /^Metrics/u })).toBeNull();
+      expect(getRow(/^Tag(?!s)/u).getAttribute("aria-expanded")).toBe("true");
+      expect(getRow(/^Name/u).getAttribute("aria-level")).toBe("1");
+      expect(getRow(/^Type/u).getAttribute("aria-level")).toBe("2");
+    });
+
+    it("shows columns and tags mixed in the link's order, and moves across them", async () => {
+      const { getSearch } = await renderSelect(["name", "major", "end"]);
+
+      expect(facetNames()).toStrictEqual(["Name", "Major", "End"]);
+
+      await act("Name", "Move right");
+
+      await waitFor(() => {
+        expect(getSearch().select).toStrictEqual(["major", "name", "end"]);
+      });
+
+      expect(facetNames()).toStrictEqual(["Major", "Name", "End"]);
+    });
+
+    it("replaces one facet from its menu, the others keeping their places", async () => {
+      const { getSearch } = await renderSelect(["name", "major"]);
+
+      fireEvent.click(
+        within(selectStrip()).getByRole("button", { name: "Name" }),
+      );
+      fireEvent.click(await screen.findByRole("treeitem", { name: /^Start/u }));
+
+      await waitFor(() => {
+        expect(getSearch().select).toStrictEqual(["start", "major"]);
+      });
+    });
+
+    it("selects a tag's children without losing the other picks", async () => {
+      const { getSearch } = await renderSelect(["name"]);
+
+      await openMenu();
+      fireEvent.click(screen.getByRole("button", { name: "Type options" }));
+      fireEvent.click(
+        await screen.findByRole("menuitemcheckbox", {
+          name: "Select by children",
+        }),
+      );
+
+      await waitFor(() => {
+        expect(getSearch().select).toStrictEqual(["name", "aspect"]);
+      });
     });
 
     it("removes a metric, keeping the table's columns", async () => {
@@ -514,7 +632,7 @@ describe("query strips", () => {
       );
 
       await openMenu();
-      for (const name of [/^Tags/u, /Type/u, /Aspect/u, /Sign/u]) {
+      for (const name of [/Type/u, /Aspect/u, /Sign/u]) {
         fireEvent.keyDown(await screen.findByRole("treeitem", { name }), {
           key: "ArrowRight",
         });

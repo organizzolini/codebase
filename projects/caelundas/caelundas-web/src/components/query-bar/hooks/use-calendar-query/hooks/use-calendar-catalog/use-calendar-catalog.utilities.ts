@@ -67,15 +67,6 @@ function findSlug(
   return undefined;
 }
 
-/** A branch of the Select menu, which only opens. */
-function toBranch(
-  name: string,
-  children: readonly QueryCatalogOption[],
-  note?: string,
-): QueryCatalogOption {
-  return { children, folder: true, name, note, slug: name.toLowerCase() };
-}
-
 /** A sort carried from another layout keeps its name, and can be cleared. */
 function toCarriedOptions(
   offered: readonly QueryCatalogOption[],
@@ -127,20 +118,16 @@ function toMeasured({
   layout,
   metricCatalog,
 }: Readonly<CalendarCatalogSources>): QueryCatalogOption[] {
-  const options: QueryCatalogOption[] = [];
+  const units: QueryCatalogOption[] = [];
 
-  for (const { icon, label, unit } of METRIC_BRANCHES) {
-    const category = {
-      icon: createElement(TagIcon, { name: icon }),
-      name: label,
-    };
+  for (const { icon, label, unit, value } of METRIC_BRANCHES) {
+    const children: QueryCatalogOption[] = [];
 
     for (const metric of metricCatalog.metrics) {
       if (metric.unit !== unit) continue;
       if (layout === "charts" && unit === "INSTANT") continue;
 
-      options.push({
-        category,
+      children.push({
         icon: createElement(TagIcon, { name: metric.icon }),
         keywords: [metric.name],
         name: metric.name,
@@ -148,9 +135,21 @@ function toMeasured({
         slug: metric.slug,
       });
     }
+
+    if (children.length === 0) continue;
+
+    // The unit's box ticks its metrics; the unit itself is no metric.
+    units.push({
+      children,
+      defaultOpen: true,
+      icon: createElement(TagIcon, { name: icon }),
+      name: label,
+      picksLeaves: true,
+      slug: value,
+    });
   }
 
-  return options;
+  return units;
 }
 
 /** A sort by a metric, which orders the groups by its value. */
@@ -188,37 +187,42 @@ function toMetricOptions(
 /** What the Select menu offers: the table's columns and tags, or the metrics. */
 function toSelectable(
   sources: Readonly<CalendarCatalogSources>,
-): Pick<QueryCatalog, "selects"> {
+): Pick<QueryCatalog, "describeSelect" | "requiresSelect" | "selects"> {
   if (isMetricLayout(sources.layout)) {
-    const metrics = toMeasured(sources);
-
-    return {
-      selects:
-        metrics.length === 0
-          ? []
-          : [toBranch("Metrics", metrics, "Worked out for each group.")],
-    };
+    // A chart or total always measures something.
+    return { requiresSelect: true, selects: toMeasured(sources) };
   }
 
   if (sources.layout !== "table") return { selects: [] };
 
-  const fields: QueryCatalogOption[] = [];
+  const selects: QueryCatalogOption[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const column of COLUMN_OPTIONS) {
-    fields.push({
+    selects.push({
       ...column,
       icon: createElement(TagIcon, { name: column.icon }),
       keywords: [column.name],
     });
   }
 
-  const tags = toTagOptions(
-    sources.selectTags[0]?.children ?? [],
-    (trail) => trail,
-  );
+  // The Tag row, open from the start, holding each tag root.
+  for (const row of sources.selectTags) {
+    selects.push({
+      children: toTagOptions(row.children ?? [], (trail) => trail),
+      defaultOpen: true,
+      folder: true,
+      icon: row.icon,
+      name: row.label,
+      note: row.description,
+      slug: row.value,
+    });
+  }
 
-  return { selects: [toBranch("Fields", fields), toBranch("Tags", tags)] };
+  return {
+    describeSelect: (slug) => toUnofferedOption(slug, sources.fields),
+    selects,
+  };
 }
 
 /** The options of a sort: the tag order with each tag root beneath, then Metrics. */

@@ -761,6 +761,11 @@ shows its defaults when the list names none. Metric slugs are `events` or
 hyphenated, which no tag key is; the duration metric is written
 `total-duration`, since `duration` is the column.
 
+The table's Select menu lists the columns, then the tag roots under an open Tag
+row, and its facets and the table heads keep the link's one order. The metric
+layouts list unit headings whose boxes tick their metrics, and the last metric
+cannot be removed.
+
 ### Verified at each width
 
 Checked by hand in the browser against a seeded local API, at 320 and 375 pixels

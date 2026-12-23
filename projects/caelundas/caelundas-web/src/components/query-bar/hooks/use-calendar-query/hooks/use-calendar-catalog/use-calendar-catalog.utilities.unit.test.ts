@@ -19,13 +19,6 @@ const TAGS = [
   },
 ];
 
-/** The slugs beneath a branch of the Select menu. */
-function toBranch(catalog: QueryCatalog, name: string): string[] | undefined {
-  return catalog.selects
-    ?.find((branch) => branch.name === name)
-    ?.children?.map((option) => option.slug);
-}
-
 function toSlugs(catalog: QueryCatalog): unknown[] {
   return (catalog.sorts ?? []).map((sort) =>
     sort.children === undefined
@@ -140,36 +133,57 @@ describe(toCalendarCatalog, () => {
     expect(root?.children?.[0]?.children?.[0]?.title).toBe("Body › Barycenter");
   });
 
-  it("offers the table its columns and tags to select, and no metric", () => {
-    const catalog = toCalendarCatalog({ ...base, layout: "table" });
+  it("offers the table its columns, then the tag roots under an open Tag row", () => {
+    const { requiresSelect, selects } = toCalendarCatalog({
+      ...base,
+      layout: "table",
+    });
 
-    expect(toBranch(catalog, "Fields")).toStrictEqual([
+    expect(selects?.map((option) => option.slug)).toStrictEqual([
       "name",
       "start",
       "end",
       "duration",
+      "tags",
     ]);
-    expect(toBranch(catalog, "Tags")).toStrictEqual(["type"]);
-    expect(toBranch(catalog, "Metrics")).toBeUndefined();
+    expect(selects?.at(-1)).toMatchObject({
+      children: [{ slug: "type" }],
+      defaultOpen: true,
+      folder: true,
+      name: TAGS[0]?.label,
+    });
+    expect(requiresSelect).toBeUndefined();
   });
 
   it("offers the metric layouts each metric under its unit, the Charts no date", () => {
     const totals = toCalendarCatalog({ ...base, layout: "totals" });
     const charts = toCalendarCatalog({ ...base, layout: "charts" });
-    const listed = METRIC_BRANCHES.flatMap((branch) =>
-      CATALOG.metrics
-        .filter((metric) => metric.unit === branch.unit)
-        .map((metric) => metric.slug),
-    );
+    const toListed = (catalog: QueryCatalog): unknown =>
+      catalog.selects?.flatMap(
+        (unit) => unit.children?.map((metric) => metric.slug) ?? [],
+      );
 
-    expect(toBranch(totals, "Metrics")).toStrictEqual(listed);
+    expect(totals.selects?.map((unit) => unit.name)).toStrictEqual(
+      METRIC_BRANCHES.map((branch) => branch.label),
+    );
+    expect(toListed(totals)).toStrictEqual(
+      METRIC_BRANCHES.flatMap((branch) =>
+        CATALOG.metrics
+          .filter((metric) => metric.unit === branch.unit)
+          .map((metric) => metric.slug),
+      ),
+    );
+    expect(totals.selects?.[0]).toMatchObject({
+      defaultOpen: true,
+      picksLeaves: true,
+    });
     expect(totals.selects?.[0]?.children?.[0]).toMatchObject({
-      category: { name: "Counts" },
       name: "Events",
       note: getMetric("events").note,
     });
-    expect(toBranch(charts, "Metrics")).not.toContain("first-start");
-    expect(totals.selects).toHaveLength(1);
+    expect(toListed(charts)).not.toContain("first-start");
+    expect(charts.selects?.map((unit) => unit.name)).not.toContain("Times");
+    expect(totals.requiresSelect).toBe(true);
   });
 
   it("offers nothing to select on a calendar, nor any metric until read", () => {
