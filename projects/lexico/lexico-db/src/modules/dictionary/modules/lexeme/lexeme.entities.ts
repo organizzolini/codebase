@@ -2,6 +2,7 @@ import { Column, Entity, Index, OneToMany, OneToOne, Unique } from "typeorm";
 
 import { PostgresqlDeletableEntity } from "@codebase/persistence";
 
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../literature/literature.constants";
 import { Form } from "../form/form.entities";
 import { Inflection } from "../inflection/inflection.entities";
 import { WordLexeme } from "../word/word-lexeme.entities";
@@ -36,11 +37,31 @@ export class Lexeme extends PostgresqlDeletableEntity {
   })
   etymology?: string;
 
+  /** The lemma's first letter, without macrons or case; null without a letter. */
+  // The column is VIRTUAL, but TypeORM's Postgres driver reads every generated column as STORED.
+  @Column({
+    asExpression:
+      "substring(translate(lower(pg_catalog.normalize(lemma, 'NFD')), 'æœ', 'ao') from '[a-z]')",
+    comment: "First letter of the lemma, without macrons or case",
+    generatedType: "STORED",
+    nullable: true,
+    type: "text",
+  })
+  firstLetter!: null | string;
+
   @OneToMany(() => Form, (form) => form.lexeme, {
     cascade: true,
     onDelete: "CASCADE",
   })
   forms!: Form[];
+
+  /** How many library tokens are spelled as one of its words. */
+  @Column("bigint", {
+    comment: "Number of library tokens linked to the lemma's words",
+    default: 0,
+    transformer: BIGINT_NUMBER_TRANSFORMER,
+  })
+  frequency!: number;
 
   @OneToOne(() => Inflection, (inflection) => inflection.lexeme, {
     cascade: true,

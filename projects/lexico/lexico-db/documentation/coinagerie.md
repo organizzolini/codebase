@@ -15,6 +15,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **edition**: The printed edition a text comes from, recorded on the texts table with its editors, publisher, and print year.
 - **imperial**: Era value for the Imperial period of Latin, one of the author era enum values.
 - **inscription**: An epigraphic text from the EDCS database, stored as its own child text under its province with its find-spot, type, and material.
+- **letter**: The first letter of a lemma, held by the firstLetter lexeme column without macrons or case.
 - **lexeme**: The Lexeme entity, a lexical entry joined to words, which holds part of speech, etymology, and lemma.
 - **literature**: The literature module: Author, Text, Line, and Token entities that tie classical texts to dictionary words.
 - **material**: Column on the texts table holding what an inscription is made of, such as stone or bronze.

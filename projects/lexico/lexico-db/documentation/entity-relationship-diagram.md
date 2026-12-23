@@ -160,6 +160,8 @@ erDiagram
     string deletedBy "nullable"
     int disambiguator "not nullable"
     string etymology "nullable"
+    string firstLetter "nullable"
+    int frequency "not nullable"
     string lemma "not nullable"
     enum partOfSpeech "not nullable"
     date updatedAt "not nullable"
