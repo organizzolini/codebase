@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { NAMED_DURATIONS } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.constants";
 import { COMPACT_SPAN } from "../../../../../../../../hooks/use-duration-span/use-duration-span.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -21,12 +22,11 @@ export function useTableCellText(
   const { formatCellTime, formatDurationSpan, getTagCellText } = input;
 
   // 🏗 Setup
-  // An event's length in its largest units, or "Instant".
+  // An event's length in its largest units, or its name, such as "Instant".
   const formatEventDuration = useCallback(
     (record: CalendarEventRecord): string =>
-      record.durationMinutes === 0
-        ? "Instant"
-        : formatDurationSpan(record.durationMinutes, COMPACT_SPAN),
+      NAMED_DURATIONS.get(record.durationMinutes) ??
+      formatDurationSpan(record.durationMinutes, COMPACT_SPAN),
     [formatDurationSpan],
   );
 

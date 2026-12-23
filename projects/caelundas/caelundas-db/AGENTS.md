@@ -87,6 +87,7 @@ migrations/                              # The migrations, each with its .sql pa
   `end`, `timezone`, `latitude`, `longitude`; `location` and `color` were dropped (no
   producer set them and nothing needs them), and `start`/`end` are absolute instants whose
   zone is `timezone`.
+- **A span the ephemeris limits cut off has an open edge,** stored as infinity: see [Open edges](#open-edges).
 - **`tags.slug` is the machine-readable name,** `name` lowercased, each run of characters
   outside a-z and 0-9 replaced by one `-`, leading and trailing `-` trimmed (`Forming` is
   `forming`, `Post-Beltane` is `post-beltane`), unique among siblings like the
@@ -104,7 +105,7 @@ migrations/                              # The migrations, each with its .sql pa
 - **Instants are `timestamptz`, coordinates `numeric(9,6)`, whole numbers `bigint`.** Each
   has a transformer in its module's `*.utilities.ts`; `squawk` rejects `integer` in a table.
 - **`calendar_events` stores its local time.** `start_local_day` and `end_local_day` (`date`) and
-  `start_local_hour` (`smallint`) are `GENERATED ALWAYS AS (...) STORED` from `start`/`end` `at time zone
+  `start_local_hour` (`smallint`, null for an open start) are `GENERATED ALWAYS AS (...) STORED` from `start`/`end` `at time zone
   timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), declared on the entity with
   `generatedType: "STORED"`, `asExpression`, `insert: false` and `update: false`, so no insert, upsert or
   update ever writes them (the CLI's upsert names its columns). `start_local_day` is indexed. The weekday is
@@ -122,7 +123,7 @@ migrations/                              # The migrations, each with its .sql pa
   `predicate`, SQL over `calendar_events` as `e`; no statement reads them since `1798200000000` dropped the
   facts. They are seeded by the migration, never written from user input.
 - **Natural keys are named `<table>_natural_key`** (the sync merges on them). `tags` key on `key`, a tag's slugs joined by `_` along its shortest path (ties by text), such as `sign_zodiac_aries`: `slug` repeats across the tree, and a tag under several parents takes the same key whichever path declares it. `caelundas-cli` computes it for a new tag (`TagPathsService.tagKey`); a migration backfilled the rest. The migration's SQL and `tagKey` choose the same path, so a backfilled and a fresh database agree. `metric_expressions` stays keyed on `id`: a node has no content column, and its parent is an id that differs per database, so a merge duplicates its trees.
-- **Twelve migrations.** `1795725171000` creates the whole schema, the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. `1796200000000` gives dimensions, groups, measures and metrics the `rank` every facet has, adds the source index the `@Graph` edge of `dimension_edges` declares, and points each dimension edge from the coarser dimension to the finer, so a parent is the one a dimension rolls up from, as in `tag_edges`. It also renames `filters.period` to `date`, but that was added after it had run in production; the `stars`, `constellations` and `constellation_edges` tables stay as they are. `1796300000000` removes the quarter: its dimension, its group, the facts filtered by it, and the edges through it, so a year sits directly over its months. `1796400000000` renames the unique indexes to `<table>_natural_key` and adds the two id keys. `1796600000000` adds `tags.key`, backfilled from the edges, and rebuilds `tags_natural_key` over it; it fails, naming the count, if a tag is unreachable or two share a key, and deletes nothing. `1797300000000` does that rename where it never ran. `1797400000000` moves the synodic and sign tags and rewrites `/` in keys to `_`, and `1797800000000` sets more tags filterable. `1797900000000` creates `constellation_boundaries`, the shared IAU borders: one row per border of a pair (`first_constellation_id`, `second_constellation_id`, a 0-based `sequence` for pairs with several disjoint borders), its `points` as `jsonb` `[rightAscensionHours, declinationDegrees]` J2000 vertices, and two `ON DELETE CASCADE` foreign keys to `constellations`. `1798000000000` adds the nullable `stars.name`, which stays null until the `skyfield` command next runs. `1798100000000` adds the `caelundas_analytical` DuckLake copies and their ingest, all by hand. `1798200000000` drops the metrics facts, filters, groups, dimensions and the tag sets view, and its down recreates them, seeds included. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them. Never edit a migration that has run: TypeORM records it by name, so a database that ran it never sees the edit; add the next one with `nx run caelundas-db:migration:generate`, then apply the hand edits the README lists.
+- **Thirteen migrations.** `1795725171000` creates the whole schema, the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. `1796200000000` gives dimensions, groups, measures and metrics the `rank` every facet has, adds the source index the `@Graph` edge of `dimension_edges` declares, and points each dimension edge from the coarser dimension to the finer, so a parent is the one a dimension rolls up from, as in `tag_edges`. It also renames `filters.period` to `date`, but that was added after it had run in production; the `stars`, `constellations` and `constellation_edges` tables stay as they are. `1796300000000` removes the quarter: its dimension, its group, the facts filtered by it, and the edges through it, so a year sits directly over its months. `1796400000000` renames the unique indexes to `<table>_natural_key` and adds the two id keys. `1796600000000` adds `tags.key`, backfilled from the edges, and rebuilds `tags_natural_key` over it; it fails, naming the count, if a tag is unreachable or two share a key, and deletes nothing. `1797300000000` does that rename where it never ran. `1797400000000` moves the synodic and sign tags and rewrites `/` in keys to `_`, and `1797800000000` sets more tags filterable. `1797900000000` creates `constellation_boundaries`, the shared IAU borders: one row per border of a pair (`first_constellation_id`, `second_constellation_id`, a 0-based `sequence` for pairs with several disjoint borders), its `points` as `jsonb` `[rightAscensionHours, declinationDegrees]` J2000 vertices, and two `ON DELETE CASCADE` foreign keys to `constellations`. `1798000000000` adds the nullable `stars.name`, which stays null until the `skyfield` command next runs. `1798100000000` adds the `caelundas_analytical` DuckLake copies and their ingest, all by hand. `1798200000000` drops the metrics facts, filters, groups, dimensions and the tag sets view, and its down recreates them, seeds included. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them. `1798300000000` opens the spans the ephemeris limits cut off: it lets `start_local_hour` be null, deletes the repeats of a span stored at two clipped edges (the earliest id stays), sets the clipped edges infinite, and moves those spans off their unit tag. Its writes mark a change, so the next ingest copies them. Its one `squawk-ignore`, for the dropped `not null`, sits in the migration's SQL, so extraction writes it to `-up.sql`. Never edit a migration that has run: TypeORM records it by name, so a database that ran it never sees the edit; add the next one with `nx run caelundas-db:migration:generate`, then apply the hand edits the README lists.
 
 - **`documentation/diagrams/metric-expressions.md` is generated** between its markers by
   `nx run caelundas-db:metric-expressions` (the `caelundas-cli` `metric-expressions` command, kept
@@ -133,6 +134,34 @@ migrations/                              # The migrations, each with its .sql pa
   `start`, `tags`, `tag_edges`, `tag_trees`) in DuckLake, ingested by pg_cron through a procedure frozen in
   `1798100000000`. A migration that changes one of their columns changes the copy too, and any suite that
   runs the migrations passes `analytical: true`. See the README.
+
+## Open edges
+
+The one rule every Caelundas project follows. The ephemeris data runs from 1900 to
+2100, and a span that began before it or ends after it has an **open edge**: a
+`start` of `-infinity` or an `end` of `infinity`, never a date in 1900 or 2100. An
+instant is never open. Because the edge is an infinity, comparing, sorting,
+filtering and clipping need no special case. It changes form only here:
+
+| Boundary | What it does | Where |
+| --- | --- | --- |
+| Detection to database | Opens a span's edge at an ephemeris limit | `CalendarEventsService.openEdges` in `caelundas-cli` |
+| Database to code | Reads `±Infinity` (`CalendarEdge`), and the local day as the text `-infinity` or `infinity` | `createMomentTransformer`, `createLocalDayTransformer` here |
+| API to JSON | Answers null, as JSON has no infinity | `EventsService.toRecord` in `caelundas-api` |
+| JSON to page | Reads null as a day outside any event, which every view draws and sorts | `mapBatchEventPage` in `caelundas-web` |
+| Page to text | Writes `∞` | `OPEN_EDGE_TIMES` in `caelundas-web` |
+
+Two questions have no answer for an infinity. The code that asks them tests for one
+first (`isfinite`, `Number.isFinite`), or reads its epoch, which DuckDB answers with
+null and every aggregate skips. Never subtract two edges in SQL: DuckDB raises an error.
+
+- **Which day or hour is it on?** None, so an event is in no group of its open edge.
+  A `during_` group and a bar reach as far as the days shown.
+- **How much does it add up to?** An open span counts in the `events` measure, not in
+  `progressive-events` or `duration`, and carries `temporality_progressive` with no
+  unit beneath it. Clipped to a period it does have a length, so a `during_`
+  group counts it in both. Where events are filtered, sorted or grouped by length, it is longer
+  than any number.
 
 ## Infrastructure
 

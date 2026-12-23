@@ -1,3 +1,4 @@
+import { OPEN_EDGE_TIMES } from "../../../../../../../../../calendar-frame/events-api.constants";
 import {
   DERIVED_FIELD_IDS,
   DISCRETE_OPERATORS,
@@ -106,7 +107,14 @@ export function useTimingPicks(): UseTimingPicksResult {
       },
     );
 
-    return picks;
+    // An open edge has no day, hour or length to filter to.
+    return picks.filter(({ id }) =>
+      id === "duration"
+        ? Number.isFinite(event.durationMinutes)
+        : !OPEN_EDGE_TIMES.has(
+            (id === "end-day" ? event.end : event.start).getTime(),
+          ),
+    );
   }
 
   // ♻️ Lifecycle

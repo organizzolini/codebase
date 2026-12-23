@@ -74,8 +74,8 @@ jobs:
           nx-shas: "true"
           nx-base: push-before
 
-      # The test legs run `nx affected --target=test-code`; with no such project,
-      # nothing starts the image.
+      # Builds the image ahead of the test legs when a project with tests changed.
+      # A shared setting can start tests without one; those legs reuse the cache.
       - name: 🚦 Skip Conditionally
         id: check-skip
         run: |
@@ -402,9 +402,9 @@ jobs:
         run: pnpm exec nx run persistence:postgres-image:ci
 
       # Nx's task-based affected selects each task by its own inputs, so this
-      # only adds the one correction it cannot make: a changed conformetry
-      # template selects no instance project, because `.nxignore` hides it. See
-      # the `run-affected` command of the `integration` project.
+      # asks for a group's checks rather than the group, and adds the instances
+      # of a changed conformetry template, which `.nxignore` hides. See the
+      # `run-affected` command of the `integration` project.
       - name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
         id: run-check
         if: >-

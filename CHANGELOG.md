@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.22.0](https://github.com/organizzolini/codebase/compare/v7.21.0...v7.22.0) (2026-12-23)
+
+### ✨ Features
+
+* **caelundas:** ✨ store clipped event edges as infinity ([#3622](https://github.com/organizzolini/codebase/issues/3622)) ([9fb82ce](https://github.com/organizzolini/codebase/commit/9fb82ce321a67a75f65a95ebc00f0c848f69491b)), closes [#3555](https://github.com/organizzolini/codebase/issues/3555), references [#3515](https://github.com/organizzolini/codebase/issues/3515)
+* **persistence,infrastructure:** ✨ let every project schedule pg_cron jobs ([#3668](https://github.com/organizzolini/codebase/issues/3668)) ([9036337](https://github.com/organizzolini/codebase/commit/9036337f7a5abec58f0448a1802369869c04ba13)), closes [#3660](https://github.com/organizzolini/codebase/issues/3660), references [#3653](https://github.com/organizzolini/codebase/issues/3653) [#3653](https://github.com/organizzolini/codebase/issues/3653)
+
+### 🐛 Bug Fixes
+
+* **integration,configuration:** 🐛 run every check that reads a changed file, not only its project's ([#3657](https://github.com/organizzolini/codebase/issues/3657)) ([e00408d](https://github.com/organizzolini/codebase/commit/e00408dbecc848d87dfbfd560c2c7c87fae14c03)), closes [#3654](https://github.com/organizzolini/codebase/issues/3654), references [#3650](https://github.com/organizzolini/codebase/issues/3650) [#3621](https://github.com/organizzolini/codebase/issues/3621) [#3650](https://github.com/organizzolini/codebase/issues/3650)
+
+### ⚡ Performance Improvements
+
+* **integration,configuration:** ⚡️ reuse each file's lint result through nx's cache ([#3602](https://github.com/organizzolini/codebase/issues/3602)) ([7efbf5d](https://github.com/organizzolini/codebase/commit/7efbf5d9af9bb46c40cdea5bc51503a97c040fd3)), closes [#3598](https://github.com/organizzolini/codebase/issues/3598), references [#3613](https://github.com/organizzolini/codebase/issues/3613) [#3559](https://github.com/organizzolini/codebase/issues/3559)
+
+### ♻️ Code Refactoring
+
+* **interface,presentation,enumerrans:** ♻️ sort by field and order in the shared query ([#3659](https://github.com/organizzolini/codebase/issues/3659)) ([40d34b8](https://github.com/organizzolini/codebase/commit/40d34b81126f135cc45533447c1cc744d251cb92)), closes [#3658](https://github.com/organizzolini/codebase/issues/3658), references [#3482](https://github.com/organizzolini/codebase/issues/3482)
+
 ## [7.21.0](https://github.com/organizzolini/codebase/compare/v7.20.0...v7.21.0) (2026-12-23)
 
 ### ✨ Features

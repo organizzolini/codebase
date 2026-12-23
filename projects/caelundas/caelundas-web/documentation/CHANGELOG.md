@@ -1,3 +1,9 @@
+## 0.0.74 (2026-12-23)
+
+### 🚀 Features
+
+- **caelundas:** ✨ store clipped event edges as infinity ([#3622](https://github.com/organizzolini/codebase/pull/3622), [#3555](https://github.com/organizzolini/codebase/issues/3555))
+
 ## 0.0.73 (2026-12-23)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.

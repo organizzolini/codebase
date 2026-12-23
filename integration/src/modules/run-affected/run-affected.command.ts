@@ -7,13 +7,13 @@ import { templateFilesHeading } from "./run-affected.constants";
 import { RunAffectedService } from "./run-affected.service";
 
 /**
- * CLI command that runs `nx affected` for one target, and once more over the
+ * CLI command that runs `nx affected` for each target's checks, and once more over the
  * conformetry config when asked and a template changed. Prints what sharing
  * cache hits did. Exits with the first failing run's code, or 1.
  */
 @Command({
   description:
-    "Run nx affected for one target, and over the conformetry config when a template changed",
+    "Run nx affected for the checks behind each target, and over the conformetry config when a template changed",
   name: "run-affected",
 })
 @Injectable()

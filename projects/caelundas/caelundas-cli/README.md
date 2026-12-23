@@ -208,17 +208,24 @@ The searches add about three seconds to a run, whatever its length.
 
 #### Limits
 
-Every span is kept at 1900-01-01 and 2100-12-31. When a search reaches one of
-those limits before finding the true boundary, the span is clipped at the
-limit's minute (`1900-01-01T00:00Z`, `2100-12-31T23:59Z`), for every family in
-the table above, never dropped and never left at the window's edge. The boundary
-search does it in one place: where a state of the sky still holds at a limit it
+The ephemeris data runs from 1900-01-01 to 2100-12-31. A span whose true
+boundary lies past one of those limits is stored with an
+[open edge](../caelundas-db/AGENTS.md#open-edges) there. The rule holds for every
+family in the table above, whichever window met the span, so two windows that
+meet the same span store one row.
+
+An edge is open when it lies at or past a limit's minute (`1900-01-01T00:00Z`,
+`2100-12-31T23:59Z`), which `CalendarEventsService.openEdges` decides as it
+stores the event. An instant pulled to a limit keeps the limit's minute.
+
+The detectors still work with the limit's minute. The boundary
+search clips to it in one place: where a state of the sky still holds at a limit it
 walks on, up to 800 days past it, to name the boundary event, then pulls that
 event back to the limit. Aspects, whose orbs can outlast any walk, clip with
 the detectors as if the aspect changed at the limit, and the stays and the
 retrograde and direct periods, whose kind the state gives, use the limit's
 minute directly. A window that reaches past a limit, as one in a timezone ahead
-of UTC can, keeps its own edge.
+of UTC can, detects to its own edge, which is stored open like the limit.
 
 ## Conventions
 

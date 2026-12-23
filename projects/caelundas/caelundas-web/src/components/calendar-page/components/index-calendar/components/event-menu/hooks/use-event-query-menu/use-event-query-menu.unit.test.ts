@@ -9,6 +9,7 @@ import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../../../../testing/calendar/calendar-event-query";
+import { OPEN_END } from "../../../../../../../calendar-frame/events-api.constants";
 import { createEventGroupFields } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useEventQueryMenu } from "./use-event-query-menu";
@@ -195,6 +196,10 @@ describe(useEventQueryMenu, () => {
         formatPeriodValue(QUERY_EVENT.start, QUERY_EVENT.timezone, period),
       ).toBe(expected);
     });
+  });
+
+  it("writes an open edge as endless, whatever the period", () => {
+    expect(formatPeriodValue(OPEN_END, "UTC", "year")).toBe("∞");
   });
 
   describe(readLocalHour, () => {

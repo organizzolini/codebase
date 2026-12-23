@@ -315,7 +315,9 @@ describe("main end-to-end suite", () => {
       );
       expect(early?.latitude).toBe("39.949309");
       expect(early?.longitude).toBe("-75.171690");
-      expect(early?.start.toISOString()).toBe("2026-03-02T12:00:00.000Z");
+      expect(moment.isMoment(early?.start) && early.start.toISOString()).toBe(
+        "2026-03-02T12:00:00.000Z",
+      );
     });
 
     it("updates an overlapping range in place and adds only new events", async () => {

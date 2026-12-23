@@ -5,20 +5,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import eslintBatchExecutor from "./batch-executor";
 import { WORKER_HEAP_MEGABYTES } from "./eslint.constants";
 import {
-  buildEslintArguments,
   chooseWorkerCount,
+  describeBoundaries,
   orderTasksHeaviestFirst,
   parseWorkerResponse,
   resolveEslintOptions,
   runEslintPool,
 } from "./eslint.utilities";
+import eslintExecutor from "./executor";
 import {
   lintProject,
   loadEslintConstructor,
   loadTypeScriptParser,
   runWorkerLoop,
-} from "./eslint.worker";
-import eslintExecutor from "./executor";
+} from "./worker/eslint.worker";
 
 import type {
   BatchedEslintTask,
@@ -26,6 +26,7 @@ import type {
   EslintExecutorContext,
   EslintExecutorOptions,
   EslintWorkerRequest,
+  LintResult,
 } from "./eslint.types";
 import type { Command, ExecutionResult } from "@codebase/processes";
 
@@ -100,11 +101,23 @@ function buildArguments(
 function buildContext(names: string[]): EslintExecutorContext {
   return {
     projectGraph: {
+      dependencies: {},
       nodes: Object.fromEntries(
         names.map((name) => [name, { data: { root: `projects/${name}` } }]),
       ),
     },
     root: "/workspace",
+  };
+}
+
+/** What ESLint reports of one file, clean unless told otherwise. */
+function lintResult(result: Partial<LintResult>): LintResult {
+  return {
+    errorCount: 0,
+    fatalErrorCount: 0,
+    filePath: "/workspace/projects/a/a.ts",
+    messages: [],
+    ...result,
   };
 }
 
@@ -155,40 +168,7 @@ describe("eslint executor and utilities", () => {
     vi.spyOn(process.stdout, "write").mockReturnValue(true);
   });
 
-  it("builds CLI arguments, resolves defaults, chooses worker counts, sorts heavy roots first, and parses responses", () => {
-    expect(
-      buildEslintArguments({
-        cache: true,
-        cacheLocation: ".eslintcache/",
-        configuration: "configuration/eslint.config.ts",
-        fix: false,
-        workspaceRoot: "/workspace",
-      }),
-    ).toStrictEqual([
-      "--config",
-      "configuration/eslint.config.ts",
-      ".",
-      "--cache",
-      "--cache-strategy",
-      "content",
-      "--cache-location",
-      "/workspace/.eslintcache/",
-    ]);
-    expect(
-      buildEslintArguments({
-        cache: true,
-        cacheLocation: ".eslintcache/",
-        configuration: "configuration/eslint.config.ts",
-        fix: true,
-        workspaceRoot: "/workspace",
-      }),
-    ).toStrictEqual([
-      "--config",
-      "configuration/eslint.config.ts",
-      ".",
-      "--fix",
-    ]);
-
+  it("resolves defaults, chooses worker counts, sorts heavy roots first, and parses responses", () => {
     expect(resolveEslintOptions({})).toStrictEqual({
       cache: true,
       cacheLocation: ".eslintcache/",
@@ -202,24 +182,30 @@ describe("eslint executor and utilities", () => {
 
     const tasks: BatchedEslintTask[] = [
       {
+        boundaries: "",
         cache: true,
         cacheLocation: ".eslintcache/",
         configuration: "configuration/eslint.config.ts",
         id: "z",
+        project: "z",
         root: "projects/ic-suite/codometer/codometer-interface",
       },
       {
+        boundaries: "",
         cache: true,
         cacheLocation: ".eslintcache/",
         configuration: "configuration/eslint.config.ts",
         id: "a",
+        project: "a",
         root: "projects/caelundas/caelundas-web",
       },
       {
+        boundaries: "",
         cache: true,
         cacheLocation: ".eslintcache/",
         configuration: "configuration/eslint.config.ts",
         id: "b",
+        project: "b",
         root: "projects/ic-suite/callidescope/callidescope-interface",
       },
     ];
@@ -238,20 +224,44 @@ describe("eslint executor and utilities", () => {
     ).toStrictEqual({ id: "x", success: true, terminalOutput: "" });
   });
 
-  it("runs single tasks via CLI and validates project context", async () => {
+  it("runs a single task as a batch of one, prints its warnings, and needs a known project", async () => {
     expect.hasAssertions();
 
-    executeAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
+    mockHealthyWorker(() => ({ success: true, terminalOutput: "1 warning" }));
 
     await expect(
       eslintExecutor({}, { ...buildContext(["a"]), projectName: "a" }),
     ).resolves.toStrictEqual({ success: true });
+    expect(process.stdout.write).toHaveBeenLastCalledWith("1 warning\n");
     await expect(eslintExecutor({}, buildContext(["a"]))).rejects.toThrow(
       "must be run against a project",
     );
     await expect(
       eslintExecutor({}, { ...buildContext([]), projectName: "missing" }),
-    ).rejects.toThrow("has no project named missing");
+    ).resolves.toStrictEqual({ success: false });
+  });
+
+  it("describes only the projects a project reaches, for the boundary rules", () => {
+    const graph = {
+      dependencies: {
+        a: [
+          { target: "b", type: "static" },
+          { target: "npm:zod", type: "static" },
+        ],
+        b: [],
+        c: [{ target: "a", type: "static" }],
+      },
+      nodes: {
+        a: { data: { root: "projects/a", tags: ["type:application"] } },
+        b: { data: { root: "projects/b", tags: ["type:package"] } },
+        c: { data: { root: "projects/c", tags: [] } },
+      },
+    };
+
+    expect(JSON.parse(describeBoundaries(graph, "a"))).toStrictEqual([
+      ["a", "projects/a", ["type:application"], ["b static"]],
+      ["b", "projects/b", ["type:package"], []],
+    ]);
   });
 
   it("drives a worker pool for batched checks, runs fixes alone, and fails cleanly if a worker crashes", async () => {
@@ -312,10 +322,12 @@ describe("eslint executor and utilities", () => {
     const crashed = await runEslintPool({
       tasks: [
         {
+          boundaries: "",
           cache: false,
           cacheLocation: ".eslintcache/",
           configuration: "configuration/eslint.config.ts",
           id: "a:eslint",
+          project: "a",
           root: "projects/a",
         },
       ],
@@ -333,10 +345,12 @@ describe("eslint executor and utilities", () => {
     const lint = async (...roots: string[]): Promise<unknown> =>
       await runEslintPool({
         tasks: roots.map((root) => ({
+          boundaries: "",
           cache: true,
           cacheLocation: ".eslintcache/",
           configuration: "configuration/eslint.config.ts",
           id: root,
+          project: root,
           root,
         })),
         workerCount: 1,
@@ -375,10 +389,8 @@ describe("eslint executor and utilities", () => {
     const clearCaches = vi.fn<() => void>();
 
     class FakeEslint {
-      public async lintFiles(): Promise<
-        readonly { errorCount: number; fatalErrorCount: number }[]
-      > {
-        return await Promise.resolve([{ errorCount: 0, fatalErrorCount: 0 }]);
+      public async lintFiles(): Promise<readonly LintResult[]> {
+        return await Promise.resolve([lintResult({})]);
       }
 
       public async loadFormatter(): Promise<{
@@ -392,10 +404,12 @@ describe("eslint executor and utilities", () => {
       FakeEslint,
       { clearCaches },
       {
-        cache: true,
+        boundaries: "",
+        cache: false,
         cacheLocation: ".eslintcache/",
         configuration: "configuration/eslint.config.ts",
         id: "a:eslint",
+        project: "a",
         projectRoot: "projects/a",
         workspaceRoot: "/workspace",
       },
@@ -422,10 +436,12 @@ describe("eslint executor and utilities", () => {
       ThrowingEslint,
       { clearCaches },
       {
+        boundaries: "",
         cache: false,
         cacheLocation: ".eslintcache/",
         configuration: "configuration/eslint.config.ts",
         id: "b:eslint",
+        project: "b",
         projectRoot: "projects/b",
         workspaceRoot: "/workspace",
       },
@@ -454,10 +470,12 @@ describe("eslint executor and utilities", () => {
       NonErrorThrowingEslint,
       { clearCaches },
       {
+        boundaries: "",
         cache: false,
         cacheLocation: ".eslintcache/",
         configuration: "configuration/eslint.config.ts",
         id: "c:eslint",
+        project: "c",
         projectRoot: "projects/c",
         workspaceRoot: "/workspace",
       },
@@ -472,10 +490,12 @@ describe("eslint executor and utilities", () => {
     input.write("\n");
     input.write(
       `${JSON.stringify({
+        boundaries: "",
         cache: false,
         cacheLocation: ".eslintcache/",
         configuration: "configuration/eslint.config.ts",
         id: "loop:eslint",
+        project: "loop",
         projectRoot: "projects/a",
         workspaceRoot: "/workspace",
       })}\n`,
@@ -518,10 +538,8 @@ describe("eslint executor and utilities", () => {
     await runWorkerLoop({ argv: [], input: defaultInput });
 
     class FatalErrorEslint {
-      public async lintFiles(): Promise<
-        readonly { errorCount: number; fatalErrorCount: number }[]
-      > {
-        return await Promise.resolve([{ errorCount: 0, fatalErrorCount: 1 }]);
+      public async lintFiles(): Promise<readonly LintResult[]> {
+        return await Promise.resolve([lintResult({ fatalErrorCount: 1 })]);
       }
 
       public async loadFormatter(): Promise<{ format: () => string }> {
@@ -533,10 +551,12 @@ describe("eslint executor and utilities", () => {
       FatalErrorEslint,
       { clearCaches },
       {
+        boundaries: "",
         cache: false,
         cacheLocation: ".eslintcache/",
         configuration: "configuration/eslint.config.ts",
         id: "fatal:eslint",
+        project: "fatal",
         projectRoot: "projects/f",
         workspaceRoot: "/workspace",
       },

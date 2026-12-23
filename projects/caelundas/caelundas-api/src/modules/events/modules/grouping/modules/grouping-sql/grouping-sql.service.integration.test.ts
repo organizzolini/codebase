@@ -13,6 +13,7 @@ import {
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import { EventFilterSqlService } from "../../../../../filtering/modules/event-filter-sql/event-filter-sql.service";
 import { TagsService } from "../../../../../tags/tags.service";
+import { EventsSpanService } from "../../../events-query/modules/events-span/events-span.service";
 import { GroupingService } from "../../grouping.service";
 
 import { GroupingSqlService } from "./grouping-sql.service";
@@ -53,6 +54,18 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     await application.stop();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
+  /** The clause of the read's days, as the one statement opens with it. */
+  function withSpanDays(
+    dates: DateRange | undefined,
+    parameters: unknown[],
+  ): string {
+    const [spanDays] = application.database.module
+      .get(EventsSpanService, { strict: false })
+      .compileScope(dates ?? null, "'UTC'", parameters);
+
+    return `with matched as (select * from calendar_events), ${String(spanDays)}`;
+  }
+
   /**
    * The `event|key` pairs each level holds, a line a level, tag keys written by
    * their names since they differ by run.
@@ -72,14 +85,15 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     // One level a statement, so each binds only the parameters it names.
     for (const level of parsed) {
       const own: unknown[] = [];
-      const [relation] = compiler.compile([level], { dates, index }, own);
+      const days = withSpanDays(dates, own);
+      const [relation] = compiler.compile([level], index, own);
       const window =
         dates === undefined
           ? ""
           : ` where e.end_local_day >= '${dates[0]}' and e.start_local_day <= '${dates[1]}'`;
       const rows = await queryAnalytical<{ group_key: string; name: string }>(
         dataSource,
-        `select e.name, g.group_key from calendar_events e join (${relation}) g on g.event_id = e.id${window}`,
+        `${days} select e.name, g.group_key from calendar_events e join (${relation}) g on g.event_id = e.id${window}`,
         own,
       );
       lines.push(
@@ -201,17 +215,14 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
 
     const { dataSource, module } = application.database;
     const parameters: unknown[] = [];
+    const days = withSpanDays(["2026-03-10", "2026-03-20"], parameters);
     // Within one month, where only the guard drops an empty intersection.
     const [relation] = module
       .get(GroupingSqlService, { strict: false })
-      .compile(
-        [{ field: "during_month", tags: [] }],
-        { dates: ["2026-03-10", "2026-03-20"], index },
-        parameters,
-      );
+      .compile([{ field: "during_month", tags: [] }], index, parameters);
     const rows = await queryAnalytical<{ name: string }>(
       dataSource,
-      `select e.name from calendar_events e join (${String(relation)}) g on g.event_id = e.id`,
+      `${days} select e.name from calendar_events e join (${String(relation)}) g on g.event_id = e.id`,
       parameters,
     );
 
@@ -234,6 +245,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       ]).levels,
     });
     const parameters: unknown[] = [];
+    const days = withSpanDays(undefined, parameters);
     const { filter } = module.get(FilteringService, { strict: false }).read({
       combinator: "and",
       rules: [
@@ -249,14 +261,14 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       .compile(filter, { index }, parameters);
     const [sign, month] = module
       .get(GroupingSqlService, { strict: false })
-      .compile(levels, { index }, parameters);
+      .compile(levels, index, parameters);
     const rows = await queryAnalytical<{
       count: string;
       month: string;
       sign: string;
     }>(
       dataSource,
-      `select g0.group_key as sign, g1.group_key as month, count(distinct e.id) as count from calendar_events e left join (${String(sign)}) g0 on g0.event_id = e.id left join (${String(month)}) g1 on g1.event_id = e.id where ${String(condition)} group by g0.group_key, g1.group_key`,
+      `${days} select g0.group_key as sign, g1.group_key as month, count(distinct e.id) as count from calendar_events e left join (${String(sign)}) g0 on g0.event_id = e.id left join (${String(month)}) g1 on g1.event_id = e.id where ${String(condition)} group by g0.group_key, g1.group_key`,
       parameters,
     );
 

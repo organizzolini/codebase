@@ -1,5 +1,10 @@
 import { useCallback } from "react";
 
+import {
+  OPEN_EDGE_LABEL,
+  OPEN_EDGE_TIMES,
+} from "../../../../../../../calendar-frame/events-api.constants";
+
 import type { UseEventStampsResult } from "./use-event-stamps.types";
 
 // 🧩 Hook
@@ -25,6 +30,10 @@ export function useEventStamps(): UseEventStampsResult {
    */
   const formatEventTime = useCallback(
     (date: Date, timeZone: string): string => {
+      if (OPEN_EDGE_TIMES.has(date.getTime())) {
+        return OPEN_EDGE_LABEL;
+      }
+
       return date
         .toLocaleTimeString("en-US", {
           hour: "numeric",
@@ -39,6 +48,10 @@ export function useEventStamps(): UseEventStampsResult {
   /** Writes a moment's day and time in a zone, year optional. */
   const formatEventStamp = useCallback(
     (date: Date, timeZone: string, withYear = false): string => {
+      if (OPEN_EDGE_TIMES.has(date.getTime())) {
+        return OPEN_EDGE_LABEL;
+      }
+
       return date
         .toLocaleString("en-US", {
           day: "numeric",

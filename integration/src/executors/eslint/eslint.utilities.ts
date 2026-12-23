@@ -13,42 +13,22 @@ import {
   MAXIMUM_WORKERS,
   MINIMUM_WORKERS,
   WORKER_HEAP_MEGABYTES,
+  workerResponseSchema,
 } from "./eslint.constants";
-import { WORKER_SCRIPT_PATH } from "./eslint.worker";
+import { WORKER_SCRIPT_PATH } from "./worker/eslint.worker";
 
 import type {
   BatchedEslintTask,
-  BuildEslintArguments,
   EslintExecutorOptions,
+  EslintProjectGraph,
   EslintTaskResult,
   EslintWorkerRequest,
   EslintWorkerResponse,
+  FixEslintArguments,
 } from "./eslint.types";
-import type { ExecutionResult } from "@codebase/processes";
 import type { SpawnOptionsWithStdioTuple, StdioPipe } from "node:child_process";
 
 // 🌎 Public Functions
-
-/** Builds the CLI arguments for a single or fixing ESLint invocation in `{projectRoot}`. */
-export function buildEslintArguments(
-  args: BuildEslintArguments & { workspaceRoot: string },
-): string[] {
-  return [
-    "--config",
-    args.configuration,
-    ".",
-    ...(args.fix ? ["--fix"] : []),
-    ...(!args.fix && args.cache
-      ? [
-          "--cache",
-          "--cache-strategy",
-          "content",
-          "--cache-location",
-          path.join(args.workspaceRoot, args.cacheLocation),
-        ]
-      : []),
-  ];
-}
 
 /**
  * Chooses how many persistent ESLint workers to spawn, bounded by CPU,
@@ -71,6 +51,35 @@ export function chooseWorkerCount(
   return Math.max(1, Math.min(taskCount, target, MAXIMUM_WORKERS));
 }
 
+/** Describes what boundary rules see of a project: all it reaches, with tags. */
+export function describeBoundaries(
+  graph: EslintProjectGraph,
+  project: string,
+): string {
+  const seen = new Set([project]);
+  const reached: unknown[] = [];
+
+  // A set visits what is added while it is walked, so this follows every edge.
+  for (const name of seen) {
+    const data = graph.nodes[name]?.data;
+
+    if (data !== undefined) {
+      const edges = (graph.dependencies[name] ?? [])
+        .filter(({ target }) => graph.nodes[target] !== undefined)
+        .map(({ target, type }) => `${target} ${type}`)
+        .toSorted();
+
+      reached.push([name, data.root, data.tags, edges]);
+
+      for (const { target } of graph.dependencies[name] ?? []) {
+        seen.add(target);
+      }
+    }
+  }
+
+  return JSON.stringify(reached.toSorted());
+}
+
 /** Orders batched tasks heaviest-first so large projects never straggle at the tail. */
 export function orderTasksHeaviestFirst(
   tasks: readonly BatchedEslintTask[],
@@ -88,29 +97,11 @@ export function orderTasksHeaviestFirst(
 export function parseWorkerResponse(
   line: string,
 ): EslintWorkerResponse | undefined {
-  let parsed: unknown;
-
   try {
-    parsed = JSON.parse(line);
+    return workerResponseSchema.parse(JSON.parse(line));
   } catch {
     return undefined;
   }
-
-  if (!isRecord(parsed)) {
-    return undefined;
-  }
-
-  const { id, success, terminalOutput } = parsed;
-
-  if (
-    typeof id !== "string" ||
-    typeof success !== "boolean" ||
-    typeof terminalOutput !== "string"
-  ) {
-    return undefined;
-  }
-
-  return { id, success, terminalOutput };
 }
 
 /** Resolves optional executor options against their defaults. */
@@ -128,23 +119,26 @@ export function resolveEslintOptions(options: EslintExecutorOptions): {
   };
 }
 
-/**
- * Runs one standalone ESLint CLI invocation inside `{projectRoot}`.
- * Used for single-project runs and `--fix` tasks.
- */
-export async function runEslintAlone(
-  args: BuildEslintArguments & { projectRoot: string; workspaceRoot: string },
-): Promise<ExecutionResult> {
+/** Fixes what ESLint can in one project, with ESLint's own CLI. */
+export async function runEslintFix(
+  args: FixEslintArguments,
+): Promise<EslintTaskResult> {
   const execution = new ExecutionService();
   const result = await execution.executeAsync(
     [
       path.join(args.workspaceRoot, ESLINT_BINARY),
-      ...buildEslintArguments(args),
+      "--config",
+      args.configuration,
+      ".",
+      "--fix",
     ],
     { cwd: path.join(args.workspaceRoot, args.projectRoot) },
   );
 
-  return { ...result, stderr: execution.stderrOf(result) };
+  return {
+    success: result.status === 0,
+    terminalOutput: `${result.stdout}${execution.stderrOf(result)}`.trim(),
+  };
 }
 
 /**
@@ -231,22 +225,21 @@ async function driveWorker(args: {
       ],
       spawnOptions,
     );
-    let active: BatchedEslintTask | undefined = args.first;
+    let active: BatchedEslintTask | undefined;
     let buffer = "";
     let stderr = "";
 
-    const sendNext = (): void => {
-      active = args.nextTask();
+    /** Hands the worker its next project, or lets it exit. */
+    const send = (next: BatchedEslintTask | undefined): void => {
+      active = next;
 
-      if (active === undefined) {
+      if (next === undefined) {
         child.stdin.end();
       } else {
+        const { root, ...task } = next;
         const request: EslintWorkerRequest = {
-          cache: active.cache,
-          cacheLocation: active.cacheLocation,
-          configuration: active.configuration,
-          id: active.id,
-          projectRoot: active.root,
+          ...task,
+          projectRoot: root,
           workspaceRoot: args.workspaceRoot,
         };
 
@@ -273,7 +266,7 @@ async function driveWorker(args: {
             success: parsed.success,
             terminalOutput: parsed.terminalOutput,
           });
-          sendNext();
+          send(args.nextTask());
         }
       }
     });
@@ -294,22 +287,8 @@ async function driveWorker(args: {
       resolve();
     });
 
-    const initial: EslintWorkerRequest = {
-      cache: args.first.cache,
-      cacheLocation: args.first.cacheLocation,
-      configuration: args.first.configuration,
-      id: args.first.id,
-      projectRoot: args.first.root,
-      workspaceRoot: args.workspaceRoot,
-    };
-
-    child.stdin.write(`${JSON.stringify(initial)}\n`);
+    send(args.first);
   });
-}
-
-/** Whether an unknown JSON value is a key-value record. */
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** Lower index means higher scheduling priority; unmatched roots run last. */

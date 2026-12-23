@@ -277,7 +277,7 @@ describe(
 
       expect(raw?.start.toISOString()).toBe("2026-01-12T06:30:15.250Z");
       expect(raw?.end.toISOString()).toBe("2026-01-12T06:30:15.250Z");
-      expect(row?.start.toISOString(true)).toBe(
+      expect(moment.isMoment(row?.start) && row.start.toISOString(true)).toBe(
         "2026-01-12T06:30:15.250+00:00",
       );
     });
@@ -374,6 +374,24 @@ describe(
 
       expect(own).toHaveLength(2);
       expect(own.toSorted()).toStrictEqual([["boundary only"], ["span only"]]);
+    });
+
+    it("stores a span two windows clip at different edges as one open row", async () => {
+      expect.hasAssertions();
+
+      const start = "2090-06-01T00:00:00Z";
+      const name = "Pluto trine Neptune";
+
+      // A window well before the limit clips at the limit, and Philadelphia's last one at its own edge.
+      for (const end of ["2100-12-31T23:59:00Z", "2101-01-01T04:59:00Z"]) {
+        await service.upsert([event(name, start, end)], philadelphia);
+      }
+
+      const rows = await repository.findBy({ name });
+
+      expect(rows.map((row) => row.end)).toStrictEqual([Infinity]);
+
+      await repository.delete({ name });
     });
 
     it("stores a title with its stray whitespace tidied", async () => {

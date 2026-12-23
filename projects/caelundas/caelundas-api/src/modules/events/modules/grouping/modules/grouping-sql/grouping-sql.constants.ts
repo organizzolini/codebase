@@ -1,5 +1,5 @@
 import { DURATION_BUCKETS } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
-import { DURATION_MINUTES_SQL } from "../../../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
+import { DURATION_SQL } from "../../../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 
 // 🔐 Private Constants
 
@@ -23,8 +23,8 @@ export const DURATION_KEY_SQL = `select e.id as event_id, case ${[
   .toReversed()
   .map(
     ({ minimum, value }) =>
-      `when ${DURATION_MINUTES_SQL} >= ${String(minimum)} then 'duration_${value}'`,
+      `when ${DURATION_SQL} >= ${String(minimum)} then 'duration_${value}'`,
   )
   .join(
     " ",
-  )} end as group_key from calendar_events e where ${DURATION_MINUTES_SQL} >= 0`;
+  )} end as group_key from calendar_events e where ${DURATION_SQL} >= 0`;
