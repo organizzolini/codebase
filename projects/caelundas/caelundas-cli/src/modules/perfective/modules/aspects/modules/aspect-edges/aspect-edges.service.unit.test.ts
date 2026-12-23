@@ -9,7 +9,10 @@ import { BoundarySearchService } from "../../../../../boundary-search/boundary-s
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { MathService } from "../../../../../ephemeris/modules/math/math.service";
-import { SIMPLE_ASPECT_DETECTORS_TOKEN } from "../../aspects.constants";
+import {
+  COMPOUND_ASPECT_BODIES,
+  SIMPLE_ASPECT_DETECTORS_TOKEN,
+} from "../../aspects.constants";
 import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
 
 import { AspectEdgesService } from "./aspect-edges.service";
@@ -59,7 +62,12 @@ function boundary(
 }
 
 /** Builds the service over a stand-in sky: a detector that sees the Moon pass the Sun. */
-function buildService(args: { active?: AspectBodies[] } = {}): {
+function buildService(
+  args: {
+    active?: AspectBodies[];
+    fixedLongitudes?: Partial<Record<Body, number>>;
+  } = {},
+): {
   detector: SimpleAspectDetector;
   search: BoundarySearchService;
   service: AspectEdgesService;
@@ -68,7 +76,8 @@ function buildService(args: { active?: AspectBodies[] } = {}): {
   ephemeris.getCoordinateEphemerisByBody.mockImplementation(
     ({ bodies, end, start }) => {
       const longitudeOf = (body: Body, milliseconds: number): number =>
-        body === "sun" ? sunLongitude : moonLongitude(milliseconds);
+        args.fixedLongitudes?.[body] ??
+        (body === "sun" ? sunLongitude : moonLongitude(milliseconds));
 
       return Object.fromEntries(
         bodies.map((body): [Body, CoordinateEphemeris] => {
@@ -370,5 +379,106 @@ describe(AspectEdgesService, () => {
     }
 
     expect(steps).toStrictEqual([1440, 1440, 360, 360, 1440, 1440, 360, 360]);
+  });
+
+  describe("findJoins", () => {
+    /** Mars, the Sun and Venus together, every other body but the Moon far off. */
+    const fixedLongitudes = {
+      ...Object.fromEntries(
+        COMPOUND_ASPECT_BODIES.filter((body) => body !== "moon").map((body) => [
+          body,
+          250,
+        ]),
+      ),
+      mars: sunLongitude,
+      sun: sunLongitude,
+      venus: sunLongitude,
+    };
+    const joined = [
+      scan(atDay(9).valueOf(), 1, true),
+      scan(atDay(11).valueOf(), -1, true),
+    ].map((minute) => moment.utc(minute).toISOString());
+    const stellium = (
+      phase: "Dissolving" | "Forming",
+      minute: Moment,
+      kind = "Stellium",
+    ): DetectedCalendarEvent => ({
+      description: "stellium",
+      end: minute,
+      start: minute,
+      summary: "stellium",
+      tags: ["Compound Aspect", kind, phase, "Mars", "Sun", "Venus"],
+    });
+    const findJoins = (
+      edges: DetectedCalendarEvent[],
+      sweep: { end: Moment; start: Moment },
+    ): string[] => {
+      const { detector, service } = buildService({ fixedLongitudes });
+      const displayNames = new EphemerisConstantsService();
+      vi.mocked(detector.detect).mockImplementation(({ bodies, minute }) => {
+        const names = (bodies ?? []).map((body) =>
+          displayNames.bodyDisplayName(body),
+        );
+        const pair: [string, string] = [names[0] ?? "", names[1] ?? ""];
+        return inOrb(minute.valueOf() - MINUTE)
+          ? [boundary("Dissolving", minute, pair)]
+          : [boundary("Forming", minute, pair)];
+      });
+
+      return service
+        .findJoins(edges, sweep)
+        .map(
+          ({ start, summary, tags }) =>
+            `${summary} ${tags.at(-1)} ${start.toISOString()}`,
+        )
+        .toSorted();
+    };
+
+    it.each([
+      {
+        edge: stellium("Dissolving", atDay(12)),
+        side: "after",
+        sweep: { end: atDay(9), start: atDay(8) },
+      },
+      {
+        edge: stellium("Forming", atDay(8)),
+        side: "before",
+        sweep: { end: atDay(12), start: atDay(11) },
+      },
+    ])(
+      "gives both boundaries of each conjunction of a body that joins $side the window",
+      ({ edge, sweep }) => {
+        const joins = findJoins([edge], sweep);
+
+        expect(joins).toHaveLength(6);
+        expect(joins.every((join) => join.includes("Moon"))).toBe(true);
+        expect(
+          new Set(joins.map((join) => join.split(" ").at(-1))),
+        ).toStrictEqual(new Set(joined));
+      },
+    );
+
+    it("finds nothing when no body joins before the stellium ends", () => {
+      expect(
+        findJoins([stellium("Dissolving", atDay(9.2))], {
+          end: atDay(9),
+          start: atDay(8),
+        }),
+      ).toStrictEqual([]);
+    });
+
+    it("skips other compounds and the boundaries it need not search from", () => {
+      expect(
+        findJoins(
+          [
+            stellium("Dissolving", atDay(12), "Yod"),
+            stellium("Dissolving", atDay(9)),
+            stellium("Forming", atDay(12)),
+            stellium("Dissolving", atDay(7)),
+          ],
+          { end: atDay(9), start: atDay(8) },
+        ),
+      ).toStrictEqual([]);
+    });
   });
 });
