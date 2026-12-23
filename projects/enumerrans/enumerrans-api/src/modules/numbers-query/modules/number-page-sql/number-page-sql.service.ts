@@ -52,12 +52,14 @@ export class NumberPageSqlService {
       (column) => `b."${column}" = s."${column}"`,
     );
 
+    // Subqueries of `pagination`, being steps of it rather than inputs.
+    const positions = `select h.*, (sum(h."rows") over (order by h."absent", h."major" ${direction}, h."minor") - h."rows")::bigint as "before" from "histogram" as h`;
+    const span = `select * from (${positions}) as p where "before" + "rows" > ${from} and "before" < ${to}`;
+
     return [
       `"sorting" as (select k.*, ${bucketed} from (select s.*, ${sort.key} as "key" from "filtering" as s) as k)`,
       `"histogram" as (select ${group}, count(*) as "rows" from "sorting" group by ${group})`,
-      `"positions" as (select h.*, (sum(h."rows") over (order by h."absent", h."major" ${direction}, h."minor") - h."rows")::bigint as "before" from "histogram" as h)`,
-      `"span" as (select * from "positions" where "before" + "rows" > ${from} and "before" < ${to})`,
-      `"pagination" as (select * from (select s."value", b."before" + row_number() over (partition by s."absent", s."major", s."minor" order by s."key" ${direction}, s."value") as "position" from "sorting" as s join "span" as b on ${same.join(" and ")}) as r where "position" > ${from} and "position" <= ${to})`,
+      `"pagination" as (select * from (select s."value", b."before" + row_number() over (partition by s."absent", s."major", s."minor" order by s."key" ${direction}, s."value") as "position" from "sorting" as s join (${span}) as b on ${same.join(" and ")}) as r where "position" > ${from} and "position" <= ${to})`,
     ];
   }
 

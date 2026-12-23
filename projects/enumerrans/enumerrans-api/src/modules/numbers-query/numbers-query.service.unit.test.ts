@@ -71,8 +71,6 @@ describe(NumbersQueryService, () => {
       `"filtering" as (`,
       `"sorting" as (`,
       `"histogram" as (`,
-      `"positions" as (`,
-      `"span" as (`,
       `"pagination" as (`,
     ]);
     expect(sql).not.toContain("offset");

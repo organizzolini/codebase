@@ -203,18 +203,21 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
           levels: [slug],
         });
 
-        for (const [heading, count] of found) {
-          const opened = await numbers({
-            levels: [slug],
-            path: [`${slug}/${heading}`],
-          });
+        const counts = new Map(found);
 
-          expect([heading, opened.total]).toStrictEqual([heading, count]);
+        // Over what was chosen, so a heading that went missing is noticed.
+        for (const path of [...chosen, `${slug}/other`]) {
+          const opened = await numbers({ levels: [slug], path: [path] });
+
+          expect([path, opened.total]).toStrictEqual([
+            path,
+            counts.get(path.slice(slug.length + 1)) ?? 0,
+          ]);
         }
       },
     );
 
-    it("finds no number carrying a branch itself, unless it is carried", async () => {
+    it("finds numbers carrying exactly the carried branches themselves", async () => {
       expect.hasAssertions();
 
       const rows = await database.dataSource.query<{ slug: string }[]>(
@@ -224,7 +227,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
         .map(({ slug }) => slug)
         .filter((slug) => childrenOf(slug).length > 0);
 
-      expect(CARRIED_BRANCHES).toStrictEqual(expect.arrayContaining(linked));
+      expect(linked.toSorted()).toStrictEqual([...CARRIED_BRANCHES].toSorted());
     });
 
     it("counts a number once under each child, however often it reaches one", async () => {
@@ -399,16 +402,26 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
     it("keeps a chosen other bucket, and a heading chosen twice once", async () => {
       expect.hasAssertions();
 
-      const found = await headings({
-        chosenHeadings: [
+      const chosen = async (...chosenHeadings: string[]): Promise<LevelRow[]> =>
+        level({
+          chosenHeadings,
+          levels: ["aliquot-length-by-10"],
+          metrics: ["mean-divisor-sum", "mean-aliquot-sum"],
+        });
+      const once = await chosen(
+        "aliquot-length-by-10/other",
+        "aliquot-length-by-10/0",
+      );
+
+      expect(once.map(({ slug }) => slug)).toStrictEqual(["0", "other"]);
+      // Counts and means, which a doubled join would change.
+      await expect(
+        chosen(
           "aliquot-length-by-10/other",
           "aliquot-length-by-10/0",
           "aliquot-length-by-10/0",
-        ],
-        levels: ["aliquot-length-by-10"],
-      });
-
-      expect(found.map(([heading]) => heading)).toStrictEqual(["0", "other"]);
+        ),
+      ).resolves.toStrictEqual(once);
     });
 
     it("groups only the level the path has reached", async () => {
