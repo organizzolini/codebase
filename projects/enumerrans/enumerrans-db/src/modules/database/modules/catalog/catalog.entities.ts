@@ -209,7 +209,7 @@ export class TagOeisSequence {
     union
     select w.ancestor_id, e.target_node
     from walk as w
-    inner join tag_edges as e on e.source_node = w.descendant_id
+    inner join tag_edges as e on w.descendant_id = e.source_node
 )
 select ancestor_id, descendant_id from walk`,
   name: "tag_trees",
