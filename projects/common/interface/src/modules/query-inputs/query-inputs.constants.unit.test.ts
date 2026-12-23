@@ -28,7 +28,7 @@ function chain(depth: number): unknown {
   return node;
 }
 
-/** An AND of the given number of leaves, so the tree holds one more node. */
+/** An AND of one-valued leaves: two nodes each, and one for the AND. */
 function flat(leaves: number): unknown {
   return { and: Array.from({ length: leaves }, () => leaf) };
 }
@@ -224,13 +224,18 @@ describe("queryInputSchema", () => {
     it("accepts a tree of the most nodes", () => {
       expect.hasAssertions();
 
-      expect(parseFiltering(flat(FILTER_MAXIMUM_NODES - 1))).toBe(true);
+      // 31 leaves, their 31 values, the AND and the NOT make 64.
+      expect(
+        parseFiltering({ not: flat((FILTER_MAXIMUM_NODES - 2) / 2) }),
+      ).toBe(true);
     });
 
     it("rejects a tree one node past the most", () => {
       expect.hasAssertions();
 
-      expect(parseFiltering(flat(FILTER_MAXIMUM_NODES))).toBe(false);
+      expect(
+        parseFiltering({ not: { not: flat((FILTER_MAXIMUM_NODES - 2) / 2) } }),
+      ).toBe(false);
     });
   });
 

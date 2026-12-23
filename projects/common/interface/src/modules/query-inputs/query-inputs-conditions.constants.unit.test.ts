@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   CONDITION_MAXIMUM_LENGTH,
   CONDITION_MAXIMUM_VALUES,
+  FILTER_MAXIMUM_NODES,
   queryInputSchema,
   SELECTING_MAXIMUM_ATTRIBUTES,
 } from "./query-inputs.constants";
@@ -37,6 +38,11 @@ function parsesRoot(root: unknown): boolean {
     .success;
 }
 
+/** That many option slugs. */
+function values(count: number): string[] {
+  return Array.from({ length: count }, (_, index) => `value-${index}`);
+}
+
 describe("queryInputSchema conditions and attributes", () => {
   describe("filter conditions", () => {
     describe("between", () => {
@@ -46,6 +52,8 @@ describe("queryInputSchema conditions and attributes", () => {
         ["1", ""],
         ["-2.5", "-1"],
         ["3", "3"],
+        ["1e-7", "1e+21"],
+        ["-1.5e-7", ""],
       ])("accepts the sides %j and %j", (start, end) => {
         expect.hasAssertions();
 
@@ -59,6 +67,11 @@ describe("queryInputSchema conditions and attributes", () => {
         [["one", "5"]],
         [["1", " "]],
         [["1", "Infinity"]],
+        [["0x10", ""]],
+        [[" 5 ", ""]],
+        [["", "1e3"]],
+        [["", ".5"]],
+        [["", "1e+999"]],
         [["6", "5"]],
         [["1"]],
         [["1", "2", "3"]],
@@ -107,24 +120,71 @@ describe("queryInputSchema conditions and attributes", () => {
     });
 
     describe("limits", () => {
-      it("holds at most the most values", () => {
+      it("refuses a condition past the most values", () => {
         expect.hasAssertions();
 
-        const values = (count: number): string[] =>
-          Array.from({ length: count }, (_, index) => `value-${index}`);
+        expect(
+          queryInputSchema.safeParse({
+            filtering: {
+              root: {
+                condition: {
+                  field: "weight",
+                  operator: ConditionOperator.IS,
+                  values: values(CONDITION_MAXIMUM_VALUES + 1),
+                },
+              },
+            },
+            pagination,
+          }).success,
+        ).toBe(false);
+      });
 
+      it("counts each value toward the most nodes of a tree", () => {
+        expect.hasAssertions();
+
+        // The condition is one node beside its values.
         expect(
           parsesCondition(
             ConditionOperator.IS,
-            values(CONDITION_MAXIMUM_VALUES),
+            values(FILTER_MAXIMUM_NODES - 1),
           ),
         ).toBe(true);
         expect(
-          parsesCondition(
-            ConditionOperator.IS,
-            values(CONDITION_MAXIMUM_VALUES + 1),
-          ),
+          parsesCondition(ConditionOperator.IS, values(FILTER_MAXIMUM_NODES)),
         ).toBe(false);
+      });
+
+      it("counts the values of every condition of a tree together", () => {
+        expect.hasAssertions();
+
+        const condition = (count: number): unknown => ({
+          condition: {
+            field: "weight",
+            operator: ConditionOperator.IS,
+            values: values(count),
+          },
+        });
+        // The root, two conditions and 61 values make 64 nodes.
+        expect(parsesRoot({ or: [condition(30), condition(31)] })).toBe(true);
+        expect(parsesRoot({ or: [condition(31), condition(31)] })).toBe(false);
+      });
+
+      it("counts a range as one node, whatever its values", () => {
+        expect.hasAssertions();
+
+        const range = {
+          condition: {
+            field: "weight",
+            operator: ConditionOperator.BETWEEN,
+            values: ["1", "2"],
+          },
+        };
+        const ranges = (count: number): unknown => ({
+          and: Array.from({ length: count }, () => range),
+        });
+
+        expect(parsesRoot(ranges(FILTER_MAXIMUM_NODES - 1))).toBe(true);
+        expect(parsesRoot(ranges(FILTER_MAXIMUM_NODES))).toBe(false);
       });
 
       it("holds at most the most characters in a value", () => {
@@ -165,6 +225,64 @@ describe("queryInputSchema conditions and attributes", () => {
           parsesRoot({ condition: { ...condition, field: "weight/light" } }),
         ).toBe(false);
       });
+    });
+  });
+
+  describe("condition operators", () => {
+    it("are exactly these", () => {
+      expect.hasAssertions();
+
+      expect(ConditionOperator).toStrictEqual({
+        BETWEEN: "between",
+        CONTAINS: "contains",
+        IS: "is",
+        MATCHES: "matches",
+        MEANS: "means",
+        SIMILAR_TO: "similar-to",
+        STARTS_WITH: "starts-with",
+      });
+    });
+  });
+
+  describe("explicit nulls", () => {
+    it.each([
+      "filtering",
+      "grouping",
+      "path",
+      "selecting",
+      "sorting",
+      "viewing",
+    ])("reads a null %s as an unset one", (key) => {
+      expect.hasAssertions();
+
+      expect(
+        queryInputSchema.safeParse({ [key]: null, pagination }).data,
+      ).toStrictEqual({ [key]: null, pagination });
+    });
+
+    it("reads null grouping filters as unset ones", () => {
+      expect.hasAssertions();
+
+      expect(
+        queryInputSchema.safeParse({
+          grouping: { filters: null, levels: ["weight"] },
+          pagination,
+        }).success,
+      ).toBe(true);
+    });
+
+    it("reads a node's other keys given null", () => {
+      expect.hasAssertions();
+
+      const condition = {
+        field: "weight",
+        operator: ConditionOperator.IS,
+        values: ["light"],
+      };
+
+      expect(parsesRoot({ and: null, condition, not: null, or: null })).toBe(
+        true,
+      );
     });
   });
 

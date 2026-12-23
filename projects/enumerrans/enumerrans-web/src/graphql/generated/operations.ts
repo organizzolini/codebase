@@ -34,7 +34,7 @@ export type FilterNodeInput = {
 };
 
 export type FilteringInput = {
-  /** The root of the tree, at most 8 deep and 64 nodes. */
+  /** The root of the tree, at most 8 deep and 64 nodes, each condition value one more (a BETWEEN's none). */
   root: FilterNodeInput;
 };
 

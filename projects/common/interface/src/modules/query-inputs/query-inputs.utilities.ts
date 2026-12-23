@@ -1,3 +1,5 @@
+import { CONDITION_OPERATORS } from "./query-inputs.constants";
+
 import type {
   FilterNodeValue,
   FilterTreeLimits,
@@ -19,9 +21,14 @@ export function findBetweenProblem(
 ): string | undefined {
   if (values.length !== 2) return "BETWEEN takes a start and an end.";
 
+  // A plain decimal, or the exponent form `String(number)` writes.
   const bounds = values
     .filter((value) => value !== "")
-    .map((value) => (value.trim() === "" ? Number.NaN : Number(value)));
+    .map((value) =>
+      /^-?\d+(?:\.\d+)?(?:e[+-]\d+)?$/u.test(value)
+        ? Number(value)
+        : Number.NaN,
+    );
 
   if (bounds.length === 0) return "BETWEEN needs a start, an end, or both.";
   if (!bounds.every((bound) => Number.isFinite(bound))) {
@@ -50,6 +57,8 @@ export function isWithinFilterTreeLimits(
   ];
   let discovered = 1;
   for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+    discovered += countValues(next.node);
+    if (discovered > limits.nodes) return false;
     for (const child of childrenOf(next.node)) {
       discovered += 1;
       if (next.depth + 1 > limits.depth || discovered > limits.nodes) {
@@ -75,6 +84,19 @@ function* childrenOf(node: unknown): Generator {
   if (isList(node.and)) yield* node.and;
   if (isList(node.or)) yield* node.or;
   if (isRecord(node.not)) yield node.not;
+}
+
+/**
+ * The nodes a raw condition's values add; a BETWEEN's two add none.
+ */
+function countValues(node: unknown): number {
+  if (!isRecord(node) || !isRecord(node.condition)) return 0;
+
+  const { operator, values } = node.condition;
+
+  return operator !== CONDITION_OPERATORS.BETWEEN && isList(values)
+    ? values.length
+    : 0;
 }
 
 /** Whether a value is a list. */

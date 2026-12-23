@@ -60,7 +60,10 @@ export class CatalogAttribute {
 /** The most of each part a query may hold. */
 @ObjectType("CatalogLimits")
 export class CatalogLimits {
-  @Field(() => Int, { description: "Nodes of a filter tree, its root one." })
+  @Field(() => Int, {
+    description:
+      "Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none).",
+  })
   filterNodes!: number;
 
   @Field(() => Int, { description: "Filters narrowing a grouping." })

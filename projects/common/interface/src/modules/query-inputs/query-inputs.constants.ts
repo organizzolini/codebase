@@ -39,7 +39,7 @@ export const CONDITION_MAXIMUM_LENGTH = 256;
 /** The most levels a filter tree nests, a leaf counting one. */
 export const FILTER_MAXIMUM_DEPTH = 8;
 
-/** The most nodes a filter tree holds in all. */
+/** The most nodes a filter tree holds, condition values counted. */
 export const FILTER_MAXIMUM_NODES = 64;
 
 /** The most filters a grouping keeps as headings. */
@@ -124,7 +124,7 @@ const filteringSchema = z
     ) {
       context.addIssue({
         code: "custom",
-        message: `A filter tree is at most ${FILTER_MAXIMUM_DEPTH} deep and ${FILTER_MAXIMUM_NODES} nodes.`,
+        message: `A filter tree is at most ${FILTER_MAXIMUM_DEPTH} deep and ${FILTER_MAXIMUM_NODES} nodes and condition values.`,
       });
     }
   })

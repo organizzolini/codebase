@@ -93,12 +93,12 @@ export class FilterNodeInput {
 
 /**
  * The AND/OR/NOT tree a query filters by, at most
- * `FILTER_MAXIMUM_DEPTH` deep and `FILTER_MAXIMUM_NODES` nodes.
+ * `FILTER_MAXIMUM_DEPTH` deep and `FILTER_MAXIMUM_NODES` nodes and values.
  */
 @InputType("FilteringInput")
 export class FilteringInput {
   @Field(() => FilterNodeInput, {
-    description: `The root of the tree, at most ${FILTER_MAXIMUM_DEPTH} deep and ${FILTER_MAXIMUM_NODES} nodes.`,
+    description: `The root of the tree, at most ${FILTER_MAXIMUM_DEPTH} deep and ${FILTER_MAXIMUM_NODES} nodes, each condition value one more (a BETWEEN's none).`,
   })
   root!: FilterNodeInput;
 }

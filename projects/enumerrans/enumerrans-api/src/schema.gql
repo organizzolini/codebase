@@ -48,7 +48,9 @@ type CatalogGroup {
 }
 
 type CatalogLimits {
-  """Nodes of a filter tree, its root one."""
+  """
+  Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none).
+  """
   filterNodes: Int!
 
   """Filters narrowing a grouping."""
@@ -129,7 +131,9 @@ input FilterNodeInput {
 }
 
 input FilteringInput {
-  """The root of the tree, at most 8 deep and 64 nodes."""
+  """
+  The root of the tree, at most 8 deep and 64 nodes, each condition value one more (a BETWEEN's none).
+  """
   root: FilterNodeInput!
 }
 

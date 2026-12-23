@@ -28,10 +28,13 @@ export interface FilterTreeLimits {
 /** A query as the resolver receives it after validation. */
 export type QueryInputValue = z.infer<typeof queryInputSchema>;
 
-/** A raw filter node as a request sends it, before validation. */
+/** A raw filter node, or its condition, before validation. */
 export interface RawFilterNode {
   and?: unknown;
+  condition?: unknown;
   not?: unknown;
+  operator?: unknown;
   or?: unknown;
   root?: unknown;
+  values?: unknown;
 }
