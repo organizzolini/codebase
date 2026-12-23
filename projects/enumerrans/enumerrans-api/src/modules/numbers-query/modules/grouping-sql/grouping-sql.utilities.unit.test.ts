@@ -58,6 +58,22 @@ describe("grouping SQL utilities", () => {
     );
   });
 
+  describe("a fraction's heading", () => {
+    it.each(["abundancy-by-0-1", "abundancy-by-0-5"])(
+      "always spells the tenth of %s",
+      (slug) => {
+        expect(bucketSlugSql(bucket(slug))).toContain(
+          `|| '-' || (g."rank" % 10)::text`,
+        );
+        expect(bucketSlugSql(bucket(slug))).not.toContain("% 10 = 0");
+      },
+    );
+
+    it("never spells a tenth for width 1", () => {
+      expect(bucketSlugSql(bucket("abundancy-by-1"))).not.toContain("'-'");
+    });
+  });
+
   describe(bucketKeyOf, () => {
     it.each([
       ["abundancy-by-0-1", "1-3", 13],

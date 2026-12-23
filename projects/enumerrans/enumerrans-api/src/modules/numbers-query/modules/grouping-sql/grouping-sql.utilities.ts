@@ -65,7 +65,8 @@ export function bucketSlugSql(bucket: BucketDefinition): string {
   if (bucket.kind === "power-of-ten") {
     start = `case when ${rank} = 0 then 'below-1' else ${rank}::text end`;
   } else if (isFractional(bucket)) {
-    start = `${dividedSql(rank, "10")}::text || case when ${rank} % 10 = 0 then '' else '-' || (${rank} % 10)::text end`;
+    const tenth = bucket.width < 1 ? ` || '-' || (${rank} % 10)::text` : "";
+    start = `${dividedSql(rank, "10")}::text${tenth}`;
   }
 
   return `coalesce(${start}, '${OTHER}')`;

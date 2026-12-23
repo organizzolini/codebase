@@ -350,7 +350,7 @@ describe(FilteringSqlService, { timeout: 120_000 }, () => {
   describe("buckets", () => {
     it.each([
       ["abundancy-by-0-1", "1-3", 13, 14, 10],
-      ["abundancy-by-0-5", "2", 4, 5, 2],
+      ["abundancy-by-0-5", "2-0", 4, 5, 2],
       ["abundancy-by-1", "2", 2, 3, 1],
     ])(
       "keeps %s from %s, up to but not its end",

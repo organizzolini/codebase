@@ -13,8 +13,9 @@
 ## Modules
 
 - `catalog`: the groups, tags, buckets, fields, measures, metrics and OEIS sequences.
-  A bucket is named by its set's slug and its start, a canonical decimal
-  with a dash for its point (`1-5`), or `below-1`.
+  A bucket is named by its set's slug and its start, a canonical integer, or
+  `below-1`. A set narrower than 1 always spells a tenth after a dash (`1-0`,
+  `1-5`).
   A tag group names its own filters (`tags`, `nestedTags`), so the tag tree does
   not decide them.
   `TAGS` is a graph: `rank` orders siblings as the menus draw them, the flags

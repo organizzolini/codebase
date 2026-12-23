@@ -197,6 +197,14 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
           slug: "aliquot-fates",
         },
       ]);
+
+      const listed = catalog.attributes.map(({ slug }) => slug);
+
+      expect(listed).toStrictEqual(
+        expect.arrayContaining(
+          catalog.views.flatMap(({ grouping }) => grouping),
+        ),
+      );
     });
   });
 
@@ -290,6 +298,19 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         "1–2",
         "2–3",
       ]);
+    });
+
+    it.each([
+      ["abundancy-by-0-1", "1-0"],
+      ["abundancy-by-0-5", "2-0"],
+    ])("opens the link the site already has to %s/%s", async (group, start) => {
+      const { headings } = await level({ grouping: { levels: [group] } });
+      const filter = `${group}/${start}`;
+
+      expect(headings.map((heading) => heading.filter)).toContain(filter);
+      await expect(
+        level({ grouping: { levels: [group, "primality"] }, path: [filter] }),
+      ).resolves.toHaveProperty("headings.length", expect.any(Number));
     });
 
     it("opens abundance/abundant grouped by divisor count", async () => {

@@ -96,7 +96,6 @@ describe(NumbersService, () => {
       expect(query).toHaveBeenLastCalledWith(expect.any(String), [
         [12, 2, 999],
         ["composite", "prime"],
-        [],
       ]);
     });
 
@@ -109,11 +108,22 @@ describe(NumbersService, () => {
       expect(row?.tags).toStrictEqual(["perfect"]);
       expect(row?.fields.length).toBeGreaterThan(5);
       expect(query).toHaveBeenCalledTimes(2);
-      expect(query).toHaveBeenLastCalledWith(expect.any(String), [
-        [6],
-        null,
-        [],
-      ]);
+      expect(query).toHaveBeenLastCalledWith(
+        expect.not.stringContaining("tag_trees"),
+        [[6], null],
+      );
+    });
+
+    it("reads the tag tree for a selected branch", async () => {
+      const service = await build();
+      answer([{ value: "6" }], []);
+
+      await service.rowsOf([6], [], ["perfection"]);
+
+      expect(query).toHaveBeenLastCalledWith(
+        expect.stringContaining("tag_trees"),
+        [[6], ["perfection"], expect.arrayContaining(["exact-ratio"])],
+      );
     });
   });
 

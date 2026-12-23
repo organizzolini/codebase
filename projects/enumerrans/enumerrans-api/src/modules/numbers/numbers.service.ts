@@ -15,6 +15,7 @@ import {
 } from "./numbers.utilities";
 
 import type { NumbersRow } from "../numbers-query/numbers-query.types";
+import type { TagSelection } from "../requests/requests.types";
 import type { NumberRowEntity, NumbersPageEntity } from "./numbers.entities";
 import type { GraphQLData, QueryInput } from "@codebase/interface";
 
@@ -36,6 +37,34 @@ export class NumbersService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** The values' selected tags; only an opened branch reads the tag tree. */
+  private async tagRowsOf(
+    values: readonly number[],
+    { carried, children }: TagSelection,
+  ): Promise<{ slug: string; value: string }[]> {
+    if (children.length === 0) {
+      return this.dataSource.query(
+        `select n.value, t.slug
+         from number_tags n
+         join tags t on t.id = n.tag_id
+         where n.value = any($1::bigint[]) and ($2::text[] is null or t.slug = any($2))
+         order by t.slug`,
+        [[...values], carried],
+      );
+    }
+
+    return this.dataSource.query(
+      `select distinct n.value, t.slug
+       from number_tags n
+       join tag_trees r on r.descendant_id = n.tag_id
+       join tags t on t.id = r.ancestor_id
+       where n.value = any($1::bigint[])
+         and ((t.id = n.tag_id and ($2::text[] is null or t.slug = any($2))) or t.slug = any($3::text[]))
+       order by t.slug`,
+      [[...values], carried, children],
+    );
+  }
 
   // 🌎 Public Methods
 
@@ -84,18 +113,7 @@ export class NumbersService {
       `select "value"${columns} from numbers where "value" = any($1::bigint[])`,
       [[...values]],
     );
-    const tagRows = await this.dataSource.query<
-      { slug: string; value: string }[]
-    >(
-      `select distinct n.value, t.slug
-       from number_tags n
-       join tag_trees r on r.descendant_id = n.tag_id
-       join tags t on t.id = r.ancestor_id
-       where n.value = any($1::bigint[])
-         and ((t.id = n.tag_id and ($2::text[] is null or t.slug = any($2))) or t.slug = any($3::text[]))
-       order by t.slug`,
-      [[...values], wanted.carried, wanted.children],
-    );
+    const tagRows = await this.tagRowsOf(values, wanted);
     const rowsByValue = new Map(rows.map((row) => [Number(row["value"]), row]));
 
     return values.flatMap((value) => {

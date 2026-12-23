@@ -383,7 +383,7 @@ describe(NumbersQueryService, { timeout: 120_000 }, () => {
         const tenths = Math.floor((sigma(value) * 10) / value);
 
         // A fraction is spelled with a dash, so a path can hold it.
-        return String(tenths / 10).replace(".", "-");
+        return (tenths / 10).toFixed(1).replace(".", "-");
       }).toSorted(
         ([a], [b]) => Number(a.replace("-", ".")) - Number(b.replace("-", ".")),
       );

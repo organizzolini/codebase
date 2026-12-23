@@ -46,9 +46,10 @@ function powerOfTenBoundsOf(start: string): BucketBounds | undefined {
 
 /** A step's bounds, counted in whole tenths, since 0.1 has no exact double. */
 function stepBoundsOf(width: number, start: string): BucketBounds | undefined {
-  // One spelling per bucket, its point a dash, as a path's kebab-case slug takes.
-  const match = /^(?<whole>0|[1-9]\d*)(?:-(?<tenth>[1-9]))?$/.exec(start);
+  // One spelling per bucket: below width 1 a dash (kebab-case) and a tenth, always.
+  const match = /^(?<whole>0|[1-9]\d*)(?:-(?<tenth>\d))?$/.exec(start);
   if (match === null) return undefined;
+  if ((match.groups?.["tenth"] !== undefined) !== width < 1) return undefined;
   const step = width * 10;
   const tenths = Number(
     `${match.groups?.["whole"]}${match.groups?.["tenth"] ?? "0"}`,
