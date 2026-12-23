@@ -151,7 +151,7 @@ describe(PythonService, () => {
 
   it("handles non-Error exceptions gracefully", () => {
     execSyncMock.mockImplementation(() => {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      // oxlint-disable-next-line @typescript-eslint/only-throw-error
       throw "string error";
     });
 
