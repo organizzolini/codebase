@@ -1459,23 +1459,42 @@ describe(QueryBar, () => {
     };
 
     it.each([
-      ["Filter", "Kinds", "Filter by descendants", filtered.filtering],
-      ["Group", "Kinds", "Group by descendants", grouped.grouping],
-      ["Select", "Shape", "Select by leaves", selected.selecting],
-      ["Sort", "Size", "Sort by children", sorted.sorting],
-    ])("adds several from %s", async (strip, branch, item, slice) => {
-      const next = await take(strip, branch, item);
-      const key = (
-        {
-          Filter: "filtering",
-          Group: "grouping",
-          Select: "selecting",
-          Sort: "sorting",
-        } as const
-      )[strip as "Filter"];
+      {
+        branch: "Kinds",
+        item: "Filter by descendants",
+        key: "filtering",
+        strip: "Filter",
+        value: filtered,
+      },
+      {
+        branch: "Kinds",
+        item: "Group by descendants",
+        key: "grouping",
+        strip: "Group",
+        value: grouped,
+      },
+      {
+        branch: "Shape",
+        item: "Select by leaves",
+        key: "selecting",
+        strip: "Select",
+        value: selected,
+      },
+      {
+        branch: "Size",
+        item: "Sort by children",
+        key: "sorting",
+        strip: "Sort",
+        value: sorted,
+      },
+    ] as const)(
+      "adds several from $strip",
+      async ({ branch, item, key, strip, value }) => {
+        const next = await take(strip, branch, item);
 
-      expect(next[key]).toStrictEqual(slice);
-    });
+        expect(next[key]).toStrictEqual(value[key]);
+      },
+    );
 
     it.each([
       ["Filter", "Kinds", "Filter by descendants", filtered, "filtering"],

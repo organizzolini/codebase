@@ -21,6 +21,14 @@ import type {
 } from "../../../../query-menu-tree.types";
 import type { ReactNode } from "react";
 
+// 🔐 Private Constants
+
+const RELATION_ITEMS = [
+  { Icon: Network, indent: "", relation: "descendants" },
+  { Icon: CornerDownRight, indent: "ms-6", relation: "children" },
+  { Icon: Leaf, indent: "ms-6", relation: "leaves" },
+] as const;
+
 // 🔖 Type
 
 /** The branch, what its menu edits, and whether it is open. */
@@ -55,11 +63,20 @@ export function QueryOptionEllipsis(
 
   // 🏗 Setup
   const relations = listRelations(node);
-  const items = [
-    { Icon: Network, indent: "", relation: "descendants" },
-    { Icon: CornerDownRight, indent: "ms-6", relation: "children" },
-    { Icon: Leaf, indent: "ms-6", relation: "leaves" },
-  ] as const;
+  const items: ((typeof RELATION_ITEMS)[number] & {
+    checked: "mixed" | boolean;
+    next: string[] | undefined;
+  })[] = [];
+
+  for (const item of RELATION_ITEMS) {
+    const values = relations[item.relation];
+
+    items.push({
+      ...item,
+      checked: toPickState(values, ellipsis.picked),
+      next: toggleAll(ellipsis.picked, values, ellipsis.limit),
+    });
+  }
 
   // 💪 Handlers
 
@@ -114,14 +131,11 @@ export function QueryOptionEllipsis(
             wrapper.current?.closest<HTMLElement>('[role="treeitem"]')
           }
         >
-          {items.map(({ Icon, indent, relation }) => {
-            const values = relations[relation];
-            const next = toggleAll(ellipsis.picked, values, ellipsis.limit);
-
+          {items.map(({ checked, Icon, indent, next, relation }) => {
             return (
               <DropdownMenuItem
                 key={relation}
-                aria-checked={toPickState(values, ellipsis.picked)}
+                aria-checked={checked}
                 className={indent}
                 disabled={next === undefined}
                 onClick={() => {
@@ -131,9 +145,7 @@ export function QueryOptionEllipsis(
                 }}
                 role="menuitemcheckbox"
               >
-                <QueryOptionBox
-                  checked={toPickState(values, ellipsis.picked)}
-                />
+                <QueryOptionBox checked={checked} />
                 <Icon aria-hidden="true" />
                 {`${ellipsis.verb} by ${relation}`}
               </DropdownMenuItem>

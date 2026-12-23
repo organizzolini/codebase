@@ -1,7 +1,6 @@
 import {
   countFilterNodes,
   findOption,
-  nameOf,
   toChanges,
   toLoadStatus,
   toNodes,
@@ -36,7 +35,25 @@ export function toChangedRules(
   let next = [...rules];
 
   for (const value of toggled) {
-    next = toPickedRules(next, value);
+    if (value.startsWith(RANGE_PREFIX)) {
+      next = toToggledRange(next, value.slice(RANGE_PREFIX.length));
+      continue;
+    }
+
+    const [group = "", slug = ""] = value.split("/");
+    let index = -1;
+
+    for (const [at, rule] of next.entries()) {
+      if ("group" in rule && rule.group === group && rule.operator === "any") {
+        index = at;
+        break;
+      }
+    }
+
+    next =
+      index === -1
+        ? [...next, { filters: [slug], group, operator: "any" }]
+        : toToggledRules(next, index, [slug]);
   }
 
   return next;
@@ -66,7 +83,7 @@ export function toGroupFacet(
   const values: string[] = [];
 
   for (const slug of rule.filters) {
-    names.push(nameOf(group?.filters ?? [], slug));
+    names.push(findOption(group?.filters ?? [], slug)?.name ?? slug);
     values.push(`${rule.group}/${slug}`);
   }
 
@@ -76,7 +93,7 @@ export function toGroupFacet(
   return {
     icon: group?.icon,
     key: JSON.stringify(rule),
-    label: nameOf(catalog.groups, rule.group),
+    label: findOption(catalog.groups, rule.group)?.name ?? rule.group,
     menu: toMoveMenu(rule, context),
     options: {
       ...options,
@@ -123,14 +140,19 @@ export function toGroupFacet(
         label: names.length > 1 ? `${first} +${names.length - 1}` : first,
         menu: {
           items: toNodes(group?.filters ?? [], `${rule.group}/`),
-          limit: context.toLimit((added) => [
-            ...rules.slice(0, index),
-            {
-              ...rule,
-              filters: [...rule.filters, ...toSlugs(rule.group, added)],
-            },
-            ...rules.slice(index + 1),
-          ]),
+          limit: context.toLimit((added) => {
+            const filters = [...rule.filters];
+
+            for (const value of added) {
+              filters.push(value.slice(rule.group.length + 1));
+            }
+
+            return [
+              ...rules.slice(0, index),
+              { ...rule, filters },
+              ...rules.slice(index + 1),
+            ];
+          }),
           multiple: true,
           onValueChange: (next) => {
             const { added, removed } = toChanges(values, next);
@@ -187,35 +209,6 @@ export function toOpener(
   };
 }
 
-/** The rules after the opener ticks a value, or clears its tick. */
-export function toPickedRules(
-  rules: readonly QueryFilterRule[],
-  toggled: string,
-): QueryFilterRule[] {
-  if (toggled.startsWith(RANGE_PREFIX)) {
-    const field = toggled.slice(RANGE_PREFIX.length);
-    const others: QueryFilterRule[] = [];
-
-    for (const rule of rules) {
-      if (!("field" in rule && rule.field === field)) {
-        others.push(rule);
-      }
-    }
-
-    return others.length === rules.length ? [...rules, { field }] : others;
-  }
-
-  const [group = "", slug = ""] = toggled.split("/");
-
-  for (const [index, rule] of rules.entries()) {
-    if ("group" in rule && rule.group === group && rule.operator === "any") {
-      return toToggledRules(rules, index, [slug]);
-    }
-  }
-
-  return [...rules, { filters: [slug], group, operator: "any" }];
-}
-
 /** What the opener ticks: each field's range and group's first "any" rule. */
 export function toPickedValues(rules: readonly QueryFilterRule[]): string[] {
   const picked: string[] = [];
@@ -243,6 +236,7 @@ export function toRangeFacet(
 ): QueryFacetModel {
   const { catalog, index, onRules, options, renderPanel, rules } = context;
   const { field, ...bounds } = rule;
+  const option = findOption(catalog.fields, field);
   const { end, start } = bounds;
   let label = end === undefined ? "any value" : `below ${end}`;
 
@@ -258,9 +252,9 @@ export function toRangeFacet(
     isUnbounded && limit?.blocks([field]) === true ? limit.reason : undefined;
 
   return {
-    icon: findOption(catalog.fields, field)?.icon,
+    icon: option?.icon,
     key: JSON.stringify(rule),
-    label: nameOf(catalog.fields, field),
+    label: option?.name ?? field,
     menu: toMoveMenu(rule, context),
     options,
     segments: [
@@ -344,6 +338,22 @@ function toReplacedRules(
 /** The filter slugs of a group's menu values. */
 function toSlugs(group: string, values: readonly string[]): string[] {
   return values.map((value) => value.slice(group.length + 1));
+}
+
+/** The rules with a field's ranges removed, or one added where it has none. */
+function toToggledRange(
+  rules: readonly QueryFilterRule[],
+  field: string,
+): QueryFilterRule[] {
+  const others: QueryFilterRule[] = [];
+
+  for (const rule of rules) {
+    if (!("field" in rule && rule.field === field)) {
+      others.push(rule);
+    }
+  }
+
+  return others.length === rules.length ? [...rules, { field }] : others;
 }
 
 /** The rules with a rule's filters toggled, less a rule left with none. */

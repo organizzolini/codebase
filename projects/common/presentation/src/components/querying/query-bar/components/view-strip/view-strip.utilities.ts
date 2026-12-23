@@ -64,9 +64,15 @@ function isSame(
     return left === right;
   }
 
-  const first = new Map(Object.entries(left));
-  const second = new Map(Object.entries(right));
-  const keys = only ?? new Set([...first.keys(), ...second.keys()]);
+  const first = new Map<string, unknown>(Object.entries(left));
+  const second = new Map<string, unknown>(Object.entries(right));
 
-  return [...keys].every((key) => isSame(first.get(key), second.get(key)));
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const key of only ?? new Set([...first.keys(), ...second.keys()])) {
+    if (!isSame(first.get(key), second.get(key))) {
+      return false;
+    }
+  }
+
+  return true;
 }

@@ -15,6 +15,8 @@ import {
   toGrouping,
   toLevelFacet,
   toPartialNodes,
+  toPicks,
+  toToggleOrder,
 } from "./group-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
@@ -98,7 +100,7 @@ export function GroupStrip(
   };
   const handleChanges = (changes: QueryPickChanges): void => {
     if (changes.added.length > 0 || changes.removed.length > 0) {
-      const picks = toChangedPicks({ filters, levels }, changes);
+      const picks = toPicks({ filters, levels }, ...toToggleOrder(changes));
 
       onChange(setSlice(value, "grouping", toGrouping(picks)));
     }

@@ -1,6 +1,6 @@
 import { CATEGORY_PREFIX } from "../../query-bar.constants";
 import {
-  nameOf,
+  findOption,
   toChanges,
   toLoadStatus,
   toNodes,
@@ -29,23 +29,9 @@ export function toBulkChanges(
 /** The levels and filters after several picks are added and taken away. */
 export function toChangedPicks(
   picks: LevelPicks,
-  { added, removed }: Readonly<QueryPickChanges>,
+  changes: Readonly<QueryPickChanges>,
 ): LevelPicks {
-  // A group's box goes after its filters leave, and before any arrive,
-  // which it would clear.
-  const ordered = [
-    ...removed.filter((value) => isFilter(value)),
-    ...removed.filter((value) => isBox(value)),
-    ...added.filter((value) => isBox(value)),
-    ...added.filter((value) => isFilter(value)),
-  ];
-  let next = picks;
-
-  for (const value of ordered) {
-    next = toPicks(next, value);
-  }
-
-  return next;
+  return toPicks(picks, ...toToggleOrder(changes));
 }
 
 /** The grouping of some levels, keeping only their filters. */
@@ -79,11 +65,13 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
   for (const filter of filters) {
     if (filter.startsWith(`${level}/`)) {
       chosen.push(filter);
-      names.push(nameOf(group?.filters ?? [], filter.slice(level.length + 1)));
+      const slug = filter.slice(level.length + 1);
+
+      names.push(findOption(group?.filters ?? [], slug)?.name ?? slug);
     }
   }
 
-  const name = nameOf(catalog.groups, level);
+  const name = findOption(catalog.groups, level)?.name ?? level;
   const label = names.length === 0 ? name : `${name}: ${names.join(", ")}`;
 
   return {
@@ -137,46 +125,72 @@ export function toPartialNodes(
   return nodes;
 }
 
-/** The levels and filters after a `group/filter` or group box pick. */
-export function toPicks(picks: LevelPicks, toggled: string): LevelPicks {
-  const { filters, levels } = picks;
-  const [group = "", slug] = toggled.split("/");
-  const nextFilters = new Set(filters);
-  const nextLevels = new Set(levels);
+/** The levels and filters after each `group/filter` or group box pick in turn. */
+export function toPicks(
+  picks: LevelPicks,
+  ...toggled: readonly string[]
+): LevelPicks {
+  const filters = new Set(picks.filters);
+  const levels = new Set(picks.levels);
 
-  if (slug === undefined) {
-    let isNarrowed = false;
+  for (const value of toggled) {
+    const [group = "", slug] = value.split("/");
 
-    for (const filter of filters) {
-      if (filter.startsWith(`${group}/`)) {
-        nextFilters.delete(filter);
-        isNarrowed = true;
+    if (slug === undefined) {
+      let isNarrowed = false;
+
+      for (const filter of filters) {
+        if (filter.startsWith(`${group}/`)) {
+          filters.delete(filter);
+          isNarrowed = true;
+        }
       }
-    }
 
-    // The box of a narrowed level widens it; any other adds or removes.
-    if (!isNarrowed && !nextLevels.delete(group)) {
-      nextLevels.add(group);
-    }
-  } else {
-    nextLevels.add(group);
+      // The box of a narrowed level widens it; any other adds or removes.
+      if (!isNarrowed && !levels.delete(group)) {
+        levels.add(group);
+      }
+    } else {
+      levels.add(group);
 
-    if (!nextFilters.delete(toggled)) {
-      nextFilters.add(toggled);
+      if (!filters.delete(value)) {
+        filters.add(value);
+      }
     }
   }
 
-  return { filters: [...nextFilters], levels: [...nextLevels] };
+  return { filters: [...filters], levels: [...levels] };
+}
+
+/**
+ * The order to toggle changes in: a group's box goes after its filters leave,
+ * and before any arrive, which it would clear.
+ */
+export function toToggleOrder({
+  added,
+  removed,
+}: Readonly<QueryPickChanges>): string[] {
+  const leaving: string[] = [];
+  const boxes: string[] = [];
+  const arriving: string[] = [];
+
+  for (const value of removed) {
+    (value.includes("/") ? leaving : boxes).push(value);
+  }
+
+  for (const value of added) {
+    if (value.includes("/")) {
+      arriving.push(value);
+    }
+  }
+
+  for (const value of added) {
+    if (!value.includes("/")) {
+      boxes.push(value);
+    }
+  }
+
+  return [...leaving, ...boxes, ...arriving];
 }
 
 // 🔏 Private Functions
-
-/** Whether a value is a group's box, not one of its filters. */
-function isBox(value: string): boolean {
-  return !value.includes("/");
-}
-
-/** Whether a value is a filter's, as `group/filter`. */
-function isFilter(value: string): boolean {
-  return value.includes("/");
-}

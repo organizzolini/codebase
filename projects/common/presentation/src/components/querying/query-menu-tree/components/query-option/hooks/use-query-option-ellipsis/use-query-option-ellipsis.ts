@@ -4,8 +4,10 @@ import type {
   QueryMenuEllipsis,
   QueryMenuRow,
 } from "../../../../query-menu-tree.types";
-import type { UseQueryOptionEllipsisResult } from "./use-query-option-ellipsis.types";
-import type { KeyboardEvent } from "react";
+import type {
+  MenuKeyEvent,
+  UseQueryOptionEllipsisResult,
+} from "./use-query-option-ellipsis.types";
 
 // 🧩 Hook
 
@@ -30,7 +32,7 @@ export function useQueryOptionEllipsis(
       : undefined;
 
   // 💪 Handlers
-  const openFromKey = (event: KeyboardEvent): boolean => {
+  const openFromKey = (event: MenuKeyEvent): boolean => {
     const isMenuKey =
       event.key === "ContextMenu" || (event.shiftKey && event.key === "F10");
 

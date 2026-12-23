@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 export interface QueryOptionBoxProperties {
   checked: "mixed" | boolean;
   className?: string | undefined;
-  /** Draws the box dimmed, as not yet pickable. */
+  /** Draws the box dimmed, as not yet open to a pick. */
   disabled?: boolean | undefined;
   /** Draws a round radio, for a list picking one. */
   radio?: boolean | undefined;

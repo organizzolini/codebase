@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   toChangedRules,
   toFilterLimit,
-  toPickedRules,
   toPickedValues,
 } from "./filter-strip.utilities";
 
@@ -26,9 +25,9 @@ describe("filter strip utilities", () => {
     });
   });
 
-  describe(toPickedRules, () => {
+  describe(toChangedRules, () => {
     it("toggles a filter in the group's first any rule, dropping it empty", () => {
-      expect(toPickedRules(RULES, "parity/odd")).toStrictEqual([
+      expect(toChangedRules(RULES, ["parity/odd"])).toStrictEqual([
         RULES[0],
         RULES[2],
         RULES[3],
@@ -36,20 +35,18 @@ describe("filter strip utilities", () => {
     });
 
     it("starts a rule for a group without an any rule, or a field", () => {
-      expect(toPickedRules([], "parity/odd")).toStrictEqual([RULES[1]]);
-      expect(toPickedRules([], "range:digits")).toStrictEqual([
+      expect(toChangedRules([], ["parity/odd"])).toStrictEqual([RULES[1]]);
+      expect(toChangedRules([], ["range:digits"])).toStrictEqual([
         { field: "digits" },
       ]);
     });
 
     it("removes a ticked field's rules", () => {
-      expect(toPickedRules(RULES, "range:digits")).toStrictEqual(
+      expect(toChangedRules(RULES, ["range:digits"])).toStrictEqual(
         RULES.slice(0, 3),
       );
     });
-  });
 
-  describe(toChangedRules, () => {
     it("adds several picks, and clears several", () => {
       const added = ["parity/even", "parity/odd", "range:digits"];
       const rules = toChangedRules([], added);

@@ -27,24 +27,6 @@ export function toApplied(
   return applied;
 }
 
-/** The levels after several are taken together, keeping a standing default. */
-export function toBulkLevels(
-  picked: readonly string[],
-  { exclusiveSorts, levels, standing }: Readonly<SortPickContext>,
-): QuerySortLevel[] | undefined {
-  const chosen = levels.filter((level) => level !== standing);
-  const next = toPickedLevels(picked, {
-    exclusiveSorts,
-    levels: chosen,
-    standing: undefined,
-  });
-
-  // Asked for with others, the default is written in its own order.
-  return next?.map((level) =>
-    level.field === standing?.field ? standing : level,
-  );
-}
-
 /** The levels to write after the opener's picks change, if they do. */
 export function toPickedLevels(
   picked: readonly string[],

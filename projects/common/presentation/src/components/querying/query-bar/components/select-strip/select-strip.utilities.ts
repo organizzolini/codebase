@@ -4,7 +4,11 @@ import {
   toPlainWhenFlat,
 } from "../../query-bar.utilities";
 
-import type { QueryCatalog, QueryState } from "../../query-bar.types";
+import type {
+  QueryCatalog,
+  QueryCatalogOption,
+  QueryState,
+} from "../../query-bar.types";
 import type { SelectKind, SelectMenu } from "./select-strip.types";
 
 // 🌎 Public Functions
@@ -53,7 +57,8 @@ export function toSelectMenu(
       );
     }
 
-    const kind = { chosen: new Map(), key, prefix } satisfies SelectKind;
+    const chosen = new Map<string, Pick<QueryCatalogOption, "icon" | "name">>();
+    const kind = { chosen, key, prefix } satisfies SelectKind;
 
     for (const slug of slugs) {
       kind.chosen.set(

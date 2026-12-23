@@ -109,8 +109,8 @@ rows, and `COUNT_FORMAT` writes its counts.
 
 **Catalog options** take a `note`, `links`, `icon`, `disabled` and `category`
 (a branch, open at first, gathering the options that share it). A group's filters
-nest through `children`, one filter allowed under several parents; a parent is
-pickable unless `folder`. A view's `query` is what picking it sets, and the strip
+nest through `children`, one filter allowed under several parents; a parent can
+be picked unless `folder`. A view's `query` is what picking it sets, and the strip
 says Custom once filter, group, sort or another slice it sets differs.
 
 **Your own strips.** An application composes the exported strips, `QueryStrip`

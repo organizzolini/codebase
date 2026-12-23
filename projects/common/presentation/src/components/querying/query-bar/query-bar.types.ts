@@ -8,12 +8,6 @@ import type { ReactNode } from "react";
 
 // 🏷️ Types
 
-/** A node and the category it is listed beneath. */
-export interface CategorizedNode {
-  category: string | undefined;
-  node: QueryMenuNode;
-}
-
 /** Icons in place of the strips' own, by strip; null draws none. */
 export type QueryBarIcons = Partial<
   Record<"layout" | "page" | "view" | QueryFoldableStrip, LucideIcon | null>
@@ -103,6 +97,11 @@ export interface QueryCatalogLink {
   label: string;
 }
 
+/** An option, with what its menu node has beyond it. */
+export interface QueryCatalogNodeOption extends QueryCatalogOption {
+  node?: QueryMenuNode | undefined;
+}
+
 /** One strip option, with what a reader needs to choose it. */
 export interface QueryCatalogOption {
   /**
@@ -110,7 +109,7 @@ export interface QueryCatalogOption {
    */
   category?: string | undefined;
   /**
-   * A group's filter's own filters; it stays pickable unless a folder.
+   * A group's filter's own filters; it can still be picked unless a folder.
    */
   children?: readonly QueryCatalogOption[] | undefined;
   /** Listed, never picked; so is all beneath. */

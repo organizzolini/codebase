@@ -1,10 +1,15 @@
 import {
   hasBox,
   listLeaves,
-  toNextPicks,
+  listValues,
+  toggleAll,
+  toggleValue,
 } from "../../query-menu-tree.utilities";
 
-import type { QueryMenuRow } from "../../query-menu-tree.types";
+import type {
+  QueryMenuEllipsis,
+  QueryMenuRow,
+} from "../../query-menu-tree.types";
 import type {
   UseQueryMenuPicksOptions,
   UseQueryMenuPicksResult,
@@ -19,57 +24,53 @@ export function useQueryMenuPicks(
   rows: readonly QueryMenuRow[],
   options: Readonly<UseQueryMenuPicksOptions>,
 ): UseQueryMenuPicksResult {
-  const { limit, multiple, onValueChange, relations, value, verb } = options;
+  const { limit, multiple, onValueChange, value } = options;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const state = { limit, multiple, picked: value };
-  const isOverLimit = (row: QueryMenuRow): boolean =>
-    row.isDisabled !== true &&
-    !row.isBranch &&
-    row.node.input === undefined &&
-    !value.includes(row.node.value) &&
-    limit?.blocks([row.node.value]) === true;
-  // A branch whose box the cap rules out; the row still opens and closes.
-  const isCapped = (row: QueryMenuRow): boolean => {
-    const { checkable, value: own } = row.node;
+  // Worked out once for the rows drawn: leaves past a cap, and branches whose
+  // box the cap rules out, which still open and close.
+  const overLimit = new Set<string>();
+  const capped = new Set<string>();
 
-    if (row.isDisabled === true || !row.isBranch) {
-      return false;
+  for (const row of rows) {
+    const { isBranch, isDisabled, key, node } = row;
+    const canPick = isBranch
+      ? hasBox(node, multiple)
+      : node.input === undefined;
+
+    if (isDisabled === true || !canPick || limit === undefined) {
+      continue;
     }
 
-    if (!hasBox(row.node, multiple)) {
-      return false;
+    const stands =
+      isBranch && node.checkable === "leaves"
+        ? listValues(listLeaves(node))
+        : [node.value];
+    const missing = stands.filter((entry) => !value.includes(entry));
+
+    if (missing.length > 0 && limit.blocks(missing)) {
+      (isBranch ? capped : overLimit).add(key);
     }
+  }
 
-    if (checkable === "leaves") {
-      return (
-        listLeaves(row.node).length > 0 && toNextPicks(row, state) === undefined
-      );
-    }
-
-    return !value.includes(own) && limit?.blocks([own]) === true;
-  };
-  const isBlocked = (row: QueryMenuRow): boolean =>
-    row.isDisabled === true || isOverLimit(row);
-  const reason = rows.some((row) => isOverLimit(row) || isCapped(row))
-    ? limit?.reason
-    : undefined;
-  const shared = relations ?? (multiple ? { onValueChange, value } : undefined);
-  const ellipsis =
-    verb === undefined || shared === undefined
-      ? undefined
-      : {
-          limit,
-          onValueChange: shared.onValueChange,
-          picked: shared.value,
-          verb,
-        };
-
+  const reason =
+    overLimit.size > 0 || capped.size > 0 ? limit?.reason : undefined;
   // 💪 Handlers
   const pick = (row: QueryMenuRow): void => {
-    const next = isCapped(row) ? undefined : toNextPicks(row, state);
+    if (capped.has(row.key)) {
+      return;
+    }
+
+    const { node } = row;
+    let next: string[] | undefined;
+
+    if (row.isBranch && node.checkable === "leaves") {
+      next = toggleAll(value, listValues(listLeaves(node)), limit);
+    } else {
+      next = multiple ? toggleValue(value, node.value) : [node.value];
+    }
 
     if (next !== undefined) {
       onValueChange(next);
@@ -79,5 +80,34 @@ export function useQueryMenuPicks(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { ellipsis, isBlocked, isCapped, pick, reason };
+  return {
+    ellipsis: toEllipsis(options),
+    isBlocked: (row) => row.isDisabled === true || overLimit.has(row.key),
+    isCapped: (row) => capped.has(row.key),
+    pick,
+    reason,
+  };
+}
+
+// 🔏 Private Functions
+
+/** What ellipsis menus share: the tree's own picks, or the ones it is given. */
+function toEllipsis({
+  limit,
+  multiple,
+  onValueChange,
+  relations,
+  value,
+  verb,
+}: Readonly<UseQueryMenuPicksOptions>): QueryMenuEllipsis | undefined {
+  const shared = relations ?? (multiple ? { onValueChange, value } : undefined);
+
+  return verb === undefined || shared === undefined
+    ? undefined
+    : {
+        limit,
+        onValueChange: shared.onValueChange,
+        picked: shared.value,
+        verb,
+      };
 }

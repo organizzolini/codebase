@@ -37,8 +37,10 @@ function renderTapTooltip(): {
 /**
  * The start of a press by a kind of pointer.
  */
-function toPress(pointerType: string): PointerEvent {
-  return { pointerType } as PointerEvent;
+function toPress(
+  pointerType: PointerEvent["pointerType"],
+): Pick<PointerEvent, "pointerType"> {
+  return { pointerType };
 }
 
 describe(useTapTooltip, () => {
@@ -53,16 +55,18 @@ describe(useTapTooltip, () => {
   it("returns its result", () => {
     const { result } = renderHook(() => useTapTooltip());
 
-    expect(result.current).toStrictEqual({
-      onOpenChange: expect.any(Function),
-      open: false,
-      triggerHandlers: {
-        onClick: expect.any(Function),
-        onKeyDown: expect.any(Function),
-        onPointerCancel: expect.any(Function),
-        onPointerDown: expect.any(Function),
-      },
-    });
+    expect(Object.keys(result.current)).toStrictEqual([
+      "onOpenChange",
+      "open",
+      "triggerHandlers",
+    ]);
+    expect(result.current.open).toBe(false);
+    expect(Object.keys(result.current.triggerHandlers)).toStrictEqual([
+      "onClick",
+      "onKeyDown",
+      "onPointerCancel",
+      "onPointerDown",
+    ]);
   });
 
   it("opens on a tap and closes on the next", () => {

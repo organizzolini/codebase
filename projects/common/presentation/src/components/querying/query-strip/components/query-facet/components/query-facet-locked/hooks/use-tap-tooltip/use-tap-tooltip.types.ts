@@ -21,6 +21,6 @@ export interface UseTapTooltipResult {
     onClick: () => void;
     onKeyDown: () => void;
     onPointerCancel: () => void;
-    onPointerDown: (event: PointerEvent) => void;
+    onPointerDown: (event: Pick<PointerEvent, "pointerType">) => void;
   };
 }

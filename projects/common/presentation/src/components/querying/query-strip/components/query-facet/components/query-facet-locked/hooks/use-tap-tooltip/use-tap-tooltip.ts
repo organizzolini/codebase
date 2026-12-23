@@ -60,7 +60,7 @@ export function useTapTooltip(): UseTapTooltipResult {
       },
       onKeyDown: forgetPress,
       onPointerCancel: forgetPress,
-      onPointerDown: (event: PointerEvent): void => {
+      onPointerDown: (event: Pick<PointerEvent, "pointerType">): void => {
         press.current =
           event.pointerType === "mouse"
             ? null

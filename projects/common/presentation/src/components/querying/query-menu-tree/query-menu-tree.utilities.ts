@@ -22,74 +22,106 @@ export function hasBox(node: QueryMenuNode, multiple: boolean): boolean {
 /** Every branch open from the start, with the key of where it sits. */
 export function listDefaultOpen(
   items: readonly QueryMenuNode[],
-  parent?: string,
 ): { key: string; node: QueryMenuNode }[] {
-  return items.flatMap((node) => {
-    const key = toKey(parent, node.value);
-    const inner = listDefaultOpen(node.children ?? [], key);
+  const found: { key: string; node: QueryMenuNode }[] = [];
+  const pending: { node: QueryMenuNode; prefix: string }[] = [];
+
+  for (const node of items) {
+    pending.push({ node, prefix: "" });
+  }
+
+  for (let next = pending.shift(); next !== undefined; next = pending.shift()) {
+    const { node, prefix } = next;
+    const key = `${prefix}${node.value}`;
 
     if (node.disabled === true) {
-      return [];
+      continue;
     }
 
-    return node.defaultOpen === true && isBranch(node)
-      ? [{ key, node }, ...inner]
-      : inner;
-  });
+    if (
+      node.defaultOpen === true &&
+      (node.children !== undefined || node.lazy === true)
+    ) {
+      found.push({ key, node });
+    }
+
+    // Ahead of its siblings, so that rows keep the order they are drawn in.
+    for (const [at, child] of (node.children ?? []).entries()) {
+      pending.splice(at, 0, {
+        node: child,
+        prefix: `${key}${QUERY_MENU_KEY_SEPARATOR}`,
+      });
+    }
+  }
+
+  return found;
 }
 
-/** The enabled, pickable options at or beneath a node, and checkable branches when asked. */
+/** The enabled options at or beneath a node that can be picked, and checkable branches when asked. */
 export function listLeaves(
   node: QueryMenuNode,
   branches = false,
 ): QueryMenuNode[] {
-  return walkLeaves(node, branches)
-    .filter((found) => !found.isDisabled && found.node.input === undefined)
-    .map((found) => found.node);
+  const leaves: QueryMenuNode[] = [];
+  const pending = [node];
+
+  for (let next = pending.shift(); next !== undefined; next = pending.shift()) {
+    // Nothing at or beneath a disabled node can be picked.
+    if (next.disabled === true) {
+      continue;
+    }
+
+    const isBranchNode = next.children !== undefined || next.lazy === true;
+
+    if (
+      next.input === undefined &&
+      (!isBranchNode || (branches && next.checkable === true))
+    ) {
+      leaves.push(next);
+    }
+
+    pending.unshift(...(next.children ?? []));
+  }
+
+  return leaves;
 }
 
 /** What each ellipsis menu item takes from beneath a branch, distinct. */
 export function listRelations(
   node: QueryMenuNode,
 ): Record<"children" | "descendants" | "leaves", string[]> {
-  const pickable = (node.children ?? []).filter(
-    (child) =>
-      child.disabled !== true &&
-      child.input === undefined &&
-      (!isBranch(child) || child.checkable === true),
-  );
+  const nodes = listLeaves(node, true).filter((found) => found !== node);
 
   return {
-    children: listValues(pickable),
-    descendants: listValues(
-      listLeaves(node, true).filter((found) => found !== node),
+    children: listValues(
+      nodes.filter((found) => node.children?.includes(found)),
     ),
+    descendants: listValues(nodes),
     leaves: listValues(listLeaves(node)),
   };
 }
 
-/**
- * The rows to draw: open branches as a tree, or every leaf matching the
- * search, flat and once each.
- */
+/** The rows to draw: open branches as a tree, or the search's matches. */
 export function listRows(
   items: readonly QueryMenuNode[],
   state: Readonly<{ open: readonly string[]; query: string }>,
 ): QueryMenuRow[] {
   const query = state.query.trim().toLowerCase();
 
-  if (query !== "") {
-    return listMatches(items, query);
-  }
-
-  return items.flatMap((item) =>
-    listOpenRows(item, { depth: 0, open: state.open, parent: undefined }),
-  );
+  return query === ""
+    ? listOpenRows(items, state.open)
+    : listMatches(items, query);
 }
 
 /** The distinct values of some nodes. */
 export function listValues(nodes: readonly QueryMenuNode[]): string[] {
-  return [...new Set(nodes.map((node) => node.value))];
+  const values = new Set<string>();
+
+  for (const node of nodes) {
+    values.add(node.value);
+  }
+
+  return [...values];
 }
 
 /** The rows as nested groups, each branch holding the rows drawn beneath it. */
@@ -138,6 +170,7 @@ export function readKey(
 export function toChecked(
   row: QueryMenuRow,
   picked: readonly string[],
+  counts: string | undefined,
 ): "mixed" | boolean {
   const { node } = row;
 
@@ -149,8 +182,7 @@ export function toChecked(
 
   const isPicked = picked.includes(node.value);
   // Only something beneath a checkable branch being picked leaves its box mixed.
-  const isPartial =
-    node.partial === true || toCounts(node, picked) !== undefined;
+  const isPartial = node.partial === true || counts !== undefined;
 
   return !isPicked && node.checkable === true && isPartial ? "mixed" : isPicked;
 }
@@ -199,32 +231,16 @@ export function toggleValue(
   return [...next];
 }
 
-/** The picks after a row is picked, or nothing when it cannot change them. */
-export function toNextPicks(
-  row: QueryMenuRow,
-  state: Readonly<{
-    limit: QueryMenuLimit | undefined;
-    multiple: boolean;
-    picked: readonly string[];
-  }>,
-): string[] | undefined {
-  if (row.isBranch && row.node.checkable === "leaves") {
-    const values = listValues(listLeaves(row.node));
-
-    return toggleAll(state.picked, values, state.limit);
-  }
-
-  return state.multiple
-    ? toggleValue(state.picked, row.node.value)
-    : [row.node.value];
-}
-
 /** Whether all, some or none of some values are picked. */
 export function toPickState(
   values: readonly string[],
   picked: readonly string[],
 ): "mixed" | boolean {
-  const count = values.filter((value) => picked.includes(value)).length;
+  let count = 0;
+
+  for (const value of values) {
+    count += picked.includes(value) ? 1 : 0;
+  }
 
   if (count === 0) {
     return false;
@@ -234,11 +250,6 @@ export function toPickState(
 }
 
 // 🔏 Private Functions
-
-/** Whether a node holds rows, loaded or still to load. */
-function isBranch(node: QueryMenuNode): boolean {
-  return node.children !== undefined || node.lazy === true;
-}
 
 /** Whether a key presses the row: Enter or Space, or Right or Left on a branch that opens or closes. */
 function isPress(key: string, row: QueryMenuRow): boolean {
@@ -257,19 +268,24 @@ function listMatches(
   items: readonly QueryMenuNode[],
   query: string,
 ): QueryMenuRow[] {
-  const rows = new Map<string, QueryMenuRow>();
+  const matches = new Map<string, QueryMenuRow>();
+  const pending: { isDisabled: boolean; node: QueryMenuNode }[] = [];
 
-  for (const { isDisabled, node } of items.flatMap((item) =>
-    walkLeaves(item, true),
-  )) {
-    const text = `${node.label} ${node.note ?? ""}`.toLowerCase();
-    const listed = rows.get(node.value);
+  for (const node of items) {
+    pending.push({ isDisabled: false, node });
+  }
+
+  for (let next = pending.shift(); next !== undefined; next = pending.shift()) {
+    const { node } = next;
+    const isDisabled = next.isDisabled || node.disabled === true;
+    const isBranch = node.children !== undefined || node.lazy === true;
 
     if (
-      text.includes(query) &&
-      (listed === undefined || (listed.isDisabled === true && !isDisabled))
+      (!isBranch || node.checkable === true) &&
+      `${node.label} ${node.note ?? ""}`.toLowerCase().includes(query) &&
+      (matches.get(node.value)?.isDisabled ?? true)
     ) {
-      rows.set(node.value, {
+      matches.set(node.value, {
         depth: 0,
         isBranch: false,
         isDisabled,
@@ -279,44 +295,51 @@ function listMatches(
         parent: undefined,
       });
     }
+
+    for (const [at, child] of (node.children ?? []).entries()) {
+      pending.splice(at, 0, { isDisabled, node: child });
+    }
   }
 
-  return [...rows.values()];
+  return [...matches.values()];
 }
 
-/** A node's row, then its children's when it is open. */
+/** A row per node, followed by its children's while it is open. */
 function listOpenRows(
-  node: QueryMenuNode,
-  place: Readonly<{
-    depth: number;
-    open: readonly string[];
-    parent: string | undefined;
-  }>,
+  items: readonly QueryMenuNode[],
+  open: readonly string[],
 ): QueryMenuRow[] {
-  const key = toKey(place.parent, node.value);
-  const isDisabled = node.disabled === true;
-  const isExpanded = !isDisabled && isBranch(node) && place.open.includes(key);
-  const rows: QueryMenuRow[] = [
-    {
-      depth: place.depth,
-      isBranch: isBranch(node),
+  const rows: QueryMenuRow[] = [];
+  const pending: Pick<QueryMenuRow, "depth" | "node" | "parent">[] = [];
+
+  for (const node of items) {
+    pending.push({ depth: 0, node, parent: undefined });
+  }
+
+  for (let next = pending.shift(); next !== undefined; next = pending.shift()) {
+    const { depth, node, parent } = next;
+    const isBranch = node.children !== undefined || node.lazy === true;
+    const isDisabled = node.disabled === true;
+    const key =
+      parent === undefined
+        ? node.value
+        : `${parent}${QUERY_MENU_KEY_SEPARATOR}${node.value}`;
+    const isExpanded = !isDisabled && isBranch && open.includes(key);
+
+    rows.push({
+      depth,
+      isBranch,
       isDisabled,
       isExpanded,
       key,
       node,
-      parent: place.parent,
-    },
-  ];
+      parent,
+    });
 
-  if (isExpanded) {
-    for (const child of node.children ?? []) {
-      rows.push(
-        ...listOpenRows(child, {
-          depth: place.depth + 1,
-          open: place.open,
-          parent: key,
-        }),
-      );
+    if (isExpanded) {
+      for (const [at, child] of (node.children ?? []).entries()) {
+        pending.splice(at, 0, { depth: depth + 1, node: child, parent: key });
+      }
     }
   }
 
@@ -336,13 +359,6 @@ function toBranchMove(
   return key === "ArrowLeft" && !row.isExpanded ? row.parent : undefined;
 }
 
-/** A row's key: its parent's, then its own value. */
-function toKey(parent: string | undefined, value: string): string {
-  return parent === undefined
-    ? value
-    : `${parent}${QUERY_MENU_KEY_SEPARATOR}${value}`;
-}
-
 /** The row Down or Up moves to. */
 function toStep(
   key: string,
@@ -354,38 +370,4 @@ function toStep(
   }
 
   return key === "ArrowUp" ? rows[index - 1]?.key : undefined;
-}
-
-/** Every option at or beneath a node in order, and whether it is disabled. */
-function walkLeaves(
-  node: QueryMenuNode,
-  branches: boolean,
-): { isDisabled: boolean; node: QueryMenuNode }[] {
-  const leaves: { isDisabled: boolean; node: QueryMenuNode }[] = [];
-  const pending = [{ isDisabled: false, node }];
-
-  for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
-    const { node: found } = next;
-    const isDisabled = next.isDisabled || found.disabled === true;
-
-    if (isBranch(found)) {
-      if (branches && found.checkable === true) {
-        leaves.push({ isDisabled, node: found });
-      }
-
-      const children = found.children ?? [];
-
-      for (let index = children.length - 1; index >= 0; index -= 1) {
-        const child = children[index];
-
-        if (child !== undefined) {
-          pending.push({ isDisabled, node: child });
-        }
-      }
-    } else {
-      leaves.push({ isDisabled, node: found });
-    }
-  }
-
-  return leaves;
 }

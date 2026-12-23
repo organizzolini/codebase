@@ -1,14 +1,9 @@
 import { cn } from "cn";
-import { ChevronDown, ChevronRight } from "lucide-react";
 import { useId } from "react";
 
 import { hasBox, toChecked, toCounts } from "../../query-menu-tree.utilities";
 
-import { QueryOptionBox } from "./components/query-option-box/query-option-box";
-import { QueryOptionContent } from "./components/query-option-content/query-option-content";
-import { QueryOptionEllipsis } from "./components/query-option-ellipsis/query-option-ellipsis";
-import { QueryOptionInput } from "./components/query-option-input/query-option-input";
-import { QueryOptionLink } from "./components/query-option-link/query-option-link";
+import { QueryOptionLine } from "./components/query-option-line/query-option-line";
 import { useQueryOptionEllipsis } from "./hooks/use-query-option-ellipsis/use-query-option-ellipsis";
 import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
 
@@ -46,36 +41,15 @@ export function QueryOption(
 
   // 🏗 Setup
   const isPicked = tree.picked.includes(node.value);
-  const leafCounts = tree.multiple ? toCounts(node, tree.picked) : undefined;
-  const counts = row.isBranch ? leafCounts : undefined;
-  const checked = toChecked(row, tree.picked);
+  const pickedCounts = toCounts(node, tree.picked);
+  const counts = row.isBranch && tree.multiple ? pickedCounts : undefined;
+  const checked = toChecked(row, tree.picked, pickedCounts);
 
   const isBlocked = tree.isBlocked(row);
   const hasInput = node.input !== undefined;
   // Only a leaf that can be picked is a link.
   const render =
     row.isBranch || isBlocked || hasInput ? undefined : node.render;
-  const indent = { paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` };
-  const content = (
-    <>
-      {toMark(row, checked, tree)}
-      <QueryOptionContent
-        counts={counts}
-        labelId={labelId}
-        node={node}
-      >
-        {render === undefined ? toLinks(node.links) : null}
-        {node.input === undefined ? null : (
-          <QueryOptionInput
-            inert={isBlocked}
-            input={node.input}
-            name={node.label}
-            tabbable={tree.active === row.key}
-          />
-        )}
-      </QueryOptionContent>
-    </>
-  );
   const handlers = useQueryOptionHandlers(row, tree, {
     isLink: render !== undefined,
     openMenuFromKey: menu.openFromKey,
@@ -108,37 +82,16 @@ export function QueryOption(
       role="treeitem"
       tabIndex={tree.active === row.key ? 0 : -1}
     >
-      <div
-        className={cn(
-          "hover:bg-accent flex min-h-11 cursor-default items-center gap-2 rounded-sm text-sm select-none",
-          // A link takes the padding, so that all of it follows.
-          render === undefined && "px-2 py-1",
-          isBlocked && "opacity-50 hover:bg-transparent",
-        )}
-        style={render === undefined ? indent : undefined}
-      >
-        {render === undefined ? (
-          content
-        ) : (
-          <>
-            <QueryOptionLink
-              render={render}
-              style={indent}
-            >
-              {content}
-            </QueryOptionLink>
-            {toLinks(node.links, "pe-2")}
-          </>
-        )}
-        {menu.ellipsis === undefined ? null : (
-          <QueryOptionEllipsis
-            ellipsis={menu.ellipsis}
-            node={node}
-            onOpenChange={menu.setOpen}
-            open={menu.isOpen}
-          />
-        )}
-      </div>
+      <QueryOptionLine
+        checked={checked}
+        counts={counts}
+        isBlocked={isBlocked}
+        labelId={labelId}
+        menu={menu}
+        render={render}
+        row={row}
+        tree={tree}
+      />
       {toStatus(row, children.length)}
       {children.length === 0 ? null : (
         <div role="group">
@@ -174,82 +127,6 @@ function toAria(
   const box = multiple && isCheckable ? { "aria-checked": checked } : {};
 
   return row.isBranch ? { "aria-expanded": row.isExpanded, ...box } : box;
-}
-
-/** A row's links, which open apart from picking the row. */
-function toLinks(
-  links: QueryMenuRow["node"]["links"],
-  className?: string,
-): ReactNode {
-  return links === undefined ? null : (
-    <span className={cn("flex gap-2 text-xs", className)}>
-      {links.map((link) => (
-        <a
-          key={link.href}
-          className="text-primary underline-offset-4 hover:underline"
-          href={link.href}
-          onClick={(event) => {
-            event.stopPropagation();
-          }}
-          rel="noreferrer"
-          target="_blank"
-        >
-          {link.label}
-        </a>
-      ))}
-    </span>
-  );
-}
-
-/** A branch's caret, or a leaf's room for one, then any radio or box. */
-function toMark(
-  row: QueryMenuRow,
-  checked: "mixed" | boolean,
-  tree: QueryOptionTree,
-): ReactNode {
-  const { multiple } = tree;
-  const isOff = isUnloaded(row) || tree.isCapped?.(row) === true;
-  const box = (
-    <QueryOptionBox
-      checked={checked}
-      disabled={isOff}
-      radio={!multiple || row.node.radio === true}
-    />
-  );
-
-  // A leaf keeps a caret's width, so that it sits deeper than its parent.
-  if (!row.isBranch) {
-    return (
-      <>
-        <span
-          aria-hidden="true"
-          className="size-4 shrink-0"
-        />
-        {row.node.input === undefined ? box : null}
-      </>
-    );
-  }
-
-  const Caret = row.isExpanded ? ChevronDown : ChevronRight;
-
-  return (
-    <>
-      <Caret
-        aria-hidden="true"
-        className="text-muted-foreground size-4 shrink-0"
-      />
-      {hasBox(row.node, multiple) ? (
-        // The padding widens what a finger can hit.
-        <span
-          className={cn("-m-2 flex shrink-0 p-2", !isOff && "cursor-pointer")}
-          data-slot="query-option-box"
-          data-testid="query-option-box"
-        >
-          {box}
-        </span>
-      ) : null}
-    </>
-  );
 }
 
 /** What is said beneath an open branch while it has no rows. */
