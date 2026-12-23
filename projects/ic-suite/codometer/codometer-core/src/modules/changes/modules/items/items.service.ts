@@ -149,13 +149,9 @@ export class ItemsService {
     filePath: string,
     types: ResolvedCodometerChangeType[],
   ): ChangeItem[] {
-    const needsTree = types.some(
-      ({ name, selector }) =>
-        selector !== undefined ||
-        name.selectors.length > 0 ||
-        name.prefix !== undefined,
-    );
-    const tree = needsTree ? this.readTree(state, filePath) : undefined;
+    const tree = types.some((type) => this.needsTree(type))
+      ? this.readTree(state, filePath)
+      : undefined;
     const folder = path.posix.dirname(filePath);
     const stem = path.posix.join(folder, path.posix.parse(filePath).name);
     const extents = { declaration: filePath, file: filePath, folder, stem };
@@ -289,5 +285,14 @@ export class ItemsService {
     ];
 
     return { failures: state.failures, items };
+  }
+
+  /** Whether finding or naming a type's items reads a file's tree. */
+  needsTree({ name, selector }: ResolvedCodometerChangeType): boolean {
+    return (
+      selector !== undefined ||
+      name.selectors.length > 0 ||
+      name.prefix !== undefined
+    );
   }
 }

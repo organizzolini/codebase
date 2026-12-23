@@ -227,42 +227,34 @@ describe(SyntaxService, () => {
     expect(match && service.readValue(match.node)).toBe(expected);
   });
 
-  it("removes every import declaration and nothing else", () => {
+  it("finds every import declaration of a script and nothing else", () => {
     const source = [
       "// import these",
       "import {",
       "  a,",
-      "  b,",
       '} from "c";',
-      'import type { D } from "d";  ',
+      'import type { D } from "d";',
       'import e = require("e");',
-      "export import f = e.f;",
       'const g = "import h";',
       'const i = await import("i");',
       'export * from "j";',
-      "",
-    ].join("\r\n");
+    ].join("\n");
 
-    expect(service.withoutImports(parse("a.ts", source))).toBe(
-      [
-        "// import these",
-        'const g = "import h";',
-        'const i = await import("i");',
-        'export * from "j";',
-        "",
-      ].join("\r\n"),
-    );
+    expect(
+      service
+        .importsOf("a.ts", source)
+        .map(({ end, start }) => source.slice(start, end)),
+    ).toStrictEqual([
+      'import {\n  a,\n} from "c";',
+      'import type { D } from "d";',
+      'import e = require("e");',
+    ]);
   });
 
-  it("removes an import that shares its line", () => {
-    const tree = parse("a.ts", 'import "a"; b(); // c');
-
-    expect(service.withoutImports(tree)).toBe(" b(); // c");
-  });
-
-  it("leaves a Terraform source whole", () => {
-    expect(service.withoutImports(parse("a.tf", "import {}\n"))).toBe(
-      "import {}\n",
-    );
+  it.each([
+    ["Terraform", "a.tf", "import {}\n"],
+    ["a script that does not parse", "a.ts", 'import "a";\nclass {'],
+  ])("finds no import in %s", (_, filePath, source) => {
+    expect(service.importsOf(filePath, source)).toStrictEqual([]);
   });
 });

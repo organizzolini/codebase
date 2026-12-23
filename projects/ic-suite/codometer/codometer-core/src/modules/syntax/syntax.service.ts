@@ -12,12 +12,9 @@ import {
 
 import { HCL_VISITOR_KEYS } from "./modules/hcl-syntax/hcl-syntax.constants";
 import { HclSyntaxService } from "./modules/hcl-syntax/hcl-syntax.service";
+import { ScriptSyntaxError } from "./modules/script-syntax/script-syntax.constants";
 import { ScriptSyntaxService } from "./modules/script-syntax/script-syntax.service";
-import {
-  IMPORT_SELECTOR,
-  LINE_END_PATTERN,
-  SyntaxParseError,
-} from "./syntax.constants";
+import { IMPORT_SELECTOR, SyntaxParseError } from "./syntax.constants";
 
 import type { HclFile } from "./modules/hcl-syntax/hcl-syntax.types";
 import type { SyntaxMatch, SyntaxNode, SyntaxTree } from "./syntax.types";
@@ -58,6 +55,13 @@ export class SyntaxService {
     value: unknown,
   ): value is Parameters<typeof esquery.traverse>[0] {
     return typeof value === "object" && value !== null && "type" in value;
+  }
+
+  /** Whether a path names a TypeScript or JavaScript file. */
+  private isScript(filePath: string): boolean {
+    const extension = path.extname(filePath);
+
+    return TS_EXTENSIONS.has(extension) || JS_EXTENSIONS.has(extension);
   }
 
   /** Whether a value `esquery` hands back is a node of these trees. */
@@ -104,12 +108,33 @@ export class SyntaxService {
 
   // 🌎 Public Methods
 
+  /**
+   * Where a script's import declarations are. No other language has any, nor does a script that does not parse.
+   */
+  importsOf(filePath: string, source: string): SyntaxMatch[] {
+    if (!this.isScript(filePath)) {
+      return [];
+    }
+
+    try {
+      const root = this.scriptSyntax.parse(filePath, source);
+
+      return this.query({ language: "script", root, source }, IMPORT_SELECTOR);
+    } catch (error) {
+      if (error instanceof ScriptSyntaxError) {
+        return [];
+      }
+
+      throw error;
+    }
+  }
+
   /** The tree of a source, or `undefined` for a language with none. */
   parse(filePath: string, source: string): SyntaxTree | undefined {
     const extension = path.extname(filePath);
 
     try {
-      if (TS_EXTENSIONS.has(extension) || JS_EXTENSIONS.has(extension)) {
+      if (this.isScript(filePath)) {
         const root = this.scriptSyntax.parse(filePath, source);
 
         return { language: "script", root, source };
@@ -175,20 +200,5 @@ export class SyntaxService {
       node.type === "PrivateIdentifier";
 
     return isIdentifier ? node.name : undefined;
-  }
-
-  /** The source with every import declaration removed. */
-  withoutImports(tree: SyntaxTree): string {
-    let kept = "";
-    let offset = 0;
-
-    for (const { end, start } of this.query(tree, IMPORT_SELECTOR)) {
-      kept += tree.source.slice(offset, start);
-      LINE_END_PATTERN.lastIndex = end;
-      LINE_END_PATTERN.exec(tree.source);
-      offset = LINE_END_PATTERN.lastIndex;
-    }
-
-    return kept + tree.source.slice(offset);
   }
 }
