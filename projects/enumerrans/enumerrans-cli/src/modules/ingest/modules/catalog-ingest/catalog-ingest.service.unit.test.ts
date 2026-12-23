@@ -1,14 +1,13 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
-  GROUPS,
   MEASURES,
   METRICS,
   OEIS_SEQUENCES,
   TAGS,
 } from "@codebase/enumerrans-core";
-import { Group, MetricExpression, OeisSequence } from "@codebase/enumerrans-db";
+import { MetricExpression, OeisSequence } from "@codebase/enumerrans-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -27,7 +26,6 @@ interface IdRow {
 const idRowsFor = (sql: string): IdRow[] => {
   const byTable: [string, readonly { slug: string }[]][] = [
     ["from tags", TAGS],
-    ["from groups", GROUPS],
     ["from measures", MEASURES],
     ["from metrics", METRICS],
   ];
@@ -78,27 +76,14 @@ describe(CatalogIngestService, () => {
     await expectLoggerContext(CatalogIngestService);
   });
 
-  it("returns the group and tag ids the filters need", async () => {
+  it("returns each tag's id", async () => {
     const { instance } = await buildTestingModule(CatalogIngestService);
     const { manager } = catalogManager();
 
     const ids = await instance.write(manager);
 
-    expect(ids.tags.get(TAGS[0]?.slug ?? "")).toBe(`${TAGS[0]?.slug}-id`);
-    expect(ids.groups.size).toBe(GROUPS.length);
-  });
-
-  it("points no group at a tag, since each names its own", async () => {
-    const { instance } = await buildTestingModule(CatalogIngestService);
-    const { manager } = catalogManager();
-
-    await instance.write(manager);
-
-    expect(manager.upsert).toHaveBeenCalledWith(
-      Group,
-      GROUPS.map(({ slug }) => expect.objectContaining({ slug, tagId: null })),
-      ["slug"],
-    );
+    expect(ids.get(TAGS[0]?.slug ?? "")).toBe(`${TAGS[0]?.slug}-id`);
+    expect(ids.size).toBe(TAGS.length);
   });
 
   it("upserts each expression by its path, then points each metric at its root", async () => {
@@ -190,5 +175,19 @@ describe(CatalogIngestService, () => {
       })),
       ["id"],
     );
+  });
+
+  it("records Object as its injection type, as a circular import would", async () => {
+    vi.resetModules();
+    vi.doMock("@codebase/observability", () => ({ LoggerService: undefined }));
+
+    const { CatalogIngestService: Reloaded } =
+      await import("./catalog-ingest.service");
+
+    expect(Reflect.getMetadata("design:paramtypes", Reloaded)).toStrictEqual([
+      Object,
+    ]);
+    vi.doUnmock("@codebase/observability");
+    vi.resetModules();
   });
 });

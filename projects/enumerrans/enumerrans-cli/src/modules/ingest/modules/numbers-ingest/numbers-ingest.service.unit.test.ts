@@ -1,5 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_SEQUENCE_CAPS, TAGS } from "@codebase/enumerrans-core";
 import {
@@ -80,5 +80,19 @@ describe(NumbersIngestService, () => {
 
     expect(sizes).toContain(BATCH_SIZE);
     expect(Math.max(...sizes)).toBeLessThanOrEqual(BATCH_SIZE);
+  });
+
+  it("records Object as its injection type, as a circular import would", async () => {
+    vi.resetModules();
+    vi.doMock("@codebase/observability", () => ({ LoggerService: undefined }));
+
+    const { NumbersIngestService: Reloaded } =
+      await import("./numbers-ingest.service");
+
+    expect(Reflect.getMetadata("design:paramtypes", Reloaded)).toStrictEqual([
+      Object,
+    ]);
+    vi.doUnmock("@codebase/observability");
+    vi.resetModules();
   });
 });

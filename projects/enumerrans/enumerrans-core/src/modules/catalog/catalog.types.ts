@@ -92,58 +92,6 @@ export type FieldSlug =
   | "unitary-divisor-count"
   | "unitary-divisor-sum";
 
-/** A way to slice the numbers, with its menu flags. */
-export interface GroupDefinition {
-  /** The next coarser group in the chain. */
-  readonly coarser?: GroupSlug;
-  /** The field a field group reads. */
-  readonly field?: FieldSlug;
-  readonly isFilterable: boolean;
-  readonly isGroupable: boolean;
-  readonly isSelectable: boolean;
-  readonly isSortable: boolean;
-  readonly kind: GroupKind;
-  readonly name: string;
-  /** The tags among `tags` whose filters are not headings. */
-  readonly nestedTags?: readonly TagSlug[];
-  readonly note: string;
-  readonly rank: number;
-  readonly slug: GroupSlug;
-  /** A tag group's filters, one per tag, in order. */
-  readonly tags?: readonly TagSlug[];
-  /** The bucket size of a range group. */
-  readonly width?: number;
-}
-
-/** How a group slices the numbers. */
-export type GroupKind = "field-range" | "field-value" | "number-range" | "tag";
-
-/** Every group slug. */
-export type GroupSlug =
-  | "abundance"
-  | "abundancy-by-0-1"
-  | "abundancy-by-0-5"
-  | "abundancy-by-1"
-  | "abundancy-records"
-  | "aliquot-fate"
-  | "aliquot-length-value"
-  | "aliquot-sum-by-100"
-  | "aliquot-sum-by-1000"
-  | "divisor-count-value"
-  | "divisor-sum-by-100"
-  | "divisor-sum-by-1000"
-  | "friendliness"
-  | "number-hundreds"
-  | "number-tens"
-  | "number-thousands"
-  | "perfection-family"
-  | "primality"
-  | "quasi-aliquot-fate"
-  | "quasi-aliquot-length-value"
-  | "quasi-untouchable"
-  | "unitary-divisor-count-value"
-  | "untouchable";
-
 /** A total over a set of numbers, shaped like caelundas' measures. */
 export interface MeasureDefinition {
   readonly aggregate: "max" | "sum" | null;

@@ -16,7 +16,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **bi**: Prefix of bi-unitary: a divisor d of n counts when d and n / d have no common unitary divisor but 1.
 - **brute**: Brute force: the unit test's direct table of s(m) values, which the segmented untouchable sieve is checked against.
 - **cite**: To list an OEIS ID on a tag or field as a source for it.
-- **coarser**: A group with wider ranges that a finer group rolls up into, such as hundreds over tens.
 - **colossal**: In the colossally abundant helpers, `colossalAt` and `colossalExponent`, which build a candidate and its prime exponents for one epsilon.
 - **colossally**: Only in colossally abundant: a number that maximizes sigma(n) / n^(1+e) for some e > 0 (OEIS A004490).
 - **critical**: A critical epsilon is a value of e where an exponent of the colossally abundant candidate changes (Alaoglu and Erdos).
@@ -29,7 +28,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **factorize**: To split n into its primes and their exponents by trial division, in `factorize` of `divisors.utilities.ts`.
 - **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
 - **filterable**: Whether the Filter menu offers the tag or group.
-- **finer**: A group with narrower ranges that rolls up into a coarser one, such as tens under hundreds.
 - **fractional**: A field whose values may fall between whole numbers, such as abundancy; its range headings are named by half-open bounds. See `FieldDefinition.isFractional`.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
 - **friendly**: A number whose abundancy another number shares, such as 6 and 28.
@@ -45,7 +43,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **magnitude**: The tag for how large a number is: one of six ranges ending at powers of ten up to 1,000,000, from `MAGNITUDE_TAGS`.
 - **mersenne**: Only in Mersenne prime: a prime one less than a power of two (OEIS A000668).
 - **numerator**: The top of the abundancy fraction in lowest terms.
-- **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags, groups and fields.
+- **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags and fields.
 - **perfect**: A number equal to its aliquot sum, such as 6 and 28; qualified names apply the idea to other divisor sums or multiples.
 - **perfection**: Only in Perfection family: perfect numbers and their variants and relatives.
 - **power**: A number raised to an exponent, mostly a prime power in a factorization.
