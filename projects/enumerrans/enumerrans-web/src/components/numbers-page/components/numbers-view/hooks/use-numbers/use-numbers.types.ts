@@ -1,5 +1,5 @@
 import type { NumbersQuery } from "../../../../../../graphql/generated/operations";
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "../../../../numbers-page.types";
 
 // 🏷️ Types
 
@@ -9,7 +9,7 @@ export interface UseNumbersProperties {
   onTotal?: ((total: number) => void) | undefined;
   /** The slugs of the headings opened to reach these numbers. */
   path: readonly string[];
-  value: QueryState;
+  value: NumbersState;
 }
 
 /** What one page of numbers holds. */

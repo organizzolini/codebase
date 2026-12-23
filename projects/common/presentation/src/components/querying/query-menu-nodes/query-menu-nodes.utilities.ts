@@ -131,7 +131,7 @@ export function toNodes(
 
   for (const option of options) {
     const { category, children, defaultOpen, disabled, folder, icon } = option;
-    const { keywords, links, name, note } = option;
+    const { keywords, links, name, note, picksLeaves } = option;
     const node: QueryMenuNode = {
       label: name,
       links,
@@ -144,7 +144,7 @@ export function toNodes(
       ...(children === undefined
         ? {}
         : {
-            checkable: folder !== true,
+            checkable: picksLeaves === true ? "leaves" : folder !== true,
             children: toNodes(children, prefix),
           }),
       ...option.node,

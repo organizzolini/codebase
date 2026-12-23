@@ -6,10 +6,10 @@ import { CATALOG } from "../../../../../testing/numbers-catalog";
 
 import { HeadingLevel } from "./heading-level";
 
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "../../numbers-page.types";
 import type { ReactNode } from "react";
 
-const GROUPED: QueryState = {
+const GROUPED: NumbersState = {
   display: [],
   grouping: { levels: ["parity"] },
   layout: "list",

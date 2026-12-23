@@ -20,7 +20,6 @@ const CATALOG: QueryCatalog = {
   fields: [],
   groups: [{ name: "Parity", slug: "parity" }],
   layouts: [],
-  tags: [],
   views: [],
 };
 

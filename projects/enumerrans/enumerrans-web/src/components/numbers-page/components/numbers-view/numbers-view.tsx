@@ -3,8 +3,11 @@ import { LevelFooter } from "../level-footer/level-footer";
 import { NumbersEntries } from "./components/numbers-entries/numbers-entries";
 import { useNumbers } from "./hooks/use-numbers/use-numbers";
 
-import type { NavigationOptions } from "../../numbers-page.types";
-import type { QueryCatalog, QueryState } from "@codebase/presentation";
+import type {
+  NavigationOptions,
+  NumbersCatalog,
+  NumbersState,
+} from "../../numbers-page.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -13,20 +16,20 @@ import type { ReactNode } from "react";
  * Properties for the NumbersView component.
  */
 export interface NumbersViewProperties {
-  catalog: QueryCatalog;
+  catalog: NumbersCatalog;
   className?: string;
   /** True while a level above awaits its page. */
   isBusy?: boolean;
   /** Whether numbers are table rows or cards. */
   layout: "list" | "table";
-  onChange: (next: QueryState, options?: NavigationOptions) => void;
+  onChange: (next: NumbersState, options?: NavigationOptions) => void;
   /** Told the total once read, for the query bar's page strip. */
   onTotal?: (total: number) => void;
   /** The slugs of the headings opened to reach these numbers. */
   path: readonly string[];
   /** The name of the heading opened to reach these numbers. */
   title?: string;
-  value: QueryState;
+  value: NumbersState;
 }
 
 // 🧩 Component

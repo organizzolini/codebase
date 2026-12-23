@@ -101,7 +101,8 @@ them identical to upstream; compose them from code outside those directories.
 ### Query Bar
 
 `QueryBar` (in `src/components/querying/`, written by hand) edits a `QueryState`
-against a `QueryCatalog`; `toQueryInput` maps the state to the API's query input.
+against a `QueryCatalog`; `toQueryInput` maps the state to the API's query input,
+less `selecting`, whose API shape is the caller's.
 Its `PageStrip` takes the rows' `total` to show the last page and stop the next
 button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names none.
 `QueryPager`, in `querying/query-pager/`, is the same pager for a caller's own
@@ -115,8 +116,15 @@ no value included: the API gets the range under a `not`. A `ViewStrip` given
 `toHref` draws each view's row as a link to the query it sets, a plain click
 still calling `onChange`.
 
+The state's `selecting` is one ordered list of slugs from the catalog's
+`selects` tree; absent means the caller's default, empty nothing. Moves and
+removals act on that list, unless the catalog's `selectRun` keeps picks within
+runs, or `requiresSelect` keeps the last one. `describeSelect` draws a pick the
+tree lacks.
+
 **Catalog options** take a `note`, searched `keywords`, `links`, `icon`, `disabled`, `defaultOpen`,
-a `title` (a sort or select facet's tooltip) and `category` (a branch, open at
+a `title` (a sort or select facet's tooltip), `picksLeaves` (a branch whose
+box picks every leaf beneath) and `category` (a branch, open at
 first, gathering the options that share its name, with an `icon` and `note`).
 A field's `minimum`, `maximum` and `step` bound its typed range. A group's
 `placeholder` words its filters' search; a `folder` group has no box, and one

@@ -1,5 +1,4 @@
-import type { NavigationOptions } from "../../numbers-page.types";
-import type { QueryState } from "@codebase/presentation";
+import type { NavigationOptions, NumbersState } from "../../numbers-page.types";
 
 // 🏷️ Types
 
@@ -20,13 +19,13 @@ export interface Refusal {
 export interface UseOpenPathsProperties {
   /** Drawn headings' path keys, by their level's path key. */
   drawn: ReadonlyMap<string, readonly string[]>;
-  onChange: (next: QueryState, options?: NavigationOptions) => void;
-  value: QueryState;
+  onChange: (next: NumbersState, options?: NavigationOptions) => void;
+  value: NumbersState;
 }
 
 /** Changes that keep the open headings within the link. */
 export interface UseOpenPathsResult {
-  changeQuery: (next: QueryState, options?: NavigationOptions) => void;
+  changeQuery: (next: NumbersState, options?: NavigationOptions) => void;
   collapseAll: (level: number) => void;
   expandAll: (level: number) => void;
   /** The last refusal, while the headings it left open stay so. */

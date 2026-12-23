@@ -18,7 +18,8 @@ import {
 } from "../../../../numbers-page.utilities";
 
 import type { NumbersQuery } from "../../../../../../graphql/generated/operations";
-import type { QueryCatalogOption, QueryState } from "@codebase/presentation";
+import type { NumbersState } from "../../../../numbers-page.types";
+import type { QueryCatalogOption } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -37,7 +38,7 @@ export interface NumbersEntriesProperties {
   path: readonly string[];
   rows: NumbersQuery["numbers"]["numbers"];
   /** What is selected, which is a table's columns. */
-  selecting?: QueryState["selecting"];
+  selecting?: NumbersState["selecting"];
   /** The tags a slug is named by. */
   tags: readonly QueryCatalogOption[];
 }

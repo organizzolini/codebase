@@ -110,7 +110,7 @@ import "@codebase/presentation/styles/globals.css";
 
 `QueryBar` edits a `QueryState` (grouping, filtering, sorting, selecting, display,
 layout and pagination) against a `QueryCatalog`, and `toQueryInput` turns the state
-into the API's query input. Its page strip shows the current page and, when given
+into the API's query input, less `selecting`, whose shape is the caller's. Its page strip shows the current page and, when given
 the `total` of rows, the last page too, and bounds the next button by it. A query
 with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50). The page sizes offered
 are the catalog's `pageSizes`, else 25, 50 and 100.
@@ -125,9 +125,10 @@ lists, for orders the API takes that are not fields. Of each set in the catalog'
 catalog's `defaultSort` until a sort replaces it: one exclusive with it, or any when no
 set holds it.
 
-The select strip offers the catalog's fields and tags, and its `metrics` when there are
-any: they are worked out for each group, so `toQueryInput` leaves them out for the caller
-to send. The display strip is for how results are presented, and is not drawn when the
+The select strip offers the catalog's `selects` tree, and `selecting` lists the picks in
+their order: absent means the caller's default, empty nothing. The catalog's `selectRun`
+keeps moves within a run of picks, `requiresSelect` keeps the last pick, and `describeSelect`
+draws one the tree lacks. The display strip is for how results are presented, and is not drawn when the
 catalog has no `displays`.
 
 The view strip says "Custom" while no preset view is picked; picking Custom clears one.

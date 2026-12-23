@@ -1,5 +1,8 @@
-import type { QueryDefaults, Results } from "../../numbers-page.types";
-import type { QueryState } from "@codebase/presentation";
+import type {
+  NumbersState,
+  QueryDefaults,
+  Results,
+} from "../../numbers-page.types";
 
 // 🏷️ Types
 
@@ -11,7 +14,7 @@ export interface UseResultsResult {
   handleTotal: (total: number) => void;
   results: Results;
   /** The query drawn and read, its defaults filled in. */
-  shown: QueryState & { selecting: NonNullable<QueryState["selecting"]> };
+  shown: NumbersState & { selecting: NonNullable<NumbersState["selecting"]> };
   /** Absent until the query shown has been read. */
   total: number | undefined;
 }

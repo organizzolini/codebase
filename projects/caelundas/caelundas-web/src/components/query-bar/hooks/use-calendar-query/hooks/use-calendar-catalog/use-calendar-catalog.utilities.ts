@@ -17,7 +17,6 @@ import type { CalendarCatalogSources } from "./use-calendar-catalog.types";
 import type {
   CascaderNode,
   QueryCatalog,
-  QueryCatalogField,
   QueryCatalogOption,
 } from "@codebase/presentation";
 
@@ -40,6 +39,7 @@ export function toCalendarCatalog(
   return {
     defaultSort: defaultSort()[0],
     displays: [],
+    fields: [],
     groups: [],
     layouts: [],
     ...toSelectable(sources),
@@ -65,6 +65,15 @@ function findSlug(
   }
 
   return undefined;
+}
+
+/** A branch of the Select menu, which only opens. */
+function toBranch(
+  name: string,
+  children: readonly QueryCatalogOption[],
+  note?: string,
+): QueryCatalogOption {
+  return { children, folder: true, name, note, slug: name.toLowerCase() };
 }
 
 /** A sort carried from another layout keeps its name, and can be cleared. */
@@ -179,14 +188,21 @@ function toMetricOptions(
 /** What the Select menu offers: the table's columns and tags, or the metrics. */
 function toSelectable(
   sources: Readonly<CalendarCatalogSources>,
-): Pick<QueryCatalog, "fields" | "metrics" | "tags"> {
+): Pick<QueryCatalog, "selects"> {
   if (isMetricLayout(sources.layout)) {
-    return { fields: [], metrics: toMeasured(sources), tags: [] };
+    const metrics = toMeasured(sources);
+
+    return {
+      selects:
+        metrics.length === 0
+          ? []
+          : [toBranch("Metrics", metrics, "Worked out for each group.")],
+    };
   }
 
-  if (sources.layout !== "table") return { fields: [], metrics: [], tags: [] };
+  if (sources.layout !== "table") return { selects: [] };
 
-  const fields: QueryCatalogField[] = [];
+  const fields: QueryCatalogOption[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const column of COLUMN_OPTIONS) {
@@ -194,7 +210,6 @@ function toSelectable(
       ...column,
       icon: createElement(TagIcon, { name: column.icon }),
       keywords: [column.name],
-      numeric: false,
     });
   }
 
@@ -203,7 +218,7 @@ function toSelectable(
     (trail) => trail,
   );
 
-  return { fields, metrics: [], tags };
+  return { selects: [toBranch("Fields", fields), toBranch("Tags", tags)] };
 }
 
 /** The options of a sort: the tag order with each tag root beneath, then Metrics. */

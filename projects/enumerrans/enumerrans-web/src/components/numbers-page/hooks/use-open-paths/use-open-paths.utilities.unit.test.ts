@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { fitOpen, withHeadingPagination } from "./use-open-paths.utilities";
 
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "../../numbers-page.types";
 
-const STATE: QueryState = { display: [], layout: "list" };
+const STATE: NumbersState = { display: [], layout: "list" };
 
 describe("use-open-paths utilities", () => {
   describe(fitOpen, () => {

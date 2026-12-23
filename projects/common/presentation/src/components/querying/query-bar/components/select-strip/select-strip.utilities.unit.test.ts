@@ -1,32 +1,32 @@
 import { describe, expect, it } from "vitest";
 
-import { CATALOG } from "../../query-bar.fixtures";
-
-import { toSelectMenu } from "./select-strip.utilities";
+import { toReordered, toSelectItems } from "./select-strip.utilities";
 
 describe("select-strip.utilities", () => {
-  describe(toSelectMenu, () => {
-    it("offers the metrics last, and only when there are any", () => {
-      const metrics = [{ name: "Mean", slug: "mean" }];
-      const labels = (catalog: typeof CATALOG): string[] =>
-        toSelectMenu(catalog, undefined).items.map(({ label }) => label);
-
-      expect(labels({ ...CATALOG, metrics })).toStrictEqual([
-        "Fields",
-        "Tags",
-        "Metrics",
+  describe(toReordered, () => {
+    it("puts the moved picks where they were, the others staying", () => {
+      expect(toReordered(["a", "x", "b", "c"], ["c", "a", "b"])).toStrictEqual([
+        "c",
+        "x",
+        "a",
+        "b",
       ]);
-      expect(labels(CATALOG)).toStrictEqual(["Fields", "Tags"]);
     });
+  });
 
-    it("lists what is selected by kind", () => {
-      const selecting = { fields: ["digits"], metrics: ["mean"], tags: ["x"] };
-
-      expect(toSelectMenu(CATALOG, selecting).values).toStrictEqual([
-        "field:digits",
-        "tag:x",
-        "metric:mean",
+  describe(toSelectItems, () => {
+    it("gives no ellipsis to a branch of leaves", () => {
+      const leaf = { name: "Leaf", slug: "leaf" };
+      const [flat, deep] = toSelectItems([
+        { children: [leaf], name: "Flat", slug: "flat" },
+        {
+          children: [{ children: [leaf], name: "Flat", slug: "inner" }],
+          name: "Deep",
+          slug: "deep",
+        },
       ]);
+
+      expect([flat?.plain, deep?.plain]).toStrictEqual([true, undefined]);
     });
   });
 });

@@ -19,6 +19,13 @@ const TAGS = [
   },
 ];
 
+/** The slugs beneath a branch of the Select menu. */
+function toBranch(catalog: QueryCatalog, name: string): string[] | undefined {
+  return catalog.selects
+    ?.find((branch) => branch.name === name)
+    ?.children?.map((option) => option.slug);
+}
+
 function toSlugs(catalog: QueryCatalog): unknown[] {
   return (catalog.sorts ?? []).map((sort) =>
     sort.children === undefined
@@ -136,14 +143,14 @@ describe(toCalendarCatalog, () => {
   it("offers the table its columns and tags to select, and no metric", () => {
     const catalog = toCalendarCatalog({ ...base, layout: "table" });
 
-    expect(catalog.fields.map((field) => field.slug)).toStrictEqual([
+    expect(toBranch(catalog, "Fields")).toStrictEqual([
       "name",
       "start",
       "end",
       "duration",
     ]);
-    expect(catalog.tags.map((tag) => tag.slug)).toStrictEqual(["type"]);
-    expect(catalog.metrics).toStrictEqual([]);
+    expect(toBranch(catalog, "Tags")).toStrictEqual(["type"]);
+    expect(toBranch(catalog, "Metrics")).toBeUndefined();
   });
 
   it("offers the metric layouts each metric under its unit, the Charts no date", () => {
@@ -155,17 +162,14 @@ describe(toCalendarCatalog, () => {
         .map((metric) => metric.slug),
     );
 
-    expect(totals.metrics?.map((metric) => metric.slug)).toStrictEqual(listed);
-    expect(totals.metrics?.[0]).toMatchObject({
+    expect(toBranch(totals, "Metrics")).toStrictEqual(listed);
+    expect(totals.selects?.[0]?.children?.[0]).toMatchObject({
       category: { name: "Counts" },
       name: "Events",
       note: getMetric("events").note,
     });
-    expect(charts.metrics?.map((metric) => metric.slug)).not.toContain(
-      "first-start",
-    );
-    expect(totals.fields).toStrictEqual([]);
-    expect(totals.tags).toStrictEqual([]);
+    expect(toBranch(charts, "Metrics")).not.toContain("first-start");
+    expect(totals.selects).toHaveLength(1);
   });
 
   it("offers nothing to select on a calendar, nor any metric until read", () => {
@@ -176,11 +180,7 @@ describe(toCalendarCatalog, () => {
       metricCatalog: EMPTY_CATALOG,
     });
 
-    expect([calendar.fields, calendar.tags, calendar.metrics]).toStrictEqual([
-      [],
-      [],
-      [],
-    ]);
-    expect(unread.metrics).toStrictEqual([]);
+    expect(calendar.selects).toStrictEqual([]);
+    expect(unread.selects).toStrictEqual([]);
   });
 });

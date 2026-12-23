@@ -5,9 +5,9 @@ import { serveNumbersApi } from "../../../../../../../testing/api/numbers-api";
 
 import { useHeadings } from "./use-headings";
 
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "../../../../numbers-page.types";
 
-const VALUE: QueryState = {
+const VALUE: NumbersState = {
   display: [],
   grouping: { levels: ["parity"] },
   layout: "table",
@@ -50,7 +50,7 @@ describe(useHeadings, () => {
 
   it("opens a heading without adding to history or scrolling", async () => {
     serveNumbersApi();
-    const onChange = vi.fn<(next: QueryState) => void>();
+    const onChange = vi.fn<(next: NumbersState) => void>();
 
     const { result } = renderHook(() =>
       useHeadings({ onChange, path: [], value: VALUE }),

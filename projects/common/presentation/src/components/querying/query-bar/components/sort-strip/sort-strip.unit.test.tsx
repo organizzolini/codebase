@@ -28,7 +28,6 @@ const CATALOG: QueryCatalog = {
       slug: "count",
     },
   ],
-  tags: [],
   views: [],
 };
 

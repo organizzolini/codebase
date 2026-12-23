@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { LevelFooter } from "./level-footer";
 
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "../../numbers-page.types";
 
-const VALUE: QueryState = {
+const VALUE: NumbersState = {
   display: [],
   layout: "list",
   open: { "parity/even": 1 },
@@ -17,7 +17,7 @@ describe(LevelFooter, () => {
       <LevelFooter
         className="level-footer"
         layout="list"
-        onChange={vi.fn<(next: QueryState) => void>()}
+        onChange={vi.fn<(next: NumbersState) => void>()}
         onRetry={vi.fn<() => void>()}
         path={["parity/even"]}
         title="even"
@@ -30,7 +30,7 @@ describe(LevelFooter, () => {
   });
 
   it("keeps the heading's page in the query", () => {
-    const onChange = vi.fn<(next: QueryState) => void>();
+    const onChange = vi.fn<(next: NumbersState) => void>();
 
     render(
       <LevelFooter
@@ -55,7 +55,7 @@ describe(LevelFooter, () => {
     render(
       <LevelFooter
         layout="list"
-        onChange={vi.fn<(next: QueryState) => void>()}
+        onChange={vi.fn<(next: NumbersState) => void>()}
         onRetry={vi.fn<() => void>()}
         path={[]}
         title=""
@@ -74,7 +74,7 @@ describe(LevelFooter, () => {
           <LevelFooter
             error={new Error("Down.")}
             layout="table"
-            onChange={vi.fn<(next: QueryState) => void>()}
+            onChange={vi.fn<(next: NumbersState) => void>()}
             onRetry={vi.fn<() => void>()}
             path={["parity/even"]}
             title="even"
@@ -101,7 +101,7 @@ describe(LevelFooter, () => {
     const { container } = render(
       <LevelFooter
         layout="list"
-        onChange={vi.fn<(next: QueryState) => void>()}
+        onChange={vi.fn<(next: NumbersState) => void>()}
         onRetry={vi.fn<() => void>()}
         path={path}
         title="even"
@@ -117,7 +117,7 @@ describe(LevelFooter, () => {
     render(
       <LevelFooter
         layout="list"
-        onChange={vi.fn<(next: QueryState) => void>()}
+        onChange={vi.fn<(next: NumbersState) => void>()}
         onRetry={vi.fn<() => void>()}
         path={["parity/even"]}
         title="even"
@@ -133,7 +133,7 @@ describe(LevelFooter, () => {
     render(
       <LevelFooter
         layout="list"
-        onChange={vi.fn<(next: QueryState) => void>()}
+        onChange={vi.fn<(next: NumbersState) => void>()}
         onRetry={vi.fn<() => void>()}
         path={[]}
         title=""

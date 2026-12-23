@@ -165,12 +165,11 @@ describe("query-bar utilities", () => {
       expect(toQueryInput(FULL_QUERY, [10]).pagination.size).toBe(25);
     });
 
-    it("drops the layout and display and keeps every other slice", () => {
+    it("drops the layout, display and selection and keeps every other slice", () => {
       expect(toQueryInput(FULL_QUERY)).toStrictEqual({
         filtering: { root: { and: [{ or: [{ filter: "parity/even" }] }] } },
         grouping: { levels: ["parity"] },
         pagination: { page: 3, size: 25 },
-        selecting: { fields: ["digits"], tags: ["prime"] },
         sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
         viewing: { view: "overview" },
       });

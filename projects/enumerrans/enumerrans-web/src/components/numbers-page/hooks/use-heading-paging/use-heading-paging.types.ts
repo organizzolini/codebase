@@ -1,9 +1,11 @@
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "../../numbers-page.types";
 
 // 🏷️ Types
 
 /** What pages one heading. */
 export interface UseHeadingPagingResult {
   /** The query with the heading on another page or size. */
-  paginate: (pagination: NonNullable<QueryState["pagination"]>) => QueryState;
+  paginate: (
+    pagination: NonNullable<NumbersState["pagination"]>,
+  ) => NumbersState;
 }

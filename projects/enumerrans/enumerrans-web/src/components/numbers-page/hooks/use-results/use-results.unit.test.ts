@@ -7,9 +7,9 @@ import { DEFAULT_SELECTING } from "../../numbers-page.constants";
 import { useResults } from "./use-results";
 
 import type { LevelQuery } from "../../../../graphql/generated/operations";
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "../../numbers-page.types";
 
-const VALUE: QueryState = { display: [], layout: "list" };
+const VALUE: NumbersState = { display: [], layout: "list" };
 const ANSWER: LevelQuery = {
   level: { headings: [], pageInfo: { page: 1, size: 50, total: 0 } },
 };

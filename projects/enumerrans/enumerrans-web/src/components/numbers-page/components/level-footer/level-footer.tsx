@@ -10,8 +10,7 @@ import {
 
 import { LevelStatus } from "./components/level-status/level-status";
 
-import type { NavigationOptions } from "../../numbers-page.types";
-import type { QueryState } from "@codebase/presentation";
+import type { NavigationOptions, NumbersState } from "../../numbers-page.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -26,7 +25,7 @@ export interface LevelFooterProperties {
   /** Whether the table starts with the carets' column. */
   isGrouped?: boolean;
   layout: "list" | "table";
-  onChange: (next: QueryState, options?: NavigationOptions) => void;
+  onChange: (next: NumbersState, options?: NavigationOptions) => void;
   /** Asks a failed level again. */
   onRetry: () => void;
   /** The slugs of the headings opened to reach this level. */
@@ -35,7 +34,7 @@ export interface LevelFooterProperties {
   title: string;
   /** Absent until the level has been read. */
   total: number | undefined;
-  value: QueryState;
+  value: NumbersState;
 }
 
 // 🧩 Component

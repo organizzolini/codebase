@@ -8,13 +8,13 @@ import { RouterWrapper } from "../../../../../testing/router-wrapper";
 
 import { NumbersView } from "./numbers-view";
 
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "../../numbers-page.types";
 import type { ReactNode } from "react";
 
 /** A heading's numbers over a query it keeps, as the page keeps it. */
 function Paged(properties: Readonly<{ layout: "list" | "table" }>): ReactNode {
   const { layout } = properties;
-  const [value, setValue] = useState<QueryState>({ display: [], layout });
+  const [value, setValue] = useState<NumbersState>({ display: [], layout });
   const view = (
     <NumbersView
       catalog={CATALOG}

@@ -8,7 +8,6 @@ import {
 } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { isMetricLayout } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import {
-  COLUMN_NAMES,
   METRIC_SORT_PATTERN,
   SORT_KEYS,
   SORT_OPTIONS,
@@ -208,29 +207,6 @@ function isSame(left: readonly string[], right: readonly string[]): boolean {
 }
 
 /**
- * The link's columns after the strip's change: its two lists reorder within fields and tags, others keeping their places.
- */
-function mergeColumns(
-  previous: readonly string[],
-  next: readonly string[],
-): string[] {
-  const added = next.filter((name) => !previous.includes(name));
-  const removed = previous.filter((name) => !next.includes(name));
-  const [only] = added;
-  // One name for another is a replacement, which keeps its place.
-  const places =
-    only !== undefined && added.length === 1 && removed.length === 1
-      ? previous.map((name) => (name === removed[0] ? only : name))
-      : [...previous.filter((name) => next.includes(name)), ...added];
-  const fields = next.filter((name) => COLUMN_NAMES.has(name));
-  const tags = next.filter((name) => !COLUMN_NAMES.has(name));
-
-  return places.map(
-    (name) => (COLUMN_NAMES.has(name) ? fields : tags).shift() ?? name,
-  );
-}
-
-/**
  * The link's selection with these metrics, none for the layout's defaults, its columns kept.
  */
 function toMetricsSelect(
@@ -248,7 +224,7 @@ function toMetricsSelect(
   return select.length === 0 ? undefined : select;
 }
 
-/** What the link selects on a layout, split by kind; none where nothing is chosen. */
+/** What the link selects on a layout, in order; none on the calendars. */
 function toSelecting(
   select: readonly string[] | undefined,
   layout: LayoutName,
@@ -257,21 +233,12 @@ function toSelecting(
   if (isMetricLayout(layout)) {
     const linked = readSelectedMetrics(select);
 
-    return {
-      fields: [],
-      metrics: resolveMetrics(metricCatalog, layout, linked),
-      tags: [],
-    };
+    return resolveMetrics(metricCatalog, layout, linked);
   }
 
   if (layout !== "table") return undefined;
 
-  const names = readSelectedColumns(select) ?? DEFAULT_COLUMN_IDS;
-
-  return {
-    fields: names.filter((name) => COLUMN_NAMES.has(name)),
-    tags: names.filter((name) => !COLUMN_NAMES.has(name)),
-  };
+  return readSelectedColumns(select) ?? DEFAULT_COLUMN_IDS;
 }
 
 /** The link with the strips' selection; an untouched one keeps its spelling and order. */
@@ -295,16 +262,14 @@ function toSelectSearch(
   if (isMetricLayout(layout)) {
     const select = toMetricsSelect(
       search.select,
-      selecting?.metrics ?? [],
+      selecting ?? [],
       defaultSelect(layout, metricCatalog),
     );
 
     return { ...search, select };
   }
 
-  const columns = toStripColumns(search.select, selecting);
-
-  return toColumnsSearch(search, columns, fields);
+  return toColumnsSearch(search, selecting ?? [], fields);
 }
 
 /** The link's sort: none for no level, or for the default alone. */
@@ -314,15 +279,4 @@ function toSortSearch(
   if (levels === undefined || levels.length === 0) return undefined;
 
   return isDefaultSort(levels) ? undefined : [...levels];
-}
-
-/** The columns after the strip picks the table's columns and tags. */
-function toStripColumns(
-  previous: readonly string[] | undefined,
-  selecting: QueryState["selecting"],
-): string[] {
-  return mergeColumns(readSelectedColumns(previous) ?? DEFAULT_COLUMN_IDS, [
-    ...(selecting?.fields ?? []),
-    ...(selecting?.tags ?? []),
-  ]);
 }

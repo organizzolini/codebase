@@ -17,6 +17,13 @@ import { getRouter } from "../router";
 
 import { Route } from "./index";
 
+/** The names of the strip's facets, in order. */
+function facetNames(): (null | string)[] {
+  return [...selectStrip().querySelectorAll("[data-slot=query-facet]")].map(
+    (facet) => facet.textContent,
+  );
+}
+
 /** A link's search, written the way the router writes a nested value. */
 function link(search: Record<string, unknown>): string {
   const parameters = Object.entries(search).map(
@@ -25,6 +32,30 @@ function link(search: Record<string, unknown>): string {
   );
 
   return `/?${parameters.join("&")}`;
+}
+
+/** Opens a facet's ellipsis menu. */
+async function openFacet(name: string): Promise<void> {
+  fireEvent.click(
+    within(selectStrip()).getByRole("button", { name: `${name} options` }),
+  );
+  await screen.findByRole("menu");
+}
+
+/** Renders a link, once its Select strip is drawn. */
+async function renderSelect(
+  search: string,
+): Promise<Awaited<ReturnType<typeof renderNumbersRoute>>> {
+  const rendered = await renderNumbersRoute(search);
+
+  await screen.findByRole("group", { name: "Select" });
+
+  return rendered;
+}
+
+/** The Select strip. */
+function selectStrip(): HTMLElement {
+  return screen.getByRole("group", { name: "Select" });
 }
 
 describe("index", () => {
@@ -172,6 +203,120 @@ describe("index", () => {
       expect(router.state.location.search).toMatchObject({
         selecting: { fields: [], tags: [] },
       });
+    });
+  });
+
+  describe("the select strip over the link's three lists", () => {
+    const THREE = {
+      selecting: {
+        fields: ["digit-sum", "divisor-count"],
+        metrics: ["mean-digit-sum"],
+        tags: ["prime", "abundant"],
+      },
+    };
+
+    it("reads an existing link and leaves it byte for byte", async () => {
+      const search = link(THREE);
+      const { api, router } = await renderSelect(search);
+
+      expect(facetNames()).toStrictEqual([
+        "Digit sum",
+        "Divisor count",
+        "Prime",
+        "Abundant",
+        "Mean digit sum",
+      ]);
+      expect(router.state.location.href).toBe(search);
+
+      await waitFor(() => {
+        expect(api.numbersRequests[0]?.query.selecting).toStrictEqual({
+          fields: ["digit-sum", "divisor-count"],
+          tags: ["prime", "abundant"],
+        });
+      });
+    });
+
+    it.each([
+      ["Digit sum", "Move left", "Move right"],
+      ["Divisor count", "Move right", "Move left"],
+      ["Prime", "Move left", "Move right"],
+      ["Abundant", "Move right", "Move left"],
+    ])("moves %s within its own list only", async (name, stuck, free) => {
+      await renderSelect(link(THREE));
+      await openFacet(name);
+
+      expect(
+        screen
+          .getByRole("menuitem", { name: stuck })
+          .getAttribute("aria-disabled"),
+      ).toBe("true");
+      expect(
+        screen
+          .getByRole("menuitem", { name: free })
+          .getAttribute("aria-disabled"),
+      ).not.toBe("true");
+    });
+
+    it("writes a move and a tick to the link as three lists", async () => {
+      const { router } = await renderSelect(link(THREE));
+
+      await openFacet("Prime");
+      fireEvent.click(screen.getByRole("menuitem", { name: "Move right" }));
+
+      await waitFor(() => {
+        expect(router.state.location.href).toBe(
+          link({
+            selecting: {
+              fields: ["digit-sum", "divisor-count"],
+              metrics: ["mean-digit-sum"],
+              tags: ["abundant", "prime"],
+            },
+          }),
+        );
+      });
+
+      fireEvent.click(
+        within(selectStrip()).getByRole("button", { name: "Select" }),
+      );
+      const tree = await screen.findByRole("tree");
+      fireEvent.click(within(tree).getByRole("treeitem", { name: /^Fields/u }));
+      fireEvent.click(
+        within(tree).getByRole("treeitem", { name: /^Repetend length/u }),
+      );
+
+      await waitFor(() => {
+        expect(router.state.location.href).toBe(
+          link({
+            selecting: {
+              fields: ["digit-sum", "divisor-count", "repetend-length"],
+              metrics: ["mean-digit-sum"],
+              tags: ["abundant", "prime"],
+            },
+          }),
+        );
+      });
+    });
+
+    it("offers Fields, Tags and Metrics as plain branches without boxes", async () => {
+      await renderSelect(link(THREE));
+      fireEvent.click(
+        within(selectStrip()).getByRole("button", { name: "Select" }),
+      );
+      const tree = await screen.findByRole("tree");
+      const rows = within(tree).getAllByRole("treeitem");
+
+      expect(rows.map((row) => row.getAttribute("aria-checked"))).toStrictEqual(
+        [null, null, null],
+      );
+      expect(
+        rows.map((row) => row.querySelector("[data-slot=checkbox]")),
+      ).toStrictEqual([null, null, null]);
+      expect(
+        within(tree).queryByRole("button", { name: /options|beneath/u }),
+      ).toBeNull();
+      expect(
+        within(tree).getByRole("treeitem", { name: /^Metrics/u }).textContent,
+      ).toContain("Worked out for each group.");
     });
   });
 

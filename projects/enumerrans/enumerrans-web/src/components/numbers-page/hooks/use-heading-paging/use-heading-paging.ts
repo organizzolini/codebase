@@ -8,8 +8,8 @@ import {
   withHeadingPagination,
 } from "../use-open-paths/use-open-paths.utilities";
 
+import type { NumbersState } from "../../numbers-page.types";
 import type { UseHeadingPagingResult } from "./use-heading-paging.types";
-import type { QueryState } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -17,7 +17,7 @@ import type { QueryState } from "@codebase/presentation";
  * Pages an opened heading, noting it to keep in view when its size changes.
  */
 export function useHeadingPaging(
-  value: QueryState,
+  value: NumbersState,
   path: readonly string[],
 ): UseHeadingPagingResult {
   // 🪝 Hooks

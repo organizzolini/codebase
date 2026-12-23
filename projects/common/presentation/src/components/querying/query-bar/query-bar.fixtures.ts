@@ -36,9 +36,25 @@ export const CATALOG: QueryCatalog = {
     { name: "Table", slug: "table" },
     { name: "Cards", slug: "cards" },
   ],
-  tags: [
-    { name: "Prime", slug: "prime" },
-    { name: "Square", slug: "square" },
+  selects: [
+    {
+      children: [
+        { name: "Digits", note: "How many digits", slug: "digits" },
+        { name: "Parity", slug: "parity" },
+      ],
+      folder: true,
+      name: "Fields",
+      slug: "fields",
+    },
+    {
+      children: [
+        { name: "Prime", slug: "prime" },
+        { name: "Square", slug: "square" },
+      ],
+      folder: true,
+      name: "Tags",
+      slug: "tags",
+    },
   ],
   views: [
     { name: "Overview", slug: "overview" },
@@ -73,9 +89,16 @@ export const NESTED_CATALOG: QueryCatalog = {
       slug: "parity",
     },
   ],
-  tags: [
-    { category: "Shape", name: "Prime", slug: "prime" },
-    { category: "Shape", name: "Square", slug: "square" },
+  selects: [
+    {
+      children: [
+        { category: "Shape", name: "Prime", slug: "prime" },
+        { category: "Shape", name: "Square", slug: "square" },
+      ],
+      folder: true,
+      name: "Tags",
+      slug: "tags",
+    },
   ],
 };
 
@@ -91,7 +114,7 @@ export const FULL_QUERY: QueryState = {
   grouping: { levels: ["parity"] },
   layout: "table",
   pagination: { page: 3, size: 25 },
-  selecting: { fields: ["digits"], tags: ["prime"] },
+  selecting: ["digits", "prime"],
   sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
   viewing: { view: "overview" },
 };

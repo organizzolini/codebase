@@ -28,7 +28,7 @@ import {
   validateNumbersSearch,
 } from "./numbers-page.utilities";
 
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "./numbers-page.types";
 
 const EMPTY = { displays: [], fields: [], layouts: [], tags: [], views: [] };
 
@@ -210,7 +210,7 @@ describe("numbers-page utilities", () => {
   });
 
   describe(toApiQuery, () => {
-    const state: QueryState = {
+    const state: NumbersState = {
       display: ["compact"],
       grouping: { levels: ["parity"] },
       layout: "table",

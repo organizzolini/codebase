@@ -29,11 +29,6 @@ export const COLUMN_OPTIONS = [
   },
 ] as const;
 
-/** The column names, which no tag or metric takes. */
-export const COLUMN_NAMES: ReadonlySet<string> = new Set(
-  COLUMN_OPTIONS.map((column) => column.slug),
-);
-
 /**
  * Sort fields that are a metric's alone: tag keys hold no hyphen.
  */

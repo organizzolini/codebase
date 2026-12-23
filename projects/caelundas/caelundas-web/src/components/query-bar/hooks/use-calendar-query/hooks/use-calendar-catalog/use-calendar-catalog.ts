@@ -24,10 +24,7 @@ export function useCalendarCatalog(
 
   // 🪝 Hooks
   const { catalog: metricCatalog } = useMetricCatalog();
-  const columns = useMemo(
-    () => [...(selecting?.fields ?? []), ...(selecting?.tags ?? [])],
-    [selecting?.fields, selecting?.tags],
-  );
+  const columns = useMemo(() => selecting ?? [], [selecting]);
   const { fields, items: tags } = useFacetTree({
     capability: "sort",
     facets,
@@ -44,7 +41,7 @@ export function useCalendarCatalog(
         keys: layout === "table" ? restrictSortKeys(columns) : undefined,
         layout,
         metricCatalog,
-        metrics: isMetricLayout(layout) ? selecting?.metrics : undefined,
+        metrics: isMetricLayout(layout) ? selecting : undefined,
         selectTags,
         sorting,
         tags,
@@ -54,7 +51,7 @@ export function useCalendarCatalog(
       fields,
       layout,
       metricCatalog,
-      selecting?.metrics,
+      selecting,
       selectTags,
       sorting,
       tags,

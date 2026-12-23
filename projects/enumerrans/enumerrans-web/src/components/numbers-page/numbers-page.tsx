@@ -1,6 +1,5 @@
-import { QueryBar } from "@codebase/presentation";
-
 import { HeadingLevel } from "./components/heading-level/heading-level";
+import { NumbersQueryBar } from "./components/numbers-query-bar/numbers-query-bar";
 import { NumbersTable } from "./components/numbers-table/numbers-table";
 import { NumbersView } from "./components/numbers-view/numbers-view";
 import { QueryFailure } from "./components/query-failure/query-failure";
@@ -14,8 +13,11 @@ import {
   toGroupName,
 } from "./numbers-page.utilities";
 
-import type { NavigationOptions, NumbersCatalog } from "./numbers-page.types";
-import type { QueryState } from "@codebase/presentation";
+import type {
+  NavigationOptions,
+  NumbersCatalog,
+  NumbersState,
+} from "./numbers-page.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -26,8 +28,8 @@ import type { ReactNode } from "react";
 export interface NumbersPageProperties {
   catalog: NumbersCatalog;
   className?: string;
-  onChange: (next: QueryState, options?: NavigationOptions) => void;
-  value: QueryState;
+  onChange: (next: NumbersState, options?: NavigationOptions) => void;
+  value: NumbersState;
 }
 
 // 🧩 Component
@@ -57,7 +59,7 @@ export function NumbersPage(
   });
   // Changes come back with the defaults in them, which the reader never chose.
   const handleChange = (
-    next: QueryState,
+    next: NumbersState,
     options?: NavigationOptions,
   ): void => {
     changeQuery(toChosen(next, value, defaults), options);
@@ -92,7 +94,7 @@ export function NumbersPage(
       className={className}
       data-testid="numbers-page"
     >
-      <QueryBar
+      <NumbersQueryBar
         catalog={filled}
         failedGroups={Object.keys(failures)}
         icons={false}

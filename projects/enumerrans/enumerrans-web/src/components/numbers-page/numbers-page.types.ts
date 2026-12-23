@@ -24,6 +24,9 @@ export interface NavigationOptions {
 
 /** The query bar's catalog, its views knowing their levels. */
 export interface NumbersCatalog extends QueryCatalog {
+  /** What the select strip offers over a group's items. */
+  metrics?: readonly QueryCatalogOption[] | undefined;
+  tags: readonly QueryCatalogOption[];
   views: readonly NumbersCatalogView[];
 }
 
@@ -31,17 +34,30 @@ export interface NumbersCatalog extends QueryCatalog {
 export interface NumbersCatalogView extends QueryCatalogOption {
   grouping: readonly string[];
   /** What the view selects, when it selects anything of its own. */
-  selecting?: null | QueryState["selecting"];
+  selecting?: null | NumbersSelection;
   /** The view's own sort, when it has one. */
   sorting?: QueryState["sorting"];
 }
+
+/** What the link and the API select, by list. */
+export interface NumbersSelection {
+  fields: readonly string[];
+  /** Never sent in the query: only headings have them. */
+  metrics?: readonly string[] | undefined;
+  tags: readonly string[];
+}
+
+/** The strips' query, its selection as the link holds it. */
+export type NumbersState = Omit<QueryState, "selecting"> & {
+  selecting?: NumbersSelection | undefined;
+};
 
 /** What a query takes from the catalog when it names nothing. */
 export interface QueryDefaults {
   /** How many levels headings nest by. */
   depth: number;
   /** What is selected when the reader chooses nothing. */
-  selecting: NonNullable<QueryState["selecting"]>;
+  selecting: NumbersSelection;
   /** The view's own sort, if any. */
   sorting?: QueryState["sorting"];
 }

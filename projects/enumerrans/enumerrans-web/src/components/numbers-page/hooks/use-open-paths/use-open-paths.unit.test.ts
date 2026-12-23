@@ -3,19 +3,18 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useOpenPaths } from "./use-open-paths";
 
-import type { NavigationOptions } from "../../numbers-page.types";
+import type { NavigationOptions, NumbersState } from "../../numbers-page.types";
 import type { UseOpenPathsResult } from "./use-open-paths.types";
-import type { QueryState } from "@codebase/presentation";
 
 /** A query with no room for another heading. */
-const FULL: QueryState = {
+const FULL: NumbersState = {
   display: [],
   layout: "list",
   open: { [`size/${"x".repeat(5960)}`]: 1 },
 };
 
 /** A query with room for one more of the two headings. */
-const NEAR_BUDGET: QueryState = {
+const NEAR_BUDGET: NumbersState = {
   display: [],
   layout: "list",
   open: { [`size/${"x".repeat(5920)}`]: 1 },
@@ -24,25 +23,25 @@ const NEAR_BUDGET: QueryState = {
 const DRAWN = new Map([["", ["parity/even", "parity/odd"]]]);
 
 /** The length of `open` as the link writes it. */
-function encodedLength(open: QueryState["open"]): number {
+function encodedLength(open: NumbersState["open"]): number {
   return new URLSearchParams({ open: JSON.stringify(open) }).toString().length;
 }
 
 /** The hook over a query it keeps, and what its changes call. */
 function renderOpenPaths(
-  initial: QueryState,
+  initial: NumbersState,
   drawn: Map<string, readonly string[]> = DRAWN,
 ): {
-  last: () => QueryState;
-  view: RenderHookResult<UseOpenPathsResult, { value: QueryState }>;
+  last: () => NumbersState;
+  view: RenderHookResult<UseOpenPathsResult, { value: NumbersState }>;
 } {
   const onChange =
-    vi.fn<(next: QueryState, options?: NavigationOptions) => void>();
+    vi.fn<(next: NumbersState, options?: NavigationOptions) => void>();
   const view = renderHook(
     ({ value }) => useOpenPaths({ drawn, onChange, value }),
     { initialProps: { value: initial } },
   );
-  const last = (): QueryState => onChange.mock.lastCall?.[0] ?? initial;
+  const last = (): NumbersState => onChange.mock.lastCall?.[0] ?? initial;
 
   return { last, view };
 }
@@ -52,7 +51,7 @@ describe(useOpenPaths, () => {
     const { result } = renderHook(() =>
       useOpenPaths({
         drawn: DRAWN,
-        onChange: vi.fn<(next: QueryState) => void>(),
+        onChange: vi.fn<(next: NumbersState) => void>(),
         value: FULL,
       }),
     );

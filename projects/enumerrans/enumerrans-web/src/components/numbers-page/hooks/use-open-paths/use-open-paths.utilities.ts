@@ -7,13 +7,16 @@ import {
   OPEN_MAXIMUM_LENGTH,
 } from "./use-open-paths.constants";
 
+import type { NumbersState } from "../../numbers-page.types";
 import type { Refusal } from "./use-open-paths.types";
-import type { QueryState } from "@codebase/presentation";
 
 // 🌎 Public Functions
 
 /** Closes every heading of a level, counted from 0, and what they hold. */
-export function collapseLevel(value: QueryState, level: number): QueryState {
+export function collapseLevel(
+  value: NumbersState,
+  level: number,
+): NumbersState {
   return withOpenPaths(
     value,
     Object.entries(value.open ?? {}).filter(
@@ -24,9 +27,9 @@ export function collapseLevel(value: QueryState, level: number): QueryState {
 
 /** Opens headings, in the order given, each keeping any page it was on. */
 export function expandLevel(
-  value: QueryState,
+  value: NumbersState,
   keys: readonly string[],
-): QueryState {
+): NumbersState {
   const open = { ...value.open };
 
   for (const key of keys) open[key] ??= 1;
@@ -35,7 +38,7 @@ export function expandLevel(
 }
 
 /** The query with only the first open paths the link has room for. */
-export function fitOpen(value: QueryState): QueryState {
+export function fitOpen(value: NumbersState): NumbersState {
   const entries = Object.entries(value.open ?? {});
   let length = toEncodedLength("open") + toEncodedLength("{}") + 1;
   let fitting = 0;
@@ -80,7 +83,7 @@ export function toPathKey(path: readonly string[]): string {
 /** A refusal numbered after the last one, or none without words. */
 export function toRefusal(
   text: string | undefined,
-  next: QueryState,
+  next: NumbersState,
   last: Refusal | undefined,
 ): Refusal | undefined {
   if (text === undefined) return undefined;
@@ -93,14 +96,14 @@ export function toRefusal(
 
 /** Another page of an opened heading, or another size that keeps it drawn. */
 export function withHeadingPagination(
-  value: QueryState,
+  value: NumbersState,
   path: readonly string[],
   change: {
     /** Drawn headings' path keys, by their level's path key. */
     drawn: ReadonlyMap<string, readonly string[]>;
     pagination: { page: number; size: number };
   },
-): QueryState {
+): NumbersState {
   const { drawn, pagination } = change;
   const size = value.pagination?.size ?? DEFAULT_PAGE_SIZE;
   const paged = toPathKey(path);
@@ -132,10 +135,10 @@ export function withHeadingPagination(
  * Opens a heading at its first page, or closes it and what it holds.
  */
 export function withOpen(
-  value: QueryState,
+  value: NumbersState,
   path: readonly string[],
   isOpen: boolean,
-): QueryState {
+): NumbersState {
   const key = toPathKey(path);
   const others = Object.entries(value.open ?? {}).filter(
     ([other]) => other !== key && !other.startsWith(`${key}${PATH_SEPARATOR}`),
@@ -169,9 +172,9 @@ function toHeldRows(
 
 /** The query with these headings open; none leaves no `open` behind. */
 function withOpenPaths(
-  value: QueryState,
+  value: NumbersState,
   entries: readonly (readonly [string, number])[],
-): QueryState {
+): NumbersState {
   const { open: _open, ...rest } = value;
 
   return entries.length === 0

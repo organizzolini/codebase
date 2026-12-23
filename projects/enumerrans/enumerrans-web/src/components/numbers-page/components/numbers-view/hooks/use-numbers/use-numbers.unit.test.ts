@@ -5,9 +5,9 @@ import { serveNumbersApi } from "../../../../../../../testing/api/numbers-api";
 
 import { useNumbers } from "./use-numbers";
 
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "../../../../numbers-page.types";
 
-const VALUE: QueryState = { display: [], layout: "list" };
+const VALUE: NumbersState = { display: [], layout: "list" };
 
 describe(useNumbers, () => {
   it("returns its result", async () => {

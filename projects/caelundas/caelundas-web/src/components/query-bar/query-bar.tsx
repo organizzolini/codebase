@@ -126,7 +126,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
             data-testid="sort-strip"
           >
             <SortStrip
-              catalog={{ ...catalog, fields: [] }}
+              catalog={catalog}
               className="contents"
               menus={{
                 noteBranches: true,

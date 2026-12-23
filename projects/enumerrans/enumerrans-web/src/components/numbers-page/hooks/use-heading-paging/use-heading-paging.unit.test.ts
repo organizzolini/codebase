@@ -6,11 +6,10 @@ import { ResultsContext } from "../../numbers-page.constants";
 
 import { useHeadingPaging } from "./use-heading-paging";
 
-import type { Results } from "../../numbers-page.types";
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState, Results } from "../../numbers-page.types";
 import type { ReactNode } from "react";
 
-const VALUE: QueryState = { display: [], layout: "list" };
+const VALUE: NumbersState = { display: [], layout: "list" };
 
 describe(useHeadingPaging, () => {
   it("returns its result", () => {

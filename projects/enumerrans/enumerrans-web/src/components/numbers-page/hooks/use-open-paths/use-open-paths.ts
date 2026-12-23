@@ -9,12 +9,12 @@ import {
   toRefusal,
 } from "./use-open-paths.utilities";
 
+import type { NumbersState } from "../../numbers-page.types";
 import type {
   Refusal,
   UseOpenPathsProperties,
   UseOpenPathsResult,
 } from "./use-open-paths.types";
-import type { QueryState } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -38,7 +38,7 @@ export function useOpenPaths(
     if (refusal?.open !== open) setRefusal(undefined);
   }
   const notice = refusal?.open === open ? refusal.notice : undefined;
-  const refuse = (text: string | undefined, next: QueryState): void => {
+  const refuse = (text: string | undefined, next: NumbersState): void => {
     setRefusal((last) => toRefusal(text, next, last));
   };
 

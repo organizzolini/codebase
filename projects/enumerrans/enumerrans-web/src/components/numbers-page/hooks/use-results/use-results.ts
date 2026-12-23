@@ -4,9 +4,12 @@ import { toApiQuery, toQueryDefaults } from "../../numbers-page.utilities";
 
 import { scrollBackWhenRead } from "./use-results.utilities";
 
-import type { NumbersCatalog, Results } from "../../numbers-page.types";
+import type {
+  NumbersCatalog,
+  NumbersState,
+  Results,
+} from "../../numbers-page.types";
 import type { UseResultsResult } from "./use-results.types";
-import type { QueryState } from "@codebase/presentation";
 
 // 🧩 Hook
 
@@ -15,7 +18,7 @@ import type { QueryState } from "@codebase/presentation";
  */
 export function useResults(
   catalog: NumbersCatalog,
-  value: QueryState,
+  value: NumbersState,
 ): UseResultsResult {
   // 🪝 Hooks
   const [results] = useState<Results>(() => ({

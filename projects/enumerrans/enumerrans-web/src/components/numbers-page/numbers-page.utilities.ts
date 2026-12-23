@@ -29,13 +29,10 @@ import type { QueryInput } from "../../graphql/generated/operations";
 import type {
   ApiCatalog,
   NumbersCatalog,
+  NumbersState,
   QueryDefaults,
 } from "./numbers-page.types";
-import type {
-  QueryCatalog,
-  QueryCatalogOption,
-  QueryState,
-} from "@codebase/presentation";
+import type { QueryCatalog, QueryCatalogOption } from "@codebase/presentation";
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
@@ -45,8 +42,8 @@ import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
  * error, so that no read is made for it.
  */
 export function findUnknownSlug(
-  catalog: QueryCatalog,
-  value: QueryState,
+  catalog: NumbersCatalog,
+  value: NumbersState,
 ): ApiError | undefined {
   for (const { kind, known, slugs } of listNamedSlugs(catalog, value)) {
     const unknown = slugs.find(
@@ -173,12 +170,21 @@ export async function readLimits(): Promise<QueryCatalog["limits"]> {
  * and metrics, and the heading's path.
  */
 export function toApiQuery(
-  state: QueryState,
+  state: NumbersState,
   path: readonly string[],
 ): QueryInput {
-  const input = toQueryInput(state);
+  const { selecting, ...rest } = state;
 
-  return { ...input, ...(path.length === 0 ? {} : { path: [...path] }) };
+  return {
+    ...toQueryInput(rest),
+    ...(selecting && {
+      selecting: {
+        fields: [...selecting.fields],
+        tags: [...selecting.tags],
+      },
+    }),
+    ...(path.length === 0 ? {} : { path: [...path] }),
+  };
 }
 
 /** Dims rows that await the next page. */
@@ -188,10 +194,10 @@ export function toBusyClassName(isBusy: boolean, className = ""): string {
 
 /** A changed query less the defaults drawn with it; a view's removed sort becomes no levels. */
 export function toChosen(
-  next: QueryState,
-  previous: QueryState,
+  next: NumbersState,
+  previous: NumbersState,
   defaults: Pick<QueryDefaults, "selecting" | "sorting">,
-): QueryState {
+): NumbersState {
   const { selecting, sorting: _sorting, ...chosen } = next;
   const sorting = toChosenSorting(next, previous, defaults.sorting);
 
@@ -203,7 +209,7 @@ export function toChosen(
 }
 
 /** How many columns a table of this selection has, beside its carets'. */
-export function toColumnCount(selecting: QueryState["selecting"]): number {
+export function toColumnCount(selecting: NumbersState["selecting"]): number {
   const { fields = [], tags = [] } = selecting ?? {};
 
   return 1 + fields.length + (tags.length > 0 ? 1 : 0);
@@ -231,7 +237,7 @@ export function toFilterSlug(group: string, reference: string): string {
 /** The levels headings nest by: the query's own, else its view's, as the API resolves them. */
 export function toGroupingLevels(
   catalog: NumbersCatalog,
-  value: QueryState,
+  value: NumbersState,
 ): readonly string[] {
   return (
     value.grouping?.levels ??
@@ -307,7 +313,7 @@ export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
 /** The levels and selection a query takes, its view's before the defaults. */
 export function toQueryDefaults(
   catalog: NumbersCatalog,
-  value: QueryState,
+  value: NumbersState,
 ): QueryDefaults {
   const view = catalog.views.find(({ slug }) => slug === value.viewing?.view);
 
@@ -323,7 +329,7 @@ export function toQueryDefaults(
  */
 export function validateNumbersSearch(
   search: Record<string, unknown>,
-): QueryState {
+): NumbersState {
   const state = fitOpen(searchSchema.parse(search));
 
   return state.sorting === undefined
@@ -346,7 +352,7 @@ function latestSortLevels<TLevel extends { field: string }>(
 }
 
 /** The fields and groups the filter rules name. */
-function listFilterSlugs(value: QueryState): {
+function listFilterSlugs(value: NumbersState): {
   grouped: string[];
   ranged: string[];
 } {
@@ -366,7 +372,7 @@ function listGroupingSlugs({
   filters = [],
   levels = [],
 }:
-  | NonNullable<QueryState["grouping"]>
+  | NonNullable<NumbersState["grouping"]>
   | { filters?: never; levels?: never }): string[] {
   const slugs = [...levels];
 
@@ -379,15 +385,15 @@ function listGroupingSlugs({
 
 /** Every slug the query names, by the kind of catalog option it must be. */
 function listNamedSlugs(
-  catalog: QueryCatalog,
-  value: QueryState,
+  catalog: NumbersCatalog,
+  value: NumbersState,
 ): {
   kind: string;
   known: readonly QueryCatalogOption[];
   slugs: readonly string[];
 }[] {
   const { grouped, ranged } = listFilterSlugs(value);
-  const selected: NonNullable<QueryState["selecting"]> = value.selecting ?? {
+  const selected: NonNullable<NumbersState["selecting"]> = value.selecting ?? {
     fields: [],
     tags: [],
   };
@@ -420,10 +426,10 @@ function listNamedSlugs(
 
 /** The sort the reader chose; no levels says they removed the view's, and lasts as long as the view. */
 function toChosenSorting(
-  next: QueryState,
-  previous: QueryState,
-  viewSorting: QueryState["sorting"],
-): QueryState["sorting"] {
+  next: NumbersState,
+  previous: NumbersState,
+  viewSorting: NumbersState["sorting"],
+): NumbersState["sorting"] {
   const { sorting, viewing } = next;
 
   if (sorting !== undefined && sorting.levels.length > 0) {

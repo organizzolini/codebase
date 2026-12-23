@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { useLevelPage } from "./use-level-page";
 
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "../../numbers-page.types";
 
-const QUERY: QueryState = {
+const QUERY: NumbersState = {
   display: [],
   layout: "list",
   pagination: { page: 4, size: 25 },

@@ -16,7 +16,7 @@ import { RouterWrapper } from "../../../testing/router-wrapper";
 
 import { NumbersPage } from "./numbers-page";
 
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "./numbers-page.types";
 import type { ReactNode } from "react";
 
 /** Chooses an item of a group facet's menu. */
@@ -35,7 +35,7 @@ async function findHeading(name: string): Promise<HTMLElement> {
 }
 
 /** The page over a query it keeps, as the route keeps it in the link. */
-function Page(properties: Readonly<{ initial: QueryState }>): ReactNode {
+function Page(properties: Readonly<{ initial: NumbersState }>): ReactNode {
   const [value, setValue] = useState(properties.initial);
 
   return (
@@ -53,7 +53,7 @@ async function press(name: string): Promise<void> {
 }
 
 /** Draws the page over a query, the layout a table unless named. */
-function renderPage(state: Partial<QueryState> = {}): void {
+function renderPage(state: Partial<NumbersState> = {}): void {
   render(<Page initial={{ display: [], layout: "table", ...state }} />, {
     wrapper: RouterWrapper,
   });
@@ -74,7 +74,7 @@ describe(NumbersPage, () => {
       <NumbersPage
         catalog={CATALOG}
         className="numbers-page"
-        onChange={vi.fn<(next: QueryState) => void>()}
+        onChange={vi.fn<(next: NumbersState) => void>()}
         value={{ display: [], layout: "list" }}
       />,
       { wrapper: RouterWrapper },
@@ -90,7 +90,7 @@ describe(NumbersPage, () => {
     render(
       <NumbersPage
         catalog={CATALOG}
-        onChange={vi.fn<(next: QueryState) => void>()}
+        onChange={vi.fn<(next: NumbersState) => void>()}
         value={{ display: [], layout: "list" }}
       />,
       { wrapper: RouterWrapper },
@@ -106,7 +106,7 @@ describe(NumbersPage, () => {
     render(
       <NumbersPage
         catalog={CATALOG}
-        onChange={vi.fn<(next: QueryState) => void>()}
+        onChange={vi.fn<(next: NumbersState) => void>()}
         value={{
           display: [],
           grouping: { levels: ["parity"] },
@@ -192,8 +192,8 @@ describe(NumbersPage, () => {
     "selects as %s does under the choice %j, writing none of its own",
     async (view, selecting, fallback) => {
       const api = serveNumbersApi();
-      const onChange = vi.fn<(next: QueryState) => void>();
-      const value: QueryState = {
+      const onChange = vi.fn<(next: NumbersState) => void>();
+      const value: NumbersState = {
         display: [],
         layout: "table",
         open: { "parity/even": 1, "parity/even>size/large": 1 },
@@ -221,7 +221,7 @@ describe(NumbersPage, () => {
 
   it("shows a view's own sort, and keeps it as the numbers' is reversed", async () => {
     serveNumbersApi();
-    const onChange = vi.fn<(next: QueryState) => void>();
+    const onChange = vi.fn<(next: NumbersState) => void>();
     render(
       <NumbersPage
         catalog={CATALOG}
@@ -596,11 +596,11 @@ describe(NumbersPage, () => {
   it("clears the total while a changed query loads or after it fails", async () => {
     const api = serveNumbersApi();
     api.totals.numbers = 60;
-    const value: QueryState = { display: [], layout: "list" };
-    const page = (next: QueryState): ReactNode => (
+    const value: NumbersState = { display: [], layout: "list" };
+    const page = (next: NumbersState): ReactNode => (
       <NumbersPage
         catalog={CATALOG}
-        onChange={vi.fn<(changed: QueryState) => void>()}
+        onChange={vi.fn<(changed: NumbersState) => void>()}
         value={next}
       />
     );

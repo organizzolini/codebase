@@ -579,7 +579,7 @@ describe(QueryBar, () => {
 
     expect(changed(onChange)).toStrictEqual({
       ...FULL_QUERY,
-      selecting: { fields: ["digits"], tags: ["prime", "square"] },
+      selecting: ["digits", "prime", "square"],
     });
   });
 
@@ -592,13 +592,13 @@ describe(QueryBar, () => {
 
     expect(changed(onChange)).toStrictEqual({
       ...FULL_QUERY,
-      selecting: { fields: ["parity"], tags: ["prime"] },
+      selecting: ["parity", "prime"],
     });
 
     cleanup();
     renderBar({
       ...FULL_QUERY,
-      selecting: { fields: ["digits", "parity"], tags: [] },
+      selecting: ["digits", "parity"],
     });
     const other = await openFacet("Select", "Digits");
 
@@ -616,24 +616,18 @@ describe(QueryBar, () => {
     press(tree, /^Fields/);
     press(tree, /^Parity/);
 
-    expect(changed(onChange).selecting).toStrictEqual({
-      fields: ["digits", "parity"],
-      tags: [],
-    });
+    expect(changed(onChange).selecting).toStrictEqual(["digits", "parity"]);
   });
 
   it("keeps an empty selection, meaning none, when the last pick is removed", async () => {
     const onChange = renderBar({
       ...FULL_QUERY,
-      selecting: { fields: ["digits"], tags: [] },
+      selecting: ["digits"],
     });
 
     await choose("Select", "Digits", "Remove");
 
-    expect(changed(onChange).selecting).toStrictEqual({
-      fields: [],
-      tags: [],
-    });
+    expect(changed(onChange).selecting).toStrictEqual([]);
   });
 
   it("keeps only one of the selected fields and tags", async () => {
@@ -641,92 +635,7 @@ describe(QueryBar, () => {
 
     await choose("Select", "Prime", "Only");
 
-    expect(changed(onChange).selecting).toStrictEqual({
-      fields: [],
-      tags: ["prime"],
-    });
-  });
-
-  it("moves a selected field among the fields only", async () => {
-    const onChange = renderBar({
-      ...FULL_QUERY,
-      selecting: { fields: ["digits", "parity"], tags: ["prime"] },
-    });
-
-    await openOptions("Select", "Parity");
-
-    expect(
-      screen
-        .getByRole("menuitem", { name: "Move right" })
-        .getAttribute("aria-disabled"),
-    ).toBe("true");
-
-    fireEvent.click(screen.getByRole("menuitem", { name: "Move left" }));
-
-    expect(changed(onChange).selecting).toStrictEqual({
-      fields: ["parity", "digits"],
-      tags: ["prime"],
-    });
-  });
-
-  describe("the metrics", () => {
-    const catalog: QueryCatalog = {
-      ...CATALOG,
-      metrics: [
-        { name: "Mean digits", slug: "mean" },
-        { name: "Most digits", slug: "most" },
-      ],
-    };
-    const selecting = {
-      fields: ["digits"],
-      metrics: ["mean", "most"],
-      tags: ["prime"],
-    };
-
-    it("offers none when the catalog holds none", async () => {
-      renderBar(EMPTY_QUERY);
-
-      expect(
-        within(await openMenu("Select")).queryByRole("treeitem", {
-          name: /^Metrics/,
-        }),
-      ).toBeNull();
-    });
-
-    it("selects one beside the fields and tags", async () => {
-      const onChange = renderBar(FULL_QUERY, { catalog });
-      const tree = await openMenu("Select");
-
-      press(tree, /^Metrics/);
-      press(tree, /^Mean digits/);
-
-      expect(changed(onChange)).toStrictEqual({
-        ...FULL_QUERY,
-        selecting: { ...selecting, metrics: ["mean"] },
-      });
-    });
-
-    it("moves one among the metrics only", async () => {
-      const onChange = renderBar({ ...FULL_QUERY, selecting }, { catalog });
-
-      await choose("Select", "Most digits", "Move left");
-
-      expect(changed(onChange).selecting).toStrictEqual({
-        ...selecting,
-        metrics: ["most", "mean"],
-      });
-    });
-
-    it("keeps them as a field is removed", async () => {
-      const onChange = renderBar({ ...FULL_QUERY, selecting }, { catalog });
-
-      await choose("Select", "Digits", "Remove");
-
-      expect(changed(onChange).selecting).toStrictEqual({
-        ...selecting,
-        fields: [],
-      });
-    });
+    expect(changed(onChange).selecting).toStrictEqual(["prime"]);
   });
 
   it("draws no display strip when the catalog offers no displays", () => {
@@ -919,20 +828,6 @@ describe(QueryBar, () => {
     expect(changed(onChange)).toStrictEqual({ ...FULL_QUERY, display: [] });
   });
 
-  it("moves a selected tag among the tags only", async () => {
-    const onChange = renderBar({
-      ...FULL_QUERY,
-      selecting: { fields: ["digits"], tags: ["prime", "square"] },
-    });
-
-    await choose("Select", "Square", "Move left");
-
-    expect(changed(onChange).selecting).toStrictEqual({
-      fields: ["digits"],
-      tags: ["square", "prime"],
-    });
-  });
-
   it("folds a strip from a facet, without returning to the first page", async () => {
     const onChange = renderBar(FULL_QUERY);
 
@@ -1087,7 +982,7 @@ describe(QueryBar, () => {
         strip: "Sort",
       },
       {
-        initial: { selecting: { fields: ["digits"], tags: [] } },
+        initial: { selecting: ["digits"] },
         next: "Parity",
         opener: "Digits",
         pick: ["treeitem", /^Parity/u],
@@ -1445,7 +1340,7 @@ describe(QueryBar, () => {
     };
     const selected: QueryState = {
       ...EMPTY_QUERY,
-      selecting: { fields: [], tags: ["prime", "square"] },
+      selecting: ["prime", "square"],
     };
     const sorted: QueryState = {
       ...EMPTY_QUERY,
@@ -1521,7 +1416,7 @@ describe(QueryBar, () => {
     it("clears several from Select", async () => {
       const next = await take("Select", "Shape", "Select by leaves", selected);
 
-      expect(next.selecting).toStrictEqual({ fields: [], tags: [] });
+      expect(next.selecting).toStrictEqual([]);
     });
 
     it("lists categories open, a filter's own filters beneath it, icons drawn", async () => {

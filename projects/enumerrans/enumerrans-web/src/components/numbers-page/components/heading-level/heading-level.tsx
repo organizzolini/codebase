@@ -7,8 +7,11 @@ import { NumbersView } from "../numbers-view/numbers-view";
 import { HeadingItem } from "./components/heading-item/heading-item";
 import { useHeadings } from "./hooks/use-headings/use-headings";
 
-import type { NavigationOptions } from "../../numbers-page.types";
-import type { QueryCatalog, QueryState } from "@codebase/presentation";
+import type {
+  NavigationOptions,
+  NumbersCatalog,
+  NumbersState,
+} from "../../numbers-page.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -17,7 +20,7 @@ import type { ReactNode } from "react";
  * Properties for the HeadingLevel component.
  */
 export interface HeadingLevelProperties {
-  catalog: QueryCatalog;
+  catalog: NumbersCatalog;
   className?: string;
   /** How many levels headings nest by, the query's or its view's. */
   depth: number;
@@ -25,14 +28,14 @@ export interface HeadingLevelProperties {
   isBusy?: boolean;
   /** Whether headings are table rows or cards. */
   layout: "list" | "table";
-  onChange: (next: QueryState, options?: NavigationOptions) => void;
+  onChange: (next: NumbersState, options?: NavigationOptions) => void;
   /** Told the total once read, for the query bar's page strip. */
   onTotal?: (total: number) => void;
   /** The slugs of the headings opened to reach this level, outermost first. */
   path: readonly string[];
   /** The name of the heading opened to reach this level. */
   title?: string;
-  value: QueryState;
+  value: NumbersState;
 }
 
 // 🧩 Component

@@ -1,4 +1,4 @@
-import type { QueryState } from "@codebase/presentation";
+import type { NumbersState } from "../../numbers-page.types";
 
 // 🏷️ Types
 
@@ -7,7 +7,7 @@ export interface UseLevelPageResult {
   /** The page the level is on. */
   page: number;
   /** The query to read, with this level's page. */
-  query: QueryState;
+  query: NumbersState;
   /** Rows per page, from the URL. */
   size: number;
 }

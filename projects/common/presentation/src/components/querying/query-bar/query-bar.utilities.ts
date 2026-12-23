@@ -248,14 +248,13 @@ export function toListOptions<T>(
 }
 
 /**
- * The query as the API takes it: no layout or display, the page named, and
- * the slices copied as plain mutable lists.
+ * The query as the API takes it, less the selection, whose shape is the caller's.
  */
 export function toQueryInput(
   state: QueryState,
   pageSizes?: readonly number[],
 ): QueryInputShape {
-  const { filtering, grouping, selecting, sorting, viewing } = state;
+  const { filtering, grouping, sorting, viewing } = state;
   const clauses: QueryFilterNode[] = [];
 
   for (const rule of filtering?.rules ?? []) {
@@ -278,14 +277,6 @@ export function toQueryInput(
       page: 1,
       size: toDefaultPageSize(pageSizes),
     },
-    ...(selecting === undefined
-      ? {}
-      : {
-          selecting: {
-            fields: [...selecting.fields],
-            tags: [...selecting.tags],
-          },
-        }),
     ...(sorting === undefined
       ? {}
       : { sorting: { levels: [...sorting.levels] } }),

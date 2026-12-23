@@ -172,15 +172,14 @@ describe("query string", () => {
     const BOTH = ["sign", "name", "events", "total-duration"];
 
     it("is read by kind from one list, the table's and the Charts' own", () => {
-      expect(read({ select: BOTH }, "table").selecting).toStrictEqual({
-        fields: ["name"],
-        tags: ["sign"],
-      });
-      expect(read({ select: BOTH }, "charts").selecting).toStrictEqual({
-        fields: [],
-        metrics: ["events", "duration"],
-        tags: [],
-      });
+      expect(read({ select: BOTH }, "table").selecting).toStrictEqual([
+        "sign",
+        "name",
+      ]);
+      expect(read({ select: BOTH }, "charts").selecting).toStrictEqual([
+        "events",
+        "duration",
+      ]);
       expect(
         read({ select: BOTH }, "calendar-month").selecting,
       ).toBeUndefined();
@@ -195,13 +194,14 @@ describe("query string", () => {
     });
 
     it("stands for a layout's defaults where the list names none of its kind", () => {
-      expect(read({ select: ["events"] }, "table").selecting).toStrictEqual({
-        fields: ["name", "start", "end"],
-        tags: [],
-      });
-      expect(
-        read({ select: ["sign"] }, "charts").selecting?.metrics,
-      ).toStrictEqual(CATALOG.defaults.charts);
+      expect(read({ select: ["events"] }, "table").selecting).toStrictEqual([
+        "name",
+        "start",
+        "end",
+      ]);
+      expect(read({ select: ["sign"] }, "charts").selecting).toStrictEqual(
+        CATALOG.defaults.charts,
+      );
       expect(defaultSelect("table", CATALOG)).toStrictEqual([
         "name",
         "start",
@@ -213,10 +213,11 @@ describe("query string", () => {
     });
 
     it("keeps the metrics through a column change, and the columns through a metric one", () => {
-      const columns = select({ select: BOTH }, "table", {
-        fields: ["name", "end"],
-        tags: ["sign"],
-      });
+      const columns = select({ select: BOTH }, "table", [
+        "sign",
+        "name",
+        "end",
+      ]);
 
       expect(columns.select).toStrictEqual([
         "sign",
@@ -226,11 +227,7 @@ describe("query string", () => {
         "total-duration",
       ]);
 
-      const metrics = select(columns, "charts", {
-        fields: [],
-        metrics: ["duration", "unique-names"],
-        tags: [],
-      });
+      const metrics = select(columns, "charts", ["duration", "unique-names"]);
 
       expect(metrics.select).toStrictEqual([
         "sign",
@@ -243,10 +240,12 @@ describe("query string", () => {
 
     it("keeps the order a table head gave through a strip's tick", () => {
       const moved = toColumnsSearch({}, ["end", "planet", "name"], FIELDS);
-      const ticked = select(moved, "table", {
-        fields: ["end", "name", "duration"],
-        tags: ["planet"],
-      });
+      const ticked = select(moved, "table", [
+        "end",
+        "planet",
+        "name",
+        "duration",
+      ]);
 
       expect(ticked.select).toStrictEqual([
         "end",
@@ -256,41 +255,23 @@ describe("query string", () => {
       ]);
     });
 
-    it("moves a column within its kind, and replaces one in its place", () => {
+    it("writes the columns and tags in the strip's one order", () => {
       const previous = { select: ["name", "planet", "end"] };
 
       expect(
-        select(previous, "table", {
-          fields: ["end", "name"],
-          tags: ["planet"],
-        }).select,
-      ).toStrictEqual(["end", "planet", "name"]);
+        select(previous, "table", ["planet", "end", "name"]).select,
+      ).toStrictEqual(["planet", "end", "name"]);
       expect(
-        select(previous, "table", {
-          fields: ["name", "end"],
-          tags: ["venus"],
-        }).select,
-      ).toStrictEqual(["name", "venus", "end"]);
-      expect(
-        select(previous, "table", {
-          fields: ["name", "start", "end"],
-          tags: [],
-        }).select,
+        select(previous, "table", ["name", "start", "end"]).select,
       ).toBeUndefined();
     });
 
     it("names none of a kind that is back at its default, or emptied", () => {
       expect(
-        select({ select: ["name", "events"] }, "table", {
-          fields: [],
-          tags: [],
-        }).select,
+        select({ select: ["name", "events"] }, "table", []).select,
       ).toStrictEqual(["events"]);
       expect(
-        select({ select: ["events"] }, "charts", {
-          fields: [],
-          tags: [],
-        }).select,
+        select({ select: ["events"] }, "charts", []).select,
       ).toBeUndefined();
     });
 
@@ -299,21 +280,14 @@ describe("query string", () => {
         { field: "name", order: "ASCENDING" },
         { field: "duration", order: "DESCENDING" },
       ];
-      const next = select({ page: 3, sort }, "table", {
-        fields: ["name", "start"],
-        tags: [],
-      });
+      const next = select({ page: 3, sort }, "table", ["name", "start"]);
 
       expect(next.page).toBeUndefined();
       expect(next.sort).toStrictEqual(sort.slice(0, 1));
     });
 
     it("keeps the page through a metric change", () => {
-      const next = select({ page: 2 }, "charts", {
-        fields: [],
-        metrics: ["events"],
-        tags: [],
-      });
+      const next = select({ page: 2 }, "charts", ["events"]);
 
       expect(next.page).toBe(2);
     });

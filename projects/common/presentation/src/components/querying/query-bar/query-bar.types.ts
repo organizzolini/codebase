@@ -71,6 +71,10 @@ export interface QueryCatalog {
    * How results order when the query names no sort.
    */
   defaultSort?: QuerySortLevel | undefined;
+  /**
+   * Draws a pick `selects` lacks; absent, its slug names it.
+   */
+  describeSelect?: ((slug: string) => QueryPickLook | undefined) | undefined;
   displays: readonly QueryCatalogOption[];
   /**
    * Sets of sorts of which one applies at a time.
@@ -83,17 +87,22 @@ export interface QueryCatalog {
    * The most the API takes; absent, nothing is capped.
    */
   limits?: QueryCatalogLimits | undefined;
-  /**
-   * What the select strip offers over a group's items.
-   */
-  metrics?: readonly QueryCatalogOption[] | undefined;
   /** The page sizes offered. */
   pageSizes?: readonly number[] | undefined;
+  /** One pick always stays: the last cannot be removed or cleared. */
+  requiresSelect?: boolean | undefined;
+  /**
+   * The run a pick moves within; absent, all picks share one.
+   */
+  selectRun?: ((slug: string) => string) | undefined;
+  /**
+   * The select strip's tree; its slugs are what `selecting` lists.
+   */
+  selects?: readonly QueryCatalogOption[] | undefined;
   /**
    * Sorts the API takes beside the fields.
    */
   sorts?: readonly QueryCatalogOption[] | undefined;
-  tags: readonly QueryCatalogOption[];
   views: readonly QueryCatalogOption[];
 }
 
@@ -173,6 +182,8 @@ export interface QueryCatalogOption {
    * What the option adds to its name.
    */
   note?: string | undefined;
+  /** A branch whose box picks every leaf beneath, never itself. */
+  picksLeaves?: boolean | undefined;
   /**
    * A view's: what picking it sets, else the view is Custom.
    */
@@ -213,7 +224,6 @@ export interface QueryInputShape {
   filtering?: { root: QueryFilterNode };
   grouping?: { filters?: string[]; levels: string[] };
   pagination: { page: number; size: number };
-  selecting?: { fields: string[]; tags: string[] };
   sorting?: { levels: QuerySortLevel[] };
   viewing?: { view: string };
 }
@@ -223,6 +233,9 @@ export interface QueryPickChanges {
   added: readonly string[];
   removed: readonly string[];
 }
+
+/** How a pick's facet is drawn. */
+export type QueryPickLook = Pick<QueryCatalogOption, "icon" | "name" | "title">;
 
 /** A range's bounds, either open when absent. */
 export interface QueryRangeBounds {
@@ -279,14 +292,10 @@ export interface QueryState {
    */
   open?: Readonly<Record<string, number>> | undefined;
   pagination?: undefined | { page: number; size: number };
-  selecting?:
-    | undefined
-    | {
-        fields: readonly string[];
-        /** Never sent in the query: only headings have them. */
-        metrics?: readonly string[] | undefined;
-        tags: readonly string[];
-      };
+  /**
+   * What is selected, in order: absent means the default, empty nothing.
+   */
+  selecting?: readonly string[] | undefined;
   sorting?: undefined | { levels: readonly QuerySortLevel[] };
   viewing?: undefined | { view: string };
 }

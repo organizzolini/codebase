@@ -1,6 +1,8 @@
 import type { LevelQuery } from "../../../../../../graphql/generated/operations";
-import type { NavigationOptions } from "../../../../numbers-page.types";
-import type { QueryState } from "@codebase/presentation";
+import type {
+  NavigationOptions,
+  NumbersState,
+} from "../../../../numbers-page.types";
 
 // 🏷️ Types
 
@@ -15,12 +17,12 @@ export interface HeadingEntry {
 
 /** The level read, and how its changes are told. */
 export interface UseHeadingsProperties {
-  onChange: (next: QueryState, options?: NavigationOptions) => void;
+  onChange: (next: NumbersState, options?: NavigationOptions) => void;
   /** Told the total once read, for the query bar's page strip. */
   onTotal?: ((total: number) => void) | undefined;
   /** The slugs of the headings opened to reach this level. */
   path: readonly string[];
-  value: QueryState;
+  value: NumbersState;
 }
 
 /** What one level holds. */

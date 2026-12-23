@@ -60,6 +60,13 @@ export const DECIMAL_PLACES = 4;
 /** The API's default GraphQL URL, when the build variable is unset. */
 export const DEFAULT_ENUMERRANS_API_URL = "http://localhost:1607/graphql";
 
+/** Starts a pick's value in the select strip, telling the lists apart. */
+export const SELECT_PREFIXES = {
+  fields: "field:",
+  metrics: "metric:",
+  tags: "tag:",
+} as const;
+
 /** What a query that names no selection selects. */
 export const DEFAULT_SELECTING = {
   fields: ["divisor-count", "divisor-sum", "aliquot-sum"],
