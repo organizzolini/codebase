@@ -4,6 +4,7 @@ import { ChangesModule } from "../src/modules/changes/changes.module";
 import { ChangesService } from "../src/modules/changes/changes.service";
 import { ProjectsService } from "../src/modules/changes/modules/items/modules/projects/projects.service";
 import { MeasureService } from "../src/modules/measure/measure.service";
+import { DestinationsService } from "../src/modules/run/modules/destinations/destinations.service";
 
 import { createRepository, type Repository } from "./branch-scenario";
 
@@ -83,6 +84,7 @@ export const TWO_PROJECTS: Record<string, string> = {
 
 /** A branch of a repository, and what `report` says of it. */
 export interface ReportedRepository extends Repository {
+  destinations: DestinationsService;
   measurement: MeasureService;
   report: (
     overrides?: Partial<ReportChangesArguments>,
@@ -110,6 +112,7 @@ export async function reportedRepository(
 
   return {
     ...repository,
+    destinations: module.get(DestinationsService, { strict: false }),
     measurement: module.get(MeasureService, { strict: false }),
     report: async (overrides = {}) =>
       changes.report({

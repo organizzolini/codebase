@@ -259,12 +259,9 @@ export class SnapshotsService {
   // 🌎 Public Methods
 
   /**
-   * Hands `use` the branch and the point where it left `base`, both written out in temporary folders that are removed once it settles.
+   * Writes out the branch and the point where it left `base` into temporary folders, which the caller gives back to `remove`.
    */
-  async compare<Result>(
-    args: CompareArguments,
-    use: (changes: ChangeSet) => Promise<Result>,
-  ): Promise<Result> {
+  open(args: CompareArguments): ChangeSet {
     const root = this.findRoot(args.workingDirectory);
     const baseCommit = this.resolveCommit(root, args.base);
     const headName = args.head ?? "HEAD";
@@ -284,7 +281,7 @@ export class SnapshotsService {
           ? this.writeWorkingTree(root, headCommit, scratch)
           : headCommit;
 
-      return await use({
+      return {
         after: this.writeSnapshot(root, tree, path.join(scratch, "after")),
         before: this.writeSnapshot(
           root,
@@ -293,9 +290,16 @@ export class SnapshotsService {
         ),
         files: this.diff(root, mergeBase, tree),
         root,
-      });
-    } finally {
+      };
+    } catch (error: unknown) {
       rmSync(scratch, { force: true, recursive: true });
+
+      throw error;
     }
+  }
+
+  /** Deletes the folders `open` wrote both sides into. */
+  remove({ after }: ChangeSet): void {
+    rmSync(path.dirname(after.directory), { force: true, recursive: true });
   }
 }

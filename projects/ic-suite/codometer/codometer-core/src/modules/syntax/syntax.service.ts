@@ -91,19 +91,13 @@ export class SyntaxService {
       return this.statementOf(parent, ancestors.slice(1));
     }
 
-    return this.wraps(parent, node) ? parent : node;
-  }
-
-  /** Whether a node is the `export` of another. */
-  private wraps(
-    parent: SyntaxNode | undefined,
-    node: SyntaxNode,
-  ): parent is SyntaxNode {
-    return (
+    // The `export` of a node is part of its statement.
+    const isExported =
       (parent?.type === "ExportNamedDeclaration" ||
         parent?.type === "ExportDefaultDeclaration") &&
-      parent.declaration === node
-    );
+      parent.declaration === node;
+
+    return isExported ? parent : node;
   }
 
   // 🌎 Public Methods
@@ -171,7 +165,13 @@ export class SyntaxService {
         tree,
         esquery.parse(selector),
         (node, _parent, ancestry) => {
-          const ancestors = ancestry.filter((each) => this.isSyntaxNode(each));
+          const ancestors: SyntaxNode[] = [];
+
+          for (const each of ancestry) {
+            if (this.isSyntaxNode(each)) {
+              ancestors.push(each);
+            }
+          }
 
           if (this.isSyntaxNode(node)) {
             // The item keeps the span its own ancestors gave it.

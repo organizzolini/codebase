@@ -179,39 +179,85 @@ describe("the change report of a real branch", () => {
     ]);
   });
 
-  it("names the project that fails to measure without naming a temporary folder, then removes them", async () => {
-    expect.hasAssertions();
+  it.each([
+    { thrown: (text: string): unknown => new Error(text), what: "an error" },
+    { thrown: (text: string): unknown => text, what: "a sentence" },
+  ])(
+    "names the project that fails to measure without naming a temporary folder, then removes them after $what",
+    async ({ thrown }) => {
+      expect.hasAssertions();
 
-    const repository = await reportedRepository();
-    const real = repository.measurement.measure.bind(repository.measurement);
-    const measured: string[] = [];
-    vi.spyOn(repository.measurement, "measure").mockImplementation((args) => {
-      measured.push(args.workingDirectory);
+      const repository = await reportedRepository();
+      const real = repository.measurement.measure.bind(repository.measurement);
+      const measured: string[] = [];
+      vi.spyOn(repository.measurement, "measure").mockImplementation((args) => {
+        measured.push(args.workingDirectory);
 
-      if (args.workingDirectory.endsWith("alpha")) {
-        throw new Error(`cannot read ${args.workingDirectory}/src/one.ts`);
-      }
+        if (args.workingDirectory.endsWith("alpha")) {
+          const reason: unknown = thrown(
+            `cannot read ${args.workingDirectory}/src/one.ts`,
+          );
 
-      return real(args);
-    });
-    repository.write({
-      "alpha/src/one.ts": EDITED,
-      "beta/src/two.ts": "export const two = 22;\n",
-    });
-    const { failures, metrics } = await repository.report();
+          throw reason;
+        }
 
-    expect(metrics.map(({ project }) => project)).toStrictEqual(["beta"]);
-    expect(failures).toStrictEqual([
-      {
-        project: "alpha",
-        reason: "cannot read src/one.ts",
-        subject: "alpha/codometer.config.json",
-      },
-    ]);
-    expect(measured.filter((directory) => existsSync(directory))).toStrictEqual(
-      [],
-    );
-  });
+        return real(args);
+      });
+      repository.write({
+        "alpha/src/one.ts": EDITED,
+        "beta/src/two.ts": "export const two = 22;\n",
+      });
+      const { failures, metrics } = await repository.report();
+
+      expect(metrics.map(({ project }) => project)).toStrictEqual(["beta"]);
+      expect(failures).toStrictEqual([
+        {
+          project: "alpha",
+          reason: "cannot read src/one.ts",
+          subject: "alpha/codometer.config.json",
+        },
+      ]);
+      expect(
+        measured.filter((directory) => existsSync(directory)),
+      ).toStrictEqual([]);
+    },
+  );
+
+  it.each([new Error("no destination"), "no destination"])(
+    "keeps the other projects when preparing one throws %o",
+    async (thrown: unknown) => {
+      expect.hasAssertions();
+
+      const repository = await reportedRepository();
+      const real = repository.destinations.resolveDestinations.bind(
+        repository.destinations,
+      );
+      vi.spyOn(
+        repository.destinations,
+        "resolveDestinations",
+      ).mockImplementation((args) => {
+        if (args.workingDirectory.endsWith("alpha")) {
+          throw thrown;
+        }
+
+        return real(args);
+      });
+      repository.write({
+        "alpha/src/one.ts": EDITED,
+        "beta/src/two.ts": "export const two = 22;\n",
+      });
+      const { failures, metrics } = await repository.report();
+
+      expect(metrics.map(({ project }) => project)).toStrictEqual(["beta"]);
+      expect(failures).toStrictEqual([
+        {
+          project: "alpha",
+          reason: "no destination",
+          subject: "alpha/codometer.config.json",
+        },
+      ]);
+    },
+  );
 
   it("puts an unreadable file under the project holding it", async () => {
     expect.hasAssertions();

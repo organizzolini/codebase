@@ -3,6 +3,8 @@ import path from "node:path";
 import { ConfigurationService } from "@codometer/input";
 import { Injectable } from "@nestjs/common";
 
+import { MeasureService } from "../measure/measure.service";
+
 import { MissingChangesError } from "./changes.constants";
 import { ClassificationService } from "./modules/classification/classification.service";
 import { ItemsService } from "./modules/items/items.service";
@@ -11,8 +13,13 @@ import { ProjectsService } from "./modules/items/modules/projects/projects.servi
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
 import { SnapshotsService } from "./modules/snapshots/snapshots.service";
 
-import type { ReportChangesArguments } from "./changes.types";
+import type {
+  AssembleReportArguments,
+  ReportChangesArguments,
+} from "./changes.types";
+import type { ProjectOutcome } from "./modules/project-metrics/project-metrics.types";
 import type { ChangeSet } from "./modules/snapshots/snapshots.types";
+import type { ResolvedCodometerChanges } from "@codometer/input";
 import type {
   CodometerChangeReport,
   ReportFailure,
@@ -31,6 +38,7 @@ export class ChangesService {
     private readonly classification: ClassificationService,
     private readonly configurations: ConfigurationService,
     private readonly items: ItemsService,
+    private readonly measurement: MeasureService,
     private readonly metrics: ProjectMetricsService,
     private readonly projects: ProjectsService,
     private readonly snapshots: SnapshotsService,
@@ -41,6 +49,37 @@ export class ChangesService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Makes the report out of what was found and measured, reading the last of the two sides. */
+  private assemble({
+    args,
+    changes,
+    classified,
+    outcomes,
+    settings,
+  }: AssembleReportArguments): CodometerChangeReport {
+    const { marker } = settings.projects;
+    const measured = this.metrics.shape(changes, outcomes);
+    const weighed = this.metrics.weigh({
+      baselineDirectory:
+        args.baselineDirectory &&
+        path.resolve(args.workingDirectory, args.baselineDirectory),
+      projects: this.projects.list(changes.after, marker),
+      root: changes.root,
+    });
+
+    return {
+      failures: this.unique([
+        ...this.attribute(changes, marker, classified.failures),
+        ...measured.failures,
+        ...weighed.failures,
+      ]),
+      items: classified.items,
+      metrics: measured.metrics,
+      sizes: weighed.sizes,
+      uncovered: classified.uncovered,
+    };
+  }
 
   /** Puts each file that could not be read under the project holding it, after the branch or before. */
   private attribute(
@@ -75,6 +114,30 @@ export class ChangesService {
     return [...paths];
   }
 
+  /** Reads the top configuration, which must say what counts as a change, then writes out both sides. */
+  private async openBranch(args: ReportChangesArguments): Promise<{
+    changes: ChangeSet;
+    configurationPath: string;
+    settings: ResolvedCodometerChanges;
+  }> {
+    const configurationPath = path.resolve(
+      args.workingDirectory,
+      args.configurationPath,
+    );
+    const { changes: settings } = await this.configurations.loadConfiguration({
+      configurationPath,
+    });
+
+    if (settings === undefined) {
+      throw new MissingChangesError(args.configurationPath);
+    }
+
+    const { base, head, workingDirectory } = args;
+    const changes = this.snapshots.open({ base, head, workingDirectory });
+
+    return { changes, configurationPath, settings };
+  }
+
   /** Says each failure once, since both sides of a project can fail the same way. */
   private unique(
     failures: CodometerChangeReport["failures"],
@@ -90,62 +153,52 @@ export class ChangesService {
 
   /** Lists what the branch changed since it left `base`, and measures every touched project on both sides. */
   async report(args: ReportChangesArguments): Promise<CodometerChangeReport> {
-    const configurationPath = path.resolve(
-      args.workingDirectory,
-      args.configurationPath,
-    );
-    const configuration = await this.configurations.loadConfiguration({
-      configurationPath,
-    });
-    const settings = configuration.changes;
+    const { changes, configurationPath, settings } =
+      await this.openBranch(args);
 
-    if (settings === undefined) {
-      throw new MissingChangesError(args.configurationPath);
+    // Everything is read inside, since both sides are gone once removed.
+    try {
+      const search = {
+        changedPaths: this.changedPathsOf(changes),
+        configuration: settings,
+      };
+      const classified = this.classification.classify({
+        after: this.items.find({ ...search, snapshot: changes.after }),
+        before: this.items.find({ ...search, snapshot: changes.before }),
+        changes,
+        configuration: settings,
+      });
+      const prepared = await this.metrics.prepare({
+        changes,
+        configurationPath,
+        settings,
+      });
+      const outcomes: ProjectOutcome[] = [];
+
+      for (const { sides, target } of prepared) {
+        try {
+          if (sides instanceof Error) {
+            throw sides;
+          }
+
+          const after = this.measurement.measure(sides.after);
+          const before = sides.before && this.measurement.measure(sides.before);
+
+          outcomes.push({ measured: { after, before }, target });
+        } catch (error: unknown) {
+          outcomes.push({ measured: { error }, target });
+        }
+      }
+
+      return this.assemble({
+        args,
+        changes,
+        classified,
+        outcomes,
+        settings,
+      });
+    } finally {
+      this.snapshots.remove(changes);
     }
-
-    // Everything is read inside, since both sides are gone once it settles.
-    return this.snapshots.compare(
-      {
-        base: args.base,
-        head: args.head,
-        workingDirectory: args.workingDirectory,
-      },
-      async (changes) => {
-        const { marker } = settings.projects;
-        const changedPaths = this.changedPathsOf(changes);
-        // Called directly, since a helper would add a frame to a deep stack.
-        const search = { changedPaths, configuration: settings };
-        const classified = this.classification.classify({
-          after: this.items.find({ ...search, snapshot: changes.after }),
-          before: this.items.find({ ...search, snapshot: changes.before }),
-          changes,
-          configuration: settings,
-        });
-        const measured = await this.metrics.measure({
-          changes,
-          configurationPath,
-          settings,
-        });
-        const weighed = this.metrics.weigh({
-          baselineDirectory:
-            args.baselineDirectory &&
-            path.resolve(args.workingDirectory, args.baselineDirectory),
-          projects: this.projects.list(changes.after, marker),
-          root: changes.root,
-        });
-
-        return {
-          failures: this.unique([
-            ...this.attribute(changes, marker, classified.failures),
-            ...measured.failures,
-            ...weighed.failures,
-          ]),
-          items: classified.items,
-          metrics: measured.metrics,
-          sizes: weighed.sizes,
-          uncovered: classified.uncovered,
-        };
-      },
-    );
   }
 }

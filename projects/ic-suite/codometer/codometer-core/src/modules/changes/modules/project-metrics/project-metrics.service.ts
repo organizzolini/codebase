@@ -5,7 +5,6 @@ import { ConfigurationService } from "@codometer/input";
 import { ReportsService } from "@codometer/output";
 import { Injectable } from "@nestjs/common";
 
-import { MeasureService } from "../../../measure/measure.service";
 import { SourceScopeService } from "../../../measure/modules/source-scope/source-scope.service";
 import { DestinationsService } from "../../../run/modules/destinations/destinations.service";
 import { ReportService } from "../../../run/modules/report/report.service";
@@ -14,14 +13,20 @@ import { ProjectsService } from "../items/modules/projects/projects.service";
 
 import { REPORT_FILE_NAME } from "./project-metrics.constants";
 
+import type {
+  MeasureArguments,
+  MeasurementResult,
+} from "../../../measure/measure.types";
 import type { Project } from "../items/modules/projects/projects.types";
 import type { ChangedFile, ChangeSet } from "../snapshots/snapshots.types";
 import type {
   MeasuredProjects,
   MeasureProjectsArguments,
-  MeasureSideArguments,
+  PreparedProject,
+  ProjectOutcome,
   ProjectPair,
   ProjectTarget,
+  SideArguments,
   WeighedProjects,
   WeighProjectsArguments,
 } from "./project-metrics.types";
@@ -35,7 +40,7 @@ import type {
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
- * Measures the projects a branch touched: their source on both sides, and the bundle sizes their builds reported.
+ * Says what to measure of the projects a branch touched and shapes the measurements, and reads the bundle sizes their builds reported.
  */
 @Injectable()
 /* v8 ignore stop */
@@ -45,7 +50,6 @@ export class ProjectMetricsService {
   constructor(
     private readonly configurations: ConfigurationService,
     private readonly destinations: DestinationsService,
-    private readonly measurement: MeasureService,
     private readonly projects: ProjectsService,
     private readonly reports: ReportService,
     private readonly savedReports: ReportsService,
@@ -121,44 +125,6 @@ export class ProjectMetricsService {
     }
   }
 
-  /** Measures one side of a project as `codometer measure` would, leaving out what it writes itself. */
-  private measureSide(args: MeasureSideArguments): CodometerReport {
-    const { changes, configuration, target } = args;
-    const directory = path.join(args.side.directory, args.root);
-    // Ignore files are read from the after side alone, so editing one is no change in the code.
-    const excludeFrom = configuration.excludeFrom
-      .map((file) => path.resolve(changes.after.directory, target.root, file))
-      .filter(
-        (file) => !lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
-      );
-    const { destinations } = this.destinations.resolveDestinations({
-      configuration,
-      options: {},
-      workingDirectory: directory,
-    });
-    const measurement = this.measurement.measure({
-      commandDirectory: path.join(changes.root, target.root),
-      configuration: { ...configuration, excludeFrom },
-      outputPaths: this.destinations.listOutputPaths({
-        destinations,
-        workingDirectory: directory,
-      }),
-      workingDirectory: directory,
-    });
-    const report = this.reports.build(measurement);
-    const failures: ReportFailure[] = [];
-
-    for (const failure of report.failures) {
-      failures.push({
-        ...failure,
-        reason: this.scrub(changes, target, failure.reason),
-        subject: this.scrub(changes, target, failure.subject),
-      });
-    }
-
-    return { ...report, failures };
-  }
-
   /** Pairs each project of the after side with its folder before: where its marker was renamed from, else the same one. */
   private pairProjects(
     files: ChangedFile[],
@@ -190,6 +156,26 @@ export class ProjectMetricsService {
         renamedFrom.get(project.root) ??
         (stayed.has(project.root) ? project.root : undefined),
     }));
+  }
+
+  /** One side's report, naming no temporary folder. */
+  private reportOf(
+    changes: ChangeSet,
+    target: ProjectTarget,
+    measurement: MeasurementResult,
+  ): CodometerReport {
+    const report = this.reports.build(measurement);
+    const failures: ReportFailure[] = [];
+
+    for (const failure of report.failures) {
+      failures.push({
+        ...failure,
+        reason: this.scrub(changes, target, failure.reason),
+        subject: this.scrub(changes, target, failure.subject),
+      });
+    }
+
+    return { ...report, failures };
   }
 
   /** Takes the temporary folders out of a sentence, leaving its paths relative to the project. */
@@ -269,6 +255,67 @@ export class ProjectMetricsService {
     );
   }
 
+  /** How to measure one side of a project as `codometer measure` would, leaving out what it writes itself. */
+  private sideArguments(args: SideArguments): MeasureArguments {
+    const { changes, configuration, target } = args;
+    const directory = path.join(args.side.directory, args.root);
+    // Ignore files are read from the after side alone, so editing one is no change in the code.
+    const excludeFrom = configuration.excludeFrom
+      .map((file) => path.resolve(changes.after.directory, target.root, file))
+      .filter(
+        (file) => !lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
+      );
+    const { destinations } = this.destinations.resolveDestinations({
+      configuration,
+      options: {},
+      workingDirectory: directory,
+    });
+
+    return {
+      commandDirectory: path.join(changes.root, target.root),
+      configuration: { ...configuration, excludeFrom },
+      outputPaths: this.destinations.listOutputPaths({
+        destinations,
+        workingDirectory: directory,
+      }),
+      workingDirectory: directory,
+    };
+  }
+
+  /** How to measure both sides of a project, or why it cannot be. */
+  private sidesOf(
+    changes: ChangeSet,
+    target: ProjectTarget,
+    outcome: Awaited<ReturnType<ProjectMetricsService["load"]>>,
+  ): PreparedProject["sides"] {
+    if (outcome instanceof Error) {
+      return outcome;
+    }
+
+    const { configuration } = outcome;
+    const shared = { changes, configuration, target };
+
+    try {
+      return {
+        after: this.sideArguments({
+          ...shared,
+          root: target.root,
+          side: changes.after,
+        }),
+        before:
+          target.before === undefined
+            ? undefined
+            : this.sideArguments({
+                ...shared,
+                root: target.before,
+                side: changes.before,
+              }),
+      };
+    } catch (error: unknown) {
+      return error instanceof Error ? error : new Error(String(error));
+    }
+  }
+
   /** The bytes one project's build reported, beside what the baseline's did. */
   private weighProject(
     args: WeighProjectsArguments,
@@ -322,48 +369,38 @@ export class ProjectMetricsService {
 
   // 🌎 Public Methods
 
-  /** Measures the source of each touched project on both sides. */
-  async measure(args: MeasureProjectsArguments): Promise<MeasuredProjects> {
-    const { changes } = args;
-    const targets = this.selectTargets(args);
+  /** The touched projects, each with what its configuration says to measure on either side. */
+  async prepare(args: MeasureProjectsArguments): Promise<PreparedProject[]> {
     const loaded = await Promise.all(
-      targets.map(async (target) => ({
+      this.selectTargets(args).map(async (target) => ({
         outcome: await this.load(target),
         target,
       })),
     );
+
+    return loaded.map(({ outcome, target }) => ({
+      sides: this.sidesOf(args.changes, target, outcome),
+      target,
+    }));
+  }
+
+  /** Turns what was measured into a row for each project, and what could not be measured. */
+  shape(changes: ChangeSet, outcomes: ProjectOutcome[]): MeasuredProjects {
     const failures: MeasuredProjects["failures"] = [];
     const metrics: ProjectMetrics[] = [];
 
-    // Loops rather than callbacks, which would add frames to a deep stack.
-    for (const { outcome, target } of loaded) {
-      const { before: earlier, name: project, root } = target;
-
+    for (const { measured, target } of outcomes) {
       try {
-        if (outcome instanceof Error) {
-          throw outcome;
+        if (!("after" in measured)) {
+          throw measured.error;
         }
 
-        const after = this.measureSide({
-          changes,
-          configuration: outcome.configuration,
-          root,
-          side: changes.after,
-          target,
-        });
+        const after = this.reportOf(changes, target, measured.after);
         const before =
-          earlier === undefined
-            ? undefined
-            : this.measureSide({
-                changes,
-                configuration: outcome.configuration,
-                root: earlier,
-                side: changes.before,
-                target,
-              });
+          measured.before && this.reportOf(changes, target, measured.before);
 
-        failures.push(...this.failuresOf(project, [before, after]));
-        metrics.push({ after, before, project });
+        failures.push(...this.failuresOf(target.name, [before, after]));
+        metrics.push({ after, before, project: target.name });
       } catch (error: unknown) {
         failures.push(this.failureOf(changes, target, error));
       }

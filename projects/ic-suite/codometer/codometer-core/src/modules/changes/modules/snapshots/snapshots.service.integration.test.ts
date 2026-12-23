@@ -54,10 +54,13 @@ async function compare<Result>(
 ): Promise<Result> {
   const { instance } = await buildTestingModule(SnapshotsService);
 
-  return instance.compare(
-    { base: "main", head, workingDirectory },
-    async (changes) => await Promise.resolve(read(changes)),
-  );
+  const changes = instance.open({ base: "main", head, workingDirectory });
+
+  try {
+    return read(changes);
+  } finally {
+    instance.remove(changes);
+  }
 }
 
 /** A repository whose `main` holds `files`, checked out on a branch off it. */
@@ -345,7 +348,10 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
 
     const sides = await compare(
       path.join(root, "inside"),
-      ({ after, root: found }) => ({ found, paths: after.paths }),
+      ({ after, root: found }) => ({
+        found,
+        paths: after.paths,
+      }),
     );
 
     expect(sides).toStrictEqual({

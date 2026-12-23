@@ -1,6 +1,8 @@
 import { ConfigurationModule } from "@codometer/input";
 import { Module } from "@nestjs/common";
 
+import { MeasureModule } from "../measure/measure.module";
+
 import { ChangesService } from "./changes.service";
 import { ClassificationModule } from "./modules/classification/classification.module";
 import { ItemsModule } from "./modules/items/items.module";
@@ -18,6 +20,7 @@ import { SnapshotsModule } from "./modules/snapshots/snapshots.module";
     ClassificationModule,
     ConfigurationModule,
     ItemsModule,
+    MeasureModule,
     ProjectMetricsModule,
     ProjectsModule,
     SnapshotsModule,

@@ -20,7 +20,7 @@ export interface ChangeSet {
   root: string;
 }
 
-/** What `compare` reads. */
+/** What `open` reads. */
 export interface CompareArguments {
   /** The ref the branch left. */
   base: string;

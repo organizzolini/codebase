@@ -183,25 +183,28 @@ export async function classify({
     types,
   };
 
-  return await snapshots.compare(
-    { base: "main", head: undefined, workingDirectory: repository.root },
-    async (changes) => {
-      const changedPaths = changes.files.flatMap(({ after, before: old }) =>
-        [old, after].filter((each) => each !== undefined),
-      );
-      const search = (snapshot: typeof changes.after): ItemSearch =>
-        items.find({ changedPaths, configuration, snapshot });
+  const changes = snapshots.open({
+    base: "main",
+    head: undefined,
+    workingDirectory: repository.root,
+  });
 
-      return await Promise.resolve(
-        classification.classify({
-          after: search(changes.after),
-          before: search(changes.before),
-          changes,
-          configuration,
-        }),
-      );
-    },
-  );
+  try {
+    const changedPaths = changes.files.flatMap(({ after, before: old }) =>
+      [old, after].filter((each) => each !== undefined),
+    );
+    const search = (snapshot: typeof changes.after): ItemSearch =>
+      items.find({ changedPaths, configuration, snapshot });
+
+    return classification.classify({
+      after: search(changes.after),
+      before: search(changes.before),
+      changes,
+      configuration,
+    });
+  } finally {
+    snapshots.remove(changes);
+  }
 }
 
 /** A repository on a branch off a `main` holding `files`. */

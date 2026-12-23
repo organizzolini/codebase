@@ -1,3 +1,7 @@
+import type {
+  MeasureArguments,
+  MeasurementResult,
+} from "../../../measure/measure.types";
 import type { Project } from "../items/modules/projects/projects.types";
 import type { ChangeSet, Snapshot } from "../snapshots/snapshots.types";
 import type {
@@ -14,13 +18,13 @@ import type {
 /** What could not be read or measured, under its project. */
 export type ChangeFailures = CodometerChangeReport["failures"];
 
-/** What `measure` found, one entry for each touched project. */
+/** What measuring found, one entry for each touched project. */
 export interface MeasuredProjects {
   failures: ChangeFailures;
   metrics: ProjectMetrics[];
 }
 
-/** What `measure` reads. */
+/** What `prepare` reads. */
 export interface MeasureProjectsArguments {
   changes: ChangeSet;
   /** The top configuration's path, which measures the repository root. */
@@ -28,13 +32,20 @@ export interface MeasureProjectsArguments {
   settings: ResolvedCodometerChanges;
 }
 
-/** One side of one project, to be measured. */
-export interface MeasureSideArguments {
-  changes: ChangeSet;
-  configuration: ResolvedCodometerConfiguration;
-  /** The project's folder on that side, relative. */
-  root: string;
-  side: Snapshot;
+/** A touched project, and how to measure it. */
+export interface PreparedProject {
+  /** Why it cannot be measured, else the measurement of each side. */
+  sides:
+    | Error
+    | { after: MeasureArguments; before: MeasureArguments | undefined };
+  target: ProjectTarget;
+}
+
+/** What measuring one project gave: a measurement of each side, or what was thrown. */
+export interface ProjectOutcome {
+  measured:
+    | { after: MeasurementResult; before: MeasurementResult | undefined }
+    | { error: unknown };
   target: ProjectTarget;
 }
 
@@ -53,6 +64,16 @@ export interface ProjectTarget {
   name: string;
   /** Its folder now, relative. */
   root: string;
+}
+
+/** One side of one project, to be measured. */
+export interface SideArguments {
+  changes: ChangeSet;
+  configuration: ResolvedCodometerConfiguration;
+  /** The project's folder on that side, relative. */
+  root: string;
+  side: Snapshot;
+  target: ProjectTarget;
 }
 
 /** The bundle sizes of every project that has any. */

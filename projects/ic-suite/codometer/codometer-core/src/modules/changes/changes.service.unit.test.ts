@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { MeasureService } from "../measure/measure.service";
+
 import { MissingChangesError } from "./changes.constants";
 import { ChangesService } from "./changes.service";
 import { ClassificationService } from "./modules/classification/classification.service";
@@ -29,6 +31,7 @@ const MOCKS = [
   ClassificationService,
   ConfigurationService,
   ItemsService,
+  MeasureService,
   ProjectMetricsService,
   ProjectsService,
   SnapshotsService,
@@ -63,6 +66,6 @@ describe(ChangesService, () => {
         workingDirectory: "/repository",
       }),
     ).rejects.toThrow(MissingChangesError);
-    expect(snapshots.compare).not.toHaveBeenCalled();
+    expect(snapshots.open).not.toHaveBeenCalled();
   });
 });
