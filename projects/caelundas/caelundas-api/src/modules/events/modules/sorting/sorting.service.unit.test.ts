@@ -6,7 +6,7 @@ import {
   createTagIndex,
   TAGS_PROVIDERS,
 } from "../../../../../testing/tags/tag-index";
-import { toLengthSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
+import { toDurationSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 import { TagsService } from "../../../tags/tags.service";
 import { SortDirection, SortKey } from "../../events.entities";
 
@@ -255,7 +255,7 @@ describe(SortingService, () => {
         { direction: "asc", expression: 'm."end"' },
         {
           direction: "asc",
-          expression: toLengthSql("m"),
+          expression: toDurationSql("m"),
         },
       ]);
     });

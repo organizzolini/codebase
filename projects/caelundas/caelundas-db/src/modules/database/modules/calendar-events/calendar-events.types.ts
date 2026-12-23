@@ -5,4 +5,4 @@ import type { Moment } from "moment-timezone";
 /**
  * A stored instant, or `-Infinity` or `Infinity` for an open edge.
  */
-export type CalendarInstant = Moment | number;
+export type CalendarEdge = Moment | number;

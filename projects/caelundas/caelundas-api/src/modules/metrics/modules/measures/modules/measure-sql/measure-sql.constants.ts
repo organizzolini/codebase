@@ -10,7 +10,7 @@ export const BASE_COLUMNS: readonly string[] = [
   "minutes",
 ];
 
-/** The aggregates of every group, giving {@link BASE_COLUMNS}. Groups sort by the first edges, so an open one is infinite. */
+/** The aggregates giving {@link BASE_COLUMNS}, open edges infinite, to sort by. */
 export const BASE_AGGREGATES: readonly string[] = [
   "e.k",
   "cast(count(*) as double precision) as events",

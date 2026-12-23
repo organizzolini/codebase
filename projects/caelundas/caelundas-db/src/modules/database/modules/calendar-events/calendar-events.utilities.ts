@@ -2,7 +2,7 @@ import moment from "moment-timezone";
 
 import { COORDINATE_SCALE } from "./calendar-events.constants";
 
-import type { CalendarInstant } from "./calendar-events.types";
+import type { CalendarEdge } from "./calendar-events.types";
 import type { ValueTransformer } from "typeorm";
 
 // 🌎 Public Functions
@@ -38,14 +38,14 @@ export function createLocalDayTransformer(): ValueTransformer {
  */
 export function createMomentTransformer(): ValueTransformer {
   return {
-    from: (value?: Date | null | number): CalendarInstant | null | undefined =>
+    from: (value?: Date | null | number): CalendarEdge | null | undefined =>
       value === null || value === undefined
         ? value
         : typeof value === "number"
           ? value
           : moment.utc(value),
     to: (
-      value?: CalendarInstant | Date | null,
+      value?: CalendarEdge | Date | null,
     ): Date | null | number | undefined =>
       value === null || value === undefined
         ? value

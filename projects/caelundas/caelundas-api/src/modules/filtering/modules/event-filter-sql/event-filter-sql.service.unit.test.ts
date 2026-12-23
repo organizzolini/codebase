@@ -7,7 +7,7 @@ import { EventFilterTimeKeysService } from "../event-filter-calendar-fields/modu
 import { EventFilterNumbersService } from "../event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
-import { LENGTH_SQL, toMinutesSql } from "./event-filter-sql.constants";
+import { DURATION_SQL, toMinutesSql } from "./event-filter-sql.constants";
 import { EventFilterSqlService } from "./event-filter-sql.service";
 
 import type { TagIndex } from "../../../tags/tags.types";
@@ -287,7 +287,7 @@ describe(EventFilterSqlService, () => {
     );
 
     expect(sql).toBe(
-      `((strpos(lower(e.name), $1::text) > 0 or strpos(lower(e.note), $1::text) > 0) and (e.start_local_hour between $2::integer and $3::integer) and (${LENGTH_SQL} between $4::double precision and $5::double precision) is not true)`,
+      `((strpos(lower(e.name), $1::text) > 0 or strpos(lower(e.note), $1::text) > 0) and (e.start_local_hour between $2::integer and $3::integer) and (${DURATION_SQL} between $4::double precision and $5::double precision) is not true)`,
     );
     expect(parameters).toStrictEqual(["mars", 1, 3, 1, 2]);
   });
@@ -324,7 +324,7 @@ describe(EventFilterSqlService, () => {
     expect(toMinutesSql("d")).toBe(
       'floor((extract(epoch from d."end") - extract(epoch from d.start)) / 60)',
     );
-    expect(LENGTH_SQL).toBe(
+    expect(DURATION_SQL).toBe(
       `coalesce(${toMinutesSql("e")}, 'infinity'::double precision)`,
     );
   });
@@ -336,7 +336,7 @@ describe(EventFilterSqlService, () => {
       compile(filterOf([ruleOf("", "is_any_of", ["year", "duration_hours"])])),
     ).resolves.toStrictEqual({
       parameters: [60, 1439],
-      sql: `(true or ${LENGTH_SQL} between $1::double precision and $2::double precision)`,
+      sql: `(true or ${DURATION_SQL} between $1::double precision and $2::double precision)`,
     });
   });
 });

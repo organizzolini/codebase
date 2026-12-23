@@ -146,7 +146,7 @@ filtering and clipping need no special case. It changes form only here:
 | Boundary | What it does | Where |
 | --- | --- | --- |
 | Detection to database | Opens a span's edge at an ephemeris limit | `CalendarEventsService.openEdges` in `caelundas-cli` |
-| Database to code | Reads `±Infinity` (`CalendarInstant`), and the local day as the text `-infinity` or `infinity` | `createMomentTransformer`, `createLocalDayTransformer` here |
+| Database to code | Reads `±Infinity` (`CalendarEdge`), and the local day as the text `-infinity` or `infinity` | `createMomentTransformer`, `createLocalDayTransformer` here |
 | API to JSON | Answers null, as JSON has no infinity | `EventsService.toRecord` in `caelundas-api` |
 | JSON to page | Reads null as a day outside any event, which every view draws and sorts | `mapBatchEventPage` in `caelundas-web` |
 | Page to text | Writes `∞` | `OPEN_EDGE_TIMES` in `caelundas-web` |
@@ -159,8 +159,8 @@ null and every aggregate skips. Never subtract two edges in SQL: DuckDB raises a
   A `during_` group and a bar reach as far as the days shown.
 - **How much does it add up to?** An open span counts in the `events` measure, not in
   `progressive-events` or `duration`, and carries `temporality_progressive` with no
-  unit beneath it. Clipped to a period it does have a length, which that period's
-  `duration` counts. Where events are filtered, sorted or grouped by length, it is longer
+  unit beneath it. Clipped to a period it does have a length, so a `during_`
+  group counts it in both. Where events are filtered, sorted or grouped by length, it is longer
   than any number.
 
 ## Infrastructure

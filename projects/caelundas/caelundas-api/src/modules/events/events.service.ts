@@ -15,7 +15,7 @@ import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { CalendarEventEntity } from "./events.entities";
-import type { CalendarInstant } from "@codebase/caelundas-db";
+import type { CalendarEdge } from "@codebase/caelundas-db";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
@@ -66,7 +66,7 @@ export class EventsService {
   /**
    * An instant as a date. JSON has no infinity, so an open edge is null.
    */
-  private toDate(instant: CalendarInstant): Date | null {
+  private toDate(instant: CalendarEdge): Date | null {
     return typeof instant === "number" ? null : instant.toDate();
   }
 

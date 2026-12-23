@@ -18,7 +18,7 @@ import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
 import { TagsService } from "./modules/tags/tags.service";
 
 import type { TagPath } from "./modules/tags/tags.types";
-import type { CalendarInstant } from "@codebase/caelundas-db";
+import type { CalendarEdge } from "@codebase/caelundas-db";
 
 const tagPaths = buildTagPathsService();
 
@@ -114,7 +114,7 @@ describe(CalendarEventsService, () => {
         summary: "Mars trine Venus",
         tags: [],
       });
-      const text = (instant: CalendarInstant): number | string =>
+      const text = (instant: CalendarEdge): number | string =>
         typeof instant === "number" ? instant : instant.toISOString();
 
       return { end: text(edges.end), start: text(edges.start) };

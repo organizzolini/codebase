@@ -907,6 +907,22 @@ describe(
         ]);
         await expect(
           groups({
+            grouping: [["during_day"]],
+            selection: [{ metric: "average-duration" }],
+            sorting: [
+              {
+                metric: "progressive-events",
+                sortDirection: "DESC",
+                sortKey: "METRIC",
+              },
+            ],
+          }),
+        ).resolves.toStrictEqual([
+          ["during_day_2026_07_01", 750],
+          ["during_day_2026_07_02", 1440],
+        ]);
+        await expect(
+          groups({
             grouping: [["duration"]],
             selection: [{ metric: "events" }],
             sorting: [

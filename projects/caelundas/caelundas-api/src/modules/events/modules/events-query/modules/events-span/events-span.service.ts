@@ -82,8 +82,7 @@ export class EventsSpanService {
   /**
    * `spanned`, the keyed events with their instants, minutes and the span
    * their group is measured over; dates clip a During period to their own.
-   * An open edge gives no instant or minutes, so the measures skip it, while
-   * clipping to a span takes the span's own edge.
+   * An open edge gives none, so the measures skip it.
    */
   public compileSpanned(
     options: Readonly<{

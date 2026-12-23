@@ -22,7 +22,7 @@ import {
   createMomentTransformer,
 } from "./calendar-events.utilities";
 
-import type { CalendarInstant } from "./calendar-events.types";
+import type { CalendarEdge } from "./calendar-events.types";
 import type { Relation } from "typeorm";
 
 // 🧬 Entities
@@ -45,7 +45,7 @@ import type { Relation } from "typeorm";
 export class CalendarEvent extends PostgresqlUpdatableEntity {
   /** When it ends: `Infinity` when the span runs past the ephemeris data. */
   @Column("timestamptz", { transformer: createMomentTransformer() })
-  end!: CalendarInstant;
+  end!: CalendarEdge;
 
   /** The local day it ends, computed by the database. */
   @Column({
@@ -82,7 +82,7 @@ export class CalendarEvent extends PostgresqlUpdatableEntity {
 
   /** When it starts: `-Infinity` when the span begins before the ephemeris data. */
   @Column("timestamptz", { transformer: createMomentTransformer() })
-  start!: CalendarInstant;
+  start!: CalendarEdge;
 
   /** The local day it starts, computed by the database. */
   @Column({

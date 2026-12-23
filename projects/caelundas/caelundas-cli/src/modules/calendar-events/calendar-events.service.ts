@@ -31,7 +31,7 @@ import type {
   WrittenCalendarEvent,
 } from "./calendar-events.types";
 import type { ClassifiedCalendarEvent } from "./modules/tags/tags.types";
-import type { CalendarInstant } from "@codebase/caelundas-db";
+import type { CalendarEdge } from "@codebase/caelundas-db";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -61,7 +61,7 @@ export class CalendarEventsService {
   // 🔏 Private Methods
 
   /** An instant's key: its ISO text, or the infinity an open edge is. */
-  private instantKey(instant: CalendarInstant | Date): string {
+  private instantKey(instant: CalendarEdge | Date): string {
     return typeof instant === "number"
       ? String(instant)
       : instant.toISOString();
@@ -152,8 +152,8 @@ export class CalendarEventsService {
    */
   calendarEventKey(
     summary: string,
-    start: CalendarInstant | Date,
-    end: CalendarInstant | Date,
+    start: CalendarEdge | Date,
+    end: CalendarEdge | Date,
   ): string {
     return `${summary}\u0000${this.instantKey(start)}\u0000${this.instantKey(end)}`;
   }

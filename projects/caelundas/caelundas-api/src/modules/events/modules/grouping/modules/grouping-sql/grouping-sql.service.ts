@@ -65,7 +65,7 @@ export class GroupingSqlService {
 
   /**
    * One row for every period an event's days touch, within the queried days,
-   * or else the days the events reach, which is as far as an open edge goes.
+   * or else the days the events reach.
    */
   private toCovered(
     period: CoveredPeriod,
