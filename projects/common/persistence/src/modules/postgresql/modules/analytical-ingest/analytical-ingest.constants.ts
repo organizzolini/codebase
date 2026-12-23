@@ -24,7 +24,7 @@ const setDuckLakeSpillDirectory = `SELECT configured['directory']::text INTO spi
 /** pg_cron's database; `cron.database_name` is superuser-only. */
 export const CRON_DATABASE = "cron";
 
-/** Per process: two replicas together run two on the shared 1 GB Postgres. */
+/** Per process, so two replicas run two on the shared Postgres. */
 export const MAX_CONCURRENT_ANALYTICAL_QUERIES = 1;
 
 /** This process's places for analytical queries, and who waits, in order. */
