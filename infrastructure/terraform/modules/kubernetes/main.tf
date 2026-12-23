@@ -10,6 +10,10 @@ terraform {
       source  = "hashicorp/helm"
       version = "~> 3.3"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
   }
 }
 
@@ -38,6 +42,13 @@ module "postgres_pull_secret" {
   namespace         = kubernetes_namespace_v1.organizzolini.metadata[0].name
   registry_username = var.registry_username
   registry_token    = var.registry_token
+}
+
+# The login the Postgres chart gives its read-only role, which the cluster-reader account may read.
+module "postgres_reader_secret" {
+  source = "../../../../projects/common/persistence/infrastructure/terraform/postgres-reader-secret"
+
+  namespace = kubernetes_namespace_v1.organizzolini.metadata[0].name
 }
 
 resource "kubernetes_secret_v1" "cloudflared_token" {

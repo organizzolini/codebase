@@ -214,6 +214,21 @@ module "kubernetes" {
   depends_on = [module.linode.cluster_ready_id]
 }
 
+# 🔎 Read-only Access
+
+module "cluster_reader" {
+  source = "./modules/cluster-reader"
+
+  namespace = module.kubernetes.platform_namespace
+  port_forward_namespaces = [
+    module.kubernetes.platform_namespace,
+    module.caelundas_database.namespace,
+    module.enumerrans_database.namespace,
+  ]
+  server                     = local.server
+  certificate_authority_data = base64encode(local.ca)
+}
+
 # 🚀 Applications
 
 module "caelundas_database" {

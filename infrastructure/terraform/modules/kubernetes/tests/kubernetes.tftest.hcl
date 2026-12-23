@@ -27,6 +27,11 @@ run "the_platform_namespace_and_secrets_sit_where_the_charts_read_them" {
     condition     = output.pull_secret_name == "ghcr-pull"
     error_message = "The Postgres cluster's extension image pull Secret must be ghcr-pull in organizzolini."
   }
+
+  assert {
+    condition     = output.postgres_reader_secret_name == "postgres-reader"
+    error_message = "The Postgres cluster's read-only login must be in the postgres-reader Secret."
+  }
 }
 
 run "argo_cd_waits_on_child_health_and_root_app_follows_main" {
