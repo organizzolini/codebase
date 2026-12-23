@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 
 import { describe, expect, it, vi } from "vitest";
 
@@ -7,6 +7,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { UnknownRevisionError } from "./snapshots.constants";
 import { SnapshotsService } from "./snapshots.service";
+
+/** The names the temporary folder lists. */
+const listing = vi.hoisted(() => vi.fn<() => string[]>(() => []));
 
 vi.mock("node:child_process", () => ({
   execFileSync: vi.fn<() => string>(() => "/repository\n"),
@@ -21,7 +24,7 @@ vi.mock("node:fs", () => ({
   })),
   mkdirSync: vi.fn<() => void>(),
   mkdtempSync: vi.fn<() => string>(),
-  readdirSync: vi.fn<() => string[]>(() => []),
+  readdirSync: listing,
   realpathSync: vi.fn<() => string>(),
   rmSync: vi.fn<() => void>(),
 }));
@@ -93,7 +96,7 @@ describe(SnapshotsService, () => {
 
   it.each([
     ["a leftover cannot be removed", rmSync],
-    ["the temporary folder cannot be listed", readdirSync],
+    ["the temporary folder cannot be listed", listing],
   ])("runs all the same when %s", async (_, failing) => {
     expect.hasAssertions();
 
@@ -101,9 +104,7 @@ describe(SnapshotsService, () => {
     vi.mocked(realpathSync).mockReturnValue("/temporary");
     vi.mocked(mkdtempSync).mockReturnValue("/temporary/changes");
     vi.mocked(execFileSync).mockReturnValue("");
-    vi.mocked(readdirSync).mockReturnValue([
-      "codometer-changes-old",
-    ] as unknown as ReturnType<typeof readdirSync>);
+    listing.mockReturnValue(["codometer-changes-old"]);
     vi.mocked(failing).mockImplementationOnce(() => {
       throw new Error("not permitted");
     });
