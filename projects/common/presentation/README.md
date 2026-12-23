@@ -117,8 +117,7 @@ with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50).
 The catalog lists its `attributes` once, each naming the `strips` that offer it, in the
 order they list it. A `discrete` one has options to pick, whose `options` may arrive
 later; a `continuous` one of kind `number` takes a range, and one with both offers both
-in one filter branch. A `text` one has no filter drawn yet. A slug may be listed twice
-where strips read it differently, as long as no strip offers it twice.
+in one filter branch. A `text` one has no filter drawn yet. Each slug is listed once.
 
 A filter rule is a `field`, an `operator` and `values`, `negated` for "is none of":
 `IS` takes option slugs, and `BETWEEN` a start, inclusive, and an end, exclusive, either
@@ -130,8 +129,9 @@ lists, for orders the API takes that are not attributes. Of each set in the cata
 catalog's `defaultSort` until a sort replaces it: one exclusive with it, or any when no
 set holds it.
 
-The select strip offers the attributes that can be selected, those with `continuous`
-values as Fields and the rest as Tags, and the `metrics` when there are any: they are worked out for each group, so `toQueryInput` leaves them out for the caller
+The select strip offers the attributes that can be selected, in a branch per
+`select.heading` and those without one at the top, each with its `select.note` when it
+has one, and the `metrics` when there are any: they are worked out for each group, so `toQueryInput` leaves them out for the caller
 to send. The display strip is for how results are presented, and is not drawn when the
 catalog has no `displays`.
 

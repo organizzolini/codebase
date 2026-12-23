@@ -290,7 +290,7 @@ export function toRangeFacet(
 
 /**
  * Each discrete attribute's branch and move target, a numeric one offering its
- * range there too. `branches` holds one per attribute.
+ * range there too.
  */
 function toBranches(
   attributes: readonly QueryAttribute[],
@@ -298,11 +298,12 @@ function toBranches(
 ): { items: QueryMenuNode[]; targets: QueryMenuNode[] } {
   const items: QueryMenuNode[] = [];
   const targets: QueryMenuNode[] = [];
+  const nodes = new Map<string, QueryMenuNode>();
 
-  // By position, since a slug may be listed again for another strip.
-  for (const [index, attribute] of attributes.entries()) {
-    const { continuous, discrete, slug, strips } = attribute;
-    const node = branches[index];
+  for (const node of branches) nodes.set(node.value, node);
+
+  for (const { continuous, discrete, slug, strips } of attributes) {
+    const node = nodes.get(slug);
 
     if (!discrete || !node || !strips.includes("filter")) continue;
 

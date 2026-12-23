@@ -22,20 +22,35 @@ const lenient = <TSchema extends z.ZodType>(
     .transform((value) => schema.safeParse(value).data)
     .optional();
 
-const filterRuleSchema: z.ZodType<QueryFilterRule> = z.object({
-  field: z.string(),
-  negated: z.boolean().exactOptional(),
-  operator: z.enum([
-    "BETWEEN",
-    "CONTAINS",
-    "IS",
-    "MATCHES",
-    "MEANS",
-    "SIMILAR_TO",
-    "STARTS_WITH",
-  ]),
-  values: z.array(z.string()),
-});
+/** A range's bound: a finite plain decimal, or "" when open. */
+const boundSchema = z
+  .string()
+  .refine(
+    (bound) =>
+      bound === "" ||
+      (/^-?\d+(?:\.\d+)?$/u.test(bound) && Number.isFinite(Number(bound))),
+  );
+
+const filterRuleSchema: z.ZodType<QueryFilterRule> = z
+  .object({
+    field: z.string(),
+    negated: z.boolean().exactOptional(),
+    operator: z.enum([
+      "BETWEEN",
+      "CONTAINS",
+      "IS",
+      "MATCHES",
+      "MEANS",
+      "SIMILAR_TO",
+      "STARTS_WITH",
+    ]),
+    values: z.array(z.string()),
+  })
+  .refine(
+    ({ operator, values }) =>
+      operator !== "BETWEEN" ||
+      z.tuple([boundSchema, boundSchema]).safeParse(values).success,
+  );
 
 // 🔑 Public Constants
 
@@ -76,6 +91,12 @@ export const STRIPS: Readonly<
   >
 > = { FILTER: "filter", GROUP: "group", SELECT: "select", SORT: "sort" };
 
+/** The Select menu's branch for what has a value. */
+export const FIELDS_HEADING = "Fields";
+
+/** The Select menu's branch for what a number is or is not. */
+export const TAGS_HEADING = "Tags";
+
 /** The layout a link names none for. */
 export const DEFAULT_LAYOUT = "list";
 
@@ -113,7 +134,16 @@ export const responseSchema = z.object({
 /** The link's search as a query, invalid parts defaulted. */
 export const searchSchema = z.object({
   display: z.array(z.string()).catch([]),
-  filtering: lenient(z.object({ rules: z.array(filterRuleSchema) })),
+  // A rule that is no rule is dropped alone, and filtering with the last.
+  filtering: lenient(
+    z
+      .object({ rules: z.array(lenient(filterRuleSchema)) })
+      .transform(({ rules }) => {
+        const kept = rules.filter((rule) => rule !== undefined);
+
+        return kept.length === 0 ? undefined : { rules: kept };
+      }),
+  ),
   folded: lenient(
     z.array(z.enum(["display", "filter", "group", "select", "sort"])),
   ),

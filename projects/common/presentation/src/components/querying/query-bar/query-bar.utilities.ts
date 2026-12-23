@@ -35,7 +35,7 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   return count === 0 ? 0 : count + 1;
 }
 
-/** The first attribute of a slug that holds options. */
+/** The attribute of a slug, if it holds options. */
 export function findDiscrete(
   attributes: readonly QueryAttribute[],
   slug: string,
@@ -157,28 +157,6 @@ export function setSlice<K extends QuerySliceKey>(
   }
 
   return next;
-}
-
-/**
- * The selected slugs that have free values, as fields, and those without, as
- * tags; an unknown slug is a field.
- */
-export function splitSelected(
-  attributes: readonly QueryAttribute[],
-  slugs: readonly string[],
-): { fields: string[]; tags: string[] } {
-  const bare = new Set<string>();
-  const split: { fields: string[]; tags: string[] } = { fields: [], tags: [] };
-
-  for (const { continuous, slug, strips } of attributes) {
-    if (continuous === undefined && strips.includes("select")) bare.add(slug);
-  }
-
-  for (const slug of slugs) {
-    split[bare.has(slug) ? "tags" : "fields"].push(slug);
-  }
-
-  return split;
 }
 
 /** One strip's fold, which the query keeps and no page resets. */

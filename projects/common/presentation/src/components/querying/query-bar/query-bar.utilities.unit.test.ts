@@ -2,12 +2,11 @@ import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import * as shared from "../../../index";
 
-import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
+import { EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 import {
   countFilterNodes,
   nameOf,
   setSlice,
-  splitSelected,
   toFold,
   toGroupNodes,
   toListOptions,
@@ -438,23 +437,6 @@ describe("query-bar utilities", () => {
 
   it("shares setSlice with a caller that pages beside the bar", () => {
     expect(shared).toHaveProperty("setSlice", setSlice);
-  });
-
-  describe(splitSelected, () => {
-    it("splits what has a value from what has none, unknowns as fields", () => {
-      expect(
-        splitSelected(CATALOG.attributes, [
-          "prime",
-          "gone",
-          "parity",
-          "square",
-          "digits",
-        ]),
-      ).toStrictEqual({
-        fields: ["gone", "parity", "digits"],
-        tags: ["prime", "square"],
-      });
-    });
   });
 
   describe(countFilterNodes, () => {

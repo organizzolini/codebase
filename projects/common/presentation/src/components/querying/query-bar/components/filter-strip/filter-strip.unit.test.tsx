@@ -14,6 +14,7 @@ import { QueryBar } from "../../query-bar";
 import { CATALOG, EMPTY_QUERY } from "../../query-bar.fixtures";
 
 import type {
+  QueryAttribute,
   QueryCatalog,
   QueryFilterRule,
   QueryState,
@@ -32,6 +33,15 @@ const DIGITS: QueryFilterRule = {
   field: "digits",
   operator: "BETWEEN",
   values: ["", ""],
+};
+
+/** Both picked from and compared. */
+const LENGTH: QueryAttribute = {
+  continuous: { kind: "number" },
+  discrete: { options: [{ name: "One", slug: "one" }] },
+  name: "Length",
+  slug: "length",
+  strips: ["filter"],
 };
 
 // 🔐 Private Functions
@@ -467,20 +477,7 @@ describe("filter strip", () => {
   });
 
   it("offers an attribute's options and its range in one branch", async () => {
-    const catalog: QueryCatalog = {
-      ...CATALOG,
-      attributes: [
-        {
-          continuous: { kind: "number" },
-          discrete: { options: [{ name: "One", slug: "one" }] },
-          name: "Length",
-          slug: "length",
-          strips: ["filter"],
-        },
-      ],
-    };
-
-    render(<Harness catalog={catalog} />);
+    render(<Harness catalog={{ ...CATALOG, attributes: [LENGTH] }} />);
     const tree = await open("Filter");
 
     press(tree, /^Length/);
@@ -511,21 +508,54 @@ describe("filter strip", () => {
     ]);
   });
 
-  it("keeps a branch's options when its slug is listed again to select", async () => {
-    const catalog: QueryCatalog = {
-      ...CATALOG,
-      attributes: [
-        ...CATALOG.attributes,
-        { name: "Parity", slug: "parity", strips: ["select"] },
-      ],
-    };
+  it.each([
+    [[], "Loading…"],
+    [["length"], "Could not load"],
+  ])(
+    "says %j options are not there, beside the range",
+    async (failedGroups, said) => {
+      render(
+        <Harness
+          catalog={{ ...CATALOG, attributes: [{ ...LENGTH, discrete: {} }] }}
+          failedGroups={failedGroups}
+        />,
+      );
+      const tree = await open("Filter");
 
-    render(<Harness catalog={catalog} />);
-    const tree = await open("Filter");
+      press(tree, /^Length/);
 
-    press(tree, /^Parity/);
-    press(tree, /^Even/);
+      expect(within(tree).getByText(said)).toBeDefined();
+      expect(
+        within(tree).getByRole("treeitem", { name: /^Range/ }),
+      ).toBeDefined();
+    },
+  );
 
-    expect(rules()).toStrictEqual([EVEN]);
+  it("moves a rule from values to range and back", async () => {
+    render(
+      <Harness
+        catalog={{ ...CATALOG, attributes: [LENGTH] }}
+        initial={[{ field: "length", operator: "IS", values: ["one"] }]}
+      />,
+    );
+    let tree = await open("Length");
+
+    press(tree, /^Length/);
+    press(tree, /^Range/);
+
+    expect(rules()).toStrictEqual([
+      { field: "length", operator: "BETWEEN", values: ["", ""] },
+    ]);
+
+    await waitFor(() => {
+      expect(screen.queryByRole("tree")).toBeNull();
+    });
+    tree = await open("Length");
+    press(tree, /^Length/);
+    press(tree, /^Values/);
+
+    expect(rules()).toStrictEqual([
+      { field: "length", operator: "IS", values: [] },
+    ]);
   });
 });

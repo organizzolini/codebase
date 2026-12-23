@@ -1,7 +1,7 @@
 import { print } from "graphql";
 import { z } from "zod";
 
-import { nameOf, splitSelected, toQueryInput } from "@codebase/presentation";
+import { nameOf, toQueryInput } from "@codebase/presentation";
 
 import { LimitsDocument } from "../../graphql/generated/operations";
 
@@ -13,11 +13,13 @@ import {
   DEFAULT_ENUMERRANS_API_URL,
   DEFAULT_SELECTING,
   DEFAULT_SORT,
+  FIELDS_HEADING,
   LAYOUTS,
   responseSchema,
   searchSchema,
   SORTS,
   STRIPS,
+  TAGS_HEADING,
   VALUE_SORT,
 } from "./numbers-page.constants";
 
@@ -175,7 +177,21 @@ export function toColumns(
   catalog: QueryCatalog,
   selecting: QueryState["selecting"],
 ): Columns {
-  return splitSelected(catalog.attributes, selecting?.attributes ?? []);
+  const tagged = new Set<string>();
+  const columns: { fields: string[]; tags: string[] } = {
+    fields: [],
+    tags: [],
+  };
+
+  for (const { select, slug } of catalog.attributes) {
+    if (select?.heading === TAGS_HEADING) tagged.add(slug);
+  }
+
+  for (const slug of selecting?.attributes ?? []) {
+    columns[tagged.has(slug) ? "tags" : "fields"].push(slug);
+  }
+
+  return columns;
 }
 
 /** What was thrown, as an Error. */
@@ -300,20 +316,22 @@ function latestSortLevels<TLevel extends { slug: string }>(
   );
 }
 
-/** The groups the grouping and the picks name, and the attributes compared. */
+/** The groups the grouping names, and the attributes the rules pick or compare. */
 function listFilterSlugs(value: QueryState): {
   grouped: string[];
+  picked: string[];
   ranged: string[];
 } {
   const grouped = listGroupingSlugs(value.grouping ?? {});
+  const picked: string[] = [];
   const ranged: string[] = [];
 
   for (const { field, operator } of value.filtering?.rules ?? []) {
-    if (operator === "IS") grouped.push(field);
+    if (operator === "IS") picked.push(field);
     else ranged.push(field);
   }
 
-  return { grouped, ranged };
+  return { grouped, picked, ranged };
 }
 
 /** The groups a grouping's levels and chosen headings name. */
@@ -332,6 +350,38 @@ function listGroupingSlugs({
   return slugs;
 }
 
+/**
+ * Each attribute once, as strips list them: fields, tags (grouped ones in group
+ * order), then other groups.
+ */
+function listInOrder(
+  { attributes, tags }: ApiCatalog,
+  tagged: ReadonlyMap<string, unknown>,
+): ApiCatalog["attributes"] {
+  const alone = new Map<string, ApiCatalog["attributes"][number]>();
+  const fields: ApiCatalog["attributes"] = [];
+  const grouped: ApiCatalog["attributes"] = [];
+  const inTags: ApiCatalog["attributes"] = [];
+  const rest: ApiCatalog["attributes"] = [];
+
+  for (const attribute of attributes) {
+    const { isDiscrete, isNumeric, slug } = attribute;
+
+    if (!tagged.has(slug)) (isNumeric ? fields : rest).push(attribute);
+    else if (isDiscrete) grouped.push(attribute);
+    else alone.set(slug, attribute);
+  }
+
+  // The API holds an attribute per tag, so one that is not alone is grouped.
+  for (const { slug } of tags) {
+    const next = alone.get(slug) ?? grouped.shift();
+
+    if (next !== undefined) inTags.push(next);
+  }
+
+  return [...fields, ...inTags, ...rest];
+}
+
 /** Every slug the query names, by the kind of catalog option it must be. */
 function listNamedSlugs(
   catalog: QueryCatalog,
@@ -341,7 +391,7 @@ function listNamedSlugs(
   known: readonly QueryCatalogOption[];
   slugs: readonly string[];
 }[] {
-  const { grouped, ranged } = listFilterSlugs(value);
+  const { grouped, picked, ranged } = listFilterSlugs(value);
   const selected: NonNullable<QueryState["selecting"]> = value.selecting ?? {
     attributes: [],
   };
@@ -352,6 +402,7 @@ function listNamedSlugs(
     { kind: "field", known: offered.select, slugs: selected.attributes },
     { kind: "field", known: offered.filter, slugs: ranged },
     { kind: "field", known: offered.sort, slugs: sorted },
+    { kind: "group", known: offered.filter, slugs: picked },
     { kind: "group", known: offered.group, slugs: grouped },
     {
       kind: "metric",
@@ -361,56 +412,43 @@ function listNamedSlugs(
   ];
 }
 
-/** One of the API's attributes, as the query bar takes it. */
+/** One of the API's attributes; its tag, if any, says how selecting reads it. */
 function toAttribute(
   attribute: ApiCatalog["attributes"][number],
   oeis: readonly string[] = [],
+  tag?: ApiCatalog["tags"][number],
 ): QueryAttribute {
-  const { isDiscrete, isNumeric, strips } = attribute;
+  const { isDiscrete, isNumeric, note, strips } = attribute;
+  const select = {
+    heading: tag === undefined ? FIELDS_HEADING : TAGS_HEADING,
+    ...(tag === undefined || tag.note === note ? {} : { note: tag.note }),
+  };
 
   return {
     ...toOption({ ...attribute, oeis }),
     ...(isNumeric ? { continuous: { kind: "number" } } : {}),
     ...(isDiscrete ? { discrete: {} } : {}),
+    ...(strips.includes("SELECT") ? { select } : {}),
     strips: strips.map((strip) => STRIPS[strip]),
   };
 }
 
-/**
- * One list for every strip: the API's attributes, then each tag it selects,
- * with the tag's own note and place.
- */
-function toAttributes({
-  attributes,
-  fields,
-  groups,
-  tags,
-}: ApiCatalog): QueryAttribute[] {
-  const cited = new Map(
-    [...groups, ...fields].map(({ oeis, slug }) => [slug, oeis]),
-  );
-  const tagged = new Set(tags.map(({ slug }) => slug));
-  const selected = new Set<string>();
+/** The API's attributes as the strips read them. */
+function toAttributes(catalog: ApiCatalog): QueryAttribute[] {
+  const cited = new Map<string, readonly string[]>();
+  const tagged = new Map<string, ApiCatalog["tags"][number]>();
   const listed: QueryAttribute[] = [];
 
-  for (const attribute of attributes) {
-    const { slug } = attribute;
-    let { strips } = attribute;
-
-    if (tagged.has(slug) && strips.includes("SELECT")) {
-      selected.add(slug);
-      strips = strips.filter((strip) => strip !== "SELECT");
-    }
-
-    if (strips.length > 0) {
-      listed.push(toAttribute({ ...attribute, strips }, cited.get(slug)));
-    }
+  for (const list of [catalog.tags, catalog.groups, catalog.fields]) {
+    for (const { oeis, slug } of list) cited.set(slug, oeis);
   }
 
-  for (const tag of tags) {
-    if (selected.has(tag.slug)) {
-      listed.push({ ...toOption(tag), strips: ["select"] });
-    }
+  for (const tag of catalog.tags) tagged.set(tag.slug, tag);
+
+  for (const attribute of listInOrder(catalog, tagged)) {
+    const { slug } = attribute;
+
+    listed.push(toAttribute(attribute, cited.get(slug), tagged.get(slug)));
   }
 
   return listed;

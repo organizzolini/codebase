@@ -11,6 +11,7 @@ import {
   toApiQuery,
   toBusyClassName,
   toChosen,
+  toColumns,
   toError,
   toGroupName,
   toLevelEnd,
@@ -308,6 +309,7 @@ describe("numbers-page utilities", () => {
           links: [{ href: "https://oeis.org/A007953", label: "A007953" }],
           name: "Digit sum",
           note: undefined,
+          select: { heading: "Fields" },
           slug: "ds",
           strips: ["filter", "select", "sort"],
         },
@@ -327,46 +329,99 @@ describe("numbers-page utilities", () => {
       ]);
     });
 
-    it("lists a tagged group again to select, as its tag reads and orders", () => {
+    it("lists a tagged group once, selected as its tag reads and orders", () => {
       const group = {
         ...attribute,
         isDiscrete: true,
         strips: ["FILTER" as const, "GROUP" as const, "SELECT" as const],
       };
+      const selected = { ...attribute, strips: ["SELECT" as const] };
       const catalog = toQueryCatalog({
         ...empty,
         attributes: [
-          { ...group, name: "Fate", note: "Group fate", slug: "fate" },
           { ...group, name: "Kind", note: "Group kind", slug: "kind" },
-          { ...attribute, name: "Odd", slug: "odd", strips: ["SELECT"] },
+          { ...group, name: "Fate", note: "Same fate", slug: "fate" },
+          { ...group, name: "Tens", slug: "tens", strips: ["GROUP"] },
+          {
+            ...selected,
+            isNumeric: true,
+            name: "Sum",
+            slug: "sum",
+          },
+          { ...selected, name: "Odd", slug: "odd" },
         ],
         groups: [
-          { name: "Fate", note: "Group fate", oeis: [], slug: "fate" },
           { name: "Kind", note: "Group kind", oeis: [], slug: "kind" },
+          { name: "Fate", note: "Same fate", oeis: [], slug: "fate" },
+          { name: "Tens", note: "", oeis: [], slug: "tens" },
         ],
         tags: [
-          { name: "Kind", note: "Tag kind", oeis: [], slug: "kind" },
+          { name: "Fate", note: "Same fate", oeis: [], slug: "fate" },
           { name: "Odd", note: "", oeis: ["A005408"], slug: "odd" },
-          { name: "Fate", note: "Tag fate", oeis: [], slug: "fate" },
+          { name: "Kind", note: "Tag kind", oeis: [], slug: "kind" },
         ],
       });
 
+      // Grouped tags take the groups' order, which the group strip keeps.
       expect(
-        catalog.attributes.map(({ note, slug, strips }) => [
-          slug,
-          note,
-          strips,
-        ]),
+        catalog.attributes.map(({ select, slug }) => [slug, select]),
       ).toStrictEqual([
-        ["fate", "Group fate", ["filter", "group"]],
-        ["kind", "Group kind", ["filter", "group"]],
-        ["kind", "Tag kind", ["select"]],
-        ["odd", undefined, ["select"]],
-        ["fate", "Tag fate", ["select"]],
+        ["sum", { heading: "Fields" }],
+        ["kind", { heading: "Tags", note: "Tag kind" }],
+        ["odd", { heading: "Tags" }],
+        ["fate", { heading: "Tags" }],
+        ["tens", undefined],
       ]);
-      expect(catalog.attributes[0]?.discrete).toStrictEqual({});
-      expect(catalog.attributes[3]?.links?.[0]?.label).toBe("A005408");
+      expect(catalog.attributes[1]?.note).toBe("Group kind");
+      expect(catalog.attributes[2]?.links?.[0]?.label).toBe("A005408");
     });
+  });
+
+  it("splits a selection into field columns and tags, unknowns as fields", () => {
+    const attributes = [
+      {
+        name: "Prime",
+        select: { heading: "Tags" },
+        slug: "prime",
+        strips: ["select" as const],
+      },
+      {
+        name: "Sum",
+        select: { heading: "Fields" },
+        slug: "sum",
+        strips: ["select" as const],
+      },
+    ];
+
+    expect(
+      toColumns(
+        { ...EMPTY, attributes },
+        { attributes: ["prime", "gone", "sum"] },
+      ),
+    ).toStrictEqual({ fields: ["gone", "sum"], tags: ["prime"] });
+  });
+
+  it("checks a filter against what filters, a level against what groups", () => {
+    const catalog = {
+      ...EMPTY,
+      attributes: [
+        { name: "Narrow", slug: "narrow", strips: ["filter" as const] },
+        { name: "Nest", slug: "nest", strips: ["group" as const] },
+      ],
+    };
+    const find = (filtered: string, level: string): string | undefined =>
+      findUnknownSlug(catalog, {
+        display: [],
+        filtering: {
+          rules: [{ field: filtered, operator: "IS", values: ["a"] }],
+        },
+        grouping: { levels: [level] },
+        layout: "list",
+      })?.message;
+
+    expect(find("narrow", "nest")).toBeUndefined();
+    expect(find("nest", "nest")).toBe("No group is named nest.");
+    expect(find("narrow", "narrow")).toBe("No group is named narrow.");
   });
 
   describe(validateNumbersSearch, () => {
@@ -418,6 +473,38 @@ describe("numbers-page utilities", () => {
       expect(search.filtering).toBeUndefined();
       expect(search.selecting).toBeUndefined();
       expect(search.layout).toBe("table");
+    });
+
+    it.each([
+      ["one bound", ["4"]],
+      ["three bounds", ["1", "2", "3"]],
+      ["text", ["abc", ""]],
+      ["a space", [" ", "4"]],
+      ["an exponent", ["1e3", ""]],
+      ["hexadecimal", ["0x10", ""]],
+      ["a number too large", ["9".repeat(400), ""]],
+    ])("drops a range of %s alone, keeping the rest", (_name, values) => {
+      const kept = { field: "parity", operator: "IS", values: ["even"] };
+      const search = validateNumbersSearch({
+        filtering: {
+          rules: [{ field: "digit-sum", operator: "BETWEEN", values }, kept],
+        },
+        layout: "table",
+      });
+
+      expect(search.filtering).toStrictEqual({ rules: [kept] });
+      expect(search.layout).toBe("table");
+    });
+
+    it("keeps a range of plain decimals, either side open", () => {
+      const rules = [
+        { field: "digit-sum", operator: "BETWEEN", values: ["-4.5", ""] },
+        { field: "digit-sum", operator: "BETWEEN", values: ["", "9"] },
+      ];
+
+      expect(
+        validateNumbersSearch({ filtering: { rules } }).filtering,
+      ).toStrictEqual({ rules });
     });
 
     it("keeps the latest field sort and the latest count sort of a link", () => {

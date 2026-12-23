@@ -7,17 +7,17 @@ import {
   toReplaceMenu,
 } from "../../query-bar.utilities";
 
+import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
 import { toSelectMenu } from "./select-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarStripProperties } from "../../query-bar.types";
-import type { SelectKind } from "./select-strip.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component
 
 /**
- * Renders the select strip: the fields and tags each item returns, and the metrics each group does.
+ * Renders the select strip: the attributes each item returns, and the metrics each group does.
  */
 export function SelectStrip(
   properties: Readonly<QueryBarStripProperties>,
@@ -27,32 +27,37 @@ export function SelectStrip(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const { items, kinds, values } = toSelectMenu(catalog, value.selecting);
+  const { chosen, items, ranks, values } = toSelectMenu(
+    catalog,
+    value.selecting,
+  );
 
   // 💪 Handlers
   // Empty lists select nothing, where no selection selects everything.
   // Selecting keeps the page, so this needs no `setSlice`.
   const handleChange = (next: readonly string[]): void => {
-    const picked: Record<SelectKind["key"], string[]> = {
-      fields: [],
-      metrics: [],
-      tags: [],
-    };
+    const attributes: string[] = [];
+    const metrics: string[] = [];
 
     for (const entry of next) {
-      for (const { key, prefix } of kinds) {
-        if (entry.startsWith(prefix)) {
-          picked[key].push(entry.slice(prefix.length));
-        }
+      if (entry.startsWith(ATTRIBUTE_PREFIX)) {
+        attributes.push(entry.slice(ATTRIBUTE_PREFIX.length));
+      } else if (entry.startsWith(METRIC_PREFIX)) {
+        metrics.push(entry.slice(METRIC_PREFIX.length));
       }
     }
 
-    const { fields, metrics, tags } = picked;
+    // A heading at a time, as the facets list them.
+    const ranked: string[][] = [];
+
+    for (const slug of attributes) {
+      (ranked[ranks.get(slug) ?? 0] ??= []).push(slug);
+    }
 
     onChange({
       ...value,
       selecting: {
-        attributes: [...fields, ...tags],
+        attributes: ranked.flat(),
         ...(metrics.length === 0 ? {} : { metrics }),
       },
     });
@@ -60,12 +65,12 @@ export function SelectStrip(
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const { chosen } of kinds) {
-    const own = [...chosen.keys()];
-    const others = values.filter((entry) => !chosen.has(entry));
+  for (const section of chosen) {
+    const own = [...section.keys()];
+    const others = values.filter((entry) => !section.has(entry));
 
-    for (const [current, label] of chosen) {
-      // A pick moves among its own kind, since the kinds are listed in turn.
+    for (const [current, label] of section) {
+      // A pick moves among its own heading's, since headings are listed in turn.
       const moves = toListOptions(own, own.indexOf(current), (next) => {
         handleChange([...others, ...next]);
       });

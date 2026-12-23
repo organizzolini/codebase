@@ -15,6 +15,12 @@ export interface QueryAttribute extends QueryCatalogOption {
    * A set of options to pick from.
    */
   discrete?: undefined | { options?: readonly QueryCatalogOption[] };
+  /**
+   * The Select menu's branch for it, and a note shown there instead.
+   */
+  select?:
+    | undefined
+    | { heading?: string | undefined; note?: string | undefined };
   strips: readonly Exclude<QueryFoldableStrip, "display">[];
 }
 
@@ -41,7 +47,7 @@ export interface QueryBarStripProperties {
 /** Everything the strips can offer, supplied by the caller. */
 export interface QueryCatalog {
   /**
-   * In the order each strip lists them; a slug repeats only across strips.
+   * One per slug, in the order the strips list them.
    */
   attributes: readonly QueryAttribute[];
   /**

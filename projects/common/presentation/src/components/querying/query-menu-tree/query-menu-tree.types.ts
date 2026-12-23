@@ -41,7 +41,7 @@ export interface QueryMenuNode {
    */
   partial?: boolean | undefined;
   /**
-   * Said beneath the open branch while it has no children.
+   * Said beneath the open branch, above any children it has.
    */
   status?: string | undefined;
   value: string;

@@ -15,7 +15,6 @@ export type {
 export {
   nameOf,
   setSlice,
-  splitSelected,
   toQueryInput,
 } from "./components/querying/query-bar/query-bar.utilities";
 export * from "./components/querying/query-pager/query-pager";
