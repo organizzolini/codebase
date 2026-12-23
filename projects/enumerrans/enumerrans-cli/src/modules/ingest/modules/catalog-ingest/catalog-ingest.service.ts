@@ -264,7 +264,8 @@ export class CatalogIngestService {
   ): Promise<Map<string, string>> {
     await manager.upsert(
       Tag,
-      TAGS.map(({ name, note, rank, slug }) => ({ name, note, rank, slug })),
+      // `parents` and `oeis` are written as their own rows below.
+      TAGS.map(({ oeis: _oeis, parents: _parents, ...tag }) => tag),
       ["slug"],
     );
     const tags = await this.idsBySlug(manager, "tags");

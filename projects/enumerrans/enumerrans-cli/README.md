@@ -23,8 +23,10 @@ nx run enumerrans-cli:start --args="ingest --max 1000"
 ## What `ingest` does
 
 One transaction rebuilds the catalog (groups, tags, fields, measures, metrics and
-OEIS sequences), the `numbers` table with its divisor and aliquot edges, and every
-filter's roaring bitmap, then runs `analyze` on the tables it refilled. A rerun keeps
+OEIS sequences), the `numbers` table with its divisor and aliquot edges, the
+`number_tags` links, and every filter's roaring bitmap, then runs `analyze` on the
+tables it refilled. A number links to the tags it carries itself; a branch such as
+"In a loop" gets its numbers through the `tag_trees` view. A rerun keeps
 every catalog id, because the catalog is upserted by slug. A slug retired from the
 catalog stays until someone deletes its row by hand. The edges between
 catalog rows are rewritten each run, so one the catalog reverses is replaced.

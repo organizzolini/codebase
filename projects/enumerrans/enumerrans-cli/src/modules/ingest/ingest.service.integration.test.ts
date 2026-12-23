@@ -50,7 +50,51 @@ const NUMBERS_QUERY = `
   select
     (select count(*) from numbers)::text as numbers,
     (select count(*) from divisor_edges)::text as "divisorEdges",
-    (select count(*) from aliquot_edges)::text as "aliquotEdges"`;
+    (select count(*) from aliquot_edges)::text as "aliquotEdges",
+    (select count(*) from number_tags)::text as "numberTags"`;
+
+/** Each group's filter counts at 100, as `main` computed them. */
+const COUNTS_AT_100 = {
+  abundance:
+    "abundant:22 deficient:76 perfect:2 primitive-abundant:3 quasi-abundant:22 quasi-deficient:78 weird:1",
+  "abundancy-by-0-1":
+    "1-0:22 1-1:2 1-2:7 1-3:6 1-4:7 1-5:12 1-6:5 1-7:4 1-8:7 1-9:4 2-0:4 2-1:6 2-2:3 2-3:2 2-4:1 2-5:3 2-6:3 2-7:1 2-8:1",
+  "abundancy-by-0-5": "1-0:44 1-5:32 2-0:16 2-5:8",
+  "abundancy-by-1": "1:76 2:24",
+  "abundancy-records":
+    "colossally-abundant:4 highly-composite:9 robin-violator:18 superabundant:9",
+  "aliquot-fate":
+    "amicable:0 aspiring:2 perfect:2 sociable:0 socially-aspiring:0 terminates:96 unresolved:0",
+  "aliquot-length-value":
+    "0:2 10:1 11:2 12:1 13:1 14:1 15:1 1:2 2:26 3:15 4:14 5:11 6:8 7:8 8:2 9:5",
+  "aliquot-sum-by-100": "0-99:93 100-199:7",
+  "aliquot-sum-by-1000": "0-999:100",
+  "divisor-count-value": "10:2 12:5 1:1 2:25 3:4 4:32 5:2 6:16 7:1 8:10 9:2",
+  "divisor-sum-by-100": "0-99:68 100-199:28 200-299:4",
+  "divisor-sum-by-1000": "0-999:100",
+  friendliness: "friendliness-unknown:41 friendly:4 solitary:55",
+  "number-hundreds": "1-99:99 100-199:1",
+  "number-tens":
+    "1-9:9 10-19:10 100-109:1 20-29:10 30-39:10 40-49:10 50-59:10 60-69:10 70-79:10 80-89:10 90-99:10",
+  "number-thousands": "1-999:100",
+  "perfection-family":
+    "almost-perfect:7 bi-unitary-perfect:3 harmonic:3 hemi-perfect:2 infinitary-perfect:3 multi-perfect:2 near-perfect:7 quad-perfect:0 semi-perfect:23 sublime:1 tri-perfect:0 unitary-perfect:3",
+  primality: "composite:74 mersenne-prime:3 prime:25 unit:1",
+  "quasi-aliquot-fate":
+    "betrothed:2 quasi-aspiring:0 quasi-perfect:0 quasi-sociable:0 quasi-socially-aspiring:1 quasi-terminates:97 quasi-unresolved:0",
+  "quasi-aliquot-length-value":
+    "0:1 10:1 1:27 2:17 3:11 4:9 5:13 6:12 7:6 8:2 9:1",
+  "quasi-untouchable": "quasi-untouchable:5",
+  "unitary-divisor-count-value": "1:1 2:35 4:56 8:8",
+  untouchable: "untouchable:5",
+};
+
+/** Each number's tags, by slug, for the given numbers. */
+const NUMBER_TAGS_QUERY = `
+  select n.value::text as value, t.slug
+  from number_tags n join tags t on t.id = n.tag_id
+  where n.value = any($1)
+  order by n.value, t.slug collate "C"`;
 
 /** Every edge and join row, with the transaction that wrote it. */
 const JOIN_ROWS_QUERY = `
@@ -86,6 +130,7 @@ interface NumbersRow {
   readonly aliquotEdges: string;
   readonly divisorEdges: string;
   readonly numbers: string;
+  readonly numberTags: string;
 }
 
 describe(IngestService, () => {
@@ -140,6 +185,70 @@ describe(IngestService, () => {
   afterAll(async () => {
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+  it("keeps every group's filter counts as main had them", async () => {
+    expect.hasAssertions();
+
+    const rows = await database.dataSource.query<
+      { counts: string; group: string }[]
+    >(
+      `select g.slug as "group", string_agg(f.slug || ':' || f.count, ' ' order by (f.slug || ':' || f.count) collate "C") as counts
+       from filters f join groups g on g.id = f.group_id group by g.slug`,
+    );
+
+    expect(
+      Object.fromEntries(rows.map(({ counts, group }) => [group, counts])),
+    ).toStrictEqual(COUNTS_AT_100);
+  });
+
+  it("links 6 to each tag it carries once, perfect among them", async () => {
+    expect.hasAssertions();
+
+    const rows = await database.dataSource.query<{ slug: string }[]>(
+      NUMBER_TAGS_QUERY,
+      [[6]],
+    );
+    // Friendliness depends on the range, so 6 is computed in the range ingested.
+    const carried = numberRows(100, DEFAULT_SEQUENCE_CAPS).numbers[5]?.tags;
+
+    expect(rows.filter(({ slug }) => slug === "perfect")).toHaveLength(1);
+    expect(rows.map(({ slug }) => slug)).toStrictEqual(
+      [...(carried ?? [])].toSorted(),
+    );
+  });
+
+  it("links no number to a branch whose members come through tag_trees", async () => {
+    expect.hasAssertions();
+
+    const [linked] = await database.dataSource.query<{ count: string }[]>(
+      "select count(*)::text as count from number_tags n join tags t on t.id = n.tag_id where t.slug = 'in-a-loop'",
+    );
+    const [reached] = await database.dataSource.query<{ count: string }[]>(
+      `select count(distinct n.value)::text as count from number_tags n
+       join tag_trees r on r.descendant_id = n.tag_id
+       join tags t on t.id = r.ancestor_id where t.slug = 'in-a-loop'`,
+    );
+
+    expect(linked?.count).toBe("0");
+    expect(Number(reached?.count)).toBeGreaterThan(0);
+  });
+
+  it("leaves no stale link on a second run", async () => {
+    expect.hasAssertions();
+
+    const links = async (): Promise<unknown> =>
+      await database.dataSource.query(
+        "select value::text as value, tag_id from number_tags order by number_tags.value, tag_id",
+      );
+    const before = await links();
+    await database.dataSource.query(
+      "insert into number_tags (value, tag_id) select v, id from tags, (values (7), (101)) as stale(v) where slug = 'abundant'",
+    );
+
+    await service.ingest(100);
+
+    await expect(links()).resolves.toStrictEqual(before);
+  });
 
   it("counts the primes up to 100 in the prime filter", async () => {
     expect.hasAssertions();
