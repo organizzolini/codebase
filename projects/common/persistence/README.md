@@ -821,7 +821,7 @@ condition naming `{maximum}` is left out without `--maximum`. A condition reache
 only the tables whose foreign keys lead to it, so a table with none needs its
 own. `--table` names the only tables to sync: `caelundas-db` leaves out the
 metric catalog, which its migrations seed and a merge of every table refuses, so
-a new table there must be added.
+a new table there must be added, which a unit test here checks.
 
 ## Syncing with the cluster
 

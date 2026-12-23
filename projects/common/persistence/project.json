@@ -166,7 +166,13 @@
         "cwd": "{workspaceRoot}"
       }
     },
-    "vitest": {},
+    "vitest": {
+      "inputs": [
+        "...",
+        "{workspaceRoot}/projects/**/*-db/project.json",
+        "{workspaceRoot}/projects/**/migrations/*-up.sql"
+      ]
+    },
     "yaml-lint": {}
   }
 }
