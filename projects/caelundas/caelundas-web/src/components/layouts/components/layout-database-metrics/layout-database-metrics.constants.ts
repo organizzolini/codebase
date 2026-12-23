@@ -53,11 +53,6 @@ export const METRIC_BRANCHES = [
 }[];
 
 /**
- * What a metric's slug looks like: lowercase words joined by hyphens.
- */
-export const METRIC_SLUG_PATTERN = /^[a-z][\da-z]*(?:-[\da-z]+)*$/u;
-
-/**
  * Formats an instant's date and time, by zone.
  */
 export const INSTANT_FORMATS = new Map<string, Intl.DateTimeFormat>();

@@ -265,7 +265,7 @@ describe("index", () => {
       [
         "table",
         createLevelsLink("table", {
-          extra: `&select.columns=${columns}`,
+          extra: `&select=${columns}`,
           open: [YEAR],
         }),
         YEAR,
@@ -274,7 +274,7 @@ describe("index", () => {
       [
         "charts",
         createLevelsLink("charts", {
-          extra: `&select.metrics=${encodeURIComponent('["events"]')}`,
+          extra: `&select=${encodeURIComponent('["events"]')}`,
           open: [YEAR],
         }),
         YEAR,
@@ -283,7 +283,7 @@ describe("index", () => {
       [
         "totals",
         createLevelsLink("totals", {
-          extra: `&select.metrics=${encodeURIComponent('["events"]')}`,
+          extra: `&select=${encodeURIComponent('["events"]')}`,
           open: [YEAR],
         }),
         YEAR,

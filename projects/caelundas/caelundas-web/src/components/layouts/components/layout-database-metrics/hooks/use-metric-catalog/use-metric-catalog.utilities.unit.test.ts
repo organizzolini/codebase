@@ -6,9 +6,9 @@ import { EMPTY_CATALOG } from "../../../../../calendar-page/components/index-cal
 import {
   listChartMetrics,
   resolveMetrics,
-} from "./use-metric-options.utilities";
+} from "./use-metric-catalog.utilities";
 
-describe("use-metric-options utilities", () => {
+describe("use-metric-catalog utilities", () => {
   describe(listChartMetrics, () => {
     it("drops the dates and keeps the rest in order", () => {
       expect(

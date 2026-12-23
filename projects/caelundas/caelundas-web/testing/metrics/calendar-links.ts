@@ -26,7 +26,7 @@ export function createLevelsLink(
   const metrics =
     options.metrics === undefined
       ? ""
-      : `&select.metrics=${encodeURIComponent(JSON.stringify(options.metrics))}`;
+      : `&select=${encodeURIComponent(JSON.stringify(options.metrics))}`;
 
   return `/?layout=${layout}&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}${open}${metrics}${options.extra ?? ""}`;
 }

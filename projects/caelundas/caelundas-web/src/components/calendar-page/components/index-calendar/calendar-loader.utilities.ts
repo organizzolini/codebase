@@ -8,6 +8,7 @@ import {
   resolveTreeInputs,
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { readOpeningLayout } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { readSelectedMetrics } from "../../../query-bar/query-string.utilities";
 
 import {
   chooseMetrics,
@@ -138,7 +139,7 @@ async function readBasics(
     describeDataset(client, signal),
     chooseMetrics(client, {
       layout: search.layout,
-      linked: search["select.metrics"],
+      linked: readSelectedMetrics(search.select),
       signal,
       sort: search.sort ?? [],
     }),

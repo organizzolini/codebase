@@ -30,6 +30,7 @@ import {
   METRIC_SORT_PATTERN,
   SORT_KEYS,
 } from "../../../query-bar/query-string.constants";
+import { readSelectedColumns } from "../../../query-bar/query-string.utilities";
 import {
   keepEdgeEvents,
   readEveryEvent,
@@ -402,7 +403,7 @@ function resolveTableInputs(
   facets: readonly FacetFieldsFragment[],
 ): TableInputs {
   const columnIds = resolveSelectableColumnIds(
-    search["select.columns"],
+    readSelectedColumns(search.select),
     facets,
   );
 
@@ -469,7 +470,7 @@ function toQueries(
       search.layout === "table"
         ? toEventSelectInput(
             resolveSelectableColumnIds(
-              search["select.columns"],
+              readSelectedColumns(search.select),
               context.facets,
             ),
             search["layout.colors"] !== false,

@@ -1,38 +1,79 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useMemo } from "react";
 
-import { toCalendarQuery, toQueryString } from "../../query-string.utilities";
+import { useMetricCatalog } from "../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
+import { createEventGroupFields } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
+import {
+  readSelectedColumns,
+  toCalendarQuery,
+  toColumnsSearch,
+  toQueryString,
+} from "../../query-string.utilities";
 
-import type { UseCalendarQueryResult } from "./use-calendar-query.types";
+import type {
+  UseCalendarQueryProperties,
+  UseCalendarQueryResult,
+} from "./use-calendar-query.types";
 
 // 🧩 Hook
 
 /**
- * Reads the link as the shared strips' state and writes their changes: a new sort as a history entry, folding in place.
+ * Reads the link as the shared strips' state and writes their changes: new sorts and selections as history entries, folding in place.
  */
-export function useCalendarQuery(): UseCalendarQueryResult {
+export function useCalendarQuery(
+  properties: Readonly<UseCalendarQueryProperties>,
+): UseCalendarQueryResult {
+  const { facets } = properties;
+
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
   const search = useSearch({
     from: "/",
-    select: ({ fold, layout, sort }) => ({ fold, layout, sort }),
+    select: ({ fold, layout, select, sort }) => ({
+      fold,
+      layout,
+      select,
+      sort,
+    }),
     structuralSharing: true,
   });
+  const { catalog: metricCatalog } = useMetricCatalog();
+  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
   // 🏗 Setup
-  const { state: value } = toCalendarQuery(search, {
-    layout: search.layout ?? "calendar-month",
-  });
+  const layout = properties.layout ?? search.layout ?? "calendar-month";
+  const { state: value } = toCalendarQuery(search, { layout, metricCatalog });
 
   // 💪 Handlers
   const onChange: UseCalendarQueryResult["onChange"] = (next) => {
     void navigate({
-      replace: JSON.stringify(next.sorting) === JSON.stringify(value.sorting),
-      search: (previous) => toQueryString({ state: next }, { previous }),
+      replace:
+        JSON.stringify([next.selecting, next.sorting]) ===
+        JSON.stringify([value.selecting, value.sorting]),
+      search: (previous) =>
+        toQueryString(
+          { state: next },
+          { fields, layout, metricCatalog, previous },
+        ),
+    });
+  };
+  const onColumnsChange: UseCalendarQueryResult["onColumnsChange"] = (
+    columns,
+  ) => {
+    void navigate({
+      replace: false,
+      search: (previous) => toColumnsSearch(previous, columns, fields),
     });
   };
 
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { onChange, value };
+  return {
+    columns:
+      layout === "table" ? readSelectedColumns(search.select) : undefined,
+    onChange,
+    onColumnsChange,
+    value,
+  };
 }

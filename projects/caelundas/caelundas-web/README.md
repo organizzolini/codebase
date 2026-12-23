@@ -75,7 +75,7 @@ Size: 92.3 MB (92,269,231 bytes), on `nginxinc/nginx-unprivileged:1.30.6-alpine3
 
 The page link holds the query and the layout. One key drives each query strip:
 `layout` (with `layout.date`, `layout.end`, `layout.scale` and the rest of
-`layout.*`), `filter`, `group`, `sort`, `select.columns`, `select.metrics`,
+`layout.*`), `filter`, `group`, `sort`, `select` (columns, tags and metrics),
 `page` and `limit`, and `fold` lists the folded strips. The API sorts,
 selects and pages.
 

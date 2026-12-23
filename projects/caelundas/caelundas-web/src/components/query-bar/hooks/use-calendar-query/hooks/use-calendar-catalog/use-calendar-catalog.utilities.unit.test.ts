@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { CATALOG } from "../../../../../../../testing/metrics/metric-catalog";
+import {
+  CATALOG,
+  getMetric,
+} from "../../../../../../../testing/metrics/metric-catalog";
+import { EMPTY_CATALOG } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
+import { METRIC_BRANCHES } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
 
 import { toCalendarCatalog } from "./use-calendar-catalog.utilities";
 
@@ -27,6 +32,7 @@ describe(toCalendarCatalog, () => {
     fields: [],
     layout: "timeline",
     metricCatalog: CATALOG,
+    selectTags: TAGS,
     tags: TAGS,
   } as const;
 
@@ -125,5 +131,56 @@ describe(toCalendarCatalog, () => {
     expect(root?.title).toBeUndefined();
     expect(root?.children?.[0]?.title).toBe("Body › Mars");
     expect(root?.children?.[0]?.children?.[0]?.title).toBe("Body › Barycenter");
+  });
+
+  it("offers the table its columns and tags to select, and no metric", () => {
+    const catalog = toCalendarCatalog({ ...base, layout: "table" });
+
+    expect(catalog.fields.map((field) => field.slug)).toStrictEqual([
+      "name",
+      "start",
+      "end",
+      "duration",
+    ]);
+    expect(catalog.tags.map((tag) => tag.slug)).toStrictEqual(["type"]);
+    expect(catalog.metrics).toStrictEqual([]);
+  });
+
+  it("offers the metric layouts each metric under its unit, the Charts no date", () => {
+    const totals = toCalendarCatalog({ ...base, layout: "totals" });
+    const charts = toCalendarCatalog({ ...base, layout: "charts" });
+    const listed = METRIC_BRANCHES.flatMap((branch) =>
+      CATALOG.metrics
+        .filter((metric) => metric.unit === branch.unit)
+        .map((metric) => metric.slug),
+    );
+
+    expect(totals.metrics?.map((metric) => metric.slug)).toStrictEqual(listed);
+    expect(totals.metrics?.[0]).toMatchObject({
+      category: { name: "Counts" },
+      name: "Events",
+      note: getMetric("events").note,
+    });
+    expect(charts.metrics?.map((metric) => metric.slug)).not.toContain(
+      "first-start",
+    );
+    expect(totals.fields).toStrictEqual([]);
+    expect(totals.tags).toStrictEqual([]);
+  });
+
+  it("offers nothing to select on a calendar, nor any metric until read", () => {
+    const calendar = toCalendarCatalog(base);
+    const unread = toCalendarCatalog({
+      ...base,
+      layout: "totals",
+      metricCatalog: EMPTY_CATALOG,
+    });
+
+    expect([calendar.fields, calendar.tags, calendar.metrics]).toStrictEqual([
+      [],
+      [],
+      [],
+    ]);
+    expect(unread.metrics).toStrictEqual([]);
   });
 });

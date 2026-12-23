@@ -501,7 +501,7 @@ describe(loadCalendar, () => {
         layout: "table",
         "layout.colors": false,
         open: ["/0:body_planet_venus"],
-        "select.columns": ["name", "duration", "body"],
+        select: ["name", "duration", "body"],
         sort: [{ field: "name", order: "ASCENDING" }],
       });
 
@@ -553,7 +553,7 @@ describe(loadCalendar, () => {
         layout: "table",
         "layout.colors": false,
         open: ["/0:body_planet_venus"],
-        "select.columns": ["name", "body"],
+        select: ["name", "body"],
       });
       const events =
         data.groups?.store.events.get("/0:body_planet_venus")?.events ?? [];
@@ -592,7 +592,7 @@ describe(loadCalendar, () => {
     it("selects nothing on a layout that is not the table, so every event comes whole", async () => {
       const api = serveCalendarApi();
 
-      await loadCalendar(client, { ...MARCH, "select.columns": ["name"] });
+      await loadCalendar(client, { ...MARCH, select: ["name"] });
 
       expect(
         api.requests.calendarEvents.find(isCalendarEventsEventPageCall)
@@ -1083,7 +1083,7 @@ describe(loadCalendar, () => {
       const data = await loadCalendar(client, {
         ...TOTALS,
         layout: "charts",
-        "select.metrics": ["unique-names", "first-start"],
+        select: ["unique-names", "first-start"],
         sort: [{ field: "count", order: "ASCENDING" }],
       });
       const totals = api.requests.calendarEvents.find(
@@ -1150,7 +1150,7 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi();
       const data = await loadCalendar(client, {
         ...MARCH,
-        "select.metrics": ["events"],
+        select: ["events"],
       });
 
       expect(data.layout).toBe("calendar-week");
@@ -1313,7 +1313,7 @@ describe(loadCalendar, () => {
         layout: "table",
         limit: 1,
         page: 1,
-        "select.columns": ["name", "duration"],
+        select: ["name", "duration"],
       });
 
       expect(layoutCalendarCalls(api)[0]).toMatchObject({
@@ -1345,7 +1345,7 @@ describe(loadCalendar, () => {
       const data = await loadCalendar(client, {
         ...GROUPED,
         layout: "charts",
-        "select.metrics": ["unique-names"],
+        select: ["unique-names"],
         sort: [{ field: "duration", order: "ASCENDING" }],
       });
 

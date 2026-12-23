@@ -5,6 +5,7 @@ import { serveCalendarApi } from "../../../../../../../../../../../testing/calen
 import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { resolveTreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { readSelectedMetrics } from "../../../../../../../../../query-bar/query-string.utilities";
 import { parseCalendarDate } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 import { chooseMetrics } from "../../../../../calendar-providers/components/metric-catalog-provider/calendar-metrics.utilities";
 import {
@@ -30,6 +31,8 @@ const ANCHOR = parseCalendarDate("2026-03-15", new Date());
 const GROUPING = [{ field: "year" }, { field: "month" }];
 const MARCH = { "layout.date": "2026-03-15" } as const;
 const METRICS = ["unique-names", "duration"];
+// The link names the duration metric in full; `duration` is the column.
+const SELECT = ["unique-names", "total-duration"];
 
 /** The tree a load plans for a link: the metrics chosen from the catalog for a metric layout, its inputs, then the plan. */
 async function plan(
@@ -43,7 +46,7 @@ async function plan(
 
   const chosen = await chooseMetrics(client, {
     layout: search.layout,
-    linked: search["select.metrics"],
+    linked: readSelectedMetrics(search.select),
     sort: search.sort ?? [],
   });
   const inputs = resolveTreeInputs(search, {
@@ -123,7 +126,7 @@ describe(planGroupTree, () => {
       layout: "table",
       limit: 25,
       page: 2,
-      "select.columns": ["name", "duration"],
+      select: ["name", "duration"],
     });
 
     expect(planned?.query).toStrictEqual({
@@ -162,7 +165,7 @@ describe(planGroupTree, () => {
         ...MARCH,
         layout,
         "layout.end": "2026-03-20",
-        "select.metrics": METRICS,
+        select: SELECT,
       });
 
       expect(planned?.query).toStrictEqual(
@@ -189,7 +192,7 @@ describe(planGroupTree, () => {
       ...MARCH,
       layout: "totals",
       "layout.compare": true,
-      "select.metrics": METRICS,
+      select: SELECT,
     } as const;
 
     const comparable = await plan(compared, {

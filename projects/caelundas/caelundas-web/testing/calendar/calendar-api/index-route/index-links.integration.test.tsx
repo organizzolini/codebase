@@ -581,7 +581,7 @@ describe("index", () => {
     const columns = encodeURIComponent(JSON.stringify(["name", "body"]));
 
     await renderCalendarRoute(
-      `/?layout=table&layout.colors=false&layout.date=2026-03-01&select.columns=${columns}${ALL_EVENTS}`,
+      `/?layout=table&layout.colors=false&layout.date=2026-03-01&select=${columns}${ALL_EVENTS}`,
       {
         api: {
           tags: FIXTURE_TAGS.map((tag) =>
@@ -593,9 +593,7 @@ describe("index", () => {
     const router = getRenderedRouter();
 
     await waitFor(() => {
-      expect(router.state.location.search["select.columns"]).toStrictEqual([
-        "name",
-      ]);
+      expect(router.state.location.search.select).toStrictEqual(["name"]);
     });
   });
 
@@ -633,7 +631,7 @@ describe("index", () => {
     );
 
     await renderCalendarRoute(
-      `${staleFilter}&layout=table&layout.colors=false&group=${staleGroup}&sort=${staleSort}&select.columns=${staleColumns}`,
+      `${staleFilter}&layout=table&layout.colors=false&group=${staleGroup}&sort=${staleSort}&select=${staleColumns}`,
     );
 
     await screen.findAllByText("Aries", {}, BUILDER_WAIT);

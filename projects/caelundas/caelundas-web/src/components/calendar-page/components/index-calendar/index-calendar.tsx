@@ -2,7 +2,7 @@ import { Layouts } from "../../../layouts/layouts";
 import { EMPTY_EVENT_FILTER } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { useFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/use-filter-query";
 import { LAYOUT_PERIODS } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
-import { useSelectQuery } from "../../../query-bar/components/select-strip/hooks/use-select-query/use-select-query";
+import { useCalendarQuery } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query";
 import { QueryBar } from "../../../query-bar/query-bar";
 import { findPagePlace } from "../../calendar-page-place.utilities";
 
@@ -53,17 +53,16 @@ export function IndexCalendar(
 
   // 🪝 Hooks
   const filtering = useFilterQuery({ effectiveFilter: loaded.filter });
-  const selecting = useSelectQuery(layout, loaded.facets);
+  const query = useCalendarQuery({ facets: loaded.facets, layout });
   const derived = useIndexCalendar({
     facets: loaded.facets,
     page: loaded.page,
+    query,
     search: layoutHandlers.params,
   });
 
   // 🏗 Setup
   const search = layoutHandlers.params;
-  const columns =
-    layout === "table" && !selecting.isDefault ? selecting.value : undefined;
 
   // 💪 Handlers
 
@@ -93,7 +92,7 @@ export function IndexCalendar(
             anchor={derived.anchor}
             className="min-h-0 flex-1"
             colors={derived.colors}
-            columns={columns}
+            columns={query.columns}
             compact={!isWide}
             compare={derived.compare}
             eventFilter={loaded.filter}
@@ -115,7 +114,7 @@ export function IndexCalendar(
             layout={layout}
             loadedMetrics={shown.metrics}
             onAllDayModeChange={layoutHandlers.handleAllDayModeChange}
-            onColumnsChange={selecting.onChange}
+            onColumnsChange={query.onColumnsChange}
             onDateChange={layoutHandlers.handleDateChange}
             onDayOpen={layoutHandlers.handleDayOpen}
             onRangeChange={(range) => {

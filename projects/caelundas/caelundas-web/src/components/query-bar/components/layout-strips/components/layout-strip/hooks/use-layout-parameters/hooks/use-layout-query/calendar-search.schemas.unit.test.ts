@@ -82,8 +82,7 @@ describe("calendar search schemas", () => {
         "layout.end": "2026-04-30",
         "layout.scale": "week",
         "layout.symbols": "emojis",
-        "select.columns": ["name"],
-        "select.metrics": ["events"],
+        select: ["name", "events"],
         sort: [{ field: "name", order: "ASCENDING" }],
         ...SKY,
       };
@@ -153,29 +152,14 @@ describe("calendar search schemas", () => {
       expect(open.filter((id) => id.includes("/1:"))).toHaveLength(56);
     });
 
-    it("reads the table's columns as a list or as one, and none when there are none", () => {
-      expect(read({ "select.columns": ["name", "start"] })).toMatchObject({
-        "select.columns": ["name", "start"],
-      });
-      expect(read({ "select.columns": "name" })).toMatchObject({
-        "select.columns": ["name"],
-      });
-      expect(read({ "select.columns": [] })["select.columns"]).toBeUndefined();
-      expect(read({ "select.columns": [1] })["select.columns"]).toBeUndefined();
-    });
+    it("reads the selection as a list of names, and refuses any other", () => {
+      const select = ["name", "sign", "total-duration"];
 
-    it("reads the metrics as a list or one slug", () => {
-      expect(
-        read({ "select.metrics": ["progressive-events", "events"] }),
-      ).toMatchObject({ "select.metrics": ["progressive-events", "events"] });
-      expect(read({ "select.metrics": "duration" })).toMatchObject({
-        "select.metrics": ["duration"],
-      });
-      expect(read({ "select.metrics": [] })["select.metrics"]).toBeUndefined();
-      // An unknown name is the API's to refuse.
-      expect(read({ "select.metrics": ["SPANS"] })).toMatchObject({
-        "select.metrics": ["SPANS"],
-      });
+      expect(read({ select })["select"]).toStrictEqual(select);
+
+      for (const bad of ["name", [], [1], [""]]) {
+        expect(() => read({ select: bad })).toThrow("select");
+      }
     });
 
     it("reads an empty or unparsable grouping as none", () => {
@@ -232,12 +216,6 @@ describe("calendar search schemas", () => {
 
     it("reads a timeline scale in capitals as its lowercase", () => {
       expect(read({ "layout.scale": "WEEK" })["layout.scale"]).toBe("week");
-    });
-
-    it("reads a base column in capitals as its lowercase id, and keeps a tag's id as written", () => {
-      expect(
-        read({ "select.columns": ["NAME", "START", "Body"] })["select.columns"],
-      ).toStrictEqual(["name", "start", "Body"]);
     });
 
     it("reads a filter's operator and combinator in capitals as their lowercase", () => {

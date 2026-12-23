@@ -139,7 +139,7 @@ describe("calendar reads", () => {
         layout: "table",
         "layout.colors": false,
         "layout.date": "2026-03-15",
-        "select.columns": ["name", "sign", "hidden_select", "unknown"],
+        select: ["name", "sign", "hidden_select", "unknown"],
         sort: [
           { field: "sign", order: "ASCENDING" },
           { field: "sign_transit_full", order: "ASCENDING" },
@@ -441,7 +441,7 @@ describe("calendar reads", () => {
           layout: "table",
           "layout.colors": false,
           "layout.date": "2026-03-15",
-          "select.columns": ["name", "body"],
+          select: ["name", "body"],
         },
         { facets: [], read: READ },
       );

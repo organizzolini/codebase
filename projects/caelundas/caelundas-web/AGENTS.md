@@ -223,7 +223,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   The page load reads the `metrics` catalog query (`chooseMetrics` picks the metrics, from the catalog,
   and `readLayoutMetrics` reads their whole-set numbers via `calendarEvents`, reading a second time on `shiftPreviousDays(days)` when comparing) and the groups of the same
   days and filter (`toMetricInputQuery`), so the layouts draw what the load passes down: `loadedMetrics`
-  holds the totals and `tree` the groups. `layout.compare` and `select.metrics` load the page anew.
+  holds the totals and `tree` the groups. `layout.compare` and the metrics in `select` load the page anew.
   Each layout's top hook draws those groups through `useGroupLevels`: a closed group draws its own
   bar or card from its `values`, stacked by the child tags `buildExtraCalls` fetches as `previews`, and opening it
   (`LayoutGroupsContext`, written to the link's `open`, so groups open everywhere carry across every
@@ -236,8 +236,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   memory, and `useMetricCatalog()` hands every consumer `{ catalog, error, retry,
   status }`, where `catalog` holds `metrics` in the order the API returns them (the picker's order), `bySlug`, the
   `measures` and each layout's `defaults`, the web's `DEFAULT_METRICS` kept to those the catalog has. Until it is `ready` the metric layouts
-  show a skeleton, or the error with Retry, and ask for nothing. The `select.metrics`
-  search parameter lists metric slugs (`average-duration`); `resolveMetrics`
+  show a skeleton, or the error with Retry, and ask for nothing. The `select`
+  search parameter names metrics by slug (`average-duration`); `resolveMetrics`
   drops the slugs the loaded catalog lacks, falling back to the layout's
   defaults.
   `layout.compare` adds a second `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
@@ -509,9 +509,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   another day). The key is the link's calendar search with `layout` as the layout the page opens
   on, without what that layout's load does not read. Never in it: `fold`, `layout.ad`,
   `layout.symbols` and `open` (a load reads the open groups, but a change to `open` alone loads
-  nothing; `useGroupLevels` reads those). Only on the table: `layout.colors`, `select.columns`,
+  nothing; `useGroupLevels` reads those). Only on the table: `layout.colors`, the columns in `select`,
   `page` and `limit`. Only on the timeline: `layout.scale`. Only on Charts and Totals:
-  `layout.compare` and `select.metrics`. With no window to measure, the link reads as the month.
+  `layout.compare` and the metrics in `select`. With no window to measure, the link reads as the month.
   With no `layout` in the link, a width change that changes the layout it opens on changes the key.
 - `routes/index.tsx` draws it with `useQuery` and the previous answer as placeholder, so that stays,
   `aria-busy`, while another loads (a failed link shows the skeleton on Retry instead), and one
@@ -658,7 +658,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `group` or `sort` is set means unfiltered.
 - Tags are named by their `_`-joined key everywhere in the link (`<root>`
   fields, filter values, `group` `parent` and `tags`, `sort` `field`,
-  `select.columns` and `open` group ids), and display `name`s come from the
+  `select` and `open` group ids), and display `name`s come from the
   API's facets (which name same-named tags apart, such as "Synodic Conjunction"
   and "Major Conjunction", drawn as given by the menus). A tag field's value
   button opens the same tree as the
@@ -742,11 +742,11 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 Each key is named for the strip or area it drives, read by one hook:
 `useLayoutParameters` owns `layout` and `layout.*` (`date`, `days`, `scale`,
 `compare`, `colors`, `symbols`, `ad`), the `use*Query` hooks own the strips'
-keys (`filter`, `group`, `sort`, `select.columns`, `select.metrics`, `fold`,
+keys (`filter`, `group`, `sort`, `select`, `fold`,
 `page`, `limit`; a view is the strips' keys set together) and
 `useSkyfieldParameters` owns `skyfield.*`. Wherever a link names a tag (a
 `<root>` field, filter values, `group` `parent` or `tags`, `sort` `field`,
-`select.columns`, or `open` group paths), it uses the tag's `_`-joined key
+`select`, or `open` group paths), it uses the tag's `_`-joined key
 (such as `sign_zodiac_aries` or `planetary_synodic_conjunction`), never a
 database UUID. Old links need not keep working,
 apart from the retired layouts above. Sort, select and page are answered by
@@ -754,6 +754,12 @@ apart from the retired layouts above. Sort, select and page are answered by
 (`toMetricSort`, while `isAllowedSort` and `toGroupSort` omit it from API calls). The link's `sort` is the API's own
 `{ field, order }` levels (`group` is the tag order, a tag key sorts by that tag), written by the shared Sort strip
 through `toCalendarQuery` and `toQueryString` and offered by `toCalendarCatalog`; any other spelling is a bad link.
+
+`select` is one list for the table and the metric layouts: column names, tag
+keys and metric slugs, in the order shown. A layout reads only its own kind and
+shows its defaults when the list names none. Metric slugs are `events` or
+hyphenated, which no tag key is; the duration metric is written
+`total-duration`, since `duration` is the column.
 
 ### Verified at each width
 

@@ -51,7 +51,7 @@ describe(useFilterScope, () => {
 
   it("offers every tag root, whatever columns a table shows", async () => {
     const { wrapper } = await createSearchWrapper({
-      "select.columns": ["name", "start", "end"],
+      select: ["name", "start", "end"],
     });
     const { result } = renderHook(
       () =>

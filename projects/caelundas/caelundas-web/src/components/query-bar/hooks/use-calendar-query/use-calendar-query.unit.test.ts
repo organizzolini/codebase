@@ -7,13 +7,17 @@ import { useCalendarQuery } from "./use-calendar-query";
 
 import type { RenderedSearch } from "../../../../../testing/render-with-search";
 
+const PROPERTIES = { facets: [], layout: "table" } as const;
+
 /** The hook over a link, settled. */
 async function renderCalendarQuery(search: Record<string, unknown>): Promise<{
   getSearch: RenderedSearch["getSearch"];
   result: { current: ReturnType<typeof useCalendarQuery> };
 }> {
   const { getSearch, wrapper } = await createSearchWrapper(search);
-  const { result } = renderHook(() => useCalendarQuery(), { wrapper });
+  const { result } = renderHook(() => useCalendarQuery(PROPERTIES), {
+    wrapper,
+  });
 
   await act(async () => {
     await Promise.resolve();
@@ -25,11 +29,15 @@ async function renderCalendarQuery(search: Record<string, unknown>): Promise<{
 describe(useCalendarQuery, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper();
-    const { result } = renderHook(() => useCalendarQuery(), { wrapper });
+    const { result } = renderHook(() => useCalendarQuery(PROPERTIES), {
+      wrapper,
+    });
 
     expect(result.current).toStrictEqual({
+      columns: undefined,
       onChange: expect.any(Function),
-      value: expect.objectContaining({ layout: "calendar-month" }),
+      onColumnsChange: expect.any(Function),
+      value: expect.objectContaining({ layout: "table" }),
     });
   });
 
@@ -64,5 +72,16 @@ describe(useCalendarQuery, () => {
     });
 
     expect(getSearch()).toStrictEqual({ fold: "sort", page: 2 });
+  });
+
+  it("writes the columns a table head orders as a new history entry", async () => {
+    const { getSearch, result } = await renderCalendarQuery({ page: 2 });
+
+    await act(async () => {
+      result.current.onColumnsChange(["end", "name"]);
+      await Promise.resolve();
+    });
+
+    expect(getSearch()).toStrictEqual({ select: ["end", "name"] });
   });
 });

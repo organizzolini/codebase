@@ -4,6 +4,10 @@ import { NAME_SEPARATOR } from "../../../../../../../../../calendar-frame/events
 import { TagIcon } from "../../../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { TagLead } from "../../../../../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import {
+  readSelectedColumns,
+  readSelectedMetrics,
+} from "../../../../../../../../query-string.utilities";
+import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,
 } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filter-fields.constants";
@@ -161,6 +165,7 @@ export function getCalendarReloadKey(
 
   return JSON.stringify({
     ...read,
+    columns: isTable ? readSelectedColumns(read.select) : undefined,
     fold: undefined,
     layout,
     "layout.ad": undefined,
@@ -169,10 +174,10 @@ export function getCalendarReloadKey(
     "layout.scale": layout === "timeline" ? read["layout.scale"] : undefined,
     "layout.symbols": undefined,
     limit: isTable ? read.limit : undefined,
+    metrics: isMetric ? readSelectedMetrics(read.select) : undefined,
     open: undefined,
     page: isTable ? read.page : undefined,
-    "select.columns": isTable ? read["select.columns"] : undefined,
-    "select.metrics": isMetric ? read["select.metrics"] : undefined,
+    select: undefined,
   });
 }
 

@@ -7,7 +7,6 @@ import {
   parseAllDayMode,
   toAllDaySearch,
 } from "../../../../../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
-import { BASE_COLUMNS } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import { sortSchema } from "../../../../../../../../query-string.constants";
 import { FILTER_OPERATORS } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
@@ -31,10 +30,6 @@ import type { FoldableStrip } from "../../../../../../../query-strip/query-strip
 // 🔐 Private Constants
 
 const calendarDateSchema = z.iso.date();
-
-const BASE_COLUMN_IDS: ReadonlySet<string> = new Set(
-  BASE_COLUMNS.map((column) => column.id),
-);
 
 // A depth out of range is forgotten rather than the level dropped: the
 // level's depth is brought within its root's tree once the tree is read.
@@ -103,23 +98,6 @@ function forgiving<Output>(
     .optional();
 }
 
-/**
- * A key holding one item or a list of them, read as a list; none when it holds none.
- */
-function listOf<Item>(
-  item: z.ZodType<Item>,
-): ReturnType<typeof forgiving<Item[]>> {
-  return forgiving((value) => {
-    const list = z
-      .array(item)
-      .safeParse(Array.isArray(value) ? value : [value]);
-
-    return list.data === undefined || list.data.length === 0
-      ? undefined
-      : list.data;
-  });
-}
-
 // A whole number of at least one, a number or its text.
 const positiveInteger = forgiving((value) => {
   const number = typeof value === "string" ? Number(value) : value;
@@ -176,18 +154,8 @@ const queryShape = {
       : capOpenGroups(ids);
   }),
   page: positiveInteger,
-  // A base column spelled in capitals is read as its id; a tag's id is kept as written.
-  "select.columns": listOf(
-    z
-      .string()
-      .min(1)
-      .transform((column) => {
-        const lower = column.toLowerCase();
-
-        return BASE_COLUMN_IDS.has(lower) ? lower : column;
-      }),
-  ),
-  "select.metrics": listOf(z.string()),
+  // Column names, tag keys and metric slugs, first first.
+  select: z.array(z.string().min(1)).min(1).optional(),
   sort: sortSchema.optional(),
 };
 

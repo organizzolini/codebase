@@ -2,7 +2,6 @@ import { useCallback, useMemo } from "react";
 
 import { parseAllDayMode } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
 import { createEventGroupFields } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { useCalendarQuery } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query";
 import { DEFAULT_CALENDAR_SYMBOLS } from "../../components/event-glyphs/calendar-symbols.constants";
 import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities";
 
@@ -18,13 +17,13 @@ import type {
  * Derives the anchor date, display flags, group fields, and sort state for `IndexCalendar`.
  */
 export function useIndexCalendar(
-  options: Readonly<UseIndexCalendarOptions> = {},
+  options: Readonly<UseIndexCalendarOptions>,
 ): UseIndexCalendarResult {
-  const { facets = [], page, search = {} } = options;
+  const { facets = [], page, query, search = {} } = options;
+  const { onChange, value } = query;
   const day = search["layout.date"];
 
   // 🪝 Hooks
-  const { onChange, value } = useCalendarQuery();
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 

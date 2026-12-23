@@ -1,11 +1,65 @@
 import { describe, expect, it } from "vitest";
 
+import { facet, facetValue } from "../../../testing/calendar/calendar-builders";
+import { CATALOG } from "../../../testing/metrics/metric-catalog";
+
+import { createEventGroupFields } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { METRIC_SORT_PATTERN, sortSchema } from "./query-string.constants";
 import {
+  defaultSelect,
   defaultSort,
+  readSelectedColumns,
+  readSelectedMetrics,
+  restrictSortKeys,
   toCalendarQuery,
+  toColumnsSearch,
   toQueryString,
 } from "./query-string.utilities";
+
+import type { CalendarSearch } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { LayoutName } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { QueryState } from "@codebase/presentation";
+
+const FIELDS = createEventGroupFields([
+  facet({
+    id: "body",
+    name: "Body",
+    values: [
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "planet",
+        name: "Planet",
+        path: "planet",
+      }),
+      facetValue({
+        count: 1,
+        depth: 2,
+        id: "venus",
+        name: "Venus",
+        path: "planet_venus",
+      }),
+    ],
+  }),
+  facet({ id: "zodiac", name: "Zodiac" }),
+]);
+const CONTEXT = { fields: FIELDS, metricCatalog: CATALOG };
+
+function read(search: CalendarSearch, layout: LayoutName): QueryState {
+  return toCalendarQuery(search, { layout, metricCatalog: CATALOG }).state;
+}
+
+/** The link after the strips select something else over it. */
+function select(
+  previous: CalendarSearch,
+  layout: LayoutName,
+  selecting: NonNullable<QueryState["selecting"]>,
+): CalendarSearch {
+  return toQueryString(
+    { state: { ...read(previous, layout), selecting } },
+    { ...CONTEXT, layout, previous },
+  );
+}
 
 describe("query string", () => {
   describe("sort schema", () => {
@@ -31,20 +85,20 @@ describe("query string", () => {
       expect(
         toCalendarQuery(
           { fold: "sort", sort: [{ field: "name", order: "ASCENDING" }] },
-          { layout: "table" },
+          { layout: "timeline", metricCatalog: CATALOG },
         ).state,
       ).toStrictEqual({
         display: [],
         folded: ["sort"],
-        layout: "table",
+        layout: "timeline",
         sorting: { levels: [{ field: "name", order: "ASCENDING" }] },
       });
     });
 
     it("names no sort for a link that names none", () => {
-      expect(toCalendarQuery({}, { layout: "table" }).state).toStrictEqual({
+      expect(read({}, "timeline")).toStrictEqual({
         display: [],
-        layout: "table",
+        layout: "timeline",
       });
     });
   });
@@ -63,9 +117,15 @@ describe("query string", () => {
         },
       ],
     ])("writes %j back as it was read", (search) => {
-      const query = toCalendarQuery(search, { layout: "table" });
+      const query = { state: read(search, "table") };
 
-      expect(toQueryString(query, { previous: search })).toStrictEqual({
+      expect(
+        toQueryString(query, {
+          ...CONTEXT,
+          layout: "table",
+          previous: search,
+        }),
+      ).toStrictEqual({
         fold: undefined,
         page: undefined,
         sort: undefined,
@@ -75,18 +135,20 @@ describe("query string", () => {
 
     it("leaves out the default sort, keeping the page", () => {
       const state = {
-        display: [],
-        layout: "table",
+        ...read({}, "table"),
         sorting: { levels: defaultSort() },
       };
+      const context = {
+        ...CONTEXT,
+        layout: "table" as const,
+        previous: { page: 2 },
+      };
 
-      expect(toQueryString({ state }, { previous: { page: 2 } })).toStrictEqual(
-        {
-          fold: undefined,
-          page: 2,
-          sort: undefined,
-        },
-      );
+      expect(toQueryString({ state }, context)).toStrictEqual({
+        fold: undefined,
+        page: 2,
+        sort: undefined,
+      });
     });
 
     it("returns to the first page when the sort changes", () => {
@@ -96,9 +158,214 @@ describe("query string", () => {
         sorting: { levels: [{ field: "name", order: "ASCENDING" as const }] },
       };
 
+      const context = {
+        ...CONTEXT,
+        layout: "table" as const,
+        previous: { page: 2 },
+      };
+
+      expect(toQueryString({ state }, context).page).toBeUndefined();
+    });
+  });
+
+  describe("selection", () => {
+    const BOTH = ["sign", "name", "events", "total-duration"];
+
+    it("is read by kind from one list, the table's and the Charts' own", () => {
+      expect(read({ select: BOTH }, "table").selecting).toStrictEqual({
+        fields: ["name"],
+        tags: ["sign"],
+      });
+      expect(read({ select: BOTH }, "charts").selecting).toStrictEqual({
+        fields: [],
+        metrics: ["events", "duration"],
+        tags: [],
+      });
       expect(
-        toQueryString({ state }, { previous: { page: 2 } }).page,
+        read({ select: BOTH }, "calendar-month").selecting,
       ).toBeUndefined();
+    });
+
+    it("splits the duration column from the duration metric", () => {
+      expect(readSelectedColumns(["duration"])).toStrictEqual(["duration"]);
+      expect(readSelectedMetrics(["duration"])).toBeUndefined();
+      expect(readSelectedMetrics(["total-duration"])).toStrictEqual([
+        "duration",
+      ]);
+    });
+
+    it("stands for a layout's defaults where the list names none of its kind", () => {
+      expect(read({ select: ["events"] }, "table").selecting).toStrictEqual({
+        fields: ["name", "start", "end"],
+        tags: [],
+      });
+      expect(
+        read({ select: ["sign"] }, "charts").selecting?.metrics,
+      ).toStrictEqual(CATALOG.defaults.charts);
+      expect(defaultSelect("table", CATALOG)).toStrictEqual([
+        "name",
+        "start",
+        "end",
+      ]);
+      expect(defaultSelect("totals", CATALOG)).toStrictEqual(
+        CATALOG.defaults.totals,
+      );
+    });
+
+    it("keeps the metrics through a column change, and the columns through a metric one", () => {
+      const columns = select({ select: BOTH }, "table", {
+        fields: ["name", "end"],
+        tags: ["sign"],
+      });
+
+      expect(columns.select).toStrictEqual([
+        "sign",
+        "name",
+        "end",
+        "events",
+        "total-duration",
+      ]);
+
+      const metrics = select(columns, "charts", {
+        fields: [],
+        metrics: ["duration", "unique-names"],
+        tags: [],
+      });
+
+      expect(metrics.select).toStrictEqual([
+        "sign",
+        "name",
+        "end",
+        "total-duration",
+        "unique-names",
+      ]);
+    });
+
+    it("keeps the order a table head gave through a strip's tick", () => {
+      const moved = toColumnsSearch({}, ["end", "planet", "name"], FIELDS);
+      const ticked = select(moved, "table", {
+        fields: ["end", "name", "duration"],
+        tags: ["planet"],
+      });
+
+      expect(ticked.select).toStrictEqual([
+        "end",
+        "planet",
+        "name",
+        "duration",
+      ]);
+    });
+
+    it("moves a column within its kind, and replaces one in its place", () => {
+      const previous = { select: ["name", "planet", "end"] };
+
+      expect(
+        select(previous, "table", {
+          fields: ["end", "name"],
+          tags: ["planet"],
+        }).select,
+      ).toStrictEqual(["end", "planet", "name"]);
+      expect(
+        select(previous, "table", {
+          fields: ["name", "end"],
+          tags: ["venus"],
+        }).select,
+      ).toStrictEqual(["name", "venus", "end"]);
+      expect(
+        select(previous, "table", {
+          fields: ["name", "start", "end"],
+          tags: [],
+        }).select,
+      ).toBeUndefined();
+    });
+
+    it("names none of a kind that is back at its default, or emptied", () => {
+      expect(
+        select({ select: ["name", "events"] }, "table", {
+          fields: [],
+          tags: [],
+        }).select,
+      ).toStrictEqual(["events"]);
+      expect(
+        select({ select: ["events"] }, "charts", {
+          fields: [],
+          tags: [],
+        }).select,
+      ).toBeUndefined();
+    });
+
+    it("drops a hidden column's sort and returns to the first page", () => {
+      const sort: NonNullable<CalendarSearch["sort"]> = [
+        { field: "name", order: "ASCENDING" },
+        { field: "duration", order: "DESCENDING" },
+      ];
+      const next = select({ page: 3, sort }, "table", {
+        fields: ["name", "start"],
+        tags: [],
+      });
+
+      expect(next.page).toBeUndefined();
+      expect(next.sort).toStrictEqual(sort.slice(0, 1));
+    });
+
+    it("keeps the page through a metric change", () => {
+      const next = select({ page: 2 }, "charts", {
+        fields: [],
+        metrics: ["events"],
+        tags: [],
+      });
+
+      expect(next.page).toBe(2);
+    });
+  });
+
+  describe("sorts of hidden columns", () => {
+    const sortsLeft = (
+      fields: readonly string[],
+      columns: readonly string[],
+    ): string[] | undefined =>
+      toColumnsSearch(
+        {
+          sort: fields.map((field) => ({
+            field,
+            order: "ASCENDING" as const,
+          })),
+        },
+        columns,
+        FIELDS,
+      ).sort?.map((level) => level.field);
+
+    it("takes the sorts of an unselected column away, whichever it is", () => {
+      const sorts = ["name", "duration", "start"];
+
+      expect(sortsLeft(sorts, ["name"])).toStrictEqual(["name"]);
+      expect(sortsLeft(sorts, ["duration"])).toStrictEqual(["duration"]);
+      expect(sortsLeft(["start"], ["name"])).toBeUndefined();
+    });
+
+    it("keeps Tags, Event count and metrics, which depend on no column", () => {
+      const sorts = ["group", "count", "progressive-events"];
+
+      expect(sortsLeft(sorts, ["name"])).toStrictEqual(sorts);
+    });
+
+    it("takes a tag sort away with its root's column, and keeps it with the root or the tag", () => {
+      const sorts = ["body", "planet"];
+
+      expect(sortsLeft(sorts, ["name"])).toBeUndefined();
+      expect(sortsLeft(sorts, ["body"])).toStrictEqual(sorts);
+      expect(sortsLeft(sorts, ["planet"])).toStrictEqual(sorts);
+      expect(sortsLeft(sorts, ["zodiac"])).toBeUndefined();
+    });
+
+    it("offers Tags and Event count always, the rest with their column", () => {
+      expect(restrictSortKeys([])).toStrictEqual(["group", "count"]);
+      expect(restrictSortKeys(["duration", "start"])).toStrictEqual([
+        "group",
+        "count",
+        "duration",
+        "start",
+      ]);
     });
   });
 

@@ -76,7 +76,7 @@ describe("folding the query strips", () => {
     await foldFrom(strip, "Start options");
 
     const count = await within(strip).findByRole("button", {
-      name: /3 Facets/u,
+      name: /3 facets,/u,
     });
 
     expect(count.getAttribute("aria-expanded")).toBe("false");
@@ -108,7 +108,7 @@ describe("folding the query strips", () => {
     }, BUILDER_WAIT);
 
     expect(
-      within(select).getByRole("button", { name: /3 Facets/u }),
+      within(select).getByRole("button", { name: /3 facets,/u }),
     ).toBeDefined();
 
     fireEvent.click(within(group).getByRole("button", { name: /2 Facets/u }));
@@ -117,7 +117,7 @@ describe("folding the query strips", () => {
 
     expect(readLink()["fold"]).toBe("select");
     expect(
-      within(select).getByRole("button", { name: /3 Facets/u }),
+      within(select).getByRole("button", { name: /3 facets,/u }),
     ).toBeDefined();
   });
 
@@ -177,14 +177,14 @@ describe("folding the query strips", () => {
 
   it("folds the metrics' Select strip in the Charts and the Totals", async () => {
     await renderCalendarRoute(
-      "/?layout=charts&layout.date=2026-03-04&select.metrics=events&select.metrics=duration",
+      "/?layout=charts&layout.date=2026-03-04&select=%5B%22events%22%2C%22total-duration%22%5D",
     );
 
     const select = await findStrip("select-strip");
 
     await within(select).findByRole("button", { name: /Events options/u });
     await foldFrom(select, "Events options");
-    await within(select).findByRole("button", { name: /2 Facets/u });
+    await within(select).findByRole("button", { name: /2 facets,/u });
 
     expect(readLink()["fold"]).toBe("select");
   });

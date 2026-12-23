@@ -2,13 +2,17 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createSearchWrapper } from "../../../../../../../testing/render-with-search";
+import { useCalendarQuery } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query";
 
 import { useIndexCalendar } from "./use-index-calendar";
 
 describe(useIndexCalendar, () => {
   it("returns its result", async () => {
     const { wrapper } = await createSearchWrapper();
-    const { result } = renderHook(() => useIndexCalendar(), { wrapper });
+    const { result } = renderHook(
+      () => useIndexCalendar({ query: useCalendarQuery({ facets: [] }) }),
+      { wrapper },
+    );
 
     await act(async () => {
       await Promise.resolve();
@@ -33,6 +37,7 @@ describe(useIndexCalendar, () => {
       () =>
         useIndexCalendar({
           page: { count: 3, limit: 25, page: 2, total: 60 },
+          query: useCalendarQuery({ facets: [] }),
           search: {
             "layout.colors": false,
             "layout.compare": true,

@@ -5,6 +5,36 @@ import { z } from "zod";
 // 🔑 Public Constants
 
 /**
+ * The columns every event has, with what each shows.
+ */
+export const COLUMN_OPTIONS = [
+  { icon: "text", name: "Name", note: "The event's name.", slug: "name" },
+  {
+    icon: "calendar-arrow-down",
+    name: "Start",
+    note: "When the event starts.",
+    slug: "start",
+  },
+  {
+    icon: "calendar-arrow-up",
+    name: "End",
+    note: "When the event ends.",
+    slug: "end",
+  },
+  {
+    icon: "timer",
+    name: "Duration",
+    note: "How long the event lasts.",
+    slug: "duration",
+  },
+] as const;
+
+/** The column names, which no tag or metric takes. */
+export const COLUMN_NAMES: ReadonlySet<string> = new Set(
+  COLUMN_OPTIONS.map((column) => column.slug),
+);
+
+/**
  * Sort fields that are a metric's alone: tag keys hold no hyphen.
  */
 export const METRIC_SORT_PATTERN = /^events$|-/u;

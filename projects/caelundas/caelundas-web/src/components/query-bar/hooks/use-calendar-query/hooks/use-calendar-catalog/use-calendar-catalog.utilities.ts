@@ -3,8 +3,12 @@ import { createElement } from "react";
 import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
 import { TagIcon } from "../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { TagLead } from "../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
+import { METRIC_BRANCHES } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
 import { isMetricLayout } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { SORT_OPTIONS } from "../../../../query-string.constants";
+import {
+  COLUMN_OPTIONS,
+  SORT_OPTIONS,
+} from "../../../../query-string.constants";
 import { defaultSort } from "../../../../query-string.utilities";
 
 import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
@@ -13,6 +17,7 @@ import type { CalendarCatalogSources } from "./use-calendar-catalog.types";
 import type {
   CascaderNode,
   QueryCatalog,
+  QueryCatalogField,
   QueryCatalogOption,
 } from "@codebase/presentation";
 
@@ -23,7 +28,11 @@ export function toCalendarCatalog(
   sources: Readonly<CalendarCatalogSources>,
 ): QueryCatalog {
   // Built side by side here, which keeps the call stacks shallow.
-  const roots = toTagOptions(sources.tags[0]?.children ?? []);
+  // A sort's path names its root and itself; a column's, every tag between.
+  const roots = toTagOptions(sources.tags[0]?.children ?? [], (trail) => [
+    ...trail.slice(0, 1),
+    ...trail.slice(1).slice(-1),
+  ]);
   const measures = [...toKeyOptions(sources), ...toMetricOptions(sources)];
   const offered = toSortOptions(sources.layout, roots, measures);
   const carried = toCarriedOptions(offered, roots, sources);
@@ -31,11 +40,10 @@ export function toCalendarCatalog(
   return {
     defaultSort: defaultSort()[0],
     displays: [],
-    fields: [],
     groups: [],
     layouts: [],
+    ...toSelectable(sources),
     sorts: [...offered, ...carried],
-    tags: [],
     views: [],
   };
 }
@@ -105,6 +113,37 @@ function toKeyOptions(
   return options;
 }
 
+/** The metrics a layout can measure, under their units; the Charts take no date. */
+function toMeasured({
+  layout,
+  metricCatalog,
+}: Readonly<CalendarCatalogSources>): QueryCatalogOption[] {
+  const options: QueryCatalogOption[] = [];
+
+  for (const { icon, label, unit } of METRIC_BRANCHES) {
+    const category = {
+      icon: createElement(TagIcon, { name: icon }),
+      name: label,
+    };
+
+    for (const metric of metricCatalog.metrics) {
+      if (metric.unit !== unit) continue;
+      if (layout === "charts" && unit === "INSTANT") continue;
+
+      options.push({
+        category,
+        icon: createElement(TagIcon, { name: metric.icon }),
+        keywords: [metric.name],
+        name: metric.name,
+        note: metric.note,
+        slug: metric.slug,
+      });
+    }
+  }
+
+  return options;
+}
+
 /** A sort by a metric, which orders the groups by its value. */
 function toMetricOption(
   slug: string,
@@ -135,6 +174,36 @@ function toMetricOptions(
   }
 
   return options;
+}
+
+/** What the Select menu offers: the table's columns and tags, or the metrics. */
+function toSelectable(
+  sources: Readonly<CalendarCatalogSources>,
+): Pick<QueryCatalog, "fields" | "metrics" | "tags"> {
+  if (isMetricLayout(sources.layout)) {
+    return { fields: [], metrics: toMeasured(sources), tags: [] };
+  }
+
+  if (sources.layout !== "table") return { fields: [], metrics: [], tags: [] };
+
+  const fields: QueryCatalogField[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const column of COLUMN_OPTIONS) {
+    fields.push({
+      ...column,
+      icon: createElement(TagIcon, { name: column.icon }),
+      keywords: [column.name],
+      numeric: false,
+    });
+  }
+
+  const tags = toTagOptions(
+    sources.selectTags[0]?.children ?? [],
+    (trail) => trail,
+  );
+
+  return { fields, metrics: [], tags };
 }
 
 /** The options of a sort: the tag order with each tag root beneath, then Metrics. */
@@ -176,15 +245,18 @@ function toSortOptions(
 /** The facet tree's rows as catalog options, those beneath a root titled. */
 function toTagOptions(
   nodes: readonly CascaderNode[],
-  root?: string,
+  toPath: (trail: string[]) => string[],
+  above: readonly string[] = [],
 ): QueryCatalogOption[] {
   const options: QueryCatalogOption[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const node of nodes) {
+    const trail = [...above, node.label];
+
     options.push({
       ...(node.children && {
-        children: toTagOptions(node.children, root ?? node.label),
+        children: toTagOptions(node.children, toPath, trail),
       }),
       ...(Object.hasOwn(node.data ?? {}, "folder") ? { folder: true } : {}),
       icon: node.icon,
@@ -192,7 +264,7 @@ function toTagOptions(
       name: node.label,
       note: node.description,
       slug: node.value,
-      ...(root === undefined ? {} : { title: `${root} › ${node.label}` }),
+      ...(above.length === 0 ? {} : { title: toPath(trail).join(" › ") }),
     });
   }
 

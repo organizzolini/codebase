@@ -39,8 +39,8 @@ const KEY_PARAMETERS: readonly {
     reads: ["table"],
   },
   {
-    change: { "select.columns": ["start"] },
-    name: "select.columns",
+    change: { select: ["start"] },
+    name: "select",
     reads: ["table"],
   },
   { change: { page: 2 }, name: "page", reads: ["table"] },
@@ -56,8 +56,8 @@ const KEY_PARAMETERS: readonly {
     reads: METRIC_LAYOUTS,
   },
   {
-    change: { "select.metrics": ["SPANS"] },
-    name: "select.metrics",
+    change: { select: ["events"] },
+    name: "select",
     reads: METRIC_LAYOUTS,
   },
 ];
@@ -74,7 +74,7 @@ describe("calendar search", () => {
       const search = validateCalendarSearch({
         layout: "table",
         "layout.date": "2026-03-01",
-        "select.columns": ["name"],
+        select: ["name"],
         "skyfield.lat": 10,
         sort: [{ field: "name", order: "ASCENDING" }],
       });
@@ -82,7 +82,7 @@ describe("calendar search", () => {
       expect(search).toMatchObject({
         layout: "table",
         "layout.date": "2026-03-01",
-        "select.columns": ["name"],
+        select: ["name"],
         "skyfield.lat": 10,
         sort: [{ field: "name", order: "ASCENDING" }],
       });

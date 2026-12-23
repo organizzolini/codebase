@@ -141,12 +141,12 @@ function IndexPage(): ReactNode {
       <h1 className="sr-only">Caelundas</h1>
       <CalendarPage
         className="contents"
-        columns={search["select.columns"]}
         filter={search.filter}
         group={search.group}
         isFetching={isFetching}
         isWide={isWide}
         loaded={data}
+        select={search.select}
         sort={search.sort}
       />
     </section>

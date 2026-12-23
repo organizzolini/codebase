@@ -105,15 +105,12 @@ function dropUnofferedTags(
 ): Partial<QueryParameters> | undefined {
   const clean = {
     group: cleanGrouping(search.group, listUnoffered(fields, "isGroupable")),
-    "select.columns": cleanColumns(
-      search["select.columns"],
-      listUnoffered(fields, "isSelectable"),
-    ),
+    select: cleanColumns(search.select, listUnoffered(fields, "isSelectable")),
     sort: cleanSorts(search.sort, listUnoffered(fields, "isSortable")),
   };
   const change: Partial<QueryParameters> = {};
 
-  for (const key of ["select.columns", "group", "sort"] as const) {
+  for (const key of ["select", "group", "sort"] as const) {
     if (clean[key] !== search[key]) {
       Object.assign(change, { [key]: clean[key] });
     }

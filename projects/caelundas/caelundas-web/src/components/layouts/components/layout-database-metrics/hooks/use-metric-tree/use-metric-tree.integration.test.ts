@@ -39,7 +39,7 @@ describe("empty groups", () => {
 
   it("draws a bar for every group, empty ones too", async () => {
     await renderCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&group=${GROUP}&select.metrics=events`,
+      `/?layout=charts&layout.date=2026-03-04&group=${GROUP}&select=%5B%22events%22%5D`,
       { api: { emptyGroups: true, groupsLikeMetrics: true } },
     );
 
@@ -57,7 +57,7 @@ describe("empty groups", () => {
 
   it("ignores the removed hideEmpty parameter of an old link, drawing every bar", async () => {
     await renderCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&group=${GROUP}&select.metrics=events&hideEmpty=true`,
+      `/?layout=charts&layout.date=2026-03-04&group=${GROUP}&select=%5B%22events%22%5D&hideEmpty=true`,
       { api: { emptyGroups: true, groupsLikeMetrics: true } },
     );
 

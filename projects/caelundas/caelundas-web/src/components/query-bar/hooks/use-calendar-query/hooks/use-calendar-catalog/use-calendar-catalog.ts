@@ -1,10 +1,8 @@
 import { useMemo } from "react";
 
 import { useMetricCatalog } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
-import { resolveMetrics } from "../../../../../layouts/components/layout-database-metrics/hooks/use-metric-options/use-metric-options.utilities";
 import { isMetricLayout } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
-import { useSelectStripScope } from "../../../../components/select-strip/hooks/use-select-query/hooks/use-select-strip-scope/use-select-strip-scope";
-import { useSelectQuery } from "../../../../components/select-strip/hooks/use-select-query/use-select-query";
+import { restrictSortKeys } from "../../../../query-string.utilities";
 import { useFacetTree } from "../../../use-facet-tree/use-facet-tree";
 
 import { toCalendarCatalog } from "./use-calendar-catalog.utilities";
@@ -17,48 +15,47 @@ import type {
 // 🧩 Hook
 
 /**
- * Gives the shared strips' catalog of a layout; the table offers only what its columns show.
+ * Gives the shared strips' catalog of a layout; the table sorts only by what its columns show.
  */
 export function useCalendarCatalog(
   properties: Readonly<UseCalendarCatalogProperties>,
 ): UseCalendarCatalogResult {
-  const { facets, layout, sorting } = properties;
+  const { facets, layout, selecting, sorting } = properties;
 
   // 🪝 Hooks
   const { catalog: metricCatalog } = useMetricCatalog();
-  const { getSelectedColumnIds, restrictSortKeys } = useSelectStripScope();
-  const { value: selected } = useSelectQuery(layout, facets);
+  const columns = useMemo(
+    () => [...(selecting?.fields ?? []), ...(selecting?.tags ?? [])],
+    [selecting?.fields, selecting?.tags],
+  );
   const { fields, items: tags } = useFacetTree({
     capability: "sort",
     facets,
     isLimited: layout === "table",
-    selected,
+    selected: columns,
   });
+  const { items: selectTags } = useFacetTree({ capability: "select", facets });
 
   // 🏗 Setup
   const catalog = useMemo(
     () =>
       toCalendarCatalog({
         fields,
-        keys:
-          layout === "table"
-            ? restrictSortKeys(getSelectedColumnIds(selected))
-            : undefined,
+        keys: layout === "table" ? restrictSortKeys(columns) : undefined,
         layout,
         metricCatalog,
-        metrics: isMetricLayout(layout)
-          ? resolveMetrics(metricCatalog, layout, selected)
-          : undefined,
+        metrics: isMetricLayout(layout) ? selecting?.metrics : undefined,
+        selectTags,
         sorting,
         tags,
       }),
     [
+      columns,
       fields,
-      getSelectedColumnIds,
       layout,
       metricCatalog,
-      restrictSortKeys,
-      selected,
+      selecting?.metrics,
+      selectTags,
       sorting,
       tags,
     ],

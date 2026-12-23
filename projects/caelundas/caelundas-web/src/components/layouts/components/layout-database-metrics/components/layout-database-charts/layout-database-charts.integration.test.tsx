@@ -339,7 +339,7 @@ describe("charts layout", () => {
       );
 
       await renderCalendarRoute(
-        `/?layout=charts&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}&select.metrics=${encodeURIComponent('["unique-names"]')}&sort=${sort}`,
+        `/?layout=charts&layout.date=2026-03-01&layout.end=2026-03-30&group=${group}&select=${encodeURIComponent('["unique-names"]')}&sort=${sort}`,
       );
 
       await screen.findAllByRole("button", { name: /2026:/u }, BUILDER_WAIT);

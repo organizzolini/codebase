@@ -117,7 +117,7 @@ describe("metric layouts", () => {
     const metrics = encodeURIComponent('["SPANS","unknown-slug","events"]');
 
     await renderCalendarRoute(
-      `/?layout=totals&layout.date=2026-03-04&select.metrics=${metrics}`,
+      `/?layout=totals&layout.date=2026-03-04&select=${metrics}`,
     );
 
     await screen.findByTestId("layout-database-totals");
@@ -348,7 +348,7 @@ describe("metric layouts", () => {
     const metrics = encodeURIComponent('["events","first-start"]');
 
     await renderCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&select.metrics=${metrics}`,
+      `/?layout=charts&layout.date=2026-03-04&select=${metrics}`,
       {
         api: { metricsGate: gate },
       },

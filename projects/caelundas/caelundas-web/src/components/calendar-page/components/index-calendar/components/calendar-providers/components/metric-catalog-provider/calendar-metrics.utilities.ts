@@ -3,7 +3,7 @@ import {
   readCalendarEvents,
   readShared,
 } from "../../../../../../../calendar-frame/events-api.utilities";
-import { resolveMetrics } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-options/use-metric-options.utilities";
+import { resolveMetrics } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog.utilities";
 import { getSortMetric } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-tree/hooks/use-metric-compare/use-metric-compare.utilities";
 import { isComparing } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import { isMetricLayout } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";

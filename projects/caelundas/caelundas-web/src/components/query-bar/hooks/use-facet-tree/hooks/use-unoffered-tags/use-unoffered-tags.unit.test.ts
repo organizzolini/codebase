@@ -198,27 +198,27 @@ describe(useUnofferedTags, () => {
           {
             filter: filterOf("hidden"),
             group: [{ field: "root", parent: "hidden" }],
-            "select.columns": ["name", "hidden"],
+            select: ["name", "hidden"],
             sort: [{ field: "hidden", order: "ASCENDING" }],
           },
           FIELDS,
         ),
       ).toStrictEqual({
         group: [],
-        "select.columns": ["name"],
+        select: ["name"],
         sort: undefined,
       });
     });
 
     it("reads the root's own flag, and names nothing when no tag was left out", () => {
       expect(
-        dropUnofferedTags({ "select.columns": ["root", "name"] }, FIELDS),
+        dropUnofferedTags({ select: ["root", "name"] }, FIELDS),
       ).toStrictEqual({
-        "select.columns": ["name"],
+        select: ["name"],
       });
       expect(
         dropUnofferedTags(
-          { group: [{ field: "day" }], "select.columns": ["name"] },
+          { group: [{ field: "day" }], select: ["name"] },
           FIELDS,
         ),
       ).toBeUndefined();
@@ -235,7 +235,7 @@ describe(useUnofferedTags, () => {
       ]);
 
       expect(
-        dropUnofferedTags({ "select.columns": ["duration"] }, fields),
+        dropUnofferedTags({ select: ["duration"] }, fields),
       ).toBeUndefined();
     });
   });

@@ -1,11 +1,12 @@
+import { MousePointer2 } from "lucide-react";
 import { useMemo } from "react";
 
-import { SortStrip } from "@codebase/presentation";
+import { SelectStrip, SortStrip } from "@codebase/presentation";
 
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
+import { isMetricLayout } from "./components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { LayoutStrips } from "./components/layout-strips/layout-strips";
-import { SelectStrip } from "./components/select-strip/select-strip";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
 import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
 import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
@@ -48,10 +49,11 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     [createStripFolds, onChange, value],
   );
 
-  const query = useCalendarQuery();
+  const query = useCalendarQuery({ facets, layout });
   const { catalog } = useCalendarCatalog({
     facets,
     layout,
+    selecting: query.value.selecting,
     sorting: query.value.sorting?.levels,
   });
 
@@ -91,12 +93,28 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
         </>
       ) : (
         <>
-          <SelectStrip
-            className="contents"
-            facets={facets}
-            fold={folds.select}
-            layout={layout}
-          />
+          {layout === "table" || isMetricLayout(layout) ? (
+            <div
+              className="contents"
+              data-testid="select-strip"
+            >
+              <SelectStrip
+                catalog={catalog}
+                className="contents"
+                icon={MousePointer2}
+                menus={{
+                  noteBranches: true,
+                  pickOnEnter: true,
+                  placeholder:
+                    layout === "table" ? "Select..." : "Select metrics",
+                  revealPicks: true,
+                }}
+                onChange={query.onChange}
+                value={query.value}
+                bulkFacets
+              />
+            </div>
+          ) : null}
           <GroupStrip
             className="contents"
             facets={facets}
@@ -108,7 +126,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
             data-testid="sort-strip"
           >
             <SortStrip
-              catalog={catalog}
+              catalog={{ ...catalog, fields: [] }}
               className="contents"
               menus={{
                 noteBranches: true,

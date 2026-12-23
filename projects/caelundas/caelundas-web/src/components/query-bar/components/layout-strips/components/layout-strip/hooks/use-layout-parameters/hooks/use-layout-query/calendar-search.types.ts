@@ -43,13 +43,9 @@ export interface QueryParameters {
    */
   page?: number | undefined;
   /**
-   * The columns the table shows, first first: `name`, `start`, `end`, or a tag's id; its default columns when absent.
+   * The columns, tags and metrics shown, first first; each kind's defaults when it names none.
    */
-  "select.columns"?: readonly string[] | undefined;
-  /**
-   * The metrics the metric layouts measure, first first; each layout's defaults when absent.
-   */
-  "select.metrics"?: readonly string[] | undefined;
+  select?: readonly string[] | undefined;
   /**
    * How the timeline orders its groups, the first sort first; by the first group's name when absent.
    */

@@ -109,7 +109,7 @@ describe(IndexCalendar, () => {
   it("passes selected columns through on the table layout", async () => {
     serveCalendarApi();
     const { wrapper } = await createSearchWrapper({
-      "select.columns": ["name"],
+      select: ["name"],
     });
 
     render(

@@ -20,12 +20,12 @@ import type { ReactNode } from "react";
  */
 export interface CalendarPageProperties {
   className?: string;
-  columns?: CalendarSearch["select.columns"];
   filter?: CalendarSearch["filter"];
   group?: CalendarSearch["group"];
   isFetching?: boolean;
   isWide?: boolean;
   loaded: CalendarData;
+  select?: CalendarSearch["select"];
   sort?: CalendarSearch["sort"];
 }
 
@@ -39,12 +39,12 @@ export function CalendarPage(
 ): ReactNode {
   const {
     className,
-    columns,
     filter,
     group,
     isFetching = false,
     isWide = true,
     loaded,
+    select,
     sort,
   } = properties;
 
@@ -61,10 +61,10 @@ export function CalendarPage(
   const unoffered = useMemo(
     () =>
       dropUnofferedTags(
-        { filter, group, "select.columns": columns, sort },
+        { filter, group, select, sort },
         createEventGroupFields(loaded.facets),
       ),
-    [columns, dropUnofferedTags, filter, group, loaded.facets, sort],
+    [dropUnofferedTags, filter, group, loaded.facets, select, sort],
   );
 
   // 💪 Handlers

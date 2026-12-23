@@ -123,10 +123,7 @@ describe(QueryBar, () => {
   it.each(["charts", "totals"] as const)(
     "draws Select, Group, Sort and Filter, but no Page, in the %s",
     async (layout) => {
-      await renderBar(
-        { layout },
-        { "select.metrics": ["events", "progressive-events"] },
-      );
+      await renderBar({ layout }, { select: ["events", "progressive-events"] });
 
       expect(listGroups()).toStrictEqual([
         "Layout",
@@ -144,7 +141,7 @@ describe(QueryBar, () => {
   it("writes a change of the metrics to the link", async () => {
     const { getSearch } = await renderBar(
       { layout: "charts" },
-      { "select.metrics": ["events", "progressive-events"] },
+      { select: ["events", "progressive-events"] },
     );
 
     fireEvent.click(
@@ -153,7 +150,7 @@ describe(QueryBar, () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
     await waitFor(() => {
-      expect(getSearch()["select.metrics"]).toStrictEqual(["events"]);
+      expect(getSearch().select).toStrictEqual(["events"]);
     });
   });
 
@@ -238,7 +235,7 @@ describe(QueryBar, () => {
     it("writes the link without a strip once it is unfolded, and drops it when none is left", async () => {
       const { getSearch } = await renderFolded("select");
 
-      fireEvent.click(screen.getByRole("button", { name: /3 Facets/u }));
+      fireEvent.click(screen.getByRole("button", { name: /3 facets,/u }));
 
       await waitFor(() => {
         expect(getSearch().fold).toBeUndefined();

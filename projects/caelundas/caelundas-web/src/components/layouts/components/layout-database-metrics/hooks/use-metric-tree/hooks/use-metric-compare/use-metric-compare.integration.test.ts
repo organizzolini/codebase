@@ -29,7 +29,7 @@ function link(
       ? ""
       : `&sort=${encodeURIComponent(JSON.stringify(sort))}`;
 
-  return `/?layout=${layout}&layout.date=2026-03-04&layout.compare=true&group=${GROUP}&select.metrics=${encodeURIComponent(JSON.stringify(metrics))}${order}`;
+  return `/?layout=${layout}&layout.date=2026-03-04&layout.compare=true&group=${GROUP}&select=${encodeURIComponent(JSON.stringify(metrics))}${order}`;
 }
 
 /**
@@ -106,7 +106,7 @@ describe("compare-only groups", () => {
     const dated = encodeURIComponent(JSON.stringify([{ field: "during-day" }]));
 
     await renderCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&layout.compare=true&group=${dated}&select.metrics=events`,
+      `/?layout=charts&layout.date=2026-03-04&layout.compare=true&group=${dated}&select=%5B%22events%22%5D`,
       API,
     );
 
@@ -130,7 +130,7 @@ describe("compare-only groups", () => {
     ).toHaveLength(0);
 
     await navigateCalendarRoute(
-      `/?layout=charts&layout.date=2026-03-04&layout.compare=true&group=${GROUP}&select.metrics=events`,
+      `/?layout=charts&layout.date=2026-03-04&layout.compare=true&group=${GROUP}&select=%5B%22events%22%5D`,
     );
 
     await waitFor(() => {
