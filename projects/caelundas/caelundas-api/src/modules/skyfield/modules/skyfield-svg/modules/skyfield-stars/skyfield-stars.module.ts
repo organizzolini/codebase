@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { SkyfieldColorsModule } from "../../../skyfield-colors/skyfield-colors.module";
 import { SkyfieldProjectionModule } from "../skyfield-projection/skyfield-projection.module";
 
 import { SkyfieldStarsService } from "./skyfield-stars.service";
@@ -10,7 +11,7 @@ import { SkyfieldStarsService } from "./skyfield-stars.service";
 @Module({
   controllers: [],
   exports: [SkyfieldStarsService],
-  imports: [SkyfieldProjectionModule],
+  imports: [SkyfieldColorsModule, SkyfieldProjectionModule],
   providers: [SkyfieldStarsService],
 })
 export class SkyfieldStarsModule {}

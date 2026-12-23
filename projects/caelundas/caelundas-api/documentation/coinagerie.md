@@ -14,6 +14,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **apex**: The body of a T-square or yod that holds the same aspect to both ends of the other pair. Matched by `matchApexTriple` in `SkyfieldCompoundAspectsService` in `skyfield-compound-aspects.service.ts`.
 - **aphelion**: The point of Earth's orbit farthest from the Sun, reached in early July, marked on the ecliptic by `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`. In `computeLunarApsis` of `skyfield-bodies.service.ts`, the Swiss Ephemeris field `aphelion` holds the lunar apogee.
 - **appearance**: The skyfield options that set how the sky looks, such as colors and line widths, filled with defaults together.
+- **apside**: Either of the two ends of Earth's orbit, perihelion and aphelion, which `buildSolarApsides` in `skyfield-almanac.service.ts` places beside the ecliptic.
 - **ascension**: Right ascension, a sky point's east-west coordinate in hours.
 - **aspect**: An angular relationship between two bodies, the root tag most calendar events are filed under.
 - **average**:
@@ -29,7 +30,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
 - **coordinate**: The numbers placing a body in the sky: right ascension, declination, and ecliptic longitude. Computed by `computeCoordinates` in `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
+- **cosine**: The cosine of the angle between two star directions, from which `SkyfieldLinesService` works out how many chords a figure segment needs.
 - **cte**: A common table expression, one named relation of the one statement a read compiles to. Listed in `EventsQueryService` in `events-query.service.ts`.
+- **curve**: A line across the sky held as sampled right ascension and declination points, built once and then projected for `svg` or served in `sky`.
 - **cygnus**:
 - **daylight**: As in daylight saving time, which makes some local days 23 or 25 hours long.
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
@@ -54,6 +57,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **filterable**:
 - **focal**: The body a `*_focal` tag names, which must be the apex of a T-square or yod, or the body opposite a kite's grand trine. Read by `readFocalBodies` in `SkyfieldCompoundAspectsService` in `skyfield-compound-aspects.service.ts`.
 - **gamma**:
+- **gap**: The angle between neighbouring points of a curve, which the `sky` data keeps to at most one degree; measured in `skyfield-sky.service.unit.test.ts`.
 - **grand**: The first word of two closed aspect patterns: the grand trine, three bodies all in trine, and the grand cross, four bodies in two oppositions and four squares. Matched in `SkyfieldCompoundAspectsService` in `skyfield-compound-aspects.service.ts`.
 - **greenwich**: The prime meridian; Greenwich sidereal time plus the observer's longitude gives the sky's rotation.
 - **groupable**:
@@ -83,6 +87,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **measurable**: The relation of `spanned` events that every measure grouping reads, built once in `MeasureSqlService` in `measure-sql.service.ts`.
 - **median**:
 - **mercury**: The planet nearest the Sun, plotted as a celestial body in `SKYFIELD_BODIES` in `skyfield-bodies.constants.ts`.
+- **meridian**: Here, a line across the ecliptic at one ecliptic longitude, between two latitudes, built by `buildEclipticMeridian` in `skyfield-projection.service.ts`.
 - **midpoint**: Center ecliptic longitude of each 30-degree zodiac sign where its glyph is placed in `ZODIAC_SIGNS`.
 - **moon**: The Moon, as a body named in sample events and tag paths.
 - **moshier**: The analytic ephemeris built into Swiss Ephemeris, used when the `.se1` data files are absent. Chosen by `initializeEphemeris` in `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
@@ -119,6 +124,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **scorpius**: A constellation used as a fixture in the skyfield input tests.
 - **season**: Spring, summer, autumn, or winter, the 90-degree stretch of the ecliptic from one quarter to the next. The active one is highlighted by `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`.
 - **seeder**: A database connection of its own that writes a test's rows and is closed afterwards, so none of the API's connections holds that memory: `seedMonthView` in `testing/comparison/month-view.ts`.
+- **separation**: The angle between two points or two bodies in degrees; `separationDegrees` is an aspect's actual angle in the `sky` data.
 - **shallower**:
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
 - **sky**: The night sky the API renders as an SVG of stars, constellation figures, and the ecliptic.

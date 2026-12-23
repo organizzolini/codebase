@@ -13,9 +13,13 @@ import { SkyfieldAspectsService } from "../skyfield-aspects/skyfield-aspects.ser
 import { SkyfieldBodiesService } from "../skyfield-bodies/skyfield-bodies.service";
 import { SkyfieldInputService } from "../skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "../skyfield-sidereal-time/skyfield-sidereal-time.service";
+import { SkyfieldSkyService } from "../skyfield-sky/skyfield-sky.service";
 import { SkyfieldSvgService } from "../skyfield-svg/skyfield-svg.service";
 
 import type {
+  CatalogBoundaryLine,
+  ConstellationBoundaryLine,
+  ConstellationSegment,
   ParsedSkyfieldInput,
   Skyfield,
   SkyfieldCatalog,
@@ -26,6 +30,7 @@ import type {
   StarRow,
 } from "../../skyfield.types";
 import type { SkyfieldInput } from "../skyfield-input/skyfield-input.entities";
+import type { SkyfieldSkyCatalog } from "../skyfield-sky/skyfield-sky.types";
 import type { GraphQLData } from "@codebase/interface";
 import type { OnModuleInit } from "@nestjs/common";
 
@@ -48,6 +53,7 @@ export class SkyfieldCatalogService implements OnModuleInit {
     private readonly skyfieldBodiesService: SkyfieldBodiesService,
     private readonly skyfieldInputService: SkyfieldInputService,
     private readonly skyfieldSiderealTimeService: SkyfieldSiderealTimeService,
+    private readonly skyfieldSkyService: SkyfieldSkyService,
     private readonly skyfieldSvgService: SkyfieldSvgService,
   ) {}
 
@@ -56,7 +62,9 @@ export class SkyfieldCatalogService implements OnModuleInit {
   /** Built skies by snapped input, least recently used first. */
   private readonly cache = new Map<string, Skyfield>();
 
-  private loaded: SkyfieldCatalog | undefined;
+  private loaded:
+    | undefined
+    | { catalog: SkyfieldCatalog; sky: SkyfieldSkyCatalog };
 
   // 🔑 Public Fields
 
@@ -86,37 +94,43 @@ export class SkyfieldCatalogService implements OnModuleInit {
       plottedBodies,
       requestedAspects,
     );
+    const { localSiderealDegrees, signSubdivisions, wheel } =
+      this.resolveAlmanac({
+        longitudeDegrees: options.longitudeDegrees,
+        signs: requestedSigns,
+        time,
+        wheel: requestedWheel,
+      });
     const built = this.skyfieldSvgService.build({
       ...options,
       aspects: plottedAspects,
       bodies: plottedBodies,
-      constellationBoundaries: boundaries
-        ? this.skyfieldInputService.selectConstellationBoundaries(
-            this.catalog.boundaries,
-            constellations,
-          )
-        : [],
-      constellationSegments: lines
-        ? this.skyfieldInputService.selectConstellationSegments(
-            this.catalog.segments,
-            constellations,
-          )
-        : [],
-      localSiderealDegrees: this.skyfieldSiderealTimeService.startingDegrees(
-        time,
-        options.longitudeDegrees,
-      ),
+      ...this.selectDrawnFigures({ boundaries, constellations, lines }),
+      localSiderealDegrees,
       showStars,
       signs: requestedSigns,
-      signSubdivisions: this.parseSignSubdivisions(requestedSigns),
+      signSubdivisions,
       stars: showStars ? this.catalog.stars : [],
-      wheel: this.parseWheel(requestedWheel),
+      wheel,
     });
 
     return {
       ...built,
       constellations: this.catalog.constellations,
       namedStars: this.catalog.namedStars,
+      sky: this.skyfieldSkyService.build(this.read().sky, {
+        aspects: plottedAspects,
+        constellations,
+        ecliptic: options.ecliptic,
+        faintestMagnitude: options.faintestMagnitude,
+        localSiderealDegrees,
+        periodSeconds: built.measurements.periodSeconds,
+        showStars,
+        signPie: options.signPie,
+        signs: requestedSigns,
+        signSubdivisions,
+        wheel,
+      }),
     };
   }
 
@@ -150,15 +164,101 @@ export class SkyfieldCatalogService implements OnModuleInit {
     };
   }
 
-  /**
-   * The loaded catalog, its stars brightest first.
-   */
-  public get catalog(): SkyfieldCatalog {
+  /** What the startup read, or an error before it has run. */
+  private read(): { catalog: SkyfieldCatalog; sky: SkyfieldSkyCatalog } {
     if (this.loaded === undefined) {
       throw new Error("The skyfield catalog is not loaded yet");
     }
 
     return this.loaded;
+  }
+
+  /** Where the sky starts, and the ticks and wheel the tokens ask for. */
+  private resolveAlmanac({
+    longitudeDegrees,
+    signs,
+    time,
+    wheel,
+  }: Pick<
+    ParsedSkyfieldInput,
+    "longitudeDegrees" | "signs" | "time" | "wheel"
+  >): {
+    localSiderealDegrees: number;
+    signSubdivisions: SkyfieldSignSubdivisions;
+    wheel: SkyfieldWheelSelection;
+  } {
+    return {
+      localSiderealDegrees: this.skyfieldSiderealTimeService.startingDegrees(
+        time,
+        longitudeDegrees,
+      ),
+      signSubdivisions: this.parseSignSubdivisions(signs),
+      wheel: this.parseWheel(wheel),
+    };
+  }
+
+  /** The borders with both sides known. */
+  private resolveBoundaries(
+    rows: readonly ConstellationBoundary[],
+    constellations: readonly Constellation[],
+  ): CatalogBoundaryLine[] {
+    const byDesignation = new Map(
+      constellations.map((constellation) => [
+        constellation.designation,
+        { name: constellation.name, zodiac: constellation.isZodiac },
+      ]),
+    );
+
+    return rows.flatMap((border) => {
+      const { firstConstellationId, secondConstellationId } = border;
+      const first = byDesignation.get(firstConstellationId);
+      const second = byDesignation.get(secondConstellationId);
+
+      return first === undefined || second === undefined
+        ? []
+        : [
+            {
+              first,
+              firstConstellationId,
+              points: border.points,
+              second,
+              secondConstellationId,
+              sequence: border.sequence,
+            },
+          ];
+    });
+  }
+
+  /** The borders and figure segments the SVG draws. */
+  private selectDrawnFigures({
+    boundaries,
+    constellations,
+    lines,
+  }: Pick<ParsedSkyfieldInput, "boundaries" | "constellations" | "lines">): {
+    constellationBoundaries: ConstellationBoundaryLine[];
+    constellationSegments: ConstellationSegment[];
+  } {
+    return {
+      constellationBoundaries: boundaries
+        ? this.skyfieldInputService.selectConstellationBoundaries(
+            this.catalog.boundaries,
+            constellations,
+          )
+        : [],
+      constellationSegments: lines
+        ? this.skyfieldInputService.selectConstellationSegments(
+            this.catalog.segments,
+            constellations,
+          )
+        : [],
+    };
+  }
+
+  /**
+   * The loaded catalog, its stars brightest first.
+   */
+  public get catalog(): SkyfieldCatalog {
+    return this.read().catalog;
   }
 
   // 🌎 Public Methods
@@ -203,13 +303,6 @@ export class SkyfieldCatalogService implements OnModuleInit {
       }),
       this.constellationBoundaryRepository.find(),
     ]);
-    const byDesignation = new Map(
-      constellations.map((constellation) => [
-        constellation.designation,
-        { name: constellation.name, zodiac: constellation.isZodiac },
-      ]),
-    );
-
     const summaries: SkyfieldConstellationSummary[] = constellations.map(
       ({ designation, edges = [], isZodiac, name }) => {
         const starMap = new Map<number, SkyfieldConstellationStar>();
@@ -246,17 +339,8 @@ export class SkyfieldCatalogService implements OnModuleInit {
       },
     );
 
-    this.loaded = {
-      boundaries: boundaries.flatMap(
-        ({ firstConstellationId, points, secondConstellationId }) => {
-          const first = byDesignation.get(firstConstellationId);
-          const second = byDesignation.get(secondConstellationId);
-
-          return first === undefined || second === undefined
-            ? []
-            : [{ first, points, second }];
-        },
-      ),
+    const catalog: SkyfieldCatalog = {
+      boundaries: this.resolveBoundaries(boundaries, constellations),
       constellations: summaries,
       namedStars: stars
         .filter(({ name }) => name !== null)
@@ -291,5 +375,7 @@ export class SkyfieldCatalogService implements OnModuleInit {
         ])
         .toSorted((a, b) => a[2] - b[2]),
     };
+
+    this.loaded = { catalog, sky: this.skyfieldSkyService.prepare(catalog) };
   }
 }

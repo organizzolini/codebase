@@ -1,20 +1,15 @@
 import { Injectable } from "@nestjs/common";
 
 import {
-  COLOR_BUCKET_HIGHEST,
-  COLOR_BUCKET_LOWEST,
   COLOR_BUCKETS_PER_UNIT,
-  COLOR_INDEX_HIGHEST,
-  COLOR_INDEX_LOWEST,
-  COLOR_SEGMENTS,
   DEBUG_STAR_FACTOR,
   GLOW_MAGNITUDE_LIMIT,
   GLOW_RADIUS_FACTOR,
-  LAST_COLOR_SEGMENT,
   STAR_RADIUS_BASE,
   STAR_RADIUS_FLOOR,
   STAR_RADIUS_PER_MAGNITUDE,
 } from "../../../../skyfield.constants";
+import { SkyfieldColorsService } from "../../../skyfield-colors/skyfield-colors.service";
 import { SkyfieldProjectionService } from "../skyfield-projection/skyfield-projection.service";
 
 import type {
@@ -34,6 +29,7 @@ export class SkyfieldStarsService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly skyfieldColorsService: SkyfieldColorsService,
     private readonly skyfieldProjectionService: SkyfieldProjectionService,
   ) {}
 
@@ -42,45 +38,6 @@ export class SkyfieldStarsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Rounds a color index to the bucket whose circles share one `<g>`.
-   */
-  private colorBucketOf(colorIndex: number): number {
-    return Math.max(
-      COLOR_BUCKET_LOWEST,
-      Math.min(
-        COLOR_BUCKET_HIGHEST,
-        Math.round(colorIndex * COLOR_BUCKETS_PER_UNIT),
-      ),
-    );
-  }
-
-  /**
-   * Maps a B−V color index onto the blackbody ramp as a hexadecimal color.
-   */
-  private colorFromIndex(colorIndex: number): string {
-    const clamped = Math.min(
-      COLOR_INDEX_HIGHEST,
-      Math.max(COLOR_INDEX_LOWEST, colorIndex),
-    );
-    const segment =
-      COLOR_SEGMENTS.slice(0, -1).find(
-        (candidate) => clamped <= candidate.to,
-      ) ?? LAST_COLOR_SEGMENT;
-    const fraction = (clamped - segment.from) / (segment.to - segment.from);
-    const [fromRed, fromGreen, fromBlue] = segment.fromColor;
-    const [toRed, toGreen, toBlue] = segment.toColor;
-    const channels = [
-      fromRed + (toRed - fromRed) * fraction,
-      fromGreen + (toGreen - fromGreen) * fraction,
-      fromBlue + (toBlue - fromBlue) * fraction,
-    ];
-
-    return `#${channels
-      .map((channel) => Math.round(channel).toString(16).padStart(2, "0"))
-      .join("")}`;
-  }
 
   /**
    * Narrows a star that may have been culled to one that was drawn.
@@ -123,7 +80,7 @@ export class SkyfieldStarsService {
 
     return {
       circle: `<circle ${center} r="${size.toFixed(2)}"${data}/>`,
-      colorBucket: this.colorBucketOf(colorIndex),
+      colorBucket: this.skyfieldColorsService.colorBucketOf(colorIndex),
       glow:
         magnitude < GLOW_MAGNITUDE_LIMIT
           ? `<circle ${center} r="${(size * GLOW_RADIUS_FACTOR).toFixed(2)}"/>`
@@ -180,7 +137,7 @@ export class SkyfieldStarsService {
     return Array.from(
       buckets,
       ([bucket, circles]) =>
-        `<g fill="${this.colorFromIndex(bucket / COLOR_BUCKETS_PER_UNIT)}">${circles.join("")}</g>`,
+        `<g fill="${this.skyfieldColorsService.colorFromIndex(bucket / COLOR_BUCKETS_PER_UNIT)}">${circles.join("")}</g>`,
     ).join("");
   }
 

@@ -179,7 +179,7 @@ export class SkyfieldSvgService {
    * Builds the sky for a place and moment; the stars turn as one group
    * about the celestial pole.
    */
-  public build(options: SkyfieldOptions): Skyfield {
+  public build(options: SkyfieldOptions): Omit<Skyfield, "sky"> {
     const resolved = this.skyfieldOptionsService.withDefaults(options);
     const geometry = this.skyfieldViewService.computeGeometry(resolved);
     const { inCatalog, rendered } = this.skyfieldStarsService.select(

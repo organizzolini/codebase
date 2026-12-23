@@ -15,6 +15,7 @@ import { SkyfieldBodiesService } from "../skyfield-bodies/skyfield-bodies.servic
 import { SkyfieldColorsService } from "../skyfield-colors/skyfield-colors.service";
 import { SkyfieldInputService } from "../skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "../skyfield-sidereal-time/skyfield-sidereal-time.service";
+import { SkyfieldSkyService } from "../skyfield-sky/skyfield-sky.service";
 import { SkyfieldAlmanacService } from "../skyfield-svg/modules/skyfield-almanac/skyfield-almanac.service";
 import { SkyfieldBoundariesService } from "../skyfield-svg/modules/skyfield-boundaries/skyfield-boundaries.service";
 import { SkyfieldEclipticService } from "../skyfield-svg/modules/skyfield-ecliptic/skyfield-ecliptic.service";
@@ -184,6 +185,7 @@ const PROVIDERS = [
   SkyfieldOptionsService,
   SkyfieldProjectionService,
   SkyfieldSiderealTimeService,
+  SkyfieldSkyService,
   SkyfieldStarsService,
   SkyfieldSvgService,
   SkyfieldViewService,
@@ -257,25 +259,58 @@ describe(SkyfieldCatalogService, () => {
     ]);
   });
 
+  it("returns figures, borders and no stars whatever is hidden from the SVG", () => {
+    expect.hasAssertions();
+
+    const { sky } = service.build({
+      boundaries: false,
+      constellations: ["all"],
+      height: 600,
+      lines: false,
+      showStars: false,
+      width: 800,
+    });
+
+    expect(sky.constellationSegments.length).toBeGreaterThan(0);
+    expect(
+      sky.constellationBoundaries.map(
+        ({ firstConstellationId, secondConstellationId }) => [
+          firstConstellationId,
+          secondConstellationId,
+        ],
+      ),
+    ).toStrictEqual([
+      ["Dra", "UMa"],
+      ["Dra", "Sco"],
+    ]);
+    expect(sky.stars).toStrictEqual([]);
+  });
+
   it("loads the borders with both designations resolved, skipping unknown ones", () => {
     expect.hasAssertions();
 
     expect(service.catalog.boundaries).toStrictEqual([
       {
         first: { name: "Draco", zodiac: false },
+        firstConstellationId: "Dra",
         points: [
           [11, 60],
           [12, 60],
         ],
         second: { name: "Ursa Major", zodiac: false },
+        secondConstellationId: "UMa",
+        sequence: 0,
       },
       {
         first: { name: "Draco", zodiac: false },
+        firstConstellationId: "Dra",
         points: [
           [16, 30],
           [17, 30],
         ],
         second: { name: "Scorpius", zodiac: true },
+        secondConstellationId: "Sco",
+        sequence: 0,
       },
     ]);
   });

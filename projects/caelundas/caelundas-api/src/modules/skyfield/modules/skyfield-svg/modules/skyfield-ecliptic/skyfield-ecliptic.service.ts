@@ -2,12 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import {
   DEFAULT_OPTIONS,
-  DEGREES_PER_HOUR,
   ECLIPTIC_ATTRIBUTES,
   ECLIPTIC_STEP_DEGREES,
   FULL_DOME_OUTER_POLAR_DEGREES,
-  OBLIQUITY_DEGREES,
-  RADIANS_PER_DEGREE,
   SIGN_BOUNDARY_HALF_LATITUDE_DEGREES,
   SIGN_BOUNDARY_STEPS,
   SIGN_GLYPH_BOUNDARY_OFFSET_DEGREES,
@@ -23,6 +20,8 @@ import type {
   EclipticStyle,
   SkyfieldAspectPlacement,
   SkyfieldBodyPlacement,
+  SkyfieldSignBoundary,
+  SkyfieldSignLabel,
   SkyGeometry,
   SkyPoint,
 } from "../../../../skyfield.types";
@@ -64,30 +63,6 @@ export class SkyfieldEclipticService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Builds a perpendicular tick across the ecliptic, or a full-sky ecliptic meridian when `signPie` is enabled.
-   */
-  private buildBoundaryLine(
-    longitudeDegrees: number,
-    signPie: boolean,
-  ): SkyPoint[] {
-    if (signPie) {
-      return Array.from({ length: SIGN_PIE_STEPS + 1 }, (_, step) => {
-        const latitude = 90 - (175 * step) / SIGN_PIE_STEPS;
-
-        return this.toEclipticPoint(longitudeDegrees, latitude);
-      });
-    }
-
-    return Array.from({ length: SIGN_BOUNDARY_STEPS + 1 }, (_, step) => {
-      const latitude =
-        -SIGN_BOUNDARY_HALF_LATITUDE_DEGREES +
-        (2 * SIGN_BOUNDARY_HALF_LATITUDE_DEGREES * step) / SIGN_BOUNDARY_STEPS;
-
-      return this.toEclipticPoint(longitudeDegrees, latitude);
-    });
-  }
 
   /**
    * Formats one planetary aspect line and upright angle label when both bodies are visible.
@@ -166,6 +141,61 @@ export class SkyfieldEclipticService {
   }
 
   // 🌎 Public Methods
+
+  /**
+   * The boundary of each requested sign's two ends, once per longitude.
+   */
+  public buildSignBoundaries(options: {
+    signPie: boolean;
+    signs: readonly string[];
+    /** Degrees between points; the SVG's own when left out. */
+    stepDegrees?: number;
+  }): SkyfieldSignBoundary[] {
+    const longitudes = new Set(
+      this.resolveSigns(options.signs).flatMap(({ startLongitude }) => [
+        startLongitude,
+        (startLongitude + 30) % 360,
+      ]),
+    );
+    const latitudes: readonly [number, number] = options.signPie
+      ? [90, -85]
+      : [
+          -SIGN_BOUNDARY_HALF_LATITUDE_DEGREES,
+          SIGN_BOUNDARY_HALF_LATITUDE_DEGREES,
+        ];
+    const stepDegrees =
+      options.stepDegrees ??
+      Math.abs(latitudes[1] - latitudes[0]) /
+        (options.signPie ? SIGN_PIE_STEPS : SIGN_BOUNDARY_STEPS);
+
+    return Array.from(longitudes, (longitude) => ({
+      points: this.skyfieldProjectionService.buildEclipticMeridian(
+        longitude,
+        latitudes,
+        stepDegrees,
+      ),
+      sign: ZODIAC_SIGNS[longitude / 30]?.slug ?? "",
+    }));
+  }
+
+  /**
+   * Where each requested sign's glyph sits beside its start and end boundaries.
+   */
+  public buildSignLabels(signs: readonly string[]): SkyfieldSignLabel[] {
+    return this.resolveSigns(signs).flatMap(({ glyph, slug, startLongitude }) =>
+      (["start", "end"] as const).map((edge) => ({
+        edge,
+        glyph,
+        point: this.skyfieldProjectionService.toEclipticPoint(
+          edge === "start"
+            ? startLongitude + SIGN_GLYPH_BOUNDARY_OFFSET_DEGREES
+            : startLongitude + 30 - SIGN_GLYPH_BOUNDARY_OFFSET_DEGREES,
+          SIGN_GLYPH_LATITUDE_DEGREES,
+        ),
+        sign: slug,
+      })),
+    );
+  }
 
   /**
    * Draws planetary aspect lines connecting body pairs with upright glyphs and exact angles.
@@ -300,37 +330,17 @@ export class SkyfieldEclipticService {
       options.eclipticColor,
       DEFAULT_OPTIONS.eclipticColor,
     );
-    const boundaryLongitudes = new Set<number>();
-
-    for (const sign of selected) {
-      boundaryLongitudes.add(sign.startLongitude);
-      boundaryLongitudes.add((sign.startLongitude + 30) % 360);
-    }
-
-    const ticks = [...boundaryLongitudes]
-      .flatMap((longitude) =>
-        this.skyfieldProjectionService.splitIntoRuns(
-          geometry,
-          this.buildBoundaryLine(longitude, signPie),
-        ),
+    const ticks = this.buildSignBoundaries({ signPie, signs: options.signs })
+      .flatMap(({ points }) =>
+        this.skyfieldProjectionService.splitIntoRuns(geometry, points),
       )
       .map((run) => this.skyfieldProjectionService.formatPolyline(run))
       .join("");
-    const labels = selected.flatMap((sign) =>
-      [
-        {
-          edge: "start",
-          longitude: sign.startLongitude + SIGN_GLYPH_BOUNDARY_OFFSET_DEGREES,
-        },
-        {
-          edge: "end",
-          longitude:
-            sign.startLongitude + 30 - SIGN_GLYPH_BOUNDARY_OFFSET_DEGREES,
-        },
-      ].flatMap(({ edge, longitude }) => {
+    const labels = this.buildSignLabels(options.signs).flatMap(
+      ({ edge, glyph, point: skyPoint, sign }) => {
         const point = this.skyfieldProjectionService.project(
           geometry,
-          this.toEclipticPoint(longitude, SIGN_GLYPH_LATITUDE_DEGREES),
+          skyPoint,
         );
 
         if (
@@ -346,13 +356,13 @@ export class SkyfieldEclipticService {
         const y = point.y.toFixed(1);
 
         return [
-          `<g data-skyfield-upright="" data-x="${x}" data-y="${y}" data-sign="${sign.slug}" data-sign-edge="${edge}" ` +
+          `<g data-skyfield-upright="" data-x="${x}" data-y="${y}" data-sign="${sign}" data-sign-edge="${edge}" ` +
             `transform="translate(${x} ${y})">` +
             `<text x="0" y="5" text-anchor="middle" fill="${color}" ` +
             `fill-opacity="${String(Math.min(1, Math.max(options.eclipticOpacity * 3, 0.72)))}" ` +
-            `font-size="14" font-family="${SKYFIELD_SYMBOL_FONT}">${sign.glyph}</text></g>`,
+            `font-size="14" font-family="${SKYFIELD_SYMBOL_FONT}">${glyph}</text></g>`,
         ];
-      }),
+      },
     );
     const lineOpacity = signPie
       ? Math.min(1, Math.max(options.eclipticOpacity * 1.8, 0.28))
@@ -372,44 +382,17 @@ export class SkyfieldEclipticService {
   }
 
   /**
-   * Converts ecliptic longitude and latitude (degrees) to equatorial right
-   * ascension hours and declination degrees.
-   */
-  public toEclipticPoint(
-    longitudeDegrees: number,
-    latitudeDegrees: number,
-  ): SkyPoint {
-    const longitude = longitudeDegrees * RADIANS_PER_DEGREE;
-    const latitude = latitudeDegrees * RADIANS_PER_DEGREE;
-    const obliquity = OBLIQUITY_DEGREES * RADIANS_PER_DEGREE;
-    const rightAscension = Math.atan2(
-      Math.sin(longitude) * Math.cos(obliquity) -
-        Math.tan(latitude) * Math.sin(obliquity),
-      Math.cos(longitude),
-    );
-    const declination = Math.asin(
-      Math.sin(latitude) * Math.cos(obliquity) +
-        Math.cos(latitude) * Math.sin(obliquity) * Math.sin(longitude),
-    );
-    const hours = rightAscension / RADIANS_PER_DEGREE / DEGREES_PER_HOUR;
-
-    return [((hours % 24) + 24) % 24, declination / RADIANS_PER_DEGREE];
-  }
-
-  /**
    * The ecliptic point at a longitude, as right ascension hours and
    * declination, via obliquity.
    */
   public toPoint(longitudeDegrees: number): SkyPoint {
-    return this.toEclipticPoint(longitudeDegrees, 0);
+    return this.skyfieldProjectionService.toEclipticPoint(longitudeDegrees, 0);
   }
 
   /**
    * The ecliptic's points from longitude 0 round to 360, the last the first.
    */
-  public trace(): SkyPoint[] {
-    return Array.from({ length: 360 / ECLIPTIC_STEP_DEGREES + 1 }, (_, step) =>
-      this.toPoint(step * ECLIPTIC_STEP_DEGREES),
-    );
+  public trace(stepDegrees = ECLIPTIC_STEP_DEGREES): SkyPoint[] {
+    return this.skyfieldProjectionService.buildEclipticArc(0, 360, stepDegrees);
   }
 }

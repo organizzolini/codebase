@@ -31,6 +31,34 @@ const measurementsResponseSchema = z.object({
   }),
 });
 
+const pointSchema = z.tuple([z.number(), z.number()]);
+
+const skyResponseSchema = z.object({
+  data: z.object({
+    skyfield: z.object({
+      sky: z.object({
+        activeSeasonArc: z.object({ slug: z.string() }).nullable(),
+        ecliptic: z.array(pointSchema),
+        localSiderealDegrees: z.number(),
+        signLabels: z.array(
+          z.object({
+            edge: z.enum(["start", "end"]),
+            point: pointSchema,
+            sign: z.string(),
+          }),
+        ),
+        wheelDivisions: z.array(
+          z.object({
+            labelPoint: pointSchema,
+            points: z.array(pointSchema),
+            slug: z.string(),
+          }),
+        ),
+      }),
+    }),
+  }),
+});
+
 const errorResponseSchema = z.object({
   errors: z.array(z.object({ message: z.string() })).min(1),
 });
@@ -289,6 +317,23 @@ describe("caelundas api skyfield end-to-end suite", () => {
     expect(JSON.stringify(plain)).not.toContain("measurements");
     expect(measured.data.skyfield.measurements.svgLength).toBe(svg.length);
     expect(measured.data.skyfield.measurements.starsDrawn).toBeGreaterThan(0);
+  });
+
+  it("serves the same sky as equatorial data", async () => {
+    expect.hasAssertions();
+
+    const response = skyResponseSchema.parse(
+      await query(
+        'width: 800, height: 600, signs: ["all"], wheel: ["all"]',
+        "sky { activeSeasonArc { slug } ecliptic localSiderealDegrees signLabels { edge sign point } wheelDivisions { slug points labelPoint } }",
+      ),
+    );
+    const { sky } = response.data.skyfield;
+
+    expect(sky.activeSeasonArc).toBeNull();
+    expect(sky.ecliptic.length).toBeGreaterThan(360);
+    expect(sky.signLabels).toHaveLength(24);
+    expect(sky.wheelDivisions).toHaveLength(8);
   });
 
   it("compresses a response to a client that accepts it", async () => {

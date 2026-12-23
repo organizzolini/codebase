@@ -15,6 +15,7 @@ import { SkyfieldCatalogService } from "./modules/skyfield-catalog/skyfield-cata
 import { SkyfieldColorsService } from "./modules/skyfield-colors/skyfield-colors.service";
 import { SkyfieldInputService } from "./modules/skyfield-input/skyfield-input.service";
 import { SkyfieldSiderealTimeService } from "./modules/skyfield-sidereal-time/skyfield-sidereal-time.service";
+import { SkyfieldSkyService } from "./modules/skyfield-sky/skyfield-sky.service";
 import { SkyfieldAlmanacService } from "./modules/skyfield-svg/modules/skyfield-almanac/skyfield-almanac.service";
 import { SkyfieldBoundariesService } from "./modules/skyfield-svg/modules/skyfield-boundaries/skyfield-boundaries.service";
 import { SkyfieldEclipticService } from "./modules/skyfield-svg/modules/skyfield-ecliptic/skyfield-ecliptic.service";
@@ -47,6 +48,7 @@ const PROVIDERS = [
   SkyfieldOptionsService,
   SkyfieldProjectionService,
   SkyfieldSiderealTimeService,
+  SkyfieldSkyService,
   SkyfieldStarsService,
   SkyfieldSvgService,
   SkyfieldViewService,

@@ -1,3 +1,6 @@
+import type { SkyfieldSkyEntity } from "./modules/skyfield-sky/skyfield-sky.entities";
+import type { GraphQLData } from "@codebase/interface";
+
 // 🏷️ Types
 
 /**
@@ -10,6 +13,13 @@ export interface BoundaryStyle {
   boundaryOpacity: number;
   /** In on-screen pixels. Defaults to 0.8. */
   boundaryWidth: number;
+}
+
+/** A catalog border with the ids that place it. */
+export interface CatalogBoundaryLine extends ConstellationBoundaryLine {
+  firstConstellationId: string;
+  secondConstellationId: string;
+  sequence: number;
 }
 
 /**
@@ -142,6 +152,7 @@ export interface Skyfield {
   constellations: SkyfieldConstellationSummary[];
   measurements: SkyfieldMeasurements;
   namedStars: SkyfieldConstellationStar[];
+  sky: GraphQLData<SkyfieldSkyEntity>;
   svg: string;
 }
 
@@ -200,7 +211,7 @@ export interface SkyfieldBodyPlacement {
 
 /** Skyfield stars, brightest first, constellation segments, borders, and summaries. */
 export interface SkyfieldCatalog {
-  boundaries: readonly ConstellationBoundaryLine[];
+  boundaries: readonly CatalogBoundaryLine[];
   constellations: SkyfieldConstellationSummary[];
   namedStars: SkyfieldConstellationStar[];
   segments: readonly ConstellationSegment[];
@@ -332,10 +343,69 @@ export interface SkyfieldOptions {
   width: number;
 }
 
+/** The ecliptic across the active season. */
+export interface SkyfieldSeasonArc {
+  division: WheelDivisionDefinition;
+  points: SkyPoint[];
+}
+
+/** One season's name and where it sits. */
+export interface SkyfieldSeasonLabel {
+  division: WheelDivisionDefinition;
+  isActive: boolean;
+  name: string;
+  point: SkyPoint;
+}
+
+/** One boundary across the ecliptic between two signs. */
+export interface SkyfieldSignBoundary {
+  points: SkyPoint[];
+  /** Slug of the sign starting here. */
+  sign: string;
+}
+
+/** Where one sign's glyph sits beside a boundary. */
+export interface SkyfieldSignLabel {
+  edge: "end" | "start";
+  glyph: string;
+  point: SkyPoint;
+  sign: string;
+}
+
 /** Optional decan and half-sign subdivision ticks along the ecliptic. */
 export interface SkyfieldSignSubdivisions {
   decans: boolean;
   halves: boolean;
+}
+
+/** Everything a skyfield's equatorial sky data is built from. */
+export interface SkyfieldSkyRequest {
+  aspects: readonly SkyfieldAspectPlacement[];
+  constellations: readonly string[];
+  ecliptic: boolean;
+  faintestMagnitude: number;
+  localSiderealDegrees: number;
+  periodSeconds: number;
+  showStars: boolean;
+  signPie: boolean;
+  signs: readonly string[];
+  signSubdivisions: SkyfieldSignSubdivisions;
+  wheel: SkyfieldWheelSelection;
+}
+
+/** One solar apsis marker. */
+export interface SkyfieldSolarApsis {
+  color: string;
+  name: string;
+  point: SkyPoint;
+  slug: string;
+}
+
+/** One wheel division's spoke and label point. */
+export interface SkyfieldWheelDivisionCurve {
+  division: WheelDivisionDefinition;
+  labelPoint: SkyPoint;
+  points: SkyPoint[];
 }
 
 /** Active Wheel of the Year ecliptic divisions and solar apsis state. */

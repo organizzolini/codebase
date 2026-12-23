@@ -112,6 +112,20 @@ export class SkyfieldInputService {
   }
 
   /**
+   * Whether the query's wanted slugs select a constellation.
+   */
+  private isSelected(
+    wanted: ReadonlySet<string>,
+    { name, zodiac }: Readonly<{ name: string; zodiac: boolean }>,
+  ): boolean {
+    return (
+      wanted.has("all") ||
+      (zodiac && wanted.has("zodiac")) ||
+      wanted.has(this.toSlug(name))
+    );
+  }
+
+  /**
    * A list of normalized slugs where `"none"` clears the selection.
    */
   private slugList(
@@ -146,8 +160,7 @@ export class SkyfieldInputService {
   }
 
   /**
-   * The borders the query asks for: every one for `all`, those touching a
-   * zodiac constellation for `zodiac`, and those touching each one named.
+   * The borders the query asks for: those of each selected constellation.
    */
   public selectConstellationBoundaries(
     boundaries: readonly ConstellationBoundaryLine[],
@@ -157,17 +170,32 @@ export class SkyfieldInputService {
 
     return boundaries.filter(
       ({ first, second }) =>
-        wanted.has("all") ||
-        (wanted.has("zodiac") && (first.zodiac || second.zodiac)) ||
-        wanted.has(this.toSlug(first.name)) ||
-        wanted.has(this.toSlug(second.name)),
+        this.isSelected(wanted, first) || this.isSelected(wanted, second),
     );
   }
 
   /**
-   * The figure segments the query asks for: every one for `all`, the twelve
-   * zodiac constellations' for `zodiac`, and those of each constellation
-   * named.
+   * The designations selected: all, the zodiac's twelve, or those named.
+   */
+  public selectConstellations(
+    constellations: readonly Readonly<{
+      designation: string;
+      isZodiac: boolean;
+      name: string;
+    }>[],
+    names: readonly string[],
+  ): string[] {
+    const wanted = new Set(names);
+
+    return constellations
+      .filter(({ isZodiac, name }) =>
+        this.isSelected(wanted, { name, zodiac: isZodiac }),
+      )
+      .map(({ designation }) => designation);
+  }
+
+  /**
+   * The figure segments the query asks for: those of each selected constellation.
    */
   public selectConstellationSegments(
     segments: readonly ConstellationSegment[],
@@ -175,12 +203,7 @@ export class SkyfieldInputService {
   ): ConstellationSegment[] {
     const wanted = new Set(names);
 
-    return segments.filter(
-      (segment) =>
-        wanted.has("all") ||
-        (segment.zodiac && wanted.has("zodiac")) ||
-        wanted.has(this.toSlug(segment.name)),
-    );
+    return segments.filter((segment) => this.isSelected(wanted, segment));
   }
 
   /**

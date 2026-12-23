@@ -1,4 +1,9 @@
-query Skyfield($input: SkyfieldInput!, $includeDetails: Boolean = false) {
+query Skyfield(
+  $input: SkyfieldInput!
+  $includeDetails: Boolean = false
+  $includeSky: Boolean = false
+  $includeBoundaries: Boolean = false
+) {
   skyfield(input: $input) {
     svg
     bodies @include(if: $includeDetails) {
@@ -39,6 +44,9 @@ query Skyfield($input: SkyfieldInput!, $includeDetails: Boolean = false) {
     measurements {
       ...SkyfieldMeasurementsFields
     }
+    sky @include(if: $includeSky) {
+      ...SkyfieldSkyFields
+    }
   }
 }
 
@@ -55,4 +63,67 @@ fragment SkyfieldMeasurementsFields on SkyfieldMeasurements {
   svgLength
   topAltitudeDegrees
   verticalFieldOfViewDegrees
+}
+
+fragment SkyfieldSkyFields on SkyfieldSky {
+  activeSeasonArc {
+    color
+    points
+    slug
+  }
+  constellationBoundaries @include(if: $includeBoundaries) {
+    firstConstellationId
+    points
+    secondConstellationId
+    sequence
+  }
+  constellationSegments {
+    designation
+    points
+  }
+  ecliptic
+  hexadecans
+  localSiderealDegrees
+  seasonLabels {
+    color
+    isActive
+    name
+    point
+    slug
+  }
+  selectedConstellations
+  siderealPeriodSeconds
+  signBoundaries {
+    points
+    sign
+  }
+  signLabels {
+    edge
+    point
+    sign
+  }
+  signSubdivisions
+  solarApsides {
+    color
+    name
+    point
+    slug
+  }
+  stars {
+    color
+    colorIndex
+    declinationDegrees
+    hipparcosNumber
+    magnitude
+    name
+    rightAscensionHours
+  }
+  wheelDivisions {
+    color
+    kind
+    labelPoint
+    name
+    points
+    slug
+  }
 }

@@ -1,5 +1,7 @@
 import { Field, Float, Int, ObjectType } from "@nestjs/graphql";
 
+import { SkyfieldSkyEntity } from "./modules/skyfield-sky/skyfield-sky.entities";
+
 // 🧬 Entities
 
 /**
@@ -188,6 +190,12 @@ export class SkyfieldEntity {
       "Every star with a proper name, drawn or not, brightest first.",
   })
   namedStars!: SkyfieldConstellationStarEntity[];
+
+  @Field(() => SkyfieldSkyEntity, {
+    description:
+      "The same sky as equatorial coordinates, for a reader that draws it itself.",
+  })
+  sky!: SkyfieldSkyEntity;
 
   @Field(() => String, {
     description: "The star field as a standalone, animated SVG document.",

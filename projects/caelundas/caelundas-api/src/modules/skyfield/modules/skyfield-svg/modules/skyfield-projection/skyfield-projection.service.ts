@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import {
   DEGREES_PER_HOUR,
+  OBLIQUITY_DEGREES,
   RADIANS_PER_DEGREE,
 } from "../../../../skyfield.constants";
 
@@ -28,6 +29,43 @@ export class SkyfieldProjectionService {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
+
+  /**
+   * The ecliptic's points from a longitude across a span, one per step.
+   */
+  public buildEclipticArc(
+    startLongitudeDegrees: number,
+    spanDegrees: number,
+    stepDegrees: number,
+  ): SkyPoint[] {
+    const steps = Math.ceil(spanDegrees / stepDegrees);
+
+    return Array.from({ length: steps + 1 }, (_, step) =>
+      this.toEclipticPoint(
+        startLongitudeDegrees + (spanDegrees * step) / steps,
+        0,
+      ),
+    );
+  }
+
+  /**
+   * The points across the ecliptic at one longitude, between two latitudes.
+   */
+  public buildEclipticMeridian(
+    longitudeDegrees: number,
+    [fromLatitude, toLatitude]: readonly [from: number, to: number],
+    stepDegrees: number,
+  ): SkyPoint[] {
+    const span = toLatitude - fromLatitude;
+    const steps = Math.ceil(Math.abs(span) / stepDegrees);
+
+    return Array.from({ length: steps + 1 }, (_, step) =>
+      this.toEclipticPoint(
+        longitudeDegrees,
+        fromLatitude + (span * step) / steps,
+      ),
+    );
+  }
 
   /**
    * Draws one unbroken run of a line as a polyline.
@@ -95,5 +133,29 @@ export class SkyfieldProjectionService {
    */
   public tangentOfHalfAngle(degrees: number): number {
     return Math.tan((degrees * RADIANS_PER_DEGREE) / 2);
+  }
+
+  /**
+   * Converts ecliptic longitude and latitude to right ascension hours and declination degrees.
+   */
+  public toEclipticPoint(
+    longitudeDegrees: number,
+    latitudeDegrees: number,
+  ): SkyPoint {
+    const longitude = longitudeDegrees * RADIANS_PER_DEGREE;
+    const latitude = latitudeDegrees * RADIANS_PER_DEGREE;
+    const obliquity = OBLIQUITY_DEGREES * RADIANS_PER_DEGREE;
+    const rightAscension = Math.atan2(
+      Math.sin(longitude) * Math.cos(obliquity) -
+        Math.tan(latitude) * Math.sin(obliquity),
+      Math.cos(longitude),
+    );
+    const declination = Math.asin(
+      Math.sin(latitude) * Math.cos(obliquity) +
+        Math.cos(latitude) * Math.sin(obliquity) * Math.sin(longitude),
+    );
+    const hours = rightAscension / RADIANS_PER_DEGREE / DEGREES_PER_HOUR;
+
+    return [((hours % 24) + 24) % 24, declination / RADIANS_PER_DEGREE];
   }
 }

@@ -37,6 +37,23 @@ export class SkyfieldLinesService {
   // 🔏 Private Methods
 
   /**
+   * Chords needed to keep points within a step; equal chord steps spread furthest mid-arc.
+   */
+  private countSteps(
+    from: SkyVector,
+    to: SkyVector,
+    stepDegrees: number,
+  ): number {
+    const cosine = from[0] * to[0] + from[1] * to[1] + from[2] * to[2];
+    const halfAngle = Math.acos(Math.max(-1, Math.min(1, cosine))) / 2;
+
+    return Math.max(
+      1,
+      Math.ceil((2 * Math.tan(halfAngle)) / (stepDegrees * RADIANS_PER_DEGREE)),
+    );
+  }
+
+  /**
    * The stroke's color, opacity and width. The color is read as hexadecimal
    * and written as `#rrggbb`, so nothing else can reach the markup.
    */
@@ -47,28 +64,6 @@ export class SkyfieldLinesService {
     );
 
     return `stroke="${color}" stroke-opacity="${String(style.lineOpacity)}" stroke-width="${String(style.lineWidth)}"`;
-  }
-
-  /**
-   * The points along a segment's great circle, both stars included, so a
-   * long segment bends with the projection rather than cutting across it.
-   */
-  private interpolate(segment: ConstellationSegment): SkyPoint[] {
-    const from = this.toVector(segment.from);
-    const to = this.toVector(segment.to);
-
-    return Array.from(
-      { length: CONSTELLATION_SEGMENT_STEPS + 1 },
-      (_, step) => {
-        const fraction = step / CONSTELLATION_SEGMENT_STEPS;
-
-        return this.toSkyPoint([
-          from[0] + (to[0] - from[0]) * fraction,
-          from[1] + (to[1] - from[1]) * fraction,
-          from[2] + (to[2] - from[2]) * fraction,
-        ]);
-      },
-    );
   }
 
   /**
@@ -162,5 +157,30 @@ export class SkyfieldLinesService {
       markup: `<g ${this.formatStroke(style)} ${CONSTELLATION_LINE_ATTRIBUTES}>${groups}</g>`,
       segmentsDrawn: entries.length,
     };
+  }
+
+  /**
+   * The points along a segment's great circle, both stars included, bending with the projection.
+   */
+  public interpolate(
+    segment: ConstellationSegment,
+    stepDegrees?: number,
+  ): SkyPoint[] {
+    const from = this.toVector(segment.from);
+    const to = this.toVector(segment.to);
+    const steps =
+      stepDegrees === undefined
+        ? CONSTELLATION_SEGMENT_STEPS
+        : this.countSteps(from, to, stepDegrees);
+
+    return Array.from({ length: steps + 1 }, (_, step) => {
+      const fraction = step / steps;
+
+      return this.toSkyPoint([
+        from[0] + (to[0] - from[0]) * fraction,
+        from[1] + (to[1] - from[1]) * fraction,
+        from[2] + (to[2] - from[2]) * fraction,
+      ]);
+    });
   }
 }

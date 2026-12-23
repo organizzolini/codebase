@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DEFAULT_OPTIONS } from "../../../../skyfield.constants";
+import { SkyfieldColorsService } from "../../../skyfield-colors/skyfield-colors.service";
 import { SkyfieldProjectionService } from "../skyfield-projection/skyfield-projection.service";
 
 import { SkyfieldStarsService } from "./skyfield-stars.service";
@@ -51,7 +52,7 @@ function optionsFor(stars: readonly StarRow[]): ResolvedSkyfieldOptions {
 describe(SkyfieldStarsService, () => {
   let service: SkyfieldStarsService;
 
-  const providers = [SkyfieldProjectionService];
+  const providers = [SkyfieldColorsService, SkyfieldProjectionService];
 
   beforeAll(async () => {
     const built = await buildTestingModule(SkyfieldStarsService, { providers });

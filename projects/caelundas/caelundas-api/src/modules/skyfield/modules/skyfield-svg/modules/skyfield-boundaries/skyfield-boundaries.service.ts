@@ -39,7 +39,11 @@ export class SkyfieldBoundariesService {
    * The points after the start of an edge: one every few degrees along the
    * shorter way round in right ascension, the last being the edge's end.
    */
-  private stepEdge(from: SkyPoint, to: SkyPoint): SkyPoint[] {
+  private stepEdge(
+    from: SkyPoint,
+    to: SkyPoint,
+    stepDegrees: number,
+  ): SkyPoint[] {
     const [fromHours, fromDegrees] = from;
     const deltaHours = ((((to[0] - fromHours) % 24) + 36) % 24) - 12;
     const deltaDegrees = to[1] - fromDegrees;
@@ -49,7 +53,7 @@ export class SkyfieldBoundariesService {
         Math.max(
           Math.abs(deltaHours * DEGREES_PER_HOUR),
           Math.abs(deltaDegrees),
-        ) / BOUNDARY_STEP_DEGREES,
+        ) / stepDegrees,
       ),
     );
 
@@ -100,7 +104,10 @@ export class SkyfieldBoundariesService {
    * The vertices with every edge stepped along right ascension and
    * declination, so a polar or wrapping border curves instead of cutting across.
    */
-  public interpolatePolyline(points: readonly SkyPoint[]): SkyPoint[] {
+  public interpolatePolyline(
+    points: readonly SkyPoint[],
+    stepDegrees = BOUNDARY_STEP_DEGREES,
+  ): SkyPoint[] {
     const [first] = points;
 
     if (first === undefined) {
@@ -112,7 +119,7 @@ export class SkyfieldBoundariesService {
       .reduce<SkyPoint[]>(
         (stepped, point, index) => [
           ...stepped,
-          ...this.stepEdge(points[index] ?? first, point),
+          ...this.stepEdge(points[index] ?? first, point, stepDegrees),
         ],
         [first],
       );

@@ -11,6 +11,7 @@ import { SkyfieldAspectsModule } from "../skyfield-aspects/skyfield-aspects.modu
 import { SkyfieldBodiesModule } from "../skyfield-bodies/skyfield-bodies.module";
 import { SkyfieldInputModule } from "../skyfield-input/skyfield-input.module";
 import { SkyfieldSiderealTimeModule } from "../skyfield-sidereal-time/skyfield-sidereal-time.module";
+import { SkyfieldSkyModule } from "../skyfield-sky/skyfield-sky.module";
 import { SkyfieldSvgModule } from "../skyfield-svg/skyfield-svg.module";
 
 import { SkyfieldCatalogService } from "./skyfield-catalog.service";
@@ -28,6 +29,7 @@ import { SkyfieldCatalogService } from "./skyfield-catalog.service";
     SkyfieldBodiesModule,
     SkyfieldInputModule,
     SkyfieldSiderealTimeModule,
+    SkyfieldSkyModule,
     SkyfieldSvgModule,
   ],
   providers: [SkyfieldCatalogService],

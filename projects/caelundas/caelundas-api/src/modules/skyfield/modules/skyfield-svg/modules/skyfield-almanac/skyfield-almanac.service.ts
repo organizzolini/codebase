@@ -1,9 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import {
-  DEGREES_PER_HOUR,
-  OBLIQUITY_DEGREES,
-  RADIANS_PER_DEGREE,
   SIGN_BOUNDARY_HALF_LATITUDE_DEGREES,
   SIGN_BOUNDARY_STEPS,
   SIGN_PIE_STEPS,
@@ -20,11 +17,14 @@ import {
 } from "./skyfield-almanac.constants";
 
 import type {
+  SkyfieldSeasonArc,
+  SkyfieldSeasonLabel,
   SkyfieldSignSubdivisions,
+  SkyfieldSolarApsis,
+  SkyfieldWheelDivisionCurve,
   SkyfieldWheelSelection,
   SkyGeometry,
   SkyPoint,
-  WheelDivisionDefinition,
 } from "../../../../skyfield.types";
 
 /**
@@ -44,52 +44,13 @@ export class SkyfieldAlmanacService {
 
   // 🔏 Private Methods
 
-  /** Builds a radial ecliptic boundary polyline (short tick or full-sky pie meridian). */
-  private buildBoundaryLine(
-    longitudeDegrees: number,
-    fullPie: boolean,
-    halfLatitudeDegrees = SIGN_BOUNDARY_HALF_LATITUDE_DEGREES,
-  ): SkyPoint[] {
-    if (fullPie) {
-      return Array.from({ length: SIGN_PIE_STEPS + 1 }, (_, step) =>
-        this.toEclipticPoint(
-          longitudeDegrees,
-          90 - (175 * step) / SIGN_PIE_STEPS,
-        ),
-      );
-    }
-
-    return Array.from({ length: SIGN_BOUNDARY_STEPS + 1 }, (_, step) =>
-      this.toEclipticPoint(
-        longitudeDegrees,
-        -halfLatitudeDegrees +
-          (2 * halfLatitudeDegrees * step) / SIGN_BOUNDARY_STEPS,
-      ),
-    );
-  }
-
   /** Renders Perihelion and Aphelion diamond markers along the ecliptic. */
   private formatHeliosPoints(geometry: SkyGeometry): string {
-    const entries = [
-      {
-        apsis: "perihelion",
-        color: "#f59e0b",
-        label: "Perihelion",
-        longitude: SOLAR_PERIHELION_LONGITUDE_DEGREES,
-      },
-      {
-        apsis: "aphelion",
-        color: "#93c5fd",
-        label: "Aphelion",
-        longitude: SOLAR_APHELION_LONGITUDE_DEGREES,
-      },
-    ];
-
-    return entries
+    return this.buildSolarApsides()
       .flatMap((entry) => {
         const point = this.skyfieldProjectionService.project(
           geometry,
-          this.toEclipticPoint(entry.longitude, -5),
+          entry.point,
         );
 
         if (
@@ -105,10 +66,10 @@ export class SkyfieldAlmanacService {
         const y = point.y.toFixed(1);
 
         return [
-          `<g data-skyfield-upright="" data-solar-apsis="${entry.apsis}" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})">` +
+          `<g data-skyfield-upright="" data-solar-apsis="${entry.slug}" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})">` +
             `<polygon points="0,-4 4,0 0,4 -4,0" fill="${entry.color}" fill-opacity="0.85"/>` +
             `<text x="7" y="3" fill="${entry.color}" fill-opacity="0.85" font-size="9.5" ` +
-            `font-family="${SKYFIELD_SYMBOL_FONT}">${entry.label}</text></g>`,
+            `font-family="${SKYFIELD_SYMBOL_FONT}">${entry.name}</text></g>`,
         ];
       })
       .join("");
@@ -116,39 +77,29 @@ export class SkyfieldAlmanacService {
 
   /** Renders hexadecan 22.5° ecliptic ticks when enabled. */
   private formatHexadecanTicks(geometry: SkyGeometry): string {
-    const parts: string[] = [];
-
-    for (let lon = 22.5; lon < 360; lon += 45) {
-      parts.push(
+    return this.buildHexadecans()
+      .map((points) =>
         this.formatVisiblePolyline(
           geometry,
-          this.buildBoundaryLine(lon, false, 6),
+          points,
           'stroke="#fde68a" stroke-opacity="0.28" stroke-width="0.8" stroke-dasharray="2 3"',
         ),
-      );
-    }
-
-    return parts.join("");
+      )
+      .join("");
   }
 
   /** Renders a highlighted ecliptic arc spanning the active 90° season wedge. */
   private formatSeasonArc(geometry: SkyGeometry, seasonSlug: string): string {
-    const division = WHEEL_OF_THE_YEAR_DIVISIONS.find(
-      (entry) => entry.slug === seasonSlug,
-    );
+    const arc = this.buildSeasonArc(seasonSlug);
 
-    if (division === undefined) {
+    if (arc === undefined) {
       return "";
     }
 
-    const points = Array.from({ length: 19 }, (_, step) =>
-      this.toEclipticPoint(division.longitudeDegrees + step * 5, 0),
-    );
-
     return this.formatVisiblePolyline(
       geometry,
-      points,
-      `stroke="${division.color}" stroke-opacity="0.45" stroke-width="4"`,
+      arc.points,
+      `stroke="${arc.division.color}" stroke-opacity="0.45" stroke-width="4"`,
     );
   }
 
@@ -157,34 +108,34 @@ export class SkyfieldAlmanacService {
     geometry: SkyGeometry,
     activeSeason: string | undefined,
   ): string {
-    return WHEEL_OF_THE_YEAR_DIVISIONS.flatMap((division) => {
-      if (division.seasonName === undefined) {
-        return [];
-      }
+    return this.buildSeasonLabels(activeSeason)
+      .flatMap(({ division, isActive, name, point: skyPoint }) => {
+        const point = this.skyfieldProjectionService.project(
+          geometry,
+          skyPoint,
+        );
 
-      const midpoint = (division.longitudeDegrees + 45) % 360;
-      const point = this.skyfieldProjectionService.project(
-        geometry,
-        this.toEclipticPoint(midpoint, WHEEL_SEASON_LABEL_LATITUDE_DEGREES),
-      );
+        if (
+          !this.skyfieldProjectionService.isOnVisibleRing(
+            geometry,
+            point.radius,
+          )
+        ) {
+          return [];
+        }
 
-      if (
-        !this.skyfieldProjectionService.isOnVisibleRing(geometry, point.radius)
-      ) {
-        return [];
-      }
+        const x = point.x.toFixed(1);
+        const y = point.y.toFixed(1);
+        const opacity = isActive ? "0.9" : "0.58";
 
-      const x = point.x.toFixed(1);
-      const y = point.y.toFixed(1);
-      const opacity = activeSeason === division.slug ? "0.9" : "0.58";
-
-      return [
-        `<g data-skyfield-upright="" data-wheel-season="${division.slug}" data-x="${x}" data-y="${y}" ` +
-          `transform="translate(${x} ${y})"><text x="0" y="3.5" text-anchor="middle" fill="${division.color}" ` +
-          `fill-opacity="${opacity}" font-size="10" font-family="${SKYFIELD_SYMBOL_FONT}" ` +
-          `font-weight="600" letter-spacing="0.08em">${division.seasonName.toUpperCase()}</text></g>`,
-      ];
-    }).join("");
+        return [
+          `<g data-skyfield-upright="" data-wheel-season="${division.slug}" data-x="${x}" data-y="${y}" ` +
+            `transform="translate(${x} ${y})"><text x="0" y="3.5" text-anchor="middle" fill="${division.color}" ` +
+            `fill-opacity="${opacity}" font-size="10" font-family="${SKYFIELD_SYMBOL_FONT}" ` +
+            `font-weight="600" letter-spacing="0.08em">${name.toUpperCase()}</text></g>`,
+        ];
+      })
+      .join("");
   }
 
   /** Formats a polyline of projected sky points, splitting where it exits the visible ring. */
@@ -231,8 +182,7 @@ export class SkyfieldAlmanacService {
   /** Renders one Wheel of the Year boundary spoke and upright solstice/equinox/sabbat label. */
   private formatWheelDivision(
     geometry: SkyGeometry,
-    division: Readonly<WheelDivisionDefinition>,
-    fullPie: boolean,
+    { division, labelPoint, points }: Readonly<SkyfieldWheelDivisionCurve>,
   ): string {
     const isQuarter = division.kind === "quarter";
     const dash = isQuarter ? "" : ' stroke-dasharray="4 4"';
@@ -240,16 +190,10 @@ export class SkyfieldAlmanacService {
     const width = isQuarter ? "1.3" : "0.95";
     const spoke = this.formatVisiblePolyline(
       geometry,
-      this.buildBoundaryLine(division.longitudeDegrees, fullPie),
+      points,
       `stroke="${division.color}" stroke-opacity="${opacity}" stroke-width="${width}"${dash}`,
     );
-    const point = this.skyfieldProjectionService.project(
-      geometry,
-      this.toEclipticPoint(
-        division.longitudeDegrees,
-        WHEEL_LABEL_LATITUDE_DEGREES,
-      ),
-    );
+    const point = this.skyfieldProjectionService.project(geometry, labelPoint);
 
     if (
       !this.skyfieldProjectionService.isOnVisibleRing(geometry, point.radius)
@@ -290,38 +234,74 @@ export class SkyfieldAlmanacService {
     return parts;
   }
 
-  /** Converts ecliptic longitude and latitude (degrees) to equatorial RA hours and Dec degrees. */
-  private toEclipticPoint(
-    longitudeDegrees: number,
-    latitudeDegrees: number,
-  ): SkyPoint {
-    const longitude = longitudeDegrees * RADIANS_PER_DEGREE;
-    const latitude = latitudeDegrees * RADIANS_PER_DEGREE;
-    const obliquity = OBLIQUITY_DEGREES * RADIANS_PER_DEGREE;
-    const sinDec =
-      Math.sin(latitude) * Math.cos(obliquity) +
-      Math.cos(latitude) * Math.sin(obliquity) * Math.sin(longitude);
-    const declinationDegrees =
-      Math.asin(Math.max(-1, Math.min(1, sinDec))) / RADIANS_PER_DEGREE;
-    const y =
-      Math.sin(longitude) * Math.cos(obliquity) -
-      Math.tan(latitude) * Math.sin(obliquity);
-    const x = Math.cos(longitude);
-    const raDegrees =
-      (((Math.atan2(y, x) / RADIANS_PER_DEGREE) % 360) + 360) % 360;
-
-    return [raDegrees / DEGREES_PER_HOUR, declinationDegrees];
-  }
-
   // 🌎 Public Methods
 
   /**
-   * Draws fine 10° decan and 15° half-sign subdivision ticks along the ecliptic.
+   * The hexadecan ticks, midway between the wheel's eight divisions.
    */
-  public formatSignSubdivisions(
-    geometry: SkyGeometry,
+  public buildHexadecans(stepDegrees = 2): SkyPoint[][] {
+    return Array.from({ length: 8 }, (_, index) =>
+      this.skyfieldProjectionService.buildEclipticMeridian(
+        22.5 + index * 45,
+        [-6, 6],
+        stepDegrees,
+      ),
+    );
+  }
+
+  /**
+   * The ecliptic across the season's quarter turn, or nothing for another slug.
+   */
+  public buildSeasonArc(
+    seasonSlug: string,
+    stepDegrees = 5,
+  ): SkyfieldSeasonArc | undefined {
+    const division = WHEEL_OF_THE_YEAR_DIVISIONS.find(
+      (entry) => entry.slug === seasonSlug,
+    );
+
+    return division === undefined
+      ? undefined
+      : {
+          division,
+          points: this.skyfieldProjectionService.buildEclipticArc(
+            division.longitudeDegrees,
+            90,
+            stepDegrees,
+          ),
+        };
+  }
+
+  /**
+   * Where each season's name sits, midway through its quarter.
+   */
+  public buildSeasonLabels(
+    activeSeason: string | undefined,
+  ): SkyfieldSeasonLabel[] {
+    return WHEEL_OF_THE_YEAR_DIVISIONS.flatMap((division) =>
+      division.seasonName === undefined
+        ? []
+        : [
+            {
+              division,
+              isActive: activeSeason === division.slug,
+              name: division.seasonName,
+              point: this.skyfieldProjectionService.toEclipticPoint(
+                (division.longitudeDegrees + 45) % 360,
+                WHEEL_SEASON_LABEL_LATITUDE_DEGREES,
+              ),
+            },
+          ],
+    );
+  }
+
+  /**
+   * The decan and half-sign ticks asked for.
+   */
+  public buildSignSubdivisions(
     subdivisions: Readonly<SkyfieldSignSubdivisions>,
-  ): string {
+    stepDegrees = 1.5,
+  ): SkyPoint[][] {
     const longitudes = new Set<number>();
 
     if (subdivisions.decans) {
@@ -338,15 +318,86 @@ export class SkyfieldAlmanacService {
       }
     }
 
-    if (longitudes.size === 0) {
-      return "";
-    }
+    return Array.from(longitudes, (lon) =>
+      this.skyfieldProjectionService.buildEclipticMeridian(
+        lon,
+        [-4.5, 4.5],
+        stepDegrees,
+      ),
+    );
+  }
 
-    const lines = [...longitudes]
-      .map((lon) =>
+  /**
+   * The Perihelion and Aphelion markers, just south of the ecliptic.
+   */
+  public buildSolarApsides(): SkyfieldSolarApsis[] {
+    return [
+      {
+        color: "#f59e0b",
+        longitude: SOLAR_PERIHELION_LONGITUDE_DEGREES,
+        name: "Perihelion",
+        slug: "perihelion",
+      },
+      {
+        color: "#93c5fd",
+        longitude: SOLAR_APHELION_LONGITUDE_DEGREES,
+        name: "Aphelion",
+        slug: "aphelion",
+      },
+    ].map(({ color, longitude, name, slug }) => ({
+      color,
+      name,
+      point: this.skyfieldProjectionService.toEclipticPoint(longitude, -5),
+      slug,
+    }));
+  }
+
+  /**
+   * The wheel's divisions asked for, each with its spoke and label point.
+   */
+  public buildWheelDivisions(
+    wheel: Readonly<SkyfieldWheelSelection>,
+    options: { fullPie: boolean; stepDegrees?: number },
+  ): SkyfieldWheelDivisionCurve[] {
+    const latitudes: readonly [number, number] = options.fullPie
+      ? [90, -85]
+      : [
+          -SIGN_BOUNDARY_HALF_LATITUDE_DEGREES,
+          SIGN_BOUNDARY_HALF_LATITUDE_DEGREES,
+        ];
+    const stepDegrees =
+      options.stepDegrees ??
+      Math.abs(latitudes[1] - latitudes[0]) /
+        (options.fullPie ? SIGN_PIE_STEPS : SIGN_BOUNDARY_STEPS);
+
+    return WHEEL_OF_THE_YEAR_DIVISIONS.filter((division) =>
+      division.kind === "quarter" ? wheel.quarters : wheel.eighths,
+    ).map((division) => ({
+      division,
+      labelPoint: this.skyfieldProjectionService.toEclipticPoint(
+        division.longitudeDegrees,
+        WHEEL_LABEL_LATITUDE_DEGREES,
+      ),
+      points: this.skyfieldProjectionService.buildEclipticMeridian(
+        division.longitudeDegrees,
+        latitudes,
+        stepDegrees,
+      ),
+    }));
+  }
+
+  /**
+   * Draws fine 10° decan and 15° half-sign subdivision ticks along the ecliptic.
+   */
+  public formatSignSubdivisions(
+    geometry: SkyGeometry,
+    subdivisions: Readonly<SkyfieldSignSubdivisions>,
+  ): string {
+    const lines = this.buildSignSubdivisions(subdivisions)
+      .map((points) =>
         this.formatVisiblePolyline(
           geometry,
-          this.buildBoundaryLine(lon, false, 4.5),
+          points,
           'stroke="#ffffff" stroke-opacity="0.22" stroke-width="0.7" stroke-dasharray="2 2"',
         ),
       )
@@ -371,10 +422,8 @@ export class SkyfieldAlmanacService {
       parts.push(this.formatSeasonArc(geometry, wheel.activeSeason));
     }
 
-    for (const division of WHEEL_OF_THE_YEAR_DIVISIONS) {
-      if (division.kind === "quarter" ? wheel.quarters : wheel.eighths) {
-        parts.push(this.formatWheelDivision(geometry, division, fullPie));
-      }
+    for (const curve of this.buildWheelDivisions(wheel, { fullPie })) {
+      parts.push(this.formatWheelDivision(geometry, curve));
     }
 
     parts.push(...this.formatWheelExtras(geometry, wheel));

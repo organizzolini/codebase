@@ -501,8 +501,30 @@ type Skyfield {
   """Every star with a proper name, drawn or not, brightest first."""
   namedStars: [SkyfieldConstellationStar!]!
 
+  """
+  The same sky as equatorial coordinates, for a reader that draws it itself.
+  """
+  sky: SkyfieldSky!
+
   """The star field as a standalone, animated SVG document."""
   svg: String!
+}
+
+type SkyfieldAspect {
+  """Slug of one body."""
+  bodyASlug: String!
+
+  """Slug of the other body."""
+  bodyBSlug: String!
+
+  """major, minor, specialty, or compound."""
+  group: String!
+
+  """Angle between the two bodies in degrees."""
+  separationDegrees: Float!
+
+  """Lowercase slug of the aspect."""
+  slug: String!
 }
 
 type SkyfieldBody {
@@ -561,6 +583,32 @@ type SkyfieldConstellation {
 
   """Distinct stars of the figure, sorted brightest first."""
   stars: [SkyfieldConstellationStar!]!
+}
+
+type SkyfieldConstellationBoundary {
+  """Designation of the constellation on one side."""
+  firstConstellationId: String!
+
+  """
+  The border along right ascension and declination, as [hours, degrees] pairs.
+  """
+  points: [[Float!]!]!
+
+  """Designation of the constellation on the other side."""
+  secondConstellationId: String!
+
+  """Order of this stretch among the pair's borders."""
+  sequence: Int!
+}
+
+type SkyfieldConstellationSegment {
+  """Three-letter IAU designation."""
+  designation: String!
+
+  """
+  Great circle from one star to the other, as [right ascension hours, declination degrees] pairs.
+  """
+  points: [[Float!]!]!
 }
 
 type SkyfieldConstellationStar {
@@ -730,6 +778,166 @@ type SkyfieldMeasurements {
   svgLength: Int!
   topAltitudeDegrees: Float!
   verticalFieldOfViewDegrees: Float!
+}
+
+type SkyfieldSeasonArc {
+  """Hexadecimal color."""
+  color: String!
+
+  """The arc, as [hours, degrees] pairs."""
+  points: [[Float!]!]!
+
+  """Lowercase slug of the season."""
+  slug: String!
+}
+
+type SkyfieldSeasonLabel {
+  """Hexadecimal color."""
+  color: String!
+
+  """Whether this season is the active one."""
+  isActive: Boolean!
+
+  """Name of the season."""
+  name: String!
+
+  """Where the name sits, as [hours, degrees]."""
+  point: [Float!]!
+
+  """Lowercase slug."""
+  slug: String!
+}
+
+type SkyfieldSignBoundary {
+  """
+  A tick across the ecliptic, or a pie meridian, as [hours, degrees] pairs.
+  """
+  points: [[Float!]!]!
+
+  """Slug of the sign starting at this boundary."""
+  sign: String!
+}
+
+type SkyfieldSignLabel {
+  """Which boundary the glyph sits beside: start or end."""
+  edge: String!
+
+  """Where the glyph sits, as [hours, degrees]."""
+  point: [Float!]!
+
+  """Slug of the sign."""
+  sign: String!
+}
+
+type SkyfieldSky {
+  """The active season's arc; null when no season is active."""
+  activeSeasonArc: SkyfieldSeasonArc
+
+  """Requested aspects between the plotted bodies."""
+  aspects: [SkyfieldAspect!]!
+
+  """Every constellation border, whatever the query selects."""
+  constellationBoundaries: [SkyfieldConstellationBoundary!]!
+
+  """
+  Figure segments of the selected constellations, whether or not lines are drawn.
+  """
+  constellationSegments: [SkyfieldConstellationSegment!]!
+
+  """
+  The closed ecliptic as [hours, degrees] pairs; empty when not asked for.
+  """
+  ecliptic: [[Float!]!]!
+
+  """Hexadecan ticks, each as [hours, degrees] pairs."""
+  hexadecans: [[[Float!]!]!]!
+
+  """Local sidereal time the sky starts at, in degrees."""
+  localSiderealDegrees: Float!
+
+  """Season names, when intervals are asked for."""
+  seasonLabels: [SkyfieldSeasonLabel!]!
+
+  """Designations of the constellations the query selects."""
+  selectedConstellations: [String!]!
+
+  """Seconds for one full turn at the requested drift speed."""
+  siderealPeriodSeconds: Float!
+
+  """Boundaries of the requested signs."""
+  signBoundaries: [SkyfieldSignBoundary!]!
+
+  """Glyph places of the requested signs."""
+  signLabels: [SkyfieldSignLabel!]!
+
+  """Decan and half-sign ticks, each as [hours, degrees] pairs."""
+  signSubdivisions: [[[Float!]!]!]!
+
+  """Perihelion and aphelion, when asked for."""
+  solarApsides: [SkyfieldSolarApsis!]!
+
+  """Stars at or brighter than the faintest magnitude, brightest first."""
+  stars: [SkyfieldStar!]!
+
+  """Requested Wheel of the Year divisions."""
+  wheelDivisions: [SkyfieldWheelDivision!]!
+}
+
+type SkyfieldSolarApsis {
+  """Hexadecimal color."""
+  color: String!
+
+  """Label of the marker."""
+  name: String!
+
+  """Where the marker sits, as [hours, degrees]."""
+  point: [Float!]!
+
+  """perihelion or aphelion."""
+  slug: String!
+}
+
+type SkyfieldStar {
+  """Hexadecimal color the star is drawn in."""
+  color: String!
+
+  """B-V color index."""
+  colorIndex: Float!
+
+  """Declination in degrees."""
+  declinationDegrees: Float!
+
+  """Hipparcos catalog number."""
+  hipparcosNumber: Int!
+
+  """Apparent visual magnitude."""
+  magnitude: Float!
+
+  """Proper name; null for a star without one."""
+  name: String
+
+  """Right ascension in hours."""
+  rightAscensionHours: Float!
+}
+
+type SkyfieldWheelDivision {
+  """Hexadecimal color."""
+  color: String!
+
+  """quarter for a solstice or equinox, eighth for a cross-quarter day."""
+  kind: String!
+
+  """Where the label sits, as [hours, degrees]."""
+  labelPoint: [Float!]!
+
+  """Name of the day."""
+  name: String!
+
+  """The spoke across the ecliptic, as [hours, degrees] pairs."""
+  points: [[Float!]!]!
+
+  """Lowercase slug."""
+  slug: String!
 }
 
 """Which way a sort level orders."""

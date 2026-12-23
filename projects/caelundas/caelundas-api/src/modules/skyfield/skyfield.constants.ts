@@ -450,6 +450,12 @@ export const ECLIPTIC_STEP_DEGREES = 5;
 export const ECLIPTIC_ATTRIBUTES =
   'fill="none" stroke-dasharray="6 4" stroke-linecap="round" vector-effect="non-scaling-stroke"';
 
+/** Sky data sampling step, just under 1° so rounding keeps spacing within one. */
+export const SKY_STEP_DEGREES = 0.99;
+
+/** Border step: a diagonal edge moves in both coordinates, up to √2 further. */
+export const SKY_BOUNDARY_STEP_DEGREES = 0.7;
+
 export const STAR_GLOW_DEFINITION =
   '<radialGradient id="star-glow">' +
   '<stop offset="0" stop-color="#cfd9ff" stop-opacity=".42"/>' +
