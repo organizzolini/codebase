@@ -116,7 +116,16 @@ once per project pays its start-up once per project.
 | ------------- | ------------------------------------------- | --------------------------- |
 | `eslint`      | `eslint .`, once per project                | `src/executors/eslint`      |
 | `knip`        | `knip --workspace <root>`, once per project | `src/executors/knip`        |
+| `oxlint`      | `oxlint <root>`, once per project           | `src/executors/oxlint`      |
 | `spell-check` | `cspell '<root>/**'`, once per project      | `src/executors/spell-check` |
+
+`oxlint` runs once over every batched project's root. It also runs the typed
+rules of `typescript-eslint`, through the `oxlint-tsgolint` package, so its Nx
+inputs name everything a file can get types from: its dependencies, the lockfile,
+and the `testing` package, whose graph edge some projects leave out. The type
+checker picks each file's `tsconfig.json` by walking up, so the root one lists
+projects and holds no files: a file it held itself would fail as a bad reference.
+`.oxlintignore` repeats what each project's own ESLint configuration ignores.
 
 `eslint` lints every batched task in a few persistent workers. A worker sets its
 `argv[1]` to ESLint's binary, because `@nx/eslint-plugin` otherwise takes it for
