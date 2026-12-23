@@ -42,6 +42,10 @@ export const NOT_A_KUBECONFIG_MESSAGE =
 
 export const INVALID_GIVEN_KUBECONFIG_MESSAGE = `⚠️  Skipping the kubeconfig: ${CLUSTER_READER_KUBECONFIG_VARIABLE} is not a kubeconfig in base64.`;
 
+/** Warns that a refused value leaves the earlier file in use. */
+export const oldKubeconfigMessage = (file: string): string =>
+  `⚠️  The old ${file} is still there, and is what gets used.`;
+
 /** Tells the person a linode-cli call failed, and why. */
 export const linodeFailedMessage = (output: string): string =>
   `⚠️  Skipping the kubeconfig: linode-cli could not read the cluster.\n${output.trim()}`;

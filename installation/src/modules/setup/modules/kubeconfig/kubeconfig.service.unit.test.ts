@@ -78,7 +78,7 @@ describe(KubeconfigService, () => {
         },
       });
 
-      subject.downloadKubeconfig();
+      subject.writeKubeconfig();
 
       expect(commands).toStrictEqual([LIST_LINE, VIEW_LINE]);
       expect(fs.readFileSync(file, "utf8")).toBe(KUBECONFIG_TEXT);
@@ -92,7 +92,7 @@ describe(KubeconfigService, () => {
 
       const { commands, subject } = await build({ installed: ["linode-cli"] });
 
-      subject.downloadKubeconfig();
+      subject.writeKubeconfig();
 
       expect(commands).toStrictEqual([]);
       expect(fs.readFileSync(file, "utf8")).toBe("kept\n");
@@ -102,7 +102,7 @@ describe(KubeconfigService, () => {
     it("skips with a hint when linode-cli is not installed", async () => {
       const { commands, subject } = await build({});
 
-      subject.downloadKubeconfig();
+      subject.writeKubeconfig();
 
       expect(commands).toStrictEqual([]);
       expect(fs.existsSync(file)).toBe(false);
@@ -115,7 +115,7 @@ describe(KubeconfigService, () => {
         responses: { [LIST_LINE]: { status: 1, stderr: "Not authorized" } },
       });
 
-      subject.downloadKubeconfig();
+      subject.writeKubeconfig();
 
       expect(fs.existsSync(file)).toBe(false);
       expect(report.join("\n")).toContain("Not authorized");
@@ -129,7 +129,7 @@ describe(KubeconfigService, () => {
         },
       });
 
-      subject.downloadKubeconfig();
+      subject.writeKubeconfig();
 
       expect(fs.existsSync(file)).toBe(false);
       expect(report.join("\n")).toContain("no cluster");
@@ -144,7 +144,7 @@ describe(KubeconfigService, () => {
         },
       });
 
-      subject.downloadKubeconfig();
+      subject.writeKubeconfig();
 
       expect(fs.existsSync(file)).toBe(false);
       expect(report.join("\n")).toContain("not a kubeconfig");
@@ -159,7 +159,7 @@ describe(KubeconfigService, () => {
       vi.stubEnv("CLUSTER_READER_KUBECONFIG", value);
       const { commands, subject } = await build({ installed: ["linode-cli"] });
 
-      subject.downloadKubeconfig();
+      subject.writeKubeconfig();
 
       return commands;
     };
@@ -247,11 +247,13 @@ describe(KubeconfigService, () => {
 
       expect(commands).toStrictEqual([]);
       expect(fs.readFileSync(file, "utf8")).toBe("old\n");
-      expect(report).toHaveLength(1);
-      expect(report[0]).toContain("CLUSTER_READER_KUBECONFIG");
-      expect(report[0]).not.toContain("\n");
-      expect(report[0]).not.toContain("hidden");
-      expect(report[0]).not.toContain(value);
+      expect(report).toStrictEqual([
+        expect.stringContaining("CLUSTER_READER_KUBECONFIG"),
+        `⚠️  The old ${file} is still there, and is what gets used.`,
+      ]);
+      expect(report.join("")).not.toContain("\n");
+      expect(report.join("")).not.toContain("hidden");
+      expect(report.join("")).not.toContain(value);
     });
 
     it("keeps the parser's warnings, which quote the value, to itself", async () => {

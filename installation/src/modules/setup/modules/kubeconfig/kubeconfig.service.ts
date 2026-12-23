@@ -25,6 +25,7 @@ import {
   LINODE_CLI_MISSING_MESSAGE,
   linodeFailedMessage,
   NOT_A_KUBECONFIG_MESSAGE,
+  oldKubeconfigMessage,
 } from "./kubeconfig.constants";
 
 /**
@@ -154,6 +155,10 @@ export class KubeconfigService {
     if (kubeconfig === undefined) {
       console.info(INVALID_GIVEN_KUBECONFIG_MESSAGE);
 
+      if (fs.existsSync(file)) {
+        console.info(oldKubeconfigMessage(file));
+      }
+
       return;
     }
 
@@ -167,7 +172,7 @@ export class KubeconfigService {
    * Writes the variable's kubeconfig when it is set. Otherwise downloads one,
    * unless this workspace has one or cannot get it.
    */
-  public downloadKubeconfig(): void {
+  public writeKubeconfig(): void {
     const file = path.join(process.cwd(), KUBECONFIG_FILE);
 
     const given = process.env[CLUSTER_READER_KUBECONFIG_VARIABLE];
