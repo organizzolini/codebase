@@ -50,7 +50,7 @@ export const FIELDS_HEADING = "Fields";
 /** A filterable branch's last option: numbers in none of its tags. */
 export const OTHER_OPTION: Readonly<QueryCatalogOption> = {
   name: "Other",
-  note: "Fits none of the tags below.",
+  note: "Fits none of these tags.",
   slug: "other",
   solo: true,
 };

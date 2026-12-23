@@ -215,7 +215,7 @@ describe("numbers-catalog utilities", () => {
       for (const slug of ["perfection", "exact-ratio", "abundant"]) {
         expect(toOther(slug)).toStrictEqual({
           name: "Other",
-          note: "Fits none of the tags below.",
+          note: "Fits none of these tags.",
           slug: "other",
           solo: true,
         });
