@@ -98,16 +98,18 @@ timings), but the full table was not measured again on them.
   54 ms p95. The events-join variant is the one that cannot reach the target.
 - **Partition grain: year**, as the spec proposes. A decade grain was not measured;
   the year windows already prune to one or two partitions.
-- **`duckdb.max_memory`: 96 MB, for pg_duckdb only.** The maintainer chose 96 MB
-  to keep the pod at 1Gi. This benchmark does not support a value. pg_ducklake has
+- **`duckdb.max_memory`: 384 MB, for pg_duckdb only.** The API benchmark's century
+  queries succeed at it and fail at the earlier 96 MB
+  ([timings](../../documentation/analytical-tables.md#metrics-api-benchmark)).
+  This benchmark does not support a value. pg_ducklake has
   no memory setting, so nothing here bounds a DuckLake query's memory, and its 80%
   default applies per pooled backend.
 - **Threads: 2 here**, as `duckdb.threads` and `ducklake.threads`, matching the pod
   size measured (2 CPUs). The pod has no CPU limit and its node has 4 CPUs. The
   sweep did not compare 2 threads with 4. `ducklake.threads` is now 1: on 2, the
-  API's heaviest reads needed all of the 96 MB cap.
-- **Pod memory: keep 1Gi.** The decade target is met at the pod-equal limits, so the
-  pod does not need more memory for it.
+  API's heaviest reads needed all of the 96 MB cap of the time.
+- **Pod memory: 3Gi.** The decade target is met at the 1 GB measured here; the rest
+  lets three API replicas query at once at the 384 MB cap.
 - **Node type: shared `g6-standard-4`** (about $48 a month, against about $72 for
   a dedicated node), chosen for cost. The decade target does not need 4 CPUs, but
   4 CPUs cut the century view by about a third (186 ms median against 276 ms with
