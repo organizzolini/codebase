@@ -182,9 +182,7 @@ export function toggleAll(
     return picked.filter((value) => !values.includes(value));
   }
 
-  return missing.some((value) => limit?.blocks(value) === true)
-    ? undefined
-    : [...picked, ...missing];
+  return limit?.blocks(missing) === true ? undefined : [...picked, ...missing];
 }
 
 /** The values with one added, or taken away when it is there. */

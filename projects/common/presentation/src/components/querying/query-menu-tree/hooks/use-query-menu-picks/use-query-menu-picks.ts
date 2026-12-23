@@ -30,7 +30,7 @@ export function useQueryMenuPicks(
     !row.isBranch &&
     row.node.input === undefined &&
     !value.includes(row.node.value) &&
-    limit?.blocks(row.node.value) === true;
+    limit?.blocks([row.node.value]) === true;
   // A leaves branch whose box the cap keeps from changing anything.
   const isCapped = (row: QueryMenuRow): boolean =>
     row.isDisabled !== true &&

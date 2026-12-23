@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { toPickedRules, toPickedValues } from "./filter-strip.utilities";
+import {
+  toChangedRules,
+  toFilterLimit,
+  toPickedRules,
+  toPickedValues,
+} from "./filter-strip.utilities";
 
 import type { QueryFilterRule } from "../../query-bar.types";
 
@@ -40,6 +45,32 @@ describe("filter strip utilities", () => {
     it("removes a ticked field's rules", () => {
       expect(toPickedRules(RULES, "range:digits")).toStrictEqual(
         RULES.slice(0, 3),
+      );
+    });
+  });
+
+  describe(toChangedRules, () => {
+    it("adds several picks, and clears several", () => {
+      const added = ["parity/even", "parity/odd", "range:digits"];
+      const rules = toChangedRules([], added);
+
+      expect(rules).toStrictEqual([
+        { filters: ["even", "odd"], group: "parity", operator: "any" },
+        { field: "digits" },
+      ]);
+      expect(toChangedRules(rules, added)).toStrictEqual([]);
+    });
+  });
+
+  describe(toFilterLimit, () => {
+    it("weighs every value a change would add together", () => {
+      const toLimit = toFilterLimit(4);
+      const limit = toLimit((added) => toChangedRules([], added));
+
+      expect(limit?.blocks(["parity/even"])).toBe(false);
+      expect(limit?.blocks(["parity/even", "parity/odd"])).toBe(false);
+      expect(limit?.blocks(["parity/even", "parity/odd", "parity/two"])).toBe(
+        true,
       );
     });
   });

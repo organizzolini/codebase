@@ -14,6 +14,7 @@ import type {
   QueryFilterRule,
   QueryFoldableStrip,
   QueryInputShape,
+  QueryPickChanges,
   QuerySliceKey,
   QueryState,
 } from "./query-bar.types";
@@ -129,6 +130,20 @@ export function setSlice<K extends QuerySliceKey>(
   }
 
   return next;
+}
+
+/** What a new set of picks adds to the previous one, and takes away. */
+export function toChanges(
+  previous: readonly string[],
+  next: readonly string[],
+): QueryPickChanges {
+  const before = new Set(previous);
+  const after = new Set(next);
+
+  return {
+    added: [...after].filter((value) => !before.has(value)),
+    removed: [...before].filter((value) => !after.has(value)),
+  };
 }
 
 /** One strip's fold, which the query keeps and no page resets. */
@@ -330,17 +345,6 @@ export function toSingle(
       onPick(value);
     }
   };
-}
-
-/** The one value a pick added or took away, if any. */
-export function toToggled(
-  previous: readonly string[],
-  next: readonly string[],
-): string | undefined {
-  return (
-    next.find((value) => !previous.includes(value)) ??
-    previous.find((value) => !next.includes(value))
-  );
 }
 
 // 🔏 Private Functions

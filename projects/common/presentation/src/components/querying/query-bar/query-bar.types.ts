@@ -129,6 +129,12 @@ export interface QueryInputShape {
   viewing?: { view: string };
 }
 
+/** The values a change adds and takes away, each once. */
+export interface QueryPickChanges {
+  added: readonly string[];
+  removed: readonly string[];
+}
+
 /** A range's bounds, either open when absent. */
 export interface QueryRangeBounds {
   end?: number;

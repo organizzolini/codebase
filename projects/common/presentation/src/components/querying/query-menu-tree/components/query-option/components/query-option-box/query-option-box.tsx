@@ -9,6 +9,8 @@ import type { ReactNode } from "react";
 export interface QueryOptionBoxProperties {
   checked: "mixed" | boolean;
   className?: string | undefined;
+  /** Draws the box dimmed, as not yet pickable. */
+  disabled?: boolean | undefined;
   /** Draws a round radio, for a list picking one. */
   radio?: boolean | undefined;
 }
@@ -21,7 +23,7 @@ export interface QueryOptionBoxProperties {
 export function QueryOptionBox(
   properties: Readonly<QueryOptionBoxProperties>,
 ): ReactNode {
-  const { checked, className, radio = false } = properties;
+  const { checked, className, disabled = false, radio = false } = properties;
 
   // 🪝 Hooks
 
@@ -43,8 +45,10 @@ export function QueryOptionBox(
         "border-input flex size-4 shrink-0 items-center justify-center border",
         radio ? "rounded-full" : "rounded-sm",
         isFilled && "bg-primary text-primary-foreground",
+        disabled && "opacity-50",
         className,
       )}
+      data-disabled={disabled || undefined}
       data-state={toState(checked)}
       data-testid="query-option-check"
     >

@@ -157,6 +157,11 @@ export function QueryOption(
 
 // 🔏 Private Functions
 
+/** Whether a box stands for leaves that have not arrived. */
+function isUnloaded({ node }: QueryMenuRow): boolean {
+  return node.checkable === "leaves" && node.children === undefined;
+}
+
 /** The ARIA state of a row besides `aria-selected`: a branch opens, a box is checked. */
 function toAria(
   row: QueryMenuRow,
@@ -164,7 +169,7 @@ function toAria(
   multiple: boolean,
 ): Record<string, "mixed" | boolean> {
   const isCheckable = row.isBranch
-    ? hasBox(row.node, multiple)
+    ? hasBox(row.node, multiple) && !isUnloaded(row)
     : row.node.input === undefined;
   const box = multiple && isCheckable ? { "aria-checked": checked } : {};
 
@@ -205,6 +210,7 @@ function toMark(
   const box = (
     <QueryOptionBox
       checked={checked}
+      disabled={isUnloaded(row)}
       radio={!multiple || row.node.radio === true}
     />
   );
@@ -233,7 +239,10 @@ function toMark(
       {hasBox(row.node, multiple) ? (
         // The padding widens what a finger can hit.
         <span
-          className="-m-2 flex shrink-0 cursor-pointer p-2"
+          className={cn(
+            "-m-2 flex shrink-0 p-2",
+            !isUnloaded(row) && "cursor-pointer",
+          )}
           data-slot="query-option-box"
           data-testid="query-option-box"
         >

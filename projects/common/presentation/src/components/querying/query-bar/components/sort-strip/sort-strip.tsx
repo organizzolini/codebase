@@ -10,6 +10,8 @@ import {
   toReplaceMenu,
 } from "../../query-bar.utilities";
 
+import { toApplied, toPickedLevels } from "./sort-strip.utilities";
+
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
   QueryBarStripProperties,
@@ -68,28 +70,15 @@ export function SortStrip(
     );
   };
   const handlePick = (picked: readonly string[]): void => {
-    // Unpicking the default leaves it the default.
-    if (standing !== undefined && !picked.includes(standing.field)) return;
+    const next = toPickedLevels(picked, {
+      exclusiveSorts: catalog.exclusiveSorts,
+      levels,
+      standing,
+    });
 
-    const next = picked.map(
-      (field) =>
-        levels.find((level) => level.field === field) ?? {
-          field,
-          order: "ASCENDING" as const,
-        },
-    );
-    const added = picked.find(
-      (field) => !levels.some((l) => l.field === field),
-    );
-
-    // The default is written only once the reader changes it.
-    handleLevels(
-      toApplied(
-        next.filter((level) => level !== standing),
-        added,
-        catalog.exclusiveSorts,
-      ),
-    );
+    if (next !== undefined) {
+      handleLevels(next);
+    }
   };
 
   const items = toNodes(options);
@@ -167,30 +156,6 @@ function findExclusive(
   for (const set of sets) if (set.includes(slug)) return set;
 
   return undefined;
-}
-
-/** The levels less any that the one just added replaces. */
-function toApplied(
-  levels: readonly QuerySortLevel[],
-  added: string | undefined,
-  sets: readonly (readonly string[])[] = [],
-): QuerySortLevel[] {
-  const replaced = new Set<string>();
-  const applied: QuerySortLevel[] = [];
-
-  for (const set of sets) {
-    if (set.includes(added ?? "")) {
-      for (const slug of set) replaced.add(slug);
-    }
-  }
-
-  replaced.delete(added ?? "");
-
-  for (const level of levels) {
-    if (!replaced.has(level.field)) applied.push(level);
-  }
-
-  return applied;
 }
 
 /** Splits the levels into those chosen and the default sort that still stands. */

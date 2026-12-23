@@ -1,16 +1,38 @@
 import {
   nameOf,
+  toChanges,
   toLoadStatus,
   toNodes,
-  toToggled,
 } from "../../query-bar.utilities";
 
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
-import type { QueryState } from "../../query-bar.types";
+import type { QueryPickChanges, QueryState } from "../../query-bar.types";
 import type { LevelFacetContext, LevelPicks } from "./group-strip.types";
 
 // 🌎 Public Functions
+
+/** The levels and filters after several picks are added and taken away. */
+export function toChangedPicks(
+  picks: LevelPicks,
+  { added, removed }: Readonly<QueryPickChanges>,
+): LevelPicks {
+  // A group's box goes after its filters leave, and before any arrive,
+  // which it would clear.
+  const ordered = [
+    ...removed.filter((value) => isFilter(value)),
+    ...removed.filter((value) => isBox(value)),
+    ...added.filter((value) => isBox(value)),
+    ...added.filter((value) => isFilter(value)),
+  ];
+  let next = picks;
+
+  for (const value of ordered) {
+    next = toPicks(next, value);
+  }
+
+  return next;
+}
 
 /** The grouping of some levels, keeping only their filters. */
 export function toGrouping({
@@ -34,7 +56,7 @@ export function toGrouping({
 
 /** A level's facet: its filters' names, their menu and its options. */
 export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
-  const { catalog, failedGroups, filters, level, onToggle, options } = context;
+  const { catalog, failedGroups, filters, level, onChanges, options } = context;
   const { limit, onLoadFilters } = context;
   const group = catalog.groups.find((entry) => entry.slug === level);
   const chosen: string[] = [];
@@ -58,7 +80,7 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
       limit,
       multiple: true,
       onValueChange: (next) => {
-        onToggle(toToggled(chosen, next));
+        onChanges(toChanges(chosen, next));
       },
       status: toLoadStatus(group, failedGroups),
       value: chosen,
@@ -124,3 +146,13 @@ export function toPicks(picks: LevelPicks, toggled: string): LevelPicks {
 }
 
 // 🔏 Private Functions
+
+/** Whether a value is a group's box, not one of its filters. */
+function isBox(value: string): boolean {
+  return !value.includes("/");
+}
+
+/** Whether a value is a filter's, as `group/filter`. */
+function isFilter(value: string): boolean {
+  return value.includes("/");
+}

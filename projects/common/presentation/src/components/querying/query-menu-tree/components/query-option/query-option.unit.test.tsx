@@ -136,7 +136,7 @@ describe("bulk picking from a branch", () => {
 
     it("adds none when the cap blocks one, and says why", () => {
       const onValueChange = renderTree({
-        limit: { blocks: (value) => value === "four", reason: "Full." },
+        limit: { blocks: (values) => values.includes("four"), reason: "Full." },
       });
 
       fireEvent.click(screen.getAllByTestId("query-option-box")[0] ?? document);
@@ -238,7 +238,10 @@ describe("bulk picking from a branch", () => {
           },
           ...ITEMS,
         ],
-        limit: { blocks: (value) => value === "square", reason: "Full." },
+        limit: {
+          blocks: (values) => values.includes("square"),
+          reason: "Full.",
+        },
         verb: "Filter",
       });
       openMenu("Hollow");
@@ -446,6 +449,60 @@ describe("bulk picking from a branch", () => {
       renderTree({ items: LINKED });
 
       expect(screen.queryByRole("link", { name: /^Gone/ })).toBeNull();
+    });
+  });
+
+  describe("several picks at once", () => {
+    const branch: readonly QueryMenuNode[] = [
+      {
+        checkable: "leaves",
+        children: [
+          { label: "One", value: "one" },
+          { label: "Two", value: "two" },
+          { label: "Three", value: "three" },
+        ],
+        label: "All",
+        value: "all",
+      },
+    ];
+
+    it.each([
+      [1, "true", 0],
+      [3, null, 1],
+    ])("caps a branch of three at %i added", (maximum, disabled, calls) => {
+      const onValueChange = renderTree({
+        items: branch,
+        limit: { blocks: (values) => values.length > maximum, reason: "Full." },
+        verb: "Filter",
+      });
+
+      openMenu("All");
+
+      expect(item("Filter by leaves").getAttribute("aria-disabled")).toBe(
+        disabled,
+      );
+
+      fireEvent.click(item("Filter by leaves"));
+
+      expect(onValueChange).toHaveBeenCalledTimes(calls);
+    });
+
+    it("draws an unloaded leaves box disabled, and picks nothing from it", () => {
+      const onValueChange = renderTree({
+        items: [
+          { checkable: "leaves", label: "Later", lazy: true, value: "later" },
+        ],
+      });
+
+      fireEvent.click(screen.getByTestId("query-option-box"));
+      fireEvent.keyDown(row(/^Later/), { key: " " });
+
+      expect(screen.getByTestId("query-option-check")).toHaveProperty(
+        "dataset.disabled",
+        "true",
+      );
+      expect(row(/^Later/).hasAttribute("aria-checked")).toBe(false);
+      expect(onValueChange).not.toHaveBeenCalled();
     });
   });
 });

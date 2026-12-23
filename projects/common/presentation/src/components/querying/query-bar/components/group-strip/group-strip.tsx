@@ -3,21 +3,24 @@ import { Layers } from "lucide-react";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
   setSlice,
+  toChanges,
   toFold,
   toGroupNodes,
   toListOptions,
-  toToggled,
 } from "../../query-bar.utilities";
 
 import {
+  toChangedPicks,
   toGrouping,
   toLevelFacet,
   toPartialNodes,
-  toPicks,
 } from "./group-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
-import type { QueryBarStripProperties } from "../../query-bar.types";
+import type {
+  QueryBarStripProperties,
+  QueryPickChanges,
+} from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -79,8 +82,10 @@ export function GroupStrip(
     maximum === undefined
       ? undefined
       : {
-          blocks: (next: string): boolean =>
-            next.includes("/") && filters.length >= maximum,
+          blocks: (added: readonly string[]): boolean =>
+            added.some((entry) => entry.includes("/")) &&
+            toChangedPicks({ filters, levels }, { added, removed: [] }).filters
+              .length > maximum,
           reason: `Filter limit reached for this grouping: ${maximum}.`,
         };
 
@@ -90,9 +95,9 @@ export function GroupStrip(
       setSlice(value, "grouping", toGrouping({ filters, levels: next })),
     );
   };
-  const handleToggle = (toggled: string | undefined): void => {
-    if (toggled !== undefined) {
-      const picks = toPicks({ filters, levels }, toggled);
+  const handleChanges = (changes: QueryPickChanges): void => {
+    if (changes.added.length > 0 || changes.removed.length > 0) {
+      const picks = toChangedPicks({ filters, levels }, changes);
 
       onChange(setSlice(value, "grouping", toGrouping(picks)));
     }
@@ -122,8 +127,8 @@ export function GroupStrip(
         filters,
         level,
         limit,
+        onChanges: handleChanges,
         onLoadFilters,
-        onToggle: handleToggle,
         options,
       }),
     );
@@ -150,7 +155,7 @@ export function GroupStrip(
           multiple: true,
           onExpand: onLoadFilters,
           onValueChange: (next) => {
-            handleToggle(toToggled(picked, next));
+            handleChanges(toChanges(picked, next));
           },
           value: picked,
         },

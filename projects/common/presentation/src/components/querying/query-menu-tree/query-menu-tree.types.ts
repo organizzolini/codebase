@@ -53,8 +53,8 @@ export type QueryMenuKeyAction =
 
 /** Which picks a cap rules out, and why. */
 export interface QueryMenuLimit {
-  /** Whether picking an unpicked value would pass the cap. */
-  blocks: (value: string) => boolean;
+  /** Whether adding these unpicked values together would pass the cap. */
+  blocks: (values: readonly string[]) => boolean;
   reason: string;
 }
 
