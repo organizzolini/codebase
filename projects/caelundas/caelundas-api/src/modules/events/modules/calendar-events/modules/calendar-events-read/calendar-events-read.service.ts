@@ -135,8 +135,19 @@ export class CalendarEventsReadService {
    */
   private canSummarizeDataset(parsed: ParsedCalendarEventsInput): boolean {
     return (
-      this.readsOneUnfilteredEvent(parsed) &&
-      this.selectsOnlySummaryMetrics(parsed.selection)
+      !parsed.grouped &&
+      parsed.dates === null &&
+      parsed.filter === null &&
+      parsed.sort.eventLevels.length === 0 &&
+      parsed.page.page === 1 &&
+      parsed.page.limit === 1 &&
+      parsed.selection.columns.length === 0 &&
+      parsed.selection.tags.length === 0 &&
+      parsed.selection.spans.length === 0 &&
+      parsed.selection.metrics.length > 0 &&
+      parsed.selection.metrics.every((metric) =>
+        this.datasetSummaryMetrics.has(metric.slug),
+      )
     );
   }
 
@@ -263,20 +274,6 @@ export class CalendarEventsReadService {
   }
 
   /**
-   * Whether a query is ungrouped, unfiltered, unsorted and pages one event.
-   */
-  private readsOneUnfilteredEvent(parsed: ParsedCalendarEventsInput): boolean {
-    return (
-      !parsed.grouped &&
-      parsed.dates === null &&
-      parsed.filter === null &&
-      parsed.sort.eventLevels.length === 0 &&
-      parsed.page.page === 1 &&
-      parsed.page.limit === 1
-    );
-  }
-
-  /**
    * Reads the timezone from loaded events first, querying dataset metadata only when empty.
    */
   private async resolveTimezone(
@@ -294,42 +291,33 @@ export class CalendarEventsReadService {
   }
 
   /**
-   * Whether a query selects dataset span metrics and nothing else.
-   */
-  private selectsOnlySummaryMetrics(
-    selection: ParsedCalendarEventsInput["selection"],
-  ): boolean {
-    return (
-      selection.columns.length === 0 &&
-      selection.tags.length === 0 &&
-      selection.spans.length === 0 &&
-      selection.metrics.length > 0 &&
-      selection.metrics.every((metric) =>
-        this.datasetSummaryMetrics.has(metric.slug),
-      )
-    );
-  }
-
-  /**
    * Maps SQL dataset summary fields to selected metric values.
    */
   private summarizeMetricValues(
     metrics: readonly CatalogMetric[],
     summary: DatasetSummary | null,
   ): CalendarEventsAnswer["values"] {
-    const { count, firstStart, lastStart } = summary ?? {
-      count: 0,
-      firstStart: null,
-      lastStart: null,
-    };
+    return metrics.map((metric) => {
+      if (metric.slug === "events") {
+        return {
+          metric: metric.slug,
+          previous: null,
+          value: summary?.count ?? 0,
+        };
+      }
 
-    return metrics.map(({ slug }) => {
-      const start = slug === "first-start" ? firstStart : lastStart;
+      if (metric.slug === "first-start") {
+        return {
+          metric: metric.slug,
+          previous: null,
+          value: summary?.firstStart?.getTime() ?? null,
+        };
+      }
 
       return {
-        metric: slug,
+        metric: metric.slug,
         previous: null,
-        value: slug === "events" ? count : (start?.getTime() ?? null),
+        value: summary?.lastStart?.getTime() ?? null,
       };
     });
   }

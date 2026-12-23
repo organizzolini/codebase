@@ -333,7 +333,7 @@ export class CalendarEventsMeasureService {
   }
 
   /**
-   * One event's value in a column, "open" for an open edge, or undefined for other columns.
+   * One event's value in a column, or undefined for other columns.
    */
   private readColumnValue(
     event: EventRecord,
@@ -341,37 +341,29 @@ export class CalendarEventsMeasureService {
     format: Intl.DateTimeFormat,
   ): string | undefined {
     if (column === DURATION_COLUMN_ID) {
-      return String(event.durationMinutes ?? "open");
+      return String(event.durationMinutes);
     }
 
     if (column !== END_COLUMN_ID && column !== START_COLUMN_ID) {
       return undefined;
     }
 
-    const instant = column === END_COLUMN_ID ? event.end : event.start;
+    const time = column === END_COLUMN_ID ? event.end : event.start;
 
-    return instant === null ? "open" : format.format(instant);
+    return Number.isFinite(time) ? format.format(time) : String(time);
   }
 
   /**
-   * The local days an event starts on and ends its last moment on, in its own zone: an open edge is the infinity it is stored as, which sorts outside every day.
+   * The local days an event starts on and ends its last moment on, in its own zone.
    */
   private readEventDays(event: EventRecord): DaySpan {
-    const { end, timezone } = event;
-    const start = event.start?.getTime() ?? Number.NEGATIVE_INFINITY;
+    const { end, endLocalDay, start, startLocalDay, timezone } = event;
 
     return {
-      first:
-        event.start === null
-          ? "-infinity"
-          : this.zonedDaysService.readLocalDay(start, timezone),
-      last:
-        end === null
-          ? "infinity"
-          : this.zonedDaysService.readLocalDay(
-              Math.max(start, end.getTime() - 1),
-              timezone,
-            ),
+      first: startLocalDay,
+      last: Number.isFinite(end)
+        ? this.zonedDaysService.readLocalDay(Math.max(start, end - 1), timezone)
+        : endLocalDay,
     };
   }
 
@@ -477,12 +469,12 @@ export class CalendarEventsMeasureService {
       return { clipped: true, span: this.toSpan(dates, timezone) };
     }
 
-    const bounds = this.groupingPeriodsService.boundDays(events);
+    const days = this.groupingPeriodsService.boundDays(events);
+    const isEmpty = days[0] > days[1];
 
     return {
       clipped: false,
-      span:
-        bounds === null ? { end: 0, start: 0 } : this.toSpan(bounds, timezone),
+      span: isEmpty ? { end: 0, start: 0 } : this.toSpan(days, timezone),
     };
   }
 }

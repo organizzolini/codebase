@@ -17,29 +17,34 @@ export interface DatasetSummary {
   timezone: string;
 }
 
-/** An event with what filters, groups and metrics read of it. */
-export interface EventRecord extends GraphQLData<CalendarEventEntity> {
+/**
+ * An event as filters, groups and metrics read it, an open edge infinite.
+ */
+export interface EventRecord extends Omit<
+  GraphQLData<CalendarEventEntity>,
+  "durationMinutes" | "end" | "start" | "startLocalDay" | "startLocalHour"
+> {
   /** The tags it carries and every tag above them. */
   allTagIds: ReadonlySet<string>;
   /** The tags put directly on it. */
   directTagIds: readonly string[];
-  /** Whole minutes from start to end; null when either edge is open. */
-  durationMinutes: null | number;
-  /** When it ends; null when the span is open at the end. */
-  end: Date | null;
-  /** The local day it ends on, as YYYY-MM-DD, or `infinity`, which sorts after every day. */
+  /** Whole minutes from start to end; infinite with an open edge. */
+  durationMinutes: number;
+  /** When it ends, in epoch milliseconds. */
+  end: number;
+  /** The local day it ends on, as YYYY-MM-DD, or `infinity`. */
   endLocalDay: string;
-  /** The hour it ends in, in its own zone; null when the end is open. */
-  endLocalHour: null | number;
+  /** The hour it ends in, in its zone; NaN when open. */
+  endLocalHour: number;
   /** Group keys annotated per grouping level for tree construction. */
   groups: EventGroupKey[][];
   name: string;
-  /** When it starts; null when the span is open at the start. */
-  start: Date | null;
-  /** The local day it starts on, as YYYY-MM-DD, or `-infinity`, which sorts before every day. */
+  /** When it starts, in epoch milliseconds. */
+  start: number;
+  /** The local day it starts on, as YYYY-MM-DD, or `-infinity`. */
   startLocalDay: string;
-  /** The hour it starts in, in its own zone; null when the start is open. */
-  startLocalHour: null | number;
+  /** The hour it starts in, in its zone; NaN when open. */
+  startLocalHour: number;
 }
 
 /** The span and dominant timezone of the whole dataset. */

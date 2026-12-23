@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createEventRecord } from "../../../../../../../testing/event-record";
+import {
+  createEventRecord,
+  OPEN_EDGES,
+} from "../../../../../../../testing/event-record";
 import {
   createMeasuresService,
   createSeedCatalog,
@@ -97,14 +100,14 @@ describe(CalendarEventsMeasureService, () => {
 
     const service = await create();
     const open = createEventRecord({
-      end: null,
+      end: Number.POSITIVE_INFINITY,
       endLocalDay: "infinity",
       id: "open",
-      start: null,
+      start: Number.NEGATIVE_INFINITY,
       startLocalDay: "-infinity",
     });
     const opening = createEventRecord({
-      end: null,
+      end: Number.POSITIVE_INFINITY,
       endLocalDay: "infinity",
       id: "opening",
       startLocalDay: "2026-03-03",
@@ -137,11 +140,11 @@ describe(CalendarEventsMeasureService, () => {
     ]);
     const event = createEventRecord({
       durationMinutes: 1440,
-      end: new Date("2026-03-02T00:00:00.000Z"),
+      end: Date.parse("2026-03-02T00:00:00.000Z"),
       endLocalDay: "2026-03-02",
       id: "e1",
       name: "Span",
-      start: new Date("2026-03-01T00:00:00.000Z"),
+      start: Date.parse("2026-03-01T00:00:00.000Z"),
       startLocalDay: "2026-03-01",
       tags: [
         {
@@ -213,12 +216,11 @@ describe(CalendarEventsMeasureService, () => {
     expect.hasAssertions();
 
     const service = await create();
-    const open = { durationMinutes: null, end: null, start: null };
     const values = service.measureGroup(
       groupOf([
         createEventRecord({ id: "dated" }),
-        createEventRecord({ ...open, id: "one" }),
-        createEventRecord({ ...open, id: "two" }),
+        createEventRecord({ ...OPEN_EDGES, id: "one" }),
+        createEventRecord({ ...OPEN_EDGES, id: "two" }),
       ]),
       {
         catalog: createSeedCatalog(),
@@ -255,15 +257,15 @@ describe(CalendarEventsMeasureService, () => {
 
     const instantEvent = createEventRecord({
       durationMinutes: 0,
-      end: new Date("2026-03-01T00:00:00.000Z"),
+      end: Date.parse("2026-03-01T00:00:00.000Z"),
       id: "instant",
-      start: new Date("2026-03-01T00:00:00.000Z"),
+      start: Date.parse("2026-03-01T00:00:00.000Z"),
     });
     const spanEvent = createEventRecord({
       durationMinutes: 60,
-      end: new Date("2026-03-01T01:00:00.000Z"),
+      end: Date.parse("2026-03-01T01:00:00.000Z"),
       id: "span",
-      start: new Date("2026-03-01T00:00:00.000Z"),
+      start: Date.parse("2026-03-01T00:00:00.000Z"),
     });
     const nodes: GroupNode[] = [
       {
@@ -468,18 +470,18 @@ describe(CalendarEventsMeasureService, () => {
 
     const longSpan = createEventRecord({
       durationMinutes: 2880,
-      end: new Date("2026-03-03T20:00:00.000Z"),
+      end: Date.parse("2026-03-03T20:00:00.000Z"),
       endLocalDay: "2026-03-03",
       id: "long",
-      start: new Date("2026-03-01T20:00:00.000Z"),
+      start: Date.parse("2026-03-01T20:00:00.000Z"),
       startLocalDay: "2026-03-01",
     });
     const halfDay = createEventRecord({
       durationMinutes: 720,
-      end: new Date("2026-03-02T12:00:00.000Z"),
+      end: Date.parse("2026-03-02T12:00:00.000Z"),
       endLocalDay: "2026-03-02",
       id: "half",
-      start: new Date("2026-03-02T00:00:00.000Z"),
+      start: Date.parse("2026-03-02T00:00:00.000Z"),
       startLocalDay: "2026-03-02",
     });
     const day1: GroupNode = {
@@ -537,24 +539,28 @@ describe(CalendarEventsMeasureService, () => {
 
     const service = await create();
     const crossing = createEventRecord({
-      end: new Date("2026-12-12T17:00:00.000Z"),
+      end: Date.parse("2026-12-12T17:00:00.000Z"),
       id: "crossing",
-      start: new Date("2026-12-06T09:00:00.000Z"),
+      start: Date.parse("2026-12-06T09:00:00.000Z"),
+      startLocalDay: "2026-12-06",
     });
     const late = createEventRecord({
-      end: new Date("2026-12-12T17:00:00.000Z"),
+      end: Date.parse("2026-12-12T17:00:00.000Z"),
       id: "late",
-      start: new Date("2026-12-07T09:00:00.000Z"),
+      start: Date.parse("2026-12-07T09:00:00.000Z"),
+      startLocalDay: "2026-12-07",
     });
     const night = createEventRecord({
-      end: new Date("2026-12-10T06:00:00.000Z"),
+      end: Date.parse("2026-12-10T06:00:00.000Z"),
       id: "night",
-      start: new Date("2026-12-08T18:00:00.000Z"),
+      start: Date.parse("2026-12-08T18:00:00.000Z"),
+      startLocalDay: "2026-12-08",
     });
     const midnight = createEventRecord({
-      end: new Date("2026-12-10T00:00:00.000Z"),
+      end: Date.parse("2026-12-10T00:00:00.000Z"),
       id: "midnight",
-      start: new Date("2026-12-08T18:00:00.000Z"),
+      start: Date.parse("2026-12-08T18:00:00.000Z"),
+      startLocalDay: "2026-12-08",
     });
     const week: DaySpan = { first: "2026-12-06", last: "2026-12-12" };
     const nights: DaySpan = { first: "2026-12-08", last: "2026-12-10" };
@@ -577,21 +583,23 @@ describe(CalendarEventsMeasureService, () => {
     expect.hasAssertions();
 
     const service = await create();
-    const edge = new Date("2026-12-09T12:00:00.000Z");
+    const edge = Date.parse("2026-12-09T12:00:00.000Z");
     const early: DaySpan = { first: "2026-12-06", last: "2026-12-07" };
     const late: DaySpan = { first: "2026-12-11", last: "2026-12-12" };
     const countIn = (
-      start: EventRecord["start"],
-      end: EventRecord["end"],
+      edges: Pick<EventRecord, "end" | "start" | "startLocalDay">,
     ): number[] =>
       service.countSpans(
-        groupOf([createEventRecord({ end, id: "open", start })]),
+        groupOf([createEventRecord({ ...OPEN_EDGES, ...edges, id: "open" })]),
         [early, late],
       );
+    const { end, start, startLocalDay } = OPEN_EDGES;
 
-    expect(countIn(null, null)).toStrictEqual([1, 1]);
-    expect(countIn(null, edge)).toStrictEqual([1, 0]);
-    expect(countIn(edge, null)).toStrictEqual([0, 1]);
+    expect(countIn(OPEN_EDGES)).toStrictEqual([1, 1]);
+    expect(countIn({ end: edge, start, startLocalDay })).toStrictEqual([1, 0]);
+    expect(
+      countIn({ end, start: edge, startLocalDay: "2026-12-09" }),
+    ).toStrictEqual([0, 1]);
   });
 
   it("reads no event's local day when no span is asked", async () => {
@@ -600,9 +608,10 @@ describe(CalendarEventsMeasureService, () => {
     const service = await create();
     const readLocalDay = vi.spyOn(ZonedDaysService.prototype, "readLocalDay");
     const event = createEventRecord({
-      end: new Date("2026-12-12T17:00:00.000Z"),
+      end: Date.parse("2026-12-12T17:00:00.000Z"),
       id: "unasked",
-      start: new Date("2026-12-06T09:00:00.000Z"),
+      start: Date.parse("2026-12-06T09:00:00.000Z"),
+      startLocalDay: "2026-12-06",
     });
     const node = groupOf([event]);
 
@@ -632,9 +641,10 @@ describe(CalendarEventsMeasureService, () => {
 
     const service = await create();
     const newYork = createEventRecord({
-      end: new Date("2026-12-10T05:00:00.000Z"),
+      end: Date.parse("2026-12-10T05:00:00.000Z"),
       id: "new-york",
-      start: new Date("2026-12-08T23:00:00.000Z"),
+      start: Date.parse("2026-12-08T23:00:00.000Z"),
+      startLocalDay: "2026-12-08",
       timezone: "America/New_York",
     });
 

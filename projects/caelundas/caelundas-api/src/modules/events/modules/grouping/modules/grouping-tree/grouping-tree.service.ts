@@ -4,7 +4,6 @@ import { NaturalOrderService } from "../../../../../tags/modules/natural-order/n
 import { PATH_SEPARATOR } from "../../../../../tags/tags.constants";
 import {
   ALL_TAGS_FIELD,
-  DATE_VALUE_PATTERNS,
   DURING_FIELD_PREFIX,
   END_FIELD_PREFIX,
   HOURS_PER_HALF_DAY,
@@ -98,30 +97,31 @@ export class GroupingTreeService {
 
   /** Formats a calendar date period (`year`, `month`, `week`, or `day`), or null. */
   private formatDatePeriod(period: string, raw: string): null | string {
-    if (DATE_VALUE_PATTERNS.get(period)?.test(raw) !== true) {
-      return null;
-    }
-
-    if (period === "year") {
+    if (period === "year" && /^\d{4}$/u.test(raw)) {
       return raw;
     }
 
-    const day = raw.replaceAll("_", "-");
-
-    if (period === "month") {
-      return this.writeDay(`${day}-15`, { month: "long", year: "numeric" });
+    if (period === "month" && /^\d{4}_\d{2}$/u.test(raw)) {
+      return this.writeDay(`${raw.replace("_", "-")}-15`, {
+        month: "long",
+        year: "numeric",
+      });
     }
 
-    if (period === "week") {
-      return `Week of ${this.writeDay(day, { day: "numeric", month: "long", year: "numeric" })}`;
+    if (period === "week" && /^\d{4}_\d{2}_\d{2}$/u.test(raw)) {
+      return `Week of ${this.writeDay(raw.replaceAll("_", "-"), { day: "numeric", month: "long", year: "numeric" })}`;
     }
 
-    return this.writeDay(day, {
-      day: "numeric",
-      month: "long",
-      weekday: "long",
-      year: "numeric",
-    });
+    if (period === "day" && /^\d{4}_\d{2}_\d{2}$/u.test(raw)) {
+      return this.writeDay(raw.replaceAll("_", "-"), {
+        day: "numeric",
+        month: "long",
+        weekday: "long",
+        year: "numeric",
+      });
+    }
+
+    return null;
   }
 
   /** Formats a twelve-hour clock label for a two-digit hour value, or null. */
@@ -139,17 +139,6 @@ export class GroupingTreeService {
     const twelveHour = hour % HOURS_PER_HALF_DAY || HOURS_PER_HALF_DAY;
 
     return `${String(twelveHour)} ${hour < HOURS_PER_HALF_DAY ? "AM" : "PM"}`;
-  }
-
-  /** Formats an hour or weekday value, or null. */
-  private formatHourOrWeekday(period: string, raw: string): null | string {
-    if (period === "hour") {
-      return this.formatHour(raw);
-    }
-
-    return period === "weekday" && /^[0-6]$/u.test(raw)
-      ? (WEEKDAY_NAMES[Number(raw)] ?? null)
-      : null;
   }
 
   /** A group's heading: "Other" for no key, a tag's label, or a derived key as the web writes it. */
@@ -204,33 +193,6 @@ export class GroupingTreeService {
     );
   }
 
-  /** The one parent key a repeated field's level splits, or undefined for all. */
-  private readOnlyKey(
-    previous: EventGroupLevel | undefined,
-    level: EventGroupLevel,
-    keys: ReadonlyMap<string, string> | undefined,
-  ): string | undefined {
-    if (previous?.field !== level.field || level.parent === undefined) {
-      return undefined;
-    }
-
-    return keys?.get(level.parent) ?? level.parent;
-  }
-
-  /** What orders a bucket's group among its siblings. */
-  private readRank(groupKey: EventGroupKey | null): string {
-    return groupKey === null
-      ? NO_GROUP_RANK
-      : (groupKey.rank ?? groupKey.path ?? groupKey.key);
-  }
-
-  /** The tag path a scoped level's keys lie beneath, or undefined. */
-  private readWithin(parent: GroupNode, scoped: boolean): string | undefined {
-    return scoped && typeof parent.tagPath === "string"
-      ? `${parent.tagPath}${PATH_SEPARATOR}`
-      : undefined;
-  }
-
   /** Splits a time key into its optional edge prefix, period name and raw value. */
   private splitKey(
     key: string,
@@ -263,7 +225,10 @@ export class GroupingTreeService {
       return [];
     }
 
-    const within = this.readWithin(parent, scoped);
+    const within =
+      scoped && typeof parent.tagPath === "string"
+        ? `${parent.tagPath}${PATH_SEPARATOR}`
+        : undefined;
     const buckets = this.collect(parent.events, context, {
       days: parent.days,
       within,
@@ -306,7 +271,10 @@ export class GroupingTreeService {
       key,
       label: this.labelGroup(groupKey, context),
       level: context.index,
-      rank: this.readRank(groupKey),
+      rank:
+        groupKey === null
+          ? NO_GROUP_RANK
+          : (groupKey.rank ?? groupKey.path ?? groupKey.key),
       tagPath: groupKey?.path ?? null,
     };
   }
@@ -348,7 +316,12 @@ export class GroupingTreeService {
     ];
 
     for (const [index, level] of levels.entries()) {
-      const only = this.readOnlyKey(levels[index - 1], level, keys);
+      const parentTag =
+        levels[index - 1]?.field === level.field ? level.parent : undefined;
+      const only =
+        parentTag === undefined
+          ? undefined
+          : (keys?.get(parentTag) ?? parentTag);
       const next: GroupNode[] = [];
 
       for (const parent of parents) {
@@ -376,16 +349,24 @@ export class GroupingTreeService {
     }
 
     const { edge, period, raw } = parts;
+    const dated = this.formatDatePeriod(period, raw);
 
-    if (period === "duration") {
-      return edge === "" && raw !== "" ? raw : key;
+    if (dated !== null) {
+      return dated;
     }
 
-    const clocked =
-      edge === DURING_FIELD_PREFIX
-        ? null
-        : this.formatHourOrWeekday(period, raw);
+    if (period === "hour" && edge !== DURING_FIELD_PREFIX) {
+      return this.formatHour(raw) ?? key;
+    }
 
-    return this.formatDatePeriod(period, raw) ?? clocked ?? key;
+    if (
+      period === "weekday" &&
+      edge !== DURING_FIELD_PREFIX &&
+      /^[0-6]$/u.test(raw)
+    ) {
+      return WEEKDAY_NAMES[Number(raw)] ?? key;
+    }
+
+    return period === "duration" && edge === "" && raw !== "" ? raw : key;
   }
 }

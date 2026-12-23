@@ -131,7 +131,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **trine**: The 120-degree aspect between two bodies, the side of a grand trine. Defined in `SKYFIELD_ASPECTS` in `skyfield.constants.ts`.
 - **under**:
 - **unlabelled**:
-- **unnamed**:
 - **unoffered**:
 - **unselectable**: A tag whose `isSelectable` flag is off, so selection queries reject it.
 - **unsortable**: A tag whose `isSortable` flag is off, so sorting queries reject it.

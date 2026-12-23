@@ -70,8 +70,8 @@ export class MeasuresService {
     span: MeasuredSpan,
   ): [number, number][] {
     return events.map((event) => [
-      Math.max(event.start?.getTime() ?? Number.NEGATIVE_INFINITY, span.start),
-      Math.min(event.end?.getTime() ?? Number.POSITIVE_INFINITY, span.end),
+      Math.max(event.start, span.start),
+      Math.min(event.end, span.end),
     ]);
   }
 
@@ -189,10 +189,8 @@ export class MeasuresService {
       // An open span has no measured minutes outside a window, so the union leaves it out.
       union: (events) =>
         this.unionMinutes(
-          events.flatMap(({ end, start }) =>
-            start === null || end === null
-              ? []
-              : [[start.getTime(), end.getTime()]],
+          events.flatMap(({ durationMinutes, end, start }) =>
+            Number.isFinite(durationMinutes) ? [[start, end]] : [],
           ),
         ),
     };
@@ -202,12 +200,9 @@ export class MeasuresService {
   private listDurations(events: readonly EventRecord[]): number[] {
     return events
       .flatMap(({ durationMinutes, end, start }) =>
-        durationMinutes === null ||
-        start === null ||
-        end === null ||
-        start >= end
-          ? []
-          : [durationMinutes],
+        start < end && Number.isFinite(durationMinutes)
+          ? [durationMinutes]
+          : [],
       )
       .toSorted((left, right) => left - right);
   }

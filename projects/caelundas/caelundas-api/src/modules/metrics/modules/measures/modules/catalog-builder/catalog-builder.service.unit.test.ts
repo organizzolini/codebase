@@ -49,13 +49,13 @@ describe(CatalogBuilderService, () => {
       const catalog = createSeedCatalog();
 
       expect([...catalog.metrics.keys()]).toStrictEqual(SEEDED_METRIC_SLUGS);
-      expect(catalog.measures.size).toBe(19);
+      expect(catalog.measures.size).toBe(18);
       expect(catalog.metrics.get("average-duration")?.expression).toStrictEqual(
         {
           kind: "operator",
           operands: [
             { kind: "metric", slug: "duration" },
-            { kind: "measure", slug: "closed-progressive-events" },
+            { kind: "measure", slug: "progressive-events" },
           ],
           operator: "divide",
         },
@@ -88,7 +88,7 @@ describe(CatalogBuilderService, () => {
       expect(
         builder.buildCatalog(rows).metrics.get("average-duration")?.expression,
       ).toMatchObject({
-        operands: [{ slug: "closed-progressive-events" }, { slug: "duration" }],
+        operands: [{ slug: "progressive-events" }, { slug: "duration" }],
       });
     });
 

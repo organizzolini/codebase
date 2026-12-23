@@ -20,6 +20,7 @@ import {
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../../../tags/tags.types";
 import type { CalendarEventEntity } from "../../events.entities";
+import type { EventRecord } from "../../events.types";
 import type { GroupNode } from "../grouping/grouping.types";
 import type {
   EventSortLevelInput,
@@ -48,65 +49,35 @@ export class SortingService {
 
   // 🔏 Private Methods
 
-  /** Orders two durations by a direction's sign, an open one last whichever it is and one left out of the selection as none. */
-  private compareDurations(
-    left: null | number | undefined,
-    right: null | number | undefined,
-    sign: number,
-  ): number {
-    if (left === null || right === null) {
-      return Number(left === null) - Number(right === null);
-    }
-
-    return sign * ((left ?? 0) - (right ?? 0));
-  }
-
   /** How two events order under one level, before its direction. */
   private compareEvents(
     level: SortLevel,
-    pair: readonly [
-      GraphQLData<CalendarEventEntity>,
-      GraphQLData<CalendarEventEntity>,
-    ],
+    pair: readonly [EventRecord, EventRecord],
     ranks: TagRanks,
   ): number {
     const [left, right] = pair;
 
     if (level.key === "name") {
-      return NATURAL_COLLATOR.compare(left.name ?? "", right.name ?? "");
+      return NATURAL_COLLATOR.compare(left.name, right.name);
     }
 
     if (level.key === "tag") {
       return this.compareTagPlaces(level, pair, ranks);
     }
 
+    if (level.key === "duration") {
+      return this.compareNumbers(left.durationMinutes, right.durationMinutes);
+    }
+
     return level.key === "end"
-      ? this.compareInstants(left.end, right.end, Number.POSITIVE_INFINITY)
-      : this.compareInstants(left.start, right.start, Number.NEGATIVE_INFINITY);
-  }
-
-  /**
-   * Orders two instants where an open edge (null) stands for the infinity it
-   * is: an open start before every date, an open end after every date.
-   */
-  private compareInstants(
-    left: Date | null | string,
-    right: Date | null | string,
-    open: number,
-  ): number {
-    const leftTime = this.toTime(left, open);
-    const rightTime = this.toTime(right, open);
-
-    return leftTime < rightTime ? -1 : leftTime > rightTime ? 1 : 0;
+      ? this.compareNumbers(left.end, right.end)
+      : this.compareNumbers(left.start, right.start);
   }
 
   /** Orders two events by where their tags fall beneath the sort's tag. */
   private compareTagPlaces(
     level: SortLevel,
-    pair: readonly [
-      GraphQLData<CalendarEventEntity>,
-      GraphQLData<CalendarEventEntity>,
-    ],
+    pair: readonly [EventRecord, EventRecord],
     ranks: TagRanks,
   ): number {
     const [left, right] = pair;
@@ -118,29 +89,18 @@ export class SortingService {
     );
   }
 
-  /** A group's number for a key: its count, start or end, or total duration. */
+  /** A group's number for a key: its count, first start, earliest end, or total duration. */
   private measureGroup(key: SortLevel["key"], node: GroupNode): number {
-    const first = node.events[0];
-    const start = (): number =>
-      first === undefined
-        ? 0
-        : this.toTime(first.start, Number.NEGATIVE_INFINITY);
     const measures: Partial<Record<SortLevel["key"], () => number>> = {
       count: () => node.count,
       duration: () =>
-        node.events.reduce(
-          (sum, event) => sum + (event.durationMinutes ?? 0),
-          0,
-        ),
+        node.events.reduce((sum, event) => sum + event.durationMinutes, 0),
       end: () =>
         node.events.reduce(
-          (least, event) =>
-            Math.min(least, this.toTime(event.end, Number.POSITIVE_INFINITY)),
-          first === undefined
-            ? 0
-            : this.toTime(first.end, Number.POSITIVE_INFINITY),
+          (least, event) => Math.min(least, event.end),
+          node.events[0]?.end ?? 0,
         ),
-      start,
+      start: () => node.events[0]?.start ?? 0,
     };
 
     return measures[key]?.() ?? 0;
@@ -181,11 +141,6 @@ export class SortingService {
     return tag === undefined || tag === null ? "order" : "tag";
   }
 
-  /** An instant's time, or the given infinity for an open edge. */
-  private toTime(value: Date | null | string, open: number): number {
-    return value === null ? open : new Date(value).getTime();
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -223,20 +178,27 @@ export class SortingService {
       );
     }
 
-    const leftMeasure = this.measureGroup(level.key, left);
-    const rightMeasure = this.measureGroup(level.key, right);
+    return (
+      sign *
+      this.compareNumbers(
+        this.measureGroup(level.key, left),
+        this.measureGroup(level.key, right),
+      )
+    );
+  }
 
-    // Two open edges are the same infinity, whose difference is not a number.
-    return leftMeasure === rightMeasure
-      ? 0
-      : sign * (leftMeasure - rightMeasure);
+  /**
+   * Orders two numbers. Open edges are infinities, and the difference of two alike is NaN, so they compare rather than subtract.
+   */
+  public compareNumbers(left: number, right: number): number {
+    return Number(left > right) - Number(left < right);
   }
 
   /**
    * The events ordered by the levels that order events, later levels breaking
    * ties; as given when none does, so ties keep the order they came in.
    */
-  public orderEvents<Event extends GraphQLData<CalendarEventEntity>>(
+  public orderEvents<Event extends EventRecord>(
     events: readonly Event[],
     levels: readonly SortLevel[],
     ranks: TagRanks,
@@ -250,14 +212,7 @@ export class SortingService {
     return events.toSorted((left, right) => {
       for (const level of applicable) {
         const sign = SORT_SIGNS[level.direction];
-        const result =
-          level.key === "duration"
-            ? this.compareDurations(
-                left.durationMinutes,
-                right.durationMinutes,
-                sign,
-              )
-            : sign * this.compareEvents(level, [left, right], ranks);
+        const result = sign * this.compareEvents(level, [left, right], ranks);
 
         if (result !== 0) {
           return result;

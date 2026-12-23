@@ -7,6 +7,7 @@ import { columnsSchema, EVENT_COLUMNS } from "./selection.constants";
 
 import type { TagIndex } from "../../../tags/tags.types";
 import type { CalendarEventEntity } from "../../events.entities";
+import type { EventRecord } from "../../events.types";
 import type { EventSelection, EventSelectionInput } from "./selection.types";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -48,10 +49,17 @@ export class SelectionService {
   }
 
   /**
-   * The local day an event starts on, or null for an open start, which the database stores as `-infinity`.
+   * A number, or null for one an open edge leaves without a value.
    */
-  private readStartDay(event: GraphQLData<CalendarEventEntity>): null | string {
-    return event.start === null ? null : event.startLocalDay;
+  private readFinite(value: number): null | number {
+    return Number.isFinite(value) ? value : null;
+  }
+
+  /**
+   * A time as a date, or null for an open edge.
+   */
+  private readInstant(time: number): Date | null {
+    return Number.isFinite(time) ? new Date(time) : null;
   }
 
   /**
@@ -92,33 +100,26 @@ export class SelectionService {
   // 🌎 Public Methods
 
   /**
-   * The events with only the columns and tags selected.
+   * The events with only the columns and tags selected. JSON has no infinity, so an open edge is null.
    */
   public apply(
-    events: readonly GraphQLData<CalendarEventEntity>[],
+    events: readonly EventRecord[],
     selection: EventSelection,
   ): GraphQLData<CalendarEventEntity>[] {
     const { columns, tagPaths } = selection;
 
-    if (columns === null && tagPaths === null) {
-      return events.map((event) => ({
-        ...event,
-        startLocalDay: this.readStartDay(event),
-      }));
-    }
-
     return events.map((event) => ({
       durationMinutes:
         columns === null || columns.includes("duration")
-          ? event.durationMinutes
+          ? this.readFinite(event.durationMinutes)
           : null,
-      end: event.end,
+      end: this.readInstant(event.end),
       id: event.id,
       name: columns === null || columns.includes("name") ? event.name : null,
       note: event.note,
-      start: event.start,
-      startLocalDay: this.readStartDay(event),
-      startLocalHour: event.startLocalHour,
+      start: this.readInstant(event.start),
+      startLocalDay: Number.isFinite(event.start) ? event.startLocalDay : null,
+      startLocalHour: this.readFinite(event.startLocalHour),
       tags:
         tagPaths === null
           ? event.tags

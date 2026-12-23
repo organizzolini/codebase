@@ -2,6 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import {
+  createEventRecord,
+  OPEN_EDGES,
+} from "../../../../../testing/event-record";
 import { createTags } from "../../../../../testing/tags/tag-index";
 import { TagsService } from "../../../tags/tags.service";
 
@@ -9,20 +13,18 @@ import { SelectionService } from "./selection.service";
 
 import type { TagSpec } from "../../../../../testing/tags/tag-index";
 import type { TagIndex } from "../../../tags/tags.types";
-import type { CalendarEventEntity } from "../../events.entities";
-import type { GraphQLData } from "@codebase/interface";
 
 const TAG = "7f1e2d3c-4b5a-4c6d-8e9f-0a1b2c3d4e5f";
 const HIDDEN = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
 const TAG_KEY = "sign_aries";
 const HIDDEN_KEY = "hidden";
-const EVENT: GraphQLData<CalendarEventEntity> = {
+const EVENT = createEventRecord({
   durationMinutes: 60,
-  end: "2026-03-01T01:00:00.000Z",
+  end: Date.parse("2026-03-01T01:00:00.000Z"),
   id: "event",
   name: "Mars Retrograde",
   note: "",
-  start: "2026-03-01T00:00:00.000Z",
+  start: Date.parse("2026-03-01T00:00:00.000Z"),
   startLocalDay: "2026-03-01",
   startLocalHour: 0,
   tags: [
@@ -52,7 +54,7 @@ const EVENT: GraphQLData<CalendarEventEntity> = {
     },
   ],
   timezone: "UTC",
-};
+});
 
 /** The service over a graph of the given roots. */
 async function build(
@@ -180,10 +182,39 @@ describe(SelectionService, () => {
   });
 
   describe("apply", () => {
-    it("returns every event whole for no selection", () => {
-      expect(
-        service.apply([EVENT], { columns: null, tagPaths: null }),
-      ).toStrictEqual([EVENT]);
+    it("returns every column and tag for no selection", () => {
+      const [event] = service.apply([EVENT], {
+        columns: null,
+        tagPaths: null,
+      });
+
+      expect(event).toStrictEqual({
+        durationMinutes: 60,
+        end: new Date(EVENT.end),
+        id: "event",
+        name: "Mars Retrograde",
+        note: "",
+        start: new Date(EVENT.start),
+        startLocalDay: "2026-03-01",
+        startLocalHour: 0,
+        tags: EVENT.tags,
+        timezone: EVENT.timezone,
+      });
+    });
+
+    it("answers null for an open edge and what it leaves unknown", () => {
+      const [event] = service.apply(
+        [createEventRecord({ ...OPEN_EDGES, id: "open" })],
+        { columns: null, tagPaths: null },
+      );
+
+      expect(event).toMatchObject({
+        durationMinutes: null,
+        end: null,
+        start: null,
+        startLocalDay: null,
+        startLocalHour: null,
+      });
     });
 
     it("leaves out the name and duration that are not selected", () => {
@@ -194,10 +225,10 @@ describe(SelectionService, () => {
 
       expect(event).toMatchObject({
         durationMinutes: null,
-        end: EVENT.end,
+        end: new Date(EVENT.end),
         id: "event",
         name: null,
-        start: EVENT.start,
+        start: new Date(EVENT.start),
       });
     });
 

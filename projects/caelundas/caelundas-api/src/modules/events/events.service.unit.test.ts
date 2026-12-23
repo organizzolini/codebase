@@ -10,6 +10,7 @@ import {
   createCalendarEventTagRow,
   createFakeQueryBuilder,
 } from "../../../testing/calendar-event-rows";
+import { OPEN_EDGES } from "../../../testing/event-record";
 import { createTags } from "../../../testing/tags/tag-index";
 import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
@@ -293,12 +294,8 @@ describe(EventsService, () => {
       const [event] = await service.findEvents({}, null, { index });
 
       expect(event).toMatchObject({
-        durationMinutes: null,
-        end: null,
-        endLocalHour: null,
+        ...OPEN_EDGES,
         id: "open",
-        start: null,
-        startLocalHour: null,
       });
     });
 

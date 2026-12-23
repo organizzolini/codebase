@@ -151,21 +151,21 @@ describe(CalendarEventsReadService, () => {
         directTagIds: ["alpha-same"],
         id: "e1",
         name: "A Early",
-        start: new Date("2026-03-01T00:00:00.000Z"),
+        start: Date.parse("2026-03-01T00:00:00.000Z"),
       }),
       createEventRecord({
         allTagIds: new Set(["beta", "beta-same"]),
         directTagIds: ["beta-same"],
         id: "e2",
         name: "B Middle",
-        start: new Date("2026-03-05T00:00:00.000Z"),
+        start: Date.parse("2026-03-05T00:00:00.000Z"),
       }),
       createEventRecord({
         allTagIds: new Set(["alpha", "alpha-same"]),
         directTagIds: ["alpha-same"],
         id: "e3",
         name: "Z Late",
-        start: new Date("2026-03-10T00:00:00.000Z"),
+        start: Date.parse("2026-03-10T00:00:00.000Z"),
       }),
     ];
     const refs: {
@@ -311,11 +311,11 @@ describe(CalendarEventsReadService, () => {
       allTagIds: new Set(["body", "planet", "venus"]),
       directTagIds: ["venus"],
       durationMinutes: 2280,
-      end: new Date("2026-04-02T10:00:00.000Z"),
+      end: Date.parse("2026-04-02T10:00:00.000Z"),
       endLocalDay: "2026-04-02",
       id: "cross",
       name: "Crossing",
-      start: new Date("2026-03-31T20:00:00.000Z"),
+      start: Date.parse("2026-03-31T20:00:00.000Z"),
       startLocalDay: "2026-03-31",
       tags: [
         {
@@ -332,11 +332,11 @@ describe(CalendarEventsReadService, () => {
       allTagIds: new Set(["body", "mars", "planet"]),
       directTagIds: ["mars"],
       durationMinutes: 60,
-      end: new Date("2026-04-02T01:00:00.000Z"),
+      end: Date.parse("2026-04-02T01:00:00.000Z"),
       endLocalDay: "2026-04-02",
       id: "mars-e",
       name: "Mars Event",
-      start: new Date("2026-04-02T00:00:00.000Z"),
+      start: Date.parse("2026-04-02T00:00:00.000Z"),
       startLocalDay: "2026-04-02",
       tags: [
         {
@@ -563,7 +563,7 @@ describe(CalendarEventsReadService, () => {
     const firstEvent = createEventRecord({
       id: "first",
       name: "New Year",
-      start: firstStart,
+      start: firstStart.getTime(),
       timezone: "America/New_York",
     });
     const findEvents = vi
@@ -645,7 +645,13 @@ describe(CalendarEventsReadService, () => {
 
     expect(populatedAnswer).toStrictEqual({
       eventPage: {
-        nodes: [firstEvent],
+        nodes: [
+          expect.objectContaining({
+            end: new Date(firstEvent.end),
+            id: "first",
+            start: firstStart,
+          }),
+        ],
         pageInfo: { count: 125_000, limit: 1, page: 1 },
         totalCount: 125_000,
       },

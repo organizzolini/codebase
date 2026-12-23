@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createEventRecord } from "../../../../../testing/event-record";
+import {
+  createEventRecord,
+  OPEN_EDGES,
+} from "../../../../../testing/event-record";
 import {
   createTagIndex,
   createTags,
@@ -478,10 +481,7 @@ describe(GroupingService, () => {
       expect.hasAssertions();
 
       const open = event({
-        end: null,
-        endLocalDay: "infinity",
-        start: null,
-        startLocalDay: "-infinity",
+        ...OPEN_EDGES,
       });
       const closed = event({
         endLocalDay: "2026-04-02",
@@ -512,11 +512,9 @@ describe(GroupingService, () => {
       expect.hasAssertions();
 
       const open = event({
-        durationMinutes: null,
+        ...OPEN_EDGES,
+        end: Date.parse("2026-04-02T12:00:00.000Z"),
         endLocalDay: "2026-04-02",
-        start: null,
-        startLocalDay: "-infinity",
-        startLocalHour: null,
       });
 
       for (const field of ["day", "weekday", "hour", "duration"]) {

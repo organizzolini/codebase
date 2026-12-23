@@ -41,26 +41,6 @@ export class SkyfieldEclipticService {
 
   // 🔐 Private Fields
 
-  private readonly aspectDashes: Record<
-    SkyfieldAspectPlacement["group"],
-    string
-  > = {
-    compound: "",
-    major: "",
-    minor: ' stroke-dasharray="4 4"',
-    specialty: ' stroke-dasharray="2 3"',
-  };
-
-  private readonly aspectOpacities: Record<
-    SkyfieldAspectPlacement["group"],
-    string
-  > = {
-    compound: "0.9",
-    major: "0.78",
-    minor: "0.62",
-    specialty: "0.58",
-  };
-
   // 🔑 Public Fields
 
   // 🔏 Private Methods
@@ -115,8 +95,20 @@ export class SkyfieldEclipticService {
       return undefined;
     }
 
-    const dash = this.aspectDashes[aspect.group];
-    const opacity = this.aspectOpacities[aspect.group];
+    const dash =
+      aspect.group === "minor"
+        ? ' stroke-dasharray="4 4"'
+        : aspect.group === "specialty"
+          ? ' stroke-dasharray="2 3"'
+          : "";
+    const opacity =
+      aspect.group === "compound"
+        ? "0.9"
+        : aspect.group === "major"
+          ? "0.78"
+          : aspect.group === "minor"
+            ? "0.62"
+            : "0.58";
     const strokeWidth = aspect.group === "compound" ? "2" : "1.35";
     const midX = ((pointA.x + pointB.x) / 2).toFixed(1);
     const midY = ((pointA.y + pointB.y) / 2).toFixed(1);

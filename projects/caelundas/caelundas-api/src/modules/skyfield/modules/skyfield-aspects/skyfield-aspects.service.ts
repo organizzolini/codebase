@@ -111,30 +111,6 @@ export class SkyfieldAspectsService {
     return best;
   }
 
-  /** Matches each body pair's tightest selected simple aspect, keyed by pair. */
-  private matchSimplePairs(
-    bodies: readonly SkyfieldBodyPlacement[],
-    selected: readonly SkyfieldAspectDefinition[],
-  ): Map<string, SkyfieldAspectPlacement> {
-    const matches = new Map<string, SkyfieldAspectPlacement>();
-
-    if (selected.length === 0) {
-      return matches;
-    }
-
-    for (const [left, bodyA] of bodies.entries()) {
-      for (const bodyB of bodies.slice(left + 1)) {
-        const matched = this.matchBestSimple(bodyA, bodyB, selected);
-
-        if (matched !== undefined) {
-          matches.set(this.pairKey(bodyA.slug, bodyB.slug), matched);
-        }
-      }
-    }
-
-    return matches;
-  }
-
   /** Canonical order-independent pair key for two body slugs. */
   private pairKey(slugA: string, slugB: string): string {
     return slugA < slugB ? `${slugA}|${slugB}` : `${slugB}|${slugA}`;
@@ -183,10 +159,20 @@ export class SkyfieldAspectsService {
     }
 
     const wanted = new Set(requested);
-    const merged = this.matchSimplePairs(
-      bodies,
-      this.resolveSimpleDefinitions(wanted),
-    );
+    const simpleDefinitions = this.resolveSimpleDefinitions(wanted);
+    const merged = new Map<string, SkyfieldAspectPlacement>();
+
+    if (simpleDefinitions.length > 0) {
+      for (const [left, bodyA] of bodies.entries()) {
+        for (const bodyB of bodies.slice(left + 1)) {
+          const matched = this.matchBestSimple(bodyA, bodyB, simpleDefinitions);
+
+          if (matched !== undefined) {
+            merged.set(this.pairKey(bodyA.slug, bodyB.slug), matched);
+          }
+        }
+      }
+    }
 
     if (this.wantsCompound(wanted)) {
       for (const [key, placement] of this.skyfieldCompoundAspectsService.detect(

@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createEventRecord } from "../../../../../testing/event-record";
+import {
+  createEventRecord,
+  OPEN_EDGES,
+} from "../../../../../testing/event-record";
 import { EventFilterValuesService } from "../event-filter-values/event-filter-values.service";
 
 import {
@@ -56,16 +59,10 @@ describe(EventFilterCalendarFieldsService, () => {
     expect(outside?.(event)).toBe(false);
   });
 
-  it("keeps an open start inside a date range it reaches", () => {
+  it("keeps an open event inside every date range", () => {
     expect.hasAssertions();
 
-    const open = createEventRecord({
-      durationMinutes: null,
-      id: "open",
-      start: null,
-      startLocalDay: "-infinity",
-      startLocalHour: null,
-    });
+    const open = createEventRecord({ ...OPEN_EDGES, id: "open" });
 
     expect(
       service.compileCalendarRule(
@@ -74,7 +71,7 @@ describe(EventFilterCalendarFieldsService, () => {
     ).toBe(true);
     expect(
       service.compileCalendarRule(
-        rule("date", "between", "2026-03-02", "2026-03-03"),
+        rule("date", "not_between", "2026-03-02", "2026-03-03"),
       )?.(open),
     ).toBe(false);
   });
@@ -84,25 +81,19 @@ describe(EventFilterCalendarFieldsService, () => {
     ["hour", "not_between", "between", ["0", "12"]],
     ["weekday", "is_none_of", "is_any_of", ["0"]],
   ] as const)(
-    "matches an open start to neither a %s rule nor its opposite",
+    "keeps an open event out of a %s rule and in its opposite",
     (field, negative, positive, values) => {
       expect.hasAssertions();
 
-      const open = createEventRecord({
-        durationMinutes: null,
-        id: "open",
-        start: null,
-        startLocalDay: "-infinity",
-        startLocalHour: null,
-      });
+      const open = createEventRecord({ ...OPEN_EDGES, id: "open" });
 
-      for (const operator of [negative, positive]) {
-        const test = service.compileCalendarRule(
+      const holds = (operator: string): boolean | undefined =>
+        service.compileCalendarRule(
           rule(CALENDAR_FIELD_IDS[field], operator, ...values),
-        );
+        )?.(open);
 
-        expect(test?.(open)).toBe(false);
-      }
+      expect(holds(positive)).toBe(false);
+      expect(holds(negative)).toBe(true);
     },
   );
 

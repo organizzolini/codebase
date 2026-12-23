@@ -5,7 +5,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createEventRecord } from "../../../../../testing/event-record";
+import {
+  createEventRecord,
+  OPEN_EDGES,
+} from "../../../../../testing/event-record";
 import {
   createSeedCatalog,
   createSeedRows,
@@ -101,9 +104,9 @@ function span(
   return createEventRecord({
     directTagIds: [MARS],
     durationMinutes: hours * 60,
-    end: new Date(START + (from + hours) * HOUR),
+    end: START + (from + hours) * HOUR,
     id,
-    start: new Date(START + from * HOUR),
+    start: START + from * HOUR,
     tags:
       path === undefined
         ? []
@@ -193,7 +196,7 @@ describe(MeasuresService, () => {
     const described = await service.describe();
 
     expect(described.metrics).toHaveLength(18);
-    expect(described.measures).toHaveLength(19);
+    expect(described.measures).toHaveLength(18);
   });
 
   describe("collectMeasures", () => {
@@ -207,17 +210,17 @@ describe(MeasuresService, () => {
           .map(({ slug }) => slug);
 
       expect(slugs(["average-duration"])).toStrictEqual([
-        "closed-progressive-events",
         "duration",
+        "progressive-events",
       ]);
       expect(slugs(["covered-percent"])).toStrictEqual([
         "covered-clipped-duration",
         "period-length",
       ]);
       expect(slugs(["events", "average-duration", "duration"])).toStrictEqual([
-        "closed-progressive-events",
         "duration",
         "events",
+        "progressive-events",
       ]);
     });
   });
@@ -313,7 +316,7 @@ describe(MeasuresService, () => {
 
       const described = service.describeCatalog(createSeedCatalog());
 
-      expect(described.measures).toHaveLength(19);
+      expect(described.measures).toHaveLength(18);
       expect(
         described.measures.find(
           ({ slug }) => slug === "median-progressive-duration",
@@ -333,7 +336,7 @@ describe(MeasuresService, () => {
       ).toStrictEqual({
         additive: false,
         icon: "hash",
-        measures: ["closed-progressive-events", "duration"],
+        measures: ["duration", "progressive-events"],
         name: "average-duration",
         note: "average-duration",
         slug: "average-duration",
@@ -461,7 +464,7 @@ describe(MeasuresService, () => {
 
       const context = await contextOf();
       const events = [span("a", 1, 1), span("b", 3, 1)];
-      const read = (event: EventRecord): number => event.start?.getTime() ?? 0;
+      const read = (event: EventRecord): number => event.start;
 
       expect(
         service.aggregate(measureOf("minimum", { read }), events, context),
@@ -483,9 +486,9 @@ describe(MeasuresService, () => {
       const context = await contextOf();
       const open = {
         ...span("open", 0, 1),
-        durationMinutes: null,
-        start: null,
-        startLocalDay: "-infinity",
+        durationMinutes: OPEN_EDGES.durationMinutes,
+        start: OPEN_EDGES.start,
+        startLocalDay: OPEN_EDGES.startLocalDay,
       };
       const measure = (slug: string, events: EventRecord[]): null | number => {
         const spec = MEASURE_REGISTRY[slug];
@@ -503,8 +506,7 @@ describe(MeasuresService, () => {
       const both = [open, span("closed", 2, 3)];
 
       expect(measure("events", both)).toBe(2);
-      expect(measure("progressive-events", both)).toBe(2);
-      expect(measure("closed-progressive-events", both)).toBe(1);
+      expect(measure("progressive-events", both)).toBe(1);
       expect(measure("perfective-events", both)).toBe(0);
       expect(measure("days-with-events", both)).toBe(1);
       expect(measure("days-with-events", [open])).toBe(0);
@@ -524,10 +526,10 @@ describe(MeasuresService, () => {
       const events = Array.from({ length: count }, (_, index) =>
         createEventRecord({
           id: `event-${String(index)}`,
-          start: new Date(START + ((index + 7) % count)),
+          start: START + ((index + 7) % count),
         }),
       );
-      const read = (event: EventRecord): number => event.start?.getTime() ?? 0;
+      const read = (event: EventRecord): number => event.start;
 
       expect(
         service.aggregate(
@@ -780,12 +782,12 @@ describe(MeasuresService, () => {
   });
 
   describe("the measure registry", () => {
-    it("holds an entry for each of the 19 measures, each valid", () => {
+    it("holds an entry for each of the 18 measures, each valid", () => {
       expect.hasAssertions();
 
       const entries = Object.entries(MEASURE_REGISTRY);
 
-      expect(entries).toHaveLength(19);
+      expect(entries).toHaveLength(18);
       expect(
         entries
           .filter(([, spec]) => spec.aggregate === "progressive-percentile")

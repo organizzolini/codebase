@@ -84,29 +84,21 @@ export class EventFilterCalendarFieldsService {
       bucketValues.includes(bucket.value),
     );
 
-    if (picked.length === 0) {
-      return null;
-    }
-
-    // An open span has no duration, so no duration rule matches it, whatever its operator.
-    const test = this.choose(
-      operator,
-      {
-        negative: DISCRETE_OPERATORS.IS_NONE_OF,
-        positive: DISCRETE_OPERATORS.IS_ANY_OF,
-      },
-      (event) =>
-        picked.some(
-          (bucket) =>
-            event.durationMinutes !== null &&
-            event.durationMinutes >= bucket.minimum &&
-            event.durationMinutes <= bucket.maximum,
-        ),
-    );
-
-    return test === null
+    return picked.length === 0
       ? null
-      : (event) => event.durationMinutes !== null && test(event);
+      : this.choose(
+          operator,
+          {
+            negative: DISCRETE_OPERATORS.IS_NONE_OF,
+            positive: DISCRETE_OPERATORS.IS_ANY_OF,
+          },
+          (event) =>
+            picked.some(
+              (bucket) =>
+                event.durationMinutes >= bucket.minimum &&
+                event.durationMinutes <= bucket.maximum,
+            ),
+        );
   }
 
   /** A range of hours the event starts in, as a test of an event. */
@@ -116,26 +108,18 @@ export class EventFilterCalendarFieldsService {
   ): EventPredicate | null {
     const range = this.eventFilterValuesService.readIntegerRange(values, HOURS);
 
-    if (range === null) {
-      return null;
-    }
-
-    // An open start has no local hour, so no hour rule matches it, whatever its operator.
-    const test = this.choose(
-      operator,
-      {
-        negative: NUMBER_OPERATORS.NOT_BETWEEN,
-        positive: NUMBER_OPERATORS.BETWEEN,
-      },
-      (event) =>
-        event.startLocalHour !== null &&
-        event.startLocalHour >= range[0] &&
-        event.startLocalHour <= range[1],
-    );
-
-    return test === null
+    return range === null
       ? null
-      : (event) => event.startLocalHour !== null && test(event);
+      : this.choose(
+          operator,
+          {
+            negative: NUMBER_OPERATORS.NOT_BETWEEN,
+            positive: NUMBER_OPERATORS.BETWEEN,
+          },
+          (event) =>
+            event.startLocalHour >= range[0] &&
+            event.startLocalHour <= range[1],
+        );
   }
 
   /** Text found in an event's name or note, whatever its case. */
@@ -173,26 +157,19 @@ export class EventFilterCalendarFieldsService {
       WEEKDAYS,
     );
 
-    if (weekdays.length === 0) {
-      return null;
-    }
-
-    // An open start has no weekday, so no weekday rule matches it, whatever its operator.
-    const test = this.choose(
-      operator,
-      {
-        negative: DISCRETE_OPERATORS.IS_NONE_OF,
-        positive: DISCRETE_OPERATORS.IS_ANY_OF,
-      },
-      (event) =>
-        weekdays.includes(
-          new Date(`${event.startLocalDay}T00:00:00Z`).getUTCDay(),
-        ),
-    );
-
-    return test === null
+    return weekdays.length === 0
       ? null
-      : (event) => event.start !== null && test(event);
+      : this.choose(
+          operator,
+          {
+            negative: DISCRETE_OPERATORS.IS_NONE_OF,
+            positive: DISCRETE_OPERATORS.IS_ANY_OF,
+          },
+          (event) =>
+            weekdays.includes(
+              new Date(`${event.startLocalDay}T00:00:00Z`).getUTCDay(),
+            ),
+        );
   }
 
   // 🌎 Public Methods

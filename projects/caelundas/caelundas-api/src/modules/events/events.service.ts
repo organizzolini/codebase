@@ -23,7 +23,6 @@ import type {
   EventsReadOptions,
 } from "./events.types";
 import type { SortLevel } from "./modules/sorting/sorting.types";
-import type { CalendarInstant } from "@codebase/caelundas-db";
 import type { GraphQLData } from "@codebase/interface";
 import type { FindOptionsWhere } from "typeorm";
 
@@ -56,17 +55,6 @@ export class EventsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /**
-   * Orders two starts, an open start (null) before every date.
-   */
-  private compareStarts(left: Date | null, right: Date | null): number {
-    const leftTime = left === null ? Number.NEGATIVE_INFINITY : left.getTime();
-    const rightTime =
-      right === null ? Number.NEGATIVE_INFINITY : right.getTime();
-
-    return leftTime < rightTime ? -1 : leftTime > rightTime ? 1 : 0;
-  }
 
   /**
    * Counts distinct events carrying each tag or any descendant in SQL, avoiding full-table hydration.
@@ -183,9 +171,13 @@ export class EventsService {
   }
 
   /**
-   * The hour an instant falls in, in a zone, from 0 to 23.
+   * The hour a time falls in, in a zone, from 0 to 23; NaN for an open edge.
    */
-  private readHour(instant: Date, timezone: string): number {
+  private readHour(time: number, timezone: string): number {
+    if (!Number.isFinite(time)) {
+      return Number.NaN;
+    }
+
     const format =
       this.hourFormats.get(timezone) ??
       new Intl.DateTimeFormat("en-US", {
@@ -196,7 +188,7 @@ export class EventsService {
 
     this.hourFormats.set(timezone, format);
 
-    return Number(format.format(instant));
+    return Number(format.format(time));
   }
 
   /**
@@ -233,13 +225,6 @@ export class EventsService {
   }
 
   /**
-   * A stored instant as a Date, or null for an open edge: the driver hands back `-Infinity` for a start before the ephemeris data and `Infinity` for an end after it.
-   */
-  private toInstant(value: CalendarInstant): Date | null {
-    return typeof value === "number" ? null : value.toDate();
-  }
-
-  /**
    * An event row with its tags, as the queries read it.
    */
   private toRecord(
@@ -247,8 +232,8 @@ export class EventsService {
     direct: readonly string[],
     index: TagIndex,
   ): EventRecord {
-    const start = this.toInstant(row.start);
-    const end = this.toInstant(row.end);
+    const start = row.start.valueOf();
+    const end = row.end.valueOf();
     const tags = direct
       .flatMap((id) => index.paths.get(id) ?? [])
       .toSorted((left, right) =>
@@ -266,22 +251,17 @@ export class EventsService {
     return {
       allTagIds: this.tagsService.closeIds(index, direct),
       directTagIds: direct,
-      durationMinutes:
-        start === null || end === null
-          ? null
-          : Math.floor(
-              (end.getTime() - start.getTime()) / MILLISECONDS_PER_MINUTE,
-            ),
+      durationMinutes: Math.floor((end - start) / MILLISECONDS_PER_MINUTE),
       end,
       endLocalDay: row.endLocalDay,
-      endLocalHour: end === null ? null : this.readHour(end, row.timezone),
+      endLocalHour: this.readHour(end, row.timezone),
       groups: [],
       id: row.id,
       name: row.name,
       note: row.note,
       start,
       startLocalDay: row.startLocalDay,
-      startLocalHour: row.startLocalHour,
+      startLocalHour: row.startLocalHour ?? Number.NaN,
       tags,
       timezone: row.timezone,
     };
@@ -343,7 +323,7 @@ export class EventsService {
       .filter((event) => test === null || test(event))
       .toSorted(
         (left, right) =>
-          this.compareStarts(left.start, right.start) ||
+          this.sortingService.compareNumbers(left.start, right.start) ||
           this.naturalOrderService.compareText(left.name, right.name) ||
           this.naturalOrderService.compareText(left.id, right.id),
       );

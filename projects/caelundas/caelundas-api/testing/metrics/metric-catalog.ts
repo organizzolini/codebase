@@ -32,7 +32,6 @@ const MEASURES: Measure[] = [
   measure("events", "count"),
   measure("perfective-events", "count"),
   measure("progressive-events", "count"),
-  measure("closed-progressive-events", "count"),
   measure("days-with-events", "count"),
   measure("unique-names", "count"),
   measure("unique-tags", "count"),
@@ -93,7 +92,7 @@ const METRICS: {
     slug: "average-duration",
     tree: {
       o: "divide",
-      operands: [{ t: "duration" }, { m: "closed-progressive-events" }],
+      operands: [{ t: "duration" }, { m: "progressive-events" }],
     },
     unit: "duration",
   },
