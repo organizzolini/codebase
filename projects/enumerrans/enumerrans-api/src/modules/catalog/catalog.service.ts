@@ -15,6 +15,8 @@ import {
 
 import { ViewsService } from "../views/views.service";
 
+import { SERVED_TAGS } from "./catalog.constants";
+
 import type { CatalogEntity } from "./catalog.entities";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -33,24 +35,6 @@ export class CatalogService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** The tags some group names, as its root or a filter; no other is listed. */
-  private servedTags(): GraphQLData<CatalogEntity>["tags"] {
-    const served = new Set<string>(
-      GROUPS.flatMap(({ slug, tags = [] }) => [slug, ...tags]),
-    );
-
-    return TAGS.filter(({ slug }) => served.has(slug)).map(
-      ({ name, note, oeis, parents, rank, slug }) => ({
-        name,
-        note,
-        oeis: [...oeis],
-        parents: [...parents],
-        rank,
-        slug,
-      }),
-    );
-  }
 
   // 🌎 Public Methods
 
@@ -87,7 +71,7 @@ export class CatalogService {
           note,
           oeis: [
             ...(FIELDS.find((candidate) => candidate.slug === field)?.oeis ??
-              // A tag group's slug is its root tag's.
+              // Most tag groups share a slug with the tag above theirs.
               TAGS.find((candidate) => candidate.slug === slug)?.oeis ??
               []),
           ],
@@ -122,7 +106,14 @@ export class CatalogService {
         note,
         rank,
       })),
-      tags: this.servedTags(),
+      tags: SERVED_TAGS.map(({ name, note, oeis, parents, rank, slug }) => ({
+        name,
+        note,
+        oeis: [...oeis],
+        parents: [...parents],
+        rank,
+        slug,
+      })),
       views: this.viewsService.list(),
     };
   }

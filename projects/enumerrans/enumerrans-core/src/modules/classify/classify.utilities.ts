@@ -4,13 +4,13 @@ import {
   divisorSum,
 } from "../divisors/divisors.utilities";
 
-import { EULER_GAMMA } from "./classify.constants";
+import { EULER_GAMMA, MAGNITUDE_TAGS } from "./classify.constants";
 
 import type { RangeContext, SieveSegment, TagSlug } from "./classify.types";
 
 // 🌎 Public Functions
 
-/** Tags n carries, read from the range's tables. Throws a RangeError outside 1..max. */
+/** Tags n carries, read from the tables. Throws a RangeError outside 1..max or above 1,000,000. */
 export function classify(
   n: bigint,
   context: RangeContext,
@@ -20,6 +20,7 @@ export function classify(
   const semiPerfect = isSemiPerfect(n, context);
 
   return new Set<TagSlug>([
+    magnitudeTag(value),
     ...primeTags(value, context),
     ...divisorSumTags(n, context, semiPerfect),
     ...sequenceTags(value, context),
@@ -220,6 +221,16 @@ function isSemiPerfect(n: bigint, context: RangeContext): boolean {
   return false;
 }
 
+/** The magnitude tag of a number. Throws a RangeError above the largest range. */
+function magnitudeTag(value: number): TagSlug {
+  const magnitude = MAGNITUDE_TAGS.find(([largest]) => value <= largest);
+  if (magnitude === undefined) {
+    throw new RangeError(`no magnitude holds ${value}`);
+  }
+
+  return magnitude[1];
+}
+
 /** Flags each value some s(m) takes in a segment, where the leftover is one prime or 1. */
 function markAliquotSums(segment: SieveSegment, reached: Uint8Array): void {
   const largest = reached.length - 1;
@@ -397,15 +408,16 @@ function superabundantUpTo(sigma: Float64Array, maximum: number): Set<number> {
   return found;
 }
 
-/** Untouchable tags. Untouchable needs n >= 2; quasi-untouchable asks whether n + 1 is some s(m). */
+/** Touchability tags, plain and quasi. Untouchable needs n >= 2; the quasi pair asks about n + 1. */
 function untouchabilityTags(value: number, context: RangeContext): TagSlug[] {
-  const tags: TagSlug[] = [];
-  if (value >= 2 && valueAt(context.reached, value) === 0) {
-    tags.push("untouchable");
-  }
-  if (valueAt(context.reached, value + 1) === 0) tags.push("quasi-untouchable");
-
-  return tags;
+  return [
+    value >= 2 && valueAt(context.reached, value) === 0
+      ? "untouchable"
+      : "touchable",
+    valueAt(context.reached, value + 1) === 0
+      ? "quasi-untouchable"
+      : "quasi-touchable",
+  ];
 }
 
 /** The entry at index of a table that every caller keeps in range. */

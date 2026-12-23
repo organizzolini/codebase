@@ -15,4 +15,7 @@
 - `catalog`: the groups, tags, fields, measures, metrics and OEIS sequences.
   A tag group names its own filters (`tags`, `nestedTags`), so the tag tree does
   not decide them.
+  `TAGS` is a graph: `rank` orders siblings as the menus draw them, the flags
+  come from `tag-flags.constants.ts`, and a branch such as `in-a-loop` is
+  never returned by `classify`, so its numbers come through the graph.
 - `classify`, `divisors`, `friendliness` and `sequences`: the number theory.

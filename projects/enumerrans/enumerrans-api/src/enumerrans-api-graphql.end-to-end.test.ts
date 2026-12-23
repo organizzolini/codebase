@@ -166,9 +166,9 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       });
 
       expect(headings.map(({ filter }) => filter)).toStrictEqual([
+        "primality/unit",
         "primality/prime",
         "primality/composite",
-        "primality/unit",
       ]);
     });
 
