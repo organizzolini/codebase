@@ -135,7 +135,7 @@ working tree alone. It needs no build. What counts as an item is declared in
 | Flag                       | Purpose                                                                   |
 | -------------------------- | ------------------------------------------------------------------------- |
 | `--base <ref>`             | Compare with the point where the branch left this ref                     |
-| `--head <ref>`             | Compare this ref instead of the working tree with its uncommitted files   |
+| `--head <ref>`             | Compare this ref, which should be the checked-out commit                  |
 | `--config <path>`          | **Required.** Declares `changes`; read from where the command runs        |
 | `-d, --directory <path>`   | Where the comparison runs                                                 |
 | `--pull-request-url <url>` | Link every name to its file in this pull request                          |
@@ -144,6 +144,10 @@ working tree alone. It needs no build. What counts as an item is declared in
 | `--baseline-url <url>`     | The run those reports came from                                           |
 | `--markdown <file>`        | Splice the section into this document, between its own markers            |
 | `--output <file>`          | Write the section to this file                                            |
+
+Without `--head`, the working tree is compared, uncommitted files included.
+Project configurations and bundle reports are read from the checkout either way,
+so a project configured only in the `--head` commit is reported as a problem.
 
 It exits `0` whenever it writes the section, breaches and problems included,
 and `1`, saying why, when it cannot compare: a bad flag, an unknown ref, or a

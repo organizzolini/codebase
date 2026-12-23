@@ -462,4 +462,48 @@ describe("the change report of a real branch", () => {
       items: [{ change: "created", project: "alpha", type: "module" }],
     });
   });
+
+  it("fails a project whose configuration only the compared commit holds", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.write({
+      "delta/codometer.config.json": projectConfiguration(),
+      "delta/project.json": "{}",
+      "delta/src/three.ts": "export const three = 3;\n",
+    });
+    repository.git("add", "--all");
+    repository.git("commit", "--message", "delta");
+    repository.git("switch", "main");
+    const { failures, metrics } = await repository.report({ head: "branch" });
+
+    expect(failures).toStrictEqual([
+      {
+        project: "delta",
+        reason:
+          "is in the compared commit but not in the checkout, so the project was not measured. Check out the commit `--head` names.",
+        subject: "delta/codometer.config.json",
+      },
+    ]);
+    expect(metrics).toStrictEqual([]);
+  });
+
+  it("names a broken project configuration without the checkout's path", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.write({
+      "alpha/codometer.config.json": "{",
+      "alpha/src/one.ts": "export const one = 11;\n",
+    });
+    const { failures } = await repository.report();
+
+    expect(failures).toMatchObject([
+      { project: "alpha", subject: "alpha/codometer.config.json" },
+    ]);
+    expect(failures[0]?.reason).toContain("alpha/codometer.config.json");
+    expect(JSON.stringify(failures)).not.toContain(
+      realpathSync(repository.root),
+    );
+  });
 });

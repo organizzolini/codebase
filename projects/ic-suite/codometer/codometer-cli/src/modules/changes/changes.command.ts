@@ -145,7 +145,8 @@ export class ChangesCommand extends CommandRunner {
 
   /** Parse the ref compared in place of the working tree. */
   @Option({
-    description: "Compare this ref instead of the working tree",
+    description:
+      "Compare this ref, which should be the checked-out commit, instead of the working tree",
     flags: "--head <ref>",
   })
   public parseHead(value: string): string {

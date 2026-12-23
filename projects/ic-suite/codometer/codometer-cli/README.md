@@ -647,7 +647,7 @@ what to list under
 | Flag                       | Purpose                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------- |
 | `--base <ref>`             | Compare with the point where the branch left this ref                                        |
-| `--head <ref>`             | Compare this ref instead of the working tree, which includes uncommitted and new files       |
+| `--head <ref>`             | Compare this ref, which should be the checked-out commit, instead of the working tree        |
 | `--config <path>`          | **Required.** The configuration that declares `changes`, read from where the command runs    |
 | `-d, --directory <path>`   | A folder of the repository to compare. The whole repository is compared                      |
 | `--pull-request-url <url>` | Link every name to its file in this pull request                                             |
@@ -656,6 +656,11 @@ what to list under
 | `--baseline-url <url>`     | The run those reports came from, linked from the bundle sizes                                |
 | `--markdown <file>`        | Splice the section into this document, between `<!-- codometer-changes:start -->` and `:end` |
 | `--output <file>`          | Write the section to this file                                                               |
+
+The working tree includes uncommitted and new files. Project configurations and
+bundle reports are read from the checkout even with `--head`, so check out the
+commit it names. A project configured only in that commit is reported as a
+problem.
 
 With neither `--markdown` nor `--output`, the section is printed.
 

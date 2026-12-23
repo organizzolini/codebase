@@ -134,6 +134,14 @@ export class ProjectMetricsService {
   ): Promise<Error | { configuration: ResolvedCodometerConfiguration }> {
     try {
       const { configurationPath } = target;
+
+      // Configurations come from the checkout, which `--head` need not be.
+      if (!existsSync(configurationPath)) {
+        return new Error(
+          "is in the compared commit but not in the checkout, so the project was not measured. Check out the commit `--head` names.",
+        );
+      }
+
       const loaded = await this.configurations.loadConfiguration({
         configurationPath,
       });
@@ -197,9 +205,9 @@ export class ProjectMetricsService {
     return { ...report, failures };
   }
 
-  /** Takes the temporary folders out of a sentence, leaving its paths relative to the project. */
+  /** Takes the temporary folders and the checkout out of a sentence, leaving its paths relative. */
   private scrub(
-    { after, before }: ChangeSet,
+    { after, before, root }: ChangeSet,
     target: ProjectTarget,
     text: string,
   ): string {
@@ -208,6 +216,7 @@ export class ProjectMetricsService {
       path.join(before.directory, target.before ?? target.root),
       after.directory,
       before.directory,
+      root,
     ].reduce(
       (scrubbed, directory) =>
         scrubbed
@@ -233,8 +242,12 @@ export class ProjectMetricsService {
     const cover = (pair: ProjectPair | undefined): void => {
       const root = pair?.after.root ?? ".";
       const own = path.join(changes.root, root, configuration);
+      // One only the compared commit holds is still the project's, so loading it says so.
+      const isConfigured =
+        existsSync(own) ||
+        changes.after.paths.includes(path.posix.join(root, configuration));
       const target =
-        pair && root !== "." && existsSync(own)
+        pair && root !== "." && isConfigured
           ? {
               before: pair.before,
               configurationPath: own,
