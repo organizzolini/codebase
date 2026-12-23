@@ -38,7 +38,7 @@
     },
     "oxlint": {
       "batchImplementation": "./src/executors/oxlint/batch-executor",
-      "description": "Fail a project when oxlint reports an error under its src directory, from one oxlint run for every project Nx batches.",
+      "description": "Fail a project when oxlint reports an error under its root, from one oxlint run for every project Nx batches.",
       "implementation": "./src/executors/oxlint/executor",
       "preferBatch": true,
       "schema": "./src/executors/oxlint/schema.json"

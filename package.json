@@ -61,6 +61,7 @@
     "openwiki": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
     "pino-pretty": "catalog:",
     "prettier": "catalog:",
     "rolldown": "catalog:",
