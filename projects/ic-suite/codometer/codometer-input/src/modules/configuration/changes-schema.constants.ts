@@ -43,9 +43,32 @@ const describeFieldProblems = (type: CodometerChangeType): string[] => {
     );
   }
 
-  if (type.extent === "declaration" && type.selector === undefined) {
+  if (type.changes?.length === 0) {
+    problems.push(
+      'has an empty "changes", so it could never be listed: name a change, or remove "changes".',
+    );
+  }
+
+  return problems;
+};
+
+/** Says which of a type's fields need a selector it does not have. */
+const describeDeclarationProblems = (type: CodometerChangeType): string[] => {
+  if (type.selector !== undefined) {
+    return [];
+  }
+
+  const problems: string[] = [];
+
+  if (type.extent === "declaration") {
     problems.push(
       'has the extent "declaration" and nothing to declare it: add a "selector", or choose another extent.',
+    );
+  }
+
+  if (type.name?.from === "declaration") {
+    problems.push(
+      'takes its name from a declaration and has none: add a "selector", or change "name.from".',
     );
   }
 
@@ -79,7 +102,7 @@ const describeSelectorProblems = (type: CodometerChangeType): string[] =>
 
 /** One kind of thing a change report lists. */
 const changeTypeSchema: z.ZodType<CodometerChangeType> = z
-  .object({
+  .strictObject({
     changes: z.array(z.enum(CODOMETER_CHANGE_KINDS)).optional(),
     countsIgnored: z.boolean().optional(),
     emoji: z.string().min(1),
@@ -89,7 +112,7 @@ const changeTypeSchema: z.ZodType<CodometerChangeType> = z
     folders: globsSchema.optional(),
     label: z.string().min(1),
     name: z
-      .object({
+      .strictObject({
         from: z.enum(["declaration", "file", "folder"]).optional(),
         prefix: z.string().min(1).optional(),
         selectors: z.array(z.string().min(1)).optional(),
@@ -103,6 +126,7 @@ const changeTypeSchema: z.ZodType<CodometerChangeType> = z
     for (const problem of [
       ...describeMatchProblems(type),
       ...describeFieldProblems(type),
+      ...describeDeclarationProblems(type),
       ...describeSelectorProblems(type),
     ]) {
       context.addIssue({
@@ -115,23 +139,24 @@ const changeTypeSchema: z.ZodType<CodometerChangeType> = z
 // 🔑 Public Constants
 
 /** Validates the `changes` of a configuration file. */
-export const codometerChangesSchema: z.ZodType<CodometerChanges> = z.object({
-  ignore: z.array(z.string().min(1)).optional(),
-  projects: z.object({
-    configuration: z.string().min(1),
-    marker: z.string().min(1),
-  }),
-  types: z.array(changeTypeSchema).superRefine((types, context) => {
-    const duplicated = types.find(
-      (type, index) =>
-        types.findIndex((other) => other.label === type.label) < index,
-    );
+export const codometerChangesSchema: z.ZodType<CodometerChanges> =
+  z.strictObject({
+    ignore: z.array(z.string().min(1)).optional(),
+    projects: z.strictObject({
+      configuration: z.string().min(1),
+      marker: z.string().min(1),
+    }),
+    types: z.array(changeTypeSchema).superRefine((types, context) => {
+      const duplicated = types.find(
+        (type, index) =>
+          types.findIndex((other) => other.label === type.label) < index,
+      );
 
-    if (duplicated !== undefined) {
-      context.addIssue({
-        code: "custom",
-        message: `Two change types share the label "${duplicated.label}": give each its own.`,
-      });
-    }
-  }),
-});
+      if (duplicated !== undefined) {
+        context.addIssue({
+          code: "custom",
+          message: `Two change types share the label "${duplicated.label}": give each its own.`,
+        });
+      }
+    }),
+  });

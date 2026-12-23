@@ -310,6 +310,34 @@ describe(ConfigurationResolverService, () => {
       ).toThrow(message);
     });
 
+    it.each([
+      [
+        "a declaration name without a selector",
+        { name: { from: "declaration" } },
+        /"Note".*add a "selector"/u,
+      ],
+      ["an empty list of changes", { changes: [] }, /"Note".*"changes"/u],
+      ["a misspelled type key", { countIgnored: true }, /countIgnored/u],
+      ["a misspelled name key", { name: { form: "file" } }, /form/u],
+    ])("refuses %s, naming it", (_case, overrides, message) => {
+      expect(() =>
+        service.parseConfiguration(configure({ ...type, ...overrides })),
+      ).toThrow(message);
+    });
+
+    it.each([
+      ["changes", { ignored: [], projects, types: [] }, /ignored/u],
+      [
+        "projects",
+        { projects: { ...projects, markers: "a" }, types: [] },
+        /markers/u,
+      ],
+    ])("refuses a misspelled key in %s", (_case, changes, message) => {
+      expect(() =>
+        service.parseConfiguration({ changes, format: "json" }),
+      ).toThrow(message);
+    });
+
     it("refuses two types sharing a label", () => {
       expect(() => service.parseConfiguration(configure(type, type))).toThrow(
         /share the label "Note"/u,
