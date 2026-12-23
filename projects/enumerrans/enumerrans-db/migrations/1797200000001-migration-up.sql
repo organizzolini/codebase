@@ -5,6 +5,10 @@ set local statement_timeout = '5min';
 select
 where to_regclass('enumerrans.numbers') is not NULL;
 
+select
+from information_schema."columns"
+where table_schema = 'enumerrans' and table_name = 'metric_expressions' and column_name = 'path';
+
 create table oeis_sequences (
     id text not null,
     "name" text not null,

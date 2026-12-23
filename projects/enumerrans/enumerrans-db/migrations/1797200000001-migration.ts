@@ -3,7 +3,7 @@ import type { MigrationInterface, QueryRunner } from "typeorm";
 /**
  * Builds the enumerrans tables on an empty database, in place of the first three migrations: numbers, divisor and aliquot edges, the tag graph with its guard triggers, OEIS links, measures and metrics.
  *
- * It does nothing where `enumerrans.numbers` exists, which those three built.
+ * It does nothing where `enumerrans.numbers` exists, and throws if those three did not all run.
  */
 export class Migration1797200000001 implements MigrationInterface {
   name = "Migration1797200000001";
@@ -23,14 +23,22 @@ export class Migration1797200000001 implements MigrationInterface {
     );
   }
 
-  /** Creates the tables, indexes, keys and tag guards, unless the numbers table is there. */
+  /** Creates the tables, indexes, keys and tag guards, unless the numbers table is there. Throws on a half-migrated database. */
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
     const numbers: unknown[] = await queryRunner.query(
       `SELECT WHERE to_regclass('enumerrans.numbers') IS NOT NULL`,
     );
-    if (numbers.length > 0) return;
+    if (numbers.length > 0) {
+      const paths: unknown[] = await queryRunner.query(
+        `SELECT FROM information_schema."columns" WHERE table_schema = 'enumerrans' AND table_name = 'metric_expressions' AND column_name = 'path'`,
+      );
+      if (paths.length > 0) return;
+      throw new Error(
+        "enumerrans.metric_expressions.path is missing: migration 1797200000000, which this baseline replaced, never ran. The database has to be rebuilt.",
+      );
+    }
     await queryRunner.query(
       `CREATE TABLE "oeis_sequences" ("id" text NOT NULL, "name" text NOT NULL, "note" text NOT NULL, "rank" smallint NOT NULL DEFAULT '0', CONSTRAINT "PK_ca99212f660d8f1a7ca40ca1649" PRIMARY KEY ("id"))`,
     );

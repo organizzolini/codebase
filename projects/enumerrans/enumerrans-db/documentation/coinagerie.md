@@ -35,6 +35,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hemi**: Only in hemi-perfect: a number whose abundancy is an integer and a half (OEIS A159907).
 - **highly**: Only in highly composite: a number with more divisors than any smaller number (OEIS A002182).
 - **infinitary**: Of the divisors whose prime-power parts are binary-digit subsets of the number's own.
+- **information**: Only in `information_schema`, the SQL standard's views of a database's tables and columns.
 - **ingest**: The analytical ingest, the pg_cron job and procedure that copy the numbers and their tags into DuckLake; not the `ingest` command, which computes the numbers.
 - **initially**: Part of INITIALLY DEFERRED: the constraint trigger waits for commit by default.
 - **magnitude**: The tag for how large a number is: one of six ranges ending at powers of ten up to 1,000,000, from `MAGNITUDE_TAGS`.
