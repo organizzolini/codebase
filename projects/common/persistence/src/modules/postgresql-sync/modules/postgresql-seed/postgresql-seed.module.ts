@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { ExecutionModule } from "@codebase/processes";
+
 import { PostgresqlSeedCommand } from "./postgresql-seed.command";
 import { PostgresqlSeedService } from "./postgresql-seed.service";
 
@@ -10,7 +12,7 @@ import { PostgresqlSeedService } from "./postgresql-seed.service";
 @Module({
   controllers: [],
   exports: [PostgresqlSeedCommand, PostgresqlSeedService],
-  imports: [],
+  imports: [ExecutionModule],
   providers: [PostgresqlSeedCommand, PostgresqlSeedService],
 })
 export class PostgresqlSeedModule {}

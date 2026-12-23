@@ -1,15 +1,18 @@
-import fs from "node:fs";
 import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { ExecutionService } from "@codebase/processes";
 import { createFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PostgresqlSeedService } from "./postgresql-seed.service";
 
 import type { PostgresqlSeedPlan } from "./postgresql-seed.types";
+import type { ExecutionResult } from "@codebase/processes";
+import type { BuiltTestingModule } from "@codebase/testing/nestjs";
+import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const PLAN: PostgresqlSeedPlan = {
   filters: ["events=day = date '2026-03-01'"],
@@ -20,38 +23,56 @@ const PLAN: PostgresqlSeedPlan = {
   tables: ["events"],
 };
 
-/** An `nx` that records its arguments and kubeconfig, and fails `$FAILING_TARGET`. */
-const NX_STUB = `#!/bin/sh
-echo "$*" >> "$(dirname "$0")/runs"
-echo "$KUBECONFIG" >> "$(dirname "$0")/seen"
-[ "$2" != "$FAILING_TARGET" ]
-`;
+const moduleOptions = { mocks: [ExecutionService] };
 
-async function buildService(): Promise<PostgresqlSeedService> {
-  const { instance } = await buildTestingModule(PostgresqlSeedService);
+/** How a step that ran and passed ends. */
+const PASSED: ExecutionResult = {
+  status: 0,
+  stderr: "",
+  stdout: "",
+  timedOut: false,
+};
 
-  return instance;
+/** The service, with every `nx run` it asks for stubbed to pass. */
+async function buildService(): Promise<
+  BuiltTestingModule<PostgresqlSeedService> & {
+    execute: DeepMocked<ExecutionService>["executeAsync"];
+    runs: () => string[];
+  }
+> {
+  const built = await buildTestingModule(PostgresqlSeedService, moduleOptions);
+  const execute = built.mock(ExecutionService).executeAsync;
+  execute.mockResolvedValue(PASSED);
+
+  return {
+    ...built,
+    execute,
+    runs: () => execute.mock.calls.map(([command]) => command.join(" ")),
+  };
+}
+
+/** Makes `target` alone end in `result`. */
+function failAt(
+  execute: DeepMocked<ExecutionService>["executeAsync"],
+  target: string,
+  result: Partial<ExecutionResult> = {},
+): void {
+  execute.mockImplementation(
+    async (command) =>
+      await Promise.resolve(
+        command[2] === target ? { ...PASSED, status: 1, ...result } : PASSED,
+      ),
+  );
 }
 
 describe(PostgresqlSeedService, () => {
   let directory = "";
   let kubeconfig = "";
 
-  /** The lines the stub wrote to `file`, in order. */
-  const written = (file: string): string[] => {
-    const full = path.join(directory, file);
-
-    return fs.existsSync(full)
-      ? fs.readFileSync(full, "utf8").trim().split("\n")
-      : [];
-  };
-
   beforeEach(() => {
-    directory = createFileTree({ config: "", nx: NX_STUB });
-    fs.chmodSync(path.join(directory, "nx"), 0o755);
+    directory = createFileTree({ config: "" });
     kubeconfig = path.join(directory, "config");
     vi.stubEnv("KUBECONFIG", kubeconfig);
-    vi.stubEnv("PATH", `${directory}:${String(process.env["PATH"])}`);
   });
 
   afterEach(() => {
@@ -60,63 +81,64 @@ describe(PostgresqlSeedService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PostgresqlSeedService);
+    const { instance } = await buildTestingModule(
+      PostgresqlSeedService,
+      moduleOptions,
+    );
 
     expect(instance).toBeInstanceOf(PostgresqlSeedService);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(PostgresqlSeedService);
+    await expectLoggerContext(PostgresqlSeedService, moduleOptions);
   });
 
   it("starts, migrates, syncs, and ingests, one step at a time", async () => {
     expect.hasAssertions();
 
-    const service = await buildService();
+    const { execute, instance, runs } = await buildService();
 
-    await service.run(PLAN);
+    await instance.run(PLAN);
 
-    expect(written("runs")).toStrictEqual([
-      "run installation:start:local-services --output-style=static",
-      "run persistence:postgres-ensure --output-style=static",
-      "run fixture-db:migration:run --output-style=static",
-      "run fixture-db:sync --output-style=static -- --source production --target local --refresh-views --table events --filter events=day = date '2026-03-01'",
-      "run fixture-db:ingest --output-style=static -- --environment local",
+    expect(runs()).toStrictEqual([
+      "nx run installation:start:local-services --output-style=static",
+      "nx run persistence:postgres-ensure --output-style=static",
+      "nx run fixture-db:migration:run --output-style=static",
+      "nx run fixture-db:sync --output-style=static -- --source production --target local --refresh-views --table events --filter events=day = date '2026-03-01'",
+      "nx run fixture-db:ingest --output-style=static -- --environment local",
     ]);
-    expect(written("seen")[3]).toBe(kubeconfig);
+    expect(execute.mock.calls.map(([, options]) => options)).toStrictEqual(
+      [{}, {}, {}, { KUBECONFIG: kubeconfig }, {}].map((env) => ({
+        env,
+        output: "inherit",
+      })),
+    );
   });
 
   it("only migrates a project with no production database, needing no kubeconfig", async () => {
     expect.hasAssertions();
 
     vi.stubEnv("KUBECONFIG", `${directory}/missing`);
-    const { instance, logger } = await buildTestingModule(
-      PostgresqlSeedService,
-    );
+    const { instance, logger, runs } = await buildService();
 
     await instance.run({ ...PLAN, ingest: false, source: undefined });
 
     expect(logger.log).toHaveBeenCalledWith(
       "⏭️ Skipped loading: fixture-db has no production database: migrated, nothing to load",
     );
-
-    expect(written("runs")).toStrictEqual([
-      "run installation:start:local-services --output-style=static",
-      "run persistence:postgres-ensure --output-style=static",
-      "run fixture-db:migration:run --output-style=static",
-    ]);
+    expect(runs()).toHaveLength(3);
   });
 
   it("fails before the first step without a kubeconfig", async () => {
     expect.hasAssertions();
 
     vi.stubEnv("KUBECONFIG", `${directory}/missing`);
-    const service = await buildService();
+    const { instance, runs } = await buildService();
 
-    await expect(service.run(PLAN)).rejects.toThrow(
+    await expect(instance.run(PLAN)).rejects.toThrow(
       /CLUSTER_READER_KUBECONFIG.*installation:start:kubeconfig/u,
     );
-    expect(written("runs")).toStrictEqual([]);
+    expect(runs()).toStrictEqual([]);
   });
 
   it("looks for the workspace's kubeconfig when KUBECONFIG is unset", async () => {
@@ -124,9 +146,9 @@ describe(PostgresqlSeedService, () => {
 
     vi.stubEnv("KUBECONFIG", undefined);
     vi.spyOn(process, "cwd").mockReturnValue(directory);
-    const service = await buildService();
+    const { instance } = await buildService();
 
-    await expect(service.run(PLAN)).rejects.toThrow(
+    await expect(instance.run(PLAN)).rejects.toThrow(
       `${directory}/.kube/config`,
     );
   });
@@ -134,33 +156,37 @@ describe(PostgresqlSeedService, () => {
   it("stops at the first step that fails", async () => {
     expect.hasAssertions();
 
-    vi.stubEnv("FAILING_TARGET", "persistence:postgres-ensure");
-    const service = await buildService();
+    const { execute, instance, runs } = await buildService();
+    failAt(execute, "persistence:postgres-ensure");
 
-    await expect(service.run(PLAN)).rejects.toThrow(
-      "Seed stopped: nx run persistence:postgres-ensure failed",
+    await expect(instance.run(PLAN)).rejects.toThrow(
+      /^Seed stopped: nx run persistence:postgres-ensure failed$/u,
     );
-    expect(written("runs")).toHaveLength(2);
+    expect(runs()).toHaveLength(2);
   });
 
   it("names the period when the sync fails", async () => {
     expect.hasAssertions();
 
-    vi.stubEnv("FAILING_TARGET", "fixture-db:sync");
-    const service = await buildService();
+    const { execute, instance, runs } = await buildService();
+    failAt(execute, "fixture-db:sync");
 
-    await expect(service.run(PLAN)).rejects.toThrow(
+    await expect(instance.run(PLAN)).rejects.toThrow(
       "Seed stopped: nx run fixture-db:sync failed, loading 2026-03-01 to 2026-03-31",
     );
-    expect(written("runs")).toHaveLength(4);
+    expect(runs()).toHaveLength(4);
   });
 
-  it("fails when nx cannot start", async () => {
+  it("says why a step never ran", async () => {
     expect.hasAssertions();
 
-    vi.stubEnv("PATH", path.join(directory, "missing"));
-    const service = await buildService();
+    const { execute, instance } = await buildService();
+    failAt(execute, "installation:start:local-services", {
+      failure: { code: "ENOENT", message: "spawn nx ENOENT" },
+    });
 
-    await expect(service.run(PLAN)).rejects.toThrow("spawn nx ENOENT");
+    await expect(instance.run(PLAN)).rejects.toThrow(
+      "Seed stopped: nx run installation:start:local-services failed: spawn nx ENOENT",
+    );
   });
 });

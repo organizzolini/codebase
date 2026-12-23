@@ -66,6 +66,18 @@ describe(PostgresqlSeedCommand, () => {
       ["2026-01-31", "2026-02-27"],
     ],
     [
+      "one month from December into the next year",
+      "2026-02-10",
+      ["--start=2026-12-01"],
+      ["2026-12-01", "2026-12-31"],
+    ],
+    [
+      "one month from mid-December",
+      "2026-02-10",
+      ["--start=2026-12-15"],
+      ["2026-12-15", "2027-01-14"],
+    ],
+    [
       "--start to --end",
       "2026-02-10",
       ["--start=2026-03-01", "--end=2026-03-01"],

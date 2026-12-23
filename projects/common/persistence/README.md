@@ -409,7 +409,7 @@ await service.members(tables, query, { page, path, sort: { column: "size" } });
 - `query.chosenHeadings` keeps only the filters it names as headings, and `total` counts those. A
   level whose group it names none of keeps all, and `members` ignores it.
 - `query.measures` asks for totals over each heading's own numbers: `{ name, aggregate:
-"count" | "max" | "min" | "sum", column? }`, a `column` of the members table for all but
+  "count" | "max" | "min" | "sum", column? }`, a `column` of the members table for all but
   `count`. Each heading returns `measures`, `{ [name]: number | null }` (`{}` when none were
   asked); an empty set gives `0` for count and `null` for the others. They are computed inside
   the level statement as a lateral aggregate over the heading's set, restriction and path.
@@ -788,8 +788,9 @@ first that fails:
 2. `persistence:postgres-ensure`
 3. `<project>:migration:run`
 4. When the target sets `POSTGRESQL_SEED_SOURCE` to `production`, as
-   `caelundas-db` and `enumerrans-db` do, `<project>:sync -- --source production
---target local --refresh-views`, with the project's `--filter` and `--table`.
+   `caelundas-db` and `enumerrans-db` do, it runs
+   `<project>:sync -- --source production --target local --refresh-views`, with
+   the project's `--filter` and `--table`.
    Without it, the project is only migrated.
 5. With `--ingest`, `<project>:ingest -- --environment local`, so the analytical
    copies hold the new rows without waiting for pg_cron.
