@@ -12,6 +12,7 @@ import {
 } from "../../../../../testing/command-harness";
 import { mockStandardInputTerminal } from "../../../../../testing/mocks";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
+import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
 import { LiteratureCommand } from "./literature.command";
 import { LiteratureService } from "./literature.service";
@@ -66,7 +67,12 @@ describe(LiteratureCommand, () => {
     relinkTokens: vi.fn<() => Promise<RelinkSummary>>(),
   };
 
+  const lexemeFrequencyService = {
+    refresh: vi.fn<() => Promise<void>>(),
+  };
+
   const createProviders = (): Provider[] => [
+    { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
     { provide: LiteratureAuthorEraService, useValue: authorEraService },
     { provide: LiteratureWordLinkingService, useValue: wordLinkingService },
     {
@@ -233,6 +239,7 @@ describe(LiteratureCommand, () => {
       "📚 Missing texts in the data/library directory",
     );
     expect(literatureService.ingestAllAuthors).not.toHaveBeenCalled();
+    expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
   });
 
   describe("command line", () => {
@@ -254,6 +261,7 @@ describe(LiteratureCommand, () => {
           LiteratureCommand,
           { provide: LoggerService, useValue: createMock<LoggerService>() },
           { provide: LiteratureService, useValue: literatureService },
+          { provide: LexemeFrequencyService, useValue: lexemeFrequencyService },
           { provide: LiteratureAuthorEraService, useValue: authorEraService },
           {
             provide: LiteratureWordLinkingService,
@@ -292,6 +300,32 @@ describe(LiteratureCommand, () => {
       expect(wordLinkingService.relinkTokens).toHaveBeenCalledExactlyOnceWith();
       expect(literatureService.ingestAllAuthors).not.toHaveBeenCalled();
       expect(promptsMock).not.toHaveBeenCalled();
+      expect(lexemeFrequencyService.refresh).toHaveBeenCalledExactlyOnceWith();
+      expect(wordLinkingService.relinkTokens).toHaveBeenCalledBefore(
+        lexemeFrequencyService.refresh,
+      );
+    });
+
+    it("refreshes the lemma frequencies once, after linking and dating", async () => {
+      await runLiterature();
+
+      expect(lexemeFrequencyService.refresh).toHaveBeenCalledExactlyOnceWith();
+      expect(literatureService.ingestAllAuthors).toHaveBeenCalledBefore(
+        lexemeFrequencyService.refresh,
+      );
+      expect(authorEraService.dateAuthors).toHaveBeenCalledBefore(
+        lexemeFrequencyService.refresh,
+      );
+    });
+
+    it("does not refresh the lemma frequencies when ingestion fails", async () => {
+      literatureService.ingestAllAuthors.mockRejectedValueOnce(
+        new Error("connection lost"),
+      );
+
+      await expect(runLiterature()).rejects.toThrow("connection lost");
+
+      expect(lexemeFrequencyService.refresh).not.toHaveBeenCalled();
     });
 
     it("dates the authors once their texts are ingested", async () => {

@@ -11,6 +11,7 @@ import { LatinLibraryCommand } from "../library/modules/latin-library/latin-libr
 import { PerseusCommand } from "../library/modules/perseus/perseus.command";
 
 import { DictionaryCommand } from "./modules/dictionary/dictionary.command";
+import { LexemeFrequencyService } from "./modules/lexeme-frequency/lexeme-frequency.service";
 import { LiteratureCommand } from "./modules/literature/literature.command";
 import { WiktionaryCommand } from "./modules/wiktionary/wiktionary.command";
 
@@ -34,6 +35,7 @@ export class LexicoIngestionCommand extends CommandRunner {
     private readonly dictionaryCommand: DictionaryCommand,
     private readonly epigraphikDatenbankClaussSlabyCommand: EpigraphikDatenbankClaussSlabyCommand,
     private readonly latinLibraryCommand: LatinLibraryCommand,
+    private readonly lexemeFrequencyService: LexemeFrequencyService,
     private readonly libraryCommand: LibraryCommand,
     private readonly literatureCommand: LiteratureCommand,
     private readonly perseusCommand: PerseusCommand,
@@ -69,13 +71,11 @@ export class LexicoIngestionCommand extends CommandRunner {
         step: step++,
       });
       await this.dictionaryCommand.ingestAll();
+      await this.lexemeFrequencyService.refresh();
     }
 
     if (options.librarySources) {
-      this.logger.info("📥 Downloading library sources", undefined, {
-        step: step++,
-      });
-      await this.runLibrarySourcesStage();
+      await this.runLibrarySourcesStage(step++);
     }
 
     if (options.library) {
@@ -147,7 +147,8 @@ export class LexicoIngestionCommand extends CommandRunner {
   /**
    * Handles an internal workflow step for root ingestion pipeline execution.
    */
-  private async runLibrarySourcesStage(): Promise<void> {
+  private async runLibrarySourcesStage(step: number): Promise<void> {
+    this.logger.info("📥 Downloading library sources", undefined, { step });
     await this.perseusCommand.run();
     await this.latinLibraryCommand.run();
     await this.corpusScriptorumEcclesiasticorumLatinorumCommand.run();

@@ -11,6 +11,7 @@ import { LexemesService } from "../../../lexemes/lexemes.service";
 import { TranslationsService } from "../../../lexemes/modules/translations/translations.service";
 import { ManualService } from "../../../manual/manual.service";
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
+import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
 import { CAPITALIZED_TWIN_DISAMBIGUATOR_OFFSET } from "./dictionary.constants";
 
@@ -38,6 +39,7 @@ export class DictionaryCommand extends CommandRunner {
     private readonly lexemesService: LexemesService,
     private readonly translationsService: TranslationsService,
     private readonly manualService: ManualService,
+    private readonly lexemeFrequencyService: LexemeFrequencyService,
     @Inject(IngestionOptionsService)
     private readonly optionsService: IngestionOptionsService,
   ) {
@@ -495,6 +497,7 @@ export class DictionaryCommand extends CommandRunner {
 
     await this.ingestAll(startLemma, endLemma);
     await this.manualService.ingestManual();
+    await this.lexemeFrequencyService.refresh();
 
     const endTime = performance.now();
     const duration = ((endTime - startTime) / 1000).toFixed(2);

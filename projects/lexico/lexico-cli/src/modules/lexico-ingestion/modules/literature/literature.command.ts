@@ -4,6 +4,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { LoggerService } from "@codebase/observability";
 
 import { IngestionOptionsService } from "../ingestion-options/ingestion-options.service";
+import { LexemeFrequencyService } from "../lexeme-frequency/lexeme-frequency.service";
 
 import { LiteratureService } from "./literature.service";
 import { LiteratureAuthorEraService } from "./modules/literature-author-era/literature-author-era.service";
@@ -33,6 +34,7 @@ export class LiteratureCommand extends CommandRunner {
     private readonly helper: LiteratureService,
     private readonly authorEraService: LiteratureAuthorEraService,
     private readonly wordLinkingService: LiteratureWordLinkingService,
+    private readonly lexemeFrequencyService: LexemeFrequencyService,
     @Inject(IngestionOptionsService)
     private readonly optionsService: IngestionOptionsService,
   ) {
@@ -175,11 +177,12 @@ export class LiteratureCommand extends CommandRunner {
   }
 
   /**
-   * Ingests the selected texts, then dates their authors.
+   * Ingests the selected texts, dates their authors, then recounts lemma frequencies.
    */
   private async ingestAndDateAuthors(texts: LibraryEntry[]): Promise<void> {
     await this.helper.ingestAllAuthors(texts);
     await this.authorEraService.dateAuthors();
+    await this.lexemeFrequencyService.refresh();
   }
 
   /**
@@ -188,6 +191,7 @@ export class LiteratureCommand extends CommandRunner {
   private async relink(): Promise<void> {
     const summary = await this.wordLinkingService.relinkTokens();
     this.logger.info("🔗 Relinked literature words", undefined, { ...summary });
+    await this.lexemeFrequencyService.refresh();
   }
 
   /**
