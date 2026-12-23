@@ -1,13 +1,12 @@
 import { Eye } from "lucide-react";
 
-import { QueryStrip } from "../../../query-strip/query-strip";
-import { CUSTOM_VIEW } from "../../query-bar.constants";
 import {
-  findOption,
-  setSlice,
   toNodes,
   toSingle,
-} from "../../query-bar.utilities";
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { QueryStrip } from "../../../query-strip/query-strip";
+import { CUSTOM_VIEW } from "../../query-bar.constants";
+import { findOption, setSlice } from "../../query-bar.utilities";
 
 import { toLinkedViews, toShownView, toViewed } from "./view-strip.utilities";
 

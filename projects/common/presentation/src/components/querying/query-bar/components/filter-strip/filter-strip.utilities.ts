@@ -1,10 +1,12 @@
 import {
-  countFilterNodes,
-  findOption,
-  listOwnValues,
-  toChanges,
+  splitCallerValues,
   toLoadStatus,
   toNodes,
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import {
+  countFilterNodes,
+  findOption,
+  toChanges,
 } from "../../query-bar.utilities";
 
 import { OPERATOR_NAMES, RANGE_PREFIX } from "./filter-strip.constants";
@@ -18,7 +20,7 @@ import type {
   QueryCatalog,
   QueryCatalogOption,
   QueryFilterRule,
-  QueryRangeSelection,
+  QueryRangeFilter,
 } from "../../query-bar.types";
 import type {
   FilterFacetContext,
@@ -180,15 +182,11 @@ export function toGroupFacet(
 export function toOpener(
   catalog: QueryCatalog,
   rules: readonly QueryFilterRule[],
-  items: readonly QueryMenuNode[],
 ): {
-  /**
-   * The values of the caller's rows, which make no rule.
-   */
-  own: ReadonlySet<string>;
   picked: string[];
   ranges: QueryMenuNode;
   targets: QueryMenuNode[];
+  toLimit: FilterFacetContext["toLimit"];
   toPicked: (toggled: readonly string[]) => QueryFilterRule[];
 } {
   const numeric: QueryCatalogOption[] = [];
@@ -207,18 +205,14 @@ export function toOpener(
     value: RANGE_PREFIX,
   };
 
-  const own = listOwnValues(items);
-
   return {
-    own,
     picked: toPickedValues(rules),
     ranges,
     targets: [...toNodes(catalog.groups), ranges],
+    // The caller's rows make no rule.
+    toLimit: toFilterLimit(catalog.limits?.filterNodes),
     toPicked: (toggled) =>
-      toChangedRules(
-        rules,
-        toggled.filter((value) => !own.has(value)),
-      ),
+      toChangedRules(rules, splitCallerValues(toggled).catalog),
   };
 }
 
@@ -293,7 +287,7 @@ export function toRangeFacet(
         key: "bounds",
         label,
         panel: (close) =>
-          renderPanel(bounds, toBlocked, (next: QueryRangeSelection) => {
+          renderPanel(bounds, toBlocked, (next: QueryRangeFilter) => {
             close();
 
             const isBounded =

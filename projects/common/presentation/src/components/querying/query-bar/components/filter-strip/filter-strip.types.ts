@@ -6,7 +6,7 @@ import type { QueryFacetOptions } from "../../../query-strip/query-strip.types";
 import type {
   QueryCatalog,
   QueryFilterRule,
-  QueryRangeSelection,
+  QueryRangeFilter,
 } from "../../query-bar.types";
 import type { ReactElement } from "react";
 
@@ -24,9 +24,9 @@ export interface FilterFacetContext {
    */
   options: QueryFacetOptions;
   renderPanel: (
-    bounds: QueryRangeSelection,
+    bounds: QueryRangeFilter,
     toBlocked: (outside: boolean) => string | undefined,
-    onApply: (bounds: QueryRangeSelection) => void,
+    onApply: (bounds: QueryRangeFilter) => void,
   ) => ReactElement;
   rules: readonly QueryFilterRule[];
   /**

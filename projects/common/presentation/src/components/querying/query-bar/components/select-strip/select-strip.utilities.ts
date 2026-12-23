@@ -1,8 +1,8 @@
 import {
-  findOption,
   toNodes,
   toPlainWhenFlat,
-} from "../../query-bar.utilities";
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { findOption } from "../../query-bar.utilities";
 
 import type {
   QueryCatalog,

@@ -1616,6 +1616,26 @@ describe(QueryBar, () => {
           .map((size) => size.textContent),
       ).toStrictEqual(["10", "20"]);
     });
+
+    it.each([
+      [[10, 20], "10"],
+      [[25, 50], "50"],
+    ])("presses the default size among %j", async (pageSizes, pressed) => {
+      render(
+        <PageStrip
+          catalog={{ ...CATALOG, pageSizes }}
+          onChange={() => {}}
+          total={100}
+          value={EMPTY_QUERY}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: /^Page 1 to/ }));
+      const group = await screen.findByRole("group", { name: "Rows per page" });
+
+      expect(
+        within(group).getByRole("button", { pressed: true }).textContent,
+      ).toBe(pressed);
+    });
   });
 
   describe("the caller's own facets and rows", () => {

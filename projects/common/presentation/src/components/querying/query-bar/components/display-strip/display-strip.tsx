@@ -1,15 +1,12 @@
 import { SlidersHorizontal } from "lucide-react";
 
-import { QueryStrip } from "../../../query-strip/query-strip";
 import {
-  findOption,
-  listOwnValues,
-  toChanges,
-  toFold,
-  toListOptions,
+  toCallerMenu,
   toNodes,
   toReplaceMenu,
-} from "../../query-bar.utilities";
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { QueryStrip } from "../../../query-strip/query-strip";
+import { findOption, toFold, toListOptions } from "../../query-bar.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarPickStripProperties } from "../../query-bar.types";
@@ -38,27 +35,15 @@ export function DisplayStrip(
 
   // 🏗 Setup
   const items = toNodes(catalog.displays);
-  const ticked = [...value.display, ...picked];
-  const own = listOwnValues(added);
 
   // 💪 Handlers
   const handleChange = (display: readonly string[]): void => {
     onChange({ ...value, display });
   };
-  const handleMenuChange = (next: readonly string[]): void => {
-    const changes = toChanges(ticked, next);
-    const toggled = [...changes.added, ...changes.removed];
-    const rows = toggled.filter((slug) => own.has(slug));
-
-    if (rows.length > 0) {
-      onPick?.(rows);
-    }
-
-    if (toggled.length > rows.length) {
-      // The caller's ticked rows are no displays.
-      handleChange(next.filter((slug) => !picked.includes(slug)));
-    }
-  };
+  const menu = toCallerMenu(
+    { items, onChange: handleChange, value: value.display },
+    { items: added, onPick, picked },
+  );
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -100,12 +85,7 @@ export function DisplayStrip(
       model={{
         facets,
         icon,
-        menu: {
-          items: [...items, ...added],
-          multiple: true,
-          onValueChange: handleMenuChange,
-          value: ticked,
-        },
+        menu: { ...menu, multiple: true },
         title: "Display",
       }}
     />

@@ -107,7 +107,8 @@ button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names non
 `QueryPager`, in `querying/query-pager/`, is the same pager for a caller's own
 rows, and `COUNT_FORMAT` writes its counts.
 
-The catalog's `pageSizes` replace the pager's 25, 50 and 100.
+The catalog's `pageSizes` replace the pager's 25, 50 and 100; without 50 among
+them, the first is the default, which `toQueryInput` asks for when given them.
 
 A range rule with `outside` holds everything not in `[start, end)`, records with
 no value included: the API gets the range under a `not`. A `ViewStrip` given

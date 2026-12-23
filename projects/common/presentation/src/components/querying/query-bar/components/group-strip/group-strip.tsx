@@ -1,11 +1,11 @@
 import { Layers } from "lucide-react";
 
+import { toGroupNodes } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
   setSlice,
   toChanges,
   toFold,
-  toGroupNodes,
   toListOptions,
 } from "../../query-bar.utilities";
 
@@ -157,7 +157,7 @@ export function GroupStrip(
         menu: {
           items: toPartialNodes(
             toGroupNodes(catalog.groups, true, failedGroups),
-            filters,
+            [...levels, ...filters],
           ),
           limit,
           multiple: true,

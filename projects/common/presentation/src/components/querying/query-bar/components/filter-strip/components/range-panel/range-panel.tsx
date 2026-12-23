@@ -4,16 +4,16 @@ import { Button } from "../../../../../../ui/button";
 import { Checkbox } from "../../../../../../ui/checkbox";
 import { Input } from "../../../../../../ui/input";
 
-import type { QueryRangeSelection } from "../../../../query-bar.types";
+import type { QueryRangeFilter } from "../../../../query-bar.types";
 import type { ReactNode, SubmitEvent } from "react";
 
 // 🔖 Type
 
 /** The range's bounds, and what writes new ones. */
 export interface RangePanelProperties {
-  bounds: QueryRangeSelection;
+  bounds: QueryRangeFilter;
   className?: string | undefined;
-  onApply: (bounds: QueryRangeSelection) => void;
+  onApply: (bounds: QueryRangeFilter) => void;
   /**
    * Why no bounds can be applied inside, or outside, when none can.
    */
@@ -42,7 +42,10 @@ export function RangePanel(
   const [outside, setOutside] = useState(bounds.outside === true);
 
   // 🏗 Setup
-  const blocked = toBlocked?.(outside);
+  // Clearing a bounded range's boxes removes it, which no cap refuses.
+  const isCleared =
+    from === "" && below === "" && (bounds.start ?? bounds.end) !== undefined;
+  const blocked = isCleared ? undefined : toBlocked?.(outside);
   const isEmptyRange =
     from !== "" && below !== "" && Number(from) >= Number(below);
   const boxes = [

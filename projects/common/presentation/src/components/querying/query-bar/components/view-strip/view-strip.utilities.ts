@@ -20,7 +20,14 @@ export function toLinkedViews(
 ): QueryCatalogNodeOption[] {
   const linked: QueryCatalogNodeOption[] = [];
 
-  for (const view of views) {
+  for (const option of views) {
+    const view =
+      option.children === undefined
+        ? option
+        : {
+            ...option,
+            children: toLinkedViews(value, option.children, toHref),
+          };
     const href = toHref?.(
       setSlice(toViewed(value, view), "viewing", { view: view.slug }),
     );

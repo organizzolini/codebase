@@ -524,4 +524,51 @@ describe("filter strip", () => {
     expect(onPick).toHaveBeenCalledExactlyOnceWith(["stars"]);
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it("keeps a caller's row apart from a filter sharing its value", async () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    const onPick = vi.fn<(slugs: readonly string[]) => void>();
+
+    render(
+      <FilterStrip
+        catalog={CATALOG}
+        items={[{ label: "Mine", value: "parity/even" }]}
+        onChange={onChange}
+        onPick={onPick}
+        picked={["parity/even"]}
+        value={EMPTY_QUERY}
+      />,
+    );
+    const tree = await open("Filter");
+
+    press(tree, /^Parity/);
+    press(tree, /^Even/);
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({
+      ...EMPTY_QUERY,
+      filtering: { rules: [EVEN] },
+    });
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["Loading…", []],
+    ["Could not load", ["shapes"]],
+  ])("says %s of a lazy group above nested ones", async (status, failed) => {
+    const children = [{ name: "Primes", slug: "primes" }];
+
+    render(
+      <Harness
+        catalog={{
+          ...CATALOG,
+          groups: [{ children, name: "Shapes", slug: "shapes" }],
+        }}
+        failedGroups={failed}
+      />,
+    );
+
+    press(await open("Filter"), /^Shapes/);
+
+    expect(screen.getByText(status)).toBeDefined();
+  });
 });

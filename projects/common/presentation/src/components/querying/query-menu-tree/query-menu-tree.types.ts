@@ -107,7 +107,7 @@ export interface QueryMenuNode {
   /** An element, as a link, that a leaf is drawn inside. */
   render?: ReactElement | undefined;
   /**
-   * Said beneath the open branch while it has no children.
+   * Said beneath the open branch while it is lazy or childless.
    */
   status?: string | undefined;
   /** Muted text at the right, in place of the picked count. */

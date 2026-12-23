@@ -114,4 +114,33 @@ describe(DisplayStrip, () => {
     expect(onPick).not.toHaveBeenCalled();
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it("keeps a caller's row apart from a display sharing its value", async () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    const onPick = vi.fn<(slugs: readonly string[]) => void>();
+
+    render(
+      <DisplayStrip
+        catalog={CATALOG}
+        items={[{ label: "Mine", value: "compact" }]}
+        onChange={onChange}
+        onPick={onPick}
+        picked={["compact"]}
+        value={EMPTY_QUERY}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Display" }));
+    const tree = await screen.findByRole("tree");
+
+    expect(row(tree, /^Mine/).getAttribute("aria-checked")).toBe("true");
+    expect(row(tree, /^Compact/).getAttribute("aria-checked")).toBe("false");
+
+    fireEvent.click(row(tree, /^Compact/));
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({
+      ...EMPTY_QUERY,
+      display: ["compact"],
+    });
+    expect(onPick).not.toHaveBeenCalled();
+  });
 });

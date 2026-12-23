@@ -9,13 +9,8 @@ import {
   setSlice,
   toChanges,
   toFold,
-  toGroupNodes,
   toListOptions,
-  toLoadStatus,
-  toNodes,
   toQueryInput,
-  toReplaceMenu,
-  toSingle,
 } from "./query-bar.utilities";
 
 import type {
@@ -52,6 +47,14 @@ describe("query-bar utilities", () => {
 
       expect(nameOf(options, "table")).toBe("Table");
       expect(nameOf(options, "cards")).toBe("cards");
+    });
+
+    it("names an option at any depth", () => {
+      const children = [{ name: "Deep", slug: "deep" }];
+
+      expect(
+        nameOf([{ children, name: "Folder", slug: "folder" }], "deep"),
+      ).toBe("Deep");
     });
   });
 
@@ -155,124 +158,13 @@ describe("query-bar utilities", () => {
     });
   });
 
-  describe(toGroupNodes, () => {
-    it("lists a group's filters beneath it, else loads them on opening", () => {
-      expect(
-        toGroupNodes(
-          [
-            {
-              filters: [{ name: "Even", slug: "even" }],
-              name: "Parity",
-              slug: "parity",
-            },
-            { name: "Primes", slug: "primes" },
-          ],
-          true,
-        ),
-      ).toMatchObject([
-        {
-          checkable: true,
-          children: [{ label: "Even", value: "parity/even" }],
-          lazy: false,
-          value: "parity",
-        },
-        { children: undefined, lazy: true, value: "primes" },
-      ]);
-    });
-  });
-
-  describe(toNodes, () => {
-    it("makes a leaf per option, valued with the prefix", () => {
-      expect(
-        toNodes(
-          [{ name: "Prime", note: "Only itself", slug: "prime" }],
-          "tag:",
-        ),
-      ).toStrictEqual([
-        {
-          label: "Prime",
-          links: undefined,
-          note: "Only itself",
-          value: "tag:prime",
-        },
-      ]);
-    });
-  });
-
-  describe("an option's keywords", () => {
-    it("go to its menu node", () => {
-      expect(
-        toNodes([{ keywords: ["body_mars"], name: "Mars", slug: "mars" }]),
-      ).toMatchObject([{ keywords: ["body_mars"] }]);
-    });
-  });
-
-  describe("options with categories and children", () => {
-    const options = [
-      { name: "Loose", slug: "loose" },
-      { category: "Kinds", disabled: true, name: "One", slug: "one" },
-      {
-        children: [{ name: "Deep", slug: "deep" }],
-        folder: true,
-        name: "Folder",
-        slug: "folder",
-      },
-      { category: "Kinds", name: "Two", slug: "two" },
-    ];
-
-    it("lists a category open where it first appears", () => {
-      expect(toNodes(options, "x:")).toMatchObject([
-        { value: "x:loose" },
-        {
-          children: [{ disabled: true, value: "x:one" }, { value: "x:two" }],
-          defaultOpen: true,
-          label: "Kinds",
-          value: "category:x:Kinds",
-        },
-        {
-          checkable: false,
-          children: [{ value: "x:deep" }],
-          value: "x:folder",
-        },
-      ]);
-    });
-
-    it("names an option at any depth", () => {
-      expect(nameOf(options, "deep")).toBe("Deep");
-    });
-
-    it("keeps the ellipsis off a branch over leaves alone", () => {
-      const [group] = toGroupNodes(
-        [{ filters: [{ name: "A", slug: "a" }], name: "G", slug: "g" }],
-        true,
-      );
-
-      expect(group?.plain).toBe(true);
-    });
-
-    it("drops a category emptied by others' picks from a replace menu", () => {
-      const picks = { current: "loose", picked: ["loose", "one", "two"] };
-
-      expect(
-        toReplaceMenu(toNodes(options), picks, () => {}).items.map(
-          (node) => node.value,
-        ),
-      ).toStrictEqual(["loose", "folder"]);
-    });
-  });
-
-  describe(toSingle, () => {
-    it("hands over the one value, and nothing when there is none", () => {
-      const onPick = vi.fn<(value: string) => void>();
-
-      toSingle(onPick)(["a", "b"]);
-      toSingle(onPick)([]);
-
-      expect(onPick).toHaveBeenCalledExactlyOnceWith("a");
-    });
-  });
-
   describe(toQueryInput, () => {
+    it("asks for the first offered size when 50 is not one", () => {
+      expect(toQueryInput(EMPTY_QUERY, [10, 20]).pagination.size).toBe(10);
+      expect(toQueryInput(EMPTY_QUERY, [25, 50]).pagination.size).toBe(50);
+      expect(toQueryInput(FULL_QUERY, [10]).pagination.size).toBe(25);
+    });
+
     it("drops the layout and display and keeps every other slice", () => {
       expect(toQueryInput(FULL_QUERY)).toStrictEqual({
         filtering: { root: { and: [{ or: [{ filter: "parity/even" }] }] } },
@@ -436,59 +328,6 @@ describe("query-bar utilities", () => {
     });
   });
 
-  describe(toReplaceMenu, () => {
-    const items = [
-      {
-        children: [
-          { label: "Digits", value: "digits" },
-          { label: "Parity", value: "parity" },
-        ],
-        label: "Fields",
-        value: "fields",
-      },
-      { label: "Count", value: "count" },
-    ];
-
-    it("offers no other pick, and ignores picking the current one", () => {
-      const onReplace = vi.fn<(next: string) => void>();
-      const menu = toReplaceMenu(
-        items,
-        { current: "digits", picked: ["digits", "parity"] },
-        onReplace,
-      );
-
-      expect(menu.value).toStrictEqual(["digits"]);
-      expect(menu.items[0]?.children).toStrictEqual([
-        { label: "Digits", value: "digits" },
-      ]);
-      expect(menu.items[1]?.children).toBeUndefined();
-
-      menu.onValueChange(["digits"]);
-
-      expect(menu.items[1]?.children).toBeUndefined();
-      expect(onReplace).not.toHaveBeenCalled();
-
-      menu.onValueChange(["count"]);
-
-      expect(onReplace).toHaveBeenCalledExactlyOnceWith("count");
-    });
-  });
-
-  describe(toLoadStatus, () => {
-    it("says only an absent group of filters is loading or failed", () => {
-      const group = { name: "Primes", slug: "primes" };
-
-      expect(toLoadStatus(group, [])).toBe("Loading…");
-      expect(toLoadStatus(group, ["primes"])).toBe("Could not load");
-      expect(toLoadStatus({ ...group, filters: [] }, [])).toBeUndefined();
-      expect(toLoadStatus(undefined, [])).toBeUndefined();
-    });
-  });
-
-  it("shares setSlice with a caller that pages beside the bar", () => {
-    expect(shared).toHaveProperty("setSlice", setSlice);
-  });
-
   describe(countFilterNodes, () => {
     const nodes = (node: QueryFilterNode): number => {
       if ("not" in node) return 1 + nodes(node.not);
@@ -522,5 +361,9 @@ describe("query-bar utilities", () => {
         root === undefined ? 0 : nodes(root),
       );
     });
+  });
+
+  it("shares setSlice with a caller that pages beside the bar", () => {
+    expect(shared).toHaveProperty("setSlice", setSlice);
   });
 });

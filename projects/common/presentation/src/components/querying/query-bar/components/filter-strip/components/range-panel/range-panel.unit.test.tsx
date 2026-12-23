@@ -3,18 +3,18 @@ import { describe, expect, it, vi } from "vitest";
 
 import { RangePanel } from "./range-panel";
 
-import type { QueryRangeSelection } from "../../../../query-bar.types";
+import type { QueryRangeFilter } from "../../../../query-bar.types";
 
 // 🔐 Private Functions
 
 /** Renders the panel and returns what Apply calls, with its boxes. */
-function renderPanel(bounds: QueryRangeSelection): {
+function renderPanel(bounds: QueryRangeFilter): {
   apply: HTMLButtonElement;
   below: HTMLInputElement;
   from: HTMLInputElement;
-  onApply: (next: QueryRangeSelection) => void;
+  onApply: (next: QueryRangeFilter) => void;
 } {
-  const onApply = vi.fn<(next: QueryRangeSelection) => void>();
+  const onApply = vi.fn<(next: QueryRangeFilter) => void>();
 
   render(
     <RangePanel
@@ -112,7 +112,7 @@ describe(RangePanel, () => {
     render(
       <RangePanel
         bounds={{ start: 3 }}
-        onApply={vi.fn<(next: QueryRangeSelection) => void>()}
+        onApply={vi.fn<(next: QueryRangeFilter) => void>()}
         toBlocked={(outside) => (outside ? "Full." : undefined)}
       />,
     );
@@ -126,5 +126,23 @@ describe(RangePanel, () => {
 
     expect(apply.disabled).toBe(true);
     expect(screen.getByRole("status").textContent).toBe("Full.");
+  });
+
+  it("never blocks clearing both boxes, which removes the range", () => {
+    const onApply = vi.fn<(next: QueryRangeFilter) => void>();
+
+    render(
+      <RangePanel
+        bounds={{ outside: true, start: 4 }}
+        onApply={onApply}
+        toBlocked={() => "Full."}
+      />,
+    );
+    fireEvent.change(screen.getByRole("spinbutton", { name: "From" }), {
+      target: { value: "" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(onApply).toHaveBeenCalledExactlyOnceWith({});
   });
 });

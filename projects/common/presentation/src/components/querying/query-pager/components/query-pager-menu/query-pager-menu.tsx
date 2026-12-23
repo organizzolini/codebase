@@ -1,7 +1,7 @@
 import { Button } from "../../../../ui/button";
 import { ButtonGroup } from "../../../../ui/button-group";
 import { PAGE_SIZES } from "../../../query-bar/query-bar.constants";
-import { toSingle } from "../../../query-bar/query-bar.utilities";
+import { toSingle } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
 import { COUNT_FORMAT } from "../../query-pager.constants";
 

@@ -129,9 +129,11 @@ function toAria(
   return row.isBranch ? { "aria-expanded": row.isExpanded, ...box } : box;
 }
 
-/** What is said beneath an open branch while it has no rows. */
+/** What is said beneath an open branch while it has no rows, or is lazy. */
 function toStatus(row: QueryMenuRow, count: number): ReactNode {
-  return row.isExpanded && count === 0 && row.node.status !== undefined ? (
+  return row.isExpanded &&
+    (count === 0 || row.node.lazy === true) &&
+    row.node.status !== undefined ? (
     <p
       className="text-muted-foreground py-1.5 pe-2 text-sm"
       style={{ paddingInlineStart: `${(row.depth + 1) * 1.25 + 0.5}rem` }}
