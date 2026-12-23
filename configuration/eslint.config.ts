@@ -57,7 +57,7 @@ const markdownStructurePlugin = {
   },
 };
 
-const tsconfigRootDir = path.resolve(
+const workspaceRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
 );
@@ -69,17 +69,17 @@ const tsconfigRootDir = path.resolve(
 function findProjectRoots(tags: readonly string[]): string[] {
   return fs
     .globSync("projects/**/project.json", {
-      cwd: tsconfigRootDir,
+      cwd: workspaceRoot,
       exclude: (file) => String(file).includes("node_modules"),
     })
     .filter((file) => {
       const project = JSON.parse(
-        fs.readFileSync(path.join(tsconfigRootDir, file), "utf8"),
+        fs.readFileSync(path.join(workspaceRoot, file), "utf8"),
       ) as { tags?: string[] };
 
       return tags.every((tag) => project.tags?.includes(tag) === true);
     })
-    .map((file) => path.join(tsconfigRootDir, path.dirname(file)));
+    .map((file) => path.join(workspaceRoot, path.dirname(file)));
 }
 
 /** Banned syntax for source files; overriding blocks must spread it. */
@@ -1012,7 +1012,7 @@ export default [
   // Rooted at the workspace, so its ignores name this file and not the
   // `configuration/eslint.config.ts` every project keeps beside its own root.
   {
-    basePath: tsconfigRootDir,
+    basePath: workspaceRoot,
     files: [
       "**/*.ts",
       "**/*.tsx",
@@ -1596,7 +1596,7 @@ export default [
   },
 
   // 🧪 Test Files
-  // Relaxed rules for test files: allow `any`, unsafe operations, and console
+  // Relaxed rules for test files: allow `any` and console
   {
     files: [
       "**/*.test.ts",
@@ -1716,8 +1716,9 @@ export default [
       "vitest/valid-describe-callback": "error",
       "vitest/valid-expect": "error",
       "vitest/valid-expect-in-promise": "error",
-      // Without types the rule cannot tell a string or a class from another value, but
-      // Vitest's own signatures reject the rest, so it judges only titles it can read.
+      // Without types the rule cannot tell a string or a class from another value, so it
+      // accepts variables, and any `describe` title. Vitest's own signatures reject the
+      // wrong ones. A test title read from an object or a call is still reported.
       "vitest/valid-title": [
         "error",
         { allowArguments: true, ignoreTypeOfDescribeName: true },

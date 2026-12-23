@@ -146,7 +146,7 @@ void sendEmail(user.email);
 
 ## Typed Async Iterables
 
-Annotate every `AsyncIterable` or `AsyncGenerator` binding with its element type; an untyped assignment is `any` to ESLint and raises `no-unsafe-assignment` warnings.
+Annotate every `AsyncIterable` or `AsyncGenerator` binding with its element type; an untyped assignment is `any` to oxlint and raises `no-unsafe-assignment` warnings.
 
 ```typescript
 // ❌ WRONG
@@ -173,3 +173,4 @@ function getLabel(status: string): string {
   if (status === "inactive") return "Inactive";
   return "Unknown";
 }
+```
