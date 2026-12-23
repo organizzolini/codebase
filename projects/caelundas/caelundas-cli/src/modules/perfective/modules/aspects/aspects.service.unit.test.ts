@@ -51,6 +51,7 @@ import { SpecialtyAspectsComposerService } from "./modules/specialty-aspects/mod
 import { SpecialtyAspectsEventService } from "./modules/specialty-aspects/modules/specialty-aspects-event/specialty-aspects-event.service";
 import { SpecialtyAspectsProgressiveService } from "./modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service";
 import { SpecialtyAspectsService } from "./modules/specialty-aspects/specialty-aspects.service";
+import { StelliumEdgesService } from "./modules/stellium-edges/stellium-edges.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type {
@@ -63,6 +64,13 @@ import type {
   ProgressiveAspectDetector,
   SimpleAspectDetector,
 } from "./aspects.types";
+
+/** Stellium edges that leave the replayed boundaries as they are. */
+function createStelliumEdges(): StelliumEdgesService {
+  const stelliumEdges = createMock<StelliumEdgesService>();
+  stelliumEdges.complete.mockImplementation((compoundEdges) => compoundEdges);
+  return stelliumEdges;
+}
 
 describe(AspectsService, () => {
   let service: AspectsService;
@@ -103,6 +111,7 @@ describe(AspectsService, () => {
       SpecialtyAspectsComposerService,
       SpecialtyAspectsEventService,
       SpecialtyAspectsProgressiveService,
+      StelliumEdgesService,
       StelliumService,
       TripleAspectsService,
       TripleAspectsComposerService,
@@ -543,6 +552,7 @@ describe(AspectsService, () => {
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
+        createStelliumEdges(),
       );
 
       const { events } = delegatedService.detect({
@@ -628,6 +638,7 @@ describe(AspectsService, () => {
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
+        createStelliumEdges(),
       );
       const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
 
@@ -773,6 +784,7 @@ describe(AspectsService, () => {
         edges,
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
+        createStelliumEdges(),
       );
 
       edgeService.detectProgressive([detected], window);
@@ -866,6 +878,7 @@ describe(AspectsService, () => {
           edges,
           new LoggerService(),
           new AspectsUtilitiesService(new MathService()),
+          createStelliumEdges(),
         );
 
         service.detectProgressive(inWindow, sweep);
@@ -974,6 +987,7 @@ describe(AspectsService, () => {
         edges,
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
+        createStelliumEdges(),
       );
 
       plainService.detectProgressive([detected]);
@@ -1029,6 +1043,7 @@ describe(AspectsService, () => {
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
+        createStelliumEdges(),
       );
       const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
 
@@ -1057,6 +1072,7 @@ describe(AspectsService, () => {
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
+        createStelliumEdges(),
       );
 
       const seeded = seedingService.seed({

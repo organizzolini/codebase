@@ -12,6 +12,7 @@ import {
 import { AspectEdgesService } from "./modules/aspect-edges/aspect-edges.service";
 import { AspectsUtilitiesService } from "./modules/aspects-utilities/aspects-utilities.service";
 import { CompositeAspectsService } from "./modules/composite-aspects/composite-aspects.service";
+import { StelliumEdgesService } from "./modules/stellium-edges/stellium-edges.service";
 
 import type { SweepWindow } from "../../../boundary-search/boundary-search.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
@@ -48,6 +49,7 @@ export class AspectsService {
     private readonly aspectEdgesService: AspectEdgesService,
     private readonly logger: LoggerService,
     private readonly aspectsUtilitiesService: AspectsUtilitiesService,
+    private readonly stelliumEdgesService: StelliumEdgesService,
   ) {
     this.logger.setContext(AspectsService.name);
   }
@@ -240,13 +242,17 @@ export class AspectsService {
         : this.aspectEdgesService.complete(events, window);
     const withSimpleEdges = [...events, ...simpleEdges];
     // A compound begins at the latest forming of its aspects and ends at the
-    // earliest dissolving, so the boundaries just found make its edges.
+    // earliest dissolving, so the boundaries just found make its edges. A
+    // stellium also ends when a body joins it, which takes a search.
     const completed =
       window === undefined
         ? events
         : [
             ...withSimpleEdges,
-            ...this.detectCompoundEdges(withSimpleEdges, simpleEdges, window),
+            ...this.stelliumEdgesService.complete(
+              this.detectCompoundEdges(withSimpleEdges, simpleEdges, window),
+              window,
+            ),
           ];
     const progressiveEvents: DetectedCalendarEvent[] = [];
     for (const progressiveAspectDetector of this.progressiveAspectDetectors) {

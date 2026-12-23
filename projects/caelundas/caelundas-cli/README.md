@@ -174,11 +174,14 @@ sweep uses on the minutes around that change, so both name the same minute:
   dissolving event they would have given there. An aspect in orb through the
   whole window, such as a slow sextile, gets both: a span from its true
   forming to its true dissolving, however far outside the window they lie.
-- **Compound aspects**: no search of their own. The window's simple aspects,
-  with the edges just found, are replayed in order, and the compound detectors
-  run at each change outside the window. A compound therefore begins at the
+- **Compound aspects**: the window's simple aspects, with the edges just found,
+  are replayed in order, and the compound detectors run at each change outside
+  the window. A compound therefore begins at the
   latest forming of its aspects and ends at the earliest dissolving, and the
   sweep no longer stamps one already in orb with the window's start.
+  A stellium also stops while another body joins it, and that body's
+  conjunctions can lie wholly outside the window, so a second search walks from
+  the window's edge to the nearest minute a body was conjunct with every member.
 - **Retrograde and direct periods**: a day-long probe for the direction to
   change, then a minute-by-minute scan with the station detection. The search
   gives up after 1,100 days. Lilith, the mean apogee, never stations and is not
@@ -277,7 +280,8 @@ not halfway, and its extremes miss New and Full Moon by up to half an hour.
 A stellium is three or more bodies that are all in conjunction with one
 another. Conjunction uses the aspect orb, 8°, and every pair must be within
 it, not just a chain of neighbors. Detection finds each maximal clique of
-pairwise conjunct bodies with three or more members.
+pairwise conjunct bodies with three or more members. It ends when a
+member leaves or another body joins, which begins a larger stellium.
 
 ### Ingresses
 

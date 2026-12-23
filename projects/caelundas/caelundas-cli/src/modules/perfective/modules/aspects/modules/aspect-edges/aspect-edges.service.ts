@@ -232,41 +232,6 @@ export class AspectEdgesService {
     });
   }
 
-  /** Degrees a pair can still close on its orb's edge at one minute. */
-  private getOrbMarginAt(group: AspectGroup, minute: Moment): number {
-    const [body1, body2] = group.bodies;
-    const ephemeris = this.ephemerisService.getCoordinateEphemerisByBody({
-      bodies: [body1, body2],
-      end: minute,
-      start: minute,
-      timezone: "UTC",
-    });
-    const longitude = (body: Body): number =>
-      this.ephemerisService.getCoordinateFromEphemeris(
-        EphemerisService.getBodyEphemeris(ephemeris, body),
-        minute.toISOString(),
-        "longitude",
-      );
-
-    return this.aspectsUtilitiesService.getOrbMargin({
-      aspect: group.aspect,
-      longitudeBody1: longitude(body1),
-      longitudeBody2: longitude(body2),
-    });
-  }
-
-  /** The most degrees a day two bodies can close on each other. */
-  private getRelativeSpeed(body1: Body, body2: Body): number {
-    const fromSun =
-      body1 === "sun"
-        ? maximumSpeedFromSunByBody[body2]
-        : body2 === "sun"
-          ? maximumSpeedFromSunByBody[body1]
-          : undefined;
-
-    return fromSun ?? maximumSpeedByBody[body1] + maximumSpeedByBody[body2];
-  }
-
   /**
    * Groups the simple aspects' boundaries by body pair and aspect, adding an
    * empty group for each aspect in orb at the window start.
@@ -378,5 +343,40 @@ export class AspectEdgesService {
     });
 
     return edgeEvents;
+  }
+
+  /** Degrees a pair can still close on its orb's edge at one minute. */
+  getOrbMarginAt(pair: AspectBodies, minute: Moment): number {
+    const [body1, body2] = pair.bodies;
+    const ephemeris = this.ephemerisService.getCoordinateEphemerisByBody({
+      bodies: [body1, body2],
+      end: minute,
+      start: minute,
+      timezone: "UTC",
+    });
+    const longitude = (body: Body): number =>
+      this.ephemerisService.getCoordinateFromEphemeris(
+        EphemerisService.getBodyEphemeris(ephemeris, body),
+        minute.toISOString(),
+        "longitude",
+      );
+
+    return this.aspectsUtilitiesService.getOrbMargin({
+      aspect: pair.aspect,
+      longitudeBody1: longitude(body1),
+      longitudeBody2: longitude(body2),
+    });
+  }
+
+  /** The most degrees a day two bodies can close on each other. */
+  getRelativeSpeed(body1: Body, body2: Body): number {
+    const fromSun =
+      body1 === "sun"
+        ? maximumSpeedFromSunByBody[body2]
+        : body2 === "sun"
+          ? maximumSpeedFromSunByBody[body1]
+          : undefined;
+
+    return fromSun ?? maximumSpeedByBody[body1] + maximumSpeedByBody[body2];
   }
 }
