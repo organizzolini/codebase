@@ -97,6 +97,34 @@ export class SkyfieldOptionsService {
   }
 
   /**
+   * Fills the options that overlay bodies, signs, and the wheel with their
+   * defaults.
+   */
+  private fillOverlays(
+    options: SkyfieldOptions,
+  ): Pick<
+    ResolvedSkyfieldOptions,
+    "aspects" | "bodies" | "signPie" | "signs" | "signSubdivisions" | "wheel"
+  > {
+    return {
+      aspects: options.aspects ?? [],
+      bodies: options.bodies ?? [],
+      signPie: options.signPie ?? DEFAULT_OPTIONS.signPie,
+      signs: options.signs ?? [],
+      signSubdivisions: options.signSubdivisions ?? {
+        decans: false,
+        halves: false,
+      },
+      wheel: options.wheel ?? {
+        eighths: false,
+        helios: false,
+        hexadecans: false,
+        quarters: false,
+      },
+    };
+  }
+
+  /**
    * Fills the options that set what part of the sky shows, and how it moves,
    * with their defaults.
    */
@@ -135,27 +163,14 @@ export class SkyfieldOptionsService {
       ...this.fillBoundaries(options),
       ...this.fillLineStyle(options),
       ...this.fillEcliptic(options),
-      aspects: options.aspects ?? [],
-      bodies: options.bodies ?? [],
+      ...this.fillOverlays(options),
       constellationBoundaries: options.constellationBoundaries ?? [],
       constellationSegments: options.constellationSegments ?? [],
       height: options.height,
       latitudeDegrees: options.latitudeDegrees,
       localSiderealDegrees: options.localSiderealDegrees,
       showStars: options.showStars ?? DEFAULT_OPTIONS.showStars,
-      signPie: options.signPie ?? DEFAULT_OPTIONS.signPie,
-      signs: options.signs ?? [],
-      signSubdivisions: options.signSubdivisions ?? {
-        decans: false,
-        halves: false,
-      },
       stars: options.stars,
-      wheel: options.wheel ?? {
-        eighths: false,
-        helios: false,
-        hexadecans: false,
-        quarters: false,
-      },
       width: options.width,
     };
   }
