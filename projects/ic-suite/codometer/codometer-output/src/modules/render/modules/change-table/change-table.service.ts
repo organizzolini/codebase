@@ -4,7 +4,11 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { RenderFormatService } from "../../render-format.service";
 
-import { CHANGE_CELLS, CHANGE_TABLE_HEADER } from "./change-table.constants";
+import {
+  CHANGE_CELLS,
+  CHANGE_TABLE_HEADER,
+  UNNAMED_CELL,
+} from "./change-table.constants";
 
 import type {
   ChangeTypeName,
@@ -67,29 +71,57 @@ export class ChangeTableService {
     return names;
   }
 
-  /** One row: a change, a type, its items, and the projects holding them. */
+  /** Every name in one row, each linked to its file. */
+  private renderNames(
+    items: readonly ChangedItem[],
+    pullRequestUrl: string | undefined,
+  ): string {
+    const names = this.nameItems(items);
+
+    return items
+      .map((item) =>
+        this.link(names.get(item) ?? item.name, item.path, pullRequestUrl),
+      )
+      .join(", ");
+  }
+
+  /** One row: a change, a type, what is said of its items, and the projects holding them. */
   private renderRow(
     items: [ChangedItem, ...ChangedItem[]],
     types: readonly ChangeTypeName[],
-    pullRequestUrl: string | undefined,
+    what: string,
   ): string {
     const [{ change, type }] = items;
-    const names = this.nameItems(items);
     const { emoji, label, plural } = types.find(
       (candidate) => candidate.label === type,
     ) ?? { emoji: "", label: type, plural: type };
     const cells = [
       CHANGE_CELLS[change],
       `${emoji} ${items.length} ${items.length === 1 ? label : plural}`,
-      items
-        .map((item) =>
-          this.link(names.get(item) ?? item.name, item.path, pullRequestUrl),
-        )
-        .join(", "),
+      what,
       this.renderWhere(items),
     ];
 
     return `| ${cells.map((cell) => this.formatService.formatCell(cell)).join(" | ")} |`;
+  }
+
+  /** The table's lines, or the line saying there is nothing to table. */
+  private renderRows(
+    { items, types }: RenderTableArguments,
+    renderWhat: (row: readonly ChangedItem[]) => string,
+  ): string[] {
+    if (items.length === 0) return ["No structural changes."];
+
+    const rows = this.formatService.groupBy(items, (item) =>
+      JSON.stringify([item.change, item.type]),
+    );
+
+    return [
+      ...CHANGE_TABLE_HEADER,
+      ...[...rows.values()].map((row) =>
+        this.renderRow(row, types, renderWhat(row)),
+      ),
+    ];
   }
 
   /** The projects holding a row's items, the most items first, then by name. */
@@ -158,23 +190,10 @@ export class ChangeTableService {
   // 🌎 Public Methods
 
   /** The table of changes, one row for each change and type, in the order the items arrive. */
-  public renderTable({
-    items,
-    pullRequestUrl,
-    types,
-  }: RenderTableArguments): string[] {
-    if (items.length === 0) return ["No structural changes."];
-
-    const rows = this.formatService.groupBy(items, (item) =>
-      JSON.stringify([item.change, item.type]),
+  public renderTable(args: RenderTableArguments): string[] {
+    return this.renderRows(args, (row) =>
+      this.renderNames(row, args.pullRequestUrl),
     );
-
-    return [
-      ...CHANGE_TABLE_HEADER,
-      ...[...rows.values()].map((row) =>
-        this.renderRow(row, types, pullRequestUrl),
-      ),
-    ];
   }
 
   /** One line linking every changed file no item accounts for. */
@@ -189,5 +208,10 @@ export class ChangeTableService {
     );
 
     return [`**Also changed:** ${links.join(", ")}`];
+  }
+
+  /** The same table, line for line, naming nothing. */
+  public renderUnnamedTable(args: RenderTableArguments): string[] {
+    return this.renderRows(args, () => UNNAMED_CELL);
   }
 }

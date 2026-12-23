@@ -3,6 +3,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { ChangeProblemsService } from "./modules/change-problems/change-problems.service";
 import { ChangeTableService } from "./modules/change-table/change-table.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
+import { SectionBudgetService } from "./modules/section-budget/section-budget.service";
 import { RenderFormatService } from "./render-format.service";
 import { FOOTER, HEADING, TABLE_HEADER } from "./render.constants";
 
@@ -25,6 +26,8 @@ export class RenderService {
     private readonly table: ChangeTableService,
     @Inject(ProjectMetricsService)
     private readonly projectMetrics: ProjectMetricsService,
+    @Inject(SectionBudgetService)
+    private readonly budget: SectionBudgetService,
   ) {}
 
   // 🔐 Private Fields
@@ -86,25 +89,26 @@ export class RenderService {
   /** Renders what a branch changed: problems, changes, other files, bundle sizes, and a fold of metrics. */
   renderChanges({
     baselineUrl,
+    maximumCharacters,
     pullRequestUrl,
     report,
     types,
   }: RenderChangesArguments): string {
     const { items, metrics, sizes, uncovered } = report;
-    const blocks = [
-      [HEADING],
-      this.problems.renderProblems(report),
-      this.table.renderTable({ items, pullRequestUrl, types }),
-      this.table.renderUncovered({ pullRequestUrl, uncovered }),
-      this.projectMetrics.renderSizes({ baselineUrl, sizes }),
-      this.projectMetrics.renderFold(metrics),
-      [FOOTER],
-    ];
+    const table = { items, pullRequestUrl, types };
 
-    return blocks
-      .filter((block) => block.length > 0)
-      .map((block) => block.join("\n"))
-      .join("\n\n");
+    return this.budget.fit({
+      maximumCharacters,
+      parts: {
+        fold: this.projectMetrics.renderFold(metrics),
+        problems: this.problems.renderProblems(report),
+        sizes: this.projectMetrics.renderSizes({ baselineUrl, sizes }),
+        table: this.table.renderTable(table),
+        uncovered: this.table.renderUncovered({ pullRequestUrl, uncovered }),
+      },
+      uncoveredCount: uncovered.length,
+      unnamedTable: this.table.renderUnnamedTable(table),
+    });
   }
 
   /**

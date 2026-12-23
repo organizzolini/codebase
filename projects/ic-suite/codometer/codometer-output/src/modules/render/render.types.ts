@@ -8,6 +8,8 @@ import type { CodometerChangeReport } from "@codometer/interface";
 export interface RenderChangesArguments {
   /** Run the bundle size baseline came from, linked from its heading. */
   baselineUrl: string | undefined;
+  /** The longest the section may be; unset for any length. */
+  maximumCharacters: number | undefined;
   /** Where each name's file is linked; unset for no links. */
   pullRequestUrl: string | undefined;
   report: CodometerChangeReport;

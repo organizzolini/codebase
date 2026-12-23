@@ -15,6 +15,7 @@ import { ComparisonService } from "../comparison/comparison.service";
 import { ChangeProblemsService } from "./modules/change-problems/change-problems.service";
 import { ChangeTableService } from "./modules/change-table/change-table.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
+import { SectionBudgetService } from "./modules/section-budget/section-budget.service";
 import { RenderFormatService } from "./render-format.service";
 import { RenderModule } from "./render.module";
 import { RenderService } from "./render.service";
@@ -51,6 +52,7 @@ describe(RenderService, () => {
         ComparisonService,
         ProjectMetricsService,
         RenderFormatService,
+        SectionBudgetService,
       ],
     });
 
@@ -65,6 +67,7 @@ describe(RenderService, () => {
         ComparisonService,
         ProjectMetricsService,
         RenderFormatService,
+        SectionBudgetService,
       ],
     });
 
@@ -419,13 +422,17 @@ describe(RenderService, () => {
 
   describe("renderChanges", () => {
     /** Renders through the real module, linked and compared. */
-    async function render(report: CodometerChangeReport): Promise<string> {
+    async function render(
+      report: CodometerChangeReport,
+      maximumCharacters?: number,
+    ): Promise<string> {
       const module = await Test.createTestingModule({
         imports: [RenderModule],
       }).compile();
 
       return module.get(RenderService).renderChanges({
         baselineUrl: BASELINE_URL,
+        maximumCharacters,
         pullRequestUrl: PULL_REQUEST_URL,
         report,
         types: TYPES,
@@ -489,6 +496,21 @@ describe(RenderService, () => {
 No structural changes.
 
 *Updated automatically when you push new commits.*`);
+    });
+
+    it("names nothing in the table, counts and projects kept, under a limit nothing meets", async () => {
+      expect.hasAssertions();
+
+      const document = await render(buildReport(), 1);
+
+      expect(document).toContain(
+        "| 🟢 Created | 🧱 3 NestJS modules | _Not listed, because this description would be too long for GitHub._ | `api`<br>`data` |",
+      );
+      expect(document).toContain("1 file, not listed");
+      expect(document).toContain("_All metrics are left out");
+      expect(document).toContain("> [!CAUTION]");
+      expect(document).toContain("**Bundle sizes**");
+      expect(document).not.toContain("events-query");
     });
   });
 });

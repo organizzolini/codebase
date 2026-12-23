@@ -17,3 +17,7 @@ export const CHANGE_TABLE_HEADER = [
   "| Change | Type | What | Where |",
   "| --- | --- | --- | --- |",
 ];
+
+/** What a row says in place of its names when they do not fit. */
+export const UNNAMED_CELL =
+  "_Not listed, because this description would be too long for GitHub._";
