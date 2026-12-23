@@ -211,7 +211,8 @@ function isSemiPerfect(n: bigint, context: RangeContext): boolean {
 
   const reachable = new Uint8Array(value + 1);
   reachable[0] = 1;
-  for (const divisor of properDivisors(n)) {
+  // Largest first, which reaches n in the fewest passes.
+  for (const divisor of properDivisors(n).toReversed()) {
     for (let total = value; total >= divisor; total--) {
       if (valueAt(reachable, total - divisor) === 1) reachable[total] = 1;
     }
