@@ -8,6 +8,7 @@ import {
 } from "../sequences/sequences.utilities";
 
 import {
+  CARRIED_BRANCHES,
   FRIENDLINESS_TAG,
   NO_KNOWN_MEMBERS,
   NO_MEMBERS_IN_RANGE,
@@ -112,12 +113,7 @@ describe("producers", () => {
   it("produces no branch but the ones a number carries itself", () => {
     const carried = [...parents].filter((slug) => produced.has(slug));
 
-    expect(carried.toSorted()).toStrictEqual([
-      "abundant",
-      "multi-perfect",
-      "prime",
-      "superabundant",
-    ]);
+    expect(carried.toSorted()).toStrictEqual([...CARRIED_BRANCHES].toSorted());
   });
 
   it("gives every tagged number each parent that is itself a tag", () => {
