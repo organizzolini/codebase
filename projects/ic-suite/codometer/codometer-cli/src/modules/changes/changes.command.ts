@@ -135,7 +135,8 @@ export class ChangesCommand extends CommandRunner {
 
   /** Parse the directory to look for codometer reports in. */
   @Option({
-    description: "Directory to look for codometer reports in",
+    description:
+      "Directory to look for codometer reports in; with --base, where the comparison runs",
     flags: "-d, --directory [directory]",
   })
   public parseDirectory(value: unknown): string {
@@ -162,7 +163,8 @@ export class ChangesCommand extends CommandRunner {
 
   /** Parse the most characters the section may hold. */
   @Option({
-    description: "Most characters the section may hold, with --base",
+    description:
+      "Most characters the section may hold, markers included, with --base",
     flags: "--maximum-characters <n>",
   })
   public parseMaximumCharacters(value: string): string {
