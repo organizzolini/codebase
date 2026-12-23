@@ -5,8 +5,8 @@ import { VIEWS } from "../../../../../../../../../query-bar/components/layout-st
 
 import { useTagGlyph } from "./use-tag-glyph";
 
-function glyph(label: string): string | undefined {
-  return renderHook(() => useTagGlyph(label)).result.current.glyph;
+function glyph(label: string, id?: string): string | undefined {
+  return renderHook(() => useTagGlyph(label, id)).result.current.glyph;
 }
 
 describe(useTagGlyph, () => {
@@ -82,15 +82,31 @@ describe(useTagGlyph, () => {
   });
 
   it("tells a full transit of a sign from a full moon", () => {
-    expect(glyph("Lunar / Phase / Full")).toBe("🌕");
-    expect(glyph("Sign / Transit / Full")).toBe("→");
+    expect(glyph("Full", "lunar_phase_full")).toBe("🌕");
+    expect(glyph("Phase Full", "lunar_phase_full")).toBe("🌕");
+    expect(glyph("Full", "sign_transit_full")).toBe("→");
+    expect(glyph("Transit Full", "sign_transit_full")).toBe("→");
   });
 
   it("tells the Sun's day and eclipses from the Moon's", () => {
-    expect(glyph("Daily / Solar / Rise")).toBe("☀️🔼");
-    expect(glyph("Daily / Lunar / Rise")).toBe("🌙🔼");
-    expect(glyph("Eclipse / Solar")).toBe("☀️🐉");
-    expect(glyph("Eclipse / Lunar")).toBe("🌙🐉");
+    expect(glyph("Rise", "daily_solar_rise")).toBe("☀️🔼");
+    expect(glyph("Lunar Rise", "daily_lunar_rise")).toBe("🌙🔼");
+    expect(glyph("Solar", "eclipse_solar")).toBe("☀️🐉");
+    expect(glyph("Eclipse Lunar", "eclipse_lunar")).toBe("🌙🐉");
+    expect(glyph("Daily Lunar", "daily_lunar")).toBe("🌙");
+  });
+
+  it("reads a tag's id where its label joins its ancestors another way, as a column's does", () => {
+    expect(glyph("Body › Luminary", "tag:body_luminary")).toBe("☀️🌙");
+    expect(
+      glyph("Station Retrograde", "planetary_direction_station_retrograde"),
+    ).toBe("↩️");
+  });
+
+  it("reads the label where the id names no symbol or there is no id", () => {
+    expect(glyph("Venus", "0198c2f0")).toBe("♀");
+    expect(glyph("Post-Beltane", "yearly_interval_post-beltane")).toBe("🌼→");
+    expect(glyph("South Lunar Node")).toBe("🌙☋");
   });
 
   it("gives the interval beside a point of the year that point's symbol and which side it is on", () => {
@@ -129,8 +145,8 @@ describe(useTagGlyph, () => {
   });
 
   it("tells the Moon's advancing from the Sun's by the node above it", () => {
-    expect(glyph("Apsides / Advancing")).toBe("🌝");
-    expect(glyph("Helios / Advancing")).toBe("☀️🔥");
+    expect(glyph("Apsides Advancing", "lunar_apsides_advancing")).toBe("🌝");
+    expect(glyph("Helios Advancing", "yearly_helios_advancing")).toBe("☀️🔥");
   });
 
   it("gives nothing for a tag with no known symbol", () => {

@@ -87,7 +87,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **designation**: Three-letter IAU constellation code shown on constellation hover cards in `SkyfieldHoverCard`.
 - **detriment**: Weak dignity of a planet opposite its home sign, drawn as a red skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **dignity**: How strongly a planet sits in its sign, read from `sign_dignity_*` tags and shown as the color of its skyfield glow.
-- **dipole**: A two-ended pattern on the sky, one side drawing and the other pushing, as in Dipole Repeller and Cmb Dipole Apex.
+- **dipole**: A pattern with two opposite ends, as in Cmb Dipole Apex, the way we move against that glow, and Dipole Repeller.
 - **disc**:
 - **discrete**: Picked from a set of separate values, as opposed to compared or matched as text. `DISCRETE_OPERATORS` in `event-filters.constants.ts` holds `is_any_of` and `is_none_of`.
 - **division**: One of the eight Wheel of the Year points on the ecliptic (solstices, equinoxes and cross-quarter days) listed in `SKYFIELD_DIVISIONS`.
@@ -230,7 +230,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pinch**: Two fingers on the skyfield moving apart or together to zoom about the view's center, keeping the focus (`useSkyfieldPinch` in `use-skyfield-pinch.ts`).
 - **pisces**: Zodiac sign whose glyph maps to its own SVG icon, and a constellation listed in the sky menu.
 - **planet**:
-- **planetary**: Belonging to a planet's own orbit, as in the Planetary Node, Planetary Apsis and Planetary Focus tags, unlike the Moon's.
+- **planetary**: Of the planets: the root of their directions and cycles with the Sun, and the groups of their orbits' nodes, apsides and foci.
 - **play**:
 - **playback**:
 - **pleiade**: Stem of the Pleiades, the Taurus star cluster whose nine named stars `highlightPleiadesStars` tints in the Skyfield layout, from `PLEIADES_HIPPARCOS_NUMBERS`.
