@@ -61,7 +61,7 @@ describe(NumberTag, () => {
     return rows.map(({ definition }) => definition);
   };
 
-  /** Runs the job's own command once, then compares each copy with its source. */
+  /** Runs the job's command once, then compares each copy with its source. */
   const ingestAndCompare = async (): Promise<void> => {
     // The test runs the job's command itself, so the schedule must not.
     await admin.query("update cron.job set active = false where jobname = $1", [
