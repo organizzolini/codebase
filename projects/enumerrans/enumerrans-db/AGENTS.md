@@ -31,7 +31,7 @@
   `numbers_source` and alters the lake table: the column is the slug with `-` as
   `_`, and `enumerrans-cli`'s integration test fails without it.
 - The table is wide because joining a copy of `number_tags` was too slow: at
-  1,000,000 numbers and 9,000,000 links under the production 96 MB cap, any such
+  1,000,000 numbers and 9,000,000 links under a 96 MB cap, then production's, any such
   query took 220-290 ms or ran out of memory, and a column per tag takes
   24-53 ms. The spec requires under 100 ms.
 - Never edit a migration that has run; add the next one.
