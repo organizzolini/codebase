@@ -193,4 +193,56 @@ describe("classification of what moved with its folder", () => {
       "moved module back s/frame/back/back.module.ts",
     ]);
   });
+
+  it("gives a renamed folder to the module of its name before an outer one", async () => {
+    expect.hasAssertions();
+
+    const files = ["one", "two", "three", "four"];
+    const result = await classify({
+      before: {
+        "s/a/outer.module.ts": moduleOf("Outer") + body("outer"),
+        ...Object.fromEntries(
+          files.map((file) => [`s/a/within/${file}.ts`, body(file)]),
+        ),
+        "s/a/within/inner.module.ts": moduleOf("Inner") + body("inner"),
+      },
+      change: ({ git, move, write }) => {
+        move("s/a/within", "s/inner");
+        git("rm", "--force", "s/a/outer.module.ts", "s/inner/inner.module.ts");
+        write({ "s/inner/inner.module.ts": rewritten });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([
+      "updated module inner s/inner/inner.module.ts",
+      "deleted module outer s/a/outer.module.ts",
+    ]);
+  });
+
+  it.each([
+    ["to", "src/a/", ""],
+    ["from", "", "src/a/"],
+  ])("follows a module moved %s the repository root", async (_, from, to) => {
+    expect.hasAssertions();
+
+    const files = ["one", "two", "three"];
+    const result = await classify({
+      before: {
+        [`${from}a.module.ts`]: moduleOf("A") + body("old"),
+        ...Object.fromEntries(
+          files.map((file) => [`${from}${file}.ts`, body(file)]),
+        ),
+      },
+      change: ({ git, move, write }) => {
+        for (const file of files) {
+          move(`${from}${file}.ts`, `${to}${file}.ts`);
+        }
+
+        git("rm", "--quiet", `${from}a.module.ts`);
+        write({ [`${to}a.module.ts`]: rewritten });
+      },
+    });
+
+    expect(rows(result)).toStrictEqual([`updated module a ${to}a.module.ts`]);
+  });
 });

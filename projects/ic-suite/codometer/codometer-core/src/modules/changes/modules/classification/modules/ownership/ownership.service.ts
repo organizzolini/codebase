@@ -2,6 +2,8 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { prefixOf } from "./ownership.utilities";
+
 import type { ChangeItem } from "../../../items/items.types";
 
 /**
@@ -55,7 +57,7 @@ export class OwnershipService {
 
   /** Whether a folder holds a path, at any depth. */
   private holdsPath(folder: string, filePath: string): boolean {
-    return folder === "." || filePath.startsWith(`${folder}/`);
+    return filePath.startsWith(prefixOf(folder));
   }
 
   /** The stem items with the longest stem the file's name starts with. */

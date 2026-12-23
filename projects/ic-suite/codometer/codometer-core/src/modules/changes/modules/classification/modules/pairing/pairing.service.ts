@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { ContentsService } from "../contents/contents.service";
 import { LinesService } from "../lines/lines.service";
+import { prefixOf } from "../ownership/ownership.utilities";
 
 import type { ChangeItem } from "../../../items/items.types";
 import type {
@@ -75,7 +76,7 @@ export class PairingService {
     candidates: ChangeItem[],
     { before: { paths }, files }: PairArguments["changes"],
   ): ChangeItem | undefined {
-    const prefix = `${extent.path}/`;
+    const prefix = prefixOf(extent.path);
     const half = paths.filter((each) => each.startsWith(prefix)).length / 2;
     const moved = files.flatMap(({ after, before }) =>
       after && before?.startsWith(prefix) ? [after] : [],
@@ -83,13 +84,13 @@ export class PairingService {
     let found: undefined | { count: number; item: ChangeItem };
 
     for (const item of candidates) {
-      const folder = `${item.extent.path}/`;
+      const folder = prefixOf(item.extent.path);
       const count = moved.filter((each) => each.startsWith(folder)).length;
       const better =
         !found ||
         count > found.count ||
         (count === found.count &&
-          folder.length > found.item.extent.path.length + 1);
+          folder.length > prefixOf(found.item.extent.path).length);
 
       if (count > half && better) {
         found = { count, item };
