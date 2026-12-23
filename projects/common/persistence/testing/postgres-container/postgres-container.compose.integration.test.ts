@@ -57,12 +57,14 @@ async function openDataSource(
 describe("compose init script", () => {
   let container: StartedPostgreSqlContainer;
   let connection: PostgresConnection;
+  let script: string;
 
   beforeAll(async () => {
     process.env["RYUK_CONTAINER_IMAGE"] ??= REAPER_CONTAINER_IMAGE;
     const compose = composeSchema.parse(
       parse(readFileSync(COMPOSE_URL, "utf8")),
     );
+    script = compose.configs["postgres-databases"].content;
     container = await new PostgreSqlContainer(POSTGRES_CONTAINER_IMAGE)
       .withCommand([
         "postgres",
@@ -74,10 +76,7 @@ describe("compose init script", () => {
       .withCopyContentToContainer([
         {
           // Compose turns each `$$` into the `$` the shell reads.
-          content: compose.configs["postgres-databases"].content.replaceAll(
-            "$$",
-            () => "$",
-          ),
+          content: script.replaceAll("$$", () => "$"),
           mode: 0o555,
           target: "/docker-entrypoint-initdb.d/databases.sh",
         },
@@ -92,6 +91,10 @@ describe("compose init script", () => {
 
   afterAll(async () => {
     await container.stop();
+  });
+
+  it("escapes every dollar sign from Compose's interpolation", () => {
+    expect(script.replaceAll("$$", "")).not.toContain("$");
   });
 
   it("lets Lexico's role create, fill, and read a DuckLake table in its own database", async () => {
@@ -155,6 +158,54 @@ describe("compose init script", () => {
           "SELECT has_schema_privilege('sample_username', 'cron', 'usage') AS granted",
         ),
       ).resolves.toStrictEqual([{ granted: true }]);
+    } finally {
+      await dataSource.destroy();
+    }
+
+    const sample = await openDataSource({
+      ...connection,
+      database: "sample_development",
+    });
+
+    try {
+      await expect(
+        sample.query<{ extension: string }[]>(
+          "SELECT extname AS extension FROM pg_extension WHERE extname IN ('pg_duckdb', 'pg_ducklake') ORDER BY extname",
+        ),
+      ).resolves.toStrictEqual([
+        { extension: "pg_duckdb" },
+        { extension: "pg_ducklake" },
+      ]);
+      await expect(
+        sample.query<{ member: boolean }[]>(
+          "SELECT pg_has_role('sample_username', 'ducklake_superuser', 'member') AS member",
+        ),
+      ).resolves.toStrictEqual([{ member: true }]);
+    } finally {
+      await sample.destroy();
+    }
+  });
+
+  it("repairs a cron database left without pg_cron", async () => {
+    const result = await container.exec([
+      "sh",
+      "-c",
+      `psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname cron -c 'DROP EXTENSION pg_cron' && POSTGRES_PROJECTS= sh /docker-entrypoint-initdb.d/databases.sh`,
+    ]);
+
+    expect(result).toMatchObject({ exitCode: 0 });
+
+    const dataSource = await openDataSource({
+      ...connection,
+      database: "cron",
+    });
+
+    try {
+      await expect(
+        dataSource.query<{ installed: boolean }[]>(
+          "SELECT count(*) = 1 AS installed FROM pg_extension WHERE extname = 'pg_cron'",
+        ),
+      ).resolves.toStrictEqual([{ installed: true }]);
     } finally {
       await dataSource.destroy();
     }

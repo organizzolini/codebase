@@ -42,27 +42,6 @@ nx run caelundas-db:migration:run   # the local database
 nx run caelundas-db:sync -- --source production --target local
 ```
 
-To move the whole Lexico dictionary through a dump file, name every table.
-`--clean --data` truncates only the listed tables, without `CASCADE`, so it
-refuses a list that leaves out a table referencing one of them. Export first,
-then migrate and import into the database that takes the rows:
-
-```bash
-tables="$(printf -- '--table %s ' authors forms inflections lexemes lines principal_parts pronunciations texts tokens translations word_forms word_lexemes words)"
-pnpm exec nx run persistence:start:postgresql-export --args="--source-uri postgresql://lexico_username:lexico_password@localhost:5432/lexico_development --schema lexico $tables --data --file ../../lexico/lexico-cli/data/lexico.dump"
-```
-
-```bash
-pnpm exec nx run lexico-db:migration:run
-pnpm exec nx run persistence:start:postgresql-import --args="--target-uri postgresql://lexico_username:lexico_password@localhost:5432/lexico_development --schema lexico $tables --data --clean --file ../../lexico/lexico-cli/data/lexico.dump"
-```
-
-Run both in one shell, which keeps `tables`. The export refuses to replace an
-existing dump without `--overwrite`. A dump holds no enumerated types, so a
-database with no migrations refuses `--ddl` for Lexico's tables whatever the
-extensions. To restore one dropped table from a dump that has its definition,
-keep `--ddl` and leave out `--clean`.
-
 A volume that already exists predates
 the extensions and must be recreated once with
 `nx run persistence:postgres:recreate`, which removes its data. Reusing the
@@ -84,7 +63,7 @@ role, so the script cannot add it. Start the container with
 `nx run persistence:postgres:up`, then run the same steps as the admin:
 
 ```bash
-docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d lexico_development -v ON_ERROR_STOP=1 -c "CREATE EXTENSION pg_duckdb" -c "CREATE EXTENSION pg_ducklake" -c "GRANT ducklake_superuser TO lexico_username"'
+docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d lexico_development -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_duckdb" -c "CREATE EXTENSION IF NOT EXISTS pg_ducklake" -c "GRANT ducklake_superuser TO lexico_username"'
 docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d cron -v ON_ERROR_STOP=1 -c "GRANT USAGE ON SCHEMA cron TO lexico_username" -c "GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO lexico_username"'
 ```
 
@@ -252,7 +231,7 @@ another. Compose and the Testcontainers harness grant it; on the cluster, or a
 local volume created earlier, run it as `postgres` before the migration:
 
 ```bash
-kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname cron \
+kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname cron --set ON_ERROR_STOP=1 \
   --command 'GRANT USAGE ON SCHEMA cron TO caelundas_username' \
   --command 'GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO caelundas_username'
 ```
@@ -265,17 +244,18 @@ chart does not declare Lexico's role or databases, so with those in place the
 maintainer runs, for each Lexico database (`lexico_production` here):
 
 ```bash
-kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname lexico_production \
+kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname lexico_production --set ON_ERROR_STOP=1 \
   --command 'CREATE EXTENSION IF NOT EXISTS pg_duckdb' \
   --command 'CREATE EXTENSION IF NOT EXISTS pg_ducklake' \
   --command 'GRANT ducklake_superuser TO lexico_username'
-kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname cron \
+kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname cron --set ON_ERROR_STOP=1 \
   --command 'GRANT USAGE ON SCHEMA cron TO lexico_username' \
   --command 'GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO lexico_username'
 ```
 
-Declaring Lexico in the chart takes `analytical: true`, which covers the first
-command. Without it, the operator may revoke the `ducklake_superuser` grant.
+If the chart declares Lexico, give it `analytical: true`, which covers the first
+command. Declaring Lexico without that flag may make the operator revoke the
+`ducklake_superuser` grant.
 
 ## Usage
 
@@ -737,6 +717,34 @@ a restore that fails afterwards leaves the tables empty, and the error says so.
 Re-run the import from the same file.
 A data-only import of some tables does not restore the values of the
 sequences behind them.
+
+### Moving the Lexico dictionary
+
+To move the whole Lexico dictionary through a dump file, name every table.
+`--clean --data` truncates only the listed tables, without `CASCADE`, so it
+refuses a list that leaves out a table referencing one of them. Export first,
+then migrate and import into the database that takes the rows.
+
+The target is a different database from the source. Both sample URIs are the
+same local address, so before pasting the pair, change `--target-uri` and point
+the migration's `LEXICO_POSTGRES_*` variables at the same database. As written,
+it empties and reloads the database just exported.
+
+```bash
+tables="$(printf -- '--table %s ' authors forms inflections lexemes lines principal_parts pronunciations texts tokens translations word_forms word_lexemes words)"
+pnpm exec nx run persistence:start:postgresql-export --args="--source-uri postgresql://lexico_username:lexico_password@localhost:5432/lexico_development --schema lexico $tables --data --file ../../lexico/lexico-cli/data/lexico.dump"
+```
+
+```bash
+pnpm exec nx run lexico-db:migration:run
+pnpm exec nx run persistence:start:postgresql-import --args="--target-uri postgresql://lexico_username:lexico_password@localhost:5432/lexico_development --schema lexico $tables --data --clean --file ../../lexico/lexico-cli/data/lexico.dump"
+```
+
+Run both in one shell, which keeps `tables`. The export refuses to replace an
+existing dump without `--overwrite`. A dump holds no enumerated types, so a
+database with no migrations refuses `--ddl` for Lexico's tables whatever the
+extensions. To restore one dropped table from a dump that has its definition,
+keep `--ddl` and leave out `--clean`.
 
 ### Requirements
 
