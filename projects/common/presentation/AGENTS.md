@@ -109,6 +109,11 @@ rows, and `COUNT_FORMAT` writes its counts.
 
 The catalog's `pageSizes` replace the pager's 25, 50 and 100.
 
+A range rule with `outside` holds everything not in `[start, end)`, records with
+no value included: the API gets the range under a `not`. A `ViewStrip` given
+`toHref` draws each view's row as a link to the query it sets, a plain click
+still calling `onChange`.
+
 **Catalog options** take a `note`, searched `keywords`, `links`, `icon`, `disabled` and `category`
 (a branch, open at first, gathering the options that share it). A group's filters
 nest through `children`, one filter allowed under several parents; a parent can

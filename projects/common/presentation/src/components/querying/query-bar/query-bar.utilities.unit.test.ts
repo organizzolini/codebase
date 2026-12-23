@@ -323,6 +323,30 @@ describe("query-bar utilities", () => {
       ).not.toHaveProperty("filtering");
     });
 
+    it("sends a range turned outside as its negation", () => {
+      expect(
+        toQueryInput({
+          ...EMPTY_QUERY,
+          filtering: {
+            rules: [{ end: 5, field: "digits", outside: true, start: 3 }],
+          },
+        }).filtering,
+      ).toStrictEqual({
+        root: {
+          and: [{ not: { range: { end: 5, field: "digits", start: 3 } } }],
+        },
+      });
+    });
+
+    it("leaves out an outside range with no bound", () => {
+      expect(
+        toQueryInput({
+          ...EMPTY_QUERY,
+          filtering: { rules: [{ field: "digits", outside: true }] },
+        }),
+      ).not.toHaveProperty("filtering");
+    });
+
     it("sends the group filters, and never the opened headings", () => {
       const input = toQueryInput({
         ...EMPTY_QUERY,
@@ -477,6 +501,8 @@ describe("query-bar utilities", () => {
       ["no rules", []],
       ["a rule still empty", [{ filters: [], group: "a", operator: "any" }]],
       ["an unbounded range", [{ field: "digits" }]],
+      ["an unbounded outside range", [{ field: "digits", outside: true }]],
+      ["an outside range", [{ field: "digits", outside: true, start: 1 }]],
       [
         "every kind of rule",
         [

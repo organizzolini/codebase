@@ -32,7 +32,10 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
 
   for (const rule of rules) {
     if ("field" in rule) {
-      count += rule.start === undefined && rule.end === undefined ? 0 : 1;
+      // Outside puts its range under a `not`.
+      if (rule.start !== undefined || rule.end !== undefined) {
+        count += rule.outside === true ? 2 : 1;
+      }
     } else if (rule.filters.length > 0) {
       // Its filters under an `or`, which `none` puts under a `not`.
       count += rule.filters.length + (rule.operator === "any" ? 1 : 2);
@@ -451,9 +454,13 @@ export function toSingle(
 /** A rule as the API's nodes: none while it names no filter or bound. */
 function toClauses(rule: QueryFilterRule): QueryFilterNode[] {
   if ("field" in rule) {
-    return rule.start === undefined && rule.end === undefined
-      ? []
-      : [{ range: { ...rule } }];
+    const { outside, ...range } = rule;
+
+    if (range.start === undefined && range.end === undefined) {
+      return [];
+    }
+
+    return [outside === true ? { not: { range } } : { range }];
   }
 
   const filters = rule.filters.map((slug) => ({

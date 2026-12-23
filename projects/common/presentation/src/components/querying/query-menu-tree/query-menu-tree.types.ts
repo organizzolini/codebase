@@ -3,6 +3,12 @@ import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 
 // 🏷️ Types
 
+/** The modifier keys of a click or key. */
+export type Modifiers = Record<
+  "altKey" | "ctrlKey" | "metaKey" | "shiftKey",
+  boolean
+>;
+
 /** A row of button choices, one picked. */
 export interface QueryMenuButtonsInput {
   kind: "buttons";

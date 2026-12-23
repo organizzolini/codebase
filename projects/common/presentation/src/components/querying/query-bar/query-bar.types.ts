@@ -164,7 +164,7 @@ export type QueryFilterNode =
 
 /** One filter facet: a group's filters, or a field's range. */
 export type QueryFilterRule =
-  | (QueryRangeBounds & { field: string })
+  | (QueryRangeSelection & { field: string })
   | {
       filters: readonly string[];
       group: string;
@@ -200,6 +200,12 @@ export interface QueryPickChanges {
 export interface QueryRangeBounds {
   end?: number;
   start?: number;
+}
+
+/** Bounds a range rule keeps, or with `outside` leaves out. */
+export interface QueryRangeSelection extends QueryRangeBounds {
+  /** Everything not in [start, end), records with no value included. */
+  outside?: boolean;
 }
 
 /** An optional query slice, which the bar may remove. */

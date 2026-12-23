@@ -18,7 +18,7 @@ import type {
   QueryCatalog,
   QueryCatalogOption,
   QueryFilterRule,
-  QueryRangeBounds,
+  QueryRangeSelection,
 } from "../../query-bar.types";
 import type {
   FilterFacetContext,
@@ -250,7 +250,7 @@ export function toRangeFacet(
   const { catalog, index, onRules, options, renderPanel, rules } = context;
   const { field, ...bounds } = rule;
   const option = findOption<QueryCatalogOption>(catalog.fields, field);
-  const { end, start } = bounds;
+  const { end, outside, start } = bounds;
   let label = end === undefined ? "any value" : `below ${end}`;
 
   if (start !== undefined) {
@@ -258,11 +258,29 @@ export function toRangeFacet(
       end === undefined ? `from ${start}` : `from ${start} to below ${end}`;
   }
 
-  // A first bound adds a part, which a full filter has no room for.
-  const limit = context.toLimit(() => [...rules, { field, start: 0 }]);
   const isUnbounded = start === undefined && end === undefined;
-  const blocked =
-    isUnbounded && limit?.blocks([field]) === true ? limit.reason : undefined;
+
+  if (outside === true && !isUnbounded) {
+    label =
+      start !== undefined && end !== undefined
+        ? `outside ${start} to below ${end}`
+        : `outside ${label}`;
+  }
+
+  // Any bounds take the same room, so one stands for those not yet typed.
+  const toBlocked = (isOutside: boolean): string | undefined => {
+    const next = toReplacedRules(rules, index, {
+      field,
+      outside: isOutside,
+      start: 0,
+    });
+    const limit =
+      countFilterNodes(next) > countFilterNodes(rules)
+        ? context.toLimit(() => next)
+        : undefined;
+
+    return limit?.blocks([field]) === true ? limit.reason : undefined;
+  };
 
   return {
     icon: option?.icon,
@@ -275,7 +293,7 @@ export function toRangeFacet(
         key: "bounds",
         label,
         panel: (close) =>
-          renderPanel(bounds, blocked, (next: QueryRangeBounds) => {
+          renderPanel(bounds, toBlocked, (next: QueryRangeSelection) => {
             close();
 
             const isBounded =

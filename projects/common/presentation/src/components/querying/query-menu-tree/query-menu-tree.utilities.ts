@@ -1,6 +1,7 @@
 import { QUERY_MENU_KEY_SEPARATOR } from "./query-menu-tree.constants";
 
 import type {
+  Modifiers,
   QueryMenuKeyAction,
   QueryMenuLimit,
   QueryMenuNestedRow,
@@ -17,6 +18,11 @@ export function hasBox(node: QueryMenuNode, multiple: boolean): boolean {
   }
 
   return node.checkable === true || (multiple && node.checkable === "leaves");
+}
+
+/** Whether a click or key carries a modifier, so opens a link elsewhere. */
+export function isModified(event: Readonly<Modifiers>): boolean {
+  return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
 /** Every branch open from the start, with the key of where it sits. */

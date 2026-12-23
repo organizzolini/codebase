@@ -22,6 +22,7 @@ import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
   QueryBarPickStripProperties,
   QueryFilterRule,
+  QueryRangeSelection,
 } from "../../query-bar.types";
 import type { ReactElement, ReactNode } from "react";
 
@@ -105,16 +106,16 @@ export function FilterStrip(
       onRules: handleRules,
       options: toListOptions(rules, index, handleRules),
       renderPanel: (
-        bounds: { end?: number; start?: number },
-        blocked: string | undefined,
-        onApply: (next: { end?: number; start?: number }) => void,
+        bounds: QueryRangeSelection,
+        toBlocked: (outside: boolean) => string | undefined,
+        onApply: (next: QueryRangeSelection) => void,
       ): ReactElement => (
         // Typed bounds are of one rule; a replaced one starts from its own.
         <RangePanel
           key={JSON.stringify(bounds)}
-          blocked={blocked}
           bounds={bounds}
           onApply={onApply}
+          toBlocked={toBlocked}
         />
       ),
       rules,

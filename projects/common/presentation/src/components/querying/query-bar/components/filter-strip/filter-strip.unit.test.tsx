@@ -387,6 +387,10 @@ describe("filter strip", () => {
     [{ start: 40 }, "from 40"],
     [{ end: 100 }, "below 100"],
     [{}, "any value"],
+    [{ end: 5, outside: true, start: 3 }, "outside 3 to below 5"],
+    [{ outside: true, start: 40 }, "outside from 40"],
+    [{ end: 100, outside: true }, "outside below 100"],
+    [{ outside: true }, "any value"],
   ])("draws the range %j as %s", (bounds, label) => {
     render(<Harness initial={[{ ...bounds, field: "digits" }]} />);
 
@@ -411,6 +415,39 @@ describe("filter strip", () => {
       expect(screen.queryByRole("spinbutton")).toBeNull();
     });
   });
+
+  it("writes an outside range from the panel", async () => {
+    render(<Harness initial={[{ field: "digits", start: 40 }]} />);
+    fireEvent.click(button(/^from/));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Outside" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(rules()).toStrictEqual([
+      { field: "digits", outside: true, start: 40 },
+    ]);
+  });
+
+  it.each([
+    [3, false],
+    [2, true],
+  ])(
+    "under a cap of %i parts, refuses Outside: %s",
+    async (filterNodes, isRefused) => {
+      render(
+        <Harness
+          catalog={{ ...CATALOG, limits: { filterNodes } }}
+          initial={[{ field: "digits", start: 40 }]}
+        />,
+      );
+      fireEvent.click(button(/^from/));
+      fireEvent.click(await screen.findByRole("checkbox", { name: "Outside" }));
+
+      expect(
+        screen.getByRole<HTMLButtonElement>("button", { name: "Apply" })
+          .disabled,
+      ).toBe(isRefused);
+    },
+  );
 
   it("removes a rule whose last bound is cleared", async () => {
     render(<Harness initial={[{ field: "digits", start: 40 }]} />);
