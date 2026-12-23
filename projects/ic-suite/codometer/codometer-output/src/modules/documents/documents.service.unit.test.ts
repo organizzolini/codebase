@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
 import { captureOutput, createTemporaryDirectory } from "@codebase/testing";
@@ -96,6 +96,44 @@ describe(DocumentsService, () => {
   });
 
   describe("emit", () => {
+    it("warns, and still writes, when the section is over its limit", async () => {
+      const output = path.join(makeDirectory(), "section.md");
+      const length = service.wrap("body", MARKERS).length;
+
+      await service.emit({
+        body: "body",
+        destination: { markdown: undefined, output },
+        label: "report",
+        markers: MARKERS,
+        maximumCharacters: length - 1,
+      });
+
+      expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
+        "📝 Exceeded the character limit of a report",
+        undefined,
+        { label: "report", length, maximumCharacters: length - 1 },
+      );
+      expect(readFileSync(output, "utf8")).toContain("body");
+      vi.mocked(logger.warn).mockClear();
+    });
+
+    it("says nothing of a section that just fits", async () => {
+      const length = service.wrap("body", MARKERS).length;
+
+      await service.emit({
+        body: "body",
+        destination: {
+          markdown: undefined,
+          output: path.join(makeDirectory(), "section.md"),
+        },
+        label: "report",
+        markers: MARKERS,
+        maximumCharacters: length,
+      });
+
+      expect(logger.warn).not.toHaveBeenCalled();
+    });
+
     it("prints the wrapped section when given no destination", async () => {
       const output = captureOutput();
 
