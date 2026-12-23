@@ -42,7 +42,7 @@ export const SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL = `SET LOCAL statement_timeout
 /** Reloads DuckLake's catalogue, which a rollback can wipe from the session. */
 export const RECYCLE_DUCKLAKE_SQL = "call ducklake.recycle_ddb()";
 
-/** How long a repair waits for the recycle, which no statement timeout bounds. */
+/** How long a repair waits for the recycle, unbounded by statement timeouts. */
 export const RECYCLE_TIMEOUT_MILLISECONDS = 5000;
 
 /** Caps a session's DuckLake queries at `duckdb.max_memory`. */
