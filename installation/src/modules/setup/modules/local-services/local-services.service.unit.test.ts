@@ -17,6 +17,9 @@ import { captureReport } from "../../../../../testing/report";
 import { createTemporaryWorkspace } from "../../../../../testing/temporary-workspace";
 
 import { LocalServicesService } from "./local-services.service";
+import { LocalServicesLockService } from "./modules/local-services-lock/local-services-lock.service";
+import { PostgresImageService } from "./modules/postgres-image/postgres-image.service";
+import { PostgresRolesService } from "./modules/postgres-roles/postgres-roles.service";
 
 import type {
   FakeMachine,
@@ -26,6 +29,12 @@ import type { TemporaryWorkspace } from "../../../../../testing/temporary-worksp
 
 const DOCKER_INFO = "docker info";
 const POSTGRES_UP = "pnpm exec nx run persistence:postgres:up";
+const IMAGE_CHECK = "docker image inspect persistence-postgres:local";
+const ROLE_CHECK = [
+  "docker exec postgres pg_isready -h 127.0.0.1",
+  "docker exec postgres printenv POSTGRES_PROJECTS",
+  'docker exec postgres sh -c exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT rolname FROM pg_roles"',
+];
 
 describe(LocalServicesService, () => {
   let workspace: TemporaryWorkspace;
@@ -37,7 +46,12 @@ describe(LocalServicesService, () => {
   ): Promise<{ fake: FakeMachineRecord; subject: LocalServicesService }> => {
     const fake = createFakeMachine(machine);
     const { module } = await buildTestingModule(LocalServicesService, {
-      providers: [...fake.providers],
+      providers: [
+        LocalServicesLockService,
+        PostgresImageService,
+        PostgresRolesService,
+        ...fake.providers,
+      ],
     });
 
     return { fake, subject: await module.resolve(LocalServicesService) };
@@ -58,7 +72,15 @@ describe(LocalServicesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LocalServicesService, {
-      mocks: [LocatorService, ExecutionService, SupervisorService, NxService],
+      mocks: [
+        LocatorService,
+        ExecutionService,
+        SupervisorService,
+        NxService,
+        LocalServicesLockService,
+        PostgresImageService,
+        PostgresRolesService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(LocalServicesService);
@@ -72,7 +94,12 @@ describe(LocalServicesService, () => {
     await subject.startLocalServices();
 
     expect(fake.detached).toStrictEqual([]);
-    expect(fake.commands).toStrictEqual([DOCKER_INFO, POSTGRES_UP]);
+    expect(fake.commands).toStrictEqual([
+      DOCKER_INFO,
+      IMAGE_CHECK,
+      POSTGRES_UP,
+      ...ROLE_CHECK,
+    ]);
     expect(report).toStrictEqual([
       "👍 A Docker daemon is already running.",
       "🐘 Starting Postgres...",
@@ -99,7 +126,9 @@ describe(LocalServicesService, () => {
       DOCKER_INFO,
       "sleep 1",
       DOCKER_INFO,
+      IMAGE_CHECK,
       POSTGRES_UP,
+      ...ROLE_CHECK,
     ]);
     expect(report).toContain("✅ The Docker daemon is running.");
   });
@@ -164,5 +193,55 @@ describe(LocalServicesService, () => {
     expect(report).toContain(
       `⚠️  Postgres did not start. Retry with: ${POSTGRES_UP}`,
     );
+  });
+
+  it("starts nothing when the image cannot be built", async () => {
+    expect.hasAssertions();
+
+    const logPath = path.join(
+      workspace.home,
+      ".local/state/postgres-image-build.log",
+    );
+    const { fake, subject } = await createService({
+      responses: {
+        [`sh -c exec "$@" > "$0" 2>&1 ${logPath} pnpm exec nx run persistence:postgres-image:build`]:
+          { status: 1 },
+        [IMAGE_CHECK]: { status: 1 },
+      },
+    });
+
+    await subject.startLocalServices();
+
+    expect(fake.commands).not.toContain(POSTGRES_UP);
+    expect(report.at(-1)).toContain(logPath);
+  });
+
+  it("starts one daemon for two calls at once", async () => {
+    expect.hasAssertions();
+
+    const { fake, subject } = await createService({
+      installed: ["dockerd"],
+      sequences: { [DOCKER_INFO]: [{ status: 1 }, { status: 1 }, {}] },
+    });
+
+    await Promise.all([
+      subject.startLocalServices(),
+      subject.startLocalServices(),
+    ]);
+
+    expect(fake.detached).toHaveLength(1);
+  });
+
+  it("reports, and does not fail, when a step throws", async () => {
+    expect.hasAssertions();
+
+    // A file where the state folder belongs stops the lock from being taken.
+    fs.writeFileSync(path.join(workspace.home, ".local"), "");
+    const { fake, subject } = await createService();
+
+    await expect(subject.startLocalServices()).resolves.toBeUndefined();
+    expect(fake.commands).toStrictEqual([]);
+    expect(report).toHaveLength(1);
+    expect(report[0]).toMatch(/^⚠️ {2}Local services did not start: ENOTDIR/);
   });
 });
