@@ -171,6 +171,29 @@ function renderBar(
   return onChange;
 }
 
+/** Takes the Size fields over a default sort, giving what's written. */
+async function takeSize(
+  offered: Partial<QueryCatalog>,
+): Promise<QueryState["sorting"]> {
+  const onChange = renderBar(EMPTY_QUERY, {
+    catalog: {
+      ...NESTED_CATALOG,
+      defaultSort: { field: "digits", order: "DESCENDING" },
+      ...offered,
+    },
+  });
+  const tree = await openMenu("Sort");
+
+  fireEvent.click(within(tree).getByRole("button", { name: "Size options" }));
+  fireEvent.click(
+    await screen.findByRole("menuitemcheckbox", {
+      name: "Sort by children",
+    }),
+  );
+
+  return changed(onChange).sorting;
+}
+
 const RULES: QueryState["filtering"] = {
   rules: [
     { filters: ["even"], group: "parity", operator: "any" },
@@ -1289,6 +1312,70 @@ describe(QueryBar, () => {
     });
   });
 
+  describe("several sorts taken with the standing default among them", () => {
+    it("keeps the default, in its own order", async () => {
+      await expect(takeSize({})).resolves.toStrictEqual({
+        levels: [
+          { field: "digits", order: "DESCENDING" },
+          { field: "length", order: "ASCENDING" },
+        ],
+      });
+    });
+
+    it("still keeps one of an exclusive set", async () => {
+      await expect(
+        takeSize({ exclusiveSorts: [["digits", "length"]] }),
+      ).resolves.toStrictEqual({
+        levels: [{ field: "length", order: "ASCENDING" }],
+      });
+    });
+
+    it("draws a default written first ahead of what follows it", () => {
+      renderBar(
+        {
+          ...EMPTY_QUERY,
+          sorting: {
+            levels: [
+              { field: "digits", order: "DESCENDING" },
+              { field: "length", order: "ASCENDING" },
+            ],
+          },
+        },
+        {
+          catalog: {
+            ...NESTED_CATALOG,
+            defaultSort: { field: "digits", order: "DESCENDING" },
+            exclusiveSorts: [["digits", "parity"]],
+          },
+        },
+      );
+
+      expect(
+        within(screen.getByRole("group", { name: "Sort" }))
+          .getAllByRole("button", { name: /^Sorted by/ })
+          .map((button) => button.getAttribute("aria-label")),
+      ).toStrictEqual([
+        "Sorted by Digits, descending",
+        "Sorted by Length, ascending",
+      ]);
+    });
+  });
+
+  it("gives the Range branch and its categories no ellipsis", async () => {
+    renderBar(EMPTY_QUERY, { catalog: NESTED_CATALOG });
+    const tree = await openMenu("Filter");
+
+    press(tree, /^Range/);
+
+    expect(within(tree).getByRole("treeitem", { name: /^Size/ })).toBeDefined();
+    expect(
+      within(tree).queryByRole("button", { name: "Range options" }),
+    ).toBeNull();
+    expect(
+      within(tree).queryByRole("button", { name: "Size options" }),
+    ).toBeNull();
+  });
+
   it("shows the bounds of a range replaced while its panel is open", async () => {
     const bar = (start: number): ReactNode => (
       <QueryBar
@@ -1529,20 +1616,22 @@ describe(QueryBar, () => {
       ["Layout", LayoutStrip],
       ["Display", DisplayStrip],
     ])("appends rows to the menu of %s", async (title, Strip) => {
+      const onChange = vi.fn<(next: QueryState) => void>();
+
       render(
         <Strip
           catalog={{ ...CATALOG, displays: [] }}
           items={[{ label: "Width", value: "width" }]}
-          onChange={() => {}}
+          onChange={onChange}
           value={EMPTY_QUERY}
         />,
       );
 
       const tree = await openMenu(title);
 
-      expect(
-        within(tree).getByRole("treeitem", { name: /^Width/ }),
-      ).toBeDefined();
+      press(tree, /^Width/);
+
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 });

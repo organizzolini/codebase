@@ -10,6 +10,7 @@ import {
 } from "../../query-bar.utilities";
 
 import {
+  toBulkChanges,
   toChangedPicks,
   toGrouping,
   toLevelFacet,
@@ -157,6 +158,13 @@ export function GroupStrip(
           onExpand: onLoadFilters,
           onValueChange: (next) => {
             handleChanges(toChanges(picked, next));
+          },
+          // Bulk picks count a narrowed level as picked, so keep its filters.
+          relations: {
+            onValueChange: (next) => {
+              handleChanges(toBulkChanges({ filters, levels }, next));
+            },
+            value: [...levels, ...filters],
           },
           value: picked,
           verb: "Group",

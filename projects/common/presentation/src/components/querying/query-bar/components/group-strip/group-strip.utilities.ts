@@ -13,6 +13,19 @@ import type { LevelFacetContext, LevelPicks } from "./group-strip.types";
 
 // 🌎 Public Functions
 
+/** A bulk pick's changes, where a level dropped takes its filters with it. */
+export function toBulkChanges(
+  { filters, levels }: LevelPicks,
+  next: readonly string[],
+): QueryPickChanges {
+  const { added, removed } = toChanges([...levels, ...filters], next);
+  const cleared = filters.filter((filter) =>
+    removed.includes(filter.slice(0, filter.indexOf("/"))),
+  );
+
+  return { added, removed: [...new Set([...removed, ...cleared])] };
+}
+
 /** The levels and filters after several picks are added and taken away. */
 export function toChangedPicks(
   picks: LevelPicks,

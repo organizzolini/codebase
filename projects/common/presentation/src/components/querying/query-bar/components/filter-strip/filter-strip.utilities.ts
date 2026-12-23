@@ -5,7 +5,6 @@ import {
   toChanges,
   toLoadStatus,
   toNodes,
-  toPlainWhenFlat,
 } from "../../query-bar.utilities";
 
 import { OPERATOR_NAMES, RANGE_PREFIX } from "./filter-strip.constants";
@@ -170,11 +169,15 @@ export function toOpener(
     if (field.numeric) numeric.push(field);
   }
 
-  const ranges = toPlainWhenFlat({
-    children: toNodes(numeric, RANGE_PREFIX),
+  // Adding unbounded ranges in bulk means nothing, so no ellipsis beneath.
+  const ranges = {
+    children: toNodes(numeric, RANGE_PREFIX).map((node) =>
+      node.children === undefined ? node : { ...node, plain: true },
+    ),
     label: "Range",
+    plain: true,
     value: RANGE_PREFIX,
-  });
+  };
 
   return {
     picked: toPickedValues(rules),

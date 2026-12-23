@@ -40,6 +40,18 @@ export function DisplayStrip(
   const handleChange = (display: readonly string[]): void => {
     onChange({ ...value, display });
   };
+  const handleMenuChange = (next: readonly string[]): void => {
+    // A caller's own row is not a display.
+    if (
+      next.every(
+        (slug) =>
+          value.display.includes(slug) ||
+          findOption(catalog.displays, slug) !== undefined,
+      )
+    ) {
+      handleChange(next);
+    }
+  };
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -83,7 +95,7 @@ export function DisplayStrip(
         menu: {
           items: [...items, ...added],
           multiple: true,
-          onValueChange: handleChange,
+          onValueChange: handleMenuChange,
           value: value.display,
         },
         title: "Display",

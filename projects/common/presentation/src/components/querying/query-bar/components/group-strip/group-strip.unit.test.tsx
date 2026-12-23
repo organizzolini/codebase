@@ -494,4 +494,76 @@ describe("group strip", () => {
 
     expect(load).toHaveBeenCalledTimes(1);
   });
+
+  describe("a category's ellipsis over a narrowed level", () => {
+    const catalog: QueryCatalog = {
+      ...CATALOG,
+      groups: [
+        {
+          category: "Kinds",
+          filters: [
+            { name: "Even", slug: "even" },
+            { name: "Odd", slug: "odd" },
+          ],
+          name: "Parity",
+          slug: "parity",
+        },
+        {
+          category: "Kinds",
+          filters: [{ name: "Two", slug: "two" }],
+          name: "Primes",
+          slug: "primes",
+        },
+      ],
+    };
+
+    /** Takes an item of the category's ellipsis. */
+    const take = async (
+      item: string,
+      grouped: NonNullable<QueryState["grouping"]>,
+    ): Promise<void> => {
+      render(
+        <Harness
+          catalog={catalog}
+          initial={{ ...EMPTY_QUERY, grouping: grouped }}
+        />,
+      );
+      const tree = await openGroups();
+
+      fireEvent.click(
+        within(tree).getByRole("button", { name: "Kinds options" }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitemcheckbox", { name: item }),
+      );
+    };
+    const narrowed = { filters: ["parity/even"], levels: ["parity"] };
+
+    it("adds the other levels, keeping its filters", async () => {
+      await take("Group by children", narrowed);
+
+      expect(grouping()).toStrictEqual({
+        filters: ["parity/even"],
+        levels: ["parity", "primes"],
+      });
+    });
+
+    it("keeps its filter among all the descendants taken", async () => {
+      await take("Group by descendants", narrowed);
+
+      expect(grouping()).toStrictEqual({
+        filters: ["parity/even", "parity/odd", "primes/two"],
+        levels: ["parity", "primes"],
+      });
+    });
+
+    it("drops it, filters and all, when every level is cleared", async () => {
+      await take("Group by children", {
+        filters: ["parity/even"],
+        levels: ["parity", "primes"],
+      });
+
+      expect(emitted.at(-1)).not.toHaveProperty("grouping");
+    });
+  });
 });

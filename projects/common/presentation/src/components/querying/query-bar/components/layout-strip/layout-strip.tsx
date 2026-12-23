@@ -36,7 +36,10 @@ export function LayoutStrip(
     items: toNodes(catalog.layouts),
     multiple: false,
     onValueChange: toSingle((layout) => {
-      onChange({ ...value, layout });
+      // A caller's own row is not a layout.
+      if (findOption(catalog.layouts, layout) !== undefined) {
+        onChange({ ...value, layout });
+      }
     }),
     value: [value.layout],
   };

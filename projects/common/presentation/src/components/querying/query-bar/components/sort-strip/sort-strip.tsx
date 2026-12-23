@@ -11,7 +11,11 @@ import {
   toReplaceMenu,
 } from "../../query-bar.utilities";
 
-import { toApplied, toPickedLevels } from "./sort-strip.utilities";
+import {
+  toApplied,
+  toBulkLevels,
+  toPickedLevels,
+} from "./sort-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
@@ -82,6 +86,18 @@ export function SortStrip(
     }
   };
 
+  const handleBulkPick = (picked: readonly string[]): void => {
+    const next = toBulkLevels(picked, {
+      exclusiveSorts: catalog.exclusiveSorts,
+      levels,
+      standing,
+    });
+
+    if (next !== undefined) {
+      handleLevels(next);
+    }
+  };
+
   const items = toNodes(options);
   const facets: QueryFacetModel[] = [];
 
@@ -140,6 +156,11 @@ export function SortStrip(
           items,
           multiple: true,
           onValueChange: handlePick,
+          // Without the standing default, so that a bulk pick asks for it too.
+          relations: {
+            onValueChange: handleBulkPick,
+            value: chosen.map((level) => level.field),
+          },
           value: slugs,
           verb: "Sort",
         },
@@ -181,8 +202,14 @@ function toSorting(
   const chosen: QuerySortLevel[] = [];
   const slugs: string[] = [];
 
-  for (const level of levels) {
-    if (level.field === field && level.order === order) continue;
+  for (const [index, level] of levels.entries()) {
+    if (level.field === field && level.order === order) {
+      // Written last it still stands; ahead of others it was chosen.
+      if (index === levels.length - 1) continue;
+
+      return all;
+    }
+
     if (!exclusive || exclusive.includes(level.field)) return all;
 
     chosen.push(level);
