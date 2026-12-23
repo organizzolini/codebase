@@ -1,10 +1,13 @@
 import { createElement } from "react";
 
+import { NAME_SEPARATOR } from "../../../../../calendar-frame/events-api.constants";
 import { TagIcon } from "../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
+import { TagLead } from "../../../../../calendar-page/components/index-calendar/components/tag-lead/tag-lead";
 import { isMetricLayout } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 import { SORT_OPTIONS } from "../../../../query-string.constants";
 import { defaultSort } from "../../../../query-string.utilities";
 
+import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { CalendarCatalogSources } from "./use-calendar-catalog.types";
 import type {
@@ -67,11 +70,12 @@ function toCarriedOptions(
   for (const { field } of sources.sorting ?? []) {
     if (findSlug(offered, field) !== undefined) continue;
 
-    let option = toMetricOption(field, sources) ?? findSlug(roots, field);
-
-    for (const key of SORT_OPTIONS) {
-      if (key.slug === field) option = toKeyOption(key);
-    }
+    const key = SORT_OPTIONS.find((entry) => entry.slug === field);
+    const option = key
+      ? toKeyOption(key)
+      : (toMetricOption(field, sources) ??
+        findSlug(roots, field) ??
+        toUnofferedOption(field, sources.fields));
 
     if (option !== undefined) carried.push(option);
   }
@@ -193,4 +197,33 @@ function toTagOptions(
   }
 
   return options;
+}
+
+/** A tag no menu offers, named and drawn as any other. */
+function toUnofferedOption(
+  slug: string,
+  fields: readonly EventGroupField[],
+): QueryCatalogOption | undefined {
+  for (const root of fields) {
+    if (root.id === slug) {
+      return { icon: root.icon, name: root.label, slug };
+    }
+
+    for (const { icon, id, name, names } of root.values) {
+      if (id !== slug) continue;
+
+      return {
+        icon: createElement(TagLead, {
+          icon: icon ?? undefined,
+          id,
+          label: names.join(NAME_SEPARATOR),
+        }),
+        name,
+        slug,
+        title: `${root.label} › ${name}`,
+      };
+    }
+  }
+
+  return undefined;
 }

@@ -57,7 +57,7 @@ async function open(): Promise<void> {
 async function renderStrip(
   sort?: readonly SortLevelInput[],
   search: Readonly<Record<string, unknown>> = {},
-  layout: "charts" | "timeline" = "timeline",
+  layout: "charts" | "table" | "timeline" = "timeline",
 ): ReturnType<typeof renderWithSearch> {
   return renderWithSearch(createElement(QueryBar, { facets: FACETS, layout }), {
     ...search,
@@ -113,6 +113,41 @@ describe("sort strip", () => {
 
   afterAll(() => {
     Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+  });
+
+  it("names a sort by a tag the menu does not offer, with its path", async () => {
+    await renderStrip(
+      [
+        { field: "type", order: "ASCENDING" },
+        { field: "semisextile", order: "ASCENDING" },
+      ],
+      {},
+      "table",
+    );
+
+    const root = within(strip()).getByRole("button", {
+      name: /^Sorted by Type,/u,
+    });
+    const tag = within(strip()).getByRole("button", {
+      name: /^Sorted by Semisextile,/u,
+    });
+
+    expect(root.querySelector("svg")).not.toBeNull();
+    expect(tag.getAttribute("title")).toBe("Type › Semisextile");
+    expect(tag.querySelector("svg")).not.toBeNull();
+  });
+
+  it("picks the first match on Enter in the search box", async () => {
+    const { getSearch } = await renderStrip();
+
+    await open();
+    const box = screen.getByPlaceholderText("Sort by...");
+    fireEvent.change(box, { target: { value: "name" } });
+    fireEvent.keyDown(box, { key: "Enter" });
+
+    await waitFor(() => {
+      expect(getSearch().sort).toStrictEqual([NAME]);
+    });
   });
 
   it("draws the default Tag order, which can be turned but not removed", async () => {

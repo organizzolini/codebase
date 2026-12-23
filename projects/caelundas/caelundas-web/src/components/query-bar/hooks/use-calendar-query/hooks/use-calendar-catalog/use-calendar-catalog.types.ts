@@ -3,6 +3,7 @@ import type {
   SortLevelInput,
 } from "../../../../../../graphql/generated/operations";
 import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
+import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type { CascaderNode, QueryCatalog } from "@codebase/presentation";
 
@@ -10,6 +11,8 @@ import type { CascaderNode, QueryCatalog } from "@codebase/presentation";
 
 /** What the catalog is built from. */
 export interface CalendarCatalogSources {
+  /** Every tag root with all its tags, offered or not. */
+  fields: readonly EventGroupField[];
   /** The sort keys offered; every one when absent. */
   keys?: readonly string[] | undefined;
   layout: LayoutName;

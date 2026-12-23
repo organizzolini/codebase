@@ -28,7 +28,7 @@ export function useCalendarCatalog(
   const { catalog: metricCatalog } = useMetricCatalog();
   const { getSelectedColumnIds, restrictSortKeys } = useSelectStripScope();
   const { value: selected } = useSelectQuery(layout, facets);
-  const { items: tags } = useFacetTree({
+  const { fields, items: tags } = useFacetTree({
     capability: "sort",
     facets,
     isLimited: layout === "table",
@@ -39,6 +39,7 @@ export function useCalendarCatalog(
   const catalog = useMemo(
     () =>
       toCalendarCatalog({
+        fields,
         keys:
           layout === "table"
             ? restrictSortKeys(getSelectedColumnIds(selected))
@@ -52,6 +53,7 @@ export function useCalendarCatalog(
         tags,
       }),
     [
+      fields,
       getSelectedColumnIds,
       layout,
       metricCatalog,

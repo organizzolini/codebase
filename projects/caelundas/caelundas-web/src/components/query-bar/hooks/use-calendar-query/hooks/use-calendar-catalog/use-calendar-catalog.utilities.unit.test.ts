@@ -24,6 +24,7 @@ function toSlugs(catalog: QueryCatalog): unknown[] {
 
 describe(toCalendarCatalog, () => {
   const base = {
+    fields: [],
     layout: "timeline",
     metricCatalog: CATALOG,
     tags: TAGS,
