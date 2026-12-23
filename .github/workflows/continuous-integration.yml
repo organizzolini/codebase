@@ -122,12 +122,12 @@ jobs:
             exclude: ""
             shard: ""
             postgres-client: false
-          # A lockfile change lints every project in one eslint batch, which caches
-          # nothing until it ends, so a cold run must fit the limit whole.
+          # A lockfile change lints every project with nothing cached, which takes
+          # about 7 minutes.
           - target: lint-code
             name: Lint
             emoji: 🧶
-            timeout-minutes: 24
+            timeout-minutes: 12
           # Own leg so Static stays within its limit. Keep `targets` equal to
           # `guard-code`'s `dependsOn` in `nx.json`, minus the dedicated legs
           # below. Also verifies CodeQL on pull requests, so 18m leaves room.
@@ -296,7 +296,6 @@ jobs:
           nx-graph-cache: "true"
           nx-shas: "true"
           nx-base: push-before
-          eslint-cache: ${{ matrix.check.target == 'lint-code' && 'true' || 'false' }}
 
       - name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
         if: >-
@@ -511,9 +510,6 @@ jobs:
             ${{ github.event_name == 'pull_request' &&
             github.event.pull_request.head.repo.full_name == github.repository
             && 'true' || 'false' }}
-          eslint-cache: >-
-            ${{ matrix.check.target == 'lint-code' &&
-            github.event_name != 'merge_group' && 'true' || 'false' }}
 
   # The test legs, apart from the other checks so only they wait for the image.
   # `!cancelled()` keeps a failed or skipped image job from skipping them, since
