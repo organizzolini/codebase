@@ -2,7 +2,12 @@ import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_SEQUENCE_CAPS, TAGS } from "@codebase/enumerrans-core";
-import { AliquotEdge, DivisorEdge, NumberEntity, NumberTag } from "@codebase/enumerrans-db";
+import {
+  AliquotEdge,
+  DivisorEdge,
+  NumberEntity,
+  NumberTag,
+} from "@codebase/enumerrans-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -13,7 +18,9 @@ import { NumbersIngestService } from "./numbers-ingest.service";
 import type { EntityManager } from "typeorm";
 
 /** An id for every catalog tag, as the catalog step returns them. */
-const TAG_IDS = new Map<string, string>(TAGS.map(({ slug }) => [slug, `${slug}-id`]));
+const TAG_IDS = new Map<string, string>(
+  TAGS.map(({ slug }) => [slug, `${slug}-id`]),
+);
 
 describe(NumbersIngestService, () => {
   it("resolves with its dependencies", async () => {
@@ -29,14 +36,20 @@ describe(NumbersIngestService, () => {
   it("computes the numbers under the given caps", async () => {
     const { instance } = await buildTestingModule(NumbersIngestService);
 
-    expect(instance.compute(12, DEFAULT_SEQUENCE_CAPS).numbers).toHaveLength(12);
+    expect(instance.compute(12, DEFAULT_SEQUENCE_CAPS).numbers).toHaveLength(
+      12,
+    );
   });
 
   it("empties the edges, numbers and tags, then inserts each", async () => {
     const { instance } = await buildTestingModule(NumbersIngestService);
     const manager = createMock<EntityManager>();
 
-    await instance.write(manager, instance.compute(3, DEFAULT_SEQUENCE_CAPS), TAG_IDS);
+    await instance.write(
+      manager,
+      instance.compute(3, DEFAULT_SEQUENCE_CAPS),
+      TAG_IDS,
+    );
 
     expect(manager.query.mock.calls).toStrictEqual([
       ["truncate divisor_edges, aliquot_edges"],
@@ -57,7 +70,9 @@ describe(NumbersIngestService, () => {
 
     const rows = instance.compute(1, DEFAULT_SEQUENCE_CAPS);
     // One number repeated: computing a whole batch of them takes seconds in CI.
-    const numbers = Array.from({ length: BATCH_SIZE + 1 }).flatMap(() => rows.numbers);
+    const numbers = Array.from({ length: BATCH_SIZE + 1 }).flatMap(
+      () => rows.numbers,
+    );
 
     await instance.write(manager, { ...rows, numbers }, TAG_IDS);
 
@@ -66,11 +81,15 @@ describe(NumbersIngestService, () => {
       target,
     }));
 
-    expect(inserts.filter(({ target }) => target === NumberEntity)).toStrictEqual([
+    expect(
+      inserts.filter(({ target }) => target === NumberEntity),
+    ).toStrictEqual([
       { size: BATCH_SIZE, target: NumberEntity },
       { size: 1, target: NumberEntity },
     ]);
-    expect(Math.max(...inserts.map(({ size }) => size))).toBeLessThanOrEqual(BATCH_SIZE);
+    expect(Math.max(...inserts.map(({ size }) => size))).toBeLessThanOrEqual(
+      BATCH_SIZE,
+    );
   });
 
   it("records Object as its injection type, as a circular import would", async () => {
