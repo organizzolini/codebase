@@ -81,7 +81,7 @@ describe(NumbersPage, () => {
     );
 
     expect(screen.getByTestId("numbers-page").className).toBe("numbers-page");
-    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
+    await expect(screen.findByTestId("results-entries")).resolves.toBeDefined();
   });
 
   it("draws the numbers under the query bar when nothing is grouped", async () => {
@@ -97,7 +97,7 @@ describe(NumbersPage, () => {
     );
 
     expect(screen.getByTestId("query-bar")).toBeDefined();
-    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
+    await expect(screen.findByTestId("results-entries")).resolves.toBeDefined();
   });
 
   it("draws headings when grouped", async () => {
@@ -129,7 +129,7 @@ describe(NumbersPage, () => {
     fireEvent.click(await screen.findByRole("button", { name: /even/ }));
     fireEvent.click(await screen.findByRole("button", { name: /large/ }));
 
-    await expect(screen.findByTestId("numbers-entries")).resolves.toBeDefined();
+    await expect(screen.findByTestId("results-entries")).resolves.toBeDefined();
     expect(api.numbersRequests.at(-1)?.query).toMatchObject({
       path: ["parity/even", "size/large"],
       viewing: { view: "by-parity" },
@@ -572,6 +572,31 @@ describe(NumbersPage, () => {
       expect(api.numbersRequests).toHaveLength(0);
     },
   );
+
+  it("offers the way back from a slug the catalog lacks", async () => {
+    serveNumbersApi();
+    renderPage({ selecting: { attributes: ["gone"] } });
+
+    await expect(
+      screen.findByRole("link", { name: "Back to the defaults" }),
+    ).resolves.toHaveProperty("pathname", "/");
+    expect(screen.getByText("Not found")).toBeDefined();
+    expect(screen.queryByTestId("query-results")).toBeNull();
+  });
+
+  it.each([
+    ["NOT_FOUND", "Not found", 1],
+    ["INTERNAL", "The numbers could not be read", 0],
+  ])("says a read that failed with %s is: %s", async (code, title, links) => {
+    serveNumbersApi().fail("Down.", code);
+    renderPage();
+
+    await expect(screen.findByText(title)).resolves.toBeDefined();
+    expect(
+      screen.queryAllByRole("link", { name: "Back to the defaults" }),
+    ).toHaveLength(links);
+    expect(screen.getByRole("button", { name: "Try again" })).toBeDefined();
+  });
 
   it("says when there is nothing to show", async () => {
     const api = serveNumbersApi();

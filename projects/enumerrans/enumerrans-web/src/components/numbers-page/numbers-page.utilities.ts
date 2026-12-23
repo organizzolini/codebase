@@ -1,22 +1,33 @@
 import { print } from "graphql";
+import { createElement } from "react";
 import { z } from "zod";
 
-import { nameOf, toQueryInput } from "@codebase/presentation";
+import {
+  findUnknownSlug,
+  nameOf,
+  readQuery,
+  toQueryInput,
+} from "@codebase/presentation";
 
-import { LimitsDocument } from "../../graphql/generated/operations";
+import {
+  LevelDocument,
+  LimitsDocument,
+  NumbersDocument,
+} from "../../graphql/generated/operations";
 
-import { fitOpen } from "./hooks/use-open-paths/use-open-paths.utilities";
+import { DefaultsLink } from "./components/defaults-link/defaults-link";
 import {
   ApiError,
   COUNT_SORT,
-  DECIMAL_PLACES,
   DEFAULT_ENUMERRANS_API_URL,
+  DEFAULT_LAYOUT,
   DEFAULT_SELECTING,
   DEFAULT_SORT,
   FIELDS_HEADING,
+  FILTER_PAGE_SIZE,
   LAYOUTS,
+  MAX_FILTER_PAGES,
   responseSchema,
-  searchSchema,
   SORTS,
   STRIPS,
   TAGS_HEADING,
@@ -27,6 +38,7 @@ import type { QueryInput } from "../../graphql/generated/operations";
 import type {
   ApiCatalog,
   Columns,
+  NumberRow,
   NumbersCatalog,
   QueryDefaults,
 } from "./numbers-page.types";
@@ -34,38 +46,22 @@ import type {
   QueryAttribute,
   QueryCatalog,
   QueryCatalogOption,
+  QueryFailureDescription,
+  QueryLevelAnswer,
+  QueryRowsAnswer,
   QueryState,
 } from "@codebase/presentation";
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
 
-/**
- * The first slug the query names that the catalog lacks, as the API's
- * error, so that no read is made for it.
- */
-export function findUnknownSlug(
-  catalog: QueryCatalog,
-  value: QueryState,
-): ApiError | undefined {
-  for (const { kind, known, slugs } of listNamedSlugs(catalog, value)) {
-    const unknown = slugs.find(
-      (slug) => !known.some((option) => option.slug === slug),
-    );
-
-    if (unknown !== undefined) {
-      return new ApiError(`No ${kind} is named ${unknown}.`, "NOT_FOUND");
-    }
-  }
-
-  return undefined;
-}
-
-/** A value as text, a decimal rounded, or a dash when it is not known. */
-export function formatValue(value: null | number | undefined): string {
-  return value === null || value === undefined
-    ? "—"
-    : String(Number(value.toFixed(DECIMAL_PLACES)));
+/** A slug the API does not know offers the way back to the defaults. */
+export function describeFailure(
+  error: Error,
+): QueryFailureDescription | undefined {
+  return error instanceof ApiError && error.code === "NOT_FOUND"
+    ? { action: createElement(DefaultsLink), title: "Not found" }
+    : undefined;
 }
 
 /** A card's fields, in the selection's order when there is one. */
@@ -119,6 +115,56 @@ export async function queryApi<
   return result.data;
 }
 
+/**
+ * Every filter of a group, read a page at a time from the API's level of that
+ * group until the total is reached.
+ */
+export async function readFilterOptions(
+  group: string,
+): Promise<QueryCatalogOption[]> {
+  const filters: QueryCatalogOption[] = [];
+  let page = 1;
+  let total: number;
+
+  do {
+    const { level } = await queryApi(LevelDocument, {
+      query: {
+        grouping: { levels: [group] },
+        pagination: { page, size: FILTER_PAGE_SIZE },
+      },
+    });
+
+    filters.push(
+      ...level.headings.map((heading) => ({
+        name: heading.name,
+        note: heading.note ?? undefined,
+        slug: toFilterSlug(group, heading.filter),
+      })),
+    );
+    total = level.pageInfo.total;
+    page += 1;
+  } while (filters.length < total && page <= MAX_FILTER_PAGES);
+
+  if (filters.length < total) {
+    throw new Error(`The group ${group} holds more filters than can be read.`);
+  }
+
+  return filters;
+}
+
+/** One page of the headings at a path, with the metrics selected. */
+export async function readLevel(
+  query: QueryState,
+  path: readonly string[],
+): Promise<QueryLevelAnswer> {
+  const { level } = await queryApi(LevelDocument, {
+    metrics: [...(query.selecting?.metrics ?? [])],
+    query: toApiQuery(query, path),
+  });
+
+  return { headings: level.headings, total: level.pageInfo.total };
+}
+
 /** The most the API takes in one query, or none it can tell of. */
 export async function readLimits(): Promise<QueryCatalog["limits"]> {
   try {
@@ -129,6 +175,18 @@ export async function readLimits(): Promise<QueryCatalog["limits"]> {
     // An API that lists no limits still serves the page, uncapped.
     return undefined;
   }
+}
+
+/** One page of the numbers at a path. */
+export async function readRows(
+  query: QueryState,
+  path: readonly string[],
+): Promise<QueryRowsAnswer<NumberRow>> {
+  const { numbers } = await queryApi(NumbersDocument, {
+    query: toApiQuery(query, path),
+  });
+
+  return { rows: numbers.numbers, total: numbers.pageInfo.total };
 }
 
 /**
@@ -142,34 +200,6 @@ export function toApiQuery(
   const input = toQueryInput(state);
 
   return { ...input, ...(path.length === 0 ? {} : { path: [...path] }) };
-}
-
-/** Dims rows that await the next page. */
-export function toBusyClassName(isBusy: boolean, className = ""): string {
-  return isBusy ? `${className} opacity-50`.trim() : className;
-}
-
-/** A changed query less the defaults drawn with it; a view's removed sort becomes no levels. */
-export function toChosen(
-  next: QueryState,
-  previous: QueryState,
-  defaults: Pick<QueryDefaults, "selecting" | "sorting">,
-): QueryState {
-  const { selecting, sorting: _sorting, ...chosen } = next;
-  const sorting = toChosenSorting(next, previous, defaults.sorting);
-
-  return {
-    ...chosen,
-    ...(selecting === defaults.selecting ? {} : { selecting }),
-    ...(sorting && { sorting }),
-  };
-}
-
-/** How many columns a table of this selection has, beside its carets'. */
-export function toColumnCount(selecting: Columns | undefined): number {
-  const { fields = [], tags = [] } = selecting ?? {};
-
-  return 1 + fields.length + (tags.length > 0 ? 1 : 0);
 }
 
 /** The selection's columns, its fields apart from its tags. */
@@ -199,6 +229,20 @@ export function toError(thrown: unknown): Error {
   return thrown instanceof Error ? thrown : new Error(String(thrown));
 }
 
+/**
+ * The filter's slug from its `group/slug` reference, throwing for a reference
+ * that is not one of the group.
+ */
+export function toFilterSlug(group: string, reference: string): string {
+  const separator = reference.indexOf("/");
+
+  if (separator < 1 || reference.slice(0, separator) !== group) {
+    throw new Error(`The filter ${reference} is not one of ${group}.`);
+  }
+
+  return reference.slice(separator + 1);
+}
+
 /** The levels headings nest by: the query's own, else its view's, as the API resolves them. */
 export function toGroupingLevels(
   catalog: NumbersCatalog,
@@ -209,41 +253,6 @@ export function toGroupingLevels(
     catalog.views.find((view) => view.slug === value.viewing?.view)?.grouping ??
     []
   );
-}
-
-/** A group's name in the catalog, or its slug when it is not there. */
-export function toGroupName(catalog: QueryCatalog, slug: string): string {
-  return nameOf(catalog.attributes, slug);
-}
-
-/** The indent of a table row's first cell at a depth. */
-export function toIndent(depth: number): { paddingInlineStart: string } {
-  return { paddingInlineStart: `${0.5 + depth * 1.5}rem` };
-}
-
-/** What ends a level: its own pager, a status in place of rows, or neither. */
-export function toLevelEnd(level: {
-  error: Error | undefined;
-  page: number;
-  path: readonly string[];
-  size: number;
-  total: number | undefined;
-}): { hasStatus: boolean; isPaged: boolean; skipped: number } {
-  const { error, page, path, size, total = 0 } = level;
-  // Rows on the pages before; a page past the last holds none of its own.
-  const skipped = (page - 1) * size;
-
-  return {
-    // Nothing to say once the level holds rows.
-    hasStatus: error !== undefined || total <= skipped,
-    // The query bar pages the top level. Past the first page, the pager is the
-    // way back, however few rows there are.
-    isPaged:
-      path.length > 0 &&
-      level.total !== undefined &&
-      (total > size || page > 1),
-    skipped,
-  };
 }
 
 /** The query bar's catalog, with no way to display yet. */
@@ -289,13 +298,72 @@ export function toQueryDefaults(
   };
 }
 
+/** The query drawn and read, its defaults filled in, and its columns. */
+export function toShown(
+  catalog: NumbersCatalog,
+  value: QueryState,
+): {
+  columns: Columns;
+  defaults: QueryDefaults;
+  headers: QueryCatalogOption[];
+  shown: QueryState;
+} {
+  const defaults = toQueryDefaults(catalog, value);
+  const shown = {
+    ...value,
+    selecting: value.selecting ?? defaults.selecting,
+    sorting: value.sorting ?? defaults.sorting,
+  };
+
+  const columns = toColumns(catalog, shown.selecting);
+
+  return {
+    columns,
+    defaults,
+    headers: toTableColumns(catalog, columns),
+    shown,
+  };
+}
+
+/** The table's columns after the carets': the number, its fields, then any tags. */
+export function toTableColumns(
+  catalog: QueryCatalog,
+  { fields, tags }: Columns,
+): QueryCatalogOption[] {
+  return [
+    { name: "Number", slug: "number" },
+    ...fields.map((slug) => ({
+      name: nameOf(catalog.attributes, slug),
+      slug,
+    })),
+    ...(tags.length > 0 ? [{ name: "Tags", slug: "tags" }] : []),
+  ];
+}
+
+/** A slug the query names that the catalog lacks, as the API's error. */
+export function toUnknownError(
+  catalog: QueryCatalog,
+  value: QueryState,
+): ApiError | undefined {
+  const unknown = findUnknownSlug(catalog, value);
+
+  return (
+    unknown &&
+    new ApiError(`No ${unknown.kind} is named ${unknown.slug}.`, "NOT_FOUND")
+  );
+}
+
 /**
- * Reads the query out of a link's search, mending what is invalid or too long.
+ * Reads the query out of a link's search, with one count sort and one sort of
+ * the numbers at most, the latest of each.
  */
 export function validateNumbersSearch(
   search: Record<string, unknown>,
 ): QueryState {
-  const state = fitOpen(searchSchema.parse(search));
+  const state = readQuery(search, {
+    layout: DEFAULT_LAYOUT,
+    layouts: LAYOUTS.map(({ slug }) => slug),
+  });
 
   return state.sorting === undefined
     ? state
@@ -314,40 +382,6 @@ function latestSortLevels<TLevel extends { slug: string }>(
   return levels.filter(
     (_level, index) => index === lastCount || index === lastField,
   );
-}
-
-/** The groups the grouping names, and the attributes the rules pick or compare. */
-function listFilterSlugs(value: QueryState): {
-  grouped: string[];
-  picked: string[];
-  ranged: string[];
-} {
-  const grouped = listGroupingSlugs(value.grouping ?? {});
-  const picked: string[] = [];
-  const ranged: string[] = [];
-
-  for (const { field, operator } of value.filtering?.rules ?? []) {
-    if (operator === "IS") picked.push(field);
-    else ranged.push(field);
-  }
-
-  return { grouped, picked, ranged };
-}
-
-/** The groups a grouping's levels and chosen headings name. */
-function listGroupingSlugs({
-  filters = [],
-  levels = [],
-}:
-  | NonNullable<QueryState["grouping"]>
-  | { filters?: never; levels?: never }): string[] {
-  const slugs = [...levels];
-
-  for (const reference of filters) {
-    slugs.push(reference.slice(0, reference.indexOf("/")));
-  }
-
-  return slugs;
 }
 
 /**
@@ -380,36 +414,6 @@ function listInOrder(
   }
 
   return [...fields, ...inTags, ...rest];
-}
-
-/** Every slug the query names, by the kind of catalog option it must be. */
-function listNamedSlugs(
-  catalog: QueryCatalog,
-  value: QueryState,
-): {
-  kind: string;
-  known: readonly QueryCatalogOption[];
-  slugs: readonly string[];
-}[] {
-  const { grouped, picked, ranged } = listFilterSlugs(value);
-  const selected: NonNullable<QueryState["selecting"]> = value.selecting ?? {
-    attributes: [],
-  };
-  const sorted = (value.sorting?.levels ?? []).map(({ slug }) => slug);
-  const offered = toOffered(catalog);
-
-  return [
-    { kind: "field", known: offered.select, slugs: selected.attributes },
-    { kind: "field", known: offered.filter, slugs: ranged },
-    { kind: "field", known: offered.sort, slugs: sorted },
-    { kind: "group", known: offered.filter, slugs: picked },
-    { kind: "group", known: offered.group, slugs: grouped },
-    {
-      kind: "metric",
-      known: catalog.metrics ?? [],
-      slugs: selected.metrics ?? [],
-    },
-  ];
 }
 
 /** One of the API's attributes; its tag, if any, says how selecting reads it. */
@@ -452,43 +456,6 @@ function toAttributes(catalog: ApiCatalog): QueryAttribute[] {
   }
 
   return listed;
-}
-
-/** The sort the reader chose; no levels says they removed the view's, and lasts as long as the view. */
-function toChosenSorting(
-  next: QueryState,
-  previous: QueryState,
-  viewSorting: QueryState["sorting"],
-): QueryState["sorting"] {
-  const { sorting, viewing } = next;
-
-  if (sorting !== undefined && sorting.levels.length > 0) {
-    return sorting === viewSorting ? undefined : sorting;
-  }
-
-  return viewSorting && viewing?.view === previous.viewing?.view
-    ? { levels: [] }
-    : undefined;
-}
-
-/** What each strip offers: its attributes, and for sorting the extra sorts. */
-function toOffered({
-  attributes,
-  sorts = [],
-}: QueryCatalog): Record<
-  QueryAttribute["strips"][number],
-  QueryCatalogOption[]
-> {
-  const offered: Record<
-    QueryAttribute["strips"][number],
-    QueryCatalogOption[]
-  > = { filter: [], group: [], select: [], sort: [...sorts] };
-
-  for (const attribute of attributes) {
-    for (const strip of attribute.strips) offered[strip].push(attribute);
-  }
-
-  return offered;
 }
 
 /** An option, linking each OEIS sequence it cites. */

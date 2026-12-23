@@ -1,22 +1,31 @@
+import { HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CatalogDocument } from "../../graphql/generated/operations";
+import { enumerransApi } from "../../../testing/api/enumerrans-api";
+import { serveGraphqlApi } from "../../../testing/api/graphql-api";
+import { serveNumbersApi } from "../../../testing/api/numbers-api";
+import {
+  CatalogDocument,
+  LevelDocument,
+} from "../../graphql/generated/operations";
 
 import { ApiError } from "./numbers-page.constants";
 import {
-  findUnknownSlug,
-  formatValue,
+  describeFailure,
   orderFields,
   queryApi,
+  readFilterOptions,
+  readLevel,
+  readRows,
   toApiQuery,
-  toBusyClassName,
-  toChosen,
   toColumns,
   toError,
-  toGroupName,
-  toLevelEnd,
+  toFilterSlug,
   toQueryCatalog,
   toQueryDefaults,
+  toShown,
+  toTableColumns,
+  toUnknownError,
   validateNumbersSearch,
 } from "./numbers-page.utilities";
 
@@ -30,40 +39,6 @@ function answerWith(body: unknown): void {
 }
 
 describe("numbers-page utilities", () => {
-  it("pages a heading with more than a page, or past its first", () => {
-    const level = {
-      error: undefined,
-      page: 1,
-      path: ["a/b"],
-      size: 50,
-      total: 60,
-    };
-    const isPaged = (
-      changes: Partial<Parameters<typeof toLevelEnd>[0]>,
-    ): boolean => toLevelEnd({ ...level, ...changes }).isPaged;
-
-    expect(isPaged({})).toBe(true);
-    expect(isPaged({ total: 50 })).toBe(false);
-    expect(isPaged({ page: 2, total: 50 })).toBe(true);
-    expect(isPaged({ path: [] })).toBe(false);
-    expect(isPaged({ total: undefined })).toBe(false);
-  });
-
-  it("gives a level a status until it holds rows", () => {
-    const level = { error: undefined, page: 2, path: [], size: 50, total: 60 };
-
-    expect(toLevelEnd(level)).toStrictEqual({
-      hasStatus: false,
-      isPaged: false,
-      skipped: 50,
-    });
-    expect(toLevelEnd({ ...level, total: 50 }).hasStatus).toBe(true);
-    expect(toLevelEnd({ ...level, total: undefined }).hasStatus).toBe(true);
-    expect(toLevelEnd({ ...level, error: new Error("no") }).hasStatus).toBe(
-      true,
-    );
-  });
-
   it("orders fields by the selection, and leaves them without one", () => {
     const fields = [{ slug: "a" }, { slug: "b" }];
 
@@ -72,26 +47,6 @@ describe("numbers-page utilities", () => {
       { slug: "a" },
     ]);
     expect(orderFields(fields, undefined)).toStrictEqual(fields);
-  });
-
-  it("dims what is busy, keeping its class name", () => {
-    expect(toBusyClassName(true, "row")).toBe("row opacity-50");
-    expect(toBusyClassName(true)).toBe("opacity-50");
-    expect(toBusyClassName(false, "row")).toBe("row");
-  });
-
-  describe(formatValue, () => {
-    it("rounds a decimal to four places and leaves a whole number alone", () => {
-      expect(formatValue(4 / 3)).toBe("1.3333");
-      expect(formatValue(6951.4158231220035)).toBe("6951.4158");
-      expect(formatValue(1.5)).toBe("1.5");
-      expect(formatValue(10_000)).toBe("10000");
-    });
-
-    it("draws a dash for a value that is not known", () => {
-      expect(formatValue(null)).toBe("—");
-      expect(formatValue(undefined)).toBe("—");
-    });
   });
 
   describe(queryApi, () => {
@@ -135,28 +90,15 @@ describe("numbers-page utilities", () => {
     });
   });
 
-  it("names a metric the catalog lacks, and none it holds", () => {
-    const catalog = { ...EMPTY, metrics: [{ name: "Mean", slug: "mean" }] };
-    const find = (metric: string): string | undefined =>
-      findUnknownSlug(catalog, {
-        display: [],
-        layout: "list",
-        selecting: { attributes: [], metrics: [metric] },
-      })?.message;
-
-    expect(find("gone")).toBe("No metric is named gone.");
-    expect(find("mean")).toBeUndefined();
-  });
-
-  describe(toGroupName, () => {
-    const catalog = {
-      ...EMPTY,
-      attributes: [{ name: "Parity", slug: "parity", strips: [] }],
-    };
-
-    it("names a group of the catalog, or falls back to its slug", () => {
-      expect(toGroupName(catalog, "parity")).toBe("Parity");
-      expect(toGroupName(catalog, "size")).toBe("size");
+  describe(describeFailure, () => {
+    it("retitles only what the API did not find", () => {
+      expect(describeFailure(new ApiError("Gone.", "NOT_FOUND"))).toMatchObject(
+        { title: "Not found" },
+      );
+      expect(
+        describeFailure(new ApiError("Down.", "INTERNAL")),
+      ).toBeUndefined();
+      expect(describeFailure(new Error("Down."))).toBeUndefined();
     });
   });
 
@@ -206,55 +148,6 @@ describe("numbers-page utilities", () => {
       "divisor-sum",
       "aliquot-sum",
     ]);
-  });
-
-  describe(toChosen, () => {
-    const defaults = {
-      selecting: { attributes: ["ds"] },
-      sorting: {
-        levels: [{ direction: "DESCENDING" as const, slug: "count" }],
-      },
-    };
-    const value = { display: [], layout: "list", viewing: { view: "v" } };
-    const cleared = { ...value, sorting: { levels: [] } };
-
-    it("leaves out the defaults a change comes back with", () => {
-      expect(
-        toChosen({ ...value, ...defaults }, value, defaults),
-      ).toStrictEqual(value);
-    });
-
-    it("keeps what the reader chose", () => {
-      const chosen = {
-        ...value,
-        selecting: { attributes: [] },
-        sorting: { levels: [{ direction: "ASCENDING" as const, slug: "ds" }] },
-      };
-
-      expect(toChosen(chosen, value, defaults)).toStrictEqual(chosen);
-    });
-
-    it("writes the removal of a view's sort, which its absence would restore", () => {
-      const next = { ...value, selecting: defaults.selecting };
-
-      expect(toChosen(next, value, defaults)).toStrictEqual(cleared);
-      expect(toChosen(cleared, cleared, defaults).sorting).toStrictEqual({
-        levels: [],
-      });
-    });
-
-    it("forgets that removal once the view changes", () => {
-      const next = {
-        ...cleared,
-        selecting: defaults.selecting,
-        viewing: { view: "w" },
-      };
-
-      expect(toChosen(next, cleared, defaults)).toStrictEqual({
-        ...value,
-        viewing: { view: "w" },
-      });
-    });
   });
 
   describe(toQueryCatalog, () => {
@@ -401,27 +294,159 @@ describe("numbers-page utilities", () => {
     ).toStrictEqual({ fields: ["gone", "sum"], tags: ["prime"] });
   });
 
-  it("checks a filter against what filters, a level against what groups", () => {
+  describe(toShown, () => {
+    it("fills the defaults in where the reader chose nothing", () => {
+      const sorting = {
+        levels: [{ direction: "DESCENDING" as const, slug: "count" }],
+      };
+      const views = [{ grouping: [], name: "V", slug: "v", sorting }];
+      const value = { display: [], layout: "list", viewing: { view: "v" } };
+
+      expect(toShown({ ...EMPTY, views }, value).shown).toStrictEqual({
+        ...value,
+        selecting: {
+          attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
+        },
+        sorting,
+      });
+    });
+  });
+
+  describe(toTableColumns, () => {
     const catalog = {
       ...EMPTY,
-      attributes: [
-        { name: "Narrow", slug: "narrow", strips: ["filter" as const] },
-        { name: "Nest", slug: "nest", strips: ["group" as const] },
-      ],
+      attributes: [{ name: "Sum", slug: "sum", strips: [] }],
     };
-    const find = (filtered: string, level: string): string | undefined =>
-      findUnknownSlug(catalog, {
-        display: [],
-        filtering: {
-          rules: [{ field: filtered, operator: "IS", values: ["a"] }],
-        },
-        grouping: { levels: [level] },
-        layout: "list",
-      })?.message;
 
-    expect(find("narrow", "nest")).toBeUndefined();
-    expect(find("nest", "nest")).toBe("No group is named nest.");
-    expect(find("narrow", "narrow")).toBe("No group is named narrow.");
+    it("heads the number, each field, and any tags once", () => {
+      expect(
+        toTableColumns(catalog, {
+          fields: ["sum", "gone"],
+          tags: ["prime", "odd"],
+        }).map(({ name }) => name),
+      ).toStrictEqual(["Number", "Sum", "gone", "Tags"]);
+    });
+
+    it("heads no tags when none are selected", () => {
+      expect(toTableColumns(catalog, { fields: [], tags: [] })).toStrictEqual([
+        { name: "Number", slug: "number" },
+      ]);
+    });
+  });
+
+  describe(toUnknownError, () => {
+    it("answers for an unknown slug as the API does, and not for a known one", () => {
+      const catalog = { ...EMPTY, metrics: [{ name: "Mean", slug: "mean" }] };
+      const find = (metric: string): ApiError | undefined =>
+        toUnknownError(catalog, {
+          display: [],
+          layout: "list",
+          selecting: { attributes: [], metrics: [metric] },
+        });
+
+      expect(find("gone")).toStrictEqual(
+        new ApiError("No metric is named gone.", "NOT_FOUND"),
+      );
+      expect(find("mean")).toBeUndefined();
+    });
+  });
+
+  describe(readFilterOptions, () => {
+    /** Answers each page of a group's level with headings of these references. */
+    function servePages(
+      pages: readonly (readonly string[])[],
+      total: number,
+    ): void {
+      serveGraphqlApi(
+        enumerransApi.query(LevelDocument, ({ variables }) => {
+          const { page, size } = variables.query.pagination;
+          const headings = (pages[page - 1] ?? []).map((filter) => ({
+            count: 1,
+            filter,
+            metrics: [],
+            name: filter.toUpperCase(),
+            note: null,
+          }));
+
+          return HttpResponse.json({
+            data: { level: { headings, pageInfo: { page, size, total } } },
+          });
+        }),
+      );
+    }
+
+    it("reads every page of a group's headings as its options", async () => {
+      const first = Array.from({ length: 100 }, (_, at) => `parity/a${at}`);
+      servePages([first, ["parity/b"]], 101);
+
+      const options = await readFilterOptions("parity");
+
+      expect(options).toHaveLength(101);
+      expect(options.at(-1)).toStrictEqual({
+        name: "PARITY/B",
+        note: undefined,
+        slug: "b",
+      });
+    });
+
+    it("throws for a heading of another group", async () => {
+      servePages([["size/large"]], 1);
+
+      await expect(readFilterOptions("parity")).rejects.toThrow(
+        "The filter size/large is not one of parity.",
+      );
+    });
+
+    it("throws rather than truncate a group it cannot read whole", async () => {
+      servePages([], 5);
+
+      await expect(readFilterOptions("parity")).rejects.toThrow(
+        "The group parity holds more filters than can be read.",
+      );
+    });
+  });
+
+  describe(toFilterSlug, () => {
+    it("takes what follows the first slash of the group's reference", () => {
+      expect(toFilterSlug("size", "size/very-large")).toBe("very-large");
+      expect(toFilterSlug("size", "size/a/b")).toBe("a/b");
+    });
+
+    it.each(["parity/even", "size"])("throws for the reference %s", (bad) => {
+      expect(() => toFilterSlug("size", bad)).toThrow(
+        `The filter ${bad} is not one of size.`,
+      );
+    });
+  });
+
+  describe("the reads of the results", () => {
+    const query: QueryState = {
+      display: [],
+      layout: "list",
+      selecting: { attributes: ["digit-sum"], metrics: ["mean-digit-sum"] },
+    };
+
+    it("reads a level's headings with the metrics selected", async () => {
+      const api = serveNumbersApi();
+
+      const { headings, total } = await readLevel(
+        { ...query, grouping: { levels: ["parity"] } },
+        [],
+      );
+
+      expect(headings.map(({ name }) => name)).toStrictEqual(["even", "odd"]);
+      expect(total).toBe(2);
+      expect(api.levelRequests[0]?.metrics).toStrictEqual(["mean-digit-sum"]);
+    });
+
+    it("reads the numbers at a path", async () => {
+      const api = serveNumbersApi();
+
+      const { rows } = await readRows(query, ["parity/odd"]);
+
+      expect(rows.map(({ value }) => value)).toContain(2);
+      expect(api.numbersRequests[0]?.query.path).toStrictEqual(["parity/odd"]);
+    });
   });
 
   describe(validateNumbersSearch, () => {

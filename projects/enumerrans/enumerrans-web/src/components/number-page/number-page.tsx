@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/react-router";
 
-import { Badge, nameOf } from "@codebase/presentation";
+import { Badge, formatValue, nameOf } from "@codebase/presentation";
 
 import { NumberLink } from "../number-link/number-link";
 import { DEFAULT_LAYOUT } from "../numbers-page/numbers-page.constants";
-import { formatValue } from "../numbers-page/numbers-page.utilities";
 
 import { NumberSequence } from "./components/number-sequence/number-sequence";
 

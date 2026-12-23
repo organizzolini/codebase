@@ -31,6 +31,7 @@ export {
 } from "./components/querying/query-link/query-link.utilities";
 export * from "./components/querying/query-pager/query-pager";
 export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.constants";
+export * from "./components/querying/query-results/components/group-filter-failures/group-filter-failures";
 export { formatValue } from "./components/querying/query-results/components/heading-level/components/heading-item/heading-item.utilities";
 export * from "./components/querying/query-results/components/open-notice-region/open-notice-region";
 export * from "./components/querying/query-results/components/query-failure/query-failure";

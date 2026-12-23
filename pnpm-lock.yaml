@@ -2713,9 +2713,6 @@ importers:
       graphql:
         specifier: 'catalog:'
         version: 17.1.0
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1

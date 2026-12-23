@@ -114,7 +114,8 @@ and `onChange`, which the page wires to its router.
 
 `querying/query-results/` draws what the query finds, as one table or cards,
 under headings read only once open. The page gives `QueryResults` its reads and
-how a row is drawn, and `useResults` what it remembers. A read's answer may
+how a row is drawn, and `useResults` what it remembers. `GroupFilterFailures` draws
+what `useGroupFilters` could not read. A read's answer may
 depend only on what an API is sent of the query, its metrics and the path.
 
 ### Theming Strategy
