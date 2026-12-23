@@ -51,7 +51,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **prime**: A number greater than 1 with no factors but 1 and itself.
 - **quad**: Only in quad-perfect: a number whose abundancy is exactly 4.
 - **regclass**: The Postgres type naming a relation, which the ingest and the DuckLake calls take.
-- **regnamespace**: The Postgres type naming a schema, which scopes a DuckLake option to every table of the analytical schema.
 - **rich**: Only in divisor-rich: the branch over numbers with unusually many or large divisors, such as highly composite ones.
 - **robin**: In Robin violator: Robin's inequality sigma(n) < e^gamma n ln ln n, whose failure above 5040 would disprove the Riemann Hypothesis.
 - **smallint**: The two-byte integer column type for counts and lengths.

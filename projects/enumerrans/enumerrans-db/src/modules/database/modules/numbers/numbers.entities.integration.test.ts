@@ -274,8 +274,8 @@ describe(NumberTag, () => {
         ["parquet_version", "V2"],
       ].map(([name, value]) => ({
         option_name: name,
-        scope: "SCHEMA",
-        scope_entry: "enumerrans_analytical",
+        scope: "GLOBAL",
+        scope_entry: null,
         value,
       })),
     );

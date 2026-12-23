@@ -11,26 +11,25 @@ export class Migration1798039131618 implements MigrationInterface {
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`set local lock_timeout = '10s'`);
     await queryRunner.query(`set local statement_timeout = '5min'`);
+    await queryRunner.query(`call ducklake.set_option('parquet_version', 1)`);
     await queryRunner.query(
-      `call ducklake.set_option('parquet_version', 1, 'enumerrans_analytical'::regnamespace)`,
-    );
-    await queryRunner.query(
-      `call ducklake.set_option('parquet_compression', 'snappy', 'enumerrans_analytical'::regnamespace)`,
+      `call ducklake.set_option('parquet_compression', 'snappy')`,
     );
     await queryRunner.query(
       `insert into enumerrans_analytical.ingest_changes default values`,
     );
   }
 
-  /** Set on the schema, since a rebuilt table drops its own options. */
+  /**
+   * Set for the whole catalog: a rebuilt table drops its own options, and a schema
+   * made in this same transaction takes none.
+   */
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`set local lock_timeout = '10s'`);
     await queryRunner.query(`set local statement_timeout = '5min'`);
+    await queryRunner.query(`call ducklake.set_option('parquet_version', 2)`);
     await queryRunner.query(
-      `call ducklake.set_option('parquet_version', 2, 'enumerrans_analytical'::regnamespace)`,
-    );
-    await queryRunner.query(
-      `call ducklake.set_option('parquet_compression', 'uncompressed', 'enumerrans_analytical'::regnamespace)`,
+      `call ducklake.set_option('parquet_compression', 'uncompressed')`,
     );
     await queryRunner.query(
       `insert into enumerrans_analytical.ingest_changes default values`,
