@@ -50,14 +50,6 @@ describe(QueryFacet, () => {
     await expect(screen.findByText("Planet tags")).resolves.toBeDefined();
   });
 
-  it("passes its direction to the button", () => {
-    render(<QueryFacet button={{ direction: "ASC", label: "Name" }} />);
-
-    expect(
-      screen.getByRole("button", { name: "Sorted by Name, ascending" }),
-    ).toBeDefined();
-  });
-
   it("is a strip item, so useStripLines can mark where it opens a line", () => {
     render(<QueryFacet button={{ label: "Planet" }} />);
 

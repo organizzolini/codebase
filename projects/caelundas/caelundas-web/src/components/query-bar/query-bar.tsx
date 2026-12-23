@@ -1,11 +1,14 @@
 import { useMemo } from "react";
 
+import { SortStrip } from "@codebase/presentation";
+
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
 import { LayoutStrips } from "./components/layout-strips/layout-strips";
 import { SelectStrip } from "./components/select-strip/select-strip";
 import { SkyfieldStrips } from "./components/skyfield-strips/skyfield-strips";
-import { SortStrip } from "./components/sort-strip/sort-strip";
+import { useCalendarCatalog } from "./hooks/use-calendar-query/hooks/use-calendar-catalog/use-calendar-catalog";
+import { useCalendarQuery } from "./hooks/use-calendar-query/use-calendar-query";
 import { useFoldQuery } from "./hooks/use-fold-query/use-fold-query";
 import { useQueryStrip } from "./hooks/use-query-strip/use-query-strip";
 
@@ -44,6 +47,13 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     () => createStripFolds(value, onChange),
     [createStripFolds, onChange, value],
   );
+
+  const query = useCalendarQuery();
+  const { catalog } = useCalendarCatalog({
+    facets,
+    layout,
+    sorting: query.value.sorting?.levels,
+  });
 
   // 🏗 Setup
   const filterStrip = (
@@ -93,12 +103,17 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
             fold={folds.group}
             layout={layout}
           />
-          <SortStrip
+          <div
             className="contents"
-            facets={facets}
-            fold={folds.sort}
-            layout={layout}
-          />
+            data-testid="sort-strip"
+          >
+            <SortStrip
+              catalog={catalog}
+              className="contents"
+              onChange={query.onChange}
+              value={query.value}
+            />
+          </div>
           {filterStrip}
         </>
       )}

@@ -1,9 +1,9 @@
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   EventGroupLevelInput,
   TagMenuFlag,
 } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
-import type { UrlSort } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type { QueryParameters } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { UseUnofferedTagsResult } from "./use-unoffered-tags.types";
 
@@ -78,10 +78,10 @@ function cleanGrouping(
  * The sorts without those by an unoffered tag, none when all went; the same list when none was left out.
  */
 function cleanSorts(
-  sorts: readonly UrlSort[] | undefined,
+  sorts: readonly SortLevelInput[] | undefined,
   unoffered: ReadonlySet<string>,
-): readonly UrlSort[] | undefined {
-  const kept: UrlSort[] = [];
+): readonly SortLevelInput[] | undefined {
+  const kept: SortLevelInput[] = [];
 
   for (const sort of sorts ?? []) {
     if (!isUnofferedSort(sort, unoffered)) {
@@ -143,10 +143,10 @@ function isSame(left: readonly unknown[], right: readonly unknown[]): boolean {
  * Whether a sort is by a tag the Sort menu leaves out.
  */
 function isUnofferedSort(
-  sort: UrlSort,
+  sort: SortLevelInput,
   unoffered: ReadonlySet<string>,
 ): boolean {
-  return sort.key === "tag" && unoffered.has(sort.tag ?? "");
+  return unoffered.has(sort.field);
 }
 
 /**

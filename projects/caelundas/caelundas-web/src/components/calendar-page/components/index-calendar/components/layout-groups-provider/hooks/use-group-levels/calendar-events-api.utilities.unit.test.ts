@@ -255,31 +255,11 @@ describe("calendar events api", () => {
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
           sort: [
-            {
-              metric: "duration",
-              sortDirection: "ASC",
-              sortKey: "ORDER",
-              tag: "body",
-            },
-            {
-              metric: "duration",
-              sortDirection: "DESC",
-              sortKey: "TAG",
-              tag: "body",
-            },
-            { sortDirection: "DESC", sortKey: "COUNT", tag: "body" },
-            {
-              metric: "duration",
-              sortDirection: "ASC",
-              sortKey: "METRIC",
-              tag: "body",
-            },
-            {
-              metric: "duration",
-              sortDirection: "ASC",
-              sortKey: "NAME",
-              tag: "body",
-            },
+            { field: "group", order: "ASCENDING" },
+            { field: "body", order: "DESCENDING" },
+            { field: "count", order: "DESCENDING" },
+            { field: "duration", order: "ASCENDING" },
+            { field: "name", order: "ASCENDING" },
           ],
         }).sorting,
       ).toStrictEqual([
@@ -302,7 +282,7 @@ describe("calendar events api", () => {
               },
             ],
           },
-          sort: [{ sortKey: "ORDER" }],
+          sort: [{ field: "group", order: "ASCENDING" }],
         }),
       ).toStrictEqual({
         filtering: [{ operator: "IS_ANY_OF" }],

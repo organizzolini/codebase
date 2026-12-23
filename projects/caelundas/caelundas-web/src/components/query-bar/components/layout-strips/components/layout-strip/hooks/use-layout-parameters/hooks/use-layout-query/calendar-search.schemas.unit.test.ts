@@ -7,8 +7,6 @@ import {
   pageSearchSchema,
   parseFoldedStrips,
   toFoldSearch,
-  toSortLevels,
-  toUrlSorts,
 } from "./calendar-search.schemas";
 
 const SKY = {
@@ -86,7 +84,7 @@ describe("calendar search schemas", () => {
         "layout.symbols": "emojis",
         "select.columns": ["name"],
         "select.metrics": ["events"],
-        sort: [{ direction: "asc", key: "name" }],
+        sort: [{ field: "name", order: "ASCENDING" }],
         ...SKY,
       };
       const first = read(search);
@@ -122,34 +120,14 @@ describe("calendar search schemas", () => {
       }
     });
 
-    it("reads the sorts as a list, or as the one an older link holds, and forgets the rest", () => {
-      const sort = { direction: "asc", key: "name" };
+    it("reads the sorts spelled as the API takes them, and refuses any other", () => {
+      const sort = [{ field: "name", order: "ASCENDING" }];
 
-      expect(read({ sort: [sort] })["sort"]).toStrictEqual([sort]);
-      expect(read({ sort })["sort"]).toStrictEqual([sort]);
-      expect(read({ sort: [] })["sort"]).toBeUndefined();
-      expect(read({ sort: "name" })["sort"]).toBeUndefined();
-    });
-
-    it("reads a saved link's sort by first as a sort by start", () => {
-      expect(
-        read({ sort: [{ direction: "desc", key: "first" }] })["sort"],
-      ).toStrictEqual([{ direction: "desc", key: "start" }]);
-    });
-
-    it("reads a sort by a metric, an old name as its slug, and forgets a metric that is no slug", () => {
-      expect(
-        read({
-          sort: [{ direction: "desc", key: "metric", metric: "SPANS" }],
-        })["sort"],
-      ).toStrictEqual([
-        { direction: "desc", key: "metric", metric: "progressive-events" },
-      ]);
-      expect(
-        read({ sort: [{ direction: "asc", key: "metric", metric: 3 }] })[
-          "sort"
-        ],
-      ).toMatchObject([{ direction: "asc", key: "metric" }]);
+      expect(read({ sort })["sort"]).toStrictEqual(sort);
+      expect(() => read({ sort: [{ direction: "asc", key: "name" }] })).toThrow(
+        "field",
+      );
+      expect(() => read({ sort: "name" })).toThrow("array");
     });
 
     it("reads the open groups as a list of ids, or as one, and none when there are none", () => {
@@ -186,14 +164,18 @@ describe("calendar search schemas", () => {
       expect(read({ "select.columns": [1] })["select.columns"]).toBeUndefined();
     });
 
-    it("reads the metrics as a list or one slug, an old name as its slug, dropping what is no slug", () => {
+    it("reads the metrics as a list or one slug", () => {
       expect(
-        read({ "select.metrics": ["progressive-events", "STALE", "events"] }),
+        read({ "select.metrics": ["progressive-events", "events"] }),
       ).toMatchObject({ "select.metrics": ["progressive-events", "events"] });
-      expect(
-        read({ "select.metrics": "TOTAL_DURATION_MINUTES" }),
-      ).toMatchObject({ "select.metrics": ["duration"] });
+      expect(read({ "select.metrics": "duration" })).toMatchObject({
+        "select.metrics": ["duration"],
+      });
       expect(read({ "select.metrics": [] })["select.metrics"]).toBeUndefined();
+      // An unknown name is the API's to refuse.
+      expect(read({ "select.metrics": ["SPANS"] })).toMatchObject({
+        "select.metrics": ["SPANS"],
+      });
     });
 
     it("reads an empty or unparsable grouping as none", () => {
@@ -250,18 +232,6 @@ describe("calendar search schemas", () => {
 
     it("reads a timeline scale in capitals as its lowercase", () => {
       expect(read({ "layout.scale": "WEEK" })["layout.scale"]).toBe("week");
-    });
-
-    it("reads a sort direction in capitals as its lowercase", () => {
-      expect(
-        read({ sort: [{ direction: "DESC", key: "name" }] })["sort"],
-      ).toStrictEqual([{ direction: "desc", key: "name" }]);
-    });
-
-    it("reads a sort key in capitals as its lowercase", () => {
-      expect(
-        read({ sort: [{ direction: "asc", key: "START" }] })["sort"],
-      ).toStrictEqual([{ direction: "asc", key: "start" }]);
     });
 
     it("reads a base column in capitals as its lowercase id, and keeps a tag's id as written", () => {
@@ -396,34 +366,6 @@ describe("calendar search schemas", () => {
 
     it("leaves them out of the page's schema, so a sky change does not render the page again", () => {
       expect(pageSearchSchema.parse({ "skyfield.lat": 10 })).toStrictEqual({});
-    });
-  });
-
-  describe("sort mapping", () => {
-    const sorts = [
-      { direction: "asc", key: "name" },
-      { direction: "desc", key: "tag", tag: "body" },
-      { direction: "asc", key: "metric", metric: "events" },
-    ] as const;
-
-    it("writes each link sort as one level of the API's input, in order", () => {
-      expect(toSortLevels(sorts)).toStrictEqual([
-        { sortDirection: "ASC", sortKey: "NAME" },
-        { sortDirection: "DESC", sortKey: "TAG", tag: "body" },
-        { metric: "events", sortDirection: "ASC", sortKey: "METRIC" },
-      ]);
-      expect(toSortLevels(undefined)).toStrictEqual([]);
-    });
-
-    it("reads levels back as the link's sorts, the inverse of toSortLevels", () => {
-      expect(toUrlSorts(toSortLevels(sorts))).toStrictEqual(sorts);
-    });
-
-    it("keeps none as none, and a missing direction ascending", () => {
-      expect(toUrlSorts(undefined)).toBeUndefined();
-      expect(toUrlSorts([{ sortKey: "NAME" }])).toStrictEqual([
-        { direction: "asc", key: "name" },
-      ]);
     });
   });
 

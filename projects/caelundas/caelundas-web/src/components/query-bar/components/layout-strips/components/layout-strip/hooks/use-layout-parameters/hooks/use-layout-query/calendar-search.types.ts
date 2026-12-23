@@ -1,8 +1,8 @@
+import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type { SkyfieldParameters } from "../../../../../../../../../calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-parameters/use-skyfield-parameters.types";
 import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { EventFilterQuery } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { LayoutParameters } from "../../use-layout-parameters.types";
-import type { UrlSort } from "./calendar-search.schemas";
 
 // 🏷️ Types
 
@@ -53,5 +53,5 @@ export interface QueryParameters {
   /**
    * How the timeline orders its groups, the first sort first; by the first group's name when absent.
    */
-  sort?: readonly UrlSort[] | undefined;
+  sort?: readonly SortLevelInput[] | undefined;
 }

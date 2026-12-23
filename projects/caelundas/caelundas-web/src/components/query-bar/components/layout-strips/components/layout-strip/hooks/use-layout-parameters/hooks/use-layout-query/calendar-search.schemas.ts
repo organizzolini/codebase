@@ -8,10 +8,7 @@ import {
   toAllDaySearch,
 } from "../../../../../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
 import { BASE_COLUMNS } from "../../../../../../../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
-import {
-  parseMetrics,
-  toMetricSlug,
-} from "../../../../../../../../metric-slugs.utilities";
+import { sortSchema } from "../../../../../../../../query-string.constants";
 import { FILTER_OPERATORS } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   MAXIMUM_GROUP_DEPTH,
@@ -30,11 +27,6 @@ import type {
   LooseEventFilterGroup,
 } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.types";
 import type { FoldableStrip } from "../../../../../../../query-strip/query-strip.types";
-import type {
-  QuerySortKey,
-  QuerySortLevel,
-  SortDirection,
-} from "../../../../../../../sort-strip/sort-strip.types";
 
 // 🔐 Private Constants
 
@@ -96,81 +88,6 @@ const groupLevelSchema = z.object({
     .transform((tags) => z.array(z.string()).safeParse(tags).data)
     .optional(),
 });
-
-const groupSortSchema = z.object({
-  // Capitals, as the API spells them, are read as the link's lowercase.
-  direction: z.preprocess(toLowerText, z.enum(["asc", "desc"])),
-  // A saved link's `first` is read as `start`: the API's sort keys have no `first`.
-  key: z
-    .preprocess(
-      toLowerText,
-      z.enum([
-        "count",
-        "duration",
-        "end",
-        "first",
-        "metric",
-        "name",
-        "order",
-        "start",
-        "tag",
-      ]),
-    )
-    .transform((key) => (key === "first" ? "start" : key)),
-  // The metric a `metric` sort orders by, an old name read as its slug; anything but a slug is forgotten.
-  metric: z
-    .unknown()
-    .transform((metric) => toMetricSlug(metric))
-    .optional(),
-  // The tag a `tag` sort ranks by; anything but an id is forgotten.
-  tag: z
-    .unknown()
-    .transform((tag) => z.string().min(1).safeParse(tag).data)
-    .optional(),
-});
-
-/** A sort level as the link holds it. */
-export type UrlSort = z.infer<typeof groupSortSchema>;
-
-/** The API's sort direction for each the link holds. */
-const SORT_DIRECTIONS_FROM_URL: Readonly<
-  Record<UrlSort["direction"], SortDirection>
-> = {
-  asc: "ASC",
-  desc: "DESC",
-};
-
-/** The link's sort direction for each the API holds. */
-const SORT_DIRECTIONS_TO_URL: Readonly<
-  Record<SortDirection, UrlSort["direction"]>
-> = {
-  ASC: "asc",
-  DESC: "desc",
-};
-
-/** The API's sort key for each the link holds. */
-const SORT_KEYS_FROM_URL: Readonly<Record<UrlSort["key"], QuerySortKey>> = {
-  count: "COUNT",
-  duration: "DURATION",
-  end: "END",
-  metric: "METRIC",
-  name: "NAME",
-  order: "ORDER",
-  start: "START",
-  tag: "TAG",
-};
-
-/** The link's sort key for each the API holds. */
-const SORT_KEYS_TO_URL: Readonly<Record<QuerySortKey, UrlSort["key"]>> = {
-  COUNT: "count",
-  DURATION: "duration",
-  END: "end",
-  METRIC: "metric",
-  NAME: "name",
-  ORDER: "order",
-  START: "start",
-  TAG: "tag",
-};
 
 const skySearchValueSchema = z.union([z.boolean(), z.number(), z.string()]);
 
@@ -270,8 +187,8 @@ const queryShape = {
         return BASE_COLUMN_IDS.has(lower) ? lower : column;
       }),
   ),
-  "select.metrics": forgiving(parseMetrics),
-  sort: listOf(groupSortSchema),
+  "select.metrics": listOf(z.string()),
+  sort: sortSchema.optional(),
 };
 
 const skyShape = Object.fromEntries(
@@ -364,60 +281,7 @@ export function toFoldSearch(
   return strips.length === 0 ? undefined : strips.join(",");
 }
 
-/**
- * The sort levels a link's sorts name, as the API's input, in order.
- */
-export function toSortLevels(
-  sorts: readonly UrlSort[] | undefined,
-): QuerySortLevel[] {
-  const levels: QuerySortLevel[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const sort of sorts ?? []) {
-    levels.push({
-      sortDirection: SORT_DIRECTIONS_FROM_URL[sort.direction],
-      sortKey: SORT_KEYS_FROM_URL[sort.key],
-      ...(sort.metric === undefined ? {} : { metric: sort.metric }),
-      ...(sort.tag === undefined ? {} : { tag: sort.tag }),
-    });
-  }
-
-  return levels;
-}
-
 // 🔏 Private Functions
-
-/**
- * The link's sorts for sort levels; a missing direction is ascending.
- */
-export function toUrlSorts(
-  levels: readonly QuerySortLevel[] | undefined,
-): undefined | UrlSort[] {
-  if (levels === undefined) {
-    return undefined;
-  }
-
-  const sorts: UrlSort[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const level of levels) {
-    sorts.push(toUrlSort(level));
-  }
-
-  return sorts;
-}
-
-/**
- * The link's sort for a level.
- */
-function toUrlSort(level: QuerySortLevel): UrlSort {
-  return {
-    direction: SORT_DIRECTIONS_TO_URL[level.sortDirection ?? "ASC"],
-    key: SORT_KEYS_TO_URL[level.sortKey],
-    ...(typeof level.metric === "string" ? { metric: level.metric } : {}),
-    ...(typeof level.tag === "string" ? { tag: level.tag } : {}),
-  };
-}
 
 /**
  * The search with each old `sky` key's value under its `skyfield` key, unless that already holds one.

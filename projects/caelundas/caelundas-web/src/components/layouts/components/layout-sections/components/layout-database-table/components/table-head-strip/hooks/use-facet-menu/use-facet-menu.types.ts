@@ -1,4 +1,4 @@
-import type { SortDirection } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { SortOrder } from "../../../../../../../../../../graphql/generated/operations";
 import type { ReactNode } from "react";
 
 // 🏷️ Types
@@ -32,5 +32,5 @@ export interface UseFacetMenuResult {
   /**
    * Gives the Reverse item, naming the direction it turns to.
    */
-  toReverseItem: (key?: "none" | SortDirection) => ReverseItem;
+  toReverseItem: (key?: "none" | SortOrder) => ReverseItem;
 }

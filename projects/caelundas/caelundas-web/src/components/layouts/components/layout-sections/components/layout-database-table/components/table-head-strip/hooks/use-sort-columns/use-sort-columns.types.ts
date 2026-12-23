@@ -1,7 +1,7 @@
 import type {
-  QuerySortLevel,
-  SortDirection,
-} from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+  SortLevelInput,
+  SortOrder,
+} from "../../../../../../../../../../graphql/generated/operations";
 import type { TableColumn } from "../../../../layout-database-table.types";
 import type { HeaderActions } from "../../components/table-header-cell/table-header-cell.types";
 import type {
@@ -19,9 +19,9 @@ export interface UseSortColumnsResult {
    * The sorts without the column's.
    */
   clearColumnSort: (
-    sort: readonly QuerySortLevel[],
+    sort: readonly SortLevelInput[],
     column: TableColumn,
-  ) => QuerySortLevel[] | undefined;
+  ) => SortLevelInput[] | undefined;
   /**
    * The column's sort actions, each left out when it cannot apply.
    */
@@ -36,13 +36,13 @@ export interface UseSortColumnsResult {
   /**
    * Whether a sort orders by the target.
    */
-  isSameTarget: (sort: QuerySortLevel, target: SortTarget) => boolean;
+  isSameTarget: (sort: SortLevelInput, target: SortTarget) => boolean;
   /**
    * The sorts with the column's put first in a direction.
    */
   setColumnSort: (
-    sort: readonly QuerySortLevel[],
+    sort: readonly SortLevelInput[],
     column: TableColumn,
-    direction: SortDirection,
-  ) => QuerySortLevel[];
+    direction: SortOrder,
+  ) => SortLevelInput[];
 }

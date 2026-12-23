@@ -15,12 +15,12 @@ import {
   toGroupLevelsQuery,
 } from "./calendar-group-store.utilities";
 
+import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventPageRead,
   GroupNodeRead,
   GroupPageRead,
 } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { QuerySortLevel } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 const EVENTS: EventPageRead = {
   events: [],
@@ -248,9 +248,7 @@ describe("calendar group store utilities", () => {
     });
 
     it("leaves out a metric sort, and a sort altogether when none is left", () => {
-      const sort: QuerySortLevel[] = [
-        { direction: "DESC", sortKey: "METRIC" } as unknown as QuerySortLevel,
-      ];
+      const sort: SortLevelInput[] = [{ field: "events", order: "DESCENDING" }];
 
       expect(toGroupLevelsQuery({ ...base, sort }).sort).toBeUndefined();
     });

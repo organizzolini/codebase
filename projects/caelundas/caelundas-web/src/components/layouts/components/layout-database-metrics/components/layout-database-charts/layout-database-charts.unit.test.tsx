@@ -16,8 +16,8 @@ import { toMetricInputQuery } from "../../../../../calendar-page/components/inde
 
 import { LayoutDatabaseCharts } from "./layout-database-charts";
 
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { MetricLayoutProperties } from "../../layout-database-metrics.types";
 
 /** The properties of a layout with the tree the load reads for them. */
@@ -171,16 +171,9 @@ describe(LayoutDatabaseCharts, () => {
 
     serveCalendarApi();
 
-    const onSortChange = vi.fn<(sort: QuerySortLevel[] | undefined) => void>();
-    const ascending: QuerySortLevel = {
-      metric: "events",
-      sortDirection: "ASC",
-      sortKey: "METRIC",
-    };
-    const name: QuerySortLevel = {
-      sortDirection: "DESC",
-      sortKey: "NAME",
-    };
+    const onSortChange = vi.fn<(sort: SortLevelInput[] | undefined) => void>();
+    const ascending: SortLevelInput = { field: "events", order: "ASCENDING" };
+    const name: SortLevelInput = { field: "name", order: "DESCENDING" };
     const sorted = await createLoadedProperties({ onSortChange });
     const { rerender } = renderWithCatalog(
       <LayoutDatabaseCharts
@@ -208,13 +201,13 @@ describe(LayoutDatabaseCharts, () => {
 
     expect(onSortChange).toHaveBeenLastCalledWith([
       name,
-      { ...ascending, sortDirection: "DESC" },
+      { ...ascending, order: "DESCENDING" },
     ]);
 
     rerender(
       <LayoutDatabaseCharts
         {...sorted}
-        sort={[name, { ...ascending, sortDirection: "DESC" }]}
+        sort={[name, { ...ascending, order: "DESCENDING" }]}
       />,
     );
     fireEvent.click(

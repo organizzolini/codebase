@@ -1,3 +1,4 @@
+import type { SortLevelInput } from "../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
@@ -7,7 +8,6 @@ import type {
 import type { ChosenMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { EventFilterQuery } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { TimelineScale } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type { TableColumn } from "./components/layout-database-table/layout-database-table.types";
 
 // 🏷️ Types
@@ -68,6 +68,6 @@ export interface TreeInputs {
    */
   previews?: readonly string[] | undefined;
   scale: TimelineScale;
-  sort: readonly QuerySortLevel[];
+  sort: readonly SortLevelInput[];
   table: TableInputs;
 }

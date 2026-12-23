@@ -76,7 +76,7 @@ describe("calendar search", () => {
         "layout.date": "2026-03-01",
         "select.columns": ["name"],
         "skyfield.lat": 10,
-        sort: [{ direction: "asc", key: "name" }],
+        sort: [{ field: "name", order: "ASCENDING" }],
       });
 
       expect(search).toMatchObject({
@@ -84,7 +84,7 @@ describe("calendar search", () => {
         "layout.date": "2026-03-01",
         "select.columns": ["name"],
         "skyfield.lat": 10,
-        sort: [{ direction: "asc", key: "name" }],
+        sort: [{ field: "name", order: "ASCENDING" }],
       });
     });
 

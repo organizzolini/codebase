@@ -9,14 +9,12 @@ import {
 } from "../../../../../../../calendar-frame/events-api.constants";
 import { DERIVED_FIELD_IDS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { ALL_TAGS_FIELD } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
-import { METRIC_SLUGS } from "../../../../../../../query-bar/components/sort-strip/sort-strip.constants";
 
 import type {
   CalendarEventsResultFieldsFragment,
   CalendarGroupFieldsFragment,
   FilterItemInput,
   PaginationInput,
-  SortLevelInput,
 } from "../../../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
@@ -423,25 +421,9 @@ function toPaginationPart(
   return Object.keys(pagination).length > 0 ? { pagination } : {};
 }
 
-/** Converts `QuerySortLevel[]` into a partial `{ sorting }` object. */
+/** The sort levels as a partial `{ sorting }` object, none for none. */
 function toSortingPart(
   sort: CalendarEventsInputQuery["sort"],
 ): Pick<CalendarEventsVariables, "sorting"> {
-  const result: SortLevelInput[] = [];
-
-  // A level names its field by its key: the metric picked, the bare tag key, or a reserved name.
-  for (const { metric, sortDirection, sortKey, tag } of new Set(sort)) {
-    const names: Partial<Record<string, string>> = {
-      ...METRIC_SLUGS,
-      METRIC: metric ?? "",
-      ...(tag ? { TAG: tag } : {}),
-    };
-
-    result.push({
-      field: names[sortKey] ?? "group",
-      order: sortDirection === "DESC" ? "DESCENDING" : "ASCENDING",
-    });
-  }
-
-  return result.length > 0 ? { sorting: result } : {};
+  return sort && sort.length > 0 ? { sorting: [...sort] } : {};
 }

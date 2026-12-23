@@ -234,7 +234,7 @@ describe(loadCalendar, () => {
       ...MARCH,
       filter: EMPTY_EVENT_FILTER,
       group: [{ field: "body" }],
-      sort: [{ direction: "desc", key: "name" }],
+      sort: [{ field: "name", order: "DESCENDING" }],
     } as const;
     const LEVELS = [{ field: "name", order: "DESCENDING" }];
 
@@ -414,7 +414,7 @@ describe(loadCalendar, () => {
       await loadCalendar(client, {
         ...SORTED,
         layout: "table",
-        sort: [{ direction: "asc", key: "metric", metric: "events" }],
+        sort: [{ field: "events", order: "ASCENDING" }],
       });
 
       expect(api.requests.calendarEvents[0]?.sorting).toBeUndefined();
@@ -502,7 +502,7 @@ describe(loadCalendar, () => {
         "layout.colors": false,
         open: ["/0:body_planet_venus"],
         "select.columns": ["name", "duration", "body"],
-        sort: [{ direction: "asc", key: "name" }],
+        sort: [{ field: "name", order: "ASCENDING" }],
       });
 
       const leafCall = api.requests.calendarEvents.find(
@@ -1084,7 +1084,7 @@ describe(loadCalendar, () => {
         ...TOTALS,
         layout: "charts",
         "select.metrics": ["unique-names", "first-start"],
-        sort: [{ direction: "asc", key: "count" }],
+        sort: [{ field: "count", order: "ASCENDING" }],
       });
       const totals = api.requests.calendarEvents.find(
         isCalendarEventsTotalsCall,
@@ -1346,7 +1346,7 @@ describe(loadCalendar, () => {
         ...GROUPED,
         layout: "charts",
         "select.metrics": ["unique-names"],
-        sort: [{ direction: "asc", key: "metric", metric: "duration" }],
+        sort: [{ field: "duration", order: "ASCENDING" }],
       });
 
       expect(layoutCalendarCalls(api)[0]?.selection).toStrictEqual(

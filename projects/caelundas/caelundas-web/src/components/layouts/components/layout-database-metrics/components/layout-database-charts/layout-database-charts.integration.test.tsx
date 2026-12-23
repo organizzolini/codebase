@@ -335,7 +335,7 @@ describe("charts layout", () => {
     async () => {
       const group = encodeURIComponent(JSON.stringify([{ field: "month" }]));
       const sort = encodeURIComponent(
-        JSON.stringify([{ direction: "asc", key: "count" }]),
+        JSON.stringify([{ field: "count", order: "ASCENDING" }]),
       );
 
       await renderCalendarRoute(

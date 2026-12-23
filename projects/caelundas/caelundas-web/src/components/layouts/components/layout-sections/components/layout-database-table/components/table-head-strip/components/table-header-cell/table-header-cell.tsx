@@ -21,7 +21,7 @@ import { PILL_CLASS_NAME } from "../../../../layout-database-table.constants";
 
 import { SORT_ITEMS } from "./table-header-cell.constants";
 
-import type { SortDirection } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { SortOrder } from "../../../../../../../../../../graphql/generated/operations";
 import type { TableColumn } from "../../../../layout-database-table.types";
 import type { HeaderActions } from "./table-header-cell.types";
 import type { ReactNode } from "react";
@@ -32,7 +32,7 @@ import type { ReactNode } from "react";
 export interface TableHeaderCellProperties extends HeaderActions {
   className?: string;
   column: TableColumn;
-  sortDirection?: SortDirection | undefined;
+  sortDirection?: SortOrder | undefined;
 }
 
 // 🧩 Component
@@ -58,9 +58,9 @@ export function TableHeaderCell(
   const { isPositionColumn } = useTable();
 
   // 🏗 Setup
-  const SortIcon = sortDirection === "ASC" ? ArrowUp : ArrowDown;
+  const SortIcon = sortDirection === "ASCENDING" ? ArrowUp : ArrowDown;
   const sortLabel =
-    sortDirection === "ASC" ? "Sorted ascending" : "Sorted descending";
+    sortDirection === "ASCENDING" ? "Sorted ascending" : "Sorted descending";
   const pill = (
     <span
       className={PILL_CLASS_NAME}

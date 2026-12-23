@@ -16,7 +16,6 @@ import {
   pickOfferedGroups,
 } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import { ALL_TAGS_FIELD } from "../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
-import { toSortLevels } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import {
   createEventGroupFields,
   getDefaultGrouping,
@@ -27,6 +26,10 @@ import {
   isEdgesLayout,
   isMetricLayout,
 } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import {
+  METRIC_SORT_PATTERN,
+  SORT_KEYS,
+} from "../../../query-bar/query-string.constants";
 import {
   keepEdgeEvents,
   readEveryEvent,
@@ -43,7 +46,10 @@ import {
   GROUP_COLUMN,
 } from "./components/layout-database-table/layout-database-table.constants";
 
-import type { FacetFieldsFragment } from "../../../../graphql/generated/operations";
+import type {
+  FacetFieldsFragment,
+  SortLevelInput,
+} from "../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   DateSpan,
@@ -56,7 +62,6 @@ import type {
 import type { ChosenMetrics } from "../../../calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { CalendarSearch } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { LayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { QuerySortLevel } from "../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   LoadQueries,
   TableInputs,
@@ -239,24 +244,15 @@ function collectFacetPreviewKeys(
 
 /** Whether a sort level's tag and metric are permitted by `sortable` and `metrics`. */
 function isAllowedSort(
-  level: QuerySortLevel,
+  { field }: SortLevelInput,
   sortable: ReadonlySet<string> | undefined,
   metrics: readonly string[] | undefined,
 ): boolean {
-  if (
-    metrics !== undefined &&
-    level.sortKey === "METRIC" &&
-    !metrics.includes(level.metric ?? "")
-  ) {
-    return false;
+  if (METRIC_SORT_PATTERN.test(field)) {
+    return metrics?.includes(field) ?? true;
   }
 
-  return (
-    sortable === undefined ||
-    level.sortKey !== "TAG" ||
-    !level.tag ||
-    sortable.has(level.tag)
-  );
+  return SORT_KEYS.has(field) || (sortable?.has(field) ?? true);
 }
 
 /** Whether the layout draws a tree of groups the loader read: table, timeline, month, charts, totals. */
@@ -385,13 +381,13 @@ function resolveSortLevels(
   rawSort: CalendarSearch["sort"],
   facets: readonly FacetFieldsFragment[],
   chosen: ChosenMetrics | false | null,
-): QuerySortLevel[] {
+): SortLevelInput[] {
   const sortable =
     facets.length === 0 ? undefined : listFacetTags(facets, "isSortable");
   const metrics = chosen === false ? [] : chosen?.readMetrics;
-  const kept: QuerySortLevel[] = [];
+  const kept: SortLevelInput[] = [];
 
-  for (const level of toSortLevels(rawSort)) {
+  for (const level of rawSort ?? []) {
     if (isAllowedSort(level, sortable, metrics)) {
       kept.push(level);
     }

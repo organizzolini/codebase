@@ -906,7 +906,7 @@ describe("group pages api", () => {
         {
           days: ["2026-03-01", "2026-03-31"],
           grouping: { levels: [{ field: "body" }] },
-          sort: [{ sortDirection: "ASC", sortKey: "NAME" }],
+          sort: [{ field: "name", order: "ASCENDING" }],
         },
         { depth: 4, page: { limit: 100, page: 1 }, parents: [] },
       );

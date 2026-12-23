@@ -1,4 +1,7 @@
-import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type {
+  FacetFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
@@ -7,7 +10,6 @@ import type {
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { DateRangeValue } from "../../../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
 import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { ToolbarNavigation } from "../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 
 // 🏷️ Types
@@ -90,8 +92,8 @@ export interface TableLayoutProperties {
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onNavigationChange: (navigation: ToolbarNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
-  sort?: readonly QuerySortLevel[] | undefined;
+  onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
+  sort?: readonly SortLevelInput[] | undefined;
   timeZone: string;
   /**
    * The groups the load read for the grouped table; none before it lands, and for an ungrouped table.

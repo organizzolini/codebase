@@ -1,0 +1,300 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { createElement } from "react";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+import {
+  facet,
+  facetValue,
+} from "../../../../../testing/calendar/calendar-builders";
+import { renderWithSearch } from "../../../../../testing/render-with-search";
+import { QueryBar } from "../../query-bar";
+
+import type {
+  FacetValueFieldsFragment,
+  SortLevelInput,
+} from "../../../../graphql/generated/operations";
+
+// Aspect has two levels beneath it, so it can be sorted by its leaves.
+const VALUES = [
+  ["aspect", ["Aspect"], "aspect"],
+  ["major", ["Aspect", "Major"], "aspect_major"],
+  ["conjunction", ["Aspect", "Major", "Conjunction"], "aspect_major_x"],
+  ["minor", ["Aspect", "Minor"], "aspect_minor"],
+  ["semisextile", ["Aspect", "Minor", "Semisextile"], "aspect_minor_y"],
+] as const;
+
+const FACETS = [
+  facet({
+    id: "type",
+    name: "Type",
+    values: VALUES.map(([id, names, path]) =>
+      facetValue({
+        count: 1,
+        depth: names.length,
+        id,
+        name: names.at(-1) ?? id,
+        names: [...names],
+        path,
+      }),
+    ),
+  }),
+];
+const NAME: SortLevelInput = { field: "name", order: "ASCENDING" };
+const COUNT: SortLevelInput = { field: "count", order: "DESCENDING" };
+
+async function choose(facetName: string, action: string): Promise<void> {
+  fireEvent.click(
+    within(strip()).getByRole("button", { name: `${facetName} options` }),
+  );
+  fireEvent.click(await screen.findByRole("menuitem", { name: action }));
+}
+
+async function open(): Promise<void> {
+  fireEvent.click(within(strip()).getByRole("button", { name: "Sort" }));
+  await screen.findByRole("treeitem", { name: /Tag order/u });
+}
+
+async function renderStrip(
+  sort?: readonly SortLevelInput[],
+  search: Readonly<Record<string, unknown>> = {},
+  layout: "charts" | "timeline" = "timeline",
+): ReturnType<typeof renderWithSearch> {
+  return renderWithSearch(createElement(QueryBar, { facets: FACETS, layout }), {
+    ...search,
+    sort,
+  });
+}
+
+function strip(): HTMLElement {
+  return screen.getByTestId("sort-strip");
+}
+
+function toRootValue(id: string, name: string): FacetValueFieldsFragment {
+  return facetValue({
+    count: 1,
+    depth: 1,
+    id,
+    name,
+    names: [name],
+    path: id,
+  });
+}
+
+// Sort lists a tag that has tags beneath, so each Stellium has one.
+function toStelliumValues(
+  path: string,
+  parent: string,
+): FacetValueFieldsFragment[] {
+  return [
+    facetValue({
+      count: 1,
+      depth: 2,
+      id: "stellium",
+      name: "Stellium",
+      names: [parent, "Stellium"],
+      path,
+    }),
+    facetValue({
+      count: 1,
+      depth: 3,
+      id: "triple",
+      name: "Triple",
+      names: [parent, "Stellium", "Triple"],
+      path: `${path}_triple`,
+    }),
+  ];
+}
+
+describe("sort strip", () => {
+  // The list scrolls its active item into view, which jsdom cannot do.
+  beforeAll(() => {
+    globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
+  });
+
+  afterAll(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+  });
+
+  it("draws the default Tag order, which can be turned but not removed", async () => {
+    const { getSearch } = await renderStrip();
+
+    fireEvent.click(
+      within(strip()).getByRole("button", { name: "Tag order options" }),
+    );
+    const remove = screen.queryByRole("menuitem", { name: "Remove" });
+
+    expect(remove?.getAttribute("aria-disabled") ?? "true").toBe("true");
+
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Descending" }),
+    );
+
+    await waitFor(() => {
+      expect(getSearch().sort).toStrictEqual([
+        { field: "group", order: "DESCENDING" },
+      ]);
+    });
+  });
+
+  it("reverses, moves and removes a sort, and the link follows", async () => {
+    const { getSearch } = await renderStrip([NAME, COUNT]);
+    const expectSort = async (sort: unknown): Promise<void> => {
+      await waitFor(() => {
+        expect(getSearch().sort).toStrictEqual(sort);
+      });
+    };
+
+    await choose("Name", "Descending");
+    await expectSort([{ ...NAME, order: "DESCENDING" }, COUNT]);
+    await choose("Name", "Ascending");
+    await expectSort([NAME, COUNT]);
+    await choose("Name", "Move right");
+    await expectSort([COUNT, NAME]);
+    await choose("Name", "Move left");
+    await expectSort([NAME, COUNT]);
+    await choose("Name", "Remove");
+    await expectSort([COUNT]);
+    await choose("Count", "Remove");
+    await waitFor(() => {
+      expect(getSearch().sort).toBeUndefined();
+    });
+
+    expect(expect.getState().assertionCalls).toBeGreaterThan(5);
+  });
+
+  it("names a tag sort after its tag, and adds a ticked sort after it", async () => {
+    const aspect: SortLevelInput = { field: "aspect", order: "ASCENDING" };
+    const { getSearch } = await renderStrip([aspect]);
+
+    expect(within(strip()).getByText("Aspect")).toBeDefined();
+
+    await open();
+    fireEvent.click(screen.getByRole("treeitem", { name: /Metrics/u }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /Count/u }));
+
+    await waitFor(() => {
+      expect(getSearch().sort).toStrictEqual([
+        aspect,
+        { field: "count", order: "ASCENDING" },
+      ]);
+    });
+  });
+
+  it("replaces the standing Tag order with a ticked sort", async () => {
+    const { getSearch } = await renderStrip();
+
+    await open();
+    fireEvent.click(screen.getByRole("treeitem", { name: /Metrics/u }));
+    fireEvent.click(await screen.findByRole("treeitem", { name: /Name/u }));
+
+    await waitFor(() => {
+      expect(getSearch().sort).toStrictEqual([NAME]);
+    });
+  });
+
+  it("offers the charts the name and each metric measured, and reverses one", async () => {
+    const events: SortLevelInput = { field: "events", order: "ASCENDING" };
+    const { getSearch } = await renderStrip(
+      [events],
+      { "select.metrics": ["events", "progressive-events"] },
+      "charts",
+    );
+
+    await open();
+    fireEvent.click(screen.getByRole("treeitem", { name: /Metrics/u }));
+
+    await expect(
+      screen.findByRole("treeitem", { name: /Progressive events/u }),
+    ).resolves.toBeDefined();
+    expect(screen.queryByRole("treeitem", { name: /Count/u })).toBeNull();
+
+    fireEvent.click(screen.getByRole("treeitem", { name: /Metrics/u }));
+    fireEvent.keyDown(screen.getByRole("treeitem", { name: /Tag order/u }), {
+      key: "Escape",
+    });
+    await choose("Events", "Descending");
+
+    await waitFor(() => {
+      expect(getSearch().sort).toStrictEqual([
+        { field: "events", order: "DESCENDING" },
+      ]);
+    });
+  });
+
+  it("sorts by the leaves beneath a tag, after the sorts already on", async () => {
+    const { getSearch } = await renderStrip([COUNT]);
+
+    await open();
+    for (const name of [/Tag order/u, /Type/u]) {
+      fireEvent.keyDown(await screen.findByRole("treeitem", { name }), {
+        key: "ArrowRight",
+      });
+    }
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Aspect options" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: /leaves/u }),
+    );
+
+    await waitFor(() => {
+      expect(getSearch().sort).toStrictEqual([
+        COUNT,
+        { field: "major", order: "ASCENDING" },
+        { field: "minor", order: "ASCENDING" },
+      ]);
+    });
+  });
+
+  it("lists a tag with several parents once, with one key", async () => {
+    const errors = vi.spyOn(console, "error");
+    const { getSearch } = await renderWithSearch(
+      createElement(QueryBar, {
+        facets: [
+          facet({
+            id: "type",
+            name: "Type",
+            values: [
+              toRootValue("aspect", "Aspect"),
+              ...toStelliumValues("aspect_stellium", "Aspect"),
+              toRootValue("sign", "Sign"),
+              ...toStelliumValues("sign_stellium", "Sign"),
+            ],
+          }),
+        ],
+        layout: "timeline",
+      }),
+    );
+
+    await open();
+    for (const name of [/Tag order/u, /Type/u, /Aspect/u, /Sign/u]) {
+      fireEvent.keyDown(await screen.findByRole("treeitem", { name }), {
+        key: "ArrowRight",
+      });
+    }
+    const rows = screen.getAllByRole("treeitem", { name: /Stellium/u });
+
+    // Sort lists each tag once, so no key can repeat.
+    expect(rows).toHaveLength(1);
+
+    fireEvent.click(within(rows[0] ?? document.body).getByText("Stellium"));
+
+    await waitFor(() => {
+      expect(getSearch().sort).toStrictEqual([
+        { field: "stellium", order: "ASCENDING" },
+      ]);
+    });
+
+    expect(
+      within(strip()).getAllByRole("button", { name: "Stellium options" }),
+    ).toHaveLength(1);
+    expect(errors).not.toHaveBeenCalledWith(
+      expect.stringContaining("same key"),
+      expect.anything(),
+      expect.anything(),
+    );
+
+    errors.mockRestore();
+  });
+});

@@ -62,8 +62,8 @@ describe(useSelectQuery, () => {
     const { getHistoryLength, getSearch, result } = await setup("table", {
       page: 3,
       sort: [
-        { direction: "asc", key: "name" },
-        { direction: "desc", key: "duration" },
+        { field: "name", order: "ASCENDING" },
+        { field: "duration", order: "DESCENDING" },
       ],
     });
     const before = getHistoryLength();
@@ -75,7 +75,7 @@ describe(useSelectQuery, () => {
 
     expect(getSearch()).toMatchObject({
       "select.columns": ["name", "start"],
-      sort: [{ direction: "asc", key: "name" }],
+      sort: [{ field: "name", order: "ASCENDING" }],
     });
     expect(getSearch().page).toBeUndefined();
     expect(getHistoryLength()).toBe(before + 1);
@@ -83,7 +83,7 @@ describe(useSelectQuery, () => {
 
   it("leaves no empty sort in the link when the last sort's column is deselected", async () => {
     const { getSearch, result } = await setup("table", {
-      sort: [{ direction: "desc", key: "duration" }],
+      sort: [{ field: "duration", order: "DESCENDING" }],
     });
 
     await act(async () => {

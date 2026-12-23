@@ -183,7 +183,7 @@ describe(useLayoutDatabaseCharts, () => {
     result.current.charts[0]?.onSort?.();
 
     expect(onSortChange).toHaveBeenCalledWith([
-      expect.objectContaining({ sortDirection: "ASC" }),
+      expect.objectContaining({ order: "ASCENDING" }),
     ]);
 
     const without = renderHook(

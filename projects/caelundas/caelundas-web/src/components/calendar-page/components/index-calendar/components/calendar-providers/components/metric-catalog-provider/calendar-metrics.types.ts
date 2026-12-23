@@ -1,10 +1,10 @@
+import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
   MetricsData,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { LayoutName } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 
@@ -19,7 +19,7 @@ export interface ChooseMetricsOptions {
   linked: readonly string[] | undefined;
   /** Aborts the read with its load. */
   signal?: AbortSignal | undefined;
-  sort: readonly QuerySortLevel[];
+  sort: readonly SortLevelInput[];
 }
 
 /**

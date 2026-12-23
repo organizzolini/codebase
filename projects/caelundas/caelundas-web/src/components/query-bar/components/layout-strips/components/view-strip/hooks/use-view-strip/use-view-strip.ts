@@ -130,7 +130,7 @@ function toSelectionKey(selection: Readonly<ViewQuery>): string {
   }
 
   for (const one of selection.sort ?? []) {
-    sort.push([one.key, one.direction, one.tag, one.metric]);
+    sort.push([one.field, one.order]);
   }
 
   return JSON.stringify([

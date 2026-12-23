@@ -613,7 +613,7 @@ describe("index", () => {
       );
       const open = encodeURIComponent(JSON.stringify(["/0:body_planet_mars"]));
       const sort = encodeURIComponent(
-        JSON.stringify([{ direction: "asc", key: "tag", tag: "body" }]),
+        JSON.stringify([{ field: "body", order: "ASCENDING" }]),
       );
 
       await renderCalendarRoute(

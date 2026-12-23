@@ -1,13 +1,14 @@
 import { toEventGroupingInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
+import { METRIC_SORT_PATTERN } from "../../../../../../../../../query-bar/query-string.constants";
 import { pruneOpenChildren } from "../../../../../calendar-providers/hooks/use-open-query/open-groups.utilities";
 
+import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
   EventsReadQuery,
   GroupPageRead,
 } from "../../../../../../../../../calendar-frame/events-api.types";
-import type { QuerySortLevel } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type {
   GroupLevelsQuery,
   GroupLevelsStore,
@@ -190,7 +191,7 @@ export function toGroupLevelsQuery(
     page?: number | undefined;
     pageSize: number;
     select: GroupLevelsQuery["select"];
-    sort: readonly QuerySortLevel[] | undefined;
+    sort: readonly SortLevelInput[] | undefined;
   }>,
 ): GroupLevelsQuery {
   const sort = toGroupSort(options.sort);
@@ -260,12 +261,12 @@ function inferHasChildren(
  * The sorts without a metric sort: the API orders groups by a metric only on the metric layouts.
  */
 function toGroupSort(
-  sort: readonly QuerySortLevel[] | undefined,
-): QuerySortLevel[] {
-  const levels: QuerySortLevel[] = [];
+  sort: readonly SortLevelInput[] | undefined,
+): SortLevelInput[] {
+  const levels: SortLevelInput[] = [];
 
   for (const level of sort ?? []) {
-    if (level.sortKey !== "METRIC") {
+    if (!METRIC_SORT_PATTERN.test(level.field)) {
       levels.push(level);
     }
   }

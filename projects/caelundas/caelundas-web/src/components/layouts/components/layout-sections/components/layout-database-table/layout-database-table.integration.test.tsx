@@ -84,7 +84,9 @@ function tableLink(sort: unknown, columns = ["name", "duration"]): string {
 
 describe("table layout", () => {
   it("shows a duration for each event, and Instant for one that lasts no time", async () => {
-    await renderCalendarRoute(tableLink([{ direction: "asc", key: "name" }]));
+    await renderCalendarRoute(
+      tableLink([{ field: "name", order: "ASCENDING" }]),
+    );
 
     const names = await readEventNames();
 
@@ -96,7 +98,7 @@ describe("table layout", () => {
 
   it("orders the events inside a group by duration, longest first when descending", async () => {
     await renderCalendarRoute(
-      tableLink([{ direction: "desc", key: "duration" }]),
+      tableLink([{ field: "duration", order: "DESCENDING" }]),
     );
 
     const names = await readEventNames();
@@ -106,7 +108,7 @@ describe("table layout", () => {
 
   it("orders the events inside a group by duration, longest last when ascending", async () => {
     await renderCalendarRoute(
-      tableLink([{ direction: "asc", key: "duration" }]),
+      tableLink([{ field: "duration", order: "ASCENDING" }]),
     );
 
     const names = await readEventNames();
@@ -116,7 +118,7 @@ describe("table layout", () => {
 
   it("offers a sort by Duration only while the Duration column is selected", async () => {
     await renderCalendarRoute(
-      tableLink([{ direction: "asc", key: "name" }], ["name"]),
+      tableLink([{ field: "name", order: "ASCENDING" }], ["name"]),
     );
     await readEventNames();
 
@@ -125,6 +127,8 @@ describe("table layout", () => {
     });
 
     fireEvent.click(within(strip).getByRole("button", { name: "Sort" }));
+
+    fireEvent.click(await screen.findByRole("treeitem", { name: /Metrics/u }));
 
     await waitFor(() => {
       expect(screen.getByRole("treeitem", { name: /Name/u })).toBeDefined();

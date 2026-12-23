@@ -138,7 +138,7 @@ describe(EventMenuSubmenu, () => {
                 {
                   checked: true,
                   detail: "Wednesday",
-                  direction: "DESC",
+                  direction: "DESCENDING",
                   id: "day",
                   label: "Day",
                   onSelect,

@@ -59,7 +59,7 @@ describe("compare-only groups", () => {
 
   it("keeps the API's order under a sort that is not a metric", async () => {
     await renderCalendarRoute(
-      link("charts", ["events"], [{ direction: "desc", key: "name" }]),
+      link("charts", ["events"], [{ field: "name", order: "DESCENDING" }]),
       API,
     );
 
@@ -70,14 +70,14 @@ describe("compare-only groups", () => {
     expect(readBars()).toStrictEqual(["Alpha: 6", "Azure: 0", "Beta: 4"]);
   });
 
-  it.each(["asc", "desc"])(
+  it.each(["ASCENDING", "DESCENDING"] as const)(
     "sorts a group with no value for a metric last under a %s metric sort",
     async (direction) => {
       await renderCalendarRoute(
         link(
           "totals",
           ["events", "first-start"],
-          [{ direction, key: "metric", metric: "first-start" }],
+          [{ field: "first-start", order: direction }],
         ),
         API,
       );

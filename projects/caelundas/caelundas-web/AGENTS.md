@@ -237,10 +237,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   status }`, where `catalog` holds `metrics` in the order the API returns them (the picker's order), `bySlug`, the
   `measures` and each layout's `defaults`, the web's `DEFAULT_METRICS` kept to those the catalog has. Until it is `ready` the metric layouts
   show a skeleton, or the error with Retry, and ask for nothing. The `select.metrics`
-  search parameter lists metric slugs (`total-duration`), and so does a `metric`
-  sort; `parseMetrics` maps an old enum name through `OLD_METRIC_ALIASES`
-  (`TOTAL_DURATION_MINUTES`) and drops what is no slug, and `resolveMetrics` drops
-  the slugs the loaded catalog lacks, falling back to the layout's defaults.
+  search parameter lists metric slugs (`average-duration`); `resolveMetrics`
+  drops the slugs the loaded catalog lacks, falling back to the layout's
+  defaults.
   `layout.compare` adds a second `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
   that splits the period (see Date groups below). No group is ever hidden: every layout
   draws its groups from the loaded tree, which the client builds one level at a time via `calendarEvents` calls, so a group
@@ -260,8 +259,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   child-tag `calendarEvents` calls (`grouping: [[key]]`) to attach `previews` onto parent tag groups, so a closed bar stacks
   by them; a preview is data of its parent, never a group of the table, so
   the shared open groups gain no id. Their Select strip
-  lists metrics, there is no Page strip, and Sort may order by a metric (`key:
-  "metric"`).
+  lists metrics, there is no Page strip, and Sort may order by a metric (its
+  slug as the sort's `field`).
 - **Group and Filter are unlinked.** Grouping writes `group` alone and
   filtering writes `filter` alone; an event in none of the picked groups shows
   under Other. A view names in its own filter what it narrows to.
@@ -313,10 +312,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the page back to the first.
 - **Deviations from the query spec (#2755).** The `selection` argument is sent only
   for the table layout (`toQueries`), since month, week and timeline need
-  names, times and tags whatever the Select strip says. A `metric` sort is applied
-  only on the metric layouts: `toQueriedSort` leaves catalog `METRIC` levels out of
-  event and non-metric group reads, while `toGroupSort` drops leading catalog `METRIC`
-  levels when building `calendarEvents` group queries so `toMetricSort` can sort them client-side. The Sort strip offers a metric sort only on the metric layouts
+  names, times and tags whatever the Select strip says. A metric sort is applied
+  only on the metric layouts: `isAllowedSort` leaves catalog metric sorts out of
+  event and non-metric group reads, while `toGroupSort` drops metric sorts
+  when building `calendarEvents` group queries so `toMetricSort` can sort them client-side. The Sort strip offers a metric sort only on the metric layouts
   (charts, totals), never on those three; a link carrying one keeps it in the
   link and the facet, and it takes effect on a metric layout. A month cell's
   "+N more" list keeps the order the events arrive in, which is the Sort
@@ -546,9 +545,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   every view groups by Tags: every tag root, in order, one "Tags" facet
   whose menu cannot remove it. Removing the last facet, or clearing every
   root, returns to it, and the link drops the parameter. The sort follows
-  the same rule: an empty `sort` is the "Tags" sort, which cannot be
-  removed. Levels that do not parse or name a field the data lacks are
-  dropped one by one.
+  the same rule: an empty `sort` is the "Tag order" sort, which cannot be
+  removed. A `group` level that does not parse or names a field
+  the data lacks is dropped; a `sort` that does not parse is a bad link.
 - **Date groups.** The During, Start and End folders each list the periods of an
   event's time, from `DERIVED_GROUPS` in `event-groups.constants.ts`. During lists
   Year, Month, Week and Day, the periods it covers; Start and End list Year, Month,
@@ -658,7 +657,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `beforeLoad`, with no wait for facets; an omitted `filter` when
   `group` or `sort` is set means unfiltered.
 - Tags are named by their `_`-joined key everywhere in the link (`<root>`
-  fields, filter values, `group` `parent` and `tags`, `sort` `tag`,
+  fields, filter values, `group` `parent` and `tags`, `sort` `field`,
   `select.columns` and `open` group ids), and display `name`s come from the
   API's facets (which name same-named tags apart, such as "Synodic Conjunction"
   and "Major Conjunction", drawn as given by the menus). A tag field's value
@@ -746,17 +745,15 @@ Each key is named for the strip or area it drives, read by one hook:
 keys (`filter`, `group`, `sort`, `select.columns`, `select.metrics`, `fold`,
 `page`, `limit`; a view is the strips' keys set together) and
 `useSkyfieldParameters` owns `skyfield.*`. Wherever a link names a tag (a
-`<root>` field, filter values, `group` `parent` or `tags`, `sort` `tag`,
+`<root>` field, filter values, `group` `parent` or `tags`, `sort` `field`,
 `select.columns`, or `open` group paths), it uses the tag's `_`-joined key
 (such as `sign_zodiac_aries` or `planetary_synodic_conjunction`), never a
 database UUID. Old links need not keep working,
 apart from the retired layouts above. Sort, select and page are answered by
 `calendarEvents`; a sort by a catalog metric stays in the web for the metric layouts
-(`toMetricSort`, while `toQueriedSort` and `toGroupSort` omit it from API calls even though `calendarEvents` accepts catalog metrics on grouped queries). The link and the strips
-keep the sort keys `order`, `name`, `count`, `duration`, `start`, `end`, `tag` and
-`metric`, so old links parse unchanged; `toCalendarEventsInput` (`toSortingPart`) writes them as the
-API's two keys: `order` is a tag sort with no tag, and `name`, `count`,
-`duration`, `start` and `end` are metric sorts of the same slug.
+(`toMetricSort`, while `isAllowedSort` and `toGroupSort` omit it from API calls). The link's `sort` is the API's own
+`{ field, order }` levels (`group` is the tag order, a tag key sorts by that tag), written by the shared Sort strip
+through `toCalendarQuery` and `toQueryString` and offered by `toCalendarCatalog`; any other spelling is a bad link.
 
 ### Verified at each width
 

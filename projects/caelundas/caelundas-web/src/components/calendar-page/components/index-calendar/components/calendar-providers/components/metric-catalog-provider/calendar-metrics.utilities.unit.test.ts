@@ -133,18 +133,10 @@ describe("calendar metrics", () => {
           layout: "totals",
           linked: ["unique-names"],
           sort: [
-            { sortDirection: "ASC", sortKey: "COUNT" },
-            {
-              metric: "unique-names",
-              sortDirection: "DESC",
-              sortKey: "METRIC",
-            },
-            {
-              metric: "unknown-metric",
-              sortDirection: "ASC",
-              sortKey: "METRIC",
-            },
-            { sortKey: "NAME" },
+            { field: "count", order: "ASCENDING" },
+            { field: "unique-names", order: "DESCENDING" },
+            { field: "unknown-metric", order: "ASCENDING" },
+            { field: "name", order: "ASCENDING" },
           ],
         }),
       ).resolves.toStrictEqual({

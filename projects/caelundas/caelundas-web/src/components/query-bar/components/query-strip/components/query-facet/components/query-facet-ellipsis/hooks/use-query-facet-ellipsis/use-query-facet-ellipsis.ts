@@ -1,9 +1,6 @@
 import {
-  ArrowDown,
   ArrowLeft,
   ArrowRight,
-  ArrowUp,
-  ArrowUpDown,
   ChevronsDownUp,
   ChevronsUpDown,
   Crosshair,
@@ -33,18 +30,11 @@ export function useQueryFacetEllipsis(
     onMoveRight,
     onOnly,
     onRemove,
-    onReverse,
-    reverseTo,
   } = capabilities;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const reverse = {
-    ASC: { Icon: ArrowUp, label: "Ascending" },
-    DESC: { Icon: ArrowDown, label: "Descending" },
-    none: { Icon: ArrowUpDown, label: "Reverse" },
-  }[reverseTo ?? "none"];
   const shown: QueryFacetEllipsisOptionModel[] = [
     toOption(
       { Icon: ChevronsDownUp, key: "collapse-all", label: "Collapse all" },
@@ -54,14 +44,10 @@ export function useQueryFacetEllipsis(
       { Icon: ChevronsUpDown, key: "expand-all", label: "Expand all" },
       onExpandAll,
     ),
-    toOption(
-      { Icon: reverse.Icon, key: "reverse", label: reverse.label },
-      onReverse,
-    ),
   ].filter(
     (option) =>
       option.onSelect !== undefined ||
-      !["collapse-all", "expand-all", "reverse"].includes(option.key),
+      !["collapse-all", "expand-all"].includes(option.key),
   );
 
   // 💪 Handlers

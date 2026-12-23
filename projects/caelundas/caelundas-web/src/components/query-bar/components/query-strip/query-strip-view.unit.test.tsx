@@ -10,7 +10,6 @@ function createModel(): QueryStripModel {
   return {
     facets: [
       {
-        direction: "ASC",
         ellipsis: { onRemove: vi.fn<() => void>() },
         key: "name",
         label: "Name",
@@ -69,9 +68,7 @@ describe(QueryStripView, () => {
       "Orders groups",
     );
     expect(screen.getAllByTestId("query-facet")).toHaveLength(2);
-    expect(
-      screen.getByRole("button", { name: "Sorted by Name, ascending" }),
-    ).toBeDefined();
+    expect(screen.getByRole("button", { name: "Name" })).toBeDefined();
   });
 
   it("opens the strip's tree from the opener", async () => {
@@ -83,9 +80,7 @@ describe(QueryStripView, () => {
 
   it("opens a facet's tree, and gives a plain facet none", async () => {
     render(<QueryStripView model={createModel()} />);
-    fireEvent.click(
-      screen.getByRole("button", { name: "Sorted by Name, ascending" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Name" }));
 
     await expect(screen.findByText("Pick me")).resolves.toBeDefined();
     expect(
@@ -134,9 +129,7 @@ describe(QueryStripView, () => {
       <QueryStripView model={{ ...createModel(), closeOnPick: true }} />,
     );
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Sorted by Name, ascending" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Name" }));
     fireEvent.click(await screen.findByText("Pick me"));
 
     await waitFor(() => {
@@ -145,9 +138,7 @@ describe(QueryStripView, () => {
 
     closing.unmount();
     render(<QueryStripView model={createModel()} />);
-    fireEvent.click(
-      screen.getByRole("button", { name: "Sorted by Name, ascending" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Name" }));
     fireEvent.click(await screen.findByText("Pick me"));
 
     expect(screen.queryByLabelText("Name menu")).not.toBeNull();

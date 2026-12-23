@@ -47,25 +47,6 @@ describe(QueryFacetButton, () => {
     expect(screen.getByTestId("query-facet-button-swatch")).toBeDefined();
   });
 
-  it("names its direction in its label", () => {
-    render(
-      <QueryFacetButton
-        direction="DESC"
-        label="Name"
-      />,
-    );
-
-    expect(
-      screen.getByRole("button", { name: "Sorted by Name, descending" }),
-    ).toBeDefined();
-  });
-
-  it("is named by its label when it has no direction", () => {
-    render(<QueryFacetButton label="Name" />);
-
-    expect(screen.getByRole("button", { name: "Name" })).toBeDefined();
-  });
-
   it("cuts a long label short rather than widening the page", () => {
     render(<QueryFacetButton label="temporality_perfective_boundary" />);
 

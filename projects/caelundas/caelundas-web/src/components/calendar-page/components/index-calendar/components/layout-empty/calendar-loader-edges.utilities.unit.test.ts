@@ -149,7 +149,7 @@ describe(loadCalendar, () => {
           ...BUSY,
           layout: "calendar-day",
           "layout.date": "2026-03-12",
-          sort: [{ direction: "asc", key: "start" }],
+          sort: [{ field: "start", order: "ASCENDING" }],
         });
 
         expect(

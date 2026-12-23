@@ -66,14 +66,14 @@ describe(TableHeaderCell, () => {
       await screen.findByRole("menuitem", { name: "Sort descending" }),
     );
 
-    expect(onSort).toHaveBeenCalledExactlyOnceWith("DESC");
+    expect(onSort).toHaveBeenCalledExactlyOnceWith("DESCENDING");
 
     openMenu();
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Sort ascending" }),
     );
 
-    expect(onSort).toHaveBeenLastCalledWith("ASC");
+    expect(onSort).toHaveBeenLastCalledWith("ASCENDING");
 
     openMenu();
     fireEvent.click(
@@ -115,7 +115,7 @@ describe(TableHeaderCell, () => {
   });
 
   it("shows an arrow for the sort it leads", () => {
-    renderCell({ sortDirection: "DESC" });
+    renderCell({ sortDirection: "DESCENDING" });
 
     expect(
       screen.queryByRole("img", { name: "Sorted descending" }),

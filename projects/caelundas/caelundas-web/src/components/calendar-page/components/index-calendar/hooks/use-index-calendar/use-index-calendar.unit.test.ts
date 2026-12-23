@@ -43,9 +43,7 @@ describe(useIndexCalendar, () => {
     );
 
     await act(async () => {
-      result.current.handleSortChange([
-        { sortDirection: "DESC", sortKey: "NAME" },
-      ]);
+      result.current.handleSortChange([{ field: "name", order: "DESCENDING" }]);
       await Promise.resolve();
     });
 

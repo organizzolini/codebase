@@ -9,7 +9,7 @@ import type {
   GroupTree,
   GroupTreeOptions,
 } from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { QuerySortLevel } from "../../../src/components/query-bar/components/sort-strip/sort-strip.types";
+import type { SortLevelInput } from "../../../src/graphql/generated/operations";
 
 // 🌎 Public Functions
 
@@ -36,7 +36,7 @@ export async function readMetricTree(
     grouping: readonly EventGroupLevelInput[];
     loadedMetrics: LoadedMetrics;
     previews?: readonly string[] | undefined;
-    sort?: readonly QuerySortLevel[] | undefined;
+    sort?: readonly SortLevelInput[] | undefined;
   }>,
   options: Readonly<Partial<GroupTreeOptions>> = {},
 ): Promise<GroupTree> {

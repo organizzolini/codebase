@@ -236,8 +236,8 @@ describe(ViewStrip, () => {
         },
       ],
       sort: [
-        { direction: "asc", key: "tag", tag: "aspect" },
-        { direction: "asc", key: "tag", tag: "body" },
+        { field: "aspect", order: "ASCENDING" },
+        { field: "body", order: "ASCENDING" },
       ],
     });
   });
@@ -292,7 +292,7 @@ describe(ViewStrip, () => {
         type: "group",
       },
       group: [{ field: "yearly" }],
-      sort: [{ direction: "asc", key: "tag", tag: "yearly" }],
+      sort: [{ field: "yearly", order: "ASCENDING" }],
     });
   });
 
@@ -320,7 +320,7 @@ describe(ViewStrip, () => {
         type: "group",
       },
       group: [{ field: "daily" }],
-      sort: [{ direction: "asc", key: "tag", tag: "daily" }],
+      sort: [{ field: "daily", order: "ASCENDING" }],
     });
   });
 
@@ -348,7 +348,7 @@ describe(ViewStrip, () => {
         type: "group",
       },
       group: [{ field: "lunar" }],
-      sort: [{ direction: "asc", key: "tag", tag: "lunar" }],
+      sort: [{ field: "lunar", order: "ASCENDING" }],
     });
   });
 
@@ -376,7 +376,7 @@ describe(ViewStrip, () => {
         type: "group",
       },
       group: [{ field: "eclipse" }],
-      sort: [{ direction: "asc", key: "tag", tag: "eclipse" }],
+      sort: [{ field: "eclipse", order: "ASCENDING" }],
     });
   });
 
@@ -423,8 +423,8 @@ describe(ViewStrip, () => {
         },
       ],
       sort: [
-        { direction: "asc", key: "tag", tag: "planetary" },
-        { direction: "asc", key: "tag", tag: "body" },
+        { field: "planetary", order: "ASCENDING" },
+        { field: "body", order: "ASCENDING" },
       ],
     });
   });
@@ -471,7 +471,7 @@ describe(ViewStrip, () => {
 
     await setSearch({
       ...signsSearch,
-      sort: [{ direction: "desc", key: "count" }],
+      sort: [{ field: "count", order: "DESCENDING" }],
     });
 
     await waitFor(() => {

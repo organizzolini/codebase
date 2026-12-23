@@ -3,9 +3,11 @@ import { createElement } from "react";
 import { TagIcon } from "../../../../../../../calendar-page/components/index-calendar/components/tag-icon/tag-icon";
 import { useMetricCatalog } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-catalog/use-metric-catalog";
 import { useMetricOptions } from "../../../../../../../layouts/components/layout-database-metrics/hooks/use-metric-options/use-metric-options";
-import { METRIC_BRANCHES } from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
+import {
+  METRIC_BRANCHES,
+  METRIC_SLUG_PATTERN,
+} from "../../../../../../../layouts/components/layout-database-metrics/layout-database-metrics.constants";
 import { useFacetMenu } from "../../../../../../../layouts/components/layout-sections/components/layout-database-table/components/table-head-strip/hooks/use-facet-menu/use-facet-menu";
-import { parseMetrics } from "../../../../../../metric-slugs.utilities";
 import { METRICS_PLACEHOLDER } from "../../../../select-strip.constants";
 
 import type {
@@ -107,7 +109,7 @@ function toMetricList(
   next: readonly string[],
   previous: readonly string[],
 ): string[] {
-  const ticked = parseMetrics(next) ?? [];
+  const ticked = next.filter((metric) => METRIC_SLUG_PATTERN.test(metric));
   const kept = previous.filter((metric) => ticked.includes(metric));
   const added = ticked.filter((metric) => !previous.includes(metric));
   const metrics = [...kept, ...added];

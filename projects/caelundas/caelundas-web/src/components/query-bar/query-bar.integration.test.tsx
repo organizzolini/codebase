@@ -154,7 +154,7 @@ describe("folding the query strips", () => {
     const loads = api.requests.calendarEvents.length;
 
     await foldFrom(sort, "Tag order options");
-    await within(sort).findByRole("button", { name: /1 Facet,/u });
+    await within(sort).findByRole("button", { name: /1 facet,/u });
 
     expect(readLink()["fold"]).toBe("sort");
     expect(api.requests.calendarEvents).toHaveLength(loads);

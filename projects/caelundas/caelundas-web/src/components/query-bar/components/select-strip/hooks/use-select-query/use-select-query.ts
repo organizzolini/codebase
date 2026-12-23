@@ -1,10 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo } from "react";
 
-import {
-  toSortLevels,
-  toUrlSorts,
-} from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { createEventGroupFields } from "../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useSelectStripScope } from "./hooks/use-select-strip-scope/use-select-strip-scope";
@@ -77,21 +73,16 @@ function toColumnsSearch(
   }>,
 ): QueryParameters {
   const { fields, scope } = context;
-  const sorts =
-    previous.sort === undefined
-      ? undefined
-      : toUrlSorts(
-          scope.dropHiddenSorts(
-            toSortLevels(previous.sort),
-            scope.getSelectedColumnIds(columns),
-            fields,
-          ),
-        );
+  const sorts = scope.dropHiddenSorts(
+    previous.sort,
+    scope.getSelectedColumnIds(columns),
+    fields,
+  );
 
   return {
     ...previous,
     page: undefined,
     "select.columns": columns,
-    sort: sorts?.length === 0 ? undefined : sorts,
+    sort: sorts && [...sorts],
   };
 }

@@ -25,7 +25,7 @@ import { drawTargetSky, SKY_EVENTS, SKY_TAGS } from "./calendar-sky";
 import type { SkyfieldCameraPose } from "../../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield/skyfield.types";
 
 /** The skyfield link on the events' day. */
-export const SKY_LINK = `/?layout=skyfield&layout.date=2026-03-04&layout.end=2026-03-10&sort=${encodeURIComponent('[{"direction":"asc","key":"start"}]')}`;
+export const SKY_LINK = `/?layout=skyfield&layout.date=2026-03-04&layout.end=2026-03-10&sort=${encodeURIComponent('[{"field":"start","order":"ASCENDING"}]')}`;
 
 /** Screen pixels around a label's anchor that the stubbed box covers. */
 const LABEL_HALF_WIDTH = 5;

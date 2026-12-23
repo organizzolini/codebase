@@ -132,12 +132,8 @@ describe(EventMenuContent, () => {
   it("adds sortable descendants while preserving existing sort directions", async () => {
     const query = createQueryValue({
       sort: [
-        { sortDirection: "DESC", sortKey: "END" },
-        {
-          sortDirection: "DESC",
-          sortKey: "TAG",
-          tag: "aspect_simple_major",
-        },
+        { field: "end", order: "DESCENDING" },
+        { field: "aspect_simple_major", order: "DESCENDING" },
       ],
     });
 
@@ -164,9 +160,9 @@ describe(EventMenuContent, () => {
 
     expect(query.onSortChange).toHaveBeenCalledTimes(1);
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { sortDirection: "DESC", sortKey: "END" },
-      { sortDirection: "DESC", sortKey: "TAG", tag: "aspect_simple_major" },
-      { sortDirection: "ASC", sortKey: "TAG", tag: "aspect_simple" },
+      { field: "end", order: "DESCENDING" },
+      { field: "aspect_simple_major", order: "DESCENDING" },
+      { field: "aspect_simple", order: "ASCENDING" },
     ]);
   });
 
@@ -210,9 +206,9 @@ describe(EventMenuContent, () => {
   it("removes sorted descendants without changing unrelated sorts", async () => {
     const query = createQueryValue({
       sort: [
-        { sortDirection: "DESC", sortKey: "END" },
-        { sortDirection: "ASC", sortKey: "TAG", tag: "aspect_simple" },
-        { sortDirection: "DESC", sortKey: "TAG", tag: "aspect_simple_major" },
+        { field: "end", order: "DESCENDING" },
+        { field: "aspect_simple", order: "ASCENDING" },
+        { field: "aspect_simple_major", order: "DESCENDING" },
       ],
     });
 
@@ -237,7 +233,7 @@ describe(EventMenuContent, () => {
     );
 
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { sortDirection: "DESC", sortKey: "END" },
+      { field: "end", order: "DESCENDING" },
     ]);
   });
 
@@ -299,9 +295,7 @@ describe(EventMenuContent, () => {
 
   it("flips an existing sort when its tag is picked", async () => {
     const query = createQueryValue({
-      sort: [
-        { sortDirection: "ASC", sortKey: "TAG", tag: "aspect_simple_major" },
-      ],
+      sort: [{ field: "aspect_simple_major", order: "ASCENDING" }],
     });
 
     render(
@@ -317,7 +311,7 @@ describe(EventMenuContent, () => {
     fireEvent.click(await screen.findByRole("checkbox", { name: "Major" }));
 
     expect(query.onSortChange).toHaveBeenCalledWith([
-      { sortDirection: "DESC", sortKey: "TAG", tag: "aspect_simple_major" },
+      { field: "aspect_simple_major", order: "DESCENDING" },
     ]);
   });
 

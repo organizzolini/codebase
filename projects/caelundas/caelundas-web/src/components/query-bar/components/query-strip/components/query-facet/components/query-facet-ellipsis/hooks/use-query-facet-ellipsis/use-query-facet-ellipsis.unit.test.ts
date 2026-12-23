@@ -52,17 +52,4 @@ describe(useQueryFacetEllipsis, () => {
       "expand-all",
     ]);
   });
-
-  it("shows reverse only with a handler, named by where it turns", () => {
-    expect(keysOf({}).some(({ key }) => key === "reverse")).toBe(false);
-    expect(
-      keysOf({ onReverse: vi.fn(), reverseTo: "DESC" }).find(
-        ({ key }) => key === "reverse",
-      )?.label,
-    ).toBe("Descending");
-    expect(
-      keysOf({ onReverse: vi.fn() }).find(({ key }) => key === "reverse")
-        ?.label,
-    ).toBe("Reverse");
-  });
 });

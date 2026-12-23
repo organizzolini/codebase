@@ -5,7 +5,6 @@ import { serveCalendarApi } from "../../../../../../../../../../../testing/calen
 import { toEventFilterInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { resolveTreeInputs } from "../../../../../../../../../layouts/components/layout-sections/calendar-reads.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { toSortLevels } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { parseCalendarDate } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 import { chooseMetrics } from "../../../../../calendar-providers/components/metric-catalog-provider/calendar-metrics.utilities";
 import {
@@ -45,7 +44,7 @@ async function plan(
   const chosen = await chooseMetrics(client, {
     layout: search.layout,
     linked: search["select.metrics"],
-    sort: toSortLevels(search.sort),
+    sort: search.sort ?? [],
   });
   const inputs = resolveTreeInputs(search, {
     anchor: ANCHOR,
@@ -210,8 +209,8 @@ describe(planGroupTree, () => {
       ...MARCH,
       layout: "calendar-month",
       sort: [
-        { direction: "asc", key: "name" },
-        { direction: "desc", key: "metric", metric: "events" },
+        { field: "name", order: "ASCENDING" },
+        { field: "events", order: "DESCENDING" },
       ],
     };
     const planned = await plan(search, { filter });

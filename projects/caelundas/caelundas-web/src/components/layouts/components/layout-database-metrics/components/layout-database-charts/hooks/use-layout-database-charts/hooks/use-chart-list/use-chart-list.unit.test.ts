@@ -93,7 +93,7 @@ describe(useChartList, () => {
     result.current.charts[0]?.onSort?.();
 
     expect(onSortChange).toHaveBeenCalledWith([
-      { metric: "events", sortDirection: "ASC", sortKey: "METRIC" },
+      { field: "events", order: "ASCENDING" },
     ]);
   });
 });

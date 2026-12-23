@@ -141,10 +141,10 @@ describe("calendar reads", () => {
         "layout.date": "2026-03-15",
         "select.columns": ["name", "sign", "hidden_select", "unknown"],
         sort: [
-          { direction: "asc", key: "tag", tag: "sign" },
-          { direction: "asc", key: "tag", tag: "sign_transit_full" },
-          { direction: "asc", key: "tag", tag: "unknown" },
-          { direction: "desc", key: "count" },
+          { field: "sign", order: "ASCENDING" },
+          { field: "sign_transit_full", order: "ASCENDING" },
+          { field: "unknown", order: "ASCENDING" },
+          { field: "count", order: "DESCENDING" },
         ],
       };
 
@@ -178,16 +178,16 @@ describe("calendar reads", () => {
         ],
       });
       expect(queries.selected.sort).toStrictEqual([
-        { sortDirection: "ASC", sortKey: "TAG", tag: "sign" },
-        { sortDirection: "DESC", sortKey: "COUNT" },
+        { field: "sign", order: "ASCENDING" },
+        { field: "count", order: "DESCENDING" },
       ]);
       expect(queries.selected.select).toStrictEqual({
         columns: ["name"],
         tags: ["sign"],
       });
       expect(inputs.sort).toStrictEqual([
-        { sortDirection: "ASC", sortKey: "TAG", tag: "sign" },
-        { sortDirection: "DESC", sortKey: "COUNT" },
+        { field: "sign", order: "ASCENDING" },
+        { field: "count", order: "DESCENDING" },
       ]);
       expect(inputs.table.columnIds).toStrictEqual(["name", "sign"]);
     });
@@ -197,8 +197,8 @@ describe("calendar reads", () => {
         {
           layout: "totals",
           sort: [
-            { direction: "desc", key: "metric", metric: "events" },
-            { direction: "asc", key: "metric", metric: "removed-metric" },
+            { field: "events", order: "DESCENDING" },
+            { field: "removed-metric", order: "ASCENDING" },
           ],
         },
         {
@@ -211,7 +211,7 @@ describe("calendar reads", () => {
       );
 
       expect(inputs.sort).toStrictEqual([
-        { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
+        { field: "events", order: "DESCENDING" },
       ]);
     });
   });

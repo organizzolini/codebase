@@ -5,11 +5,13 @@ import { MetricCatalogProvider } from "./components/metric-catalog-provider/metr
 import { TagIconsProvider } from "./components/tag-icons-provider/tag-icons-provider";
 import { useOpenQuery } from "./hooks/use-open-query/use-open-query";
 
-import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type {
+  FacetFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.types";
 import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { LayoutName } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -25,8 +27,8 @@ export interface CalendarProvidersProperties {
   fields?: readonly EventGroupField[];
   layout?: LayoutName;
   onFilterChange?: (filter: EventFilterQuery) => void;
-  onSortChange?: (sort: readonly QuerySortLevel[] | undefined) => void;
-  sort?: readonly QuerySortLevel[] | undefined;
+  onSortChange?: (sort: readonly SortLevelInput[] | undefined) => void;
+  sort?: readonly SortLevelInput[] | undefined;
 }
 
 // 🧩 Component

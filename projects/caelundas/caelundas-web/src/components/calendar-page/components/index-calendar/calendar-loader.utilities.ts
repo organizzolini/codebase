@@ -7,7 +7,6 @@ import {
   resolveQueries,
   resolveTreeInputs,
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
-import { toSortLevels } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import { readOpeningLayout } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
 import {
@@ -141,7 +140,7 @@ async function readBasics(
       layout: search.layout,
       linked: search["select.metrics"],
       signal,
-      sort: toSortLevels(search.sort),
+      sort: search.sort ?? [],
     }),
   ]);
 

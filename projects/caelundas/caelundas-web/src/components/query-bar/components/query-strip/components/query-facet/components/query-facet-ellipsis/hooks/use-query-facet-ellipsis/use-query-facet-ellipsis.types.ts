@@ -1,4 +1,3 @@
-import type { SortDirection } from "../../../../../../../sort-strip/sort-strip.types";
 import type { LucideIcon } from "lucide-react";
 
 // 🏷️ Types
@@ -21,14 +20,6 @@ export interface QueryFacetEllipsisCapabilities {
    */
   onOnly?: (() => void) | undefined;
   onRemove?: (() => void) | undefined;
-  /**
-   * Shown only with a handler: the strip has a direction.
-   */
-  onReverse?: (() => void) | undefined;
-  /**
-   * The direction Reverse turns to, which names the option.
-   */
-  reverseTo?: SortDirection | undefined;
 }
 
 /** One option of a facet's ellipsis menu. */

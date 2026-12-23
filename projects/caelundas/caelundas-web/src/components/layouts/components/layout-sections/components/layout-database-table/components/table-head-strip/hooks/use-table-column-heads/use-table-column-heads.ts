@@ -4,9 +4,9 @@ import { useFacetMenu } from "../use-facet-menu/use-facet-menu";
 import { useSortColumns } from "../use-sort-columns/use-sort-columns";
 
 import type {
-  QuerySortLevel,
-  SortDirection,
-} from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+  SortLevelInput,
+  SortOrder,
+} from "../../../../../../../../../../graphql/generated/operations";
 import type { TableColumn } from "../../../../layout-database-table.types";
 import type { HeaderActions } from "../../components/table-header-cell/table-header-cell.types";
 import type {
@@ -84,16 +84,16 @@ export function useTableColumnHeads(): UseTableColumnHeadsResult {
   // The direction the column is the primary sort in, or nothing when another sort leads.
   const getSortDirection = useCallback(
     (
-      sort: readonly QuerySortLevel[],
+      sort: readonly SortLevelInput[],
       column: TableColumn,
-    ): SortDirection | undefined => {
+    ): SortOrder | undefined => {
       const target: SortTarget | undefined = getColumnSort(column);
       const [primary] = sort;
 
       return target !== undefined &&
         primary !== undefined &&
         isSameTarget(primary, target)
-        ? (primary.sortDirection ?? "ASC")
+        ? primary.order
         : undefined;
     },
     [getColumnSort, isSameTarget],

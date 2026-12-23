@@ -202,7 +202,7 @@ describe("events api", () => {
       days: DAYS,
       grouping: { levels: [{ field: "month" }] },
       page: PAGE,
-      sort: [{ sortDirection: "DESC" as const, sortKey: "NAME" as const }],
+      sort: [{ field: "name" as const, order: "DESCENDING" as const }],
     });
 
     expect(api.requests.calendarEvents).toStrictEqual([

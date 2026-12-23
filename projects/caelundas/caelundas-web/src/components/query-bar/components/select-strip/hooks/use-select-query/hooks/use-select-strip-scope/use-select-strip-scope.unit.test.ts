@@ -77,22 +77,21 @@ describe(useSelectStripScope, () => {
 
   describe("dropHiddenSorts", () => {
     const fields = createEventGroupFields(FACETS);
-    const NAME = { sortDirection: "ASC", sortKey: "NAME" } as const;
-    const DURATION = { sortDirection: "DESC", sortKey: "DURATION" } as const;
-    const START = { sortDirection: "ASC", sortKey: "START" } as const;
-    const ORDER = { sortDirection: "ASC", sortKey: "ORDER" } as const;
-    const COUNT = { sortDirection: "DESC", sortKey: "COUNT" } as const;
+    const NAME = { field: "name", order: "ASCENDING" } as const;
+    const DURATION = { field: "duration", order: "DESCENDING" } as const;
+    const START = { field: "start", order: "ASCENDING" } as const;
+    const ORDER = { field: "group", order: "ASCENDING" } as const;
+    const COUNT = { field: "count", order: "DESCENDING" } as const;
     const METRIC = {
-      metric: "progressive-events",
-      sortDirection: "DESC",
-      sortKey: "METRIC",
+      field: "progressive-events",
+      order: "DESCENDING",
     } as const;
 
     it("takes the sorts of an unselected column away, whichever it is", () => {
       const sorts = [
         NAME,
         DURATION,
-        { sortDirection: "ASC", sortKey: "START" } as const,
+        { field: "start", order: "ASCENDING" } as const,
       ];
 
       expect(dropHiddenSorts(sorts, ["name"], fields)).toStrictEqual([NAME]);
@@ -112,16 +111,8 @@ describe(useSelectStripScope, () => {
     });
 
     it("takes a tag sort away with its root's column, and keeps it with the root or the tag", () => {
-      const root = {
-        sortDirection: "ASC",
-        sortKey: "TAG",
-        tag: "body",
-      } as const;
-      const tag = {
-        sortDirection: "ASC",
-        sortKey: "TAG",
-        tag: "planet",
-      } as const;
+      const root = { field: "body", order: "ASCENDING" } as const;
+      const tag = { field: "planet", order: "ASCENDING" } as const;
 
       expect(dropHiddenSorts([root, tag], ["name"], fields)).toBeUndefined();
       expect(dropHiddenSorts([root, tag], ["body"], fields)).toStrictEqual([
@@ -187,21 +178,21 @@ describe(useSelectStripScope, () => {
 
   describe("restrictSortKeys", () => {
     it("always offers Tags and Event count", () => {
-      expect(restrictSortKeys([])).toStrictEqual(["ORDER", "COUNT"]);
+      expect(restrictSortKeys([])).toStrictEqual(["group", "count"]);
     });
 
     it("adds each of Name, Start, End and Duration with its column", () => {
       expect(restrictSortKeys(["name", "end"])).toStrictEqual([
-        "ORDER",
-        "NAME",
-        "COUNT",
-        "END",
+        "group",
+        "name",
+        "count",
+        "end",
       ]);
       expect(restrictSortKeys(["duration", "start"])).toStrictEqual([
-        "ORDER",
-        "COUNT",
-        "DURATION",
-        "START",
+        "group",
+        "count",
+        "duration",
+        "start",
       ]);
     });
   });

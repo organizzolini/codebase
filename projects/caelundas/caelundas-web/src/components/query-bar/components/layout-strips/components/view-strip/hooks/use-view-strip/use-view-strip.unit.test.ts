@@ -141,7 +141,7 @@ describe(useViewStrip, () => {
 
     await setSearch({
       ...lunarSearch,
-      sort: [{ direction: "desc", key: "count" }],
+      sort: [{ field: "count", order: "DESCENDING" }],
     });
 
     await waitFor(() => {

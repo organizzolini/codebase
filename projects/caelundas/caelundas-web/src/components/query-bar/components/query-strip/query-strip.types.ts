@@ -1,5 +1,4 @@
 import type { QueryMenuTreeProperties } from "../../../query-menu-tree/query-menu-tree";
-import type { SortDirection } from "../sort-strip/sort-strip.types";
 import type { QueryFacetEllipsisCapabilities } from "./components/query-facet/components/query-facet-ellipsis/hooks/use-query-facet-ellipsis/use-query-facet-ellipsis.types";
 import type { FOLDABLE_STRIPS } from "./query-strip.constants";
 import type { LucideIcon } from "lucide-react";
@@ -20,10 +19,6 @@ export interface QueryFacetModel {
    * Whether picking a row of this facet's menu closes it, whatever the strip does.
    */
   closeOnPick?: boolean | undefined;
-  /**
-   * A sort's direction, drawn as an arrow.
-   */
-  direction?: SortDirection | undefined;
   /**
    * What the facet's ellipsis can do; the facet has no ellipsis when absent.
    */

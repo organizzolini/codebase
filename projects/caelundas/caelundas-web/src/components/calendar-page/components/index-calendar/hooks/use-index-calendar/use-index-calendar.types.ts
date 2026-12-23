@@ -1,9 +1,11 @@
-import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type {
+  FacetFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
 import type { PageData } from "../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { EventGroupField } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { CalendarSearch } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { CalendarSymbols } from "../../components/event-glyphs/calendar-symbols.types";
 
 // 🏷️ Types
@@ -27,7 +29,7 @@ export interface UseIndexCalendarResult {
   compare: boolean;
   fields: readonly EventGroupField[];
   firstPosition: number | undefined;
-  handleSortChange: (next: readonly QuerySortLevel[] | undefined) => void;
-  sort: readonly QuerySortLevel[] | undefined;
+  handleSortChange: (next: readonly SortLevelInput[] | undefined) => void;
+  sort: readonly SortLevelInput[] | undefined;
   symbols: CalendarSymbols;
 }

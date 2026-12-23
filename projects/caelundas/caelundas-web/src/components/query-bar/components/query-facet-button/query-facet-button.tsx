@@ -1,13 +1,10 @@
 import { Button } from "@codebase/presentation";
 
-import { useQueryFacet } from "./hooks/use-query-facet/use-query-facet";
-
-import type { SortDirection } from "../sort-strip/sort-strip.types";
 import type { ComponentProps, ReactNode } from "react";
 
 // 🔖 Type
 
-/** The facet's label, symbol, direction and swatch, plus its trigger's props. */
+/** The facet's label, symbol and swatch, plus its trigger's props. */
 export interface QueryFacetButtonProperties extends Omit<
   ComponentProps<typeof Button>,
   "children" | "className" | "title"
@@ -17,10 +14,6 @@ export interface QueryFacetButtonProperties extends Omit<
    */
   buttonClassName?: string;
   className?: string;
-  /**
-   * A sort's direction, drawn as an arrow at the right edge.
-   */
-  direction?: SortDirection | undefined;
   /**
    * The symbol that leads the label.
    */
@@ -39,7 +32,7 @@ export interface QueryFacetButtonProperties extends Omit<
 // 🧩 Component
 
 /**
- * Renders a facet as a button of its swatch, icon, label and direction arrow.
+ * Renders a facet as a button of its swatch, icon and label.
  */
 export function QueryFacetButton(
   properties: Readonly<QueryFacetButtonProperties>,
@@ -47,7 +40,6 @@ export function QueryFacetButton(
   const {
     buttonClassName,
     className = "contents",
-    direction,
     icon,
     label,
     swatch,
@@ -56,7 +48,6 @@ export function QueryFacetButton(
   } = properties;
 
   // 🪝 Hooks
-  const sorted = useQueryFacet(label, direction);
 
   // 🏗 Setup
 
@@ -74,7 +65,6 @@ export function QueryFacetButton(
       data-testid="query-facet-button"
     >
       <Button
-        aria-label={sorted?.ariaLabel}
         className={`bg-background dark:bg-input/30 ${label === "" ? "" : "min-w-0 shrink"} ${buttonClassName ?? ""}`.trim()}
         size="sm"
         title={title}
@@ -93,7 +83,6 @@ export function QueryFacetButton(
         {label === "" ? null : (
           <span className="min-w-0 truncate">{label}</span>
         )}
-        {sorted && <sorted.Arrow aria-hidden="true" />}
       </Button>
     </div>
   );

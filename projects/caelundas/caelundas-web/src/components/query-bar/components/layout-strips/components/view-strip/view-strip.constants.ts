@@ -111,8 +111,8 @@ const SIGNS_SEARCH: ViewSearch = {
     { field: "body", tags: BODY_KEYS },
   ],
   sort: [
-    { direction: "asc", key: "tag", tag: "sign" },
-    { direction: "asc", key: "tag", tag: "body" },
+    { field: "sign", order: "ASCENDING" },
+    { field: "body", order: "ASCENDING" },
   ],
 };
 
@@ -208,8 +208,8 @@ export const VIEWS: readonly ViewLink[] = [
         },
       ],
       sort: [
-        { direction: "asc", key: "tag", tag: "aspect" },
-        { direction: "asc", key: "tag", tag: "body" },
+        { field: "aspect", order: "ASCENDING" },
+        { field: "body", order: "ASCENDING" },
       ],
     },
   },
@@ -243,7 +243,7 @@ export const VIEWS: readonly ViewLink[] = [
         type: "group",
       },
       group: [{ field: "planetary", parent: "planetary_direction" }],
-      sort: [{ direction: "asc", key: "tag", tag: "planetary_direction" }],
+      sort: [{ field: "planetary_direction", order: "ASCENDING" }],
     },
   },
   {
@@ -275,7 +275,7 @@ export const VIEWS: readonly ViewLink[] = [
         type: "group",
       },
       group: [{ field: "yearly" }],
-      sort: [{ direction: "asc", key: "tag", tag: "yearly" }],
+      sort: [{ field: "yearly", order: "ASCENDING" }],
     },
   },
   {
@@ -300,7 +300,7 @@ export const VIEWS: readonly ViewLink[] = [
         type: "group",
       },
       group: [{ field: "daily" }],
-      sort: [{ direction: "asc", key: "tag", tag: "daily" }],
+      sort: [{ field: "daily", order: "ASCENDING" }],
     },
   },
   {
@@ -326,7 +326,7 @@ export const VIEWS: readonly ViewLink[] = [
         type: "group",
       },
       group: [{ field: "lunar" }],
-      sort: [{ direction: "asc", key: "tag", tag: "lunar" }],
+      sort: [{ field: "lunar", order: "ASCENDING" }],
     },
   },
   {
@@ -368,8 +368,8 @@ export const VIEWS: readonly ViewLink[] = [
         { field: "body", tags: BODY_KEYS },
       ],
       sort: [
-        { direction: "asc", key: "tag", tag: "planetary" },
-        { direction: "asc", key: "tag", tag: "body" },
+        { field: "planetary", order: "ASCENDING" },
+        { field: "body", order: "ASCENDING" },
       ],
     },
   },
@@ -395,7 +395,7 @@ export const VIEWS: readonly ViewLink[] = [
         type: "group",
       },
       group: [{ field: "eclipse" }],
-      sort: [{ direction: "asc", key: "tag", tag: "eclipse" }],
+      sort: [{ field: "eclipse", order: "ASCENDING" }],
     },
   },
   {

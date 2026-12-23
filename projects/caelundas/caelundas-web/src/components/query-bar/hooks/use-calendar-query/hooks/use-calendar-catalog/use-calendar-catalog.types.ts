@@ -1,0 +1,37 @@
+import type {
+  FacetFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
+import type { MetricCatalog } from "../../../../../layouts/components/layout-database-metrics/layout-database-metrics.types";
+import type { LayoutName } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { CascaderNode, QueryCatalog } from "@codebase/presentation";
+
+// 🏷️ Types
+
+/** What the catalog is built from. */
+export interface CalendarCatalogSources {
+  /** The sort keys offered; every one when absent. */
+  keys?: readonly string[] | undefined;
+  layout: LayoutName;
+  metricCatalog: Readonly<MetricCatalog>;
+  /** The metrics a metric layout measures. */
+  metrics?: readonly string[] | undefined;
+  /** The link's sort, whose fields are listed even where not offered. */
+  sorting?: readonly SortLevelInput[] | undefined;
+  /** The facet tree's rows, the tag roots beneath the first. */
+  tags: readonly CascaderNode[];
+}
+
+/** What the catalog hook takes. */
+export interface UseCalendarCatalogProperties {
+  facets: readonly FacetFieldsFragment[];
+  layout: LayoutName;
+  /** The link's sort. */
+  sorting?: readonly SortLevelInput[] | undefined;
+}
+
+/** The catalog of the layout. */
+export interface UseCalendarCatalogResult {
+  /** What the shared strips offer. */
+  catalog: QueryCatalog;
+}

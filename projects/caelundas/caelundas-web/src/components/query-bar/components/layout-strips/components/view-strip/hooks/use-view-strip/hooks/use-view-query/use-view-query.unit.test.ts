@@ -28,7 +28,7 @@ describe(useViewQuery, () => {
     const { wrapper } = await createSearchWrapper({
       filter: EMPTY_EVENT_FILTER,
       group: [{ field: "type" }],
-      sort: [{ direction: "asc", key: "name" }],
+      sort: [{ field: "name", order: "ASCENDING" }],
     });
     const { result } = renderHook(() => useViewQuery(), { wrapper });
 
@@ -39,7 +39,7 @@ describe(useViewQuery, () => {
     expect(result.current.value).toStrictEqual({
       filter: EMPTY_EVENT_FILTER,
       group: [{ field: "type" }],
-      sort: [{ direction: "asc", key: "name" }],
+      sort: [{ field: "name", order: "ASCENDING" }],
     });
   });
 });

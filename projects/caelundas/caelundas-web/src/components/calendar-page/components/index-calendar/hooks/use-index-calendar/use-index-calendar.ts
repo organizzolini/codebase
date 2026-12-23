@@ -2,11 +2,11 @@ import { useCallback, useMemo } from "react";
 
 import { parseAllDayMode } from "../../../../../layouts/components/layout-calendar/components/calendar-all-day/calendar-all-day.utilities";
 import { createEventGroupFields } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
-import { useSortQuery } from "../../../../../query-bar/components/sort-strip/hooks/use-sort-query/use-sort-query";
+import { useCalendarQuery } from "../../../../../query-bar/hooks/use-calendar-query/use-calendar-query";
 import { DEFAULT_CALENDAR_SYMBOLS } from "../../components/event-glyphs/calendar-symbols.constants";
 import { parseCalendarDate } from "../use-calendar-days/calendar-days.utilities";
 
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type {
   UseIndexCalendarOptions,
   UseIndexCalendarResult,
@@ -24,7 +24,7 @@ export function useIndexCalendar(
   const day = search["layout.date"];
 
   // 🪝 Hooks
-  const { isDefault, onChange, value } = useSortQuery();
+  const { onChange, value } = useCalendarQuery();
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
@@ -33,16 +33,16 @@ export function useIndexCalendar(
     page === null || page === undefined
       ? undefined
       : (page.page - 1) * page.limit + 1;
-  const sort = isDefault ? undefined : value;
+  const sort = value.sorting?.levels;
   const symbols = search["layout.symbols"] ?? DEFAULT_CALENDAR_SYMBOLS;
 
   // 💪 Handlers
   // The table's headers and the Charts layout still hand over no sorts as `undefined`.
   const handleSortChange = useCallback(
-    (next: readonly QuerySortLevel[] | undefined): void => {
-      onChange(next ?? []);
+    (next: readonly SortLevelInput[] | undefined): void => {
+      onChange({ ...value, sorting: next && { levels: next } });
     },
-    [onChange],
+    [onChange, value],
   );
 
   // ♻️ Lifecycle

@@ -8,7 +8,6 @@ import type {
   PaginationInput,
   SortLevelInput,
 } from "../../graphql/generated/operations";
-import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
 import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
@@ -227,7 +226,7 @@ export interface EventsReadQuery {
   filter?: EventFilterGroupInput | null | undefined;
   grouping?: EventGroupingInput | null | undefined;
   select?: EventSelectionInput | null | undefined;
-  sort?: null | QuerySortLevel[] | undefined;
+  sort?: null | SortLevelInput[] | undefined;
 }
 
 /**

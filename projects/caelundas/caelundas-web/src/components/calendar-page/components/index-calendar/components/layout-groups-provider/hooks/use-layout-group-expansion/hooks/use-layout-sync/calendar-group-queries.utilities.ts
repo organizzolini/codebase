@@ -14,6 +14,7 @@ import {
 } from "../../../../../../hooks/use-calendar-days/calendar-days.utilities";
 import { toGroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
 
+import type { SortLevelInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   EventFilterGroupInput,
   EventGroupLevelInput,
@@ -24,7 +25,6 @@ import type {
   GridLayoutName,
   TimelineScale,
 } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { QuerySortLevel } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { LoadedMetrics } from "../../../../../calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { GroupLevelsQuery } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
 import type { ToTableQueryOptions } from "./calendar-group-queries.types";
@@ -41,7 +41,7 @@ export function toCalendarInputQuery(
     groupableParents?: readonly string[] | undefined;
     grouping: readonly EventGroupLevelInput[];
     layout: GridLayoutName;
-    sort?: readonly QuerySortLevel[] | undefined;
+    sort?: readonly SortLevelInput[] | undefined;
   }>,
 ): GroupLevelsQuery {
   const { anchor, filter, groupableParents, grouping, layout, sort } = options;
@@ -170,7 +170,7 @@ export function toTimelineInputQuery(
     groupableParents?: readonly string[] | undefined;
     grouping: readonly EventGroupLevelInput[];
     scale: TimelineScale;
-    sort?: readonly QuerySortLevel[] | undefined;
+    sort?: readonly SortLevelInput[] | undefined;
   }>,
 ): GroupLevelsQuery {
   const { anchor, filter, groupableParents, grouping, scale, sort } = options;

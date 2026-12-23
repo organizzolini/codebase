@@ -541,8 +541,8 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search.sort).toStrictEqual([
-        { direction: "asc", key: "order" },
-        { direction: "asc", key: "duration" },
+        { field: "group", order: "ASCENDING" },
+        { field: "duration", order: "ASCENDING" },
       ]);
     });
 
@@ -555,11 +555,7 @@ describe("index", () => {
 
   it("drops a tag the Sort menu leaves out from the link, in place", async () => {
     const sort = [
-      {
-        direction: "asc",
-        key: "tag",
-        tag: "aspect_harmonic_harmonic-4_square",
-      },
+      { field: "aspect_harmonic_harmonic-4_square", order: "ASCENDING" },
     ];
 
     await renderCalendarRoute(
@@ -618,8 +614,8 @@ describe("index", () => {
     );
     const staleSort = encodeURIComponent(
       JSON.stringify([
-        { direction: "asc", key: "tag", tag: "sign" },
-        { direction: "asc", key: "tag", tag: "removed_root" },
+        { field: "sign", order: "ASCENDING" },
+        { field: "removed_root", order: "ASCENDING" },
       ]),
     );
     const staleFilter = filterLink(

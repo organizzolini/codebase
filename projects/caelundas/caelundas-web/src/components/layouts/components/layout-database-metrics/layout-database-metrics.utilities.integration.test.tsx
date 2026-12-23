@@ -128,34 +128,9 @@ describe("metric layouts", () => {
       );
 
       expect(readCalendarEventsMetrics(totals?.selection)).toStrictEqual([
-        "progressive-events",
         "events",
       ]);
     });
-  });
-
-  it("still opens a link that names a metric by its old name", async () => {
-    await renderCalendarRoute(
-      "/?layout=totals&layout.date=2026-03-04&select.metrics=TOTAL_DURATION_MINUTES",
-    );
-
-    await screen.findByTestId("layout-database-totals");
-
-    await waitFor(() => {
-      const totals = readServedApi().requests.calendarEvents.find(
-        isCalendarEventsTotalsCall,
-      );
-
-      expect(readCalendarEventsMetrics(totals?.selection)).toStrictEqual([
-        "duration",
-      ]);
-    });
-
-    expect(
-      within(screen.getByRole("group", { name: "Select" })).getByText(
-        "Duration",
-      ),
-    ).toBeDefined();
   });
 
   it("reads the catalog once, and lists every metric with its note", async () => {

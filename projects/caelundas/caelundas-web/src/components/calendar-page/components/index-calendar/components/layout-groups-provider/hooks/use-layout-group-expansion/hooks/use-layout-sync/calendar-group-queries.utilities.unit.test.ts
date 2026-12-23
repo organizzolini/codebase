@@ -142,13 +142,13 @@ describe("calendar group queries utilities", () => {
         grouping: GROUPING,
         layout: "calendar-week",
         sort: [
-          { metric: "events", sortDirection: "ASC", sortKey: "METRIC" },
-          { sortDirection: "DESC", sortKey: "NAME" },
+          { field: "events", order: "ASCENDING" },
+          { field: "name", order: "DESCENDING" },
         ],
       });
 
       expect(query.sort).toStrictEqual([
-        { sortDirection: "DESC", sortKey: "NAME" },
+        { field: "name", order: "DESCENDING" },
       ]);
     });
   });
@@ -225,14 +225,12 @@ describe("calendar group queries utilities", () => {
       const query = toMetricInputQuery({
         ...METRIC_OPTIONS,
         sort: [
-          { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
-          { sortDirection: "ASC", sortKey: "NAME" },
+          { field: "events", order: "DESCENDING" },
+          { field: "name", order: "ASCENDING" },
         ],
       });
 
-      expect(query.sort).toStrictEqual([
-        { sortDirection: "ASC", sortKey: "NAME" },
-      ]);
+      expect(query.sort).toStrictEqual([{ field: "name", order: "ASCENDING" }]);
     });
   });
 
@@ -298,15 +296,13 @@ describe("calendar group queries utilities", () => {
         ...TABLE_OPTIONS,
         filter: toEventFilterInput(filter),
         sort: [
-          { sortDirection: "ASC", sortKey: "NAME" },
-          { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
+          { field: "name", order: "ASCENDING" },
+          { field: "events", order: "DESCENDING" },
         ],
       });
 
       expect(query.filter).toStrictEqual(toEventFilterInput(filter));
-      expect(query.sort).toStrictEqual([
-        { sortDirection: "ASC", sortKey: "NAME" },
-      ]);
+      expect(query.sort).toStrictEqual([{ field: "name", order: "ASCENDING" }]);
     });
   });
 
@@ -371,13 +367,13 @@ describe("calendar group queries utilities", () => {
         grouping: [{ field: "year" }],
         scale: "month",
         sort: [
-          { metric: "events", sortDirection: "ASC", sortKey: "METRIC" },
-          { sortDirection: "DESC", sortKey: "NAME" },
+          { field: "events", order: "ASCENDING" },
+          { field: "name", order: "DESCENDING" },
         ],
       });
 
       expect(query.sort).toStrictEqual([
-        { sortDirection: "DESC", sortKey: "NAME" },
+        { field: "name", order: "DESCENDING" },
       ]);
     });
   });

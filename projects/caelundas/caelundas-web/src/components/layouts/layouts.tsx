@@ -17,7 +17,10 @@ import {
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./layouts.constants";
 
-import type { FacetFieldsFragment } from "../../graphql/generated/operations";
+import type {
+  FacetFieldsFragment,
+  SortLevelInput,
+} from "../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
@@ -31,7 +34,6 @@ import type {
   LayoutName,
   TimelineScale,
 } from "../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
-import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
 import type { AllDayMode } from "./components/layout-calendar/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./components/layout-calendar/components/time-label/time-label.types";
 import type { ReactNode } from "react";
@@ -121,7 +123,7 @@ export interface LayoutsProperties {
   /**
    * Called with the table's new sorts.
    */
-  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
+  onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
   /**
    * The span the timeline shows at once; a month when absent.
    */
@@ -129,7 +131,7 @@ export interface LayoutsProperties {
   /**
    * How the table and timeline order their groups; as the API gives them when absent.
    */
-  sort?: readonly QuerySortLevel[] | undefined;
+  sort?: readonly SortLevelInput[] | undefined;
   timeZone: string;
   /**
    * The groups the load read for the picked layout; none while the layout's own load is still to land.

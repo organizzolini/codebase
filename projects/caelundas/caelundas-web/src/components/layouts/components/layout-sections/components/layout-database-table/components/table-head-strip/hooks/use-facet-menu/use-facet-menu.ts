@@ -3,7 +3,7 @@ import { createElement } from "react";
 
 import { REVERSE_LABELS } from "./use-facet-menu.constants";
 
-import type { SortDirection } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { SortOrder } from "../../../../../../../../../../graphql/generated/operations";
 import type { ReverseItem, UseFacetMenuResult } from "./use-facet-menu.types";
 
 // 🧩 Hook
@@ -49,8 +49,12 @@ function moveListItem<Item>(
 /**
  * The icon and name of the Reverse item, which names the direction it turns to when there is one.
  */
-function toReverseItem(key: "none" | SortDirection = "none"): ReverseItem {
-  const icons = { ASC: ArrowUp, DESC: ArrowDown, none: ArrowUpDown };
+function toReverseItem(key: "none" | SortOrder = "none"): ReverseItem {
+  const icons = {
+    ASCENDING: ArrowUp,
+    DESCENDING: ArrowDown,
+    none: ArrowUpDown,
+  };
 
   return {
     icon: createElement(icons[key], { "aria-hidden": "true" }),

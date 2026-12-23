@@ -98,7 +98,7 @@ export function QueryStripFacet(
       data-testid="query-strip-facet"
     >
       <QueryFacet
-        button={{ ...createSegmentButton(facet), direction: facet.direction }}
+        button={createSegmentButton(facet)}
         ellipsis={createEllipsis(facet)}
         menu={
           facet.menu === undefined ? undefined : (

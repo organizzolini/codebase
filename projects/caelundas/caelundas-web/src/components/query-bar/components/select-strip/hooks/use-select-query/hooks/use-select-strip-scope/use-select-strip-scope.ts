@@ -1,11 +1,12 @@
 import { getSelectedColumnIds } from "../../../../../../../calendar-frame/events-api.utilities";
-import { SORT_OPTIONS } from "../../../../../sort-strip/sort-strip.constants";
+import {
+  METRIC_SORT_PATTERN,
+  SORT_KEYS,
+  SORT_OPTIONS,
+} from "../../../../../../query-string.constants";
 
+import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 import type { EventGroupField } from "../../../../../group-strip/hooks/use-group-query/event-groups.types";
-import type {
-  QuerySortKey,
-  QuerySortLevel,
-} from "../../../../../sort-strip/sort-strip.types";
 import type { UseSelectStripScopeResult } from "./use-select-strip-scope.types";
 
 // 🧩 Hook
@@ -37,17 +38,17 @@ export function useSelectStripScope(): UseSelectStripScopeResult {
  * The sorts left once columns are unselected: Tags, Event count and metrics stay, the rest only with their column; none for the default.
  */
 function dropHiddenSorts(
-  sorts: readonly QuerySortLevel[] | undefined,
+  sorts: readonly SortLevelInput[] | undefined,
   selected: readonly string[],
   fields: readonly EventGroupField[],
-): readonly QuerySortLevel[] | undefined {
+): readonly SortLevelInput[] | undefined {
   if (sorts === undefined) {
     return undefined;
   }
 
   const keys = restrictSortKeys(selected);
   const roots = restrictGroupFields(fields, selected);
-  const kept: QuerySortLevel[] = [];
+  const kept: SortLevelInput[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const sort of sorts) {
@@ -67,23 +68,21 @@ function dropHiddenSorts(
  * Whether a sort needs no column, or the one it orders by is among those offered.
  */
 function isSortOfColumn(
-  sort: QuerySortLevel,
-  keys: readonly QuerySortKey[],
+  { field }: SortLevelInput,
+  keys: readonly string[],
   roots: readonly EventGroupField[],
 ): boolean {
-  const key = sort.sortKey;
-
-  if (key === "METRIC") {
+  // A metric's alone; `duration`, also a column, is read as the column.
+  if (METRIC_SORT_PATTERN.test(field)) {
     return true;
   }
 
-  if (key !== "TAG") {
-    return keys.includes(key);
+  if (SORT_KEYS.has(field)) {
+    return keys.includes(field);
   }
 
   return roots.some(
-    (root) =>
-      root.id === sort.tag || root.nodes.some((node) => node.id === sort.tag),
+    (root) => root.id === field || root.nodes.some((node) => node.id === field),
   );
 }
 
@@ -113,24 +112,14 @@ function restrictGroupFields(
 }
 
 /**
- * The sort keys for the selected columns: Tags and Event count, then each of Name, Start, End and Duration with its column.
+ * The sort keys for the selected columns: Tag order and Count, then each of Name, Start, End and Duration with its column.
  */
-function restrictSortKeys(
-  selected: readonly string[],
-): readonly QuerySortKey[] {
-  const offered: Readonly<Partial<Record<QuerySortKey, boolean>>> = {
-    COUNT: true,
-    DURATION: selected.includes("duration"),
-    END: selected.includes("end"),
-    NAME: selected.includes("name"),
-    ORDER: true,
-    START: selected.includes("start"),
-  };
-  const keys: QuerySortKey[] = [];
+function restrictSortKeys(selected: readonly string[]): readonly string[] {
+  const keys: string[] = [];
 
-  for (const option of SORT_OPTIONS) {
-    if (offered[option.key] === true) {
-      keys.push(option.key);
+  for (const { slug } of SORT_OPTIONS) {
+    if (slug === "group" || slug === "count" || selected.includes(slug)) {
+      keys.push(slug);
     }
   }
 

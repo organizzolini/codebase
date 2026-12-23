@@ -105,8 +105,8 @@ describe(useUnofferedTags, () => {
 
   describe(cleanSorts, () => {
     it("drops the sorts by an unoffered tag, and all of them to the default", () => {
-      const keep = { direction: "asc", key: "name" } as const;
-      const hidden = { direction: "asc", key: "tag", tag: "hidden" } as const;
+      const keep = { field: "name", order: "ASCENDING" } as const;
+      const hidden = { field: "hidden", order: "ASCENDING" } as const;
 
       expect(cleanSorts([hidden, keep], HIDDEN)).toStrictEqual([keep]);
       expect(cleanSorts([hidden], HIDDEN)).toBeUndefined();
@@ -199,7 +199,7 @@ describe(useUnofferedTags, () => {
             filter: filterOf("hidden"),
             group: [{ field: "root", parent: "hidden" }],
             "select.columns": ["name", "hidden"],
-            sort: [{ direction: "asc", key: "tag", tag: "hidden" }],
+            sort: [{ field: "hidden", order: "ASCENDING" }],
           },
           FIELDS,
         ),

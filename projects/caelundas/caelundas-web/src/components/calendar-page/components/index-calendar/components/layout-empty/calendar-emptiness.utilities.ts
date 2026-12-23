@@ -122,7 +122,7 @@ async function describeEmptiness(
       toCalendarEventsInput({
         days,
         pagination: { limit: 1, page: 1 },
-        sort: [{ sortDirection: "DESC", sortKey: "END" }],
+        sort: [{ field: "end", order: "DESCENDING" }],
       }),
     ],
     signal,

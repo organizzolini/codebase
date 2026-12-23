@@ -29,6 +29,8 @@ describe(useFacetMenu, () => {
 
   it("names the Reverse item for each direction", () => {
     expect(toReverseItem().label).toBe(toReverseItem("none").label);
-    expect(toReverseItem("ASC").label).not.toBe(toReverseItem("DESC").label);
+    expect(toReverseItem("ASCENDING").label).not.toBe(
+      toReverseItem("DESCENDING").label,
+    );
   });
 });

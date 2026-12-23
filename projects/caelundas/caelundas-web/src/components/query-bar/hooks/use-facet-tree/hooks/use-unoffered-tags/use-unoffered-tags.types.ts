@@ -1,8 +1,8 @@
 // 🏷️ Types
 
+import type { SortLevelInput } from "../../../../../../graphql/generated/operations";
 import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../components/group-strip/hooks/use-group-query/event-groups.types";
-import type { UrlSort } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
 import type { QueryParameters } from "../../../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 
 /**
@@ -27,9 +27,9 @@ export interface UseUnofferedTagsResult {
    * The sorts without those by an unoffered tag, none when all went.
    */
   cleanSorts: (
-    sorts: readonly UrlSort[] | undefined,
+    sorts: readonly SortLevelInput[] | undefined,
     unoffered: ReadonlySet<string>,
-  ) => readonly UrlSort[] | undefined;
+  ) => readonly SortLevelInput[] | undefined;
   /**
    * What the link changes to drop them; nothing when none is named.
    */

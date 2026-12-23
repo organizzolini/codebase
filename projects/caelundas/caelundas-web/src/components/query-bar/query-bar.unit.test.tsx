@@ -191,7 +191,7 @@ describe(QueryBar, () => {
       ).toHaveLength(2);
       expect(
         within(screen.getByTestId("sort-strip")).getByRole("button", {
-          name: /1 Facet,/u,
+          name: /1 facet,/u,
         }),
       ).toBeDefined();
       expect(
