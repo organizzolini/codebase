@@ -100,7 +100,6 @@ describe(ItemsService, () => {
       changed?: string[];
       ignore?: string[];
       links?: Record<string, string>;
-      missing?: string[];
     } = {},
   ): ItemSearch {
     const directory = createTemporaryDirectory("codometer-items");
@@ -114,7 +113,6 @@ describe(ItemsService, () => {
     const paths = [
       ...Object.keys(files),
       ...links.map(([link]) => link),
-      ...(options.missing ?? []),
     ].toSorted();
 
     return service.find({
@@ -435,6 +433,55 @@ describe(ItemsService, () => {
     ).toStrictEqual(["Alpha.one", "Beta.two", "Alpha.a"]);
   });
 
+  it.each([
+    [
+      "a later class with no value",
+      [
+        "@Scope(() => Alpha) class A { one() {} }",
+        "@Scope('Beta') class B { two() {} }",
+      ],
+      ["Alpha.one", "two"],
+    ],
+    [
+      "an earlier class with no value",
+      [
+        "@Scope() class A { one() {} }",
+        "@Scope(() => Beta) class B { two() {} }",
+      ],
+      ["one", "Beta.two"],
+    ],
+  ])("takes no prefix from another class for %s", (_, lines, expected) => {
+    const type = declarationType("MethodDefinition", {
+      name: {
+        from: "declaration",
+        prefix: "Decorator ArrowFunctionExpression > Identifier.body",
+        selectors: [],
+        trimSuffix: undefined,
+      },
+    });
+
+    expect(
+      find({ "a.ts": lines.join("\n") }, [type]).items.map(({ name }) => name),
+    ).toStrictEqual(expected);
+  });
+
+  it("takes a class item's prefix from itself alone", () => {
+    const type = declarationType("ClassDeclaration", {
+      name: {
+        from: "declaration",
+        prefix: "Decorator > CallExpression > Literal",
+        selectors: [],
+        trimSuffix: undefined,
+      },
+    });
+
+    expect(
+      find({ "a.ts": "@Scope('a') class A {}\nclass B {}" }, [type]).items.map(
+        ({ name }) => name,
+      ),
+    ).toStrictEqual(["a.A", "B"]);
+  });
+
   it("takes the first prefix when none precedes, and none when none match", () => {
     const type = declarationType("FunctionDeclaration", {
       name: {
@@ -529,18 +576,35 @@ describe(ItemsService, () => {
     ).toStrictEqual({ failures: [], items: [] });
   });
 
-  it("neither follows a link nor fails on a path that is missing", () => {
+  it("neither follows a link nor reads it", () => {
     const search = find(
       { "real.txt": "class Real {}" },
       [declarationType("ClassDeclaration"), changeType()],
-      { links: { "link.ts": "real.txt" }, missing: ["gone.ts"] },
+      { links: { "link.ts": "real.txt" } },
     );
 
     expect(search.failures).toStrictEqual([]);
-    expect(listed(search)).toStrictEqual([
-      "file gone.ts gone.ts",
-      "file link.ts link.ts",
-    ]);
+    expect(listed(search)).toStrictEqual(["file link.ts link.ts"]);
+  });
+
+  it("finds the folder above a changed path the tree does not hold", () => {
+    const search = find(
+      { "src/thing/thing.ts": "class Thing {}" },
+      [
+        declarationType("ClassDeclaration", { extent: "folder" }),
+        folderType("src/*"),
+      ],
+      { changed: ["src/thing/gone.ts"] },
+    );
+    const open = find(
+      { "src/thing/thing.ts": "class Thing {}" },
+      [declarationType("ClassDeclaration", { extent: "folder" })],
+      { changed: ["src/thing/gone.ts"] },
+    );
+
+    expect(search.failures).toStrictEqual([]);
+    expect(listed(search)).toStrictEqual(["skill thing src/thing"]);
+    expect(listed(open)).toStrictEqual(["class Thing src/thing/thing.ts"]);
   });
 
   it("does not let ** enter a dot folder, which is named outright", () => {

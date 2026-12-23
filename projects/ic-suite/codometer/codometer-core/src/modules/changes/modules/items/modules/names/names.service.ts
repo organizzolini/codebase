@@ -4,6 +4,8 @@ import { Injectable } from "@nestjs/common";
 
 import { SyntaxService } from "../../../../../syntax/syntax.service";
 
+import { CLASS_SELECTOR } from "./names.constants";
+
 import type {
   SyntaxMatch,
   SyntaxNode,
@@ -28,22 +30,34 @@ export class NamesService {
 
   // 🔏 Private Methods
 
-  /** A declaration's `id`, `key` or `callee`, or a block's labels. */
-  private identifierOf(node: SyntaxNode): string | undefined {
+  /** The innermost class that is the item, or holds it. */
+  private declarationOf(
+    tree: SyntaxTree,
+    { end, start }: SyntaxMatch,
+  ): SyntaxMatch | undefined {
+    return this.syntax
+      .query(tree, CLASS_SELECTOR)
+      .findLast((each) => each.start <= start && end <= each.end);
+  }
+
+  /** A block's labels, or an attribute's name. */
+  private hclIdentifierOf(node: SyntaxNode): string | undefined {
     if (node.type === "Block") {
       return "labels" in node ? node.labels.join(".") : undefined;
     }
 
-    if (node.type === "Attribute") {
-      return "name" in node && typeof node.name === "string"
-        ? node.name
-        : undefined;
+    return "name" in node && typeof node.name === "string"
+      ? node.name
+      : undefined;
+  }
+
+  /** A declaration's `id`, `key` or `callee`, or what HCL calls it. */
+  private identifierOf(node: SyntaxNode): string | undefined {
+    if (node.type === "Block" || node.type === "Attribute") {
+      return this.hclIdentifierOf(node);
     }
 
-    const named: unknown =
-      ("id" in node && node.id) ||
-      ("key" in node && node.key) ||
-      ("callee" in node && node.callee);
+    const named = this.namingPartOf(node);
 
     return this.isNode(named) ? this.syntax.readValue(named) : undefined;
   }
@@ -71,17 +85,32 @@ export class NamesService {
     return path.posix.basename(filePath);
   }
 
-  /** The prefix in front of an item, else the first in its file. */
+  /** The `id`, `key` or `callee` of a script declaration. */
+  private namingPartOf(node: SyntaxNode): unknown {
+    return (
+      ("id" in node && node.id) ||
+      ("key" in node && node.key) ||
+      ("callee" in node && node.callee)
+    );
+  }
+
+  /**
+   * The value from the item's own class. Without one, the nearest preceding in the file, else its first.
+   */
   private prefixOf(
     tree: SyntaxTree,
     selector: string,
     match: SyntaxMatch | undefined,
   ): string | undefined {
+    const own = match && this.declarationOf(tree, match);
     const found = this.syntax
-      .query(tree, selector)
+      .query(tree, selector, own)
       .filter(({ node }) => this.syntax.readValue(node) !== undefined);
     const end = match?.end ?? 0;
-    const nearest = found.findLast(({ start }) => start < end) ?? found[0];
+    const preceding = own
+      ? undefined
+      : found.findLast(({ start }) => start < end);
+    const nearest = preceding ?? found[0];
 
     return nearest && this.syntax.readValue(nearest.node);
   }
@@ -109,6 +138,13 @@ export class NamesService {
     return undefined;
   }
 
+  /** A name without the suffix, unless nothing would be left. */
+  private withoutSuffix(found: string, suffix = ""): string {
+    return found.endsWith(suffix) && found !== suffix
+      ? found.slice(0, found.length - suffix.length)
+      : found;
+  }
+
   // 🌎 Public Methods
 
   /** A selected value, else what `from` says, else the file's name. */
@@ -118,11 +154,7 @@ export class NamesService {
       this.selectedName(item) ||
       this.nameFromSource(item) ||
       path.posix.basename(item.path);
-    const suffix = type.trimSuffix ?? "";
-    const trimmed =
-      found.endsWith(suffix) && found !== suffix
-        ? found.slice(0, found.length - suffix.length)
-        : found;
+    const trimmed = this.withoutSuffix(found, type.trimSuffix);
     const prefix =
       tree && type.prefix && this.prefixOf(tree, type.prefix, match);
 
