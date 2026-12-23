@@ -228,7 +228,7 @@ tests:
           value: 16Mi
       - equal:
           path: spec.template.spec.containers[0].resources.limits.memory
-          value: 64Mi
+          value: 128Mi
 
   - it: barman sidecar has requests and limits
     template: templates/object-store.yaml
@@ -259,10 +259,13 @@ tests:
     asserts:
       - equal:
           path: spec.resources.requests.memory
-          value: 1Gi
+          value: 3Gi
       - equal:
           path: spec.resources.limits.memory
-          value: 1Gi
+          value: 3Gi
+      - equal:
+          path: spec.resources.requests.cpu
+          value: "1"
 
   - it: mounts the analytical extension image as one image volume
     template: templates/cluster.yaml
@@ -305,7 +308,7 @@ tests:
     asserts:
       - equal:
           path: spec.postgresql.parameters["duckdb.max_memory"]
-          value: "96"
+          value: "384"
       - equal:
           path: spec.postgresql.parameters["duckdb.threads"]
           value: "2"

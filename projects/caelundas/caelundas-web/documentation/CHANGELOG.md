@@ -1,3 +1,19 @@
+## 0.0.75 (2026-12-23)
+
+### 🔥 Performance
+
+- **integration,deployments:** ⚡️ run eslint without a custom executor ([#3709](https://github.com/organizzolini/codebase/pull/3709), [#3640](https://github.com/organizzolini/codebase/issues/3640), [#3641](https://github.com/organizzolini/codebase/issues/3641), [#3642](https://github.com/organizzolini/codebase/issues/3642))
+
+### 📦 Build
+
+- **infrastructure,persistence,caelundas:** 📦️ run three replicas of each app with more memory and cpu ([#3670](https://github.com/organizzolini/codebase/pull/3670), [#3669](https://github.com/organizzolini/codebase/issues/3669))
+
+## 0.0.74 (2026-12-23)
+
+### 🚀 Features
+
+- **caelundas:** ✨ store clipped event edges as infinity ([#3622](https://github.com/organizzolini/codebase/pull/3622), [#3555](https://github.com/organizzolini/codebase/issues/3555))
+
 ## 0.0.73 (2026-12-23)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.

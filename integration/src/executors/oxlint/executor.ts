@@ -8,7 +8,7 @@ import type {
   OxlintExecutorOptions,
 } from "./oxlint.types";
 
-/** Fails one project's task when oxlint reports an error under its `src` directory. */
+/** Fails one project's task when oxlint reports an error under its root. */
 export default async function oxlintExecutor(
   options: OxlintExecutorOptions,
   context: OxlintExecutorContext,

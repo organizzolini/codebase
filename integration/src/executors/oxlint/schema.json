@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/schema",
   "additionalProperties": false,
-  "description": "Fail a project when oxlint finds an error under its src directory. Batched on checks, so one oxlint run judges every project Nx hands it.",
+  "description": "Fail a project when oxlint finds an error under its root. Batched on checks, so one oxlint run judges every project Nx hands it.",
   "properties": {
     "configuration": {
       "description": "Workspace-relative path of the oxlint configuration.",

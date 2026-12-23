@@ -174,7 +174,7 @@ describe(InputService, () => {
     });
   });
 
-  describe("inputSchema", () => {
+  describe("input schema", () => {
     // Mock moment to return a fixed date for default value testing
     mockDates();
 

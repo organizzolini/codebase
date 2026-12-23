@@ -23,9 +23,9 @@ import type {
 } from "../../../testing/events-application";
 
 /** The production pod's memory limit, which the container gets with no swap. */
-const POD_MEMORY_BYTES = 1024 ** 3;
+const POD_MEMORY_BYTES = 3 * 1024 ** 3;
 
-/** Before db0ddbb2d: out of memory from 350,000 events, 3/3 at 400,000. */
+/** Before db0ddbb2d, at 1 GB: out of memory from 350,000 events, 3/3 at 400,000. */
 const EVENTS = 400_000;
 
 /** A group of a calendar events answer. */
@@ -128,7 +128,7 @@ describe("the recorded Aspects month view", () => {
       // The shipped cap on each query's memory.
       await expect(
         probe.query("show duckdb.max_memory"),
-      ).resolves.toStrictEqual([{ "duckdb.max_memory": "96MB" }]);
+      ).resolves.toStrictEqual([{ "duckdb.max_memory": "384MB" }]);
 
       const before = await readHealth();
       const failures: unknown[] = [];

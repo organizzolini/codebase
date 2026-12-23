@@ -16,8 +16,7 @@ installable by any workspace that uses codometer.
   valid and that its links resolve.
 
 There is no `src/`. This package ships documentation; its only TypeScript is
-the test above, which is why it declares no `dependency-cruiser` or `oxlint`
-target.
+the test above, which is why it declares no `dependency-cruiser` target.
 
 ## The constraint that shapes everything
 

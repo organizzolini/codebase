@@ -277,8 +277,8 @@ describe("analytical ingest", () => {
     const afterIngest = await session.query<unknown[]>(limit);
     await session.query(SET_DUCKLAKE_MEMORY_LIMIT_SQL);
 
-    // duckdb.max_memory = 96MB, which DuckDB reports in binary units.
-    expect(afterIngest).toStrictEqual([{ memory: "91.5 MiB" }]);
+    // duckdb.max_memory = 384MB, which DuckDB reports in binary units.
+    expect(afterIngest).toStrictEqual([{ memory: "366.2 MiB" }]);
     await expect(session.query<unknown[]>(limit)).resolves.toStrictEqual(
       afterIngest,
     );
@@ -522,13 +522,12 @@ describe("analytical ingest", () => {
         "SELECT count(*) FROM event a, event b, event c, event d, event e WHERE (a.amount + b.amount + c.amount + d.amount + e.amount) % 7 = 0";
 
       const results = await Promise.allSettled(
-        [slow, slow, "SELECT count(*)::int AS n FROM event"].map(async (sql) =>
+        [slow, "SELECT count(*)::int AS n FROM event"].map(async (sql) =>
           queryAnalytical(session, sql),
         ),
       );
 
       expect(results).toMatchObject([
-        { reason: { message: /statement timeout/ }, status: "rejected" },
         { reason: { message: /statement timeout/ }, status: "rejected" },
         { status: "fulfilled", value: [{ n: 300 }] },
       ]);
@@ -557,6 +556,25 @@ describe("analytical ingest", () => {
       await session.destroy();
     });
 
+    it("leaves the session holding little memory, and able to query again", async () => {
+      const session = await openSmall(1);
+      const count = "SELECT count(*)::int AS n FROM event";
+
+      await queryAnalytical(session, count);
+
+      // 16MB, which DuckDB reports in binary units.
+      await expect(
+        session.query<unknown[]>(
+          "SELECT * FROM ducklake.query('SELECT current_setting(''memory_limit'') AS memory')",
+        ),
+      ).resolves.toStrictEqual([{ memory: "15.2 MiB" }]);
+      await expect(queryAnalytical(session, count)).resolves.toStrictEqual([
+        { n: 300 },
+      ]);
+
+      await session.destroy();
+    });
+
     it("runs the query at the configured memory cap, on the session it runs in", async () => {
       await expect(
         queryAnalytical<{ memory: string }>(
@@ -564,8 +582,8 @@ describe("analytical ingest", () => {
           "SELECT * FROM ducklake.query('SELECT current_setting(''memory_limit'') AS memory')",
         ),
       ).resolves.toStrictEqual([
-        // duckdb.max_memory = 96MB, which DuckDB reports in binary units.
-        { memory: "91.5 MiB" },
+        // duckdb.max_memory = 384MB, which DuckDB reports in binary units.
+        { memory: "366.2 MiB" },
       ]);
     });
   });

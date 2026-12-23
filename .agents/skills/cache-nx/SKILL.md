@@ -48,6 +48,5 @@ State the real dependency instead:
   should need it.
 
 **A task's own artifact must never be one of its inputs**, or it rewrites the
-hash it was just cached under and can never hit its own cache. `.eslintcache/`
-is excluded from `default` and from the `eslint` inputs for that reason, and a
-project's `codometer-report.json` is subtracted from its own.
+hash it was just cached under and can never hit its own cache. For that reason a
+project's `codometer-report.json` is subtracted from its own inputs.

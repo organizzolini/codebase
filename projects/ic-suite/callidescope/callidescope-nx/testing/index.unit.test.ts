@@ -38,7 +38,7 @@ async function createNodes(
   );
 }
 
-describe("callidescopePlugin", () => {
+describe("callidescope plugin", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     pluginService.inferTargets.mockResolvedValue(new Map());
