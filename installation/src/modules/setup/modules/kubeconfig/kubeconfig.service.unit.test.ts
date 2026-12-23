@@ -149,5 +149,97 @@ describe(KubeconfigService, () => {
       expect(fs.existsSync(file)).toBe(false);
       expect(report.join("\n")).toContain("not a kubeconfig");
     });
+
+    const GIVEN_TEXT =
+      "apiVersion: v1\nkind: Config\nclusters:\n- name: c\nusers:\n- name: u\n  user:\n    token: hidden-token\n";
+    const GIVEN = Buffer.from(GIVEN_TEXT).toString("base64");
+
+    /** Runs the command with the variable holding `value`. */
+    const downloadGiven = async (value: string): Promise<string[]> => {
+      vi.stubEnv("CLUSTER_READER_KUBECONFIG", value);
+      const { commands, subject } = await build({ installed: ["linode-cli"] });
+
+      subject.downloadKubeconfig();
+
+      return commands;
+    };
+
+    /** The permission bits of a path, in octal. */
+    const modeOf = (target: string): string =>
+      fs.statSync(target).mode.toString(8).slice(-3);
+
+    /** Puts a kubeconfig in place, readable by everyone. */
+    const writeExisting = (text: string): void => {
+      fs.mkdirSync(path.dirname(file), { mode: 0o755, recursive: true });
+      fs.writeFileSync(file, text);
+      fs.chmodSync(file, 0o644);
+    };
+
+    it("writes the kubeconfig the variable holds without asking linode-cli", async () => {
+      const commands = await downloadGiven(GIVEN);
+
+      expect(commands).toStrictEqual([]);
+      expect(fs.readFileSync(file, "utf8")).toBe(GIVEN_TEXT);
+      expect(modeOf(file)).toBe("600");
+      expect(modeOf(path.dirname(file))).toBe("700");
+      expect(report.join("\n")).not.toContain("hidden-token");
+      expect(report.join("\n")).not.toContain(GIVEN);
+    });
+
+    it("accepts base64 wrapped over lines with a trailing newline", async () => {
+      await downloadGiven(`${GIVEN.replaceAll(/(.{20})/gu, "$1\n")}\n`);
+
+      expect(fs.readFileSync(file, "utf8")).toBe(GIVEN_TEXT);
+    });
+
+    it("replaces a different kubeconfig by renaming a private file over it", async () => {
+      writeExisting("old\n");
+      const link = path.join(workspace.root, "link");
+      fs.linkSync(file, link);
+
+      await downloadGiven(GIVEN);
+
+      expect(fs.readFileSync(file, "utf8")).toBe(GIVEN_TEXT);
+      // The old file was never written to, so no reader saw it change.
+      expect(fs.readFileSync(link, "utf8")).toBe("old\n");
+      expect(modeOf(file)).toBe("600");
+      expect(modeOf(path.dirname(file))).toBe("700");
+      expect(fs.readdirSync(path.dirname(file))).toStrictEqual(["config"]);
+    });
+
+    it("leaves the same contents alone and makes them private", async () => {
+      writeExisting(GIVEN_TEXT);
+      const link = path.join(workspace.root, "link");
+      fs.linkSync(file, link);
+
+      await downloadGiven(GIVEN);
+
+      expect(modeOf(file)).toBe("600");
+      expect(modeOf(path.dirname(file))).toBe("700");
+      // Still one file under both names: nothing replaced it.
+      fs.writeFileSync(link, "touched\n");
+      expect(fs.readFileSync(file, "utf8")).toBe("touched\n");
+    });
+
+    it.each([
+      ["not base64", "hidden-token, not base64!"],
+      ["not YAML", Buffer.from('a: "hidden-token').toString("base64")],
+      [
+        "YAML without clusters and users",
+        Buffer.from("token: hidden-token\n").toString("base64"),
+      ],
+    ])("writes nothing when the variable is %s", async (_case, value) => {
+      writeExisting("old\n");
+
+      const commands = await downloadGiven(value);
+
+      expect(commands).toStrictEqual([]);
+      expect(fs.readFileSync(file, "utf8")).toBe("old\n");
+      expect(report).toHaveLength(1);
+      expect(report[0]).toContain("CLUSTER_READER_KUBECONFIG");
+      expect(report[0]).not.toContain("\n");
+      expect(report[0]).not.toContain("hidden");
+      expect(report[0]).not.toContain(value);
+    });
   });
 });
