@@ -276,9 +276,7 @@ export function toQueryCatalog(catalog: ApiCatalog): NumbersCatalog {
     views: catalog.views.map((view) => ({
       ...toOption(view),
       grouping: view.grouping,
-      selecting: view.selecting && {
-        attributes: [...view.selecting.fields, ...view.selecting.tags],
-      },
+      selecting: view.selecting ?? undefined,
       sorting: view.sorting ? { levels: view.sorting } : undefined,
     })),
   };

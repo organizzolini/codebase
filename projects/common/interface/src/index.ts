@@ -38,8 +38,6 @@ export {
   PATH_MAXIMUM_LENGTH,
   queryInputSchema,
   SELECTING_MAXIMUM_ATTRIBUTES,
-  SELECTING_MAXIMUM_FIELDS,
-  SELECTING_MAXIMUM_TAGS,
   SORTING_MAXIMUM_LEVELS,
 } from "./modules/query-inputs/query-inputs.constants";
 export {
@@ -50,7 +48,6 @@ export {
   GroupingInput,
   PaginationInput,
   QueryInput,
-  RangeInput,
   SelectingInput,
   SortingInput,
   SortLevelDirection,

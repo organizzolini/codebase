@@ -20,6 +20,13 @@ const requestOf = (
 ): ReturnType<typeof toBitmapRequest> =>
   toBitmapRequest({ pagination: PAGE, ...query });
 
+const is = (
+  field: string,
+  value: string,
+): NonNullable<GraphQLData<QueryInput>["filtering"]>["root"] => ({
+  condition: { field, operator: "is", values: [value] },
+});
+
 const settled = async <Value>(value: Value): Promise<Value> =>
   new Promise((resolve) => {
     resolve(value);
@@ -49,13 +56,13 @@ describe("enumerrans-api query mapping", () => {
       });
     });
 
-    it("splits group/filter leaves of the path and the tree", () => {
+    it("splits group/filter of the path, and maps the tree's conditions", () => {
       const { position, query } = requestOf({
         filtering: {
           root: {
             and: [
-              { filter: "primality/prime" },
-              { not: { or: [{ filter: "abundance/abundant" }] } },
+              is("primality", "prime"),
+              { not: { or: [is("abundance", "abundant")] } },
             ],
           },
         },
@@ -69,10 +76,12 @@ describe("enumerrans-api query mapping", () => {
       ]);
       expect(query.filter).toStrictEqual({
         and: [
-          { filter: { group: "primality", slug: "prime" } },
+          { or: [{ filter: { group: "primality", slug: "prime" } }] },
           {
             not: {
-              or: [{ filter: { group: "abundance", slug: "abundant" } }],
+              or: [
+                { or: [{ filter: { group: "abundance", slug: "abundant" } }] },
+              ],
             },
           },
         ],
@@ -87,44 +96,6 @@ describe("enumerrans-api query mapping", () => {
       expect(query.chosenHeadings).toStrictEqual([
         { group: "abundance", slug: "perfect" },
       ]);
-    });
-
-    it("keys a range leaf by its field's column and drops open bounds", () => {
-      const { query } = requestOf({
-        filtering: { root: { range: { field: "divisor-sum", start: 10 } } },
-      });
-
-      expect(query.filter).toStrictEqual({
-        range: { column: "divisor_sum", start: 10 },
-      });
-    });
-
-    it("keeps a closed range's both bounds", () => {
-      expect(
-        requestOf({
-          filtering: {
-            root: { range: { end: 20, field: "divisor-sum", start: 10 } },
-          },
-        }).query.filter,
-      ).toStrictEqual({
-        range: { column: "divisor_sum", end: 20, start: 10 },
-      });
-    });
-
-    it("keys a range leaf with only an upper bound", () => {
-      expect(
-        requestOf({
-          filtering: { root: { range: { end: 4, field: "divisor-sum" } } },
-        }).query.filter,
-      ).toStrictEqual({ range: { column: "divisor_sum", end: 4 } });
-    });
-
-    it("names an unknown range field NOT_FOUND", () => {
-      expect(() =>
-        requestOf({
-          filtering: { root: { range: { end: 4, field: "no-such-field" } } },
-        }),
-      ).toThrow(/no-such-field/);
     });
 
     it("orders headings by count in the level's direction", () => {
@@ -266,9 +237,9 @@ describe("enumerrans-api query mapping", () => {
     it("hands the selection through, or none when it is absent", () => {
       expect(requestOf({}).selecting).toBeUndefined();
       expect(
-        requestOf({ selecting: { fields: ["divisor-sum"], tags: ["prime"] } })
+        requestOf({ selecting: { attributes: ["divisor-sum", "prime"] } })
           .selecting,
-      ).toStrictEqual({ fields: ["divisor-sum"], tags: ["prime"] });
+      ).toStrictEqual({ attributes: ["divisor-sum", "prime"] });
     });
 
     it("validates the query with the shared schema first", () => {

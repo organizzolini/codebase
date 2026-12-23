@@ -134,8 +134,8 @@ export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
     },
   ],
   groups: [
-    { name: "Parity", note: "", oeis: [], slug: "parity" },
-    { name: "Size", note: "", oeis: [], slug: "size" },
+    { oeis: [], slug: "parity" },
+    { oeis: [], slug: "size" },
   ],
   metrics: [{ name: "Mean digit sum", note: "", slug: "mean-digit-sum" }],
   tags: [
@@ -157,7 +157,7 @@ export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
       grouping: ["parity"],
       name: "Digit sums",
       note: "",
-      selecting: { fields: ["digit-sum"], tags: [] },
+      selecting: { attributes: ["digit-sum"] },
       slug: "digit-sums",
       sorting: null,
     },

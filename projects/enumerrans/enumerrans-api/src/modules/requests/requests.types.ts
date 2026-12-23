@@ -23,7 +23,7 @@ export interface BitmapRequest {
 
   readonly query: BitmapQuery;
 
-  /** The attributes, fields and tags to return; absent means all. */
+  /** The attributes to return; absent means every field and tag. */
   readonly selecting?: NonNullable<QueryInputValue["selecting"]>;
 }
 

@@ -165,17 +165,21 @@ describe("numbers-page utilities", () => {
       note: "",
     };
 
-    it("carries what a view selects, fields before tags", () => {
-      const selecting = { fields: ["ds"], tags: ["prime"] };
+    it("carries what a view selects, and nothing for one that selects none", () => {
+      const selecting = { attributes: ["ds", "prime"] };
       const view = { grouping: ["p"], name: "V", note: "", slug: "v" };
       const catalog = toQueryCatalog({
         ...empty,
-        views: [{ ...view, selecting, sorting: null }],
+        views: [
+          { ...view, selecting, sorting: null },
+          { ...view, selecting: null, slug: "w", sorting: null },
+        ],
       });
 
-      expect(catalog.views[0]?.selecting).toStrictEqual({
-        attributes: ["ds", "prime"],
-      });
+      expect(catalog.views.map((found) => found.selecting)).toStrictEqual([
+        selecting,
+        undefined,
+      ]);
     });
 
     it("links the OEIS sequences and leaves out an empty note", () => {
@@ -244,9 +248,9 @@ describe("numbers-page utilities", () => {
           { ...selected, name: "Odd", slug: "odd" },
         ],
         groups: [
-          { name: "Kind", note: "Group kind", oeis: [], slug: "kind" },
-          { name: "Fate", note: "Same fate", oeis: [], slug: "fate" },
-          { name: "Tens", note: "", oeis: [], slug: "tens" },
+          { oeis: [], slug: "kind" },
+          { oeis: [], slug: "fate" },
+          { oeis: [], slug: "tens" },
         ],
         tags: [
           { name: "Fate", note: "Same fate", oeis: [], slug: "fate" },

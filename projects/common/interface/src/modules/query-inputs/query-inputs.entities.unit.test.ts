@@ -33,7 +33,6 @@ describe("query inputs schema", () => {
       "GroupingInput",
       "PaginationInput",
       "QueryInput",
-      "RangeInput",
       "SelectingInput",
       "SortLevelInput",
       "SortingInput",
@@ -56,8 +55,11 @@ describe("query inputs schema", () => {
       );
     }
     const selecting = /input SelectingInput \{([^}]*)\}/.exec(sdl)?.[1];
-    for (const key of ["attributes", "fields", "tags"]) {
-      expect(selecting).toContain(`${key}: [String!]\n`);
-    }
+    expect(selecting).toContain("attributes: [String!]!\n");
+    expect(selecting).not.toMatch(/\b(?:fields|tags):/);
+    expect(/input FilterNodeInput \{([^}]*)\}/.exec(sdl)?.[1]).not.toMatch(
+      /\b(?:filter|range):/,
+    );
+    expect(sdl).not.toContain("RangeInput");
   });
 });

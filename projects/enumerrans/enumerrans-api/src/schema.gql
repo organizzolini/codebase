@@ -42,24 +42,9 @@ type CatalogField {
 }
 
 type CatalogGroup {
-  field: String
-  isFilterable: Boolean!
-  isGroupable: Boolean!
-  isSelectable: Boolean!
-  isSortable: Boolean!
-
-  """How it slices: tag, field-value, field-range or number-range."""
-  kind: String!
-  name: String!
-  note: String!
-
   """The OEIS sequences it cites."""
   oeis: [String!]!
-  rank: Int!
   slug: String!
-
-  """The bucket size of a range group."""
-  width: Float
 }
 
 type CatalogLimits {
@@ -102,10 +87,6 @@ type CatalogTag {
 
   """The OEIS sequences it cites."""
   oeis: [String!]!
-
-  """The tags it sits under."""
-  parents: [String!]!
-  rank: Int!
   slug: String!
 }
 
@@ -140,17 +121,11 @@ input FilterNodeInput {
   """A comparison of a field."""
   condition: FilterConditionInput
 
-  """A filter's slug, as group/filter."""
-  filter: String
-
   """The child must not hold."""
   not: FilterNodeInput
 
   """At least one child must hold."""
   or: [FilterNodeInput!]
-
-  """A range of a field."""
-  range: RangeInput
 }
 
 input FilteringInput {
@@ -304,26 +279,9 @@ enum QueryStrip {
   SORT
 }
 
-input RangeInput {
-  """The end, exclusive; open when absent."""
-  end: Float
-
-  """The field's slug."""
-  field: String!
-
-  """The start, inclusive; open when absent."""
-  start: Float
-}
-
 input SelectingInput {
   """Attribute slugs to return; at most 128."""
-  attributes: [String!]
-
-  """Field slugs to return; at most 64."""
-  fields: [String!]
-
-  """Tag slugs to return; at most 64."""
-  tags: [String!]
+  attributes: [String!]!
 }
 
 """Which way a sort level orders."""
@@ -362,11 +320,8 @@ type View {
 }
 
 type ViewSelecting {
-  """The field slugs it selects."""
-  fields: [String!]!
-
-  """The tag slugs it selects."""
-  tags: [String!]!
+  """The attribute slugs it selects."""
+  attributes: [String!]!
 }
 
 type ViewSortLevel {

@@ -1,4 +1,4 @@
-import { Field, Float, Int, ObjectType } from "@nestjs/graphql";
+import { Field, Int, ObjectType } from "@nestjs/graphql";
 
 import { CatalogAttribute, CatalogLimits } from "@codebase/interface";
 
@@ -22,50 +22,14 @@ export class CatalogFieldEntity {
   slug!: string;
 }
 
-/** A way to slice the numbers. Its filters are listed by the level query, with counts. */
+/** What a way to slice the numbers cites; the rest is its attribute. */
 @ObjectType("CatalogGroup")
 export class CatalogGroupEntity {
-  @Field(() => String, { nullable: true })
-  field?: null | string;
-
-  @Field(() => Boolean)
-  isFilterable!: boolean;
-
-  @Field(() => Boolean)
-  isGroupable!: boolean;
-
-  @Field(() => Boolean)
-  isSelectable!: boolean;
-
-  @Field(() => Boolean)
-  isSortable!: boolean;
-
-  @Field(() => String, {
-    description:
-      "How it slices: tag, field-value, field-range or number-range.",
-  })
-  kind!: string;
-
-  @Field(() => String)
-  name!: string;
-
-  @Field(() => String)
-  note!: string;
-
   @Field(() => [String], { description: "The OEIS sequences it cites." })
   oeis!: string[];
 
-  @Field(() => Int)
-  rank!: number;
-
   @Field(() => String)
   slug!: string;
-
-  @Field(() => Float, {
-    description: "The bucket size of a range group.",
-    nullable: true,
-  })
-  width?: null | number;
 }
 
 /** A total over a set of numbers. */
@@ -139,12 +103,6 @@ export class CatalogTagEntity {
 
   @Field(() => [String], { description: "The OEIS sequences it cites." })
   oeis!: string[];
-
-  @Field(() => [String], { description: "The tags it sits under." })
-  parents!: string[];
-
-  @Field(() => Int)
-  rank!: number;
 
   @Field(() => String)
   slug!: string;

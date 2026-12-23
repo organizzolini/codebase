@@ -35,10 +35,8 @@ interface InterfaceFilterNodeInput {
     operator: QueryOperator;
     values: string[];
   };
-  filter?: null | string;
   not?: InterfaceFilterNodeInput | null;
   or?: InterfaceFilterNodeInput[] | null;
-  range?: null | { end?: null | number; field: string; start?: null | number };
 }
 
 interface InterfaceQueryInput {
@@ -46,7 +44,7 @@ interface InterfaceQueryInput {
   grouping?: null | { filters?: null | string[]; levels: string[] };
   pagination: { page: number; size: number };
   path?: null | string[];
-  selecting?: null | { attributes?: null | string[] };
+  selecting?: null | { attributes: string[] };
   sorting?: null | {
     levels: { direction: "ASCENDING" | "DESCENDING"; slug: string }[];
   };

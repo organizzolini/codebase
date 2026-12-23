@@ -9,9 +9,17 @@ import {
 
 const limits = { depth: 8, nodes: 64 };
 
+const leaf = {
+  condition: {
+    field: "group",
+    operator: "is" as const,
+    values: ["filter"],
+  },
+};
+
 /** A filter leaf wrapped in NOT nodes, so the leaf sits at the given depth. */
 function chain(depth: number): unknown {
-  let node: unknown = { filter: "group/filter" };
+  let node: unknown = leaf;
   for (let level = 1; level < depth; level++) node = { not: node };
 
   return node;
@@ -33,10 +41,8 @@ describe("query inputs utilities", () => {
     it("counts only the keys a node sets", () => {
       expect.hasAssertions();
 
-      expect(countSetKeys({ filter: "group/filter", not: null })).toBe(1);
-      expect(
-        countSetKeys({ and: [{ filter: "group/filter" }], or: null }),
-      ).toBe(1);
+      expect(countSetKeys({ ...leaf, not: null })).toBe(1);
+      expect(countSetKeys({ and: [leaf], or: null })).toBe(1);
     });
   });
 
@@ -44,9 +50,7 @@ describe("query inputs utilities", () => {
     it("reads the root of a raw filtering input and nothing else", () => {
       expect.hasAssertions();
 
-      expect(readRoot({ root: { filter: "group/filter" } })).toStrictEqual({
-        filter: "group/filter",
-      });
+      expect(readRoot({ root: leaf })).toStrictEqual(leaf);
       expect(readRoot("not a record")).toBeUndefined();
     });
   });
@@ -58,10 +62,7 @@ describe("query inputs utilities", () => {
       expect(
         isWithinFilterTreeLimits(
           {
-            and: [
-              { filter: "group/a" },
-              { not: { or: [{ filter: "group/b" }, { filter: "group/c" }] } },
-            ],
+            and: [leaf, { not: { or: [leaf, leaf] } }],
           },
           limits,
         ),
@@ -77,9 +78,7 @@ describe("query inputs utilities", () => {
     it("refuses a tree with more nodes than its limit", () => {
       expect.hasAssertions();
 
-      const wide = {
-        and: Array.from({ length: 64 }, () => ({ filter: "group/filter" })),
-      };
+      const wide = { and: Array.from({ length: 64 }, () => leaf) };
 
       expect(isWithinFilterTreeLimits(wide, limits)).toBe(false);
     });

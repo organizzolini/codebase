@@ -62,18 +62,19 @@ describe(CatalogService, () => {
   it("carries each entry's note and OEIS ids, a group's from its field or tag", async () => {
     const service = await build();
     const catalog = service.catalog();
-    const sigma = catalog.groups.find(({ field }) => field === "divisor-sum");
+    const slugOfSigma = GROUPS.find(
+      (group) => "field" in group && group.field === "divisor-sum",
+    )?.slug;
+    const sigma = catalog.groups.find(({ slug }) => slug === slugOfSigma);
     const abundance = catalog.groups.find(({ slug }) => slug === "abundance");
 
-    expect(catalog.groups.every(({ note }) => note.length > 0)).toBe(true);
+    expect(catalog.attributes.every(({ note }) => note.length > 0)).toBe(true);
     expect(sigma?.oeis).toStrictEqual(
       FIELDS.find(({ slug }) => slug === "divisor-sum")?.oeis,
     );
     expect(abundance?.oeis).toStrictEqual(
       TAGS.find(({ slug }) => slug === "abundance")?.oeis,
     );
-    expect(abundance?.field).toBeNull();
-    expect(abundance?.width).toBeNull();
   });
 
   it("shares no slug between a field and a group or tag", () => {

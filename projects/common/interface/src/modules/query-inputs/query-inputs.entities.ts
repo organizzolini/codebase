@@ -1,10 +1,4 @@
-import {
-  Field,
-  Float,
-  InputType,
-  Int,
-  registerEnumType,
-} from "@nestjs/graphql";
+import { Field, InputType, Int, registerEnumType } from "@nestjs/graphql";
 
 import {
   CONDITION_MAXIMUM_LENGTH,
@@ -16,8 +10,6 @@ import {
   PAGE_MAXIMUM_SIZE,
   PATH_MAXIMUM_LENGTH,
   SELECTING_MAXIMUM_ATTRIBUTES,
-  SELECTING_MAXIMUM_FIELDS,
-  SELECTING_MAXIMUM_TAGS,
   SORTING_MAXIMUM_LEVELS,
 } from "./query-inputs.constants";
 
@@ -70,27 +62,6 @@ export class FilterConditionInput {
 }
 
 /**
- * A range of a numeric field: start inclusive, end exclusive.
- */
-@InputType("RangeInput")
-export class RangeInput {
-  @Field(() => Float, {
-    description: "The end, exclusive; open when absent.",
-    nullable: true,
-  })
-  end?: null | number;
-
-  @Field(() => String, { description: "The field's slug." })
-  field!: string;
-
-  @Field(() => Float, {
-    description: "The start, inclusive; open when absent.",
-    nullable: true,
-  })
-  start?: null | number;
-}
-
-/**
  * One node of a filter tree: exactly one of its keys is set.
  */
 @InputType("FilterNodeInput")
@@ -107,12 +78,6 @@ export class FilterNodeInput {
   })
   condition?: FilterConditionInput | null;
 
-  @Field(() => String, {
-    description: "A filter's slug, as group/filter.",
-    nullable: true,
-  })
-  filter?: null | string;
-
   @Field(() => FilterNodeInput, {
     description: "The child must not hold.",
     nullable: true,
@@ -124,12 +89,6 @@ export class FilterNodeInput {
     nullable: true,
   })
   or?: FilterNodeInput[] | null;
-
-  @Field(() => RangeInput, {
-    description: "A range of a field.",
-    nullable: true,
-  })
-  range?: null | RangeInput;
 }
 
 /**
@@ -177,27 +136,14 @@ export class PaginationInput {
 }
 
 /**
- * The attributes, fields and tags a query returns for each item.
+ * The attributes a query returns for each item.
  */
 @InputType("SelectingInput")
 export class SelectingInput {
   @Field(() => [String], {
     description: `Attribute slugs to return; at most ${SELECTING_MAXIMUM_ATTRIBUTES}.`,
-    nullable: true,
   })
-  attributes?: null | string[];
-
-  @Field(() => [String], {
-    description: `Field slugs to return; at most ${SELECTING_MAXIMUM_FIELDS}.`,
-    nullable: true,
-  })
-  fields?: null | string[];
-
-  @Field(() => [String], {
-    description: `Tag slugs to return; at most ${SELECTING_MAXIMUM_TAGS}.`,
-    nullable: true,
-  })
-  tags?: null | string[];
+  attributes!: string[];
 }
 
 /**

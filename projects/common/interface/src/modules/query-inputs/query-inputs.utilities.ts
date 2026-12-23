@@ -8,14 +8,9 @@ import type {
 
 /** How many of a filter node's keys it sets. */
 export function countSetKeys(node: FilterNodeValue): number {
-  return [
-    node.and,
-    node.or,
-    node.not,
-    node.condition,
-    node.filter,
-    node.range,
-  ].filter((value) => isSet(value)).length;
+  return [node.and, node.or, node.not, node.condition].filter((value) =>
+    isSet(value),
+  ).length;
 }
 
 /** Why a BETWEEN's start and end are refused; an empty side is open. */

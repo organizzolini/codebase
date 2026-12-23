@@ -55,25 +55,19 @@ describe("enumerrans-api numbers", () => {
       expect(selectionOf(undefined)).toStrictEqual({});
     });
 
-    it("sorts attributes into fields and tags, beside those named", () => {
+    it("sorts attributes into fields and tags", () => {
       expect(
-        selectionOf({
-          attributes: ["divisor-sum", "abundance", "prime"],
-          fields: ["aliquot-sum"],
-          tags: ["composite"],
-        }),
+        selectionOf({ attributes: ["divisor-sum", "abundance", "prime"] }),
       ).toStrictEqual({
-        fields: ["aliquot-sum", "divisor-sum"],
-        tags: ["composite", "abundance", "prime"],
+        fields: ["divisor-sum"],
+        tags: ["abundance", "prime"],
       });
     });
 
     it.each(["no-such-attribute", "number-tens"])(
       "names %s, which selects nothing, NOT_FOUND",
       (slug) => {
-        expect(() =>
-          selectionOf({ attributes: [slug], fields: [], tags: [] }),
-        ).toThrow(slug);
+        expect(() => selectionOf({ attributes: [slug] })).toThrow(slug);
       },
     );
   });

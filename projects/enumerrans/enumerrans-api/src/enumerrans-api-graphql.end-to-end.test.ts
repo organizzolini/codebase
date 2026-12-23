@@ -56,6 +56,20 @@ const LEVEL = `query Level($query: QueryInput!, $metrics: [String!]) {
 
 const PAGE = { page: 1, size: 100 };
 
+/** A condition naming any of a group's filters. */
+const is = (field: string, ...values: string[]): Record<string, unknown> => ({
+  condition: { field, operator: "IS", values },
+});
+
+/** A condition on a field's range, a side open. */
+const between = (
+  field: string,
+  start: string,
+  end: string,
+): Record<string, unknown> => ({
+  condition: { field, operator: "BETWEEN", values: [start, end] },
+});
+
 describe("enumerrans-api GraphQL end-to-end suite", () => {
   let application: EnumerransApplication;
 
@@ -94,21 +108,21 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
           catalog: z.object({
             attributes: z.array(
               z.object({
+                note: z.string(),
                 operators: z.array(z.string()),
                 slug: z.string(),
                 strips: z.array(z.string()),
               }),
             ),
             fields: z.array(z.object({ slug: z.string() })),
-            groups: z.array(z.object({ note: z.string(), slug: z.string() })),
+            groups: z.array(
+              z.object({ oeis: z.array(z.string()), slug: z.string() }),
+            ),
             metrics: z.array(z.object({ slug: z.string() })),
             views: z.array(
               z.object({
                 selecting: z
-                  .object({
-                    fields: z.array(z.string()),
-                    tags: z.array(z.string()),
-                  })
+                  .object({ attributes: z.array(z.string()) })
                   .nullable(),
                 slug: z.string(),
                 sorting: z
@@ -118,7 +132,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
             ),
           }),
         }),
-        `{ catalog { attributes { slug operators strips } groups { slug note } fields { slug } metrics { slug } views { slug selecting { fields tags } sorting { direction slug } } } }`,
+        `{ catalog { attributes { slug note operators strips } groups { slug oeis } fields { slug } metrics { slug } views { slug selecting { attributes } sorting { direction slug } } } }`,
       );
 
       expect(catalog.groups.map(({ slug }) => slug).toSorted()).toStrictEqual(
@@ -127,6 +141,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(
         catalog.attributes.find(({ slug }) => slug === "abundance"),
       ).toStrictEqual({
+        note: GROUPS.find(({ slug }) => slug === "abundance")?.note,
         operators: ["IS"],
         slug: "abundance",
         strips: ["FILTER", "GROUP", "SELECT"],
@@ -188,9 +203,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
 
     it("keeps a nested tag out of its group's headings, yet filters by it", async () => {
       const { headings } = await level({
-        filtering: {
-          root: { filter: "primality/mersenne-prime" },
-        },
+        filtering: { root: is("primality", "mersenne-prime") },
         grouping: { levels: ["number-hundreds"] },
       });
       const { headings: primality } = await level({
@@ -301,7 +314,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       const { headings } = await level(
         {
           filtering: {
-            root: { range: { end: 50, field: "divisor-sum", start: 0 } },
+            root: between("divisor-sum", "0", "50"),
           },
           grouping: { levels: ["primality"] },
         },
@@ -320,10 +333,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       const { headings, pageInfo } = await level({
         filtering: {
           root: {
-            and: [
-              { filter: "primality/prime" },
-              { filter: "primality/composite" },
-            ],
+            and: [is("primality", "prime"), is("primality", "composite")],
           },
         },
         grouping: { levels: ["abundance"] },
@@ -393,7 +403,15 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       [
         "a filtering field",
         {
-          filtering: { root: { range: { field: "no-such-field", start: 1 } } },
+          filtering: {
+            root: {
+              condition: {
+                field: "no-such-field",
+                operator: "BETWEEN",
+                values: ["1", ""],
+              },
+            },
+          },
         },
         "no-such-field",
       ],
@@ -501,12 +519,22 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         },
         numbers: { filtering: { root }, pagination: PAGE },
       });
-    const is = (
-      field: string,
-      ...values: string[]
-    ): Record<string, unknown> => ({
-      condition: { field, operator: "IS", values },
-    });
+    /** The numbers under one heading, opened by its path, which names it. */
+    const opened = async (
+      group: string,
+      filter: string,
+    ): Promise<z.infer<typeof bothSchema>["numbers"]> => {
+      const { numbers } = await application.query(bothSchema, BOTH, {
+        level: { pagination: PAGE },
+        numbers: {
+          grouping: { levels: [group] },
+          pagination: PAGE,
+          path: [filter],
+        },
+      });
+
+      return numbers;
+    };
 
     /** Every tag filter, and each other group's first and last. */
     const presentFilters = async (): Promise<string[]> => {
@@ -536,27 +564,30 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       return found;
     };
 
-    it("answers each present filter the same, written as a condition", async () => {
-      const filters = await presentFilters();
+    it(
+      "answers IS on each present filter as opening its heading",
+      async () => {
+        const filters = await presentFilters();
 
-      expect(filters).toContain("untouchable/untouchable");
-      expect(filters).toContain("primality/mersenne-prime");
+        expect(filters).toContain("untouchable/untouchable");
+        expect(filters).toContain("primality/mersenne-prime");
 
-      for (const filter of filters) {
-        const [group = "", slug = ""] = filter.split("/");
+        for (const filter of filters) {
+          const [group = "", slug = ""] = filter.split("/");
+          const found = await answer(is(group, slug));
 
-        await expect(answer(is(group, slug))).resolves.toStrictEqual(
-          await answer({ filter }),
-        );
-      }
-    });
+          expect(found.numbers).toStrictEqual(await opened(group, filter));
+          expect(
+            found.level.headings.reduce((total, { count }) => total + count, 0),
+          ).toBe(found.numbers.pageInfo.total);
+        }
+      },
+      DATABASE_TIMEOUT_MILLISECONDS,
+    );
 
     it("oRs the values of one condition, and negates it under not", async () => {
       const leaves = {
-        or: [
-          { filter: "abundance/deficient" },
-          { filter: "abundance/perfect" },
-        ],
+        or: [is("abundance", "deficient"), is("abundance", "perfect")],
       };
       const condition = is("abundance", "deficient", "perfect");
 
@@ -569,19 +600,54 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     });
 
     it.each([
-      ["divisor-sum", ["10", "50"], { end: 50, start: 10 }],
-      ["divisor-sum", ["300", ""], { start: 300 }],
-      ["abundancy", ["", "1.5"], { end: 1.5 }],
-    ])("answers %s BETWEEN %j as its range", async (field, values, bounds) => {
-      const found = await answer({
-        condition: { field, operator: "BETWEEN", values },
-      });
+      ["divisor-sum", "10", "50", (value: number) => sigma(value)],
+      ["divisor-sum", "300", "", (value: number) => sigma(value)],
+      ["abundancy", "", "1.5", (value: number) => sigma(value) / value],
+    ])(
+      "answers %s BETWEEN %j and %j as its half-open range",
+      async (field, start, end, measure) => {
+        const inside = VALUES.filter(
+          (value) =>
+            (start === "" || measure(value) >= Number(start)) &&
+            (end === "" || measure(value) < Number(end)),
+        );
+        const { level: headings, numbers: found } = await answer(
+          between(field, start, end),
+        );
 
-      expect(found).toStrictEqual(
-        await answer({ range: { field, ...bounds } }),
-      );
-      expect(found.numbers.pageInfo.total).toBeGreaterThan(0);
-    });
+        expect(inside.length).toBeGreaterThan(0);
+        expect(found.pageInfo.total).toBe(inside.length);
+        expect(found.numbers.map(({ value }) => value)).toStrictEqual(
+          inside.slice(0, PAGE.size),
+        );
+        expect(
+          headings.headings.reduce((total, { count }) => total + count, 0),
+        ).toBe(inside.length);
+      },
+    );
+
+    it.each([
+      ["a filter leaf", "filtering", { root: { filter: "primality/prime" } }],
+      [
+        "a range leaf",
+        "filtering",
+        { root: { range: { field: "divisor-sum", start: 1 } } },
+      ],
+      ["selected fields", "selecting", { attributes: [], fields: [] }],
+      ["selected tags", "selecting", { attributes: [], tags: [] }],
+      ["no selected attributes", "selecting", {}],
+    ])(
+      "refuses the old shape of %s with BAD_USER_INPUT",
+      async (_what, strip, value) => {
+        const error = await application.fail(BOTH, {
+          level: { pagination: PAGE },
+          numbers: { pagination: PAGE, [strip]: value },
+        });
+
+        expect(error.extensions?.code).toBe("BAD_USER_INPUT");
+        expect(error.message).toContain("$numbers");
+      },
+    );
 
     it("rejects an operator the attribute does not take with BAD_USER_INPUT", async () => {
       const error = await application.fail(BOTH, {
@@ -660,7 +726,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
         grouping: { levels: ["primality"] },
         pagination: PAGE,
         path: ["primality/prime"],
-        selecting: { fields: ["divisor-sum"], tags: ["prime", "composite"] },
+        selecting: { attributes: ["divisor-sum", "prime", "composite"] },
       });
 
       expect(opened.map(({ value }) => value)).toStrictEqual(PRIMES);
@@ -672,19 +738,19 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       });
     });
 
-    it("answers selected attributes as the same fields and tags", async () => {
-      const opened = { pagination: PAGE };
-      const named = await numbers({
-        ...opened,
-        selecting: { fields: ["divisor-sum"], tags: ["abundance", "prime"] },
+    it("answers selected attributes as fields and tags", async () => {
+      const { numbers: found } = await numbers({
+        pagination: { page: 12, size: 1 },
+        selecting: { attributes: ["divisor-sum", "abundant", "composite"] },
       });
 
-      await expect(
-        numbers({
-          ...opened,
-          selecting: { attributes: ["divisor-sum", "abundance", "prime"] },
-        }),
-      ).resolves.toStrictEqual(named);
+      expect(found).toStrictEqual([
+        {
+          fields: [{ slug: "divisor-sum", value: sigma(12) }],
+          tags: ["abundant", "composite"],
+          value: 12,
+        },
+      ]);
     });
 
     it("orders by a field and its direction", async () => {
@@ -716,7 +782,7 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       const error = await application.fail(NUMBERS, {
         query: {
           pagination: PAGE,
-          selecting: { fields: ["no-such-field"], tags: [] },
+          selecting: { attributes: ["no-such-field"] },
         },
       });
 

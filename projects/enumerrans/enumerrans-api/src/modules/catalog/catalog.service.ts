@@ -95,39 +95,14 @@ export class CatalogService {
         oeis: [...oeis],
         slug,
       })),
-      groups: GROUPS.map(
-        ({
-          field,
-          isFilterable,
-          isGroupable,
-          isSelectable,
-          isSortable,
-          kind,
-          name,
-          note,
-          rank,
-          slug,
-          tag,
-          width,
-        }) => ({
-          field: field ?? null,
-          isFilterable,
-          isGroupable,
-          isSelectable,
-          isSortable,
-          kind,
-          name,
-          note,
-          oeis: [
-            ...(FIELDS.find((candidate) => candidate.slug === field)?.oeis ??
-              TAGS.find((candidate) => candidate.slug === tag)?.oeis ??
-              []),
-          ],
-          rank,
-          slug,
-          width: width ?? null,
-        }),
-      ),
+      groups: GROUPS.map(({ field, slug, tag }) => ({
+        oeis: [
+          ...(FIELDS.find((candidate) => candidate.slug === field)?.oeis ??
+            TAGS.find((candidate) => candidate.slug === tag)?.oeis ??
+            []),
+        ],
+        slug,
+      })),
       limits: {
         filterNodes: FILTER_MAXIMUM_NODES,
         groupingFilters: GROUPING_MAXIMUM_FILTERS,
@@ -154,12 +129,10 @@ export class CatalogService {
         note,
         rank,
       })),
-      tags: TAGS.map(({ name, note, oeis, parents, rank, slug }) => ({
+      tags: TAGS.map(({ name, note, oeis, slug }) => ({
         name,
         note,
         oeis: [...oeis],
-        parents: [...parents],
-        rank,
         slug,
       })),
       views: this.viewsService.list(),

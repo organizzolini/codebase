@@ -53,24 +53,8 @@ export function filterNodeOf(node: FilterTreeNode): FilterNode {
   if (present(node.condition)) {
     return conditionNodeOf(node.condition);
   }
-  if (present(node.filter)) {
-    return { filter: referenceOf(node.filter) };
-  }
-  if (present(node.range)) {
-    const { end, field, start } = node.range;
 
-    return {
-      range: {
-        column: fieldOf(field).column,
-        ...(present(end) ? { end } : {}),
-        ...(present(start) ? { start } : {}),
-      },
-    };
-  }
-
-  throw new RangeError(
-    "A filter node sets none of and, or, not, condition, filter or range.",
-  );
+  throw new RangeError("A filter node sets none of and, or, not or condition.");
 }
 
 /** Runs `work`, turning the errors a bad query causes into GraphQL errors with a code. */

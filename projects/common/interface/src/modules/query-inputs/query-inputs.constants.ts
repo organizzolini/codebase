@@ -3,7 +3,6 @@ import { z } from "zod";
 import {
   countSetKeys,
   findBetweenProblem,
-  isSet,
   isWithinFilterTreeLimits,
   readRoot,
 } from "./query-inputs.utilities";
@@ -52,12 +51,6 @@ export const GROUPING_MAXIMUM_LEVELS = 8;
 /** The most levels a sorting holds. */
 export const SORTING_MAXIMUM_LEVELS = 8;
 
-/** The most fields a selection holds. */
-export const SELECTING_MAXIMUM_FIELDS = 64;
-
-/** The most tags a selection holds. */
-export const SELECTING_MAXIMUM_TAGS = 64;
-
 /** The most attributes a selection holds. */
 export const SELECTING_MAXIMUM_ATTRIBUTES = 128;
 
@@ -73,27 +66,6 @@ export const PAGE_MAXIMUM_SIZE = 100;
 const kebabSlugSchema = z.string().regex(KEBAB_SLUG);
 
 const filterSlugSchema = z.string().regex(FILTER_SLUG);
-
-const rangeSchema = z
-  .object({
-    end: z.number().nullish(),
-    field: kebabSlugSchema,
-    start: z.number().nullish(),
-  })
-  .superRefine((range, context) => {
-    if (!isSet(range.start) && !isSet(range.end)) {
-      context.addIssue({
-        code: "custom",
-        message: "A range needs a start, an end, or both.",
-      });
-    }
-    if (isSet(range.start) && isSet(range.end) && range.start > range.end) {
-      context.addIssue({
-        code: "custom",
-        message: "A range's start must not be after its end.",
-      });
-    }
-  });
 
 const conditionSchema = z
   .object({
@@ -130,14 +102,11 @@ const filterNodeSchema: z.ZodType<FilterNodeValue> = z.lazy(() =>
     .object({
       and: z.array(filterNodeSchema).min(1).nullish(),
       condition: conditionSchema.nullish(),
-      filter: filterSlugSchema.nullish(),
       not: filterNodeSchema.nullish(),
       or: z.array(filterNodeSchema).min(1).nullish(),
-      range: rangeSchema.nullish(),
     })
     .refine((node) => countSetKeys(node) === 1, {
-      error:
-        "A filter node sets exactly one of and, or, not, condition, filter or range.",
+      error: "A filter node sets exactly one of and, or, not or condition.",
     }),
 );
 
@@ -185,22 +154,8 @@ const sortingSchema = z.object({
     .max(SORTING_MAXIMUM_LEVELS),
 });
 
-/** Left-out fields or tags read as none. */
 const selectingSchema = z.object({
-  attributes: z
-    .array(kebabSlugSchema)
-    .max(SELECTING_MAXIMUM_ATTRIBUTES)
-    .nullish(),
-  fields: z
-    .array(kebabSlugSchema)
-    .max(SELECTING_MAXIMUM_FIELDS)
-    .nullish()
-    .transform((slugs) => slugs ?? []),
-  tags: z
-    .array(kebabSlugSchema)
-    .max(SELECTING_MAXIMUM_TAGS)
-    .nullish()
-    .transform((slugs) => slugs ?? []),
+  attributes: z.array(kebabSlugSchema).max(SELECTING_MAXIMUM_ATTRIBUTES),
 });
 
 /** The metric slugs a level query asks for. */

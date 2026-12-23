@@ -15,17 +15,8 @@ export interface FilterNodeValue {
         operator: ConditionOperator;
         values: string[];
       };
-  filter?: null | string | undefined;
   not?: FilterNodeValue | null | undefined;
   or?: FilterNodeValue[] | null | undefined;
-  range?:
-    | null
-    | undefined
-    | {
-        end?: null | number | undefined;
-        field: string;
-        start?: null | number | undefined;
-      };
 }
 
 /** The most a filter tree may nest and hold. */

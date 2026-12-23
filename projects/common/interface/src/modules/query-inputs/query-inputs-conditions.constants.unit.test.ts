@@ -155,7 +155,7 @@ describe("queryInputSchema conditions and attributes", () => {
       it("refuses a node that sets a condition and another key", () => {
         expect.hasAssertions();
 
-        expect(parsesRoot({ condition, filter: "weight/light" })).toBe(false);
+        expect(parsesRoot({ condition, not: { condition } })).toBe(false);
       });
 
       it("refuses a field that is not a slug", () => {
@@ -169,14 +169,14 @@ describe("queryInputSchema conditions and attributes", () => {
   });
 
   describe("selecting attributes", () => {
-    it("accepts attributes alone, with no fields or tags", () => {
+    it("requires the attributes, an empty list selecting none", () => {
       expect.hasAssertions();
 
-      expect(parsedSelection({ attributes: ["weight"] })).toStrictEqual({
-        attributes: ["weight"],
-        fields: [],
-        tags: [],
+      expect(parsedSelection({ attributes: [] })).toStrictEqual({
+        attributes: [],
       });
+      expect(parsedSelection({})).toBeUndefined();
+      expect(parsedSelection({ attributes: null })).toBeUndefined();
     });
 
     it("holds at most the most attributes", () => {

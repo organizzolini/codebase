@@ -15,8 +15,6 @@ query Catalog {
       slug
     }
     groups {
-      name
-      note
       oeis
       slug
     }
@@ -36,8 +34,7 @@ query Catalog {
       name
       note
       selecting {
-        fields
-        tags
+        attributes
       }
       slug
       sorting {

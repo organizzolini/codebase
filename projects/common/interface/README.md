@@ -49,22 +49,62 @@ or a running API. An API builds its schema in memory at startup
 ## query-inputs
 
 The `QueryInput` shape every query API takes: `filtering` (a tree of `and`, `or`,
-`not`, `condition`, `filter` and `range` nodes), `grouping`, `sorting`, `selecting`, `pagination`,
+`not` and `condition` nodes), `grouping`, `sorting`, `selecting`, `pagination`,
 `path`, `metrics` and `viewing`, validated with Zod. Its caps live in
 `query-inputs.constants.ts`: a filter tree nests 8 levels and holds 64 nodes, grouping
-and sorting hold 8 levels, a selection holds 64 fields and 64 tags, a level query asks
+and sorting hold 8 levels, a level query asks
 for at most 8 `metrics`, a `path` holds 8 slugs, and a page holds at most 100 rows.
 `grouping.filters` names up to 64 filters, each of one of its levels, to keep as headings.
 A `condition` compares a field with up to 64 values of 256 characters, any of which may
 match, by a `ConditionOperator`: `BETWEEN` takes a start, inclusive, and an end,
 exclusive, either left open by an empty string; `IS` takes option slugs; the text
-operators take values that are not blank. A selection holds up to 128 `attributes`.
+operators take values that are not blank. A selection names up to 128 `attributes`, and
+`grouping.filters` and `path` name headings as `group/filter`.
+
+A query keeping the perfect numbers whose divisors sum to less than 100, opened at one
+heading:
+
+```json
+{
+  "filtering": {
+    "root": {
+      "and": [
+        { "condition": { "field": "abundance", "operator": "IS", "values": ["perfect"] } },
+        { "condition": { "field": "divisor-sum", "operator": "BETWEEN", "values": ["", "100"] } }
+      ]
+    }
+  },
+  "grouping": { "levels": ["primality"] },
+  "path": ["primality/composite"],
+  "selecting": { "attributes": ["divisor-sum", "perfect"] },
+  "pagination": { "page": 1, "size": 10 }
+}
+```
 
 ## query-outputs
 
 The object types every query API answers with: `Heading`, `HeadingMetric`,
 `LevelPage` and `LevelPageInfo` for a level of a grouping, and `CatalogAttribute`
 (offered in the `QueryStrip`s it lists) and `CatalogLimits` for a catalog.
+
+The catalog behind the query above holds, among others:
+
+```json
+{
+  "attributes": [
+    {
+      "slug": "abundance",
+      "name": "Abundance",
+      "note": "Deficient, perfect, abundant and the quasi variants: the children are its filters.",
+      "isDiscrete": true,
+      "isNumeric": false,
+      "operators": ["IS"],
+      "strips": ["FILTER", "GROUP", "SELECT"]
+    }
+  ],
+  "limits": { "filterNodes": 64, "groupingFilters": 64 }
+}
+```
 
 ## Start
 

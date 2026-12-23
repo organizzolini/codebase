@@ -30,9 +30,93 @@ An integer range heading is named by its inclusive bounds (`1–9`); a fractiona
 abundancy, by its `[start, end)` bounds (`1–2`).
 
 `QueryInput` comes from `@codebase/interface`, whose schema caps every list: levels,
-fields, tags, path and filter tree at their documented maximums, metrics at eight, and a
+selected attributes, path and filter tree at their documented maximums, metrics at eight, and a
 sorting at one count level and one field level. A bad query fails with `BAD_USER_INPUT`
 and an unknown slug with `NOT_FOUND`.
+
+## Example
+
+The catalog says what a query can name. Each attribute lists the strips that offer it and
+the operators a filter on it takes:
+
+```graphql
+{
+  catalog {
+    attributes { slug name isDiscrete isNumeric operators strips }
+    limits { filterNodes groupingFilters }
+  }
+}
+```
+
+Part of the answer, ingested through 300:
+
+```json
+{
+  "attributes": [
+    {
+      "slug": "abundance",
+      "name": "Abundance",
+      "isDiscrete": true,
+      "isNumeric": false,
+      "operators": ["IS"],
+      "strips": ["FILTER", "GROUP", "SELECT"]
+    },
+    {
+      "slug": "divisor-sum",
+      "name": "Sum of divisors",
+      "isDiscrete": false,
+      "isNumeric": true,
+      "operators": ["BETWEEN"],
+      "strips": ["FILTER", "SELECT", "SORT"]
+    }
+  ],
+  "limits": { "filterNodes": 64, "groupingFilters": 64 }
+}
+```
+
+A query names those slugs. A condition's `values` are option slugs for `IS`, and a start and
+an exclusive end for `BETWEEN`; `path` names the opened heading as `group/filter`:
+
+```graphql
+query Open($query: QueryInput!) {
+  numbers(query: $query) {
+    numbers { value fields { slug value } tags }
+    pageInfo { total }
+  }
+}
+```
+
+```json
+{
+  "query": {
+    "filtering": {
+      "root": {
+        "and": [
+          { "condition": { "field": "abundance", "operator": "IS", "values": ["perfect"] } },
+          { "condition": { "field": "divisor-sum", "operator": "BETWEEN", "values": ["1", "100"] } }
+        ]
+      }
+    },
+    "grouping": { "levels": ["primality"] },
+    "path": ["primality/composite"],
+    "selecting": { "attributes": ["divisor-sum", "perfect"] },
+    "sorting": { "levels": [{ "direction": "ASCENDING", "slug": "value" }] },
+    "pagination": { "page": 1, "size": 10 }
+  }
+}
+```
+
+It answers the perfect numbers 6 and 28:
+
+```json
+{
+  "numbers": [
+    { "value": 6, "fields": [{ "slug": "divisor-sum", "value": 12 }], "tags": ["perfect"] },
+    { "value": 28, "fields": [{ "slug": "divisor-sum", "value": 56 }], "tags": ["perfect"] }
+  ],
+  "pageInfo": { "total": 2 }
+}
+```
 
 ## Environment
 

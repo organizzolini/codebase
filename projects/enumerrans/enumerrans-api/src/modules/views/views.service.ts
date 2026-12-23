@@ -29,10 +29,7 @@ export class ViewsService {
       name,
       note,
       selecting: query.selecting
-        ? {
-            fields: [...query.selecting.fields],
-            tags: [...query.selecting.tags],
-          }
+        ? { attributes: [...query.selecting.attributes] }
         : null,
       slug,
       sorting: query.sorting ? [...query.sorting.levels] : null,

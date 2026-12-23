@@ -41,7 +41,7 @@ export function fieldValuesOf(
 }
 
 /**
- * The selection as field and tag slugs, each attribute joining its kind.
+ * The selected attributes as field and tag slugs, each joining its kind.
  * @throws a NOT_FOUND error for an attribute that is neither.
  */
 export function selectionOf(selecting: BitmapRequest["selecting"]): {
@@ -52,10 +52,10 @@ export function selectionOf(selecting: BitmapRequest["selecting"]): {
     return {};
   }
 
-  const fields = [...selecting.fields];
-  const tags = [...selecting.tags];
+  const fields: string[] = [];
+  const tags: string[] = [];
 
-  for (const attribute of selecting.attributes ?? []) {
+  for (const attribute of selecting.attributes) {
     if (FIELDS.some(({ slug }) => slug === attribute)) {
       fields.push(attribute);
     } else if (TAGS.some(({ slug }) => slug === attribute)) {
