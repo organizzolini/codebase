@@ -113,6 +113,10 @@ describe(ImageInputsService, () => {
       },
     },
     {
+      change: "a dotfile added under an input folder",
+      files: { [`${PROJECT}/infrastructure/docker/extension/.env`]: "A=1\n" },
+    },
+    {
       change: "the Dockerfile",
       files: { [`${PROJECT}/infrastructure/docker/Dockerfile`]: "FROM b\n" },
     },

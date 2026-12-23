@@ -10,4 +10,8 @@ export interface ImageValues {
   file: string;
   /** What goes into the image, as its docker target declares; empty when the tag follows the version. */
   inputs: readonly string[];
+  /** The repository the image is pushed to. */
+  repository: string;
+  /** The tag deployed now, empty when none is. */
+  tag: string;
 }

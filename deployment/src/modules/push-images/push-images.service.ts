@@ -18,6 +18,7 @@ import {
   IMAGE_REPOSITORY_PREFIX,
   IMAGE_REVISION_FORMAT,
   IMAGE_SUBJECTS_FILE,
+  invalidImageMessage,
   invalidVersionMessage,
   keptMessage,
   NO_IMAGES_MESSAGE,
@@ -30,6 +31,7 @@ import {
   skippedMessage,
   unreadableMessage,
   VALUES_GLOB,
+  valuesSchema,
   VERSION_PATTERN,
 } from "./push-images.constants";
 
@@ -63,17 +65,14 @@ export class PushImagesService {
    * registry cannot show, or naming no commit, was not.
    */
   private async isCurrent({
-    document,
     file,
     inputs,
+    repository,
+    tag,
   }: ImageValues): Promise<boolean> {
-    const tag: unknown = document.getIn(["image", "tag"]);
+    if (inputs.length === 0 || tag === "") return false;
 
-    if (inputs.length === 0 || typeof tag !== "string" || tag === "") {
-      return false;
-    }
-
-    const reference = `${String(document.getIn(["image", "repository"]))}:${tag}`;
+    const reference = `${repository}:${tag}`;
     let revision: string;
 
     try {
@@ -120,11 +119,10 @@ export class PushImagesService {
 
   /** Pushes one image unless released and in the registry, adding its digest to `subjects`. Returns the push's exit code. */
   private async pushImage(
-    { document, file }: ImageValues,
+    { file, repository }: ImageValues,
     dryRun: boolean,
     subjects: string[],
   ): Promise<number> {
-    const repository = String(document.getIn(["image", "repository"]));
     const reference = `${repository}:${this.readVersion(file)}`;
 
     if (this.isReleased(reference) && this.registryHas(reference)) {
@@ -196,7 +194,23 @@ export class PushImagesService {
         repository.startsWith(IMAGE_REPOSITORY_PREFIX)
       ) {
         const inputs = this.readInputs(file);
-        if (inputs !== undefined) images.push({ document, file, inputs });
+        if (inputs === undefined) continue;
+
+        const image = valuesSchema.safeParse(document.toJS());
+
+        if (!image.success) {
+          const field = image.error.issues[0]?.path.join(".") ?? "image";
+          throw new Error(invalidImageMessage(file, field));
+        }
+
+        const { repository: name, tag } = image.data.image;
+        images.push({
+          document,
+          file,
+          inputs,
+          repository: name,
+          tag: tag ?? "",
+        });
       }
     }
 

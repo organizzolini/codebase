@@ -53,6 +53,23 @@ export const VALUES_GLOB = "projects/*/*/infrastructure/helm-values.yaml";
 /** The tag of a project whose release builds and pushes its image. */
 export const IMAGE_PROJECT_TAG = "container:image";
 
+/** A values file's image, both fields safe on a command line. */
+export const valuesSchema = z.looseObject({
+  image: z.looseObject({
+    repository: z
+      .string()
+      .regex(/^ghcr\.io\/organizzolini\/[a-z\d]+(?:[._\-][a-z\d]+)*$/v),
+    tag: z
+      .string()
+      .regex(/^(?:\w[\w.\-]{0,127})?$/v)
+      .nullish(),
+  }),
+});
+
+/** Reports a values file whose image cannot go on a command line. */
+export const invalidImageMessage = (file: string, field: string): string =>
+  `❌ ${file}: ${field} is not one a command line can take`;
+
 /** The part of a `project.json` this command reads. */
 export const projectSchema = z.looseObject({
   tags: z.array(z.string()).default([]),

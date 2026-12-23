@@ -15,21 +15,20 @@ export class ImageInputsService {
 
   // 🔏 Private Methods
 
-  /** An Nx file input of a project as a git glob, refused when no file matches it. */
-  private globOf(input: string, project: string): string {
-    const file = input
-      .replace("{projectRoot}", project)
-      .replace("{workspaceRoot}/", "");
-    const glob = `:(glob)${file}`;
-    const tracked = this.execution.execute(["git", "ls-files", "--", glob], {
+  /** Whether the files hold a target: a file, or a folder ending in `/`. */
+  private includes(files: readonly string[], target: string): boolean {
+    return files.some((file) =>
+      target.endsWith("/") ? file.startsWith(target) : file === target,
+    );
+  }
+
+  /** The files a git command lists, or `undefined` when it fails. */
+  private listedBy(args: readonly string[]): string[] | undefined {
+    const { status, stdout } = this.execution.execute(["git", ...args], {
       cwd: process.cwd(),
     });
 
-    if (tracked.stdout.trim() === "") {
-      throw new Error(`❌ ${project}: docker input ${input} matches no file`);
-    }
-
-    return glob;
+    return status === 0 ? stdout.split("\0").filter(Boolean) : undefined;
   }
 
   // 🌎 Public Methods
@@ -43,17 +42,33 @@ export class ImageInputsService {
     project: string,
     inputs: readonly string[],
   ): boolean {
-    const globs: string[] = [];
+    // The inputs are matched here, so no text from a file reaches git.
+    const tracked = this.listedBy(["ls-files", "-z"]) ?? [];
+    const changed = this.listedBy([
+      "diff",
+      "--name-only",
+      "--no-renames",
+      "-z",
+      // Nothing after this is read as an option.
+      "--end-of-options",
+      revision,
+      "HEAD",
+    ]);
+    let unchanged = changed !== undefined;
 
     for (const input of inputs) {
-      globs.push(this.globOf(input, project));
+      const target = input
+        .replace("{projectRoot}", project)
+        .replace("{workspaceRoot}/", "")
+        .replace("/**/*", "/");
+
+      if (!this.includes(tracked, target)) {
+        throw new Error(`❌ ${project}: docker input ${input} matches no file`);
+      }
+
+      if (this.includes(changed ?? [], target)) unchanged = false;
     }
 
-    return (
-      this.execution.execute(
-        ["git", "diff", "--quiet", revision, "HEAD", "--", ...globs],
-        { cwd: process.cwd() },
-      ).status === 0
-    );
+    return unchanged;
   }
 }
