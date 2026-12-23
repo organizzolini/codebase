@@ -1,4 +1,7 @@
-import { RELEVANCE_SORT } from "../query-bar/query-bar.constants";
+import {
+  RELEVANCE_OPTION,
+  SCORED_OPERATORS,
+} from "../query-bar/query-bar.constants";
 
 import { fitOpen } from "./hooks/use-open-paths/use-open-paths.utilities";
 import { searchSchema } from "./query-link.constants";
@@ -81,6 +84,19 @@ export function toChosen(
 
 // 🔏 Private Functions
 
+/** Whether an attribute takes an operator that scores, so relevance sorts. */
+function canScore(attributes: readonly QueryAttribute[]): boolean {
+  for (const { continuous } of attributes) {
+    if (continuous?.kind !== "text") continue;
+
+    for (const operator of continuous.operators) {
+      if (SCORED_OPERATORS.has(operator)) return true;
+    }
+  }
+
+  return false;
+}
+
 /** The sort levels that apply: the latest of each slug and of each exclusive set. */
 function latestSortLevels<TLevel extends { slug: string }>(
   levels: readonly TLevel[],
@@ -151,9 +167,9 @@ function listNamedSlugs(
   const offered = toOffered(catalog);
 
   // Relevance is the strips' own sort, which no catalog need list.
-  for (const { slug } of value.sorting?.levels ?? []) {
-    if (slug !== RELEVANCE_SORT) sorted.push(slug);
-  }
+  if (canScore(catalog.attributes)) offered.sort.push(RELEVANCE_OPTION);
+
+  for (const { slug } of value.sorting?.levels ?? []) sorted.push(slug);
 
   return [
     { kind: "field", known: offered.select, slugs: selected.attributes },

@@ -4,6 +4,10 @@
 export interface UseSearchTextParameters {
   current: string;
   /**
+   * Whether no room is left, so that text waits to be written.
+   */
+  isFull?: boolean | undefined;
+  /**
    * Writes to the latest query; returns what it then holds, if changed.
    */
   write: (text: string) => string | undefined;

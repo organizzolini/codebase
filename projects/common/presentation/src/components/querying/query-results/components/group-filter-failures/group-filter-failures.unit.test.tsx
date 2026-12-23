@@ -69,4 +69,19 @@ describe(GroupFilterFailures, () => {
     expect(screen.getByText("Not found")).toBeDefined();
     expect(screen.queryByText(/could not be read/u)).toBeNull();
   });
+
+  it("keeps its title where the application gives none", () => {
+    render(
+      <GroupFilterFailures
+        catalog={CATALOG}
+        describeFailure={() => ({ title: undefined })}
+        failures={{ color: FAILURES.color }}
+        onRetry={vi.fn<(group: string) => void>()}
+      />,
+    );
+
+    expect(
+      screen.getByText("The filters of Color could not be read"),
+    ).toBeDefined();
+  });
 });

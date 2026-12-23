@@ -81,7 +81,7 @@ export interface QueryCatalog {
 
 /** The most of each part an API takes in one query. */
 export interface QueryCatalogLimits {
-  /** Nodes of the filter tree, its root included. */
+  /** Nodes of the filter tree, its root included, and each value but a range's. */
   filterNodes?: number | undefined;
   /** Filters narrowing a grouping, over all its levels. */
   groupingFilters?: number | undefined;

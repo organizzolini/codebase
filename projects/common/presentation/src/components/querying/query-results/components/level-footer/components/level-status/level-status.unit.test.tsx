@@ -43,6 +43,25 @@ describe(LevelStatus, () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(screen.getByText("The items could not be read")).toBeDefined();
+    expect(screen.queryByLabelText("Loading")).toBeNull();
     expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps its title where the application gives none", () => {
+    render(
+      <LevelStatus
+        describeFailure={() => ({
+          action: <a href="/">Home</a>,
+          title: undefined,
+        })}
+        error={new Error("Down.")}
+        noun="items"
+        onRetry={vi.fn<() => void>()}
+        total={undefined}
+      />,
+    );
+
+    expect(screen.getByText("The items could not be read")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Home" })).toBeDefined();
   });
 });

@@ -51,6 +51,7 @@ export function LevelStatus(
     ) : (
       <p className="text-muted-foreground text-sm">No results</p>
     );
+  const described = error === undefined ? undefined : describeFailure?.(error);
 
   // 💪 Handlers
 
@@ -72,10 +73,10 @@ export function LevelStatus(
         state
       ) : (
         <QueryFailure
+          action={described?.action}
           error={error}
           onRetry={onRetry}
-          title={`The ${noun} could not be read`}
-          {...describeFailure?.(error)}
+          title={described?.title ?? `The ${noun} could not be read`}
         />
       )}
     </div>

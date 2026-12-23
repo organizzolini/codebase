@@ -35,7 +35,8 @@ export interface ReadAsked {
 
 /** What the last failed read failed with. */
 export interface ReadFailure {
-  error: Error;
+  /** As thrown, which need not be an Error. */
+  error: unknown;
   /** What was asked. */
   key: string;
 }

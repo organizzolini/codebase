@@ -56,6 +56,12 @@ describe("query-link utilities", () => {
       expect(readQuery({ layout: "globe" }, OPTIONS).layout).toBe("grid");
     });
 
+    it("drops a selection of the old shape", () => {
+      const search = { selecting: { fields: ["weight"], tags: ["prime"] } };
+
+      expect(readQuery(search, OPTIONS).selecting).toBeUndefined();
+    });
+
     it("returns a written query whole, with every kind of rule", () => {
       const text = ["a/b", "c,d", 'say "e"', "ā", " spaced "];
       const query: QueryState = {
@@ -211,8 +217,21 @@ describe("query-link utilities", () => {
     const query: QueryState = { display: [], layout: "grid" };
 
     it("finds nothing in a query the catalog holds, relevance included", () => {
+      const scored: QueryCatalog = {
+        ...catalog,
+        attributes: [
+          ...catalog.attributes,
+          {
+            continuous: { kind: "text", operators: ["CONTAINS", "MEANS"] },
+            name: "Title",
+            slug: "title",
+            strips: ["filter"],
+          },
+        ],
+      };
+
       expect(
-        findUnknownSlug(catalog, {
+        findUnknownSlug(scored, {
           ...query,
           filtering: {
             rules: [{ field: "narrow", operator: "IS", values: ["a"] }],
@@ -228,6 +247,36 @@ describe("query-link utilities", () => {
           },
         }),
       ).toBeUndefined();
+    });
+
+    it.each([
+      ["no text attribute", []],
+      [
+        "no scored operator",
+        [
+          {
+            continuous: {
+              kind: "text" as const,
+              operators: ["CONTAINS" as const],
+            },
+            name: "Title",
+            slug: "title",
+            strips: ["filter" as const],
+          },
+        ],
+      ],
+    ])("does not know relevance with %s", (_what, added) => {
+      expect(
+        findUnknownSlug(
+          { ...catalog, attributes: [...catalog.attributes, ...added] },
+          {
+            ...query,
+            sorting: {
+              levels: [{ direction: "DESCENDING", slug: "relevance" }],
+            },
+          },
+        ),
+      ).toStrictEqual({ kind: "field", slug: "relevance" });
     });
 
     it.each<[string, Partial<QueryState>, string, string]>([

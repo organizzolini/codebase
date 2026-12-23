@@ -17,6 +17,7 @@ import {
   FULL_QUERY,
   SEARCH_CATALOG,
 } from "./query-bar.fixtures";
+import { toQueryInput } from "./query-bar.utilities";
 
 import type { QueryBarProperties } from "./query-bar";
 import type {
@@ -325,6 +326,74 @@ describe(QueryBar, () => {
       expect(changed(onChange).sorting?.levels).toStrictEqual([
         { direction: "DESCENDING", slug: "relevance" },
       ]);
+    });
+
+    it("is not drawn beside another level, which leaves it unapplied", () => {
+      renderBar(
+        {
+          ...scored,
+          sorting: { levels: [{ direction: "ASCENDING", slug: "parity" }] },
+        },
+        { catalog: { ...catalog, exclusiveSorts: [["relevance", "title"]] } },
+      );
+
+      expect(sortedBy("Parity, ascending")).not.toBeNull();
+      expect(sortedBy("Relevance, descending")).toBeNull();
+    });
+
+    it("keeps its place when chosen before another level", () => {
+      renderBar(
+        {
+          ...scored,
+          sorting: {
+            levels: [
+              { direction: "DESCENDING", slug: "relevance" },
+              { direction: "ASCENDING", slug: "parity" },
+            ],
+          },
+        },
+        { catalog: { ...catalog, exclusiveSorts: [["relevance", "title"]] } },
+      );
+
+      expect(
+        within(screen.getByRole("group", { name: "Sort" }))
+          .getAllByRole("button", { name: /^Sorted by/ })
+          .map((button) => button.getAttribute("aria-label")),
+      ).toStrictEqual([
+        "Sorted by Relevance, descending",
+        "Sorted by Parity, ascending",
+      ]);
+    });
+
+    it("returns once a chosen sort is cleared", async () => {
+      render(
+        <Kept
+          catalog={catalog}
+          initial={{
+            ...scored,
+            sorting: { levels: [{ direction: "ASCENDING", slug: "parity" }] },
+          }}
+        />,
+      );
+
+      expect(sortedBy("Relevance, descending")).toBeNull();
+
+      await choose("Sort", "Parity", "Remove");
+
+      expect(sortedBy("Relevance, descending")).not.toBeNull();
+    });
+
+    it("orders a grouped query with a search, unsent", () => {
+      const grouped = { ...scored, grouping: { levels: ["parity"] } };
+
+      renderBar(grouped, { catalog });
+
+      expect(sortedBy("Relevance, descending")).not.toBeNull();
+      expect(toQueryInput(grouped)).toMatchObject({
+        filtering: { root: { and: [{ condition: { operator: "MATCHES" } }] } },
+        grouping: { levels: ["parity"] },
+      });
+      expect(toQueryInput(grouped)).not.toHaveProperty("sorting");
     });
 
     it("leaves with the last scored filter, and the default returns", async () => {

@@ -15,7 +15,7 @@ import type {
 export function useSearchText(
   parameters: UseSearchTextParameters,
 ): UseSearchTextResult {
-  const { current, write } = parameters;
+  const { current, isFull = false, write } = parameters;
 
   // 🪝 Hooks
   // `sent` holds writes the query has yet to show: their arrival is no news.
@@ -48,8 +48,13 @@ export function useSearchText(
     );
   }
 
+  // Emptying takes no room, so only other text waits for it.
+  const isHeld = isFull && text.trim() !== "";
+
   // 💪 Handlers
   const onSubmit = (): void => {
+    if (isHeld) return;
+
     const written = latestWrite.current(text);
 
     setState((before) => ({
@@ -74,14 +79,15 @@ export function useSearchText(
   });
 
   useEffect(() => {
-    const timer = isPending
-      ? setTimeout(submit.current, SEARCH_DELAY)
-      : undefined;
+    const timer =
+      isPending && !isHeld
+        ? setTimeout(submit.current, SEARCH_DELAY)
+        : undefined;
 
     return () => {
       clearTimeout(timer);
     };
-  }, [isPending, submit, text]);
+  }, [isHeld, isPending, submit, text]);
 
   // 🎁 Result
   return { onSubmit, onType, text };

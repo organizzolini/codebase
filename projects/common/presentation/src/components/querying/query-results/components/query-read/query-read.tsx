@@ -72,9 +72,7 @@ export function QueryRead<TAnswer extends { total: number }>(
         cache?.delete(key);
 
         if (isWanted) {
-          const error =
-            error_ instanceof Error ? error_ : new Error(String(error_));
-          setFailure({ error, key });
+          setFailure({ error: error_, key });
         }
       },
     );

@@ -221,14 +221,15 @@ function toSorting(value: QueryState, catalog: QueryCatalog): SortingDrawn {
   if (defaultSort === undefined) return all;
 
   const { direction, slug } = defaultSort;
-  // Where no set holds the default, any other level replaces it.
+  // Any other level replaces relevance, which the API applies to no sort only,
+  // and a default that no set holds.
   const exclusive = findExclusive(exclusiveSorts, slug);
   const chosen: QuerySortLevel[] = [];
   const slugs: string[] = [];
 
   for (const level of levels) {
     if (level.slug === slug && level.direction === direction) continue;
-    if (!exclusive || exclusive.includes(level.slug)) return all;
+    if (isScored || !exclusive || exclusive.includes(level.slug)) return all;
 
     chosen.push(level);
     slugs.push(level.slug);

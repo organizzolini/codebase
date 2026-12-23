@@ -32,14 +32,14 @@ export interface QueryLevelAnswer {
   total: number;
 }
 
+/** Reads of one kind, by what their answers depend on. */
+export type QueryReadCache<TAnswer> = Map<string, QueryReadEntry<TAnswer>>;
+
 /** One read, and its answer once settled. */
-export interface QueryRead<TAnswer> {
+export interface QueryReadEntry<TAnswer> {
   data?: TAnswer;
   promise: Promise<TAnswer>;
 }
-
-/** Reads of one kind, by what their answers depend on. */
-export type QueryReadCache<TAnswer> = Map<string, QueryRead<TAnswer>>;
 
 /** What one page of results remembers. */
 export interface QueryResultsMemory<TRow> {
@@ -73,7 +73,7 @@ export interface QueryResultsShared<TRow> {
   describeFailure?:
     | ((error: Error) => QueryFailureDescription | undefined)
     | undefined;
-  /** What is listed, in the plural, as in "The words could not be read". */
+  /** What is listed, in the plural, as in "The items could not be read". */
   noun: string;
   /**
    * The page's handler wrapped by `useOpenPaths`'s `changeQuery`: opening and

@@ -1,5 +1,9 @@
 import { Input } from "../../../../../../ui/input";
-import { countFilterNodes, setSlice } from "../../../../query-bar.utilities";
+import {
+  countFilterNodes,
+  setSlice,
+  toEditedValues,
+} from "../../../../query-bar.utilities";
 import { toFilterLimit } from "../../filter-strip.utilities";
 
 import { useSearchText } from "./hooks/use-search-text/use-search-text";
@@ -37,16 +41,21 @@ export function SearchBox(
   const rules = value.filtering?.rules ?? [];
   const index = findSearchRule(rules, field);
   const maximum = catalog.limits?.filterNodes ?? Number.POSITIVE_INFINITY;
+  const current =
+    rules[index]?.values.find((entry) => entry.trim() !== "") ?? "";
+  const probe = toSearchRules(rules, index, { field, text: `${current}.` });
   const { onSubmit, onType, text } = useSearchText({
-    current: rules[index]?.values[0] ?? "",
+    current,
+    isFull: countFilterNodes(probe) > maximum,
     write: (typed) => {
       const next = toSearchRules(rules, index, { field, text: typed });
       const isBlank = typed.trim() === "";
-      let written: string | undefined;
+      let held: string | undefined;
 
       // Emptying adds no part, so a full filter still allows it.
       if (next !== rules && (isBlank || countFilterNodes(next) <= maximum)) {
-        written = isBlank ? "" : typed;
+        // Emptying may leave another value, which the box then shows as news.
+        held = isBlank ? "" : typed;
         onChange(
           setSlice(
             value,
@@ -56,7 +65,7 @@ export function SearchBox(
         );
       }
 
-      return written;
+      return held;
     },
   });
 
@@ -132,19 +141,30 @@ function toSearchRules(
   index: number,
   { field, text }: Readonly<{ field: string; text: string }>,
 ): readonly QueryFilterRule[] {
-  const [first, ...others] = rules[index]?.values ?? [];
+  const before = rules[index]?.values ?? [];
+  let first: string | undefined;
+
+  for (const value of before) {
+    if (value.trim() !== "") {
+      first = value;
+      break;
+    }
+  }
+
   const isBlank = text.trim() === "";
 
-  if (index === -1 ? isBlank : text === first) return rules;
+  // A blank box changes nothing in a rule with no value, or with no rule.
+  if (isBlank ? first === undefined : text === first) return rules;
 
+  const values = toEditedValues(before, text);
   const next = [...rules];
 
   next.splice(
     index === -1 ? rules.length : index,
     index === -1 ? 0 : 1,
-    ...(isBlank
+    ...(values.length === 0
       ? []
-      : [{ field, operator: "MATCHES" as const, values: [text, ...others] }]),
+      : [{ field, operator: "MATCHES" as const, values }]),
   );
 
   return next;

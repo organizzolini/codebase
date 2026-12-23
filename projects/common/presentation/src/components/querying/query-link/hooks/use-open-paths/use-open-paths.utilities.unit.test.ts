@@ -44,12 +44,14 @@ describe("use-open-paths utilities", () => {
     });
 
     it("closes a heading and what it holds, leaving no empty open", () => {
-      const state = { ...STATE, open: { "a/x": 2, "a/x>b/y": 3, "a/xy": 4 } };
+      const state = { ...STATE, open: { "a/x": 2, "a/x-b": 4, "a/x>b/y": 3 } };
 
       expect(withOpen(state, ["a/x"], false).open).toStrictEqual({
-        "a/xy": 4,
+        "a/x-b": 4,
       });
-      expect(withOpen(state, ["a/xy"], false).open).not.toHaveProperty("a/xy");
+      expect(withOpen(state, ["a/x-b"], false).open).not.toHaveProperty(
+        "a/x-b",
+      );
       expect(
         withOpen({ ...STATE, open: { "a/x": 1 } }, ["a/x"], false),
       ).toStrictEqual(STATE);

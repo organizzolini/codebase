@@ -549,6 +549,27 @@ describe("query-bar utilities", () => {
   });
 
   describe(countFilterNodes, () => {
+    it("is the nodes sent, each value but a range's counting as one", () => {
+      const rules: QueryFilterRule[] = [
+        { field: "parity", operator: "IS", values: ["even", "odd"] },
+        {
+          field: "digits",
+          negated: true,
+          operator: "BETWEEN",
+          values: ["1", ""],
+        },
+        { field: "title", operator: "CONTAINS", values: ["am", " "] },
+      ];
+      const sent = JSON.stringify(
+        toQueryInput({ ...EMPTY_QUERY, filtering: { rules } }).filtering,
+      );
+      // The root, three conditions and one not, then three values.
+      const nodes = sent.match(/"(?:and|condition|not)":/g) ?? [];
+
+      expect(nodes).toHaveLength(5);
+      expect(countFilterNodes(rules)).toBe(nodes.length + 3);
+    });
+
     const rule = (
       values: readonly string[],
       operator: QueryOperator = "IS",

@@ -2,6 +2,13 @@ import type { QueryInputShape } from "../query-bar/query-bar.types";
 
 // 🌎 Public Functions
 
+/** A value as text, rounded to four decimals, or a dash when unknown. */
+export function formatValue(value: null | number | undefined): string {
+  return value === null || value === undefined
+    ? "—"
+    : String(Number(value.toFixed(4)));
+}
+
 /** Dims what awaits the next page. */
 export function toBusyClassName(isBusy: boolean, className = ""): string {
   return isBusy ? `${className} opacity-50`.trim() : className;

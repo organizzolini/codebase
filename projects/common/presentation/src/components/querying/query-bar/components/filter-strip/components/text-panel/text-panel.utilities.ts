@@ -1,4 +1,4 @@
-import { nameOf } from "../../../../query-bar.utilities";
+import { nameOf, toEditedValues } from "../../../../query-bar.utilities";
 
 import { TEXT_OPERATORS } from "./text-panel.constants";
 
@@ -185,7 +185,7 @@ export function toValueSegment(
         onApply: (typed) => {
           close();
 
-          const values = typed.trim() === "" ? others : [typed, ...others];
+          const values = toEditedValues(rule.values, typed);
 
           // Applying what is there would only turn the page back.
           if (typed === first || (first === "" && values.length === 0)) return;

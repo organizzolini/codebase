@@ -126,9 +126,11 @@ A filter rule is a `field`, an `operator` and `values`, `negated` for "is none o
 text is no value. `STARTS_WITH` and `CONTAINS` can be `negated`.
 
 A catalog that names a `search` attribute gets a search box above the strips, which
-writes one `MATCHES` rule on it 300 ms after typing stops, or on Enter. While a
-`MATCHES`, `SIMILAR_TO` or `MEANS` rule has a value, the sort strip offers
-`relevance` and shows it as the default, best first. That default is not sent: the API
+writes one `MATCHES` rule on it 300 ms after typing stops, or on Enter; while the
+filter is full, the text waits for room. While a
+`MATCHES`, `SIMILAR_TO` or `MEANS` rule that is not `negated` has a value, blank text
+being none, the sort strip offers `relevance` and shows it as the default, best first,
+until any sort replaces it. That default is not sent: the API
 must order by relevance when a query with such a condition names no sort.
 
 The sort strip offers the attributes that sort, and first any extra `sorts` the catalog

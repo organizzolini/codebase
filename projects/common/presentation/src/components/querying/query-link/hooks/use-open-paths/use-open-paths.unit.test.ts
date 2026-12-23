@@ -139,6 +139,30 @@ describe(useOpenPaths, () => {
     ]);
   });
 
+  it("changes the open headings in place, and passes a caller's options on", () => {
+    const onChange =
+      vi.fn<(next: QueryState, options?: QueryNavigationOptions) => void>();
+    const { result } = renderHook(() =>
+      useOpenPaths({
+        drawn: DRAWN,
+        onChange,
+        value: { display: [], layout: "grid" },
+      }),
+    );
+
+    act(() => {
+      result.current.expandAll(0);
+      result.current.collapseAll(0);
+      result.current.changeQuery(FULL, { resetScroll: true });
+    });
+
+    expect(onChange.mock.calls.map(([, options]) => options)).toStrictEqual([
+      { replace: true, resetScroll: false },
+      { replace: true, resetScroll: false },
+      { resetScroll: true },
+    ]);
+  });
+
   it("tells each refusal apart, though its words repeat", () => {
     const { view } = renderOpenPaths(FULL);
     const next = { ...FULL, open: { ...FULL.open, "color/red": 1 } };

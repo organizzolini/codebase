@@ -46,16 +46,23 @@ export function GroupFilterFailures(
   // 🏁 Early Returns
 
   // 🎨 Markup
-  return Object.entries(failures).map(([group, error]) => (
-    <QueryFailure
-      key={group}
-      className={className}
-      error={error}
-      onRetry={() => {
-        onRetry(group);
-      }}
-      title={`The filters of ${nameOf(catalog.attributes, group)} could not be read`}
-      {...describeFailure?.(error)}
-    />
-  ));
+  return Object.entries(failures).map(([group, error]) => {
+    const described = describeFailure?.(error);
+
+    return (
+      <QueryFailure
+        key={group}
+        action={described?.action}
+        className={className}
+        error={error}
+        onRetry={() => {
+          onRetry(group);
+        }}
+        title={
+          described?.title ??
+          `The filters of ${nameOf(catalog.attributes, group)} could not be read`
+        }
+      />
+    );
+  });
 }

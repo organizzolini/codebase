@@ -26,14 +26,13 @@ import type {
 
 // 🌎 Public Functions
 
-/** The rules' parts against the filter cap: never less than the nodes sent. */
+/** The nodes the API counts against its cap: the tree's, and each value but a range's. */
 export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   let count = 0;
 
   for (const rule of rules) {
     if (isUnset(rule)) continue;
 
-    // Each option counts beside its condition, under the API's cap on values.
     count += rule.operator === "BETWEEN" ? 1 : toSentValues(rule).length + 1;
     count += rule.negated === true ? 1 : 0;
   }
@@ -195,6 +194,25 @@ export function setSlice<K extends QuerySliceKey>(
   }
 
   return next;
+}
+
+/**
+ * A rule's values with its first one edited: blank ones are skipped, the rest
+ * kept, and a blank edit removes only the first.
+ */
+export function toEditedValues(
+  values: readonly string[],
+  typed: string,
+): string[] {
+  const written: string[] = [];
+
+  for (const value of values) {
+    if (value.trim() !== "") written.push(value);
+  }
+
+  const [, ...others] = written;
+
+  return typed.trim() === "" ? others : [typed, ...others];
 }
 
 /** One strip's fold, which the query keeps and no page resets. */

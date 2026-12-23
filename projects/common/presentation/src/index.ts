@@ -32,7 +32,6 @@ export {
 export * from "./components/querying/query-pager/query-pager";
 export { COUNT_FORMAT } from "./components/querying/query-pager/query-pager.constants";
 export * from "./components/querying/query-results/components/group-filter-failures/group-filter-failures";
-export { formatValue } from "./components/querying/query-results/components/heading-level/components/heading-item/heading-item.utilities";
 export * from "./components/querying/query-results/components/open-notice-region/open-notice-region";
 export * from "./components/querying/query-results/components/query-failure/query-failure";
 export * from "./components/querying/query-results/hooks/use-group-filters/use-group-filters";
@@ -41,6 +40,10 @@ export * from "./components/querying/query-results/hooks/use-results/use-results
 export type * from "./components/querying/query-results/hooks/use-results/use-results.types";
 export * from "./components/querying/query-results/query-results";
 export type * from "./components/querying/query-results/query-results.types";
+export {
+  formatValue,
+  toError,
+} from "./components/querying/query-results/query-results.utilities";
 // ReUI Components
 export {
   Badge as PillBadge,

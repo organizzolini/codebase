@@ -208,6 +208,75 @@ describe(SearchBox, () => {
     expect(emitted.at(-1)?.layout).toBe("cards");
   });
 
+  it.each([
+    ["typing", false],
+    ["Enter", true],
+  ])(
+    "writes what %s could not, once the filter has room",
+    (_name, isEntered) => {
+      const catalog = { ...SEARCH_CATALOG, limits: { filterNodes: 3 } };
+      const onChange = vi.fn<(next: QueryState) => void>();
+      const draw = (value: QueryState): ReactNode => (
+        <SearchBox
+          catalog={catalog}
+          field="title"
+          onChange={onChange}
+          value={value}
+        />
+      );
+      const { rerender } = render(draw(withRules(PARITY)));
+      search("am");
+
+      if (isEntered) fireEvent.submit(box());
+
+      expect(onChange).not.toHaveBeenCalled();
+
+      rerender(draw(EMPTY_QUERY));
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ filtering: { rules: [matches("am")] } }),
+      );
+      expect(screen.queryByRole("status")).toBeNull();
+    },
+  );
+
+  it.each([[[]], [["  "]]])(
+    "keeps a rule with no value, %j, on Enter in the empty box",
+    (values) => {
+      render(<Harness initial={withRules(PARITY, matches(...values))} />);
+      fireEvent.submit(box());
+
+      expect(emitted).toStrictEqual([]);
+    },
+  );
+
+  it("removes only the first value when emptied, showing the next", () => {
+    render(<Harness initial={withRules(PARITY, matches("am", "rex"))} />);
+    search("");
+
+    expect(rules()).toStrictEqual([PARITY, matches("rex")]);
+    expect(box().value).toBe("rex");
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(emitted).toHaveLength(1);
+  });
+
+  it("skips blank values", () => {
+    render(<Harness initial={withRules(matches(" ", "am", "", "rex"))} />);
+
+    expect(box().value).toBe("am");
+
+    search("amo");
+
+    expect(rules()).toStrictEqual([matches("amo", "rex")]);
+  });
+
   it("says why it cannot add a rule past the filter cap", () => {
     render(
       <Harness

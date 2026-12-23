@@ -6,10 +6,13 @@ import { Card, CardContent, CardHeader } from "../../../../../../ui/card";
 import { TableCell, TableRow } from "../../../../../../ui/table";
 import { nameOf } from "../../../../../query-bar/query-bar.utilities";
 import { COUNT_FORMAT } from "../../../../../query-pager/query-pager.constants";
-import { toBusyClassName, toIndent } from "../../../../query-results.utilities";
+import {
+  formatValue,
+  toBusyClassName,
+  toIndent,
+} from "../../../../query-results.utilities";
 
 import { BOX_CLASS_NAME } from "./heading-item.constants";
-import { formatValue } from "./heading-item.utilities";
 
 import type { QueryCatalogOption } from "../../../../../query-bar/query-bar.types";
 import type { QueryHeading } from "../../../../query-results.types";

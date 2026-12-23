@@ -1,3 +1,5 @@
+import { toError } from "../../query-results.utilities";
+
 import type {
   QueryReading,
   ReadAnswer,
@@ -29,7 +31,7 @@ export function toReadResult<TAnswer>(
   }>,
 ): Omit<QueryReading<TAnswer>, "retry"> {
   const { key, scope, settled } = asked;
-  const error = failure?.key === key ? failure.error : undefined;
+  const error = failure?.key === key ? toError(failure.error) : undefined;
 
   return {
     data: settled ?? toKept(answer, scope),

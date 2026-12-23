@@ -48,6 +48,5 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **visible**: Shown on screen, such as the visible label text that an aria-label would replace in accessible names.
 - **weekday**: Day-of-week value, such as the EEEE formatted weekday heading in the agenda view group header.
 - **window**: The browser's global window object, listened to for keyboard shortcuts and measured for media queries and mobile breakpoints.
-- **xy**:
 
 <!-- coinagerie:end -->
