@@ -5,6 +5,7 @@ import { ProcessesModule } from "@codebase/processes";
 
 import { MainTipModule } from "../main-tip/main-tip.module";
 
+import { ImageInputsModule } from "./modules/image-inputs/image-inputs.module";
 import { PushImagesCommand } from "./push-images.command";
 import { PushImagesService } from "./push-images.service";
 
@@ -12,7 +13,7 @@ import { PushImagesService } from "./push-images.service";
 @Module({
   controllers: [],
   exports: [PushImagesCommand, PushImagesService],
-  imports: [LoggerModule, MainTipModule, ProcessesModule],
+  imports: [ImageInputsModule, LoggerModule, MainTipModule, ProcessesModule],
   providers: [PushImagesCommand, PushImagesService],
 })
 export class PushImagesModule {}

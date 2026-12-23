@@ -24,7 +24,6 @@ const GROUPS = [
   createLoadedGroup("Body", { days: { "2026-03-11": 3 } }),
 ];
 
-const MONTH = { first: "2026-03-01", last: "2026-03-31" };
 const WEEK = { first: "2026-03-08", last: "2026-03-14" };
 
 /**
@@ -53,7 +52,6 @@ function renderCell(
         groupColors={undefined}
         isOutside={properties.isOutside ?? false}
         isToday={properties.isToday ?? false}
-        month={MONTH}
         onOpenDay={properties.onOpenDay}
         timeZone="UTC"
         week={WEEK}
@@ -71,7 +69,6 @@ describe(CalendarMonthCell, () => {
         groupColors={undefined}
         isOutside={false}
         isToday={false}
-        month={MONTH}
         timeZone="UTC"
         week={WEEK}
       />,

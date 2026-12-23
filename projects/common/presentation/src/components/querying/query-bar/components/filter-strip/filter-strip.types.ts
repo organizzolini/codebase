@@ -6,7 +6,7 @@ import type { QueryFacetOptions } from "../../../query-strip/query-strip.types";
 import type {
   QueryCatalog,
   QueryFilterRule,
-  QueryRangeBounds,
+  QueryRangeFilter,
 } from "../../query-bar.types";
 import type { TextPanelProperties } from "./components/text-panel/text-panel";
 import type { ReactElement } from "react";
@@ -25,9 +25,9 @@ export interface FilterFacetContext {
    */
   options: QueryFacetOptions;
   renderPanel: (
-    bounds: QueryRangeBounds,
-    blocked: string | undefined,
-    onApply: (bounds: QueryRangeBounds) => void,
+    bounds: QueryRangeFilter,
+    toBlocked: (outside: boolean) => string | undefined,
+    onApply: (bounds: QueryRangeFilter) => void,
   ) => ReactElement;
   renderTextPanel: (properties: TextPanelProperties) => ReactElement;
   rules: readonly QueryFilterRule[];
@@ -43,6 +43,6 @@ export interface FilterFacetContext {
    * What disables the picks whose rules would pass the cap.
    */
   toLimit: (
-    toNext: (value: string) => readonly QueryFilterRule[],
+    toNext: (added: readonly string[]) => readonly QueryFilterRule[],
   ) => QueryMenuLimit | undefined;
 }

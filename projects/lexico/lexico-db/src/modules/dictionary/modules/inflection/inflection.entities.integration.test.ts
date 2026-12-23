@@ -167,6 +167,20 @@ describe("analytical tables", { timeout: 60_000 }, () => {
     ]);
   });
 
+  it("copies a change to an inflection alone", async () => {
+    await owner.query(
+      `UPDATE lexico.inflections SET gender = 'feminine' WHERE "type" = 'noun'`,
+    );
+
+    await runJob();
+
+    await expect(
+      owner.query<unknown[]>(
+        `SELECT gender FROM lexico_analytical.inflections WHERE "type" = 'noun'`,
+      ),
+    ).resolves.toStrictEqual([{ gender: "feminine" }]);
+  });
+
   it("copies a soft deletion and a deleted lemma, with its inflection", async () => {
     await owner.query(
       "UPDATE lexico.lexemes SET deleted_at = now() WHERE lemma = 'et'",

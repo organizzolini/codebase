@@ -71,7 +71,6 @@ function renderGroups(
             colors: undefined,
             expanded,
             failed: new Set(),
-            month: { first: "2026-03-01", last: "2026-03-31" },
             spans: undefined,
             timeZone: "UTC",
             week: { first: "2026-03-08", last: "2026-03-14" },

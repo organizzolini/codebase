@@ -10,6 +10,7 @@ import type {
   EventFilterRuleInput,
   EventsReadQuery,
 } from "../../../../../calendar-frame/events-api.types";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
@@ -38,10 +39,11 @@ export function keepEdgeEvents(
  * Reads every page of a query's events, flat; rejects, sending no more requests, once the signal is aborted.
  */
 export async function readEveryEvent(
+  client: QueryClient,
   query: EventsReadQuery,
-  limit: number,
-  signal?: AbortSignal,
+  paging: Readonly<{ limit: number; signal?: AbortSignal | undefined }>,
 ): Promise<CalendarEventRecord[]> {
+  const { limit, signal } = paging;
   const events: CalendarEventRecord[] = [];
   const read = query.edgesOnly
     ? { ...query, filter: withEdgeFilter(query) }
@@ -49,15 +51,17 @@ export async function readEveryEvent(
   let count = 1;
 
   for (let page = 1; page <= count; page += 1) {
-    signal?.throwIfAborted();
-
-    const [answer] = await readCalendarEvents([
-      toCalendarEventsInput({
-        ...read,
-        grouping: undefined,
-        pagination: { limit, page },
-      }),
-    ]);
+    const [answer] = await readCalendarEvents(
+      client,
+      [
+        toCalendarEventsInput({
+          ...read,
+          grouping: undefined,
+          pagination: { limit, page },
+        }),
+      ],
+      signal,
+    );
 
     if (!answer?.eventPage) {
       throw new Error("Missing eventPage in calendarEvents response.");

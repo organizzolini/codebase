@@ -202,7 +202,7 @@
       "cache": true,
       "configurations": {
         "check": {
-          "command": "eslint {args} --cache --cache-strategy content --cache-location \"$NX_WORKSPACE_ROOT/.eslintcache/\" --config configuration/eslint.config.ts --no-error-on-unmatched-pattern '*.ts' '*.js' '*.json' 'scripts/' 'documentation/' 'infrastructure/' '**/*.md' 'configuration/project.json'"
+          "command": "eslint {args} --config configuration/eslint.config.ts --no-error-on-unmatched-pattern '*.ts' '*.js' '*.json' 'scripts/' 'documentation/' 'infrastructure/' '**/*.md' 'configuration/project.json'"
         },
         "write": {
           "command": "eslint {args} --fix --config configuration/eslint.config.ts --no-error-on-unmatched-pattern '*.ts' '*.js' '*.json' 'scripts/' 'documentation/' 'infrastructure/' '**/*.md' 'configuration/project.json'"
@@ -215,7 +215,6 @@
         "!{projectRoot}/.cspell/**",
         "!{projectRoot}/conformetry-templates/**",
         "!{projectRoot}/cspell.config.yaml",
-        "!{workspaceRoot}/.eslintcache/**",
         "{projectRoot}/**/*",
         "{workspaceRoot}/configuration/eslint.config.ts",
         "{workspaceRoot}/configuration/lint/codebase-structure.json",
@@ -579,6 +578,36 @@
         "workspace-files",
         {
           "externalDependencies": ["oxfmt"]
+        }
+      ],
+      "options": {
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "oxlint": {
+      "cache": true,
+      "configurations": {
+        "check": {
+          "command": "oxlint -c configuration/lint/oxlint.config.ts --ignore-path \"$NX_WORKSPACE_ROOT/configuration/lint/.oxlintignore\" {args} 'scripts/' 'infrastructure/'"
+        },
+        "write": {
+          "command": "oxlint -c configuration/lint/oxlint.config.ts --ignore-path \"$NX_WORKSPACE_ROOT/configuration/lint/.oxlintignore\" {args} --fix 'scripts/' 'infrastructure/'"
+        }
+      },
+      "defaultConfiguration": "check",
+      "description": "Lint the TypeScript of the folders no TypeScript project owns with oxlint. `documentation/` is linted by its own project.",
+      "executor": "nx:run-commands",
+      "inputs": [
+        "^production",
+        "{workspaceRoot}/configuration/**/*.ts",
+        "{workspaceRoot}/configuration/lint/.oxlintignore",
+        "{workspaceRoot}/infrastructure/**/*.ts",
+        "{workspaceRoot}/scripts/**/*.ts",
+        "dependency-versions",
+        "shared-globals",
+        "shared-types",
+        {
+          "externalDependencies": ["oxlint", "oxlint-tsgolint"]
         }
       ],
       "options": {

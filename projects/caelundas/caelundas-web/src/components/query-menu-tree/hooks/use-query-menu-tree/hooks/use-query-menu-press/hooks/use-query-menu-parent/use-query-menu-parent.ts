@@ -1,4 +1,4 @@
-import { SHARED_TAIL } from "./use-query-menu-parent.constants";
+import { PATH_TAIL } from "./use-query-menu-parent.constants";
 
 import type { ParentContext } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-query-menu-items/use-query-menu-items.types";
 import type { NodeRelation } from "../../../../../use-node-menu/use-node-menu.types";
@@ -136,7 +136,7 @@ function uniqueByTag(values: readonly string[]): string[] {
   const unique = new Map<string, string>();
 
   for (const value of values) {
-    const tag = value.replace(SHARED_TAIL, "");
+    const tag = value.replace(PATH_TAIL, "");
 
     unique.set(tag, unique.get(tag) ?? value);
   }

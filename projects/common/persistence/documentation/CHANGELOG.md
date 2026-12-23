@@ -1,3 +1,24 @@
+## 0.0.11 (2026-12-23)
+
+### 🚀 Features
+
+- **persistence,deployment,infrastructure:** ✨ restart Postgres only for image changes, with DuckLake everywhere ([#3796](https://github.com/organizzolini/codebase/pull/3796), [#3795](https://github.com/organizzolini/codebase/issues/3795))
+- **persistence:** ✨ turn on ducklake for the enumerrans databases ([#3696](https://github.com/organizzolini/codebase/pull/3696), [#3672](https://github.com/organizzolini/codebase/issues/3672), [#3677](https://github.com/organizzolini/codebase/issues/3677))
+
+### 💅 Refactors
+
+- **infrastructure,persistence:** ♻️ serve every project's database from one terraform module ([#3800](https://github.com/organizzolini/codebase/pull/3800), [#3462](https://github.com/organizzolini/codebase/issues/3462))
+
+## 0.0.10 (2026-12-23)
+
+This was a version bump only for persistence to align it with other projects, there were no code changes.
+
+## 0.0.9 (2026-12-23)
+
+### 📦 Build
+
+- **infrastructure,persistence,caelundas:** 📦️ run three replicas of each app with more memory and cpu ([#3670](https://github.com/organizzolini/codebase/pull/3670), [#3669](https://github.com/organizzolini/codebase/issues/3669))
+
 ## 0.0.8 (2026-12-23)
 
 ### 🚀 Features

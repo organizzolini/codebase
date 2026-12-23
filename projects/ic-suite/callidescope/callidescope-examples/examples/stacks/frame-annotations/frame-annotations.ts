@@ -11,7 +11,7 @@ interface DescribeArguments {
  *
  * `trace` heads a stack seven deep, since annotations are read only for printed
  * frames. `legacyRender` heads its own root, because calling a `@deprecated`
- * member is an ESLint error in this repository.
+ * member is a lint error in this repository.
  */
 @Injectable()
 export class FrameAnnotationsService {

@@ -17,8 +17,8 @@ export const TAG_PARENT = {
   value: ALL_TAGS_FIELD,
 };
 
-/** Joins a shared tag's id to a row's path. */
-export const SHARED_SEPARATOR = "@@";
+/** Joins a tag's id to its row's path. */
+export const ROW_PATH_SEPARATOR = "@@";
 
 /** What the strip says where it only colors. */
 export const COLOR_HINT = "Colors events by the first group";

@@ -1,3 +1,28 @@
+## 0.0.54 (2026-12-23)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.141
+- Updated codometer-core to 0.0.145
+
+## 0.0.53 (2026-12-23)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.140
+- Updated codometer-core to 0.0.144
+
+## 0.0.52 (2026-12-23)
+
+### 🔥 Performance
+
+- **configuration:** ⚡️ stop loading types in eslint ([#3707](https://github.com/organizzolini/codebase/pull/3707), [#3636](https://github.com/organizzolini/codebase/issues/3636), [#3637](https://github.com/organizzolini/codebase/issues/3637), [#3638](https://github.com/organizzolini/codebase/issues/3638), [#3639](https://github.com/organizzolini/codebase/issues/3639))
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-interface to 0.0.139
+- Updated codometer-core to 0.0.143
+
 ## 0.0.51 (2026-12-23)
 
 ### 🧱 Updated Dependencies

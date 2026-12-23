@@ -5,7 +5,10 @@ import {
   useRef as useReference,
 } from "react";
 
-import { reduceAttributeOptions } from "./use-attribute-options.utilities";
+import {
+  fillAttributes,
+  reduceAttributeOptions,
+} from "./use-attribute-options.utilities";
 
 import type {
   QueryCatalog,
@@ -34,13 +37,7 @@ export function useAttributeOptions<TCatalog extends QueryCatalog>(
   const filled = useMemo(
     () => ({
       ...catalog,
-      attributes: catalog.attributes.map((attribute) => {
-        const options = loaded[attribute.slug];
-
-        return attribute.discrete === undefined || options === undefined
-          ? attribute
-          : { ...attribute, discrete: { options } };
-      }),
+      attributes: fillAttributes(catalog.attributes, loaded),
     }),
     [catalog, loaded],
   );

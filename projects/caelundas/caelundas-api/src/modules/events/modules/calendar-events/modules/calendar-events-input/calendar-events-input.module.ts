@@ -11,7 +11,6 @@ import { SortingModule } from "../../../sorting/sorting.module";
 
 import { CalendarEventsInputService } from "./calendar-events-input.service";
 import { CalendarEventsFilterModule } from "./modules/calendar-events-filter/calendar-events-filter.module";
-import { CalendarEventsSpansModule } from "./modules/calendar-events-spans/calendar-events-spans.module";
 
 /**
  * Input validation and translation module for calendarEvents.
@@ -21,7 +20,6 @@ import { CalendarEventsSpansModule } from "./modules/calendar-events-spans/calen
   exports: [CalendarEventsInputService],
   imports: [
     CalendarEventsFilterModule,
-    CalendarEventsSpansModule,
     EventFilterCalendarFieldsModule,
     FilteringModule,
     GroupingModule,

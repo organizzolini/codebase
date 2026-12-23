@@ -135,30 +135,19 @@ describe(CatalogBuilderService, () => {
       }).toThrow(/is duration, but the registry says count/u);
     });
 
-    it("derives whether a metric is additive and whether it reads 0 over no events", () => {
+    it("derives whether a metric is additive", () => {
       expect.hasAssertions();
 
       const catalog = createSeedCatalog();
-      const slugs = (
-        pick: (metric: { additive: boolean; zeroIfEmpty: boolean }) => boolean,
-      ): string[] =>
-        [...catalog.metrics.values()]
-          .filter((metric) => pick(metric))
-          .map(({ slug }) => slug);
+      const additive = [...catalog.metrics.values()]
+        .filter((metric) => metric.additive)
+        .map(({ slug }) => slug);
 
-      expect(slugs(({ additive }) => additive)).toStrictEqual([
+      expect(additive).toStrictEqual([
         "events",
         "perfective-events",
         "progressive-events",
         "duration",
-      ]);
-      expect(slugs(({ zeroIfEmpty }) => !zeroIfEmpty)).toStrictEqual([
-        "average-duration",
-        "median-duration",
-        "longest-duration",
-        "shortest-duration",
-        "first-start",
-        "last-start",
       ]);
     });
 

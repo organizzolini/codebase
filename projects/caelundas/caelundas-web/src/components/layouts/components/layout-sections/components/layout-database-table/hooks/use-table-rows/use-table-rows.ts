@@ -64,7 +64,8 @@ export function useTableRows(
     () => ({
       // A list that is a level of groups pages the groups; any other is a group's events.
       more: (listId: string) => {
-        void (pages.has(listId) ? loadMore(listId) : loadMoreEvents(listId));
+        const read = pages.has(listId) ? loadMore : loadMoreEvents;
+        read(listId);
       },
       toggle: (id: string) => {
         dispatch({ id, type: "toggle" });

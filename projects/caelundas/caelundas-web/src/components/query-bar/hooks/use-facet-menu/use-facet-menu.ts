@@ -3,7 +3,7 @@ import { createElement } from "react";
 
 import { REVERSE_LABELS } from "./use-facet-menu.constants";
 
-import type { SortDirection } from "../../../../graphql/generated/operations";
+import type { SortDirection } from "../../components/sort-strip/sort-strip.types";
 import type { ReverseItem, UseFacetMenuResult } from "./use-facet-menu.types";
 
 // 🧩 Hook

@@ -1,4 +1,4 @@
-import type { SortDirection } from "../../../../../../../../../../graphql/generated/operations";
+import type { SortDirection } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 // 🏷️ Types
 
 /**

@@ -23,19 +23,17 @@ from `.env.default`, preserves existing containers and volumes, and does not
 run migrations or ingest data. Docker must be running.
 
 The Compose init script creates each project's role, database, and schema, and it
-runs only when the `postgres_data` volume is first created. Only the projects
-listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas and lexico) get DuckLake: pg_duckdb and
-pg_ducklake in their database, and the `ducklake_superuser` grant to their role.
-Every project's role gets the `cron_scheduler` grant. pg_cron and `cron_scheduler`
+runs only when the `postgres_data` volume is first created. Every project gets
+DuckLake: pg_duckdb and pg_ducklake in its database, and the `ducklake_superuser`
+grant to its role. The cluster's `postgres` chart does the same for each project
+it lists. Every project's role also gets the `cron_scheduler` grant. pg_cron and `cron_scheduler`
 are created once, in the `cron` database (`cron.database_name` in the settings file).
 
-Limitation: in a DuckLake-enabled database, a restore that drops and recreates
+Limitation: in these databases, a restore that drops and recreates
 tables (`postgresql-import --clean --ddl`, `postgresql-sync --mode replace`)
 fails for a table the target lacks. The extensions' `ALTER TABLE` event triggers
-reject the `ALTER TABLE IF EXISTS <missing table>` it emits, and the import
-leaves the target unchanged; tables that exist restore normally. The caelundas
-and lexico databases have DuckLake and are sync and import targets, so migrate
-the target first, then move rows into it:
+reject the `ALTER TABLE IF EXISTS <missing table>` it emits; tables that exist
+restore normally. So migrate a sync or import target first, then sync:
 
 ```bash
 nx run caelundas-db:migration:run   # the local database
@@ -58,13 +56,18 @@ project. `enumerrans` takes `POSTGRES_PROJECTS=enumerrans` and
 `POSTGRES_EXTENSIONS=enumerrans:roaringbitmap`: its extension is not trusted
 either, and only the rebuilt image carries it.
 
-A volume whose `lexico_development` predates Lexico's DuckLake already has the
-role, so the script cannot add it. Start the container with
-`nx run persistence:postgres:up`, then run the same steps as the admin:
+A volume created when only some projects had DuckLake needs it added to the
+rest once, on the rebuilt image. It is safe to repeat; name only the projects the
+volume holds:
 
 ```bash
-docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d lexico_development -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_duckdb" -c "CREATE EXTENSION IF NOT EXISTS pg_ducklake" -c "GRANT ducklake_superuser TO lexico_username"'
-docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d cron -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS cron_scheduler" -c "GRANT cron_scheduler TO lexico_username"'
+for project in affirmancy caelundas enumerrans lexico meanderaw sempientor; do
+  docker exec -i postgres sh -c "psql -v ON_ERROR_STOP=1 -U \"\$POSTGRES_USER\" -d ${project}_development" <<SQL
+CREATE EXTENSION IF NOT EXISTS pg_duckdb;
+CREATE EXTENSION IF NOT EXISTS pg_ducklake;
+GRANT ducklake_superuser TO ${project}_username;
+SQL
+done
 ```
 
 `sempientor` also needs the `vector` extension in its schema. The extension is
@@ -91,14 +94,17 @@ Key exports and responsibilities:
 - `PostgresqlIdentifiableEntity` …: Base entities: a `uuidv7()` id, then created,
   updated, and soft-deleted columns
 - `startPostgresContainer`: From `@codebase/persistence/testing`: a migrated
-  Postgres 18 container laid out like local Docker
+  Postgres 18 container laid out like local Docker, with DuckLake only when
+  asked for by `analytical`
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
   [analytical tables](#analytical-ingest) in step with its transactional ones
-- `queryAnalytical`: Reads the analytical tables at the memory cap, two queries
-  at once per process, each statement bounded at 30 s, and repairs the session
-  when one fails, or drops it when the repair fails
+- `queryAnalytical`: Reads the analytical tables at the memory cap, one query
+  at a time per process, so an API's three replicas run three at once, each statement
+  bounded at 30 s. It then frees the query's memory, since each pooled session would
+  otherwise keep it (270 MB, measured at the 384 MB cap), and repairs the session
+  when a query fails, or drops it when the repair fails
 - `SET_DUCKLAKE_MEMORY_LIMIT_SQL`: Caps a session's DuckLake queries at
   `duckdb.max_memory`
 
@@ -134,13 +140,16 @@ admin creates it in the project's schema, as it does `vector`.
 
 The `extension` target is published as `ghcr.io/organizzolini/persistence`,
 for linux/amd64 only, through the project's `docker` target and its
-`infrastructure/docker-compose.yml`. The release's `push-images` step tags it with this
-package's version (`package.json`) and pushes it only when the registry lacks that
-version. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
+`infrastructure/docker-compose.yml`. A new tag restarts the shared Postgres, so the
+release's `push-images` step moves it only when what goes into the image changes: the
+`inputs` of the `docker` target in `project.json`, which are the Dockerfile,
+`cron-scheduler`, and that Compose file. It then pushes and tags this package's version
+(`package.json`); otherwise the deployed tag stays. Add any new file the image copies in
+to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
 which exports every layer to the registry cache
 `ghcr.io/organizzolini/persistence:buildcache`. The test legs and the release's
 Compose build read it, so neither compiles DuckDB cold. The `ghcr-pull` Secret in
-the `organizzolini` namespace, which `infrastructure/terraform/postgres-pull-secret`
+the `organizzolini` namespace, which `infrastructure/terraform/image-pull-secret`
 writes, lets the cluster pull that image.
 
 `infrastructure/helm/postgres/files/analytical.conf` holds the settings the
@@ -226,7 +235,8 @@ The procedure:
 
 - Copies an enum column as text, since pg_ducklake cannot read one: give the
   analytical column `text`. Such a table's rows are first staged in a temporary
-  table.
+  table. Only plain enum columns are staged, not arrays of enums or domains over
+  them.
 - Rebuilds a table whose files are missing, as after a restore, or every table
   with `rebuild => true`: an empty table like it, with the same partition and sort
   keys, then every table reloaded.
@@ -242,7 +252,7 @@ backend peaked at about 350 MiB of anonymous memory, and each rewrite wrote
 
 The job runs as the project's role, which needs the right to schedule its own jobs.
 A role can never schedule one for another. Members of the `cron_scheduler` role have
-that right, and every project's role joins it, analytical or not: in the chart, in
+that right, and every project's role joins it: in the chart, in
 Compose, and in the Testcontainers harness. Only a local volume created earlier needs
 it by hand, once, on the rebuilt image. This grants it to every project role there:
 
@@ -259,22 +269,9 @@ SQL
 The job is committed in the `cron` database at once: if its migration then rolls
 back, the job fails each minute until the migration succeeds.
 
-Lexico takes the same grants, and needs DuckLake in its cluster database too. The
-chart does not declare Lexico's role or databases, so with those in place the
-maintainer runs, for each Lexico database (`lexico_production` here):
-
-```bash
-kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname lexico_production --set ON_ERROR_STOP=1 \
-  --command 'CREATE EXTENSION IF NOT EXISTS pg_duckdb' \
-  --command 'CREATE EXTENSION IF NOT EXISTS pg_ducklake' \
-  --command 'GRANT ducklake_superuser TO lexico_username'
-kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname cron --set ON_ERROR_STOP=1 \
-  --command 'GRANT cron_scheduler TO lexico_username'
-```
-
-If the chart declares Lexico, give it `analytical: true`, which covers the first
-command. Declaring Lexico without that flag may make the operator revoke the
-`ducklake_superuser` grant.
+Lexico's migrations need the same grants and DuckLake. The chart gives both to
+every project it lists, but it does not list Lexico yet: add Lexico's role and
+databases to the chart before migrating a cluster database.
 
 ## Usage
 
@@ -380,7 +377,11 @@ const tables: BitmapTables = {
   groups: { id: "id", slug: "slug", table: "groups" },
   members: { key: "value", table: "numbers" },
 };
-await service.level(tables, { levels: ["parity"], sort: {} }, { page, path: [] });
+await service.level(
+  tables,
+  { levels: ["parity"], sort: {} },
+  { page, path: [] },
+);
 await service.members(tables, query, { page, path, sort: { column: "size" } });
 ```
 
@@ -808,7 +809,7 @@ pnpm exec nx run caelundas-db:sync -- --source staging --target production
 | `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`         |
 | `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                          |
 | `--table <name>`      | Repeatable. A table, or `schema.table`; default is every table but `migrations` and `typeorm_metadata` |
-| `--dry-run`           | Connect and read, write nothing, and say what would change                                             |
+| `--dry-run`           | Say what would change: a merge runs in full, locks included, then rolls back                           |
 
 `merge` inserts the rows the target lacks and updates the ones whose values
 differ, and never deletes. **The source always wins**: a row that differs is
@@ -870,7 +871,8 @@ as the source, extra rows and columns gone. It needs the PostgreSQL 18 client
 tools, and the tables the selection leaves out must not reference the ones it
 drops. Postgres will not drop a table that a view or materialized view reads,
 so `replace` fails for such a table, with the target unchanged; use `merge`
-for it. `--dry-run` checks that the client tools are installed and names the
+for it. It also fails for a table the target lacks, since every database has
+DuckLake; migrate the target first. `--dry-run` checks that the client tools are installed and names the
 tables it would replace. It reads the database only to list tables when
 `--table` is not given, and it cannot see views or other objects that depend on
 them.

@@ -78,7 +78,7 @@ export function QueryMenuList(
         ) : null}
         {nestRows(rows).map((nested) => (
           <QueryOption
-            key={nested.row.node.value}
+            key={nested.row.key}
             nested={nested}
             tree={tree}
           />

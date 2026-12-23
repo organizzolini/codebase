@@ -1,13 +1,11 @@
 import { Filter } from "lucide-react";
 
-import { QueryStrip } from "../../../query-strip/query-strip";
 import {
-  setSlice,
-  toFold,
+  toCallerMenu,
   toGroupNodes,
-  toListOptions,
-  toToggled,
-} from "../../query-bar.utilities";
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { QueryStrip } from "../../../query-strip/query-strip";
+import { setSlice, toFold, toListOptions } from "../../query-bar.utilities";
 
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
@@ -18,21 +16,21 @@ import { toTextFacet } from "./components/text-panel/text-panel.utilities";
 import {
   toDiscreteFacet,
   toOpener,
-  toPickedRules,
   toRangeFacet,
 } from "./filter-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
-  QueryBarStripProperties,
+  QueryBarPickStripProperties,
   QueryFilterRule,
+  QueryRangeFilter,
 } from "../../query-bar.types";
 import type { ReactElement, ReactNode } from "react";
 
 // 🔖 Type
 
 /** The strip's properties, and what loads an attribute's options. */
-export interface FilterStripProperties extends QueryBarStripProperties {
+export interface FilterStripProperties extends QueryBarPickStripProperties {
   /**
    * Attributes whose options failed to load.
    */
@@ -56,8 +54,11 @@ export function FilterStrip(
     className,
     failedAttributes = [],
     icon = Filter,
+    items = [],
     onChange,
     onLoadOptions,
+    onPick,
+    picked = [],
     value,
   } = properties;
 
@@ -65,11 +66,12 @@ export function FilterStrip(
 
   // 🏗 Setup
   const rules = value.filtering?.rules ?? [];
-  const { items, picked, targets, texts, toLimit, toPicked } = toOpener(
+  const opener = toOpener(
     catalog,
     rules,
     toGroupNodes(catalog.attributes, false, failedAttributes),
   );
+  const { targets, texts, toLimit, toPicked } = opener;
 
   // 💪 Handlers
   const handleRules = (next: readonly QueryFilterRule[]): void => {
@@ -81,13 +83,17 @@ export function FilterStrip(
       ),
     );
   };
-  const handlePick = (next: readonly string[]): void => {
-    const toggled = toToggled(picked, next);
-
-    if (toggled !== undefined) {
-      handleRules(toPickedRules(rules, toggled, catalog.attributes));
-    }
+  const handleToggled = (_next: string[], toggled: string[]): void => {
+    handleRules(toPicked(toggled));
   };
+  const menu = toCallerMenu(
+    {
+      items: opener.items,
+      onChange: handleToggled,
+      value: opener.picked,
+    },
+    { items, onPick, picked },
+  );
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -100,16 +106,16 @@ export function FilterStrip(
       onRules: handleRules,
       options: toListOptions(rules, index, handleRules),
       renderPanel: (
-        bounds: { end?: number; start?: number },
-        blocked: string | undefined,
-        onApply: (next: { end?: number; start?: number }) => void,
+        bounds: QueryRangeFilter,
+        toBlocked: (outside: boolean) => string | undefined,
+        onApply: (next: QueryRangeFilter) => void,
       ): ReactElement => (
         // Typed bounds are of one rule; a replaced one starts from its own.
         <RangePanel
           key={JSON.stringify(bounds)}
-          blocked={blocked}
           bounds={bounds}
           onApply={onApply}
+          toBlocked={toBlocked}
         />
       ),
       renderTextPanel: (panel: TextPanelProperties): ReactElement => (
@@ -126,10 +132,10 @@ export function FilterStrip(
 
     if (rule.operator === "BETWEEN") {
       facets.push(toRangeFacet(rule, context));
-    } else if (texts.has(rule)) {
-      facets.push(toTextFacet(rule, context));
     } else {
-      facets.push(toDiscreteFacet(rule, context));
+      const toValueFacet = texts.has(rule) ? toTextFacet : toDiscreteFacet;
+
+      facets.push(toValueFacet(rule, context));
     }
   }
 
@@ -140,18 +146,18 @@ export function FilterStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       fold={toFold(properties, "filter")}
       model={{
         facets,
         icon,
         menu: {
-          items,
+          ...menu,
           limit: toLimit(toPicked),
           multiple: true,
           onExpand: onLoadOptions,
-          onValueChange: handlePick,
-          value: picked,
+          verb: "Filter",
         },
         title: "Filter",
       }}

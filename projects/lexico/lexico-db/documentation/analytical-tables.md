@@ -19,7 +19,8 @@ Migration `1798200000000` marks a change on every write statement to either tabl
 Its pg_cron job, `ingest_analytical_data/<database>/lexico`, runs each minute and,
 when marked, replaces both copies in one transaction. To run it now, use
 [`ingest-analytical-data`](../../../common/persistence/README.md#ingesting-analytical-data).
-A restore with triggers disabled leaves no mark, so write to either table after it.
+A restore with triggers disabled leaves no mark, so run `ingest-analytical-data`
+after it, which copies without needing one.
 
 pg_ducklake's maintenance worker can commit while an ingest runs, which fails that
 run. Its marks remain, so the next minute retries.

@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createQueryWrapper } from "../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { readCalendarTree } from "../../../../../../../testing/calendar/calendar-api/calendar-group-tree";
 import { createLoadedMetrics } from "../../../../../../../testing/metrics/loaded-metrics";
@@ -273,6 +274,7 @@ describe(LayoutDatabaseCharts, () => {
         {...await createLoadedProperties()}
         className="layout-database-charts"
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     expect(screen.getByTestId("layout-database-charts").className).toBe(

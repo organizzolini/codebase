@@ -5,7 +5,15 @@
  */
 @custom-variant dark (&:is(.dark *));
 
-@config "../../../../lexico/lexico-web/configuration/tailwind.config.cjs";
+@config "../../configuration/tailwind.config.cjs";
+
+/*
+ * Tailwind finds an application's own classes itself. These are the shared
+ * ones, without what never ships.
+ */
+@source "../";
+@source not "../**/*.{fixtures,test}.{ts,tsx}";
+@source not "../components/examples";
 
 /*
  * The shadcn "neutral" theme, unchanged: the values `shadcn init` writes for

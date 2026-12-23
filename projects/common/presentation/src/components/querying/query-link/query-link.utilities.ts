@@ -3,6 +3,7 @@ import {
   RELEVANCE_SORT,
   SCORED_OPERATORS,
 } from "../query-bar/query-bar.constants";
+import { listAttributes } from "../query-bar/query-bar.utilities";
 
 import {
   OPEN_COUNTED_PAGE,
@@ -31,9 +32,11 @@ export function findUnknownSlug(
   value: QueryState,
 ): QueryUnknownSlug | undefined {
   const filtered = listFilterSlugs(value);
+  // A nested attribute is named like any other.
+  const attributes = listAttributes(catalog.attributes);
 
   for (const { kind, known, slugs } of listNamedSlugs(
-    catalog,
+    { ...catalog, attributes },
     value,
     filtered,
   )) {
@@ -282,7 +285,12 @@ function toOffered({
   const offered: Record<
     QueryAttribute["strips"][number],
     QueryCatalogOption[]
-  > = { filter: [], group: [], select: [], sort: [...sorts] };
+  > = {
+    filter: [],
+    group: [],
+    select: [],
+    sort: [...sorts],
+  };
 
   for (const attribute of attributes) {
     for (const strip of attribute.strips) offered[strip].push(attribute);

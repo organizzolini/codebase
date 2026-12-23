@@ -1,12 +1,9 @@
 import { toPlace } from "../../../../../calendar-page/components/index-calendar/components/calendar-providers/hooks/use-open-query/open-places.utilities";
-import {
-  formatCalendarDate,
-  toEventDays,
-} from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
+import { formatCalendarDate } from "../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
-import type { EventSpanInput } from "../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
+  EventSpan,
   LoadedGroup,
 } from "../../../../../calendar-frame/events-api.types";
 import type {
@@ -22,8 +19,8 @@ import type { MonthGrid } from "../layout-calendar-frame/components/layout-calen
  * Where a span is among those counted, or -1.
  */
 export function findSpanIndex(
-  spans: readonly EventSpanInput[] | undefined,
-  { first, last }: Readonly<EventSpanInput>,
+  spans: readonly EventSpan[] | undefined,
+  { first, last }: Readonly<EventSpan>,
 ): number {
   return (
     spans?.findIndex((span) => span.first === first && span.last === last) ?? -1
@@ -34,8 +31,8 @@ export function findSpanIndex(
  * Whether the groups read counted every span wanted: another layout's tree may still be on screen.
  */
 export function isCounted(
-  counted: readonly EventSpanInput[] | undefined,
-  wanted: readonly EventSpanInput[],
+  counted: readonly EventSpan[] | undefined,
+  wanted: readonly EventSpan[],
 ): boolean {
   return wanted.every((span) => findSpanIndex(counted, span) !== -1);
 }
@@ -69,71 +66,49 @@ export function toCellView(
   day: string,
   view: Readonly<DayGroupsView>,
 ): PlacedGroupsView {
-  const { colorOf, colors, expanded, failed, timeZone } = view;
-  const { month, spans, week } = view;
-  // The week's bar leaves the month's events to the month's, which holds those of an outside day too.
-  const both = toSpanOfBoth(week, month);
-  const withMonth = toSpanOfBoth({ first: day, last: day }, month);
+  const { colorOf, colors, expanded, failed, spans, timeZone, week } = view;
 
   return {
     colorOf,
     colors,
-    countOf: (group) =>
-      countOnDay(group, day) -
-      (countSpan(group, spans, week) - countSpan(group, spans, both)) -
-      countSpan(group, spans, withMonth),
+    // What runs through the grid runs through the week, so the week's count holds both bars'.
+    countOf: (group) => countOnDay(group, day) - countSpan(group, spans, week),
     expanded,
     failed,
     holds: (event) =>
-      isOnDay(event, day, timeZone) &&
-      !isThrough(event, week, timeZone) &&
-      !isThrough(event, month, timeZone),
+      isOnDay(event, day, timeZone) && !isThrough(event, week, timeZone),
     place: day,
   };
 }
 
 /**
- * Every span the month's bars and cells count, each once: the month, its weeks, and both with the month.
+ * The span of the whole grid, its first cell to its last: what the month's bar draws.
  */
-export function toMonthSpans(grid: Readonly<MonthGrid>): EventSpanInput[] {
-  const month = { first: grid.firstDay, last: grid.lastDay };
-  const wanted: EventSpanInput[] = [month];
-
-  for (const days of grid.weeks) {
-    const week = toWeekSpan(days);
-
-    wanted.push(week, toSpanOfBoth(week, month));
-
-    for (const day of days) {
-      wanted.push(toSpanOfBoth({ first: day, last: day }, month));
-    }
-  }
-
-  return [
-    ...new Map(
-      wanted.map((span) => [`${span.first}:${span.last}`, span]),
-    ).values(),
-  ];
+export function toGridSpan(grid: Readonly<MonthGrid>): EventSpan {
+  return {
+    first: grid.weeks[0]?.[0] ?? "",
+    last: grid.weeks.at(-1)?.at(-1) ?? "",
+  };
 }
 
 /**
- * The span from the earlier first day to the later last: what runs through both spans runs through it.
+ * Every span the month's bars count: the grid and its weeks.
  */
-export function toSpanOfBoth(
-  one: Readonly<EventSpanInput>,
-  other: Readonly<EventSpanInput>,
-): EventSpanInput {
-  // Days written `YYYY-MM-DD` sort as text.
-  const [first = ""] = [one.first, other.first].toSorted();
-  const [last = ""] = [one.last, other.last].toSorted().toReversed();
+export function toMonthSpans(grid: Readonly<MonthGrid>): EventSpan[] {
+  const spans = [toGridSpan(grid)];
 
-  return { first, last };
+  // A loop rather than a mapping callback keeps the call stack shallow.
+  for (const days of grid.weeks) {
+    spans.push(toWeekSpan(days));
+  }
+
+  return spans;
 }
 
 /**
  * The span of a week's days, Sunday to Saturday.
  */
-export function toWeekSpan(days: readonly string[]): EventSpanInput {
+export function toWeekSpan(days: readonly string[]): EventSpan {
   return { first: days[0] ?? "", last: days.at(-1) ?? "" };
 }
 
@@ -158,8 +133,8 @@ function countOnDay(group: LoadedGroup, day: string): number {
  */
 function countSpan(
   group: LoadedGroup,
-  spans: readonly EventSpanInput[] | undefined,
-  span: Readonly<EventSpanInput>,
+  spans: readonly EventSpan[] | undefined,
+  span: Readonly<EventSpan>,
 ): number {
   return group.spanCounts?.[findSpanIndex(spans, span)] ?? 0;
 }
@@ -183,10 +158,12 @@ function isOnDay(
  */
 function isThrough(
   event: CalendarEventRecord,
-  span: Readonly<EventSpanInput>,
+  span: Readonly<EventSpan>,
   timeZone: string,
 ): boolean {
-  const [startDay, lastDay] = toEventDays(event, timeZone);
-
-  return startDay <= span.first && lastDay >= span.last;
+  // The days `isOnDay` reads: the API counts an event ending at a midnight on that day.
+  return (
+    formatCalendarDate(event.start, timeZone) <= span.first &&
+    formatCalendarDate(event.end, timeZone) >= span.last
+  );
 }

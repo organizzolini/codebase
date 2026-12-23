@@ -82,5 +82,7 @@ export interface EmptinessContext {
    */
   filter: EventFilterGroupInput | null;
   filtered: boolean;
+  /** Aborts the probe with its load. */
+  signal?: AbortSignal | undefined;
   visible: DateSpan;
 }

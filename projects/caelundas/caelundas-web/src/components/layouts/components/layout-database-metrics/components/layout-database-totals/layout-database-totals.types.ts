@@ -1,7 +1,5 @@
-import type {
-  MetricFieldsFragment,
-  MetricValueFieldsFragment,
-} from "../../../../../../graphql/generated/operations";
+import type { MetricFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type { MetricValue } from "../../../../../calendar-frame/events-api.types";
 
 // 🏷️ Types
 
@@ -10,5 +8,5 @@ import type {
  */
 export interface TotalsCardEntry {
   metric: MetricFieldsFragment;
-  total: MetricValueFieldsFragment;
+  total: MetricValue;
 }

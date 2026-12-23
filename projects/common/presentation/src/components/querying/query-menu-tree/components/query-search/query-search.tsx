@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { useEffect, useRef as useReference } from "react";
 
 import {
   InputGroup,
@@ -13,9 +14,12 @@ import type { ReactNode } from "react";
 /** The box's name, value, and typing and Down handlers. */
 export interface QuerySearchProperties {
   className?: string | undefined;
+  /** Focuses the box on mount. */
+  focusSearch?: boolean | undefined;
   label: string;
   onArrowDown: () => void;
   onChange: (query: string) => void;
+  placeholder?: string | undefined;
   query: string;
 }
 
@@ -27,15 +31,29 @@ export interface QuerySearchProperties {
 export function QuerySearch(
   properties: Readonly<QuerySearchProperties>,
 ): ReactNode {
-  const { className = "p-1", label, onArrowDown, onChange, query } = properties;
+  const {
+    className = "p-1",
+    focusSearch,
+    label,
+    onArrowDown,
+    onChange,
+    placeholder = "Search…",
+    query,
+  } = properties;
 
   // 🪝 Hooks
+  const inputReference = useReference<HTMLInputElement>(null);
 
   // 🏗 Setup
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
+  useEffect(() => {
+    if (focusSearch === true) {
+      inputReference.current?.focus();
+    }
+  }, [focusSearch, inputReference]);
 
   // 🏁 Early Returns
 
@@ -50,6 +68,7 @@ export function QuerySearch(
           <Search aria-hidden="true" />
         </InputGroupAddon>
         <InputGroupInput
+          ref={inputReference}
           aria-label={label}
           autoComplete="off"
           onChange={(event) => {
@@ -61,7 +80,7 @@ export function QuerySearch(
               onArrowDown();
             }
           }}
-          placeholder="Search…"
+          placeholder={placeholder}
           value={query}
         />
       </InputGroup>

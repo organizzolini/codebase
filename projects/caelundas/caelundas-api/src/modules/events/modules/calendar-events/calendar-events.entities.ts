@@ -5,12 +5,15 @@ import {
   ObjectType,
 } from "@nestjs/graphql";
 
-import { Numbered, NumberedPageInput } from "@codebase/interface";
+import {
+  Numbered,
+  NumberedPageInput,
+  SortLevelInput,
+} from "@codebase/interface";
 
 import { EventFilterCombinator } from "../../../filtering/event-filter-combinator.entities";
 import { FilterOperator } from "../../../filtering/event-filter-rule.entities";
 import { MetricValueEntity } from "../../../metrics/metrics.entities";
-import { SortDirection, SortKey } from "../../events.entities";
 import { EventPageEntity } from "../pagination/event-page.entities";
 
 import {
@@ -78,99 +81,6 @@ export class FilterItemInputEntity {
 })
 export class PaginationInputEntity extends NumberedPageInput {}
 
-/**
- * An inclusive run of local days, counted per group as events running through it.
- */
-@InputType("EventSpanInput", {
-  description: "An inclusive run of local days, first and last, as YYYY-MM-DD.",
-})
-export class EventSpanInputEntity {
-  @Field(() => String, {
-    description: "The first local day of the span, as YYYY-MM-DD.",
-  })
-  first!: string;
-
-  @Field(() => String, {
-    description: "The last local day of the span, as YYYY-MM-DD.",
-  })
-  last!: string;
-}
-
-/**
- * One requested column, tag, metric, or day span in a query's selection.
- */
-@InputType("SelectionItemInput", {
-  description:
-    "Selects exactly one event column, tag key, catalog metric slug, day span, or days.",
-})
-export class SelectionItemInputEntity {
-  @Field(() => String, {
-    description: "Event column to select: name, start, end, or duration.",
-    nullable: true,
-  })
-  column?: null | string;
-
-  @Field(() => Boolean, {
-    description:
-      "Counts each group's events on every local day of the date filter they touch.",
-    nullable: true,
-  })
-  days?: boolean | null;
-
-  @Field(() => String, {
-    description: "Catalog metric slug to measure.",
-    nullable: true,
-  })
-  metric?: null | string;
-
-  @Field(() => EventSpanInputEntity, {
-    description:
-      "Counts each group's events that run through the span, one value per span asked.",
-    nullable: true,
-  })
-  span?: EventSpanInputEntity | null;
-
-  @Field(() => String, {
-    description: "Selectable tag key without prefix.",
-    nullable: true,
-  })
-  tag?: null | string;
-}
-
-/**
- * One sort level ordering events or first-level groups.
- */
-@InputType("SortLevelInput", {
-  description:
-    "One sort level by tag or metric, with optional ascending or descending direction.",
-})
-export class SortLevelInputEntity {
-  @Field(() => String, {
-    description:
-      "Metric slug to sort by when sortKey is METRIC (reserved or catalog slug).",
-    nullable: true,
-  })
-  metric?: null | string;
-
-  @Field(() => SortDirection, {
-    description: "Sort direction, ASC or DESC; defaults to ASC.",
-    nullable: true,
-  })
-  sortDirection?: null | SortDirection;
-
-  @Field(() => SortKey, {
-    description: "Whether this level orders by TAG or METRIC.",
-  })
-  sortKey!: SortKey;
-
-  @Field(() => String, {
-    description:
-      "Tag key without prefix when sortKey is TAG; omit for group tag order.",
-    nullable: true,
-  })
-  tag?: null | string;
-}
-
 // 📥 Arguments
 
 /**
@@ -196,75 +106,89 @@ export class CalendarEventsArguments {
   })
   pagination?: null | PaginationInputEntity;
 
-  @Field(() => [SelectionItemInputEntity], {
+  @Field(() => [String], {
     description: CALENDAR_EVENTS_SELECTION_DESCRIPTION,
     nullable: true,
   })
-  selection?: null | SelectionItemInputEntity[];
+  selection?: null | string[];
 
-  @Field(() => [SortLevelInputEntity], {
+  @Field(() => [SortLevelInput], {
     description: CALENDAR_EVENTS_SORTING_DESCRIPTION,
     nullable: true,
   })
-  sorting?: null | SortLevelInputEntity[];
+  sorting?: null | SortLevelInput[];
 }
 
 // 🧬 Entities
 
 /**
- * One first-level group returned by calendarEvents, with its measured values.
+ * A group's key at one grouping level.
  */
-@ObjectType("CalendarGroup", {
-  description:
-    "One first-level group of calendar events, carrying its key, label and measured values.",
+@ObjectType("CalendarGroupLevel", {
+  description: "A group's key and label at one grouping level.",
 })
-export class CalendarGroupEntity {
+export class CalendarGroupLevelEntity {
   @Field(() => String, {
     description:
-      "The group's tag or time key; null for the Other group of unmatched events.",
+      "The level's tag or time key; null for the Other group of unmatched events.",
     nullable: true,
   })
   key!: null | string;
 
   @Field(() => String, {
-    description: "The group's display label, or Other for unmatched events.",
+    description: "The level's display label, or Other for unmatched events.",
   })
   label!: string;
+}
+
+/**
+ * One group returned by calendarEvents, with its measured values.
+ */
+@ObjectType("CalendarGroup", {
+  description:
+    "One combination of a key per grouping level, with its measured values.",
+})
+export class CalendarGroupEntity {
+  @Field(() => [CalendarGroupLevelEntity], {
+    description:
+      "A key and label per grouping level, in order; empty for the whole filtered set.",
+  })
+  levels!: CalendarGroupLevelEntity[];
 
   @Field(() => [MetricValueEntity], {
     description:
-      "Selected metric values over the group's events, followed by selected column and tag distinct counts, span counts and day counts.",
+      "A value per selected name, in order: a metric's value, or a column's or tag's distinct count.",
   })
   values!: MetricValueEntity[];
 }
 
 /**
- * One page of first-level calendar groups, with page counts.
+ * One page of calendar groups, with page counts.
  */
 @ObjectType("CalendarGroupPage", {
-  description: "One page of first-level calendar groups.",
+  description: "One page of calendar groups.",
 })
 export class CalendarGroupPageEntity extends Numbered(CalendarGroupEntity) {}
 
 /**
- * Answer of the calendarEvents query: dataset zone, whole-set metric values,
- * and either a page of first-level groups or a page of events.
+ * Answer of the calendarEvents query: dataset zone, and either a page of
+ * groups or a page of events.
  */
 @ObjectType("CalendarEventsResult", {
   description:
-    "Filtered calendar events result: dataset timezone, whole-set metric values, and either a groupPage or an eventPage.",
+    "Filtered calendar events result: dataset timezone, and either a groupPage or an eventPage.",
 })
 export class CalendarEventsResultEntity {
   @Field(() => EventPageEntity, {
     description:
-      "One page of filtered events when grouping is empty; null when grouped.",
+      "One page of filtered events when nothing is grouped or measured; else null.",
     nullable: true,
   })
   eventPage?: EventPageEntity | null;
 
   @Field(() => CalendarGroupPageEntity, {
     description:
-      "One page of first-level groups when grouping is non-empty; null when ungrouped.",
+      "One page of groups when grouped, or the whole set as one group when only metrics are selected.",
     nullable: true,
   })
   groupPage?: CalendarGroupPageEntity | null;
@@ -274,10 +198,4 @@ export class CalendarEventsResultEntity {
       "The dataset's IANA time zone, or UTC when the dataset holds no events.",
   })
   timezone!: string;
-
-  @Field(() => [MetricValueEntity], {
-    description:
-      "Selected metric values over the whole filtered set, in requested order.",
-  })
-  values!: MetricValueEntity[];
 }

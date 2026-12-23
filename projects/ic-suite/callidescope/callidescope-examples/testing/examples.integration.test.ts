@@ -798,7 +798,7 @@ describe("callidescope examples (integration)", () => {
 
   describe("frame annotations", () => {
     it("marks a deprecated frame, from its own root", () => {
-      // Calling a `@deprecated` member is an ESLint error here, so the tag can
+      // Calling a `@deprecated` member is a lint error here, so the tag can
       // only have a frame if the deprecated callable heads its own stack.
       const stack = result.projects
         .flatMap((project) => project.stacks)

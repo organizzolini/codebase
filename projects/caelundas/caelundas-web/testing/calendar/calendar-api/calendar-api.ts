@@ -1,13 +1,11 @@
 import { HttpResponse } from "msw";
 
-import { settleGraphqlMockServer } from "@codebase/interface/testing";
-
 import {
-  CALENDAR_EVENTS_CACHE,
-  CONSTANTS_CACHE,
-  FACETS_CACHE,
-  PENDING_CALENDAR_BATCH,
-} from "../../../src/components/calendar-frame/events-api.constants";
+  serveGraphqlApi,
+  settleGraphqlMockServer,
+} from "@codebase/interface/testing";
+
+import { COUNT_PAGE_SIZE } from "../../../src/components/calendar-frame/events-api.constants";
 import {
   CalendarEventsDocument,
   MetricsDocument,
@@ -15,7 +13,6 @@ import {
   TagsDocument,
 } from "../../../src/graphql/generated/operations";
 import { caelundasApi } from "../../api/caelundas-api";
-import { serveGraphqlApi } from "../../api/graphql-api";
 import {
   listMetricParts,
   readPreviousShare,
@@ -27,12 +24,13 @@ import { FIXTURE_EVENTS, FIXTURE_TAGS } from "../calendar-fixture";
 
 import {
   answerCalendarEvents,
-  extractCalendarEventsCalls,
   filterCalendarFixtureEvents,
+  isMetricName,
 } from "./calendar-events-api";
 
 import type {
   CalendarEventsQueryVariables,
+  CalendarEventsResultFieldsFragment,
   SkyfieldInput,
   SkyfieldQuery,
   TagsQuery,
@@ -70,7 +68,6 @@ export interface CalendarApi {
   recover: () => void;
   requests: {
     calendarEvents: CalendarEventsQueryVariables[];
-    calendarEventsBatches: number;
     catalog: number;
     skyfield: SkyfieldInput[];
     tags: TagsQueryVariables[];
@@ -175,14 +172,12 @@ interface Tree {
 let served: CalendarApi | undefined;
 
 /**
- * Forgets every read the loader keeps, so the next load asks the API again and
- * the requests count the loads.
+ * Whether a `calendarEvents` call counts a level's groups by day or through a span, beside its page's read.
  */
-export function forgetCachedReads(): void {
-  CALENDAR_EVENTS_CACHE.clear();
-  PENDING_CALENDAR_BATCH.current = undefined;
-  CONSTANTS_CACHE.clear();
-  FACETS_CACHE.clear();
+export function isCalendarEventsCountCall(
+  variables: CalendarEventsQueryVariables,
+): boolean {
+  return variables.pagination?.size === COUNT_PAGE_SIZE;
 }
 
 /**
@@ -220,7 +215,11 @@ export function isCalendarEventsEventPageCall(
 export function isCalendarEventsGroupCall(
   variables: CalendarEventsQueryVariables,
 ): boolean {
-  return Array.isArray(variables.grouping) && variables.grouping.length > 0;
+  return (
+    !isCalendarEventsCountCall(variables) &&
+    Array.isArray(variables.grouping) &&
+    variables.grouping.length > 0
+  );
 }
 
 /**
@@ -255,20 +254,18 @@ export function readCalendarEventsDays(
 }
 
 /**
- * Metric slugs requested in a `calendarEvents` call's `selection`.
+ * Metric slugs requested in a `calendarEvents` call's `selection`, `total-duration` by its web name.
  */
 export function readCalendarEventsMetrics(
   selection: CalendarEventsQueryVariables["selection"],
 ): string[] {
-  const items = Array.isArray(selection)
-    ? selection
-    : selection === undefined || selection === null
-      ? []
-      : [selection];
-
-  return items
-    .map((item) => item.metric)
-    .filter((metric): metric is string => typeof metric === "string");
+  return (
+    [selection ?? []]
+      .flat()
+      // `duration` alone is the column; the metric is asked as `total-duration`.
+      .filter((name) => name !== "duration" && isMetricName(name))
+      .map((name) => (name === "total-duration" ? "duration" : name))
+  );
 }
 
 /**
@@ -354,7 +351,6 @@ export function serveCalendarApi(
     },
     requests: {
       calendarEvents: [],
-      calendarEventsBatches: 0,
       catalog: 0,
       skyfield: [],
       tags: [],
@@ -362,7 +358,7 @@ export function serveCalendarApi(
     settle: settleGraphqlMockServer,
   };
   let failure: string | undefined;
-  let metricsBatches = 0;
+  let metricsReads = 0;
   const answer = async (data: () => unknown): Promise<Response> => {
     if (options.hang === true) {
       await new Promise(() => {});
@@ -373,30 +369,13 @@ export function serveCalendarApi(
       : HttpResponse.json({ errors: [{ message: failure }] });
   };
   const handleCalendarEvents = async (
-    query: string,
-    variables: Record<string, unknown>,
-  ): Promise<Response | undefined> => {
-    const calls = extractCalendarEventsCalls(query, variables);
+    variables: CalendarEventsQueryVariables,
+  ): Promise<Response> => {
+    api.requests.calendarEvents.push(variables);
 
-    if (calls.length === 0) {
-      return undefined;
-    }
-
-    api.requests.calendarEventsBatches += 1;
-
-    for (const call of calls) {
-      api.requests.calendarEvents.push(call.variables);
-    }
-
-    const hasGrouped = calls.some((call) =>
-      isCalendarEventsGroupCall(call.variables),
-    );
-    const hasMetrics = calls.some((call) =>
-      isCalendarEventsTotalsCall(call.variables),
-    );
-    const hasEventPage = calls.some((call) =>
-      isCalendarEventsEventPageCall(call.variables),
-    );
+    const hasGrouped = isCalendarEventsGroupCall(variables);
+    const hasMetrics = isCalendarEventsTotalsCall(variables);
+    const hasEventPage = isCalendarEventsEventPageCall(variables);
 
     if (hasGrouped) {
       api.pending.groupPages += 1;
@@ -417,22 +396,18 @@ export function serveCalendarApi(
     eventGate?.arrive();
     groupGate?.arrive();
 
-    await (eventGate !== undefined &&
-    groupGate !== undefined &&
-    hasGrouped &&
-    options.groupPagesError !== undefined
-      ? groupGate.wait
-      : Promise.all([eventGate?.wait, groupGate?.wait]));
+    await eventGate?.wait;
+    await groupGate?.wait;
 
     if (hasMetrics) {
-      metricsBatches += 1;
+      metricsReads += 1;
 
-      if (options.metricsGate !== undefined && metricsBatches > 1) {
+      if (options.metricsGate !== undefined && metricsReads > 1) {
         await options.metricsGate;
       }
     }
 
-    if (api.requests.calendarEventsBatches > 1 && (options.delay ?? 0) > 0) {
+    if (api.requests.calendarEvents.length > 1 && (options.delay ?? 0) > 0) {
       await new Promise((resolve) => {
         setTimeout(resolve, options.delay);
       });
@@ -479,18 +454,16 @@ export function serveCalendarApi(
     }
 
     try {
-      const data: Record<string, unknown> = {};
-
-      for (const call of calls) {
-        data[call.alias] =
-          options.groupsLikeMetrics === true &&
-          (isCalendarEventsGroupCall(call.variables) ||
-            isCalendarEventsTotalsCall(call.variables))
-            ? answerMetricCalendarEvents(call.variables, options)
-            : answerCalendarEvents(events, tree, call.variables);
-      }
-
-      return HttpResponse.json({ data });
+      return HttpResponse.json({
+        data: {
+          calendarEvents:
+            options.groupsLikeMetrics === true &&
+            (isCalendarEventsGroupCall(variables) ||
+              isCalendarEventsTotalsCall(variables))
+              ? answerMetricCalendarEvents(variables, options)
+              : answerCalendarEvents(events, tree, variables),
+        },
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 
@@ -499,8 +472,8 @@ export function serveCalendarApi(
   };
 
   serveGraphqlApi(
-    caelundasApi.query(CalendarEventsDocument, async ({ query, variables }) =>
-      handleCalendarEvents(query, variables),
+    caelundasApi.query(CalendarEventsDocument, async ({ variables }) =>
+      handleCalendarEvents(variables),
     ),
     caelundasApi.query(MetricsDocument, async () => {
       api.requests.catalog += 1;
@@ -537,13 +510,17 @@ export function serveCalendarApi(
         skyfield: (options.skyfield ?? drawBareSky)(variables.input),
       }));
     }),
-    caelundasApi.operation(async ({ query, variables }) =>
-      handleCalendarEvents(query, variables),
-    ),
   );
   served = api;
 
   return api;
+}
+
+/**
+ * The response to one `calendarEvents` request.
+ */
+export function toReadResponse(read: unknown): Response {
+  return Response.json({ data: { calendarEvents: read } });
 }
 
 /**
@@ -552,28 +529,7 @@ export function serveCalendarApi(
 function answerMetricCalendarEvents(
   variables: CalendarEventsQueryVariables,
   options: CalendarApiOptions,
-): {
-  eventPage: null | {
-    nodes: never[];
-    pageInfo: { count: number; limit: number; page: number };
-    totalCount: number;
-  };
-  groupPage: null | {
-    nodes: {
-      key: string;
-      label: string;
-      values: {
-        metric: string;
-        previous: null | number;
-        value: null | number;
-      }[];
-    }[];
-    pageInfo: { count: number; limit: number; page: number };
-    totalCount: number;
-  };
-  timezone: string;
-  values: { metric: string; previous: null | number; value: null | number }[];
-} {
+): CalendarEventsResultFieldsFragment {
   const filtering = Array.isArray(variables.filtering)
     ? variables.filtering
     : variables.filtering === undefined || variables.filtering === null
@@ -584,27 +540,27 @@ function answerMetricCalendarEvents(
     (item) => item.field === "date" && item.operator === "BETWEEN",
   );
   const isPrevious = (dateRule?.values?.[0] ?? "2026-03-01") < "2026-03-01";
-  const limit = variables.pagination?.limit ?? 100;
+  const size = variables.pagination?.size ?? 100;
   const metricSlugs = metrics.length > 0 ? metrics : ["events"];
 
   if (!Array.isArray(variables.grouping) || variables.grouping.length === 0) {
-    const values = isPrevious
-      ? toValues(metricSlugs, { compare: true, share: 10 }).map((item) => ({
-          metric: item.metric,
-          previous: null,
-          value: item.previous,
-        }))
-      : toValues(metricSlugs, { compare: false, share: 10 });
+    const values = toAnswerValues(
+      isPrevious
+        ? toValues(metricSlugs, { compare: true, share: 10 }).map((item) => ({
+            metric: item.metric,
+            value: item.previous,
+          }))
+        : toValues(metricSlugs, { compare: false, share: 10 }),
+    );
 
     return {
-      eventPage: {
-        nodes: [],
-        pageInfo: { count: 1, limit, page: 1 },
-        totalCount: 0,
+      eventPage: null,
+      groupPage: {
+        nodes: [{ levels: [], values }],
+        pageInfo: { count: 1, page: 1, size },
+        totalCount: 1,
       },
-      groupPage: null,
       timezone: "America/New_York",
-      values,
     };
   }
 
@@ -631,11 +587,10 @@ function answerMetricCalendarEvents(
       eventPage: null,
       groupPage: {
         nodes: [],
-        pageInfo: { count: 1, limit, page: 1 },
+        pageInfo: { count: 1, page: 1, size },
         totalCount: 0,
       },
       timezone: "America/New_York",
-      values: [],
     };
   }
 
@@ -647,11 +602,9 @@ function answerMetricCalendarEvents(
     current = match?.parts ?? [];
   }
 
-  const nodes: {
-    key: string;
-    label: string;
-    values: { metric: string; previous: null | number; value: null | number }[];
-  }[] = [];
+  const nodes: NonNullable<
+    CalendarEventsResultFieldsFragment["groupPage"]
+  >["nodes"] = [];
 
   for (const part of current) {
     const key = part.id.split(":").at(-1) ?? "";
@@ -666,29 +619,30 @@ function answerMetricCalendarEvents(
         ? toValues(metricSlugs, { compare: true, share: part.share }).map(
             (item) => ({
               metric: item.metric,
-              previous: null,
               value: item.previous,
             }),
           )
         : toValues(metricSlugs, { compare: false, share: previousShare })
       : toValues(metricSlugs, { compare: false, share: part.share });
 
-    nodes.push({ key, label: part.label, values });
+    nodes.push({
+      levels: [{ key, label: part.label }],
+      values: toAnswerValues(values),
+    });
   }
 
-  const count = Math.max(1, Math.ceil(nodes.length / limit));
+  const count = Math.max(1, Math.ceil(nodes.length / size));
   const page = Math.min(variables.pagination?.page ?? 1, count);
-  const from = (page - 1) * limit;
+  const from = (page - 1) * size;
 
   return {
     eventPage: null,
     groupPage: {
-      nodes: nodes.slice(from, from + limit),
-      pageInfo: { count, limit, page },
+      nodes: nodes.slice(from, from + size),
+      pageInfo: { count, page, size },
       totalCount: nodes.length,
     },
     timezone: "America/New_York",
-    values: [],
   };
 }
 
@@ -841,6 +795,18 @@ function listEventTags(event: FixtureEvent, tree: Tree): Set<string> {
   }
 
   return tags;
+}
+
+/**
+ * Metric values as the API answers them, `duration` by the name it is asked as.
+ */
+function toAnswerValues(
+  values: readonly { metric: string; value: null | number }[],
+): { field: string; value: null | number }[] {
+  return values.map(({ metric, value }) => ({
+    field: metric === "duration" ? "total-duration" : metric,
+    value,
+  }));
 }
 
 /**

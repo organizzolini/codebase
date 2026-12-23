@@ -1,7 +1,9 @@
 import { useCallback } from "react";
 
-import type { SortDirection } from "../../../../../../../../graphql/generated/operations";
-import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type {
+  QuerySortLevel,
+  SortDirection,
+} from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { UseChartStateResult } from "./use-chart-state.types";
 
 // 🧩 Hook

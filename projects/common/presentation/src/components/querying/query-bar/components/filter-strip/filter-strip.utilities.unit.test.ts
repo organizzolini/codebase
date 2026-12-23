@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { toGroupNodes } from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { listRelations } from "../../../query-menu-tree/query-menu-tree.utilities";
 import { CATALOG } from "../../query-bar.fixtures";
 
-import { toPickedRules, toPickedValues } from "./filter-strip.utilities";
+import {
+  toFilterLimit,
+  toOpener,
+  toPickedRules,
+  toPickedValues,
+} from "./filter-strip.utilities";
 
 import type { QueryFilterRule } from "../../query-bar.types";
 
@@ -72,6 +79,58 @@ describe("filter strip utilities", () => {
       expect(
         toPickedRules(RULES, "range:digits", CATALOG.attributes),
       ).toStrictEqual(RULES.slice(0, 3));
+    });
+  });
+
+  describe(toOpener, () => {
+    it("adds several picks, and clears several", () => {
+      const added = ["parity/even", "parity/odd", "range:digits"];
+      const rules = toOpener(CATALOG, [], []).toPicked(added);
+
+      expect(rules).toStrictEqual([
+        { field: "parity", operator: "IS", values: ["even", "odd"] },
+        { ...RANGE, values: ["", ""] },
+      ]);
+      expect(toOpener(CATALOG, rules, []).toPicked(added)).toStrictEqual([]);
+    });
+
+    it("keeps categories, and a text row out of their bulk picks", () => {
+      const attributes = [
+        {
+          category: "Kinds",
+          continuous: {
+            kind: "text" as const,
+            operators: ["CONTAINS" as const],
+          },
+          discrete: { options: [{ name: "Even", slug: "even" }] },
+          name: "Parity",
+          slug: "parity",
+          strips: ["filter" as const],
+        },
+      ];
+      const catalog = { ...CATALOG, attributes };
+      const branches = toGroupNodes(attributes, false);
+      const [kinds] = toOpener(catalog, [], branches).items;
+
+      expect(kinds?.label).toBe("Kinds");
+      expect(kinds && listRelations(kinds)).toStrictEqual({
+        children: [],
+        descendants: ["parity/even"],
+        leaves: ["parity/even"],
+      });
+    });
+  });
+
+  describe(toFilterLimit, () => {
+    it("weighs every value a change would add together", () => {
+      const toLimit = toFilterLimit(4);
+      const limit = toLimit(toOpener(CATALOG, [], []).toPicked);
+
+      expect(limit?.blocks(["parity/even"])).toBe(false);
+      expect(limit?.blocks(["parity/even", "parity/odd"])).toBe(false);
+      expect(limit?.blocks(["parity/even", "parity/odd", "parity/two"])).toBe(
+        true,
+      );
     });
   });
 });

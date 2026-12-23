@@ -68,10 +68,10 @@ describe("the all-day row's utilities", () => {
       ["starting on the day", "03T00", "05T06", false],
       ["ending on the day", "01T18", "03T23", false],
       [
-        "ending at the next midnight, so last on the day",
+        "ending at the next midnight, so last on the day after",
         "02T18",
         "04T00",
-        false,
+        true,
       ],
       ["ending a minute into the next day", "02T18", "04T00:01", true],
     ])("holds or drops an event %s", (_name, start, end, held) => {

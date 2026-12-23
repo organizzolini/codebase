@@ -109,7 +109,8 @@ morphology does not fit one flat row. A form is an `AdjectivalForm`,
 `Lexeme` also holds its `firstLetter`, generated from the lemma, and its
 `frequency`, the library tokens spelled as one of its words. Call
 `refreshLexemeFrequencies(manager)` after an import to bring frequencies up to
-date.
+date. A merging `lexico-db:sync` takes the source's counts, so recount after it:
+`nx run lexico-cli:start:literature --args="--relink"`.
 
 ### Literature
 

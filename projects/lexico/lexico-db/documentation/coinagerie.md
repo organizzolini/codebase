@@ -5,7 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **admin**: The throwaway benchmark server's superuser, named by the root `.env`, as whom `benchmark.sh` loads and times.
-- **analytical**: The `lexico_analytical` schema of DuckLake copies that dictionary searches read, built by the benchmark's `ingest.sql`.
+- **analytical**: The `lexico_analytical` schema of DuckLake copies that dictionary searches read, built by migration `1798200000000` and, in a throwaway database, by the benchmark's `ingest.sql`.
 - **archaic**: Era value for the earliest period of Latin, one of the author era enum values.
 - **awk**: The `awk` program, which `benchmark.sh` uses to reduce psql's timings and result rows to the summary table.
 - **bellun**: A misspelling of _bellum_, one of the four terms the dictionary search benchmark times.
@@ -25,7 +25,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **edition**: The printed edition a text comes from, recorded on the texts table with its editors, publisher, and print year.
 - **immutable**: Postgres volatility of a function whose result depends only on its arguments, as `benchmark.copied_id` is declared.
 - **imperial**: Era value for the Imperial period of Latin, one of the author era enum values.
-- **ingest**: Copying the staged heap rows into the DuckLake tables, done by the benchmark's `ingest.sql`.
+- **ingest**: Copying the heap rows into their DuckLake tables, done by the pg_cron job of `lexico_analytical`, or by the benchmark's `ingest.sql`.
 - **inscription**: An epigraphic text from the EDCS database, stored as its own child text under its province with its find-spot, type, and material.
 - **letter**: The first letter of a lemma, held by the firstLetter lexeme column without macrons or case.
 - **levenshtein**: The count of one-letter edits between two spellings, which `similar` search allows one or two of.

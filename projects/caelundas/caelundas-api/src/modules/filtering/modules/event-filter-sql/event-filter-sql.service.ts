@@ -86,7 +86,7 @@ export class EventFilterSqlService {
     }
   }
 
-  /** A range of local days the event overlaps. */
+  /** A range of local days the event overlaps, as dates so files prune. */
   private compileDateRule(
     operator: string,
     values: readonly string[],
@@ -102,12 +102,13 @@ export class EventFilterSqlService {
       return null;
     }
 
-    // As text: a rule may name an impossible day, which a date cast rejects.
-    const first = this.bind(parameters, range[0], "text");
-    const last = this.bind(parameters, range[1], "text");
+    const [type, cast] = this.eventFilterValuesService.areCalendarDays(range)
+      ? ["date", ""]
+      : ["text", "::text"];
+    const [first, last] = range.map((day) => this.bind(parameters, day, type));
 
     return this.negate(
-      `(e.end_local_day::text >= ${first} and e.start_local_day::text <= ${last})`,
+      `(e.end_local_day${cast} >= ${first} and e.start_local_day${cast} <= ${last})`,
       negated,
     );
   }
@@ -144,8 +145,7 @@ export class EventFilterSqlService {
   ): null | string {
     const parts: string[] = [];
 
-    // Loops rather than mapping callbacks, which would count as one more
-    // frame on every nested group's call stack.
+    // Loops, as a mapping callback adds a frame on every nested group.
     for (const rule of group.rules) {
       const part = this.compileRule(rule, scope, parameters);
 

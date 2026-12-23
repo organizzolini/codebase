@@ -1,4 +1,4 @@
-import { nameOf, toEditedValues } from "../../../../query-bar.utilities";
+import { nameOf } from "../../../../query-bar.utilities";
 import {
   listTextOperators,
   toMoveMenu,
@@ -35,6 +35,25 @@ export function isTextRule(
   return false;
 }
 
+/**
+ * A rule's values with its first one edited: blank ones are skipped, the rest
+ * kept, and a blank edit removes only the first.
+ */
+export function toEditedValues(
+  values: readonly string[],
+  typed: string,
+): string[] {
+  const written: string[] = [];
+
+  for (const value of values) {
+    if (value.trim() !== "") written.push(value);
+  }
+
+  const [, ...others] = written;
+
+  return typed.trim() === "" ? others : [typed, ...others];
+}
+
 /** The operator button: each offered operator, and its negative if any. */
 export function toOperatorSegment(
   rule: QueryFilterRule,
@@ -64,7 +83,7 @@ export function toOperatorSegment(
     }
   }
 
-  const replace = (value: string): QueryFilterRule[] => {
+  const replace = ([value = ""]: readonly string[]): QueryFilterRule[] => {
     const next = [...rules];
 
     next.splice(index, 1, choices.get(value) ?? rule);
@@ -80,7 +99,7 @@ export function toOperatorSegment(
       limit: context.toLimit(replace),
       multiple: false,
       onValueChange: ([next]) => {
-        if (next !== undefined) onRules(replace(next));
+        if (next !== undefined) onRules(replace([next]));
       },
       value: [negated === true ? `not:${rule.operator}` : rule.operator],
     },
@@ -98,16 +117,17 @@ export function toTextFacet(
   );
   const name = nameOf(catalog.attributes, rule.field);
   // A first value adds parts, which a full filter has no room for.
-  const limit = context.toLimit((value) => [
+  const limit = context.toLimit((added) => [
     ...rules.slice(0, index),
-    { ...rule, values: [value] },
+    { ...rule, values: [...added] },
     ...rules.slice(index + 1),
   ]);
   const isFirst = rule.values.join("").trim() === "";
   const blocked =
-    isFirst && limit?.blocks("any") === true ? limit.reason : undefined;
+    isFirst && limit?.blocks([rule.field]) === true ? limit.reason : undefined;
 
   return {
+    icon: attribute?.icon,
     key: JSON.stringify(rule),
     label: name,
     menu: toMoveMenu(rule, context),

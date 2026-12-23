@@ -42,11 +42,11 @@ const LONG = mars(
   "2026-03-02T23:00:00.000Z",
   "2026-03-05T11:00:00.000Z",
 );
-// Monday 18:00 to Thursday 00:00: its last day is Wednesday, so it runs through Tuesday alone.
-const TO_MIDNIGHT = mars(
-  "To Midnight",
+// Monday 18:00 to Wednesday 23:00: its last day is Wednesday, so it runs through Tuesday alone.
+const BEFORE_MIDNIGHT = mars(
+  "Before Midnight",
   "2026-03-02T23:00:00.000Z",
-  "2026-03-05T05:00:00.000Z",
+  "2026-03-05T04:00:00.000Z",
 );
 // Tuesday 22:00 to Wednesday 02:00: it runs through no day.
 const PAST_MIDNIGHT = mars(
@@ -148,7 +148,7 @@ describe("the week draws the groups and events the API read", () => {
 
   it("opens a pill to placeholders, then the events running through that day alone", async () => {
     await renderCalendarRoute(WEEK, {
-      api: { events: [LONG, TO_MIDNIGHT, PAST_MIDNIGHT] },
+      api: { events: [LONG, BEFORE_MIDNIGHT, PAST_MIDNIGHT] },
     });
 
     await waitFor(() => {
@@ -238,7 +238,10 @@ describe("the week draws the groups and events the API read", () => {
 
   it("opens an hour-grid block without reading, and reads no group open only in one", async () => {
     const busy = createBusyEvents("2026-03-04T14:00:00.000Z", 5).map(
-      (event): FixtureEvent => ({ ...event, tagIds: ["body_planet_mars"] }),
+      (event): FixtureEvent => ({
+        ...event,
+        tagIds: ["body_planet_mars"],
+      }),
     );
 
     await renderCalendarRoute(WEEK, {

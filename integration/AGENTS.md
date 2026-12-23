@@ -121,37 +121,33 @@ once per project pays its start-up once per project.
 
 | Executor      | Replaces                                    | Source                      |
 | ------------- | ------------------------------------------- | --------------------------- |
-| `eslint`      | `eslint .`, once per project                | `src/executors/eslint`      |
 | `knip`        | `knip --workspace <root>`, once per project | `src/executors/knip`        |
+| `oxlint`      | `oxlint <root>`, once per project           | `src/executors/oxlint`      |
 | `spell-check` | `cspell '<root>/**'`, once per project      | `src/executors/spell-check` |
 
-`eslint` lints every batched task in a few persistent workers. A worker sets its
-`argv[1]` to ESLint's binary, because `@nx/eslint-plugin` otherwise takes it for
-an editor and re-reads the whole project graph for every file, which made
-`caelundas-web` three times slower. `eslint.constants.ts` sets each worker's heap
-limit and the memory budget that decides how many run: raise them together, or
-the largest projects run out of memory. Between projects a worker asks V8 for a
-`last-resort` collection, since a plain `gc()` keeps the last project's types. A
-project in `HEAVY_ROOT_PATTERNS` gets a worker to itself.
+`oxlint` runs once over every batched project's root. It also runs the typed
+rules of `typescript-eslint`, through the `oxlint-tsgolint` package, so its Nx
+inputs name everything a file can get types from: its dependencies, the lockfile,
+and `shared-types`, the packages whose graph edges some projects leave out. The type
+checker picks each file's `tsconfig.json` by walking up, then follows the root one's
+references. A linted file the root one includes itself fails as a bad reference, so a
+folder no project owns has its own, as `infrastructure/` does.
+`.oxlintignore` repeats what each project's own ESLint configuration ignores.
 
-A passing `eslint` task also keeps each TypeScript file's result in
-`.eslintcache/<project>.json`, an Nx output, so it travels wherever Nx's cache
-does: the shared cache, a job's saved cache, and the artifact a merge group
-imports from its pull request. When Nx has no hit for a project, the worker
-combines every such file it finds, in `.eslintcache/` and under `.nx/cache/`, and
-lints only the files none of them covers. A result is found by a fingerprint of
-all it depends on: the file, whatever it gets types from, global and added types,
-the lint configuration, installed packages, compiler options, and the project
-graph that boundary rules read. ESLint's own cache looks only at the file itself,
-so it misses a type that changed in an import. Three rules keep this safe:
+`eslint` is not here on purpose. It had an executor, which linted batched projects in
+persistent workers and reused each unchanged file's result, because loading types was
+slow. Once oxlint took over the typed rules, neither part paid for its 2,200 lines.
+On 4 cores, linting every project with nothing cached, then three with one file changed:
 
-- **A lint rule that reads something new needs it in the fingerprint**
-  (`worker/eslint.fingerprint.ts`). Raise `FINGERPRINT_VERSION` when the
-  meaning of a fingerprint changes.
-- **An `enforceExistence` in `codebase-structure.json` that names a real file is
-  not covered.** Today each names a path that never exists, to forbid a folder.
-- **A failed run stores nothing**, because `folder-structure` reports a bad folder
-  on only one of its files.
+| Way of running ESLint                | Every project | Three projects |
+| ------------------------------------ | ------------- | -------------- |
+| Workers, reusing each file's result  | 202 s         | 17 s           |
+| Workers alone                        | 174 s         | 21 s           |
+| `eslint .` per project, four at once | 195 s         | 17 s           |
+
+`nx:run-commands` also caches each project as it finishes, where a batch cached
+nothing until it ended. ESLint's own `--cache` is off as well: it saved `configuration`
+10 s, and it misses a change in another file that a rule reads.
 
 `knip` runs one `knip --reporter json --workspace <root> --workspace <root> …` for
 every task Nx batches, reads which workspace each issue's file sits in, and fails

@@ -1,4 +1,4 @@
-import type { MetricValueFieldsFragment } from "../../src/graphql/generated/operations";
+import type { MetricValue } from "../../src/components/calendar-frame/events-api.types";
 
 // A small consistent tree for the mocked API: groups of 6 and 4 events, each split in two (4 and 2, 3 and 1), and Alpha's first group in two more (3 and 1).
 
@@ -108,7 +108,7 @@ export function toValues(
     previousShare?: number | undefined;
     share: number;
   }>,
-): MetricValueFieldsFragment[] {
+): MetricValue[] {
   return metrics.map((metric) => toValue(metric, options));
 }
 
@@ -135,7 +135,7 @@ function toValue(
     previousShare?: number | undefined;
     share: number;
   }>,
-): MetricValueFieldsFragment {
+): MetricValue {
   if (options.previousShare !== undefined) {
     return {
       metric,

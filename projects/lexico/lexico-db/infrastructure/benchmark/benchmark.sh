@@ -51,7 +51,7 @@ compose() {
   docker compose -p "$PROJECT" -f "$COMPOSE_FILE" -f "$TMP/override.yml" "$@"
 }
 
-# The Compose file already sets the pod's 2 CPUs and 1 GB; this adds no swap.
+# The Compose file already sets the 2 CPUs and 3 GB; this adds no swap.
 start() {
   cat >"$TMP/override.yml" <<YAML
 services:
@@ -59,7 +59,7 @@ services:
     container_name: $CONTAINER
     ports: !override
       - "$PORT:5432"
-    memswap_limit: 1g
+    memswap_limit: 3g
 YAML
   compose up -d --no-build --force-recreate --wait postgres >>"$LOG" 2>&1
 }
@@ -132,24 +132,23 @@ statement() {
   sed '$ s/;$//' "$HERE/queries/$1.sql"
 }
 
-# One session: the first run, then the warm ones, with bound values. In two steps,
-# `find` runs first in Postgres and hands its matches to the query, and a run's time
-# is both. Reports each run's time, the backend's peak resident memory, and the
-# first run's result size.
+# One session: the first run, then the warm ones, with bound values. A run's time is
+# what one call costs: `find`, in two steps, then `begin` through `commit`. Reports
+# each run's time, the backend's peak resident memory and the first run's result size.
 measure() {
   local query="$1" term="$2" binding="$3" find="${4:-}" find_binding="${5:-}"
   local session="$TMP/session.sql" raw="$TMP/raw.txt" rows="$TMP/rows.txt" runs=$((WARM_RUNS + 1))
-  local run steps=1
-  if [ -n "$find" ]; then steps=2; fi
+  local run
   {
     printf '%s\n' '\pset format unaligned' '\pset tuples_only on' '\o /dev/null'
     for run in $(seq "$runs"); do
+      printf '%s\n' '\echo run' '\timing on'
       if [ -n "$find" ]; then
-        printf '%s\n' '\timing on' "$(statement "$find")" "$find_binding \\gset" '\timing off'
+        printf '%s\n' "$(statement "$find")" "$find_binding \\gset"
       fi
       prologue
       if [ "$run" -eq 1 ]; then echo "\\o $rows"; fi
-      printf '%s\n' '\timing on' "$(statement "$query")" "$binding \\g" '\timing off' '\o /dev/null' 'commit;'
+      printf '%s\n' "$(statement "$query")" "$binding \\g" '\o /dev/null' 'commit;' '\timing off'
     done
     echo "\\o $TMP/peak.txt"
     echo "select (regexp_match(pg_read_file('/proc/' || pg_backend_pid() || '/status'), 'VmHWM:\\s+(\\d+)'))[1];"
@@ -157,7 +156,7 @@ measure() {
   psql_admin -f "$session" >"$raw" 2>>"$LOG"
 
   local times
-  times="$(awk -v steps="$steps" '/^Time: / {sum += $2; if (++n % steps == 0) {print sum; sum = 0}}' "$raw")"
+  times="$(awk '/^run$/ {if (n++) print sum; sum = 0} /^Time: / {sum += $2} END {if (n) print sum}' "$raw")"
   if [ "$(printf '%s\n' "$times" | grep -c .)" -ne "$runs" ]; then
     echo "expected $runs timings for $query $term" >&2
     exit 1

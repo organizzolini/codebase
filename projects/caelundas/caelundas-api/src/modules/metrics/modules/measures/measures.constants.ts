@@ -72,7 +72,7 @@ export const METRIC_ORDER: readonly string[] = [
 ];
 
 // A count, a sum or a union reads 0 over no events; a least, a greatest or a
-// progressive extreme reads none; the period is never empty, so it reads a positive 1.
+// progressive extreme reads none, as does the period, which is never empty.
 /** What each kind of aggregate reads over no events. */
 export const EMPTY_VALUES: Readonly<Record<AggregateKind, EmptyValue>> = {
   "clipped-sum": 0,
@@ -82,7 +82,7 @@ export const EMPTY_VALUES: Readonly<Record<AggregateKind, EmptyValue>> = {
   "distinct-tags": 0,
   maximum: null,
   minimum: null,
-  period: 1,
+  period: null,
   "progressive-count": 0,
   "progressive-max": null,
   "progressive-min": null,
@@ -99,39 +99,14 @@ export const PERIOD_AGGREGATES: Readonly<Record<string, AggregateKind>> = {
   "progressive-events": "progressive-count",
 };
 
-/** What an operator makes of its operands; a none operand or a zero divisor makes none. */
-export const OPERATORS: Readonly<
-  Record<
-    ExpressionOperator,
-    (left: EmptyValue, right: EmptyValue) => EmptyValue
-  >
-> = {
-  add: (left, right) => (left === null || right === null ? null : left + right),
-  coalesce: (left, right) => left ?? right,
-  divide: (left, right) =>
-    left === null || right === null || right === 0 ? null : left / right,
-  greatest: (left, right) =>
-    left === null || right === null ? (left ?? right) : Math.max(left, right),
-  least: (left, right) =>
-    left === null || right === null ? (left ?? right) : Math.min(left, right),
-  multiply: (left, right) =>
-    left === null || right === null ? null : left * right,
-  percent: (left, right) =>
-    left === null || right === null || right === 0
-      ? null
-      : (100 * left) / right,
-  subtract: (left, right) =>
-    left === null || right === null ? null : left - right,
-};
-
-/** Each of {@link OPERATORS} in SQL, over two expressions. */
+/** Each operator in SQL: a none operand or a zero divisor makes none. */
 export const OPERATOR_SQL: Readonly<
   Record<ExpressionOperator, (left: string, right: string) => string>
 > = {
   add: (left, right) => `(${left} + ${right})`,
   coalesce: (left, right) => `coalesce(${left}, ${right})`,
   divide: (left, right) => `(${left} / nullif(${right}, 0))`,
-  // Both engines skip a null here, as {@link OPERATORS} does.
+  // Both engines skip a null here.
   greatest: (left, right) => `greatest(${left}, ${right})`,
   least: (left, right) => `least(${left}, ${right})`,
   multiply: (left, right) => `(${left} * ${right})`,

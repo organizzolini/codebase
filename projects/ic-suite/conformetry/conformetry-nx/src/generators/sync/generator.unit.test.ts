@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { createMock } from "@golevelup/ts-vitest";
 import { createTree } from "nx/src/generators/testing-utils/create-tree";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -12,6 +13,9 @@ import {
 
 import syncGenerator from "./generator";
 
+import type { GeneratorService } from "../../modules/generator/generator.service";
+import type { OptionsService } from "../../modules/options/options.service";
+import type { ProjectsService } from "../../modules/plugin/modules/projects/projects.service";
 import type { Tree } from "@nx/devkit";
 
 // The emitted plugin is the generator service's business and is tested there;
@@ -22,15 +26,9 @@ vi.mock("../../plugin-context.utilities", () => ({
   resolveProjectsService: vi.fn(),
 }));
 
-const emitPlugin = vi.fn();
+const emitPlugin = vi.fn<GeneratorService["emitPlugin"]>();
 const resolveConfigurationPath =
-  vi.fn<
-    (args: {
-      configuration?: string | undefined;
-      nxConfiguration: unknown;
-      surface?: string;
-    }) => string
-  >();
+  vi.fn<OptionsService["resolveConfigurationPath"]>();
 
 describe(syncGenerator, () => {
   let tree: Tree;
@@ -40,19 +38,16 @@ describe(syncGenerator, () => {
     emitPlugin.mockResolvedValue([
       { content: '{ "generators": {} }\n', filePath: "generators.json" },
     ]);
-    // type-coverage:ignore-next-line -- a deliberate stand-in for the service
-    vi.mocked(resolveGeneratorService).mockResolvedValue({
-      emitPlugin,
-    } as unknown as Awaited<ReturnType<typeof resolveGeneratorService>>);
+    vi.mocked(resolveGeneratorService).mockResolvedValue(
+      createMock<GeneratorService>({ emitPlugin }),
+    );
     resolveConfigurationPath.mockReturnValue("conformetry.config.ts");
-    // type-coverage:ignore-next-line -- a deliberate stand-in for the service
-    vi.mocked(resolveOptionsService).mockResolvedValue({
-      resolveConfigurationPath,
-    } as unknown as Awaited<ReturnType<typeof resolveOptionsService>>);
-    // type-coverage:ignore-next-line -- a deliberate stand-in for the service
-    vi.mocked(resolveProjectsService).mockResolvedValue({
-      listWorkspaceProjects: () => [],
-    } as unknown as Awaited<ReturnType<typeof resolveProjectsService>>);
+    vi.mocked(resolveOptionsService).mockResolvedValue(
+      createMock<OptionsService>({ resolveConfigurationPath }),
+    );
+    vi.mocked(resolveProjectsService).mockResolvedValue(
+      createMock<ProjectsService>({ listWorkspaceProjects: () => [] }),
+    );
   });
 
   it("writes every emitted file into the tree rather than to disk", async () => {

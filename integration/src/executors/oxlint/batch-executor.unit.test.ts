@@ -95,7 +95,7 @@ describe("oxlint executor and utilities", () => {
       "--fix",
       "-f",
       "json",
-      "projects/a/src",
+      "projects/a",
     ]);
 
     const report = JSON.stringify({

@@ -1,10 +1,11 @@
 import { GraphQLError } from "graphql";
 import { ZodError } from "zod";
 
-import { FIELDS, GROUPS, TAGS } from "@codebase/enumerrans-core";
+import { FIELDS, GROUPS } from "@codebase/enumerrans-core";
 import { ConditionOperator, queryInputSchema } from "@codebase/interface";
 import { BitmapIdentifierError, UnknownSlugError } from "@codebase/persistence";
 
+import { SERVED_TAGS } from "../catalog/catalog.constants";
 import { VIEWS } from "../views/views.constants";
 
 import { COUNT_SORT, HEADING_ORDER, VALUE_SORT } from "./requests.constants";
@@ -171,7 +172,7 @@ function conditionNodeOf({
       },
     };
   }
-  if (isGroup || isField || TAGS.some(({ slug }) => slug === field)) {
+  if (isGroup || isField || SERVED_TAGS.some(({ slug }) => slug === field)) {
     const names = new Map<string, string>(
       Object.entries(ConditionOperator).map(([name, value]) => [value, name]),
     );

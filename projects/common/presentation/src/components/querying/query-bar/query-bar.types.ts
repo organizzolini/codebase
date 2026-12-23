@@ -1,9 +1,19 @@
+import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
+import type {
+  QuerySortOrder,
+  QueryStripAdditions,
+} from "../query-strip/query-strip.types";
 import type { LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 // 🏷️ Types
 
 /** One thing a query can name, and the strips that offer it. */
 export interface QueryAttribute extends QueryCatalogOption {
+  /**
+   * Attributes listed beneath, after its options.
+   */
+  children?: readonly QueryAttribute[] | undefined;
   /**
    * Free values, filtered by operator rather than picked.
    */
@@ -29,10 +39,34 @@ export type QueryBarIcons = Partial<
   Record<"layout" | "page" | "view" | QueryFoldableStrip, LucideIcon | null>
 >;
 
+/** A strip that also lists the caller's own rows. */
+export interface QueryBarInputStripProperties extends QueryBarStripProperties {
+  /**
+   * Appended to the opener's menu, such as rows holding inputs.
+   */
+  items?: readonly QueryMenuNode[] | undefined;
+}
+
+/** A strip whose menu also ticks the caller's own rows. */
+export interface QueryBarPickStripProperties extends QueryBarInputStripProperties {
+  /**
+   * Told of the caller's rows one menu change ticks or clears.
+   */
+  onPick?: ((slugs: readonly string[]) => void) | undefined;
+  /**
+   * The caller's rows that are ticked.
+   */
+  picked?: readonly string[] | undefined;
+}
+
 /** What every strip takes: the catalog, the query and how it changes. */
 export interface QueryBarStripProperties {
   catalog: QueryCatalog;
   className?: string | undefined;
+  /**
+   * The caller's own facets, drawn before and after the strip's.
+   */
+  facets?: QueryStripAdditions | undefined;
   /**
    * Drawn in the opener: the strip's own when absent, none when null.
    */
@@ -68,6 +102,8 @@ export interface QueryCatalog {
    * What the select strip offers over a group's items.
    */
   metrics?: readonly QueryCatalogOption[] | undefined;
+  /** The page sizes offered. */
+  pageSizes?: readonly number[] | undefined;
   /**
    * The text attribute the search box writes to; no box without it.
    */
@@ -93,8 +129,29 @@ export interface QueryCatalogLink {
   label: string;
 }
 
+/** An option, with what its menu node has beyond it. */
+export interface QueryCatalogNodeOption extends QueryCatalogOption {
+  node?: QueryMenuNode | undefined;
+}
+
 /** One strip option, with what a reader needs to choose it. */
 export interface QueryCatalogOption {
+  /**
+   * The heading it is listed beneath; none leaves it at the top.
+   */
+  category?: string | undefined;
+  /**
+   * An option's own options; it can still be picked unless a folder.
+   */
+  children?: readonly QueryCatalogOption[] | undefined;
+  /** Listed, never picked; so is all beneath. */
+  disabled?: boolean | undefined;
+  /** A parent that only opens, never picked. */
+  folder?: boolean | undefined;
+  /** Drawn in menus and facets, hidden from screen readers. */
+  icon?: ReactNode;
+  /** Searched, never shown. */
+  keywords?: readonly string[] | undefined;
   /**
    * References opened in a new tab beside the note.
    */
@@ -104,6 +161,10 @@ export interface QueryCatalogOption {
    * What the option adds to its name.
    */
   note?: string | undefined;
+  /**
+   * A view's: what picking it sets, else the view is Custom.
+   */
+  query?: Partial<QueryState> | undefined;
   slug: string;
 }
 
@@ -159,10 +220,22 @@ export type QueryOperator =
   | "SIMILAR_TO"
   | "STARTS_WITH";
 
+/** The values a change adds and takes away, each once. */
+export interface QueryPickChanges {
+  added: readonly string[];
+  removed: readonly string[];
+}
+
 /** A range's bounds, either open when absent. */
 export interface QueryRangeBounds {
   end?: number;
   start?: number;
+}
+
+/** Bounds a range rule keeps, or with `outside` leaves out. */
+export interface QueryRangeFilter extends QueryRangeBounds {
+  /** Everything not in [start, end), records with no value included. */
+  outside?: boolean;
 }
 
 /** An optional query slice, which the bar may remove. */
@@ -179,9 +252,6 @@ export interface QuerySortLevel {
   field: string;
   order: QuerySortOrder;
 }
-
-/** Which way a sort level orders, named as the GraphQL enum is. */
-export type QuerySortOrder = "ASCENDING" | "DESCENDING";
 
 /** The API query, plus the layout and display the client keeps. */
 export interface QueryState {

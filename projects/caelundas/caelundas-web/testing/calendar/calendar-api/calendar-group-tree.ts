@@ -1,5 +1,6 @@
 import { readGroupTree } from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/calendar-group-reads.utilities";
 import { toMetricInputQuery } from "../../../src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
+import { createTestQueryClient } from "../../api/query-client";
 
 import type { EventGroupLevelInput } from "../../../src/components/calendar-frame/events-api.types";
 import type { LoadedMetrics } from "../../../src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
@@ -19,7 +20,11 @@ export async function readCalendarTree(
   query: GroupLevelsQuery,
   options: Readonly<Partial<GroupTreeOptions>> = {},
 ): Promise<GroupTree> {
-  return readGroupTree(query, { isEveryPage: false, open: [], ...options });
+  return readGroupTree(createTestQueryClient(), query, {
+    isEveryPage: false,
+    open: [],
+    ...options,
+  });
 }
 
 /**
