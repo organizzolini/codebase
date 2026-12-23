@@ -181,7 +181,8 @@ sweep uses on the minutes around that change, so both name the same minute:
   sweep no longer stamps one already in orb with the window's start.
   A stellium also stops while another body joins it, and that body's
   conjunctions can lie wholly outside the window, so a second search walks from
-  the window's edge to the nearest minute a body was conjunct with every member.
+  the window's edge to the nearest minute a body was conjunct with every member,
+  and the replay runs again with that body's conjunctions.
 - **Retrograde and direct periods**: a day-long probe for the direction to
   change, then a minute-by-minute scan with the station detection. The search
   gives up after 1,100 days. Lilith, the mean apogee, never stations and is not

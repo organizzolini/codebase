@@ -16,7 +16,6 @@ import { MinorAspectsModule } from "./modules/minor-aspects/minor-aspects.module
 import { MinorAspectsService } from "./modules/minor-aspects/minor-aspects.service";
 import { SpecialtyAspectsModule } from "./modules/specialty-aspects/specialty-aspects.module";
 import { SpecialtyAspectsService } from "./modules/specialty-aspects/specialty-aspects.service";
-import { StelliumEdgesModule } from "./modules/stellium-edges/stellium-edges.module";
 
 import type {
   ProgressiveAspectDetector,
@@ -39,7 +38,6 @@ import type {
     MajorAspectsModule,
     MinorAspectsModule,
     SpecialtyAspectsModule,
-    StelliumEdgesModule,
   ],
   providers: [
     AspectsService,

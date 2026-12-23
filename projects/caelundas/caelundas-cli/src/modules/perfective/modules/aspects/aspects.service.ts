@@ -12,7 +12,6 @@ import {
 import { AspectEdgesService } from "./modules/aspect-edges/aspect-edges.service";
 import { AspectsUtilitiesService } from "./modules/aspects-utilities/aspects-utilities.service";
 import { CompositeAspectsService } from "./modules/composite-aspects/composite-aspects.service";
-import { StelliumEdgesService } from "./modules/stellium-edges/stellium-edges.service";
 
 import type { SweepWindow } from "../../../boundary-search/boundary-search.types";
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
@@ -49,7 +48,6 @@ export class AspectsService {
     private readonly aspectEdgesService: AspectEdgesService,
     private readonly logger: LoggerService,
     private readonly aspectsUtilitiesService: AspectsUtilitiesService,
-    private readonly stelliumEdgesService: StelliumEdgesService,
   ) {
     this.logger.setContext(AspectsService.name);
   }
@@ -75,6 +73,31 @@ export class AspectsService {
     } else if (!map.has(key)) {
       map.set(key, { aspect, bodies: [body1, body2] });
     }
+  }
+
+  /**
+   * The compound boundaries the window cut off. A stellium also ends when a
+   * body joins it, so the replay runs again with any joins it had not seen.
+   */
+  private completeCompounds(
+    boundaries: DetectedCalendarEvent[],
+    simpleEdges: DetectedCalendarEvent[],
+    window: SweepWindow,
+  ): DetectedCalendarEvent[] {
+    const compoundEdges = this.detectCompoundEdges(
+      boundaries,
+      simpleEdges,
+      window,
+    );
+    const joins = this.aspectEdgesService.findJoins(compoundEdges, window);
+
+    return joins.length === 0
+      ? compoundEdges
+      : this.detectCompoundEdges(
+          [...boundaries, ...joins],
+          simpleEdges,
+          window,
+        );
   }
 
   /**
@@ -242,17 +265,13 @@ export class AspectsService {
         : this.aspectEdgesService.complete(events, window);
     const withSimpleEdges = [...events, ...simpleEdges];
     // A compound begins at the latest forming of its aspects and ends at the
-    // earliest dissolving, so the boundaries just found make its edges. A
-    // stellium also ends when a body joins it, which takes a search.
+    // earliest dissolving, so the boundaries just found make its edges.
     const completed =
       window === undefined
         ? events
         : [
             ...withSimpleEdges,
-            ...this.stelliumEdgesService.complete(
-              this.detectCompoundEdges(withSimpleEdges, simpleEdges, window),
-              window,
-            ),
+            ...this.completeCompounds(withSimpleEdges, simpleEdges, window),
           ];
     const progressiveEvents: DetectedCalendarEvent[] = [];
     for (const progressiveAspectDetector of this.progressiveAspectDetectors) {
@@ -260,8 +279,15 @@ export class AspectsService {
         ...progressiveAspectDetector.detectProgressive(completed),
       );
     }
+    // A compound wholly outside the window belongs to the window that holds it.
     progressiveEvents.push(
-      ...this.compositeAspectsService.detectProgressive(completed),
+      ...this.compositeAspectsService
+        .detectProgressive(completed)
+        .filter(
+          ({ end, start }) =>
+            window === undefined ||
+            (!end.isBefore(window.start) && !start.isAfter(window.end)),
+        ),
     );
     this.logger.debug("🔍 Detected progressive aspect events", undefined, {
       count: progressiveEvents.length,

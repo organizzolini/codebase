@@ -51,7 +51,6 @@ import { SpecialtyAspectsComposerService } from "./modules/specialty-aspects/mod
 import { SpecialtyAspectsEventService } from "./modules/specialty-aspects/modules/specialty-aspects-event/specialty-aspects-event.service";
 import { SpecialtyAspectsProgressiveService } from "./modules/specialty-aspects/modules/specialty-aspects-progressive/specialty-aspects-progressive.service";
 import { SpecialtyAspectsService } from "./modules/specialty-aspects/specialty-aspects.service";
-import { StelliumEdgesService } from "./modules/stellium-edges/stellium-edges.service";
 
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type {
@@ -64,13 +63,6 @@ import type {
   ProgressiveAspectDetector,
   SimpleAspectDetector,
 } from "./aspects.types";
-
-/** Stellium edges that leave the replayed boundaries as they are. */
-function createStelliumEdges(): StelliumEdgesService {
-  const stelliumEdges = createMock<StelliumEdgesService>();
-  stelliumEdges.complete.mockImplementation((compoundEdges) => compoundEdges);
-  return stelliumEdges;
-}
 
 describe(AspectsService, () => {
   let service: AspectsService;
@@ -111,7 +103,6 @@ describe(AspectsService, () => {
       SpecialtyAspectsComposerService,
       SpecialtyAspectsEventService,
       SpecialtyAspectsProgressiveService,
-      StelliumEdgesService,
       StelliumService,
       TripleAspectsService,
       TripleAspectsComposerService,
@@ -552,7 +543,6 @@ describe(AspectsService, () => {
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
-        createStelliumEdges(),
       );
 
       const { events } = delegatedService.detect({
@@ -638,7 +628,6 @@ describe(AspectsService, () => {
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
-        createStelliumEdges(),
       );
       const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
 
@@ -767,6 +756,7 @@ describe(AspectsService, () => {
       const edge = buildEvent("edge");
       const edges = createMock<AspectEdgesService>();
       edges.complete.mockReturnValue([edge]);
+      edges.findJoins.mockReturnValue([]);
       const simpleDetector = {
         detectProgressive: vi
           .fn<ProgressiveAspectDetector["detectProgressive"]>()
@@ -784,7 +774,6 @@ describe(AspectsService, () => {
         edges,
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
-        createStelliumEdges(),
       );
 
       edgeService.detectProgressive([detected], window);
@@ -863,9 +852,11 @@ describe(AspectsService, () => {
         inWindow: DetectedCalendarEvent[],
         edge: DetectedCalendarEvent[],
         sweep = window,
+        joins: DetectedCalendarEvent[] = [],
       ): [string, string][] => {
         const edges = createMock<AspectEdgesService>();
         edges.complete.mockReturnValue(edge);
+        edges.findJoins.mockReturnValue(joins);
         const detector = {
           detectProgressive: vi
             .fn<ProgressiveAspectDetector["detectProgressive"]>()
@@ -878,7 +869,6 @@ describe(AspectsService, () => {
           edges,
           new LoggerService(),
           new AspectsUtilitiesService(new MathService()),
-          createStelliumEdges(),
         );
 
         service.detectProgressive(inWindow, sweep);
@@ -953,6 +943,61 @@ describe(AspectsService, () => {
         ).toStrictEqual([["Dissolving", "2100-12-31T23:59:00.000Z"]]);
       });
 
+      it("replays the conjunctions that join a stellium outside the window", () => {
+        expect(
+          detectCompounds(
+            [trine("Forming", "2026-01-05T00:00:00Z")],
+            [trine("Dissolving", "2026-02-20T00:00:00Z")],
+            window,
+            [
+              sextile("Forming", "2026-02-03T00:00:00Z"),
+              sextile("Dissolving", "2026-02-04T00:00:00Z"),
+            ],
+          ),
+        ).toStrictEqual([
+          ["Forming", "2026-02-03T00:00:00.000Z"],
+          ["Dissolving", "2026-02-04T00:00:00.000Z"],
+        ]);
+      });
+
+      it("drops the spans wholly outside the window", () => {
+        const spanOf = (start: string, end: string): DetectedCalendarEvent => ({
+          ...buildEvent(start),
+          end: moment.utc(end),
+          start: moment.utc(start),
+        });
+        const reaching = [
+          spanOf("2025-12-01T00:00:00Z", "2026-01-01T00:00:00Z"),
+          spanOf("2026-01-31T23:59:00Z", "2026-02-10T00:00:00Z"),
+        ];
+        const edges = createMock<AspectEdgesService>();
+        edges.complete.mockReturnValue([]);
+        edges.findJoins.mockReturnValue([]);
+        const outsideService = new AspectsService(
+          [],
+          new CompositeAspectsService(
+            [],
+            [
+              {
+                detectProgressive: () => [
+                  spanOf("2025-12-01T00:00:00Z", "2025-12-31T23:59:00Z"),
+                  ...reaching,
+                  spanOf("2026-02-01T00:00:00Z", "2026-02-10T00:00:00Z"),
+                ],
+              },
+            ],
+          ),
+          [],
+          edges,
+          new LoggerService(),
+          new AspectsUtilitiesService(new MathService()),
+        );
+
+        expect(outsideService.detectProgressive([], window)).toStrictEqual(
+          reaching,
+        );
+      });
+
       it("leaves the compound boundaries inside the window to the sweep", () => {
         expect(
           detectCompounds(
@@ -987,7 +1032,6 @@ describe(AspectsService, () => {
         edges,
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
-        createStelliumEdges(),
       );
 
       plainService.detectProgressive([detected]);
@@ -1043,7 +1087,6 @@ describe(AspectsService, () => {
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
-        createStelliumEdges(),
       );
       const coordinateEphemerisByBody = {} as Record<Body, CoordinateEphemeris>;
 
@@ -1072,7 +1115,6 @@ describe(AspectsService, () => {
         createMock<AspectEdgesService>(),
         new LoggerService(),
         new AspectsUtilitiesService(new MathService()),
-        createStelliumEdges(),
       );
 
       const seeded = seedingService.seed({

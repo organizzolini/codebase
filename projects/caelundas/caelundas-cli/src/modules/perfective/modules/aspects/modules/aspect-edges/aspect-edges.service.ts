@@ -15,8 +15,10 @@ import {
   aspectBodies,
   aspects,
   CLIPPED_NEIGHBOR_OFFSETS_DEGREES,
+  COMPOUND_ASPECT_BODIES,
   SIMPLE_ASPECT_DETECTORS_TOKEN,
   SLOW_ASPECT_BODIES,
+  TRACKED_PARTNERS_BY_BODY,
 } from "../../aspects.constants";
 import { AspectsUtilitiesService } from "../aspects-utilities/aspects-utilities.service";
 
@@ -191,7 +193,7 @@ export class AspectEdgesService {
   }): AspectEdge | undefined {
     const { group, search, window } = args;
     const from = search === -1 ? window.start : window.end;
-    if (!this.isInOrb(group, from)) {
+    if (this.getOrbMarginAt(group, from) < 0) {
       return undefined;
     }
     const slow = group.bodies.every((body) => SLOW_ASPECT_BODIES.has(body));
@@ -217,6 +219,61 @@ export class AspectEdgesService {
   }
 
   /**
+   * The minute nearest `from`, up to the limit, at which another body is
+   * conjunct with every member, and that body.
+   */
+  private findNearestJoin(args: {
+    direction: -1 | 1;
+    from: Moment;
+    limit: Moment;
+    members: Body[];
+  }): undefined | { joiner: Body; minute: Moment } {
+    const { direction, from, limit, members } = args;
+    let nearest: undefined | { joiner: Body; minute: Moment };
+
+    for (const joiner of COMPOUND_ASPECT_BODIES) {
+      const partners = TRACKED_PARTNERS_BY_BODY.get(joiner);
+      if (!members.every((member) => partners?.has(member))) {
+        continue;
+      }
+      const relativeSpeed = Math.max(
+        ...members.map((member) => this.getRelativeSpeed(joiner, member)),
+      );
+      const bracket = this.boundarySearchService.find({
+        direction,
+        from,
+        isInside: (_minute, margin) => margin < 0,
+        leapMinutes: (_minute, margin) =>
+          this.boundarySearchService.getLeapMinutes(-margin, relativeSpeed),
+        limit: nearest?.minute ?? limit,
+        measure: (minute) =>
+          Math.min(
+            ...members.map((member) =>
+              this.getOrbMarginAt(
+                { aspect: "conjunct", bodies: [joiner, member] },
+                minute,
+              ),
+            ),
+          ),
+        // A join can be brief, and the leaps cover the distance.
+        stepMinutes: 1,
+      });
+      if (bracket !== undefined) {
+        nearest = { joiner, minute: bracket.outside };
+      }
+    }
+
+    return nearest;
+  }
+
+  /** The bodies an event names in its tags. */
+  private getBodies(event: DetectedCalendarEvent): Body[] {
+    return event.tags
+      .map((tag) => this.ephemerisConstantsService.bodyFromDisplayName(tag))
+      .filter((body) => body !== undefined);
+  }
+
+  /**
    * The bodies' coordinates at a minute and its neighbors, which is what the
    * detectors read.
    */
@@ -230,6 +287,41 @@ export class AspectEdgesService {
       start: minute.clone().subtract(1, "minute"),
       timezone: "UTC",
     });
+  }
+
+  /** Degrees a pair can still close on its orb's edge at one minute. */
+  private getOrbMarginAt(group: AspectBodies, minute: Moment): number {
+    const [body1, body2] = group.bodies;
+    const ephemeris = this.ephemerisService.getCoordinateEphemerisByBody({
+      bodies: [body1, body2],
+      end: minute,
+      start: minute,
+      timezone: "UTC",
+    });
+    const longitude = (body: Body): number =>
+      this.ephemerisService.getCoordinateFromEphemeris(
+        EphemerisService.getBodyEphemeris(ephemeris, body),
+        minute.toISOString(),
+        "longitude",
+      );
+
+    return this.aspectsUtilitiesService.getOrbMargin({
+      aspect: group.aspect,
+      longitudeBody1: longitude(body1),
+      longitudeBody2: longitude(body2),
+    });
+  }
+
+  /** The most degrees a day two bodies can close on each other. */
+  private getRelativeSpeed(body1: Body, body2: Body): number {
+    const fromSun =
+      body1 === "sun"
+        ? maximumSpeedFromSunByBody[body2]
+        : body2 === "sun"
+          ? maximumSpeedFromSunByBody[body1]
+          : undefined;
+
+    return fromSun ?? maximumSpeedByBody[body1] + maximumSpeedByBody[body2];
   }
 
   /**
@@ -271,11 +363,6 @@ export class AspectEdgesService {
     return [...groups.values()];
   }
 
-  /** Whether a pair is within orb of the aspect at one minute. */
-  private isInOrb(group: AspectGroup, minute: Moment): boolean {
-    return this.getOrbMarginAt(group, minute) >= 0;
-  }
-
   /** A key shared by an aspect's events whatever order its bodies came in. */
   private keyOf(aspect: Aspect, pair: readonly Body[]): string {
     return [aspect, ...pair.toSorted()].join("\u001F");
@@ -289,9 +376,7 @@ export class AspectEdgesService {
     event: DetectedCalendarEvent,
   ): undefined | { aspect: Aspect; bodies: [Body, Body]; boundary: Boundary } {
     const forming = event.tags.includes("Forming");
-    const [body1, body2, ...rest] = event.tags
-      .map((tag) => this.ephemerisConstantsService.bodyFromDisplayName(tag))
-      .filter((body) => body !== undefined);
+    const [body1, body2, ...rest] = this.getBodies(event);
     const aspect = event.tags
       .map((tag) => tag.toLowerCase())
       .find((tag): tag is Aspect =>
@@ -345,38 +430,42 @@ export class AspectEdgesService {
     return edgeEvents;
   }
 
-  /** Degrees a pair can still close on its orb's edge at one minute. */
-  getOrbMarginAt(pair: AspectBodies, minute: Moment): number {
-    const [body1, body2] = pair.bodies;
-    const ephemeris = this.ephemerisService.getCoordinateEphemerisByBody({
-      bodies: [body1, body2],
-      end: minute,
-      start: minute,
-      timezone: "UTC",
-    });
-    const longitude = (body: Body): number =>
-      this.ephemerisService.getCoordinateFromEphemeris(
-        EphemerisService.getBodyEphemeris(ephemeris, body),
-        minute.toISOString(),
-        "longitude",
+  /**
+   * The conjunctions by which another body joins a stellium between the window
+   * and a boundary replayed outside it, which the window's own aspects lack.
+   */
+  findJoins(
+    compoundEdges: DetectedCalendarEvent[],
+    window: SweepWindow,
+  ): DetectedCalendarEvent[] {
+    return compoundEdges
+      .filter((event) => event.tags.includes("Stellium"))
+      .flatMap((event) => {
+        const limit = event.start;
+        const isBefore = limit.isBefore(window.start);
+        if (
+          !(isBefore && event.tags.includes("Forming")) &&
+          !(limit.isAfter(window.end) && event.tags.includes("Dissolving"))
+        ) {
+          return [];
+        }
+        const members = this.getBodies(event);
+        const join = this.findNearestJoin({
+          direction: isBefore ? -1 : 1,
+          from: isBefore ? window.start : window.end,
+          limit,
+          members,
+        });
+
+        return join === undefined
+          ? []
+          : members.map((member) => ({ member, ...join }));
+      })
+      .flatMap(({ joiner, member, minute }) =>
+        this.completeGroup(
+          { aspect: "conjunct", bodies: [joiner, member], boundaries: [] },
+          { end: minute, start: minute },
+        ),
       );
-
-    return this.aspectsUtilitiesService.getOrbMargin({
-      aspect: pair.aspect,
-      longitudeBody1: longitude(body1),
-      longitudeBody2: longitude(body2),
-    });
-  }
-
-  /** The most degrees a day two bodies can close on each other. */
-  getRelativeSpeed(body1: Body, body2: Body): number {
-    const fromSun =
-      body1 === "sun"
-        ? maximumSpeedFromSunByBody[body2]
-        : body2 === "sun"
-          ? maximumSpeedFromSunByBody[body1]
-          : undefined;
-
-    return fromSun ?? maximumSpeedByBody[body1] + maximumSpeedByBody[body2];
   }
 }
