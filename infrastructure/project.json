@@ -10,6 +10,11 @@
       "cache": false,
       "description": "Validate the Docker Compose files (the local services and each application's image build) without starting anything. Part of lint-code, so the Lint leg of continuous-integration.yml runs it. Requires docker compose. Creates the workspace-root .env from .env.default when it is missing (the documented bootstrap; .env is gitignored) and never touches an existing one. Uncached on purpose: the compose file reads the workspace-root .env (env_file), which is gitignored and so cannot be declared as an input, and a cached pass would replay after .env goes missing or changes.",
       "executor": "nx:run-commands",
+      "inputs": [
+        "{projectRoot}/docker/**/*",
+        "{workspaceRoot}/.env.default",
+        "{workspaceRoot}/projects/*/*/infrastructure/docker-compose.yml"
+      ],
       "options": {
         "command": "test -f .env || cp .env.default .env; docker compose -f {projectRoot}/docker/docker-compose.yml config -q && for file in projects/*/*/infrastructure/docker-compose.yml; do docker compose -f \"$file\" config -q || exit 1; done",
         "cwd": "{workspaceRoot}"
@@ -60,8 +65,8 @@
       "description": "Check that the infrastructure/terraform root (including its nested child modules under modules/), and the modules the projects keep under their own infrastructure/terraform folders, are formatted. Part of lint-code. Requires terraform on PATH (the devcontainer installs it; CI uses hashicorp/setup-terraform).",
       "executor": "nx:run-commands",
       "inputs": [
-        "{projectRoot}/terraform/**/*.tf",
-        "{workspaceRoot}/projects/*/*/infrastructure/terraform/**/*.tf",
+        "{projectRoot}/terraform/**/*.{tf,hcl}",
+        "{workspaceRoot}/projects/*/*/infrastructure/terraform/**/*.{tf,hcl}",
         {
           "externalDependencies": []
         }
@@ -100,7 +105,7 @@
       "description": "Validate the infrastructure/terraform root, its nested child modules under modules/, and the modules the projects keep under their own infrastructure/terraform folders, without a backend or credentials, then run the unit tests (terraform test, against mock providers) of each root or module that has a tests folder. One target, because validate and test both run terraform init in the same directories, and concurrent inits corrupt .terraform and the lock file. Part of lint-code. Requires terraform on PATH and downloads the providers, so it needs network access.",
       "executor": "nx:run-commands",
       "inputs": [
-        "{projectRoot}/terraform/**/*.tf",
+        "{projectRoot}/terraform/**/*.{tf,yaml}",
         "{projectRoot}/terraform/**/tests/**/*",
         "{workspaceRoot}/projects/*/*/infrastructure/terraform/**/*.tf",
         "{workspaceRoot}/projects/*/*/infrastructure/terraform/*/tests/**/*",

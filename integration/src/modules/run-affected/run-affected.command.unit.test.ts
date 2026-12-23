@@ -10,6 +10,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { scriptLines } from "../../../testing/mocks";
 
 import { ShareCacheHitsService } from "./modules/share-cache-hits/share-cache-hits.service";
+import { TargetGroupsService } from "./modules/target-groups/target-groups.service";
 import { RunAffectedCommand } from "./run-affected.command";
 import { RunAffectedService } from "./run-affected.service";
 
@@ -42,6 +43,7 @@ describe(RunAffectedCommand, () => {
   const moduleOptions = { mocks: [RunAffectedService] };
   const originalExitCode = process.exitCode;
   const share = vi.fn<ShareCacheHitsService["share"]>();
+  const expand = vi.fn<TargetGroupsService["expand"]>();
   let reportLines: string[];
 
   /** Runs the command over the real service and the scripted processes fake. */
@@ -73,6 +75,10 @@ describe(RunAffectedCommand, () => {
           provide: ShareCacheHitsService,
           useValue: createMock<ShareCacheHitsService>({ share }),
         },
+        {
+          provide: TargetGroupsService,
+          useValue: createMock<TargetGroupsService>({ expand }),
+        },
         ...fake.providers,
       ],
     });
@@ -87,6 +93,9 @@ describe(RunAffectedCommand, () => {
   beforeEach(() => {
     process.exitCode = undefined;
     share.mockReset().mockResolvedValue({ lines: ["shared"], pending: false });
+    expand
+      .mockReset()
+      .mockImplementation((target) => ({ exclude: [], targets: [target] }));
     reportLines = [];
     vi.spyOn(console, "info").mockImplementation((line: unknown): void => {
       reportLines.push(String(line));
@@ -223,6 +232,45 @@ describe(RunAffectedCommand, () => {
       await runCommand(fake, base);
 
       expect(process.exitCode).toBe(3);
+    });
+  });
+
+  describe("a group of checks", () => {
+    const group = { ...base, TARGET: "build-projects" };
+
+    beforeEach(() => {
+      expand.mockReturnValue({
+        exclude: ["compliance", "inference"],
+        targets: ["build", "codometer"],
+      });
+    });
+
+    it("asks Nx for the checks, without the projects outside the group", async () => {
+      expect.hasAssertions();
+
+      const fake = createProcessesFake();
+
+      await runCommand(fake, { ...group, ARGUMENTS: "--parallel=4" });
+
+      expect(expand).toHaveBeenCalledExactlyOnceWith("build-projects");
+      expect(streamedLines(fake)).toStrictEqual([
+        `${AFFECTED}build,codometer --parallel=4 --exclude=compliance,inference`,
+      ]);
+    });
+
+    it("adds those projects to the flag the job passed, since Nx reads one", async () => {
+      expect.hasAssertions();
+
+      const fake = createProcessesFake();
+
+      await runCommand(fake, {
+        ...group,
+        ARGUMENTS: "--exclude=*,!projects/common/** --parallel=4",
+      });
+
+      expect(streamedLines(fake)).toStrictEqual([
+        `${AFFECTED}build,codometer --parallel=4 --exclude=*,!projects/common/**,compliance,inference`,
+      ]);
     });
   });
 
