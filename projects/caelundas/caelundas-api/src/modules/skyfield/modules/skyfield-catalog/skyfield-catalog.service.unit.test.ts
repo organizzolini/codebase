@@ -97,9 +97,17 @@ const URSA_MAJOR: GraphQLData<Constellation> = {
 /** One instant for the cache tests, since a cached sky is keyed by its minute. */
 const NOON = new Date("2026-03-20T12:00:00Z");
 
+/** Its one edge ends on a star the database lacks. */
 const DRACO: GraphQLData<Constellation> = {
   designation: "Dra",
-  edges: [],
+  edges: [
+    {
+      constellationId: "Dra",
+      source: DUBHE,
+      sourceNode: 54_061,
+      targetNode: 1,
+    },
+  ],
   isZodiac: false,
   name: "Draco",
 };
@@ -245,7 +253,7 @@ describe(SkyfieldCatalogService, () => {
     ]);
   });
 
-  it("loads the constellation figures from the database as segments", () => {
+  it("loads the figures as segments, skipping an edge without both stars", () => {
     expect.hasAssertions();
 
     expect(service.catalog.segments).toStrictEqual([
@@ -333,7 +341,9 @@ describe(SkyfieldCatalogService, () => {
 
     const { instance: empty } = await buildTestingModule(
       SkyfieldCatalogService,
-      { providers: [...PROVIDERS.slice(0, -3), ...repositoriesOf([])] },
+      {
+        providers: [...PROVIDERS.slice(0, -3), ...repositoriesOf([])],
+      },
     );
 
     await empty.onModuleInit();

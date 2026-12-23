@@ -278,6 +278,23 @@ describe(SkyfieldSkyService, () => {
     ).toStrictEqual([]);
   });
 
+  it("names a segment by its constellation when it has no designation", () => {
+    const { segments } = service.prepare({
+      ...CATALOG,
+      segments: CATALOG.segments.map(({ from, name, to, zodiac }) => ({
+        from,
+        name,
+        to,
+        zodiac,
+      })),
+    });
+
+    expect(segments.map(({ designation }) => designation)).toStrictEqual([
+      "Aries",
+      "Ursa Major",
+    ]);
+  });
+
   it("lists the selected constellations and only their segments", () => {
     const named = service.build(prepared, {
       ...REQUEST,
