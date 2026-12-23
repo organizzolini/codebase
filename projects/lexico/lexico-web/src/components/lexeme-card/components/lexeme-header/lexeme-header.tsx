@@ -18,7 +18,7 @@ export interface LexemeHeaderProperties {
   className?: string;
   inflection?: LexemeInflection | null | undefined;
   lemma: string;
-  match: LexemeMatchInfo;
+  match?: LexemeMatchInfo | undefined;
   partOfSpeech: string;
   principalParts: string[];
 }
@@ -26,7 +26,7 @@ export interface LexemeHeaderProperties {
 // 🧩 Component
 
 /**
- * A lexeme card's top: its principal parts or lemma over its part of speech and inflection, beside how it matched.
+ * A lexeme card's top: its principal parts or lemma over its part of speech and inflection, beside how a search matched, if one did.
  */
 export function LexemeHeader(
   properties: Readonly<LexemeHeaderProperties>,
@@ -60,10 +60,12 @@ export function LexemeHeader(
       className={className}
       data-testid="lexeme-header"
     >
-      <LexemeMatch
-        className="absolute top-3 right-3"
-        match={match}
-      />
+      {match !== undefined && (
+        <LexemeMatch
+          className="absolute top-3 right-3"
+          match={match}
+        />
+      )}
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{details.join(", ")}</CardDescription>

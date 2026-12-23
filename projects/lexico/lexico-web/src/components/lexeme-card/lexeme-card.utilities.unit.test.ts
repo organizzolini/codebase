@@ -1,9 +1,13 @@
 /* cspell:words operaque */
 import { describe, expect, it } from "vitest";
 
-import { matchForms } from "./lexeme-card.utilities";
+import {
+  chooseHeading,
+  describeFrequency,
+  matchForms,
+} from "./lexeme-card.utilities";
 
-import type { LexemeFormRow } from "./lexeme-card.types";
+import type { LexemeFormRow, LexemeResult } from "./lexeme-card.types";
 
 const nominal = (
   word: string,
@@ -63,6 +67,33 @@ describe("matched forms", () => {
 
     it("finds nothing when no form is spelled like the query", () => {
       expect(matchForms(opus, "work")).toStrictEqual([]);
+    });
+  });
+
+  describe(describeFrequency, () => {
+    it.each([
+      [0, "Not in the library"],
+      [1, "1 time in the library"],
+      [1204, "1,204 times in the library"],
+    ])("says %i as %s", (frequency, words) => {
+      expect(describeFrequency(frequency)).toBe(words);
+    });
+  });
+
+  describe(chooseHeading, () => {
+    const result = {
+      inflection: { conjugation: "first" },
+      principalParts: ["amō"],
+    } as unknown as LexemeResult;
+
+    it("keeps the chosen parts and leaves out the rest", () => {
+      expect(chooseHeading(result, new Set(["inflection"]))).toStrictEqual({
+        inflection: { conjugation: "first" },
+        principalParts: [],
+      });
+      expect(chooseHeading(result, new Set(["principal-parts"]))).toStrictEqual(
+        { inflection: null, principalParts: ["amō"] },
+      );
     });
   });
 });

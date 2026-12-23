@@ -54,18 +54,30 @@ export type LexemeMatchKind =
   | "translation-exact"
   | "translation-prefix";
 
+/** A part of a lexeme card a reader can choose. */
+export type LexemePart =
+  | "etymology"
+  | "frequency"
+  | "inflected-forms"
+  | "inflection"
+  | "principal-parts"
+  | "pronunciation"
+  | "translations";
+
 /**
- * One lexeme a search matched, with what a card shows of it.
+ * One lexeme, with what a card shows of it.
  */
 export interface LexemeResult {
   enclitic?: null | string;
   etymology?: null | string;
   forms?: Awaited<ReturnType<LoadLexemeForms>>;
+  /** How many times the library uses the lexeme. */
+  frequency?: number;
   id: string;
   inflection?: LexemeInflection | null;
   lemma: string;
-  /** How the search matched this lexeme. */
-  match: LexemeMatchInfo;
+  /** How a search matched this lexeme. */
+  match?: LexemeMatchInfo;
   /** The written forms the search matched, each with its readings. */
   matchedForms: MatchedForm[];
   partOfSpeech: string;

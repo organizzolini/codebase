@@ -1,9 +1,35 @@
 import { READING_FIELDS } from "./lexeme-card.constants";
 
 import type { MatchedForm } from "./components/lexeme-matched-forms/lexeme-matched-forms.types";
-import type { LexemeFormRow } from "./lexeme-card.types";
+import type {
+  LexemeFormRow,
+  LexemePart,
+  LexemeResult,
+} from "./lexeme-card.types";
 
 // 🌎 Public Functions
+
+/** Leaves out of a card's heading whatever was not chosen. */
+export function chooseHeading(
+  result: LexemeResult,
+  parts: ReadonlySet<LexemePart>,
+): Pick<LexemeResult, "inflection" | "principalParts"> {
+  return {
+    inflection: parts.has("inflection") ? (result.inflection ?? null) : null,
+    principalParts: parts.has("principal-parts") ? result.principalParts : [],
+  };
+}
+
+/** Says how many times the library uses a lexeme. */
+export function describeFrequency(frequency: number): string {
+  if (frequency === 0) {
+    return "Not in the library";
+  }
+
+  const times = frequency === 1 ? "time" : "times";
+
+  return `${frequency.toLocaleString("en-US")} ${times} in the library`;
+}
 
 /**
  * Finds the written forms of a lexeme that a search matched, each with its distinct readings. A word matches ignoring case and accents, and the host of a word with a split-off enclitic matches too.

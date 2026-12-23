@@ -21,6 +21,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **htmlu**:
 - **imperial**:
 - **inert**: HTML attribute set on the closed history sidebar so its links cannot be focused or clicked while it is hidden.
+- **inflect**: To change a word's ending for its grammatical role; inflected forms are the words a lemma takes, shown in a card's forms table.
 - **inscription**:
 - **large**: Largest reader font size, one of small, medium and large, remembered in browser storage.
 - **letter**: Count of extra letters in a fuzzy lemma match, shown in the tooltip for a prefix match beyond the query.

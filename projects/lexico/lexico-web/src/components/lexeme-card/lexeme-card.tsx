@@ -6,8 +6,14 @@ import { LexemeHeader } from "./components/lexeme-header/lexeme-header";
 import { LexemeMatchedForms } from "./components/lexeme-matched-forms/lexeme-matched-forms";
 import { LexemePronunciations } from "./components/lexeme-pronunciations/lexeme-pronunciations";
 import { LexemeTranslations } from "./components/lexeme-translations/lexeme-translations";
+import { DEFAULT_PARTS } from "./lexeme-card.constants";
+import { chooseHeading, describeFrequency } from "./lexeme-card.utilities";
 
-import type { LexemeResult, LoadLexemeForms } from "./lexeme-card.types";
+import type {
+  LexemePart,
+  LexemeResult,
+  LoadLexemeForms,
+} from "./lexeme-card.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -19,6 +25,8 @@ export interface LexemeCardProperties {
   className?: string;
   /** Loads the forms of a lexeme when its table is first opened. */
   loadForms: LoadLexemeForms;
+  /** The parts to show; without it, all but the frequency. */
+  parts?: ReadonlySet<LexemePart>;
   result: LexemeResult;
 }
 
@@ -30,11 +38,12 @@ export interface LexemeCardProperties {
 export function LexemeCard(
   properties: Readonly<LexemeCardProperties>,
 ): ReactNode {
-  const { className, loadForms, result } = properties;
+  const { className, loadForms, parts = DEFAULT_PARTS, result } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
+  const frequency = parts.has("frequency") ? result.frequency : undefined;
 
   // 💪 Handlers
 
@@ -53,26 +62,38 @@ export function LexemeCard(
         size="sm"
       >
         <LexemeHeader
+          {...chooseHeading(result, parts)}
           className="pr-16"
-          inflection={result.inflection}
           lemma={result.lemma}
           match={result.match}
           partOfSpeech={result.partOfSpeech}
-          principalParts={result.principalParts}
         />
         <CardContent>
           <LexemeMatchedForms
             enclitic={result.enclitic}
             matches={result.matchedForms}
           />
-          <LexemeTranslations translations={result.translations} />
-          <LexemeForms
-            lexemeId={result.id}
-            loadForms={loadForms}
-            partOfSpeech={result.partOfSpeech}
-          />
-          <LexemePronunciations pronunciations={result.pronunciations} />
-          <LexemeEtymology etymology={result.etymology} />
+          {frequency !== undefined && (
+            <p className="text-sm text-muted-foreground">
+              {describeFrequency(frequency)}
+            </p>
+          )}
+          {parts.has("translations") && (
+            <LexemeTranslations translations={result.translations} />
+          )}
+          {parts.has("inflected-forms") && (
+            <LexemeForms
+              lexemeId={result.id}
+              loadForms={loadForms}
+              partOfSpeech={result.partOfSpeech}
+            />
+          )}
+          {parts.has("pronunciation") && (
+            <LexemePronunciations pronunciations={result.pronunciations} />
+          )}
+          {parts.has("etymology") && (
+            <LexemeEtymology etymology={result.etymology} />
+          )}
         </CardContent>
       </Card>
     </div>
