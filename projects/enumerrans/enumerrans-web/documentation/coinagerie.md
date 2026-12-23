@@ -7,7 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **abundance**: Whether a number's aliquot sum is below, equal to or above the number; a tag branch the menus draw under Aliquot.
 - **abundant**: An abundance tag, for a number whose aliquot sum exceeds it.
 - **aliquot**: Relating to the sum of a number's proper divisors; also the menu heading over those tags.
-- **cite**: To list an OEIS ID on a tag, field or group as a source, which `toAttributes` turns into reference links.
+- **cite**: To list an OEIS ID on a tag, field or group as a source, which `toOption` turns into reference links.
 - **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.
 - **divisor**: A number that divides another with no remainder.
 - **filterable**: Whether the catalog says a tag can be filtered by itself, as `NumbersCatalog.filterable` lists.
@@ -20,6 +20,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **partner**: Another member of a number's aliquot cycle, listed and linked on its page.
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **screenshot**: A picture of the running app, kept in `documentation/screenshots/` for pull requests and readers to look at; no test compares against it.
-- **solo**: Said of a menu option picked only by itself, never in bulk, as `OTHER_OPTION` is.
+- **solo**: Presentation's [solo](../../../common/presentation/documentation/coinagerie.md), as `OTHER_OPTION` is.
 
 <!-- coinagerie:end -->

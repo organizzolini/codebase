@@ -67,7 +67,7 @@ in catalog order, then bucket sets, then fields.
 A branch is listed with the branches under it, and each branch's filters and chosen
 headings are every tag below it, so a tag with several parents appears under each:
 Perfect is under Multi-perfect, Abundance and In a loop. A disabled tag is dimmed with
-its note. Aliquot and Quasi aliquot are headings, which only open.
+its note. Aliquot and Quasi aliquot are folders, which only open.
 
 ## Select menu
 

@@ -3,7 +3,7 @@ import {
   stripSearchParams as stripSearchParameters,
 } from "@tanstack/react-router";
 
-import { toQueryCatalog } from "../components/numbers-page/hooks/use-numbers-query/numbers-catalog.utilities";
+import { toQueryCatalog } from "../components/numbers-page/components/numbers-query-bar/numbers-catalog.utilities";
 import { NumbersPage } from "../components/numbers-page/numbers-page";
 import { DEFAULT_LAYOUT } from "../components/numbers-page/numbers-page.constants";
 import {

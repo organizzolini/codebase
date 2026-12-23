@@ -179,16 +179,16 @@ export function toUnknownError(
 
 // 🔏 Private Functions
 
-/** The tags by slug, the sequences groups and fields cite, and the headings' names. */
+/** The tags by slug, the sequences groups and fields cite, and the folders' names. */
 function indexCatalog(catalog: ApiCatalog): {
   cited: ReadonlyMap<string, readonly string[]>;
-  headings: ReadonlyMap<string, string>;
+  folders: ReadonlyMap<string, string>;
   tags: ReadonlyMap<string, ApiCatalog["tags"][number]>;
 } {
   const tags = new Map<string, ApiCatalog["tags"][number]>();
   const cited = new Map<string, readonly string[]>();
-  // A heading is a top tag no strip but Filter would offer: it only opens.
-  const headings = new Map<string, string>();
+  // A folder is a top tag no strip but Filter would offer: it only opens.
+  const folders = new Map<string, string>();
 
   for (const list of [catalog.groups, catalog.fields]) {
     for (const { oeis, slug } of list) cited.set(slug, oeis);
@@ -200,26 +200,26 @@ function indexCatalog(catalog: ApiCatalog): {
     tags.set(slug, tag);
 
     if (parents.length === 0 && !(isGroupable || isSelectable || isSortable)) {
-      headings.set(slug, name);
+      folders.set(slug, name);
     }
   }
 
-  return { cited, headings, tags };
+  return { cited, folders, tags };
 }
 
-/** A tag's headings, as its category, apart from the parents that nest it. */
+/** A tag's folders, as its category, apart from the parents that nest it. */
 function splitParents(
   above: readonly string[],
-  headings: ReadonlyMap<string, string>,
+  folders: ReadonlyMap<string, string>,
 ): { category: string | undefined; parents: string[] } {
   const parents: string[] = [];
   let category: string | undefined;
 
   for (const parent of above) {
-    const heading = headings.get(parent);
+    const folder = folders.get(parent);
 
-    if (heading === undefined) parents.push(parent);
-    else category = heading;
+    if (folder === undefined) parents.push(parent);
+    else category = folder;
   }
 
   return { category, parents };
@@ -227,24 +227,23 @@ function splitParents(
 
 /** The API's attributes as the strips read them, in the API's order. */
 function toAttributes(catalog: ApiCatalog): QueryAttribute[] {
-  const { cited, headings, tags } = indexCatalog(catalog);
+  const { cited, folders, tags } = indexCatalog(catalog);
   const attributes: QueryAttribute[] = [];
 
-  // A loop rather than a mapping callback keeps the call stacks shallow.
+  // A loop, its options read here, keeps the call stacks shallow.
   for (const attribute of catalog.attributes) {
     const tag = tags.get(attribute.slug);
 
-    if (tag === undefined) {
-      attributes.push(toValueAttribute(attribute, cited.get(attribute.slug)));
-      continue;
-    }
-
-    // Read here rather than by the tag's mapping, to keep call stacks shallow.
-    const options = attribute.isDiscrete
-      ? toOptions(tag.slug, catalog.tags)
-      : undefined;
-
-    attributes.push(toTagAttribute(attribute, tag, { headings, options }));
+    attributes.push(
+      tag === undefined
+        ? toValueAttribute(attribute, cited.get(attribute.slug))
+        : toTagAttribute(attribute, tag, {
+            folders,
+            options: attribute.isDiscrete
+              ? toOptions(tag.slug, catalog.tags)
+              : undefined,
+          }),
+    );
   }
 
   return attributes;
@@ -308,23 +307,23 @@ function toOptions(
 }
 
 /**
- * A tag's attribute. Its headings are its category, its other parents nest it,
+ * A tag's attribute. Its folders are its category, its other parents nest it,
  * and Filter lists it only when it has none of those.
  */
 function toTagAttribute(
   attribute: ApiCatalog["attributes"][number],
   tag: ApiCatalog["tags"][number],
   {
-    headings,
+    folders,
     options,
   }: Readonly<{
-    headings: ReadonlyMap<string, string>;
+    folders: ReadonlyMap<string, string>;
     options: QueryCatalogOption[] | undefined;
   }>,
 ): QueryAttribute {
   const { slug } = attribute;
-  const { category, parents } = splitParents(tag.parents, headings);
-  const isListed = parents.length === 0 && !headings.has(slug);
+  const { category, parents } = splitParents(tag.parents, folders);
+  const isListed = parents.length === 0 && !folders.has(slug);
   const strips: QueryAttribute["strips"][number][] = [];
 
   for (const strip of attribute.strips) {

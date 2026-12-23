@@ -1,14 +1,13 @@
 import {
   OpenNoticeRegion,
   OptionFailures,
-  QueryBar,
   QueryFailure,
   QueryResults,
   useAttributeOptions,
 } from "@codebase/presentation";
 
 import { NumberEntry } from "./components/number-entry/number-entry";
-import { toMenuCatalog } from "./hooks/use-numbers-query/numbers-catalog.utilities";
+import { NumbersQueryBar } from "./components/numbers-query-bar/numbers-query-bar";
 import { useNumbersQuery } from "./hooks/use-numbers-query/use-numbers-query";
 import {
   describeFailure,
@@ -65,8 +64,8 @@ export function NumbersPage(
       className={className}
       data-testid="numbers-page"
     >
-      <QueryBar
-        catalog={toMenuCatalog(filled.catalog, shown.selecting)}
+      <NumbersQueryBar
+        catalog={filled.catalog}
         failedAttributes={Object.keys(filled.failures)}
         icons={false}
         onChange={handleChange}
