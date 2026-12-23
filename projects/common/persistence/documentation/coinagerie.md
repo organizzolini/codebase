@@ -7,7 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **acyclic**: The mark of a directed acyclic graph, an edge entity marked `@DirectedAcyclicGraph()`, whose edges run from source to target and form no cycle.
 - **admin**: The Testcontainers login on the `postgres` database, given as `admin` by `startPostgresContainer`, the only role that may schedule a pg_cron job for another role.
 - **also**:
-- **analytical**: The DuckDB and DuckLake extension set, pg_duckdb, pg_ducklake, and pg_cron, built into `persistence-postgres:local` and switched on per database; `analytical.conf` in the chart's files folder holds its server settings, and the `analytical` option of `startPostgresContainer` in `postgres-container.utilities.ts` gives a test database it.
+- **analytical**: The DuckDB and DuckLake extension set, pg_duckdb and pg_ducklake, built into `persistence-postgres:local` and switched on per database; `analytical.conf` in the chart's files folder holds its server settings, and the `analytical` option of `startPostgresContainer` in `postgres-container.utilities.ts` gives a test database it.
 - **bitmap**: A roaring bitmap column holding the integer member keys one stored filter selects, combined only through `rb_*` SQL by `BitmapQueryService`.
 - **cardinality**: The relation category that distinguishes one-to-one, one-to-many, many-to-one, and many-to-many links in the ERD model.
 - **clover**:
@@ -63,7 +63,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **relabelled**:
 - **repair**: Rolling back a failed analytical query and recycling its session, so the pooled connection answers again.
 - **routine**:
-- **scheduler**: The `cron_scheduler` role and the extension that creates it, whose members may schedule pg_cron jobs as themselves; every analytical project's role joins it.
+- **scheduler**: The `cron_scheduler` role and the extension that creates it, whose members may schedule pg_cron jobs as themselves; every project's role joins it.
 - **serial**: A PostgreSQL integer type that supplies sequential values, mapped
   to Mermaid `int` by `POSTGRESQL_ERD_TYPE_MAP` in
   `postgresql-erd.constants.ts`.

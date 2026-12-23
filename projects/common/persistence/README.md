@@ -25,9 +25,9 @@ run migrations or ingest data. Docker must be running.
 The Compose init script creates each project's role, database, and schema, and it
 runs only when the `postgres_data` volume is first created. Only the projects
 listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas) get DuckLake: pg_duckdb and
-pg_ducklake in their database, and the `ducklake_superuser` and `cron_scheduler`
-grants to their role. pg_cron and `cron_scheduler` are created once, in the `cron`
-database (`cron.database_name` in the settings file).
+pg_ducklake in their database, and the `ducklake_superuser` grant to their role.
+Every project's role gets the `cron_scheduler` grant. pg_cron and `cron_scheduler`
+are created once, in the `cron` database (`cron.database_name` in the settings file).
 
 Limitation: in a DuckLake-enabled database, a restore that drops and recreates
 tables (`postgresql-import --clean --ddl`, `postgresql-sync --mode replace`)
@@ -229,15 +229,18 @@ backend peaked at about 350 MiB of anonymous memory, and each rewrite wrote
 
 The job runs as the project's role, which needs the right to schedule its own jobs.
 A role can never schedule one for another. Members of the `cron_scheduler` role have
-that right, and every analytical project joins it: through `analytical: true` in the
-chart, `POSTGRES_ANALYTICAL_PROJECTS` in Compose, and the `analytical` option of
-the Testcontainers harness. Only a local volume created earlier needs it by hand,
-once, on the rebuilt image:
+that right, and every project's role joins it, analytical or not: in the chart, in
+Compose, and in the Testcontainers harness. Only a local volume created earlier needs
+it by hand, once, on the rebuilt image. This grants it to every project role there:
 
 ```bash
 pnpm exec nx run persistence:postgres-image:build
 pnpm exec nx run persistence:postgres:up   # restarts on the new image, keeping the volume
-docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d cron -c "CREATE EXTENSION cron_scheduler;" -c "GRANT cron_scheduler TO caelundas_username;"'
+pnpm exec nx run persistence:postgres-ensure   # waits until it is healthy
+docker exec -i postgres sh -c 'psql -U "$POSTGRES_USER" -d cron' <<'SQL'
+CREATE EXTENSION IF NOT EXISTS cron_scheduler;
+SELECT format('GRANT cron_scheduler TO %I', rolname) FROM pg_roles WHERE rolname LIKE '%\_username' \gexec
+SQL
 ```
 
 The job is committed in the `cron` database at once: if its migration then rolls

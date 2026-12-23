@@ -30,11 +30,11 @@ spec:
       - name: {{ .name }}_username
         ensure: present
         login: true
-        {{- if .analytical }}
         inRoles:
-          - ducklake_superuser
           - cron_scheduler
-        {{- end }}
+          {{- if .analytical }}
+          - ducklake_superuser
+          {{- end }}
         passwordSecret:
           name: {{ .name }}-postgres
       {{- end }}

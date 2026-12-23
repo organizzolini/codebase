@@ -181,9 +181,9 @@ nx run caelundas-db:ingest --args="--environment local --dry-run"
 nx run caelundas-db:ingest --args="--environment staging"
 ```
 
-The migrations need the analytical Postgres image (pg_duckdb, pg_ducklake and
-pg_cron, with the role granted `ducklake_superuser` and pg_cron's scheduling), so
-a test harness that runs them passes `analytical: true`.
+The migrations need DuckLake (pg_duckdb and pg_ducklake, with the role granted
+`ducklake_superuser`), so a test harness that runs them passes `analytical: true`.
+They also schedule a pg_cron job, which every project's role may do.
 
 ## Migrations
 

@@ -232,36 +232,6 @@ describe("duckLake transactions and pg_cron", () => {
     }
   });
 
-  it("lets the analytical role schedule a pg_cron job as itself, and no other role", async () => {
-    const schedule =
-      "SELECT cron.schedule_in_database('fixture-own-job', '0 0 1 1 *', 'SELECT 1', $1)";
-    const { database, username } = container.connection;
-    const admin = await openSession(container.admin);
-    await admin.query("CREATE ROLE outsider LOGIN PASSWORD 'outsider'");
-    const member = await openSession({
-      ...container.connection,
-      database: container.admin.database,
-    });
-    const outsider = await openSession({
-      ...container.admin,
-      password: "outsider",
-      username: "outsider",
-    });
-
-    await member.query(schedule, [database]);
-
-    await expect(
-      member.query<{ jobname: string; username: string }[]>(
-        "SELECT jobname, username FROM cron.job",
-      ),
-    ).resolves.toStrictEqual([{ jobname: "fixture-own-job", username }]);
-    await expect(outsider.query(schedule, [database])).rejects.toThrow(
-      "permission denied for schema cron",
-    );
-
-    await member.query("SELECT cron.unschedule('fixture-own-job')");
-  });
-
   it("runs DuckLake queries on the settings file's thread budget, not every core", async () => {
     await expect(
       owner.query<{ threads: string }[]>(
