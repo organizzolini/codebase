@@ -1,0 +1,40 @@
+import type { QueryState } from "../../../query-bar/query-bar.types";
+
+// 🏷️ Types
+
+/** What a read holds: its data or its error, or neither yet. */
+export interface QueryReading<TAnswer> {
+  /** The answer, or the last page's until it comes. */
+  data: TAnswer | undefined;
+  /** What the read failed with, once it has. */
+  error: Error | undefined;
+  /** Whether the read for what is asked has yet to come. */
+  isLoading: boolean;
+  /** Asks a failed read again. */
+  retry: () => void;
+}
+
+/** What the last successful read answered, and for what. */
+export interface ReadAnswer<TAnswer> {
+  data: TAnswer;
+  /** What was asked. */
+  key: string;
+  /** What was asked, without its page. */
+  scope: string;
+}
+
+/** What a read's answer depends on. */
+export interface ReadAsked {
+  /** The metrics headings are read with. */
+  metrics?: readonly string[];
+  path: readonly string[];
+  /** The query, with the level's own page. */
+  query: QueryState;
+}
+
+/** What the last failed read failed with. */
+export interface ReadFailure {
+  error: Error;
+  /** What was asked. */
+  key: string;
+}

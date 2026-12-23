@@ -1,0 +1,117 @@
+import { act, renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { useResults } from "./use-results";
+
+import type { QueryState } from "../../../query-bar/query-bar.types";
+
+const VALUE: QueryState = { display: [], layout: "list" };
+
+/** Puts a heading of each path key on the page. */
+function drawHeadings(paths: readonly string[]): void {
+  document.body.replaceChildren(
+    ...paths.map((path) => {
+      const heading = document.createElement("button");
+      heading.dataset["headingPath"] = path;
+
+      return heading;
+    }),
+  );
+}
+
+describe(useResults, () => {
+  it("returns its result, the same memory on every render", () => {
+    const { rerender, result } = renderHook(() => useResults(VALUE));
+    const { results } = result.current;
+
+    expect(Object.keys(result.current)).toStrictEqual([
+      "onTotal",
+      "results",
+      "total",
+    ]);
+    expect([
+      results.drawn.size,
+      results.kept.size,
+      results.levels.size,
+      results.rows.size,
+    ]).toStrictEqual([0, 0, 0, 0]);
+
+    rerender();
+
+    expect(result.current.results).toBe(results);
+  });
+
+  it("keeps a total across a page turn, not across another query", () => {
+    const { rerender, result } = renderHook(({ value }) => useResults(value), {
+      initialProps: { value: VALUE },
+    });
+
+    act(() => {
+      result.current.onTotal(60);
+    });
+    rerender({ value: { ...VALUE, pagination: { page: 2, size: 50 } } });
+
+    expect(result.current.total).toBe(60);
+
+    rerender({ value: { ...VALUE, viewing: { view: "other" } } });
+
+    expect(result.current.total).toBeUndefined();
+  });
+
+  it.each([
+    ["a filter change", { filtering: { rules: [] } }, []],
+    ["a second resize", { pagination: { page: 1, size: 100 } }, ["second"]],
+  ])(
+    "scrolls after %s only to what that asked for",
+    (_what, change, expected) => {
+      vi.useFakeTimers();
+      const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
+      Element.prototype.scrollIntoView = scrollIntoView;
+      drawHeadings(["first", "second"]);
+      const { rerender, result } = renderHook(
+        ({ value }) => useResults(value),
+        { initialProps: { value: VALUE } },
+      );
+      const { kept, levels } = result.current.results;
+      const answer = { headings: [], total: 0 };
+      const read: NonNullable<ReturnType<typeof levels.get>> = {
+        promise: Promise.resolve(answer),
+      };
+      levels.set("level", read);
+      const resized = { ...VALUE, pagination: { page: 1, size: 25 } };
+
+      kept.add("first");
+      rerender({ value: resized });
+      for (const path of expected) kept.add(path);
+      rerender({ value: { ...resized, ...change } });
+      read.data = answer;
+      vi.advanceTimersByTime(200);
+      vi.useRealTimers();
+
+      expect(
+        scrollIntoView.mock.contexts.map((heading) =>
+          heading instanceof HTMLElement
+            ? heading.dataset["headingPath"]
+            : undefined,
+        ),
+      ).toStrictEqual(expected);
+    },
+  );
+
+  it("forgets the scroll once unmounted", () => {
+    vi.useFakeTimers();
+    drawHeadings(["first"]);
+    const { rerender, result, unmount } = renderHook(
+      ({ value }) => useResults(value),
+      { initialProps: { value: VALUE } },
+    );
+
+    result.current.results.kept.add("first");
+    rerender({ value: { ...VALUE, pagination: { page: 1, size: 25 } } });
+    unmount();
+
+    expect(vi.getTimerCount()).toBe(0);
+
+    vi.useRealTimers();
+  });
+});

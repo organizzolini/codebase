@@ -1,0 +1,18 @@
+// 🌎 Public Functions
+
+/** Dims what awaits the next page. */
+export function toBusyClassName(isBusy: boolean, className = ""): string {
+  return isBusy ? `${className} opacity-50`.trim() : className;
+}
+
+/** What was thrown, as an Error. */
+export function toError(thrown: unknown): Error {
+  return thrown instanceof Error ? thrown : new Error(String(thrown));
+}
+
+/** The indent of a table row's first cell at a depth. */
+export function toIndent(depth: number): string {
+  return `${0.5 + depth * 1.5}rem`;
+}
+
+// 🔏 Private Functions
