@@ -30,6 +30,7 @@ Completion: each item below holds, or is fixed and noted. Read the pull request 
 - **Metadata**: all four description headings (🌰 Summary, 📝 Details, 🧪 Testing, 🔗 Related) carry real content; one `type:*` label matching the title's type; `scope:*` labels exactly matching the title's scopes; one `source:*` label; an assignee. Fix with `gh api -X PATCH repos/{owner}/{repo}/pulls/<n>` for the title and body, and `gh api -X POST repos/{owner}/{repo}/issues/<n>/labels` or `…/assignees` for labels and assignees.
 - **Title significance**: the title's type is at least as significant as the highest commit on the branch, because the squashed title alone decides the release.
 - **Signatures**: every commit reads `verified: true` from the API (`gh api repos/<owner>/<repo>/pulls/<n>/commits --jq '.[].commit.verification.verified'`), since `required_signatures` is a repository rule. Local `git log %G?` is unreliable without the signer's public key. Unsigned commits go through [sign-commits](../sign-commits/SKILL.md).
+- **Downtime**: when the change reaches the cluster, work out what restarts, for how long, and which other applications share it, then tell the user before enqueueing. A Postgres chart, setting, or image change is the usual one: see "Expect a restart" in [infrastructure/AGENTS.md](../../../infrastructure/AGENTS.md#postgres-runbooks). Run any manual step the pull request's rollout lists, such as a grant, only with the user's go-ahead.
 - **Review**: [CODEOWNERS](../../../.github/CODEOWNERS) names `@JimmyPaolini` as sole owner, and GitHub asks no one to approve a pull request its sole owner authored, so an empty `reviewDecision` is fine for their own. For another author, an approval from `@JimmyPaolini` must be on record, or [wait](#watching) for it. Never request, dismiss, or route around a review.
 
 ## 1. Green CI
@@ -87,7 +88,7 @@ The queue re-runs the check workflows on a merge commit built from `main` plus t
 
 Completion: every artifact the pull request's type entitles it to exists, or the run shows why none was expected.
 
-Merge to `main` starts 🦸 Continuous Deployment (`push-releases`, timeout 32 minutes) and 🧑‍🎤 Continuous Integration. Compute the **expected release** from the squashed title with the Release Significance table in [CONTRIBUTING.md](../../../.github/CONTRIBUTING.md#release-process): `docs`, `style`, `test`, `chore`, and `no-release` expect none.
+Merge to `main` starts 🦸 Continuous Deployment (`push-releases`, timeout 80 minutes) and 🧑‍🎤 Continuous Integration. Compute the **expected release** from the squashed title with the Release Significance table in [CONTRIBUTING.md](../../../.github/CONTRIBUTING.md#release-process): `docs`, `style`, `test`, `chore`, and `no-release` expect none.
 
 A green run does not prove a release; read the `Releases` job's log and the artifacts. When a release is expected, confirm each of these:
 
