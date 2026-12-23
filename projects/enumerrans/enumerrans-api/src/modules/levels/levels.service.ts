@@ -7,6 +7,7 @@ import { queryAnalytical } from "@codebase/persistence";
 
 import { NumbersQueryService } from "../numbers-query/numbers-query.service";
 import { totalOf } from "../numbers-query/numbers-query.utilities";
+import { ANALYTICAL_QUERY_SETTINGS } from "../requests/requests.constants";
 import {
   guarded,
   metricsOf,
@@ -56,6 +57,7 @@ export class LevelsService {
         this.dataSource,
         sql,
         parameters,
+        ANALYTICAL_QUERY_SETTINGS,
       );
       const { levels = [], path = [] } = request;
 

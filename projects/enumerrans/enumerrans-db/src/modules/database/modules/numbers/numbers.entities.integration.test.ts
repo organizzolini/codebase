@@ -259,6 +259,28 @@ describe(NumberTag, () => {
     ).resolves.toStrictEqual([]);
   });
 
+  // Delta encoding and no compression halve what reading a whole column costs.
+  it("writes the copy delta-encoded and uncompressed, whichever table a rebuild leaves", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      query(
+        `select option_name, value, scope, scope_entry from ducklake.options()
+          where option_name like 'parquet%' order by option_name collate "C"`,
+      ),
+    ).resolves.toStrictEqual(
+      [
+        ["parquet_compression", "uncompressed"],
+        ["parquet_version", "V2"],
+      ].map(([name, value]) => ({
+        option_name: name,
+        scope: "SCHEMA",
+        scope_entry: "enumerrans_analytical",
+        value,
+      })),
+    );
+  });
+
   it("marks each tag a number is under true on its row, and every other false", async () => {
     expect.hasAssertions();
 

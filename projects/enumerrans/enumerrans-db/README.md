@@ -27,7 +27,8 @@ synchronizes the schema.
 nothing where `enumerrans.numbers` exists, or throws if `metric_expressions.path` is
 missing there, since that database has to be rebuilt. `1798022796364` drops the tables of the
 removed groups and filters. Reverting it recreates them empty, with `filters.numbers`
-as `bytea`.
+as `bytea`. `1798039131618` writes the DuckLake copy delta-encoded and uncompressed,
+and marks it to be written again.
 
 ### Tags and analytical copies
 

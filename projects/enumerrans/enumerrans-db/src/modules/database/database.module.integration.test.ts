@@ -388,6 +388,7 @@ describe("enumerrans database", () => {
         ...RECORDED,
         "Migration1797200000001",
         "Migration1798022796364",
+        "Migration1798039131618",
       ]);
     });
 
@@ -423,6 +424,7 @@ describe("enumerrans database", () => {
       );
       await migrator.initialize();
       try {
+        await migrator.undoLastMigration();
         await migrator.undoLastMigration();
         await migrator.undoLastMigration();
 

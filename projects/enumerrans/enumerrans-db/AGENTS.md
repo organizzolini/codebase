@@ -21,7 +21,8 @@
   and a boolean per tag, true when the number carries that tag or one beneath it.
   pg_cron ingests it each minute from the view `numbers_source`, through a
   procedure frozen in `1798004906293`, after a write to `numbers`, `number_tags`,
-  `tags` or `tag_edges`. A migration that changes a `numbers` column changes the
+  `tags` or `tag_edges`. `1798039131618` sets the copy's schema to Parquet version
+  2, uncompressed, which reads a whole column about twice as fast. A migration that changes a `numbers` column changes the
   view and the copy too, and any suite that runs the migrations passes
   `analytical: true`.
 - Adding, renaming or removing a tag needs a migration that recreates
