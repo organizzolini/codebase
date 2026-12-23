@@ -1,10 +1,10 @@
-# Builds and pushes the analytical Postgres extension image, tagged IMAGE_TAG (default local). CloudNativePG mounts its FROM-scratch `extension` target as an image volume.
+# Builds and pushes the analytical Postgres extension image, tagged IMAGE_TAG (default extension: `local` is the runnable image CI publishes). CloudNativePG mounts its FROM-scratch `extension` target as an image volume.
 # CI and each release share one registry cache, so releases do not compile DuckDB cold.
 name: persistence
 
 services:
   persistence:
-    image: ghcr.io/organizzolini/persistence:${IMAGE_TAG:-local}
+    image: ghcr.io/organizzolini/persistence:${IMAGE_TAG:-extension}
     build:
       context: docker
       dockerfile: Dockerfile

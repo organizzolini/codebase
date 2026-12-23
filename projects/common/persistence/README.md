@@ -120,8 +120,9 @@ pnpm exec nx run persistence:postgres-image:pull   # tags it persistence-postgre
 ```
 
 On every push to `main`, CI's `🐘 Postgres Image` job builds and tests that image,
-pushes it with `persistence:postgres-image:publish`, removes its local copy, then
-pulls and tests the registry's. A pull request never pushes the tag. The image
+pushes that same image with `persistence:postgres-image:publish`, which refuses
+any platform but linux/amd64, removes its local copy, then pulls and tests the
+registry's. A pull request never pushes the tag. The image
 follows `main`, so a branch that changes the Dockerfile has to build its own.
 
 The image also carries `cron_scheduler`, this repository's own SQL-only extension,
@@ -139,7 +140,7 @@ admin creates it in the project's schema, as it does `vector`.
 
 The `extension` target is published as `ghcr.io/organizzolini/persistence`,
 for linux/amd64 only, through the project's `docker` target and its
-`infrastructure/docker-compose.yml`. The release's `push-images` step tags it with this
+`infrastructure/docker-compose.yml`, whose tag defaults to `extension`. The release's `push-images` step tags it with this
 package's version (`package.json`) and pushes it only when the registry lacks that
 version. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
 which exports every layer to the registry cache

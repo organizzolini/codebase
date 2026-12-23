@@ -46,7 +46,7 @@ jobs:
   # Compiles the analytical Postgres image once and exports the registry cache the
   # test legs read. A cold build took about 60 minutes, so 80 leaves room. A
   # fork's token cannot write the cache, so its legs build the image themselves.
-  # A push to `main` also publishes the local image.
+  # A push to `main` also publishes it.
   postgres-image:
     name: 🐘 Postgres Image
     runs-on: ubuntu-latest
@@ -93,15 +93,15 @@ jobs:
         if: steps.check-skip.outputs.skip != 'true'
         run: pnpm exec nx run persistence:postgres-image:ci-cache
 
-      # Tests before pushing, then tests the registry's copy: removing the local
-      # one first makes the pull download it.
+      # Tests before pushing, then tests the registry's copy: removing both local
+      # names first makes the pull download it.
       - name: 📤 Publish Postgres Image
         if: github.event_name == 'push'
         run: |
           pnpm exec nx run persistence:postgres-image:ci
           pnpm exec nx run persistence:postgres-image:test
           pnpm exec nx run persistence:postgres-image:publish
-          docker rmi persistence-postgres:local
+          docker rmi persistence-postgres:local ghcr.io/organizzolini/persistence:local
           pnpm exec nx run persistence:postgres-image:pull
           pnpm exec nx run persistence:postgres-image:test
 
