@@ -37,6 +37,14 @@ const describeFieldProblems = (type: CodometerChangeType): string[] => {
     );
   }
 
+  for (const field of ["prefix", "selectors"] as const) {
+    if (hasFolders && type.name?.[field] !== undefined) {
+      problems.push(
+        `matches folders, which no selector can search: remove "name.${field}", or match "files".`,
+      );
+    }
+  }
+
   if (hasFolders && type.extent !== undefined) {
     problems.push(
       'matches folders, and each owns all it holds: remove "extent".',

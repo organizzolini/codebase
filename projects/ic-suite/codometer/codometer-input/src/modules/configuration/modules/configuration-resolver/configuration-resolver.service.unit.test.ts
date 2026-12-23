@@ -280,6 +280,16 @@ describe(ConfigurationResolverService, () => {
         /"Note".*remove "selector"/u,
       ],
       [
+        "folders with name selectors",
+        { files: undefined, folders: "a/*", name: { selectors: ["Literal"] } },
+        /"Note".*remove "name\.selectors"/u,
+      ],
+      [
+        "folders with a name prefix",
+        { files: undefined, folders: "a/*", name: { prefix: "Literal" } },
+        /"Note".*remove "name\.prefix"/u,
+      ],
+      [
         "folders with an extent",
         { extent: "folder", files: undefined, folders: "a/*" },
         /"Note".*remove "extent"/u,

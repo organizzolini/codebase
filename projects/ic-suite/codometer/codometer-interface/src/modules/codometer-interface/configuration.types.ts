@@ -246,9 +246,9 @@ export type WriteMarkdownOutput = (
 interface CodometerChangeName {
   /** Defaults to `folder` for `folders`, `declaration` with a `selector`, else `file`. */
   from?: "declaration" | "file" | "folder" | undefined;
-  /** Selector run on the file; its value leads, with a dot. */
+  /** Selector whose value leads the name. Not with `folders`. */
   prefix?: string | undefined;
-  /** Run inside the item, never a folder; first value wins. */
+  /** Run inside the item; first value wins. Not with `folders`. */
   selectors?: string[] | undefined;
   trimSuffix?: string | undefined;
 }
