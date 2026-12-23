@@ -11,8 +11,19 @@ only reads, into a throwaway analytical Postgres at pod size (2 CPUs, 1 GB, the
 
 **Postgres finds the matches with its own indexes, and DuckDB filters, groups and
 pages them.** One step, DuckDB alone, misses the target of a warm p95 under
-500 ms at a full dictionary's row counts: _puellamque_ takes 2.7 to 3.0 s, and
-_bellun_ and _love_ 0.8 to 1.0 s. Two steps stay at or under 121 ms.
+500 ms at a full dictionary's row counts: _puellamque_ takes 2.0 to 2.4 s, and
+_bellun_ and _love_ 0.5 to 0.7 s. Two steps stay at or under 95 ms.
+
+Read those figures with their limits:
+
+- The Postgres step ran as the container's administrator, over copied heap
+  tables with the indexes in [indexes.sql](indexes.sql).
+- One step was timed with one DuckLake thread. The fastest form found with two
+  threads took 1.1 to 1.3 s for _puellamque_; _bellun_ and _love_ were not tried
+  that way.
+- Postgres alone, in a separate check on the same rows that is not tabled here,
+  answered the same searches in 36 to 103 ms and filter and group in 17 ms. The
+  maintainer chose to keep the copies for filters and groups.
 
 So the analytical copies need `lexemes` and `inflections`, not `words`,
 `word_lexemes` or `translations` (#3576).
@@ -45,11 +56,12 @@ So the analytical copies need `lexemes` and `inflections`, not `words`,
 
 ## Timings
 
-Milliseconds. _First_ is the session's first run; median and p95 are over the 10
-warm runs after it, so the p95 is the slowest of them. _Peak_ is the backend's
-peak resident memory in MB. Each run sends its statements with bound values, the
-last one in the transaction `queryAnalytical` uses. Both sets ran on a 4-core
-machine at a load of 0.95 to 1.47, the benchmark's own work included.
+Milliseconds, for what one call costs: in two steps the Postgres statement, then
+in every form `begin` through `commit` with `queryAnalytical`'s settings and
+bound values. _First_ is a new session's first call, so it includes DuckDB
+starting. Median and p95 are over the 10 warm calls after it, so the p95 is the
+slowest of them. _Peak_ is the backend's peak resident memory in MB. Both sets
+ran on a 4-core machine at a load of 0.85 to 3.4, the benchmark's own work included.
 
 _matches_ and _similar_ are `text matches` and `text is similar to`, over lemmas,
 forms and translations. _matches_ filters to nouns; groups are by declension.
@@ -57,31 +69,31 @@ The last row filters and groups with no search.
 
 | Search                     | Term         | Lexemes, slice  | First | Median | p95 | Peak | Lexemes, full     | First | Median |  p95 | Peak |
 | -------------------------- | ------------ | --------------- | ----: | -----: | --: | ---: | ----------------- | ----: | -----: | ---: | ---: |
-| one step: matches, page    | _am_         | 172             |    78 |     49 |  60 |   78 | 4789              |   338 |    324 |  396 |   88 |
-| one step: matches, page    | _puellamque_ | 4               |   199 |    155 | 158 |   83 | 112               |  2498 |   2560 | 2677 |  107 |
-| one step: matches, page    | _bellun_     | 6               |    84 |     70 |  76 |   81 | 168               |   560 |    698 |  775 |  101 |
-| one step: matches, page    | _love_       | 17              |    88 |     70 |  74 |   80 | 476               |   647 |    620 |  811 |   96 |
-| one step: matches, groups  | _am_         | 172 in 6 groups |    88 |     53 |  55 |   79 | 4789 in 6 groups  |   354 |    323 |  398 |   91 |
-| one step: matches, groups  | _puellamque_ | 4 in 2 groups   |   187 |    161 | 176 |   82 | 112 in 2 groups   |  2795 |   2660 | 2806 |  111 |
-| one step: matches, groups  | _bellun_     | 6 in 4 groups   |    89 |     72 |  80 |   83 | 168 in 4 groups   |   746 |    685 |  789 |  107 |
-| one step: matches, groups  | _love_       | 17 in 5 groups  |   113 |     75 |  86 |   81 | 476 in 5 groups   |   612 |    694 |  751 |   99 |
-| one step: similar, page    | _am_         | 0               |    54 |     36 |  42 |   75 | 0                 |   386 |    405 |  438 |   90 |
-| one step: similar, page    | _puellamque_ | 6               |   168 |    141 | 147 |   80 | 168               |  2893 |   2884 | 3008 |  106 |
-| one step: similar, page    | _bellun_     | 19              |    71 |     63 |  77 |   80 | 532               |   905 |    842 |  961 |  102 |
-| one step: similar, page    | _love_       | 0               |    88 |     48 |  67 |   76 | 0                 |   914 |    834 |  973 |   93 |
-| two steps: matches, page   | _am_         | 172             |    45 |     18 |  18 |   74 | 4789              |   139 |    109 |  111 |  115 |
-| two steps: matches, page   | _puellamque_ | 3               |    56 |     16 |  17 |   75 | 84                |   104 |     67 |   85 |  108 |
-| two steps: matches, page   | _bellun_     | 6               |    42 |     19 |  20 |   74 | 168               |   166 |    115 |  118 |  107 |
-| two steps: matches, page   | _love_       | 17              |    45 |     18 |  37 |   74 | 476               |    76 |     45 |   47 |  101 |
-| two steps: matches, groups | _am_         | 172 in 6 groups |    52 |     23 |  25 |   76 | 4789 in 6 groups  |   135 |    110 |  111 |  117 |
-| two steps: matches, groups | _puellamque_ | 3 in 2 groups   |    47 |     20 |  21 |   77 | 84 in 2 groups    |   117 |     74 |  100 |  113 |
-| two steps: matches, groups | _bellun_     | 6 in 4 groups   |    47 |     21 |  23 |   76 | 168 in 4 groups   |   146 |    116 |  121 |  113 |
-| two steps: matches, groups | _love_       | 17 in 5 groups  |    54 |     21 |  23 |   76 | 476 in 5 groups   |    79 |     50 |   52 |  106 |
-| two steps: similar, page   | _am_         | 0               |    36 |     12 |  14 |   68 | 0                 |    74 |     29 |   31 |   80 |
-| two steps: similar, page   | _puellamque_ | 5               |    38 |     14 |  16 |   72 | 140               |    88 |     56 |   77 |  105 |
-| two steps: similar, page   | _bellun_     | 19              |    38 |     16 |  17 |   71 | 532               |   128 |    104 |  106 |  105 |
-| two steps: similar, page   | _love_       | 0               |    36 |     14 |  15 |   69 | 0                 |    56 |     30 |   31 |   94 |
-| filter and group           |              | 558 in 6 groups |    25 |     13 |  13 |   69 | 14787 in 6 groups |    23 |     15 |   17 |   75 |
+| one step: matches, page    | _am_         | 172             |   103 |     42 |  44 |   79 | 4789              |   256 |    229 |  307 |   89 |
+| one step: matches, page    | _puellamque_ | 4               |   221 |    135 | 174 |   82 | 112               |  1736 |   1743 | 2395 |  107 |
+| one step: matches, page    | _bellun_     | 6               |   147 |     72 |  87 |   80 | 168               |   564 |    446 |  537 |  102 |
+| one step: matches, page    | _love_       | 17              |   163 |     69 |  79 |   80 | 476               |   531 |    482 |  594 |   97 |
+| one step: matches, groups  | _am_         | 172 in 6 groups |   105 |     52 |  60 |   79 | 4789 in 6 groups  |   256 |    218 |  273 |   92 |
+| one step: matches, groups  | _puellamque_ | 4 in 2 groups   |   214 |    152 | 177 |   81 | 112 in 2 groups   |  1907 |   1921 | 2325 |  110 |
+| one step: matches, groups  | _bellun_     | 6 in 4 groups   |   134 |     66 |  95 |   81 | 168 in 4 groups   |   431 |    462 |  507 |  109 |
+| one step: matches, groups  | _love_       | 17 in 5 groups  |   175 |     70 |  89 |   80 | 476 in 5 groups   |   528 |    483 |  564 |  100 |
+| one step: similar, page    | _am_         | 0               |    96 |     39 |  45 |   74 | 0                 |   341 |    298 |  332 |   90 |
+| one step: similar, page    | _puellamque_ | 6               |   199 |    129 | 164 |   79 | 168               |  1787 |   1825 | 2002 |  107 |
+| one step: similar, page    | _bellun_     | 19              |   121 |     59 |  80 |   78 | 532               |   603 |    557 |  614 |  102 |
+| one step: similar, page    | _love_       | 0               |   120 |     51 |  62 |   75 | 0                 |   715 |    607 |  698 |   94 |
+| two steps: matches, page   | _am_         | 172             |    97 |     25 |  37 |   73 | 4789              |   152 |     77 |   88 |  116 |
+| two steps: matches, page   | _puellamque_ | 3               |    88 |     24 |  34 |   74 | 84                |   123 |     48 |   51 |  110 |
+| two steps: matches, page   | _bellun_     | 6               |    98 |     21 |  28 |   73 | 168               |   132 |     66 |   80 |  108 |
+| two steps: matches, page   | _love_       | 17              |    92 |     25 |  30 |   73 | 476               |    95 |     41 |   48 |  102 |
+| two steps: matches, groups | _am_         | 172 in 6 groups |    85 |     30 |  39 |   75 | 4789 in 6 groups  |   151 |     83 |   95 |  117 |
+| two steps: matches, groups | _puellamque_ | 3 in 2 groups   |   101 |     28 |  37 |   76 | 84 in 2 groups    |   104 |     55 |   65 |  114 |
+| two steps: matches, groups | _bellun_     | 6 in 4 groups   |   110 |     28 |  37 |   76 | 168 in 4 groups   |   147 |     70 |   74 |  112 |
+| two steps: matches, groups | _love_       | 17 in 5 groups  |    95 |     27 |  37 |   76 | 476 in 5 groups   |   103 |     44 |   49 |  107 |
+| two steps: similar, page   | _am_         | 0               |   103 |     14 |  24 |   68 | 0                 |    90 |     30 |   36 |   80 |
+| two steps: similar, page   | _puellamque_ | 5               |    98 |     20 |  24 |   72 | 140               |   106 |     45 |   49 |  106 |
+| two steps: similar, page   | _bellun_     | 19              |   112 |     20 |  26 |   71 | 532               |   128 |     56 |   62 |  107 |
+| two steps: similar, page   | _love_       | 0               |    76 |     18 |  23 |   69 | 0                 |    97 |     30 |   34 |   95 |
+| filter and group           |              | 558 in 6 groups |    80 |     18 |  22 |   69 | 14787 in 6 groups |    64 |     19 |   28 |   75 |
 
 ## How the two forms differ
 
@@ -93,11 +105,17 @@ The last row filters and groups with no search.
   0.7, similar 0.4 less 0.1 an edit; translation 1, prefix 0.8, part or stem 0.6.
   No cap on rows. A term of under 3 letters has no similar tier. The host left
   after an enclitic is matched by prefix and similarity too, as today.
+- **Nothing is left out.** Today's Latin search drops lemmas with no translation
+  and its English search drops proper nouns; neither form here does.
+- **Macrons.** Text is compared lower-cased, without stripping macrons. The API
+  strips them from translations, which keep them.
 
 ## What was tried to keep one step
 
 Times are for _puellamque_ on the full row counts, one step's page unless said
-otherwise, at a load of 1.4 to 1.9.
+otherwise, at a load of 1.4 to 1.9. These were ad hoc statements that the
+benchmark does not run. _Unchanged_ is [matches-page.sql](queries/matches-page.sql)
+as it is, timed without `begin` or `commit`.
 
 | Change                                                                            | Effect                                                                             |
 | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -150,4 +168,4 @@ dictionary there, leave `BENCHMARK_COPIES` at 1.
 Other variables: `BENCHMARK_WARM_RUNS` (default 10), `BENCHMARK_PORT` (5441),
 `BENCHMARK_OUT` (`output/lexico-benchmark`, which gets `summary.md`,
 `results.csv` and `facts.txt`) and `BENCHMARK_KEEP=1` to keep the container. A
-run takes under a minute for the slice and about four at the full counts.
+run takes under a minute for the slice and about three at the full counts.

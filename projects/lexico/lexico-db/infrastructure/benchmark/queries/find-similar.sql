@@ -1,7 +1,8 @@
 -- Two steps, first: Postgres finds `text is similar to`.
 -- $1 query, $2 its host, $3 and $4 the edits allowed for them.
+-- Distinct, so a term without an enclitic is not searched twice.
 with terms as (
-    select
+    select distinct
         term,
         edits
     from (values ($1::text, $3::integer), ($2::text, $4::integer)) as given (term, edits)

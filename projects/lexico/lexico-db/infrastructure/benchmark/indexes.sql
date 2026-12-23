@@ -12,6 +12,7 @@ create index on benchmark.lexemes_copied (id);
 -- The Lexico database stores this column too.
 alter table benchmark.translations_copied
 add column full_text tsvector generated always as (to_tsvector('english', "data")) stored;
+create index on benchmark.translations_copied using gin (full_text);
 
 analyze benchmark.lexemes_copied;
 analyze benchmark.words_copied;

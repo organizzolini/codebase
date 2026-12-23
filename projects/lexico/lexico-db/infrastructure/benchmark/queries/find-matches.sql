@@ -1,8 +1,9 @@
 -- Two steps, first: Postgres finds `text matches`, with trigram candidates for
 -- `similar` and its Levenshtein distance, as today's search does.
 -- $1 query, $2 its host, $3 the enclitic or empty, $4 and $5 the edits allowed.
+-- Distinct, so a term without an enclitic is not searched twice.
 with terms as (
-    select
+    select distinct
         term,
         edits
     from (values ($1::text, $4::integer), ($2::text, $5::integer)) as given (term, edits)
