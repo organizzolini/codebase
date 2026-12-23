@@ -582,9 +582,9 @@ describe(PostgresqlTransferService, () => {
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
 
-  it(
-    "names the materialized views on a dry run, and refreshes none",
-    async () => {
+  it.each(["merge", "replace"] as const)(
+    "names the materialized views on a dry run of a %s, and refreshes none",
+    async (mode) => {
       expect.hasAssertions();
 
       await cluster.query(
@@ -594,7 +594,7 @@ describe(PostgresqlTransferService, () => {
         await cluster.query("DROP MATERIALIZED VIEW fixture.part_labels");
       });
 
-      await service.run(plan({ dryRun: true, refreshViews: true }));
+      await service.run(plan({ dryRun: true, mode, refreshViews: true }));
 
       await expect(
         cluster.query("SELECT label FROM fixture.part_labels"),

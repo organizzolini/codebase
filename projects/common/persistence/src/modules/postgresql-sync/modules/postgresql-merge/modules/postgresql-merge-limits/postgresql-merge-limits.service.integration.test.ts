@@ -97,10 +97,10 @@ describe(PostgresqlMergeLimitsService, () => {
     await Promise.all([source.close(), target.close()]);
   });
 
-  /** Merges every table from the source into the target under `filters`. */
+  /** Merges `tables`, every one by default, into the target under `filters`. */
   async function merge(
     filters: Readonly<Record<string, string>>,
-    { dryRun = false, pageRows = 1 } = {},
+    { dryRun = false, pageRows = 1, tables = TABLES } = {},
   ): Promise<PostgresMergeResult[]> {
     return service.merge({
       dryRun,
@@ -112,7 +112,7 @@ describe(PostgresqlMergeLimitsService, () => {
       ),
       pageRows,
       source: connectionOf(source),
-      tables: TABLES.map((table) => `fixture.${table}`),
+      tables: tables.map((table) => `fixture.${table}`),
       target: connectionOf(target),
     });
   }
@@ -199,6 +199,22 @@ describe(PostgresqlMergeLimitsService, () => {
   );
 
   it(
+    "translates through a parent outside the sync under a limit",
+    async () => {
+      expect.hasAssertions();
+
+      await target.query("INSERT INTO fixture.tags VALUES (1), (2)");
+      await merge(
+        { events: "month = 1" },
+        { tables: ["events", "links", "notes"] },
+      );
+
+      await expect(copied("links")).resolves.toStrictEqual([10, 40]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
     "counts only the rows within the limit on a dry run",
     async () => {
       expect.hasAssertions();
@@ -272,19 +288,24 @@ describe(PostgresqlMergeLimitsService, () => {
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
 
-  it(
-    "plans each limit as a join, never a scan per row",
-    async () => {
+  it.each([
+    ["an anti-join past a nullable key", "events", "month = 1", "NOT EXISTS"],
+    ["a semi-join past NOT NULL keys", "links", "id < 200", "EXISTS"],
+  ])(
+    "plans a limit as %s, never a scan per row",
+    async (_name, filtered, condition, clause) => {
       expect.hasAssertions();
 
-      await source.query(
+      for (const statement of [
         "INSERT INTO fixture.events SELECT n, n % 100 FROM generate_series(100, 50000) AS n",
-      );
-      await source.query(
         "INSERT INTO fixture.links SELECT n, n, 1 FROM generate_series(100, 50000) AS n",
-      );
-      await source.query("ANALYZE fixture.events");
-      await source.query("ANALYZE fixture.links");
+        "INSERT INTO fixture.notes SELECT n + 1000000, n FROM generate_series(100, 50000) AS n",
+        "ANALYZE fixture.events",
+        "ANALYZE fixture.links",
+        "ANALYZE fixture.notes",
+      ]) {
+        await source.query(statement);
+      }
       const tables = ["events", "tags", "links", "notes"].map((name) => ({
         columns: { all: [], matchKey: [], nullable: [], primary: [] },
         links: [],
@@ -294,16 +315,27 @@ describe(PostgresqlMergeLimitsService, () => {
       }));
       const limited = await limits.limitTables(
         async (statement, parameters) => source.query(statement, parameters),
-        { filters: new Map([["fixture.events", "month = 1"]]), tables },
+        { filters: new Map([[`fixture.${filtered}`, condition]]), tables },
+      );
+      const below = limited.filter(
+        ({ limit, table }) =>
+          limit !== undefined && table !== `fixture.${filtered}`,
       );
 
-      for (const { limit, name } of limited.slice(2)) {
+      expect(below).not.toHaveLength(0);
+
+      for (const { limit, name } of below) {
         const plan = await source.query(
-          `EXPLAIN SELECT * FROM ${name} WHERE ${limit ?? ""} ORDER BY id`,
+          `EXPLAIN (FORMAT JSON) SELECT * FROM ${name} WHERE ${limit ?? ""} ORDER BY id`,
         );
         const text = JSON.stringify(plan);
 
-        expect(text).toMatch(/Join|Nested Loop/u);
+        // Postgres may run a semi-join over a unique parent as an inner join.
+        expect(limit).toMatch(new RegExp(`^${clause} `, "u"));
+        expect(text).toContain('"Join Type"');
+        expect(text.includes('"Join Type":"Anti"')).toBe(
+          clause === "NOT EXISTS",
+        );
         expect(text).not.toContain("SubPlan");
       }
     },

@@ -122,6 +122,24 @@ describe(PostgresqlMergeLinksService, () => {
     );
   });
 
+  it("looks up an outside parent for only the rows the child's limit copies", async () => {
+    expect.hasAssertions();
+
+    const query = vi.fn().mockResolvedValue([]);
+    const child = { ...tableOf("s.child"), limit: "month = 1" };
+
+    await service.linkTables(
+      { source: query, target: query },
+      { keys: [PARENT_KEY], parents: [tableOf("s.parent")], tables: [child] },
+    );
+
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'IN (SELECT DISTINCT c.parent_id FROM (SELECT * FROM "s.child" WHERE month = 1) AS c ',
+      ),
+    );
+  });
+
   it("defers the nullable key that closes a cycle between two selected tables, and gives both an id map", async () => {
     expect.hasAssertions();
 
