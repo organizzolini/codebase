@@ -87,8 +87,9 @@ templates from Nx.
 Nx selects a target by its own inputs, never by those of its dependencies, so
 asking for a group such as `lint-code` misses files only its checks read.
 `run-affected` therefore reads the project graph and asks for each group's checks
-instead, which is why no group needs `inputs` of its own. A project joins a group
-by declaring it: one that has a check but no group is excluded.
+instead, so a group's own `inputs` do not matter to CI, and each check must name
+every file it reads. A project joins a group by declaring it: one that has a
+check but none of the requested targets is excluded.
 
 In a merge group, `run-affected` then uploads each cache entry the runs read to
 the shared cache, because Nx never uploads a hit and a merge group saves no
