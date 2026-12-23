@@ -1,4 +1,5 @@
 import { Input } from "../../../../../../ui/input";
+import { VALUE_MAXIMUM_LENGTH } from "../../../../query-bar.constants";
 import {
   countFilterNodes,
   setSlice,
@@ -54,7 +55,7 @@ export function SearchBox(
 
       // Emptying adds no part, so a full filter still allows it.
       if (next !== rules && (isBlank || countFilterNodes(next) <= maximum)) {
-        // Emptying may leave another value, which the box then shows as news.
+        // Emptying may leave another rule, whose value the box then shows.
         held = isBlank ? "" : typed;
         onChange(
           setSlice(
@@ -100,6 +101,7 @@ export function SearchBox(
         <Input
           aria-label="Search"
           enterKeyHint="search"
+          maxLength={VALUE_MAXIMUM_LENGTH}
           onChange={(event) => {
             onType(event.target.value);
           }}
@@ -156,7 +158,8 @@ function toSearchRules(
   // A blank box changes nothing in a rule with no value, or with no rule.
   if (isBlank ? first === undefined : text === first) return rules;
 
-  const values = toEditedValues(before, text);
+  // Emptying removes the rule, so that no other value of it comes into the box.
+  const values = isBlank ? [] : toEditedValues(before, text);
   const next = [...rules];
 
   next.splice(

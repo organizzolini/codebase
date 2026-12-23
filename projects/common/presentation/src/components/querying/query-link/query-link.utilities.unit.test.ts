@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { toRankedQuery } from "../query-bar/query-bar.utilities";
+
 import { findUnknownSlug, readQuery, toChosen } from "./query-link.utilities";
 
 import type {
@@ -357,6 +359,18 @@ describe("query-link utilities", () => {
       expect(toChosen(cleared, cleared, defaults).sorting).toStrictEqual({
         levels: [],
       });
+    });
+
+    it("lets a view's sort return once a relevance sort is cleared", () => {
+      const ranked = {
+        ...value,
+        sorting: {
+          levels: [{ field: "relevance", order: "DESCENDING" as const }],
+        },
+      };
+      const next = toRankedQuery({ ...ranked, selecting: defaults.selecting });
+
+      expect(toChosen(next, ranked, defaults)).toStrictEqual(value);
     });
 
     it("forgets that removal once the view changes", () => {

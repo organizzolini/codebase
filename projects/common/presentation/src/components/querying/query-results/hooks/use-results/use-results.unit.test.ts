@@ -86,8 +86,12 @@ describe(useResults, () => {
       onTestFinished(() => {
         vi.useRealTimers();
       });
+      // jsdom has none, so there is none to spy on, and removing it restores.
       const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
       Element.prototype.scrollIntoView = scrollIntoView;
+      onTestFinished(() => {
+        Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+      });
       drawHeadings(["first", "second"]);
       const { rerender, result } = renderHook(
         ({ value }) => useResults(value),

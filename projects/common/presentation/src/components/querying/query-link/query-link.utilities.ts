@@ -1,5 +1,6 @@
 import {
   RELEVANCE_OPTION,
+  RELEVANCE_SORT,
   SCORED_OPERATORS,
 } from "../query-bar/query-bar.constants";
 
@@ -196,6 +197,12 @@ function toChosenSorting(
   if (sorting !== undefined && sorting.levels.length > 0) {
     return sorting === viewSorting ? undefined : sorting;
   }
+
+  // Relevance stands in for the view's sort, which returns once it is gone.
+  const [first, ...others] = previous.sorting?.levels ?? [];
+  const wasRanked = first?.field === RELEVANCE_SORT && others.length === 0;
+
+  if (sorting === undefined && wasRanked) return undefined;
 
   return viewSorting && viewing?.view === previous.viewing?.view
     ? { levels: [] }

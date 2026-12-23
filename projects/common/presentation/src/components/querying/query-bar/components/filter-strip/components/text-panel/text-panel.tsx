@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { Button } from "../../../../../../ui/button";
 import { Input } from "../../../../../../ui/input";
+import { VALUE_MAXIMUM_LENGTH } from "../../../../query-bar.constants";
 
 import type { ReactNode, SubmitEvent } from "react";
 
@@ -60,6 +61,7 @@ export function TextPanel(
         <Input
           aria-label={label}
           enterKeyHint="done"
+          maxLength={VALUE_MAXIMUM_LENGTH}
           onChange={(event) => {
             setText(event.target.value);
           }}

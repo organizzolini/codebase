@@ -125,6 +125,18 @@ describe(TextPanel, () => {
     emitted.length = 0;
   });
 
+  it("takes no more characters than the API does", () => {
+    render(
+      <TextPanel
+        label="Title value"
+        onApply={() => {}}
+        value=""
+      />,
+    );
+
+    expect(screen.getByRole<HTMLInputElement>("textbox").maxLength).toBe(256);
+  });
+
   it("applies its class name", () => {
     render(
       <TextPanel

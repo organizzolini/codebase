@@ -17,10 +17,6 @@ export {
   setSlice,
   toQueryInput,
 } from "./components/querying/query-bar/query-bar.utilities";
-export * from "./components/querying/query-link/hooks/use-heading-paging/use-heading-paging";
-export type * from "./components/querying/query-link/hooks/use-heading-paging/use-heading-paging.types";
-export * from "./components/querying/query-link/hooks/use-level-page/use-level-page";
-export type * from "./components/querying/query-link/hooks/use-level-page/use-level-page.types";
 export * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths";
 export type * from "./components/querying/query-link/hooks/use-open-paths/use-open-paths.types";
 export type * from "./components/querying/query-link/query-link.types";

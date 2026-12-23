@@ -60,6 +60,9 @@ export const RELEVANCE_OPTION: QueryCatalogOption = {
 /** Milliseconds typing must pause before the search box writes. */
 export const SEARCH_DELAY = 300;
 
+/** The API's limit on the characters of one value of a condition. */
+export const VALUE_MAXIMUM_LENGTH = 256;
+
 /** The operators whose matches have a score. */
 export const SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set([
   "MATCHES",

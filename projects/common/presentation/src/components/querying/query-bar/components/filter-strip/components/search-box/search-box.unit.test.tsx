@@ -142,6 +142,12 @@ describe(SearchBox, () => {
     expect(rules()).toStrictEqual([PARITY, matches("amo")]);
   });
 
+  it("takes no more characters than the API does", () => {
+    render(<Harness />);
+
+    expect(box().maxLength).toBe(256);
+  });
+
   it("writes at once on Enter", () => {
     render(<Harness />);
     fireEvent.change(box(), { target: { value: "am" } });
@@ -253,18 +259,19 @@ describe(SearchBox, () => {
     },
   );
 
-  it("removes only the first value when emptied, showing the next", () => {
-    render(<Harness initial={withRules(PARITY, matches("am", "rex"))} />);
+  it.each([
+    ["am", "am"],
+    ["am", "rex"],
+  ])("removes the whole rule when %j and %j are emptied", (...values) => {
+    render(<Harness initial={withRules(PARITY, matches(...values))} />);
     search("");
-
-    expect(rules()).toStrictEqual([PARITY, matches("rex")]);
-    expect(box().value).toBe("rex");
-
     act(() => {
       vi.advanceTimersByTime(1000);
     });
 
     expect(emitted).toHaveLength(1);
+    expect(rules()).toStrictEqual([PARITY]);
+    expect(box().value).toBe("");
   });
 
   it("skips blank values", () => {
