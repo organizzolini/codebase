@@ -9,8 +9,15 @@ import { GroupingSqlService } from "./grouping-sql.service";
 
 import type { TagIndex } from "../../../../../tags/tags.types";
 import type { EventGroupLevel } from "../../grouping.types";
+import type { GroupingSource } from "./grouping-sql.types";
 
 const service = new GroupingSqlService(new GroupingPeriodsService());
+
+const SOURCE: GroupingSource = {
+  days: "span_days",
+  events: "calendar_events",
+  links: "calendar_event_tags",
+};
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000001";
 const MARS = "0199b1a0-0000-7000-8000-000000000002";
@@ -37,7 +44,11 @@ async function compile(
   levels: EventGroupLevel[],
 ): Promise<{ parameters: unknown[]; relations: string[] }> {
   const parameters: unknown[] = [];
-  const relations = service.compile(levels, { index: await INDEX, parameters });
+  const relations = service.compile(levels, {
+    index: await INDEX,
+    parameters,
+    source: SOURCE,
+  });
 
   return { parameters, relations };
 }

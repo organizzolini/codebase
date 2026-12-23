@@ -22,6 +22,13 @@ import type { EventsApplication } from "../../../../../../../testing/events-appl
 import type { DateRange } from "../../../../../filtering/filtering.types";
 import type { TagIndex } from "../../../../../tags/tags.types";
 import type { EventGroupLevelInput } from "../../grouping.types";
+import type { GroupingSource } from "./grouping-sql.types";
+
+const SOURCE: GroupingSource = {
+  days: "span_days",
+  events: "calendar_events",
+  links: "calendar_event_tags",
+};
 
 describe(GroupingSqlService, { timeout: 60_000 }, () => {
   let application: EventsApplication;
@@ -86,7 +93,11 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     for (const level of parsed) {
       const own: unknown[] = [];
       const days = withSpanDays(dates, own);
-      const [relation] = compiler.compile([level], { index, parameters: own });
+      const [relation] = compiler.compile([level], {
+        index,
+        parameters: own,
+        source: SOURCE,
+      });
       const window =
         dates === undefined
           ? ""
@@ -219,7 +230,11 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     // Within one month, where only the guard drops an empty intersection.
     const [relation] = module
       .get(GroupingSqlService, { strict: false })
-      .compile([{ field: "during_month", tags: [] }], { index, parameters });
+      .compile([{ field: "during_month", tags: [] }], {
+        index,
+        parameters,
+        source: SOURCE,
+      });
     const rows = await queryAnalytical<{ name: string }>(
       dataSource,
       `${days} select e.name from calendar_events e join (${String(relation)}) g on g.event_id = e.id`,
@@ -261,7 +276,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       .compile(filter, { index }, parameters);
     const [sign, month] = module
       .get(GroupingSqlService, { strict: false })
-      .compile(levels, { index, parameters });
+      .compile(levels, { index, parameters, source: SOURCE });
     const rows = await queryAnalytical<{
       count: string;
       month: string;

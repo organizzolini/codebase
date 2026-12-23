@@ -16,10 +16,3 @@ export interface LevelContext {
   parameters: unknown[];
   source: GroupingSource;
 }
-
-/** A level context whose source defaults to the tables. */
-export interface LevelOptions {
-  index: TagIndex;
-  parameters: unknown[];
-  source?: GroupingSource;
-}

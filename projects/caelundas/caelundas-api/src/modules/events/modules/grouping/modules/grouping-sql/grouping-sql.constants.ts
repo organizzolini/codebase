@@ -1,18 +1,9 @@
 import { DURATION_BUCKETS } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { DURATION_SQL } from "../../../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
 
-import type { GroupingSource } from "./grouping-sql.types";
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
-
-/** The relations as the analytical tables name them. */
-export const TABLES_SOURCE: GroupingSource = {
-  days: "span_days",
-  events: "calendar_events",
-  links: "calendar_event_tags",
-};
 
 /** The period columns of a part that names none. */
 export const NO_PERIOD_SQL =

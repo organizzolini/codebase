@@ -96,9 +96,8 @@ const METRIC_NAMES: Readonly<Record<string, string>> = {
 };
 
 /**
- * The answer of a recorded calendarEvents request: its page, the whole set's
- * values and each group's days and spans, each a read of its own. An error
- * answers as it is.
+ * A recorded request's answer: page, values, days and spans, each read
+ * separately. Errors pass through.
  */
 export async function answerAsRecorded(
   variables: Record<string, unknown>,

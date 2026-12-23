@@ -13,17 +13,12 @@ import { GroupingPeriodsService } from "../grouping-periods/grouping-periods.ser
 import {
   DAY_PERIODS,
   NO_PERIOD_SQL,
-  TABLES_SOURCE,
   toDurationKeySql,
   toTaggedSql,
 } from "./grouping-sql.constants";
 
 import type { CoveredPeriod, EventGroupLevel } from "../../grouping.types";
-import type {
-  GroupingSource,
-  LevelContext,
-  LevelOptions,
-} from "./grouping-sql.types";
+import type { GroupingSource, LevelContext } from "./grouping-sql.types";
 
 /**
  * Compiles each grouping level to a relation of `event_id` and `group_key` over
@@ -259,10 +254,8 @@ export class GroupingSqlService {
    */
   public compile(
     grouping: readonly EventGroupLevel[],
-    { index, parameters, source = TABLES_SOURCE }: LevelOptions,
+    context: LevelContext,
   ): string[] {
-    const context = { index, parameters, source };
-
     return grouping.map((level) => this.toLevel(level, context));
   }
 

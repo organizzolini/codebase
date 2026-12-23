@@ -20,7 +20,7 @@ export interface GroupOrderOptions {
   sort: readonly SortLevel[];
 }
 
-/** A level's tag groups, placed, and every word a label can begin with. */
+/** A level's placed tag groups, and every word a label starts with. */
 export interface LevelHeadings {
   /** Each month's number and name. */
   months: readonly (readonly [number, string])[];
