@@ -1,4 +1,4 @@
-import { FIELDS, TAGS } from "@codebase/enumerrans-core";
+import { FIELDS } from "@codebase/enumerrans-core";
 
 import { FIELD_PROPERTY } from "../../ingest.constants";
 
@@ -72,28 +72,7 @@ export function bucketRow(options: {
   };
 }
 
-/** The slugs of the tags that list `slug` as a parent. */
-export function childrenOf(slug: string): string[] {
-  return TAGS.filter(({ parents }) =>
-    (parents as readonly string[]).includes(slug),
-  ).map(({ slug: child }) => child);
-}
-
-/** The slugs of every tag beneath `slug`, each once, however many parents it has. */
-export function descendantsOf(slug: string): string[] {
-  const found = new Set<string>();
-  const visit = (current: string): void => {
-    for (const child of childrenOf(current)) {
-      found.add(child);
-      visit(child);
-    }
-  };
-  visit(slug);
-
-  return [...found];
-}
-
-/** One filter per tag beneath a group's root, its children the headings, or per non-empty bucket. */
+/** One filter per tag a tag group names, or per non-empty bucket. */
 export function filterRowsOf(options: {
   readonly group: GroupSpec;
   readonly groupId: string;
@@ -103,16 +82,11 @@ export function filterRowsOf(options: {
 }): FilterRow[] {
   const { group, groupId, ids, membersByTag, numbers } = options;
   if (group.kind === "tag") {
-    if (group.tag === undefined) return [];
-
-    const beneath = descendantsOf(group.tag);
-    const children = childrenOf(group.tag);
-
-    return (beneath.length === 0 ? [group.tag] : beneath).map((tag) => ({
+    return (group.tags ?? []).map((tag) => ({
       end: null,
       groupId,
-      isHeading: beneath.length === 0 || children.includes(tag),
-      members: membersBeneath(tag, membersByTag),
+      isHeading: !group.nestedTags?.includes(tag),
+      members: membersByTag.get(tag) ?? [],
       slug: tag,
       start: null,
       tagId: ids.tags.get(tag) ?? null,
@@ -134,23 +108,6 @@ export function filterRowsOf(options: {
   return [...buckets].map(([key, members]) =>
     bucketRow({ group, groupId, key, members, width }),
   );
-}
-
-/** The numbers carrying `slug` or any tag beneath it, ascending. */
-export function membersBeneath(
-  slug: string,
-  membersByTag: ReadonlyMap<string, readonly number[]>,
-): number[] {
-  const members = new Set<number>();
-  const visit = (current: string): void => {
-    for (const member of membersByTag.get(current) ?? []) {
-      members.add(member);
-    }
-    for (const child of childrenOf(current)) visit(child);
-  };
-  visit(slug);
-
-  return [...members].toSorted((a, b) => a - b);
 }
 
 /** Each tag's numbers, from the tags every number carries. */

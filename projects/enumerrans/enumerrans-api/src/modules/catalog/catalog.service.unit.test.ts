@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   FIELDS,
@@ -17,6 +17,17 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { ViewsService } from "../views/views.service";
 
 import { CatalogService } from "./catalog.service";
+
+// A tag no group names, as the next ones will be until a group does.
+vi.mock("@codebase/enumerrans-core", async (importOriginal) => {
+  const core =
+    await importOriginal<Record<"TAGS", readonly { slug: string }[]>>();
+
+  return {
+    ...core,
+    TAGS: [...core.TAGS, { ...core.TAGS[0], slug: "unnamed" }],
+  };
+});
 
 const build = async (): Promise<CatalogService> => {
   const { instance } = await buildTestingModule(CatalogService, {
@@ -41,9 +52,6 @@ describe(CatalogService, () => {
 
     expect(catalog.groups.map(({ slug }) => slug)).toStrictEqual(
       GROUPS.map(({ slug }) => slug),
-    );
-    expect(catalog.tags.map(({ slug }) => slug)).toStrictEqual(
-      TAGS.map(({ slug }) => slug),
     );
     expect(catalog.fields.map(({ slug }) => slug)).toStrictEqual(
       FIELDS.map(({ slug }) => slug),
@@ -74,6 +82,63 @@ describe(CatalogService, () => {
     );
     expect(abundance?.field).toBeNull();
     expect(abundance?.width).toBeNull();
+  });
+
+  it("lists the tags served today, and none that no group names", async () => {
+    const service = await build();
+
+    expect(service.catalog().tags.map(({ slug }) => slug)).toStrictEqual([
+      "primality",
+      "unit",
+      "prime",
+      "mersenne-prime",
+      "composite",
+      "multi-perfect",
+      "deficient",
+      "perfect",
+      "tri-perfect",
+      "quad-perfect",
+      "hemi-perfect",
+      "almost-perfect",
+      "near-perfect",
+      "quasi-deficient",
+      "quasi-perfect",
+      "semi-perfect",
+      "unitary-perfect",
+      "bi-unitary-perfect",
+      "infinitary-perfect",
+      "harmonic",
+      "sublime",
+      "highly-composite",
+      "superabundant",
+      "colossally-abundant",
+      "robin-violator",
+      "friendliness",
+      "friendly",
+      "solitary",
+      "friendliness-unknown",
+      "abundance",
+      "abundant",
+      "primitive-abundant",
+      "weird",
+      "aliquot-fate",
+      "terminates",
+      "amicable",
+      "sociable",
+      "aspiring",
+      "socially-aspiring",
+      "unresolved",
+      "untouchable",
+      "quasi-abundant",
+      "quasi-aliquot-fate",
+      "quasi-terminates",
+      "betrothed",
+      "quasi-sociable",
+      "quasi-aspiring",
+      "quasi-socially-aspiring",
+      "quasi-unresolved",
+      "quasi-untouchable",
+    ]);
   });
 
   it("leaves a group's filters to the level query", async () => {

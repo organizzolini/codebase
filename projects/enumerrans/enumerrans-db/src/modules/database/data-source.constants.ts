@@ -11,6 +11,7 @@ import {
   OeisSequence,
   Tag,
   TagOeisSequence,
+  TagTree,
 } from "./modules/catalog/catalog.entities";
 import { Filter } from "./modules/filters/filters.entities";
 import { Measure } from "./modules/measures/measures.entities";
@@ -19,6 +20,7 @@ import {
   AliquotEdge,
   DivisorEdge,
   NumberEntity,
+  NumberTag,
 } from "./modules/numbers/numbers.entities";
 
 // 🔐 Private Constants
@@ -36,9 +38,11 @@ export const DATABASE_ENTITIES = [
   Metric,
   MetricExpression,
   NumberEntity,
+  NumberTag,
   OeisSequence,
   Tag,
   TagOeisSequence,
+  TagTree,
 ] as const;
 
 // TypeScript in the source tree, JavaScript where a build writes them.

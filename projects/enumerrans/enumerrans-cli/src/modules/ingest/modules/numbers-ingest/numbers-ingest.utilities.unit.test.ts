@@ -13,6 +13,7 @@ import {
   fateOf,
   ingestedNumber,
   numberRows,
+  numberTagsOf,
 } from "./numbers-ingest.utilities";
 
 const SMALL_CAPS = { maxSteps: 2, maxValue: 1000n };
@@ -95,6 +96,26 @@ describe("numbers ingest utilities", () => {
       const twelve = rows.numbers.find(({ row }) => row.value === "12");
 
       expect(twelve?.row.aliquotLength).toBeNull();
+    });
+  });
+
+  describe(numberTagsOf, () => {
+    const { numbers } = numberRows(6, DEFAULT_SEQUENCE_CAPS);
+    const last = numbers.slice(-1);
+
+    it("writes one row per tag a number carries", () => {
+      const tags = [...(last[0]?.tags ?? [])];
+      const ids = new Map(tags.map((tag) => [tag, `${tag}-id`]));
+
+      expect(numberTagsOf(last, ids)).toStrictEqual(
+        tags.map((tag) => ({ tagId: `${tag}-id`, value: "6" })),
+      );
+    });
+
+    it("refuses a tag the catalog has no row for", () => {
+      expect(() => numberTagsOf(last, new Map())).toThrow(
+        "The catalog has no row for",
+      );
     });
   });
 

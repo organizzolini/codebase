@@ -1,7 +1,13 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_SEQUENCE_CAPS } from "@codebase/enumerrans-core";
+import { DEFAULT_SEQUENCE_CAPS, TAGS } from "@codebase/enumerrans-core";
+import {
+  AliquotEdge,
+  DivisorEdge,
+  NumberEntity,
+  NumberTag,
+} from "@codebase/enumerrans-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -10,6 +16,11 @@ import { BATCH_SIZE } from "../../ingest.constants";
 import { NumbersIngestService } from "./numbers-ingest.service";
 
 import type { EntityManager } from "typeorm";
+
+/** An id for every catalog tag, as the catalog step returns them. */
+const TAG_IDS = new Map<string, string>(
+  TAGS.map(({ slug }) => [slug, `${slug}-id`]),
+);
 
 describe(NumbersIngestService, () => {
   it("resolves with its dependencies", async () => {
@@ -30,32 +41,54 @@ describe(NumbersIngestService, () => {
     );
   });
 
-  it("truncates the numbers and edges, then inserts each", async () => {
+  it("empties the edges, numbers and tags, then inserts each", async () => {
     const { instance } = await buildTestingModule(NumbersIngestService);
     const manager = createMock<EntityManager>();
 
-    await instance.write(manager, instance.compute(3, DEFAULT_SEQUENCE_CAPS));
-
-    expect(manager.query).toHaveBeenCalledWith(
-      "truncate numbers, divisor_edges, aliquot_edges",
+    await instance.write(
+      manager,
+      instance.compute(3, DEFAULT_SEQUENCE_CAPS),
+      TAG_IDS,
     );
-    expect(manager.insert).toHaveBeenCalledTimes(3);
+
+    expect(manager.query.mock.calls).toStrictEqual([
+      ["truncate divisor_edges, aliquot_edges"],
+      ["delete from number_tags"],
+      ["delete from numbers"],
+    ]);
+    expect(manager.insert.mock.calls.map(([target]) => target)).toStrictEqual([
+      NumberEntity,
+      NumberTag,
+      DivisorEdge,
+      AliquotEdge,
+    ]);
   });
 
   it("inserts in batches, so a large run does not send one huge statement", async () => {
     const { instance } = await buildTestingModule(NumbersIngestService);
     const manager = createMock<EntityManager>();
 
-    await instance.write(
-      manager,
-      instance.compute(BATCH_SIZE + 1, DEFAULT_SEQUENCE_CAPS),
+    const rows = instance.compute(1, DEFAULT_SEQUENCE_CAPS);
+    // One number repeated: computing a whole batch of them takes seconds in CI.
+    const numbers = Array.from({ length: BATCH_SIZE + 1 }).flatMap(
+      () => rows.numbers,
     );
 
-    const sizes = manager.insert.mock.calls.map(([, items]) =>
-      Array.isArray(items) ? items.length : 1,
-    );
+    await instance.write(manager, { ...rows, numbers }, TAG_IDS);
 
-    expect(sizes).toContain(BATCH_SIZE);
-    expect(Math.max(...sizes)).toBeLessThanOrEqual(BATCH_SIZE);
+    const inserts = manager.insert.mock.calls.map(([target, items]) => ({
+      size: Array.isArray(items) ? items.length : 1,
+      target,
+    }));
+
+    expect(
+      inserts.filter(({ target }) => target === NumberEntity),
+    ).toStrictEqual([
+      { size: BATCH_SIZE, target: NumberEntity },
+      { size: 1, target: NumberEntity },
+    ]);
+    expect(Math.max(...inserts.map(({ size }) => size))).toBeLessThanOrEqual(
+      BATCH_SIZE,
+    );
   });
 });

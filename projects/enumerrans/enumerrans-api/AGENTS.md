@@ -14,5 +14,5 @@
 
 ## Modules
 
-- `catalog`, `levels`, `numbers` and `number`: one per query.
+- `catalog`, `levels`, `numbers` and `number`: one per query. `SERVED_TAGS` in `catalog.constants.ts` is the only tags the API lists or lets a query select.
 - `views`: the named views a query may apply. `cors`: the allowed browser origins.

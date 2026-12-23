@@ -80,6 +80,32 @@ tests:
             name: CAELUNDAS_POSTGRES_DATABASE
             value: caelundas_production
 
+  - it: enumerrans-cli values fill the database the workflow names, staging by default
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/enumerrans/enumerrans-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ENUMERRANS_POSTGRES_DATABASE
+            value: enumerrans_staging
+
+  - it: enumerrans-cli values fill production when the workflow names it
+    set:
+      database: enumerrans_production
+    values:
+      - ../values/base.yaml
+      - ../../../../projects/enumerrans/enumerrans-cli/infrastructure/helm-values.yaml
+    template: templates/job.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ENUMERRANS_POSTGRES_DATABASE
+            value: enumerrans_production
+
   - it: runs non-root with a read-only root filesystem and only scratch space
     asserts:
       - template: templates/job.yaml

@@ -18,6 +18,7 @@ import type {
   EdgeRow,
   IngestedNumber,
   NumberRows,
+  NumberTagRow,
 } from "./numbers-ingest.types";
 import type {
   RangeContext,
@@ -120,6 +121,23 @@ export function numberRows(maximum: number, caps: SequenceCaps): NumberRows {
   }
 
   return { aliquotEdges, divisorEdges, numbers };
+}
+
+/** One `number_tags` row per tag each number carries, by the catalog's tag ids. */
+export function numberTagsOf(
+  numbers: readonly IngestedNumber[],
+  tagIds: ReadonlyMap<string, string>,
+): NumberTagRow[] {
+  return numbers.flatMap(({ row, tags }) =>
+    [...tags].map((tag) => {
+      const tagId = tagIds.get(tag);
+      if (tagId === undefined) {
+        throw new Error(`The catalog has no row for ${tag}`);
+      }
+
+      return { tagId, value: row.value };
+    }),
+  );
 }
 
 // 🔏 Private Functions

@@ -11,6 +11,8 @@ import {
   TAGS,
 } from "./modules/tags/tags.constants";
 
+import type { CatalogTagSlug } from "./catalog.types";
+
 // The catalog sweep took 96 s on a passing CI run, against seconds on a laptop.
 const TIMEOUT = 300_000;
 const MAX = 10_000;
@@ -21,32 +23,62 @@ const ROBIN_VIOLATORS = [
   240, 360, 720, 840, 2520, 5040,
 ];
 
-/** Every tag each number 1 to MAX carries, by classify, both sequence kinds and friendliness. */
-function producedTags(): Map<string, number[]> {
-  const context = createRangeContext(MAX);
-  const produced = new Map<string, number[]>();
-  const add = (tag: string, n: number): void => {
-    const list = produced.get(tag) ?? [];
-    list.push(n);
-    produced.set(tag, list);
-  };
+/** The branches whose children split every number cleanly. */
+const CLEAN_SPLITS: CatalogTagSlug[] = [
+  "magnitude",
+  "primality",
+  "abundance",
+  "friendliness",
+  "aliquot-fate",
+  "touchability",
+  "quasi-abundance",
+  "quasi-aliquot-fate",
+  "quasi-touchability",
+];
 
-  for (let n = 1; n <= MAX; n++) {
-    const value = BigInt(n);
-    for (const tag of classify(value, context)) add(tag, n);
-    add(followWithExceptions(value, "aliquot").tag, n);
-    add(followWithExceptions(value, "quasi-aliquot").tag, n);
-    add(FRIENDLINESS_TAG[friendliness(value, context)], n);
+const PARENTS = new Map<string, readonly string[]>(
+  TAGS.map((tag) => [tag.slug, tag.parents]),
+);
+
+/** The tags of each number 1 to MAX, by classify, both sequence kinds and friendliness. */
+function tagsByNumber(): Set<string>[] {
+  const context = createRangeContext(MAX);
+
+  return Array.from({ length: MAX }, (_, index) => {
+    const value = BigInt(index + 1);
+
+    return new Set<string>([
+      ...classify(value, context),
+      followWithExceptions(value, "aliquot").tag,
+      followWithExceptions(value, "quasi-aliquot").tag,
+      FRIENDLINESS_TAG[friendliness(value, context)],
+    ]);
+  });
+}
+
+/** The tags and every tag above them. */
+function withParents(tags: ReadonlySet<string>): Set<string> {
+  const all = new Set<string>(tags);
+  for (const slug of all) {
+    for (const parent of PARENTS.get(slug) ?? []) all.add(parent);
   }
 
-  return produced;
+  return all;
 }
 
 describe("producers", () => {
-  let produced: Map<string, number[]>;
+  let tagged: Set<string>[];
+  const produced = new Map<string, number[]>();
 
   beforeAll(() => {
-    produced = producedTags();
+    tagged = tagsByNumber();
+    for (const [index, tags] of tagged.entries()) {
+      for (const tag of tags) {
+        const list = produced.get(tag) ?? [];
+        list.push(index + 1);
+        produced.set(tag, list);
+      }
+    }
   }, TIMEOUT);
 
   const parents = new Set(TAGS.flatMap((tag) => tag.parents));
@@ -72,4 +104,45 @@ describe("producers", () => {
   it("tags exactly the 26 Robin violators of A067698 from 3 up to 5040", () => {
     expect(produced.get("robin-violator")).toStrictEqual(ROBIN_VIOLATORS);
   });
+
+  it("produces no branch but the ones a number carries itself", () => {
+    const carried = [...parents].filter((slug) => produced.has(slug));
+
+    expect(carried.toSorted()).toStrictEqual([
+      "abundant",
+      "multi-perfect",
+      "prime",
+      "superabundant",
+    ]);
+  });
+
+  it("gives every tagged number each parent that is itself a tag", () => {
+    const orphans = tagged.flatMap((tags, index) =>
+      [...tags].flatMap((tag) =>
+        (PARENTS.get(tag) ?? [])
+          .filter((parent) => produced.has(parent) && !tags.has(parent))
+          .map((parent) => `${index + 1}: ${tag} without ${parent}`),
+      ),
+    );
+
+    expect(orphans).toStrictEqual([]);
+  });
+
+  it.each(CLEAN_SPLITS)(
+    "puts every number under exactly one child of %s",
+    (branch) => {
+      const children = TAGS.filter((tag) => tag.parents.includes(branch)).map(
+        (tag) => tag.slug,
+      );
+
+      const split = tagged.flatMap((tags, index) => {
+        const all = withParents(tags);
+        const held = children.filter((child) => all.has(child));
+
+        return held.length === 1 ? [] : [`${index + 1}: ${held.join(" ")}`];
+      });
+
+      expect(split).toStrictEqual([]);
+    },
+  );
 });

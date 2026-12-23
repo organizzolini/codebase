@@ -3,6 +3,14 @@ name: 🧮 enumerrans-cli
 on:
   workflow_dispatch:
     inputs:
+      environment:
+        description: The database to fill. The site reads production, so run staging first and check it.
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
       max:
         description: The largest number to ingest, a whole number up to 50000 (the enumerrans-cli ingest --max bound, about two minutes of sieving at that size).
         required: true
@@ -43,10 +51,12 @@ jobs:
       # that follow it. With no release yet the chart fails on its empty image tag, saying so.
       - name: 🚀 Install enumerrans-cli Release
         env:
+          DATABASE: enumerrans_${{ inputs.environment }}
           RELEASE: enumerrans-cli-${{ github.run_id }}
         run: |
           helm install "$RELEASE" infrastructure/helm/kubernetes-job -n enumerrans \
             -f infrastructure/helm/kubernetes-job/values/base.yaml \
             -f projects/enumerrans/enumerrans-cli/infrastructure/helm-values.yaml \
+            --set database="$DATABASE" \
             --set-file "args[3]=$RUNNER_TEMP/enumerrans-cli.max"
           helm get notes "$RELEASE" -n enumerrans >> "$GITHUB_STEP_SUMMARY"
