@@ -1,10 +1,9 @@
-import { CATEGORY_PREFIX, FOLDER_PREFIX } from "../../query-bar.constants";
-import { findDiscrete, nameOf, toChanges } from "../../query-bar.utilities";
-
 import {
   toLoadStatus,
   toNodes,
-} from "./components/query-nodes/query-nodes.utilities";
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { CATEGORY_PREFIX, FOLDER_PREFIX } from "../../query-bar.constants";
+import { findDiscrete, nameOf, toChanges } from "../../query-bar.utilities";
 
 import type {
   QueryMenuLimit,
@@ -80,7 +79,7 @@ export function toGroupOpener(
   }
 
   return {
-    items: toPartialNodes(toPlacedNodes(branches), filters),
+    items: toPartialNodes(toPlacedNodes(branches), [...levels, ...filters]),
     // A group's own box adds no filter, so only a `group/filter` is capped.
     limit:
       maximum === undefined
@@ -139,28 +138,30 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
   };
 }
 
-/** The opener's rows, each group partial when a filter narrows it. */
+/** The opener's rows, each partial when anything beneath is picked. */
 export function toPartialNodes(
   groups: readonly QueryMenuNode[],
-  filters: readonly string[],
+  picked: readonly string[],
 ): QueryMenuNode[] {
   const nodes: QueryMenuNode[] = [];
 
   for (const node of groups) {
     const { value } = node;
-    const children = node.children && toPartialNodes(node.children, filters);
+    const children = node.children && toPartialNodes(node.children, picked);
     const walked = children === undefined ? node : { ...node, children };
 
-    // Neither a folder nor an option is a group: only groups are marked.
-    if (value.startsWith(CATEGORY_PREFIX) || value.includes("/")) {
+    // An option is no group: only groups and their categories are marked.
+    if (!value.startsWith(CATEGORY_PREFIX) && value.includes("/")) {
       nodes.push(walked);
       continue;
     }
 
     let partial = false;
 
-    for (const filter of filters) {
-      partial ||= filter.startsWith(`${value}/`);
+    for (const entry of picked) partial ||= entry.startsWith(`${value}/`);
+
+    for (const child of children ?? []) {
+      partial ||= child.partial === true || picked.includes(child.value);
     }
 
     nodes.push({ ...walked, partial });

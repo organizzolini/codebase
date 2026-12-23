@@ -112,7 +112,11 @@ import "@codebase/presentation/styles/globals.css";
 layout and pagination) against a `QueryCatalog`, and `toQueryInput` turns the state
 into the API's query input. Its page strip shows the current page and, when given
 the `total` of rows, the last page too, and bounds the next button by it. A query
-with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50).
+with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50). The page sizes offered
+are the catalog's `pageSizes`, else 25, 50 and 100.
+
+Menu searches read each option's label, note and hidden `keywords`; every word typed must
+be in one of them.
 
 The catalog lists its `attributes` once, each naming the `strips` that offer it, in the
 order they list it. A `discrete` one has options to pick, whose `options` may arrive

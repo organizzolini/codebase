@@ -1,3 +1,8 @@
+import {
+  splitCallerValues,
+  toLoadStatus,
+  toNodes,
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { CATEGORY_PREFIX } from "../../query-bar.constants";
 import {
   countFilterNodes,
@@ -5,15 +10,12 @@ import {
   findOption,
   toChanges,
 } from "../../query-bar.utilities";
-import {
-  toLoadStatus,
-  toNodes,
-} from "../group-strip/components/query-nodes/query-nodes.utilities";
 
 import {
   listTextOperators,
   toDiscreteRule,
   toMoveMenu,
+  toRangeBounds,
   toRangeRule,
   toReplacedRules,
   toTextRule,
@@ -33,7 +35,7 @@ import type {
   QueryAttributeRow,
   QueryCatalog,
   QueryFilterRule,
-  QueryRangeBounds,
+  QueryRangeFilter,
 } from "../../query-bar.types";
 import type { FilterFacetContext } from "./filter-strip.types";
 import type { ReactNode } from "react";
@@ -244,7 +246,9 @@ export function toOpener(
     targets,
     texts,
     toLimit: toFilterLimit(catalog.limits?.filterNodes),
-    toPicked: (toggled) => toChangedRules(rules, toggled, attributes),
+    // The caller's rows make no rule.
+    toPicked: (toggled) =>
+      toChangedRules(rules, splitCallerValues(toggled).catalog, attributes),
   };
 }
 
@@ -292,18 +296,30 @@ export function toRangeFacet(
     label = end === "" ? `from ${start}` : `from ${start} to below ${end}`;
   }
 
-  const bounds: QueryRangeBounds = {
-    ...(start === "" ? {} : { start: Number(start) }),
-    ...(end === "" ? {} : { end: Number(end) }),
-  };
-  // A first bound adds a part, which a full filter has no room for.
-  const limit = context.toLimit(() => [
-    ...rules,
-    { field, operator: "BETWEEN", values: ["0", ""] },
-  ]);
   const wasBounded = start !== "" || end !== "";
-  const blocked =
-    !wasBounded && limit?.blocks([field]) === true ? limit.reason : undefined;
+  const bounds = toRangeBounds(rule);
+
+  if (bounds.outside === true && wasBounded) {
+    label =
+      start !== "" && end !== ""
+        ? `outside ${start} to below ${end}`
+        : `outside ${label}`;
+  }
+
+  // Any bounds take the same room, so one stands for those not yet typed.
+  const toBlocked = (isOutside: boolean): string | undefined => {
+    const next = toReplacedRules(
+      rules,
+      index,
+      toRangeRule(field, { outside: isOutside, start: 0 }),
+    );
+    const limit =
+      countFilterNodes(next) > countFilterNodes(rules)
+        ? context.toLimit(() => next)
+        : undefined;
+
+    return limit?.blocks([field]) === true ? limit.reason : undefined;
+  };
 
   return {
     icon: option?.icon,
@@ -314,9 +330,9 @@ export function toRangeFacet(
     segments: [
       {
         key: "bounds",
-        label: rule.negated === true ? `not ${label}` : label,
+        label,
         panel: (close) =>
-          renderPanel(bounds, blocked, (next: QueryRangeBounds) => {
+          renderPanel(bounds, toBlocked, (next: QueryRangeFilter) => {
             close();
 
             const isBounded =
@@ -325,12 +341,10 @@ export function toRangeFacet(
 
             // Clearing the last bound removes the rule; an unbounded one stays.
             if (isBounded || wasBounded) {
-              const { values } = toRangeRule(field, next);
-
               replaced.splice(
                 index,
                 1,
-                ...(isBounded ? [{ ...rule, values }] : []),
+                ...(isBounded ? [toRangeRule(field, next)] : []),
               );
               onRules(replaced);
             }

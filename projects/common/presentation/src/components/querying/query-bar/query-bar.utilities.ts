@@ -239,6 +239,13 @@ export function toChanges(
   return { added, removed };
 }
 
+/** The default page size where offered, else the first size offered. */
+export function toDefaultPageSize(sizes?: readonly number[]): number {
+  return sizes === undefined || sizes.includes(DEFAULT_PAGE_SIZE)
+    ? DEFAULT_PAGE_SIZE
+    : (sizes[0] ?? DEFAULT_PAGE_SIZE);
+}
+
 /** One strip's fold, which the query keeps and no page resets. */
 export function toFold(
   properties: Readonly<Pick<QueryBarStripProperties, "onChange" | "value">>,
@@ -262,7 +269,10 @@ export function toFold(
  * The query as the API takes it: no layout or display, the page named, and
  * the slices copied as plain mutable lists.
  */
-export function toQueryInput(state: QueryState): QueryInputShape {
+export function toQueryInput(
+  state: QueryState,
+  pageSizes?: readonly number[],
+): QueryInputShape {
   const { filtering, grouping, selecting, sorting, viewing } = state;
   const levels = listSortLevels(sorting?.levels ?? [], hasScoredRule(state));
   const clauses: QueryFilterNode[] = [];
@@ -284,7 +294,10 @@ export function toQueryInput(state: QueryState): QueryInputShape {
             levels: [...grouping.levels],
           },
         }),
-    pagination: state.pagination ?? { page: 1, size: DEFAULT_PAGE_SIZE },
+    pagination: state.pagination ?? {
+      page: 1,
+      size: toDefaultPageSize(pageSizes),
+    },
     ...(selecting === undefined
       ? {}
       : {
@@ -312,17 +325,6 @@ export function toRankedQuery(next: QueryState): QueryState {
   if (levels.length === sorting.levels.length) return next;
 
   return levels.length === 0 ? unsorted : { ...next, sorting: { levels } };
-}
-
-/** Hands a single-pick menu's one value to a handler. */
-export function toSingle(
-  onPick: (value: string) => void,
-): (values: string[]) => void {
-  return (values) => {
-    for (const value of values.slice(0, 1)) {
-      onPick(value);
-    }
-  };
 }
 
 // 🔏 Private Functions

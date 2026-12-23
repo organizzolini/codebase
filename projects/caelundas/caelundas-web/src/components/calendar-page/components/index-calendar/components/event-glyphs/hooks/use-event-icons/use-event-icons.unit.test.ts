@@ -271,6 +271,31 @@ describe(useEventIcons, () => {
     });
   });
 
+  describe("elements, modalities and polarities", () => {
+    it.each([
+      ["🜁", "air-icon.svg"],
+      ["🜂", "fire-icon.svg"],
+      ["🜃", "earth-element-icon.svg"],
+      ["🜄", "water-icon.svg"],
+      ["✚", "cardinal-icon.svg"],
+      ["■", "fixed-icon.svg"],
+      ["∿", "mutable-icon.svg"],
+      ["⚊", "positive-icon.svg"],
+      ["⚋", "negative-icon.svg"],
+    ])("draws %s as %s", (symbol, file) => {
+      expect(files(symbol)).toStrictEqual([file]);
+    });
+  });
+
+  it("draws a grand trine and a stellium of five as themselves, not a trine and a pentagram", () => {
+    expect(toGlyphParts("△", "Grand Trine")).toMatchObject([
+      { file: "grand-trine-icon.png" },
+    ]);
+    expect(toGlyphParts("⭐", "5 Body")).toMatchObject([
+      { file: "quintuple-stellium-icon.png" },
+    ]);
+  });
+
   describe("minor planets and Earth", () => {
     it.each([
       ["⯙", "astraea-icon.svg"],

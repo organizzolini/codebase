@@ -65,45 +65,48 @@ type CalendarEventTag {
 }
 
 """
-Filtered calendar events result: dataset timezone, whole-set metric values, and either a groupPage or an eventPage.
+Filtered calendar events result: dataset timezone, and either a groupPage or an eventPage.
 """
 type CalendarEventsResult {
-  """One page of filtered events when grouping is empty; null when grouped."""
+  """
+  One page of filtered events when nothing is grouped or measured; else null.
+  """
   eventPage: EventPage
 
   """
-  One page of first-level groups when grouping is non-empty; null when ungrouped.
+  One page of groups when grouped, or the whole set as one group when only metrics are selected.
   """
   groupPage: CalendarGroupPage
 
   """The dataset's IANA time zone, or UTC when the dataset holds no events."""
   timezone: String!
+}
+
+"""One combination of a key per grouping level, with its measured values."""
+type CalendarGroup {
+  """
+  A key and label per grouping level, in order; empty for the whole filtered set.
+  """
+  levels: [CalendarGroupLevel!]!
 
   """
-  Selected metric values over the whole filtered set, in requested order.
+  A value per selected name, in order: a metric's value, or a column's or tag's distinct count.
   """
   values: [MetricValue!]!
 }
 
-"""
-One first-level group of calendar events, carrying its key, label and measured values.
-"""
-type CalendarGroup {
+"""A group's key and label at one grouping level."""
+type CalendarGroupLevel {
   """
-  The group's tag or time key; null for the Other group of unmatched events.
+  The level's tag or time key; null for the Other group of unmatched events.
   """
   key: String
 
-  """The group's display label, or Other for unmatched events."""
+  """The level's display label, or Other for unmatched events."""
   label: String!
-
-  """
-  Selected metric values over the group's events, followed by selected column and tag distinct counts, span counts and day counts.
-  """
-  values: [MetricValue!]!
 }
 
-"""One page of first-level calendar groups."""
+"""One page of calendar groups."""
 type CalendarGroupPage {
   """The page's nodes."""
   nodes: [CalendarGroup!]!
@@ -205,15 +208,6 @@ type EventPage {
 
   """How many rows the whole list holds, across every page."""
   totalCount: Int!
-}
-
-"""An inclusive run of local days, first and last, as YYYY-MM-DD."""
-input EventSpanInput {
-  """The first local day of the span, as YYYY-MM-DD."""
-  first: String!
-
-  """The last local day of the span, as YYYY-MM-DD."""
-  last: String!
 }
 
 type EventTagRoot {
@@ -397,17 +391,10 @@ enum MetricUnit {
 }
 
 type MetricValue {
-  """The slug of the metric this is."""
-  metric: String!
+  """The selected name: a metric slug, column or tag key."""
+  field: String!
 
-  """
-  Its value over the previous days when populated by comparison; otherwise null.
-  """
-  previous: Float
-
-  """
-  Its value over the days; null when undefined, such as the median of nothing.
-  """
+  """Its value; null when undefined, such as the median of nothing."""
   value: Float
 }
 
@@ -416,42 +403,42 @@ type NumberedPageInfo {
   """How many pages the whole list takes: at least one."""
   count: Int!
 
-  """The most rows a page holds."""
-  limit: Int!
-
   """The page's place, from 1, kept within the pages there are."""
   page: Int!
+
+  """The most rows a page holds."""
+  size: Int!
 }
 
 """One-based page number and page size from 1 to 1000 (default 100)."""
 input PaginationInput {
-  """The most rows a page holds; the API's default when absent."""
-  limit: Int
-
   """The page's place among the pages, from 1; the first when absent."""
   page: Int
+
+  """The most rows a page holds; the API's default when absent."""
+  size: Int
 }
 
 type Query {
   """
-  Filters, groups, sorts, selects and pages calendar events, returning dataset timezone, whole-set metric values, and either a first-level groupPage or an eventPage.
+  Filters, groups, sorts, selects and pages calendar events, returning the dataset timezone and either a groupPage or an eventPage.
   """
   calendarEvents(
     """Top-level filter rules and nested groups, joined with AND."""
     filtering: [FilterItemInput!]
 
-    """
-    Ordered grouping levels of tag or time keys; only the first level is paged.
-    """
+    """Grouping levels of tag or time keys, all evaluated together."""
     grouping: [[String!]!]
 
     """One-based page number and page size for groups or events."""
     pagination: PaginationInput
 
-    """Columns, tags, and metrics to include in the result."""
-    selection: [SelectionItemInput!]
+    """Names of event columns, tag keys and metric slugs to answer."""
+    selection: [String!]
 
-    """Ordered sort levels applied to events or first-level groups."""
+    """
+    Sort levels for events or groups. A field is group, name, count, duration, start, end, a tag key or, for groups, a metric slug.
+    """
     sorting: [SortLevelInput!]
   ): CalendarEventsResult!
 
@@ -475,44 +462,20 @@ type Query {
     """Top-level filter rules and nested groups, joined with AND."""
     filtering: [FilterItemInput!]
 
-    """
-    Ordered grouping levels of tag or time keys; only the first level is paged.
-    """
+    """Grouping levels of tag or time keys, all evaluated together."""
     grouping: [[String!]!]
 
     """One-based page number and page size for groups or events."""
     pagination: PaginationInput
 
-    """Columns, tags, and metrics to include in the result."""
-    selection: [SelectionItemInput!]
+    """Names of event columns, tag keys and metric slugs to answer."""
+    selection: [String!]
 
-    """Ordered sort levels applied to events or first-level groups."""
+    """
+    Sort levels for events or groups. A field is group, name, count, duration, start, end, a tag key or, for groups, a metric slug.
+    """
     sorting: [SortLevelInput!]
   ): [EventTagRoot!]!
-}
-
-"""
-Selects exactly one event column, tag key, catalog metric slug, day span, or days.
-"""
-input SelectionItemInput {
-  """Event column to select: name, start, end, or duration."""
-  column: String
-
-  """
-  Counts each group's events on every local day of the date filter they touch.
-  """
-  days: Boolean
-
-  """Catalog metric slug to measure."""
-  metric: String
-
-  """
-  Counts each group's events that run through the span, one value per span asked.
-  """
-  span: EventSpanInput
-
-  """Selectable tag key without prefix."""
-  tag: String
 }
 
 type Skyfield {
@@ -761,33 +724,16 @@ type SkyfieldMeasurements {
   verticalFieldOfViewDegrees: Float!
 }
 
-"""Which way a sort level orders."""
-enum SortDirection {
-  ASC
-  DESC
-}
-
-"""What a sort level orders by."""
-enum SortKey {
-  METRIC
-  TAG
-}
-
-"""
-One sort level by tag or metric, with optional ascending or descending direction.
-"""
 input SortLevelInput {
-  """
-  Metric slug to sort by when sortKey is METRIC (reserved or catalog slug).
-  """
-  metric: String
+  """The slug to order by."""
+  field: String!
 
-  """Sort direction, ASC or DESC; defaults to ASC."""
-  sortDirection: SortDirection
+  """Which way to order."""
+  order: SortOrder!
+}
 
-  """Whether this level orders by TAG or METRIC."""
-  sortKey: SortKey!
-
-  """Tag key without prefix when sortKey is TAG; omit for group tag order."""
-  tag: String
+"""Which way a sort level orders."""
+enum SortOrder {
+  ASCENDING
+  DESCENDING
 }

@@ -3,8 +3,7 @@ import { Rows3 } from "lucide-react";
 import { QueryPagerMenu } from "../../../query-pager/components/query-pager-menu/query-pager-menu";
 import { QueryPager } from "../../../query-pager/query-pager";
 import { QueryStrip } from "../../../query-strip/query-strip";
-import { DEFAULT_PAGE_SIZE } from "../../query-bar.constants";
-import { setSlice } from "../../query-bar.utilities";
+import { setSlice, toDefaultPageSize } from "../../query-bar.utilities";
 
 import type { QueryBarStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
@@ -29,16 +28,19 @@ export function PageStrip(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const { page, size } = value.pagination ?? {
+  const pagination = value.pagination ?? {
     page: 1,
-    size: DEFAULT_PAGE_SIZE,
+    size: toDefaultPageSize(properties.catalog.pageSizes),
   };
+  const { page, size } = pagination;
   const shared = {
-    onChange: (pagination: { page: number; size: number }): void => {
-      onChange(setSlice(value, "pagination", pagination));
+    onChange: (next: { page: number; size: number }): void => {
+      // Named, so a move from the default size is told from a resize.
+      onChange(setSlice({ ...value, pagination }, "pagination", next));
     },
     page,
     size,
+    sizes: properties.catalog.pageSizes,
     title: "Page",
     total,
   };

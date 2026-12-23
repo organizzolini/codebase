@@ -1,12 +1,12 @@
 import { ListChecks } from "lucide-react";
 
-import { QueryStrip } from "../../../query-strip/query-strip";
-import { toListOptions } from "../../../query-strip/query-strip.utilities";
-import { toFold } from "../../query-bar.utilities";
 import {
   toAttributeTree,
   toReplaceMenu,
-} from "../group-strip/components/query-nodes/query-nodes.utilities";
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { QueryStrip } from "../../../query-strip/query-strip";
+import { toListOptions } from "../../../query-strip/query-strip.utilities";
+import { toFold } from "../../query-bar.utilities";
 
 import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
 import { toSelectMenu } from "./select-strip.utilities";

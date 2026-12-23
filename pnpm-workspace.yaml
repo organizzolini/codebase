@@ -250,6 +250,7 @@ catalog:
   astronomy-engine: 2.1.19
   compression: ^1.8.2
   "@types/compression": ^1.8.1
+  "@tanstack/react-query": ^5.108.7
 catalogs:
   # Only the ic-suite packages published to npm use this catalog
   # (`catalog:ic-suite`). Their manifests must admit NestJS 11, because

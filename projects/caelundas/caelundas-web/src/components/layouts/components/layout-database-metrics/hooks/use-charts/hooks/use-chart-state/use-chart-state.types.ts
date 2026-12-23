@@ -1,5 +1,7 @@
-import type { SortDirection } from "../../../../../../../../graphql/generated/operations";
-import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type {
+  QuerySortLevel,
+  SortDirection,
+} from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 
 // 🏷️ Types
 

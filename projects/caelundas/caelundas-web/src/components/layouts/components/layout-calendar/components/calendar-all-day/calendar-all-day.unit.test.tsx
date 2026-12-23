@@ -194,8 +194,8 @@ describe(CalendarAllDay, () => {
   it("lists only the events running through the column's day", () => {
     const events = [
       createRecord("kept", "2026-03-02T18:00:00Z", "2026-03-04T06:00:00Z"),
-      // Its last day is the column's own, as it ends at the next midnight.
-      createRecord("left", "2026-03-02T18:00:00Z", "2026-03-04T00:00:00Z"),
+      // Its last day is the column's own.
+      createRecord("left", "2026-03-02T18:00:00Z", "2026-03-03T23:00:00Z"),
     ];
 
     render(

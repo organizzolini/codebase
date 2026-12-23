@@ -13,6 +13,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryBar } from "../../query-bar";
 import { CATALOG, EMPTY_QUERY } from "../../query-bar.fixtures";
 
+import { FilterStrip } from "./filter-strip";
+
 import type {
   QueryAttribute,
   QueryCatalog,
@@ -397,12 +399,16 @@ describe("filter strip", () => {
   });
 
   it.each([
-    [["40", "100"], "from 40 to below 100"],
-    [["40", ""], "from 40"],
-    [["", "100"], "below 100"],
-    [["", ""], "any value"],
-  ])("draws the range %j as %s", (values, label) => {
-    render(<Harness initial={[{ ...DIGITS, values }]} />);
+    [["40", "100"], false, "from 40 to below 100"],
+    [["40", ""], false, "from 40"],
+    [["", "100"], false, "below 100"],
+    [["", ""], false, "any value"],
+    [["3", "5"], true, "outside 3 to below 5"],
+    [["40", ""], true, "outside from 40"],
+    [["", "100"], true, "outside below 100"],
+    [["", ""], true, "any value"],
+  ])("draws the range %j as %s", (values, negated, label) => {
+    render(<Harness initial={[{ ...DIGITS, negated, values }]} />);
 
     expect(names()).toStrictEqual([
       "Filter",
@@ -425,6 +431,39 @@ describe("filter strip", () => {
       expect(screen.queryByRole("spinbutton")).toBeNull();
     });
   });
+
+  it("writes an outside range from the panel", async () => {
+    render(<Harness initial={[{ ...DIGITS, values: ["40", ""] }]} />);
+    fireEvent.click(button(/^from/));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Outside" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(rules()).toStrictEqual([
+      { ...DIGITS, negated: true, values: ["40", ""] },
+    ]);
+  });
+
+  it.each([
+    [3, false],
+    [2, true],
+  ])(
+    "under a cap of %i parts, refuses Outside: %s",
+    async (filterNodes, isRefused) => {
+      render(
+        <Harness
+          catalog={{ ...CATALOG, limits: { filterNodes } }}
+          initial={[{ ...DIGITS, values: ["40", ""] }]}
+        />,
+      );
+      fireEvent.click(button(/^from/));
+      fireEvent.click(await screen.findByRole("checkbox", { name: "Outside" }));
+
+      expect(
+        screen.getByRole<HTMLButtonElement>("button", { name: "Apply" })
+          .disabled,
+      ).toBe(isRefused);
+    },
+  );
 
   it("removes a rule whose last bound is cleared", async () => {
     render(<Harness initial={[{ ...DIGITS, values: ["40", ""] }]} />);
@@ -490,7 +529,7 @@ describe("filter strip", () => {
     ]);
   });
 
-  it("says a negated range is not one", () => {
+  it("says a negated range is outside it", () => {
     render(
       <Harness initial={[{ ...DIGITS, negated: true, values: ["40", ""] }]} />,
     );
@@ -498,7 +537,7 @@ describe("filter strip", () => {
     expect(names()).toStrictEqual([
       "Filter",
       "Digits",
-      "not from 40",
+      "outside from 40",
       "Digits options",
     ]);
   });
@@ -552,5 +591,57 @@ describe("filter strip", () => {
     expect(rules()).toStrictEqual([
       { field: "length", operator: "IS", values: [] },
     ]);
+  });
+
+  it("lists a caller's rows last, and hands their ticks to onPick alone", async () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    const onPick = vi.fn<(slugs: readonly string[]) => void>();
+
+    render(
+      <FilterStrip
+        catalog={{ ...CATALOG, limits: { filterNodes: 1 } }}
+        items={[{ label: "Stars", value: "stars" }]}
+        onChange={onChange}
+        onPick={onPick}
+        picked={["stars"]}
+        value={EMPTY_QUERY}
+      />,
+    );
+    const tree = await open("Filter");
+
+    expect(within(tree).getAllByRole("treeitem").at(-1)?.textContent).toContain(
+      "Stars",
+    );
+
+    press(tree, /^Stars/);
+
+    expect(onPick).toHaveBeenCalledExactlyOnceWith(["stars"]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps a caller's row apart from a filter sharing its value", async () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    const onPick = vi.fn<(slugs: readonly string[]) => void>();
+
+    render(
+      <FilterStrip
+        catalog={CATALOG}
+        items={[{ label: "Mine", value: "parity/even" }]}
+        onChange={onChange}
+        onPick={onPick}
+        picked={["parity/even"]}
+        value={EMPTY_QUERY}
+      />,
+    );
+    const tree = await open("Filter");
+
+    press(tree, /^Parity/);
+    press(tree, /^Even/);
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith({
+      ...EMPTY_QUERY,
+      filtering: { rules: [EVEN] },
+    });
+    expect(onPick).not.toHaveBeenCalled();
   });
 });

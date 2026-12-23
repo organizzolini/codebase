@@ -100,7 +100,6 @@ export class CatalogBuilderService {
         note: row.note,
         slug: row.slug,
         unit: this.toUnit(row.unit),
-        zeroIfEmpty: false,
       });
     }
 

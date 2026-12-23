@@ -118,7 +118,15 @@ how a row is drawn, and `useResults` what it remembers. `OptionFailures` draws
 what `useAttributeOptions` could not read. A read's answer may
 depend only on what an API is sent of the query, its metrics and the path.
 
-**Catalog attributes and options** take a `note`, `links`, `icon`, `disabled`
+The catalog's `pageSizes` replace the pager's 25, 50 and 100; without 50 among
+them, the first is the default, which `toQueryInput` asks for when given them.
+
+A range rule with `negated`, the panel's Outside, holds everything not in
+`[start, end)`, records with no value included: the API gets the range under a
+`not`. A `ViewStrip` given `toHref` draws each view's row as a link to the query
+it sets, a plain click still calling `onChange`.
+
+**Catalog attributes and options** take a `note`, searched `keywords`, `links`, `icon`, `disabled`
 and `category` (a branch, open at first, gathering those that share it); an
 attribute's `select.heading` nests its categories in the Select menu. Options
 nest through `children`, one allowed under several parents; a parent can be
@@ -128,21 +136,25 @@ says Custom once filter, group, sort or another slice it sets differs.
 
 **Attributes beneath attributes.** `parents` names the attributes one is listed
 beneath in the Group, Select and Sort menus (`toAttributeTree`, in
-`group-strip/components/query-nodes/`); the Filter menu nests only options. A parent the strip
+`query-menu-nodes/`); the Filter menu nests only options. A parent the strip
 does not offer is a folder with no box, shown only over something offered; one
 it offers is a box and a branch. Several parents show it under each. A disabled
 parent disables what is reached through it. Unknown parents, and links closing a
 cycle, are ignored. In the Group menu a nested attribute takes the place of a
-parent's option of the same slug, which the level's own menu still picks.
+parent's option of the same slug, which the level's own menu still picks. A Group
+menu row reads as partial when anything beneath it is picked.
 
 **Your own strips.** An application composes the exported strips, `QueryStrip`
 or `QueryMenuTree` instead of `QueryBar`. Every strip takes `facets.before` and
-`facets.after`; the layout and display strips take `items`, rows appended to
-their opener's menu; only the catalog's picks reach the query. Lazy filter loading is then yours to wire.
+`facets.after`; the layout, display and filter strips take `items`, rows
+appended to their opener's menu; only the catalog's picks reach the query. The
+display and filter strips tick the rows in `picked` and hand `onPick` every one
+a menu change toggles. The group strip takes a `hint`, its opener's tooltip.
+Lazy filter loading is then yours to wire.
 
 The group and sort strips read their ellipsis menus through `relations`, so a
 bulk pick keeps a level's filters and a standing default sort. A `QueryMenuTree`
-takes a search `placeholder`.
+takes a search `placeholder`, and `focusSearch` for that box where nothing else focuses it.
 
 **Menu rows** (`QueryMenuNode`) may hold an `input` (buttons, color or slider), an
 `icon`, `trailing` text, a `render` element (a router's link), `radio`,

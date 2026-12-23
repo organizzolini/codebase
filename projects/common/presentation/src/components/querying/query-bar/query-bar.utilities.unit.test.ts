@@ -12,7 +12,6 @@ import {
   toFold,
   toQueryInput,
   toRankedQuery,
-  toSingle,
 } from "./query-bar.utilities";
 
 import type {
@@ -52,6 +51,14 @@ describe("query-bar utilities", () => {
 
       expect(nameOf(options, "table")).toBe("Table");
       expect(nameOf(options, "cards")).toBe("cards");
+    });
+
+    it("names an option at any depth", () => {
+      const children = [{ name: "Deep", slug: "deep" }];
+
+      expect(
+        nameOf([{ children, name: "Folder", slug: "folder" }], "deep"),
+      ).toBe("Deep");
     });
   });
 
@@ -264,18 +271,46 @@ describe("query-bar utilities", () => {
     });
   });
 
-  describe(toSingle, () => {
-    it("hands over the one value, and nothing when there is none", () => {
-      const onPick = vi.fn<(value: string) => void>();
-
-      toSingle(onPick)(["a", "b"]);
-      toSingle(onPick)([]);
-
-      expect(onPick).toHaveBeenCalledExactlyOnceWith("a");
-    });
-  });
-
   describe(toQueryInput, () => {
+    it("asks for the first offered size when 50 is not one", () => {
+      expect(toQueryInput(EMPTY_QUERY, [10, 20]).pagination.size).toBe(10);
+      expect(toQueryInput(EMPTY_QUERY, [25, 50]).pagination.size).toBe(50);
+      expect(toQueryInput(FULL_QUERY, [10]).pagination.size).toBe(25);
+    });
+
+    it("sends a range turned outside as its negation", () => {
+      const condition = {
+        field: "digits",
+        operator: "BETWEEN" as const,
+        values: ["3", "5"],
+      };
+
+      expect(
+        toQueryInput({
+          ...EMPTY_QUERY,
+          filtering: { rules: [{ ...condition, negated: true }] },
+        }).filtering,
+      ).toStrictEqual({ root: { and: [{ not: { condition } }] } });
+    });
+
+    it("leaves out an outside range with no bound", () => {
+      expect(
+        toQueryInput({
+          ...EMPTY_QUERY,
+          filtering: {
+            rules: [
+              {
+                field: "digits",
+                negated: true,
+                operator: "BETWEEN",
+                values: ["", ""],
+              },
+            ],
+          },
+        }),
+      ).not.toHaveProperty("filtering");
+    });
+
     it("drops the layout and display and keeps every other slice", () => {
       expect(toQueryInput(FULL_QUERY)).toStrictEqual({
         filtering: {
@@ -447,6 +482,16 @@ describe("query-bar utilities", () => {
       ["no rules", [], 0],
       ["a rule still empty", [rule([])], 0],
       ["an unbounded range", [rule(["", ""], "BETWEEN")], 0],
+      [
+        "an unbounded outside range",
+        [{ ...rule(["", ""], "BETWEEN"), negated: true }],
+        0,
+      ],
+      [
+        "an outside range",
+        [{ ...rule(["1", ""], "BETWEEN"), negated: true }],
+        3,
+      ],
       [
         "every kind of rule",
         [

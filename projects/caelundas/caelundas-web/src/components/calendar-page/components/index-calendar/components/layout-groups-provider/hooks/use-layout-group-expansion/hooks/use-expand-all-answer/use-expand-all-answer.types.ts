@@ -7,7 +7,7 @@ import type { ExpansionRequest } from "../../use-layout-group-expansion.types";
  * What answers an Expand all: ask, level count, read, open callback.
  */
 export interface UseExpandAllAnswerProperties {
-  /** Reads every level beneath a parent in one request, and answers the ids it opened. */
+  /** Reads every level beneath a parent, and answers the ids it opened. */
   expandAll: UseGroupLevelsResult["expandAll"];
   /** The last Expand all asked for; none before the first. */
   expansion: ExpansionRequest | null;

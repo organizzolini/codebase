@@ -73,17 +73,16 @@ first and last local day as `__FROM__` and `__TO__`:
 
 | Shape | Filtering | Grouping | Selection |
 | --- | --- | --- | --- |
-| `events` | the window | none | `events` |
-| `tag-filter` | the window and tag `sign` | none | `events` |
+| `events` | the window | none | none |
+| `tag-filter` | the window and tag `sign` | none | none |
 | `group-1` | the window | `sign` | `events` |
 | `group-2` | the window | `during_month`, then `sign` | `events` |
-| `heavy` | the window | none | `covered-duration`, `unique-tags`, `unique-names`, `median-duration` |
-| `heavy-grouped` | the window | `sign` | `covered-duration`, `median-duration`, columns `start` and `end` |
+| `group-days` | the window | `body_planet`, then `during_day` | `events` |
+| `heavy` | the window | none, so the whole set as one group | `covered-duration`, `unique-tags`, `unique-names`, `median-duration` |
+| `heavy-grouped` | the window | `sign` | `covered-duration`, `median-duration`, `start`, `end` |
+| `bar` | the window, through its first and last day | none | none |
 
 Windows: `year` is 2030, `decade` 2030 to 2039, `century` 1950 to 2049 (inclusive days).
-
-The API evaluates only the first grouping level, so `group-2` validates two levels and
-pages the first.
 
 ## Timing
 

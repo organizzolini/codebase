@@ -6,7 +6,7 @@ import type {
   QueryAttribute,
   QueryFilterRule,
   QueryOperator,
-  QueryRangeBounds,
+  QueryRangeFilter,
 } from "../../../../query-bar.types";
 import type { FilterFacetContext } from "../../filter-strip.types";
 
@@ -69,13 +69,26 @@ export function toMoveMenu(
   };
 }
 
-/** A range rule of the bounds, an open side written "". */
+/** A range rule's bounds as the range panel takes them, `negated` as Outside. */
+export function toRangeBounds({
+  negated,
+  values: [start = "", end = ""],
+}: QueryFilterRule): QueryRangeFilter {
+  return {
+    ...(start === "" ? {} : { start: Number(start) }),
+    ...(end === "" ? {} : { end: Number(end) }),
+    ...(negated === true ? { outside: true } : {}),
+  };
+}
+
+/** A range rule of the bounds, an open side written "" and Outside `negated`. */
 export function toRangeRule(
   field: string,
-  { end, start }: QueryRangeBounds = {},
+  { end, outside, start }: QueryRangeFilter = {},
 ): QueryFilterRule {
   return {
     field,
+    ...(outside === true ? { negated: true } : {}),
     operator: "BETWEEN",
     values: [String(start ?? ""), String(end ?? "")],
   };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { toGroupRows } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { CATALOG } from "../../query-bar.fixtures";
-import { toGroupRows } from "../group-strip/components/query-nodes/query-nodes.utilities";
 
 import {
   toChangedRules,

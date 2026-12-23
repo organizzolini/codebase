@@ -284,6 +284,23 @@ describe("numbers-page utilities", () => {
       expect(search.layout).toBe("table");
     });
 
+    it("carries a range turned outside from the link to the API", () => {
+      const condition = {
+        field: "digit-sum",
+        operator: "BETWEEN",
+        values: ["3", "5"],
+      };
+      const rule = { ...condition, negated: true };
+      const search = validateNumbersSearch({
+        filtering: { rules: [rule] },
+      });
+
+      expect(search.filtering).toStrictEqual({ rules: [rule] });
+      expect(toApiQuery(search, []).filtering).toStrictEqual({
+        root: { and: [{ not: { condition } }] },
+      });
+    });
+
     it("keeps a range of plain decimals, either side open", () => {
       const rules = [
         { field: "digit-sum", operator: "BETWEEN", values: ["-4.5", ""] },
