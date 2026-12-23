@@ -13,10 +13,10 @@ import { ProjectsService } from "./modules/projects/projects.service";
 
 import type { SyntaxTree } from "../../../syntax/syntax.types";
 import type {
-  TreeItem,
   FindItemsArguments,
   ItemSearch,
   ItemSearchState,
+  TreeItem,
 } from "./items.types";
 import type { ResolvedCodometerChangeType } from "@codometer/input";
 

@@ -8,20 +8,6 @@ import type { ReportFailure } from "@codometer/interface";
 
 // 🏷️ Types
 
-/** One thing a tree holds that a change report can list. */
-export interface TreeItem {
-  /** The source whose edits count as editing the item. */
-  extent: { kind: ResolvedCodometerChangeType["extent"]; path: string };
-  name: string;
-  /** The file that declares it; the folder, for a `folders` type. */
-  path: string;
-  project: string;
-  /** Set for a `declaration` extent. */
-  span: undefined | { end: number; start: number };
-  /** The type's label. */
-  type: string;
-}
-
 /** What `find` reads. */
 export interface FindItemsArguments {
   /** Every path either side of the branch changed. */
@@ -45,4 +31,18 @@ export interface ItemSearchState extends FindItemsArguments {
   projects: Project[];
   /** Every folder holding a changed file, at any depth. */
   touched: Set<string>;
+}
+
+/** One thing a tree holds that a change report can list. */
+export interface TreeItem {
+  /** The source whose edits count as editing the item. */
+  extent: { kind: ResolvedCodometerChangeType["extent"]; path: string };
+  name: string;
+  /** The file that declares it; the folder, for a `folders` type. */
+  path: string;
+  project: string;
+  /** Set for a `declaration` extent. */
+  span: undefined | { end: number; start: number };
+  /** The type's label. */
+  type: string;
 }

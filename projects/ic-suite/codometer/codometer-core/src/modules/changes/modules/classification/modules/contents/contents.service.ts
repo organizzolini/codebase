@@ -72,6 +72,28 @@ export class ContentsService {
   // 🌎 Public Methods
 
   /**
+   * Whether two files hold the same code. Imports are parsed only when the text itself differs, which spares every plain move.
+   */
+  isSame(
+    before: Omit<CodeArguments, "imports">,
+    after: Omit<CodeArguments, "imports">,
+    imports: "keep" | "names",
+  ): boolean {
+    const written = this.readCode({ ...before, imports: "keep" });
+
+    if (written === undefined) {
+      return false;
+    }
+
+    return (
+      written === this.readCode({ ...after, imports: "keep" }) ||
+      (imports === "names" &&
+        this.readCode({ ...before, imports }) ===
+          this.readCode({ ...after, imports }))
+    );
+  }
+
+  /**
    * A file's code: blank lines and line ends dropped. A link or binary file is compared whole, and anything else, such as a submodule, is `undefined`.
    */
   readCode({
@@ -126,27 +148,5 @@ export class ContentsService {
       .map((line) => line.trim())
       .filter((line) => line !== "")
       .join("\n");
-  }
-
-  /**
-   * Whether two files hold the same code. Imports are parsed only when the text itself differs, which spares every plain move.
-   */
-  isSame(
-    before: Omit<CodeArguments, "imports">,
-    after: Omit<CodeArguments, "imports">,
-    imports: "keep" | "names",
-  ): boolean {
-    const written = this.readCode({ ...before, imports: "keep" });
-
-    if (written === undefined) {
-      return false;
-    }
-
-    return (
-      written === this.readCode({ ...after, imports: "keep" }) ||
-      (imports === "names" &&
-        this.readCode({ ...before, imports }) ===
-          this.readCode({ ...after, imports }))
-    );
   }
 }

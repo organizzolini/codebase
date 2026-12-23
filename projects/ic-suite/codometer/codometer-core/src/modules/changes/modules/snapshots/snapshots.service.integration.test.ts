@@ -32,7 +32,7 @@ import {
 } from "./snapshots.constants";
 import { SnapshotsService } from "./snapshots.service";
 
-import type { ChangedFile, Branch } from "./snapshots.types";
+import type { Branch, ChangedFile } from "./snapshots.types";
 
 /** Ten lines, so a rename with one edited line still reads as a rename. */
 const LINES = "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n";
@@ -108,6 +108,17 @@ async function listChanges(
 }
 
 describe(`${SnapshotsService.name} over a real repository`, () => {
+  it("maps each renamed file's path before to its path now", async () => {
+    expect.hasAssertions();
+
+    const root = createRepository({ "moved.txt": LINES, "stays.txt": LINES });
+    renameSync(path.join(root, "moved.txt"), path.join(root, "there.txt"));
+
+    await expect(
+      compare(root, ({ renames }) => renames),
+    ).resolves.toStrictEqual(new Map([["moved.txt", "there.txt"]]));
+  });
+
   it.each([
     { head: undefined, side: "the working tree" },
     { head: "branch", side: "a commit" },

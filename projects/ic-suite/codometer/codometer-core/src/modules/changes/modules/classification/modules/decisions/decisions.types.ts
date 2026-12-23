@@ -1,5 +1,5 @@
 import type { TreeItem } from "../../../items/items.types";
-import type { ChangedFile, Branch } from "../../../snapshots/snapshots.types";
+import type { Branch, ChangedFile } from "../../../snapshots/snapshots.types";
 import type { ItemPair } from "../pairing/pairing.types";
 import type { ResolvedCodometerChanges } from "@codometer/input";
 import type { CodometerChangeKind } from "@codometer/interface";
@@ -11,10 +11,10 @@ export interface DecideArguments {
   /** Each side's items, unreadable ones included: their declarations are cut. */
   all: { after: TreeItem[]; before: TreeItem[] };
   branch: Branch;
-  settings: ResolvedCodometerChanges;
   pairs: ItemPair[];
   /** Each side's items that can be read, which alone own files. */
   readable: { after: TreeItem[]; before: TreeItem[] };
+  settings: ResolvedCodometerChanges;
   /** Folders of unreadable items, which no outer folder item owns into. */
   unreadableFolders: string[];
 }

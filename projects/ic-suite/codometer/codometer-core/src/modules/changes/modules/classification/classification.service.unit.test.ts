@@ -49,7 +49,13 @@ describe(ClassificationService, () => {
     const nothing: ClassifyArguments = {
       after: search,
       before: search,
-      branch: { after: snapshot, before: snapshot, files: [], root: "." },
+      branch: {
+        after: snapshot,
+        before: snapshot,
+        files: [],
+        renames: new Map(),
+        root: ".",
+      },
       settings: {
         ignore: [],
         projects: { configuration: "c.ts", marker: "**/project.json" },

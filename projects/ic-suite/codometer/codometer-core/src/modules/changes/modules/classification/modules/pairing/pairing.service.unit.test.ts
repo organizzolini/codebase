@@ -59,7 +59,16 @@ describe(PairingService, () => {
       .pair({
         after,
         before,
-        branch: { after: snapshot, before: snapshot, files, root: "" },
+        branch: {
+          after: snapshot,
+          before: snapshot,
+          files,
+          // Every file here was renamed.
+          renames: new Map(
+            files.map((file) => [String(file.before), String(file.after)]),
+          ),
+          root: "",
+        },
       })
       .map((each) => `${written(each.before)}>${written(each.after)}`);
   }

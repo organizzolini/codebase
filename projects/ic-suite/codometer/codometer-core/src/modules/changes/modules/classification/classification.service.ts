@@ -46,12 +46,11 @@ export class ClassificationService {
     before,
     branch,
   }: ClassifyArguments): ReportFailure[] {
-    const renames = this.renamesOf(branch.files);
     const failed = new Set(after.failures.map(({ subject }) => subject));
     const old = before.failures.map(({ reason, subject, ...failure }) => ({
       ...failure,
       reason: `${BEFORE_BRANCH_PREFIX}${reason}`,
-      subject: renames.get(subject) ?? subject,
+      subject: branch.renames.get(subject) ?? subject,
     }));
 
     return [
@@ -88,18 +87,9 @@ export class ClassificationService {
     return after ?? before ?? "";
   }
 
-  /** Git's renames, the path each file had to the one it has. */
-  private renamesOf(files: ChangedFile[]): Map<string, string> {
-    return new Map(
-      files.flatMap(({ after, before }) =>
-        before && after ? [[before, after] as const] : [],
-      ),
-    );
-  }
-
   /** Rule 1: the items of each side that can be read. */
   private setAsideUnreadable(args: ClassifyArguments): Readable {
-    const renames = this.renamesOf(args.branch.files);
+    const { renames } = args.branch;
     const unreadable = new Set(
       args.after.failures.map(({ subject }) => subject),
     );
@@ -195,9 +185,9 @@ export class ClassificationService {
     const decisions = this.decisions.decide({
       all: { after: args.after.items, before: args.before.items },
       branch: args.branch,
-      settings: args.settings,
       pairs,
       readable: readable.items,
+      settings: args.settings,
       unreadableFolders: readable.unreadableFolders,
     });
     // Rules 6 and 9.
@@ -209,9 +199,9 @@ export class ClassificationService {
       // Rule 8, from the rows really listed.
       unlisted: this.unlisted.find({
         branch: args.branch,
-        settings: args.settings,
         emitted,
         readable: readable.items,
+        settings: args.settings,
         unreadable: readable.unreadable,
       }),
     };

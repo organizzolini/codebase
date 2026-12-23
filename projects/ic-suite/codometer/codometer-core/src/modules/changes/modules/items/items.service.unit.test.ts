@@ -15,7 +15,7 @@ import { ItemsService } from "./items.service";
 import { NamesService } from "./modules/names/names.service";
 import { ProjectsService } from "./modules/projects/projects.service";
 
-import type { TreeItem, ItemSearch } from "./items.types";
+import type { ItemSearch, TreeItem } from "./items.types";
 import type { ResolvedCodometerChangeType } from "@codometer/input";
 
 const PROVIDERS = [

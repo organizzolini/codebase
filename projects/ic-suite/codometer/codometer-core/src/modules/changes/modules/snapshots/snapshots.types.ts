@@ -1,5 +1,17 @@
 // 🏷️ Types
 
+/** Both sides of a branch, on disk while they are being read. */
+export interface Branch {
+  after: Snapshot;
+  before: Snapshot;
+  /** What differs between them; a submodule is listed here and in no snapshot. */
+  files: ChangedFile[];
+  /** Git's renames: the path each renamed file had, to the one it has. */
+  renames: Map<string, string>;
+  /** The repository itself. */
+  root: string;
+}
+
 /** One file a branch changed. */
 export interface ChangedFile {
   /** Its path now; undefined when deleted. */
@@ -8,16 +20,6 @@ export interface ChangedFile {
   before: string | undefined;
   /** Lines added plus lines removed; 0 for a binary file. */
   edits: number;
-}
-
-/** Both sides of a branch, on disk while they are being read. */
-export interface Branch {
-  after: Snapshot;
-  before: Snapshot;
-  /** What differs between them; a submodule is listed here and in no snapshot. */
-  files: ChangedFile[];
-  /** The repository itself. */
-  root: string;
 }
 
 /** What `open` reads. */

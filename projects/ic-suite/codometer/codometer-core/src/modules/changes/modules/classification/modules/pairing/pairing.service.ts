@@ -315,11 +315,6 @@ export class PairingService {
 
   /** What the stages share: git's renames applied, and each item's code once. */
   private start({ branch }: PairArguments): PairingState {
-    const renames = new Map(
-      branch.files.flatMap(({ after, before }) =>
-        before && after ? [[before, after] as const] : [],
-      ),
-    );
     const codes = new Map<TreeItem, string | undefined>();
 
     return {
@@ -331,7 +326,7 @@ export class PairingService {
 
         return codes.get(item);
       },
-      translated: ({ path }) => renames.get(path) ?? path,
+      translated: ({ path }) => branch.renames.get(path) ?? path,
     };
   }
 

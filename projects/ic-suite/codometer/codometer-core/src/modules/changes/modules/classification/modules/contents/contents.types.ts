@@ -1,4 +1,5 @@
 import type { TreeItem } from "../../../items/items.types";
+import type { Branch, ChangedFile } from "../../../snapshots/snapshots.types";
 
 // 🏷️ Types
 
@@ -14,6 +15,15 @@ export interface CodeArguments {
   imports: "drop" | "keep" | "names";
   /** `undefined` for a file the side does not have. */
   path: string | undefined;
+}
+
+/** What `sideOf` reads. */
+export interface SideOfArguments {
+  branch: Branch;
+  /** The declarations to cut out of the file, if it holds them. */
+  declarations: TreeItem[];
+  file: ChangedFile;
+  side: "after" | "before";
 }
 
 /** A span of a source to leave out. */

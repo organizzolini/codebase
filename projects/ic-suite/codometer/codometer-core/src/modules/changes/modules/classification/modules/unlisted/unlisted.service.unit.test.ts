@@ -32,15 +32,16 @@ describe(UnlistedService, () => {
             { after: "c.md", before: "c.ts", edits: 0 },
             { after: undefined, before: "d.md", edits: 1 },
           ],
+          renames: new Map(),
           root: ".",
         },
+        emitted: [],
+        readable: { after: [], before: [] },
         settings: {
           ignore: ["*.md"],
           projects: { configuration: "c.ts", marker: "**/project.json" },
           types: [],
         },
-        emitted: [],
-        readable: { after: [], before: [] },
         unreadable: new Set(),
       }),
     ).toStrictEqual(["c.md"]);

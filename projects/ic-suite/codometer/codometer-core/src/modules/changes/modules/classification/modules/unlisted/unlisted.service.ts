@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { matchesAny } from "../../../items/items.utilities";
 import { ContentsService } from "../contents/contents.service";
+import { sideOf } from "../contents/contents.utilities";
 import { OwnershipService } from "../ownership/ownership.service";
 
 import type { ChangedFile } from "../../../snapshots/snapshots.types";
@@ -38,7 +39,7 @@ export class UnlistedService {
       file: ChangedFile,
     ): string | undefined =>
       this.contents.readCode({
-        ...this.sideOf(args, side, file),
+        ...this.readingOf(args, side, file),
         imports: "names",
       });
     const rewritten = new Set<ChangedFile>();
@@ -101,8 +102,8 @@ export class UnlistedService {
   /** Whether a file's code is what it was, imports aside. */
   private isSameCode(args: UnlistedArguments, file: ChangedFile): boolean {
     return this.contents.isSame(
-      this.sideOf(args, "before", file),
-      this.sideOf(args, "after", file),
+      this.readingOf(args, "before", file),
+      this.readingOf(args, "after", file),
       "names",
     );
   }
@@ -116,16 +117,14 @@ export class UnlistedService {
   }
 
   /** What reads one side of a file, the declarations that have rows cut out. */
-  private sideOf(
+  private readingOf(
     { branch, emitted }: UnlistedArguments,
     side: "after" | "before",
     file: ChangedFile,
   ): Omit<CodeArguments, "imports"> {
-    return {
-      declarations: emitted.flatMap(({ pair }) => pair[side] ?? []),
-      directory: branch[side].directory,
-      path: file[side],
-    };
+    const declarations = emitted.flatMap(({ pair }) => pair[side] ?? []);
+
+    return sideOf({ branch, declarations, file, side });
   }
 
   // 🌎 Public Methods

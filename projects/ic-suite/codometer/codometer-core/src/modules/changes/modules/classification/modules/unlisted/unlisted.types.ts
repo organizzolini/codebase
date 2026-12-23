@@ -8,11 +8,11 @@ import type { ResolvedCodometerChanges } from "@codometer/input";
 /** What `find` reads. */
 export interface UnlistedArguments {
   branch: Branch;
-  settings: ResolvedCodometerChanges;
   /** The decisions that became rows. */
   emitted: Decision[];
   /** Each side's items that can be read. */
   readable: { after: TreeItem[]; before: TreeItem[] };
+  settings: ResolvedCodometerChanges;
   /** Files that failed to parse, under both their names. */
   unreadable: Set<string>;
 }

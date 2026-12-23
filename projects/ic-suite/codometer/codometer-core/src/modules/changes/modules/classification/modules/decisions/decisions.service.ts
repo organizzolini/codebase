@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { matchesAny } from "../../../items/items.utilities";
 import { ContentsService } from "../contents/contents.service";
+import { sideOf } from "../contents/contents.utilities";
 import { LinesService } from "../lines/lines.service";
 import { OwnershipService } from "../ownership/ownership.service";
 
@@ -32,6 +33,17 @@ export class DecisionsService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** What reads a file before and after, every declaration cut out. */
+  private bothSidesOf(
+    { all, branch }: DecideArguments,
+    file: ChangedFile,
+  ): [Omit<CodeArguments, "imports">, Omit<CodeArguments, "imports">] {
+    return [
+      sideOf({ branch, declarations: all.before, file, side: "before" }),
+      sideOf({ branch, declarations: all.after, file, side: "after" }),
+    ];
+  }
 
   /**
    * Rule 5: what happened to a pair, `undefined` when nothing did. Imports that only point elsewhere are a move, as a new path is.
@@ -105,7 +117,7 @@ export class DecisionsService {
     side: "after" | "before",
     changed: ChangedFile[],
   ): Ownership {
-    const { settings, readable, unreadableFolders } = args;
+    const { readable, settings, unreadableFolders } = args;
     const counting = new Set(
       settings.types
         .filter((type) => type.countsIgnored)
@@ -158,11 +170,7 @@ export class DecisionsService {
     for (const file of old) {
       if (
         now.includes(file) &&
-        !this.contents.isSame(
-          this.sideOf(args, "before", file),
-          this.sideOf(args, "after", file),
-          "names",
-        )
+        !this.contents.isSame(...this.bothSidesOf(args, file), "names")
       ) {
         return true;
       }
@@ -208,11 +216,7 @@ export class DecisionsService {
     for (const file of old) {
       if (
         now.includes(file) &&
-        !this.contents.isSame(
-          this.sideOf(args, "before", file),
-          this.sideOf(args, "after", file),
-          "keep",
-        )
+        !this.contents.isSame(...this.bothSidesOf(args, file), "keep")
       ) {
         return true;
       }
@@ -249,19 +253,6 @@ export class DecisionsService {
     return moved && listed.has("moved") ? "moved" : undefined;
   }
 
-  /** What reads one side of a file, its declarations cut out. */
-  private sideOf(
-    { all, branch }: DecideArguments,
-    side: "after" | "before",
-    file: ChangedFile,
-  ): Omit<CodeArguments, "imports"> {
-    return {
-      declarations: all[side],
-      directory: branch[side].directory,
-      path: file[side],
-    };
-  }
-
   /** The code of some files on one side, in no particular order. */
   private sortedCode(
     { all, branch }: DecideArguments,
@@ -273,10 +264,8 @@ export class DecisionsService {
     for (const file of files) {
       codes.push(
         this.contents.readCode({
-          declarations: all[side],
-          directory: branch[side].directory,
+          ...sideOf({ branch, declarations: all[side], file, side }),
           imports: "names",
-          path: file[side],
         }),
       );
     }
@@ -296,11 +285,7 @@ export class DecisionsService {
     for (const file of args.branch.files) {
       if (
         file.after !== file.before ||
-        !this.contents.isSame(
-          this.sideOf(args, "before", file),
-          this.sideOf(args, "after", file),
-          "keep",
-        )
+        !this.contents.isSame(...this.bothSidesOf(args, file), "keep")
       ) {
         changed.push(file);
       }

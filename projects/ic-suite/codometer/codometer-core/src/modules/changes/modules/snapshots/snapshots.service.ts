@@ -35,8 +35,8 @@ import {
 } from "./snapshots.constants";
 
 import type {
-  ChangedFile,
   Branch,
+  ChangedFile,
   CompareArguments,
   GitArguments,
   Snapshot,
@@ -324,6 +324,13 @@ export class SnapshotsService {
           ? this.writeWorkingTree(root, headCommit, scratch)
           : headCommit;
 
+      const files = this.diff(root, mergeBase, tree);
+      const renames = new Map(
+        files.flatMap(({ after, before }) =>
+          before && after ? [[before, after] as const] : [],
+        ),
+      );
+
       return {
         after: this.writeSnapshot(root, tree, path.join(scratch, "after")),
         before: this.writeSnapshot(
@@ -331,7 +338,8 @@ export class SnapshotsService {
           mergeBase,
           path.join(scratch, "before"),
         ),
-        files: this.diff(root, mergeBase, tree),
+        files,
+        renames,
         root,
       };
     } catch (error: unknown) {

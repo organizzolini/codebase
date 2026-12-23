@@ -16,7 +16,7 @@ import type {
   MeasurementResult,
 } from "../../../measure/measure.types";
 import type { Project } from "../items/modules/projects/projects.types";
-import type { ChangedFile, Branch } from "../snapshots/snapshots.types";
+import type { Branch, ChangedFile } from "../snapshots/snapshots.types";
 import type {
   MeasuredProjects,
   MeasureProjectsArguments,
@@ -355,21 +355,6 @@ export class ProjectMetricsService {
 
   // 🌎 Public Methods
 
-  /** The touched projects, each with what its configuration says to measure on either side. */
-  async prepare(args: MeasureProjectsArguments): Promise<PreparedProject[]> {
-    const loaded = await Promise.all(
-      this.selectTargets(args).map(async (target) => ({
-        outcome: await this.load(target),
-        target,
-      })),
-    );
-
-    return loaded.map(({ outcome, target }) => ({
-      ...this.sidesOf(args.branch, target, outcome),
-      target,
-    }));
-  }
-
   /** Turns what was measured into a row for each project, and what could not be measured. */
   collectMetrics(branch: Branch, outcomes: ProjectOutcome[]): MeasuredProjects {
     const failures: ChangeFailure[] = [];
@@ -407,5 +392,20 @@ export class ProjectMetricsService {
     }
 
     return { failures, metrics };
+  }
+
+  /** The touched projects, each with what its configuration says to measure on either side. */
+  async prepare(args: MeasureProjectsArguments): Promise<PreparedProject[]> {
+    const loaded = await Promise.all(
+      this.selectTargets(args).map(async (target) => ({
+        outcome: await this.load(target),
+        target,
+      })),
+    );
+
+    return loaded.map(({ outcome, target }) => ({
+      ...this.sidesOf(args.branch, target, outcome),
+      target,
+    }));
   }
 }

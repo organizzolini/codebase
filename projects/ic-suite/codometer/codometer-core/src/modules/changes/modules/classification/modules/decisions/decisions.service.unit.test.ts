@@ -40,14 +40,20 @@ describe(DecisionsService, () => {
     expect(
       instance.decide({
         all: { after: [item], before: [] },
-        branch: { after: snapshot, before: snapshot, files: [], root: "." },
+        branch: {
+          after: snapshot,
+          before: snapshot,
+          files: [],
+          renames: new Map(),
+          root: ".",
+        },
+        pairs: [{ after: item, before: undefined }],
+        readable: { after: [item], before: [] },
         settings: {
           ignore: [],
           projects: { configuration: "c.ts", marker: "**/project.json" },
           types: [],
         },
-        pairs: [{ after: item, before: undefined }],
-        readable: { after: [item], before: [] },
         unreadableFolders: [],
       }),
     ).toStrictEqual([]);
