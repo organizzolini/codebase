@@ -31,10 +31,14 @@ real problem, even when it means a much larger change: a refactor, a rename
 across projects, or a redesign. Ponytail's smallest change is the smallest one
 that fully solves the right problem, never the quickest patch over a symptom.
 
+- **Fix the root issue in the task itself**, even when that means reworking a
+  whole project. Never land a workaround and suggest the real fix for later.
 - **A patch is only for something broken in production.** Ship that hotfix,
-  then [propose the proper fix](#followups) to the user.
-- **When the best solution outgrows the task**, say so and
-  [propose the larger change](#followups) rather than landing a workaround.
+  then carry straight on to the root fix in its own pull request.
+- **Never suggest or file follow-ups**: not in a closing message, an issue, a
+  pull request, or a suggested-task tool such as `spawn_task`. Leave unrelated
+  things you notice alone and unmentioned. Do report anything broken or
+  unfinished in the task's own work.
 - **A `shortcut:` comment is a deferral, not a solution**: tell the user
   about each one you leave.
 
@@ -133,20 +137,10 @@ When you could not run the app, say so in the closing message.
 ### Shipping
 
 Ship only when the user asks to merge or land it, with
-[ship-changes](.agents/skills/ship-changes/SKILL.md).
-
-### Followups
-
-- **Learn** once the work has shipped:
-  [learn-lessons](.agents/skills/learn-lessons/SKILL.md), opened as its own
-  `docs` pull request. It closes the spec issue when nothing else remains under
-  it, and otherwise its own `docs` issue.
-- **Never file a follow-up issue without asking.** Fix what belongs to the task
-  on the branch. Once the pull request is open, list in your closing message
-  only the leftovers worth doing, one line each on why, and ask which to file.
-  File only those the user picks, with
-  [link-issue](.agents/skills/link-issue/SKILL.md); with no answer, file none.
-  The issue a pull request closes is not a follow-up and needs no asking.
+[ship-changes](.agents/skills/ship-changes/SKILL.md). Once the work has shipped,
+run [learn-lessons](.agents/skills/learn-lessons/SKILL.md), opened as its own
+`docs` pull request. It closes the spec issue when nothing else remains under
+it, and otherwise its own `docs` issue.
 
 ### Pull Request Size
 

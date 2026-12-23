@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { setTimeout } from "node:timers/promises";
 
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,7 +25,11 @@ import { MainTipService } from "../main-tip/main-tip.service";
 import { IMAGE_PROJECT_TAG, VALUES_GLOB } from "./push-images.constants";
 import { PushImagesService } from "./push-images.service";
 
-import type { CommandCall } from "../../../testing/mocks";
+import type { CommandCall, ScriptedCommand } from "../../../testing/mocks";
+
+vi.mock("node:timers/promises", () => ({
+  setTimeout: vi.fn<() => Promise<void>>(),
+}));
 
 const API_VALUES =
   "projects/caelundas/caelundas-api/infrastructure/helm-values.yaml";
@@ -89,6 +94,10 @@ describe(PushImagesService, () => {
   const inspect = (reference: string): string =>
     `docker buildx imagetools inspect ${reference}`;
 
+  /** The command line that reads a pushed image's digest. */
+  const readDigest = (reference: string): string =>
+    `${inspect(reference)} --format {{.Manifest.Digest}}`;
+
   /** The command line that looks for an image's release tag. */
   const findTag = (reference: string): string =>
     `git rev-parse --quiet --verify refs/tags/${path.basename(reference).replace(":", "@")}`;
@@ -101,6 +110,8 @@ describe(PushImagesService, () => {
   const push = (name: string): string => `pnpm exec nx run ${name}:docker:push`;
 
   interface BuildOptions {
+    /** What reading the CLI image's digest answers; its digest by default. */
+    cliDigest?: ScriptedCommand;
     /** `DRY_RUN`, as the environment sets it. */
     dryRun?: string;
     /** Image references the registry already holds. */
@@ -113,19 +124,17 @@ describe(PushImagesService, () => {
     pushes?: Record<string, number>;
     /** Image references whose version has its release tag; every one by default. */
     released?: string[];
-    /** Whether the registry reports no digest for an image. */
-    withoutDigest?: boolean;
   }
 
   /** Builds the service over a registry holding `held`, pushes as `pushes` says. */
   const buildService = async ({
+    cliDigest = succeeded(`sha256:${digestOf(REFERENCES.cli)}\n`),
     dryRun,
     held = Object.values(REFERENCES),
     inWorkflow = false,
     mainMoved = false,
     pushes = {},
     released = Object.values(REFERENCES),
-    withoutDigest = false,
   }: BuildOptions = {}): Promise<PushImagesService> => {
     vi.stubEnv("DRY_RUN", dryRun);
     vi.stubEnv("RUNNER_TEMP", inWorkflow ? workspace : undefined);
@@ -158,12 +167,10 @@ describe(PushImagesService, () => {
             findTag(reference),
             released.includes(reference) ? succeeded() : failed(),
           ],
-          [
-            `${inspect(reference)} --format {{.Manifest.Digest}}`,
-            succeeded(withoutDigest ? "" : `sha256:${digestOf(reference)}\n`),
-          ],
+          [readDigest(reference), succeeded(`sha256:${digestOf(reference)}\n`)],
         ]),
       ),
+      [readDigest(REFERENCES.cli)]: cliDigest,
       ...Object.fromEntries(
         Object.entries(pushes).map(([line, status]) => [line, { status }]),
       ),
@@ -180,6 +187,7 @@ describe(PushImagesService, () => {
   let workspace: string;
 
   beforeEach(() => {
+    vi.mocked(setTimeout).mockClear();
     workspace = createTemporaryDirectory("workspace", TEMPORARY_ROOT);
     vi.spyOn(process, "cwd").mockReturnValue(workspace);
     writeFileTree(workspace, VALUES);
@@ -205,7 +213,7 @@ describe(PushImagesService, () => {
 
     const service = await buildService();
 
-    service.run();
+    await service.run();
 
     expect(read(API_VALUES)).toBe(
       "# api\nimage:\n  repository: ghcr.io/organizzolini/caelundas-api\n  # filled by the release\n  tag: 0.0.4\n",
@@ -225,7 +233,7 @@ describe(PushImagesService, () => {
 
     const service = await buildService();
 
-    service.run();
+    await service.run();
 
     expect(read(NO_IMAGE_VALUES)).toBe(VALUES[NO_IMAGE_VALUES]);
   });
@@ -241,7 +249,7 @@ describe(PushImagesService, () => {
 
     const service = await buildService();
 
-    service.run();
+    await service.run();
 
     expect(read(orphan)).toBe(
       "image:\n  repository: ghcr.io/organizzolini/orphan\n  tag: 1.0.0\n",
@@ -259,7 +267,7 @@ describe(PushImagesService, () => {
 
       const service = await buildService();
 
-      service.run();
+      await service.run();
 
       expect(read(API_VALUES)).toBe(
         "image:\n  repository: ghcr.io/organizzolini/caelundas-api\n  tag: 0.0.4 # released\n",
@@ -277,7 +285,7 @@ describe(PushImagesService, () => {
 
     const service = await buildService();
 
-    service.run();
+    await service.run();
 
     expect(read(API_VALUES)).toContain("args: [main.js, serve]\n");
   });
@@ -296,7 +304,7 @@ describe(PushImagesService, () => {
 
     const service = await buildService();
 
-    service.run();
+    await service.run();
 
     expect(read(fourth)).toContain("tag: 3.0.0");
   });
@@ -308,7 +316,7 @@ describe(PushImagesService, () => {
       held: [REFERENCES.api, REFERENCES.cli, REFERENCES.web],
     });
 
-    expect(service.run()).toBe(0);
+    await expect(service.run()).resolves.toBe(0);
     expect(streamedLines(runs)).toStrictEqual([push("persistence")]);
     expect(read(EXTENSION_VALUES)).toContain("tag: 0.0.1\n");
   });
@@ -320,7 +328,7 @@ describe(PushImagesService, () => {
       held: [REFERENCES.api, REFERENCES.web, REFERENCES.extension],
     });
 
-    expect(service.run()).toBe(0);
+    await expect(service.run()).resolves.toBe(0);
     expect(streamedLines(runs)).toStrictEqual([
       "pnpm exec nx run caelundas-cli:docker:push",
     ]);
@@ -335,7 +343,7 @@ describe(PushImagesService, () => {
       released: [REFERENCES.cli, REFERENCES.web, REFERENCES.extension],
     });
 
-    expect(service.run()).toBe(0);
+    await expect(service.run()).resolves.toBe(0);
     expect(streamedLines(runs)).toStrictEqual([push("caelundas-api")]);
     expect(read(API_VALUES)).toContain("tag: 0.0.4\n");
   });
@@ -349,7 +357,7 @@ describe(PushImagesService, () => {
       mainMoved: true,
     });
 
-    expect(service.run()).toBe(0);
+    await expect(service.run()).resolves.toBe(0);
     expect(streamedLines(runs)).toHaveLength(0);
     expect(read("github-env")).toBe("RELEASE_SUPERSEDED=true\n");
     expect(fs.existsSync(path.join(workspace, "github-output"))).toBe(false);
@@ -361,7 +369,7 @@ describe(PushImagesService, () => {
 
     const service = await buildService();
 
-    service.run();
+    await service.run();
 
     expect(streamedLines(runs)).toHaveLength(0);
     expect(console.info).toHaveBeenCalledWith(
@@ -377,7 +385,7 @@ describe(PushImagesService, () => {
       inWorkflow: true,
     });
 
-    service.run();
+    await service.run();
 
     expect(read("image-attestation-subjects.txt")).toBe(
       `${digestOf(REFERENCES.cli)}  ghcr.io/organizzolini/caelundas-cli\n${digestOf(REFERENCES.web)}  ghcr.io/organizzolini/caelundas-web\n`,
@@ -390,7 +398,7 @@ describe(PushImagesService, () => {
 
     const service = await buildService({ inWorkflow: true });
 
-    service.run();
+    await service.run();
 
     expect(fs.existsSync(path.join(workspace, "github-output"))).toBe(false);
     expect(
@@ -405,7 +413,7 @@ describe(PushImagesService, () => {
       held: [REFERENCES.api, REFERENCES.extension],
     });
 
-    expect(service.run()).toBe(0);
+    await expect(service.run()).resolves.toBe(0);
     expect(streamedLines(runs)).toHaveLength(2);
   });
 
@@ -419,7 +427,7 @@ describe(PushImagesService, () => {
       mainMoved: true,
     });
 
-    service.run();
+    await service.run();
 
     expect(streamedLines(runs)).toHaveLength(0);
     expect(console.info).toHaveBeenCalledWith(
@@ -441,7 +449,7 @@ describe(PushImagesService, () => {
       pushes: { [push("caelundas-cli")]: 3 },
     });
 
-    expect(service.run()).toBe(3);
+    await expect(service.run()).resolves.toBe(3);
     expect(streamedLines(runs)).toHaveLength(2);
     expect(read("image-attestation-subjects.txt")).toBe(
       `${digestOf(REFERENCES.api)}  ghcr.io/organizzolini/caelundas-api\n`,
@@ -449,18 +457,56 @@ describe(PushImagesService, () => {
     expect(read(API_VALUES)).toBe(VALUES[API_VALUES]);
   });
 
-  it("fails when the registry gives no digest for a pushed image", async () => {
+  it("reads a digest again after a failed read, and records it", async () => {
     expect.hasAssertions();
 
     const service = await buildService({
-      held: [REFERENCES.api, REFERENCES.web],
-      withoutDigest: true,
+      cliDigest: [
+        failed("ERROR: 502 Bad Gateway\n"),
+        succeeded(`sha256:${digestOf(REFERENCES.cli)}\n`),
+      ],
+      held: [REFERENCES.api, REFERENCES.web, REFERENCES.extension],
+      inWorkflow: true,
     });
 
-    expect(() => service.run()).toThrow(
-      `Cannot read the digest of ${REFERENCES.cli}`,
+    await expect(service.run()).resolves.toBe(0);
+    expect(setTimeout).toHaveBeenCalledExactlyOnceWith(5000);
+    expect(console.info).toHaveBeenCalledWith(
+      `❌ Cannot read the digest of ${REFERENCES.cli}: ERROR: 502 Bad Gateway\n🔁 Trying again in 5s`,
     );
+    expect(read("image-attestation-subjects.txt")).toBe(
+      `${digestOf(REFERENCES.cli)}  ghcr.io/organizzolini/caelundas-cli\n`,
+    );
+    expect(read(CLI_VALUES)).toContain("tag: 1.2.3\n");
   });
+
+  it.each([
+    {
+      cliDigest: failed("ERROR: 502 Bad Gateway\n"),
+      outcome: "fails",
+      reason: ": ERROR: 502 Bad Gateway",
+    },
+    { cliDigest: succeeded(""), outcome: "gives no digest", reason: "" },
+  ])(
+    "stops, tagging nothing, when every digest read $outcome",
+    async ({ cliDigest, reason }) => {
+      expect.hasAssertions();
+
+      const service = await buildService({
+        cliDigest,
+        held: [REFERENCES.api, REFERENCES.web, REFERENCES.extension],
+      });
+
+      await expect(service.run()).rejects.toThrow(
+        new Error(`❌ Cannot read the digest of ${REFERENCES.cli}${reason}`),
+      );
+      expect(
+        runs.filter(({ line }) => line === readDigest(REFERENCES.cli)),
+      ).toHaveLength(4);
+      expect(setTimeout).toHaveBeenCalledTimes(3);
+      expect(read(CLI_VALUES)).toBe(VALUES[CLI_VALUES]);
+    },
+  );
 
   it("fails when no values file names an image", async () => {
     expect.hasAssertions();
@@ -469,9 +515,9 @@ describe(PushImagesService, () => {
 
     const service = await buildService();
 
-    expect(() => {
-      service.run();
-    }).toThrow("No Helm values file sets image.repository");
+    await expect(service.run()).rejects.toThrow(
+      "No Helm values file sets image.repository",
+    );
   });
 
   it("refuses a project version that is not a release version", async () => {
@@ -483,9 +529,9 @@ describe(PushImagesService, () => {
 
     const service = await buildService();
 
-    expect(() => {
-      service.run();
-    }).toThrow(`"${WEB_VALUES}: latest" is not a release version`);
+    await expect(service.run()).rejects.toThrow(
+      `"${WEB_VALUES}: latest" is not a release version`,
+    );
   });
 
   it("commits the same glob semantic-release does", () => {

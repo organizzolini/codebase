@@ -12,6 +12,10 @@ spec:
     parameters:
       {{- toYaml .Values.pooler.parameters | nindent 6 }}
   template:
+    metadata:
+      annotations:
+        # PgBouncer reads some parameters only at start, so a change restarts it
+        checksum/parameters: {{ toYaml .Values.pooler.parameters | sha256sum }}
     spec:
       containers:
         # The operator requires this name

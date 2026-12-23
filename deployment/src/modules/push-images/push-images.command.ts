@@ -41,10 +41,8 @@ export class PushImagesCommand extends CommandRunner {
 
   /** Pushes and tags, and exits with the outcome. */
   public async run(): Promise<void> {
-    await Promise.resolve();
-
     try {
-      process.exitCode = this.pushImagesService.run();
+      process.exitCode = await this.pushImagesService.run();
     } catch (error: unknown) {
       console.error(this.execution.describeError(error));
       process.exitCode = 1;

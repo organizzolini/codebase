@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { setTimeout } from "node:timers/promises";
 
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -11,6 +12,8 @@ import { MainTipService } from "../main-tip/main-tip.service";
 
 import {
   ATTEST_IMAGES_OUTPUT_LINE,
+  DIGEST_ATTEMPTS,
+  DIGEST_RETRY_DELAY,
   dryRunPushMessage,
   IMAGE_PROJECT_TAG,
   IMAGE_REPOSITORY_PREFIX,
@@ -20,6 +23,7 @@ import {
   noDigestMessage,
   projectSchema,
   pushArguments,
+  retryingDigestMessage,
   skippedMessage,
   VALUES_GLOB,
   VERSION_PATTERN,
@@ -50,24 +54,36 @@ export class PushImagesService {
 
   // 🔏 Private Methods
 
-  /** The `sha256:` digest the registry holds for a pushed image. */
-  private digestOf(reference: string): string {
-    const inspected = this.execution.execute([
-      "docker",
-      "buildx",
-      "imagetools",
-      "inspect",
-      reference,
-      "--format",
-      "{{.Manifest.Digest}}",
-    ]);
-    const digest = inspected.stdout.trim();
+  /** The `sha256:` digest the registry holds for a pushed image, read again after a failure. */
+  private async digestOf(reference: string): Promise<string> {
+    for (let attempt = 1; ; attempt += 1) {
+      const inspected = this.execution.execute([
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        reference,
+        "--format",
+        "{{.Manifest.Digest}}",
+      ]);
+      const digest = inspected.stdout.trim();
 
-    if (inspected.status !== 0 || !digest.startsWith("sha256:")) {
-      throw new Error(noDigestMessage(reference));
+      if (inspected.status === 0 && digest.startsWith("sha256:")) {
+        return digest;
+      }
+
+      const failure = noDigestMessage(
+        reference,
+        this.execution.stderrOf(inspected).trim(),
+      );
+
+      if (attempt === DIGEST_ATTEMPTS) {
+        throw new Error(failure);
+      }
+
+      console.info(retryingDigestMessage(failure));
+      await setTimeout(DIGEST_RETRY_DELAY * 1000);
     }
-
-    return digest;
   }
 
   /**
@@ -108,11 +124,11 @@ export class PushImagesService {
   }
 
   /** Pushes one image unless released and in the registry, adding its digest to `subjects`. Returns the push's exit code. */
-  private pushImage(
+  private async pushImage(
     { document, file }: ImageValues,
     dryRun: boolean,
     subjects: string[],
-  ): number {
+  ): Promise<number> {
     const repository = String(document.getIn(["image", "repository"]));
     const reference = `${repository}:${this.readVersion(file)}`;
 
@@ -134,9 +150,8 @@ export class PushImagesService {
     );
 
     if (status === 0) {
-      subjects.push(
-        `${this.digestOf(reference).replace("sha256:", "")}  ${repository}`,
-      );
+      const digest = await this.digestOf(reference);
+      subjects.push(`${digest.replace("sha256:", "")}  ${repository}`);
     }
 
     return status;
@@ -146,13 +161,13 @@ export class PushImagesService {
    * Pushes each image not yet released, or with `DRY_RUN=1` only says which.
    * Returns the first failed push's exit code, after recording what was pushed.
    */
-  private pushImages(images: readonly ImageValues[]): number {
+  private async pushImages(images: readonly ImageValues[]): Promise<number> {
     const dryRun = this.configService.get("DRY_RUN") === "1";
     const subjects: string[] = [];
 
     try {
       for (const image of images) {
-        const status = this.pushImage(image, dryRun, subjects);
+        const status = await this.pushImage(image, dryRun, subjects);
 
         if (status !== 0) {
           return status;
@@ -269,7 +284,7 @@ export class PushImagesService {
    * Pushes, then tags, or steps aside when `main` moved. Returns the push's exit
    * code, so a failed push tags nothing.
    */
-  public run(): number {
+  public async run(): Promise<number> {
     const images = this.readImages();
 
     if (images.length === 0) {
@@ -286,7 +301,7 @@ export class PushImagesService {
       }
     }
 
-    const pushed = this.pushImages(images);
+    const pushed = await this.pushImages(images);
 
     if (pushed !== 0) {
       return pushed;
