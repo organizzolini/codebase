@@ -1374,7 +1374,7 @@ describe(QueryBar, () => {
       pressButton("Filter", "Even");
 
       await expect(isDisabled(/^Odd/u)).resolves.toBe(false);
-      expect(screen.queryByRole("status")).toBeNull();
+      expect(screen.getByRole("status").textContent).toBe("");
     });
 
     it("disables the operator that would add a part", async () => {

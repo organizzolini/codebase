@@ -5,8 +5,8 @@ import { QuerySearch } from "./components/query-search/query-search";
 import { useQueryMenuOpen } from "./hooks/use-query-menu-open/use-query-menu-open";
 import { useQueryMenuPicks } from "./hooks/use-query-menu-picks/use-query-menu-picks";
 import {
-  cutReason,
   hasBox,
+  joinReasons,
   listRows,
   readKey,
 } from "./query-menu-tree.utilities";
@@ -95,7 +95,7 @@ export function QueryMenuTree(
   const treeReference = useReference<HTMLDivElement>(null);
 
   // 🏗 Setup
-  const rows = listRows(items, { open: openKeys, query });
+  const { isCut, rows } = listRows(items, { open: openKeys, query });
   const activeKey = rows.some((row) => row.key === active)
     ? active
     : rows[0]?.key;
@@ -173,7 +173,7 @@ export function QueryMenuTree(
         query={query}
       />
       <QueryMenuList
-        reason={picks.reason ?? cutReason(rows, query)}
+        reason={joinReasons(picks.reason, isCut)}
         rows={rows}
         status={status}
         tree={{

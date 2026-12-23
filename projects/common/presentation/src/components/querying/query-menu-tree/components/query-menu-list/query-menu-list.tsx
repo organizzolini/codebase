@@ -58,14 +58,17 @@ export function QueryMenuList(
       className={className}
       data-testid="query-menu-list"
     >
-      {reason === undefined ? null : (
-        <p
-          className="text-muted-foreground border-b px-3 py-1.5 text-sm"
-          role="status"
-        >
-          {reason}
-        </p>
-      )}
+      {/* Always mounted: screen readers skip a region that arrives with its text. */}
+      <p
+        className={
+          reason
+            ? "text-muted-foreground border-b px-3 py-1.5 text-sm"
+            : "sr-only"
+        }
+        role="status"
+      >
+        {reason}
+      </p>
       <div
         ref={treeReference}
         aria-multiselectable={tree.multiple || undefined}

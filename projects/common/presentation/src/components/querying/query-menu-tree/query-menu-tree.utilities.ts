@@ -5,6 +5,7 @@ import {
 } from "./query-menu-tree.constants";
 
 import type {
+  QueryMenuDrawn,
   QueryMenuKeyAction,
   QueryMenuLimit,
   QueryMenuNestedRow,
@@ -14,16 +15,6 @@ import type {
 
 // 🌎 Public Functions
 
-/** Why a search's rows may not be all its matches, when they may not. */
-export function cutReason(
-  rows: readonly QueryMenuRow[],
-  query: string,
-): string | undefined {
-  return query.trim() !== "" && rows.length === QUERY_MENU_MATCH_LIMIT
-    ? QUERY_MENU_CUT_REASON
-    : undefined;
-}
-
 /** Whether a branch draws a box; one standing for its leaves needs multiple picks. */
 export function hasBox(node: QueryMenuNode, multiple: boolean): boolean {
   if (node.input !== undefined) {
@@ -31,6 +22,14 @@ export function hasBox(node: QueryMenuNode, multiple: boolean): boolean {
   }
 
   return node.checkable === true || (multiple && node.checkable === "leaves");
+}
+
+/** What the list says beneath itself: why rows are capped, and that a search was cut. */
+export function joinReasons(
+  reason: string | undefined,
+  isCut: boolean,
+): string {
+  return [reason, isCut && QUERY_MENU_CUT_REASON].filter(Boolean).join(" ");
 }
 
 /** Every branch open from the start, with the key of where it sits. */
@@ -117,15 +116,15 @@ export function listRelations(
   };
 }
 
-/** The rows to draw: open branches as a tree, or the search's matches. */
+/** The rows to draw: open branches as a tree, or a search's first matches. */
 export function listRows(
   items: readonly QueryMenuNode[],
   state: Readonly<{ open: readonly string[]; query: string }>,
-): QueryMenuRow[] {
+): QueryMenuDrawn {
   const query = state.query.trim().toLowerCase();
 
   return query === ""
-    ? listOpenRows(items, state.open)
+    ? { isCut: false, rows: listOpenRows(items, state.open) }
     : listMatches(items, query);
 }
 
@@ -284,11 +283,11 @@ function isPress(key: string, row: QueryMenuRow): boolean {
   );
 }
 
-/** A flat row for each value matching the search, an enabled one if any. */
+/** A flat row per value matching the search, an enabled one if any, up to the limit. */
 function listMatches(
   items: readonly QueryMenuNode[],
   query: string,
-): QueryMenuRow[] {
+): QueryMenuDrawn {
   const matches = new Map<string, QueryMenuRow>();
   const pending: { isDisabled: boolean; node: QueryMenuNode }[] = [];
 
@@ -322,7 +321,10 @@ function listMatches(
     }
   }
 
-  return [...matches.values()].slice(0, QUERY_MENU_MATCH_LIMIT);
+  return {
+    isCut: matches.size > QUERY_MENU_MATCH_LIMIT,
+    rows: [...matches.values()].slice(0, QUERY_MENU_MATCH_LIMIT),
+  };
 }
 
 /** A row per node, followed by its children's while it is open. */

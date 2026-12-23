@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  cutReason,
   listDefaultOpen,
   listLeaves,
   listRelations,
@@ -75,7 +74,7 @@ describe("query-menu-tree utilities", () => {
       const rows = listRows(ITEMS, {
         open: ["parity", "parity\u001Fodd"],
         query: "",
-      });
+      }).rows;
       const nested = nestRows(rows);
 
       expect(nested.map((entry) => entry.row.node.value)).toStrictEqual([
@@ -91,7 +90,7 @@ describe("query-menu-tree utilities", () => {
   });
 
   describe(readKey, () => {
-    const rows = listRows(ITEMS, { open: ["parity"], query: "" });
+    const rows = listRows(ITEMS, { open: ["parity"], query: "" }).rows;
     const at = (value: string): number =>
       rows.findIndex((row) => row.node.value === value);
 
@@ -126,7 +125,7 @@ describe("query-menu-tree utilities", () => {
           { label: "F", value: "f" },
         ],
         { open: ["e"], query: "" },
-      );
+      ).rows;
 
       expect(readKey("ArrowRight", empty, 0)).toBeUndefined();
     });
@@ -174,25 +173,27 @@ describe("query-menu-tree utilities", () => {
     });
   });
 
-  describe(cutReason, () => {
-    it("says a search drew only its first matches", () => {
-      const many = Array.from({ length: 201 }, (_, at) => ({
+  describe(listRows, () => {
+    it.each([
+      [200, false],
+      [201, true],
+    ])("says whether a search of %i matches was cut", (matches, isCut) => {
+      const many = Array.from({ length: matches }, (_, at) => ({
         label: `Row ${String(at)}`,
         value: String(at),
       }));
-      const rows = listRows(many, { open: [], query: "row" });
+      const found = listRows(many, { open: [], query: "row" });
 
-      expect(rows).toHaveLength(200);
-      expect(cutReason(rows, "row")).toBe("Showing the first 200 matches.");
-      expect(cutReason(rows, " ")).toBeUndefined();
-      expect(cutReason(rows.slice(1), "row")).toBeUndefined();
+      expect(found.rows).toHaveLength(200);
+      expect(found.isCut).toBe(isCut);
+      expect(listRows(many, { open: [], query: " " }).isCut).toBe(false);
     });
-  });
 
-  describe(listRows, () => {
     it("draws only the top rows while nothing is open", () => {
       expect(
-        listRows(ITEMS, { open: [], query: "" }).map((row) => row.node.value),
+        listRows(ITEMS, { open: [], query: "" }).rows.map(
+          (row) => row.node.value,
+        ),
       ).toStrictEqual(["parity", "prime", "later"]);
     });
 
@@ -200,7 +201,7 @@ describe("query-menu-tree utilities", () => {
       const rows = listRows(ITEMS, {
         open: ["parity", "parity\u001Fodd"],
         query: " ",
-      });
+      }).rows;
 
       expect(
         rows.map((row) => [
@@ -220,12 +221,14 @@ describe("query-menu-tree utilities", () => {
     });
 
     it("does not list a branch still to load when searching its name", () => {
-      expect(listRows(ITEMS, { open: [], query: "later" })).toStrictEqual([]);
+      expect(listRows(ITEMS, { open: [], query: "later" }).rows).toStrictEqual(
+        [],
+      );
     });
 
     it("lists only the leaves matching the search, flat, whatever is open", () => {
       expect(
-        listRows(ITEMS, { open: [], query: "ITSELF" }).map(
+        listRows(ITEMS, { open: [], query: "ITSELF" }).rows.map(
           (row) => row.node.value,
         ),
       ).toStrictEqual(["prime"]);
@@ -241,7 +244,7 @@ describe("query-menu-tree utilities", () => {
 
     it("keys each row by where it sits", () => {
       expect(
-        listRows(items, { open: ["a", "b"], query: "" }).map((row) => [
+        listRows(items, { open: ["a", "b"], query: "" }).rows.map((row) => [
           row.key,
           row.parent,
         ]),
@@ -255,7 +258,7 @@ describe("query-menu-tree utilities", () => {
 
     it("is listed once by a search, keyed by its value", () => {
       expect(
-        listRows(items, { open: [], query: "two" }).map((row) => row.key),
+        listRows(items, { open: [], query: "two" }).rows.map((row) => row.key),
       ).toStrictEqual(["two"]);
     });
   });
