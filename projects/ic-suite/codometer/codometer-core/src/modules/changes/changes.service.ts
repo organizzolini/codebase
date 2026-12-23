@@ -17,6 +17,7 @@ import { SnapshotsService } from "./modules/snapshots/snapshots.service";
 import type { MeasurementResult } from "../measure/measure.types";
 import type {
   AssembleReportArguments,
+  BranchReport,
   ReportChangesArguments,
 } from "./changes.types";
 import type { ProjectOutcome } from "./modules/project-metrics/project-metrics.types";
@@ -155,7 +156,7 @@ export class ChangesService {
   // 🌎 Public Methods
 
   /** Lists what the branch changed since it left `base`, and measures every touched project on both sides. */
-  async report(args: ReportChangesArguments): Promise<CodometerChangeReport> {
+  async report(args: ReportChangesArguments): Promise<BranchReport> {
     const { changes, configurationPath, settings } =
       await this.openBranch(args);
 
@@ -195,13 +196,16 @@ export class ChangesService {
         }
       }
 
-      return this.assemble({
-        args,
-        changes,
-        classified,
-        outcomes,
-        settings,
-      });
+      return {
+        report: this.assemble({
+          args,
+          changes,
+          classified,
+          outcomes,
+          settings,
+        }),
+        types: settings.types,
+      };
     } finally {
       this.snapshots.remove(changes);
     }

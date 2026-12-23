@@ -208,7 +208,7 @@ export class ChangesCommand extends CommandRunner {
     }
 
     try {
-      const report = await this.changesService.report(
+      const { report, types } = await this.changesService.report(
         this.readComparison(options),
       );
 
@@ -217,7 +217,7 @@ export class ChangesCommand extends CommandRunner {
         items: report.items.length,
       });
 
-      await this.runService.emitChangeReport(options, report);
+      await this.runService.emitChangeReport(options, report, types);
     } catch (error: unknown) {
       this.logger.error("📊 Failed to compare the branch", undefined, {
         reason: error instanceof Error ? error.message : String(error),

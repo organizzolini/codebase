@@ -84,6 +84,9 @@ export const TWO_PROJECTS: Record<string, string> = {
 
 /** A branch of a repository, and what `report` says of it. */
 export interface ReportedRepository extends Repository {
+  compare: (
+    overrides?: Partial<ReportChangesArguments>,
+  ) => ReturnType<ChangesService["report"]>;
   destinations: DestinationsService;
   measurement: MeasureService;
   report: (
@@ -110,19 +113,26 @@ export async function reportedRepository(
   });
   const changes = module.get(ChangesService, { strict: false });
 
+  const compare: ReportedRepository["compare"] = async (overrides = {}) =>
+    changes.report({
+      base: "main",
+      baselineDirectory: undefined,
+      configurationPath: "codometer.config.json",
+      head: undefined,
+      workingDirectory: repository.root,
+      ...overrides,
+    });
+
   return {
     ...repository,
+    compare,
     destinations: module.get(DestinationsService, { strict: false }),
     measurement: module.get(MeasureService, { strict: false }),
-    report: async (overrides = {}) =>
-      changes.report({
-        base: "main",
-        baselineDirectory: undefined,
-        configurationPath: "codometer.config.json",
-        head: undefined,
-        workingDirectory: repository.root,
-        ...overrides,
-      }),
+    report: async (overrides) => {
+      const { report } = await compare(overrides);
+
+      return report;
+    },
   };
 }
 

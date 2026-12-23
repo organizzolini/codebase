@@ -3,7 +3,10 @@
 export { MissingChangesError } from "./modules/changes/changes.constants";
 export { ChangesModule } from "./modules/changes/changes.module";
 export { ChangesService } from "./modules/changes/changes.service";
-export type { ReportChangesArguments } from "./modules/changes/changes.types";
+export type {
+  BranchReport,
+  ReportChangesArguments,
+} from "./modules/changes/changes.types";
 export {
   NoSharedCommitError,
   NotARepositoryError,

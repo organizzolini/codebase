@@ -442,6 +442,19 @@ describe("the change report of a real branch", () => {
     await expect(repository.report()).rejects.toThrow(MissingChangesError);
   });
 
+  it("hands back the change types beside the report", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      "codometer.config.json": topConfiguration(),
+    });
+
+    await expect(repository.compare()).resolves.toMatchObject({
+      types: [{ label: "module" }, { label: "entity" }],
+    });
+  });
+
   it("lists what was changed, and leaves uncommitted work out of a named head", async () => {
     expect.hasAssertions();
 

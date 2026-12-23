@@ -29,7 +29,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { captureOutput, createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { MissingChangesError } from "../changes/changes.constants";
 import { MeasureService } from "../measure/measure.service";
 import { SourceScopeService } from "../measure/modules/source-scope/source-scope.service";
 
@@ -1175,20 +1174,6 @@ describe(RunService, () => {
       ),
     };
 
-    beforeEach(() => {
-      vi.mocked(configurationService.loadConfiguration).mockResolvedValue({
-        ...buildConfiguration(),
-        changes: {
-          ignore: [],
-          projects: {
-            configuration: "codometer.config.ts",
-            marker: "**/project.json",
-          },
-          types: [],
-        },
-      });
-    });
-
     /** Emits to a fresh file, and returns what it holds. */
     async function emit(
       options: ChangesRunOptions,
@@ -1200,8 +1185,9 @@ describe(RunService, () => {
       );
 
       await buildService().emitChangeReport(
-        { config: "codometer.config.ts", output: destination, ...options },
+        { output: destination, ...options },
         changes,
+        [],
       );
 
       return readFileSync(destination, "utf8").trimEnd();
@@ -1213,9 +1199,6 @@ describe(RunService, () => {
       expect(written).toContain("<!-- codometer-changes:start -->");
       expect(written).toContain("No structural changes.");
       expect(written).toContain("loose-8.ts");
-      expect(configurationService.loadConfiguration).toHaveBeenCalledWith({
-        configurationPath: "codometer.config.ts",
-      });
     });
 
     it("links names, and the baseline, where it is told to", async () => {
@@ -1272,20 +1255,6 @@ describe(RunService, () => {
       expect(fitting).toBe(whole);
       expect(shortened.length).toBeLessThan(whole.length);
       expect(shortened).toContain("not listed");
-    });
-
-    it("refuses a configuration with no changes", async () => {
-      vi.mocked(configurationService.loadConfiguration).mockResolvedValue(
-        buildConfiguration(),
-      );
-
-      await expect(emit({})).rejects.toThrow(MissingChangesError);
-    });
-
-    it("refuses to guess the configuration", async () => {
-      await expect(emit({ config: undefined })).rejects.toThrow(
-        ConfigurationPathRequiredError,
-      );
     });
   });
 });

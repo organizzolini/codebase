@@ -1,7 +1,11 @@
 import type { Classification } from "./modules/classification/classification.types";
 import type { ProjectOutcome } from "./modules/project-metrics/project-metrics.types";
 import type { ChangeSet } from "./modules/snapshots/snapshots.types";
-import type { ResolvedCodometerChanges } from "@codometer/input";
+import type {
+  ResolvedCodometerChanges,
+  ResolvedCodometerChangeType,
+} from "@codometer/input";
+import type { CodometerChangeReport } from "@codometer/interface";
 
 // 🏷️ Types
 
@@ -12,6 +16,12 @@ export interface AssembleReportArguments {
   classified: Classification;
   outcomes: ProjectOutcome[];
   settings: ResolvedCodometerChanges;
+}
+
+/** A change report, and the change types it was made from. */
+export interface BranchReport {
+  report: CodometerChangeReport;
+  types: ResolvedCodometerChangeType[];
 }
 
 /** What `report` reads. */

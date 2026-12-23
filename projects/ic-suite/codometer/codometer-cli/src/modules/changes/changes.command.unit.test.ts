@@ -58,7 +58,10 @@ describe(ChangesCommand, () => {
     vi.mocked(runService.collectChanges).mockReturnValue(collection);
     vi.mocked(runService.emitChanges).mockResolvedValue();
     vi.mocked(runService.emitChangeReport).mockResolvedValue();
-    vi.mocked(changesService.report).mockResolvedValue(changeReport);
+    vi.mocked(changesService.report).mockResolvedValue({
+      report: changeReport,
+      types: [],
+    });
   });
 
   afterEach(() => {
@@ -158,6 +161,7 @@ describe(ChangesCommand, () => {
     expect(runService.emitChangeReport).toHaveBeenCalledExactlyOnceWith(
       options,
       changeReport,
+      [],
     );
     expect(runService.collectChanges).not.toHaveBeenCalled();
     expect(logger.info).toHaveBeenCalledWith(

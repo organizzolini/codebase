@@ -12,7 +12,6 @@ import {
 } from "@codometer/output";
 import { Injectable } from "@nestjs/common";
 
-import { MissingChangesError } from "../changes/changes.constants";
 import { MeasureService } from "../measure/measure.service";
 import { SourceScopeService } from "../measure/modules/source-scope/source-scope.service";
 
@@ -40,6 +39,7 @@ import type {
 } from "./run.types";
 import type {
   MeasureCommandOptions,
+  ResolvedCodometerChangeType,
   ResolvedCodometerConfiguration,
 } from "@codometer/input";
 import type { CodometerChangeReport } from "@codometer/interface";
@@ -331,24 +331,12 @@ export class RunService {
     };
   }
 
-  /** Renders what a branch changed, by the types `--config` declares, and emits it within `--maximum-characters`. */
+  /** Renders what a branch changed, by the change types it was compared with, and emits it within `--maximum-characters`. */
   async emitChangeReport(
     options: ChangesRunOptions,
     report: CodometerChangeReport,
+    types: ResolvedCodometerChangeType[],
   ): Promise<void> {
-    const configurationPath =
-      this.configurationService.requireConfigurationPath(
-        this.configurationService.parseOptionalOption(options.config),
-        "--config",
-      );
-    const { changes } = await this.configurationService.loadConfiguration({
-      configurationPath,
-    });
-
-    if (changes === undefined) {
-      throw new MissingChangesError(configurationPath);
-    }
-
     const limit = this.configurationService.parseOptionalOption(
       options.maximumCharacters,
     );
@@ -365,7 +353,7 @@ export class RunService {
         options.pullRequestUrl,
       ),
       report,
-      types: changes.types,
+      types,
     });
 
     await this.documentsService.emit({
