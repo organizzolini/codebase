@@ -10,6 +10,7 @@ export {
   ConfigurationPathRequiredError,
   InvalidConfigurationError,
   InvalidLimitValueError,
+  REPORT_FAILURE_KINDS,
   UnknownConfigurationFileTypeError,
 } from "./modules/codometer-interface/codometer-interface.constants";
 export { CodometerInterfaceModule } from "./modules/codometer-interface/codometer-interface.module";

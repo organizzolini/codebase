@@ -84,6 +84,9 @@ export const CODOMETER_COMMENT_LANGUAGES = [
   "yaml",
 ] as const satisfies readonly CodometerCommentLanguage[];
 
+/** Run parts a report failure names; writers and readers share it. */
+export const REPORT_FAILURE_KINDS = ["input", "limit"] as const;
+
 /** Severities a limit may declare for the breach it would report. */
 export const CODOMETER_SEVERITIES = [
   "fail",

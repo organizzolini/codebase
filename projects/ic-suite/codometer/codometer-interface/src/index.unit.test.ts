@@ -36,6 +36,7 @@ describe("codometer-interface index", () => {
         "FORMAT_NAMES",
         "InvalidConfigurationError",
         "InvalidLimitValueError",
+        "REPORT_FAILURE_KINDS",
         "UnknownConfigurationFileTypeError",
       ].toSorted(),
     );

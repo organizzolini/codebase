@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+import { REPORT_FAILURE_KINDS } from "@codometer/interface";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
@@ -508,7 +509,7 @@ describe(ChangesService, () => {
       "packages/logging/codometer-report.json": {
         failures: [
           {
-            kind: "target",
+            kind: "input",
             reason: "the build output is missing",
             subject: "Compiled JavaScript",
           },
@@ -525,7 +526,7 @@ describe(ChangesService, () => {
     expect(collection.rows).toStrictEqual([]);
     expect(collection.failures).toStrictEqual([
       {
-        kind: "target",
+        kind: "input",
         project: "logging",
         reason: "the build output is missing",
         subject: "Compiled JavaScript",
@@ -533,11 +534,66 @@ describe(ChangesService, () => {
     ]);
   });
 
+  it("keeps the metrics of a report whose input failed", () => {
+    const workingDirectory = writeWorkspace({
+      "packages/logging/codometer-report.json": {
+        failures: [{ kind: "input", reason: "broken", subject: "Ghost" }],
+        targets: [buildMetricTarget({ value: 40 })],
+      },
+    });
+
+    const collection = service.collect({
+      baselineDirectory: undefined,
+      workingDirectory,
+    });
+
+    expect(collection.failures).toHaveLength(1);
+    expect(collection.rows).toHaveLength(1);
+  });
+
+  it("reads a retired target failure as an input failure", () => {
+    const workingDirectory = writeWorkspace({
+      "packages/logging/codometer-report.json": JSON.stringify({
+        failures: [{ kind: "target", reason: "broken", subject: "Ghost" }],
+        targets: [],
+      }),
+    });
+
+    const collection = service.collect({
+      baselineDirectory: undefined,
+      workingDirectory,
+    });
+
+    expect(collection.failures.map((failure) => failure.kind)).toStrictEqual([
+      "input",
+    ]);
+  });
+
+  it("accepts every kind the interface declares", () => {
+    const failures = REPORT_FAILURE_KINDS.map((kind) => ({
+      kind,
+      reason: "broken",
+      subject: "Ghost",
+    }));
+    const workingDirectory = writeWorkspace({
+      "packages/logging/codometer-report.json": { failures, targets: [] },
+    });
+
+    const collection = service.collect({
+      baselineDirectory: undefined,
+      workingDirectory,
+    });
+
+    expect(collection.failures.map((failure) => failure.kind)).toStrictEqual([
+      ...REPORT_FAILURE_KINDS,
+    ]);
+  });
+
   it("ignores a failure the baseline run hit, which this change did not cause", () => {
     const workingDirectory = writeWorkspace({
       ".baseline/packages/logging/codometer-report.json": {
         failures: [
-          { kind: "target", reason: "broken on main", subject: "Ghost" },
+          { kind: "input", reason: "broken on main", subject: "Ghost" },
         ],
         targets: [buildMetricTarget({ value: 40 })],
       },

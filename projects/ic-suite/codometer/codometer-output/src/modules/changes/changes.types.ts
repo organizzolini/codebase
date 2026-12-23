@@ -39,7 +39,7 @@ export type MetricSeverity = "fail" | "warn";
 /** The denomination a metric's value is counted in. */
 export type MetricUnit = "bytes" | null;
 
-/** A failed project run; a `target` failure omits its rows. */
+/** A failed project run; an `input` failure omits that input's rows. */
 export interface ProjectFailure extends ReportFailure {
   project: string;
 }

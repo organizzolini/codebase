@@ -1,3 +1,4 @@
+import { REPORT_FAILURE_KINDS } from "@codometer/interface";
 import { z } from "zod";
 
 // 🔐 Private Constants
@@ -21,7 +22,10 @@ export const codometerReportSchema = z.object({
   failures: z
     .array(
       z.object({
-        kind: z.enum(["limit", "target"]),
+        // Reports on `main` may still say `target`, what an input was once called.
+        kind: z
+          .enum([...REPORT_FAILURE_KINDS, "target"])
+          .transform((kind) => (kind === "target" ? "input" : kind)),
         reason: z.string(),
         subject: z.string(),
       }),
