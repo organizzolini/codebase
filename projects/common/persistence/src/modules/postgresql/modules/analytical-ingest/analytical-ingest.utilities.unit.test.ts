@@ -161,15 +161,8 @@ describe("analytical-ingest utilities", () => {
   });
 
   it("frees the query's memory before the commit can hand the session on", async () => {
-    const steps: string[] = [];
     const runner = createMock<QueryRunner>({ isTransactionActive: true });
-    runner.query.mockImplementation(async (sql: string) => {
-      steps.push(sql);
-      return [];
-    });
-    runner.commitTransaction.mockImplementation(async () => {
-      steps.push("commit");
-    });
+    runner.query.mockResolvedValue([]);
     const dataSource = createMock<DataSource>({
       createQueryRunner: () => runner,
       options: { schema: "fixture", type: "postgres" },
@@ -177,11 +170,16 @@ describe("analytical-ingest utilities", () => {
 
     await queryAnalytical(dataSource, "query");
 
-    expect(steps.slice(-3)).toStrictEqual([
-      "query",
-      "SELECT ducklake.raw_query(format('SET memory_limit = %L', '16MB'))",
-      "commit",
+    expect(runner.query.mock.calls.slice(-2)).toStrictEqual([
+      ["query", []],
+      ["SELECT ducklake.raw_query(format('SET memory_limit = %L', '16MB'))"],
     ]);
+
+    const [commit] = runner.commitTransaction.mock.invocationCallOrder;
+
+    expect(commit).toBeGreaterThan(
+      Math.max(...runner.query.mock.invocationCallOrder),
+    );
   });
 
   it("recycles when the rollback fails, then logs and destroys the session", async () => {
