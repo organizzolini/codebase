@@ -11,7 +11,7 @@ export interface LevelFacetContext {
   filters: readonly string[];
   level: string;
   limit: QueryMenuLimit | undefined;
-  onLoadOptions: ((group: string) => void) | undefined;
+  onLoadOptions: ((attribute: string) => void) | undefined;
   onToggle: (toggled: string | undefined) => void;
   options: QueryFacetOptions;
 }

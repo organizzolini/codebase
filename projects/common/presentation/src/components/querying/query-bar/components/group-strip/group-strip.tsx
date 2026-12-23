@@ -23,10 +23,10 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The strip's properties, what loads filters, and what opens headings. */
+/** The strip's properties, what loads options, and what opens headings. */
 export interface GroupStripProperties extends QueryBarStripProperties {
   /**
-   * Groups whose filters failed to load.
+   * Attributes whose options failed to load.
    */
   failedAttributes?: readonly string[] | undefined;
   /**
@@ -35,9 +35,9 @@ export interface GroupStripProperties extends QueryBarStripProperties {
   onCollapseAll?: ((level: number) => void) | undefined;
   onExpandAll?: ((level: number) => void) | undefined;
   /**
-   * Called with a group's slug as a menu opens needing its filters.
+   * Called with an attribute's slug as a menu opens needing its options.
    */
-  onLoadOptions?: ((group: string) => void) | undefined;
+  onLoadOptions?: ((attribute: string) => void) | undefined;
 }
 
 // 🧩 Component
