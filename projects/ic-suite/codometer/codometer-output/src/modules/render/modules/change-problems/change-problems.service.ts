@@ -86,8 +86,26 @@ export class ChangeProblemsService {
           metric.unit,
         );
 
-        return `> - ${mark} ${this.formatService.formatCode(project)} · ${this.formatService.formatCode(limit.label ?? metric.name)}: ${value}, over the limit of ${allowed}`;
+        return this.renderLine(
+          mark,
+          [project, limit.label || metric.name],
+          `${value}, over the limit of ${allowed}`,
+        );
       });
+  }
+
+  /** One problem: what it is about, in code, then what is wrong. Empty parts are left out. */
+  private renderLine(
+    mark: string,
+    names: readonly string[],
+    said: string,
+  ): string {
+    const subjects = names
+      .map((name) => this.formatService.formatCode(name))
+      .filter((code) => code !== "")
+      .join(" · ");
+
+    return `> - ${mark} ${[subjects, said].filter((part) => part !== "").join(": ")}`;
   }
 
   // 🌎 Public Methods
@@ -102,9 +120,12 @@ export class ChangeProblemsService {
     const breaches = this.readBreaches([...sizes, ...metrics]);
     const lines = [
       ...this.renderBreaches(breaches, "fail"),
-      ...failures.map(
-        ({ project, reason, subject }) =>
-          `> - ❌ ${this.formatService.formatCode(project)} · ${this.formatService.formatCode(subject)}: ${this.formatService.formatCode(reason)}`,
+      ...failures.map(({ project, reason, subject }) =>
+        this.renderLine(
+          "❌",
+          [project, subject],
+          this.formatService.formatCode(reason),
+        ),
       ),
       ...this.renderBreaches(breaches, "warn"),
     ];

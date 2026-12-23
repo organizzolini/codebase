@@ -3,6 +3,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { ChangeProblemsService } from "./modules/change-problems/change-problems.service";
 import { ChangeTableService } from "./modules/change-table/change-table.service";
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
+import { RenderFormatService } from "./render-format.service";
 import { FOOTER, HEADING, TABLE_HEADER } from "./render.constants";
 
 import type {
@@ -16,6 +17,8 @@ export class RenderService {
   // 🏗 Dependency Injection
 
   constructor(
+    @Inject(RenderFormatService)
+    private readonly formatService: RenderFormatService,
     @Inject(ChangeProblemsService)
     private readonly problems: ChangeProblemsService,
     @Inject(ChangeTableService)
@@ -32,7 +35,7 @@ export class RenderService {
 
   /** The projects every one of whose rows has no value on `main`, in sorted order. */
   private readProjectsLackingBaseline(args: RenderSectionArguments): string[] {
-    const rowsByProject = this.projectMetrics.groupByProject(
+    const rowsByProject = this.formatService.groupBy(
       args.rows,
       (row) => row.project,
     );
@@ -45,9 +48,7 @@ export class RenderService {
       .toSorted();
   }
 
-  /**
-   * Names the run the baseline came from, or says plainly that there was none. Projects with no report on `main` yet are listed, not tabled: their every metric would read as new.
-   */
+  /** Names the baseline's run, or says there was none. Projects absent from `main` are listed. */
   private renderComparison(args: RenderSectionArguments): string[] {
     if (args.baselineUrl === undefined) {
       return [

@@ -114,4 +114,22 @@ describe(ChangeProblemsService, () => {
       "> - ❌ `api` · `codebase.lines`: 1,500, over the limit of 1,100",
     ]);
   });
+
+  it("leaves out an empty subject, project or label", () => {
+    expect(
+      service.renderProblems({
+        failures: [
+          { project: "api", reason: "broken", subject: "" },
+          { project: "", reason: "", subject: "codebase" },
+        ],
+        metrics: [buildProject([{ label: "" }])],
+        sizes: [],
+      }),
+    ).toStrictEqual([
+      "> [!CAUTION]",
+      "> - ❌ `api` · `codebase.lines`: 1,500, over the limit of 1,000",
+      "> - ❌ `api`: `broken`",
+      "> - ❌ `codebase`",
+    ]);
+  });
 });

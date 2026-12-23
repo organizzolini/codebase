@@ -29,22 +29,6 @@ export class ChangeTableService {
 
   // 🔏 Private Methods
 
-  /** Items by a key, keys in the order they first appear. */
-  private groupBy(
-    items: readonly ChangedItem[],
-    readKey: (item: ChangedItem) => string,
-  ): Map<string, [ChangedItem, ...ChangedItem[]]> {
-    const groups = new Map<string, [ChangedItem, ...ChangedItem[]]>();
-
-    for (const item of items) {
-      const group = groups.get(readKey(item));
-      if (group === undefined) groups.set(readKey(item), [item]);
-      else group.push(item);
-    }
-
-    return groups;
-  }
-
   /** A name in code, linked to the file in the pull request's diff where there is one. */
   private link(
     name: string,
@@ -64,20 +48,21 @@ export class ChangeTableService {
    * Names one row's items. A repeat gets its project in front, then the shortest unique end of its path.
    */
   private nameItems(items: readonly ChangedItem[]): Map<ChangedItem, string> {
-    const names = new Map(items.map((item) => [item, item.name]));
+    // Nothing is dropped for want of a name: its path stands in.
+    const names = new Map(
+      items.map((item) => [item, item.name === "" ? item.path : item.name]),
+    );
 
-    for (const group of this.groupBy(items, (item) => item.name).values()) {
+    for (const group of this.formatService
+      .groupBy(items, (item) => item.name)
+      .values()) {
       if (group.length === 1) continue;
       for (const item of group) {
         names.set(item, `${item.project}/${item.name}`);
       }
     }
 
-    const repeated = this.groupBy(items, (item) => names.get(item) ?? "");
-    for (const group of repeated.values()) {
-      if (group.length === 1) continue;
-      for (const item of group) names.set(item, this.shortestEnd(item, group));
-    }
+    this.shortenRepeats(items, names);
 
     return names;
   }
@@ -104,13 +89,12 @@ export class ChangeTableService {
       this.renderWhere(items),
     ];
 
-    // A pipe ends a cell even inside a code span, so every one is escaped.
-    return `| ${cells.map((cell) => cell.replaceAll("|", String.raw`\|`)).join(" | ")} |`;
+    return `| ${cells.map((cell) => this.formatService.formatCell(cell)).join(" | ")} |`;
   }
 
   /** The projects holding a row's items, the most items first, then by name. */
   private renderWhere(items: readonly ChangedItem[]): string {
-    return [...this.groupBy(items, (item) => item.project)]
+    return [...this.formatService.groupBy(items, (item) => item.project)]
       .toSorted(
         ([left, first], [right, second]) =>
           second.length - first.length || left.localeCompare(right),
@@ -119,10 +103,43 @@ export class ChangeTableService {
       .join("<br>");
   }
 
-  /** The fewest last parts of an item's path that no other in its group ends with. */
+  /** Gives items still reading alike a shortened path, one that no other item is named. */
+  private shortenRepeats(
+    items: readonly ChangedItem[],
+    names: Map<ChangedItem, string>,
+  ): void {
+    const labels = new Map(names);
+    const repeated = this.formatService.groupBy(
+      items,
+      (item) => labels.get(item) ?? "",
+    );
+    for (const group of repeated.values()) {
+      if (group.length === 1) continue;
+      // What a shortened path must not read as: another item's name.
+      const taken = new Set(
+        items.flatMap((other) =>
+          group.includes(other) ? [] : [labels.get(other)],
+        ),
+      );
+      for (const item of group) {
+        const own = items.filter((other) => other !== item);
+        names.set(
+          item,
+          this.shortestEnd(
+            item,
+            group,
+            new Set([...taken, ...own.map((other) => other.name)]),
+          ),
+        );
+      }
+    }
+  }
+
+  /** The fewest last parts of an item's path that read as nothing else in its row. */
   private shortestEnd(
     item: ChangedItem,
     group: readonly ChangedItem[],
+    taken: ReadonlySet<string | undefined>,
   ): string {
     const parts = item.path.split("/");
     const others = group
@@ -131,10 +148,11 @@ export class ChangeTableService {
 
     for (let length = 1; length < parts.length; length += 1) {
       const end = parts.slice(-length).join("/");
+      if (taken.has(end)) continue;
       if (others.every((other) => !other.endsWith(`/${end}`))) return end;
     }
 
-    return item.path;
+    return taken.has(item.path) ? `${item.project}/${item.path}` : item.path;
   }
 
   // 🌎 Public Methods
@@ -147,7 +165,7 @@ export class ChangeTableService {
   }: RenderTableArguments): string[] {
     if (items.length === 0) return ["No structural changes."];
 
-    const rows = this.groupBy(items, (item) =>
+    const rows = this.formatService.groupBy(items, (item) =>
       JSON.stringify([item.change, item.type]),
     );
 

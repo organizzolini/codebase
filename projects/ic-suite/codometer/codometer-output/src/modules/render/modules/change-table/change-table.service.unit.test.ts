@@ -159,4 +159,30 @@ describe(ChangeTableService, () => {
       service.renderUncovered({ pullRequestUrl: undefined, uncovered: [] }),
     ).toStrictEqual([]);
   });
+
+  it("calls an item with no name by its path", () => {
+    const [what] = renderCells([buildItem({ name: "" })]);
+
+    expect(what).toBe("`apps/api/src/catalog.ts`");
+  });
+
+  it("lengthens a shortened path that another item is named", () => {
+    const [what] = renderCells([
+      buildItem({ path: "src/values/base.yaml" }),
+      buildItem({ path: "src/other.yaml" }),
+      buildItem({ name: "base.yaml", path: "a/named.yaml" }),
+    ]);
+
+    expect(what).toBe("`values/base.yaml`, `other.yaml`, `base.yaml`");
+  });
+
+  it("puts the project before a whole path that another item is named", () => {
+    const [what] = renderCells([
+      buildItem({ path: "base.yaml" }),
+      buildItem({ path: "src/other.yaml" }),
+      buildItem({ name: "base.yaml", path: "a/named.yaml" }),
+    ]);
+
+    expect(what).toBe("`api/base.yaml`, `other.yaml`, `base.yaml`");
+  });
 });

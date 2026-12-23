@@ -144,8 +144,9 @@ export class ProjectMetricsService {
     return rows.flatMap((row) => {
       const size = this.readSizeChange(row, isWholeRun);
       if (size === undefined) return [];
-      const metric =
-        rows.length > 1 ? ` ${this.formatService.formatCode(row.label)}` : "";
+      const label =
+        rows.length > 1 ? this.formatService.formatCode(row.label) : "";
+      const metric = label === "" ? "" : ` ${label}`;
 
       return [`- ${name}${metric}: ${size}`];
     });
@@ -165,27 +166,10 @@ export class ProjectMetricsService {
       this.formatService.formatDelta(delta, row.unit),
     ];
 
-    return `| ${cells.join(" | ")} |`;
+    return `| ${cells.map((cell) => this.formatService.formatCell(cell)).join(" | ")} |`;
   }
 
   // 🌎 Public Methods
-
-  /** Groups items by whatever project name a case picks out of each one. */
-  public groupByProject<Item>(
-    items: readonly Item[],
-    readProject: (item: Item) => string,
-  ): Map<string, Item[]> {
-    const groups = new Map<string, Item[]>();
-
-    for (const item of items) {
-      const project = readProject(item);
-      const existing = groups.get(project);
-      if (existing === undefined) groups.set(project, [item]);
-      else existing.push(item);
-    }
-
-    return groups;
-  }
 
   /**
    * Whether a metric changed since the baseline, or breaches a limit. A zero-valued metric appearing for the first time is not a change.
@@ -196,9 +180,7 @@ export class ProjectMetricsService {
     return row.value !== row.baseValue;
   }
 
-  /**
-   * Whether a row has nothing to compare with: no value on `main`, and nothing else that makes it worth showing. A breach, an empty target or a removal still shows.
-   */
+  /** Whether a row has nothing on `main` to compare with, and no breach, empty target or removal. */
   public lacksBaseline(row: MetricRow): boolean {
     return (
       row.baseValue === undefined &&
@@ -232,7 +214,10 @@ export class ProjectMetricsService {
 
   /** Renders one block per project with something to show, in name order. */
   public renderProjects(args: RenderProjectsArguments): string[] {
-    const rowsByProject = this.groupByProject(args.rows, (row) => row.project);
+    const rowsByProject = this.formatService.groupBy(
+      args.rows,
+      (row) => row.project,
+    );
     return this.readProjects(args).flatMap((project) =>
       this.renderProject(project, rowsByProject.get(project) ?? [], args),
     );

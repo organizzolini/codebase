@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import type { MetricUnit } from "@codometer/interface";
 
 /**
- * Formats the counts, byte sizes, and deltas a codometer report shows.
+ * Formats and groups what a codometer report shows.
  */
 @Injectable()
 export class RenderFormatService {
@@ -29,10 +29,17 @@ export class RenderFormatService {
     return `${(bytes / 1000).toFixed(2)} kB`;
   }
 
+  /** Escapes table cell text: a pipe ends a cell, even inside code. */
+  public formatCell(text: string): string {
+    return text.replaceAll("|", String.raw`\|`);
+  }
+
   /**
    * Puts text in a code span that it cannot break out of: on one line, fenced by more backticks than it holds.
    */
   public formatCode(text: string): string {
+    // Two bare fences would open a span, not make an empty one.
+    if (text === "") return "";
     const line = text.replaceAll(/\s*[\n\r]+\s*/g, " ");
     const runs: string[] = line.match(/`+/g) ?? [];
     const fence = "`".repeat(Math.max(0, ...runs.map((run) => run.length)) + 1);
@@ -58,5 +65,22 @@ export class RenderFormatService {
   /** Formats a value the way its unit calls for. */
   public formatValue(value: number, unit: MetricUnit): string {
     return unit === "bytes" ? this.formatBytes(value) : this.formatCount(value);
+  }
+
+  /** Items by a key, keys in the order they first appear. */
+  public groupBy<Item>(
+    items: readonly Item[],
+    readKey: (item: Item) => string,
+  ): Map<string, [Item, ...Item[]]> {
+    const groups = new Map<string, [Item, ...Item[]]>();
+
+    for (const item of items) {
+      const key = readKey(item);
+      const group = groups.get(key);
+      if (group === undefined) groups.set(key, [item]);
+      else group.push(item);
+    }
+
+    return groups;
   }
 }

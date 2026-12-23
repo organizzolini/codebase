@@ -212,4 +212,31 @@ describe(ProjectMetricsService, () => {
       ).toStrictEqual([]);
     });
   });
+
+  it("escapes a pipe in a metric's label, which would end its cell", () => {
+    const lines = service.renderFold([
+      {
+        after: buildReport({ "a|b": 1000 }),
+        before: undefined,
+        project: "api",
+      },
+    ]);
+
+    expect(lines).toContain(String.raw`| 🆕 | a\|b | 1.00 kB | — | — |`);
+  });
+
+  it("leaves an empty label out of a size line", () => {
+    expect(
+      service.renderSizes({
+        baselineUrl: "https://example.test/runs/1",
+        sizes: [
+          {
+            after: buildReport({ "": 1000, size: 2000 }),
+            before: undefined,
+            project: "api",
+          },
+        ],
+      }),
+    ).toContain("- `api`: 1.00 kB (new)");
+  });
 });
