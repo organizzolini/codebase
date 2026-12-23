@@ -249,6 +249,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **retain**:
 - **retrograde**: Apparent backward motion of a planet, a station event with its own icon in the glyph set.
 - **rise**: A planet stage relative to the Sun, such as rising or setting, in the planetary phase filter.
+- **rotation**: The screen turn of right ascension 0h in a skyfield frame, in degrees, as in `rotationDegrees`.
 - **sagittarius**:
 - **samhain**: Seasonal festival event at a cross-quarter day, mapped to its own PNG icon in the glyph set.
 - **saturn**: Ringed planet whose glyph and aspect events, such as Mars squares, appear across the calendar.
