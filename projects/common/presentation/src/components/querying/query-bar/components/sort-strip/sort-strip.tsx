@@ -78,7 +78,9 @@ export function SortStrip(
           order: "ASCENDING" as const,
         },
     );
-    const added = picked.find((slug) => !levels.some((l) => l.field === slug));
+    const added = picked.find(
+      (field) => !levels.some((l) => l.field === field),
+    );
 
     // The default is written only once the reader changes it.
     handleLevels(
@@ -95,7 +97,7 @@ export function SortStrip(
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const [index, level] of levels.entries()) {
-    const order: QuerySortOrder =
+    const reversed: QuerySortOrder =
       level.order === "ASCENDING" ? "DESCENDING" : "ASCENDING";
     const picks = { current: level.field, picked: slugs };
 
@@ -120,11 +122,11 @@ export function SortStrip(
         onReverse: () => {
           handleLevels(
             levels.map((entry) =>
-              entry === level ? { ...level, order } : entry,
+              entry === level ? { ...level, order: reversed } : entry,
             ),
           );
         },
-        reverseTo: order,
+        reverseTo: reversed,
       },
       order: level.order,
     });

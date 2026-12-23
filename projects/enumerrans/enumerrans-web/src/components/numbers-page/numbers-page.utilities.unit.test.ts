@@ -250,11 +250,7 @@ describe("numbers-page utilities", () => {
 
     expect(
       toQueryDefaults(catalog, { ...value, viewing: { view: "v" } }),
-    ).toStrictEqual({
-      depth: 1,
-      selecting,
-      sorting: undefined,
-    });
+    ).toStrictEqual({ depth: 1, selecting, sorting: undefined });
     expect(toQueryDefaults(catalog, value).selecting.fields).toStrictEqual([
       "divisor-count",
       "divisor-sum",

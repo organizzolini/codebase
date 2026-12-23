@@ -153,7 +153,7 @@ export class SelectingInput {
 }
 
 /**
- * One level of a sort: a field's slug and the order it takes.
+ * One level of a sort: the slug it orders by, and which way.
  */
 @InputType("SortLevelInput")
 export class SortLevelInput {

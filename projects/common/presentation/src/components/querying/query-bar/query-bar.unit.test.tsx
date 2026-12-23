@@ -921,9 +921,7 @@ describe(QueryBar, () => {
     });
     const count = within(screen.getByRole("group", { name: title })).getByRole(
       "button",
-      {
-        name: new RegExp(`facets?, unfold ${title}$`),
-      },
+      { name: new RegExp(`facets?, unfold ${title}$`) },
     );
 
     fireEvent.click(count);
@@ -1268,9 +1266,7 @@ describe(QueryBar, () => {
       fireEvent.click(
         within(await openFacet("Sort", "Sorted by Count, ascending")).getByRole(
           "treeitem",
-          {
-            name: /^Parity/u,
-          },
+          { name: /^Parity/u },
         ),
       );
 

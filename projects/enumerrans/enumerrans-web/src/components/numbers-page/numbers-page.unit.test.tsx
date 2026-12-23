@@ -177,9 +177,7 @@ describe(NumbersPage, () => {
     expect(
       within(screen.getByRole("group", { name: "Select" })).getByRole(
         "button",
-        {
-          name: "Divisor count",
-        },
+        { name: "Divisor count" },
       ),
     ).toBeDefined();
   });
@@ -208,9 +206,7 @@ describe(NumbersPage, () => {
           onChange={onChange}
           value={value}
         />,
-        {
-          wrapper: RouterWrapper,
-        },
+        { wrapper: RouterWrapper },
       );
 
       await press("odd");
@@ -393,9 +389,7 @@ describe(NumbersPage, () => {
     fireEvent.click(
       within(
         await screen.findByRole("group", { name: "even pager" }),
-      ).getByRole("button", {
-        name: "Previous page",
-      }),
+      ).getByRole("button", { name: "Previous page" }),
     );
 
     await expect(
@@ -519,9 +513,7 @@ describe(NumbersPage, () => {
     fireEvent.click(
       within(screen.getByRole("group", { name: "Select" })).getByRole(
         "button",
-        {
-          name: "Divisor count options",
-        },
+        { name: "Divisor count options" },
       ),
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
@@ -651,9 +643,7 @@ describe(NumbersPage, () => {
     fireEvent.click(
       within(screen.getByRole("group", { name: "Select" })).getByRole(
         "button",
-        {
-          name: "Digit sum options",
-        },
+        { name: "Digit sum options" },
       ),
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));

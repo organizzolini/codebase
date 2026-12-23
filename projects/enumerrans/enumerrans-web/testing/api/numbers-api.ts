@@ -323,10 +323,7 @@ export function serveNumbersApi(): NumbersApi {
                   .map((digit) => digit + offset)
                   .map((value) => ({
                     fields: (variables.query.selecting?.fields ?? []).map(
-                      (slug) => ({
-                        slug,
-                        value: value * 2,
-                      }),
+                      (slug) => ({ slug, value: value * 2 }),
                     ),
                     // Like the API, a selection naming no tag returns none.
                     tags:
