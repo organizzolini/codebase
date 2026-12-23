@@ -1,14 +1,14 @@
-import { TEXT_OPERATORS } from "./components/text-panel/text-panel.constants";
-import { RANGE_PREFIX, TEXT_PREFIX } from "./filter-strip.constants";
+import { RANGE_PREFIX, TEXT_PREFIX } from "../../filter-strip.constants";
+import { TEXT_OPERATORS } from "../text-panel/text-panel.constants";
 
-import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
+import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
   QueryAttribute,
   QueryFilterRule,
   QueryOperator,
   QueryRangeBounds,
-} from "../../query-bar.types";
-import type { FilterFacetContext } from "./filter-strip.types";
+} from "../../../../query-bar.types";
+import type { FilterFacetContext } from "../../filter-strip.types";
 
 // 🌎 Public Functions
 

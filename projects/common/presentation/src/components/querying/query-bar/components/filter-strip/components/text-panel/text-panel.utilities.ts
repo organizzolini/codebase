@@ -1,5 +1,8 @@
 import { nameOf, toEditedValues } from "../../../../query-bar.utilities";
-import { listTextOperators, toMoveMenu } from "../../move-menu.utilities";
+import {
+  listTextOperators,
+  toMoveMenu,
+} from "../move-menu/move-menu.utilities";
 
 import { TEXT_OPERATORS } from "./text-panel.constants";
 

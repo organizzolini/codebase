@@ -7,13 +7,6 @@ import {
   toToggled,
 } from "../../query-bar.utilities";
 
-import { isTextRule } from "./components/text-panel/text-panel.utilities";
-import {
-  KINDS,
-  OPERATOR_NAMES,
-  RANGE_PREFIX,
-  TEXT_PREFIX,
-} from "./filter-strip.constants";
 import {
   listTextOperators,
   toDiscreteRule,
@@ -21,7 +14,14 @@ import {
   toRangeRule,
   toReplacedRules,
   toTextRule,
-} from "./move-menu.utilities";
+} from "./components/move-menu/move-menu.utilities";
+import { isTextRule } from "./components/text-panel/text-panel.utilities";
+import {
+  KINDS,
+  OPERATOR_NAMES,
+  RANGE_PREFIX,
+  TEXT_PREFIX,
+} from "./filter-strip.constants";
 
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
