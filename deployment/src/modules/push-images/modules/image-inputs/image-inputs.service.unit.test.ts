@@ -25,7 +25,7 @@ describe(ImageInputsService, () => {
   let service: ImageInputsService;
   let built: string;
 
-  /** Runs git in the temporary repository, apart from any hook or signing setup. */
+  /** Runs git in the temporary repository, without hooks or signing. */
   const git = (...args: string[]): string =>
     execFileSync(
       "git",
@@ -78,6 +78,16 @@ describe(ImageInputsService, () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+  });
+
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(ImageInputsService, {
+      providers: [ExecutionService],
+    });
+
+    expect(instance).toBeInstanceOf(ImageInputsService);
   });
 
   it("holds when only files that are not inputs changed", () => {

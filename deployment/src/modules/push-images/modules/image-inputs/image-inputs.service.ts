@@ -21,12 +21,11 @@ export class ImageInputsService {
       .replace("{projectRoot}", project)
       .replace("{workspaceRoot}/", "");
     const glob = `:(glob)${file}`;
-    const { status } = this.execution.execute(
-      ["git", "ls-files", "--error-unmatch", "--", glob],
-      { cwd: process.cwd() },
-    );
+    const tracked = this.execution.execute(["git", "ls-files", "--", glob], {
+      cwd: process.cwd(),
+    });
 
-    if (status !== 0) {
+    if (tracked.stdout.trim() === "") {
       throw new Error(`❌ ${project}: docker input ${input} matches no file`);
     }
 

@@ -56,7 +56,7 @@ const NO_IMAGE_VALUES =
 /** The `project.json` of a project that builds and pushes its image. */
 const IMAGE_PROJECT = '{"tags": ["container:image"]}';
 
-/** An image project whose docker target declares what goes into its image. */
+/** An image project that declares its docker inputs. */
 const INPUTS_PROJECT =
   '{"tags": ["container:image"], "targets": {"docker": {"inputs": ["{projectRoot}/infrastructure/docker/Dockerfile"]}}}';
 
@@ -118,12 +118,12 @@ describe(PushImagesService, () => {
   const readRevision = (reference: string): string =>
     `${inspect(reference)} --format {{index .Image.Config.Labels "org.opencontainers.image.revision"}}`;
 
-  /** The image the values file names once deployed, built at `REVISION`. */
+  /** The deployed image, built at `REVISION`. */
   const DEPLOYED = "ghcr.io/organizzolini/persistence:0.0.0";
 
   const REVISION = "a".repeat(40);
 
-  /** The command line that compares the inputs with the deployed image's commit. */
+  /** The command line comparing inputs with that commit. */
   const compare = `git diff --quiet ${REVISION} HEAD -- :(glob)projects/common/persistence/infrastructure/docker/Dockerfile`;
 
   /** Writes the persistence values file as a release left it. */

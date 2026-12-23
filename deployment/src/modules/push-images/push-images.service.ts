@@ -59,8 +59,8 @@ export class PushImagesService {
   // 🔏 Private Methods
 
   /**
-   * Whether the deployed image was built from the inputs the checkout holds, so
-   * its tag stays. One the registry cannot show, or naming no commit, was not.
+   * Whether the deployed image was built from the checkout's inputs. One the
+   * registry cannot show, or naming no commit, was not.
    */
   private async isCurrent({
     document,
