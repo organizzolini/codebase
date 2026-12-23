@@ -17,6 +17,19 @@ gh stack merge <top-pr> --yes --squash
 - Each layer squashes to its own commit titled by its own pull request, so each layer carries its own release significance. Compute the expected release **per layer** in step 4; they usually release together through one run on the tip.
 - Exit 9 means stacked pull requests are not enabled on the repository: report it to the user.
 
+### Without the `gh stack` extension
+
+A Claude Code session has no `gh stack`, so use the REST calls behind it. Register the pull requests as a stack, bottom first, as soon as the second one opens: until then GitHub neither merges them together nor scans the upper ones with CodeQL.
+
+```bash
+gh api -X POST repos/{owner}/{repo}/stacks -F 'pull_requests[]=<bottom>' -F 'pull_requests[]=<next>'   # prints the stack's number
+gh api -X POST repos/{owner}/{repo}/stacks/<stack>/add -F 'pull_requests[]=<top>'
+gh api -X PUT repos/{owner}/{repo}/pulls/<top-pr>/merge-async -f merge_action=merge_queue -f sha=<top head>   # prints details.uuid
+gh api repos/{owner}/{repo}/pulls/<top-pr>/merge-async/<uuid>                                              # until not `pending`
+```
+
+`enqueued` means the whole stack is in the queue, and `failed` says which rule refused it. `ccr/auto_merge` and the plain `merge` endpoint do not take a stack.
+
 ## Step 1 across layers
 
 - Compare check names on **every** layer against the ruleset's required list (see Step 1 in [SKILL.md](../SKILL.md#1-green-ci)). A layer showing only a few names, such as CodeQL and its `Analyze` jobs, which run against `main` as well, is conflicting or draft.
