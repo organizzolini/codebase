@@ -43,14 +43,16 @@ export class ImageInputsService {
     project: string,
     inputs: readonly string[],
   ): boolean {
-    const globs = inputs.map((input) => this.globOf(input, project));
+    const globs: string[] = [];
+
+    for (const input of inputs) {
+      globs.push(this.globOf(input, project));
+    }
 
     return (
       this.execution.execute(
         ["git", "diff", "--quiet", revision, "HEAD", "--", ...globs],
-        {
-          cwd: process.cwd(),
-        },
+        { cwd: process.cwd() },
       ).status === 0
     );
   }

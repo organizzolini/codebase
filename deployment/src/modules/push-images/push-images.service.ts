@@ -318,19 +318,6 @@ export class PushImagesService {
     );
   }
 
-  /** The images whose tag this release moves: all but those still current. */
-  private async staleImages(
-    images: readonly ImageValues[],
-  ): Promise<ImageValues[]> {
-    const stale: ImageValues[] = [];
-
-    for (const image of images) {
-      if (!(await this.isCurrent(image))) stale.push(image);
-    }
-
-    return stale;
-  }
-
   /** Writes each project's version as the tag, or with `DRY_RUN=1` only prints the files it would write. */
   private writeTags(images: readonly ImageValues[]): void {
     const dryRun = this.configService.get("DRY_RUN") === "1";
@@ -377,7 +364,13 @@ export class PushImagesService {
       }
     }
 
-    const stale = await this.staleImages(images);
+    // The images whose tag this release moves: all but those still current.
+    const stale: ImageValues[] = [];
+
+    for (const image of images) {
+      if (!(await this.isCurrent(image))) stale.push(image);
+    }
+
     const pushed = await this.pushImages(stale);
 
     if (pushed !== 0) {
