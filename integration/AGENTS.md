@@ -132,7 +132,7 @@ inputs name everything a file can get types from: its dependencies, the lockfile
 and `shared-types`, the packages whose graph edges some projects leave out. The type
 checker picks each file's `tsconfig.json` by walking up, then follows the root one's
 references. A linted file the root one includes itself fails as a bad reference, so a
-folder no project owns, such as `infrastructure/configuration`, has its own.
+folder no project owns has its own, as `infrastructure/` does.
 `.oxlintignore` repeats what each project's own ESLint configuration ignores.
 
 `eslint` lints every batched task in a few persistent workers. A worker sets its
