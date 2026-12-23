@@ -14,17 +14,27 @@
 - `tag_trees` is a plain view, `(ancestor_id, descendant_id)` over `tag_edges`
   with each tag under itself and each pair once. `number_tags` references `tags`
   only, never `numbers`.
-- `enumerrans_analytical` holds DuckLake copies of `numbers`, `number_tags`,
-  `tags`, `tag_edges` and `tag_trees`, which pg_cron ingests each minute through a
-  procedure frozen in `1798004906293`. A migration that changes one of their
-  columns changes the copy too, and any suite that runs the migrations passes
+- `enumerrans_analytical.numbers` is the one DuckLake table: `numbers`' columns
+  and a boolean per tag, true when the number carries that tag or one beneath it.
+  pg_cron ingests it each minute from the view `numbers_source`, through a
+  procedure frozen in `1798004906293`, after a write to `numbers`, `number_tags`,
+  `tags` or `tag_edges`. A migration that changes a `numbers` column changes the
+  view and the copy too, and any suite that runs the migrations passes
   `analytical: true`.
+- Adding, renaming or removing a tag needs a migration that recreates
+  `numbers_source` and alters the lake table: the column is the slug with `-` as
+  `_`, and `enumerrans-cli`'s integration test fails without it.
+- The table is wide because joining a copy of `number_tags` was too slow: at
+  1,000,000 numbers and 9,000,000 links under the production 96 MB cap, any such
+  query took 220-290 ms or ran out of memory, and a column per tag takes
+  24-53 ms. The spec requires under 100 ms.
 - Never edit a migration that has run; add the next one.
 - The edge and root guard triggers name their tables without a schema, so
   `nx run enumerrans-db:sync` fails on `group_edges` unless run with
   `PGOPTIONS="-c search_path=enumerrans"`.
 - `sync --mode replace` cannot drop a table a view reads, so merge `tags` and
-  `tag_edges`, which `tag_trees` reads.
+  `tag_edges`, which `tag_trees` reads, and `numbers` and `number_tags`, which
+  `numbers_source` reads.
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 

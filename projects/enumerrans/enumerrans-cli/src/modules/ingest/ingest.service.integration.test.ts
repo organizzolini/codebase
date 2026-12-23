@@ -8,7 +8,7 @@ import {
   vi,
 } from "vitest";
 
-import { DEFAULT_SEQUENCE_CAPS } from "@codebase/enumerrans-core";
+import { DEFAULT_SEQUENCE_CAPS, TAGS } from "@codebase/enumerrans-core";
 import {
   ENUMERRANS_DATABASE_ENTITIES,
   ENUMERRANS_DATABASE_MIGRATIONS,
@@ -248,6 +248,21 @@ describe(IngestService, () => {
     await service.ingest(100);
 
     await expect(links()).resolves.toStrictEqual(before);
+  });
+
+  // A tag added without a migration that adds its column fails here.
+  it("copies one boolean column per tag onto the analytical numbers", async () => {
+    expect.hasAssertions();
+
+    const rows = await database.dataSource.query<{ column: string }[]>(
+      `select attname as "column" from pg_attribute
+       where attrelid = 'enumerrans_analytical.numbers'::regclass
+         and atttypid = 'boolean'::regtype and not attisdropped`,
+    );
+
+    expect(rows.map(({ column }) => column).toSorted()).toStrictEqual(
+      TAGS.map(({ slug }) => slug.replaceAll("-", "_")).toSorted(),
+    );
   });
 
   it("counts the primes up to 100 in the prime filter", async () => {

@@ -29,10 +29,11 @@ synchronizes the schema.
 tag's descendants, itself included. `tags.is_disabled` marks a tag with no known
 members.
 
-`enumerrans_analytical` mirrors `numbers` (sorted by `value`), `number_tags`
-(sorted by `tag_id`, `value`), `tags`, `tag_edges` and `tag_trees` in DuckLake.
-A write to a source table marks a change, and the pg_cron job copies the tables
-within about a minute, as the shared
+`enumerrans_analytical.numbers` is a DuckLake copy of `numbers`, sorted by
+`value`, with one boolean column per tag (`near-perfect` is `near_perfect`), true
+when the number carries that tag or any beneath it. A write to `numbers`,
+`number_tags`, `tags` or `tag_edges` marks a change, and the pg_cron job copies
+the table within about a minute, as the shared
 [analytical ingest](../../common/persistence/README.md#analytical-ingest) does.
 The migrations therefore need a database with `pg_duckdb` and `pg_ducklake`.
 

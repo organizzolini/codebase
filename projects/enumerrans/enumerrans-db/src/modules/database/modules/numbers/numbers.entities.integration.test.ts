@@ -23,17 +23,23 @@ const JOB = "ingest_analytical_data/enumerrans_testing/enumerrans";
 /** The migration that makes the copies. */
 const COPIES_MIGRATION = "Migration1798004906293";
 
-/** The tables with a DuckLake copy, or a view of one. */
-const COPIES = ["number_tags", "numbers", "tag_edges", "tag_trees", "tags"];
+/** A diamond of tags, top to bottom, then an unrelated one. */
+const SLUGS = [
+  "perfection",
+  "exact-ratio",
+  "near-misses",
+  "perfect",
+  "primality",
+];
 
 /**
  * Migrates a throwaway Postgres and asserts the number tags, the tag trees and
- * the DuckLake copies the analytical ingest keeps of them.
+ * the DuckLake copy of the numbers, each with a column per tag it is under.
  */
 describe(NumberTag, () => {
   let admin: DataSource;
   let database: DatabaseTestingModule;
-  /** Ids of the diamond tags `top`, `left`, `right`, `bottom`. */
+  /** Ids of the tags in `SLUGS`. */
   let ids: string[];
 
   const query = async <Row extends object>(
@@ -61,8 +67,8 @@ describe(NumberTag, () => {
     return rows.map(({ definition }) => definition);
   };
 
-  /** Runs the job's command once, then compares each copy with its source. */
-  const ingestAndCompare = async (): Promise<void> => {
+  /** Runs the job's command once. */
+  const ingest = async (): Promise<void> => {
     // The test runs the job's command itself, so the schedule must not.
     await admin.query("update cron.job set active = false where jobname = $1", [
       JOB,
@@ -72,23 +78,55 @@ describe(NumberTag, () => {
       [JOB],
     );
     await query(job?.command ?? "missing job");
-
-    for (const table of COPIES) {
-      const copied = await jsonRows(
-        `select * from enumerrans_analytical.${table}`,
-      );
-
-      expect(copied.length).toBeGreaterThan(0);
-      expect(copied).toStrictEqual(
-        await jsonRows(`select * from enumerrans.${table}`),
-      );
-      await expect(
-        columns(`enumerrans_analytical.${table}`),
-      ).resolves.toStrictEqual(await columns(`enumerrans.${table}`));
-    }
   };
 
-  /** How many jobs and analytical tables are installed. */
+  /** Each copied number with its true tag columns, in name order. */
+  const taggedNumbers = async (): Promise<Record<string, string[]>> => {
+    const rows = await query<Record<string, unknown>>(
+      "select * from enumerrans_analytical.numbers",
+    );
+    return Object.fromEntries(
+      rows.map((row) => [
+        String(row["value"]),
+        Object.keys(row)
+          .filter((column) => row[column] === true)
+          .toSorted(),
+      ]),
+    );
+  };
+
+  /** Runs the ingest, then compares the copy with `numbers`. */
+  const ingestAndCompare = async (): Promise<void> => {
+    await ingest();
+
+    const sourceColumns = await columns("enumerrans.numbers");
+    const names = sourceColumns.map((column) => `"${column.split(" ")[0]}"`);
+    const copied = await jsonRows(
+      `select ${names.join(", ")} from enumerrans_analytical.numbers`,
+    );
+    const copiedColumns = await columns("enumerrans_analytical.numbers");
+
+    expect(copied).toHaveLength(3);
+    expect(copied).toStrictEqual(
+      await jsonRows("select * from enumerrans.numbers"),
+    );
+    expect(
+      copiedColumns.filter((column) => !column.endsWith(" boolean")),
+    ).toStrictEqual(sourceColumns);
+    // Every tag column of every number holds true or false, never null.
+    const rows = await query<Record<string, unknown>>(
+      "select * from enumerrans_analytical.numbers",
+    );
+    const flags = rows
+      .flatMap((row) => Object.values(row))
+      .filter((value) => typeof value === "boolean");
+
+    expect(flags).toHaveLength(
+      rows.length * (copiedColumns.length - sourceColumns.length),
+    );
+  };
+
+  /** How many jobs, analytical tables and views are installed. */
   const installed = async (): Promise<number[]> => {
     const jobs = await admin.query<unknown[]>(
       "select 1 from cron.job where jobname = $1",
@@ -97,7 +135,10 @@ describe(NumberTag, () => {
     const tables = await query(
       "select 1 from pg_class where relnamespace = to_regnamespace('enumerrans_analytical') and relkind = 'r'",
     );
-    return [jobs.length, tables.length];
+    const views = await query(
+      "select 1 from pg_class where relnamespace = to_regnamespace('enumerrans_analytical') and relkind = 'v'",
+    );
+    return [jobs.length, tables.length, views.length];
   };
 
   beforeAll(async () => {
@@ -117,17 +158,19 @@ describe(NumberTag, () => {
          bi_unitary_divisor_sum, divisor_count, divisor_sum, infinitary_divisor_sum, quasi_aliquot_length,
          quasi_aliquot_sum, unitary_aliquot_sum, unitary_divisor_count, unitary_divisor_sum)
        values (1, 1, 1, 1, 1, 0, 1, 1, 1, 1, null, -1, 0, 1, 1),
+              (2, 1.5, 2, 3, 2, 1, 3, 2, 3, 3, 1, 0, 1, 2, 3),
               (6, 2, 1, 2, null, 6, 12, 4, 12, 12, 1, 5, 6, 4, 12)`,
     );
     const tags = await query<{ id: string }>(
       `insert into tags (name, note, slug)
-       values ('Top', '', 'top'), ('Left', '', 'left'), ('Right', '', 'right'), ('Bottom', '', 'bottom')
+       select slug, '', slug from unnest($1::text[]) as slug
        returning id`,
+      [SLUGS],
     );
     ids = tags.map(({ id }) => id);
     await query(
       `insert into tag_edges (source_node, target_node) values ($1, $2), ($1, $3), ($2, $4), ($3, $4)`,
-      ids,
+      ids.slice(0, 4),
     );
     // 7 has no `numbers` row: the links carry no foreign key to it.
     await query(
@@ -160,7 +203,7 @@ describe(NumberTag, () => {
   it("lists each tag under itself and under each ancestor once, whatever the paths", async () => {
     expect.hasAssertions();
 
-    const [top, left, right, bottom] = ids;
+    const [top, left, right, bottom, unrelated] = ids;
     const pairs = [
       [top, top],
       [top, left],
@@ -171,6 +214,7 @@ describe(NumberTag, () => {
       [right, right],
       [right, bottom],
       [bottom, bottom],
+      [unrelated, unrelated],
     ];
 
     await expect(
@@ -195,7 +239,7 @@ describe(NumberTag, () => {
     ).resolves.toStrictEqual([{ is_disabled: false }]);
   });
 
-  it("copies every row and column in one ingest, sorted, with no partitions", async () => {
+  it("copies every number and field in one ingest, sorted, with no partitions", async () => {
     expect.hasAssertions();
 
     await ingestAndCompare();
@@ -209,18 +253,57 @@ describe(NumberTag, () => {
           where lake.end_snapshot is null and info.end_snapshot is null
           order by lake.table_name collate "C", sorted.sort_key_index`,
       ),
-    ).resolves.toStrictEqual(
-      [
-        ["number_tags", "tag_id"],
-        ["number_tags", "value"],
-        ["numbers", "value"],
-      ].map(([table, expression]) => ({ expression, table_name: table })),
-    );
+    ).resolves.toStrictEqual([{ expression: "value", table_name: "numbers" }]);
     await expect(
       query(
         "select 1 from ducklake.ducklake_partition_info where end_snapshot is null",
       ),
     ).resolves.toStrictEqual([]);
+  });
+
+  it("marks each tag a number is under true on its row, and every other false", async () => {
+    expect.hasAssertions();
+
+    await ingest();
+
+    await expect(taggedNumbers()).resolves.toStrictEqual({
+      "1": ["perfection"],
+      "2": [],
+      "6": ["exact_ratio", "near_misses", "perfect", "perfection"],
+    });
+  });
+
+  it("copies again after a write to only the links or only the edges", async () => {
+    expect.hasAssertions();
+
+    const unrelated = ids[4];
+    await ingest();
+
+    await query("insert into number_tags (value, tag_id) values (2, $1)", [
+      ids[3],
+    ]);
+    await ingest();
+
+    await expect(taggedNumbers()).resolves.toHaveProperty("2", [
+      "exact_ratio",
+      "near_misses",
+      "perfect",
+      "perfection",
+    ]);
+
+    await query(
+      "insert into tag_edges (source_node, target_node) values ($1, $2)",
+      [unrelated, ids[0]],
+    );
+    await ingest();
+
+    await expect(taggedNumbers()).resolves.toHaveProperty("1", [
+      "perfection",
+      "primality",
+    ]);
+
+    await query("delete from tag_edges where source_node = $1", [unrelated]);
+    await query("delete from number_tags where value = 2");
   });
 
   it("removes the job and the copies on revert, and copies the kept rows again after", async () => {
@@ -244,7 +327,7 @@ describe(NumberTag, () => {
         await migrator.undoLastMigration();
       }
 
-      await expect(installed()).resolves.toStrictEqual([0, 0]);
+      await expect(installed()).resolves.toStrictEqual([0, 0, 0]);
 
       await migrator.runMigrations();
     } finally {
@@ -255,8 +338,8 @@ describe(NumberTag, () => {
       ids[0],
     ]);
 
-    // The five copies and the change marks.
-    await expect(installed()).resolves.toStrictEqual([1, 6]);
+    // The copy and the change marks, then the source view.
+    await expect(installed()).resolves.toStrictEqual([1, 2, 1]);
     await ingestAndCompare();
   });
 });
