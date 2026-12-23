@@ -40,7 +40,7 @@ interface InterfaceQueryInput {
   path?: null | string[];
   selecting?: null | { fields: string[]; tags: string[] };
   sorting?: null | {
-    levels: { direction: "ASCENDING" | "DESCENDING"; slug: string }[];
+    levels: { field: string; order: "ASCENDING" | "DESCENDING" }[];
   };
   viewing?: null | { view: string };
 }
@@ -59,7 +59,10 @@ describe("query-bar utilities", () => {
     it("sets a slice and removes it, leaving the rest", () => {
       expect(
         setSlice(EMPTY_QUERY, "viewing", { view: "overview" }),
-      ).toStrictEqual({ ...EMPTY_QUERY, viewing: { view: "overview" } });
+      ).toStrictEqual({
+        ...EMPTY_QUERY,
+        viewing: { view: "overview" },
+      });
       expect(setSlice(FULL_QUERY, "viewing", undefined)).not.toHaveProperty(
         "viewing",
       );
@@ -82,10 +85,16 @@ describe("query-bar utilities", () => {
     it("keeps the page when only the page or the fields shown change", () => {
       expect(
         setSlice(FULL_QUERY, "pagination", { page: 2, size: 25 }).pagination,
-      ).toStrictEqual({ page: 2, size: 25 });
+      ).toStrictEqual({
+        page: 2,
+        size: 25,
+      });
       expect(
         setSlice(FULL_QUERY, "selecting", undefined).pagination,
-      ).toStrictEqual({ page: 3, size: 25 });
+      ).toStrictEqual({
+        page: 3,
+        size: 25,
+      });
     });
   });
 
@@ -109,7 +118,10 @@ describe("query-bar utilities", () => {
     it("returns them to page 1 for a new page size only", () => {
       expect(
         setSlice(opened, "pagination", { page: 1, size: 100 }).open,
-      ).toStrictEqual({ even: 1, "even>two": 1 });
+      ).toStrictEqual({
+        even: 1,
+        "even>two": 1,
+      });
       expect(
         setSlice(opened, "pagination", { page: 4, size: 25 }).open,
       ).toStrictEqual(opened.open);
@@ -200,7 +212,7 @@ describe("query-bar utilities", () => {
         grouping: { levels: ["parity"] },
         pagination: { page: 3, size: 25 },
         selecting: { fields: ["digits"], tags: ["prime"] },
-        sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
+        sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
         viewing: { view: "overview" },
       });
     });

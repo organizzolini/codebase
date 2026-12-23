@@ -177,7 +177,9 @@ describe(NumbersPage, () => {
     expect(
       within(screen.getByRole("group", { name: "Select" })).getByRole(
         "button",
-        { name: "Divisor count" },
+        {
+          name: "Divisor count",
+        },
       ),
     ).toBeDefined();
   });
@@ -206,7 +208,9 @@ describe(NumbersPage, () => {
           onChange={onChange}
           value={value}
         />,
-        { wrapper: RouterWrapper },
+        {
+          wrapper: RouterWrapper,
+        },
       );
 
       await press("odd");
@@ -252,8 +256,8 @@ describe(NumbersPage, () => {
 
     expect(onChange.mock.lastCall?.[0].sorting).toStrictEqual({
       levels: [
-        { direction: "DESCENDING", slug: "count" },
-        { direction: "DESCENDING", slug: "value" },
+        { field: "count", order: "DESCENDING" },
+        { field: "value", order: "DESCENDING" },
       ],
     });
   });
@@ -389,7 +393,9 @@ describe(NumbersPage, () => {
     fireEvent.click(
       within(
         await screen.findByRole("group", { name: "even pager" }),
-      ).getByRole("button", { name: "Previous page" }),
+      ).getByRole("button", {
+        name: "Previous page",
+      }),
     );
 
     await expect(
@@ -513,7 +519,9 @@ describe(NumbersPage, () => {
     fireEvent.click(
       within(screen.getByRole("group", { name: "Select" })).getByRole(
         "button",
-        { name: "Divisor count options" },
+        {
+          name: "Divisor count options",
+        },
       ),
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
@@ -540,7 +548,7 @@ describe(NumbersPage, () => {
     [
       {
         sorting: {
-          levels: [{ direction: "ASCENDING" as const, slug: "Gone" }],
+          levels: [{ field: "Gone", order: "ASCENDING" as const }],
         },
       },
       "field",
@@ -619,7 +627,7 @@ describe(NumbersPage, () => {
     view.rerender(
       page({
         ...value,
-        sorting: { levels: [{ direction: "ASCENDING", slug: "value" }] },
+        sorting: { levels: [{ field: "value", order: "ASCENDING" }] },
       }),
     );
 
@@ -643,7 +651,9 @@ describe(NumbersPage, () => {
     fireEvent.click(
       within(screen.getByRole("group", { name: "Select" })).getByRole(
         "button",
-        { name: "Digit sum options" },
+        {
+          name: "Digit sum options",
+        },
       ),
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));

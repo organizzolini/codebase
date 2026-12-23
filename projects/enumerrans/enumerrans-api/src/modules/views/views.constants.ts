@@ -11,7 +11,7 @@ export const VIEWS: readonly View[] = [
     note: "The perfect, near-perfect and multi-perfect identities, biggest set first.",
     query: {
       grouping: { levels: ["perfection-family"] },
-      sorting: { levels: [{ direction: "descending", slug: "count" }] },
+      sorting: { levels: [{ field: "count", order: "descending" }] },
     },
     slug: "perfect-family",
   },
