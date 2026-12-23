@@ -116,9 +116,18 @@ just wrote into.
 codometer changes --base main --config codometer.config.ts
 ```
 
-It prints one markdown section: a row for each item created, updated, deleted
-or moved since the branch left `--base`, the files no row covers, and the
-source metrics that changed. It reads both sides through git, so it needs git
+It prints one markdown section, in this order:
+
+1. Problems, if any: breached limits, and what could not be read or measured.
+2. A row for each item created, updated, deleted or moved since the branch left
+   `--base`.
+3. Also changed: the files no row covers.
+4. Bundle sizes that changed. They need each project's `codometer-report.json`
+   from a build, and `--baseline`; without it only a breached size is reported,
+   under Problems.
+5. The source metrics that changed, in the projects the branch touched.
+
+On a stacked branch, give the parent branch as `--base`. It reads both sides through git, so it needs git
 2.34 or later and the history back to that point, and leaves the index and
 working tree alone. It needs no build. What counts as an item is declared in
 [changes.md](changes.md).
@@ -130,7 +139,7 @@ working tree alone. It needs no build. What counts as an item is declared in
 | `--config <path>`          | **Required.** Declares `changes`; read from where the command runs        |
 | `-d, --directory <path>`   | Where the comparison runs                                                 |
 | `--pull-request-url <url>` | Link every name to its file in this pull request                          |
-| `--maximum-characters <n>` | Most characters the section may hold; what was cut is said                |
+| `--maximum-characters <n>` | Length to cut the section to where it can be; a longer one warns          |
 | `--baseline <directory>`   | Saved reports from the base, for bundle sizes. Read against `--directory` |
 | `--baseline-url <url>`     | The run those reports came from                                           |
 | `--markdown <file>`        | Splice the section into this document, between its own markers            |

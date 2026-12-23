@@ -26,16 +26,22 @@ Ask codometer what the branch did, from the repository root:
 codometer changes --base main --config codometer.config.ts
 ```
 
-It needs no build and writes nothing. The table says which items were created,
-updated, deleted and moved; "Also changed" names the files it has no item for;
-and the "All metrics" fold holds the source metrics that changed in the
-projects the branch touched. That is what happened, not whether it should have:
-take each created item and grown metric, and judge below whether the change
-needed it. Read the "Also changed" files in the diff.
+On a stacked branch, give its parent branch as `--base`. It needs no build and
+writes nothing.
 
-A configuration that declares no `changes` is refused, saying so. Do not add
-one just to review; compare the measurements metric by metric instead, as you
-also do for a metric you want on one side and the other.
+Read **Problems** first, when there is one: breached limits, and what could not
+be read or measured. A file it says could not be parsed may have no row and is
+not under "Also changed", so read it in the diff. Then the table says which
+items were created, updated, deleted and moved; "Also changed" names files with
+no row; "Bundle sizes" shows what builds changed, given `--baseline`; and "All
+metrics" folds away the source metrics that changed. That is what happened, not
+whether it should have: take each created item and grown metric, and judge below
+whether the change needed it.
+
+The command needs a configuration that declares `changes`; one that only
+measures a project is refused. If the repository has none, do not add one just
+to review: use the method below. Use it too when you want one metric on both
+sides.
 
 ### Metric by metric
 
@@ -45,18 +51,25 @@ diff, and some linters read it. The base goes in a throwaway git worktree, so
 both sides are measured on one Node runtime:
 
 ```bash
-base=$(mktemp -d) out=$(mktemp -d)
-git worktree add --detach "$base" "$(git merge-base main HEAD)"
-(cd "$base/packages/widgets" && codometer --config codometer.config.ts --format json) > "$out/before.json"
-(cd packages/widgets && codometer --config codometer.config.ts --format json) > "$out/after.json"
-git worktree remove --force "$base"
-for side in before after; do
-  jq -S '[.targets[].metrics[] | {(.name): .value}] | add' "$out/$side.json" > "$out/$side.flat.json"
-done
-diff "$out/before.flat.json" "$out/after.flat.json"
+(
+  set -e
+  project=packages/widgets base=$(mktemp -d) out=$(mktemp -d)
+  git worktree add --detach "$base" "$(git merge-base main HEAD)"
+  trap 'git worktree remove --force "$base"' EXIT
+  echo '{"targets":[]}' > "$out/before.json"
+  if [ -d "$base/$project" ]; then
+    (cd "$base/$project" && codometer --config codometer.config.ts --format json) > "$out/before.json"
+  fi
+  (cd "$project" && codometer --config codometer.config.ts --format json) > "$out/after.json"
+  for side in before after; do
+    jq -S '[.targets[].metrics[] | {(.name): .value}] | add' "$out/$side.json" > "$out/$side.flat.json"
+  done
+  diff "$out/before.flat.json" "$out/after.flat.json"
+)
 ```
 
-A worktree has no installed dependencies, so install them there first if the
+It stops at the first failure, and `diff` exits `1` when the sides differ. A
+project the branch adds has no before, so its `before` is `null`. A worktree has no installed dependencies, so install them there first if the
 configuration imports any. The metric `name` is stable across runs and is the
 join key. A metric present before and absent now was removed, which is worth
 saying.
@@ -91,6 +104,9 @@ Compare each to the project's own history, never to a universal target.
 - **Dependencies per line**: external packages added against lines added.
 
 ## Headroom and comment budgets
+
+The change section holds neither. Run
+`codometer --config codometer.config.ts --format json` in each touched project.
 
 A limit that held is written out exactly like one that did not, so the report
 shows how much room is left. A metric that used most of its remaining room in one

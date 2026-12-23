@@ -54,12 +54,12 @@ start with a dot, so name such a folder, as in `.github/**/*.yml`.
 
 ## The entry
 
-| Field                    | Meaning                                                                                                  |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `ignore`                 | Files never counted or listed                                                                            |
-| `projects.marker`        | A folder holding a matching file is a project, named after the folder                                    |
-| `projects.configuration` | File name of each project's configuration, which measures it. Without one, the `--config` file covers it |
-| `types`                  | What to list, in report order                                                                            |
+| Field                    | Meaning                                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `ignore`                 | Optional. Files never counted or listed                                                                   |
+| `projects.marker`        | Required. A folder holding a matching file is a project, named after the folder                           |
+| `projects.configuration` | Required. File name of each project's configuration, which measures it. Without one, `--config` covers it |
+| `types`                  | Required. What to list, in report order                                                                   |
 
 ## Writing a type
 
@@ -72,12 +72,12 @@ exactly one of:
 
 The rest is optional:
 
-| Field           | Meaning                                                                                                  |
-| --------------- | -------------------------------------------------------------------------------------------------------- |
-| `selector`      | An [esquery](https://github.com/estools/esquery) selector finding items in TypeScript, JavaScript or HCL |
-| `exclude`       | Globs taken back out of `files` or `folders`                                                             |
-| `changes`       | Which of `created`, `updated`, `deleted`, `moved` get a row. All four by default, never empty            |
-| `countsIgnored` | Files on `ignore` count for this type, as a skill written in markdown does                               |
+| Field           | Meaning                                                                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `selector`      | An [esquery](https://github.com/estools/esquery) selector finding items in TypeScript, JavaScript or HCL. In another language it finds nothing |
+| `exclude`       | Globs taken back out of `files` or `folders`                                                                                                   |
+| `changes`       | Which of `created`, `updated`, `deleted`, `moved` get a row. All four by default, never empty                                                  |
+| `countsIgnored` | Files on `ignore` count for this type, as a skill written in markdown does                                                                     |
 
 ## Choosing an `extent`
 
@@ -94,10 +94,30 @@ the `folder` extent and takes no `extent`, `selector`, `name.selectors` or
 
 `declaration` needs a `selector`.
 
+A change only inside a `declaration` item, of any type, edits no `file`, `stem`
+or `folder` item around it, even when its own type gives it no row. Any other
+change goes to the file's `file` items, else its `stem` items, else the nearest
+`folder` items.
+
+## HCL nodes
+
+TypeScript and JavaScript selectors search
+[`oxc-parser`](https://github.com/oxc-project/oxc) trees. HCL has these nodes:
+
+| Node        | Fields                   |
+| ----------- | ------------------------ |
+| `File`      | `body`                   |
+| `Block`     | `kind`, `labels`, `body` |
+| `Attribute` | `name`                   |
+
+So `Block[kind='resource']` finds every Terraform resource.
+
 ## Naming
 
 An item is called after its folder for a `folders` type, its declaration with a
-`selector`, and else its file. `name` changes that:
+`selector`, and else its file. A declaration is called by its node's `id`, else
+`key`, else `callee`; in HCL, by a block's labels joined with dots or an
+attribute's name; with none, by its file. `name` changes that:
 
 | Field             | Meaning                                                                                  |
 | ----------------- | ---------------------------------------------------------------------------------------- |
@@ -108,17 +128,17 @@ An item is called after its folder for a `folders` type, its declaration with a
 
 ## What lands under Also changed
 
-Each changed file that no listed row accounts for and `ignore` does not name.
-So a file ends up there when:
+A row accounts for the files declaring its item and the files inside its folder
+or stem, whether or not a type matches them. Every other changed file that
+`ignore` does not name is listed. One exception: a file that a type reading its
+tree (`selector`, `name.selectors`, `name.prefix`) cannot parse is named under
+Problems, not here. So a file is listed when:
 
-- no type matches it;
-- it holds `declaration` items and none of them has a row, because only code
-  outside them changed;
+- no row's item declares or holds it;
+- it holds `declaration` items, only code outside them changed, and no other row
+  holds it;
 - its item's type does not list that kind of change;
 - its only row says moved, and its code changed beyond its imports.
-
-A file holding an item with any other row is accounted for, whatever else in it
-changed.
 
 When a file that matters keeps appearing there, declare a type for it. When it
 never matters to a reader, add it to `ignore`.
