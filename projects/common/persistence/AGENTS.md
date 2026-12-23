@@ -106,6 +106,9 @@ inline; `infrastructure/terraform/postgres-backups-bucket` and
 `organizzolini` roots instantiate for the backups bucket, its key, and the
 `postgres-backups` Secret. The bucket, key, and Secret are new, created through
 the modules, so the roots carry no `moved` blocks.
+`postgres-reader-secret` writes the `postgres-reader` Secret holding the
+password of the chart's `postgres_reader` role, which reads every project's
+tables through `pg_read_all_data` and writes none.
 
 ## Rules this package holds
 

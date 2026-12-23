@@ -38,6 +38,15 @@ spec:
         passwordSecret:
           name: {{ .name }}-postgres
       {{- end }}
+      # Reads every project's schemas and writes nothing. Until Terraform makes its
+      # Secret, CloudNativePG reports only this role as unreconciled.
+      - name: postgres_reader
+        ensure: present
+        login: true
+        inRoles:
+          - pg_read_all_data
+        passwordSecret:
+          name: postgres-reader
       # The role CREATE EXTENSION pg_ducklake creates. Declared here so inRoles
       # grants never wait for the extension; it cannot log in, so it needs no password.
       - name: ducklake_superuser

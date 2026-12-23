@@ -20,6 +20,46 @@ tests:
           path: spec.managed.roles[0].passwordSecret.name
           value: caelundas-postgres
 
+  - it: declares the read-only login once, however many projects there are
+    template: templates/cluster.yaml
+    values:
+      - ../values/base.yaml
+      - fixtures/release.yaml
+      - fixtures/two-projects.yaml
+    asserts:
+      - contains:
+          path: spec.managed.roles
+          content:
+            name: postgres_reader
+            ensure: present
+            login: true
+            inRoles:
+              - pg_read_all_data
+            passwordSecret:
+              name: postgres-reader
+          count: 1
+      - contains:
+          path: spec.managed.roles
+          content:
+            name: caelundas_username
+            ensure: present
+            login: true
+            inRoles:
+              - cron_scheduler
+              - ducklake_superuser
+            passwordSecret:
+              name: caelundas-postgres
+      - contains:
+          path: spec.managed.roles
+          content:
+            name: lexico_username
+            ensure: present
+            login: true
+            inRoles:
+              - cron_scheduler
+            passwordSecret:
+              name: lexico-postgres
+
   - it: renders a Database per project database
     template: templates/databases.yaml
     asserts:
@@ -209,7 +249,7 @@ tests:
       - template: templates/cluster.yaml
         lengthEqual:
           path: spec.managed.roles
-          count: 4
+          count: 5
       - template: templates/databases.yaml
         hasDocuments:
           count: 3
