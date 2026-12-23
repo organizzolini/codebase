@@ -1,9 +1,6 @@
-import { QueryFailure } from "@codebase/presentation";
+import { QueryFailure, toError } from "@codebase/presentation";
 
-import {
-  describeFailure,
-  toError,
-} from "../numbers-page/numbers-page.utilities";
+import { describeFailure } from "../numbers-page/numbers-page.utilities";
 
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";

@@ -224,11 +224,6 @@ export function toColumns(
   return columns;
 }
 
-/** What was thrown, as an Error. */
-export function toError(thrown: unknown): Error {
-  return thrown instanceof Error ? thrown : new Error(String(thrown));
-}
-
 /**
  * The filter's slug from its `group/slug` reference, throwing for a reference
  * that is not one of the group.
@@ -421,16 +416,11 @@ function toAttribute(
   tag?: ApiCatalog["tags"][number],
 ): QueryAttribute {
   const { isDiscrete, isNumeric, note, strips } = attribute;
-  const select = {
-    heading: tag === undefined ? FIELDS_HEADING : TAGS_HEADING,
-    ...(tag === undefined || tag.note === note ? {} : { note: tag.note }),
-  };
-
   return {
     ...toOption({ ...attribute, oeis }),
     ...(isNumeric ? { continuous: { kind: "number" } } : {}),
     ...(isDiscrete ? { discrete: {} } : {}),
-    ...(strips.includes("SELECT") ? { select } : {}),
+    ...(strips.includes("SELECT") ? { select: toSelect(note, tag) } : {}),
     strips: strips.map((strip) => STRIPS[strip]),
   };
 }
@@ -473,4 +463,17 @@ function toOption(
     note: note === "" ? undefined : note,
     slug,
   };
+}
+
+/** The Select menu's branch for an attribute, and its tag's own note there. */
+function toSelect(
+  note: string,
+  tag?: ApiCatalog["tags"][number],
+): QueryAttribute["select"] {
+  if (tag === undefined) return { heading: FIELDS_HEADING };
+
+  // An empty tag note leaves the attribute's own.
+  return tag.note === "" || tag.note === note
+    ? { heading: TAGS_HEADING }
+    : { heading: TAGS_HEADING, note: tag.note };
 }

@@ -20,7 +20,6 @@ import {
   readRows,
   toApiQuery,
   toColumns,
-  toError,
   toFilterSlug,
   toQueryCatalog,
   toQueryDefaults,
@@ -79,15 +78,6 @@ describe("numbers-page utilities", () => {
       await expect(queryApi(CatalogDocument, {})).rejects.toStrictEqual(
         new ApiError("No slug.", "NOT_FOUND"),
       );
-    });
-  });
-
-  describe(toError, () => {
-    it("keeps an error and wraps what is not one", () => {
-      const error = new Error("Down.");
-
-      expect(toError(error)).toBe(error);
-      expect(toError("offline").message).toBe("offline");
     });
   });
 
@@ -181,6 +171,24 @@ describe("numbers-page utilities", () => {
         selecting,
         undefined,
       ]);
+    });
+
+    it("gives no note of its own for selecting a tag whose note is empty", () => {
+      const catalog = toQueryCatalog({
+        ...empty,
+        attributes: [
+          {
+            ...attribute,
+            name: "Prime",
+            note: "Two divisors.",
+            slug: "prime",
+            strips: ["SELECT"],
+          },
+        ],
+        tags: [{ name: "Prime", note: "", oeis: [], slug: "prime" }],
+      });
+
+      expect(catalog.attributes[0]?.select).toStrictEqual({ heading: "Tags" });
     });
 
     it("links the OEIS sequences and leaves out an empty note", () => {
@@ -353,6 +361,20 @@ describe("numbers-page utilities", () => {
         new ApiError("No metric is named gone.", "NOT_FOUND"),
       );
       expect(find("mean")).toBeUndefined();
+    });
+
+    it("names a relevance sort unknown, as nothing here scores a match", () => {
+      expect(
+        toUnknownError(EMPTY, {
+          display: [],
+          layout: "list",
+          sorting: {
+            levels: [{ direction: "DESCENDING", slug: "relevance" }],
+          },
+        }),
+      ).toStrictEqual(
+        new ApiError("No field is named relevance.", "NOT_FOUND"),
+      );
     });
   });
 

@@ -705,11 +705,9 @@ describe(NumbersPage, () => {
   ])(
     "keeps %s drawn and in view at a smaller page",
     async (_what, grouping, open, names) => {
-      const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
-      const original = Element.prototype.scrollIntoView;
-      Element.prototype.scrollIntoView = scrollIntoView;
+      const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
       onTestFinished(() => {
-        Element.prototype.scrollIntoView = original;
+        scrollIntoView.mockRestore();
       });
       const api = serveNumbersApi();
       api.headingCounts = { parity: 120, size: 120 };
