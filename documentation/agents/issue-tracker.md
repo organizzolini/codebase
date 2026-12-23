@@ -21,7 +21,7 @@ The README's Continuous Compliance badge is this workflow's own status badge. It
 
 The organization project [codebase](https://github.com/orgs/organizzolini/projects/1) mirrors the tracker. Built-in workflows add every issue and sub-issue, link a pull request to its issue, and mark an issue Done when it closes; its views are one per project area, filtered on `scope:*` labels. The fields an agent fills — **Status**, **Priority**, **Effort** — and how to set them are in [manage-project](../../.agents/skills/manage-project/SKILL.md).
 
-Reading or writing the board needs the `project` scope on the `gh` token (`gh auth refresh --scopes project`); a token with only `read:org` and `repo` works for issues but not for the board. Projects calls are GraphQL and share one hourly budget across every tool and agent, so set fields for the issues in hand and never sweep the whole board.
+All three are set on the issue through repo-scoped REST, so no token needs the `project` scope for them.
 
 **Milestones are not used.** The spec, a root Feature or Bug issue, is the unit of planning; see [manage-project](../../.agents/skills/manage-project/SKILL.md#milestones).
 
@@ -29,26 +29,26 @@ Reading or writing the board needs the `project` scope on the `gh` token (`gh au
 
 **Read and write GitHub through repo-scoped REST, `gh api repos/{owner}/{repo}/…`, rather than the `gh` subcommands that run GraphQL.** `gh pr view`, `gh pr list`, `gh pr create`, `gh pr edit`, `gh pr checks`, `gh issue view`, `gh issue list`, `gh issue create`, `gh issue edit`, `gh issue close`, `gh issue comment`, `gh label list`, `gh release list` and `gh project` all call GraphQL's single global endpoint. Claude Code sessions block it, so each fails there with `GitHub GraphQL is not available`. A repo-scoped REST endpoint reaches only this repository and works the same in CI, a devcontainer and a Claude Code session. `gh api` fills `{owner}` and `{repo}` from the checkout, in a query string too, so the command needs no editing.
 
-| Instead of | Use |
-| --- | --- |
-| `gh pr view <n> --json title,body,labels,assignees,isDraft,mergeable,mergeStateStatus` | `gh api repos/{owner}/{repo}/pulls/<n>` and read `.title`, `.body`, `.labels[].name`, `.assignees[].login`, `.draft`, `.mergeable` and `.mergeable_state` (`clean` is `CLEAN`) |
-| `gh pr view <n> --json commits` | `gh api --paginate repos/{owner}/{repo}/pulls/<n>/commits` |
-| `gh pr view <n> --json reviewDecision` | `gh api repos/{owner}/{repo}/pulls/<n>/reviews` |
-| `gh pr view`, for the current branch | `gh api "repos/{owner}/{repo}/pulls?head={owner}:$(git branch --show-current)&state=open"` |
-| `gh pr list` | `gh api "repos/{owner}/{repo}/pulls?state=open"` |
-| `gh pr view <n> --json closingIssuesReferences` | The closing keywords in the body (`Closes #N`), which is how `compliance pull-request` reads them |
-| `gh pr create` | `gh api repos/{owner}/{repo}/pulls -f title=… -f head=<branch> -f base=main -f body=…`, with `-F draft=true` for a draft |
-| `gh pr edit --title --body` | `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title=… -f body=…` |
-| `gh pr edit --add-label --add-assignee` | `gh api -X POST repos/{owner}/{repo}/issues/<n>/labels -f 'labels[]=…'` and `…/issues/<n>/assignees -f 'assignees[]=…'` |
-| `gh pr ready`, `gh pr merge --auto` | In a Claude Code session, `gh api -X POST repos/{owner}/{repo}/pulls/<n>/ccr/ready_for_review` and `gh api -X PUT repos/{owner}/{repo}/pulls/<n>/ccr/auto_merge -f merge_method=squash` (`DELETE` turns auto-merge off). Elsewhere the `gh pr` commands work. |
-| `gh pr checks` | `gh api repos/{owner}/{repo}/commits/<sha>/check-runs` |
-| `gh issue view <n> --json …` | `gh api repos/{owner}/{repo}/issues/<n>`, where `.type.name` is the Issue Type and `.parent_issue_url` the parent, and `…/issues/<n>/issue-field-values` for Priority and Effort |
-| `gh issue list --search` | `gh api -X GET search/issues -f q='repo:organizzolini/codebase is:issue <keywords>'` |
-| `gh issue create` | `gh api repos/{owner}/{repo}/issues -f title=… -f body=… -f type=<Feature\|Bug\|Task> -f 'labels[]=…'` |
-| `gh issue close <n> --comment` | `gh api -X POST repos/{owner}/{repo}/issues/<n>/comments -f body=…`, then `gh api -X PATCH repos/{owner}/{repo}/issues/<n> -f state=closed -f state_reason=completed` |
-| `gh label list` | `gh api --paginate repos/{owner}/{repo}/labels` |
-| `gh release list` | `gh api repos/{owner}/{repo}/releases`, or `…/releases/latest` for the newest |
-| `gh project …` | No REST equivalent. Where GraphQL is blocked, skip the board write and say so in the report. |
+| Instead of                                                                             | Use                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gh pr view <n> --json title,body,labels,assignees,isDraft,mergeable,mergeStateStatus` | `gh api repos/{owner}/{repo}/pulls/<n>` and read `.title`, `.body`, `.labels[].name`, `.assignees[].login`, `.draft`, `.mergeable` and `.mergeable_state` (`clean` is `CLEAN`)                                                                                |
+| `gh pr view <n> --json commits`                                                        | `gh api --paginate repos/{owner}/{repo}/pulls/<n>/commits`                                                                                                                                                                                                    |
+| `gh pr view <n> --json reviewDecision`                                                 | `gh api repos/{owner}/{repo}/pulls/<n>/reviews`                                                                                                                                                                                                               |
+| `gh pr view`, for the current branch                                                   | `gh api "repos/{owner}/{repo}/pulls?head={owner}:$(git branch --show-current)&state=open"`                                                                                                                                                                    |
+| `gh pr list`                                                                           | `gh api "repos/{owner}/{repo}/pulls?state=open"`                                                                                                                                                                                                              |
+| `gh pr view <n> --json closingIssuesReferences`                                        | The closing keywords in the body (`Closes #N`), which is how `compliance pull-request` reads them                                                                                                                                                             |
+| `gh pr create`                                                                         | `gh api repos/{owner}/{repo}/pulls -f title=… -f head=<branch> -f base=main -f body=…`, with `-F draft=true` for a draft                                                                                                                                      |
+| `gh pr edit --title --body`                                                            | `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -f title=… -f body=…`                                                                                                                                                                                         |
+| `gh pr edit --add-label --add-assignee`                                                | `gh api -X POST repos/{owner}/{repo}/issues/<n>/labels -f 'labels[]=…'` and `…/issues/<n>/assignees -f 'assignees[]=…'`                                                                                                                                       |
+| `gh pr ready`, `gh pr merge --auto`                                                    | In a Claude Code session, `gh api -X POST repos/{owner}/{repo}/pulls/<n>/ccr/ready_for_review` and `gh api -X PUT repos/{owner}/{repo}/pulls/<n>/ccr/auto_merge -f merge_method=squash` (`DELETE` turns auto-merge off). Elsewhere the `gh pr` commands work. |
+| `gh pr checks`                                                                         | `gh api repos/{owner}/{repo}/commits/<sha>/check-runs`                                                                                                                                                                                                        |
+| `gh issue view <n> --json …`                                                           | `gh api repos/{owner}/{repo}/issues/<n>`, where `.type.name` is the Issue Type and `.parent_issue_url` the parent, and `…/issues/<n>/issue-field-values` for Priority and Effort                                                                              |
+| `gh issue list --search`                                                               | `gh api -X GET search/issues -f q='repo:organizzolini/codebase is:issue <keywords>'`                                                                                                                                                                          |
+| `gh issue create`                                                                      | `gh api repos/{owner}/{repo}/issues -f title=… -f body=… -f type=<Feature\|Bug\|Task> -f 'labels[]=…'`                                                                                                                                                        |
+| `gh issue close <n> --comment`                                                         | `gh api -X POST repos/{owner}/{repo}/issues/<n>/comments -f body=…`, then `gh api -X PATCH repos/{owner}/{repo}/issues/<n> -f state=closed -f state_reason=completed`                                                                                         |
+| `gh label list`                                                                        | `gh api --paginate repos/{owner}/{repo}/labels`                                                                                                                                                                                                               |
+| `gh release list`                                                                      | `gh api repos/{owner}/{repo}/releases`, or `…/releases/latest` for the newest                                                                                                                                                                                 |
+| `gh project item-edit`, for Status                                                     | `gh api -X PATCH repos/{owner}/{repo}/issues/<n> -f status="In progress"`                                                                                                                                                                                     |
 
 `gh run`, `gh workflow` and `gh api` itself are already REST. `compliance pull-request` reads GitHub only through these REST endpoints, so it gives the same verdict in every environment.
 
@@ -153,20 +153,18 @@ What belongs in the issue versus the pull request description is set out in [lin
 
 ## Marking work in progress
 
-**Setting the board's Status field to In Progress is the first write of an
-implementation session** — before the first failing test, and before any code.
-It goes on every layer the work is about to move, not only the one being typed
-into: the spec issue, the parent issue whose pull request is being built, and
-the sub-issue for the commit being written. There is no `status:in-progress`
-label: the field is the one place that state lives, so the board and the issue
-cannot disagree. [manage-project](../../.agents/skills/manage-project/SKILL.md)
-has the `set_field` recipe:
+**Setting Status to In progress is the first write of an implementation
+session**, before the first failing test and before any code. Set it on the
+sub-issue for the commit being written, or on the issue the pull request closes
+when it has no sub-issues, and again as each later sub-issue starts:
 
 ```bash
-set_field <spec> Status "In Progress"
-set_field <parent> Status "In Progress"
-set_field <child> Status "In Progress"
+gh api -X PATCH repos/{owner}/{repo}/issues/<number> -f status="In progress"
 ```
+
+There is no `status:in-progress` label: the field is the one place that state
+lives. [manage-project](../../.agents/skills/manage-project/SKILL.md) covers the
+other fields.
 
 - **A layer moves when work under it starts**, so the spec goes in progress
   with its first parent issue and a parent goes in progress with its first
