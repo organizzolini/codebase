@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 /**
- * Holds no query yet: it will wrap the filtering statement in grouping,
+ * Holds no query yet: it will wrap the filtering condition in grouping,
  * measures, sorting and pagination.
  */
 @Injectable()

@@ -19,7 +19,6 @@ import { FilteringSqlModule } from "./filtering-sql.module";
 import { FilteringSqlService } from "./filtering-sql.service";
 
 import type { FilterTreeNode } from "../../../requests/requests.types";
-import type { NumbersSchema } from "./filtering-sql.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** Every ingested number. */
@@ -86,34 +85,30 @@ describe(FilteringSqlService, { timeout: 120_000 }, () => {
     await database.close();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
-  /** The numbers a filter keeps, which Postgres and DuckLake must agree on. */
+  /**
+   * The numbers a filter keeps, which Postgres's view and DuckLake's table of
+   * it must agree on.
+   */
   async function keep(
     root: FilterTreeNode | undefined,
     path: readonly string[] = [],
   ): Promise<number[]> {
-    const run = async (schema: NumbersSchema): Promise<number[]> => {
-      const { parameters, sql } = service.compile(schema, root, path);
-      const ordered = `select f."value" from (${sql}) as f order by 1`;
-      const rows =
-        schema === "enumerrans"
-          ? await database.dataSource.query<{ value: string }[]>(
-              ordered,
-              parameters,
-            )
-          : await queryAnalytical<{ value: string }>(
-              database.dataSource,
-              ordered,
-              parameters,
-            );
-
-      return rows.map(({ value }) => Number(value));
-    };
-    const transactional = await run("enumerrans");
-    const analytical = await run("enumerrans_analytical");
+    const { condition, parameters } = service.compile(root, path);
+    const select = (relation: string): string =>
+      `select n."value" from enumerrans_analytical.${relation} as n where ${condition} order by 1`;
+    const transactional = await database.dataSource.query<{ value: string }[]>(
+      select("numbers_source"),
+      parameters,
+    );
+    const analytical = await queryAnalytical<{ value: string }>(
+      database.dataSource,
+      select("numbers"),
+      parameters,
+    );
 
     expect(analytical).toStrictEqual(transactional);
 
-    return analytical;
+    return analytical.map(({ value }) => Number(value));
   }
 
   it("keeps every number without a filter", async () => {
@@ -254,6 +249,7 @@ describe(FilteringSqlService, { timeout: 120_000 }, () => {
       expect(parses({ or: [...root.or, between("abundancy", "1", "")] })).toBe(
         false,
       );
+      expect(parses({ not: root })).toBe(false);
       await expect(keep(root)).resolves.toStrictEqual(
         ALL.filter(
           (value) =>

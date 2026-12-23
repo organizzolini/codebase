@@ -1,9 +1,17 @@
 // 🏷️ Types
 
-/** A statement's text and the values its placeholders bind, in order. */
-export interface FilteringSql {
+/** What one condition binds while its tree is compiled. */
+export interface Bindings {
+  /** The parameters in order, each placeholder's value. */
   readonly parameters: unknown[];
-  readonly sql: string;
+  /** The placeholder of each value already bound. */
+  readonly placeholders: Map<number, string>;
+}
+
+/** A condition on a number `n`, and the values its placeholders bind. */
+export interface FilteringCondition {
+  readonly condition: string;
+  readonly parameters: unknown[];
 }
 
 /** An exact fraction, its denominator positive. */
@@ -12,21 +20,8 @@ export interface Fraction {
   readonly numerator: number;
 }
 
-/** The schema read: Postgres's own tables, or their DuckLake copies. */
-export type NumbersSchema = "enumerrans" | "enumerrans_analytical";
-
 /** A range's decimal bounds, start included, an empty side open. */
 export interface Range {
   readonly end: string;
   readonly start: string;
-}
-
-/** What one statement collects while its tree is compiled. */
-export interface Statement {
-  /** The parameters in order, each placeholder's value. */
-  readonly parameters: unknown[];
-  /** The placeholder of each value already bound. */
-  readonly placeholders: Map<string, string>;
-  /** Each column of the tag aggregate, by the slugs it looks for. */
-  readonly tagColumns: Map<string, string>;
 }

@@ -13,13 +13,7 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { ModuleMetadata } from "@nestjs/common";
 
 /** The DuckLake copies, as the migration's ingest job names them. */
-const ANALYTICAL_TABLES = [
-  "numbers",
-  "number_tags",
-  "tags",
-  "tag_edges",
-  "tag_trees",
-];
+const ANALYTICAL_TABLES = ["numbers"];
 
 /**
  * A database the real ingest filled, and its DuckLake copies the real

@@ -30,7 +30,7 @@ async function refusal(
     await guarded(async () => {
       await Promise.resolve();
 
-      return instance.compile("enumerrans", root, path);
+      return instance.compile(root, path);
     });
   } catch (error) {
     const { extensions, message } = error as GraphQLError;
@@ -144,23 +144,37 @@ describe(FilteringSqlService, () => {
     });
   });
 
-  it("binds every value once and names only the schema it is given", async () => {
+  it("reads a column of `n` per tag and binds each bound once", async () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(FilteringSqlService);
-    const { parameters, sql } = instance.compile(
-      "enumerrans_analytical",
-      {
-        or: [
-          leaf("abundant", IS, "weird"),
-          leaf("abundant", IS, "weird"),
-          leaf("abundancy", BETWEEN, "2.5", ""),
-        ],
-      },
-      [],
-    );
+    const atLeast = `n."abundancy_numerator" * $2::text::bigint >= $1::text::bigint * n."abundancy_denominator"`;
 
-    expect(sql).not.toMatch(/weird|abundant'| enumerrans\.|\bin \(\$/);
-    expect(parameters).toStrictEqual([5, 2, "weird"]);
+    expect(
+      instance.compile(
+        {
+          or: [
+            leaf("near-misses", IS, "near-perfect", "almost-perfect"),
+            leaf("abundancy", BETWEEN, "2.5", ""),
+            leaf("abundancy", BETWEEN, "", "2.5"),
+          ],
+        },
+        ["primality/prime"],
+      ),
+    ).toStrictEqual({
+      condition: `(((n."near_perfect" or n."almost_perfect")) or coalesce(${atLeast}, false) or coalesce(not (${atLeast}), false)) and ((n."prime"))`,
+      parameters: [5, 2],
+    });
+  });
+
+  it("is true when there is nothing to filter", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(FilteringSqlService);
+
+    expect(instance.compile(undefined, [])).toStrictEqual({
+      condition: "true",
+      parameters: [],
+    });
   });
 });
