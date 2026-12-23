@@ -152,6 +152,7 @@ export async function classify({
       NamesService,
       ProjectsService,
       ScriptSyntaxService,
+      SnapshotsService,
       SyntaxService,
     ],
   });
@@ -170,6 +171,7 @@ export async function classify({
         PairingService,
         ProjectsService,
         ScriptSyntaxService,
+        SnapshotsService,
         SyntaxService,
       ],
     },

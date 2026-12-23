@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { SyntaxModule } from "../../../../../syntax/syntax.module";
+import { SnapshotsModule } from "../../../snapshots/snapshots.module";
 
 import { ContentsService } from "./contents.service";
 
@@ -10,7 +11,7 @@ import { ContentsService } from "./contents.service";
 @Module({
   controllers: [],
   exports: [ContentsService],
-  imports: [SyntaxModule],
+  imports: [SnapshotsModule, SyntaxModule],
   providers: [ContentsService],
 })
 export class ContentsModule {}

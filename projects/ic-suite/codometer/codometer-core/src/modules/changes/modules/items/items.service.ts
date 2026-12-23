@@ -1,10 +1,10 @@
-import { lstatSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
 import { SyntaxParseError } from "../../../syntax/syntax.constants";
 import { SyntaxService } from "../../../syntax/syntax.service";
+import { SnapshotsService } from "../snapshots/snapshots.service";
 
 import { NamesService } from "./modules/names/names.service";
 import { ROOT_PROJECT_NAME } from "./modules/projects/projects.constants";
@@ -31,6 +31,7 @@ export class ItemsService {
   constructor(
     private readonly names: NamesService,
     private readonly projects: ProjectsService,
+    private readonly snapshots: SnapshotsService,
     private readonly syntax: SyntaxService,
   ) {}
 
@@ -232,14 +233,14 @@ export class ItemsService {
     { failures, snapshot }: ItemSearchState,
     filePath: string,
   ): SyntaxTree | undefined {
-    const location = path.join(snapshot.directory, filePath);
+    const found = this.snapshots.readEntry(snapshot.directory, filePath);
 
-    if (!lstatSync(location, { throwIfNoEntry: false })?.isFile()) {
+    if (!Buffer.isBuffer(found)) {
       return undefined;
     }
 
     try {
-      return this.syntax.parse(filePath, readFileSync(location, "utf8"));
+      return this.syntax.parse(filePath, found.toString("utf8"));
     } catch (error) {
       if (!(error instanceof SyntaxParseError)) {
         throw error;

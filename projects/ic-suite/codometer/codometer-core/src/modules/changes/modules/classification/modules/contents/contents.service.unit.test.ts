@@ -9,6 +9,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { HclSyntaxService } from "../../../../../syntax/modules/hcl-syntax/hcl-syntax.service";
 import { ScriptSyntaxService } from "../../../../../syntax/modules/script-syntax/script-syntax.service";
 import { SyntaxService } from "../../../../../syntax/syntax.service";
+import { SnapshotsService } from "../../../snapshots/snapshots.service";
 
 import { ContentsService } from "./contents.service";
 
@@ -58,14 +59,24 @@ describe(ContentsService, () => {
 
   beforeAll(async () => {
     const { instance } = await buildTestingModule(ContentsService, {
-      providers: [HclSyntaxService, ScriptSyntaxService, SyntaxService],
+      providers: [
+        HclSyntaxService,
+        ScriptSyntaxService,
+        SnapshotsService,
+        SyntaxService,
+      ],
     });
     service = instance;
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ContentsService, {
-      providers: [HclSyntaxService, ScriptSyntaxService, SyntaxService],
+      providers: [
+        HclSyntaxService,
+        ScriptSyntaxService,
+        SnapshotsService,
+        SyntaxService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(ContentsService);

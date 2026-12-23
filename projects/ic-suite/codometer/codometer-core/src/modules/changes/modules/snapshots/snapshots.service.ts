@@ -1,9 +1,15 @@
 import { execFileSync } from "node:child_process";
 import {
+  closeSync,
+  constants,
   cpSync,
   existsSync,
+  fstatSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
+  readFileSync,
+  readlinkSync,
   realpathSync,
   rmSync,
 } from "node:fs";
@@ -295,6 +301,42 @@ export class SnapshotsService {
       rmSync(scratch, { force: true, recursive: true });
 
       throw error;
+    }
+  }
+
+  /**
+   * What a side holds at a path: a file's bytes, or `link to` where a link points, never followed. Anything else is `undefined`.
+   */
+  readEntry(directory: string, filePath: string): Buffer | string | undefined {
+    const location = path.join(directory, filePath);
+    let descriptor: number;
+
+    // Opened once, so what was asked about is what gets read.
+    try {
+      descriptor = openSync(
+        location,
+        constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK,
+      );
+    } catch (error: unknown) {
+      const code = error instanceof Error && "code" in error && error.code;
+
+      if (code === "ELOOP") {
+        return `link to ${readlinkSync(location)}`;
+      }
+
+      if (code === "ENOENT" || code === "ENOTDIR") {
+        return undefined;
+      }
+
+      throw error;
+    }
+
+    try {
+      return fstatSync(descriptor).isFile()
+        ? readFileSync(descriptor)
+        : undefined;
+    } finally {
+      closeSync(descriptor);
     }
   }
 

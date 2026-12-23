@@ -1,9 +1,9 @@
-import { lstatSync, readFileSync, readlinkSync } from "node:fs";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
 import { SyntaxService } from "../../../../../syntax/syntax.service";
+import { SnapshotsService } from "../../../snapshots/snapshots.service";
 
 import type { SyntaxMatch } from "../../../../../syntax/syntax.types";
 import type { ChangeItem } from "../../../items/items.types";
@@ -18,7 +18,10 @@ import type { CodeArguments, Span } from "./contents.types";
 export class ContentsService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly syntax: SyntaxService) {}
+  constructor(
+    private readonly snapshots: SnapshotsService,
+    private readonly syntax: SyntaxService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -53,21 +56,6 @@ export class ContentsService {
     return names.toSorted();
   }
 
-  /** A file's bytes, or where a link points. A link is never followed. */
-  private read(
-    directory: string,
-    filePath: string,
-  ): Buffer | string | undefined {
-    const location = path.join(directory, filePath);
-    const stats = lstatSync(location, { throwIfNoEntry: false });
-
-    if (stats?.isSymbolicLink()) {
-      return `link to ${readlinkSync(location)}`;
-    }
-
-    return stats?.isFile() ? readFileSync(location) : undefined;
-  }
-
   /** A source without the given spans. */
   private withoutSpans(source: string, spans: Span[]): string {
     let kept = "";
@@ -96,7 +84,7 @@ export class ContentsService {
       return undefined;
     }
 
-    const found = this.read(directory, filePath);
+    const found = this.snapshots.readEntry(directory, filePath);
 
     if (typeof found !== "object") {
       return found;
@@ -130,7 +118,8 @@ export class ContentsService {
     directory: string,
     { path: filePath, span }: ChangeItem,
   ): string | undefined {
-    return this.read(directory, filePath)
+    return this.snapshots
+      .readEntry(directory, filePath)
       ?.toString("utf8")
       .slice(span?.start, span?.end)
       .split("\n")

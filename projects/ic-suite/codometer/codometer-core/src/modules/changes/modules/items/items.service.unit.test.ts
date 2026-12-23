@@ -9,6 +9,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { HclSyntaxService } from "../../../syntax/modules/hcl-syntax/hcl-syntax.service";
 import { ScriptSyntaxService } from "../../../syntax/modules/script-syntax/script-syntax.service";
 import { SyntaxService } from "../../../syntax/syntax.service";
+import { SnapshotsService } from "../snapshots/snapshots.service";
 
 import { ItemsService } from "./items.service";
 import { NamesService } from "./modules/names/names.service";
@@ -22,6 +23,7 @@ const PROVIDERS = [
   NamesService,
   ProjectsService,
   ScriptSyntaxService,
+  SnapshotsService,
   SyntaxService,
 ];
 
