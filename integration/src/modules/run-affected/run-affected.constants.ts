@@ -2,6 +2,9 @@
 
 // 🔑 Public Constants
 
+/** The Nx flag naming the projects a run leaves out. */
+export const EXCLUDE_FLAG = "--exclude=";
+
 /** Conformetry templates `.nxignore` hides, so editing one selects no instance. */
 export const TEMPLATE_PATTERN =
   /^configuration\/ic-suite\/conformetry-templates\//u;

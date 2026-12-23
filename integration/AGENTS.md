@@ -84,6 +84,12 @@ inputs, so a dictionary edit reaches only `spell-check`. What it still adds is
 the conformetry config when a template changed, because `.nxignore` hides
 templates from Nx.
 
+Nx selects a target by its own inputs, never by those of its dependencies, so
+asking for a group such as `lint-code` misses files only its checks read.
+`run-affected` therefore reads the project graph and asks for each group's checks
+instead, which is why no group needs `inputs` of its own. A project joins a group
+by declaring it: one that has a check but no group is excluded.
+
 In a merge group, `run-affected` then uploads each cache entry the runs read to
 the shared cache, because Nx never uploads a hit and a merge group saves no
 Actions cache. A failed upload only warns. A bucket error is not visible in the
