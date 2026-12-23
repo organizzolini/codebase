@@ -129,9 +129,9 @@ Behind a gateway that re-signs TLS, as in a Claude Code cloud session, the build
 must trust its certificates. When `SSL_CERT_FILE` is set, the `build` and `ci`
 configurations pass that file as the optional build secret `ca-bundle`, which
 each downloading step trusts through `infrastructure/docker/trust-ca-bundle.sh`,
-leaving no copy or setting in the image. `docker compose` passes no secret, so
-there, run `nx run persistence:postgres-image:build` before `postgres:up`.
-Pulling the image instead needs a `read:packages` login, which a cloud session
+leaving no copy or setting in the image. Both compose files pass the same
+secret, from `SSL_CERT_FILE`, and an empty one when it is unset, so
+`postgres:up` and `postgres:recreate` build there too. Pulling the image instead needs a `read:packages` login, which a cloud session
 may lack.
 
 To skip the compile, pull the `local` target that CI publishes from `main` as
@@ -792,8 +792,7 @@ first that fails:
 4. When the target sets `POSTGRESQL_SEED_SOURCE` to `production`, as
    `caelundas-db` and `enumerrans-db` do, it runs
    `<project>:sync -- --source production --target local --refresh-views`, with
-   the project's `--filter` and `--table`.
-   Without it, the project is only migrated.
+   the project's `--filter` and `--table`. Any other target is only migrated.
 5. With `--ingest`, `<project>:ingest -- --environment local`, so the analytical
    copies hold the new rows without waiting for pg_cron.
 
@@ -808,9 +807,9 @@ none. A cloud session writes it from `CLUSTER_READER_KUBECONFIG` with
 | `enumerrans-db` | `--maximum <number>`             | `numbers` up to it, their `number_tags`, and their edges | Every number                                           |
 
 Dates are `YYYY-MM-DD` and `--maximum` a whole number; anything else is refused
-before any step runs, as is `--end` without `--start`. A period with no events
-fails and names it. An event still open at one end overlaps every period on that
-side. Every other table is copied in full, so counts stored in them, such as
+before any step runs, as is `--end` without `--start`. A period in which no
+event starts fails and names it. Otherwise an event still open at one end is
+loaded with every period on that side. Every other table is copied in full, so counts stored in them, such as
 enumerrans' `filters`, stay production's. An `aliquot_edges` row is kept by its
 `source`, so its `target` may be past `--maximum`. As with any sync, rows already
 in the local database stay.
@@ -865,7 +864,7 @@ pnpm exec nx run caelundas-db:sync -- --source staging --target production
 `--filter` copies part of a table, such as one month of a large one:
 
 ```bash
-pnpm exec nx run caelundas-db:sync -- --source production --target local --filter "calendar_events=start_at >= '2026-01-01' and start_at < '2026-02-01'"
+pnpm exec nx run caelundas-db:sync -- --source production --target local --filter "calendar_events=start_local_day >= '2026-01-01' and start_local_day < '2026-02-01'"
 ```
 
 The condition is SQL the source evaluates, on the limited table: it may name its
