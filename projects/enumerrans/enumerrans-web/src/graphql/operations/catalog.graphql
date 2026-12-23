@@ -24,9 +24,15 @@ query Catalog {
       slug
     }
     tags {
+      isDisabled
+      isFilterable
+      isGroupable
+      isSelectable
+      isSortable
       name
       note
       oeis
+      parents
       slug
     }
     views {

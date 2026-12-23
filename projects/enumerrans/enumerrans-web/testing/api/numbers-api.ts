@@ -11,6 +11,7 @@ import {
 } from "../../src/graphql/generated/operations";
 
 import { enumerransApi } from "./enumerrans-api";
+import { TAG_GRAPH } from "./tag-graph";
 
 import type {
   CatalogQuery,
@@ -46,9 +47,11 @@ export interface NumbersApi {
   totals: { level: number; numbers: number };
 }
 
-/** The catalog the fixture serves: two groups, three fields, one metric. */
+/** Tags, two bucket sets, three fields and one metric. */
 export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
+  // As the API orders them: tags, bucket sets, then fields.
   attributes: [
+    ...TAG_GRAPH.attributes,
     {
       isDiscrete: true,
       isNumeric: false,
@@ -89,30 +92,6 @@ export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
       slug: "repetend-length",
       strips: ["FILTER", "SELECT", "SORT"],
     },
-    {
-      isDiscrete: false,
-      isNumeric: false,
-      name: "Prime",
-      note: "",
-      slug: "prime",
-      strips: ["SELECT"],
-    },
-    {
-      isDiscrete: false,
-      isNumeric: false,
-      name: "Composite",
-      note: "",
-      slug: "composite",
-      strips: ["SELECT"],
-    },
-    {
-      isDiscrete: false,
-      isNumeric: false,
-      name: "Abundant",
-      note: "",
-      slug: "abundant",
-      strips: ["SELECT"],
-    },
   ],
   fields: [
     {
@@ -139,11 +118,7 @@ export const FIXTURE_CATALOG: CatalogQuery["catalog"] = {
     { oeis: [], slug: "size" },
   ],
   metrics: [{ name: "Mean digit sum", note: "", slug: "mean-digit-sum" }],
-  tags: [
-    { name: "Prime", note: "", oeis: ["A000040"], slug: "prime" },
-    { name: "Composite", note: "", oeis: [], slug: "composite" },
-    { name: "Abundant", note: "", oeis: [], slug: "abundant" },
-  ],
+  tags: TAG_GRAPH.tags,
   views: [
     {
       grouping: ["parity", "size"],

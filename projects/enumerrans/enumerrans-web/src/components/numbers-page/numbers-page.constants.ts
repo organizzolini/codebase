@@ -47,6 +47,9 @@ export const STRIPS: Readonly<
 /** The Select menu's branch for what has a value. */
 export const FIELDS_HEADING = "Fields";
 
+/** The Group and Filter menus' heading over the bucket sets. */
+export const BUCKETS_CATEGORY = "Values in ranges";
+
 /** The Select menu's branch for what a number is or is not. */
 export const TAGS_HEADING = "Tags";
 

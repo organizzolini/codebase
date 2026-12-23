@@ -4,10 +4,15 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
+- **abundance**: Whether a number's aliquot sum is below, equal to or above the number; a tag branch the menus draw under Aliquot.
+- **abundant**: An abundance tag, for a number whose aliquot sum exceeds it.
+- **aliquot**: Relating to the sum of a number's proper divisors; also the menu heading over those tags.
 - **cite**: To list an OEIS ID on a tag, field or group as a source, which `toAttributes` turns into reference links.
 - **discrete**: Said of a catalog attribute whose values are a set of options, as `isDiscrete` in `CatalogAttribute`.
 - **divisor**: A number that divides another with no remainder.
+- **filterable**: Whether the catalog says a tag can be filtered by itself, as `NumbersCatalog.filterable` lists.
 - **fire**: In Testing Library's `fireEvent`, to dispatch a DOM event in a test.
+- **groupable**: Whether the catalog says a tag can be grouped by, its `isGroupable` flag.
 - **large**: One of the two example headings the web tests group by size.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences enumerrans links to its tags, groups and fields.
 - **pager**: Presentation's [pager](../../../common/presentation/documentation/coinagerie.md), as drawn under an opened heading.

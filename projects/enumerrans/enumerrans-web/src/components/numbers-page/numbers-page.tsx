@@ -8,6 +8,7 @@ import {
 } from "@codebase/presentation";
 
 import { NumberEntry } from "./components/number-entry/number-entry";
+import { toMenuCatalog } from "./hooks/use-numbers-query/numbers-catalog.utilities";
 import { useNumbersQuery } from "./hooks/use-numbers-query/use-numbers-query";
 import {
   describeFailure,
@@ -65,7 +66,7 @@ export function NumbersPage(
       data-testid="numbers-page"
     >
       <QueryBar
-        catalog={filled.catalog}
+        catalog={toMenuCatalog(filled.catalog, shown.selecting)}
         failedAttributes={Object.keys(filled.failures)}
         icons={false}
         onChange={handleChange}

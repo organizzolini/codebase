@@ -1,6 +1,6 @@
 import { toChosen, useOpenPaths, useResults } from "@codebase/presentation";
 
-import { toShown, toUnknownError } from "../../numbers-page.utilities";
+import { toShown, toUnknownError } from "./numbers-catalog.utilities";
 
 import type { NumberRow, NumbersCatalog } from "../../numbers-page.types";
 import type { UseNumbersQueryResult } from "./use-numbers-query.types";
