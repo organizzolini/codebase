@@ -85,6 +85,7 @@ The configuration path is required: `ConfigurationService.loadConfiguration`
 takes a `configurationPath` and nothing else, and the CLI refuses a run without
 `--config`. A relative path is resolved against the working directory alone, never the
 repository root; a path naming no file fails with a not-found error.
+A file that cannot be loaded or validated is refused, naming it.
 
 **The named file answers alone**: no ancestor's configuration is folded into
 it. Merging would leave a limit that never applied looking exactly like one
@@ -451,6 +452,57 @@ separate `render` and `write` callbacks:
 Leaving `write` unset keeps the built-in rendering and writing. A `write`
 function returns `false` to report its destination as stale, which is what
 fails a `--check` run; anything else counts as up to date.
+
+## Changes
+
+`changes` says what `codometer changes --base` lists. A run without it is
+refused. The
+[changes example](../codometer-examples/examples/changes/README.md) runs one.
+
+```ts
+changes: {
+  ignore: ["**/*.md", "**/*.test.ts"],
+  projects: { marker: "**/package.json", configuration: "codometer.config.ts" },
+  types: [
+    {
+      label: "Endpoint",
+      plural: "Endpoints",
+      emoji: "🔌",
+      files: "**/*.controller.ts",
+      selector: "MethodDefinition:has(> Decorator[expression.callee.name='Get'])",
+    },
+  ],
+},
+```
+
+Globs are matched against repository paths. `**` does not enter folders that
+start with a dot, so name such a folder, as in `.github/**/*.yml`.
+
+| Field | Meaning |
+| ----- | ------- |
+| `ignore` | Files never counted or listed |
+| `projects.marker` | A folder holding a file this matches is a project, named after the folder |
+| `projects.configuration` | The file name of each project's configuration, which measures it. Without one, the root's `--config` covers its files |
+| `types` | What to list, in report order. Each needs its own `label`, a `plural`, and an `emoji` |
+
+Each type names exactly one of `files` and `folders`:
+
+| Field | Default | Meaning |
+| ----- | ------- | ------- |
+| `files` | — | Globs of the files holding items |
+| `folders` | — | Globs of folders, each one item owning all it holds. A `files` type lists nothing inside one |
+| `selector` | none | An [esquery](https://github.com/estools/esquery) selector finding items inside a TypeScript, JavaScript or HCL file. Not with `folders` |
+| `extent` | `declaration` with a `selector`, else `file` | Which edits count: the item's `declaration`, its `file`, its `folder`, or its `stem` (the file, and the files beside it starting with its name). Not with `folders` |
+| `exclude` | none | Globs taken back out of `files` or `folders` |
+| `changes` | all four | Which of `created`, `updated`, `deleted` and `moved` get a row. Never empty |
+| `countsIgnored` | `false` | Whether files on `ignore` count for this type |
+| `name.from` | `folder` for `folders`, `declaration` with a `selector`, else `file` | What the item is called after |
+| `name.selectors` | none | Selectors tried first, taking the first value inside the item. Not with `folders` |
+| `name.trimSuffix` | none | An ending to drop from the name |
+| `name.prefix` | none | A selector whose value goes in front, with a dot: from the item's class, else from the file. Not with `folders` |
+
+Unknown keys under `changes` are refused, as is a selector `esquery` cannot
+read.
 
 ## Exports
 
