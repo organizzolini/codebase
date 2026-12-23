@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /** The variables of one calendarEvents or tags query, by a name. */
 export type ComparisonRequest = readonly [
   name: string,
@@ -92,6 +94,16 @@ const RULES: readonly (readonly [string, string, readonly string[]])[] = [
   ["aspect_harmonic", "BETWEEN", ["2", "6"]],
   ["aspect_harmonic", "IS_ANY_OF", ["aspect_harmonic"]],
 ];
+
+/** A sort as the recorded requests, and so their names, spell it. */
+const recordedSortSchema = z.array(
+  z.object({
+    metric: z.string().optional(),
+    sortDirection: z.enum(["ASC", "DESC"]).optional(),
+    sortKey: z.enum(["METRIC", "TAG"]),
+    tag: z.string().optional(),
+  }),
+);
 
 /** The calendarEvents requests the comparison runs, over `metrics`. */
 export function listCalendarEventsRequests(
@@ -343,6 +355,24 @@ export function listTagsRequests(): ComparisonRequest[] {
       { filtering: [rule(field, operator, values)] },
     ]),
   ];
+}
+
+/** A recorded request's variables in the inputs the API reads now. */
+export function toVariables(
+  variables: Record<string, unknown>,
+): Record<string, unknown> {
+  if (variables["sorting"] === undefined) {
+    return variables;
+  }
+
+  const sorting = recordedSortSchema
+    .parse(variables["sorting"])
+    .map(({ metric, sortDirection, tag }) => ({
+      field: metric ?? tag ?? "group",
+      order: sortDirection === "DESC" ? "DESCENDING" : "ASCENDING",
+    }));
+
+  return { ...variables, sorting };
 }
 
 /** The local days of March 2026 from one through another, as day keys. */

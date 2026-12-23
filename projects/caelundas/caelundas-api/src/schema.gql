@@ -422,7 +422,9 @@ type Query {
     """Columns, tags, and metrics to include in the result."""
     selection: [SelectionItemInput!]
 
-    """Ordered sort levels applied to events or first-level groups."""
+    """
+    Sort levels for events or first-level groups. A field is group, name, count, duration, start, end, a tag key or, when grouped, a metric slug.
+    """
     sorting: [SortLevelInput!]
   ): CalendarEventsResult!
 
@@ -457,7 +459,9 @@ type Query {
     """Columns, tags, and metrics to include in the result."""
     selection: [SelectionItemInput!]
 
-    """Ordered sort levels applied to events or first-level groups."""
+    """
+    Sort levels for events or first-level groups. A field is group, name, count, duration, start, end, a tag key or, when grouped, a metric slug.
+    """
     sorting: [SortLevelInput!]
   ): [EventTagRoot!]!
 }
@@ -732,33 +736,16 @@ type SkyfieldMeasurements {
   verticalFieldOfViewDegrees: Float!
 }
 
-"""Which way a sort level orders."""
-enum SortDirection {
-  ASC
-  DESC
-}
-
-"""What a sort level orders by."""
-enum SortKey {
-  METRIC
-  TAG
-}
-
-"""
-One sort level by tag or metric, with optional ascending or descending direction.
-"""
 input SortLevelInput {
-  """
-  Metric slug to sort by when sortKey is METRIC (reserved or catalog slug).
-  """
-  metric: String
+  """The slug to order by."""
+  field: String!
 
-  """Sort direction, ASC or DESC; defaults to ASC."""
-  sortDirection: SortDirection
+  """Which way to order."""
+  order: SortOrder!
+}
 
-  """Whether this level orders by TAG or METRIC."""
-  sortKey: SortKey!
-
-  """Tag key without prefix when sortKey is TAG; omit for group tag order."""
-  tag: String
+"""Which way a sort level orders."""
+enum SortOrder {
+  ASCENDING
+  DESCENDING
 }

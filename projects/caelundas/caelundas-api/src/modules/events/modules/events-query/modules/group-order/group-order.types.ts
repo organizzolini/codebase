@@ -1,6 +1,6 @@
 import type { MetricCatalog } from "../../../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../../../tags/tags.types";
-import type { GroupSortLevel } from "../../../sorting/sorting.types";
+import type { SortLevel } from "../../../sorting/sorting.types";
 import type { EventsQueryGroup } from "../../events-query.types";
 
 // 🏷️ Types
@@ -12,7 +12,7 @@ export interface GroupOrderOptions {
   columns: ReadonlyMap<string, string>;
   group: Pick<EventsQueryGroup, "isSpanned" | "level">;
   index: TagIndex;
-  levels: readonly GroupSortLevel[];
+  levels: readonly SortLevel[];
 }
 
 /** A tag group's places in tree and label order. */

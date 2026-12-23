@@ -7,9 +7,7 @@ import {
   TIME_PERIOD_IDS,
 } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
-import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
-import { SortKey } from "../../../../events.entities";
 import {
   ALL_TAGS_FIELD,
   MAXIMUM_GROUP_LEVELS,
@@ -19,7 +17,6 @@ import { GroupingService } from "../../../grouping/grouping.service";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
-import { RESERVED_METRIC_SLUGS } from "../../../sorting/sorting.constants";
 import { SortingService } from "../../../sorting/sorting.service";
 import {
   DAYS_RANGE_MESSAGE,
@@ -33,26 +30,20 @@ import type {
   DateRange,
   EventFilterGroupInput,
 } from "../../../../../filtering/filtering.types";
-import type {
-  CatalogMetric,
-  MetricCatalog,
-} from "../../../../../metrics/modules/measures/measures.types";
+import type { MetricCatalog } from "../../../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../../../tags/tags.types";
 import type {
   EventGroupLevel,
   EventGroupLevelInput,
 } from "../../../grouping/grouping.types";
-import type { GroupSortLevel, SortLevel } from "../../../sorting/sorting.types";
 import type {
   EventSpanInputEntity,
   FilterItemInputEntity,
   SelectionItemInputEntity,
-  SortLevelInputEntity,
 } from "../../calendar-events.entities";
 import type {
   CalendarEventsInput,
   ParsedCalendarEventsInput,
-  ParsedCalendarSort,
   ParsedSelection,
 } from "../../calendar-events.types";
 import type { GraphQLData } from "@codebase/interface";
@@ -79,8 +70,6 @@ export class CalendarEventsInputService {
   ) {}
 
   // 🔐 Private Fields
-
-  private readonly reservedMetrics = new Set<string>(RESERVED_METRIC_SLUGS);
 
   private readonly timePeriods = new Set<string>(TIME_PERIOD_IDS);
 
@@ -193,27 +182,6 @@ export class CalendarEventsInputService {
     buckets.tags.push(rawTag);
   }
 
-  /**
-   * Whether a grouped metric sort resolves through the metric catalog before reserved fallbacks.
-   */
-  private isCatalogMetricSort(
-    level: GraphQLData<SortLevelInputEntity>,
-    options: Readonly<{ catalog: MetricCatalog; grouped: boolean }>,
-  ): level is GraphQLData<SortLevelInputEntity> & { metric: string } {
-    if (
-      !options.grouped ||
-      level.sortKey !== SortKey.METRIC ||
-      typeof level.metric !== "string" ||
-      level.metric === ""
-    ) {
-      return false;
-    }
-
-    const slug = METRIC_ALIASES[level.metric] ?? level.metric;
-
-    return options.catalog.metrics.has(slug) || !this.reservedMetrics.has(slug);
-  }
-
   /** Whether an entry names a known time period, time key, or tag key. */
   private isValidGroupEntry(entry: string, index: TagIndex): boolean {
     return (
@@ -221,43 +189,6 @@ export class CalendarEventsInputService {
       this.eventFilterCalendarFieldsService.parseTimeKey(entry) !== null ||
       index.idByKey.has(entry)
     );
-  }
-
-  /**
-   * Parses one sort level as either a catalog metric sort (when grouped) or a standard sort.
-   */
-  private parseSortLevel(
-    level: GraphQLData<SortLevelInputEntity>,
-    options: Readonly<{
-      catalog: MetricCatalog;
-      grouped: boolean;
-      index: TagIndex;
-    }>,
-  ): GroupSortLevel {
-    if (this.isCatalogMetricSort(level, options)) {
-      const [metric] = this.measuresService.resolveMetrics(options.catalog, [
-        level.metric,
-      ]);
-
-      if (metric !== undefined) {
-        return {
-          direction: level.sortDirection ?? "asc",
-          kind: "catalog-metric",
-          metric,
-        };
-      }
-    }
-
-    const normalized = this.validateSortTag(level, options.index);
-    const [standard] = this.sortingService.sanitize(
-      [normalized],
-      options.index,
-    );
-
-    return {
-      kind: "standard",
-      level: standard ?? { direction: "asc", key: "order" },
-    };
   }
 
   /**
@@ -324,30 +255,6 @@ export class CalendarEventsInputService {
       : { field: ALL_TAGS_FIELD, tags: [entry] };
   }
 
-  /**
-   * Rejects tag:-prefixed or unknown tags on TAG sort levels and normalizes empty tag to null.
-   */
-  private validateSortTag(
-    level: GraphQLData<SortLevelInputEntity>,
-    index: TagIndex,
-  ): GraphQLData<SortLevelInputEntity> {
-    if (level.sortKey !== SortKey.TAG || typeof level.tag !== "string") {
-      return level;
-    }
-
-    if (level.tag === "") {
-      return { ...level, tag: null };
-    }
-
-    this.assertBareTagKey(level.tag);
-
-    if (!index.idByKey.has(level.tag)) {
-      throw new BadRequestException(`Unknown tag "${level.tag}".`);
-    }
-
-    return level;
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -367,7 +274,11 @@ export class CalendarEventsInputService {
     const firstLevel = this.toGrouping(input.grouping, index);
     const grouped = firstLevel.length > 0;
     const selection = this.toSelection(input.selection, index, catalog);
-    const sort = this.toSort(input.sorting, { catalog, grouped, index });
+    const sort = this.sortingService.sanitize(input.sorting, {
+      catalog,
+      grouped,
+      index,
+    });
 
     if (grouped && selection.days) {
       this.assertDaysRange(overlapDates);
@@ -469,40 +380,6 @@ export class CalendarEventsInputService {
       metrics,
       spans,
       tags,
-    };
-  }
-
-  /**
-   * Validates sorting levels for events and first-level groups.
-   */
-  public toSort(
-    sorting: null | readonly GraphQLData<SortLevelInputEntity>[] | undefined,
-    options: Readonly<{
-      catalog: MetricCatalog;
-      grouped: boolean;
-      index: TagIndex;
-    }>,
-  ): ParsedCalendarSort {
-    const groupLevels: GroupSortLevel[] = [];
-    const eventLevels: SortLevel[] = [];
-    const metricMap = new Map<string, CatalogMetric>();
-
-    for (const level of sorting ?? []) {
-      const parsed = this.parseSortLevel(level, options);
-
-      groupLevels.push(parsed);
-
-      if (parsed.kind === "standard") {
-        eventLevels.push(parsed.level);
-      } else {
-        metricMap.set(parsed.metric.slug, parsed.metric);
-      }
-    }
-
-    return {
-      eventLevels,
-      groupLevels,
-      sortMetrics: [...metricMap.values()],
     };
   }
 }

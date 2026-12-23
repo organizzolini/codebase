@@ -15,6 +15,7 @@ import { listGroupRequests } from "../../../../../../../testing/comparison/group
 import {
   listCalendarEventsRequests,
   listTagsRequests,
+  toVariables,
 } from "../../../../../../../testing/comparison/requests";
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
@@ -214,7 +215,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
       statements.mockClear();
       const body = await application.query(
         name.startsWith("tags ") ? TAGS : CALENDAR_EVENTS,
-        variables,
+        toVariables(variables),
       );
       const answer = JSON.stringify(body.errors ?? body.data, round);
       answers[name] = JSON.parse(answer);
@@ -249,7 +250,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     const read = async (): Promise<string[]> => {
       const body = await application.query(CALENDAR_EVENTS, {
         pagination: { size: 1000 },
-        sorting: [{ metric: "name", sortKey: "METRIC" }],
+        sorting: [{ field: "name", order: "ASCENDING" }],
       });
 
       return eventsSchema

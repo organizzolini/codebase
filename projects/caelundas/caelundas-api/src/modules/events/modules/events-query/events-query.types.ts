@@ -10,11 +10,7 @@ import type { TagIndex } from "../../../tags/tags.types";
 import type { DaySpan } from "../calendar-events/calendar-events.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
-import type {
-  GroupSortLevel,
-  SortLevel,
-  TagRanks,
-} from "../sorting/sorting.types";
+import type { SortLevel, TagRanks } from "../sorting/sorting.types";
 
 // 🏷️ Types
 
@@ -34,13 +30,12 @@ export interface EventsQuery {
   filter: EventFilterGroup | null;
   /** The level the events are grouped by; none pages the events. */
   group: EventsQueryGroup | null;
-  /** The order of the groups. */
-  groupSort: readonly GroupSortLevel[];
   index: TagIndex;
   measures: readonly CatalogMeasure[];
   /** The page of the groups, or of the events. */
   page: Page;
   ranks: TagRanks;
+  /** The order of the groups, or of the events. */
   sort: readonly SortLevel[];
   /** The dates the measured span reads; none measures the matched days. */
   spanDates: DateRange | null;

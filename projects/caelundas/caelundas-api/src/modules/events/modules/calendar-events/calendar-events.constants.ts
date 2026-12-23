@@ -40,7 +40,7 @@ export const CALENDAR_EVENTS_GROUPING_DESCRIPTION =
 
 /** GraphQL description for the sorting argument. */
 export const CALENDAR_EVENTS_SORTING_DESCRIPTION =
-  "Ordered sort levels applied to events or first-level groups.";
+  "Sort levels for events or first-level groups. A field is group, name, count, duration, start, end, a tag key or, when grouped, a metric slug.";
 
 /** GraphQL description for the selection argument. */
 export const CALENDAR_EVENTS_SELECTION_DESCRIPTION =

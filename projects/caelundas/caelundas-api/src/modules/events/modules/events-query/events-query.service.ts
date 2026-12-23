@@ -223,7 +223,7 @@ export class EventsQueryService {
     order: string,
     columns: ReadonlyMap<string, string>,
   ): string[] {
-    const { catalog, group, groupSort, index, page } = query;
+    const { catalog, group, index, page, sort } = query;
 
     if (group === null) {
       // Sorting only the first pages of the events is cheaper than all of them.
@@ -240,7 +240,7 @@ export class EventsQueryService {
       columns,
       group,
       index,
-      levels: groupSort,
+      levels: sort,
     });
 
     return [
@@ -264,11 +264,16 @@ export class EventsQueryService {
     const places = new Map<string, string>();
     const selected: string[] = [];
 
-    for (const { key, tag = "" } of query.sort) {
-      const pairs =
-        key === "tag"
-          ? this.sortingService.listPlaces(tag, query.index, query.ranks)
-          : [];
+    const tags = query.sort.flatMap((level) =>
+      level.kind === "tag" ? [level.tag] : [],
+    );
+
+    for (const tag of tags) {
+      const pairs = this.sortingService.listPlaces(
+        tag,
+        query.index,
+        query.ranks,
+      );
 
       if (pairs.length > 0 && !places.has(tag)) {
         const column = `p${String(places.size)}`;

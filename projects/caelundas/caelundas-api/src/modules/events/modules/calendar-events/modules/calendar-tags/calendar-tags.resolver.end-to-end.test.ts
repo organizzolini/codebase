@@ -334,13 +334,13 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
         grouping: [["unknown_tag"]],
       }),
       application.query(TAGS_QUERY, {
-        sorting: [{ sortKey: "TAG", tag: unsortableTag.slug }],
+        sorting: [{ field: unsortableTag.slug, order: "ASCENDING" }],
       }),
       application.query(TAGS_QUERY, {
-        sorting: [{ sortKey: "TAG", tag: "tag:body_planet" }],
+        sorting: [{ field: "tag:body_planet", order: "ASCENDING" }],
       }),
       application.query(TAGS_QUERY, {
-        sorting: [{ sortKey: "TAG", tag: "unknown_tag" }],
+        sorting: [{ field: "unknown_tag", order: "ASCENDING" }],
       }),
       application.query(TAGS_QUERY, {
         selection: [{ tag: unselectableTag.slug }],

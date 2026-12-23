@@ -105,14 +105,13 @@ describe(GroupOrderService, () => {
 
     const { order, relation } = await compile({
       columns: new Map([["place:planet", "c3"]]),
-      levels: ["count", "duration", "start", "end", "tag"].map((key) => ({
-        kind: "standard",
-        level: {
-          direction: "desc",
-          key: key as "count",
-          ...(key === "tag" && { tag: "planet" }),
-        },
-      })),
+      levels: [
+        ...(["count", "duration", "start", "end"] as const).map((kind) => ({
+          direction: "desc" as const,
+          kind,
+        })),
+        { direction: "desc", kind: "tag", tag: "planet" },
+      ],
     });
 
     for (const column of ["events", "minutes", "first_start", "first_end"]) {
@@ -127,12 +126,7 @@ describe(GroupOrderService, () => {
     expect.hasAssertions();
 
     const { order } = await compile({
-      levels: [
-        {
-          kind: "standard",
-          level: { direction: "asc", key: "tag", tag: "planet" },
-        },
-      ],
+      levels: [{ direction: "asc", kind: "tag", tag: "planet" }],
     });
 
     expect(order).toBe("o.o0 asc nulls last, o.o1 asc nulls last, o.id");
@@ -153,7 +147,7 @@ describe(GroupOrderService, () => {
         ["period:covered-duration", "c1"],
       ]),
       group: { ...BY_PLANET, isSpanned: true },
-      levels: [{ direction: "asc", kind: "catalog-metric", metric }],
+      levels: [{ direction: "asc", kind: "metric", metric }],
     });
 
     expect(relation).toContain(
@@ -165,7 +159,7 @@ describe(GroupOrderService, () => {
     expect.hasAssertions();
 
     const { order, relation } = await compile({
-      levels: [{ kind: "standard", level: { direction: "desc", key: "name" } }],
+      levels: [{ direction: "desc", kind: "name" }],
     });
 
     expect(order).toContain(

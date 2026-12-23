@@ -5,12 +5,15 @@ import {
   ObjectType,
 } from "@nestjs/graphql";
 
-import { Numbered, NumberedPageInput } from "@codebase/interface";
+import {
+  Numbered,
+  NumberedPageInput,
+  SortLevelInput,
+} from "@codebase/interface";
 
 import { EventFilterCombinator } from "../../../filtering/event-filter-combinator.entities";
 import { FilterOperator } from "../../../filtering/event-filter-rule.entities";
 import { MetricValueEntity } from "../../../metrics/metrics.entities";
-import { SortDirection, SortKey } from "../../events.entities";
 import { EventPageEntity } from "../pagination/event-page.entities";
 
 import {
@@ -137,40 +140,6 @@ export class SelectionItemInputEntity {
   tag?: null | string;
 }
 
-/**
- * One sort level ordering events or first-level groups.
- */
-@InputType("SortLevelInput", {
-  description:
-    "One sort level by tag or metric, with optional ascending or descending direction.",
-})
-export class SortLevelInputEntity {
-  @Field(() => String, {
-    description:
-      "Metric slug to sort by when sortKey is METRIC (reserved or catalog slug).",
-    nullable: true,
-  })
-  metric?: null | string;
-
-  @Field(() => SortDirection, {
-    description: "Sort direction, ASC or DESC; defaults to ASC.",
-    nullable: true,
-  })
-  sortDirection?: null | SortDirection;
-
-  @Field(() => SortKey, {
-    description: "Whether this level orders by TAG or METRIC.",
-  })
-  sortKey!: SortKey;
-
-  @Field(() => String, {
-    description:
-      "Tag key without prefix when sortKey is TAG; omit for group tag order.",
-    nullable: true,
-  })
-  tag?: null | string;
-}
-
 // 📥 Arguments
 
 /**
@@ -202,11 +171,11 @@ export class CalendarEventsArguments {
   })
   selection?: null | SelectionItemInputEntity[];
 
-  @Field(() => [SortLevelInputEntity], {
+  @Field(() => [SortLevelInput], {
     description: CALENDAR_EVENTS_SORTING_DESCRIPTION,
     nullable: true,
   })
-  sorting?: null | SortLevelInputEntity[];
+  sorting?: null | SortLevelInput[];
 }
 
 // 🧬 Entities

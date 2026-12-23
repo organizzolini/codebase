@@ -226,10 +226,9 @@ export function dayCountsRequest(): RecordedRequest {
 
 /** The view's groups and weekly events; `days` adds each group's day counts. */
 export function groupsRequest({ days }: { days: boolean }): RecordedRequest {
-  const sorting = ["aspect", "body"].map((tag) => ({
-    sortDirection: "ASC",
-    sortKey: "TAG",
-    tag,
+  const sorting = ["aspect", "body"].map((field) => ({
+    field,
+    order: "ASCENDING",
   }));
   const pagination = { page: 1, size: 500 };
   const weeks = WEEKS.map((week) => ({

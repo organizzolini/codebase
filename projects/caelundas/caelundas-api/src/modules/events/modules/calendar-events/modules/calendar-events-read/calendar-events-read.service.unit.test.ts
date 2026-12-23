@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { SortOrder } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -19,7 +20,6 @@ import { EventFilterValuesService } from "../../../../../filtering/modules/event
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../../../tags/tags.service";
-import { SortKey } from "../../../../events.entities";
 import { EventsService } from "../../../../events.service";
 import { EventsQueryService } from "../../../events-query/events-query.service";
 import { GroupingService } from "../../../grouping/grouping.service";
@@ -155,7 +155,7 @@ describe(CalendarEventsReadService, () => {
     });
     const answer = await service.read({
       pagination: { page: 2, size: 5 },
-      sorting: [{ metric: "name", sortKey: SortKey.METRIC }],
+      sorting: [{ field: "name", order: SortOrder.ASCENDING }],
     });
 
     expect(answer.timezone).toBe("America/New_York");
@@ -205,7 +205,7 @@ describe(CalendarEventsReadService, () => {
       ],
       grouping: [["month"]],
       selection: [{ column: "start" }, { days: true }],
-      sorting: [{ metric: "name", sortKey: SortKey.METRIC }],
+      sorting: [{ field: "name", order: SortOrder.ASCENDING }],
     });
 
     expect(answer.eventPage).toBeNull();

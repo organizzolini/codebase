@@ -84,7 +84,6 @@ async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
     dates: null,
     filter: null,
     group: null,
-    groupSort: [],
     index: await createIndex(),
     measures: [],
     page: { page: 1, size: 10 },
@@ -174,7 +173,7 @@ describe(EventsQueryService, () => {
       const { sql } = service.compile(
         await query({
           dates: ["2026-03-01", "2026-03-31"],
-          sort: [{ direction: "desc", key: "tag", tag: "planet" }],
+          sort: [{ direction: "desc", kind: "tag", tag: "planet" }],
         }),
       );
 
@@ -233,7 +232,7 @@ describe(EventsQueryService, () => {
             level: { field: "during_month", tags: [] },
           },
           measures,
-          sort: [{ direction: "asc", key: "tag", tag: "planet" }],
+          sort: [{ direction: "asc", kind: "tag", tag: "planet" }],
           spanDates: ["2026-03-01", "2026-03-31"],
           tags: ["planet"],
         }),

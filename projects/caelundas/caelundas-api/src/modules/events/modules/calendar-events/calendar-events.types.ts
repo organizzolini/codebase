@@ -11,7 +11,7 @@ import type {
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { EventSelection } from "../selection/selection.types";
-import type { GroupSortLevel, SortLevel } from "../sorting/sorting.types";
+import type { SortLevel } from "../sorting/sorting.types";
 import type {
   CalendarEventsArguments,
   CalendarEventsResultEntity,
@@ -65,14 +65,7 @@ export interface ParsedCalendarEventsInput {
   overlapDates: DateRange | null;
   page: Page;
   selection: ParsedSelection;
-  sort: ParsedCalendarSort;
-}
-
-/** Validated sort split for events, first-level groups, and sort metrics. */
-export interface ParsedCalendarSort {
-  eventLevels: readonly SortLevel[];
-  groupLevels: readonly GroupSortLevel[];
-  sortMetrics: readonly CatalogMetric[];
+  sort: readonly SortLevel[];
 }
 
 /** Validated selection split into columns, tags, metrics, spans, days and event shaping. */

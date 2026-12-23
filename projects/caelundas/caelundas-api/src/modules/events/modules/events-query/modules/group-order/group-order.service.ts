@@ -35,7 +35,7 @@ import type {
   EventGroupLevel,
   GroupHeading,
 } from "../../../grouping/grouping.types";
-import type { GroupSortLevel, SortOrder } from "../../../sorting/sorting.types";
+import type { OrderKey, SortLevel } from "../../../sorting/sorting.types";
 import type { GroupOrderOptions, TagPlace } from "./group-order.types";
 
 /**
@@ -113,41 +113,39 @@ export class GroupOrderService {
 
   /** The values one level orders by, none for a tag that places no event. */
   private compileLevel(
-    level: GroupSortLevel,
+    level: SortLevel,
     options: GroupOrderOptions,
     words: ReadonlyMap<string, number>,
   ): string[] {
-    if (level.kind === "catalog-metric") {
+    if (level.kind === "metric") {
       return [this.compileMetric(level, options)];
     }
 
-    const { key, tag = "" } = level.level;
-
-    if (key === "name") {
+    if (level.kind === "name") {
       return this.compileLabel(words);
     }
 
-    if (key === "order") {
+    if (level.kind === "group") {
       return [
         `coalesce(m.own, case when m.k = '=' then ${String(OTHER_PLACE)} else ${String(NO_TAG_PLACE)} end)`,
         "m.k",
       ];
     }
 
-    if (key === "tag") {
-      const column = options.columns.get(`place:${tag}`);
+    if (level.kind === "tag") {
+      const column = options.columns.get(`place:${level.tag}`);
 
       return column === undefined
         ? []
         : [`coalesce(m.${column}, ${String(NO_PLACE)})`];
     }
 
-    return [`coalesce(m.${MEASURED_COLUMNS[key]}, 0)`];
+    return [`coalesce(m.${MEASURED_COLUMNS[level.kind]}, 0)`];
   }
 
   /** A metric over a group's measured columns, as the answer computes it. */
   private compileMetric(
-    level: Extract<GroupSortLevel, { kind: "catalog-metric" }>,
+    level: Extract<SortLevel, { kind: "metric" }>,
     options: GroupOrderOptions,
   ): string {
     const { catalog, columns, group } = options;
@@ -278,18 +276,13 @@ export class GroupOrderService {
   } {
     const { group, index, levels } = options;
     const { tags, words } = this.placeHeadings(group.level, index);
-    const own: GroupSortLevel = {
-      kind: "standard",
-      level: { direction: "asc", key: "order" },
-    };
-    const keys: SortOrder[] = [...levels, own].flatMap((level) => {
-      const { direction } = level.kind === "standard" ? level.level : level;
-
-      return this.compileLevel(level, options, words).map((expression) => ({
-        direction,
+    const own: SortLevel = { direction: "asc", kind: "group" };
+    const keys: OrderKey[] = [...levels, own].flatMap((level) =>
+      this.compileLevel(level, options, words).map((expression) => ({
+        direction: level.direction,
         expression,
-      }));
-    });
+      })),
+    );
     const selected = keys.map(
       ({ expression }, at) => `${expression} as o${String(at)}`,
     );

@@ -273,8 +273,8 @@ describe(
         grouping: [["body_planet"]],
         selection: [{ metric: "events" }],
         sorting: [
-          { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
-          { metric: "name", sortDirection: "ASC", sortKey: "METRIC" },
+          { field: "events", order: "DESCENDING" },
+          { field: "name", order: "ASCENDING" },
         ],
       });
 
@@ -546,7 +546,7 @@ describe(
             grouping: [["body_planet"], [blockedTag.slug]],
           }),
           application.query(CALENDAR_EVENTS_QUERY, {
-            sorting: [{ sortKey: "TAG", tag: unsortableTag.slug }],
+            sorting: [{ field: unsortableTag.slug, order: "ASCENDING" }],
           }),
           application.query(CALENDAR_EVENTS_QUERY, {
             selection: [{ tag: unselectableTag.slug }],
@@ -586,9 +586,7 @@ describe(
         filtering: [{ operator: "IS_ANY_OF", values: ["end_day_2026_04_02"] }],
         grouping: [["during_day"]],
         selection: [{ metric: "duration" }, { metric: "total-time-percent" }],
-        sorting: [
-          { metric: "duration", sortDirection: "DESC", sortKey: "METRIC" },
-        ],
+        sorting: [{ field: "duration", order: "DESCENDING" }],
       });
 
       expect(answer.groupPage?.nodes).toStrictEqual([
@@ -659,9 +657,7 @@ describe(
               filtering: [dateRule],
               grouping: [["body_planet"]],
               selection: [{ metric: "events" }],
-              sorting: [
-                { metric: "name", sortDirection: "ASC", sortKey: "METRIC" },
-              ],
+              sorting: [{ field: "name", order: "ASCENDING" }],
             }),
             read({
               filtering: [
@@ -681,9 +677,7 @@ describe(
               filtering: [dateRule],
               grouping: [["body_planet_mars", "body_planet_venus"]],
               selection: [{ metric: "events" }],
-              sorting: [
-                { metric: "name", sortDirection: "ASC", sortKey: "METRIC" },
-              ],
+              sorting: [{ field: "name", order: "ASCENDING" }],
             }),
             read({
               filtering: [
@@ -862,10 +856,7 @@ describe(
           names([rule("duration", "IS_NONE_OF", "months")]),
         ).resolves.toStrictEqual(onlyBounded);
         await expect(
-          names(
-            [],
-            [{ metric: "duration", sortDirection: "ASC", sortKey: "METRIC" }],
-          ),
+          names([], [{ field: "duration", order: "ASCENDING" }]),
         ).resolves.toStrictEqual(["Moon Trine Venus", "Pluto Trine Neptune"]);
       });
 
@@ -909,13 +900,7 @@ describe(
           groups({
             grouping: [["during_day"]],
             selection: [{ metric: "average-duration" }],
-            sorting: [
-              {
-                metric: "progressive-events",
-                sortDirection: "DESC",
-                sortKey: "METRIC",
-              },
-            ],
+            sorting: [{ field: "progressive-events", order: "DESCENDING" }],
           }),
         ).resolves.toStrictEqual([
           ["during_day_2026_07_01", 750],
@@ -925,9 +910,7 @@ describe(
           groups({
             grouping: [["duration"]],
             selection: [{ metric: "events" }],
-            sorting: [
-              { metric: "start", sortDirection: "ASC", sortKey: "METRIC" },
-            ],
+            sorting: [{ field: "start", order: "ASCENDING" }],
           }),
         ).resolves.toStrictEqual([
           ["duration_months", 1],

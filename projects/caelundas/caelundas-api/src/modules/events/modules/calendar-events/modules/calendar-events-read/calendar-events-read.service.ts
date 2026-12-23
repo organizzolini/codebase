@@ -196,7 +196,7 @@ export class CalendarEventsReadService {
       !parsed.grouped &&
       parsed.dates === null &&
       parsed.filter === null &&
-      parsed.sort.eventLevels.length === 0 &&
+      parsed.sort.length === 0 &&
       parsed.page.page === 1 &&
       parsed.page.size === 1
     );
@@ -279,15 +279,19 @@ export class CalendarEventsReadService {
               isSpanned: this.calendarEventsMeasureService.isSpanned(level),
               level,
             },
-      groupSort: parsed.sort.groupLevels,
       index,
       measures: this.measuresService.collectMeasures(
-        [...parsed.selection.metrics, ...parsed.sort.sortMetrics],
+        [
+          ...parsed.selection.metrics,
+          ...parsed.sort.flatMap((key) =>
+            key.kind === "metric" ? [key.metric] : [],
+          ),
+        ],
         catalog,
       ),
       page: parsed.page,
       ranks,
-      sort: parsed.sort.eventLevels,
+      sort: parsed.sort,
       spanDates: parsed.overlapDates,
       spans: level === undefined ? [] : parsed.selection.spans,
       tags: level === undefined ? [] : parsed.selection.tags,

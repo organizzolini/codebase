@@ -18,7 +18,6 @@ import { EventFilterTimeKeysService } from "../../../../../filtering/modules/eve
 import { EventFilterNumbersService } from "../../../../../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../../../../../filtering/modules/event-filter-values/event-filter-values.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
-import { SortDirection, SortKey } from "../../../../events.entities";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { PaginationService } from "../../../pagination/pagination.service";
@@ -700,126 +699,6 @@ describe(CalendarEventsInputService, () => {
           ),
         ).toThrow(/real YYYY-MM-DD date/u);
       }
-    });
-  });
-
-  describe("toSort", () => {
-    it("allows catalog metrics when grouped and rejects them when ungrouped or unknown", async () => {
-      expect.hasAssertions();
-
-      const service = await create();
-      const index = await createTagIndex(TAGS);
-      const catalog = createSeedCatalog();
-
-      const grouped = service.toSort(
-        [
-          {
-            metric: "events",
-            sortKey: SortKey.METRIC,
-          },
-          {
-            metric: "name",
-            sortDirection: SortDirection.ASC,
-            sortKey: SortKey.METRIC,
-          },
-        ],
-        { catalog, grouped: true, index },
-      );
-
-      expect(grouped.sortMetrics.map((metric) => metric.slug)).toStrictEqual([
-        "events",
-      ]);
-      expect(grouped.eventLevels).toStrictEqual([
-        { direction: "asc", key: "name", tag: undefined },
-      ]);
-
-      expect(() =>
-        service.toSort([{ metric: "events", sortKey: SortKey.METRIC }], {
-          catalog,
-          grouped: false,
-          index,
-        }),
-      ).toThrow(/reserved|only/u);
-
-      expect(() =>
-        service.toSort([{ metric: "bogus", sortKey: SortKey.METRIC }], {
-          catalog,
-          grouped: true,
-          index,
-        }),
-      ).toThrow(/Unknown metric/u);
-
-      expect(() =>
-        service.toSort([{ sortKey: SortKey.TAG, tag: "no_sort" }], {
-          catalog,
-          grouped: false,
-          index,
-        }),
-      ).toThrow(/isSortable/u);
-
-      expect(() =>
-        service.toSort([{ sortKey: SortKey.TAG, tag: "tag:body" }], {
-          catalog,
-          grouped: false,
-          index,
-        }),
-      ).toThrow(/tag:/u);
-
-      expect(() =>
-        service.toSort([{ sortKey: SortKey.TAG, tag: "unknown_tag" }], {
-          catalog,
-          grouped: false,
-          index,
-        }),
-      ).toThrow(/Unknown tag/u);
-
-      const nonRootTagSort = service.toSort(
-        [
-          { sortKey: SortKey.TAG, tag: "body_planet" },
-          { sortKey: SortKey.TAG, tag: "" },
-        ],
-        { catalog, grouped: true, index },
-      );
-
-      expect(nonRootTagSort.eventLevels).toStrictEqual([
-        { direction: "asc", key: "tag", tag: "body_planet" },
-        { direction: "asc", key: "order", tag: undefined },
-      ]);
-
-      const groupedDuration = service.toSort(
-        [
-          {
-            metric: "duration",
-            sortDirection: SortDirection.DESC,
-            sortKey: SortKey.METRIC,
-          },
-        ],
-        { catalog, grouped: true, index },
-      );
-
-      expect(
-        groupedDuration.sortMetrics.map((metric) => metric.slug),
-      ).toStrictEqual(["duration"]);
-      expect(groupedDuration.groupLevels[0]).toMatchObject({
-        direction: "desc",
-        kind: "catalog-metric",
-      });
-
-      const ungroupedDuration = service.toSort(
-        [
-          {
-            metric: "duration",
-            sortDirection: SortDirection.DESC,
-            sortKey: SortKey.METRIC,
-          },
-        ],
-        { catalog, grouped: false, index },
-      );
-
-      expect(ungroupedDuration.sortMetrics).toStrictEqual([]);
-      expect(ungroupedDuration.eventLevels).toStrictEqual([
-        { direction: "desc", key: "duration", tag: undefined },
-      ]);
     });
   });
 });
