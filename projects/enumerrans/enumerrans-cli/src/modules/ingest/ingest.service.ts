@@ -36,12 +36,13 @@ export class IngestService {
   /** Rebuilds the catalog, numbers, their tags and edges up to `maximum` in one transaction. */
   async ingest(maximum: number): Promise<void> {
     const started = Date.now();
-    const rows = this.numbersIngestService.compute(maximum);
+    // What can fail on the maximum fails here, before the transaction opens.
+    const source = this.numbersIngestService.compute(maximum);
 
     await this.dataSource.transaction(async (manager) => {
       const tagIds = await this.catalogIngestService.write(manager);
-      await this.numbersIngestService.write(manager, rows, tagIds);
-      // The refilled tables' statistics are wrong until Postgres next analyzes them itself.
+      await this.numbersIngestService.write(manager, source, tagIds);
+      // The written tables' statistics are wrong until Postgres next analyzes them itself.
       await manager.query(
         "analyze numbers, number_tags, divisor_edges, aliquot_edges",
       );

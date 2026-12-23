@@ -1,24 +1,19 @@
 import { Injectable } from "@nestjs/common";
 
-import {
-  AliquotEdge,
-  DivisorEdge,
-  NumberEntity,
-  NumberTag,
-} from "@codebase/enumerrans-db";
 import { LoggerService } from "@codebase/observability";
 
-import { BATCH_SIZE } from "../../ingest.constants";
+import { CHUNK_SIZE } from "../../ingest.constants";
 
-import { numberRows, numberTagsOf } from "./numbers-ingest.utilities";
+import {
+  ALIQUOT_EDGES_TABLE,
+  DIVISOR_EDGES_TABLE,
+  NUMBER_TAGS_TABLE,
+  NUMBERS_TABLE,
+} from "./numbers-ingest.constants";
+import { chunkStatements, numberSource } from "./numbers-ingest.utilities";
 
-import type { NumberRows } from "./numbers-ingest.types";
-import type {
-  EntityManager,
-  EntityTarget,
-  ObjectLiteral,
-  QueryDeepPartialEntity,
-} from "typeorm";
+import type { NumberSource } from "./numbers-ingest.types";
+import type { EntityManager } from "typeorm";
 
 /** Computes and writes every number with its tags and edges. */
 @Injectable()
@@ -35,48 +30,38 @@ export class NumbersIngestService {
 
   // 🔏 Private Methods
 
-  /** Inserts `items` in batches of `BATCH_SIZE`, so each statement's parameters stay bounded. */
-  private async insertInBatches<Entity extends ObjectLiteral>(
-    manager: EntityManager,
-    target: EntityTarget<Entity>,
-    items: readonly QueryDeepPartialEntity<Entity>[],
-  ): Promise<void> {
-    for (let index = 0; index < items.length; index += BATCH_SIZE) {
-      await manager.insert(target, items.slice(index, index + BATCH_SIZE));
-    }
-  }
-
   // 🌎 Public Methods
 
-  /** Computes every number from 1 to `maximum`, with its tags and edges. */
-  compute(maximum: number): NumberRows {
-    return numberRows(maximum);
+  /** Builds what every number up to `maximum` is computed from. */
+  compute(maximum: number): NumberSource {
+    return numberSource(maximum);
   }
 
-  /**
-   * Empties the numbers, their tags and edges, then reloads them through `manager`,
-   * linking each tag by its id in `tagIds`.
-   */
+  /** Makes the numbers, tags and edges match `source`, without blocking readers. */
   async write(
     manager: EntityManager,
-    rows: NumberRows,
+    source: NumberSource,
     tagIds: ReadonlyMap<string, string>,
   ): Promise<void> {
-    await manager.query("truncate divisor_edges, aliquot_edges");
-    // Not truncate, which ignores snapshots: the copy job could read them empty.
-    await manager.query("delete from number_tags");
-    await manager.query("delete from numbers");
-    await this.insertInBatches(
-      manager,
-      NumberEntity,
-      rows.numbers.map(({ row }) => row),
-    );
-    await this.insertInBatches(
-      manager,
-      NumberTag,
-      numberTagsOf(rows.numbers, tagIds),
-    );
-    await this.insertInBatches(manager, DivisorEdge, [...rows.divisorEdges]);
-    await this.insertInBatches(manager, AliquotEdge, [...rows.aliquotEdges]);
+    const { maximum } = source;
+    // Edges before the numbers they reference.
+    for (const { name, rangeColumn } of [
+      ALIQUOT_EDGES_TABLE,
+      DIVISOR_EDGES_TABLE,
+      NUMBER_TAGS_TABLE,
+      NUMBERS_TABLE,
+    ]) {
+      await manager.query(`delete from ${name} where ${rangeColumn} > $1`, [
+        maximum,
+      ]);
+    }
+
+    for (let first = 1; first <= maximum; first += CHUNK_SIZE) {
+      const last = Math.min(first + CHUNK_SIZE - 1, maximum);
+      const statements = chunkStatements(source, tagIds, { first, last });
+      for (const { parameters, sql } of statements) {
+        await manager.query(sql, [...parameters]);
+      }
+    }
   }
 }

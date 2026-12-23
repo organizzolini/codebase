@@ -66,3 +66,4 @@ export {
 } from "./modules/sequences/sequences.utilities";
 export { SievesModule } from "./modules/sieves/sieves.module";
 export { SievesService } from "./modules/sieves/sieves.service";
+export { primeDivisors } from "./modules/sieves/sieves.utilities";

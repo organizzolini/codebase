@@ -1,17 +1,12 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import { TAGS } from "@codebase/enumerrans-core";
-import {
-  AliquotEdge,
-  DivisorEdge,
-  NumberEntity,
-  NumberTag,
-} from "@codebase/enumerrans-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { BATCH_SIZE } from "../../ingest.constants";
+import { CHUNK_SIZE } from "../../ingest.constants";
 
 import { NumbersIngestService } from "./numbers-ingest.service";
 
@@ -33,43 +28,67 @@ describe(NumbersIngestService, () => {
     await expectLoggerContext(NumbersIngestService);
   });
 
-  it("computes the numbers up to the maximum", async () => {
+  it("builds the tables every number up to the maximum needs", async () => {
     const { instance } = await buildTestingModule(NumbersIngestService);
 
-    expect(instance.compute(12).numbers).toHaveLength(12);
+    expect(instance.compute(12)).toMatchObject({
+      maximum: 12,
+      range: { max: 12 },
+    });
   });
 
-  it("empties the edges, numbers and tags, then inserts each", async () => {
+  it("refuses a maximum past the published fates before any write", async () => {
+    const { instance } = await buildTestingModule(NumbersIngestService);
+
+    expect(() => instance.compute(1_000_001)).toThrow(RangeError);
+  });
+
+  it("drops rows past the maximum, then writes each table, never truncating", async () => {
     const { instance } = await buildTestingModule(NumbersIngestService);
     const manager = createMock<EntityManager>();
 
     await instance.write(manager, instance.compute(3), TAG_IDS);
 
-    expect(manager.query.mock.calls).toStrictEqual([
-      ["truncate divisor_edges, aliquot_edges"],
-      ["delete from number_tags"],
-      ["delete from numbers"],
+    const statements = manager.query.mock.calls.map(
+      ([sql]) => /(?:delete from|insert into) (\w+)/u.exec(sql)?.[1],
+    );
+
+    expect(statements).toStrictEqual([
+      "aliquot_edges",
+      "divisor_edges",
+      "number_tags",
+      "numbers",
+      "numbers",
+      "number_tags",
+      "divisor_edges",
+      "aliquot_edges",
     ]);
-    expect(manager.insert.mock.calls.map(([target]) => target)).toStrictEqual([
-      NumberEntity,
-      NumberTag,
-      DivisorEdge,
-      AliquotEdge,
-    ]);
+    expect(
+      manager.query.mock.calls.some(([sql]) => sql.includes("truncate")),
+    ).toBe(false);
   });
 
-  it("inserts in batches, so a large run does not send one huge statement", async () => {
+  // Each statement's last parameter is its chunk's last number.
+  it("sends one chunk of numbers at a time, each table's parents first", async () => {
     const { instance } = await buildTestingModule(NumbersIngestService);
     const manager = createMock<EntityManager>();
 
-    await instance.write(manager, instance.compute(BATCH_SIZE + 1), TAG_IDS);
+    const sent: unknown[][] = [];
+    manager.query.mockImplementation(async (_sql: string, parameters) => {
+      sent.push(z.array(z.unknown()).parse(parameters));
+      return await Promise.resolve([]);
+    });
 
-    const sizes = manager.insert.mock.calls.map(([, items]) =>
-      Array.isArray(items) ? items.length : 1,
-    );
+    await instance.write(manager, instance.compute(CHUNK_SIZE + 1), TAG_IDS);
+    // The first four drop rows past the maximum.
+    const chunks = sent.slice(4);
 
-    expect(sizes).toContain(BATCH_SIZE);
-    expect(Math.max(...sizes)).toBeLessThanOrEqual(BATCH_SIZE);
+    expect(chunks.map((parameters) => parameters.at(-1))).toStrictEqual([
+      ...Array.from({ length: 4 }, () => CHUNK_SIZE),
+      ...Array.from({ length: 4 }, () => CHUNK_SIZE + 1),
+    ]);
+    expect(chunks[0]?.[0]).toHaveLength(CHUNK_SIZE);
+    expect(chunks[4]?.[0]).toHaveLength(1);
   });
 
   it("records Object as its injection type, as a circular import would", async () => {
