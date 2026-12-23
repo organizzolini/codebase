@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
 /**
- * Holds no state: the module exists only to host the group and field tables, which
- * conformetry's structure rule needs a module folder for; they are exported from the `.constants` files.
+ * Holds no state: the module exists only to host the field table, which
+ * conformetry's structure rule needs a module folder for; it is exported from the `.constants` file.
  */
 @Injectable()
-export class GroupsService {
+export class FieldsService {
   // 🏗 Dependency Injection
 
   constructor() {}

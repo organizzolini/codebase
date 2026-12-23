@@ -20,8 +20,6 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { IngestService } from "./ingest.service";
 import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
-import { FiltersIngestService } from "./modules/filters-ingest/filters-ingest.service";
-import { membersByTagOf } from "./modules/filters-ingest/filters-ingest.utilities";
 import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.service";
 import { numberRows } from "./modules/numbers-ingest/numbers-ingest.utilities";
 
@@ -33,17 +31,10 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** Every catalog row's id, to prove a rerun keeps it. */
 const CATALOG_QUERY = `
   select 'tags' as "table", slug, id::text as id from tags
-  union all select 'groups', slug, id::text from groups
   union all select 'measures', slug, id::text from measures
   union all select 'metrics', slug, id::text from metrics
   union all select 'metric_expressions', path, id::text from metric_expressions
   union all select 'oeis', id, id from oeis_sequences
-  order by 1, 2`;
-
-/** Every filter's count, to prove a rerun keeps it. */
-const FILTER_COUNTS_QUERY = `
-  select g.slug as "group", f.slug, f.count::text as count
-  from filters f join groups g on g.id = f.group_id
   order by 1, 2`;
 
 /** Row counts of the number tables. */
@@ -54,41 +45,9 @@ const NUMBERS_QUERY = `
     (select count(*) from aliquot_edges)::text as "aliquotEdges",
     (select count(*) from number_tags)::text as "numberTags"`;
 
-/** Each group's filter counts at 100, as `main` computed them. */
-const COUNTS_AT_100 = {
-  abundance:
-    "abundant:22 deficient:76 perfect:2 primitive-abundant:3 quasi-abundant:22 quasi-deficient:78 weird:1",
-  "abundancy-by-0-1":
-    "1-0:22 1-1:2 1-2:7 1-3:6 1-4:7 1-5:12 1-6:5 1-7:4 1-8:7 1-9:4 2-0:4 2-1:6 2-2:3 2-3:2 2-4:1 2-5:3 2-6:3 2-7:1 2-8:1",
-  "abundancy-by-0-5": "1-0:44 1-5:32 2-0:16 2-5:8",
-  "abundancy-by-1": "1:76 2:24",
-  "abundancy-records":
-    "colossally-abundant:4 highly-composite:9 robin-violator:18 superabundant:9",
-  "aliquot-fate":
-    "amicable:0 aspiring:2 perfect:2 sociable:0 socially-aspiring:0 terminates:96 unresolved:0",
-  "aliquot-length-value":
-    "0:2 10:1 11:2 12:1 13:1 14:1 15:1 1:2 2:26 3:15 4:14 5:11 6:8 7:8 8:2 9:5",
-  "aliquot-sum-by-100": "0-99:93 100-199:7",
-  "aliquot-sum-by-1000": "0-999:100",
-  "divisor-count-value": "10:2 12:5 1:1 2:25 3:4 4:32 5:2 6:16 7:1 8:10 9:2",
-  "divisor-sum-by-100": "0-99:68 100-199:28 200-299:4",
-  "divisor-sum-by-1000": "0-999:100",
-  friendliness: "friendliness-unknown:41 friendly:4 solitary:55",
-  "number-hundreds": "1-99:99 100-199:1",
-  "number-tens":
-    "1-9:9 10-19:10 100-109:1 20-29:10 30-39:10 40-49:10 50-59:10 60-69:10 70-79:10 80-89:10 90-99:10",
-  "number-thousands": "1-999:100",
-  "perfection-family":
-    "almost-perfect:7 bi-unitary-perfect:3 harmonic:3 hemi-perfect:2 infinitary-perfect:3 multi-perfect:2 near-perfect:7 quad-perfect:0 semi-perfect:23 sublime:1 tri-perfect:0 unitary-perfect:3",
-  primality: "composite:74 mersenne-prime:3 prime:25 unit:1",
-  "quasi-aliquot-fate":
-    "betrothed:2 quasi-aspiring:0 quasi-perfect:0 quasi-sociable:0 quasi-socially-aspiring:1 quasi-terminates:97 quasi-unresolved:0",
-  "quasi-aliquot-length-value":
-    "0:1 10:1 1:27 2:17 3:11 4:9 5:13 6:12 7:6 8:2 9:1",
-  "quasi-untouchable": "quasi-untouchable:5",
-  "unitary-divisor-count-value": "1:1 2:35 4:56 8:8",
-  untouchable: "untouchable:5",
-};
+/** Numbers up to 100 under each tag, as bitmaps counted. */
+const TAG_COUNTS_AT_100 =
+  "abundant:22 almost-perfect:7 amicable:0 aspiring:2 betrothed:2 bi-unitary-perfect:3 colossally-abundant:4 composite:74 deficient:76 friendliness-unknown:41 friendly:4 harmonic:3 hemi-perfect:2 highly-composite:9 infinitary-perfect:3 mersenne-prime:3 multi-perfect:2 near-perfect:7 perfect:2 prime:25 primitive-abundant:3 quad-perfect:0 quasi-abundant:22 quasi-aspiring:0 quasi-deficient:78 quasi-perfect:0 quasi-sociable:0 quasi-socially-aspiring:1 quasi-terminates:97 quasi-unresolved:0 quasi-untouchable:5 robin-violator:18 semi-perfect:23 sociable:0 socially-aspiring:0 solitary:55 sublime:1 superabundant:9 terminates:96 tri-perfect:0 unit:1 unitary-perfect:3 unresolved:0 untouchable:5";
 
 /** Each number's tags, by slug, for the given numbers. */
 const NUMBER_TAGS_QUERY = `
@@ -100,9 +59,7 @@ const NUMBER_TAGS_QUERY = `
 /** Every edge and join row, with the transaction that wrote it. */
 const JOIN_ROWS_QUERY = `
   select 'tag_edges' as "table", source_node::text || '>' || target_node::text as pair, xmin::text as written from tag_edges
-  union all select 'group_edges', source_node::text || '>' || target_node::text, xmin::text from group_edges
   union all select 'tag_oeis_sequences', tag_id::text || '>' || oeis_sequence_id, xmin::text from tag_oeis_sequences
-  union all select 'group_oeis_sequences', group_id::text || '>' || oeis_sequence_id, xmin::text from group_oeis_sequences
   order by 1, 2`;
 
 /** A catalog row, as `CATALOG_QUERY` selects it. */
@@ -110,13 +67,6 @@ interface CatalogRow {
   readonly id: string;
   readonly slug: string;
   readonly table: string;
-}
-
-/** A filter count, as `FILTER_COUNTS_QUERY` selects it. */
-interface CountRow {
-  readonly count: string;
-  readonly group: string;
-  readonly slug: string;
 }
 
 /** An edge or join row, as `JOIN_ROWS_QUERY` selects it. */
@@ -138,19 +88,6 @@ describe(IngestService, () => {
   let database: DatabaseTestingModule;
   let service: IngestService;
 
-  /** A filter's count in its group, or undefined. */
-  const countOf = async (
-    group: string,
-    slug: string,
-  ): Promise<string | undefined> => {
-    const rows = await database.dataSource.query<{ count: string }[]>(
-      "select f.count::text as count from filters f join groups g on g.id = f.group_id where g.slug = $1 and f.slug = $2",
-      [group, slug],
-    );
-
-    return rows[0]?.count;
-  };
-
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -160,7 +97,6 @@ describe(IngestService, () => {
     await database.dataSource.query<CatalogRow[]>(CATALOG_QUERY),
     await database.dataSource.query<JoinRow[]>(JOIN_ROWS_QUERY),
     await database.dataSource.query<NumbersRow[]>(NUMBERS_QUERY),
-    await database.dataSource.query<CountRow[]>(FILTER_COUNTS_QUERY),
   ];
 
   beforeAll(async () => {
@@ -172,12 +108,7 @@ describe(IngestService, () => {
       imports: [LoggerModule],
       migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
       project: "enumerrans",
-      providers: [
-        CatalogIngestService,
-        FiltersIngestService,
-        IngestService,
-        NumbersIngestService,
-      ],
+      providers: [CatalogIngestService, IngestService, NumbersIngestService],
     });
     service = database.module.get(IngestService);
     await service.ingest(100);
@@ -187,19 +118,21 @@ describe(IngestService, () => {
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
-  it("keeps every group's filter counts as main had them", async () => {
+  it("puts as many numbers under each tag as the bitmaps did", async () => {
     expect.hasAssertions();
 
-    const rows = await database.dataSource.query<
-      { counts: string; group: string }[]
-    >(
-      `select g.slug as "group", string_agg(f.slug || ':' || f.count, ' ' order by (f.slug || ':' || f.count) collate "C") as counts
-       from filters f join groups g on g.id = f.group_id group by g.slug`,
+    const [row] = await database.dataSource.query<{ counts: string }[]>(
+      `select string_agg(slug || ':' || count, ' ' order by slug collate "C") as counts
+       from (
+         select t.slug, count(distinct n.value) as count from tags t
+         join tag_trees r on r.ancestor_id = t.id
+         left join number_tags n on n.tag_id = r.descendant_id
+         where t.slug = any($1) group by t.slug
+       ) as counted`,
+      [TAG_COUNTS_AT_100.split(" ").map((pair) => pair.split(":")[0])],
     );
 
-    expect(
-      Object.fromEntries(rows.map(({ counts, group }) => [group, counts])),
-    ).toStrictEqual(COUNTS_AT_100);
+    expect(row?.counts).toBe(TAG_COUNTS_AT_100);
   });
 
   it("links 6 to each tag it carries once, perfect among them", async () => {
@@ -310,18 +243,6 @@ describe(IngestService, () => {
     expect(expected.size).toBeGreaterThan(TAGS.length / 2);
   });
 
-  it("counts the primes up to 100 in the prime filter", async () => {
-    expect.hasAssertions();
-
-    await expect(countOf("primality", "prime")).resolves.toBe("25");
-  });
-
-  it("counts the abundant numbers up to 100 in the abundant filter", async () => {
-    expect.hasAssertions();
-
-    await expect(countOf("abundance", "abundant")).resolves.toBe("22");
-  });
-
   it("walks the divisor edges from 12 to its divisors 1, 2, 3, 4 and 6", async () => {
     expect.hasAssertions();
 
@@ -353,14 +274,13 @@ describe(IngestService, () => {
     expect(rows).toStrictEqual([{ target: "25" }]);
   });
 
-  it("keeps the catalog ids, the join rows and the filter counts on a second run", async () => {
+  it("keeps the catalog ids, the join rows and the row counts on a second run", async () => {
     expect.hasAssertions();
 
     const catalog =
       await database.dataSource.query<CatalogRow[]>(CATALOG_QUERY);
     const joins = await database.dataSource.query<JoinRow[]>(JOIN_ROWS_QUERY);
-    const counts =
-      await database.dataSource.query<CountRow[]>(FILTER_COUNTS_QUERY);
+    const counts = await database.dataSource.query<NumbersRow[]>(NUMBERS_QUERY);
 
     expect(catalog).not.toHaveLength(0);
     expect(joins).not.toHaveLength(0);
@@ -375,16 +295,16 @@ describe(IngestService, () => {
       database.dataSource.query<JoinRow[]>(JOIN_ROWS_QUERY),
     ).resolves.toStrictEqual(joins);
     await expect(
-      database.dataSource.query<CountRow[]>(FILTER_COUNTS_QUERY),
+      database.dataSource.query<NumbersRow[]>(NUMBERS_QUERY),
     ).resolves.toStrictEqual(counts);
   });
 
-  it("rolls back the catalog, numbers and filters when a write after the catalog fails", async () => {
+  it("rolls back the catalog and numbers when a write after the catalog fails", async () => {
     expect.hasAssertions();
 
     const before = await snapshot();
-    const filters = database.module.get(FiltersIngestService);
-    vi.spyOn(filters, "write").mockRejectedValueOnce(
+    const numbers = database.module.get(NumbersIngestService);
+    vi.spyOn(numbers, "write").mockRejectedValueOnce(
       new Error("injected failure"),
     );
 
@@ -400,40 +320,5 @@ describe(IngestService, () => {
     );
 
     expect(rows).toStrictEqual([{ linked: "2" }]);
-  });
-
-  it("gives each tag a group names a filter", async () => {
-    expect.hasAssertions();
-
-    await expect(countOf("abundance", "deficient")).resolves.toBeDefined();
-    await expect(countOf("abundance", "perfect")).resolves.toBeDefined();
-  });
-
-  it("stores a tag filter's members as the numbers carrying the tag", async () => {
-    expect.hasAssertions();
-
-    const { numbers } = numberRows(100, DEFAULT_SEQUENCE_CAPS);
-    const carrying = membersByTagOf(numbers).get("abundant") ?? [];
-    const [parent] = await database.dataSource.query<
-      { count: string; members: number[] }[]
-    >(
-      "select f.count::text as count, rb_to_array(f.numbers) as members from filters f join groups g on g.id = f.group_id where g.slug = 'abundance' and f.slug = 'abundant'",
-    );
-
-    expect(carrying.length).toBeGreaterThan(0);
-    expect(Number(parent?.count)).toBe(carrying.length);
-    expect(parent?.members).toStrictEqual(carrying);
-  });
-
-  it("gives a tag with no members a filter of count 0 and an empty bitmap", async () => {
-    expect.hasAssertions();
-
-    const rows = await database.dataSource.query<
-      { cardinality: string; count: string }[]
-    >(
-      "select f.count::text as count, rb_cardinality(f.numbers)::text as cardinality from filters f where f.slug = 'quasi-perfect'",
-    );
-
-    expect(rows).toStrictEqual([{ cardinality: "0", count: "0" }]);
   });
 });

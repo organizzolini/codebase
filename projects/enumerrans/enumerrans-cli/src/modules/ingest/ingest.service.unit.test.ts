@@ -8,7 +8,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { IngestService } from "./ingest.service";
 import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
-import { FiltersIngestService } from "./modules/filters-ingest/filters-ingest.service";
 import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.service";
 
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
@@ -19,7 +18,7 @@ import type { DataSource, EntityManager } from "typeorm";
 const moduleOptions = (
   dataSource: DeepMocked<DataSource>,
 ): Parameters<typeof buildTestingModule>[1] => ({
-  mocks: [CatalogIngestService, FiltersIngestService, NumbersIngestService],
+  mocks: [CatalogIngestService, NumbersIngestService],
   providers: [{ provide: getDataSourceToken(), useValue: dataSource }],
 });
 
@@ -65,7 +64,7 @@ describe(IngestService, () => {
     );
   });
 
-  it("writes the catalog, numbers and filters in one transaction under the default caps", async () => {
+  it("writes the catalog, and numbers in one transaction under the default caps", async () => {
     const { built, dataSource } = await build();
 
     await built.instance.ingest(12);
@@ -88,7 +87,7 @@ describe(IngestService, () => {
     await built.instance.ingest(12);
 
     expect(manager.query).toHaveBeenCalledWith(
-      "analyze numbers, number_tags, divisor_edges, aliquot_edges, filters",
+      "analyze numbers, number_tags, divisor_edges, aliquot_edges",
     );
   });
 

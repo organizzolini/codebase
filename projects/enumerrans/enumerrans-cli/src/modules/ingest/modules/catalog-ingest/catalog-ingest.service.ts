@@ -1,15 +1,12 @@
 import { Injectable } from "@nestjs/common";
 
 import {
-  FIELDS,
-  GROUPS,
   MEASURES,
   METRICS,
   OEIS_SEQUENCES,
   TAGS,
 } from "@codebase/enumerrans-core";
 import {
-  Group,
   Measure,
   Metric,
   MetricExpression,
@@ -20,13 +17,12 @@ import { LoggerService } from "@codebase/observability";
 
 import { allExpressionNodes } from "./catalog-ingest.utilities";
 
-import type { CatalogIds } from "./catalog-ingest.types";
 import type { EntityManager } from "typeorm";
 
 /**
  * Upserts the catalog by slug, and metric expressions by path, so a rerun keeps
  * every id. The edges and joins hold no ids anything else keeps, so they are rewritten.
- * A slug retired from the catalog stays until someone deletes its row by hand.
+ * A tag the catalog no longer names is deleted.
  */
 @Injectable()
 export class CatalogIngestService {
@@ -45,7 +41,7 @@ export class CatalogIngestService {
   /** The id of each row of `table`, by slug. */
   private async idsBySlug(
     manager: EntityManager,
-    table: "groups" | "measures" | "metrics" | "tags",
+    table: "measures" | "metrics" | "tags",
   ): Promise<Map<string, string>> {
     const rows = await manager.query<{ id: string; slug: string }[]>(
       `select id::text as id, slug from ${table}`,
@@ -135,66 +131,6 @@ export class CatalogIngestService {
     return new Map([...saved].map(([path, node]) => [path, node.id]));
   }
 
-  /** Upserts the groups, then rewrites their edges and OEIS joins from their fields. */
-  private async writeGroups(
-    manager: EntityManager,
-  ): Promise<Map<string, string>> {
-    await manager.upsert(
-      Group,
-      GROUPS.map((group) => ({
-        field: FIELDS.find(({ slug }) => slug === group.field)?.column ?? null,
-        isFilterable: group.isFilterable,
-        isGroupable: group.isGroupable,
-        isSelectable: group.isSelectable,
-        isSortable: group.isSortable,
-        kind: group.kind,
-        name: group.name,
-        note: group.note,
-        rank: group.rank,
-        slug: group.slug,
-        // A group names its own tags in the core, so it points at no root.
-        tagId: null,
-        width: group.width ?? null,
-      })),
-      ["slug"],
-    );
-    const groups = await this.idsBySlug(manager, "groups");
-
-    const coarser = GROUPS.flatMap((group) =>
-      group.coarser === undefined
-        ? []
-        : [
-            {
-              coarser: this.requireId(groups, group.coarser),
-              finer: this.requireId(groups, group.slug),
-            },
-          ],
-    );
-    await this.syncPairs(manager, {
-      columns: ["source_node", "target_node"],
-      pairs: coarser.map(({ coarser: target, finer }) => [finer, target]),
-      table: "group_edges",
-      types: ["uuid", "uuid"],
-    });
-
-    const fieldJoins = GROUPS.flatMap((group) => {
-      const field = FIELDS.find(({ slug }) => slug === group.field);
-
-      return (field?.oeis ?? []).map((oeis) => ({
-        groupId: this.requireId(groups, group.slug),
-        oeis,
-      }));
-    });
-    await this.syncPairs(manager, {
-      columns: ["group_id", "oeis_sequence_id"],
-      pairs: fieldJoins.map(({ groupId, oeis }) => [groupId, oeis]),
-      table: "group_oeis_sequences",
-      types: ["uuid", "text"],
-    });
-
-    return groups;
-  }
-
   /** Upserts the measures by slug. */
   private async writeMeasures(manager: EntityManager): Promise<void> {
     await manager.upsert(
@@ -258,7 +194,10 @@ export class CatalogIngestService {
     );
   }
 
-  /** Upserts the tags, then rewrites their edges and OEIS joins. */
+  /**
+   * Upserts the tags, deletes the retired ones, whose joins cascade, then
+   * rewrites the edges and OEIS joins.
+   */
   private async writeTags(
     manager: EntityManager,
   ): Promise<Map<string, string>> {
@@ -268,6 +207,9 @@ export class CatalogIngestService {
       TAGS.map(({ oeis: _oeis, parents: _parents, ...tag }) => tag),
       ["slug"],
     );
+    await manager.query("delete from tags where slug <> all($1::text[])", [
+      TAGS.map(({ slug }) => slug),
+    ]);
     const tags = await this.idsBySlug(manager, "tags");
 
     const edges = TAGS.flatMap((tag) =>
@@ -298,14 +240,13 @@ export class CatalogIngestService {
 
   // 🌎 Public Methods
 
-  /** Writes the catalog through `manager` and returns the ids the filters need. */
-  async write(manager: EntityManager): Promise<CatalogIds> {
+  /** Writes the catalog through `manager` and returns each tag's id by slug. */
+  async write(manager: EntityManager): Promise<ReadonlyMap<string, string>> {
     await this.writeOeis(manager);
     const tags = await this.writeTags(manager);
-    const groups = await this.writeGroups(manager);
     await this.writeMeasures(manager);
     await this.writeMetrics(manager, await this.idsBySlug(manager, "measures"));
 
-    return { groups, tags };
+    return tags;
   }
 }
