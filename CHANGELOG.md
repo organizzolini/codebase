@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.22.1](https://github.com/organizzolini/codebase/compare/v7.22.0...v7.22.1) (2026-12-23)
+
+### ⚡ Performance Improvements
+
+* **configuration,integration,dependencies:** ⚡️ run the typed lint rules in oxlint ([#3705](https://github.com/organizzolini/codebase/issues/3705)) ([1caf877](https://github.com/organizzolini/codebase/commit/1caf8774e6919ecf4d5aafe3690d12e82ac84232)), closes [#3631](https://github.com/organizzolini/codebase/issues/3631) [#3632](https://github.com/organizzolini/codebase/issues/3632) [#3633](https://github.com/organizzolini/codebase/issues/3633) [#3634](https://github.com/organizzolini/codebase/issues/3634) [#3635](https://github.com/organizzolini/codebase/issues/3635), references [#3631](https://github.com/organizzolini/codebase/issues/3631) [#3657](https://github.com/organizzolini/codebase/issues/3657) [#3630](https://github.com/organizzolini/codebase/issues/3630)
+* **configuration:** ⚡️ stop loading types in eslint ([#3707](https://github.com/organizzolini/codebase/issues/3707)) ([936da57](https://github.com/organizzolini/codebase/commit/936da57338b452ae3e0df24e2fc1ec272de8749d)), closes [#3636](https://github.com/organizzolini/codebase/issues/3636) [#3637](https://github.com/organizzolini/codebase/issues/3637) [#3638](https://github.com/organizzolini/codebase/issues/3638) [#3639](https://github.com/organizzolini/codebase/issues/3639), references [#3636](https://github.com/organizzolini/codebase/issues/3636) [#3630](https://github.com/organizzolini/codebase/issues/3630) [#3705](https://github.com/organizzolini/codebase/issues/3705)
+* **integration,deployments:** ⚡️ run eslint without a custom executor ([#3709](https://github.com/organizzolini/codebase/issues/3709)) ([717b711](https://github.com/organizzolini/codebase/commit/717b711ee746382986637b9c7fb05f3ee28dabb7)), closes [#3640](https://github.com/organizzolini/codebase/issues/3640) [#3641](https://github.com/organizzolini/codebase/issues/3641) [#3642](https://github.com/organizzolini/codebase/issues/3642), references [#3630](https://github.com/organizzolini/codebase/issues/3630) [#3707](https://github.com/organizzolini/codebase/issues/3707)
+
+### 📝 Documentation
+
+* **documentation:** 📝 say how to ship a stack without gh stack ([#3721](https://github.com/organizzolini/codebase/issues/3721)) ([5a195b6](https://github.com/organizzolini/codebase/commit/5a195b6ef8cc468fedb5585c84f12794f0d601f8)), closes [#3630](https://github.com/organizzolini/codebase/issues/3630), references [#3705](https://github.com/organizzolini/codebase/issues/3705) [#3707](https://github.com/organizzolini/codebase/issues/3707) [#3709](https://github.com/organizzolini/codebase/issues/3709)
+* **infrastructure,caelundas,persistence:** 📝 record the lessons from the production roster merge ([#3710](https://github.com/organizzolini/codebase/issues/3710)) ([b92db51](https://github.com/organizzolini/codebase/commit/b92db519ef27d983fa4c074293a245f09130162e)), closes [#3594](https://github.com/organizzolini/codebase/issues/3594), references [#3377](https://github.com/organizzolini/codebase/issues/3377) [#3470](https://github.com/organizzolini/codebase/issues/3470)
+
+### 📦 Build System
+
+* **infrastructure,persistence,caelundas:** 📦️ run three replicas of each app with more memory and cpu ([#3670](https://github.com/organizzolini/codebase/issues/3670)) ([137fe12](https://github.com/organizzolini/codebase/commit/137fe12aeceafd7f347f930cad35b9610d2f2fc6)), closes [#3669](https://github.com/organizzolini/codebase/issues/3669), references [#3483](https://github.com/organizzolini/codebase/issues/3483) [#3483](https://github.com/organizzolini/codebase/issues/3483)
+
 ## [7.22.0](https://github.com/organizzolini/codebase/compare/v7.21.0...v7.22.0) (2026-12-23)
 
 ### ✨ Features
