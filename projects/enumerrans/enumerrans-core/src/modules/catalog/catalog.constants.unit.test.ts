@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { MEASURES, METRICS } from "./catalog-measures.constants";
+import { BUCKETS } from "./modules/buckets/buckets.constants";
 import { FIELD_DEFINITIONS, FIELDS } from "./modules/groups/fields.constants";
 import { GROUPS } from "./modules/groups/groups.constants";
 import { OEIS_SEQUENCES } from "./modules/tags/oeis.constants";
@@ -205,6 +206,45 @@ describe("catalog", () => {
       );
 
       expect(stray).toStrictEqual([]);
+    });
+  });
+
+  describe("buckets", () => {
+    it("share no slug with each other or with a tag", () => {
+      const slugs = [...TAGS, ...BUCKETS].map((entry) => entry.slug);
+
+      expect(new Set(slugs).size).toBe(slugs.length);
+    });
+
+    it("slice every other field, never the abundancy fraction's parts", () => {
+      expect(new Set(BUCKETS.map((bucket) => bucket.field))).toStrictEqual(
+        new Set(
+          FIELDS.map((field) => field.slug).filter(
+            (slug) =>
+              slug !== "abundancy-numerator" &&
+              slug !== "abundancy-denominator",
+          ),
+        ),
+      );
+    });
+
+    it("name each set after its field and size", () => {
+      expect(BUCKETS.map((bucket) => bucket.slug)).toStrictEqual([
+        "divisor-count-by-10",
+        "unitary-divisor-count-by-10",
+        "aliquot-length-by-10",
+        "quasi-aliquot-length-by-10",
+        "abundancy-by-0-1",
+        "abundancy-by-0-5",
+        "abundancy-by-1",
+        "aliquot-sum-by-magnitude",
+        "bi-unitary-divisor-sum-by-magnitude",
+        "divisor-sum-by-magnitude",
+        "infinitary-divisor-sum-by-magnitude",
+        "quasi-aliquot-sum-by-magnitude",
+        "unitary-aliquot-sum-by-magnitude",
+        "unitary-divisor-sum-by-magnitude",
+      ]);
     });
   });
 

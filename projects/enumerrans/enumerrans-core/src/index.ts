@@ -5,6 +5,16 @@ export {
 } from "./modules/catalog/catalog-measures.constants";
 export { CatalogModule } from "./modules/catalog/catalog.module";
 export { CatalogService } from "./modules/catalog/catalog.service";
+export type {
+  BucketBounds,
+  BucketDefinition,
+  BucketSlug,
+} from "./modules/catalog/catalog.types";
+export { BUCKETS } from "./modules/catalog/modules/buckets/buckets.constants";
+export {
+  bucketBoundsOf,
+  bucketNameOf,
+} from "./modules/catalog/modules/buckets/buckets.utilities";
 export { FIELDS } from "./modules/catalog/modules/groups/fields.constants";
 export { GROUPS } from "./modules/catalog/modules/groups/groups.constants";
 export { OEIS_SEQUENCES } from "./modules/catalog/modules/tags/oeis.constants";

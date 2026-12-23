@@ -5,13 +5,13 @@
 A library, with no database and no server. It computes what is true of each number from
 1 up (divisors and their sums, abundancy, aliquot sequences, untouchable and friendly
 numbers, record holders) and holds the catalog the rest of Enumerrans names things by:
-the groups, tags, fields, measures, metrics and OEIS sequences.
+the groups, tags, buckets, fields, measures, metrics and OEIS sequences.
 
 ## Modules
 
 | Module         | Holds                                                           |
 | -------------- | --------------------------------------------------------------- |
-| `catalog`      | The groups, tags, fields, measures, metrics and OEIS sequences  |
+| `catalog`      | Groups, tags, buckets, fields, measures, metrics, OEIS IDs      |
 | `classify`     | The tags a number carries, and the range tables behind them     |
 | `divisors`     | Divisor sums and counts, plain, unitary, bi-unitary, infinitary |
 | `friendliness` | Friendly and solitary numbers                                   |
