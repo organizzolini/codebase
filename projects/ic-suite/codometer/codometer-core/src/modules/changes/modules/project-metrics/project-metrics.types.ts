@@ -38,6 +38,8 @@ export interface PreparedProject {
   sides:
     | Error
     | { after: MeasureArguments; before: MeasureArguments | undefined };
+  /** What is left unread on both sides. */
+  skipped: ChangeFailures;
   target: ProjectTarget;
 }
 
@@ -45,7 +47,8 @@ export interface PreparedProject {
 export interface ProjectOutcome {
   measured:
     | { after: MeasurementResult; before: MeasurementResult | undefined }
-    | { error: unknown };
+    | { error: unknown; isBefore: boolean };
+  skipped: ChangeFailures;
   target: ProjectTarget;
 }
 

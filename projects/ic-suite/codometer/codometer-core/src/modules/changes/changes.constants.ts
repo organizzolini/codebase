@@ -2,6 +2,9 @@
 
 // 🔑 Public Constants
 
+/** Opens the reason of a failure only the side before the branch has. */
+export const BEFORE_BRANCH_PREFIX = "Before the branch: ";
+
 // 🚨 Errors
 
 /** Raised when a change report is asked for and the configuration declares no `changes`. */

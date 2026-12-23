@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, symlinkSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
@@ -258,6 +258,138 @@ describe("the change report of a real branch", () => {
       ]);
     },
   );
+
+  it("says which ignore file it did not follow", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      "alpha/codometer.config.json": projectConfiguration([], {
+        excludeFrom: [".linked-ignore"],
+      }),
+      "alpha/rules": "src\n",
+    });
+    symlinkSync("rules", path.join(repository.root, "alpha/.linked-ignore"));
+    const { failures, metrics } = await repository.report();
+
+    expect(metrics.map(({ project }) => project)).toStrictEqual(["alpha"]);
+    expect(failures).toStrictEqual([
+      {
+        project: "alpha",
+        reason:
+          "is a symbolic link, so it was not followed and nothing it lists was left out.",
+        subject: ".linked-ignore",
+      },
+    ]);
+  });
+
+  it("says an unreadable file the branch fixed was so before it", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      "beta/src/bad.entities.ts": "class {{{\n",
+    });
+    repository.write({ "beta/src/bad.entities.ts": "export class Fixed {}\n" });
+    const { failures } = await repository.report();
+
+    expect(failures).toStrictEqual([
+      {
+        project: "beta",
+        reason: expect.stringMatching(/^Before the branch: /) as string,
+        subject: "beta/src/bad.entities.ts",
+      },
+    ]);
+  });
+
+  it("lists a measurement failure both sides have once, and marks one only the before side has", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    const real = repository.measurement.measure.bind(repository.measurement);
+    vi.spyOn(repository.measurement, "measure").mockImplementation((args) => {
+      const measurement = real(args);
+      const isBefore = args.workingDirectory.includes(
+        `${path.sep}before${path.sep}`,
+      );
+      const failed = (subject: string, reason: string): void => {
+        measurement.failures.push({ kind: "input", reason, subject });
+      };
+
+      // A kept problem can be worded differently on each side.
+      failed("kept", isBefore ? "broken on line 1" : "broken on line 2");
+
+      if (isBefore) {
+        failed("fixed", "broken");
+      }
+
+      return measurement;
+    });
+    repository.write({ "beta/src/two.ts": "export const two = 22;\n" });
+    const { failures } = await repository.report();
+
+    expect(failures).toStrictEqual([
+      { project: "beta", reason: "broken on line 2", subject: "kept" },
+      {
+        project: "beta",
+        reason: "Before the branch: broken",
+        subject: "fixed",
+      },
+    ]);
+  });
+
+  it("says when only the side before the branch could not be measured", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    const real = repository.measurement.measure.bind(repository.measurement);
+    vi.spyOn(repository.measurement, "measure").mockImplementation((args) => {
+      if (args.workingDirectory.includes(`${path.sep}before${path.sep}`)) {
+        throw new Error("cannot read it");
+      }
+
+      return real(args);
+    });
+    repository.write({ "beta/src/two.ts": "export const two = 22;\n" });
+    const { failures } = await repository.report();
+
+    expect(failures).toStrictEqual([
+      {
+        project: "beta",
+        reason: "Before the branch: cannot read it",
+        subject: "beta/codometer.config.json",
+      },
+    ]);
+  });
+
+  it("measures both sides with a configuration the branch added", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      "fresh/project.json": "{}",
+      "fresh/src/added.ts": "export const added = 3;\n",
+    });
+    repository.write({
+      "fresh/codometer.config.json": projectConfiguration(),
+    });
+    const { metrics } = await repository.report();
+
+    expect(metrics.map(({ project }) => project)).toStrictEqual(["fresh"]);
+    expect(valueOf(metrics[0]?.before, "typescript.files")).toBe(1);
+    expect(valueOf(metrics[0]?.after, "typescript.files")).toBe(1);
+  });
+
+  it("leaves a project whose configuration the branch removed to the root", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.remove("alpha/codometer.config.json");
+    const { failures, metrics } = await repository.report();
+
+    expect(failures).toStrictEqual([]);
+    expect(metrics.map(({ project }) => project)).toStrictEqual(["codebase"]);
+  });
 
   it("puts an unreadable file under the project holding it", async () => {
     expect.hasAssertions();

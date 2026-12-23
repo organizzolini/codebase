@@ -99,4 +99,24 @@ describe("the bundle sizes of a change report", () => {
       { project: "beta", subject: "beta/codometer-report.json" },
     ]);
   });
+
+  it("says a baseline report it cannot read, rather than call the bundle new", async () => {
+    expect.hasAssertions();
+
+    const repository = await built();
+    repository.write({ "baseline/beta/codometer-report.json": "{" });
+    const { failures, sizes } = await repository.report({
+      baselineDirectory: "baseline",
+    });
+
+    expect(failures).toStrictEqual([
+      {
+        project: "beta",
+        reason:
+          "the baseline report is not a codometer report, so sizes are not compared.",
+        subject: "beta/codometer-report.json",
+      },
+    ]);
+    expect(sizes.map(({ project }) => project)).toStrictEqual(["alpha"]);
+  });
 });

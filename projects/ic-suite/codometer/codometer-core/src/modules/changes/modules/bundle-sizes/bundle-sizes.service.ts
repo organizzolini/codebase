@@ -83,6 +83,25 @@ export class BundleSizesService {
       baselineDirectory === undefined
         ? undefined
         : this.savedReports.read(path.join(baselineDirectory, relative));
+    // Without this the bundle would read as new.
+    if (
+      baselineDirectory !== undefined &&
+      saved === undefined &&
+      existsSync(path.join(baselineDirectory, relative))
+    ) {
+      return {
+        failures: [
+          {
+            project,
+            reason:
+              "the baseline report is not a codometer report, so sizes are not compared.",
+            subject: relative,
+          },
+        ],
+        sizes: [],
+      };
+    }
+
     const targets = this.bytesOf(after, baselineDirectory === undefined);
     const before = saved && {
       failures: [],

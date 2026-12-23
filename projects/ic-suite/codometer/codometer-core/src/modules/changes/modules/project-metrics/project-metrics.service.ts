@@ -7,6 +7,7 @@ import { Injectable } from "@nestjs/common";
 import { SourceScopeService } from "../../../measure/modules/source-scope/source-scope.service";
 import { DestinationsService } from "../../../run/modules/destinations/destinations.service";
 import { ReportService } from "../../../run/modules/report/report.service";
+import { BEFORE_BRANCH_PREFIX } from "../../changes.constants";
 import { ROOT_PROJECT_NAME } from "../items/modules/projects/projects.constants";
 import { ProjectsService } from "../items/modules/projects/projects.service";
 
@@ -59,31 +60,72 @@ export class ProjectMetricsService {
   private failureOf(
     changes: ChangeSet,
     target: ProjectTarget,
-    error: unknown,
+    { error, isBefore }: { error: unknown; isBefore: boolean },
   ): MeasuredProjects["failures"][number] {
     const reason = error instanceof Error ? error.message : String(error);
+    const prefix = isBefore ? BEFORE_BRANCH_PREFIX : "";
 
     return {
       project: target.name,
-      reason: this.scrub(changes, target, reason),
+      reason: `${prefix}${this.scrub(changes, target, reason)}`,
       subject: path.relative(changes.root, target.configurationPath),
     };
   }
 
-  /** What both sides of a project could not measure, under its name. */
+  /** What could not be measured, under the project's name; what only the side before has says so. */
   private failuresOf(
     project: string,
-    reports: (CodometerReport | undefined)[],
+    before: CodometerReport | undefined,
+    after: CodometerReport,
   ): MeasuredProjects["failures"] {
     const failures: MeasuredProjects["failures"] = [];
+    const current = new Set<string>();
 
-    for (const report of reports) {
-      for (const { reason, subject } of report?.failures ?? []) {
-        failures.push({ project, reason, subject });
+    for (const { reason, subject } of after.failures) {
+      current.add(subject);
+      failures.push({ project, reason, subject });
+    }
+
+    for (const { reason, subject } of before?.failures ?? []) {
+      if (!current.has(subject)) {
+        failures.push({
+          project,
+          reason: `${BEFORE_BRANCH_PREFIX}${reason}`,
+          subject,
+        });
       }
     }
 
     return failures;
+  }
+
+  /** The ignore files to read, and the links among them, which are not followed. */
+  private ignoreFilesOf(
+    changes: ChangeSet,
+    target: ProjectTarget,
+    { excludeFrom }: ResolvedCodometerConfiguration,
+  ): { followed: string[]; skipped: MeasuredProjects["failures"] } {
+    // Read from the after side alone, so editing one is no change in the code.
+    const directory = path.join(changes.after.directory, target.root);
+    const followed: string[] = [];
+    const skipped: MeasuredProjects["failures"] = [];
+
+    for (const name of excludeFrom) {
+      const file = path.resolve(directory, name);
+
+      if (lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink()) {
+        skipped.push({
+          project: target.name,
+          reason:
+            "is a symbolic link, so it was not followed and nothing it lists was left out.",
+          subject: path.relative(directory, file),
+        });
+      } else {
+        followed.push(file);
+      }
+    }
+
+    return { followed, skipped };
   }
 
   /** The configuration that measures a project's source, or why it could not be loaded. */
@@ -236,12 +278,6 @@ export class ProjectMetricsService {
   private sideArguments(args: SideArguments): MeasureArguments {
     const { changes, configuration, target } = args;
     const directory = path.join(args.side.directory, args.root);
-    // Ignore files are read from the after side alone, so editing one is no change in the code.
-    const excludeFrom = configuration.excludeFrom
-      .map((file) => path.resolve(changes.after.directory, target.root, file))
-      .filter(
-        (file) => !lstatSync(file, { throwIfNoEntry: false })?.isSymbolicLink(),
-      );
     const { destinations } = this.destinations.resolveDestinations({
       configuration,
       options: {},
@@ -250,7 +286,7 @@ export class ProjectMetricsService {
 
     return {
       commandDirectory: path.join(changes.root, target.root),
-      configuration: { ...configuration, excludeFrom },
+      configuration,
       outputPaths: this.destinations.listOutputPaths({
         destinations,
         workingDirectory: directory,
@@ -259,37 +295,45 @@ export class ProjectMetricsService {
     };
   }
 
-  /** How to measure both sides of a project, or why it cannot be. */
+  /** How to measure both sides of a project, or why it cannot be, and what is left unread. */
   private sidesOf(
     changes: ChangeSet,
     target: ProjectTarget,
     outcome: Awaited<ReturnType<ProjectMetricsService["load"]>>,
-  ): PreparedProject["sides"] {
+  ): Omit<PreparedProject, "target"> {
     if (outcome instanceof Error) {
-      return outcome;
+      return { sides: outcome, skipped: [] };
     }
 
-    const { configuration } = outcome;
+    const { followed, skipped } = this.ignoreFilesOf(
+      changes,
+      target,
+      outcome.configuration,
+    );
+    const configuration = { ...outcome.configuration, excludeFrom: followed };
     const shared = { changes, configuration, target };
 
     try {
-      return {
-        after: this.sideArguments({
-          ...shared,
-          root: target.root,
-          side: changes.after,
-        }),
-        before:
-          target.before === undefined
-            ? undefined
-            : this.sideArguments({
-                ...shared,
-                root: target.before,
-                side: changes.before,
-              }),
-      };
+      const after = this.sideArguments({
+        ...shared,
+        root: target.root,
+        side: changes.after,
+      });
+      const before =
+        target.before === undefined
+          ? undefined
+          : this.sideArguments({
+              ...shared,
+              root: target.before,
+              side: changes.before,
+            });
+
+      return { sides: { after, before }, skipped };
     } catch (error: unknown) {
-      return error instanceof Error ? error : new Error(String(error));
+      return {
+        sides: error instanceof Error ? error : new Error(String(error)),
+        skipped,
+      };
     }
   }
 
@@ -305,7 +349,7 @@ export class ProjectMetricsService {
     );
 
     return loaded.map(({ outcome, target }) => ({
-      sides: this.sidesOf(args.changes, target, outcome),
+      ...this.sidesOf(args.changes, target, outcome),
       target,
     }));
   }
@@ -315,7 +359,9 @@ export class ProjectMetricsService {
     const failures: MeasuredProjects["failures"] = [];
     const metrics: ProjectMetrics[] = [];
 
-    for (const { measured, target } of outcomes) {
+    for (const { measured, skipped, target } of outcomes) {
+      failures.push(...skipped);
+
       try {
         if (!("after" in measured)) {
           throw measured.error;
@@ -325,10 +371,12 @@ export class ProjectMetricsService {
         const before =
           measured.before && this.reportOf(changes, target, measured.before);
 
-        failures.push(...this.failuresOf(target.name, [before, after]));
+        failures.push(...this.failuresOf(target.name, before, after));
         metrics.push({ after, before, project: target.name });
       } catch (error: unknown) {
-        failures.push(this.failureOf(changes, target, error));
+        const isBefore = "isBefore" in measured && measured.isBefore;
+
+        failures.push(this.failureOf(changes, target, { error, isBefore }));
       }
     }
 

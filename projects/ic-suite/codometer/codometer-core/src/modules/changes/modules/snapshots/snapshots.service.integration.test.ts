@@ -487,6 +487,23 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
     ).toStrictEqual([]);
   });
 
+  it("leaves no folder behind when a side cannot be written out", async () => {
+    expect.hasAssertions();
+
+    const root = createRepository({
+      ".gitattributes": "*.txt filter=refuse\n",
+      "a.txt": "a\n",
+    });
+    git(root, "config", "filter.refuse.clean", "cat");
+    git(root, "config", "filter.refuse.smudge", "false");
+    git(root, "config", "filter.refuse.required", "true");
+    const temporary = createTemporaryDirectory("scratch");
+    overrideEnvironment({ TMPDIR: temporary });
+
+    await expect(compare(root, readRoot)).rejects.toThrow("a.txt");
+    expect(readdirSync(temporary)).toStrictEqual([]);
+  });
+
   it.each(["missing", "-main", "main:a.txt"])(
     "refuses %s, which names no commit",
     async (ref) => {

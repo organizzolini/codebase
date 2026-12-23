@@ -91,10 +91,10 @@ export class SyntaxService {
       return this.statementOf(parent, ancestors.slice(1));
     }
 
-    // The `export` of a node is part of its statement.
+    // Only an `export` has a `declaration`, and is part of its statement.
     const isExported =
-      (parent?.type === "ExportNamedDeclaration" ||
-        parent?.type === "ExportDefaultDeclaration") &&
+      parent !== undefined &&
+      "declaration" in parent &&
       parent.declaration === node;
 
     return isExported ? parent : node;

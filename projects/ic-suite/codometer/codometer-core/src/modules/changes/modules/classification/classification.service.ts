@@ -1,6 +1,7 @@
 import { CODOMETER_CHANGE_KINDS } from "@codometer/interface";
 import { Injectable } from "@nestjs/common";
 
+import { BEFORE_BRANCH_PREFIX } from "../../changes.constants";
 import { ItemsService } from "../items/items.service";
 
 import { DecisionsService } from "./modules/decisions/decisions.service";
@@ -47,9 +48,10 @@ export class ClassificationService {
   }: ClassifyArguments): ReportFailure[] {
     const renames = this.renamesOf(changes.files);
     const failed = new Set(after.failures.map(({ subject }) => subject));
-    const old = before.failures.map((failure) => ({
+    const old = before.failures.map(({ reason, subject, ...failure }) => ({
       ...failure,
-      subject: renames.get(failure.subject) ?? failure.subject,
+      reason: `${BEFORE_BRANCH_PREFIX}${reason}`,
+      subject: renames.get(subject) ?? subject,
     }));
 
     return [

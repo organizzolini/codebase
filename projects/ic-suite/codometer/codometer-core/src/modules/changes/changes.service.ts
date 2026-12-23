@@ -14,6 +14,7 @@ import { ProjectsService } from "./modules/items/modules/projects/projects.servi
 import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
 import { SnapshotsService } from "./modules/snapshots/snapshots.service";
 
+import type { MeasurementResult } from "../measure/measure.types";
 import type {
   AssembleReportArguments,
   ReportChangesArguments,
@@ -170,25 +171,31 @@ export class ChangesService {
         changes,
         configuration: settings,
       });
-      const prepared = await this.metrics.prepare({
+      const outcomes: ProjectOutcome[] = [];
+
+      for (const { sides, skipped, target } of await this.metrics.prepare({
         changes,
         configurationPath,
         settings,
-      });
-      const outcomes: ProjectOutcome[] = [];
+      })) {
+        // Set once the after side is measured, so a later failure is before's.
+        let after: MeasurementResult | undefined;
 
-      for (const { sides, target } of prepared) {
         try {
           if (sides instanceof Error) {
             throw sides;
           }
 
-          const after = this.measurement.measure(sides.after);
+          after = this.measurement.measure(sides.after);
           const before = sides.before && this.measurement.measure(sides.before);
 
-          outcomes.push({ measured: { after, before }, target });
+          outcomes.push({ measured: { after, before }, skipped, target });
         } catch (error: unknown) {
-          outcomes.push({ measured: { error }, target });
+          outcomes.push({
+            measured: { error, isBefore: after !== undefined },
+            skipped,
+            target,
+          });
         }
       }
 
