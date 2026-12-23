@@ -45,8 +45,9 @@ sides.
 
 ### Metric by metric
 
-Measure each project the change touched, from its own folder, at both refs.
-**Pass no `--output-*` flag**: a report written into the tree is noise in the
+Measure each project the change touched, from its own folder, at both refs. A
+project with no configuration of its own is covered by the root's: measure the
+repository root for it, as the block does. **Pass no `--output-*` flag**: a report written into the tree is noise in the
 diff, and some linters read it. The base goes in a throwaway git worktree, so
 both sides are measured on one Node runtime:
 
@@ -54,6 +55,7 @@ both sides are measured on one Node runtime:
 (
   set -e
   project=packages/widgets base=$(mktemp -d) out=$(mktemp -d)
+  [ -f "$project/codometer.config.ts" ] || project=.
   git worktree add --detach "$base" "$(git merge-base main HEAD)"
   trap 'git worktree remove --force "$base"' EXIT
   echo '{"targets":[]}' > "$out/before.json"
@@ -106,7 +108,8 @@ Compare each to the project's own history, never to a universal target.
 ## Headroom and comment budgets
 
 The change section holds neither. Run
-`codometer --config codometer.config.ts --format json` in each touched project.
+`codometer --config codometer.config.ts --format json` in each touched project,
+and at the root for one with no configuration of its own.
 
 A limit that held is written out exactly like one that did not, so the report
 shows how much room is left. A metric that used most of its remaining room in one
