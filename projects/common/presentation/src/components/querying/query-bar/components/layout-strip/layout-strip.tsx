@@ -1,8 +1,8 @@
 import { LayoutDashboard } from "lucide-react";
 
-import { toNodes } from "../../../query-nodes/query-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { findOption, nameOf, toSingle } from "../../query-bar.utilities";
+import { toNodes } from "../group-strip/components/query-nodes/query-nodes.utilities";
 
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarInputStripProperties } from "../../query-bar.types";

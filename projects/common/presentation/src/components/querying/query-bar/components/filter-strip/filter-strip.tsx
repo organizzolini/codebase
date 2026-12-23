@@ -1,9 +1,9 @@
 import { Filter } from "lucide-react";
 
-import { toGroupRows } from "../../../query-nodes/query-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
+import { toGroupRows } from "../group-strip/components/query-nodes/query-nodes.utilities";
 
 import { RangePanel } from "./components/range-panel/range-panel";
 import {

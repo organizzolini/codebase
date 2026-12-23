@@ -1,6 +1,5 @@
 import { Eye } from "lucide-react";
 
-import { toNodes } from "../../../query-nodes/query-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { CUSTOM_VIEW } from "../../query-bar.constants";
 import {
@@ -9,6 +8,7 @@ import {
   setSlice,
   toSingle,
 } from "../../query-bar.utilities";
+import { toNodes } from "../group-strip/components/query-nodes/query-nodes.utilities";
 
 import { toShownView, toViewed } from "./view-strip.utilities";
 

@@ -1,9 +1,5 @@
 import { ArrowUpDown } from "lucide-react";
 
-import {
-  toAttributeTree,
-  toReplaceMenu,
-} from "../../../query-nodes/query-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import {
@@ -18,8 +14,12 @@ import {
   setSlice,
   toFold,
 } from "../../query-bar.utilities";
+import {
+  toAttributeTree,
+  toReplaceMenu,
+} from "../group-strip/components/query-nodes/query-nodes.utilities";
 
-import { toApplied, toPickedLevels } from "./sort-strip.utilities";
+import { toPickedLevels, toReplaced } from "./sort-strip.utilities";
 
 import type {
   QueryFacetModel,
@@ -114,6 +114,15 @@ export function SortStrip(
     }
   };
 
+  // Makes a handler rather than calling one, so the call stack stays shallow.
+  const toReplaceHandler =
+    (level: QuerySortLevel) =>
+    (field: string): void => {
+      handleLevels(
+        toReplaced(levels, { field, level }, catalog.exclusiveSorts),
+      );
+    };
+
   const items = toAttributeTree(sorting.listed, "sort").nodes;
   const facets: QueryFacetModel[] = [];
 
@@ -121,24 +130,17 @@ export function SortStrip(
   for (const [index, level] of levels.entries()) {
     const reversed: QuerySortOrder =
       level.order === "ASCENDING" ? "DESCENDING" : "ASCENDING";
-    const picks = { current: level.field, picked: slugs };
     const option = findOption(options, level.field);
 
     facets.push({
       icon: option?.icon,
       key: level.field,
       label: option?.name ?? level.field,
-      menu: toReplaceMenu(items, picks, (field) => {
-        const replacement =
-          field === RELEVANCE_SORT ? RELEVANCE_DEFAULT : { ...level, field };
-        const next = levels.map((entry) =>
-          entry === level ? replacement : entry,
-        );
-
-        const applied = toApplied(next, field, catalog.exclusiveSorts);
-        // Not through the handler, which would deepen the call stack.
-        onChange(setSlice(value, "sorting", { levels: applied }));
-      }),
+      menu: toReplaceMenu(
+        items,
+        { current: level.field, picked: slugs },
+        toReplaceHandler(level),
+      ),
       options: {
         // The default stands until replaced, so it can be neither moved nor removed.
         ...(level === standing

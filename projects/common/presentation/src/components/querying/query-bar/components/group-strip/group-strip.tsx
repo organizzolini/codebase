@@ -1,13 +1,13 @@
 import { Layers } from "lucide-react";
 
-import {
-  toAttributeTree,
-  toGroupRows,
-} from "../../../query-nodes/query-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
+import {
+  toAttributeTree,
+  toGroupRows,
+} from "./components/query-nodes/query-nodes.utilities";
 import {
   toBulkChanges,
   toGrouping,

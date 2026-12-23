@@ -65,4 +65,17 @@ export function toPickedLevels(
   return next;
 }
 
+/** The levels with one sorting by another field. */
+export function toReplaced(
+  levels: readonly QuerySortLevel[],
+  { field, level }: Readonly<{ field: string; level: QuerySortLevel }>,
+  sets?: readonly (readonly string[])[],
+): QuerySortLevel[] {
+  const replacement =
+    field === RELEVANCE_SORT ? RELEVANCE_DEFAULT : { ...level, field };
+  const next = levels.map((entry) => (entry === level ? replacement : entry));
+
+  return toApplied(next, field, sets);
+}
+
 // 🔏 Private Functions

@@ -1,7 +1,3 @@
-import {
-  toLoadStatus,
-  toNodes,
-} from "../../../query-nodes/query-nodes.utilities";
 import { CATEGORY_PREFIX } from "../../query-bar.constants";
 import {
   countFilterNodes,
@@ -9,6 +5,10 @@ import {
   findOption,
   toChanges,
 } from "../../query-bar.utilities";
+import {
+  toLoadStatus,
+  toNodes,
+} from "../group-strip/components/query-nodes/query-nodes.utilities";
 
 import {
   listTextOperators,

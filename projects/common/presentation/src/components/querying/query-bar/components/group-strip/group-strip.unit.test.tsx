@@ -637,21 +637,19 @@ describe("group strip", () => {
   });
 
   describe("attributes beneath attributes", () => {
-    it("heads them with an ancestor that cannot be picked", async () => {
+    it("nests them in an ancestor that is a folder", async () => {
       const tree = await drawTree();
-      const heading = row(tree, /^Size/);
+      const folder = row(tree, /^Size/);
 
-      expect(heading.getAttribute("aria-checked")).toBeNull();
+      expect(folder.getAttribute("aria-checked")).toBeNull();
       expect(
         within(tree).queryByRole("treeitem", { name: /^Parity/ }),
       ).toBeNull();
 
-      fireEvent.click(heading);
+      fireEvent.click(folder);
 
       expect(emitted).toStrictEqual([]);
-      expect(row(heading, /^Parity/).getAttribute("aria-checked")).toBe(
-        "false",
-      );
+      expect(row(folder, /^Parity/).getAttribute("aria-checked")).toBe("false");
     });
 
     it("draws a box and a branch, its attribute in place of its option", async () => {

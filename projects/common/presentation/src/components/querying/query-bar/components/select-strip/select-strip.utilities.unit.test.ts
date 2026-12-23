@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { toAttributeTree } from "../../../query-nodes/query-nodes.utilities";
 import { CATALOG } from "../../query-bar.fixtures";
+import { toAttributeTree } from "../group-strip/components/query-nodes/query-nodes.utilities";
 
 import { toSelectMenu } from "./select-strip.utilities";
 

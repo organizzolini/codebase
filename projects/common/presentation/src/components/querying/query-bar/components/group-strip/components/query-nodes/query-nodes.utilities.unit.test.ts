@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { nameOf } from "../query-bar/query-bar.utilities";
+import { nameOf } from "../../../../query-bar.utilities";
 
 import {
   toAttributeTree,
@@ -13,7 +13,7 @@ import {
 import type {
   QueryAttribute,
   QueryAttributeRow,
-} from "../query-bar/query-bar.types";
+} from "../../../../query-bar.types";
 
 describe("query-nodes utilities", () => {
   describe(toGroupRows, () => {

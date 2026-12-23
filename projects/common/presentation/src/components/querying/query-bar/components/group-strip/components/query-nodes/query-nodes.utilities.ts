@@ -1,16 +1,16 @@
 import {
   CATEGORY_PREFIX,
-  HEADING_PREFIX,
-} from "../query-bar/query-bar.constants";
-import { toSingle } from "../query-bar/query-bar.utilities";
+  FOLDER_PREFIX,
+} from "../../../../query-bar.constants";
+import { toSingle } from "../../../../query-bar.utilities";
 
+import type { QueryMenuNode } from "../../../../../query-menu-tree/query-menu-tree.types";
+import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
   QueryAttribute,
   QueryAttributeRow,
   QueryCatalogNodeOption,
-} from "../query-bar/query-bar.types";
-import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
-import type { QueryMenuModel } from "../query-strip/query-strip.types";
+} from "../../../../query-bar.types";
 
 // 🌎 Public Functions
 
@@ -45,7 +45,7 @@ export function toAttributeTree<T extends QueryAttributeRow>(
     if (nested.length === 0) return { ...item, note };
 
     const path = `${prefix}${item.slug}`;
-    const value = isOffered ? path : `${HEADING_PREFIX}${path}`;
+    const value = isOffered ? path : `${FOLDER_PREFIX}${path}`;
     let plain = true;
 
     for (const { category, children, node } of nested) {
@@ -223,7 +223,7 @@ export function toReplaceMenu(
 
 // 🔏 Private Functions
 
-/** The nodes less others' picks and emptied headings. A pick that nests free rows stays as their heading. */
+/** The nodes less others' picks and emptied folders. A pick that nests free rows stays as their folder. */
 function toFree(
   nodes: readonly QueryMenuNode[],
   others: ReadonlySet<string>,
@@ -239,7 +239,7 @@ function toFree(
 
     if (others.has(node.value)) {
       if (node.nests === true && !isEmpty) {
-        const value = `${HEADING_PREFIX}${node.value}`;
+        const value = `${FOLDER_PREFIX}${node.value}`;
 
         free.push({ ...rest, children, value });
       }

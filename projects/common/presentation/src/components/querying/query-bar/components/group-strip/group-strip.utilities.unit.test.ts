@@ -159,8 +159,8 @@ describe("group strip utilities", () => {
     ]);
 
     expect(
-      placed.map((heading) =>
-        heading.children?.[0]?.children?.map((node) => node.value),
+      placed.map((folder) =>
+        folder.children?.[0]?.children?.map((node) => node.value),
       ),
     ).toStrictEqual([
       ["loop", "parity/other"],

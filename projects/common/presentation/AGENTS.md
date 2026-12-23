@@ -128,8 +128,8 @@ says Custom once filter, group, sort or another slice it sets differs.
 
 **Attributes beneath attributes.** `parents` names the attributes one is listed
 beneath in the Group, Select and Sort menus (`toAttributeTree`, in
-`querying/query-nodes/`); the Filter menu nests only options. A parent the strip
-does not offer is a heading with no box, shown only over something offered; one
+`group-strip/components/query-nodes/`); the Filter menu nests only options. A parent the strip
+does not offer is a folder with no box, shown only over something offered; one
 it offers is a box and a branch. Several parents show it under each. A disabled
 parent disables what is reached through it. Unknown parents, and links closing a
 cycle, are ignored. In the Group menu a nested attribute takes the place of a

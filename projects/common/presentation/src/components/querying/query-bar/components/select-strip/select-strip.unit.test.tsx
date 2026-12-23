@@ -121,7 +121,7 @@ describe("select strip", () => {
     ]);
   });
 
-  it("keeps a picked attribute as the heading of those beneath it", async () => {
+  it("keeps a picked attribute as the folder of those beneath it", async () => {
     const tree = await openMenu("Square", ["square", "parity"]);
     const parity = row(open(tree, /^Fields/, /^Size/), /^Parity/);
 
@@ -131,7 +131,7 @@ describe("select strip", () => {
     expect(row(parity, /^Even/)).toBeDefined();
   });
 
-  it("drops a heading left empty from a facet's menu", async () => {
+  it("drops a folder left empty from a facet's menu", async () => {
     const tree = await openMenu("Even", ["even", "square"]);
 
     expect(within(tree).queryByRole("treeitem", { name: /^Shape/ })).toBeNull();

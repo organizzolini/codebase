@@ -1,9 +1,10 @@
+import { CATEGORY_PREFIX, FOLDER_PREFIX } from "../../query-bar.constants";
+import { findDiscrete, nameOf, toChanges } from "../../query-bar.utilities";
+
 import {
   toLoadStatus,
   toNodes,
-} from "../../../query-nodes/query-nodes.utilities";
-import { CATEGORY_PREFIX, HEADING_PREFIX } from "../../query-bar.constants";
-import { findDiscrete, nameOf, toChanges } from "../../query-bar.utilities";
+} from "./components/query-nodes/query-nodes.utilities";
 
 import type {
   QueryMenuLimit,
@@ -150,7 +151,7 @@ export function toPartialNodes(
     const children = node.children && toPartialNodes(node.children, filters);
     const walked = children === undefined ? node : { ...node, children };
 
-    // Neither a heading nor an option is a group: only groups are marked.
+    // Neither a folder nor an option is a group: only groups are marked.
     if (value.startsWith(CATEGORY_PREFIX) || value.includes("/")) {
       nodes.push(walked);
       continue;
@@ -225,10 +226,10 @@ export function toPlacedNodes(
     if (node !== found) placed.add(node);
 
     for (const child of pending) {
-      // Only a category's rows are walked: a heading's are nested in it.
+      // Only a category's rows are walked: a folder's are nested in it.
       pending.push(...((child.defaultOpen && child.children) || []));
       within.set(
-        `${node.value}/${child.value.replace(HEADING_PREFIX, "")}`,
+        `${node.value}/${child.value.replace(FOLDER_PREFIX, "")}`,
         child,
       );
     }

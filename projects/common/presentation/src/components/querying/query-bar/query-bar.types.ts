@@ -130,7 +130,7 @@ export interface QueryCatalogNodeOption extends QueryCatalogOption {
 /** One strip option, with what a reader needs to choose it. */
 export interface QueryCatalogOption {
   /**
-   * The heading it is listed beneath; none leaves it at the top.
+   * The one it is listed beneath; none leaves it at the top.
    */
   category?: string | undefined;
   /**

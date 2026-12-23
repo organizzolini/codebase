@@ -13,8 +13,8 @@ import type {
 /** Starts the value of a category's branch, which is never picked. */
 export const CATEGORY_PREFIX = "category:";
 
-/** Starts the value of an attribute that only heads others; never picked. */
-export const HEADING_PREFIX = `${CATEGORY_PREFIX}parent:`;
+/** Starts the value of an attribute that is only a folder. */
+export const FOLDER_PREFIX = `${CATEGORY_PREFIX}parent:`;
 
 /** The view strip's option while no preset view is picked. */
 export const CUSTOM_VIEW: QueryCatalogOption = {
