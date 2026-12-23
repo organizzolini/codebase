@@ -65,7 +65,7 @@ describe(PostgresRolesService, () => {
     expect(report).toStrictEqual(
       ["lexico", "meanderaw"].map(
         (project) =>
-          `⚠️  Postgres has no role for ${project}. Run pnpm exec nx run persistence:postgres:recreate to create it, which erases all local data.`,
+          `⚠️  Postgres has no role for ${project}. Run pnpm exec nx run persistence:postgres:recreate to create it, which erases all local data and may rebuild the image for about an hour.`,
       ),
     );
     expect(fake.commands).toStrictEqual([READY, PROJECTS, ROLES]);

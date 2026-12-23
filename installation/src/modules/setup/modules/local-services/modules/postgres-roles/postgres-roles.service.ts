@@ -95,7 +95,7 @@ export class PostgresRolesService {
     for (const project of projects.stdout.split(/\s+/).filter(Boolean)) {
       if (!existing.has(`${project}_username`)) {
         console.info(
-          `⚠️  Postgres has no role for ${project}. Run pnpm exec nx run persistence:postgres:recreate to create it, which erases all local data.`,
+          `⚠️  Postgres has no role for ${project}. Run pnpm exec nx run persistence:postgres:recreate to create it, which erases all local data and may rebuild the image for about an hour.`,
         );
       }
     }
