@@ -37,7 +37,8 @@ catalog rows are rewritten each run, so one the catalog reverses is replaced.
 number up to 50,000. The untouchable sieve inside `createRangeContext` grows faster
 than the square of `n`: it took 2.1 s at 10,000, 21.5 s at 30,000 and 103 s at 50,000
 on a laptop, and 100,000 ran past nine minutes before it was stopped. The cap is the
-largest bound that finishes in about two minutes, and the roaring bitmap's 32-bit
+largest bound whose whole run, tag links and bitmaps included, finishes in about two
+minutes (130 s in a cloud container, against 10 s at 10,000), and the roaring bitmap's 32-bit
 limit stays far above it.
 
 The bound appears in four places, each on purpose: this command's default

@@ -22,7 +22,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **finer**: A group that rolls up into a coarser one, such as tens under hundreds.
 - **groupable**: Whether the Group menu offers the tag or group.
 - **infinitary**: Of the divisors whose prime-power parts are binary-digit subsets of the number's own.
-- **ingest**: The pg_cron job and procedure that copy the tagged tables into DuckLake.
+- **ingest**: The analytical ingest, the pg_cron job and procedure that copy the tagged tables into DuckLake; not the `ingest` command, which computes the numbers.
 - **initially**: Part of INITIALLY DEFERRED: the constraint trigger waits for commit by default.
 - **migrator**: A data source built over the migrations, to run the latest one down and up again.
 - **numerator**: The top of the abundancy fraction in lowest terms.

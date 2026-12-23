@@ -79,7 +79,7 @@ export class Tag extends MenuEntity {
   @GraphOutgoingEdges("TagEdge")
   childEdges?: Relation<GraphEdgeRow<Tag>>[];
 
-  /** Whether the menus show it but refuse to pick it, as it has no known members. */
+  /** Whether menus show it but refuse it, having no known members. */
   @Column("boolean", { default: false })
   isDisabled!: boolean;
 

@@ -33,7 +33,7 @@ const COPIES = ["number_tags", "numbers", "tag_edges", "tag_trees", "tags"];
 describe(NumberTag, () => {
   let admin: DataSource;
   let database: DatabaseTestingModule;
-  /** The ids of the tags `top`, `left`, `right` and `bottom`, a diamond. */
+  /** Ids of the diamond tags `top`, `left`, `right`, `bottom`. */
   let ids: string[];
 
   const query = async <Row extends object>(

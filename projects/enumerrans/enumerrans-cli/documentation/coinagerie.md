@@ -24,7 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **groupable**: Whether the Group menu offers the tag or group.
 - **hundred**: A range of numbers 100 wide, as the `number-hundreds` group buckets them.
 - **infinitary**: Of the divisors whose prime exponents have binary digits that are subsets of those in the number's own exponents.
-- **ingest**: The command that computes numbers 1 to `--max` and truncates and refills the database in one transaction.
+- **ingest**: The command that computes numbers 1 to `--max` and empties and refills the database in one transaction.
 - **numerator**: The top of the abundancy fraction in lowest terms.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, whose A-number sequences the ingest links to tags and groups.
 - **perfection**: In perfection family, the identities around a number equalling a sum of its divisors, such as semi-perfect or multi-perfect.
