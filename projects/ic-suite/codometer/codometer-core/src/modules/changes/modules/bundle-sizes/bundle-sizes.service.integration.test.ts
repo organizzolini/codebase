@@ -100,23 +100,34 @@ describe("the bundle sizes of a change report", () => {
     ]);
   });
 
-  it("says a baseline report it cannot read, rather than call the bundle new", async () => {
+  it("says a baseline report it cannot read, and reads the current one as if there were none", async () => {
     expect.hasAssertions();
 
     const repository = await built();
-    repository.write({ "baseline/beta/codometer-report.json": "{" });
+    repository.write({
+      "alpha/codometer-report.json": report(200, true).replace(
+        '"failures":[]',
+        '"failures":[{"kind":"input","reason":"broken","subject":"codebase"}]',
+      ),
+      "baseline/alpha/codometer-report.json": "{",
+    });
     const { failures, sizes } = await repository.report({
       baselineDirectory: "baseline",
     });
+    const alpha = sizes.find(({ project }) => project === "alpha");
 
     expect(failures).toStrictEqual([
       {
-        project: "beta",
+        project: "alpha",
         reason:
           "the baseline report is not a codometer report, so sizes are not compared.",
-        subject: "beta/codometer-report.json",
+        subject: "alpha/codometer-report.json",
       },
+      { project: "alpha", reason: "broken", subject: "codebase" },
     ]);
-    expect(sizes.map(({ project }) => project)).toStrictEqual(["alpha"]);
+    expect(alpha?.before).toBeUndefined();
+    expect(
+      alpha?.after?.targets[0]?.metrics.map(({ value }) => value),
+    ).toStrictEqual([200]);
   });
 });

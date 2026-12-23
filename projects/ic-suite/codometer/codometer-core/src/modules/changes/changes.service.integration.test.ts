@@ -338,6 +338,32 @@ describe("the change report of a real branch", () => {
     ]);
   });
 
+  it("fails only the project whose ignore file cannot be looked at", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository({
+      ...TWO_PROJECTS,
+      // Too long to be a file name, which is not the same as not found.
+      "alpha/codometer.config.json": projectConfiguration([], {
+        excludeFrom: ["a".repeat(300)],
+      }),
+    });
+    repository.write({
+      "alpha/src/one.ts": EDITED,
+      "beta/src/two.ts": "export const two = 22;\n",
+    });
+    const { failures, metrics } = await repository.report();
+
+    expect(metrics.map(({ project }) => project)).toStrictEqual(["beta"]);
+    expect(failures).toStrictEqual([
+      {
+        project: "alpha",
+        reason: expect.stringContaining("ENAMETOOLONG") as string,
+        subject: "alpha/codometer.config.json",
+      },
+    ]);
+  });
+
   it("says when only the side before the branch could not be measured", async () => {
     expect.hasAssertions();
 
@@ -351,7 +377,7 @@ describe("the change report of a real branch", () => {
       return real(args);
     });
     repository.write({ "beta/src/two.ts": "export const two = 22;\n" });
-    const { failures } = await repository.report();
+    const { failures, metrics } = await repository.report();
 
     expect(failures).toStrictEqual([
       {
@@ -360,6 +386,9 @@ describe("the change report of a real branch", () => {
         subject: "beta/codometer.config.json",
       },
     ]);
+    expect(metrics.map(({ project }) => project)).toStrictEqual(["beta"]);
+    expect(metrics[0]?.before).toBeUndefined();
+    expect(valueOf(metrics[0]?.after, "typescript.files")).toBe(1);
   });
 
   it("measures both sides with a configuration the branch added", async () => {

@@ -305,15 +305,21 @@ export class ProjectMetricsService {
       return { sides: outcome, skipped: [] };
     }
 
-    const { followed, skipped } = this.ignoreFilesOf(
-      changes,
-      target,
-      outcome.configuration,
-    );
-    const configuration = { ...outcome.configuration, excludeFrom: followed };
-    const shared = { changes, configuration, target };
+    let skipped: PreparedProject["skipped"] = [];
 
     try {
+      const ignored = this.ignoreFilesOf(
+        changes,
+        target,
+        outcome.configuration,
+      );
+      const configuration = {
+        ...outcome.configuration,
+        excludeFrom: ignored.followed,
+      };
+      const shared = { changes, configuration, target };
+      skipped = ignored.skipped;
+
       const after = this.sideArguments({
         ...shared,
         root: target.root,
@@ -363,7 +369,7 @@ export class ProjectMetricsService {
       failures.push(...skipped);
 
       try {
-        if (!("after" in measured)) {
+        if (measured.after === undefined) {
           throw measured.error;
         }
 
@@ -373,10 +379,20 @@ export class ProjectMetricsService {
 
         failures.push(...this.failuresOf(target.name, before, after));
         metrics.push({ after, before, project: target.name });
-      } catch (error: unknown) {
-        const isBefore = "isBefore" in measured && measured.isBefore;
 
-        failures.push(this.failureOf(changes, target, { error, isBefore }));
+        // The current numbers stand; only the old side is lost.
+        if ("error" in measured) {
+          failures.push(
+            this.failureOf(changes, target, {
+              error: measured.error,
+              isBefore: true,
+            }),
+          );
+        }
+      } catch (error: unknown) {
+        failures.push(
+          this.failureOf(changes, target, { error, isBefore: false }),
+        );
       }
     }
 

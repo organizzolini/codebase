@@ -178,7 +178,7 @@ export class ChangesService {
         configurationPath,
         settings,
       })) {
-        // Set once the after side is measured, so a later failure is before's.
+        // Set once the after side is measured, so it outlives a later failure.
         let after: MeasurementResult | undefined;
 
         try {
@@ -191,11 +191,7 @@ export class ChangesService {
 
           outcomes.push({ measured: { after, before }, skipped, target });
         } catch (error: unknown) {
-          outcomes.push({
-            measured: { error, isBefore: after !== undefined },
-            skipped,
-            target,
-          });
+          outcomes.push({ measured: { after, error }, skipped, target });
         }
       }
 

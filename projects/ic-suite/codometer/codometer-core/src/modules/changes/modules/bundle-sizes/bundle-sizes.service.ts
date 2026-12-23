@@ -79,30 +79,25 @@ export class BundleSizesService {
       };
     }
 
-    const saved =
-      baselineDirectory === undefined
-        ? undefined
-        : this.savedReports.read(path.join(baselineDirectory, relative));
-    // Without this the bundle would read as new.
-    if (
-      baselineDirectory !== undefined &&
-      saved === undefined &&
-      existsSync(path.join(baselineDirectory, relative))
-    ) {
-      return {
-        failures: [
-          {
-            project,
-            reason:
-              "the baseline report is not a codometer report, so sizes are not compared.",
-            subject: relative,
-          },
-        ],
-        sizes: [],
-      };
-    }
-
-    const targets = this.bytesOf(after, baselineDirectory === undefined);
+    const baseline =
+      baselineDirectory && path.join(baselineDirectory, relative);
+    const saved = baseline ? this.savedReports.read(baseline) : undefined;
+    // Compared with nothing, so said, or the bundle would read as new.
+    const unreadable =
+      saved === undefined && baseline !== undefined && existsSync(baseline)
+        ? [
+            {
+              project,
+              reason:
+                "the baseline report is not a codometer report, so sizes are not compared.",
+              subject: relative,
+            },
+          ]
+        : [];
+    const targets = this.bytesOf(
+      after,
+      baselineDirectory === undefined || unreadable.length > 0,
+    );
     const before = saved && {
       failures: [],
       targets: this.bytesOf(saved, false),
@@ -113,11 +108,14 @@ export class BundleSizesService {
         : [];
 
     return {
-      failures: after.failures.map(({ reason, subject }) => ({
-        project,
-        reason,
-        subject,
-      })),
+      failures: [
+        ...unreadable,
+        ...after.failures.map(({ reason, subject }) => ({
+          project,
+          reason,
+          subject,
+        })),
+      ],
       sizes,
     };
   }

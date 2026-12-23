@@ -45,9 +45,12 @@ export interface PreparedProject {
 
 /** What measuring one project gave: a measurement of each side, or what was thrown. */
 export interface ProjectOutcome {
-  measured:
-    | { after: MeasurementResult; before: MeasurementResult | undefined }
-    | { error: unknown; isBefore: boolean };
+  measured: {
+    after: MeasurementResult | undefined;
+    before?: MeasurementResult | undefined;
+    /** Thrown by the before side when `after` is there, else by the project. */
+    error?: unknown;
+  };
   skipped: ChangeFailures;
   target: ProjectTarget;
 }
