@@ -49,7 +49,7 @@ if [[ ${#MISSING[@]} -eq 0 ]] &&
 elif [[ ${#MISSING[@]} -eq 0 ]]; then
 	# Detached, because building the image can take an hour.
 	NODE_OPTIONS='' setsid nohup "${MAIN[@]}" local-services >>"${LOG_FILE}" 2>&1 </dev/null &
-	CONTEXT="🐘 Postgres is starting in the background, and its databases may be empty. ${BEFORE}, ${SEED}. It waits for Postgres, migrates, and loads production data for caelundas (this month's events; pass \`-- --start\` and \`--end\` for others) and enumerrans. If it fails, ${LOG_FILE} says why."
+	CONTEXT="🐘 Postgres is starting in the background, and its databases may be empty. ${BEFORE}, ${SEED}. It waits for Postgres, which can take up to an hour while its image builds, longer than a command may run, so run it in the background. It then migrates, and loads production data for caelundas (this month's events; pass \`-- --start\` and \`--end\` for others) and enumerrans. If it fails, ${LOG_FILE} says why."
 else
 	NAMES="${MISSING[*]}"
 	CONTEXT="🐘 Postgres was not started, because ${NAMES// / and } is missing. ${BEFORE}, fix that (\`pnpm install\` provides node_modules), then ${SEED}."
