@@ -53,6 +53,16 @@ export const FILE_BY_SYMBOL: Readonly<Record<string, string>> = {
   "♑": "capricorn-icon.svg",
   "♒": "aquarius-icon.svg",
   "♓": "pisces-icon.svg",
+  // Elements, modalities and polarities
+  "∿": "mutable-icon.svg",
+  "■": "fixed-icon.svg",
+  "⚊": "positive-icon.svg",
+  "⚋": "negative-icon.svg",
+  "✚": "cardinal-icon.svg",
+  "🜁": "air-icon.svg",
+  "🜂": "fire-icon.svg",
+  "🜃": "earth-element-icon.svg",
+  "🜄": "water-icon.svg",
   // Aspects
   "±": "biquintile-144-icon.png",
   "∓": "tridecile-108-icon.png",
@@ -158,6 +168,7 @@ export const FILE_BY_DECAN: Readonly<Record<string, string>> = {
  * Icons keyed by event name, where a symbol is shared.
  */
 export const FILE_BY_EVENT_NAME: Readonly<Record<string, string>> = {
+  "5 Body": "quintuple-stellium-icon.png",
   "Astronomical Dawn": "astronomical-dawn-icon.svg",
   "Astronomical Dusk": "astronomical-dusk-icon.svg",
   "Astronomical Twilight": "astronomical-dusk-icon.svg",
@@ -172,6 +183,7 @@ export const FILE_BY_EVENT_NAME: Readonly<Record<string, string>> = {
   "Fifteenth Hexadecan": "fifteenth-hexadecan-icon.svg",
   "Fifth Hexadecan": "fifth-hexadecan-icon.svg",
   "First Hexadecan": "first-hexadecan-icon.svg",
+  "Grand Trine": "grand-trine-icon.png",
   "Nautical Dawn": "nautical-dawn-icon.svg",
   "Nautical Dusk": "nautical-dusk-icon.svg",
   "Nautical Twilight": "nautical-dusk-icon.svg",
