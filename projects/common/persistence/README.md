@@ -24,21 +24,30 @@ run migrations or ingest data. Docker must be running.
 
 The Compose init script creates each project's role, database, and schema, and it
 runs only when the `postgres_data` volume is first created. Only the projects
-listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas) get DuckLake: pg_duckdb and
-pg_ducklake in their database, and the `ducklake_superuser` grant to their role.
-pg_cron is created once, in the `cron` database (`cron.database_name` in the settings file).
+listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas and lexico) get DuckLake:
+pg_duckdb and pg_ducklake in their database, the `ducklake_superuser` grant to
+their role, and the right to schedule its own pg_cron jobs. pg_cron is created
+once, in the `cron` database (`cron.database_name` in the settings file).
 
 Limitation: in a DuckLake-enabled database, a restore that drops and recreates
 tables (`postgresql-import --clean --ddl`, `postgresql-sync --mode replace`)
 fails for a table the target lacks. The extensions' `ALTER TABLE` event triggers
-reject the `ALTER TABLE IF EXISTS <missing table>` it emits; tables that exist
-restore normally. The caelundas databases have DuckLake and are sync and import
-targets, so migrate the target first, then sync:
+reject the `ALTER TABLE IF EXISTS <missing table>` it emits, and the import
+leaves the target unchanged; tables that exist restore normally. The caelundas
+and lexico databases have DuckLake and are sync and import targets, so migrate
+the target first, then move rows into it:
 
 ```bash
 nx run caelundas-db:migration:run   # the local database
 nx run caelundas-db:sync -- --source production --target local
+
+nx run lexico-db:migration:run
+pnpm exec nx run persistence:start:postgresql-import --args="--target-uri postgresql://lexico_username:lexico_password@localhost:5432/lexico_development --schema lexico --table words --data --clean --file ../lexico/lexico-cli/data/lexico.dump"
 ```
+
+A dump holds no enumerated types, so a database with no migrations refuses
+`--ddl` for Lexico's tables whatever the extensions. To restore one table that
+was dropped, keep `--ddl` and leave out `--clean`.
 
 A volume that already exists predates
 the extensions and must be recreated once with
@@ -55,6 +64,15 @@ The script fails if the project's role already exists, so run it once per
 project. `enumerrans` takes `POSTGRES_PROJECTS=enumerrans` and
 `POSTGRES_EXTENSIONS=enumerrans:roaringbitmap`: its extension is not trusted
 either, and only the rebuilt image carries it.
+
+A volume whose `lexico_development` predates Lexico's DuckLake already has the
+role, so the script cannot add it. Start the container with
+`nx run persistence:postgres:up`, then run the same steps as the admin:
+
+```bash
+docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d lexico_development -v ON_ERROR_STOP=1 -c "CREATE EXTENSION pg_duckdb" -c "CREATE EXTENSION pg_ducklake" -c "GRANT ducklake_superuser TO lexico_username"'
+docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d cron -v ON_ERROR_STOP=1 -c "GRANT USAGE ON SCHEMA cron TO lexico_username" -c "GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO lexico_username"'
+```
 
 `sempientor` also needs the `vector` extension in its schema. The extension is
 not trusted, so the project role cannot create it: the admin creates it after
@@ -227,6 +245,23 @@ kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql -
 
 The job is committed in the `cron` database at once: if its migration then rolls
 back, the job fails each minute until the migration succeeds.
+
+Lexico takes the same grants, and needs DuckLake in its cluster database too. The
+chart does not declare Lexico's role or databases, so with those in place the
+maintainer runs, for each Lexico database (`lexico_production` here):
+
+```bash
+kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname lexico_production \
+  --command 'CREATE EXTENSION IF NOT EXISTS pg_duckdb' \
+  --command 'CREATE EXTENSION IF NOT EXISTS pg_ducklake' \
+  --command 'GRANT ducklake_superuser TO lexico_username'
+kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname cron \
+  --command 'GRANT USAGE ON SCHEMA cron TO lexico_username' \
+  --command 'GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO lexico_username'
+```
+
+Declaring Lexico in the chart takes `analytical: true`, which covers the first
+command. Without it, the operator may revoke the `ducklake_superuser` grant.
 
 ## Usage
 
