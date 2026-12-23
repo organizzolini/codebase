@@ -355,6 +355,7 @@ begin
     select oid from pg_class
     where relnamespace = '${schema}'::regnamespace
       and relkind in ('r', 'p', 'v', 'm', 'f', 'S') and pg_has_role(relowner, 'usage')
+      and not has_table_privilege('${POSTGRES_READER_ROLE}', oid, 'select')
   loop
     execute format('grant select on table %s to ${POSTGRES_READER_ROLE}', relation);
   end loop;
