@@ -1,14 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
-import {
-  bucketBoundsOf,
-  BUCKETS,
-  FIELDS,
-  TAGS,
-} from "@codebase/enumerrans-core";
+import { BUCKETS, FIELDS, TAGS } from "@codebase/enumerrans-core";
 import { ConditionOperator } from "@codebase/interface";
 
-import { fieldOf, notFound } from "../../../requests/requests.utilities";
+import { notFound } from "../../../requests/requests.utilities";
 
 import {
   ABUNDANCY_BOUND_LIMIT,
@@ -18,10 +13,13 @@ import {
   OTHER,
 } from "./filtering-sql.constants";
 import {
+  boundsAt,
   checkBelow,
   checkFilterable,
   childrenOf,
+  columnOf,
   smallestFractionAtLeast,
+  tagColumnOf,
 } from "./filtering-sql.utilities";
 
 import type { FilterTreeNode } from "../../../requests/requests.types";
@@ -100,19 +98,16 @@ export class FilteringSqlService {
     values: readonly string[],
   ): string {
     const { slug } = bucket;
-    const field = fieldOf(bucket.field);
+    const column = columnOf(bucket);
 
     const terms = values.map((value) => {
       // The database takes no null byte, so no bucket starts with one.
       if (value.includes("\0")) throw notFound(`${slug}/${value}`, "filter");
-      if (value === OTHER) return `n."${field.column}" is null`;
+      if (value === OTHER) return `n."${column}" is null`;
 
-      const bounds = bucketBoundsOf(bucket, value);
-      if (bounds === undefined) {
-        throw new RangeError(`No bucket of ${slug} starts at ${value}.`);
-      }
+      const bounds = boundsAt(bucket, value);
 
-      return this.rangeSql(bindings, field.column, {
+      return this.rangeSql(bindings, column, {
         end: String(bounds.end),
         start: bounds.start === undefined ? "" : String(bounds.start),
       });
@@ -235,7 +230,7 @@ export class FilteringSqlService {
 
   /** Whether a number carries any of the tags, or one beneath them. */
   private tagSql(slugs: readonly string[]): string {
-    const columns = slugs.map((slug) => `n."${slug.replaceAll("-", "_")}"`);
+    const columns = slugs.map((slug) => `n."${tagColumnOf(slug)}"`);
 
     return `(${columns.join(" or ")})`;
   }

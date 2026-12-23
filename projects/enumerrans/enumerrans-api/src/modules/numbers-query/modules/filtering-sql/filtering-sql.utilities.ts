@@ -1,12 +1,26 @@
-import { TAG_ANCESTORS, TAGS } from "@codebase/enumerrans-core";
+import { bucketBoundsOf, TAG_ANCESTORS, TAGS } from "@codebase/enumerrans-core";
 
-import { notFound } from "../../../requests/requests.utilities";
+import { fieldOf, notFound } from "../../../requests/requests.utilities";
 
 import { OTHER } from "./filtering-sql.constants";
 
 import type { Fraction } from "./filtering-sql.types";
+import type { BucketBounds, BucketDefinition } from "@codebase/enumerrans-core";
 
 // 🌎 Public Functions
+
+/** The bounds of the bucket at `start`. @throws RangeError when none starts there. */
+export function boundsAt(
+  bucket: BucketDefinition,
+  start: string,
+): BucketBounds {
+  const bounds = bucketBoundsOf(bucket, start);
+  if (bounds === undefined) {
+    throw new RangeError(`No bucket of ${bucket.slug} starts at ${start}.`);
+  }
+
+  return bounds;
+}
 
 /** Refuses a pick that is neither `other` nor a tag below the branch. */
 export function checkBelow(branch: string, values: readonly string[]): void {
@@ -37,6 +51,11 @@ export function childrenOf(branch: string): string[] {
   return TAGS.filter(({ parents }) =>
     (parents as readonly string[]).includes(branch),
   ).map(({ slug }) => slug);
+}
+
+/** The number column a bucket set reads. */
+export function columnOf(bucket: BucketDefinition): string {
+  return fieldOf(bucket.field).column;
 }
 
 /** Whether a tag is anywhere below a branch: its child, or further down. */
@@ -74,6 +93,11 @@ export function smallestFractionAtLeast(
     10n ** BigInt(Math.max(-power, 0)),
     BigInt(maximumDenominator),
   );
+}
+
+/** The column of `n` that is true for a tag. */
+export function tagColumnOf(slug: string): string {
+  return slug.replaceAll("-", "_");
 }
 
 // 🔏 Private Functions

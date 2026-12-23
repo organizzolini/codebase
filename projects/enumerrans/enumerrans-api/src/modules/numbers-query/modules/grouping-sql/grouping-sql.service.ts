@@ -6,13 +6,12 @@ import { metricsOf } from "../../../levels/levels.utilities";
 import { notFound } from "../../../requests/requests.utilities";
 import { OTHER } from "../filtering-sql/filtering-sql.constants";
 import { FilteringSqlService } from "../filtering-sql/filtering-sql.service";
-import { childrenOf } from "../filtering-sql/filtering-sql.utilities";
+import { childrenOf, columnOf } from "../filtering-sql/filtering-sql.utilities";
 
 import {
   bucketKeyOf,
   bucketRankSql,
   bucketSlugSql,
-  columnOf,
   columnsOf,
   isFractional,
   measureSql,

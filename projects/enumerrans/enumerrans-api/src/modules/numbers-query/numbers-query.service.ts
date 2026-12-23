@@ -6,7 +6,10 @@ import { COUNT_SORT, VALUE_SORT } from "../requests/requests.constants";
 import { fieldOf } from "../requests/requests.utilities";
 
 import { FilteringSqlService } from "./modules/filtering-sql/filtering-sql.service";
-import { childrenOf } from "./modules/filtering-sql/filtering-sql.utilities";
+import {
+  childrenOf,
+  tagColumnOf,
+} from "./modules/filtering-sql/filtering-sql.utilities";
 import { GroupingSqlService } from "./modules/grouping-sql/grouping-sql.service";
 import { directionOf } from "./numbers-query.utilities";
 
@@ -179,9 +182,7 @@ order by ${order.map((term) => `p.${term}`).join(", ")}`,
     if (field === VALUE_SORT) return { columns: [], key: `s."value"` };
 
     if (TAGS.some((tag) => tag.slug === field && tag.isSortable)) {
-      const columns = childrenOf(field).map((slug) =>
-        slug.replaceAll("-", "_"),
-      );
+      const columns = childrenOf(field).map((slug) => tagColumnOf(slug));
       const cases = columns.map(
         (column, index) => `when s."${column}" then ${String(index)}`,
       );

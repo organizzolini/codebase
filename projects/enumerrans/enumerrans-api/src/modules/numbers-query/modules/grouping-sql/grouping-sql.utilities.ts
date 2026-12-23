@@ -1,7 +1,8 @@
-import { bucketBoundsOf, MEASURES } from "@codebase/enumerrans-core";
+import { MEASURES } from "@codebase/enumerrans-core";
 
 import { fieldOf } from "../../../requests/requests.utilities";
 import { OTHER } from "../filtering-sql/filtering-sql.constants";
+import { boundsAt, columnOf } from "../filtering-sql/filtering-sql.utilities";
 
 import { POWER_OF_TEN_STARTS } from "./grouping-sql.constants";
 
@@ -24,10 +25,7 @@ export function bucketKeyOf(
 ): null | number {
   if (start === OTHER) return null;
 
-  const bounds = bucketBoundsOf(bucket, start);
-  if (bounds === undefined) {
-    throw new RangeError(`No bucket of ${bucket.slug} starts at ${start}.`);
-  }
+  const bounds = boundsAt(bucket, start);
 
   // `below-1` has no start, and ranks 0.
   return Math.round((bounds.start ?? 0) * (isFractional(bucket) ? 10 : 1));
@@ -71,11 +69,6 @@ export function bucketSlugSql(bucket: BucketDefinition): string {
   }
 
   return `coalesce(${start}, '${OTHER}')`;
-}
-
-/** The number column a bucket set reads. */
-export function columnOf(bucket: BucketDefinition): string {
-  return fieldOf(bucket.field).column;
 }
 
 /** The columns of `n` a condition reads. */
