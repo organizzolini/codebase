@@ -1,10 +1,9 @@
 name: 🦹 Continuous Compliance
 
-# Compliance checks, run by `compliance` directly through Node.js:
-# 1. 🧑‍💼 Issue: issue metadata, types, hierarchy, and release significance, and
-#    keeping parent and child issues in step.
+# Compliance checks, run by `compliance`:
+# 1. 🧑‍💼 Issue: issue metadata, hierarchy, and release significance.
 # 2. 👮 Enforce: repository governance and workflow security.
-# 3. 🧑‍⚖️ Comply: pull request metadata and commit message conventions.
+# 3. 🧑‍⚖️ Comply: pull request metadata and commit messages.
 # 4. 🚥 Status: the status of the issues a pull request closes.
 
 on:
