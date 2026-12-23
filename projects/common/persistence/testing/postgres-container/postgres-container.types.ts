@@ -8,7 +8,7 @@ import type {
 /** What `startPostgresContainer` is given. */
 export interface PostgresContainerOptions {
   /**
-   * Adds DuckLake, its role grant, and pg_cron. Off by default, since they
+   * Adds DuckLake, pg_cron, and their role grants. Off by default, since they
    * break `postgresql-import --clean` for a missing table.
    */
   readonly analytical?: boolean;

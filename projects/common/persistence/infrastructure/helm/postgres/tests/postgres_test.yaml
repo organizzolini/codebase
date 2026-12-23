@@ -194,7 +194,7 @@ tests:
       - template: templates/cluster.yaml
         lengthEqual:
           path: spec.managed.roles
-          count: 3
+          count: 4
       - template: templates/databases.yaml
         hasDocuments:
           count: 3
@@ -316,6 +316,24 @@ tests:
           path: spec.managed.roles[0].inRoles
           content: ducklake_superuser
 
+  - it: lets an analytical project role schedule pg_cron jobs, and no other
+    template: templates/cluster.yaml
+    asserts:
+      - contains:
+          path: spec.managed.roles[0].inRoles
+          content: cron_scheduler
+      - equal:
+          path: spec.managed.roles[1].name
+          value: enumerrans_username
+      - notExists:
+          path: spec.managed.roles[1].inRoles
+      - contains:
+          path: spec.managed.roles
+          content:
+            name: cron_scheduler
+            ensure: present
+            login: false
+
   - it: declares ducklake_superuser as a role that cannot log in, before any grant
     template: templates/cluster.yaml
     asserts:
@@ -325,6 +343,17 @@ tests:
             name: ducklake_superuser
             ensure: present
             login: false
+
+  - it: grants scheduling to cron_scheduler after creating pg_cron
+    template: templates/cron-database.yaml
+    asserts:
+      - equal:
+          path: spec.extensions
+          value:
+            - name: pg_cron
+              ensure: present
+            - name: cron_scheduler
+              ensure: present
 
   - it: gives pg_cron its own cron database owned by postgres
     template: templates/cron-database.yaml

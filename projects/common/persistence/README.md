@@ -25,8 +25,9 @@ run migrations or ingest data. Docker must be running.
 The Compose init script creates each project's role, database, and schema, and it
 runs only when the `postgres_data` volume is first created. Only the projects
 listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas) get DuckLake: pg_duckdb and
-pg_ducklake in their database, and the `ducklake_superuser` grant to their role.
-pg_cron is created once, in the `cron` database (`cron.database_name` in the settings file).
+pg_ducklake in their database, and the `ducklake_superuser` and `cron_scheduler`
+grants to their role. pg_cron and `cron_scheduler` are created once, in the `cron`
+database (`cron.database_name` in the settings file).
 
 Limitation: in a DuckLake-enabled database, a restore that drops and recreates
 tables (`postgresql-import --clean --ddl`, `postgresql-sync --mode replace`)
@@ -107,6 +108,13 @@ pnpm exec nx run persistence:postgres-image:test    # start the local image, cre
 ```
 
 Compiling the bundled query engine takes a long time on a cold layer cache.
+
+The image also carries `cron_scheduler`, this repository's own SQL-only extension,
+in `infrastructure/docker/cron-scheduler`. It gives the `cron_scheduler` role the
+right to schedule pg_cron jobs. It is an extension because a CloudNativePG
+`Database` can declare extensions but not grants. To change its grants, add a
+`cron_scheduler--<from>--<to>.sql` script and set the `version` of the extension in
+the chart: CloudNativePG updates an installed extension only to a version it names.
 
 Each extension is pinned by commit in that Dockerfile, so bump one by hand:
 Dependabot does not watch them. `roaringbitmap` is not a trusted extension, so an
@@ -214,15 +222,15 @@ events and 30 million tag links, partitioned by year, ingested in 23–25 s. The
 backend peaked at about 350 MiB of anonymous memory, and each rewrite wrote
 360 MB of files.
 
-The job runs as the project's role. Its migration needs, once, in the `cron`
-database, the right to schedule its own jobs. A role can never schedule one for
-another. Compose and the Testcontainers harness grant it; on the cluster, or a
-local volume created earlier, run it as `postgres` before the migration:
+The job runs as the project's role, which needs the right to schedule its own jobs.
+A role can never schedule one for another. Members of the `cron_scheduler` role have
+that right, and every analytical project joins it: through `analytical: true` in the
+chart, `POSTGRES_ANALYTICAL_PROJECTS` in Compose, and the `analytical` option of
+the Testcontainers harness. Only a local volume created earlier needs it by hand,
+once, on the rebuilt image:
 
 ```bash
-kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname cron \
-  --command 'GRANT USAGE ON SCHEMA cron TO caelundas_username' \
-  --command 'GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO caelundas_username'
+docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d cron -c "CREATE EXTENSION cron_scheduler;" -c "GRANT cron_scheduler TO caelundas_username;"'
 ```
 
 The job is committed in the `cron` database at once: if its migration then rolls
