@@ -197,7 +197,7 @@
     "actionlint": [
       {
         "cache": true,
-        "description": "Lint every workflow under .github/workflows with actionlint (expression types, shell steps through shellcheck, runner labels, permissions scopes). actionlint reads workflows only, so the composite actions under .github/actions are covered by zizmor. .github/actionlint.yaml holds its one ignored message with the reason. Part of lint-code. Requires actionlint on PATH.",
+        "description": "Lint every workflow under .github/workflows with actionlint (expression types, shell steps through shellcheck, runner labels, permissions scopes). actionlint reads workflows only, so the composite actions under .github/actions are covered by zizmor. .github/actionlint.yaml holds each ignored message with its reason. Part of lint-code. Requires actionlint on PATH.",
         "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:name:configuration"]
@@ -1501,6 +1501,7 @@
           "json": "{workspaceRoot}/projects/common/testing/configuration/tsconfig.json"
         },
         "{workspaceRoot}/configuration/typescript/vitest.config.ts",
+        "{workspaceRoot}/configuration/typescript/vitest-react.config.ts",
         "{workspaceRoot}/projects/common/testing/src/setup.ts",
         {
           "env": "CI"

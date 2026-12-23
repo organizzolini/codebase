@@ -210,13 +210,13 @@ The integration test runs it over the genuine `un-` and `-er` words and their ro
 
 ## Assay
 
-`SempientorAssaySurveyService` (in `compose-coinages/modules/assay-survey`, its judging phases in `modules/assay-phases`) fills a survey's meaning columns on its readings in three phases, `ASSAY_PHASES` in that order, as one resumable graph run.
+`SempientorAssaySurveyService` (in `compose-coinages/modules/assay-survey`, its judging phases in `modules/assay-phases`) fills a survey's meaning columns on its coinages a wave at a time, as one resumable graph run. Each wave is the next unjudged coinages, read off the `coinages_survey_last_sense_score` index: every affix sense's best first, then every sense's second, and so on, by `last_sense_id`. A wave goes through three phases, `ASSAY_PHASES` after `wave`, before the next is picked, so only coinages about to be judged are embedded.
 
 1. **Embed.** Each reading's composed gloss, built from its parts, is embedded through the model contract, in requests of 500, and stored in `gloss_embedding` with its model.
 2. **Nearest.** Each reading is placed against the database alone: `nearest_word_id` and `nearest_word_similarity` record the word of any spelling whose sense lies nearest its gloss. A reading spelled as a word gets `new_sense` true when no sense of that word lies at `NEW_SENSE_SIMILARITY` (0.5) or more from its gloss, so an existing word with a different meaning is a candidate new sense of it. A composed gloss is worded unlike a dictionary's, so even a matching sense lies only near 0.64; another word with the same affix lies below 0.5.
 3. **Judge.** The configured model rates each reading from 0 to 1 for how clearly a fluent speaker would read the word as its composed meaning (`judge_rating`), and gives a short label, `passed` or `failed`, in `meaning_verdict`. Each judged batch is scored again in the same transaction.
 
-- Readings are taken from the top of each affix sense's list down. `judgeBatchSize` (10 by default, at most 50) readings carry each judging request. `limit` is one budget of readings across the phases: each reading counts once per phase it runs.
+- A wave holds 500 coinages, one embedding request's worth, or a third of what is left of `limit`, rounded up, so the budget carries it through every phase. `judgeBatchSize` (10 by default, at most 50) coinages carry each judging request. `limit` is one budget across the phases: each coinage counts once per phase it runs.
 - Nothing is deleted or blocked. A stop on the budget or on the daily quota leaves the run to resume where it stopped (see [rerun to resume](#rerun-to-resume)).
 - It refuses a phonotactic or semantic survey with a clear error before recording anything: their gaps have no spelling to read.
 

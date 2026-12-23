@@ -104,6 +104,8 @@ them identical to upstream; compose them from code outside those directories.
 against a `QueryCatalog`; `toQueryInput` maps the state to the API's query input.
 Its `PageStrip` takes the rows' `total` to show the last page and stop the next
 button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names none.
+`QueryPager`, in `querying/query-pager/`, is the same pager for a caller's own
+rows, and `COUNT_FORMAT` writes its counts.
 
 ### Theming Strategy
 

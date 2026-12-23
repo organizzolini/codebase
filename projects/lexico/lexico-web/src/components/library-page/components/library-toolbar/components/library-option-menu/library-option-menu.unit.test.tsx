@@ -1,14 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Sunrise, Sunset } from "lucide-react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { stubAnimations } from "../../../../../../../testing/animations";
 
 import { LibraryOptionMenu } from "./library-option-menu";
 
 import type { LibraryOptionMenuProperties } from "./library-option-menu";
-
-stubAnimations();
 
 const OPTIONS = [
   { icon: Sunrise, label: "Start", value: "start" },
@@ -31,6 +29,8 @@ function properties(
 }
 
 describe(LibraryOptionMenu, () => {
+  beforeAll(stubAnimations);
+
   it("applies its class name", () => {
     render(
       <LibraryOptionMenu

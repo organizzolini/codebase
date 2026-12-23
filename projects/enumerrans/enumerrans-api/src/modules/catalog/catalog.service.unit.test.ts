@@ -8,6 +8,10 @@ import {
   OEIS_SEQUENCES,
   TAGS,
 } from "@codebase/enumerrans-core";
+import {
+  FILTER_MAXIMUM_NODES,
+  GROUPING_MAXIMUM_FILTERS,
+} from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ViewsService } from "../views/views.service";
@@ -77,5 +81,14 @@ describe(CatalogService, () => {
     const [group] = service.catalog().groups;
 
     expect(group).not.toHaveProperty("filters");
+  });
+
+  it("says the most a query may name, as its schema holds it", async () => {
+    const service = await build();
+
+    expect(service.catalog().limits).toStrictEqual({
+      filterNodes: FILTER_MAXIMUM_NODES,
+      groupingFilters: GROUPING_MAXIMUM_FILTERS,
+    });
   });
 });

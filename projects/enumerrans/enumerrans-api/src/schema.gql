@@ -5,6 +5,7 @@
 type Catalog {
   fields: [CatalogField!]!
   groups: [CatalogGroup!]!
+  limits: CatalogLimits!
   measures: [CatalogMeasure!]!
   metrics: [CatalogMetric!]!
   oeis: [CatalogOeis!]!
@@ -40,6 +41,14 @@ type CatalogGroup {
 
   """The bucket size of a range group."""
   width: Float
+}
+
+type CatalogLimits {
+  """Nodes of a filter tree, its root one."""
+  filterNodes: Int!
+
+  """Filters narrowing a grouping."""
+  groupingFilters: Int!
 }
 
 type CatalogMeasure {
@@ -104,6 +113,11 @@ input FilteringInput {
 }
 
 input GroupingInput {
+  """
+  Filter slugs to keep as headings, as group/filter; a level naming none keeps all.
+  """
+  filters: [String!]
+
   """Group slugs, outermost first; at most 8."""
   levels: [String!]!
 }
@@ -256,14 +270,14 @@ input SelectingInput {
 }
 
 """Which way a sort level orders."""
-enum SortDirection {
+enum SortLevelDirection {
   ASCENDING
   DESCENDING
 }
 
 input SortLevelInput {
   """Which way to order."""
-  direction: SortDirection!
+  direction: SortLevelDirection!
 
   """The slug to order by."""
   slug: String!
@@ -280,7 +294,29 @@ type View {
   name: String!
   note: String!
 
+  """What it selects, when it selects anything of its own."""
+  selecting: ViewSelecting
+
   """The view's slug."""
+  slug: String!
+
+  """What it sorts by, when it sorts by anything of its own."""
+  sorting: [ViewSortLevel!]
+}
+
+type ViewSelecting {
+  """The field slugs it selects."""
+  fields: [String!]!
+
+  """The tag slugs it selects."""
+  tags: [String!]!
+}
+
+type ViewSortLevel {
+  """Which way it orders."""
+  direction: SortLevelDirection!
+
+  """The slug it orders by."""
   slug: String!
 }
 

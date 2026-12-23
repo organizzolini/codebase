@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { FONT_SIZES } from "../../reader.constants";
 
@@ -11,6 +11,10 @@ const { readFontSize, stepFontSize, writeFontSize } = renderHook(() =>
 
 describe(useFontSize, () => {
   beforeEach(() => {
+    globalThis.localStorage.clear();
+  });
+
+  afterAll(() => {
     globalThis.localStorage.clear();
   });
 

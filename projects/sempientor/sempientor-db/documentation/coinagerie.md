@@ -5,7 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **affix**: A prefix or suffix that several words share, stored as a `morphemes` row whose `word_count` is its number of real splits; `discover-affixes` finds it, and `induce` discovers its senses from the words that bear it.
-- **assay**: The three resumable phases that judge a survey's readings: embed the composed gloss, place it against the nearest existing word, then have the model rate it.
+- **assay**: Judging a survey's coinages a wave at a time, each wave through three resumable phases: embed the composed gloss, place it against the nearest existing word, then have the model rate it.
 - **biphone**: An adjacent pair of segments in a syllable, with the edge markers `^` and `$` standing before the first and after the last; a PhonotacticBiphone row counts one.
 - **checkpoint**: A row that recorded how many lines of a lexicon stream were committed; the table is dropped, and only old migrations name it.
 - **coda**: The consonants that close a syllable after its nucleus, and one of the three slots a PhonotacticSegment position is in.

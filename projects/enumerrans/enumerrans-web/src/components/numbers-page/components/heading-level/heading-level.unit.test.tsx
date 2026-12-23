@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { serveNumbersApi } from "../../../../../testing/api/numbers-api";
 import { CATALOG } from "../../../../../testing/numbers-catalog";
@@ -7,11 +7,13 @@ import { CATALOG } from "../../../../../testing/numbers-catalog";
 import { HeadingLevel } from "./heading-level";
 
 import type { QueryState } from "@codebase/presentation";
+import type { ReactNode } from "react";
 
 const GROUPED: QueryState = {
-  display: ["mean-digit-sum"],
+  display: [],
   grouping: { levels: ["parity"] },
   layout: "list",
+  selecting: { fields: [], metrics: ["mean-digit-sum"], tags: [] },
 };
 
 describe(HeadingLevel, () => {
@@ -23,6 +25,8 @@ describe(HeadingLevel, () => {
         catalog={CATALOG}
         className="heading-level"
         depth={1}
+        layout="list"
+        onChange={vi.fn<() => void>()}
         path={[]}
         value={GROUPED}
       />,
@@ -40,6 +44,8 @@ describe(HeadingLevel, () => {
       <HeadingLevel
         catalog={CATALOG}
         depth={1}
+        layout="list"
+        onChange={vi.fn<() => void>()}
         path={[]}
         value={GROUPED}
       />,
@@ -60,12 +66,46 @@ describe(HeadingLevel, () => {
       <HeadingLevel
         catalog={CATALOG}
         depth={1}
+        layout="list"
+        onChange={vi.fn<() => void>()}
         path={[]}
         value={GROUPED}
       />,
     );
 
     await expect(screen.findByText("Down.")).resolves.toBeDefined();
+  });
+
+  it("keeps its headings until the next page of them arrives", async () => {
+    const api = serveNumbersApi();
+    const level = (page: number): ReactNode => (
+      <HeadingLevel
+        catalog={CATALOG}
+        depth={1}
+        layout="list"
+        onChange={vi.fn<() => void>()}
+        path={[]}
+        value={{ ...GROUPED, pagination: { page, size: 50 } }}
+      />
+    );
+    const { rerender } = render(level(1));
+    await screen.findAllByTestId("heading-item");
+    const release = api.hold();
+
+    rerender(level(2));
+
+    const cards = screen.getAllByTestId("heading-item");
+    const card = cards[0]?.firstElementChild;
+
+    expect(cards).toHaveLength(2);
+    expect(card?.getAttribute("aria-busy")).toBe("true");
+    expect(card?.className).toContain("opacity-50");
+
+    release();
+
+    await waitFor(() => {
+      expect(card?.getAttribute("aria-busy")).toBeNull();
+    });
   });
 
   it("takes a query with no grouping for its last level", async () => {
@@ -75,6 +115,8 @@ describe(HeadingLevel, () => {
       <HeadingLevel
         catalog={CATALOG}
         depth={1}
+        layout="list"
+        onChange={vi.fn<() => void>()}
         path={[]}
         value={{ display: [], layout: "list" }}
       />,

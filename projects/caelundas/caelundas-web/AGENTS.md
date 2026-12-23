@@ -395,6 +395,11 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   one. Each group is colored by its own tag in the scheme (`createColorScheme`; a level
   under a `parent` gives each child of that tag a palette color), nothing when
   `layout.colors=false`.
+- Everything a mouse can do on an event, a finger can too. A tap opens and closes the hover card
+  (`useTapTooltip`, which the locked facets share), since the vendored tooltip answers only a mouse and the
+  keyboard; a long press opens the right-click menu and no card; and a swipe that starts on an event
+  scrolls, as `SCROLLABLE_EVENTS_CLASS_NAME` and the Gantt's `ganttBars` hooks undo the `touch-action: none` the
+  vendored grids set for a drag, which is off here. A timeline bar's tap opens its dialog in place of a card.
 - Right clicking an event (a pill, a list row, a timeline instant) opens a
   menu of Group by, Sort by and Filter by, each listing only what that event
   has: its tags with the tags above them, then its timings. `EventMenu`
@@ -763,7 +768,10 @@ API's two keys: `order` is a tag sort with no tag, and `name`, `count`,
 Checked by hand in the browser against a seeded local API, at 320 and 375 pixels
 (a phone), 768 and 800 (a tablet), and 1024 and 1280 (a desktop). At each,
 the toolbar's buttons sit inside the width, the page never scrolls sideways,
-and the title shows whole. The Filter button opens its menu as a popover at each width.
+and the title shows whole, save a day's long title at 320, which is cut short. A facet too long for
+the strip cuts its labels short instead of widening the page: a page wider than the phone places
+every menu off the screen. The Filter button opens its menu as a popover at each width, and a menu
+is never taller than the room beside its button, a phone on its side included; it scrolls instead.
 
 | View      | Phone (375)                                    | Tablet (800) | Desktop (1280) |
 | --------- | ---------------------------------------------- | ------------ | -------------- |
@@ -794,35 +802,10 @@ before measuring: a background tab windows the timeline differently.
 
 ## Unit tests share a module registry
 
-`*.unit.test.*` files run without isolation: one worker keeps its modules,
-globals, and `HTMLElement` from file to file. Every other test file is
-isolated. CI does not shuffle, so a leak shows up later as a flaky failure in
-some other file.
-
-- A file that uses `vi.mock` calls `vi.resetModules()` in a `vi.hoisted`, so
-  the mock reaches modules an earlier file loaded. The shared React setup sees
-  the reset and empties the registry again after the file:
-
-  ```ts
-  vi.hoisted(() => {
-    vi.resetModules();
-  });
-  ```
-
-  ESLint names any file that forgets.
-
-- Restore what a file changes, in its own `afterEach` or `afterAll`: stubbed
-  globals (`vi.unstubAllGlobals`), prototype properties, and module-level
-  stores and caches, such as Skyfield playback or `CALENDAR_EVENTS_CACHE`.
-- In a file that resets, do not call `setViewportWidth` from a static import of
-  `testing/viewport`: it is a different copy from the one `testing/setup.ts`
-  installed, so the call silently changes nothing.
-
-Check a new or changed unit test with a few shuffled runs from this folder:
-
-```bash
-pnpm exec vitest run --config configuration/vitest.config.ts --project unit --sequence.shuffle
-```
+Follow the [shared registry rules](../../common/testing/AGENTS.md#shared-module-registry).
+Here, restore stores and caches such as Skyfield playback and
+`CALENDAR_EVENTS_CACHE`, and in a file that resets, do not call
+`setViewportWidth` from a static import of `testing/viewport`.
 
 ## Key files
 

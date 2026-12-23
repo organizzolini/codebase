@@ -47,6 +47,13 @@ export const NO_NATIVE_TOOLTIP = {
   functions: { formatEventLabel: (): undefined => undefined },
 };
 
+// The vendored calendar holds every touch on an event for a drag, which is off here.
+/**
+ * Lets a swipe that starts on an event scroll.
+ */
+export const SCROLLABLE_EVENTS_CLASS_NAME =
+  "[&_[data-slot=event-calendar-event]]:touch-auto";
+
 /**
  * No tag roots, one array for every render.
  */

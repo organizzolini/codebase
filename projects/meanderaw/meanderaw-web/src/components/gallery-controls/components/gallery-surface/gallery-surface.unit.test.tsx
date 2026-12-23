@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { Button } from "@codebase/presentation";
 
@@ -21,21 +21,22 @@ async function openSurface(): Promise<void> {
 
 /** Sets what `(min-width: …)` queries answer, by the width the window has. */
 function setWidth(width: number): void {
-  Object.defineProperty(globalThis, "matchMedia", {
-    configurable: true,
-    value: (query: string) => {
-      const minimum = Number(/\d+/u.exec(query)?.[0] ?? 0);
+  const { matchMedia } = globalThis;
 
-      return {
-        addEventListener: (): void => {},
-        addListener: (): void => {},
-        matches: width >= minimum,
-        media: query,
-        removeEventListener: (): void => {},
-        removeListener: (): void => {},
-      };
-    },
-    writable: true,
+  vi.stubGlobal("matchMedia", (query: string) => {
+    const minimum = Number(/\d+/u.exec(query)?.[0] ?? 0);
+
+    return {
+      addEventListener: (): void => {},
+      addListener: (): void => {},
+      matches: width >= minimum,
+      media: query,
+      removeEventListener: (): void => {},
+      removeListener: (): void => {},
+    };
+  });
+  onTestFinished(() => {
+    vi.stubGlobal("matchMedia", matchMedia);
   });
 }
 

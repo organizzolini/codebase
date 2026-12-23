@@ -30,7 +30,7 @@ directory's own entries but still judges everything beneath it (`.` names the
 measured root, so the project root is never judged); it applies to breadth only,
 since depth is where a folder sits. The workspace also excludes the project root's own
 `configuration` (a nested `configuration` module is still judged),
-`**/assets`, `**/migrations`, and the vendored `**/components/ui` and
+`**/assets`, `**/migrations`, `**/screenshots`, and the vendored `**/components/ui` and
 `**/components/reui`. The tree is rebuilt from discovered files, so ignored
 files are never entries. A depth breach names the shallowest directory past the
 ceiling once. The measured root is named `.`. Never raise the ceiling to pass.

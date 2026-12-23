@@ -95,10 +95,23 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
             fields: z.array(z.object({ slug: z.string() })),
             groups: z.array(z.object({ note: z.string(), slug: z.string() })),
             metrics: z.array(z.object({ slug: z.string() })),
-            views: z.array(z.object({ slug: z.string() })),
+            views: z.array(
+              z.object({
+                selecting: z
+                  .object({
+                    fields: z.array(z.string()),
+                    tags: z.array(z.string()),
+                  })
+                  .nullable(),
+                slug: z.string(),
+                sorting: z
+                  .array(z.object({ direction: z.string(), slug: z.string() }))
+                  .nullable(),
+              }),
+            ),
           }),
         }),
-        `{ catalog { groups { slug note } fields { slug } metrics { slug } views { slug } } }`,
+        `{ catalog { groups { slug note } fields { slug } metrics { slug } views { slug selecting { fields tags } sorting { direction slug } } } }`,
       );
 
       expect(catalog.groups.map(({ slug }) => slug).toSorted()).toStrictEqual(
@@ -107,6 +120,15 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(catalog.views.map(({ slug }) => slug)).toStrictEqual([
         "perfect-family",
         "aliquot-fates",
+      ]);
+      // No preset view selects anything of its own.
+      expect(catalog.views.map(({ selecting }) => selecting)).toStrictEqual([
+        null,
+        null,
+      ]);
+      expect(catalog.views.map(({ sorting }) => sorting)).toStrictEqual([
+        [{ direction: "DESCENDING", slug: "count" }],
+        null,
       ]);
       expect(catalog.fields.length).toBeGreaterThan(0);
       expect(catalog.metrics.map(({ slug }) => slug)).toContain(
@@ -232,6 +254,21 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       expect(headings.every(({ name }) => /^\d+$/.test(name))).toBe(true);
     });
 
+    it("keeps only the chosen headings of a grouping", async () => {
+      const { headings, pageInfo } = await level({
+        grouping: {
+          filters: ["abundance/perfect", "abundance/abundant"],
+          levels: ["abundance"],
+        },
+      });
+
+      expect(headings.map(({ filter }) => filter).toSorted()).toStrictEqual([
+        "abundance/abundant",
+        "abundance/perfect",
+      ]);
+      expect(pageInfo.total).toBe(2);
+    });
+
     it("returns the mean-divisor-sum metric computed from the heading's rows", async () => {
       const { headings } = await level(
         { grouping: { levels: ["primality"] } },
@@ -345,6 +382,16 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
           filtering: { root: { range: { field: "no-such-field", start: 1 } } },
         },
         "no-such-field",
+      ],
+      [
+        "a grouping filter",
+        {
+          grouping: {
+            filters: ["abundance/no-such-heading"],
+            levels: ["abundance"],
+          },
+        },
+        "no-such-heading",
       ],
       ["a view", { viewing: { view: "no-such-view" } }, "no-such-view"],
       [

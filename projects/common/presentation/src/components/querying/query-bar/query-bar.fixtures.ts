@@ -50,7 +50,9 @@ export const EMPTY_QUERY: QueryState = { display: [], layout: "table" };
 /** Every slice set, to show strips leave others alone. */
 export const FULL_QUERY: QueryState = {
   display: ["notes"],
-  filtering: { root: { and: [{ filter: "parity/even" }] } },
+  filtering: {
+    rules: [{ filters: ["even"], group: "parity", operator: "any" }],
+  },
   grouping: { levels: ["parity"] },
   layout: "table",
   pagination: { page: 3, size: 25 },

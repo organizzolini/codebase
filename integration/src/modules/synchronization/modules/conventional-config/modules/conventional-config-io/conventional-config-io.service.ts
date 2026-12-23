@@ -101,7 +101,7 @@ export class ConventionalConfigIoService {
           ? " // ⚠️ Added by sync — add description"
           : ` // ${description}`;
       entries.push(
-        `            { type: "${t}", section: "⚠️ ${this.capitalize(t)}", hidden: true },${desc}`,
+        `            { type: "${t}", section: "⚠️ ${this.capitalize(t)}", effect: "hidden" },${desc}`,
       );
     }
     const newEntries = entries.join("\n");

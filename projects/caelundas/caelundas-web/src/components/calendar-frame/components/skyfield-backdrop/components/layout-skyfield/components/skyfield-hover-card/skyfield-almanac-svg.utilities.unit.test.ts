@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import { applySkyfieldAlmanacSvg } from "./skyfield-almanac-svg.utilities";
+import { positionBodyLabels } from "./skyfield-body-shapes.utilities";
 
 import type {
   SkyfieldAlmanacSnapshot,
   SkyfieldBodyDetail,
+  SkyfieldBodyEventDetail,
   SkyfieldBodyPoint,
 } from "../../../../hooks/use-skyfield/skyfield.types";
 
@@ -657,5 +659,76 @@ describe(applySkyfieldAlmanacSvg, () => {
     });
 
     expect(spinGroup.querySelector('[data-eclipse="solar"]')).not.toBeNull();
+  });
+
+  it("moves a label clear of the shapes around its body, and back", () => {
+    const spinGroup = createSpinGroup();
+    const bodiesLayer = spinGroup.querySelector('[data-layer="bodies"]');
+
+    if (bodiesLayer === null) {
+      throw new Error("Missing bodies layer");
+    }
+
+    bodiesLayer.innerHTML =
+      '<g data-body="venus"><circle r="4.5"/><text x="9.5">Venus</text></g>' +
+      '<g data-body="mercury" data-symbol-x="9"><g data-skyfield-symbol=""><text x="25">Mercury</text></g></g>' +
+      '<g data-body="moon"><circle r="5"/><text x="10">Moon</text></g>' +
+      '<g data-body="sun"><circle r="6"/><text x="11">Sun</text></g>' +
+      '<g data-body="ceres"><circle r="3"/><text x="8">Ceres</text></g>';
+
+    type Shape = readonly [SkyfieldBodyEventDetail["kind"], string];
+    const readShifts = (...venus: readonly Shape[]): (null | string)[] => {
+      const toEvents = (entries: readonly Shape[]): SkyfieldBodyEventDetail[] =>
+        entries.map(([kind, slug]) => ({
+          eventId: slug,
+          kind,
+          name: slug,
+          slug,
+        }));
+
+      applySkyfieldAlmanacSvg(spinGroup, {
+        almanac: {
+          aspects: [],
+          bodies: [],
+          bodyEvents: new Map([
+            ["mercury", toEvents([["motion", "retrograde"]])],
+            ["moon", toEvents([["lunar_phase", "full"]])],
+            ["sun", toEvents([["helios", "perihelion"]])],
+            ["venus", toEvents(venus)],
+          ]),
+          eclipses: [],
+          signs: [],
+          wheel: [],
+        },
+        bodies: BODIES,
+        bodyDetails: BODY_DETAILS,
+        transformSuffix: "",
+      });
+      positionBodyLabels(spinGroup);
+
+      return [
+        ...spinGroup.querySelectorAll(
+          "[data-body] > text, [data-skyfield-symbol]",
+        ),
+      ].map((label) => label.getAttribute("transform"));
+    };
+
+    // Shapes reach 14.85 around Venus, or 19.8 with arrows, 13.6 around Mercury, 16.5 around the Moon and 18.6 around the Sun.
+    expect(
+      readShifts(["synodic", "conjunction_inferior-conjunction"]),
+    ).toStrictEqual([
+      "translate(7.4 0)",
+      "translate(6.6 0)",
+      "translate(8.5 0)",
+      "translate(9.6 0)",
+      null,
+    ]);
+    expect(
+      readShifts(
+        ["synodic", "conjunction_inferior-conjunction"],
+        ["motion", "retrograde"],
+      )[0],
+    ).toBe("translate(12.3 0)");
+    expect(readShifts(["dignity", "fall"])[0]).toBeNull();
   });
 });

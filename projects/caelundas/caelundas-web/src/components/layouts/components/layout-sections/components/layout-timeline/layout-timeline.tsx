@@ -163,7 +163,7 @@ export function LayoutTimeline(
       />
       <Gantt<TimelineBar>
         {...TIMELINE_GANTT_PROPS}
-        className={`h-full ${LANE_ROWS} ${GANTT_SURFACE_CLASS_NAMES.ganttHeaders} ${GANTT_SURFACE_CLASS_NAMES.ganttScrollbars} ${GANTT_SURFACE_CLASS_NAMES.ganttTreePills} ${TREE_PANE_FIT}`}
+        className={`h-full ${LANE_ROWS} ${GANTT_SURFACE_CLASS_NAMES.ganttBars} ${GANTT_SURFACE_CLASS_NAMES.ganttHeaders} ${GANTT_SURFACE_CLASS_NAMES.ganttScrollbars} ${GANTT_SURFACE_CLASS_NAMES.ganttTreePills} ${TREE_PANE_FIT}`}
         columns={timelineRows.columns}
         {...timelineTree.groups}
         date={anchor}

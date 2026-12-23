@@ -16,7 +16,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **angle**: The direction, in radians from the first axis, of a hand-placed test vector, which fixes its cosine rank against the others.
 - **approximation**: A caveat printed under a syntax answer's results, saying what its scores only approximate, such as that a rank is a fit times a stored reading's score, not a verdict.
 - **arpabet**: The phone alphabet of the pronunciation dictionary, one or two capital letters per sound with a stress digit on vowels, converted to IPA on the way in.
-- **assay**: The three resumable phases that judge a survey's readings: embed the composed gloss, place it against the nearest existing word, then have the model rate it.
+- **assay**: Judging a survey's coinages a wave at a time, each wave through three resumable phases: embed the composed gloss, place it against the nearest existing word, then have the model rate it.
 - **backfill**: To add a pronunciation-dictionary pronunciation to each English word the lexicon gave none.
 - **backfilled**: Written by a backfill rather than read from the lexicon, so a lexicon re-ingest leaves it alone.
 - **biphone**: An adjacent pair of segments in a syllable, with ^ before the first and $ after the last, whose probability the learner counts per preceding segment.
@@ -116,7 +116,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **oy**: ARPAbet symbol for the vowel of boy, written ɔɪ in IPA.
 - **partner**: The live cluster of a higher label a cluster is most similar to, kept so the closest pair is found without comparing every pair.
 - **peel**: To strip a known prefix or suffix off the edge of a word, restoring the base's spelling, to find the roots it may be built from.
-- **phase**: One of the three steps of an assay, which a resumed run continues in.
+- **phase**: One of the four steps of an assay, picking a wave and then embedding, placing and judging it, which a resumed run continues in.
 - **phonotactic**: Describes which sounds may sit where in a syllable, learned from the transcriptions rather than written as rules.
 - **pie**: A fixture homograph with six numbered etymologies, used to test that each is a separate word.
 - **piece**: One morpheme as a template states it, with the kind its template or hyphens give it.

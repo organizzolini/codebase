@@ -1,4 +1,4 @@
-import { act, renderHook } from "@testing-library/react";
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { useLevelPage } from "./use-level-page";
@@ -15,15 +15,10 @@ describe(useLevelPage, () => {
   it("returns its result", () => {
     const { result } = renderHook(() => useLevelPage(QUERY, []));
 
-    expect(result.current).toStrictEqual({
-      page: 4,
-      query: QUERY,
-      setPage: expect.any(Function),
-      size: 25,
-    });
+    expect(result.current).toStrictEqual({ page: 4, query: QUERY, size: 25 });
   });
 
-  it("starts an opened heading at page 1 with the URL's size", () => {
+  it("starts an opened heading at page 1 with the query's size", () => {
     const { result } = renderHook(() => useLevelPage(QUERY, ["parity/even"]));
 
     expect(result.current.page).toBe(1);
@@ -33,20 +28,14 @@ describe(useLevelPage, () => {
     });
   });
 
-  it("keeps a page chosen in an opened heading, and starts again when the query changes", () => {
-    const { rerender, result } = renderHook(
-      ({ query }) => useLevelPage(query, ["parity/even"]),
-      { initialProps: { query: QUERY } },
+  it("reads an opened heading's page from the query, by its path", () => {
+    const { result } = renderHook(() =>
+      useLevelPage({ ...QUERY, open: { "parity/even>size/large": 3 } }, [
+        "parity/even",
+        "size/large",
+      ]),
     );
 
-    act(() => {
-      result.current.setPage(3);
-    });
-
     expect(result.current.page).toBe(3);
-
-    rerender({ query: { ...QUERY, layout: "table" } });
-
-    expect(result.current.page).toBe(1);
   });
 });

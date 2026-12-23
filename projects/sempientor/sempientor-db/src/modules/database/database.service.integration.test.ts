@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { Migration1797504000123 } from "../../../migrations/1797504000123-migration";
+import { Migration1797961727298 } from "../../../migrations/1797961727298-migration";
 
 import {
   DATABASE_ENTITIES,
@@ -11,6 +12,7 @@ import {
 import { DatabaseService } from "./database.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { MigrationInterface } from "typeorm";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
@@ -35,6 +37,11 @@ const SUPERSEDED_TABLES = [
 
 let database: DatabaseTestingModule;
 
+/** The contract migration and every later one, oldest first; a later migration joins this list. */
+function contractAndLater(): MigrationInterface[] {
+  return [new Migration1797504000123(), new Migration1797961727298()];
+}
+
 /** The statements the entities would still need to match the migrated schema. */
 async function pendingQueries(): Promise<string[]> {
   const pending = await database.dataSource.driver.createSchemaBuilder().log();
@@ -42,14 +49,17 @@ async function pendingQueries(): Promise<string[]> {
   return pending.upQueries.map(({ query }) => query);
 }
 
-/** Runs the contract migration's `up` in one transaction. */
+/** Runs `up` of the contract migration and every later one, in one transaction. */
 async function reapply(): Promise<void> {
   const runner = database.dataSource.createQueryRunner();
 
   await runner.startTransaction();
 
   try {
-    await new Migration1797504000123().up(runner);
+    for (const migration of contractAndLater()) {
+      await migration.up(runner);
+    }
+
     await runner.commitTransaction();
   } catch (error) {
     await runner.rollbackTransaction();
@@ -59,14 +69,17 @@ async function reapply(): Promise<void> {
   }
 }
 
-/** Runs the contract migration's `down` in one transaction, as the migration runner would. */
+/** Runs `down` of every later migration, newest first, then the contract's, in one transaction, as the migration runner would. */
 async function revert(): Promise<void> {
   const runner = database.dataSource.createQueryRunner();
 
   await runner.startTransaction();
 
   try {
-    await new Migration1797504000123().down(runner);
+    for (const migration of contractAndLater().toReversed()) {
+      await migration.down(runner);
+    }
+
     await runner.commitTransaction();
   } catch (error) {
     await runner.rollbackTransaction();

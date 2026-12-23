@@ -35,7 +35,7 @@ export function QueryMenuList(
   properties: Readonly<QueryMenuListProperties>,
 ): ReactNode {
   const {
-    className = "max-h-[min(40rem,75vh)] overflow-y-auto p-1",
+    className = "max-h-[min(40rem,75vh,max(8rem,calc(var(--available-height,100vh)-3rem)))] overflow-y-auto p-1",
     highlighted,
     model,
     multiple,

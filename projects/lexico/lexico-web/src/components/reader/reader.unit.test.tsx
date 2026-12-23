@@ -6,6 +6,10 @@ import { Reader } from "./reader";
 import type { ReaderText } from "./reader.types";
 import type { ReactNode } from "react";
 
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
 const readFontSize = vi.fn<() => null | string>();
 const writeFontSize = vi.fn<(size: string) => void>();
 
