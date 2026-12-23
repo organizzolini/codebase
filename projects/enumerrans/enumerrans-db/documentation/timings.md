@@ -45,7 +45,7 @@ A row that names several requests gives the slowest of them, in milliseconds.
 | 31 negated ranges, a filter the web app cannot build                      | 171    | 201 |
 | 63 ranges joined by `or`, the most the API takes; the web cannot build it | 387    | 416 |
 
-The machine is shared: a second run of the slowest rows came out up to a quarter faster.
+The machine is shared: a second run of the slowest rows came out up to 30% faster.
 
 The first request on a new database connection, such as after the API restarts, took 108
 to 163 ms, 25 ms for a number's page: DuckDB starts its instance and reads the DuckLake
