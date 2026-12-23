@@ -17,12 +17,14 @@ import {
   toPickedLevels,
 } from "./sort-strip.utilities";
 
-import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
+import type {
+  QueryFacetModel,
+  QuerySortOrder,
+} from "../../../query-strip/query-strip.types";
 import type {
   QueryBarStripProperties,
   QueryCatalog,
   QuerySortLevel,
-  QuerySortOrder,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
 

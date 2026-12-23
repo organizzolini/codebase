@@ -14,12 +14,15 @@ export type {
   QueryBarInputStripProperties,
   QueryBarStripProperties,
   QueryCatalog,
+  QueryCatalogField,
+  QueryCatalogGroup,
+  QueryCatalogLink,
   QueryCatalogOption,
   QueryFilterNode,
   QueryFilterRule,
+  QueryFoldableStrip,
   QueryInputShape,
   QueryState,
-  QueryStripAdditions,
 } from "./components/querying/query-bar/query-bar.types";
 export {
   nameOf,
@@ -29,6 +32,7 @@ export {
 export * from "./components/querying/query-menu-tree/query-menu-tree";
 export type {
   QueryMenuInput,
+  QueryMenuLimit,
   QueryMenuNode,
 } from "./components/querying/query-menu-tree/query-menu-tree.types";
 export * from "./components/querying/query-pager/query-pager";
@@ -39,6 +43,8 @@ export type {
   QueryFacetOptions,
   QueryFacetSegmentModel,
   QueryMenuModel,
+  QueryStripAdditions,
+  QueryStripFold,
   QueryStripModel,
 } from "./components/querying/query-strip/query-strip.types";
 // ReUI Components

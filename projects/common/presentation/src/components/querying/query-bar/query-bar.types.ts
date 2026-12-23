@@ -1,5 +1,8 @@
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
-import type { QueryFacetModel } from "../query-strip/query-strip.types";
+import type {
+  QuerySortOrder,
+  QueryStripAdditions,
+} from "../query-strip/query-strip.types";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -195,9 +198,6 @@ export interface QuerySortLevel {
   order: QuerySortOrder;
 }
 
-/** Which way a sort level orders, named as the GraphQL enum is. */
-export type QuerySortOrder = "ASCENDING" | "DESCENDING";
-
 /** The API query, plus the layout and display the client keeps. */
 export interface QueryState {
   display: readonly string[];
@@ -228,10 +228,4 @@ export interface QueryState {
       };
   sorting?: undefined | { levels: readonly QuerySortLevel[] };
   viewing?: undefined | { view: string };
-}
-
-/** Facets a caller draws around a strip's own. */
-export interface QueryStripAdditions {
-  after?: readonly QueryFacetModel[] | undefined;
-  before?: readonly QueryFacetModel[] | undefined;
 }

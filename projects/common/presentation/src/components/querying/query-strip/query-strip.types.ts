@@ -1,4 +1,3 @@
-import type { QuerySortOrder } from "../query-bar/query-bar.types";
 import type { QueryMenuTreeProperties } from "../query-menu-tree/query-menu-tree";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -83,6 +82,15 @@ export interface QueryFacetSegmentModel {
 
 /** A tree's props, minus how it is drawn. */
 export type QueryMenuModel = Omit<QueryMenuTreeProperties, "className">;
+
+/** Which way a sort level orders, named as the GraphQL enum is. */
+export type QuerySortOrder = "ASCENDING" | "DESCENDING";
+
+/** Facets a caller draws around a strip's own. */
+export interface QueryStripAdditions {
+  after?: readonly QueryFacetModel[] | undefined;
+  before?: readonly QueryFacetModel[] | undefined;
+}
 
 /** Whether a strip is folded, and how it folds and unfolds. */
 export interface QueryStripFold {

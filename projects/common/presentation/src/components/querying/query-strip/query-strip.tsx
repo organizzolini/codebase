@@ -14,9 +14,9 @@ import {
 } from "./query-strip.constants";
 import { observeStripLines } from "./query-strip.utilities";
 
-import type { QueryStripAdditions } from "../query-bar/query-bar.types";
 import type {
   QueryFacetModel,
+  QueryStripAdditions,
   QueryStripFold,
   QueryStripModel,
 } from "./query-strip.types";
