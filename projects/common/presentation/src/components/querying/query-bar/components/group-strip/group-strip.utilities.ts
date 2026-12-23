@@ -221,7 +221,8 @@ export function toPlacedNodes(
     const within = new Map(node.nests === true ? [] : swaps);
     const pending = node.nests === true ? [...(node.children ?? [])] : [];
 
-    placed.add(node);
+    // Only a moved row is skipped later: parents share their option nodes.
+    if (node !== found) placed.add(node);
 
     for (const child of pending) {
       // Only a category's rows are walked: a heading's are nested in it.

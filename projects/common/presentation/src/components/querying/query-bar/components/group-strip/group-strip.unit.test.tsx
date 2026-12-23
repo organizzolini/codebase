@@ -12,7 +12,11 @@ import { QueryBar } from "../../query-bar";
 import { CATALOG, EMPTY_QUERY, TREE_CATALOG } from "../../query-bar.fixtures";
 
 import type { QueryBarProperties } from "../../query-bar";
-import type { QueryCatalog, QueryState } from "../../query-bar.types";
+import type {
+  QueryAttribute,
+  QueryCatalog,
+  QueryState,
+} from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants
@@ -92,6 +96,15 @@ function Harness(
   );
 }
 
+/** The values listed beneath Square, under each of its parents. */
+function listed(tree: HTMLElement): (string | undefined)[][] {
+  return [/^Size/, /^Shape/].map((parent) =>
+    within(row(row(tree, parent), /^Square/))
+      .queryAllByRole("treeitem")
+      .map((item) => item.dataset["value"]),
+  );
+}
+
 /** Opens branches in turn, each inside the one before. */
 function openBranches(
   tree: HTMLElement,
@@ -133,6 +146,18 @@ function tick(tree: HTMLElement, name: RegExp): void {
   }
 
   fireEvent.click(box);
+}
+
+/** The tree with these options for Square, which sits under two parents. */
+function withSquare(
+  discrete: NonNullable<QueryAttribute["discrete"]>,
+): QueryCatalog {
+  return {
+    ...TREE_CATALOG,
+    attributes: TREE_CATALOG.attributes.map((attribute) =>
+      attribute.slug === "square" ? { ...attribute, discrete } : attribute,
+    ),
+  };
 }
 
 describe("group strip", () => {
@@ -715,6 +740,46 @@ describe("group strip", () => {
 
       expect(grouping()).toStrictEqual({ levels: ["square"] });
       expect(row(shape, /^Square/).getAttribute("aria-checked")).toBe("true");
+    });
+
+    it.each([
+      { category: undefined, shape: "plain" },
+      { category: "Kinds", shape: "categorized" },
+    ])("lists $shape options under every parent", async ({ category }) => {
+      const tree = await drawTree(
+        EMPTY_QUERY,
+        withSquare({
+          options: [
+            { category, name: "Two", slug: "two" },
+            { category, name: "Four", slug: "four" },
+          ],
+        }),
+      );
+
+      openBranches(tree, /^Size/, /^Square/);
+      openBranches(tree, /^Shape/, /^Square/);
+
+      const values = [
+        ...(category === undefined ? [] : ["category:square/Kinds"]),
+        "square/two",
+        "square/four",
+      ];
+
+      expect(listed(tree)).toStrictEqual([values, values]);
+    });
+
+    it("lists options under every parent once they load", async () => {
+      const draw = (catalog: QueryCatalog): ReactNode => (
+        <Harness catalog={catalog} />
+      );
+      const { rerender } = render(draw(withSquare({})));
+      const tree = await openGroups();
+
+      openBranches(tree, /^Size/, /^Square/);
+      openBranches(tree, /^Shape/, /^Square/);
+      rerender(draw(withSquare({ options: [{ name: "Two", slug: "two" }] })));
+
+      expect(listed(tree)).toStrictEqual([["square/two"], ["square/two"]]);
     });
 
     it("disables all beneath, unless reached through an enabled parent", async () => {

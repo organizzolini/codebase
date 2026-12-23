@@ -8,6 +8,8 @@ import {
   toPlacedNodes,
 } from "./group-strip.utilities";
 
+import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
+
 describe("group strip utilities", () => {
   describe(toGrouping, () => {
     it("keeps only the filters of its levels, and nothing without levels", () => {
@@ -138,5 +140,31 @@ describe("group strip utilities", () => {
         ["other", undefined],
       ]);
     });
+  });
+
+  it("places a nested row under each parent sharing the options", () => {
+    const options = [
+      { label: "Loop", value: "parity/loop" },
+      { label: "Other", value: "parity/other" },
+    ];
+    const parity = (): QueryMenuNode => ({
+      children: [...options, { label: "Loop", value: "loop" }],
+      label: "Parity",
+      nests: true,
+      value: "parity",
+    });
+    const placed = toPlacedNodes([
+      { children: [parity()], label: "A", value: "category:parent:a" },
+      { children: [parity()], label: "B", value: "category:parent:b" },
+    ]);
+
+    expect(
+      placed.map((heading) =>
+        heading.children?.[0]?.children?.map((node) => node.value),
+      ),
+    ).toStrictEqual([
+      ["loop", "parity/other"],
+      ["loop", "parity/other"],
+    ]);
   });
 });
