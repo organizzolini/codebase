@@ -1,3 +1,4 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureOutput } from "@codebase/testing";
@@ -6,6 +7,7 @@ import { resolvePluginService } from "../../plugin-context.utilities";
 
 import validateExecutor from "./executor";
 
+import type { PluginService } from "../../modules/plugin/plugin.service";
 import type { CapturedOutput } from "@codebase/testing";
 import type { ExecutorContext } from "@nx/devkit";
 
@@ -15,7 +17,7 @@ vi.mock("../../plugin-context.utilities", () => ({
   resolvePluginService: vi.fn(),
 }));
 
-const runValidation = vi.fn();
+const runValidation = vi.fn<PluginService["runValidation"]>();
 
 /** A context shaped the way Nx builds one, with the given projects. */
 function createContext(
@@ -46,10 +48,9 @@ describe(validateExecutor, () => {
   beforeEach(() => {
     output = captureOutput();
     runValidation.mockResolvedValue({ ok: true, report: "All good." });
-    // type-coverage:ignore-next-line -- a deliberate stand-in for the service
-    vi.mocked(resolvePluginService).mockResolvedValue({
-      runValidation,
-    } as unknown as Awaited<ReturnType<typeof resolvePluginService>>);
+    vi.mocked(resolvePluginService).mockResolvedValue(
+      createMock<PluginService>({ runValidation }),
+    );
   });
 
   afterEach(() => {
