@@ -39,6 +39,28 @@ describe("group strip utilities", () => {
     });
   });
 
+  describe("a nested group's parent", () => {
+    const nested = { children: [], label: "Primes", value: "primes" };
+    const category = {
+      children: [nested],
+      label: "Kinds",
+      value: "category:Kinds",
+    };
+
+    it.each([
+      ["a level", [nested], ["primes"]],
+      ["a filter", [nested], ["primes/two"]],
+      ["a category's level", [category], ["primes"]],
+    ])(
+      "reads as partial when %s beneath is picked",
+      (_name, children, picked) => {
+        const groups = [{ children, label: "Parity", value: "parity" }];
+
+        expect(toPartialNodes(groups, picked)[0]?.partial).toBe(true);
+      },
+    );
+  });
+
   describe(toPicks, () => {
     const picks = { filters: ["parity/even"], levels: ["parity"] };
 

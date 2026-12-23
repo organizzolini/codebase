@@ -3,13 +3,11 @@ import { useCallback } from "react";
 import { useMetricValues } from "../../../../hooks/use-metric-values/use-metric-values";
 import { FULL_PERCENT } from "../../layout-database-totals.constants";
 
-import type {
-  MetricFieldsFragment,
-  MetricValueFieldsFragment,
-} from "../../../../../../../../graphql/generated/operations";
+import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 import type {
   MetricGroup,
   MetricNode,
+  MetricValue,
 } from "../../../../../../../calendar-frame/events-api.types";
 import type { TotalsCardEntry } from "../../layout-database-totals.types";
 import type { UseTotalsResult } from "./use-totals.types";
@@ -74,7 +72,7 @@ export function useTotals(): UseTotalsResult {
   // Pairs each total with its metric, in order; a total the catalog lacks is left out.
   const toTotalsCards = useCallback(
     (
-      totals: readonly MetricValueFieldsFragment[],
+      totals: readonly MetricValue[],
       bySlug: ReadonlyMap<string, MetricFieldsFragment>,
     ): TotalsCardEntry[] => {
       const cards: TotalsCardEntry[] = [];

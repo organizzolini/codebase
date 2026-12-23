@@ -244,6 +244,25 @@ describe("query-menu-tree utilities", () => {
     });
   });
 
+  describe("searching keywords", () => {
+    const items = [
+      { keywords: ["body_mars", "planet"], label: "Mars", value: "mars" },
+      { label: "Venus", note: "Morning star", value: "venus" },
+    ];
+    const search = (query: string): string[] =>
+      listRows(items, { open: [], query }).map((row) => row.key);
+
+    it("finds a row by a keyword alone", () => {
+      expect(search("BODY_")).toStrictEqual(["mars"]);
+    });
+
+    it("needs every word, across label, note and keywords", () => {
+      expect(search(" planet  mars ")).toStrictEqual(["mars"]);
+      expect(search("star venus")).toStrictEqual(["venus"]);
+      expect(search("mars star")).toStrictEqual([]);
+    });
+  });
+
   describe(toggleValue, () => {
     it("adds a value, or removes it when present", () => {
       expect(toggleValue(["a"], "b")).toStrictEqual(["a", "b"]);

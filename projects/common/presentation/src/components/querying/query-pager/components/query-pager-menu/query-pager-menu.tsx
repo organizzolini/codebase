@@ -1,7 +1,7 @@
 import { Button } from "../../../../ui/button";
 import { ButtonGroup } from "../../../../ui/button-group";
 import { PAGE_SIZES } from "../../../query-bar/query-bar.constants";
-import { toSingle } from "../../../query-bar/query-bar.utilities";
+import { toSingle } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryMenuTree } from "../../../query-menu-tree/query-menu-tree";
 import { COUNT_FORMAT } from "../../query-pager.constants";
 
@@ -20,6 +20,8 @@ export interface QueryPagerMenuProperties {
   onClose: () => void;
   page: number;
   size: number;
+  /** The page sizes offered. */
+  sizes?: readonly number[] | undefined;
   title: string;
   total: number | undefined;
 }
@@ -32,7 +34,16 @@ export interface QueryPagerMenuProperties {
 export function QueryPagerMenu(
   properties: Readonly<QueryPagerMenuProperties>,
 ): ReactNode {
-  const { className, onChange, onClose, page, size, title, total } = properties;
+  const {
+    className,
+    onChange,
+    onClose,
+    page,
+    size,
+    sizes = PAGE_SIZES,
+    title,
+    total,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -69,7 +80,7 @@ export function QueryPagerMenu(
     >
       <div className="border-b p-2">
         <ButtonGroup aria-label="Rows per page">
-          {PAGE_SIZES.map((rows) => (
+          {sizes.map((rows) => (
             <Button
               key={rows}
               aria-pressed={rows === size}

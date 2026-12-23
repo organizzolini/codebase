@@ -23,7 +23,7 @@ describe(CalendarTagsResolver, () => {
     const { instance } = await buildTestingModule(CalendarTagsResolver, {
       providers: [{ provide: CalendarTagsService, useValue: { read } }],
     });
-    const input = { pagination: { limit: 10, page: 1 } };
+    const input = { pagination: { page: 1, size: 10 } };
 
     await expect(instance.tags(input)).resolves.toStrictEqual([]);
     expect(read).toHaveBeenCalledExactlyOnceWith(input);

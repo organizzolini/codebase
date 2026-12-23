@@ -13,6 +13,7 @@ import { createContext, use } from "react";
 
 import { validateCalendarSearch } from "../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
+import { createQueryWrapper } from "./api/query-client";
 import { MetricCatalogFixture } from "./metrics/metric-catalog";
 
 import type { CalendarSearch } from "../src/components/query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
@@ -85,6 +86,8 @@ export async function createSearchWrapper(
 
   await router.load();
 
+  const QueryWrapper = createQueryWrapper();
+
   return {
     getHistoryLength: () => history.length,
     getSearch: () =>
@@ -96,9 +99,11 @@ export async function createSearchWrapper(
       });
     },
     wrapper: ({ children }) => (
-      <SlotContext value={children}>
-        <RouterProvider router={router} />
-      </SlotContext>
+      <QueryWrapper>
+        <SlotContext value={children}>
+          <RouterProvider router={router} />
+        </SlotContext>
+      </QueryWrapper>
     ),
   };
 }

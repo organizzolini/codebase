@@ -1,53 +1,64 @@
-import { useLayoutEffect, useRef as useReference, useState } from "react";
+import { useEffect, useEffectEvent, useMemo } from "react";
 
-import { startKept } from "../../use-group-levels.utilities";
+import {
+  emptyStore,
+  mergeEvents,
+  mergePages,
+  pruneOpenIds,
+} from "./calendar-group-store.utilities";
 
+import type { GroupBatchRead } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { GroupLevelsStore, GroupTree } from "./calendar-group-tree.types";
 import type {
-  GroupLevelsLatest,
-  KeptStore,
-} from "../../use-group-levels.types";
-import type { GroupTree } from "./calendar-group-tree.types";
-import type { UseGroupLevelStoreResult } from "./use-group-level-store.types";
+  GroupLevelPruning,
+  UseGroupLevelStoreResult,
+} from "./use-group-level-store.types";
 
 // 🧩 Hook
 
 /**
- * Keeps what the levels hold for the load's tree, starting over for each new tree.
+ * The load's tree with the pages read since; open ids no level holds are dropped.
  */
 export function useGroupLevelStore(
   tree: GroupTree | null,
-  open: ReadonlySet<string>,
-  onOpenChange: ((open: string[]) => void) | undefined,
+  reads: readonly GroupBatchRead[],
+  { onOpenChange, open }: Readonly<GroupLevelPruning>,
 ): UseGroupLevelStoreResult {
   // 🪝 Hooks
-  const [kept, setKept] = useState<KeptStore>(() => startKept(tree, 0));
+  const store = useMemo((): GroupLevelsStore => {
+    let next = tree?.store ?? emptyStore("");
+
+    // Every level first, so the events a level brings never replace a later page of them.
+    for (const { levels } of reads) {
+      next = mergePages(next, levels);
+    }
+
+    for (const { events } of reads) {
+      for (const entry of events) {
+        next = mergeEvents(next, entry);
+      }
+    }
+
+    return next;
+  }, [reads, tree]);
 
   // 🏗 Setup
-  // A tree that is not the one kept starts over at once, in this render, as it is not drawn from the levels of another.
-  const current = kept.tree === tree ? kept : startKept(tree, kept.serial + 1);
-  const { store } = current;
-  const key = String(current.serial);
-  const openIds = [...open];
-  const latest = useReference<GroupLevelsLatest>({
-    key,
-    onOpenChange,
-    open: openIds,
-    store,
-    tree,
-  });
-
-  if (current !== kept) {
-    setKept(current);
-  }
+  const kept = pruneOpenIds(open, store.levels);
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // Before paint, so a press on rows just drawn reads the store they were drawn from.
-  useLayoutEffect(() => {
-    latest.current = { key, onOpenChange, open: openIds, store, tree };
+  // Once for each tree and each answer: the levels are what says an id is gone.
+  const prune = useEffectEvent((): void => {
+    if (kept.length !== open.size) {
+      onOpenChange?.(kept);
+    }
   });
 
+  useEffect(() => {
+    prune();
+  }, [store]);
+
   // 🎁 Result
-  return { key, latest, openKey: openIds.join("\n"), setKept, store };
+  return { store };
 }

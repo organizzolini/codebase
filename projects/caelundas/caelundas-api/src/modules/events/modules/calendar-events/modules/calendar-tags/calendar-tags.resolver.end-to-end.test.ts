@@ -82,7 +82,7 @@ const TAGS_QUERY = `
     $filtering: [FilterItemInput!]
     $grouping: [[String!]!]
     $sorting: [SortLevelInput!]
-    $selection: [SelectionItemInput!]
+    $selection: [String!]
     $pagination: PaginationInput
   ) {
     tags(
@@ -334,22 +334,22 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
         grouping: [["unknown_tag"]],
       }),
       application.query(TAGS_QUERY, {
-        sorting: [{ sortKey: "TAG", tag: unsortableTag.slug }],
+        sorting: [{ field: unsortableTag.slug, order: "ASCENDING" }],
       }),
       application.query(TAGS_QUERY, {
-        sorting: [{ sortKey: "TAG", tag: "tag:body_planet" }],
+        sorting: [{ field: "tag:body_planet", order: "ASCENDING" }],
       }),
       application.query(TAGS_QUERY, {
-        sorting: [{ sortKey: "TAG", tag: "unknown_tag" }],
+        sorting: [{ field: "unknown_tag", order: "ASCENDING" }],
       }),
       application.query(TAGS_QUERY, {
-        selection: [{ tag: unselectableTag.slug }],
+        selection: [unselectableTag.slug],
       }),
       application.query(TAGS_QUERY, {
-        selection: [{ tag: "tag:body_planet" }],
+        selection: ["tag:body_planet"],
       }),
       application.query(TAGS_QUERY, {
-        selection: [{ tag: "unknown_tag" }],
+        selection: ["unknown_tag"],
       }),
       application.query(TAGS_QUERY, {
         pagination: { page: 0 },
@@ -368,7 +368,7 @@ describe("tags resolver end-to-end suite", { timeout: 60_000 }, () => {
     expect(unknownSort.errors?.[0]?.message).toMatch(/Unknown tag/u);
     expect(unselectableSelect.errors?.[0]?.message).toMatch(/isSelectable/u);
     expect(prefixedSelect.errors?.[0]?.message).toMatch(/tag:/u);
-    expect(unknownSelect.errors?.[0]?.message).toMatch(/Unknown tag/u);
+    expect(unknownSelect.errors?.[0]?.message).toMatch(/Unknown selection/u);
     expect(invalidPage.errors?.[0]?.message).toMatch(/page starts at 1/u);
   });
 });

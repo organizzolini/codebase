@@ -7,11 +7,11 @@ import { TotalsChange } from "../totals-change/totals-change";
 import { TotalsGroupList } from "./components/totals-group-list/totals-group-list";
 import { FULL_PERCENT } from "./event-database-totals.constants";
 
+import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 import type {
-  MetricFieldsFragment,
-  MetricValueFieldsFragment,
-} from "../../../../../../../../graphql/generated/operations";
-import type { MetricGroup } from "../../../../../../../calendar-frame/events-api.types";
+  MetricGroup,
+  MetricValue,
+} from "../../../../../../../calendar-frame/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -31,7 +31,7 @@ export interface EventDatabaseTotalsProperties {
   metric: MetricFieldsFragment;
   onToggle: (id: string) => void;
   timeZone?: string | undefined;
-  total: MetricValueFieldsFragment;
+  total: MetricValue;
 }
 
 // 🧩 Component

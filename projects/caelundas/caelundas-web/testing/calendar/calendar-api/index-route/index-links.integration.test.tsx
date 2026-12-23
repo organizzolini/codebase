@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { resetFollowing } from "../../../../src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
 import {
   fieldRule,
   filterGroup,
@@ -61,10 +60,6 @@ async function findPillTrigger(): Promise<HTMLElement> {
 }
 
 describe("index", () => {
-  beforeEach(() => {
-    resetFollowing();
-  });
-
   it("restores the filters a link holds", async () => {
     await renderCalendarRoute(
       filterLink(

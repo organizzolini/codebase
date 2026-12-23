@@ -11,7 +11,7 @@ import { CalendarOpenGroups } from "../../../calendar-open-groups/calendar-open-
 import { toPlacedGroups } from "../../../calendar-open-groups/calendar-open-groups.utilities";
 import { isCounted, toBandView } from "../../calendar-month-grid.utilities";
 
-import type { EventSpanInput } from "../../../../../../../../graphql/generated/operations";
+import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
 import type { AllDayMode } from "../../../calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 
@@ -32,7 +32,7 @@ export interface CalendarMonthBandProperties {
   /**
    * A span whose events another bar draws: a week's with its month.
    */
-  leftOut?: EventSpanInput | undefined;
+  leftOut?: EventSpan | undefined;
   /**
    * The state every bar, and the all-day row, shares.
    */
@@ -45,7 +45,7 @@ export interface CalendarMonthBandProperties {
   /**
    * The month or week, whose first day names the place its groups open in.
    */
-  span: EventSpanInput;
+  span: EventSpan;
   timeZone: string;
 }
 

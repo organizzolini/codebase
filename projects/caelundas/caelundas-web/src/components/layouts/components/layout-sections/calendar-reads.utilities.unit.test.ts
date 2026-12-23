@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
+import { createTestQueryClient } from "../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { toDays } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
@@ -19,7 +20,13 @@ const READ = {
 const GROUPING = [{ field: "tag:*" }];
 const CONTEXT = { grouping: GROUPING, visible: READ };
 
+const client = createTestQueryClient();
+
 describe("calendar reads", () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   describe(resolveQueries, () => {
     it("reads the filter in both forms, the grouping, and the events' days", () => {
       const queries = resolveQueries(
@@ -385,8 +392,11 @@ describe("calendar reads", () => {
         const search: CalendarSearch = { layout };
 
         await expect(
-          readEvents(search, SELECTED, CONTEXT),
-        ).resolves.toStrictEqual({ events: [], page: null });
+          readEvents(client, search, { ...CONTEXT, selected: SELECTED }),
+        ).resolves.toStrictEqual({
+          events: [],
+          page: null,
+        });
         expect(api.requests.calendarEvents).toHaveLength(0);
       },
     );
@@ -394,20 +404,30 @@ describe("calendar reads", () => {
     it("reads no events for a metric layout without a grouping either", async () => {
       const api = serveCalendarApi();
 
-      await readEvents({ layout: "totals" }, SELECTED, {
-        ...CONTEXT,
-        grouping: [],
-      });
+      await readEvents(
+        client,
+        { layout: "totals" },
+        {
+          ...CONTEXT,
+          grouping: [],
+          selected: SELECTED,
+        },
+      );
 
       expect(api.requests.calendarEvents).toHaveLength(0);
     });
 
     it("reads the table's page of events when it has no grouping", async () => {
       const api = serveCalendarApi();
-      const read = await readEvents({ layout: "table", limit: 2 }, SELECTED, {
-        ...CONTEXT,
-        grouping: [],
-      });
+      const read = await readEvents(
+        client,
+        { layout: "table", limit: 2 },
+        {
+          ...CONTEXT,
+          grouping: [],
+          selected: SELECTED,
+        },
+      );
 
       expect(read.page).toMatchObject({ limit: 2, page: 1 });
       expect(api.requests.calendarEvents).toHaveLength(1);
@@ -425,17 +445,18 @@ describe("calendar reads", () => {
         { facets: [], read: READ },
       );
       const read = await readEvents(
+        client,
         { layout: "table", limit: 10 },
-        tableQueries.selected,
         {
+          selected: tableQueries.selected,
           ...CONTEXT,
           grouping: [],
         },
       );
 
       expect(api.requests.calendarEvents[0]?.selection).toStrictEqual([
-        { column: "name" },
-        { tag: "body" },
+        "name",
+        "body",
       ]);
       expect(read.events.length).toBeGreaterThan(0);
       expect(
@@ -450,7 +471,11 @@ describe("calendar reads", () => {
     it("reads every event of a week, which draws them whole", async () => {
       serveCalendarApi();
 
-      const read = await readEvents({ layout: "week" }, SELECTED, CONTEXT);
+      const read = await readEvents(
+        client,
+        { layout: "week" },
+        { ...CONTEXT, selected: SELECTED },
+      );
 
       expect(read.events.length).toBeGreaterThan(0);
       expect(read.page).toBeNull();

@@ -10,10 +10,10 @@ import { CalendarGroupsContext } from "../../src/components/layouts/components/l
 import type {
   CalendarEventRecord,
   EventGroupLevelInput,
+  EventSpan,
   LoadedGroup,
 } from "../../src/components/calendar-frame/events-api.types";
 import type { EventGroupField } from "../../src/components/query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { EventSpanInput } from "../../src/graphql/generated/operations";
 import type { ReactNode } from "react";
 
 const NO_FAILED: ReadonlySet<string> = new Set();
@@ -31,7 +31,7 @@ export interface CalendarGroupsHarnessProperties {
   /** The ids open to begin with. */
   open?: readonly string[];
   /** The spans the groups count the events running through. */
-  spans?: readonly EventSpanInput[];
+  spans?: readonly EventSpan[];
 }
 
 /** What a loaded group is made of, beyond the label. */

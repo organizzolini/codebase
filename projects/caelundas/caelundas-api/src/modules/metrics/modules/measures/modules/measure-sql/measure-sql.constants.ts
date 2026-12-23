@@ -1,23 +1,19 @@
+import type { Column } from "./measure-sql.types";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** The columns every group has, ahead of the measures'. */
-export const BASE_COLUMNS: readonly string[] = [
-  "events",
-  "first_start",
-  "first_end",
-  "minutes",
-];
+/** The column a reserved sort key orders groups by, open edges infinite. */
+export const SORT_COLUMNS: Readonly<Record<string, Column>> = {
+  end: ["first_end", "min(coalesce(e.t, 'infinity'::double precision))"],
+  start: ["first_start", "min(coalesce(e.f, '-infinity'::double precision))"],
+};
 
-/** The aggregates giving {@link BASE_COLUMNS}, open edges infinite, to sort by. */
-export const BASE_AGGREGATES: readonly string[] = [
-  "e.k",
-  "cast(count(*) as double precision) as events",
-  "cast(min(coalesce(e.f, '-infinity'::double precision)) as double precision) as first_start",
-  "cast(min(coalesce(e.t, 'infinity'::double precision)) as double precision) as first_end",
-  "cast(sum(e.minutes) as double precision) as minutes",
-];
+/** The window that stops each interval counting time already covered. */
+export const REACH_SQL =
+  "rows between unbounded preceding and 1 preceding) as reach";
 
-/** The number `named` gives an event's name. */
-export const NAME_VALUE = "named.n";
+/** A select item naming `value`, plain where it already is that column. */
+export const toNamedSql = (value: string, name: string): string =>
+  value === `e.${name}` ? value : `${value} as ${name}`;

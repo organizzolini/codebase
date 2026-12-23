@@ -1,92 +1,81 @@
 import { renderHook } from "@testing-library/react";
-import { useLayoutEffect } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { startKept } from "../../use-group-levels.utilities";
+import {
+  A,
+  B,
+  EVENT_ONE,
+  EVENT_TWO,
+  EVENTS,
+  GROUPED,
+  level,
+  node,
+  PAGE_ONE_OF_TWO,
+  PAGE_TWO_OF_TWO,
+  tree,
+} from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-group-levels";
 
 import { useGroupLevelStore } from "./use-group-level-store";
 
-import type { GroupTree } from "./calendar-group-tree.types";
+import type { GroupBatchRead } from "../../../../../../../../../calendar-frame/events-api.types";
 
-function createTree(): GroupTree {
-  return {
-    query: {
-      days: ["2026-03-01", "2026-03-31"],
-      grouping: { levels: [{ field: "year" }] },
-    },
-    store: startKept(null, 0).store,
-  };
-}
+const NOTHING_OPEN = { onOpenChange: undefined, open: new Set<string>() };
 
 describe(useGroupLevelStore, () => {
   it("returns its result", () => {
-    const tree = createTree();
     const { result } = renderHook(() =>
-      useGroupLevelStore(tree, new Set(["/0:a", "/0:b"]), undefined),
+      useGroupLevelStore(null, [], NOTHING_OPEN),
     );
 
     expect(result.current).toStrictEqual({
-      key: "0",
-      latest: {
-        current: {
-          key: "0",
-          onOpenChange: undefined,
-          open: ["/0:a", "/0:b"],
-          store: tree.store,
-          tree,
-        },
-      },
-      openKey: "/0:a\n/0:b",
-      setKept: expect.any(Function),
-      store: tree.store,
+      store: { events: new Map(), key: "", levels: new Map() },
     });
   });
 
-  it("starts over when the tree is another, in the render that gets it", () => {
-    const first = createTree();
-    const second = createTree();
-    const { rerender, result } = renderHook(
-      ({ tree }) => useGroupLevelStore(tree, new Set(), undefined),
-      { initialProps: { tree: first } },
+  it("drops the open ids a complete level lacks", () => {
+    const onOpenChange = vi.fn<(open: string[]) => void>();
+    const loaded = tree(GROUPED, level("", [node(A, true)]));
+
+    renderHook(() =>
+      useGroupLevelStore(loaded, [], {
+        onOpenChange,
+        open: new Set([A, B]),
+      }),
     );
 
-    rerender({ tree: second });
-
-    expect(result.current.key).toBe("1");
-    expect(result.current.store).toBe(second.store);
-    expect(result.current.store.levels.size).toBe(0);
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith([A]);
   });
 
-  it("keeps what it holds while the tree is the same", () => {
-    const tree = createTree();
+  it("returns the tree's own store while nothing more is read", () => {
+    const loaded = tree(GROUPED, level("", [node(A, true)]));
+    const reads: GroupBatchRead[] = [];
     const { rerender, result } = renderHook(() =>
-      useGroupLevelStore(tree, new Set(), undefined),
+      useGroupLevelStore(loaded, reads, NOTHING_OPEN),
     );
-    const { store } = result.current;
 
     rerender();
 
-    expect(result.current.key).toBe("0");
-    expect(result.current.store).toBe(store);
+    expect(result.current).toStrictEqual({ store: loaded.store });
+    expect(result.current.store).toBe(loaded.store);
   });
 
-  it("follows the latest render before it is painted, so a press on new rows reads what they show", () => {
-    const first = createTree();
-    const second = createTree();
-    const seen: (GroupTree | null)[] = [];
-    const { rerender } = renderHook(
-      ({ tree }) => {
-        const { latest } = useGroupLevelStore(tree, new Set(), undefined);
-
-        useLayoutEffect(() => {
-          seen.push(latest.current.tree);
-        });
-      },
-      { initialProps: { tree: first } },
+  it("adds the pages read, keeping a later page of events over those a level brings", () => {
+    const first = { ...EVENTS, events: [EVENT_ONE], page: PAGE_ONE_OF_TWO };
+    const second = { ...EVENTS, events: [EVENT_TWO], page: PAGE_TWO_OF_TWO };
+    const loaded = tree(GROUPED, level("", [node(A, true)]));
+    const reads: GroupBatchRead[] = [
+      { events: [{ parent: B, read: first }], levels: [] },
+      { events: [{ parent: B, read: second }], levels: [] },
+      { events: [], levels: [level(A, [node(B, false, first)])] },
+    ];
+    const { result } = renderHook(() =>
+      useGroupLevelStore(loaded, reads, NOTHING_OPEN),
     );
 
-    rerender({ tree: second });
-
-    expect(seen).toStrictEqual([first, second]);
+    expect(result.current.store.levels.get(A)?.nodes).toHaveLength(1);
+    expect(result.current.store.events.get(B)?.events).toStrictEqual([
+      EVENT_ONE,
+      EVENT_TWO,
+    ]);
   });
 });

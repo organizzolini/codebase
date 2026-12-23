@@ -4,10 +4,8 @@ import { ChartPlot } from "../../../chart-plot/chart-plot";
 import { ChartBarRow } from "./components/chart-bar-row/chart-bar-row";
 import { ChartSortButton } from "./components/chart-sort-button/chart-sort-button";
 
-import type {
-  MetricFieldsFragment,
-  SortDirection,
-} from "../../../../../../../../graphql/generated/operations";
+import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
+import type { SortDirection } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { ChartBar } from "../../layout-database-charts.types";
 import type { ReactNode } from "react";
 

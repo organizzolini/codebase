@@ -1,9 +1,9 @@
 import { Filter } from "lucide-react";
 
+import { toGroupRows } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
-import { toGroupRows } from "../group-strip/components/query-nodes/query-nodes.utilities";
 
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
@@ -20,15 +20,16 @@ import {
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
-  QueryBarStripProperties,
+  QueryBarPickStripProperties,
   QueryFilterRule,
+  QueryRangeFilter,
 } from "../../query-bar.types";
 import type { ReactElement, ReactNode } from "react";
 
 // 🔖 Type
 
 /** The strip's properties, and what loads an attribute's options. */
-export interface FilterStripProperties extends QueryBarStripProperties {
+export interface FilterStripProperties extends QueryBarPickStripProperties {
   /**
    * Attributes whose options failed to load.
    */
@@ -52,8 +53,11 @@ export function FilterStrip(
     className,
     failedAttributes = [],
     icon = Filter,
+    items = [],
     onChange,
     onLoadOptions,
+    onPick,
+    picked = [],
     value,
   } = properties;
 
@@ -61,11 +65,12 @@ export function FilterStrip(
 
   // 🏗 Setup
   const rules = value.filtering?.rules ?? [];
-  const { items, picked, targets, texts, toLimit, toPicked } = toOpener(
+  const opener = toOpener(
     catalog,
     rules,
     toGroupRows(catalog.attributes, false, failedAttributes),
   );
+  const { targets, texts, toLimit, toPicked } = opener;
 
   // 💪 Handlers
   const handleRules = (next: readonly QueryFilterRule[]): void => {
@@ -78,7 +83,7 @@ export function FilterStrip(
     );
   };
   const handlePick = (next: readonly string[]): void => {
-    const { added, removed } = toChanges(picked, next);
+    const { added, removed } = toChanges(opener.picked, next);
     const toggled = [...added, ...removed];
 
     if (toggled.length > 0) {
@@ -97,16 +102,16 @@ export function FilterStrip(
       onRules: handleRules,
       options: toListOptions(rules, index, handleRules),
       renderPanel: (
-        bounds: { end?: number; start?: number },
-        blocked: string | undefined,
-        onApply: (next: { end?: number; start?: number }) => void,
+        bounds: QueryRangeFilter,
+        toBlocked: (outside: boolean) => string | undefined,
+        onApply: (next: QueryRangeFilter) => void,
       ): ReactElement => (
         // Typed bounds are of one rule; a replaced one starts from its own.
         <RangePanel
           key={JSON.stringify(bounds)}
-          blocked={blocked}
           bounds={bounds}
           onApply={onApply}
+          toBlocked={toBlocked}
         />
       ),
       renderTextPanel: (panel: TextPanelProperties): ReactElement => (
@@ -138,18 +143,19 @@ export function FilterStrip(
   return (
     <QueryStrip
       added={properties.facets}
+      caller={{ items, onPick, picked }}
       className={className}
       fold={toFold(properties, "filter")}
       model={{
         facets,
         icon,
         menu: {
-          items,
+          items: opener.items,
           limit: toLimit(toPicked),
           multiple: true,
           onExpand: onLoadOptions,
           onValueChange: handlePick,
-          value: picked,
+          value: opener.picked,
           verb: "Filter",
         },
         title: "Filter",

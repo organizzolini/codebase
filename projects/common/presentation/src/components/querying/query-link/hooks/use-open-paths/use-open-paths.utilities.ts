@@ -1,4 +1,3 @@
-import { DEFAULT_PAGE_SIZE } from "../../../query-bar/query-bar.constants";
 import { PATH_SEPARATOR } from "../../query-link.constants";
 import { toPathKey, withOpenPaths } from "../../query-link.utilities";
 
@@ -66,13 +65,15 @@ export function withHeadingPagination(
   value: QueryState,
   path: readonly string[],
   change: {
+    /** Rows per page while the query names none. */
+    defaultPageSize: number;
     /** Drawn headings' path keys, by their level's path key. */
     drawn: ReadonlyMap<string, readonly string[]>;
     pagination: { page: number; size: number };
   },
 ): QueryState {
-  const { drawn, pagination } = change;
-  const size = value.pagination?.size ?? DEFAULT_PAGE_SIZE;
+  const { defaultPageSize, drawn, pagination } = change;
+  const size = value.pagination?.size ?? defaultPageSize;
   const paged = toPathKey(path);
 
   if (pagination.size === size) {

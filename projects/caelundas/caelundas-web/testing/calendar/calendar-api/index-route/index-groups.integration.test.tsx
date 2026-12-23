@@ -1,0 +1,138 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { createLevelsLink } from "../../../metrics/calendar-links";
+import { renderCalendarRoute } from "../../../render-route";
+import { BUILDER_WAIT } from "../../calendar-page";
+import { readServedApi } from "../calendar-api";
+
+import { getRenderedRouter, settle } from "./calendar-route-helpers";
+
+// The route helper builds its own router, so the one it built is kept for
+// a test that navigates it.
+vi.mock(import("../../../../src/router"), async (importOriginal) => {
+  const original = await importOriginal();
+
+  return { ...original, getRouter: vi.fn(original.getRouter) };
+});
+
+vi.setConfig({ testTimeout: 45_000 });
+
+const FAILURE = /^Some of the table could not be loaded/u;
+
+/** Opens or closes the year's group, as a reader does. */
+function clickYear(): void {
+  const [year] = within(
+    screen.getByTestId("layout-database-table"),
+  ).getAllByRole("button", { name: /2026/u });
+
+  if (year !== undefined) {
+    fireEvent.click(year);
+  }
+}
+
+/** How many reads the mock API has answered or is answering. */
+function countRequests(): number {
+  return readServedApi().requests.calendarEvents.length;
+}
+
+/** Moves the link, then lets what it asked for arrive. */
+async function move(change: Record<string, unknown>): Promise<void> {
+  await getRenderedRouter().navigate({
+    search: (previous) => ({ ...previous, ...change }),
+    to: "/",
+  });
+  await new Promise((resolve) => {
+    setTimeout(resolve, 300);
+  });
+  await settle();
+}
+
+/** Picks one action from a grouping level's menu. */
+async function pickLevelAction(level: string, action: string): Promise<void> {
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: new RegExp(`${level} options`, "u"),
+    }),
+  );
+  fireEvent.click(await screen.findByRole("menuitem", { name: action }));
+}
+
+/** The table's row for March, which only an open year holds. */
+function queryMarchRow(): HTMLElement | null {
+  return within(screen.getByTestId("layout-database-table")).queryByRole(
+    "button",
+    { name: /March/u },
+  );
+}
+
+/** Draws the table by year and month with no group open. */
+async function renderClosedTable(): Promise<void> {
+  await renderCalendarRoute(createLevelsLink("table"));
+  await screen.findAllByRole("button", { name: /2026/u }, BUILDER_WAIT);
+  await settle();
+}
+
+describe("the open groups of a page", () => {
+  it("keeps a failed group to its Retry while the sky moves", async () => {
+    await renderClosedTable();
+    readServedApi().fail("The group is down");
+
+    clickYear();
+    await screen.findByText(FAILURE, {}, BUILDER_WAIT);
+    const failed = countRequests();
+
+    await move({ "skyfield.lat": 51.5 });
+
+    expect(countRequests()).toBe(failed);
+    expect(screen.getByText(FAILURE)).toBeDefined();
+
+    readServedApi().recover();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    await waitFor(() => {
+      expect(queryMarchRow()).not.toBeNull();
+    }, BUILDER_WAIT);
+    expect(screen.queryByText(FAILURE)).toBeNull();
+  });
+
+  it("draws a group read before at once on a cached page, with no request", async () => {
+    await renderClosedTable();
+    await move({ "layout.date": "2026-03-02" });
+    await move({ "layout.date": "2026-03-01" });
+    clickYear();
+    await waitFor(() => {
+      expect(queryMarchRow()).not.toBeNull();
+    }, BUILDER_WAIT);
+    await settle();
+    await move({ "layout.date": "2026-03-02" });
+    const sent = countRequests();
+
+    await move({ "layout.date": "2026-03-01" });
+
+    expect(queryMarchRow()).not.toBeNull();
+    expect(countRequests()).toBe(sent);
+  });
+
+  it("draws nothing open, and reads no more, after a fast Expand all then Collapse all", async () => {
+    await renderClosedTable();
+    const held = readServedApi().hold("groupPages");
+
+    await pickLevelAction("Year", "Expand all");
+    await held.requested;
+    await pickLevelAction("Year", "Collapse all");
+    const sent = countRequests();
+    held.release();
+    await new Promise((resolve) => {
+      setTimeout(resolve, 500);
+    });
+    await settle();
+
+    expect(queryMarchRow()).toBeNull();
+    expect(countRequests()).toBe(sent);
+    expect(getRenderedRouter().state.location.search).not.toHaveProperty(
+      "open",
+    );
+    expect(screen.queryByText(FAILURE)).toBeNull();
+  });
+});

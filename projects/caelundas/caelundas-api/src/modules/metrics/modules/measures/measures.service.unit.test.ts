@@ -12,14 +12,12 @@ import {
   SEEDED_METRIC_SLUGS,
 } from "../../../../../testing/metrics/metric-catalog";
 
-import {
-  MEASURE_REGISTRY,
-  METRIC_ORDER,
-  OPERATORS,
-} from "./measures.constants";
+import { MEASURE_REGISTRY, METRIC_ORDER } from "./measures.constants";
 import { MeasuresService } from "./measures.service";
 import { CatalogBuilderService } from "./modules/catalog-builder/catalog-builder.service";
 import { MetricUnit } from "./modules/catalog-builder/metric-unit.entities";
+
+import type { ExpressionNode } from "./measures.types";
 
 const findMeasures = vi.fn<(options: unknown) => Promise<unknown[]>>();
 const findMetrics = vi.fn<(options: unknown) => Promise<unknown[]>>();
@@ -321,49 +319,6 @@ describe(MeasuresService, () => {
     });
   });
 
-  describe(OPERATORS.add, () => {
-    it("reads none for a none operand, the rest by arithmetic", () => {
-      expect.hasAssertions();
-
-      expect(OPERATORS.add(1, 2)).toBe(3);
-      expect(OPERATORS.add(null, 2)).toBeNull();
-      expect(OPERATORS.add(1, null)).toBeNull();
-      expect(OPERATORS.subtract(3, 2)).toBe(1);
-      expect(OPERATORS.subtract(null, 2)).toBeNull();
-      expect(OPERATORS.subtract(3, null)).toBeNull();
-      expect(OPERATORS.multiply(3, 2)).toBe(6);
-      expect(OPERATORS.multiply(null, 2)).toBeNull();
-      expect(OPERATORS.multiply(3, null)).toBeNull();
-    });
-
-    it("divides to none by none or zero, and takes the percent the same way", () => {
-      expect.hasAssertions();
-
-      expect(OPERATORS.divide(6, 3)).toBe(2);
-      expect(OPERATORS.divide(null, 3)).toBeNull();
-      expect(OPERATORS.divide(6, null)).toBeNull();
-      expect(OPERATORS.divide(6, 0)).toBeNull();
-      expect(OPERATORS.percent(1, 4)).toBe(25);
-      expect(OPERATORS.percent(null, 4)).toBeNull();
-      expect(OPERATORS.percent(1, null)).toBeNull();
-      expect(OPERATORS.percent(1, 0)).toBeNull();
-    });
-
-    it("keeps the other operand of a greatest, a least and a coalesce", () => {
-      expect.hasAssertions();
-
-      expect(OPERATORS.greatest(1, 2)).toBe(2);
-      expect(OPERATORS.greatest(null, 2)).toBe(2);
-      expect(OPERATORS.greatest(1, null)).toBe(1);
-      expect(OPERATORS.greatest(null, null)).toBeNull();
-      expect(OPERATORS.least(1, 2)).toBe(1);
-      expect(OPERATORS.least(null, 2)).toBe(2);
-      expect(OPERATORS.least(1, null)).toBe(1);
-      expect(OPERATORS.coalesce(null, 2)).toBe(2);
-      expect(OPERATORS.coalesce(1, 2)).toBe(1);
-    });
-  });
-
   describe("deriveAdditive", () => {
     it("is true for one summed measure, directly or through a metric", () => {
       expect.hasAssertions();
@@ -400,52 +355,24 @@ describe(MeasuresService, () => {
     });
   });
 
-  describe("deriveEmptyValue", () => {
-    it("works the empty value of each aggregate through the operators", () => {
+  describe("compileExpression", () => {
+    it("reads none for a measure or metric the catalog lacks, or a missing operand", () => {
       expect.hasAssertions();
 
       const catalog = createSeedCatalog();
-      const empty = (slug: string): null | number =>
-        service.deriveEmptyValue({ kind: "metric", slug }, catalog);
+      const compile = (node: ExpressionNode): string =>
+        service.compileExpression(node, catalog, () => "m");
 
-      expect(empty("events")).toBe(0);
-      expect(empty("average-duration")).toBeNull();
-      expect(empty("covered-percent")).toBe(0);
-      expect(empty("first-start")).toBeNull();
-    });
-  });
-
-  describe("evaluate", () => {
-    it("reads none for a measure or metric the catalog lacks", () => {
-      expect.hasAssertions();
-
-      const catalog = createSeedCatalog();
-
+      expect(compile({ kind: "measure", slug: "nothing" })).toBe(
+        "cast(null as double precision)",
+      );
+      expect(compile({ kind: "metric", slug: "nothing" })).toBe(
+        "cast(null as double precision)",
+      );
+      expect(compile({ kind: "metric", slug: "events" })).toBe("m");
       expect(
-        service.evaluate(
-          { kind: "measure", slug: "nothing" },
-          catalog,
-          () => 1,
-        ),
-      ).toBeNull();
-      expect(
-        service.evaluate({ kind: "metric", slug: "nothing" }, catalog, () => 1),
-      ).toBeNull();
-      expect(
-        service.evaluate({ kind: "metric", slug: "events" }, catalog, () => 7),
-      ).toBe(7);
-    });
-
-    it("takes a missing operand as none", () => {
-      expect.hasAssertions();
-
-      expect(
-        service.evaluate(
-          { kind: "operator", operands: [], operator: "add" },
-          createSeedCatalog(),
-          () => 1,
-        ),
-      ).toBeNull();
+        compile({ kind: "operator", operands: [], operator: "add" }),
+      ).toContain("cast(null as double precision)");
     });
   });
 

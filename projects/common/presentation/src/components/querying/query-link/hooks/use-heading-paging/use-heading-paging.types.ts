@@ -5,6 +5,8 @@ import type { QueryNavigationOptions } from "../../query-link.types";
 
 /** What the hook pages a heading of. */
 export interface UseHeadingPagingProperties {
+  /** Rows per page while the query names none. */
+  defaultPageSize: number;
   /** Drawn headings' path keys, by their level's path key. */
   drawn: ReadonlyMap<string, readonly string[]>;
   onChange: (next: QueryState, options?: QueryNavigationOptions) => void;

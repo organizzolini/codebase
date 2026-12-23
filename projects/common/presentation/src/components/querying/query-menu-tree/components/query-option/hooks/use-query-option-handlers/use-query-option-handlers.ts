@@ -1,14 +1,16 @@
+import { isModified } from "../../../../query-menu-tree.utilities";
+
 import {
   INPUT_SELECTOR,
   LINK_SELECTOR,
 } from "./use-query-option-handlers.constants";
 
 import type {
+  Modifiers,
   QueryMenuRow,
   QueryOptionTree,
 } from "../../../../query-menu-tree.types";
 import type {
-  Modifiers,
   UseQueryOptionHandlersOptions,
   UseQueryOptionHandlersResult,
 } from "./use-query-option-handlers.types";
@@ -121,11 +123,6 @@ function focusInput(slot: Element | null): void {
     slot?.querySelector<HTMLElement>("button, input");
 
   control?.focus();
-}
-
-/** Whether a click or key carries a modifier, so opens a link elsewhere. */
-function isModified(event: Readonly<Modifiers>): boolean {
-  return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
 /** Takes Escape from a row's input back to the row, keeping the menu open. */

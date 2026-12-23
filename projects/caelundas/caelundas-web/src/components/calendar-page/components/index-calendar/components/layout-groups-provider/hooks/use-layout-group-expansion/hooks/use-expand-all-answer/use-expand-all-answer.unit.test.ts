@@ -10,7 +10,7 @@ describe(useExpandAllAnswer, () => {
     const { result } = renderHook(() =>
       useExpandAllAnswer({
         expandAll: vi
-          .fn<(parent: string, depth: number) => Promise<string[]>>()
+          .fn<(depth: number, signal: AbortSignal) => Promise<string[]>>()
           .mockResolvedValue([]),
         expansion: null,
         levelCount: 0,
@@ -23,7 +23,7 @@ describe(useExpandAllAnswer, () => {
 
   it("asks once, with the depth of every level beneath the top, and opens the ids of the asked levels", async () => {
     const expandAll = vi
-      .fn<(parent: string, depth: number) => Promise<string[]>>()
+      .fn<(depth: number, signal: AbortSignal) => Promise<string[]>>()
       .mockResolvedValue(["/0:a", "/0:a/1:x", "/0:a/1:x/2:q"]);
     const open = vi.fn<(ids: readonly string[]) => void>();
     const { rerender } = renderHook(
@@ -43,12 +43,12 @@ describe(useExpandAllAnswer, () => {
     });
 
     expect(expandAll).toHaveBeenCalledTimes(1);
-    expect(expandAll).toHaveBeenCalledWith("", 4);
+    expect(expandAll).toHaveBeenCalledWith(4, expect.any(AbortSignal));
   });
 
   it("reads nothing for a layout that reads no groups, then or once it reads them", () => {
     const expandAll = vi
-      .fn<(parent: string, depth: number) => Promise<string[]>>()
+      .fn<(depth: number, signal: AbortSignal) => Promise<string[]>>()
       .mockResolvedValue([]);
     const open = vi.fn<(ids: readonly string[]) => void>();
     const { rerender } = renderHook(
@@ -71,7 +71,7 @@ describe(useExpandAllAnswer, () => {
 
   it("does not answer an Expand all made before it mounted", () => {
     const expandAll = vi
-      .fn<(parent: string, depth: number) => Promise<string[]>>()
+      .fn<(depth: number, signal: AbortSignal) => Promise<string[]>>()
       .mockResolvedValue([]);
 
     renderHook(() => {
@@ -84,5 +84,35 @@ describe(useExpandAllAnswer, () => {
     });
 
     expect(expandAll).not.toHaveBeenCalled();
+  });
+
+  it("stops the read, and opens nothing, once every level asked is collapsed or it unmounts", async () => {
+    const signals: AbortSignal[] = [];
+    const expandAll = vi
+      .fn<(depth: number, signal: AbortSignal) => Promise<string[]>>()
+      .mockImplementation(async (_depth, signal) => {
+        signals.push(signal);
+        await new Promise((resolve) => {
+          signal.addEventListener("abort", resolve);
+        });
+
+        return ["/0:a"];
+      });
+    const open = vi.fn<(ids: readonly string[]) => void>();
+    const { rerender, unmount } = renderHook(
+      ({ expansion }: { expansion: ExpansionRequest | null }) => {
+        useExpandAllAnswer({ expandAll, expansion, levelCount: 2, open });
+      },
+      { initialProps: { expansion: null as ExpansionRequest | null } },
+    );
+
+    rerender({ expansion: { levels: [0, 1], serial: 1 } });
+    rerender({ expansion: { levels: [], serial: 1 } });
+    rerender({ expansion: { levels: [0], serial: 2 } });
+    unmount();
+    await Promise.resolve();
+
+    expect(signals.map((signal) => signal.aborted)).toStrictEqual([true, true]);
+    expect(open).not.toHaveBeenCalled();
   });
 });

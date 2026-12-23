@@ -53,10 +53,14 @@ export interface QueryResultsMemory<TRow> {
 
 /** What every level of the results is read and drawn with. */
 export interface QueryResultsSettings<TRow> extends QueryResultsShared<TRow> {
+  /** Rows per page while the query names none, from the catalog's sizes. */
+  defaultPageSize: number;
   /** Whether results are table rows or cards. */
   layout: "list" | "table";
   /** The metrics a metric's slug is named by. */
   metrics: readonly QueryCatalogOption[];
+  /** The page sizes a heading's pager offers. */
+  pageSizes?: readonly number[] | undefined;
   /** What the query asks of an API, apart from its page, by `toRequest`. */
   request: string;
 }

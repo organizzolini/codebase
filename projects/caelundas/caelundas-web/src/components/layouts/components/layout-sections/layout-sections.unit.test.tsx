@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { createQueryWrapper } from "../../../../../testing/api/query-client";
+
 import { LayoutSections } from "./layout-sections";
 
 describe(LayoutSections, () => {
@@ -18,6 +20,7 @@ describe(LayoutSections, () => {
         timeZone="UTC"
         tree={null}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     expect(screen.getByTestId("layout-sections").className).toBe(
@@ -39,6 +42,7 @@ describe(LayoutSections, () => {
         timeZone="UTC"
         tree={null}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     expect(screen.getByTestId("layout-timeline")).toBeDefined();

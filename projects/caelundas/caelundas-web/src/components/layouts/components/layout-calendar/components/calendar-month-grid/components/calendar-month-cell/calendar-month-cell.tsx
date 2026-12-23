@@ -18,7 +18,7 @@ import {
 import { TimeLabel } from "../../../time-label/time-label";
 import { toCellView } from "../../calendar-month-grid.utilities";
 
-import type { EventSpanInput } from "../../../../../../../../graphql/generated/operations";
+import type { EventSpan } from "../../../../../../../calendar-frame/events-api.types";
 import type { DayOpener } from "../../../time-label/time-label.types";
 import type { ReactNode } from "react";
 
@@ -33,16 +33,12 @@ export interface CalendarMonthCellProperties {
   groupColors: ReadonlyMap<string, string> | undefined;
   isOutside: boolean;
   isToday: boolean;
-  /**
-   * The month, whose events through all of it its bar draws.
-   */
-  month: EventSpanInput;
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
   /**
    * The day's week, whose events through all of it its bar draws.
    */
-  week: EventSpanInput;
+  week: EventSpan;
 }
 
 // 🧩 Component
@@ -59,7 +55,6 @@ export function CalendarMonthCell(
     groupColors,
     isOutside,
     isToday,
-    month,
     onOpenDay,
     timeZone,
     week,
@@ -83,7 +78,6 @@ export function CalendarMonthCell(
           colors: groupColors,
           expanded,
           failed,
-          month,
           spans,
           timeZone,
           week,
@@ -96,7 +90,6 @@ export function CalendarMonthCell(
       failed,
       groupColors,
       loaded,
-      month,
       spans,
       timeZone,
       week,
