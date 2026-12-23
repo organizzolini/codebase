@@ -14,13 +14,7 @@ drop table if exists enumerrans_analytical.ingest_changes;
 
 drop table if exists enumerrans_analytical.numbers;
 
-drop table if exists enumerrans_analytical.number_tags;
-
-drop table if exists enumerrans_analytical.tags;
-
-drop table if exists enumerrans_analytical.tag_edges;
-
-drop table if exists enumerrans_analytical.tag_trees;
+drop view if exists enumerrans_analytical.numbers_source;
 
 delete from enumerrans.typeorm_metadata
 where "type" = $1 and "name" = $2 and "schema" = $3;
