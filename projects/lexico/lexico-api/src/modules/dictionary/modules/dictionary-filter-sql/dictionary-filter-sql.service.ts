@@ -178,14 +178,14 @@ export class DictionaryFilterSqlService {
       throw this.badInput("A filter value holds a null character.");
     }
 
-    const english = values
+    const queries = values
       .map((value) => value.trim().toLowerCase())
       .filter((value) => this.toLatin(value) !== "");
 
-    if (english.length === 0) return undefined;
+    if (queries.length === 0) return undefined;
 
     const tiers = sources.flatMap((source) =>
-      this.tiersOf(writer, source, { english, operator }),
+      this.tiersOf(writer, source, { operator, queries }),
     );
 
     if (tiers.length === 0) {
@@ -238,14 +238,11 @@ export class DictionaryFilterSqlService {
     writer: FilterWriter,
     source: TextSource,
     {
-      english,
       operator,
-    }: { english: readonly string[]; operator: ConditionOperator },
+      queries,
+    }: { operator: ConditionOperator; queries: readonly string[] },
   ): string[] {
-    const terms =
-      source === "translation"
-        ? english
-        : english.map((value) => this.toLatin(value));
+    const terms = queries.map((query) => this.toLatin(query));
 
     if (operator === ConditionOperator.SIMILAR_TO) {
       return this.withHosts(source, terms).flatMap((term) =>
@@ -256,7 +253,9 @@ export class DictionaryFilterSqlService {
       return [literalTier(writer, source, { operator, values: terms })];
     }
     if (source === "translation") {
-      return terms.map((term) => translationTier(writer, term));
+      return queries.map((query) =>
+        translationTier(writer, { query, term: this.toLatin(query) }),
+      );
     }
 
     const matched = this.withHosts(source, terms).flatMap((term) => [
@@ -274,7 +273,7 @@ export class DictionaryFilterSqlService {
     return [...matched, ...enclitics];
   }
 
-  /** Text as Latin is stored: without macrons. */
+  /** Text without macrons, as Latin is stored. */
   private toLatin(value: string): string {
     return this.macronsService.removeMacrons(value).trim();
   }

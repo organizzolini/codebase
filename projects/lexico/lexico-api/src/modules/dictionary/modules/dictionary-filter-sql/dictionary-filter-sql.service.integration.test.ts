@@ -1,4 +1,4 @@
-/* cspell:words atque ellu giri llae lovf melius puellan uell zzzzzque abac aether amabilis amabo amat amorem amore amoris amicus bellus bellorum bellun puella puellae puellam puellamque */
+/* cspell:words atque ellu giri llae lovf melius puellan uell zzzzzque abac aether amabilis amabo amat amorem amore amoris amicus bellus bellorum amatus bellun puella puellae puellam puellamque rosaque umbrarum ventorum ventus */
 
 import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
@@ -465,12 +465,18 @@ describe("dictionary filter SQL integration suite", () => {
     it.each([IS, STARTS_WITH, CONTAINS, MATCHES, SIMILAR_TO])(
       "negates %s on each text attribute",
       async (operator) => {
-        for (const field of ["lemma", "forms", "translation", "text"]) {
-          const found = await lemmas(where(field, operator, "bellum"));
+        for (const [field, value] of [
+          ["lemma", "bellum"],
+          ["forms", "bellum"],
+          ["translation", "war"],
+          ["text", "bellum"],
+        ] as const) {
+          const found = await lemmas(where(field, operator, value));
           const rest = await lemmas(
-            node({ not: where(field, operator, "bellum") }),
+            node({ not: where(field, operator, value) }),
           );
 
+          expect(found).not.toStrictEqual([]);
           expect([...found, ...rest].toSorted()).toStrictEqual(
             EVERY_LEMMA.toSorted(),
           );
@@ -539,5 +545,59 @@ describe("dictionary filter SQL integration suite", () => {
     await expect(
       lemmas(node({ not: where("frequency", IS, "none") })),
     ).resolves.toHaveLength(102);
+  });
+
+  it("compares translations without macrons on both sides", async () => {
+    await seed({
+      lemma: "amatus",
+      meanings: ["participle of am\u014D"],
+      partOfSpeech: "participle",
+    });
+
+    for (const [operator, value] of [
+      [CONTAINS, "participle of amo"],
+      [CONTAINS, "of am\u014D"],
+      [IS, "participle of amo"],
+      [STARTS_WITH, "participle of amo"],
+      [MATCHES, "participle of amo"],
+      [MATCHES, "participle of am\u014D"],
+      [SIMILAR_TO, "participle of ama"],
+    ] as const) {
+      await expect(
+        lemmas(where("translation", operator, value)),
+      ).resolves.toStrictEqual(["amatus"]);
+    }
+  });
+
+  it("matches nothing through a soft-deleted row", async () => {
+    const words = database.repository(Word);
+    const links = database.repository(WordLexeme);
+    await seed({ lemma: "umbra", partOfSpeech: "noun", words: ["umbrarum"] });
+    await words.softDelete({ data: "umbrarum" });
+    const unlinked = await seed({
+      lemma: "ventus",
+      partOfSpeech: "noun",
+      words: ["ventorum"],
+    });
+    await links.softDelete({ lexeme: { id: unlinked.id } });
+    const untranslated = await seed({
+      lemma: "silva",
+      meanings: ["forest"],
+      partOfSpeech: "noun",
+    });
+    await database
+      .repository(Translation)
+      .softDelete({ lexeme: { id: untranslated.id } });
+    const host = await seed({ lemma: "rosa", partOfSpeech: "noun" });
+    await database.repository(Lexeme).softDelete(host.id);
+
+    for (const root of [
+      where("forms", MATCHES, "umbrarum"),
+      where("forms", MATCHES, "ventorum"),
+      where("translation", CONTAINS, "forest"),
+      where("lemma", MATCHES, "rosaque"),
+    ]) {
+      await expect(matches(root)).resolves.toStrictEqual({});
+    }
   });
 });

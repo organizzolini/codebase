@@ -63,7 +63,7 @@ describe("dictionary filter SQL utilities", () => {
         term: "war",
       });
 
-      expect(sql).toContain("length(lower(translations.data)) between");
+      expect(sql).toContain("length(regexp_replace(");
       expect(sql).not.toContain(" % ");
     });
   });

@@ -2,6 +2,7 @@
 
 import { ConditionOperator } from "@codebase/interface";
 
+import { COMBINING_DIACRITICS_PATTERN } from "../search/modules/macrons/macrons.constants";
 import {
   SCORE_ENCLITIC,
   SCORE_FUZZY,
@@ -124,13 +125,18 @@ export function similarTier(
 }
 
 /** A translation that is the query, starts with it, holds it or its stem. */
-export function translationTier(writer: FilterWriter, query: string): string {
-  const text = writer.bind(query);
+export function translationTier(
+  writer: FilterWriter,
+  { query, term }: { query: string; term: string },
+): string {
+  const text = writer.bind(term);
+  // The stored vector reads the reader's own text.
+  const words = writer.bind(query);
   const column = columnOf("translation");
 
   return tier(writer, {
     condition: () =>
-      `(strpos(${column}, ${text}) > 0 or translations.translation_full_text_search @@ plainto_tsquery('english', ${text}))`,
+      `(strpos(${column}, ${text}) > 0 or translations.translation_full_text_search @@ plainto_tsquery('english', ${words}))`,
     score: `case when ${column} = ${text} then ${String(SCORE_TRANSLATION_EXACT)} when starts_with(${column}, ${text}) then ${String(SCORE_TRANSLATION_PREFIX)} else ${String(SCORE_TRANSLATION_FULLTEXT)} end`,
     source: "translation",
   });
@@ -140,7 +146,10 @@ export function translationTier(writer: FilterWriter, query: string): string {
 function columnOf(source: TextSource): string {
   if (source === "lemma") return "lower(lexemes.lemma)";
 
-  return source === "forms" ? "lower(words.data)" : "lower(translations.data)";
+  if (source === "forms") return "lower(words.data)";
+
+  // Translations keep their macrons, so strip the letters `MacronsService` does.
+  return `regexp_replace(pg_catalog.normalize(lower(translations.data), 'NFD'), '${COMBINING_DIACRITICS_PATTERN.source}', '', 'g')`;
 }
 
 // 🔏 Private Functions
