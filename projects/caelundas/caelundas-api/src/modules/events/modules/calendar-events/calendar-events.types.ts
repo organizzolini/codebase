@@ -2,12 +2,7 @@ import type {
   DateRange,
   EventFilterGroup,
 } from "../../../filtering/filtering.types";
-import type { MetricValueEntity } from "../../../metrics/metrics.entities";
-import type {
-  CatalogMetric,
-  MeasuredSpan,
-  MetricCatalog,
-} from "../../../metrics/modules/measures/measures.types";
+import type { CatalogMetric } from "../../../metrics/modules/measures/measures.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { EventSelection } from "../selection/selection.types";
@@ -30,30 +25,6 @@ export type CalendarEventsInput = GraphQLData<CalendarEventsArguments>;
 export interface DaySpan {
   first: string;
   last: string;
-}
-
-/** What the measured rows of one statement are read with. */
-export interface MeasureContext {
-  catalog: MetricCatalog;
-  columns: readonly string[];
-  /** Whether During keys are measured over their own periods. */
-  isSpanned: boolean;
-  metrics: readonly CatalogMetric[];
-  /** The whole measured span. */
-  span: MeasuredSpan;
-  /** The day spans each group counts the events running through. */
-  spans: readonly DaySpan[];
-  /** The column of each measured value in a `group` row. */
-  statementColumns: ReadonlyMap<string, string>;
-  tags: readonly string[];
-}
-
-/** The measured rows of one statement, read. */
-export interface MeasuredRows {
-  /** Each group of the page's values by its key, in the page's order. */
-  groups: ReadonlyMap<string, GraphQLData<MetricValueEntity>[]>;
-  /** The whole set's values. */
-  whole: GraphQLData<MetricValueEntity>[];
 }
 
 /** All validated calendarEvents inputs ready for execution. */

@@ -7,7 +7,7 @@
       "values": ["__FROM__", "__TO__"]
     }
   ],
-  "pagination": { "limit": 40 },
+  "pagination": { "size": 40 },
   "selection": [
     { "metric": "covered-duration" },
     { "metric": "unique-tags" },

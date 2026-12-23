@@ -2,13 +2,6 @@
 
 // 🔑 Public Constants
 
-/** Metric slugs of a dataset summary, read in the most common zone. */
-export const DATASET_SUMMARY_METRIC_SLUGS = [
-  "events",
-  "first-start",
-  "last-start",
-] as const;
-
 /** Prefix for column distinct-value metrics on groups. */
 export const COLUMN_METRIC_PREFIX = "column:";
 

@@ -3,7 +3,7 @@ import type {
   EventFilterGroup,
 } from "../../../filtering/filtering.types";
 import type {
-  CatalogMeasure,
+  CatalogMetric,
   MetricCatalog,
 } from "../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../tags/tags.types";
@@ -21,54 +21,65 @@ export interface EventsMatch {
   sql: string;
 }
 
-/** A calendar events read, checked: what its one statement compiles from. */
+/** A read of the calendar's events, checked: what one statement compiles from. */
 export interface EventsQuery {
   catalog: MetricCatalog;
   /** Columns each group counts the distinct values of. */
   columns: readonly string[];
   dates: DateRange | null;
   filter: EventFilterGroup | null;
-  /** The level the events are grouped by; none pages the events. */
-  group: EventsQueryGroup | null;
+  /** The levels grouped by; with none, the events or their whole set. */
+  grouping: readonly EventGroupLevel[];
   index: TagIndex;
-  measures: readonly CatalogMeasure[];
-  /** The page of the groups, or of the events. */
-  page: Page;
+  /** The metrics each group is measured by, beside the sort's. */
+  metrics: readonly CatalogMetric[];
+  /** The page of groups or events; none measures every group. */
+  page: null | Page;
   ranks: TagRanks;
   /** The order of the groups, or of the events. */
   sort: readonly SortLevel[];
   /** The dates the measured span reads; none measures the matched days. */
   spanDates: DateRange | null;
-  /** The day spans each group counts the events running through. */
-  spans: readonly DaySpan[];
   /** The tags each group counts the paths beneath. */
   tags: readonly string[];
-  /** Whether the zone is the first event's or the dataset's most common. */
-  zone: "first" | "primary";
+  /** Only the events running through these days are grouped. */
+  through: DaySpan | null;
+  /** The zone days and instants are read in. */
+  zone: string;
 }
 
-/** How a read groups its events. */
-export interface EventsQueryGroup {
-  /** Whether each group's events are counted per day. */
-  days: boolean;
-  /** Whether During keys are measured over their own periods. */
-  isSpanned: boolean;
-  level: EventGroupLevel;
-}
-
-/** A row of the statement, by column name. */
+/** A row of a statement, by column name. */
 export type EventsRow = Readonly<Record<string, null | number | string>>;
-
-/** The select of one kind of row, each value by its column. */
-export interface EventsRowSelect {
-  from: string;
-  values: Readonly<Record<string, string>>;
-}
 
 /** One statement answering a read, with its parameters. */
 export interface EventsStatement {
-  /** The column of each measured value in a `group` row. */
-  columns: ReadonlyMap<string, string>;
   parameters: unknown[];
   sql: string;
+}
+
+/** What the clauses of one statement compile with. */
+export interface EventsStatementContext {
+  /** The tag links of the filtered events, as a relation. */
+  links: string;
+  parameters: unknown[];
+  /** The join giving the sort tags' columns, over `alias`, or nothing. */
+  placed: (alias: string) => string;
+  /** Each sort tag's column of an event's least place under it. */
+  places: ReadonlyMap<string, string>;
+}
+
+/** What a statement of groups compiles with. */
+export interface GroupsContext extends EventsStatementContext {
+  /** The read's zone as SQL, bound where first read. */
+  zone: () => string;
+}
+
+/** What a read's span adds to `grouping`: nothing when none reads it. */
+export interface SpannedClauses {
+  columns: readonly string[];
+  /** The relation bounding During periods. */
+  days: string;
+  join: string;
+  /** The span's length, as SQL. */
+  length: string;
 }

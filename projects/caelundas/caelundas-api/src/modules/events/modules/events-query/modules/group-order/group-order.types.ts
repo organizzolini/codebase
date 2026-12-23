@@ -1,18 +1,31 @@
-import type { MetricCatalog } from "../../../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../../../tags/tags.types";
-import type { SortLevel } from "../../../sorting/sorting.types";
-import type { EventsQueryGroup } from "../../events-query.types";
+import type { EventGroupLevel } from "../../../grouping/grouping.types";
+import type { OrderKey, SortLevel } from "../../../sorting/sorting.types";
 
 // 🏷️ Types
 
+/** The order of a read's groups. */
+export interface GroupOrder {
+  keys: readonly OrderKey[];
+  /** Columns the keys read beside the groups' own. */
+  labelled: readonly string[];
+}
+
 /** What the order of a read's groups compiles from. */
 export interface GroupOrderOptions {
-  catalog: MetricCatalog;
-  /** The column of each measured value in `measured`. */
-  columns: ReadonlyMap<string, string>;
-  group: Pick<EventsQueryGroup, "isSpanned" | "level">;
+  grouping: readonly EventGroupLevel[];
   index: TagIndex;
-  levels: readonly SortLevel[];
+  /** Each sort tag's column of the group's least place. */
+  places: ReadonlyMap<string, string>;
+  sort: readonly SortLevel[];
+}
+
+/** A level's tag groups, placed, and every word a label can begin with. */
+export interface LevelHeadings {
+  /** Each month's number and name. */
+  months: readonly (readonly [number, string])[];
+  tags: readonly TagPlace[];
+  words: ReadonlyMap<string, number>;
 }
 
 /** A tag group's places in tree and label order. */

@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   createMeasuresService,
   createSeedCatalog,
+  seedMetrics,
 } from "../../../../../testing/metrics/metric-catalog";
 import {
   createTagIndex,
@@ -23,7 +24,7 @@ import { EventsSpanService } from "./modules/events-span/events-span.service";
 import { GroupOrderService } from "./modules/group-order/group-order.service";
 
 import type { TagIndex } from "../../../tags/tags.types";
-import type { EventsQuery, EventsQueryGroup } from "./events-query.types";
+import type { EventsQuery } from "./events-query.types";
 
 const PROVIDERS = [
   ...TAGS_PROVIDERS,
@@ -44,11 +45,7 @@ const PROVIDERS = [
   },
 ];
 
-const BY_MONTH: EventsQueryGroup = {
-  days: false,
-  isSpanned: false,
-  level: { field: "month", tags: [] },
-};
+const BY_MONTH = [{ field: "month", tags: [] }];
 
 /** How often `part` is in `sql`. */
 function count(sql: string, part: string): number {
@@ -83,9 +80,9 @@ async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
     columns: [],
     dates: null,
     filter: null,
-    group: null,
+    grouping: [],
     index: await createIndex(),
-    measures: [],
+    metrics: [],
     page: { page: 1, size: 10 },
     ranks: {
       prefixes: new Map([["planet", "planet_"]]),
@@ -93,9 +90,9 @@ async function query(fields: Partial<EventsQuery> = {}): Promise<EventsQuery> {
     },
     sort: [],
     spanDates: null,
-    spans: [],
     tags: [],
-    zone: "first",
+    through: null,
+    zone: "UTC",
     ...fields,
   };
 }
@@ -147,8 +144,10 @@ describe(EventsQueryService, () => {
       const service = await create();
       const { sql } = service.compile(await query({ dates: null }));
 
-      expect(count(sql, "matched as materialized")).toBe(1);
-      expect(sql).not.toContain("links as");
+      expect(count(sql, "filtering as materialized")).toBe(1);
+      expect(sql).not.toContain("calendar_event_tags");
+      expect(sql).not.toContain("grouping as");
+      expect(sql).not.toContain("measures as");
     });
 
     it("pages the events in SQL, a place past the last page reading as it", async () => {
@@ -159,11 +158,11 @@ describe(EventsQueryService, () => {
         await query({ page: { page: 3, size: 5 } }),
       );
 
-      expect(sql).toContain("order by o.start, o.name, o.id limit 15)");
       expect(sql).toContain(
-        "least(10, floor(greatest(d.total - 1, 0) / 5) * 5)",
+        "order by start, name, id limit 5 offset cast(least(10, floor(greatest((select count(*) from sorting) - 1, 0) / 5) * 5) as bigint))",
       );
-      expect(sql).toContain("cast('event' as text) as part");
+      // A window over every event would hold them all.
+      expect(sql).not.toContain("over (");
     });
 
     it("places each event once for the sort, over the matched links", async () => {
@@ -177,98 +176,128 @@ describe(EventsQueryService, () => {
         }),
       );
 
-      expect(sql).toContain("links as materialized (");
-      expect(sql).toContain("l.calendar_event_id in (select id from matched)");
-      expect(count(sql, "placed as (")).toBe(1);
-      expect(sql).toContain("order by o.o0 desc, o.start, o.name, o.id");
+      expect(sql).toContain(
+        "l.calendar_event_id in (select id from filtering)",
+      );
+      expect(count(sql, "as place0")).toBe(1);
+      expect(sql).toContain("order by o0 desc, start, name, id");
     });
 
-    it("keys each group and the whole set, header last", async () => {
+    it("keys each group, and measures the whole set as one with none", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const { sql } = service.compile(await query({ group: BY_MONTH }));
-
-      expect(sql).toContain("'=' || coalesce(g.group_key, '') as k");
-      expect(sql).toContain("cast('' as text) as k");
-      expect(sql.lastIndexOf("cast('header' as text)")).toBeGreaterThan(
-        sql.lastIndexOf("cast('group' as text)"),
+      const metrics = seedMetrics(createSeedCatalog(), "events");
+      const grouped = service.compile(
+        await query({ grouping: BY_MONTH, metrics }),
       );
+      const whole = service.compile(await query({ metrics, page: null }));
+
+      expect(grouped.sql).toContain("coalesce(g0.group_key, '') as k0");
+      expect(whole.sql).not.toContain("k0");
+      expect(whole.sql).not.toContain("sorting as");
+      expect(whole.sql).toContain("select * from metrics");
     });
 
-    it("ranks and pages the groups by the events' own page rule", async () => {
+    it("sorts and pages the groups by the events' own page rule", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const { sql } = service.compile(
-        await query({
-          group: { ...BY_MONTH, days: true },
-          page: { page: 2, size: 3 },
-        }),
+        await query({ grouping: BY_MONTH, page: { page: 2, size: 3 } }),
       );
 
-      expect(sql).toContain("ranked as materialized (");
-      // A top-n over the groups costs 10 MB of the query's cap.
-      expect(sql).toContain(") as p from ranked o), page as (");
-      expect(sql).not.toContain("top as (");
+      expect(sql).toContain("sorting as (");
       expect(sql).toContain(
-        "page as (select n.id, n.p from numbered n cross join totals d where n.p > least(3, floor(greatest(d.total - 1, 0) / 3) * 3)",
+        "limit 3 offset cast(least(3, floor(greatest((select count(*) from sorting) - 1, 0) / 3) * 3) as bigint))",
       );
-      expect(sql).toContain("where m.k = '' or p.id is not null");
-      expect(sql).toContain("from keyed m join page p on p.id = m.k");
+      // No metric is asked, so no CTE computes one.
+      expect(sql).not.toContain("metrics as");
     });
 
-    it("counts each group's days and places its tags in the same statement", async () => {
+    it("evaluates every level, its tags and places in the same statement", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const measures = [...createSeedCatalog().measures.values()];
-      const { columns, sql } = service.compile(
+      const metrics = [...createSeedCatalog().metrics.values()];
+      const { sql } = service.compile(
         await query({
           columns: ["name", "start"],
-          group: {
-            days: true,
-            isSpanned: true,
-            level: { field: "during_month", tags: [] },
-          },
-          measures,
+          grouping: [
+            { field: "during_month", tags: [] },
+            { field: "during_day", tags: [] },
+          ],
+          metrics,
           sort: [{ direction: "asc", kind: "tag", tag: "planet" }],
           spanDates: ["2026-03-01", "2026-03-31"],
           tags: ["planet"],
         }),
       );
 
-      expect(sql).toContain("cast('day' as text) as part");
-      expect(columns.has("place:planet")).toBe(true);
-      expect(columns.has("tag:planet")).toBe(true);
-      expect(count(sql, "matched as materialized")).toBe(1);
+      expect(sql).toContain("group by k0, k1");
+      expect(sql).toContain("greatest(g0.from_day, g1.from_day)");
+      expect(sql).toContain("least(g0.next_day, g1.next_day)");
+      expect(sql).toContain('as "place0"');
+      expect(sql).toContain('as "distinct_tag0"');
+      expect(count(sql, "filtering as materialized")).toBe(1);
     });
 
-    it("shadows the links for a level over tags", async () => {
+    it("reads a level over tags from the filtered events' links", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const { sql } = service.compile(
         await query({
-          group: {
-            days: false,
-            isSpanned: false,
-            level: { field: "tag:*", tags: ["planet"] },
-          },
+          dates: ["2026-03-01", "2026-03-31"],
+          grouping: [{ field: "tag:*", tags: ["planet"] }],
         }),
       );
 
-      expect(sql).toContain("calendar_event_tags as (select * from links)");
+      expect(sql).toContain(
+        "l.calendar_event_id in (select id from filtering)) l join tag_trees t",
+      );
     });
 
-    it("takes the dataset's zone alone for a summary of it all", async () => {
+    it("groups only the events running through the asked days", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const { sql } = service.compile(await query({ zone: "primary" }));
+      const through = { first: "2026-03-08", last: "2026-03-14" };
+      const { sql } = service.compile(
+        await query({ grouping: BY_MONTH, page: null, through }),
+      );
+      const plain = service.compile(await query({ grouping: BY_MONTH }));
 
-      expect(sql).not.toContain("select o.timezone");
-      expect(sql).toContain("group by e.timezone");
+      expect(sql).toContain(
+        "where e.start_local_day <= cast('2026-03-08' as date)",
+      );
+      // An event ending at its local midnight ends the day before.
+      expect(sql).toContain("interval '1 millisecond'");
+      expect(plain.sql).not.toContain("interval '1 millisecond'");
+    });
+
+    it("binds the zone only where a clause reads it", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+      const zone = "Asia/Kolkata";
+      const read = service.compile(await query({ zone }));
+      const columns = service.compile(
+        await query({ columns: ["start"], grouping: BY_MONTH, zone }),
+      );
+
+      expect(read.parameters).toStrictEqual([]);
+      expect(columns.parameters).toStrictEqual([zone]);
+    });
+  });
+
+  describe("compileZone", () => {
+    it("takes the dataset's most common zone", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+
+      expect(service.compileZone().sql).toContain("group by e.timezone");
     });
   });
 
@@ -285,9 +314,9 @@ describe(EventsQueryService, () => {
       );
       const all = service.compileFacets(null, null, index);
 
-      expect(narrowed.sql).toContain("in (select id from matched)");
+      expect(narrowed.sql).toContain("in (select id from filtering)");
       expect(narrowed.parameters).toStrictEqual(["2026-03-01", "2026-03-31"]);
-      expect(all.sql).not.toContain("matched");
+      expect(all.sql).not.toContain("filtering");
       expect(all.parameters).toStrictEqual([]);
     });
   });

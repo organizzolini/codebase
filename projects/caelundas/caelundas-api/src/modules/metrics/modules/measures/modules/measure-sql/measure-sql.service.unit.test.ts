@@ -8,6 +8,7 @@ import { createTagIndex } from "../../../../../../../testing/tags/tag-index";
 import { MeasureSqlService } from "./measure-sql.service";
 
 import type { TagSpec } from "../../../../../../../testing/tags/tag-index";
+import type { CatalogMeasure } from "../../measures.types";
 import type { MeasureSqlOptions } from "./measure-sql.types";
 
 const TEMPORALITY: TagSpec = {
@@ -22,23 +23,34 @@ const TEMPORALITY: TagSpec = {
   name: "Temporality",
 };
 
-/** The CTEs of every seeded measure, over the given tag graph. */
+/** The select of every seeded measure, over the given tag graph. */
 async function compile(
   options: Partial<MeasureSqlOptions> = {},
   roots: readonly TagSpec[] = [TEMPORALITY],
-): Promise<ReturnType<MeasureSqlService["compile"]> & { sql: string }> {
+): Promise<ReturnType<MeasureSqlService["compile"]>> {
   const { instance } = await buildTestingModule(MeasureSqlService);
-  const relations = instance.compile({
+
+  return instance.compile({
     columns: [],
     index: await createTagIndex(roots),
+    isSpanned: false,
+    keys: ["k0"],
+    links: "calendar_event_tags",
     measures: [...createSeedCatalog().measures.values()],
     places: new Map(),
-    spans: [],
+    sorts: new Set(),
+    spanLength: "0",
     tags: [],
+    zone: () => "$1::text",
     ...options,
   });
+}
 
-  return { ...relations, sql: relations.clauses.join(", ") };
+/** The seeded measures `keeps` picks. */
+function pick(keeps: (measure: CatalogMeasure) => boolean): CatalogMeasure[] {
+  return [...createSeedCatalog().measures.values()].filter((measure) =>
+    keeps(measure),
+  );
 }
 
 describe(MeasureSqlService, () => {
@@ -50,81 +62,96 @@ describe(MeasureSqlService, () => {
     expect(instance).toBeInstanceOf(MeasureSqlService);
   });
 
-  it("gives every measure a column of `measured`", async () => {
+  it("gives every measure a column of `measures`, a row a group", async () => {
     expect.hasAssertions();
 
-    const { columns, sql, values } = await compile();
+    const { sql } = await compile();
     const slugs = [...createSeedCatalog().measures.keys()];
 
-    expect(slugs.filter((slug) => !columns.has(slug))).toStrictEqual([]);
+    expect(slugs.filter((slug) => !sql.includes(`as "${slug}"`))).toStrictEqual(
+      [],
+    );
+    expect(sql).toContain("group by k0");
+    expect(sql).toContain("using (k0)");
+  });
 
-    for (const column of columns.values()) {
-      expect(values).toContain(column);
-      expect(sql).toContain(column);
-    }
+  it("measures the whole set as one row with no keys", async () => {
+    expect.hasAssertions();
+
+    const { sql } = await compile({ keys: [] });
+
+    expect(sql).not.toContain("group by");
+    expect(sql).not.toContain("partition by");
+    expect(sql).toContain("on true");
   });
 
   it("narrows progressive measures to the Progressive tag and those beneath", async () => {
     expect.hasAssertions();
 
-    const { sql } = await compile();
-
-    expect(sql).toContain(
-      "l.tag_id = cast('progressive' as uuid) or l.tag_id = cast('exact' as uuid)",
+    const { instance } = await buildTestingModule(MeasureSqlService);
+    const progressive = instance.compileProgressive(
+      await createTagIndex([TEMPORALITY]),
+      "calendar_event_tags",
+    );
+    const without = instance.compileProgressive(
+      await createTagIndex([]),
+      "calendar_event_tags",
     );
 
-    const without = await compile({}, []);
-
-    expect(without.sql).toContain("where (false)");
+    expect(progressive).toContain(
+      "l.tag_id = cast('progressive' as uuid) or l.tag_id = cast('exact' as uuid)",
+    );
+    expect(without).toContain("where false) as progressive");
   });
 
-  it("counts every column, tag and distinct measure in one grouping", async () => {
+  it("counts every column, tag and place", async () => {
     expect.hasAssertions();
 
-    const { columns, sql } = await compile({
+    const { carried, sql } = await compile({
       columns: ["name", "start", "end", "duration"],
-      places: new Map([["planet", "p0"]]),
+      places: new Map([["planet", "place0"]]),
       tags: ["temporality", "nothing"],
     });
 
-    expect(columns.has("column:name")).toBe(true);
-    expect(columns.has("tag:temporality")).toBe(true);
-    expect(columns.has("tag:nothing")).toBe(false);
-    expect(columns.has("place:planet")).toBe(true);
-    expect(sql.split("group by u.k, u.slot, u.x")).toHaveLength(2);
-    expect(sql).toContain("min(e.p0)");
+    expect(carried).toStrictEqual([
+      "size",
+      "distinct_name",
+      "distinct_start",
+      "distinct_end",
+      "distinct_duration",
+      "place0",
+      "distinct_tag0",
+    ]);
+    expect(sql).toContain(
+      'cast(count(*) as double precision) as "distinct_name"',
+    );
+    expect(sql).toContain("min(e.place0)");
   });
 
-  it("measures covered minutes through one window", async () => {
+  it("measures covered minutes through a window a measure", async () => {
     expect.hasAssertions();
 
-    const { sql } = await compile();
+    const covered = pick(({ slug }) => slug === "covered-duration");
+    const { sql } = await compile({ measures: covered });
 
-    expect(sql.split(" over (partition by s.k, s.slot")).toHaveLength(2);
-    expect(sql).toContain("where e.progressive or not c.progressive");
-
-    const measures = [...createSeedCatalog().measures.values()].filter(
-      ({ slug }) => slug === "covered-duration",
-    );
-    const plain = await compile({ measures });
-
-    expect(plain.sql).not.toContain("e.progressive");
+    expect(sql).toContain("max(t) over (partition by k0 order by f");
+    expect(sql).not.toContain("e.progressive");
   });
 
-  it("joins nothing to counted values when no measure needs any", async () => {
+  it("joins nothing when no measure needs a subquery", async () => {
     expect.hasAssertions();
 
     const { sql } = await compile({ measures: [] });
 
-    expect(sql).not.toContain("pivoted");
+    expect(sql).not.toContain("join");
   });
 
   it("takes the median where a percentile names no argument", async () => {
     expect.hasAssertions();
 
-    const measures = [...createSeedCatalog().measures.values()]
-      .filter(({ aggregate }) => aggregate === "progressive-percentile")
-      .map((measure) => ({ ...measure, argument: null }));
+    const measures = pick(
+      ({ aggregate }) => aggregate === "progressive-percentile",
+    ).map((measure) => ({ ...measure, argument: null }));
     const { sql } = await compile({ measures });
 
     expect(sql).toContain("percentile_cont(0.5)");
@@ -133,30 +160,29 @@ describe(MeasureSqlService, () => {
   it("counts events where a measure names no reading", async () => {
     expect.hasAssertions();
 
-    const measures = [...createSeedCatalog().measures.values()]
-      .filter(({ aggregate }) => aggregate === "count-distinct")
-      .map((measure) => ({ ...measure, read: null }));
+    const measures = pick(
+      ({ aggregate }) => aggregate === "count-distinct",
+    ).map((measure) => ({ ...measure, read: null }));
     const { sql } = await compile({ measures });
 
-    expect(sql).toContain("extract(epoch from 1) / 86400");
+    expect(sql).toContain("count(distinct case when isfinite(1) then 1 end)");
   });
 
-  it("counts each span in the plain grouping, once for one asked twice", async () => {
+  it("measures a During group over its own period", async () => {
     expect.hasAssertions();
 
-    const week = { first: "2026-03-08", last: "2026-03-14" };
-    const day = { first: "2026-03-08", last: "2026-03-08" };
-    const { columns, sql } = await compile({ spans: [week, day, week] });
-    const without = await compile();
+    const measures = pick(({ slug }) =>
+      ["covered-duration", "duration"].includes(slug),
+    );
+    const spanned = await compile({ isSpanned: true, measures });
+    const plain = await compile({ measures });
 
-    expect(columns.has("span:2026-03-08:2026-03-14")).toBe(true);
-    expect(columns.has("span:2026-03-08:2026-03-08")).toBe(true);
-    expect(sql).toContain(
-      "e.start_local_day <= cast('2026-03-08' as date) and e.through_day >= cast('2026-03-14' as date)",
+    expect(spanned.sql).toContain(
+      "case when max(cast(e.during as integer)) = 1 then",
     );
-    expect(sql.split("cast('2026-03-14' as date)")).toHaveLength(2);
-    expect(sql.split(" union all ")).toHaveLength(
-      without.sql.split(" union all ").length,
+    expect(spanned.sql).toContain(
+      "case when e.during then greatest(e.f, e.ss) else e.f end as f",
     );
+    expect(plain.sql).not.toContain("during");
   });
 });

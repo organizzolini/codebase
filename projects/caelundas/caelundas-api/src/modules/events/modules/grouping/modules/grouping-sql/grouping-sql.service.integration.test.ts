@@ -59,11 +59,11 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     dates: DateRange | undefined,
     parameters: unknown[],
   ): string {
-    const [spanDays] = application.database.module
+    const spanDays = application.database.module
       .get(EventsSpanService, { strict: false })
-      .compileScope(dates ?? null, "'UTC'", parameters);
+      .compileDays(dates ?? null, "calendar_events", parameters);
 
-    return `with matched as (select * from calendar_events), ${String(spanDays)}`;
+    return `with span_days as (select * from ${spanDays} as d)`;
   }
 
   /**
@@ -86,7 +86,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     for (const level of parsed) {
       const own: unknown[] = [];
       const days = withSpanDays(dates, own);
-      const [relation] = compiler.compile([level], index, own);
+      const [relation] = compiler.compile([level], { index, parameters: own });
       const window =
         dates === undefined
           ? ""
@@ -219,7 +219,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
     // Within one month, where only the guard drops an empty intersection.
     const [relation] = module
       .get(GroupingSqlService, { strict: false })
-      .compile([{ field: "during_month", tags: [] }], index, parameters);
+      .compile([{ field: "during_month", tags: [] }], { index, parameters });
     const rows = await queryAnalytical<{ name: string }>(
       dataSource,
       `${days} select e.name from calendar_events e join (${String(relation)}) g on g.event_id = e.id`,
@@ -261,7 +261,7 @@ describe(GroupingSqlService, { timeout: 60_000 }, () => {
       .compile(filter, { index }, parameters);
     const [sign, month] = module
       .get(GroupingSqlService, { strict: false })
-      .compile(levels, index, parameters);
+      .compile(levels, { index, parameters });
     const rows = await queryAnalytical<{
       count: string;
       month: string;

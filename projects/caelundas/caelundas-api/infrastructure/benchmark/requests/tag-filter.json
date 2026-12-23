@@ -8,6 +8,6 @@
     },
     { "negated": false, "operator": "IS_ANY_OF", "values": ["sign"] }
   ],
-  "pagination": { "limit": 40 },
+  "pagination": { "size": 40 },
   "selection": [{ "metric": "events" }]
 }

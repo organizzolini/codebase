@@ -30,7 +30,8 @@ import type { EventsApplication } from "../../../../../../../testing/events-appl
 
 /**
  * A digest of every answer, recorded from the in-memory implementation at
- * `a6a7c71ecf`, with its covered-duration fix for nested events.
+ * `a6a7c71ecf`, with its covered-duration fix for nested events, and every read
+ * in the dataset's most common zone.
  * Sorts by name are recorded from the statement, which orders by code point.
  * With `RECORD_ANSWERS` set, the answers are written to {@link RECORDED}.
  */
@@ -92,6 +93,33 @@ const eventsSchema = z.object({
 type GroupAnswer = z.infer<
   typeof groupsSchema
 >["calendarEvents"]["groupPage"]["nodes"][number];
+
+/** What a request's selection asks beside its page. */
+const askedSchema = z.object({
+  grouping: z.array(z.unknown()).optional(),
+  selection: z
+    .array(
+      z.object({
+        days: z.boolean().optional(),
+        metric: z.string().optional(),
+        span: z.unknown().optional(),
+      }),
+    )
+    .default([]),
+});
+
+/**
+ * The statements a calendarEvents request reads: the zone, the page, the whole
+ * set's values, and each group's days and spans.
+ */
+function countStatements(variables: Record<string, unknown>): number {
+  const { grouping, selection } = askedSchema.parse(variables);
+  const spans = selection.filter(({ span }) => span !== undefined).length;
+  const sides = spans + Number(selection.some(({ days }) => days === true));
+  const whole = Number(selection.some(({ metric }) => metric !== undefined));
+
+  return 2 + whole + (grouping === undefined ? 0 : sides);
+}
 
 /** Rounds every number, so floating sums compare equal. */
 function round(_key: string, value: unknown): unknown {
@@ -195,7 +223,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     );
   });
 
-  it("answers every request as the in-memory code did, with one analytical statement and no names", async () => {
+  it("answers every request as the in-memory code did, a statement an input and no names", async () => {
     expect.hasAssertions();
 
     const events = application.database.module.get(EventsService, {
@@ -207,7 +235,7 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
       application.database.repository(CalendarEvent),
       "createQueryBuilder",
     );
-    const counts: [string, number][] = [];
+    const counts: [name: string, sent: number, expected: number][] = [];
     const digests: Record<string, number> = {};
     const answers: Record<string, unknown> = {};
 
@@ -226,7 +254,10 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
         .readUIntBE(0, 6);
 
       if (body.errors === undefined) {
-        counts.push([name, statements.mock.calls.length]);
+        const expected = name.startsWith("tags ")
+          ? 1
+          : countStatements(variables);
+        counts.push([name, statements.mock.calls.length, expected]);
       }
     }
 
@@ -240,7 +271,9 @@ describe(CalendarEventsReadService, { timeout: 600_000 }, () => {
     expect(digests).toStrictEqual(JSON.parse(await readFile(ANSWERS, "utf8")));
     expect(columnReads).not.toHaveBeenCalled();
     expect(counts.length).toBeGreaterThan(200);
-    expect(counts.filter(([, count]) => count !== 1)).toStrictEqual([]);
+    expect(
+      counts.filter(([, sent, expected]) => sent !== expected),
+    ).toStrictEqual([]);
   });
 
   it("sorts by the name the last ingest read, not a later rename", async () => {

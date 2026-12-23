@@ -8,6 +8,6 @@
     }
   ],
   "grouping": [["during_month"], ["sign"]],
-  "pagination": { "limit": 100 },
+  "pagination": { "size": 100 },
   "selection": [{ "metric": "events" }]
 }

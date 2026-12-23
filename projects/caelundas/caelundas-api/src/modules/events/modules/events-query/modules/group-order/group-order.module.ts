@@ -1,6 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { MeasuresModule } from "../../../../../metrics/modules/measures/measures.module";
 import { NaturalOrderModule } from "../../../../../tags/modules/natural-order/natural-order.module";
 import { GroupingModule } from "../../../grouping/grouping.module";
 
@@ -12,7 +11,7 @@ import { GroupOrderService } from "./group-order.service";
 @Module({
   controllers: [],
   exports: [GroupOrderService],
-  imports: [GroupingModule, MeasuresModule, NaturalOrderModule],
+  imports: [GroupingModule, NaturalOrderModule],
   providers: [GroupOrderService],
 })
 export class GroupOrderModule {}
