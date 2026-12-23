@@ -46,7 +46,13 @@
     },
     "dependency-cruiser": {},
     "deprecate-code": {},
-    "docker": {},
+    "docker": {
+      "inputs": [
+        "{projectRoot}/infrastructure/docker/cron-scheduler/**/*",
+        "{projectRoot}/infrastructure/docker/Dockerfile",
+        "{projectRoot}/infrastructure/docker-compose.yml"
+      ]
+    },
     "eslint": {},
     "format-code": {},
     "guard-code": {},

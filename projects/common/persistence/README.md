@@ -23,18 +23,17 @@ from `.env.default`, preserves existing containers and volumes, and does not
 run migrations or ingest data. Docker must be running.
 
 The Compose init script creates each project's role, database, and schema, and it
-runs only when the `postgres_data` volume is first created. Only the projects
-listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas) get DuckLake: pg_duckdb and
-pg_ducklake in their database, and the `ducklake_superuser` grant to their role.
-Every project's role gets the `cron_scheduler` grant. pg_cron and `cron_scheduler`
+runs only when the `postgres_data` volume is first created. Every project gets
+DuckLake: pg_duckdb and pg_ducklake in its database, and the `ducklake_superuser`
+grant to its role. The cluster's `postgres` chart does the same for each project
+it lists. Every project's role also gets the `cron_scheduler` grant. pg_cron and `cron_scheduler`
 are created once, in the `cron` database (`cron.database_name` in the settings file).
 
-Limitation: in a DuckLake-enabled database, a restore that drops and recreates
+Limitation: in these databases, a restore that drops and recreates
 tables (`postgresql-import --clean --ddl`, `postgresql-sync --mode replace`)
 fails for a table the target lacks. The extensions' `ALTER TABLE` event triggers
 reject the `ALTER TABLE IF EXISTS <missing table>` it emits; tables that exist
-restore normally. The caelundas databases have DuckLake and are sync and import
-targets, so migrate the target first, then sync:
+restore normally. So migrate a sync or import target first, then sync:
 
 ```bash
 nx run caelundas-db:migration:run   # the local database
@@ -56,6 +55,20 @@ The script fails if the project's role already exists, so run it once per
 project. `enumerrans` takes `POSTGRES_PROJECTS=enumerrans` and
 `POSTGRES_EXTENSIONS=enumerrans:roaringbitmap`: its extension is not trusted
 either, and only the rebuilt image carries it.
+
+A volume created when only some projects had DuckLake needs it added to the
+rest once, on the rebuilt image. It is safe to repeat; name only the projects the
+volume holds:
+
+```bash
+for project in affirmancy caelundas enumerrans lexico meanderaw sempientor; do
+  docker exec -i postgres sh -c "psql -v ON_ERROR_STOP=1 -U \"\$POSTGRES_USER\" -d ${project}_development" <<SQL
+CREATE EXTENSION IF NOT EXISTS pg_duckdb;
+CREATE EXTENSION IF NOT EXISTS pg_ducklake;
+GRANT ducklake_superuser TO ${project}_username;
+SQL
+done
+```
 
 `sempientor` also needs the `vector` extension in its schema. The extension is
 not trusted, so the project role cannot create it: the admin creates it after
@@ -81,7 +94,8 @@ Key exports and responsibilities:
 - `PostgresqlIdentifiableEntity` …: Base entities: a `uuidv7()` id, then created,
   updated, and soft-deleted columns
 - `startPostgresContainer`: From `@codebase/persistence/testing`: a migrated
-  Postgres 18 container laid out like local Docker
+  Postgres 18 container laid out like local Docker, with DuckLake only when
+  asked for by `analytical`
 - `startDatabaseTestingModule`: From `@codebase/persistence/testing`: a Nest
   testing module connected to such a container
 - `installAnalyticalIngest`, `uninstallAnalyticalIngest`: Keep a project's
@@ -126,9 +140,12 @@ admin creates it in the project's schema, as it does `vector`.
 
 The `extension` target is published as `ghcr.io/organizzolini/persistence`,
 for linux/amd64 only, through the project's `docker` target and its
-`infrastructure/docker-compose.yml`. The release's `push-images` step tags it with this
-package's version (`package.json`) and pushes it only when the registry lacks that
-version. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
+`infrastructure/docker-compose.yml`. A new tag restarts the shared Postgres, so the
+release's `push-images` step moves it only when what goes into the image changes: the
+`inputs` of the `docker` target in `project.json`, which are the Dockerfile,
+`cron-scheduler`, and that Compose file. It then pushes and tags this package's version
+(`package.json`); otherwise the deployed tag stays. Add any new file the image copies in
+to those inputs, which a unit test checks. CI's `🐘 Postgres Image` job runs `persistence:postgres-image:ci-cache`,
 which exports every layer to the registry cache
 `ghcr.io/organizzolini/persistence:buildcache`. The test legs and the release's
 Compose build read it, so neither compiles DuckDB cold. The `ghcr-pull` Secret in
@@ -231,7 +248,7 @@ backend peaked at about 350 MiB of anonymous memory, and each rewrite wrote
 
 The job runs as the project's role, which needs the right to schedule its own jobs.
 A role can never schedule one for another. Members of the `cron_scheduler` role have
-that right, and every project's role joins it, analytical or not: in the chart, in
+that right, and every project's role joins it: in the chart, in
 Compose, and in the Testcontainers harness. Only a local volume created earlier needs
 it by hand, once, on the rebuilt image. This grants it to every project role there:
 
@@ -827,7 +844,8 @@ as the source, extra rows and columns gone. It needs the PostgreSQL 18 client
 tools, and the tables the selection leaves out must not reference the ones it
 drops. Postgres will not drop a table that a view or materialized view reads,
 so `replace` fails for such a table, with the target unchanged; use `merge`
-for it. `--dry-run` checks that the client tools are installed and names the
+for it. It also fails for a table the target lacks, since every database has
+DuckLake; migrate the target first. `--dry-run` checks that the client tools are installed and names the
 tables it would replace. It reads the database only to list tables when
 `--table` is not given, and it cannot see views or other objects that depend on
 them.
