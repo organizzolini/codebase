@@ -1,3 +1,14 @@
+## 0.0.77 (2026-12-23)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 point the calendar color rules at tags that exist ([#3753](https://github.com/organizzolini/codebase/pull/3753), [#3510](https://github.com/organizzolini/codebase/issues/3510))
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ read the calendar through TanStack Query ([#3724](https://github.com/organizzolini/codebase/pull/3724), [#3716](https://github.com/organizzolini/codebase/issues/3716), [#3717](https://github.com/organizzolini/codebase/issues/3717), [#3718](https://github.com/organizzolini/codebase/issues/3718), [#3719](https://github.com/organizzolini/codebase/issues/3719))
+- **caelundas:** ♻️ answer the calendar from one simple query shape ([#3714](https://github.com/organizzolini/codebase/pull/3714), [#3698](https://github.com/organizzolini/codebase/issues/3698), [#3699](https://github.com/organizzolini/codebase/issues/3699), [#3700](https://github.com/organizzolini/codebase/issues/3700), [#3701](https://github.com/organizzolini/codebase/issues/3701), [#3702](https://github.com/organizzolini/codebase/issues/3702), [#3703](https://github.com/organizzolini/codebase/issues/3703))
+
 ## 0.0.76 (2026-12-23)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
