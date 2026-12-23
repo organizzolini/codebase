@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.24.0](https://github.com/organizzolini/codebase/compare/v7.23.1...v7.24.0) (2026-12-23)
+
+### ✨ Features
+
+* **caelundas:** ✨ lead every body and tag with its own glyph ([#3723](https://github.com/organizzolini/codebase/issues/3723)) ([d527200](https://github.com/organizzolini/codebase/commit/d527200c4f4f1995948a98f3beaa7fb406f78cd0)), closes [#3722](https://github.com/organizzolini/codebase/issues/3722)
+* **presentation,enumerrans:** ✨ filter outside a range and widen the shared query strips ([#3755](https://github.com/organizzolini/codebase/issues/3755)) ([80a684e](https://github.com/organizzolini/codebase/commit/80a684e62129733a55aef3e5a2fb011acc949ec4)), closes [#3725](https://github.com/organizzolini/codebase/issues/3725) [#3726](https://github.com/organizzolini/codebase/issues/3726) [#3727](https://github.com/organizzolini/codebase/issues/3727) [#3728](https://github.com/organizzolini/codebase/issues/3728), references [#3482](https://github.com/organizzolini/codebase/issues/3482)
+
 ## [7.23.1](https://github.com/organizzolini/codebase/compare/v7.23.0...v7.23.1) (2026-12-23)
 
 ### 🐛 Bug Fixes

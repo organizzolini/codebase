@@ -1,3 +1,9 @@
+## 0.0.78 (2026-12-23)
+
+### 🚀 Features
+
+- **caelundas:** ✨ lead every body and tag with its own glyph ([#3723](https://github.com/organizzolini/codebase/pull/3723), [#3722](https://github.com/organizzolini/codebase/issues/3722))
+
 ## 0.0.77 (2026-12-23)
 
 ### 🩹 Fixes
