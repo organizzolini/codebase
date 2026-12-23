@@ -205,6 +205,34 @@ export class DictionaryFilterSqlService {
     return `select lexeme_id, score, latin_score from text_${String(index - 1)}`;
   }
 
+  /** The enclitics of the values that `matches` or `is similar to` compare with Latin. */
+  private encliticsOf({
+    and,
+    condition,
+    or,
+  }: FilterNodeInput): { enclitic: string; host: string }[] {
+    if (!condition) {
+      return (and ?? or ?? []).flatMap((child) => this.encliticsOf(child));
+    }
+
+    const isLatin = TEXT_SOURCES.get(condition.field)?.some(
+      (source) => source !== "translation",
+    );
+    const isScored =
+      condition.operator === ConditionOperator.MATCHES ||
+      condition.operator === ConditionOperator.SIMILAR_TO;
+
+    if (!isLatin || !isScored) return [];
+
+    return condition.values.flatMap((value) => {
+      const { enclitic, host } = this.matchingService.decomposeEnclitic(
+        this.toLatin(value),
+      );
+
+      return enclitic ? [{ enclitic, host }] : [];
+    });
+  }
+
   /** What Postgres finds for every text condition, in one statement. */
   private async matchesOf(
     texts: readonly string[],
@@ -312,6 +340,23 @@ export class DictionaryFilterSqlService {
     return [...new Set([...terms, ...hosts])];
   }
 
+  /** A Postgres writer that binds values into a new list. */
+  private writer(): { parameters: unknown[]; writer: FilterWriter } {
+    const parameters: unknown[] = [];
+
+    return {
+      parameters,
+      writer: {
+        bind: (value) => {
+          parameters.push(value);
+
+          return `$${String(parameters.length)}::${Array.isArray(value) ? "text[]" : "text"}`;
+        },
+        tables: this.tables(),
+      },
+    };
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -321,17 +366,10 @@ export class DictionaryFilterSqlService {
     filtering: FilteringInput | undefined,
   ): Promise<CompiledFilter> {
     const parameters: unknown[] = [];
-    const bound: unknown[] = [];
+    const { parameters: bound, writer } = this.writer();
     const compilation: FilterCompilation = {
       analytical: parameters,
-      postgres: {
-        bind: (value) => {
-          bound.push(value);
-
-          return `$${String(bound.length)}::${Array.isArray(value) ? "text[]" : "text"}`;
-        },
-        tables: this.tables(),
-      },
+      postgres: writer,
       texts: [],
     };
     const matched = filtering && this.compileNode(compilation, filtering.root);
@@ -345,6 +383,31 @@ export class DictionaryFilterSqlService {
     const sql = matched
       ? `${withTexts}select lexemes.id as lexeme_id, matched.score, matched.latin_score from lexemes as lexemes inner join (${matched}) as matched on matched.lexeme_id = lexemes.id where lexemes.deleted_at is null`
       : `select lexemes.id as lexeme_id, ${NO_SCORES} from lexemes as lexemes where lexemes.deleted_at is null`;
+
+    return { parameters, sql };
+  }
+
+  /** Postgres SQL for `lexeme_id, enclitic` of those lemmas that are a split host, if any. */
+  public compileHosts(
+    filtering: FilteringInput | undefined,
+    lexemeIds: string[],
+  ): CompiledFilter | undefined {
+    const enclitics = filtering ? this.encliticsOf(filtering.root) : [];
+
+    if (enclitics.length === 0) return undefined;
+
+    const { parameters, writer } = this.writer();
+    const selects = enclitics.map(({ enclitic, host }) => {
+      const tiers = (["lemma", "forms"] as const).map((source) =>
+        literalTier(writer, source, {
+          operator: ConditionOperator.IS,
+          values: [host],
+        }),
+      );
+
+      return `select lexeme_id, ${writer.bind(enclitic)} as enclitic from (${tiers.join(" union all ")}) as hosts`;
+    });
+    const sql = `select lexeme_id, enclitic from (${selects.join(" union all ")}) as split where lexeme_id = any (${writer.bind(lexemeIds)}::uuid[])`;
 
     return { parameters, sql };
   }

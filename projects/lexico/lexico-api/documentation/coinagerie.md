@@ -5,6 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **admin**: The database's superuser login, which a test uses to pause the schedule before copying tables itself.
+- **alphabetical**: A dictionary sort by the lemma as readers spell it, ignoring case, macrons, ligatures and a leading hyphen.
 - **analytical**: The DuckLake side of Lexico's database, which the test database must have for its migrations to run.
 - **archaic**: Era label for the earliest Latin authors, the first period of the library era filter.
 - **band**: A range of frequency ranks, such as the top 100 lemmas, that the dictionary's frequency attribute offers as an option.

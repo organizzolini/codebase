@@ -148,11 +148,68 @@ export type DictionaryCatalog = {
   sorts: Array<DictionaryOption>;
 };
 
+export type DictionaryLemma = {
+  __typename?: 'DictionaryLemma';
+  etymology?: Maybe<Scalars['String']['output']>;
+  forms?: Maybe<FormConnection>;
+  /** Uses of its words in the library. */
+  frequency?: Maybe<Scalars['Int']['output']>;
+  id: Scalars['ID']['output'];
+  inflection?: Maybe<Inflection>;
+  lemma: Scalars['String']['output'];
+  /** Null without a scored filter. */
+  match?: Maybe<DictionaryMatch>;
+  partOfSpeech: Scalars['String']['output'];
+  principalParts?: Maybe<PrincipalPartConnection>;
+  pronunciation?: Maybe<PronunciationConnection>;
+  translations?: Maybe<TranslationConnection>;
+};
+
+export type DictionaryLemmaPage = {
+  __typename?: 'DictionaryLemmaPage';
+  lemmas: Array<DictionaryLemma>;
+  pageInfo: LevelPageInfo;
+};
+
+export type DictionaryMatch = {
+  __typename?: 'DictionaryMatch';
+  /** Edits of a similar match from the text. */
+  distance?: Maybe<Scalars['Int']['output']>;
+  /** The enclitic split from the text to match. */
+  enclitic?: Maybe<Scalars['String']['output']>;
+  source: SearchMatchSource;
+};
+
 export type DictionaryOption = {
   __typename?: 'DictionaryOption';
   name: Scalars['String']['output'];
   note?: Maybe<Scalars['String']['output']>;
   slug: Scalars['String']['output'];
+};
+
+export type FilterConditionInput = {
+  /** The field's slug. */
+  field: Scalars['String']['input'];
+  /** How to compare. */
+  operator: ConditionOperator;
+  /** Each at most 256 characters. BETWEEN takes an inclusive start, exclusive end, either empty when open. IS matches exact text or option slug. */
+  values: Array<Scalars['String']['input']>;
+};
+
+export type FilterNodeInput = {
+  /** Every child must hold. */
+  and?: InputMaybe<Array<FilterNodeInput>>;
+  /** A comparison of a field. */
+  condition?: InputMaybe<FilterConditionInput>;
+  /** The child must not hold. */
+  not?: InputMaybe<FilterNodeInput>;
+  /** At least one child must hold. */
+  or?: InputMaybe<Array<FilterNodeInput>>;
+};
+
+export type FilteringInput = {
+  /** The root of the tree, at most 8 deep and 64 nodes, each condition value one more (a BETWEEN's none). */
+  root: FilterNodeInput;
 };
 
 export type FiniteVerbForm = Form & {
@@ -191,6 +248,13 @@ export type GerundForm = Form & {
   __typename?: 'GerundForm';
   case: Scalars['String']['output'];
   id: Scalars['ID']['output'];
+};
+
+export type GroupingInput = {
+  /** Filter slugs to keep as headings, as group/filter; a level naming none keeps all. */
+  filters?: InputMaybe<Array<Scalars['String']['input']>>;
+  /** Group slugs, outermost first; at most 8. */
+  levels: Array<Scalars['String']['input']>;
 };
 
 export type Heading = {
@@ -520,6 +584,13 @@ export type PageInfo = {
   startCursor?: Maybe<Scalars['String']['output']>;
 };
 
+export type PaginationInput = {
+  /** The page's place, from 1. */
+  page: Scalars['Int']['input'];
+  /** Rows per page, from 1 to 100. */
+  size: Scalars['Int']['input'];
+};
+
 export type ParticipleForm = Form & {
   __typename?: 'ParticipleForm';
   id: Scalars['ID']['output'];
@@ -604,6 +675,8 @@ export type Query = {
   authors: AuthorConnection;
   /** The attributes, their options, and the sorts and limits of a dictionary query. */
   dictionaryCatalog: DictionaryCatalog;
+  /** One page of the lemmas at the query's path, in the order of its sorts, with the parts selected. */
+  dictionaryLemmas: DictionaryLemmaPage;
   /** Returns true if the GraphQL API service is running and healthy. */
   health: Scalars['Boolean']['output'];
   /** Retrieves a single dictionary lexeme by ID. */
@@ -647,6 +720,11 @@ export type QueryAuthorsArgs = {
   before?: InputMaybe<Scalars['String']['input']>;
   first?: InputMaybe<Scalars['Int']['input']>;
   last?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryDictionaryLemmasArgs = {
+  query: QueryInput;
 };
 
 
@@ -792,6 +870,17 @@ export type QueryWordsArgs = {
   data: Array<Scalars['String']['input']>;
 };
 
+export type QueryInput = {
+  filtering?: InputMaybe<FilteringInput>;
+  grouping?: InputMaybe<GroupingInput>;
+  pagination: PaginationInput;
+  /** Filter slugs of the opened heading, from the top down; at most 8, and no more than the grouping levels. */
+  path?: InputMaybe<Array<Scalars['String']['input']>>;
+  selecting?: InputMaybe<SelectingInput>;
+  sorting?: InputMaybe<SortingInput>;
+  viewing?: InputMaybe<ViewingInput>;
+};
+
 /** A strip of the query bar that offers an attribute. */
 export enum QueryStrip {
   Filter = 'FILTER',
@@ -811,6 +900,29 @@ export enum SearchMatchSource {
   TranslationPrefix = 'TRANSLATION_PREFIX',
   WordExact = 'WORD_EXACT'
 }
+
+export type SelectingInput = {
+  /** Attribute slugs to return; at most 128. */
+  attributes: Array<Scalars['String']['input']>;
+};
+
+export type SortLevelInput = {
+  /** The slug to order by. */
+  field: Scalars['String']['input'];
+  /** Which way to order. */
+  order: SortOrder;
+};
+
+/** Which way a sort level orders. */
+export enum SortOrder {
+  Ascending = 'ASCENDING',
+  Descending = 'DESCENDING'
+}
+
+export type SortingInput = {
+  /** Sort levels, most significant first; at most 8. */
+  levels: Array<SortLevelInput>;
+};
 
 export type SupineForm = Form & {
   __typename?: 'SupineForm';
@@ -985,6 +1097,11 @@ export type VerbInflection = Inflection & {
   conjugation: Scalars['String']['output'];
   id: Scalars['ID']['output'];
   other?: Maybe<Scalars['String']['output']>;
+};
+
+export type ViewingInput = {
+  /** The view's slug. */
+  view: Scalars['String']['input'];
 };
 
 export type Word = {
