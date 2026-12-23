@@ -19,7 +19,7 @@ export function createCoordinateTransformer(): ValueTransformer {
 }
 
 /**
- * Reads a generated `date` column as the text Postgres prints: the driver parses an open edge's day into a number, given back here as `-infinity` or `infinity`, which sort before and after every `YYYY-MM-DD` day.
+ * Reads a generated `date` column as text. An open edge's day is `-infinity` or `infinity`, which sort outside every `YYYY-MM-DD`.
  */
 export function createLocalDayTransformer(): ValueTransformer {
   return {
@@ -34,7 +34,7 @@ export function createLocalDayTransformer(): ValueTransformer {
 }
 
 /**
- * Carries a `timestamptz` column as the `Moment` detectors and writers use, read back in UTC. An open edge is `-Infinity` for a start that begins before the ephemeris data and `Infinity` for an end that runs past it, carried as the number itself.
+ * Carries a `timestamptz` column as a UTC `Moment`, and an open edge as the infinite number the driver reads.
  */
 export function createMomentTransformer(): ValueTransformer {
   return {

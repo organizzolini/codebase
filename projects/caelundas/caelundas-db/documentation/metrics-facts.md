@@ -93,12 +93,10 @@ is the sum, the minimum or the maximum of its days:
 | `last-start`                              | latest start, epoch milliseconds (an `instant`)   | `max`                       |
 | `days-with-events`                        | not stored: one `events` row a day                | `count(distinct day)`       |
 
-A span the ephemeris limits cut off is **open** there, stored with an infinite
-`start` or `end`. It counts as a progressive event and adds nothing to
-`duration`, and an open start is neither the first nor the last: the predicates
-of those measures test `isfinite`. An open start is counted at the day
-`-infinity`, so a count of days over all the facts must test `isfinite` too. The
-average length divides by `closed-progressive-events`, the spans with both edges.
+A span with an [open edge](../AGENTS.md#open-edges) counts in `events` alone: it
+has no length, and an open start is neither the first nor the last, so the
+predicates of the other measures test `isfinite`. An open start is counted at the
+day `-infinity`, so a count of days over all the facts must test `isfinite` too.
 
 A **perfective** event happens at a moment and lasts no minutes; a **progressive**
 event lasts a while. The `Temporality` tag the CLI puts on every event says which
@@ -204,7 +202,7 @@ the facts are computed by the database and a definition is a row, not code.
 A metric's tree is rooted by the metric: `metrics.expression_id` is the root node of
 the tree that computes it. A node is a `measure`, a `metric` (another metric whose
 own tree is evaluated there) or an `operator` over its children in `position`
-order (`divide`, `percent`, ...). The 19 measures, the 18 metrics and their
+order (`divide`, `percent`, ...). The 18 measures, the 18 metrics and their
 expression trees are in [metric-expressions.md](diagrams/metric-expressions.md) and the
 migration.
 

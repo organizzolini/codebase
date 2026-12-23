@@ -95,7 +95,7 @@ export class CalendarEvent extends PostgresqlUpdatableEntity {
   })
   startLocalDay!: string;
 
-  /** The local hour it starts, 0 to 23, or null for an open start; computed. */
+  /** Its local start hour, computed; null for an open start. */
   @Column({
     asExpression: `EXTRACT(HOUR FROM "start" AT TIME ZONE timezone)::smallint`,
     generatedType: "STORED",
