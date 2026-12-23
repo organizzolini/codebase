@@ -73,13 +73,25 @@ describe(NumbersIngestService, () => {
     const { instance } = await buildTestingModule(NumbersIngestService);
     const manager = createMock<EntityManager>();
 
+    const source = instance.compute(CHUNK_SIZE + 1);
+    // The largest number whose primes have been read, so whose row was built.
+    let built = 0;
+    const smallestPrime = new Proxy(source.range.smallestPrime, {
+      get: (table, key) => {
+        built = Math.max(built, Number(key));
+        return table[Number(key)];
+      },
+    });
+    const range = { ...source.range, smallestPrime };
     const sent: unknown[][] = [];
+    const builtAtSend: number[] = [];
     manager.query.mockImplementation(async (_sql: string, parameters) => {
       sent.push(z.array(z.unknown()).parse(parameters));
+      builtAtSend.push(built);
       return await Promise.resolve([]);
     });
 
-    await instance.write(manager, instance.compute(CHUNK_SIZE + 1), TAG_IDS);
+    await instance.write(manager, { ...source, range }, TAG_IDS);
     // The first four drop rows past the maximum.
     const chunks = sent.slice(4);
 
@@ -89,6 +101,10 @@ describe(NumbersIngestService, () => {
     ]);
     expect(chunks[0]?.[0]).toHaveLength(CHUNK_SIZE);
     expect(chunks[4]?.[0]).toHaveLength(1);
+    // The second chunk is not built until the first is sent.
+    expect(builtAtSend.slice(4, 8)).toStrictEqual(
+      Array.from({ length: 4 }, () => CHUNK_SIZE),
+    );
   });
 
   it("records Object as its injection type, as a circular import would", async () => {

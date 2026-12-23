@@ -22,6 +22,7 @@ import { IngestService } from "./ingest.service";
 import { CatalogIngestService } from "./modules/catalog-ingest/catalog-ingest.service";
 import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.service";
 import {
+  ingestedNumber,
   numberRows,
   numberSource,
 } from "./modules/numbers-ingest/numbers-ingest.utilities";
@@ -343,11 +344,60 @@ describe(IngestService, () => {
     ).resolves.toStrictEqual(written);
   });
 
+  it("writes every column of a number's row", async () => {
+    expect.hasAssertions();
+
+    await service.ingest(840);
+    const values = [12, 25, 276, 840];
+    const rows = await database.dataSource.query<object[]>(
+      "select * from numbers where value = any($1) order by value",
+      [values],
+    );
+    const source = numberSource(840);
+
+    expect(
+      rows.map((row) =>
+        Object.fromEntries(
+          Object.entries(row).map(([column, value]: [string, unknown]) => [
+            column.replaceAll(/_(\w)/gu, (_match, next: string) =>
+              next.toUpperCase(),
+            ),
+            value,
+          ]),
+        ),
+      ),
+    ).toStrictEqual(values.map((value) => ingestedNumber(value, source).row));
+
+    await service.ingest(100);
+  });
+
   it("repairs a changed, a missing and a stray row", async () => {
     expect.hasAssertions();
 
-    await service.ingest(100);
+    await service.ingest(840);
     const rows = await readRows();
+    await database.dataSource.query(
+      "update numbers set aliquot_length = null, quasi_aliquot_length = null where value = 25",
+    );
+    await database.dataSource.query(
+      "update numbers set aliquot_length = 1, quasi_aliquot_length = 999 where value = 840",
+    );
+    // Rows below 1, which no maximum holds.
+    await database.dataSource.query(
+      `insert into numbers select (jsonb_populate_record(n, '{"value": 0}')).* from numbers n where value = 1`,
+    );
+    await database.dataSource.query(
+      `insert into numbers select (jsonb_populate_record(n, '{"value": -1}')).* from numbers n where value = 1`,
+    );
+    await database.dataSource.query(
+      "insert into number_tags (value, tag_id) select v, id from tags, (values (0), (-1)) as stray(v) where slug = 'abundant'",
+    );
+    await database.dataSource.query(
+      "insert into divisor_edges (source, target) values (-1, 0)",
+    );
+    await database.dataSource.query(
+      "insert into aliquot_edges (kind, source, target) values ('aliquot', 0, 1)",
+    );
     await database.dataSource.query(
       "update numbers set divisor_sum = 1 where value = 12",
     );
@@ -361,9 +411,11 @@ describe(IngestService, () => {
       "update aliquot_edges set target = 1 where source = 95",
     );
 
-    await service.ingest(100);
+    await service.ingest(840);
 
     await expect(readRows()).resolves.toStrictEqual(rows);
+
+    await service.ingest(100);
   });
 
   // 15,000 is in the second chunk, after that chunk's numbers are written.

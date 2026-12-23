@@ -9,7 +9,7 @@ import { NumbersIngestService } from "./modules/numbers-ingest/numbers-ingest.se
 
 /**
  * Fills enumerrans-db from enumerrans-core in one transaction: the catalog,
- * then the numbers with their tags and edges, and analyzes the refilled tables.
+ * then the numbers with their tags and edges, and analyzes the written tables.
  */
 @Injectable()
 export class IngestService {
@@ -33,7 +33,7 @@ export class IngestService {
 
   // 🌎 Public Methods
 
-  /** Rebuilds the catalog, numbers, their tags and edges up to `maximum` in one transaction. */
+  /** Brings the catalog, numbers, tags and edges up to `maximum` in one transaction. */
   async ingest(maximum: number): Promise<void> {
     const started = Date.now();
     // What can fail on the maximum fails here, before the transaction opens.

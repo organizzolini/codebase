@@ -51,9 +51,10 @@ export class NumbersIngestService {
       NUMBER_TAGS_TABLE,
       NUMBERS_TABLE,
     ]) {
-      await manager.query(`delete from ${name} where ${rangeColumn} > $1`, [
-        maximum,
-      ]);
+      await manager.query(
+        `delete from ${name} where ${rangeColumn} not between 1 and $1`,
+        [maximum],
+      );
     }
 
     for (let first = 1; first <= maximum; first += CHUNK_SIZE) {
