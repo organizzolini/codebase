@@ -139,7 +139,7 @@ export class ProjectMetricsService {
       // Configurations come from the checkout, which `--head` need not be.
       if (!existsSync(configurationPath)) {
         return new Error(
-          "is in the compared commit but not in the checkout, so the project was not measured. Check out the commit `--head` names.",
+          "is in what was compared but not in the checkout, so the project was not measured. Check out the commit `--head` names, or without it add this file to the sparse checkout.",
         );
       }
 
@@ -218,13 +218,7 @@ export class ProjectMetricsService {
       after.directory,
       before.directory,
       root,
-    ].reduce(
-      (scrubbed, directory) =>
-        scrubbed
-          .replaceAll(`${directory}${path.sep}`, "")
-          .replaceAll(directory, "."),
-      text,
-    );
+    ].reduce((scrubbed, directory) => this.takeOut(scrubbed, directory), text);
   }
 
   /** The projects holding a changed file on either side. A file in no configured project counts for the root. */
@@ -349,6 +343,27 @@ export class ProjectMetricsService {
         skipped,
       };
     }
+  }
+
+  /** Makes paths under a folder relative, where one starts and names that folder. The filesystem's root stays. */
+  private takeOut(text: string, directory: string): string {
+    if (path.parse(directory).root === directory) {
+      return text;
+    }
+
+    const literal = directory.replaceAll(
+      /[$()*+.?[\\\]^{|}]/g,
+      String.raw`\$&`,
+    );
+    const start = String.raw`(?<=file://|^|[^\p{L}\p{N}_.\-/\\])`;
+    // A full stop ends a sentence unless a name goes on after it.
+    const end = String.raw`(?![\p{L}\p{N}_\-]|\.[\p{L}\p{N}_])`;
+    const separator = String.raw`[/\\]`;
+
+    return text.replaceAll(
+      new RegExp(`${start}${literal}(?:(${separator})|${end})`, "gu"),
+      (_, slash: string | undefined) => (slash === undefined ? "." : ""),
+    );
   }
 
   // 🌎 Public Methods

@@ -14,6 +14,9 @@ import {
 
 import { MissingChangesError } from "./changes.constants";
 
+const NOT_CHECKED_OUT =
+  "is in what was compared but not in the checkout, so the project was not measured. Check out the commit `--head` names, or without it add this file to the sparse checkout.";
+
 const EDITED = "// one two three four five\nexport const one = 11;\n";
 
 describe("the change report of a real branch", () => {
@@ -493,8 +496,7 @@ describe("the change report of a real branch", () => {
     expect(failures).toStrictEqual([
       {
         project: "delta",
-        reason:
-          "is in the compared commit but not in the checkout, so the project was not measured. Check out the commit `--head` names.",
+        reason: NOT_CHECKED_OUT,
         subject: "delta/codometer.config.json",
       },
     ]);
@@ -518,5 +520,28 @@ describe("the change report of a real branch", () => {
     expect(JSON.stringify(failures)).not.toContain(
       realpathSync(repository.root),
     );
+  });
+
+  it("fails a project whose configuration a sparse checkout left out", async () => {
+    expect.hasAssertions();
+
+    const repository = await reportedRepository();
+    repository.git(
+      "sparse-checkout",
+      "set",
+      "--no-cone",
+      "/*",
+      "!/alpha/codometer.config.json",
+    );
+    repository.write({ "alpha/src/one.ts": "export const one = 11;\n" });
+    const { failures } = await repository.report();
+
+    expect(failures).toStrictEqual([
+      {
+        project: "alpha",
+        reason: NOT_CHECKED_OUT,
+        subject: "alpha/codometer.config.json",
+      },
+    ]);
   });
 });
