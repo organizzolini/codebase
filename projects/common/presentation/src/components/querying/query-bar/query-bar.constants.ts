@@ -10,6 +10,12 @@ import type {
 
 // 🔑 Public Constants
 
+/** Starts a caller's row's value in a menu, apart from the catalog's. */
+export const CALLER_PREFIX = "caller:";
+
+/** Starts the value of a category's branch, which is never picked. */
+export const CATEGORY_PREFIX = "category:";
+
 /** The view strip's option while no preset view is picked. */
 export const CUSTOM_VIEW: QueryCatalogOption = {
   name: "Custom",

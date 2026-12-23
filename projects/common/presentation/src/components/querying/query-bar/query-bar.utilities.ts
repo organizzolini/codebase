@@ -5,10 +5,8 @@ import {
   SCORED_OPERATORS,
 } from "./query-bar.constants";
 
-import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
 import type {
   QueryFacetOptions,
-  QueryMenuModel,
   QueryStripFold,
 } from "../query-strip/query-strip.types";
 import type {
@@ -19,6 +17,7 @@ import type {
   QueryFilterRule,
   QueryFoldableStrip,
   QueryInputShape,
+  QueryPickChanges,
   QuerySliceKey,
   QuerySortLevel,
   QueryState,
@@ -40,7 +39,7 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   return count === 0 ? 0 : count + 1;
 }
 
-/** The attribute of a slug, if it holds options. */
+/** The attribute of a slug, at any depth, if it holds options. */
 export function findDiscrete(
   attributes: readonly QueryAttribute[],
   slug: string,
@@ -49,6 +48,26 @@ export function findDiscrete(
   for (const attribute of attributes) {
     if (attribute.slug === slug && attribute.discrete !== undefined) {
       return attribute;
+    }
+
+    const beneath = findDiscrete(attribute.children ?? [], slug);
+
+    if (beneath !== undefined) return beneath;
+  }
+
+  return undefined;
+}
+
+/** The option with a slug, at any depth. */
+export function findOption<
+  T extends { children?: readonly T[] | undefined; slug: string },
+>(options: readonly T[], slug: string): T | undefined {
+  for (const option of options) {
+    const found =
+      option.slug === slug ? option : findOption(option.children ?? [], slug);
+
+    if (found !== undefined) {
+      return found;
     }
   }
 
@@ -73,21 +92,18 @@ export function hasScoredRule(value: QueryState): boolean {
   return false;
 }
 
-/** The attributes a query names options of, whose names need loading. */
-export function listNamedAttributes(value: QueryState): string[] {
-  const named = new Set<string>();
+/** The attributes with every attribute nested beneath them. */
+export function listAttributes(
+  attributes: readonly QueryAttribute[],
+): QueryAttribute[] {
+  const found = [...attributes];
 
-  for (const reference of value.grouping?.filters ?? []) {
-    named.add(reference.slice(0, reference.indexOf("/")));
+  // The loop also reaches what it appends.
+  for (const attribute of found) {
+    found.push(...(attribute.children ?? []));
   }
 
-  for (const rule of value.filtering?.rules ?? []) {
-    if (rule.operator === "IS" && rule.values.length > 0) {
-      named.add(rule.field);
-    }
-  }
-
-  return [...named];
+  return found;
 }
 
 /** The attributes a strip offers, in the catalog's order. */
@@ -118,37 +134,21 @@ export function listSortLevels(
   return listed;
 }
 
-/** The name of the option with a slug, else the slug itself. */
+/** The name of the option with a slug, at any depth, else the slug. */
 export function nameOf(
   options: readonly QueryCatalogOption[],
   slug: string,
 ): string {
+  // Its own walk, not `findOption`: its callers' call stacks have no room.
   for (const option of options) {
-    if (option.slug === slug) {
-      return option.name;
-    }
+    if (option.slug === slug) return option.name;
+
+    const beneath = nameOf(option.children ?? [], slug);
+
+    if (beneath !== slug) return beneath;
   }
 
   return slug;
-}
-
-/** An attribute newly failed may be asked again; one no longer listed has been. */
-export function noteFailures(
-  requested: Set<string>,
-  before: readonly string[],
-  after: readonly string[],
-): void {
-  for (const slug of after) {
-    if (!before.includes(slug)) {
-      requested.delete(slug);
-    }
-  }
-
-  for (const slug of before) {
-    if (!after.includes(slug)) {
-      requested.add(slug);
-    }
-  }
 }
 
 /**
@@ -196,23 +196,38 @@ export function setSlice<K extends QuerySliceKey>(
   return next;
 }
 
-/**
- * A rule's values with its first one edited: blank ones are skipped, the rest
- * kept, and a blank edit removes only the first.
- */
-export function toEditedValues(
-  values: readonly string[],
-  typed: string,
-): string[] {
-  const written: string[] = [];
+/** What a new set of picks adds to the previous one, and takes away. */
+export function toChanges(
+  previous: readonly string[],
+  next: readonly string[],
+): QueryPickChanges {
+  const before = new Set(previous);
+  const after = new Set(next);
 
-  for (const value of values) {
-    if (value.trim() !== "") written.push(value);
+  const added: string[] = [];
+  const removed: string[] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const value of after) {
+    if (!before.has(value)) {
+      added.push(value);
+    }
   }
 
-  const [, ...others] = written;
+  for (const value of before) {
+    if (!after.has(value)) {
+      removed.push(value);
+    }
+  }
 
-  return typed.trim() === "" ? others : [typed, ...others];
+  return { added, removed };
+}
+
+/** The default page size where offered, else the first size offered. */
+export function toDefaultPageSize(sizes?: readonly number[]): number {
+  return sizes === undefined || sizes.includes(DEFAULT_PAGE_SIZE)
+    ? DEFAULT_PAGE_SIZE
+    : (sizes[0] ?? DEFAULT_PAGE_SIZE);
 }
 
 /** One strip's fold, which the query keeps and no page resets. */
@@ -232,35 +247,6 @@ export function toFold(
       onChange({ ...value, folded: others });
     },
   };
-}
-
-/** A menu's branch per attribute over its options, loaded on opening. */
-export function toGroupNodes(
-  attributes: readonly QueryAttribute[],
-  checkable: boolean,
-  failedAttributes: readonly string[] = [],
-): QueryMenuNode[] {
-  const nodes: QueryMenuNode[] = [];
-
-  for (const attribute of attributes) {
-    const options = attribute.discrete?.options;
-
-    nodes.push({
-      checkable,
-      children:
-        options === undefined
-          ? undefined
-          : toNodes(options, `${attribute.slug}/`),
-      label: attribute.name,
-      lazy: options === undefined,
-      links: attribute.links,
-      note: attribute.note,
-      status: toLoadStatus(attribute, failedAttributes),
-      value: attribute.slug,
-    });
-  }
-
-  return nodes;
 }
 
 /**
@@ -300,44 +286,14 @@ export function toListOptions<T>(
   };
 }
 
-/** What an attribute's menu says while its options are absent. */
-export function toLoadStatus(
-  attribute: QueryAttribute | undefined,
-  failedAttributes: readonly string[],
-): string | undefined {
-  if (attribute === undefined || attribute.discrete?.options !== undefined) {
-    return undefined;
-  }
-
-  return failedAttributes.includes(attribute.slug)
-    ? "Could not load"
-    : "Loading…";
-}
-
-/** A menu's tree of the options, a leaf each, valued by `${prefix}${slug}`. */
-export function toNodes(
-  options: readonly QueryCatalogOption[],
-  prefix = "",
-): QueryMenuNode[] {
-  const nodes: QueryMenuNode[] = [];
-
-  for (const option of options) {
-    nodes.push({
-      label: option.name,
-      links: option.links,
-      note: option.note,
-      value: `${prefix}${option.slug}`,
-    });
-  }
-
-  return nodes;
-}
-
 /**
  * The query as the API takes it: no layout or display, the page named, and
  * the slices copied as plain mutable lists.
  */
-export function toQueryInput(state: QueryState): QueryInputShape {
+export function toQueryInput(
+  state: QueryState,
+  pageSizes?: readonly number[],
+): QueryInputShape {
   const { filtering, grouping, selecting, sorting, viewing } = state;
   const levels = listSortLevels(sorting?.levels ?? [], hasScoredRule(state));
   const clauses: QueryFilterNode[] = [];
@@ -359,7 +315,10 @@ export function toQueryInput(state: QueryState): QueryInputShape {
             levels: [...grouping.levels],
           },
         }),
-    pagination: state.pagination ?? { page: 1, size: DEFAULT_PAGE_SIZE },
+    pagination: state.pagination ?? {
+      page: 1,
+      size: toDefaultPageSize(pageSizes),
+    },
     ...(selecting === undefined
       ? {}
       : {
@@ -387,64 +346,6 @@ export function toRankedQuery(next: QueryState): QueryState {
   if (levels.length === sorting.levels.length) return next;
 
   return levels.length === 0 ? unsorted : { ...next, sorting: { levels } };
-}
-
-/**
- * The single-pick menu that replaces one pick: it offers no other pick, and
- * picking the current one again changes nothing.
- */
-export function toReplaceMenu(
-  items: readonly QueryMenuNode[],
-  picks: Readonly<{ current: string; picked: readonly string[] }>,
-  onReplace: (next: string) => void,
-): QueryMenuModel {
-  const { current, picked } = picks;
-  const others = new Set(picked);
-  const free: QueryMenuNode[] = [];
-  others.delete(current);
-
-  // A loop rather than nested callbacks keeps the call stacks shallow.
-  for (const node of items) {
-    if (!others.has(node.value)) {
-      free.push({
-        ...node,
-        children: node.children?.filter((leaf) => !others.has(leaf.value)),
-      });
-    }
-  }
-
-  return {
-    items: free,
-    multiple: false,
-    onValueChange: toSingle((next) => {
-      if (next !== current) {
-        onReplace(next);
-      }
-    }),
-    value: [current],
-  };
-}
-
-/** Hands a single-pick menu's one value to a handler. */
-export function toSingle(
-  onPick: (value: string) => void,
-): (values: string[]) => void {
-  return (values) => {
-    for (const value of values.slice(0, 1)) {
-      onPick(value);
-    }
-  };
-}
-
-/** The one value a pick added or took away, if any. */
-export function toToggled(
-  previous: readonly string[],
-  next: readonly string[],
-): string | undefined {
-  return (
-    next.find((value) => !previous.includes(value)) ??
-    previous.find((value) => !next.includes(value))
-  );
 }
 
 // 🔏 Private Functions

@@ -19,11 +19,11 @@ This skill is the single place that decides **which issue** a change belongs to.
 
 ## Decide Which Case You Are In
 
-| Situation                                            | Case         | Action                                    |
-| ---------------------------------------------------- | ------------ | ----------------------------------------- |
-| A parent ticket for this pull request already exists | **Planned**  | Use it. Do not file another               |
-| No ticket, and the work has not started              | **File**     | File an issue now, before the first test  |
-| No ticket, and the work is already done              | **Backfill** | File an issue from the diff, then link it |
+| Situation                                            | Case         | Action                                                                    |
+| ---------------------------------------------------- | ------------ | ------------------------------------------------------------------------- |
+| A parent ticket for this pull request already exists | **Planned**  | Use it and [start it](#start-the-issue). Do not file another              |
+| No ticket, and the work has not started              | **File**     | File an issue now and [start it](#start-the-issue), before the first test |
+| No ticket, and the work is already done              | **Backfill** | File an issue from the diff, then link it                                 |
 
 **A follow-up is none of these cases.** Never file or suggest an issue for work noticed along the way: fix the task's root issue in this pull request and leave the rest, as [The Best Solution, Never a Patch](../../../AGENTS.md#the-best-solution-never-a-patch) says.
 
@@ -43,7 +43,7 @@ Pick the Issue Type by position in the hierarchy:
 - No parent (a standalone change): **Bug** when the commit type is `fix`, otherwise **Feature**; a **Task** with no parent is also accepted
 - Under a spec or a parent: **Task**
 
-Take the title from the commit convention, `<type>(<scope>): <gitmoji> <subject>`, and apply the labels the Continuous Compliance issue check expects: one `type:*`, one `scope:*` per scope, and `source:agent`. Then set its board fields with [manage-project](../manage-project/SKILL.md): Effort always, Priority on a root issue, and Status In Progress when you are about to start, or are already doing, the work.
+Take the title from the commit convention, `<type>(<scope>): <gitmoji> <subject>`, and apply the labels the Continuous Compliance issue check expects: one `type:*`, one `scope:*` per scope, and `source:agent`. Then set its board fields with [manage-project](../manage-project/SKILL.md): Effort always, and Priority on a root issue.
 
 **A root issue (one with no parent) needs a Priority before you file it.** `compliance issue` audits every issue as it opens and fails a root issue with no Priority. Use the value the user gave, or else choose one from [manage-project's Choosing priority](../manage-project/SKILL.md#choosing-priority), and set it in the same call. Never change a Priority that is already set. A Task under a spec owes none.
 
@@ -57,6 +57,16 @@ gh api repos/{owner}/{repo}/issues \
 ```
 
 Cloud sessions have no `gh`. Use the GitHub MCP `search_issues` to look first and `issue_write` (`method: create`, with `labels`, `type`, and `issue_fields` carrying Effort and, on a root issue, Priority) to file.
+
+## Start the Issue
+
+**Do this before the first test or edit**, for a planned issue as much as one you just filed. Start the first commit sub-issue, or the issue itself when it has none:
+
+```bash
+gh api -X PATCH repos/{owner}/{repo}/issues/<number> -f status="In progress" --jq .status.name
+```
+
+The board gives a just-filed issue its first status a few seconds after filing, so wait for that one or it may overwrite yours. Continuous Compliance starts the open issues above it. Start each later sub-issue the same way when its commit begins.
 
 ## Backfill
 

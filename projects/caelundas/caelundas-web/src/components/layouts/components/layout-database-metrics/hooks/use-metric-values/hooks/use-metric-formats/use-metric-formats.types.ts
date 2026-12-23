@@ -1,4 +1,4 @@
-import type { MetricValueFieldsFragment } from "../../../../../../../../graphql/generated/operations";
+import type { MetricValue } from "../../../../../../../calendar-frame/events-api.types";
 
 // 🏷️ Types
 
@@ -10,9 +10,9 @@ export interface UseMetricFormatsResult {
    * One metric's value among a group's or the total's, or nothing.
    */
   findMetricValue: (
-    values: readonly MetricValueFieldsFragment[],
+    values: readonly MetricValue[],
     slug: string,
-  ) => MetricValueFieldsFragment | undefined;
+  ) => MetricValue | undefined;
   /**
    * A change in percent as text with its sign.
    */

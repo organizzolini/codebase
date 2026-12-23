@@ -10,11 +10,7 @@ import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 import { NO_ICONS } from "./query-bar.constants";
-import {
-  listNamedAttributes,
-  noteFailures,
-  toRankedQuery,
-} from "./query-bar.utilities";
+import { listAttributes, toRankedQuery } from "./query-bar.utilities";
 
 import type {
   QueryBarIcons,
@@ -28,7 +24,7 @@ import type { ReactNode } from "react";
 /** The catalog, the query, its changes and filter loading. */
 export interface QueryBarProperties extends Omit<
   QueryBarStripProperties,
-  "icon"
+  "facets" | "icon"
 > {
   /**
    * Attributes whose options failed to load; drop one as it is asked for again.
@@ -88,9 +84,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     value,
   };
   const drawn = icons === false ? NO_ICONS : icons;
+  const attributes = listAttributes(catalog.attributes);
 
   // An attribute whose options arrived is answered; one still without may be asked again.
-  for (const { discrete, slug } of catalog.attributes) {
+  for (const { discrete, slug } of attributes) {
     if (discrete?.options !== undefined) {
       requested.current.delete(slug);
     }
@@ -103,7 +100,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   // Once per attribute: asking again while the first answer is awaited helps no one.
   const handleLoadOptions = (slug: string): void => {
     // Only an attribute of the catalog's, still without options, is asked for.
-    for (const attribute of catalog.attributes) {
+    for (const attribute of attributes) {
       if (
         attribute.slug === slug &&
         attribute.discrete !== undefined &&
@@ -182,4 +179,42 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       />
     </div>
   );
+}
+
+// 🔏 Private Functions
+
+/** The attributes a query names options of, whose names need loading. */
+function listNamedAttributes(value: QueryState): string[] {
+  const named = new Set<string>();
+
+  for (const reference of value.grouping?.filters ?? []) {
+    named.add(reference.slice(0, reference.indexOf("/")));
+  }
+
+  for (const rule of value.filtering?.rules ?? []) {
+    if (rule.operator === "IS" && rule.values.length > 0) {
+      named.add(rule.field);
+    }
+  }
+
+  return [...named];
+}
+
+/** An attribute newly failed may be asked again; one no longer listed has been. */
+function noteFailures(
+  requested: Set<string>,
+  before: readonly string[],
+  after: readonly string[],
+): void {
+  for (const slug of after) {
+    if (!before.includes(slug)) {
+      requested.delete(slug);
+    }
+  }
+
+  for (const slug of before) {
+    if (!after.includes(slug)) {
+      requested.add(slug);
+    }
+  }
 }

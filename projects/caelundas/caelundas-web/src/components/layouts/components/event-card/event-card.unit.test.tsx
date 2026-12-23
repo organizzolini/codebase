@@ -15,11 +15,11 @@ const EVENT: CalendarEventRecord = {
   start: new Date("2026-03-04T10:00:00Z"),
   tags: [
     {
-      depth: 1,
+      depth: 2,
       id: "tag",
       name: "Retrograde",
-      names: ["Planetary", "Direction", "Retrograde Period"],
-      path: "planetary_direction_retrograde-period",
+      names: ["Planetary", "Direction", "Retrograde"],
+      path: "planetary_direction_retrograde",
     },
   ],
   timezone: "UTC",

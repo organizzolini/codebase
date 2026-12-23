@@ -4,7 +4,7 @@
 
 `nx run lexico-db:benchmark` times the searches of the `/dictionary` page on
 DuckLake (spec #3556, task #3573). It copies a loaded Lexico database, which it
-only reads, into a throwaway analytical Postgres at pod size (2 CPUs, 1 GB, the
+only reads, into a throwaway analytical Postgres (2 CPUs, 3 GB, the
 `analytical.conf` settings) in its own compose project on port 5441.
 
 ## Decision: two steps
@@ -16,6 +16,8 @@ _bellun_ and _love_ 0.5 to 0.7 s. Two steps stay at or under 95 ms.
 
 Read those figures with their limits:
 
+- They ran in 1 GB with a 96 MB query cap, the settings of the day. The container
+  has since grown to 3 GB and the cap to 384 MB.
 - The Postgres step ran as the container's administrator, over copied heap
   tables with the indexes in [indexes.sql](indexes.sql).
 - One step was timed with one DuckLake thread. The fastest form found with two

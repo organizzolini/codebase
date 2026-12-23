@@ -3,23 +3,18 @@ import { Field, Float, ObjectType } from "@nestjs/graphql";
 // 🧬 Entities
 
 /**
- * One metric's value, and what it was in the previous days.
+ * One selected name's value over a group.
  */
 @ObjectType("MetricValue")
 export class MetricValueEntity {
-  @Field(() => String, { description: "The slug of the metric this is." })
-  metric!: string;
-
-  @Field(() => Float, {
-    description:
-      "Its value over the previous days when populated by comparison; otherwise null.",
-    nullable: true,
+  @Field(() => String, {
+    description: "The selected name: a metric slug, column or tag key.",
   })
-  previous!: null | number;
+  field!: string;
 
   @Field(() => Float, {
     description:
-      "Its value over the days; null when undefined, such as the median of nothing.",
+      "Its value; null when undefined, such as the median of nothing.",
     nullable: true,
   })
   value!: null | number;

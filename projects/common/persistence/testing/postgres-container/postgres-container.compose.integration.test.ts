@@ -93,8 +93,8 @@ describe("compose init script", () => {
     await container.stop();
   });
 
-  it("escapes every dollar sign from Compose's interpolation", () => {
-    expect(script.replaceAll("$$", "")).not.toContain("$");
+  it("leaves Compose no variable to interpolate", () => {
+    expect(script.replaceAll("$$", "")).not.toMatch(/\$[\w{]/u);
   });
 
   it("lets Lexico's role create, fill, and read a DuckLake table in its own database", async () => {
@@ -138,11 +138,11 @@ describe("compose init script", () => {
     }
   });
 
-  it("adds an analytical project to a volume that already has the cron database", async () => {
+  it("adds a project with DuckLake to a volume that already has the cron database", async () => {
     const result = await container.exec([
       "sh",
       "-c",
-      "POSTGRES_PROJECTS=sample POSTGRES_ANALYTICAL_PROJECTS='lexico sample' sh /docker-entrypoint-initdb.d/databases.sh",
+      "POSTGRES_PROJECTS=sample sh /docker-entrypoint-initdb.d/databases.sh",
     ]);
 
     expect(result).toMatchObject({ exitCode: 0 });
@@ -190,7 +190,7 @@ describe("compose init script", () => {
     const result = await container.exec([
       "sh",
       "-c",
-      `psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname cron -c 'DROP EXTENSION pg_cron' && POSTGRES_PROJECTS= sh /docker-entrypoint-initdb.d/databases.sh`,
+      `psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname cron -c 'DROP EXTENSION pg_cron CASCADE' && POSTGRES_PROJECTS= sh /docker-entrypoint-initdb.d/databases.sh`,
     ]);
 
     expect(result).toMatchObject({ exitCode: 0 });

@@ -136,7 +136,7 @@ describe(PhasesService, () => {
         createEvent("Mars Morning Rise", ["Planetary Phase", "Martian"]),
       ]);
 
-      // eslint-disable-next-line @typescript-eslint/no-deprecated
+      // oxlint-disable-next-line @typescript-eslint/no-deprecated
       const result = service.detect(createMockPhaseInputs());
 
       expect(venusianPhaseService.getVenusianPhaseEvents).toHaveBeenCalledTimes(

@@ -454,7 +454,7 @@ function toOption(
     oeis?: readonly string[];
     slug: string;
   }>,
-): QueryCatalogOption {
+): Omit<QueryCatalogOption, "children"> {
   const { name, note, oeis = [], slug } = option;
 
   return {

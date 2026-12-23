@@ -195,8 +195,8 @@ describe(useFilterStrip, () => {
 
     await run(() => {
       result.current.facets[0]?.segments?.[1]?.menu?.onValueChange([
-        "tag:tag-sign|tag-aries",
-        "tag:tag-sign|tag-taurus",
+        "tag:tag-sign|tag-aries@@aries",
+        "tag:tag-sign|tag-taurus@@taurus",
       ]);
     });
 
@@ -330,7 +330,7 @@ describe(useFilterStrip, () => {
     const { getSearch, result } = await setup();
 
     await run(() => {
-      result.current.menu.onValueChange(["tag:tag-sign|tag-aries"]);
+      result.current.menu.onValueChange(["tag:tag-sign|tag-aries@@aries"]);
     });
 
     expect(getSearch().filter?.rules[0]).toMatchObject({
@@ -338,7 +338,9 @@ describe(useFilterStrip, () => {
       path: ["tag:tag-sign"],
       value: ["tag-aries"],
     });
-    expect(result.current.menu.value).toStrictEqual(["tag:tag-sign|tag-aries"]);
+    expect(result.current.menu.value).toStrictEqual([
+      "tag:tag-sign|tag-aries@@aries",
+    ]);
   });
 
   it("falls back on the effective filter while the link names none", async () => {

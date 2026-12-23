@@ -5,7 +5,7 @@ import { useCalendarDays } from "../../../../../calendar-page/components/index-c
 import { useWeekNumber } from "../../hooks/use-week-number/use-week-number";
 import { MONTH_CLASS_NAME } from "../layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 
-import { toSpanOfBoth, toWeekSpan } from "./calendar-month-grid.utilities";
+import { toGridSpan, toWeekSpan } from "./calendar-month-grid.utilities";
 import { CalendarMonthBand } from "./components/calendar-month-band/calendar-month-band";
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";
 import { useMonthBands } from "./hooks/use-month-bands/use-month-bands";
@@ -60,19 +60,10 @@ export function CalendarMonthGrid(
     grid.firstDay,
     grid.weeks,
   );
-  const month = useMemo(
-    () => ({ first: grid.firstDay, last: grid.lastDay }),
-    [grid],
-  );
-  // A week's bar leaves to the month's the events through both.
+  const month = useMemo(() => toGridSpan(grid), [grid]);
   const weeks = useMemo(
-    () =>
-      grid.weeks.map((days) => {
-        const span = toWeekSpan(days);
-
-        return { days, leftOut: toSpanOfBoth(span, month), span };
-      }),
-    [grid, month],
+    () => grid.weeks.map((days) => ({ days, span: toWeekSpan(days) })),
+    [grid],
   );
 
   // 🏗 Setup
@@ -109,7 +100,7 @@ export function CalendarMonthGrid(
         span={month}
         timeZone={timeZone}
       />
-      {weeks.map(({ days, leftOut, span }) => {
+      {weeks.map(({ days, span }) => {
         const sunday = span.first;
 
         return (
@@ -122,7 +113,7 @@ export function CalendarMonthGrid(
               groupColors={groupColors}
               kind="week"
               label={`Week ${String(getWeekNumber(sunday))}`}
-              leftOut={leftOut}
+              leftOut={month}
               mode={getBarMode(sunday)}
               onModeChange={setBarMode(sunday)}
               onSetAll={setAll}
@@ -141,7 +132,6 @@ export function CalendarMonthGrid(
                   groupColors={groupColors}
                   isOutside={day < grid.firstDay || day > grid.lastDay}
                   isToday={day === today}
-                  month={month}
                   onOpenDay={onOpenDay}
                   timeZone={timeZone}
                   week={span}

@@ -8,6 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **arm**: The part of the cascader predicate that decides whether a node may be committed, one arm of its commit rule.
 - **aspect**: The aspect ratio component, a ui wrapper that keeps a child at a fixed width-to-height proportion.
 - **band**: A horizontal strip in the data grid, such as the footer band that holds pinned or summary cells.
+- **beneath**: What sits under a branch or option at any depth, as the options a heading or a nested option holds.
 - **border**: The border styling utility that frames cards, inputs, and cells, the most used class family in the presentation package.
 - **br**: The HTML line-break element, used in code-block output to render an empty line with no tokens.
 - **brightness**: The colour-picker brightness channel, one of the axes the picker exposes alongside hue and saturation.
@@ -22,10 +23,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **estimate**: Verb or pre-measurement value in data-grid and cascader virtualization, used to size rows before real measurement.
 - **family**: Pinning family in data-grid, the group of pinned columns whose ids carry a shared prefix above the leaf row.
 - **fire**: Verb for triggering a request or callback, such as a paging fetch that fires once per cursor in cascader async.
+- **forget**: Drops the record of a touch press that ended without a click, so a later click is not read as a tap. `forgetPress` in `use-tap-tooltip.ts`.
 - **gap**: Tailwind gap utility spacing flex and grid children, used across layout examples and component class lists.
 - **grand**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no component in this project.
 - **horizon**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no concept in this project.
 - **horizontal**: Orientation option or layout axis, such as a horizontal Separator or a horizontal scroll area in the code block.
+- **inert**: The HTML attribute that keeps an element from focus and presses, set on the input of a menu row that cannot be picked.
 - **ink**: Emoji picker flag set when a glyph measures as drawn by the device font, so the picker knows the emoji is supported.
 - **instant**: Scroll behavior value that jumps to the target without animation, used by data-grid when moving focus to a cell.
 - **letter**: Single character typed for typeahead matching in the cascader, and a letter that a file extension must contain to count.
@@ -40,10 +43,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **radius**: Corner rounding value, such as rounded-lg in the shadcn components, which the theme tokens scale per style variant.
 - **relevance**: How well a result matches a search, the sort offered while a scored filter rule has a value.
 - **similar**: In the `SIMILAR_TO` operator, spelled near a value, as a fuzzy match.
+- **solo**: A query menu row that no ellipsis menu takes, picked only by itself, as the empty text row of a filter attribute.
 - **square**: Shape term for equal width and height, as in the square code block copy button and square corner radius styles.
 - **star**: Rating icon glyph, the StarIcon that the rating component fills for each step and leaves empty otherwise.
+- **tap**: One press and release of a finger, which opens or closes the tooltip of a button that does nothing else. `useTapTooltip` in `use-tap-tooltip.ts`.
 - **tile**: Square product or workspace mark in the sidebar, sized as a 24px tile that the example scales with its frame.
+- **unrestricted**: A grouping level with no filter narrowing it, which the group menu ticks as a whole.
 - **velocity**: Pointer speed used in signature pad smoothing and in the drag sizing mode that varies pen width.
+- **verb**: What a query menu does with the options its branch ellipsis takes, such as Filter, leading each menu item's words.
 - **visibility**: CSS visibility or content-visibility property, which the code block avoids skipping for measured layout reasons.
 - **visible**: Shown on screen, such as the visible label text that an aria-label would replace in accessible names.
 - **weekday**: Day-of-week value, such as the EEEE formatted weekday heading in the agenda view group header.

@@ -20,7 +20,7 @@ Its views are one per project area (`caelundas`, `lexico`, `ic-suite`, …), plu
 
 Never invent a value outside the list. If a field has no option you need, say so rather than editing the field.
 
-**Priority and Effort are organization issue fields, not project fields.** They live on the issue, travel with it, and show on the board as read-only columns, so `set_field` cannot write them (GitHub answers "Only custom fields can be updated"). Only Status is a project field. The organization also defines **Start date** and **Target date** issue fields, which this repository does not use.
+All three are written on the issue through repo-scoped REST, and the board shows them. The organization also defines **Start date** and **Target date** issue fields, which this repository does not use.
 
 ### Estimating effort
 
@@ -51,38 +51,24 @@ Priority is how soon the work matters. Decide it yourself and do not ask the use
 
 - **When you file or plan an issue**, set Effort on every parent issue and standalone issue, and Priority on every root issue (a spec or a standalone issue) as part of filing it: `compliance issue` fails a root issue without one as soon as it opens.
 - **Before a pull request leaves draft**, both fields must be filled: `compliance pull-request` fails until the issue it closes has an Effort and the root of that issue's hierarchy has a Priority. If that root is an older issue with no Priority, fill the empty field from [Choosing priority](#choosing-priority) and say so in your report; never overwrite one that is set.
-- **When you start work**, set Status to **In Progress** on every layer the work is about to move — the spec, the parent issue, and the commit sub-issue. This replaces the retired `status:in-progress` label. Do it before the first failing test. Continuous Compliance starts any open ancestor you miss.
+- **When you start work**, [set Status to In progress](#set-status) on the commit sub-issue, or on the issue the pull request closes when it has none. Do it before the first failing test, and again as each later sub-issue starts. Continuous Compliance starts the open issues above it.
 - **Once a pull request is open**, Continuous Compliance sets the issues it closes to In progress, then to In review when every check passes. Never set In review by hand.
 - **When work finishes**, close the issue. The board marks it Done; there is nothing to set.
 - **When you find an open item with no Effort**, estimate it. Do not pad: a wrong Effort is corrected by the next reader, a missing one is not noticed.
 
 ## Set a Field
 
-This is the one GitHub write with no REST equivalent: project boards are GraphQL only. Where GraphQL is blocked, as in a Claude Code session, skip the board write and say so in the report. Priority and Effort are issue fields and go through REST, below. Look the ids up by name each time; they are not stable enough to copy into a script. `gh project item-edit` needs the project id, the item id, the field id, and the option id.
+### Set Status
 
 ```bash
-# set_field <issue-number> <Field> <Option>   e.g. set_field 2187 Status "In Progress"
-set_field() {
-  local number=$1 field=$2 option=$3
-  local project item fields
-  project=$(gh project view 1 --owner organizzolini --format json --jq .id)
-  item=$(gh api graphql -F number="$number" -f query='
-    query($number: Int!) {
-      repository(owner: "Organizzolini", name: "codebase") {
-        issue(number: $number) {
-          projectItems(first: 10) { nodes { id project { number } } }
-        }
-      }
-    }' --jq '.data.repository.issue.projectItems.nodes[] | select(.project.number == 1) | .id')
-  fields=$(gh project field-list 1 --owner organizzolini --format json)
-  gh project item-edit --id "$item" --project-id "$project" \
-    --field-id "$(jq -r --arg f "$field" '.fields[] | select(.name == $f) | .id' <<<"$fields")" \
-    --single-select-option-id "$(jq -r --arg f "$field" --arg o "$option" \
-      '.fields[] | select(.name == $f) | .options[] | select((.name | ascii_downcase) == ($o | ascii_downcase)) | .id' <<<"$fields")"
-}
+gh api -X PATCH repos/{owner}/{repo}/issues/<number> -f status="In progress" --jq .status.name
 ```
 
-Priority and Effort go through the issue-field endpoint instead, and take the option **name**, not its id. Read the field first, and write Priority only while it is empty.
+It prints the new status. Write it only to an open issue, since a status reopens a closed one.
+
+### Set Priority or Effort
+
+These go through the issue-field endpoint, and take the option **name**, not its id. Read the field first, and write Priority only while it is empty.
 
 **Use `POST`, never `PUT`.** `PUT` replaces every field on the issue with the ones you send, so setting Priority with it silently erases Effort. `POST` adds or updates only the fields you name:
 
@@ -98,12 +84,6 @@ gh api -X DELETE repos/Organizzolini/codebase/issues/<number>/issue-field-values
 ```
 
 `46460698` is the Effort field's id and `46460695` is Priority's; re-read `gh api orgs/organizzolini/issue-fields` if the endpoint rejects either.
-
-An empty `item` means the issue has not reached the board yet: the auto-add workflow lags a few seconds behind filing, so wait and retry once before reporting it.
-
-**Projects are rate-limited.** Every call above is GraphQL, which draws on a budget of 5,000 points an hour shared with every other tool and agent on the account. Set fields for the few issues you touch. Never walk the whole board with `gh project item-list --limit 3000`; it exhausts the budget for everyone. Check `gh api rate_limit --jq .resources.graphql` before any bulk edit.
-
-Cloud sessions have no `gh`; the GitHub MCP server has no Projects tools, so report the fields you could not set instead of skipping them silently.
 
 ## Milestones
 

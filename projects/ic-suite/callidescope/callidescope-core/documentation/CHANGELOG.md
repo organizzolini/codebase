@@ -1,3 +1,23 @@
+## 0.0.144 (2026-12-23)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.140
+- Updated callidescope-output to 0.0.144
+- Updated callidescope-input to 0.0.144
+
+## 0.0.143 (2026-12-23)
+
+### 🔥 Performance
+
+- **configuration:** ⚡️ stop loading types in eslint ([#3707](https://github.com/organizzolini/codebase/pull/3707), [#3636](https://github.com/organizzolini/codebase/issues/3636), [#3637](https://github.com/organizzolini/codebase/issues/3637), [#3638](https://github.com/organizzolini/codebase/issues/3638), [#3639](https://github.com/organizzolini/codebase/issues/3639))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-interface to 0.0.139
+- Updated callidescope-output to 0.0.143
+- Updated callidescope-input to 0.0.143
+
 ## 0.0.142 (2026-12-23)
 
 ### 🧱 Updated Dependencies

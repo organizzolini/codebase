@@ -2,7 +2,7 @@ import { Button } from "@codebase/presentation";
 
 import { useQueryFacet } from "./hooks/use-query-facet/use-query-facet";
 
-import type { SortDirection } from "../../../../graphql/generated/operations";
+import type { SortDirection } from "../sort-strip/sort-strip.types";
 import type { ComponentProps, ReactNode } from "react";
 
 // 🔖 Type

@@ -1,11 +1,8 @@
 import { Input } from "../../../../../../ui/input";
 import { VALUE_MAXIMUM_LENGTH } from "../../../../query-bar.constants";
-import {
-  countFilterNodes,
-  setSlice,
-  toEditedValues,
-} from "../../../../query-bar.utilities";
+import { countFilterNodes, setSlice } from "../../../../query-bar.utilities";
 import { toFilterLimit } from "../../filter-strip.utilities";
+import { toEditedValues } from "../text-panel/text-panel.utilities";
 
 import { useSearchText } from "./hooks/use-search-text/use-search-text";
 

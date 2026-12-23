@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createQueryWrapper } from "../../../../../testing/api/query-client";
 import {
   readServedApi,
   serveCalendarApi,
@@ -55,6 +56,7 @@ function renderBefore(
     >
       <LayoutDatabaseMetrics {...createProperties(layout)} />
     </MetricCatalogContext>,
+    { wrapper: createQueryWrapper() },
   );
 }
 
@@ -70,7 +72,9 @@ describe(LayoutDatabaseMetrics, () => {
   it("draws the Charts for the charts layout, and the Totals for the totals", () => {
     serveCalendarApi();
 
-    const { rerender } = render(renderMetrics(createProperties("charts")));
+    const { rerender } = render(renderMetrics(createProperties("charts")), {
+      wrapper: createQueryWrapper(),
+    });
 
     expect(screen.getByTestId("layout-database-charts")).toBeDefined();
 
@@ -116,7 +120,9 @@ describe(LayoutDatabaseMetrics, () => {
 
     const callsBeforeRender = readServedApi().requests.calendarEvents.length;
 
-    render(renderMetrics(createProperties("charts", { loadedMetrics, tree })));
+    render(renderMetrics(createProperties("charts", { loadedMetrics, tree })), {
+      wrapper: createQueryWrapper(),
+    });
 
     await screen.findByRole("heading", { name: "Progressive events" });
 
@@ -128,7 +134,9 @@ describe(LayoutDatabaseMetrics, () => {
 
   it("shows the layout's skeleton, with the catalog read, until the load's metrics are in", () => {
     serveCalendarApi();
-    render(renderMetrics(createProperties("totals", { loadedMetrics: null })));
+    render(renderMetrics(createProperties("totals", { loadedMetrics: null })), {
+      wrapper: createQueryWrapper(),
+    });
 
     expect(
       screen.getByTestId("metrics-pending").getAttribute("aria-busy"),

@@ -1,3 +1,23 @@
+## 0.0.69 (2026-12-23)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ answer the calendar from one simple query shape ([#3714](https://github.com/organizzolini/codebase/pull/3714), [#3698](https://github.com/organizzolini/codebase/issues/3698), [#3699](https://github.com/organizzolini/codebase/issues/3699), [#3700](https://github.com/organizzolini/codebase/issues/3700), [#3701](https://github.com/organizzolini/codebase/issues/3701), [#3702](https://github.com/organizzolini/codebase/issues/3702), [#3703](https://github.com/organizzolini/codebase/issues/3703))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.10
+
+## 0.0.68 (2026-12-23)
+
+### 📦 Build
+
+- **infrastructure,persistence,caelundas:** 📦️ run three replicas of each app with more memory and cpu ([#3670](https://github.com/organizzolini/codebase/pull/3670), [#3669](https://github.com/organizzolini/codebase/issues/3669))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.9
+
 ## 0.0.67 (2026-12-23)
 
 ### 🚀 Features

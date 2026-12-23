@@ -1,12 +1,31 @@
 import { Eye } from "lucide-react";
 
+import {
+  toNodes,
+  toSingle,
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { CUSTOM_VIEW } from "../../query-bar.constants";
-import { nameOf, setSlice, toNodes, toSingle } from "../../query-bar.utilities";
+import { findOption, setSlice } from "../../query-bar.utilities";
+
+import { toLinkedViews, toShownView, toViewed } from "./view-strip.utilities";
 
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
-import type { QueryBarStripProperties } from "../../query-bar.types";
+import type {
+  QueryBarStripProperties,
+  QueryState,
+} from "../../query-bar.types";
 import type { ReactNode } from "react";
+
+// 🔖 Type
+
+/** The strip's properties, and where a view's row links. */
+export interface ViewStripProperties extends QueryBarStripProperties {
+  /**
+   * The link to the query picking a view sets; none leaves its row plain.
+   */
+  toHref?: ((next: QueryState) => string | undefined) | undefined;
+}
 
 // 🧩 Component
 
@@ -14,17 +33,28 @@ import type { ReactNode } from "react";
  * Renders the view strip: a preset view of the query, or Custom while none is picked.
  */
 export function ViewStrip(
-  properties: Readonly<QueryBarStripProperties>,
+  properties: Readonly<ViewStripProperties>,
 ): ReactNode {
-  const { catalog, className, icon = Eye, onChange, value } = properties;
+  const {
+    catalog,
+    className,
+    icon = Eye,
+    onChange,
+    toHref,
+    value,
+  } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
   const views = [CUSTOM_VIEW, ...catalog.views];
-  const view = value.viewing?.view ?? CUSTOM_VIEW.slug;
+  const view = toShownView(catalog.views, value) ?? CUSTOM_VIEW.slug;
+  const shown = findOption(views, view);
   const menu: QueryMenuModel = {
-    items: toNodes(views),
+    items: toNodes([
+      CUSTOM_VIEW,
+      ...toLinkedViews(value, catalog.views, toHref),
+    ]),
     multiple: false,
     onValueChange: toSingle((next) => {
       // Picking the view again clears it, as picking Custom does.
@@ -33,7 +63,11 @@ export function ViewStrip(
       if (isCleared && value.viewing === undefined) return;
 
       onChange(
-        setSlice(value, "viewing", isCleared ? undefined : { view: next }),
+        isCleared
+          ? setSlice(value, "viewing", undefined)
+          : setSlice(toViewed(value, findOption(views, next)), "viewing", {
+              view: next,
+            }),
       );
     }),
     value: [view],
@@ -48,10 +82,18 @@ export function ViewStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       model={{
         closeOnPick: true,
-        facets: [{ key: view, label: nameOf(views, view), menu }],
+        facets: [
+          {
+            icon: shown?.icon,
+            key: view,
+            label: shown?.name ?? view,
+            menu,
+          },
+        ],
         icon,
         menu,
         title: "View",

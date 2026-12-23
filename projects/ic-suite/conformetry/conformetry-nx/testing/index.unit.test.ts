@@ -1,9 +1,11 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { createTree } from "nx/src/generators/testing-utils/create-tree";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import conformetryPlugin, { runConformetryGenerator } from "../src/index";
 import { resolvePluginService } from "../src/plugin-context.utilities";
 
+import type { PluginService } from "../src/modules/plugin/plugin.service";
 import type { CreateNodesContext } from "@nx/devkit";
 
 // The plugin service compiles a NestJS graph and reads the workspace; what
@@ -12,8 +14,8 @@ vi.mock("../src/plugin-context.utilities", () => ({
   resolvePluginService: vi.fn(),
 }));
 
-const inferTargets = vi.fn();
-const runGenerator = vi.fn();
+const inferTargets = vi.fn<PluginService["inferTargets"]>();
+const runGenerator = vi.fn<PluginService["runGenerator"]>();
 
 const TARGET = {
   "conformetry-validate": {
@@ -39,15 +41,13 @@ async function createNodes(
   );
 }
 
-describe("conformetryPlugin", () => {
+describe("conformetry plugin", () => {
   beforeEach(() => {
     inferTargets.mockResolvedValue(new Map([["packages/widgets", TARGET]]));
     runGenerator.mockResolvedValue(["packages/widgets/src/gears.ts"]);
-    // type-coverage:ignore-next-line -- a deliberate stand-in for the service
-    vi.mocked(resolvePluginService).mockResolvedValue({
-      inferTargets,
-      runGenerator,
-    } as unknown as Awaited<ReturnType<typeof resolvePluginService>>);
+    vi.mocked(resolvePluginService).mockResolvedValue(
+      createMock<PluginService>({ inferTargets, runGenerator }),
+    );
   });
 
   it("names itself the way the package is named", () => {

@@ -1,14 +1,18 @@
-import { listOffered, nameOf, toNodes } from "../../query-bar.utilities";
+import {
+  toNodes,
+  toPlainWhenFlat,
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { findOption, listOffered } from "../../query-bar.utilities";
 
 import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
 
-import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
 import type {
   QueryAttribute,
   QueryCatalog,
+  QueryCatalogNodeOption,
   QueryState,
 } from "../../query-bar.types";
-import type { SelectMenu } from "./select-strip.types";
+import type { Heading, SelectChoice, SelectMenu } from "./select-strip.types";
 
 // 🌎 Public Functions
 
@@ -19,57 +23,75 @@ export function toSelectMenu(
 ): SelectMenu {
   const { attributes = [], metrics = [] } = selecting ?? {};
   const offered = listOffered(catalog.attributes, "select");
-  const items = toItems(offered);
-  const { ranks, sections } = toSections(offered, attributes);
-  const options = catalog.metrics ?? [];
-  const measured = new Map<string, string>();
+  const { headings, rows } = toRows(offered);
 
-  for (const slug of metrics) {
-    measured.set(`${METRIC_PREFIX}${slug}`, nameOf(options, slug));
-  }
-
-  if (options.length > 0) {
-    items.push({
-      children: toNodes(options, METRIC_PREFIX),
-      label: "Metrics",
-      note: "Worked out for each group.",
-      value: "metrics",
+  // A heading's branch is drawn whole, with its own categories beneath it.
+  for (const [heading, { options: beneath, row }] of headings) {
+    row.node = toPlainWhenFlat({
+      children: toNodes(beneath, ATTRIBUTE_PREFIX),
+      label: heading,
+      value: `heading:${heading}`,
     });
   }
 
-  const chosen = [...sections.values(), measured];
-  const values: string[] = [];
+  const items = toNodes(rows, ATTRIBUTE_PREFIX);
+  const { ranks, sections } = toSections(offered, attributes);
+  const options = catalog.metrics ?? [];
+  const measured = new Map<string, SelectChoice>();
 
-  for (const section of chosen) values.push(...section.keys());
+  for (const slug of metrics) {
+    measured.set(
+      `${METRIC_PREFIX}${slug}`,
+      findOption(options, slug) ?? { name: slug },
+    );
+  }
+
+  if (options.length > 0) {
+    items.push(
+      toPlainWhenFlat({
+        children: toNodes(options, METRIC_PREFIX),
+        label: "Metrics",
+        note: "Worked out for each group.",
+        value: "metrics",
+      }),
+    );
+  }
+
+  const chosen = [...sections.values(), measured];
+  const values = chosen.flatMap((section) => [...section.keys()]);
 
   return { chosen, items, ranks, values };
 }
 
 // 🔏 Private Functions
 
-/** The menu's rows: a branch per heading as first met, the rest at the top. */
-function toItems(attributes: readonly QueryAttribute[]): QueryMenuNode[] {
-  const branches = new Map<string, QueryMenuNode[]>();
-  const items: QueryMenuNode[] = [];
+/** The menu's rows: one per heading as first met, the rest at the top. */
+function toRows(attributes: readonly QueryAttribute[]): {
+  headings: Map<string, Heading>;
+  rows: QueryCatalogNodeOption[];
+} {
+  const headings = new Map<string, Heading>();
+  const rows: QueryCatalogNodeOption[] = [];
 
-  for (const { links, name, note, select, slug } of attributes) {
-    const value = `${ATTRIBUTE_PREFIX}${slug}`;
-    const leaf = { label: name, links, note: select?.note ?? note, value };
+  for (const attribute of attributes) {
+    const { note, select } = attribute;
+    const option = { ...attribute, note: select?.note ?? note };
     const heading = select?.heading;
+    const found = headings.get(heading ?? "");
 
     if (heading === undefined) {
-      items.push(leaf);
-    } else if (branches.has(heading)) {
-      branches.get(heading)?.push(leaf);
-    } else {
-      const children = [leaf];
+      rows.push(option);
+    } else if (found === undefined) {
+      const row = { name: heading, slug: heading };
 
-      branches.set(heading, children);
-      items.push({ children, label: heading, value: `heading:${heading}` });
+      headings.set(heading, { options: [option], row });
+      rows.push(row);
+    } else {
+      found.options.push(option);
     }
   }
 
-  return items;
+  return { headings, rows };
 }
 
 /**
@@ -81,11 +103,11 @@ function toSections(
   selected: readonly string[],
 ): {
   ranks: Map<string, number>;
-  sections: Map<string | undefined, Map<string, string>>;
+  sections: Map<string | undefined, Map<string, SelectChoice>>;
 } {
   const found = new Map<string, QueryAttribute>();
   const ranks = new Map<string, number>();
-  const sections = new Map<string | undefined, Map<string, string>>();
+  const sections = new Map<string | undefined, Map<string, SelectChoice>>();
 
   for (const attribute of attributes) {
     const heading = attribute.select?.heading;
@@ -98,10 +120,10 @@ function toSections(
 
   for (const slug of selected) {
     const heading = found.get(slug)?.select?.heading;
-    const chosen = sections.get(heading) ?? new Map<string, string>();
-    const name = found.get(slug)?.name ?? slug;
+    const chosen = sections.get(heading) ?? new Map<string, SelectChoice>();
+    const choice = found.get(slug) ?? { name: slug };
 
-    sections.set(heading, chosen.set(`${ATTRIBUTE_PREFIX}${slug}`, name));
+    sections.set(heading, chosen.set(`${ATTRIBUTE_PREFIX}${slug}`, choice));
   }
 
   return { ranks, sections };

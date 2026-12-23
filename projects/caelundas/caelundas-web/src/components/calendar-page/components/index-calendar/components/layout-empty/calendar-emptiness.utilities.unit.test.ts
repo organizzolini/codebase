@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
+import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBusyEvents } from "../../../../../../../testing/calendar/calendar-fixture";
 import { emptyStore } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-store.utilities";
@@ -60,18 +61,25 @@ function createTree(total: number): GroupTree {
   };
 }
 
+const client = createTestQueryClient();
+
 describe(describeLoad, () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   it("names nothing for a tree whose top level holds groups, whatever the events", async () => {
     serveCalendarApi();
 
     await expect(
       describeLoad(
+        client,
         { layout: "table" },
         {
+          ...SETTLE,
           events: Promise.resolve({ events: [] }),
           groups: Promise.resolve(createTree(2)),
         },
-        SETTLE,
       ),
     ).resolves.toBeNull();
   });
@@ -81,12 +89,13 @@ describe(describeLoad, () => {
 
     await expect(
       describeLoad(
+        client,
         { layout: "table" },
         {
+          ...SETTLE,
           events: Promise.resolve({ events: [INSIDE] }),
           groups: Promise.resolve(createTree(0)),
         },
-        SETTLE,
       ),
     ).resolves.toStrictEqual({ kind: "match" });
   });
@@ -98,12 +107,14 @@ describe(describeLoad, () => {
 
     await expect(
       describeLoad(
+        client,
         { layout: "month" },
         {
+          ...SETTLE,
           events: Promise.resolve({ events: [] }),
+          filtered: true,
           groups: Promise.resolve(createTree(0)),
         },
-        { ...SETTLE, filtered: true },
       ),
     ).resolves.toStrictEqual({ kind: "filter" });
   });
@@ -113,22 +124,24 @@ describe(describeLoad, () => {
 
     await expect(
       describeLoad(
+        client,
         { layout: "week" },
         {
+          ...SETTLE,
           events: Promise.resolve({ events: [] }),
           groups: Promise.resolve(null),
         },
-        SETTLE,
       ),
     ).resolves.toStrictEqual({ kind: "match" });
     await expect(
       describeLoad(
+        client,
         { layout: "week" },
         {
+          ...SETTLE,
           events: Promise.resolve({ events: [INSIDE] }),
           groups: Promise.resolve(null),
         },
-        SETTLE,
       ),
     ).resolves.toBeNull();
   });
@@ -138,12 +151,13 @@ describe(describeLoad, () => {
 
     await expect(
       describeLoad(
+        client,
         { layout: "charts" },
         {
+          ...SETTLE,
           events: Promise.resolve({ events: [] }),
           groups: Promise.resolve(null),
         },
-        SETTLE,
       ),
     ).resolves.toBeNull();
   });
@@ -153,12 +167,13 @@ describe(describeLoad, () => {
 
     await expect(
       describeLoad(
+        client,
         { layout: "week" },
         {
+          ...SETTLE,
           events: Promise.resolve({ events: [] }),
           groups: Promise.resolve(null),
         },
-        SETTLE,
       ),
     ).resolves.toBeNull();
   });
@@ -168,12 +183,14 @@ describe(describeLoad, () => {
 
     await expect(
       describeLoad(
+        client,
         { layout: "day" },
         {
+          ...SETTLE,
           events: Promise.resolve({ events: [] }),
+          filter: null,
           groups: Promise.resolve(null),
         },
-        { ...SETTLE, filter: null },
       ),
     ).resolves.toBeNull();
   });
@@ -183,12 +200,13 @@ describe(describeLoad, () => {
 
     await expect(
       describeLoad(
+        client,
         { layout: "day" },
         {
+          ...SETTLE,
           events: Promise.resolve({ events: [] }),
           groups: Promise.resolve(null),
         },
-        SETTLE,
       ),
     ).resolves.toStrictEqual({ kind: "match" });
   });
@@ -198,22 +216,24 @@ describe(describeLoad, () => {
 
     await expect(
       describeLoad(
+        client,
         { layout: "table" },
         {
+          ...SETTLE,
           events: Promise.reject(new Error("The events are down")),
           groups: Promise.resolve(null),
         },
-        SETTLE,
       ),
     ).rejects.toThrow("The events are down");
     await expect(
       describeLoad(
+        client,
         { layout: "table" },
         {
+          ...SETTLE,
           events: Promise.resolve({ events: [] }),
           groups: Promise.reject(new Error("The groups are down")),
         },
-        SETTLE,
       ),
     ).rejects.toThrow("The groups are down");
   });

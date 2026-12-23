@@ -1,3 +1,25 @@
+## 0.0.132 (2026-12-23)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.139
+- Updated codependix-output to 0.0.145
+- Updated codependix-input to 0.0.144
+- Updated codependix-core to 0.0.143
+
+## 0.0.131 (2026-12-23)
+
+### 🔥 Performance
+
+- **configuration:** ⚡️ stop loading types in eslint ([#3707](https://github.com/organizzolini/codebase/pull/3707), [#3636](https://github.com/organizzolini/codebase/issues/3636), [#3637](https://github.com/organizzolini/codebase/issues/3637), [#3638](https://github.com/organizzolini/codebase/issues/3638), [#3639](https://github.com/organizzolini/codebase/issues/3639))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-interface to 0.0.138
+- Updated codependix-output to 0.0.144
+- Updated codependix-input to 0.0.143
+- Updated codependix-core to 0.0.142
+
 ## 0.0.130 (2026-12-23)
 
 ### 🧱 Updated Dependencies

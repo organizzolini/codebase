@@ -43,7 +43,7 @@ export function buildOxlintArguments(args: BuildOxlintArguments): string[] {
     path.join(args.workspaceRoot, args.ignorePath),
     ...(args.fix ? ["--fix"] : []),
     ...(args.format === "json" ? ["-f", "json"] : []),
-    ...args.roots.map((root) => `${root}/src`),
+    ...args.roots,
   ];
 }
 

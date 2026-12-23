@@ -61,6 +61,7 @@
     "openwiki": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
     "pino-pretty": "catalog:",
     "prettier": "catalog:",
     "rolldown": "catalog:",
@@ -111,5 +112,5 @@
     ]
   },
   "type": "module",
-  "version": "7.22.0"
+  "version": "7.24.0"
 }

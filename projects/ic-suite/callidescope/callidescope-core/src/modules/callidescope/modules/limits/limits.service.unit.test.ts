@@ -248,7 +248,7 @@ describe(LimitsService, () => {
     ]);
 
     loadConfigurationFile.mockImplementation(
-      // eslint-disable-next-line @typescript-eslint/require-await
+      // oxlint-disable-next-line @typescript-eslint/require-await
       async (args: { configurationPath: string }) => {
         const requested = args.configurationPath;
         const configuration = byPath.get(requested);

@@ -9,11 +9,11 @@ services:
     image: persistence-postgres:local
     container_name: postgres
     env_file: ../../../../../.env
-    # The benchmark's pod-equal budget. 1 GB matches the chart's memory limit
+    # The pod's budget. 3 GB matches the chart's memory limit
     # (infrastructure/helm/postgres/values/base.yaml); the pod has no CPU limit,
     # and its node has 4 CPUs.
     cpus: 2
-    mem_limit: 1g
+    mem_limit: 3g
     # Each line of the analytical settings file becomes a `-c` flag. The
     # official entrypoint forwards them to its init-time server too, so the
     # extensions load while the init script creates them.
@@ -34,10 +34,6 @@ services:
       # Project:extension pairs created in that project's schema as admin,
       # since an untrusted extension such as vector needs a superuser.
       POSTGRES_EXTENSIONS: enumerrans:roaringbitmap sempientor:vector
-      # Projects whose database gets DuckLake (pg_duckdb, pg_ducklake, and the
-      # ducklake_superuser grant). The rest stay off, since the extensions break
-      # an import of a table the target lacks.
-      POSTGRES_ANALYTICAL_PROJECTS: caelundas lexico
     ports:
       - 5432:5432
     volumes:
@@ -65,9 +61,10 @@ configs:
   # The chart reads the same file, so the two cannot drift.
   analytical-settings:
     file: ../helm/postgres/files/analytical.conf
-  # Inline, so the container never depends on a checkout.
+  # Inline, needing no checkout.
   # Runs only on an empty volume. For an existing one, run the script by hand.
-  # Each project in `POSTGRES_PROJECTS` gets its own role, database, and schema.
+  # Each project in `POSTGRES_PROJECTS` gets a role, database, schema, and
+  # DuckLake, so `--clean` imports need existing tables.
   # `$$` escapes Compose's interpolation, leaving `$` for the shell.
   postgres-databases:
     content: |
@@ -94,6 +91,9 @@ configs:
       CREATE DATABASE $${project}_development OWNER $${project}_username;
       \connect $${project}_development
       CREATE SCHEMA $${project} AUTHORIZATION $${project}_username;
+      CREATE EXTENSION pg_duckdb;
+      CREATE EXTENSION pg_ducklake;
+      GRANT ducklake_superuser TO $${project}_username;
       SQL
         for pair in $${POSTGRES_EXTENSIONS:-}; do
           if [ "$${pair%%:*}" = "$$project" ]; then
@@ -102,18 +102,6 @@ configs:
             esac
             psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$${project}_development" \
               -c "CREATE EXTENSION $${pair#*:} SCHEMA $${project};"
-          fi
-        done
-        # DuckLake is opt-in: its extensions are not relocatable, so they go in the
-        # database's default schema, and their ALTER TABLE triggers reject a missing
-        # relation, which breaks `postgresql-import --clean` for that database.
-        for analytical in $${POSTGRES_ANALYTICAL_PROJECTS:-}; do
-          if [ "$$analytical" = "$$project" ]; then
-            psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$${project}_development" <<SQL
-      CREATE EXTENSION pg_duckdb;
-      CREATE EXTENSION pg_ducklake;
-      GRANT ducklake_superuser TO $${project}_username;
-      SQL
           fi
         done
       done

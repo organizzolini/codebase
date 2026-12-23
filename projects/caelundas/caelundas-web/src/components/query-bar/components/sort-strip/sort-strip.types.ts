@@ -1,7 +1,5 @@
 // 🏷️ Types
 
-import type { SortDirection } from "../../../../graphql/generated/operations";
-
 /** What the link and strips order by. */
 export type QuerySortKey =
   | "COUNT"
@@ -20,3 +18,6 @@ export interface QuerySortLevel {
   sortKey: QuerySortKey;
   tag?: null | string | undefined;
 }
+
+/** Which way a sort level orders. */
+export type SortDirection = "ASC" | "DESC";

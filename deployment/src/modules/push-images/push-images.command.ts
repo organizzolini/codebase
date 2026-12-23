@@ -15,7 +15,7 @@ import { PushImagesService } from "./push-images.service";
  */
 @Command({
   description:
-    "Push the images not yet released, then write each project's version as the image tag in its Helm values file",
+    "Push the images not yet released, then write each project's version as the image tag in its Helm values file, keeping the tag of an image whose declared inputs are unchanged",
   name: "push-images",
 })
 @Injectable()

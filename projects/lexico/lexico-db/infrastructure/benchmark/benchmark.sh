@@ -51,7 +51,7 @@ compose() {
   docker compose -p "$PROJECT" -f "$COMPOSE_FILE" -f "$TMP/override.yml" "$@"
 }
 
-# The Compose file already sets the pod's 2 CPUs and 1 GB; this adds no swap.
+# The Compose file already sets the 2 CPUs and 3 GB; this adds no swap.
 start() {
   cat >"$TMP/override.yml" <<YAML
 services:
@@ -59,7 +59,7 @@ services:
     container_name: $CONTAINER
     ports: !override
       - "$PORT:5432"
-    memswap_limit: 1g
+    memswap_limit: 3g
 YAML
   compose up -d --no-build --force-recreate --wait postgres >>"$LOG" 2>&1
 }

@@ -1,28 +1,19 @@
-import type {
-  GroupLevelsLatest,
-  KeptStore,
-} from "../../use-group-levels.types";
 import type { GroupLevelsStore } from "./calendar-group-tree.types";
-import type {
-  Dispatch,
-  RefObject as ReferenceObject,
-  SetStateAction,
-} from "react";
 
 // 🏷️ Types
 
 /**
- * What the group levels hold, and the ref following the latest render.
+ * The open ids, and where those still held go.
+ */
+export interface GroupLevelPruning {
+  onOpenChange: ((open: string[]) => void) | undefined;
+  open: ReadonlySet<string>;
+}
+
+/**
+ * What the group levels hold.
  */
 export interface UseGroupLevelStoreResult {
-  /** Names the tree drawn: what a read is keyed by. */
-  key: string;
-  /** The latest render's tree, open ids, store and open writer. */
-  latest: ReferenceObject<GroupLevelsLatest>;
-  /** The open ids as one string, for an effect to depend on. */
-  openKey: string;
-  /** Replaces what the levels keep. */
-  setKept: Dispatch<SetStateAction<KeptStore>>;
-  /** What the current tree has kept. */
+  /** The load's tree with the pages read since. */
   store: GroupLevelsStore;
 }

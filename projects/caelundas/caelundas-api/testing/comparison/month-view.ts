@@ -13,20 +13,21 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 /** The fragments every recorded request selects. */
 const FRAGMENTS = `fragment MetricValueFields on MetricValue {
-  metric
-  previous
+  field
   value
 }
 
 fragment PageInfoFields on NumberedPageInfo {
   count
-  limit
+  size
   page
 }
 
 fragment CalendarGroupFields on CalendarGroup {
-  key
-  label
+  levels {
+    key
+    label
+  }
   values {
     ...MetricValueFields
   }
@@ -56,9 +57,6 @@ fragment CalendarEventFields on CalendarEvent {
 
 fragment CalendarEventsResultFields on CalendarEventsResult {
   timezone
-  values {
-    ...MetricValueFields
-  }
   groupPage {
     totalCount
     pageInfo {
@@ -218,43 +216,50 @@ export function dayCountsRequest(): RecordedRequest {
     DAY_TAGS.map((tag) => ({
       filtering: [...VIEW_FILTER, { operator: "IS_ANY_OF", values: [tag] }],
       grouping: [["during_day"]],
-      pagination: { limit: 100, page: 1 },
-      selection: [{ metric: "events" }],
+      pagination: { page: 1, size: 100 },
+      selection: ["events"],
     })),
   );
 }
 
-/** The view's groups and weekly events; `days` adds each group's day counts. */
-export function groupsRequest({ days }: { days: boolean }): RecordedRequest {
-  const sorting = ["aspect", "body"].map((tag) => ({
-    sortDirection: "ASC",
-    sortKey: "TAG",
-    tag,
+/**
+ * The view's reads: its groups, the pages of its groups by day, then each
+ * week bar's events, those running through both of its days.
+ */
+export function monthViewRequests(): RecordedRequest[] {
+  const sorting = ["aspect", "body"].map((field) => ({
+    field,
+    order: "ASCENDING",
   }));
-  const pagination = { limit: 500, page: 1 };
-  const weeks = WEEKS.map((week) => ({
-    combinator: "AND",
-    items: week.map((day) => ({
-      field: "date",
-      operator: "BETWEEN",
-      values: [day, day],
-    })),
+  const pagination = { page: 1, size: 500 };
+  const groups = {
+    filtering: VIEW_FILTER,
+    pagination,
+    selection: ["events"],
+    sorting,
+  };
+  // Each of the view's groups on each of its days overflows one page.
+  const days = [1, 2].map((page) => ({
+    ...groups,
+    grouping: [GROUP_TAGS, ["during_day"]],
+    pagination: { page, size: 1000 },
+  }));
+  const bars = WEEKS.map((week) => ({
+    filtering: [
+      ...VIEW_FILTER,
+      ...week.map((day) => ({
+        field: "date",
+        operator: "BETWEEN",
+        values: [day, day],
+      })),
+    ],
+    pagination,
+    sorting,
   }));
 
-  return toRequest([
-    {
-      filtering: VIEW_FILTER,
-      grouping: [GROUP_TAGS],
-      pagination,
-      selection: [{ metric: "events" }, ...(days ? [{ days: true }] : [])],
-      sorting,
-    },
-    {
-      filtering: [...VIEW_FILTER, { combinator: "OR", items: weeks }],
-      pagination,
-      sorting,
-    },
-  ]);
+  return [{ ...groups, grouping: [GROUP_TAGS] }, ...days, ...bars].map((call) =>
+    toRequest([call]),
+  );
 }
 
 /**
@@ -349,7 +354,7 @@ function toRequest(calls: readonly Record<string, unknown>[]): RecordedRequest {
     filtering: "[FilterItemInput!]",
     grouping: "[[String!]!]",
     pagination: "PaginationInput",
-    selection: "[SelectionItemInput!]",
+    selection: "[String!]",
     sorting: "[SortLevelInput!]",
   };
   const order = ["filtering", "grouping", "sorting", "selection", "pagination"];

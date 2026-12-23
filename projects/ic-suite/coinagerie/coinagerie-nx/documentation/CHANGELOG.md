@@ -1,3 +1,21 @@
+## 0.0.83 (2026-12-23)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.79
+- Updated coinagerie-core to 0.0.83
+
+## 0.0.82 (2026-12-23)
+
+### 🔥 Performance
+
+- **configuration:** ⚡️ stop loading types in eslint ([#3707](https://github.com/organizzolini/codebase/pull/3707), [#3636](https://github.com/organizzolini/codebase/issues/3636), [#3637](https://github.com/organizzolini/codebase/issues/3637), [#3638](https://github.com/organizzolini/codebase/issues/3638), [#3639](https://github.com/organizzolini/codebase/issues/3639))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-interface to 0.0.78
+- Updated coinagerie-core to 0.0.82
+
 ## 0.0.81 (2026-12-23)
 
 ### 🧱 Updated Dependencies

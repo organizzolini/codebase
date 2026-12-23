@@ -22,6 +22,7 @@ import {
 } from "../../../testing/mocks";
 import { MainTipService } from "../main-tip/main-tip.service";
 
+import { ImageInputsService } from "./modules/image-inputs/image-inputs.service";
 import { IMAGE_PROJECT_TAG, VALUES_GLOB } from "./push-images.constants";
 import { PushImagesService } from "./push-images.service";
 
@@ -55,6 +56,10 @@ const NO_IMAGE_VALUES =
 /** The `project.json` of a project that builds and pushes its image. */
 const IMAGE_PROJECT = '{"tags": ["container:image"]}';
 
+/** An image project that declares its docker inputs. */
+const INPUTS_PROJECT =
+  '{"tags": ["container:image"], "targets": {"docker": {"inputs": ["{projectRoot}/infrastructure/docker/Dockerfile"]}}}';
+
 /** Values files as found, with comments and blank lines. */
 const VALUES = {
   [API_VALUES]:
@@ -73,7 +78,7 @@ const VALUES = {
   "projects/caelundas/caelundas-web/package.json": '{"version":"0.1.0"}',
   "projects/caelundas/caelundas-web/project.json": IMAGE_PROJECT,
   "projects/common/persistence/package.json": '{"version":"0.0.1"}',
-  "projects/common/persistence/project.json": IMAGE_PROJECT,
+  "projects/common/persistence/project.json": INPUTS_PROJECT,
   "projects/example/no-image/package.json": '{"version":"2.0.0"}',
   "projects/example/no-image/project.json": '{"tags": ["type:application"]}',
   "projects/example/untagged/package.json": '{"version":"9.9.9"}',
@@ -109,13 +114,40 @@ describe(PushImagesService, () => {
   /** The nx call that pushes one image. */
   const push = (name: string): string => `pnpm exec nx run ${name}:docker:push`;
 
+  /** The command line that reads which commit an image was built from. */
+  const readRevision = (reference: string): string =>
+    `${inspect(reference)} --format {{index .Image.Config.Labels "org.opencontainers.image.revision"}}`;
+
+  /** The deployed image, built at `REVISION`. */
+  const DEPLOYED = "ghcr.io/organizzolini/persistence:0.0.0";
+
+  const REVISION = "a".repeat(40);
+
+  /** The one input persistence declares here. */
+  const DOCKERFILE =
+    "projects/common/persistence/infrastructure/docker/Dockerfile";
+
+  /** The command line listing what changed since that commit. */
+  const compare = `git diff --name-only --no-renames -z --end-of-options ${REVISION} HEAD`;
+
+  /** Writes the persistence values file as a release left it. */
+  const deploy = (): void => {
+    writeFileTree(workspace, {
+      [EXTENSION_VALUES]: `image:\n  repository: ghcr.io/organizzolini/persistence\n  tag: 0.0.0\n`,
+    });
+  };
+
   interface BuildOptions {
     /** What reading the CLI image's digest answers; its digest by default. */
     cliDigest?: ScriptedCommand;
+    /** What reading the deployed image's commit answers; `REVISION` by default. */
+    deployedRevision?: ScriptedCommand;
     /** `DRY_RUN`, as the environment sets it. */
     dryRun?: string;
     /** Image references the registry already holds. */
     held?: string[];
+    /** Whether the declared inputs differ from the deployed image's. */
+    inputsChanged?: boolean;
     /** Whether the workflow's output and scratch variables are set. */
     inWorkflow?: boolean;
     /** Whether a newer commit reached `main` during the run. */
@@ -129,8 +161,10 @@ describe(PushImagesService, () => {
   /** Builds the service over a registry holding `held`, pushes as `pushes` says. */
   const buildService = async ({
     cliDigest = succeeded(`sha256:${digestOf(REFERENCES.cli)}\n`),
+    deployedRevision = succeeded(`${REVISION}\n`),
     dryRun,
     held = Object.values(REFERENCES),
+    inputsChanged = false,
     inWorkflow = false,
     mainMoved = false,
     pushes = {},
@@ -148,6 +182,7 @@ describe(PushImagesService, () => {
       PushImagesService,
       {
         providers: [
+          ImageInputsService,
           MainTipService,
           { provide: ConfigService, useValue: new ConfigService() },
         ],
@@ -170,7 +205,10 @@ describe(PushImagesService, () => {
           [readDigest(reference), succeeded(`sha256:${digestOf(reference)}\n`)],
         ]),
       ),
+      [compare]: succeeded(inputsChanged ? `${DOCKERFILE}\0` : "README.md\0"),
+      "git ls-files -z": succeeded(`${DOCKERFILE}\0`),
       [readDigest(REFERENCES.cli)]: cliDigest,
+      [readRevision(DEPLOYED)]: deployedRevision,
       ...Object.fromEntries(
         Object.entries(pushes).map(([line, status]) => [line, { status }]),
       ),
@@ -202,7 +240,12 @@ describe(PushImagesService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(PushImagesService, {
-      mocks: [ConfigService, ExecutionService, MainTipService],
+      mocks: [
+        ConfigService,
+        ExecutionService,
+        ImageInputsService,
+        MainTipService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(PushImagesService);
@@ -226,6 +269,30 @@ describe(PushImagesService, () => {
     );
     expect(read(BASE_VALUES)).toBe(VALUES[BASE_VALUES]);
     expect(read(THIRD_PARTY_VALUES)).toBe(VALUES[THIRD_PARTY_VALUES]);
+  });
+
+  it.each([
+    { field: "repository", value: "ghcr.io/organizzolini/a --config=evil" },
+    { field: "repository", value: "ghcr.io/organizzolini/$(id)" },
+    { field: "tag", value: "1.0.0;id" },
+    { field: "tag", value: "--output=evil" },
+  ])("runs nothing for an image $field of $value", async ({ field, value }) => {
+    expect.hasAssertions();
+
+    const deployed = {
+      repository: "ghcr.io/organizzolini/persistence",
+      tag: "0.0.0",
+    };
+    const image = { ...deployed, [field]: value };
+    writeFileTree(workspace, {
+      [EXTENSION_VALUES]: `image:\n  repository: "${image.repository}"\n  tag: "${image.tag}"\n`,
+    });
+    const service = await buildService();
+
+    await expect(service.run()).rejects.toThrow(
+      `❌ ${EXTENSION_VALUES}: image.${field} is not one a command line can take`,
+    );
+    expect(runs).toStrictEqual([]);
   });
 
   it("leaves a project that pushes no image untagged, though its values file names one", async () => {
@@ -319,6 +386,115 @@ describe(PushImagesService, () => {
     await expect(service.run()).resolves.toBe(0);
     expect(streamedLines(runs)).toStrictEqual([push("persistence")]);
     expect(read(EXTENSION_VALUES)).toContain("tag: 0.0.1\n");
+  });
+
+  it("keeps the deployed tag, pushing nothing, while the image's inputs are unchanged", async () => {
+    expect.hasAssertions();
+
+    deploy();
+    const values = read(EXTENSION_VALUES);
+    const service = await buildService();
+
+    await expect(service.run()).resolves.toBe(0);
+    expect(streamedLines(runs)).toHaveLength(0);
+    expect(read(EXTENSION_VALUES)).toBe(values);
+    expect(console.info).toHaveBeenCalledWith(
+      `⏭️ ${DEPLOYED} was built from the same inputs; keeping its tag`,
+    );
+  });
+
+  it("keeps the deployed tag after a failed release left the next version pushed and untagged", async () => {
+    expect.hasAssertions();
+
+    deploy();
+    const values = read(EXTENSION_VALUES);
+    const service = await buildService({
+      released: [REFERENCES.api, REFERENCES.cli, REFERENCES.web],
+    });
+
+    await expect(service.run()).resolves.toBe(0);
+    expect(streamedLines(runs)).toHaveLength(0);
+    expect(read(EXTENSION_VALUES)).toBe(values);
+    expect(runs.map(({ line }) => line)).not.toContain(
+      readDigest(REFERENCES.extension),
+    );
+  });
+
+  it("pushes and tags the version once an input changed", async () => {
+    expect.hasAssertions();
+
+    deploy();
+    const service = await buildService({
+      held: [REFERENCES.api, REFERENCES.cli, REFERENCES.web],
+      inputsChanged: true,
+    });
+
+    await expect(service.run()).resolves.toBe(0);
+    expect(streamedLines(runs)).toStrictEqual([push("persistence")]);
+    expect(read(EXTENSION_VALUES)).toContain("tag: 0.0.1\n");
+  });
+
+  it.each([
+    { deployedRevision: failed("ERROR: not found\n"), image: "is gone" },
+    { deployedRevision: succeeded("local\n"), image: "names no commit" },
+  ])(
+    "pushes and tags the version when the deployed image $image",
+    async ({ deployedRevision }) => {
+      expect.hasAssertions();
+
+      deploy();
+      const service = await buildService({
+        deployedRevision,
+        held: [REFERENCES.api, REFERENCES.cli, REFERENCES.web],
+      });
+
+      await expect(service.run()).resolves.toBe(0);
+      expect(streamedLines(runs)).toStrictEqual([push("persistence")]);
+      expect(read(EXTENSION_VALUES)).toContain("tag: 0.0.1\n");
+    },
+  );
+
+  it("keeps the deployed tag when a read of its image fails only once", async () => {
+    expect.hasAssertions();
+
+    deploy();
+    const service = await buildService({
+      deployedRevision: [
+        failed("ERROR: 502 Bad Gateway\n"),
+        succeeded(`${REVISION}\n`),
+      ],
+    });
+
+    await expect(service.run()).resolves.toBe(0);
+    expect(read(EXTENSION_VALUES)).toContain("tag: 0.0.0\n");
+  });
+
+  it("follows the version of a project that declares no inputs", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService();
+
+    await service.run();
+
+    expect(runs.filter(({ line }) => line.startsWith("git diff"))).toHaveLength(
+      0,
+    );
+  });
+
+  it("says it keeps the tag on a dry run, and would not write it", async () => {
+    expect.hasAssertions();
+
+    deploy();
+    const service = await buildService({ dryRun: "1" });
+
+    await service.run();
+
+    expect(console.info).toHaveBeenCalledWith(
+      `⏭️ ${DEPLOYED} was built from the same inputs; keeping its tag`,
+    );
+    expect(console.info).not.toHaveBeenCalledWith(
+      `🌵 Dry run, would write image.tag 0.0.1 to ${EXTENSION_VALUES}`,
+    );
   });
 
   it("pushes only the images the registry lacks, then tags every image", async () => {

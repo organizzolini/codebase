@@ -3,13 +3,11 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { FilteringService } from "../../../../../filtering/filtering.service";
 import {
   TAG_FIELD_PREFIX,
-  TIME_MILLISECONDS_PER_DAY,
   TIME_PERIOD_IDS,
 } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
 import { EventFilterCalendarFieldsService } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.service";
 import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
-import { SortKey } from "../../../../events.entities";
 import {
   ALL_TAGS_FIELD,
   MAXIMUM_GROUP_LEVELS,
@@ -18,41 +16,23 @@ import {
 import { GroupingService } from "../../../grouping/grouping.service";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { PaginationService } from "../../../pagination/pagination.service";
+import { EVENT_COLUMNS } from "../../../selection/selection.constants";
 import { SelectionService } from "../../../selection/selection.service";
-import { RESERVED_METRIC_SLUGS } from "../../../sorting/sorting.constants";
 import { SortingService } from "../../../sorting/sorting.service";
-import {
-  DAYS_RANGE_MESSAGE,
-  MAXIMUM_COUNTED_DAYS,
-} from "../../calendar-events.constants";
 
 import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
-import { CalendarEventsSpansService } from "./modules/calendar-events-spans/calendar-events-spans.service";
 
-import type {
-  DateRange,
-  EventFilterGroupInput,
-} from "../../../../../filtering/filtering.types";
-import type {
-  CatalogMetric,
-  MetricCatalog,
-} from "../../../../../metrics/modules/measures/measures.types";
+import type { EventFilterGroupInput } from "../../../../../filtering/filtering.types";
+import type { MetricCatalog } from "../../../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../../../tags/tags.types";
 import type {
   EventGroupLevel,
   EventGroupLevelInput,
 } from "../../../grouping/grouping.types";
-import type { GroupSortLevel, SortLevel } from "../../../sorting/sorting.types";
-import type {
-  EventSpanInputEntity,
-  FilterItemInputEntity,
-  SelectionItemInputEntity,
-  SortLevelInputEntity,
-} from "../../calendar-events.entities";
+import type { FilterItemInputEntity } from "../../calendar-events.entities";
 import type {
   CalendarEventsInput,
   ParsedCalendarEventsInput,
-  ParsedCalendarSort,
   ParsedSelection,
 } from "../../calendar-events.types";
 import type { GraphQLData } from "@codebase/interface";
@@ -68,7 +48,6 @@ export class CalendarEventsInputService {
   constructor(
     private readonly eventFilterCalendarFieldsService: EventFilterCalendarFieldsService,
     private readonly calendarEventsFilterService: CalendarEventsFilterService,
-    private readonly calendarEventsSpansService: CalendarEventsSpansService,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
@@ -79,8 +58,6 @@ export class CalendarEventsInputService {
   ) {}
 
   // 🔐 Private Fields
-
-  private readonly reservedMetrics = new Set<string>(RESERVED_METRIC_SLUGS);
 
   private readonly timePeriods = new Set<string>(TIME_PERIOD_IDS);
 
@@ -99,119 +76,33 @@ export class CalendarEventsInputService {
     }
   }
 
-  /**
-   * Rejects day counts without a date filter, or over too long a one: the
-   * answer grows by groups times days.
-   */
-  private assertDaysRange(dates: DateRange | null): void {
-    const days =
-      dates === null
-        ? Number.POSITIVE_INFINITY
-        : (Date.parse(dates[1]) - Date.parse(dates[0])) /
-            TIME_MILLISECONDS_PER_DAY +
-          1;
-
-    if (days > MAXIMUM_COUNTED_DAYS) {
-      throw new BadRequestException(DAYS_RANGE_MESSAGE);
-    }
-  }
-
-  /**
-   * Rejects a selection tag that is prefixed, or that the tag index does not know.
-   */
-  private assertKnownTag(raw: string, index: TagIndex): void {
-    this.assertBareTagKey(raw);
-
-    if (!index.idByKey.has(raw)) {
-      throw new BadRequestException(`Unknown tag "${raw}".`);
-    }
-  }
-
-  /**
-   * Rejects a selection item that sets other than exactly one of its fields.
-   */
-  private assertOneField(fields: readonly unknown[]): void {
-    const chosen = fields.filter(
-      (value) => value !== null && value !== undefined,
-    );
-
-    if (chosen.length !== 1) {
-      throw new BadRequestException(
-        "A selection item must set exactly one of column, tag, metric, span, or days.",
-      );
-    }
-  }
-
-  /**
-   * Validates one SelectionItemInput and appends it to its matching bucket.
-   */
-  private collectSelectionItem(
-    item: GraphQLData<SelectionItemInputEntity>,
-    buckets: {
-      columns: string[];
-      metrics: string[];
-      spans: GraphQLData<EventSpanInputEntity>[];
-      tags: string[];
-    },
+  /** Which bucket a selected name belongs to: a column, else a tag, else a metric. */
+  private classifyName(
+    name: string,
     index: TagIndex,
-  ): void {
-    const { column, days, metric, span, tag } = item;
-    // A false `days` sets nothing.
-    this.assertOneField([
-      column,
-      tag,
-      metric,
-      span,
-      days === true ? days : null,
-    ]);
-
-    if (days === true) {
-      return;
+    catalog: MetricCatalog,
+  ): "columns" | "metrics" | "tags" {
+    if ((EVENT_COLUMNS as readonly string[]).includes(name)) {
+      return "columns";
     }
 
-    if (column !== null && column !== undefined) {
-      buckets.columns.push(column);
+    this.assertBareTagKey(name);
 
-      return;
+    if (index.idByKey.has(name)) {
+      return "tags";
     }
 
-    if (metric !== null && metric !== undefined) {
-      buckets.metrics.push(metric);
-
-      return;
+    if (catalog.metrics.has(METRIC_ALIASES[name] ?? name)) {
+      return "metrics";
     }
 
-    if (span !== null && span !== undefined) {
-      buckets.spans.push(span);
+    const metrics = this.measuresService
+      .orderMetrics(catalog)
+      .map(({ slug }) => slug);
 
-      return;
-    }
-
-    const rawTag = String(tag);
-
-    this.assertKnownTag(rawTag, index);
-    buckets.tags.push(rawTag);
-  }
-
-  /**
-   * Whether a grouped metric sort resolves through the metric catalog before reserved fallbacks.
-   */
-  private isCatalogMetricSort(
-    level: GraphQLData<SortLevelInputEntity>,
-    options: Readonly<{ catalog: MetricCatalog; grouped: boolean }>,
-  ): level is GraphQLData<SortLevelInputEntity> & { metric: string } {
-    if (
-      !options.grouped ||
-      level.sortKey !== SortKey.METRIC ||
-      typeof level.metric !== "string" ||
-      level.metric === ""
-    ) {
-      return false;
-    }
-
-    const slug = METRIC_ALIASES[level.metric] ?? level.metric;
-
-    return options.catalog.metrics.has(slug) || !this.reservedMetrics.has(slug);
+    throw new BadRequestException(
+      `Unknown selection "${name}": a name is a column (${EVENT_COLUMNS.join(", ")}), a tag key, or a metric (${metrics.join(", ")}).`,
+    );
   }
 
   /** Whether an entry names a known time period, time key, or tag key. */
@@ -221,43 +112,6 @@ export class CalendarEventsInputService {
       this.eventFilterCalendarFieldsService.parseTimeKey(entry) !== null ||
       index.idByKey.has(entry)
     );
-  }
-
-  /**
-   * Parses one sort level as either a catalog metric sort (when grouped) or a standard sort.
-   */
-  private parseSortLevel(
-    level: GraphQLData<SortLevelInputEntity>,
-    options: Readonly<{
-      catalog: MetricCatalog;
-      grouped: boolean;
-      index: TagIndex;
-    }>,
-  ): GroupSortLevel {
-    if (this.isCatalogMetricSort(level, options)) {
-      const [metric] = this.measuresService.resolveMetrics(options.catalog, [
-        level.metric,
-      ]);
-
-      if (metric !== undefined) {
-        return {
-          direction: level.sortDirection ?? "asc",
-          kind: "catalog-metric",
-          metric,
-        };
-      }
-    }
-
-    const normalized = this.validateSortTag(level, options.index);
-    const [standard] = this.sortingService.sanitize(
-      [normalized],
-      options.index,
-    );
-
-    return {
-      kind: "standard",
-      level: standard ?? { direction: "asc", key: "order" },
-    };
   }
 
   /**
@@ -324,30 +178,6 @@ export class CalendarEventsInputService {
       : { field: ALL_TAGS_FIELD, tags: [entry] };
   }
 
-  /**
-   * Rejects tag:-prefixed or unknown tags on TAG sort levels and normalizes empty tag to null.
-   */
-  private validateSortTag(
-    level: GraphQLData<SortLevelInputEntity>,
-    index: TagIndex,
-  ): GraphQLData<SortLevelInputEntity> {
-    if (level.sortKey !== SortKey.TAG || typeof level.tag !== "string") {
-      return level;
-    }
-
-    if (level.tag === "") {
-      return { ...level, tag: null };
-    }
-
-    this.assertBareTagKey(level.tag);
-
-    if (!index.idByKey.has(level.tag)) {
-      throw new BadRequestException(`Unknown tag "${level.tag}".`);
-    }
-
-    return level;
-  }
-
   // 🌎 Public Methods
 
   /**
@@ -364,22 +194,31 @@ export class CalendarEventsInputService {
     );
     const { dates, filter, overlapDates } =
       this.filteringService.read(filterGroup);
-    const firstLevel = this.toGrouping(input.grouping, index);
-    const grouped = firstLevel.length > 0;
+    const grouping = this.toGrouping(input.grouping, index);
     const selection = this.toSelection(input.selection, index, catalog);
-    const sort = this.toSort(input.sorting, { catalog, grouped, index });
+    const measured = selection.metrics.length > 0;
 
-    if (grouped && selection.days) {
-      this.assertDaysRange(overlapDates);
+    if (
+      grouping.length === 0 &&
+      measured &&
+      selection.columns.length + selection.tags.length > 0
+    ) {
+      throw new BadRequestException(
+        "Ungrouped, select metrics to measure the whole set, or columns and tags to page events, not both.",
+      );
     }
 
+    const sort = this.sortingService.sanitize(input.sorting, {
+      catalog,
+      grouped: grouping.length > 0 || measured,
+      index,
+    });
     const page = this.paginationService.sanitize(input.pagination);
 
     return {
       dates,
       filter,
-      firstLevel,
-      grouped,
+      grouping,
       overlapDates,
       page,
       selection,
@@ -398,7 +237,7 @@ export class CalendarEventsInputService {
   }
 
   /**
-   * Validates every grouping level against GroupableService and returns only the parsed first level.
+   * Validates every grouping level against GroupableService and parses them.
    */
   public toGrouping(
     grouping: null | readonly (readonly string[])[] | undefined,
@@ -417,39 +256,29 @@ export class CalendarEventsInputService {
     const rawLevels = grouping.map((level) => this.toGroupLevel(level, index));
     const { levels } = this.groupingService.sanitize(index, rawLevels);
 
-    return this.groupingService.parse({
-      levels: (levels ?? []).slice(0, 1),
-    });
+    return this.groupingService.parse({ levels });
   }
 
   /**
-   * Validates selection items into event columns, tags, and catalog metrics.
+   * Resolves each selected name to an event column, a tag or a catalog metric.
    */
   public toSelection(
-    selection:
-      | null
-      | readonly GraphQLData<SelectionItemInputEntity>[]
-      | undefined,
+    selection: null | readonly string[] | undefined,
     index: TagIndex,
     catalog: MetricCatalog,
   ): ParsedSelection {
+    const names = [...new Set(selection)];
     const buckets = {
       columns: [] as string[],
       metrics: [] as string[],
-      spans: [] as GraphQLData<EventSpanInputEntity>[],
       tags: [] as string[],
     };
 
-    const days = (selection ?? []).some((item) => item.days === true);
-
-    for (const item of selection ?? []) {
-      this.collectSelectionItem(item, buckets, index);
+    for (const name of names) {
+      buckets[this.classifyName(name, index, catalog)].push(name);
     }
 
-    const spans = this.calendarEventsSpansService.toDaySpans(buckets.spans);
-
-    const columns = [...new Set(buckets.columns)];
-    const tags = [...new Set(buckets.tags)];
+    const { columns, tags } = buckets;
     const eventSelection = this.selectionService.sanitize(
       {
         columns: columns.length > 0 ? columns : null,
@@ -457,52 +286,11 @@ export class CalendarEventsInputService {
       },
       index,
     );
-    const metrics =
-      buckets.metrics.length > 0
-        ? this.measuresService.resolveMetrics(catalog, buckets.metrics)
-        : [];
+    const metrics = this.measuresService.resolveMetrics(
+      catalog,
+      buckets.metrics,
+    );
 
-    return {
-      columns,
-      days,
-      eventSelection,
-      metrics,
-      spans,
-      tags,
-    };
-  }
-
-  /**
-   * Validates sorting levels for events and first-level groups.
-   */
-  public toSort(
-    sorting: null | readonly GraphQLData<SortLevelInputEntity>[] | undefined,
-    options: Readonly<{
-      catalog: MetricCatalog;
-      grouped: boolean;
-      index: TagIndex;
-    }>,
-  ): ParsedCalendarSort {
-    const groupLevels: GroupSortLevel[] = [];
-    const eventLevels: SortLevel[] = [];
-    const metricMap = new Map<string, CatalogMetric>();
-
-    for (const level of sorting ?? []) {
-      const parsed = this.parseSortLevel(level, options);
-
-      groupLevels.push(parsed);
-
-      if (parsed.kind === "standard") {
-        eventLevels.push(parsed.level);
-      } else {
-        metricMap.set(parsed.metric.slug, parsed.metric);
-      }
-    }
-
-    return {
-      eventLevels,
-      groupLevels,
-      sortMetrics: [...metricMap.values()],
-    };
+    return { columns, eventSelection, metrics, names, tags };
   }
 }

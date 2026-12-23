@@ -28,17 +28,17 @@ export const EVENT_COLOR_RULES: readonly EventColorRule[] = [
     label: "Aspect patterns",
     path: "aspect_compound",
   },
-  { color: "#10b981", label: "Sign stays", path: "ingress_stay" },
+  { color: "#10b981", label: "Sign transits", path: "sign_transit" },
   { color: "#f97316", label: "Directions", path: "planetary_direction" },
   {
     color: "#a8a29e",
     label: "Retrogrades",
-    path: "planetary_direction_retrograde-period",
+    path: "planetary_direction_retrograde",
   },
   {
     color: "#06b6d4",
     label: "Planetary phases",
-    path: "planetary_phase",
+    path: "planetary_synodic",
   },
   { color: "#dc2626", label: "Eclipses", path: "eclipse" },
   {
@@ -54,7 +54,7 @@ export const EVENT_COLOR_RULES: readonly EventColorRule[] = [
   {
     color: "#3b82f6",
     label: "Monthly lunar cycle",
-    path: "lunar_monthly-cycle",
+    path: "lunar_phase",
   },
   {
     color: "#84cc16",

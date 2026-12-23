@@ -4,8 +4,8 @@ import type {
   QueryFilterRule,
   QueryFoldableStrip,
   QueryOperator,
-  QuerySortOrder,
 } from "../query-bar/query-bar.types";
+import type { QuerySortOrder } from "../query-strip/query-strip.types";
 
 // 🔐 Private Constants
 

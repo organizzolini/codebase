@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
+import { createTestQueryClient } from "../../../../../../../testing/api/query-client";
 import {
   isCalendarEventsEventPageCall,
   readCalendarEventsDays,
@@ -15,10 +16,19 @@ import type { FixtureEvent } from "../../../../../../../testing/calendar/calenda
 // A week, whose hour grid reads its events flat; a grouped month reads none.
 const MARCH = { layout: "week", "layout.date": "2026-03-15" } as const;
 
+const client = createTestQueryClient();
+
 describe(loadCalendar, () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   it("shows every event when the link holds an empty filter", async () => {
     const api = serveCalendarApi();
-    const data = await loadCalendar({ ...MARCH, filter: EMPTY_EVENT_FILTER });
+    const data = await loadCalendar(client, {
+      ...MARCH,
+      filter: EMPTY_EVENT_FILTER,
+    });
     const call = api.requests.calendarEvents.find(
       isCalendarEventsEventPageCall,
     );
@@ -31,7 +41,7 @@ describe(loadCalendar, () => {
 
   it("reads the events with the filter the link holds, as the API's input", async () => {
     const api = serveCalendarApi();
-    const data = await loadCalendar({
+    const data = await loadCalendar(client, {
       ...MARCH,
       filter: {
         combinator: "and",
@@ -88,7 +98,7 @@ describe(loadCalendar, () => {
           events: createBusyEvents(MARCH_12, 1001),
         });
 
-        await loadCalendar(BUSY);
+        await loadCalendar(client, BUSY);
 
         const pages = api.requests.calendarEvents.filter(
           isCalendarEventsEventPageCall,
@@ -111,8 +121,8 @@ describe(loadCalendar, () => {
           tags: [],
         });
 
-        await loadCalendar({ ...BUSY, layout: "timeline" });
-        await loadCalendar({ ...BUSY, layout: "table" });
+        await loadCalendar(client, { ...BUSY, layout: "timeline" });
+        await loadCalendar(client, { ...BUSY, layout: "table" });
 
         for (const call of api.requests.calendarEvents.filter(
           isCalendarEventsEventPageCall,
@@ -135,7 +145,7 @@ describe(loadCalendar, () => {
             })),
           ],
         });
-        const data = await loadCalendar({
+        const data = await loadCalendar(client, {
           ...BUSY,
           layout: "day",
           "layout.date": "2026-03-12",
@@ -164,7 +174,7 @@ describe(loadCalendar, () => {
           ].map((one) => ({ ...one, end: "2026-03-12T04:00:00.000Z" })),
           tags: [],
         });
-        const data = await loadCalendar({
+        const data = await loadCalendar(client, {
           ...BUSY,
           layout: "day",
           "layout.date": "2026-03-12",
@@ -194,7 +204,7 @@ describe(loadCalendar, () => {
           ],
         });
 
-        const data = await loadCalendar({
+        const data = await loadCalendar(client, {
           ...BUSY,
           layout: "day",
           "layout.date": "2026-03-12",
@@ -249,7 +259,7 @@ describe(loadCalendar, () => {
             : { events: [RUNS_THROUGH], tags },
         );
 
-        const data = await loadCalendar(link);
+        const data = await loadCalendar(client, link);
 
         expect(data.groups === null).toBe(tags !== undefined);
         expect(data.events).toStrictEqual([]);
@@ -265,7 +275,7 @@ describe(loadCalendar, () => {
       async (_, link) => {
         serveCalendarApi({ events: [ENDS_AT_MIDNIGHT] });
 
-        const data = await loadCalendar(link);
+        const data = await loadCalendar(client, link);
 
         // The one event starts the day before the week, so the dataset ends outside it: a range notice.
         expect(data.groups).not.toBeNull();
@@ -283,7 +293,7 @@ describe(loadCalendar, () => {
         serveCalendarApi({ events: [ENDS_AT_MIDNIGHT, STARTS_ON_FIRST] });
 
         // Neither fixture holds a tag, so the filter hides both.
-        const data = await loadCalendar({
+        const data = await loadCalendar(client, {
           ...link,
           filter: {
             combinator: "and",
@@ -315,7 +325,7 @@ describe(loadCalendar, () => {
       async (_, link) => {
         serveCalendarApi({ events: [STARTS_ON_FIRST] });
 
-        const data = await loadCalendar(link);
+        const data = await loadCalendar(client, link);
 
         expect(data.groups).not.toBeNull();
         expect(data.events.map((event) => event.id)).toStrictEqual([
