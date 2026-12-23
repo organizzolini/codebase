@@ -13,9 +13,17 @@ import {
   toTimelineInputQuery,
 } from "../../../use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities";
 
-import { planGroupTree } from "./calendar-group-plan.utilities";
+import {
+  applySpanCounts,
+  planGroupTree,
+  toSpanRead,
+} from "./calendar-group-plan.utilities";
 
-import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
+import type {
+  CalendarEventsRead,
+  EventGroupLevelInput,
+  GroupNodeRead,
+} from "../../../../../../../../../calendar-frame/events-api.types";
 import type { CalendarSearch } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 
 const ANCHOR = parseCalendarDate("2026-03-15", new Date());
@@ -274,6 +282,48 @@ describe(planGroupTree, () => {
       });
 
       expect(planned?.options.open).toStrictEqual([]);
+    });
+  });
+
+  describe(applySpanCounts, () => {
+    it("gives each group its count through every span, in the order asked", () => {
+      const node: GroupNodeRead = {
+        count: 5,
+        events: null,
+        hasChildren: false,
+        id: "/0:alpha",
+        key: "alpha",
+        label: "Alpha",
+        level: 0,
+      };
+      const counted = (value: number): CalendarEventsRead => ({
+        eventPage: null,
+        groupPage: {
+          nodes: [
+            {
+              key: "alpha",
+              label: "Alpha",
+              values: [{ metric: "events", previous: null, value }],
+            },
+          ],
+          page: { count: 1, limit: 1000, page: 1, total: 1 },
+        },
+        timezone: "UTC",
+        values: [],
+      });
+
+      const spans = toSpanRead([node], [[1], [0]], {
+        spans: [
+          { first: "2026-03-01", last: "2026-03-03" },
+          { first: "2026-03-02", last: "2026-03-04" },
+        ],
+      });
+      applySpanCounts(
+        [{ days: { byKey: new Map(), pages: [] }, spans }],
+        [counted(2), counted(0)].map((answer) => answer.groupPage?.nodes ?? []),
+      );
+
+      expect(node.spanCounts).toStrictEqual([0, 2]);
     });
   });
 });

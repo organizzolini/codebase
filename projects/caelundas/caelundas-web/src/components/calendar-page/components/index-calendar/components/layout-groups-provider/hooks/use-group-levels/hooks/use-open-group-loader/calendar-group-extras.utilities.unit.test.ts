@@ -14,6 +14,9 @@ import type {
 } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { Mock } from "vitest";
 
+/** A wave with no level to count. */
+const NO_COUNTS = { answers: [], calls: [], slots: [] };
+
 describe("calendar group extras utilities", () => {
   describe(parseGroupPath, () => {
     it("parses empty, single, Other, and nested group ids into open-group steps", () => {
@@ -72,8 +75,8 @@ describe("calendar group extras utilities", () => {
     it("queues zero preview calls when extras.previews is omitted (Totals)", () => {
       const result = buildExtraCalls(
         { current: { grouping: [["aspect"]] }, previous: undefined },
-        levels,
-        { metrics: ["events"] },
+        { extras: { metrics: ["events"] }, levels },
+        NO_COUNTS,
       );
 
       expect(result.calls).toStrictEqual([]);
@@ -83,8 +86,8 @@ describe("calendar group extras utilities", () => {
     it("queues preview calls only for keys listed in extras.previews, skipping leaf and non-groupable tags", () => {
       const result = buildExtraCalls(
         { current: { grouping: [["aspect"]] }, previous: undefined },
-        levels,
-        { metrics: ["events"], previews: ["aspect"] },
+        { extras: { metrics: ["events"], previews: ["aspect"] }, levels },
+        NO_COUNTS,
       );
 
       expect(result.calls).toHaveLength(1);
@@ -107,6 +110,8 @@ describe("calendar group extras utilities", () => {
 
       applyExtraAnswers(
         {
+          counted: [],
+          countSlots: [],
           previewSlots: [
             { currentIndex: 0, node: previewNode, previousIndex: 1 },
           ],
@@ -156,6 +161,8 @@ describe("calendar group extras utilities", () => {
 
       applyExtraAnswers(
         {
+          counted: [],
+          countSlots: [],
           previewSlots: [
             { currentIndex: 0, node: previewNode, previousIndex: 1 },
           ],

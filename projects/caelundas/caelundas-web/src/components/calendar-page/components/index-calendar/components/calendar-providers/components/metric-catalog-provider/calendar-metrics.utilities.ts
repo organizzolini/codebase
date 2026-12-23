@@ -11,10 +11,8 @@ import {
 import { buildMetricCatalog } from "./hooks/use-build-metric-catalog/use-build-metric-catalog.utilities";
 import { askMetricCatalog } from "./hooks/use-catalog-status/use-catalog-status.utilities";
 
-import type {
-  MetricFieldsFragment,
-  MetricValueFieldsFragment,
-} from "../../../../../../../../graphql/generated/operations";
+import type { MetricFieldsFragment } from "../../../../../../../../graphql/generated/operations";
+import type { MetricValue } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   ChooseMetricsOptions,
   ChosenMetrics,
@@ -125,17 +123,17 @@ function isZeroIfEmptyMetric(metric: MetricFieldsFragment): boolean {
  * The totals of the metrics shown only, merging optional previous-period values.
  */
 function toShownTotals(
-  current: readonly MetricValueFieldsFragment[],
-  previous: readonly MetricValueFieldsFragment[] | undefined,
+  current: readonly MetricValue[],
+  previous: readonly MetricValue[] | undefined,
   shown: readonly string[],
-): MetricValueFieldsFragment[] {
+): MetricValue[] {
   const previousByMetric = new Map<string, null | number>();
 
   for (const entry of previous ?? []) {
     previousByMetric.set(entry.metric, entry.value);
   }
 
-  const total: MetricValueFieldsFragment[] = [];
+  const total: MetricValue[] = [];
 
   // A loop rather than a filter callback keeps the call stacks shallow.
   for (const entry of current) {

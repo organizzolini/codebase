@@ -59,7 +59,7 @@ export const batchedCalendarEventsSchema = z.record(
 );
 
 /**
- * Event column names accepted by `SelectionItemInput.column`.
+ * Event column names a selection accepts.
  */
 export const CALENDAR_EVENT_COLUMNS = new Set([
   "duration",
@@ -80,8 +80,14 @@ export const CALENDAR_NON_TAG_COLUMNS = new Set([
 /** Milliseconds in one UTC calendar day. */
 export const DAY_MILLISECONDS = 86_400_000;
 
-/** Prefix of a group's per-day count metrics, followed by the day. */
-export const DAY_METRIC_PREFIX = "day:";
+/** Prefix of a `during_day` group's key, followed by the day as `YYYY_MM_DD`. */
+export const DAY_KEY_PREFIX = "during_day_";
+
+/** The API's name for the `duration` metric, as `duration` selects the column. */
+export const TOTAL_DURATION_NAME = "total-duration";
+
+/** The most groups one day or span count read asks for. */
+export const COUNT_PAGE_SIZE = 1000;
 
 /** Page limit for batched preview calls. */
 export const EXTRA_CALL_LIMIT = 100;
@@ -110,7 +116,7 @@ export const CALENDAR_ARGUMENT_SPECS: readonly (readonly [
   ["filtering", "[FilterItemInput!]"],
   ["grouping", "[[String!]!]"],
   ["sorting", "[SortLevelInput!]"],
-  ["selection", "[SelectionItemInput!]"],
+  ["selection", "[String!]"],
   ["pagination", "PaginationInput"],
 ];
 

@@ -186,8 +186,8 @@ describe("calendar metrics", () => {
           filtering: [
             { field: "date", operator: "BETWEEN", values: [...DAYS] },
           ],
-          pagination: { limit: 1, page: 1 },
-          selection: [{ metric: "unique-names" }, { metric: "events" }],
+          pagination: { page: 1, size: 1 },
+          selection: ["unique-names", "events"],
         },
       ]);
       expect(loaded.days).toStrictEqual(DAYS);
@@ -246,8 +246,8 @@ describe("calendar metrics", () => {
           filtering: [
             { field: "date", operator: "BETWEEN", values: [...DAYS] },
           ],
-          pagination: { limit: 1, page: 1 },
-          selection: [{ metric: "events" }],
+          pagination: { page: 1, size: 1 },
+          selection: ["events"],
         },
         {
           filtering: [
@@ -257,8 +257,8 @@ describe("calendar metrics", () => {
               values: ["2026-01-29", "2026-02-28"],
             },
           ],
-          pagination: { limit: 1, page: 1 },
-          selection: [{ metric: "events" }],
+          pagination: { page: 1, size: 1 },
+          selection: ["events"],
         },
       ]);
       expect(comparable.data.total[0]).toStrictEqual({
@@ -274,24 +274,24 @@ describe("calendar metrics", () => {
     });
 
     it("falls back to null when the previous period answer omits a shown metric", async () => {
+      const whole = (values: { field: string; value: number }[]): object => ({
+        eventPage: null,
+        groupPage: {
+          nodes: [{ levels: [], values }],
+          pageInfo: { count: 1, page: 1, size: 1 },
+          totalCount: 1,
+        },
+        timezone: "America/New_York",
+      });
+
       stubFetch(
         Response.json({
           data: {
-            c0: {
-              eventPage: null,
-              groupPage: null,
-              timezone: "America/New_York",
-              values: [
-                { metric: "events", previous: null, value: 4 },
-                { metric: "duration", previous: null, value: 120 },
-              ],
-            },
-            c1: {
-              eventPage: null,
-              groupPage: null,
-              timezone: "America/New_York",
-              values: [{ metric: "events", previous: null, value: 1 }],
-            },
+            c0: whole([
+              { field: "events", value: 4 },
+              { field: "total-duration", value: 120 },
+            ]),
+            c1: whole([{ field: "events", value: 1 }]),
           },
         }),
       );
@@ -314,6 +314,17 @@ describe("calendar metrics", () => {
           { metric: "duration", previous: null, value: 120 },
         ],
       });
+    });
+
+    it("reads the totals with no grouping, however the layout groups", async () => {
+      const api = serveCalendarApi();
+
+      await readLayoutMetrics(
+        createOptions({ grouping: [{ field: "weekday" }] }),
+      );
+
+      expect(api.requests.calendarEvents).toHaveLength(1);
+      expect(api.requests.calendarEvents[0]?.grouping).toBeUndefined();
     });
 
     it("asks once for the same input, and again for another", async () => {

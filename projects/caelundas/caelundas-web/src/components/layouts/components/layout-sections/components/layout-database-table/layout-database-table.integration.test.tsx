@@ -171,8 +171,8 @@ describe("table layout", () => {
         within(table).queryByRole("button", { name: /March/u }),
       ).toBeNull();
       expect(layoutCalls).toHaveLength(1);
-      expect(layoutCalls[0]?.grouping).toStrictEqual([["year"], ["month"]]);
-      expect(layoutCalls[0]?.selection).toContainEqual({ column: "name" });
+      expect(layoutCalls[0]?.grouping).toStrictEqual([["year"]]);
+      expect(layoutCalls[0]?.selection).toContainEqual("name");
     });
 
     it("sends no grouped event read of its own, and takes the strip's totals from the top level", async () => {
@@ -182,7 +182,9 @@ describe("table layout", () => {
 
       await within(screen.getByTestId("layout-database-table")).findByRole(
         "button",
-        { name: /2026/u },
+        {
+          name: /2026/u,
+        },
       );
 
       expect(
@@ -304,7 +306,9 @@ describe("table layout", () => {
 
       await within(screen.getByTestId("layout-database-table")).findAllByRole(
         "button",
-        { expanded: false },
+        {
+          expanded: false,
+        },
       );
       fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
 
@@ -342,7 +346,9 @@ describe("table layout", () => {
 
       await within(
         await screen.findByTestId("layout-database-table"),
-      ).findAllByRole("button", { expanded: false });
+      ).findAllByRole("button", {
+        expanded: false,
+      });
 
       expect(screen.queryByTestId("layout-empty")).toBeNull();
     });
@@ -353,7 +359,9 @@ describe("table layout", () => {
       );
       await within(
         await screen.findByTestId("layout-database-table"),
-      ).findByRole("button", { name: /2026/u });
+      ).findByRole("button", {
+        name: /2026/u,
+      });
 
       const { end, start } = getRangeDays(
         new Date("2026-03-01T00:00:00.000Z"),
@@ -470,11 +478,7 @@ describe("table layout", () => {
           !isCalendarEventsDatasetCall(call) && call.grouping === undefined,
       );
 
-      expect(eventCall?.selection).toStrictEqual([
-        { column: "name" },
-        { column: "start" },
-        { column: "end" },
-      ]);
+      expect(eventCall?.selection).toStrictEqual(["name", "start", "end"]);
       expect(
         screen
           .getAllByTestId("table-name-pill")

@@ -1,26 +1,23 @@
 import {
   CALENDAR_EVENT_COLUMNS,
   CALENDAR_NON_TAG_COLUMNS,
-  DAY_METRIC_PREFIX,
+  DAY_KEY_PREFIX,
   DAY_MILLISECONDS,
   OPEN_END,
   OPEN_START,
+  TOTAL_DURATION_NAME,
 } from "../../../../../../../calendar-frame/events-api.constants";
 import {
   DERIVED_FIELD_IDS,
   TAG_FIELD_PREFIX,
 } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import {
-  API_KEYS,
-  METRIC_SLUGS,
-} from "../../../../../../../query-bar/components/sort-strip/sort-strip.constants";
+import { METRIC_SLUGS } from "../../../../../../../query-bar/components/sort-strip/sort-strip.constants";
 
 import type {
   CalendarEventsResultFieldsFragment,
+  CalendarGroupFieldsFragment,
   FilterItemInput,
-  MetricValueFieldsFragment,
   PaginationInput,
-  SelectionItemInput,
   SortLevelInput,
 } from "../../../../../../../../graphql/generated/operations";
 import type {
@@ -29,10 +26,13 @@ import type {
   CalendarEventsRead,
   CalendarEventsVariables,
   CalendarFilterState,
+  CalendarGroupRead,
   EventFilterGroupInput,
   EventFilterRuleInput,
   GroupExtras,
   GroupNodeRead,
+  MetricValue,
+  PageData,
 } from "../../../../../../../calendar-frame/events-api.types";
 
 // 🌎 Public Functions
@@ -43,20 +43,14 @@ export function mapCalendarEventsResult(
 ): CalendarEventsRead {
   return {
     eventPage: raw.eventPage ? mapBatchEventPage(raw.eventPage) : null,
-    groupPage: raw.groupPage
-      ? {
-          nodes: raw.groupPage.nodes,
-          page: { ...raw.groupPage.pageInfo, total: raw.groupPage.totalCount },
-        }
-      : null,
+    ...mapGroupPage(raw.groupPage),
     timezone: raw.timezone,
-    values: raw.values,
   };
 }
 
 /** Reads a group's `columnCounts` entry, in the order the table's columns ask, or none. */
 export function readColumnCountsEntry(
-  values: readonly MetricValueFieldsFragment[],
+  values: readonly MetricValue[],
   extras: GroupExtras | undefined,
 ): Pick<GroupNodeRead, "columnCounts"> {
   const columns = extras?.columns ?? [];
@@ -69,42 +63,19 @@ export function readColumnCountsEntry(
   const columnCounts: number[] = [];
 
   for (const column of columns) {
-    const metricKey = CALENDAR_EVENT_COLUMNS.has(column)
-      ? `column:${column}`
-      : `tag:${column.replace(TAG_FIELD_PREFIX, "")}`;
-
-    columnCounts.push(byMetric.get(metricKey) ?? 0);
+    columnCounts.push(byMetric.get(column.replace(TAG_FIELD_PREFIX, "")) ?? 0);
   }
 
   return { columnCounts };
 }
 
-/** Reads a group's `events` count, its `spanCounts` in the order the spans were asked, and its `day:` counts when `extras.days`. */
-export function readEventCounts(
-  values: readonly MetricValueFieldsFragment[],
-  extras: GroupExtras | undefined,
-): Pick<GroupNodeRead, "count" | "dayCounts" | "spanCounts"> {
+/** Reads a group's `events` count, or 0. */
+export function readEventCounts({
+  values,
+}: Readonly<Pick<CalendarGroupRead, "values">>): Pick<GroupNodeRead, "count"> {
   const byMetric = new Map(Array.from(values, toMetricEntry));
-  const counts: Pick<GroupNodeRead, "count" | "dayCounts" | "spanCounts"> = {
-    count: byMetric.get("events") ?? 0,
-  };
 
-  // Named functions rather than callbacks or helpers keep the call stack shallow.
-  if (extras?.spans) {
-    const spanCounts: number[] = [];
-
-    for (const { first, last } of extras.spans) {
-      spanCounts.push(byMetric.get(`span:${first}:${last}`) ?? 0);
-    }
-
-    counts.spanCounts = spanCounts;
-  }
-
-  if (extras?.days === true) {
-    counts.dayCounts = Array.from(values, toDayCounts).flat();
-  }
-
-  return counts;
+  return { count: byMetric.get("events") ?? 0 };
 }
 
 /** Shifts a `[first, last]` local-day range to the equal-length period immediately before it. */
@@ -153,11 +124,9 @@ export function toCalendarEventsInput(
   }
 
   const { columns, measures } = readColumnsAndMeasures(query);
-  const tags: SelectionItemInput[] = [];
-
-  pushSelectedTags(query, tags);
-
-  const selection = [...columns, ...tags, ...measures];
+  const selection = [
+    ...new Set([...columns, ...listSelectedTags(query), ...measures]),
+  ];
 
   return {
     ...(filterState.items.length > 0 ? { filtering: filterState.items } : {}),
@@ -169,6 +138,26 @@ export function toCalendarEventsInput(
 }
 
 // 🔏 Private Functions
+
+/** The deduplicated, stripped tag keys the selection and counted columns name. */
+function listSelectedTags(query: CalendarEventsInputQuery): string[] {
+  const tags = new Set<string>();
+
+  for (const raw of new Set(query.select?.tags)) {
+    tags.add(raw.replace(TAG_FIELD_PREFIX, ""));
+  }
+
+  for (const raw of new Set(query.extras?.columns)) {
+    if (!CALENDAR_NON_TAG_COLUMNS.has(raw)) {
+      tags.add(raw.replace(TAG_FIELD_PREFIX, ""));
+    }
+  }
+
+  tags.delete("");
+  tags.delete("*");
+
+  return [...tags];
+}
 
 /** Maps a raw `eventPage`. The one place that reads an open edge, which the API answers as null. */
 function mapBatchEventPage(
@@ -194,10 +183,46 @@ function mapBatchEventPage(
     });
   }
 
+  return { events, page: toPageData(rawEventPage) };
+}
+
+/** Maps one raw group: its level's key and label, any day, and values by the web's names. */
+function mapBatchGroup({
+  levels,
+  values,
+}: CalendarGroupFieldsFragment): CalendarGroupRead {
+  const [level, dayLevel] = levels;
+  const mapped: MetricValue[] = [];
+
+  for (const { field, value } of values) {
+    mapped.push({ metric: toMetricName(field), previous: null, value });
+  }
+
   return {
-    events,
-    page: { ...rawEventPage.pageInfo, total: rawEventPage.totalCount },
+    ...toDayPart(dayLevel?.key),
+    key: level?.key ?? null,
+    label: level?.label ?? "",
+    values: mapped,
   };
+}
+
+/** Maps the groups; the whole set, measured, is one group of no levels, whose values are the answer's. */
+function mapGroupPage(
+  groupPage: CalendarEventsResultFieldsFragment["groupPage"],
+): Pick<CalendarEventsRead, "groupPage" | "values"> {
+  if (!groupPage) {
+    return { groupPage: null, values: [] };
+  }
+
+  const nodes: CalendarGroupRead[] = [];
+
+  for (const node of groupPage.nodes) {
+    nodes.push(mapBatchGroup(node));
+  }
+
+  return groupPage.nodes[0]?.levels.length === 0
+    ? { groupPage: null, values: nodes[0]?.values ?? [] }
+    : { groupPage: { nodes, page: toPageData(groupPage) }, values: [] };
 }
 
 /** Queues nested filter child groups onto the iterative filter traversal stack. */
@@ -224,57 +249,32 @@ function pushChildGroups(
   }
 }
 
-/** Appends deduplicated stripped tag keys to `items`. */
-function pushSelectedTags(
-  query: CalendarEventsInputQuery,
-  items: SelectionItemInput[],
-): void {
-  const tags = new Set<string>();
-
-  for (const raw of new Set(query.select?.tags)) {
-    tags.add(raw.replace(TAG_FIELD_PREFIX, ""));
-  }
-
-  for (const raw of new Set(query.extras?.columns)) {
-    if (!CALENDAR_NON_TAG_COLUMNS.has(raw)) {
-      tags.add(raw.replace(TAG_FIELD_PREFIX, ""));
-    }
-  }
-
-  for (const tag of tags) {
-    if (!/^$|^\*$/u.test(tag)) {
-      items.push({ tag });
-    }
-  }
-}
-
-/** Reads deduplicated event columns, and what to measure (metric slugs, spans and any counted days), into separate lists. */
+/** Reads deduplicated event columns, and the metrics to measure, as selection names. */
 function readColumnsAndMeasures(query: CalendarEventsInputQuery): {
-  columns: SelectionItemInput[];
-  measures: SelectionItemInput[];
+  columns: string[];
+  measures: string[];
 } {
   const extras = query.extras ?? {};
   const columnSet = new Set([
     ...new Set(query.select?.columns),
     ...new Set(extras.columns),
   ]);
-  const columns = Array.from(columnSet, toColumnItems).flat();
+  const columns: string[] = [];
 
-  const measures: SelectionItemInput[] = [];
+  for (const column of columnSet) {
+    if (CALENDAR_EVENT_COLUMNS.has(column)) {
+      columns.push(column);
+    }
+  }
+
   const metricSet = new Set(query.metrics ?? extras.metrics);
 
   metricSet.delete("");
 
+  const measures: string[] = [];
+
   for (const metric of metricSet) {
-    measures.push({ metric });
-  }
-
-  for (const span of new Set(extras.spans)) {
-    measures.push({ span });
-  }
-
-  if (extras.days === true) {
-    measures.push({ days: true });
+    measures.push(metric === "duration" ? TOTAL_DURATION_NAME : metric);
   }
 
   return { columns, measures };
@@ -328,19 +328,13 @@ function startFilterState(
   return { created: [], items, stack };
 }
 
-/** A column events have, as a list of one selection item; else empty. */
-function toColumnItems(column: string): SelectionItemInput[] {
-  return CALENDAR_EVENT_COLUMNS.has(column) ? [{ column }] : [];
-}
-
-/** A `day:` value's day and count, as a list of one; else empty. */
-function toDayCounts({
-  metric,
-  value,
-}: MetricValueFieldsFragment): { count: number; day: string }[] {
-  return metric.startsWith(DAY_METRIC_PREFIX)
-    ? [{ count: Number(value), day: metric.slice(DAY_METRIC_PREFIX.length) }]
-    : [];
+/** The day of a group counted by day, as `YYYY-MM-DD`, or nothing. */
+function toDayPart(
+  key: null | string | undefined,
+): Pick<CalendarGroupRead, "day"> {
+  return key
+    ? { day: key.slice(DAY_KEY_PREFIX.length).replaceAll("_", "-") }
+    : {};
 }
 
 /** Converts one `EventFilterRuleInput` into a `FilterItemInput` rule, or null if skipped. */
@@ -399,8 +393,26 @@ function toGroupingPart(
 }
 
 /** A value's metric and number, as a map's entry. */
-function toMetricEntry(item: MetricValueFieldsFragment): [string, number] {
+function toMetricEntry(item: MetricValue): [string, number] {
   return [item.metric, Number(item.value)];
+}
+
+/** The web's name of an answered value: the duration metric is asked apart from the column. */
+function toMetricName(field: string): string {
+  return field === TOTAL_DURATION_NAME ? "duration" : field;
+}
+
+/** Where a raw page sits, its size as the web's `limit`. */
+function toPageData({
+  pageInfo,
+  totalCount,
+}: Readonly<{
+  pageInfo: { count: number; page: number; size: number };
+  totalCount: number;
+}>): PageData {
+  const { count, page, size } = pageInfo;
+
+  return { count, limit: size, page, total: totalCount };
 }
 
 /** Converts page / limit fields into a partial `{ pagination }` object. */
@@ -412,7 +424,7 @@ function toPaginationPart(
       ? query.page
       : (query.pagination ?? { limit: query.pageSize, page: query.page });
   const pagination: PaginationInput = {
-    ...(typeof raw.limit === "number" ? { limit: raw.limit } : {}),
+    ...(typeof raw.limit === "number" ? { size: raw.limit } : {}),
     ...(typeof raw.page === "number" ? { page: raw.page } : {}),
   };
 
@@ -425,26 +437,18 @@ function toSortingPart(
 ): Pick<CalendarEventsVariables, "sorting"> {
   const result: SortLevelInput[] = [];
 
-  for (const level of new Set(sort)) {
-    const item: SortLevelInput = { sortKey: API_KEYS[level.sortKey] };
-    const metrics: Partial<
-      Record<typeof level.sortKey, null | string | undefined>
-    > = { ...METRIC_SLUGS, METRIC: level.metric };
-    const metric = metrics[level.sortKey];
+  // A level names its field by its key: the metric picked, the bare tag key, or a reserved name.
+  for (const { metric, sortDirection, sortKey, tag } of new Set(sort)) {
+    const names: Partial<Record<string, string>> = {
+      ...METRIC_SLUGS,
+      METRIC: metric ?? "",
+      ...(tag ? { TAG: tag.replace(TAG_FIELD_PREFIX, "") } : {}),
+    };
 
-    if (metric) {
-      item.metric = metric;
-    }
-
-    if (level.sortDirection) {
-      item.sortDirection = level.sortDirection;
-    }
-
-    if (level.sortKey === "TAG" && level.tag) {
-      item.tag = level.tag.replace(/^tag:/u, "");
-    }
-
-    result.push(item);
+    result.push({
+      field: names[sortKey] ?? "group",
+      order: sortDirection === "DESC" ? "DESCENDING" : "ASCENDING",
+    });
   }
 
   return result.length > 0 ? { sorting: result } : {};

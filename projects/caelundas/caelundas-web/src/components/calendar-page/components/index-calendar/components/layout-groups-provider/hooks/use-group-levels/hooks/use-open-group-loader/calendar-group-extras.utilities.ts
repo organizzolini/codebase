@@ -1,38 +1,53 @@
 import {
   EXTRA_CALL_LIMIT,
   TIME_KEY_PATTERN,
+  TOTAL_DURATION_NAME,
 } from "../../../../../../../../../calendar-frame/events-api.constants";
 import { NATURAL_COLLATOR } from "../../../../../../../../../layouts/components/layout-calendar/hooks/use-layout-calendar-groups/use-layout-calendar-groups.constants";
 import { createEmptyMetricMap } from "../../use-group-levels.utilities";
 
-import type {
-  CalendarGroupFieldsFragment,
-  FilterItemInput,
-  MetricValueFieldsFragment,
-  SelectionItemInput,
-} from "../../../../../../../../../../graphql/generated/operations";
+import {
+  applyDayCounts,
+  applySpanCounts,
+  planCountReads,
+  toDayRead,
+  toSpanRead,
+} from "./calendar-group-plan.utilities";
+
+import type { FilterItemInput } from "../../../../../../../../../../graphql/generated/operations";
 import type {
   CalendarEventsCall,
   CalendarEventsRead,
   CalendarEventsVariables,
+  CalendarGroupRead,
+  CountSlot,
   GroupExtras,
   GroupNodeRead,
   GroupPageRead,
   MetricGroup,
+  MetricValue,
   OpenGroupStep,
   PreviewSlot,
 } from "../../../../../../../../../calendar-frame/events-api.types";
 
 // 🌎 Public Functions
 
-/** Applies batched child-tag preview answers to target nodes. */
+/** Applies each level's day and span counts, and the batched child-tag previews, to their nodes. */
 export function applyExtraAnswers(
-  batch: Readonly<{ previewSlots: readonly PreviewSlot[] }>,
+  batch: Readonly<{
+    counted: readonly CalendarEventsRead[];
+    countSlots: readonly CountSlot[];
+    previewSlots: readonly PreviewSlot[];
+  }>,
   answers: readonly CalendarEventsRead[],
   extras: GroupExtras | undefined,
 ): void {
   const emptyValues = createEmptyMetricMap(extras);
   const metrics = [...new Set(extras?.metrics)];
+  const groups = Array.from([...batch.counted, ...answers], readGroupNodes);
+
+  applyDayCounts(batch.countSlots, groups);
+  applySpanCounts(batch.countSlots, groups);
 
   for (const slot of batch.previewSlots) {
     const previous = indexPreviewPrevious(slot, answers, emptyValues);
@@ -66,10 +81,22 @@ export function buildExtraCalls(
     current: CalendarEventsVariables;
     previous: CalendarEventsVariables | undefined;
   }>,
-  levels: readonly GroupPageRead[],
-  extras: GroupExtras | undefined,
+  {
+    extras,
+    levels,
+  }: Readonly<{
+    extras: GroupExtras | undefined;
+    levels: readonly GroupPageRead[];
+  }>,
+  first: Readonly<{
+    answers: readonly CalendarEventsRead[];
+    calls: readonly CalendarEventsCall[];
+    slots: readonly { countFrom: number; countTo: number; parent: string }[];
+  }>,
 ): {
   calls: CalendarEventsCall[];
+  counted: readonly CalendarEventsRead[];
+  countSlots: CountSlot[];
   previewSlots: PreviewSlot[];
 } {
   const { metrics, previews } = extras ?? {};
@@ -77,8 +104,16 @@ export function buildExtraCalls(
   const previewSlots: PreviewSlot[] = [];
   const selection = buildMetricSelection(metrics);
   const previewKeys = new Set(previews);
+  const countSlots: CountSlot[] = [];
 
   for (const page of levels) {
+    const reads = planCountReads(calls, first, page.parent);
+
+    countSlots.push({
+      days: toDayRead(page.nodes, reads, extras),
+      spans: toSpanRead(page.nodes, reads, extras),
+    });
+
     for (const node of page.nodes) {
       const path = parseGroupPath(node.id);
 
@@ -97,7 +132,7 @@ export function buildExtraCalls(
     }
   }
 
-  return { calls, previewSlots };
+  return { calls, counted: first.answers, countSlots, previewSlots };
 }
 
 /** Appends open-group filter items for `path` onto `base.filtering`. */
@@ -142,10 +177,10 @@ export function parseGroupPath(parentId: string): OpenGroupStep[] {
 
 // 🔏 Private Functions
 
-/** Builds deduplicated metric selection items when metrics are requested. */
+/** Builds deduplicated metric names, `events` first, when metrics are requested. */
 function buildMetricSelection(
   metrics: null | readonly string[] | undefined,
-): SelectionItemInput[] {
+): string[] {
   const set = new Set(metrics);
 
   set.delete("");
@@ -154,20 +189,20 @@ function buildMetricSelection(
     return [];
   }
 
-  const items: SelectionItemInput[] = [{ metric: "events" }];
-
   set.delete("events");
 
+  const names = ["events"];
+
   for (const metric of set) {
-    items.push({ metric });
+    names.push(metric === "duration" ? TOTAL_DURATION_NAME : metric);
   }
 
-  return items;
+  return names;
 }
 
 /** Builds compare-only child previews present only in the previous period. */
 function collectCompareOnlyPreviews(
-  previousNodes: readonly CalendarGroupFieldsFragment[],
+  previousNodes: readonly CalendarGroupRead[],
   parent: GroupNodeRead,
   context: Readonly<{
     emptyValues: ReadonlyMap<string, null | number>;
@@ -194,7 +229,7 @@ function collectCompareOnlyPreviews(
       previousMap.set(item.metric, item.value);
     }
 
-    const values: MetricValueFieldsFragment[] = [];
+    const values: MetricValue[] = [];
 
     for (const metric of context.metrics) {
       values.push({
@@ -290,12 +325,12 @@ function pushPreviewCall(
     calls: CalendarEventsCall[];
     currentFilter: FilterItemInput[];
     previousFilter: FilterItemInput[] | undefined;
-    selection: SelectionItemInput[];
+    selection: string[];
   }>,
 ): PreviewSlot {
   const shared = {
     grouping: [[key]],
-    pagination: { limit: EXTRA_CALL_LIMIT, page: 1 },
+    pagination: { page: 1, size: EXTRA_CALL_LIMIT },
     selection: context.selection,
   };
   const currentIndex = context.calls.length;
@@ -316,13 +351,13 @@ function pushPreviewCall(
 /** Reads group nodes from an optional `CalendarEventsRead` answer. */
 function readGroupNodes(
   answer: CalendarEventsRead | undefined,
-): readonly CalendarGroupFieldsFragment[] {
+): readonly CalendarGroupRead[] {
   return answer?.groupPage?.nodes ?? [];
 }
 
 /** Maps one child tag node into a `GroupNodeRead` preview entry, or null when skipped. */
 function toPreviewNode(
-  child: CalendarGroupFieldsFragment,
+  child: CalendarGroupRead,
   parent: GroupNodeRead,
   options: Readonly<{
     metrics: readonly string[];
@@ -344,7 +379,7 @@ function toPreviewNode(
 
   const previous =
     options.previous.byKey.get(child.key) ?? options.previous.fallback;
-  const values: MetricValueFieldsFragment[] = [];
+  const values: MetricValue[] = [];
 
   for (const metric of options.metrics) {
     values.push({

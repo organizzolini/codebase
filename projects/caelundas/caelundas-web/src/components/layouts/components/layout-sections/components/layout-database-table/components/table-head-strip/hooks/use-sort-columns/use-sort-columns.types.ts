@@ -1,5 +1,7 @@
-import type { SortDirection } from "../../../../../../../../../../graphql/generated/operations";
-import type { QuerySortLevel } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type {
+  QuerySortLevel,
+  SortDirection,
+} from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { TableColumn } from "../../../../layout-database-table.types";
 import type { HeaderActions } from "../../components/table-header-cell/table-header-cell.types";
 import type {

@@ -95,8 +95,8 @@ describe(readGroupTree, () => {
     expect(api.requests.calendarEventsBatches).toBe(1);
     expect(api.requests.calendarEvents).toHaveLength(1);
     expect(api.requests.calendarEvents[0]).toMatchObject({
-      grouping: [["month"], ["day"]],
-      pagination: { limit: 2, page: 2 },
+      grouping: [["month"]],
+      pagination: { page: 2, size: 2 },
     });
     expect(tree.query).toBe(query);
     expect(tree.store.key).toBe(JSON.stringify(query));

@@ -63,8 +63,8 @@ describe("totals layout", () => {
       expect(within(events).queryByText("March 2026")).toBeNull();
       expect(calendarEventsBatches).toBe(2);
       expect(groups).toHaveLength(1);
-      expect(groups[0]?.grouping).toStrictEqual([["year"], ["month"]]);
-      expect(groups[0]?.selection).toContainEqual({ metric: "events" });
+      expect(groups[0]?.grouping).toStrictEqual([["year"]]);
+      expect(groups[0]?.selection).toContainEqual("events");
     });
 
     it("reads the subgroups of a card when it opens, and draws them inside it", async () => {

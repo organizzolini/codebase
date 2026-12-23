@@ -19,7 +19,7 @@ import type {
   OpenGroupStep,
 } from "../../../../../calendar-frame/events-api.types";
 
-const PAGE_INFO = { count: 1, limit: 100, page: 1 };
+const API_PAGE_INFO = { count: 1, page: 1, size: 100 };
 
 function openCall(
   query: OpenGroupCallQuery,
@@ -39,6 +39,49 @@ function openCall(
     },
     path,
   );
+}
+
+const MARCH_ASPECTS: OpenGroupCallQuery = {
+  days: ["2026-03-01", "2026-03-31"],
+  grouping: { levels: [{ field: "tag:aspect" }] },
+};
+
+/** One response holding each aliased read's answer. */
+function answer(data: object): Response {
+  return Response.json({ data });
+}
+
+/** One group of an answer, by its events, on a day when counted by day. */
+function group(key: null | string, events: number, day?: string): object {
+  const label = key ?? "Other";
+
+  return {
+    levels: [
+      { key, label },
+      ...(day ? [{ key: `during_day_${day}`, label: day }] : []),
+    ],
+    values: [{ field: "events", value: events }],
+  };
+}
+
+/** One read's grouped answer, of `count` pages. */
+function groups(nodes: readonly object[], count = 1): object {
+  return {
+    eventPage: null,
+    groupPage: {
+      nodes,
+      pageInfo: { ...API_PAGE_INFO, count },
+      totalCount: nodes.length,
+    },
+    timezone: "UTC",
+  };
+}
+
+/** The body a stubbed request sent. */
+function readBody(stub: ReturnType<typeof stubFetch>, at = 0): string {
+  const body = stub.mock.calls[at]?.[1]?.body;
+
+  return typeof body === "string" ? body : "";
 }
 
 describe("group pages api", () => {
@@ -90,7 +133,7 @@ describe("group pages api", () => {
           },
         ],
         grouping: [["body"]],
-        selection: [{ metric: "events" }],
+        selection: ["events"],
       });
     });
 
@@ -126,7 +169,7 @@ describe("group pages api", () => {
           { operator: "IS_ANY_OF", values: ["during_month_2026_03"] },
         ],
         grouping: [["body"]],
-        selection: [{ metric: "events" }],
+        selection: ["events"],
       });
     });
 
@@ -195,7 +238,7 @@ describe("group pages api", () => {
           select: { columns: ["name", "start"] },
         },
         [{ key: "aspect_simple" }, { key: "body_planet_mars" }],
-        { limit: 25, page: 2 },
+        { page: 2, size: 25 },
         true,
       );
 
@@ -209,8 +252,8 @@ describe("group pages api", () => {
           { operator: "IS_ANY_OF", values: ["aspect_simple"] },
           { operator: "IS_ANY_OF", values: ["body_planet_mars"] },
         ],
-        pagination: { limit: 25, page: 2 },
-        selection: [{ column: "name" }, { column: "start" }],
+        pagination: { page: 2, size: 25 },
+        selection: ["name", "start"],
       });
     });
 
@@ -257,7 +300,7 @@ describe("group pages api", () => {
           { operator: "IS_ANY_OF", values: ["aspect"] },
         ],
         grouping: [["aspect"]],
-        selection: [{ metric: "events" }],
+        selection: ["events"],
       });
 
       expect(
@@ -280,7 +323,7 @@ describe("group pages api", () => {
           { operator: "IS_ANY_OF", values: ["temporality"] },
           { operator: "IS_ANY_OF", values: ["temporality_perfective"] },
         ],
-        selection: [{ column: "name" }],
+        selection: ["name"],
       });
 
       expect(
@@ -324,16 +367,14 @@ describe("group pages api", () => {
                 groupPage: {
                   nodes: [
                     {
-                      key: "aspect_simple",
-                      label: "Simple",
-                      values: [{ metric: "events", previous: null, value: 1 }],
+                      levels: [{ key: "aspect_simple", label: "Simple" }],
+                      values: [{ field: "events", value: 1 }],
                     },
                   ],
-                  pageInfo: PAGE_INFO,
+                  pageInfo: API_PAGE_INFO,
                   totalCount: 1,
                 },
                 timezone: "UTC",
-                values: [],
               },
             },
           }),
@@ -346,16 +387,14 @@ describe("group pages api", () => {
                 groupPage: {
                   nodes: [
                     {
-                      key: "body_planet_mars",
-                      label: "Mars",
-                      values: [{ metric: "events", previous: null, value: 1 }],
+                      levels: [{ key: "body_planet_mars", label: "Mars" }],
+                      values: [{ field: "events", value: 1 }],
                     },
                   ],
-                  pageInfo: PAGE_INFO,
+                  pageInfo: API_PAGE_INFO,
                   totalCount: 1,
                 },
                 timezone: "UTC",
-                values: [],
               },
             },
           }),
@@ -366,12 +405,11 @@ describe("group pages api", () => {
               c0: {
                 eventPage: {
                   nodes: [],
-                  pageInfo: PAGE_INFO,
+                  pageInfo: API_PAGE_INFO,
                   totalCount: 0,
                 },
                 groupPage: null,
                 timezone: "UTC",
-                values: [],
               },
             },
           }),
@@ -428,20 +466,18 @@ describe("group pages api", () => {
               groupPage: {
                 nodes: [
                   {
-                    key: "body_planet_mars",
-                    label: "Mars",
+                    levels: [{ key: "body_planet_mars", label: "Mars" }],
                     values: [
-                      { metric: "events", previous: null, value: 2 },
-                      { metric: "column:name", previous: null, value: 2 },
-                      { metric: "tag:sign", previous: null, value: 1 },
+                      { field: "events", value: 2 },
+                      { field: "name", value: 2 },
+                      { field: "sign", value: 1 },
                     ],
                   },
                 ],
-                pageInfo: PAGE_INFO,
+                pageInfo: API_PAGE_INFO,
                 totalCount: 1,
               },
               timezone: "UTC",
-              values: [],
             },
           },
         }),
@@ -485,61 +521,30 @@ describe("group pages api", () => {
       expect.hasAssertions();
 
       const stub = stubFetch(
-        Response.json({
-          data: {
-            c0: {
-              eventPage: null,
-              groupPage: {
-                nodes: [
-                  {
-                    key: "aspect_simple",
-                    label: "Simple",
-                    values: [
-                      { metric: "events", previous: null, value: 1 },
-                      { metric: "day:2026-03-04", previous: null, value: 1 },
-                      { metric: "day:2026-03-06", previous: null, value: 1 },
-                    ],
-                  },
-                  {
-                    key: null,
-                    label: "Other",
-                    values: [
-                      { metric: "events", previous: null, value: 2 },
-                      { metric: "day:2026-03-05", previous: null, value: 2 },
-                    ],
-                  },
-                  {
-                    key: "aspect_compound",
-                    label: "Compound",
-                    values: [{ metric: "events", previous: null, value: 0 }],
-                  },
-                ],
-                pageInfo: PAGE_INFO,
-                totalCount: 3,
-              },
-              timezone: "UTC",
-              values: [],
-            },
-          },
+        answer({
+          c0: groups([
+            group("aspect_simple", 1),
+            group(null, 2),
+            group("aspect_compound", 0),
+          ]),
+          c1: groups([
+            group("aspect_simple", 1, "2026_03_04"),
+            group("aspect_simple", 1, "2026_03_06"),
+            group(null, 2, "2026_03_05"),
+          ]),
         }),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const pages = await findGroupPages(
-        {
-          days: ["2026-03-01", "2026-03-31"],
-          grouping: { levels: [{ field: "tag:aspect" }] },
-        },
-        {
-          depth: 1,
-          extras: { days: true },
-          page: { limit: 100, page: 1 },
-          parents: [],
-        },
-      );
+      const pages = await findGroupPages(MARCH_ASPECTS, {
+        depth: 1,
+        extras: { days: true },
+        page: { limit: 100, page: 1 },
+        parents: [],
+      });
 
       expect(stub).toHaveBeenCalledTimes(1);
-      expect(stub.mock.calls[0]?.[1]?.body).toContain('{"days":true}');
+      expect(readBody(stub)).toContain('["during_day"]');
       expect(pages[0]?.nodes.map((node) => node.dayCounts)).toStrictEqual([
         [
           { count: 1, day: "2026-03-04" },
@@ -551,56 +556,114 @@ describe("group pages api", () => {
       expect(pages[0]?.nodes[0]).not.toHaveProperty("values");
     });
 
-    it("leaves compare-only groups no days, and asks none of the previous period", async () => {
+    it("reads every page of day counts when they pass one, together", async () => {
       expect.hasAssertions();
 
-      const read = (key: string, day: string): object => ({
-        eventPage: null,
-        groupPage: {
-          nodes: [
-            {
-              key,
-              label: key,
-              values: [
-                { metric: "events", previous: null, value: 1 },
-                { metric: day, previous: null, value: 1 },
-              ],
-            },
-          ],
-          pageInfo: PAGE_INFO,
-          totalCount: 1,
-        },
-        timezone: "UTC",
-        values: [],
+      const stub = vi.fn<typeof fetch>();
+
+      stub
+        .mockResolvedValueOnce(
+          answer({
+            c0: groups([group("aspect_simple", 3)]),
+            c1: groups([group("aspect_simple", 1, "2026_03_04")], 3),
+          }),
+        )
+        .mockResolvedValueOnce(
+          answer({
+            c0: groups([group("aspect_simple", 1, "2026_03_05")], 3),
+            c1: groups([group("aspect_simple", 1, "2026_03_06")], 3),
+          }),
+        );
+      vi.stubGlobal("fetch", stub);
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const pages = await findGroupPages(MARCH_ASPECTS, {
+        depth: 1,
+        extras: { days: true },
+        page: { limit: 100, page: 1 },
+        parents: [],
       });
-      const stub = stubFetch(
-        Response.json({
-          data: {
-            c0: read("aspect_simple", "day:2026-03-04"),
-            c1: read("aspect_compound", "day:2026-02-04"),
-          },
+
+      expect(stub).toHaveBeenCalledTimes(2);
+      expect(readBody(stub, 1)).toContain('"page":2');
+      expect(readBody(stub, 1)).toContain('"page":3');
+      expect(
+        pages[0]?.nodes[0]?.dayCounts?.map(({ day }) => day),
+      ).toStrictEqual(["2026-03-04", "2026-03-05", "2026-03-06"]);
+    });
+
+    it("counts 0 through a span whose read lacks the group", async () => {
+      expect.hasAssertions();
+
+      stubFetch(
+        answer({
+          c0: groups([group("aspect_simple", 2), group("aspect_compound", 1)]),
+          c1: groups([group("aspect_compound", 1)]),
+          c2: groups([group("aspect_simple", 2)]),
         }),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const pages = await findGroupPages(
+      const pages = await findGroupPages(MARCH_ASPECTS, {
+        depth: 1,
+        extras: {
+          spans: [
+            { first: "2026-03-01", last: "2026-03-07" },
+            { first: "2026-03-08", last: "2026-03-14" },
+          ],
+        },
+        page: { limit: 100, page: 1 },
+        parents: [],
+      });
+
+      expect(
+        pages[0]?.nodes.map((node) => [node.key, node.spanCounts]),
+      ).toStrictEqual([
+        ["aspect_simple", [0, 2]],
+        ["aspect_compound", [1, 0]],
+      ]);
+    });
+
+    it("sends only the level it reads of a multi-level grouping", async () => {
+      expect.hasAssertions();
+
+      const stub = stubFetch(answer({ c0: groups([]) }));
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      await findGroupPages(
         {
           days: ["2026-03-01", "2026-03-31"],
-          grouping: { levels: [{ field: "tag:aspect" }] },
+          grouping: {
+            levels: [{ field: "tag:aspect" }, { field: "tag:body" }],
+          },
         },
-        {
-          depth: 1,
-          extras: { compareToPrevious: true, days: true, metrics: ["events"] },
-          page: { limit: 100, page: 1 },
-          parents: [],
-        },
+        { depth: 1, page: { limit: 100, page: 1 }, parents: [] },
       );
 
-      const body = stub.mock.calls[0]?.[1]?.body;
-      const sent = typeof body === "string" ? body : "";
+      expect(readBody(stub)).toContain('"grouping0":[["aspect"]]');
+    });
+
+    it("leaves compare-only groups no days, and asks none of the previous period", async () => {
+      expect.hasAssertions();
+
+      const stub = stubFetch(
+        answer({
+          c0: groups([group("aspect_simple", 1)]),
+          c1: groups([group("aspect_compound", 1)]),
+          c2: groups([group("aspect_simple", 1, "2026_03_04")]),
+        }),
+      );
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const pages = await findGroupPages(MARCH_ASPECTS, {
+        depth: 1,
+        extras: { compareToPrevious: true, days: true, metrics: ["events"] },
+        page: { limit: 100, page: 1 },
+        parents: [],
+      });
 
       expect(stub).toHaveBeenCalledTimes(1);
-      expect(sent.split('{"days":true}')).toHaveLength(2);
+      expect(readBody(stub).split('["during_day"]')).toHaveLength(2);
       expect(
         pages[0]?.nodes.map((node) => [node.key, node.dayCounts, node.values]),
       ).toStrictEqual([
@@ -636,48 +699,42 @@ describe("group pages api", () => {
                 groupPage: {
                   nodes: [
                     {
-                      key: "aspect_simple",
-                      label: "Simple",
+                      levels: [{ key: "aspect_simple", label: "Simple" }],
                       values: [
-                        { metric: "events", previous: null, value: 2 },
-                        { metric: "unique-names", previous: null, value: 2 },
+                        { field: "events", value: 2 },
+                        { field: "unique-names", value: 2 },
                       ],
                     },
                     {
-                      key: null,
-                      label: "Other",
-                      values: [{ metric: "events", previous: null, value: 1 }],
+                      levels: [{ key: null, label: "Other" }],
+                      values: [{ field: "events", value: 1 }],
                     },
                   ],
-                  pageInfo: PAGE_INFO,
+                  pageInfo: API_PAGE_INFO,
                   totalCount: 2,
                 },
                 timezone: "UTC",
-                values: [],
               },
               c1: {
                 eventPage: null,
                 groupPage: {
                   nodes: [
                     {
-                      key: "aspect_simple",
-                      label: "Simple",
-                      values: [{ metric: "events", previous: null, value: 1 }],
+                      levels: [{ key: "aspect_simple", label: "Simple" }],
+                      values: [{ field: "events", value: 1 }],
                     },
                     {
-                      key: "aspect_compound",
-                      label: "Compound",
+                      levels: [{ key: "aspect_compound", label: "Compound" }],
                       values: [
-                        { metric: "events", previous: null, value: 3 },
-                        { metric: "unique-names", previous: null, value: 2 },
+                        { field: "events", value: 3 },
+                        { field: "unique-names", value: 2 },
                       ],
                     },
                   ],
-                  pageInfo: PAGE_INFO,
+                  pageInfo: API_PAGE_INFO,
                   totalCount: 2,
                 },
                 timezone: "UTC",
-                values: [],
               },
             },
           }),
@@ -687,47 +744,49 @@ describe("group pages api", () => {
             data: {
               c0: {
                 eventPage: null,
-                groupPage: { nodes: [], pageInfo: PAGE_INFO, totalCount: 0 },
+                groupPage: {
+                  nodes: [],
+                  pageInfo: API_PAGE_INFO,
+                  totalCount: 0,
+                },
                 timezone: "UTC",
-                values: [],
               },
               c1: {
                 eventPage: null,
-                groupPage: { nodes: [], pageInfo: PAGE_INFO, totalCount: 0 },
+                groupPage: {
+                  nodes: [],
+                  pageInfo: API_PAGE_INFO,
+                  totalCount: 0,
+                },
                 timezone: "UTC",
-                values: [],
               },
               c2: {
                 eventPage: null,
                 groupPage: {
                   nodes: [
                     {
-                      key: "aspect_simple_major",
-                      label: "Major",
-                      values: [{ metric: "events", previous: null, value: 2 }],
+                      levels: [{ key: "aspect_simple_major", label: "Major" }],
+                      values: [{ field: "events", value: 2 }],
                     },
                   ],
-                  pageInfo: PAGE_INFO,
+                  pageInfo: API_PAGE_INFO,
                   totalCount: 1,
                 },
                 timezone: "UTC",
-                values: [],
               },
               c3: {
                 eventPage: null,
                 groupPage: {
                   nodes: [
                     {
-                      key: "aspect_simple_major",
-                      label: "Major",
-                      values: [{ metric: "events", previous: null, value: 1 }],
+                      levels: [{ key: "aspect_simple_major", label: "Major" }],
+                      values: [{ field: "events", value: 1 }],
                     },
                   ],
-                  pageInfo: PAGE_INFO,
+                  pageInfo: API_PAGE_INFO,
                   totalCount: 1,
                 },
                 timezone: "UTC",
-                values: [],
               },
             },
           }),
@@ -781,16 +840,14 @@ describe("group pages api", () => {
                 groupPage: {
                   nodes: [
                     {
-                      key: "body_planet_mars",
-                      label: "Mars",
+                      levels: [{ key: "body_planet_mars", label: "Mars" }],
                       values: [],
                     },
                   ],
-                  pageInfo: PAGE_INFO,
+                  pageInfo: API_PAGE_INFO,
                   totalCount: 1,
                 },
                 timezone: "UTC",
-                values: [],
               },
             },
           }),
@@ -799,10 +856,13 @@ describe("group pages api", () => {
           Response.json({
             data: {
               c0: {
-                eventPage: { nodes: [], pageInfo: PAGE_INFO, totalCount: 0 },
+                eventPage: {
+                  nodes: [],
+                  pageInfo: API_PAGE_INFO,
+                  totalCount: 0,
+                },
                 groupPage: null,
                 timezone: "UTC",
-                values: [],
               },
             },
           }),
@@ -840,16 +900,14 @@ describe("group pages api", () => {
                 groupPage: {
                   nodes: [
                     {
-                      key: "body_planet_mars",
-                      label: "Mars",
-                      values: [{ metric: "events", previous: null, value: 1 }],
+                      levels: [{ key: "body_planet_mars", label: "Mars" }],
+                      values: [{ field: "events", value: 1 }],
                     },
                   ],
-                  pageInfo: PAGE_INFO,
+                  pageInfo: API_PAGE_INFO,
                   totalCount: 1,
                 },
                 timezone: "UTC",
-                values: [],
               },
             },
           }),
@@ -862,28 +920,22 @@ describe("group pages api", () => {
                 groupPage: {
                   nodes: [
                     {
-                      key: "body_planet_mars",
-                      label: "Mars",
-                      values: [{ metric: "events", previous: null, value: 1 }],
+                      levels: [{ key: "body_planet_mars", label: "Mars" }],
+                      values: [{ field: "events", value: 1 }],
                     },
                     {
-                      key: null,
-                      label: "Other",
+                      levels: [{ key: null, label: "Other" }],
                       values: [],
                     },
                     {
-                      key: "body_planet_mars_sub",
-                      label: "Sub",
-                      values: [
-                        { metric: "duration", previous: null, value: 10 },
-                      ],
+                      levels: [{ key: "body_planet_mars_sub", label: "Sub" }],
+                      values: [{ field: "duration", value: 10 }],
                     },
                   ],
-                  pageInfo: PAGE_INFO,
+                  pageInfo: API_PAGE_INFO,
                   totalCount: 3,
                 },
                 timezone: "UTC",
-                values: [],
               },
             },
           }),
@@ -949,7 +1001,6 @@ describe("group pages api", () => {
               eventPage: null,
               groupPage: null,
               timezone: "UTC",
-              values: [],
             },
           },
         }),

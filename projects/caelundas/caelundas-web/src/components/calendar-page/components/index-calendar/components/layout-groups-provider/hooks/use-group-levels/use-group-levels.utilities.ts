@@ -13,14 +13,12 @@ import {
 import { TOP_LEVEL } from "./hooks/use-group-level-store/calendar-group-tree.constants";
 
 import type {
-  CalendarGroupFieldsFragment,
-  MetricValueFieldsFragment,
-} from "../../../../../../../../graphql/generated/operations";
-import type {
   CalendarEventsRead,
+  CalendarGroupRead,
   GroupNodeRead,
   GroupPageRead,
   LoadedGroup,
+  MetricValue,
   PageData,
   PendingContents,
 } from "../../../../../../../calendar-frame/events-api.types";
@@ -197,7 +195,7 @@ export function toGroupPages(
 
       for (const raw of groupPage.nodes) {
         nodes.push({
-          ...readEventCounts(raw.values, query.extras),
+          ...readEventCounts(raw),
           events: null,
           hasChildren: nodeHasChildren(raw.key, level, query),
           id: `${slot.parent}/${String(level)}:${raw.key ?? ""}`,
@@ -218,7 +216,7 @@ export function toGroupPages(
             0,
             buildCompareOnlyNode(previous, {
               // A group only in the previous period has no events now.
-              counts: readEventCounts([], query.extras),
+              counts: readEventCounts({ values: [] }),
               emptyValues,
               extras: query.extras,
               hasChildren: nodeHasChildren(previous.key, level, query),
@@ -281,9 +279,9 @@ export function toPages(store: GroupLevelsStore): Map<string, PageData> {
 
 /** Builds a compare-only group node for a previous-period entry absent now. */
 function buildCompareOnlyNode(
-  previous: CalendarGroupFieldsFragment,
+  previous: CalendarGroupRead,
   context: Readonly<{
-    counts: Pick<GroupNodeRead, "count" | "dayCounts" | "spanCounts">;
+    counts: Pick<GroupNodeRead, "count">;
     emptyValues: ReadonlyMap<string, null | number>;
     extras: GroupLevelsQuery["extras"];
     hasChildren: boolean;
@@ -297,7 +295,7 @@ function buildCompareOnlyNode(
     byMetric.set(item.metric, item.value);
   }
 
-  const values: MetricValueFieldsFragment[] = [];
+  const values: MetricValue[] = [];
 
   for (const metric of new Set(context.extras?.metrics)) {
     values.push({
@@ -367,7 +365,7 @@ function nodeHasChildren(
 
 /** Reads `{ values }` for a current node, merging optional previous values. */
 function readMetricValuesEntry(
-  raw: CalendarGroupFieldsFragment,
+  raw: CalendarGroupRead,
   extras: GroupLevelsQuery["extras"],
   previousMap: Readonly<{
     byKey: Map<null | string, Map<string, null | number>>;
@@ -387,7 +385,7 @@ function readMetricValuesEntry(
   }
 
   const previous = previousMap.byKey.get(raw.key) ?? previousMap.fallback;
-  const mapped: MetricValueFieldsFragment[] = [];
+  const mapped: MetricValue[] = [];
 
   for (const metric of metricSet) {
     mapped.push({
@@ -411,7 +409,7 @@ function readPreviousByKey(
 ): {
   byKey: Map<null | string, Map<string, null | number>>;
   fallback: Map<string, null | number>;
-  nodes: readonly CalendarGroupFieldsFragment[] | undefined;
+  nodes: readonly CalendarGroupRead[] | undefined;
 } {
   const byKey = new Map<null | string, Map<string, null | number>>();
   const groupPage =

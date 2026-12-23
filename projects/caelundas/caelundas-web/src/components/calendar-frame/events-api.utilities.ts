@@ -58,12 +58,8 @@ import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 export async function describeDataset(): Promise<EventsDataset | null> {
   const [answer] = await readCalendarEvents([
     {
-      pagination: { limit: 1, page: 1 },
-      selection: [
-        { metric: "events" },
-        { metric: "first-start" },
-        { metric: "last-start" },
-      ],
+      pagination: { page: 1, size: 1 },
+      selection: ["events", "first-start", "last-start"],
     },
   ]);
   const values = new Map(

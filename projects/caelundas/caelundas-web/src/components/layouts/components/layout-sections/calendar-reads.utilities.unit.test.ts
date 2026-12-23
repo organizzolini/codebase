@@ -386,7 +386,10 @@ describe("calendar reads", () => {
 
         await expect(
           readEvents(search, SELECTED, CONTEXT),
-        ).resolves.toStrictEqual({ events: [], page: null });
+        ).resolves.toStrictEqual({
+          events: [],
+          page: null,
+        });
         expect(api.requests.calendarEvents).toHaveLength(0);
       },
     );
@@ -434,8 +437,8 @@ describe("calendar reads", () => {
       );
 
       expect(api.requests.calendarEvents[0]?.selection).toStrictEqual([
-        { column: "name" },
-        { tag: "body" },
+        "name",
+        "body",
       ]);
       expect(read.events.length).toBeGreaterThan(0);
       expect(

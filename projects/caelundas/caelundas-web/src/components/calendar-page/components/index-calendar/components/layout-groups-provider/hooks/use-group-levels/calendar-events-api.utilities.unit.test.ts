@@ -22,7 +22,7 @@ import { toCalendarEventsInput } from "./calendar-events-api.utilities";
 
 import type { CalendarEventsResultFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 
-const PAGE_INFO = { count: 1, limit: 10, page: 1 };
+const PAGE_INFO = { count: 1, page: 1, size: 10 };
 
 describe("calendar events api", () => {
   afterEach(() => {
@@ -276,11 +276,11 @@ describe("calendar events api", () => {
           ],
         }).sorting,
       ).toStrictEqual([
-        { sortDirection: "ASC", sortKey: "TAG" },
-        { sortDirection: "DESC", sortKey: "TAG", tag: "body" },
-        { metric: "count", sortDirection: "DESC", sortKey: "METRIC" },
-        { metric: "duration", sortDirection: "ASC", sortKey: "METRIC" },
-        { metric: "name", sortDirection: "ASC", sortKey: "METRIC" },
+        { field: "group", order: "ASCENDING" },
+        { field: "body", order: "DESCENDING" },
+        { field: "count", order: "DESCENDING" },
+        { field: "duration", order: "ASCENDING" },
+        { field: "name", order: "ASCENDING" },
       ]);
 
       expect(
@@ -299,7 +299,7 @@ describe("calendar events api", () => {
         }),
       ).toStrictEqual({
         filtering: [{ operator: "IS_ANY_OF" }],
-        sorting: [{ sortKey: "TAG" }],
+        sorting: [{ field: "group", order: "ASCENDING" }],
       });
     });
 
@@ -314,13 +314,13 @@ describe("calendar events api", () => {
           },
         }).selection,
       ).toStrictEqual([
-        { column: "name" },
-        { column: "start" },
-        { column: "duration" },
-        { tag: "body" },
-        { tag: "aspect_simple" },
-        { metric: "events" },
-        { metric: "duration" },
+        "name",
+        "start",
+        "duration",
+        "body",
+        "aspect_simple",
+        "events",
+        "total-duration",
       ]);
 
       expect(
@@ -333,13 +333,7 @@ describe("calendar events api", () => {
             tags: ["tag:body", "aspect_simple"],
           },
         }).selection,
-      ).toStrictEqual([
-        { column: "name" },
-        { tag: "body" },
-        { tag: "aspect_simple" },
-        { tag: "sign" },
-        { metric: "events" },
-      ]);
+      ).toStrictEqual(["name", "body", "aspect_simple", "sign", "events"]);
 
       expect(
         toCalendarEventsInput({
@@ -352,13 +346,7 @@ describe("calendar events api", () => {
             tags: ["aspect_simple"],
           },
         }).selection,
-      ).toStrictEqual([
-        { column: "name" },
-        { column: "start" },
-        { tag: "aspect_simple" },
-        { tag: "body" },
-        { metric: "events" },
-      ]);
+      ).toStrictEqual(["name", "start", "aspect_simple", "body", "events"]);
     });
 
     it("maps pagination from pagination, page object, or page/pageSize fields", () => {
@@ -366,14 +354,14 @@ describe("calendar events api", () => {
         toCalendarEventsInput({
           pagination: { limit: 15, page: 4 },
         }).pagination,
-      ).toStrictEqual({ limit: 15, page: 4 });
+      ).toStrictEqual({ page: 4, size: 15 });
 
       expect(
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
           page: { limit: 25, page: 2 },
         }).pagination,
-      ).toStrictEqual({ limit: 25, page: 2 });
+      ).toStrictEqual({ page: 2, size: 25 });
 
       expect(
         toCalendarEventsInput({
@@ -381,7 +369,7 @@ describe("calendar events api", () => {
           page: 3,
           pageSize: 50,
         }).pagination,
-      ).toStrictEqual({ limit: 50, page: 3 });
+      ).toStrictEqual({ page: 3, size: 50 });
     });
   });
 
@@ -404,12 +392,13 @@ describe("calendar events api", () => {
       ): CalendarEventsResultFieldsFragment => ({
         eventPage: null,
         groupPage: {
-          nodes: [{ key: label.toLowerCase(), label, values: [] }],
+          nodes: [
+            { levels: [{ key: label.toLowerCase(), label }], values: [] },
+          ],
           pageInfo: PAGE_INFO,
           totalCount,
         },
         timezone: "America/New_York",
-        values: [{ metric: "events", previous: null, value: totalCount }],
       });
       const stub = stubFetch(
         Response.json({
@@ -438,7 +427,6 @@ describe("calendar events api", () => {
               },
               groupPage: null,
               timezone: "America/New_York",
-              values: [],
             },
           },
         }),
@@ -447,9 +435,9 @@ describe("calendar events api", () => {
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const calls = [
-        { grouping: [["body"]], pagination: { limit: 10, page: 1 } },
-        { grouping: [["aspect"]], pagination: { limit: 10, page: 1 } },
-        { pagination: { limit: 10, page: 1 } },
+        { grouping: [["body"]], pagination: { page: 1, size: 10 } },
+        { grouping: [["aspect"]], pagination: { page: 1, size: 10 } },
+        { pagination: { page: 1, size: 10 } },
       ];
       const firstRead = await readCalendarEvents(calls);
 
@@ -508,7 +496,7 @@ describe("calendar events api", () => {
 
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const duplicate = { pagination: { limit: 1, page: 1 } };
+      const duplicate = { pagination: { page: 1, size: 1 } };
       const results = await readCalendarEvents([duplicate, duplicate]);
 
       expect(stub).toHaveBeenCalledTimes(1);
@@ -540,7 +528,7 @@ describe("calendar events api", () => {
         }),
       );
 
-      await readCalendarEvents([{ pagination: { limit: 2, page: 99 } }]);
+      await readCalendarEvents([{ pagination: { page: 99, size: 2 } }]);
 
       expect(CALENDAR_EVENTS_CACHE.size).toBe(CACHED_READS);
     });
@@ -551,7 +539,7 @@ describe("calendar events api", () => {
       stubFetch(Response.json({ errors: [{ message: "boom" }] }));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const call = { pagination: { limit: 5, page: 1 } };
+      const call = { pagination: { page: 1, size: 5 } };
 
       await expect(readCalendarEvents([call])).rejects.toThrow("boom");
       expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
@@ -563,7 +551,7 @@ describe("calendar events api", () => {
       stubFetch(Response.json({ data: { c0: null } }));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const call = { pagination: { limit: 5, page: 1 } };
+      const call = { pagination: { page: 1, size: 5 } };
       let caught: unknown;
 
       try {
@@ -659,7 +647,7 @@ describe("calendar events api", () => {
       stubFetch(Response.json({ data: {} }));
 
       await expect(
-        readCalendarEvents([{ pagination: { limit: 1, page: 1 } }]),
+        readCalendarEvents([{ pagination: { page: 1, size: 1 } }]),
       ).rejects.toThrow("Missing calendarEvents result for c0");
     });
 
@@ -668,7 +656,7 @@ describe("calendar events api", () => {
 
       const api = serveCalendarApi();
       const pending = readCalendarEvents([
-        { pagination: { limit: 1, page: 1 } },
+        { pagination: { page: 1, size: 1 } },
       ]);
 
       expect(PENDING_CALENDAR_BATCH.current).toBeDefined();
@@ -684,7 +672,7 @@ describe("calendar events api", () => {
       expect(api.requests.calendarEventsBatches).toBe(0);
 
       const [afterReset] = await readCalendarEvents([
-        { pagination: { limit: 1, page: 1 } },
+        { pagination: { page: 1, size: 1 } },
       ]);
 
       expect(api.requests.calendarEventsBatches).toBe(1);
@@ -696,7 +684,9 @@ describe("calendar events api", () => {
 
       const fullBatch = Array.from(
         { length: CACHED_READS + 1 },
-        (_, index) => ({ pagination: { limit: 1, page: index + 1 } }),
+        (_, index) => ({
+          pagination: { limit: 1, page: index + 1 },
+        }),
       );
       const data = Object.fromEntries(
         fullBatch.map((_, index) => [
@@ -744,9 +734,9 @@ describe("calendar events api", () => {
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const first = readCalendarEvents([{ pagination: { limit: 1, page: 1 } }]);
+      const first = readCalendarEvents([{ pagination: { page: 1, size: 1 } }]);
       const second = readCalendarEvents([
-        { grouping: [["body"]], pagination: { limit: 1, page: 1 } },
+        { grouping: [["body"]], pagination: { page: 1, size: 1 } },
       ]);
 
       await expect(first).rejects.toThrow("c1 failed");
@@ -776,7 +766,7 @@ describe("calendar events api", () => {
                 values: ["2026-03-01", "2026-03-31"],
               },
             ],
-            selection: [{ metric: "events" }],
+            selection: ["events"],
           },
         ]),
         readCalendarEvents([
@@ -789,7 +779,7 @@ describe("calendar events api", () => {
               },
             ],
             grouping: [["body"]],
-            selection: [{ metric: "events" }],
+            selection: ["events"],
           },
         ]),
       ]);

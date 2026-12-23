@@ -48,9 +48,9 @@ describe("calendar events", () => {
       expect(
         api.requests.calendarEvents.map((request) => request.pagination),
       ).toStrictEqual([
-        { limit: 500, page: 1 },
-        { limit: 500, page: 2 },
-        { limit: 500, page: 3 },
+        { page: 1, size: 500 },
+        { page: 2, size: 500 },
+        { page: 3, size: 500 },
       ]);
     });
   });
@@ -199,7 +199,10 @@ describe("calendar events", () => {
 
       expect(
         toSpanningFilter({ combinator: "AND", groups: [nested] }, WEEKS),
-      ).toStrictEqual({ combinator: "AND", groups: [nested, SPANNING] });
+      ).toStrictEqual({
+        combinator: "AND",
+        groups: [nested, SPANNING],
+      });
       expect(toSpanningFilter({ combinator: "AND" }, WEEKS)).toStrictEqual({
         combinator: "AND",
         groups: [SPANNING],

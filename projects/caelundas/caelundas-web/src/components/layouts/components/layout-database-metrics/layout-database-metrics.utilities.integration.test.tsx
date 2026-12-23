@@ -75,7 +75,9 @@ describe("metric layouts", () => {
       expect(group?.grouping?.length).toBeGreaterThan(0);
       expect(group?.selection).toStrictEqual(
         expect.arrayContaining(
-          CATALOG.defaults[view].map((metric) => ({ metric })),
+          CATALOG.defaults[view].map((metric) =>
+            metric === "duration" ? "total-duration" : metric,
+          ),
         ),
       );
     },
@@ -372,7 +374,9 @@ describe("metric layouts", () => {
 
     await renderCalendarRoute(
       `/?layout=charts&layout.date=2026-03-04&select.metrics=${metrics}`,
-      { api: { metricsGate: gate } },
+      {
+        api: { metricsGate: gate },
+      },
     );
     await screen.findAllByTestId("metric-chart");
 

@@ -116,9 +116,7 @@ describe(Layouts, () => {
       ).toBeGreaterThanOrEqual(2);
       expect(
         readServedApi().requests.calendarEvents[0]?.selection,
-      ).toContainEqual({
-        metric: "events",
-      });
+      ).toContainEqual("events");
 
       await waitFor(() => {
         expect(

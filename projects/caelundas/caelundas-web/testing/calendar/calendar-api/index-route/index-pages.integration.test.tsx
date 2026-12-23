@@ -25,6 +25,7 @@ import {
 } from "../../calendar-page";
 import {
   forgetCachedReads,
+  isCalendarEventsCountCall,
   isCalendarEventsDatasetCall,
   isCalendarEventsEventPageCall,
   isCalendarEventsTotalsCall,
@@ -78,6 +79,11 @@ function readGroupOpenKeys(): string[][] {
       const first = Array.isArray(call.grouping) ? call.grouping[0] : undefined;
 
       if (!Array.isArray(first) || first.length === 0) {
+        return false;
+      }
+
+      // A level's counts are read beside it, by the same open groups.
+      if (isCalendarEventsCountCall(call)) {
         return false;
       }
 
@@ -391,12 +397,16 @@ describe("index", () => {
       fireEvent.click(
         await within(screen.getByTestId("layout-database-table")).findByRole(
           "button",
-          { name: /2026/u },
+          {
+            name: /2026/u,
+          },
         ),
       );
       await within(screen.getByTestId("layout-database-table")).findByRole(
         "button",
-        { name: /March/u },
+        {
+          name: /March/u,
+        },
       );
       await settle();
 
@@ -412,7 +422,9 @@ describe("index", () => {
 
       await renderCalendarRoute(
         `/?layout=month&layout.date=2026-03-04&group=${body}`,
-        { api: { groupPagesDelay: 300 } },
+        {
+          api: { groupPagesDelay: 300 },
+        },
       );
 
       const early = await findDayCell("2026-03-16");
