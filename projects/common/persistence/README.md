@@ -111,6 +111,19 @@ pnpm exec nx run persistence:postgres-image:test    # start the local image, cre
 
 Compiling the bundled query engine takes a long time on a cold layer cache.
 
+To skip the compile, pull the `local` target that CI publishes from `main` as
+`ghcr.io/organizzolini/persistence:local`, for linux/amd64. The package is private,
+so first run `docker login ghcr.io` with a token that has `read:packages`:
+
+```bash
+pnpm exec nx run persistence:postgres-image:pull   # tags it persistence-postgres:local
+```
+
+On every push to `main`, CI's `🐘 Postgres Image` job builds and tests that image,
+pushes it with `persistence:postgres-image:publish`, removes its local copy, then
+pulls and tests the registry's. A pull request never pushes the tag. The image
+follows `main`, so a branch that changes the Dockerfile has to build its own.
+
 The image also carries `cron_scheduler`, this repository's own SQL-only extension,
 in `infrastructure/docker/cron-scheduler`. It gives the `cron_scheduler` role the
 right to schedule pg_cron jobs. It is an extension because a CloudNativePG
