@@ -7,7 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **apart**: Distinguishable from one another. Only a test comment uses it, saying two validation failures were once told apart by message text and are now told apart by structured data; it names no code of its own.
 - **codeql**: GitHub's code scanning engine, whose default-setup workflow run and GitHub Advanced Security check run `VerifyCodeqlService` polls and verifies on pull requests.
 - **conclusion**: The terminal outcome reported by the GitHub Actions or Checks API for a completed run (such as `success`, `failure`, or `neutral`), evaluated by `VerifyCodeqlService`.
-- **crash**: An abnormal non-zero exit of a child tool or persistent worker process before it returns a structured verdict, reported as a task failure by the batch executors in `oxlint/batch-executor.ts` and `dependency-cruiser/batch-executor.ts`.
+- **crash**: An abnormal non-zero exit of a child tool before it returns a structured verdict, reported as a task failure by the batch executors in `oxlint/batch-executor.ts` and `dependency-cruiser/batch-executor.ts`.
 - **db**: The file extension of an Nx task database, such as the `other-v3.db` a test writes beside the cache.
 - **derivation**: A command that computes a generated file or block from other files in the repository, so its `check` finds drift and its `write` repairs it.
 - **elapse**: The cumulative polling time (`elapsedMilliseconds`) spent waiting for CodeQL runs and checks to settle before hitting the startup or maximum wait timeout in `VerifyCodeqlService`.

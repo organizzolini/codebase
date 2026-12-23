@@ -80,6 +80,9 @@ data/**
 projectStructure.cache.json
 
 
+# Left in checkouts by an ESLint cache that nothing writes any more
+.eslintcache/
+
 .worktrees/
 
 # Scratch plan artifacts

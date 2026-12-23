@@ -136,8 +136,8 @@ folder no project owns has its own, as `infrastructure/` does.
 
 `eslint` is not here on purpose. It had an executor, which linted batched projects in
 persistent workers and reused each unchanged file's result, because loading types was
-slow. Once oxlint took over the typed rules, neither part paid for its 2,200 lines
-(4 cores, nothing cached, three changed projects in the second column):
+slow. Once oxlint took over the typed rules, neither part paid for its 2,200 lines.
+On 4 cores, linting every project with nothing cached, then three with one file changed:
 
 | Way of running ESLint                | Every project | Three projects |
 | ------------------------------------ | ------------- | -------------- |
