@@ -127,13 +127,61 @@ describe(EmbeddingsService, () => {
     });
   });
 
-  it("throws the status of a failed response", async () => {
+  it.each([
+    [
+      "OpenRouter's reason from a JSON body",
+      JSON.stringify({
+        error: { code: 400, message: "DEGRADED function cannot be invoked" },
+      }),
+      "Embedding request failed with status 400: DEGRADED function cannot be invoked",
+    ],
+    [
+      "the text of a plain body",
+      "upstream unavailable\n",
+      "Embedding request failed with status 400: upstream unavailable",
+    ],
+    [
+      "the text of a JSON body of another shape",
+      '{"detail":"bad input"}',
+      'Embedding request failed with status 400: {"detail":"bad input"}',
+    ],
+    [
+      "only the status of an empty body",
+      "",
+      "Embedding request failed with status 400",
+    ],
+    [
+      "a long body cut short",
+      "x".repeat(501),
+      `Embedding request failed with status 400: ${"x".repeat(500)}…`,
+    ],
+    [
+      "a reason without its OpenRouter key",
+      JSON.stringify({ error: { message: "Bad key sk-or-v1-0a1B_2c given" } }),
+      "Embedding request failed with status 400: Bad key [redacted] given",
+    ],
+  ])("throws %s", async (_name, body, message) => {
     expect.hasAssertions();
 
-    fetchStub.mockResolvedValue(new Response("no", { status: 401 }));
+    fetchStub.mockResolvedValue(new Response(body, { status: 400 }));
 
     await expect(service.request(MODEL, ["a"], {})).rejects.toStrictEqual(
-      new InferenceHttpError(401, "Embedding request failed with status 401"),
+      new InferenceHttpError(400, message),
+    );
+  });
+
+  it("throws the status when the failed response's body cannot be read", async () => {
+    expect.hasAssertions();
+
+    const body = new ReadableStream({
+      start(controller) {
+        controller.error(new DOMException("timed out", "TimeoutError"));
+      },
+    });
+    fetchStub.mockResolvedValue(new Response(body, { status: 400 }));
+
+    await expect(service.request(MODEL, ["a"], {})).rejects.toStrictEqual(
+      new InferenceHttpError(400, "Embedding request failed with status 400"),
     );
   });
 
