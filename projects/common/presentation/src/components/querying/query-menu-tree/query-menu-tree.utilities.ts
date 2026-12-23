@@ -106,11 +106,11 @@ export function listRows(
   items: readonly QueryMenuNode[],
   state: Readonly<{ open: readonly string[]; query: string }>,
 ): QueryMenuRow[] {
-  const query = state.query.trim().toLowerCase();
+  const words = state.query.toLowerCase().split(/\s+/u).filter(Boolean);
 
-  return query === ""
+  return words.length === 0
     ? listOpenRows(items, state.open)
-    : listMatches(items, query);
+    : listMatches(items, words);
 }
 
 /** The distinct values of some nodes. */
@@ -266,7 +266,7 @@ function isPress(key: string, row: QueryMenuRow): boolean {
 /** A flat row for each value matching the search, an enabled one if any. */
 function listMatches(
   items: readonly QueryMenuNode[],
-  query: string,
+  words: readonly string[],
 ): QueryMenuRow[] {
   const matches = new Map<string, QueryMenuRow>();
   const pending: { isDisabled: boolean; node: QueryMenuNode }[] = [];
@@ -278,11 +278,21 @@ function listMatches(
   for (let next = pending.shift(); next !== undefined; next = pending.shift()) {
     const { node } = next;
     const isDisabled = next.isDisabled || node.disabled === true;
-    const isBranch = node.children !== undefined || node.lazy === true;
+
+    // Every word must be in the label, the note or a keyword.
+    const text = [node.label, node.note, ...(node.keywords ?? [])]
+      .join(" ")
+      .toLowerCase();
+    let hasWords = true;
+
+    for (const word of words) {
+      hasWords &&= text.includes(word);
+    }
 
     if (
-      (!isBranch || node.checkable === true) &&
-      `${node.label} ${node.note ?? ""}`.toLowerCase().includes(query) &&
+      (node.checkable === true ||
+        (node.children === undefined && node.lazy !== true)) &&
+      hasWords &&
       (matches.get(node.value)?.isDisabled ?? true)
     ) {
       matches.set(node.value, {

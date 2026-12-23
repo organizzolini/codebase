@@ -20,6 +20,8 @@ export interface QueryPagerMenuProperties {
   onClose: () => void;
   page: number;
   size: number;
+  /** The page sizes offered. */
+  sizes?: readonly number[] | undefined;
   title: string;
   total: number | undefined;
 }
@@ -32,7 +34,16 @@ export interface QueryPagerMenuProperties {
 export function QueryPagerMenu(
   properties: Readonly<QueryPagerMenuProperties>,
 ): ReactNode {
-  const { className, onChange, onClose, page, size, title, total } = properties;
+  const {
+    className,
+    onChange,
+    onClose,
+    page,
+    size,
+    sizes = PAGE_SIZES,
+    title,
+    total,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -69,7 +80,7 @@ export function QueryPagerMenu(
     >
       <div className="border-b p-2">
         <ButtonGroup aria-label="Rows per page">
-          {PAGE_SIZES.map((rows) => (
+          {sizes.map((rows) => (
             <Button
               key={rows}
               aria-pressed={rows === size}

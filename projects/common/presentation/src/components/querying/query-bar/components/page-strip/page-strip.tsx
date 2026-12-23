@@ -39,6 +39,7 @@ export function PageStrip(
     },
     page,
     size,
+    sizes: properties.catalog.pageSizes,
     title: "Page",
     total,
   };

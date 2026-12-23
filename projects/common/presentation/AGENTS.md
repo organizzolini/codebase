@@ -107,7 +107,9 @@ button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names non
 `QueryPager`, in `querying/query-pager/`, is the same pager for a caller's own
 rows, and `COUNT_FORMAT` writes its counts.
 
-**Catalog options** take a `note`, `links`, `icon`, `disabled` and `category`
+The catalog's `pageSizes` replace the pager's 25, 50 and 100.
+
+**Catalog options** take a `note`, searched `keywords`, `links`, `icon`, `disabled` and `category`
 (a branch, open at first, gathering the options that share it). A group's filters
 nest through `children`, one filter allowed under several parents; a parent can
 be picked unless `folder`. A view's `query` is what picking it sets, and the strip
@@ -120,7 +122,7 @@ their opener's menu; only the catalog's picks reach the query. Lazy filter loadi
 
 The group and sort strips read their ellipsis menus through `relations`, so a
 bulk pick keeps a level's filters and a standing default sort. A `QueryMenuTree`
-takes a search `placeholder`.
+takes a search `placeholder`, and `focusSearch` for that box where nothing else focuses it.
 
 **Menu rows** (`QueryMenuNode`) may hold an `input` (buttons, color or slider), an
 `icon`, `trailing` text, a `render` element (a router's link), `radio`,

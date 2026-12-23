@@ -62,6 +62,8 @@ export interface QueryCatalog {
    * What the select strip offers over a group's items.
    */
   metrics?: readonly QueryCatalogOption[] | undefined;
+  /** The page sizes offered. */
+  pageSizes?: readonly number[] | undefined;
   /**
    * Sorts the API takes beside the fields.
    */
@@ -118,6 +120,8 @@ export interface QueryCatalogOption {
   folder?: boolean | undefined;
   /** Drawn in menus and facets, hidden from screen readers. */
   icon?: ReactNode;
+  /** Searched, never shown. */
+  keywords?: readonly string[] | undefined;
   /**
    * References opened in a new tab beside the note.
    */

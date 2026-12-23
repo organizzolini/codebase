@@ -199,6 +199,14 @@ describe("query-bar utilities", () => {
     });
   });
 
+  describe("an option's keywords", () => {
+    it("go to its menu node", () => {
+      expect(
+        toNodes([{ keywords: ["body_mars"], name: "Mars", slug: "mars" }]),
+      ).toMatchObject([{ keywords: ["body_mars"] }]);
+    });
+  });
+
   describe("options with categories and children", () => {
     const options = [
       { name: "Loose", slug: "loose" },

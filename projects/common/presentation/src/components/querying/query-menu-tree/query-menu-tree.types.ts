@@ -81,6 +81,8 @@ export interface QueryMenuNode {
    * Drawn beneath the label in place of a box; never picked.
    */
   input?: QueryMenuInput | undefined;
+  /** Searched, never shown. */
+  keywords?: readonly string[] | undefined;
   label: string;
   /**
    * A branch whose children are not loaded yet; expanding it calls `onExpand`.

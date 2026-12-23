@@ -1598,6 +1598,26 @@ describe(QueryBar, () => {
     });
   });
 
+  describe("the catalog's page sizes", () => {
+    it("offers them in the page strip", async () => {
+      render(
+        <PageStrip
+          catalog={{ ...CATALOG, pageSizes: [10, 20] }}
+          onChange={() => {}}
+          value={FULL_QUERY}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: /^Page Page/ }));
+      const group = await screen.findByRole("group", { name: "Rows per page" });
+
+      expect(
+        within(group)
+          .getAllByRole("button")
+          .map((size) => size.textContent),
+      ).toStrictEqual(["10", "20"]);
+    });
+  });
+
   describe("the caller's own facets and rows", () => {
     const own = { key: "own", label: "Mine" };
 
