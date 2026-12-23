@@ -220,10 +220,10 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the same days and the same filter and grouping) instead of listing them. `calendarEvents`
   returns one level of their groups (`CalendarGroup`), the only level a read sends, so the same grouping gives the labels the tree has, and a
   compare-only group exists even with no current event.
-  The route loader reads the `metrics` catalog query (`chooseMetrics` picks the metrics, from the catalog,
+  The page load reads the `metrics` catalog query (`chooseMetrics` picks the metrics, from the catalog,
   and `readLayoutMetrics` reads their whole-set numbers via `calendarEvents`, reading a second time on `shiftPreviousDays(days)` when comparing) and the groups of the same
   days and filter (`toMetricInputQuery`), so the layouts draw what the load passes down: `loadedMetrics`
-  holds the totals and `tree` the groups. `layout.compare` and `select.metrics` run the loader again.
+  holds the totals and `tree` the groups. `layout.compare` and `select.metrics` load the page anew.
   Each layout's top hook draws those groups through `useGroupLevels`: a closed group draws its own
   bar or card from its `values`, stacked by the child tags `buildExtraCalls` fetches as `previews`, and opening it
   (`LayoutGroupsContext`, written to the link's `open`, so groups open everywhere carry across every
@@ -243,7 +243,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the slugs the loaded catalog lacks, falling back to the layout's defaults.
   `layout.compare` adds a second `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
   that splits the period (see Date groups below). No group is ever hidden: every layout
-  draws its groups from the loader's tree, which the client builds one level at a time via `calendarEvents` calls, so a group
+  draws its groups from the loaded tree, which the client builds one level at a time via `calendarEvents` calls, so a group
   exists only if an event in the days shown has its key, while the metric layouts
   also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event (a link still carrying the
   removed `hideEmpty` is read and the parameter ignored). A Group level that
@@ -357,7 +357,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   (`CalendarAllDay`) and day headings through its render props.
 - Busy cells show **facet groups**, never per-event bars or kind counters.
   Every layout groups its events consistently: the table, timeline and
-  metric layouts, the month's cells and bars and the week and day's all-day row draw the group tree the loader read (see
+  metric layouts, the month's cells and bars and the week and day's all-day row draw the group tree the page load read (see
   below), while an hour-grid block
   groups the events it holds on the client with `readGroupKeys` /
   `readLevelGroupKeys` (`event-group-keys.utilities.ts`) and `toKeyedGroups` (in `use-layout-calendar-groups.utilities.ts`), and, save for which block holds it (below), an event falls in
@@ -489,7 +489,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - `useGroupLevels` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/`) draws that tree, and the client reads
   only what a user asks for: a group the load did not read when it opens (`useOpenGroupLoader`),
   Expand all, which walks every level beneath the top in waves of `calendarEvents` calls (`useExpandAllAnswer`), and
-  Show more (`useGroupLevelActions`). Moving the Page strip reloads through the loader. The open ids
+  Show more (`useGroupLevelActions`). Moving the Page strip loads another page query. The open ids
   live in `LayoutGroupsContext`, shared by every layout (`useLayoutOpen`). A failed client read is
   kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
   what is drawn. The failed parents are `failed`, which a retry or a re-ask of the group clears (a new tree starts with none), and
@@ -504,40 +504,30 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   an open totals card shows one card placeholder, as wide as the subgroups' list, for unread subgroups and none for a failed read, while a chart
   keeps an open group's own bar and pulses it (`findBarClassName`, `animate-pulse`) until its subgroups replace it.
   The top level's page is the Page strip's (`findPagePlace`).
-- **The route loader reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
+- **One load reads the period.** `loadCalendar` (`src/components/calendar-page/components/index-calendar/calendar-loader.utilities.ts`) starts every
   read through the router's query client, reading `tags` facets, dataset span (`describeDataset` via `calendarEvents` with `events`, `first-start`, and `last-start`), and the `metrics` catalog beside them, and reads, for
   the layout the link names, what that layout draws (`readEvents` in `src/components/layouts/components/layout-sections/calendar-reads.utilities.ts`, using `readEveryEvent` in `src/components/layouts/components/layout-calendar/hooks/use-layout-calendar/calendar-events.utilities.ts`): the month, week, day and timeline their group tree; the
   table its top-level page of groups over the table's days, or its page of events when nothing is
   grouped; the week and day every page of the events starting or ending on the days shown (`edgesOnly`, which keeps an event whose first or last day is one of them: one ending at a midnight is last on the day before), with the events running through them left to their groups; the
   charts and totals their metrics and groups, and no events. `describeLoad` gives the empty notice. When a tree was read (a grouped layout), a grouped week or day shows it only when no kept edge event is loaded and no top-level group has a positive span count (`hasGroupedEvents`, `hasRunThrough`), since the groups' date counts include an event ending at the opening midnight; any other grouped layout shows it only when its top-level total is zero. An ungrouped week or day, with no kept edge event, reads one row running through its days (`readShownEventDays`) before it shows the notice, and any other ungrouped layout judges the events read; an ungrouped metric layout has none.
-- The route reads its search from the location and reloads when `shouldReload` finds that
-  `getCalendarReloadKey` changed: the link's calendar search with `layout` as the layout the page
-  opens on, and without what that layout's load does not read. Never in the key: `fold`, `layout.ad`,
-  `layout.symbols` and `open` (a change to `open` alone never reloads, though the loader reads it).
-  Only on the table: `layout.colors`, `select.columns`, `page` and `limit`. Only on the timeline:
-  `layout.scale`. Only on Charts and Totals: `layout.compare` and `select.metrics`. With no window to
-  measure, the link reads as the month. The page draws each of these from the link, not from the
-  loaded data, so a change that does not reload is drawn at once. A later load runs in the
-  background, and the page it replaces stays on screen. With no `layout` in the link, a width change
-  that changes the layout it opens on reloads the route (`useWidthReload`), since the date groups a
-  layout offers follow that layout.
-- A link that arrives while a load runs is read before that load returns (`readFollowing`, with
-  `answerReload`, in `calendar-follow.utilities.ts`, which alone holds what was loaded and asked for;
-  `resetFollowing` clears it for a test, and `renderCalendarRoute` calls it). The
-  route has one match id for every link, so the router hands such a link the running load's answer,
-  and the loader reads the last link asked for before it returns. This holds only once the route has
-  loaded: the router asks `shouldReload` of a match that has succeeded, so a link asked for during
-  the first load is joined without being recorded and waits for the next reload. Recording it in
-  `beforeLoad` instead re-renders the page for a sky-only change that needs no load, so it is not
-  done. Do not add `loaderDeps` or a timer for this: `loaderDeps` would swap the page for its
-  skeleton on every change.
-- A load nobody waits for stops. `readFollowing` gives each read an `AbortSignal`, aborted when a
-  link with another reload key is asked for, or when the router aborts its own controller;
-  `loadCalendar` adds one aborted when any of its reads fails. `readShared` sends nothing once it
-  is aborted and aborts the fetches nothing else waits on, and an aborted read rejects, with nothing
-  partial kept. A read dropped for a
-  later link is read again for the last link asked for, even one with its own key (March, April,
-  then March ends on March's whole data), and its abort is never the page's error.
+- **The page is a query.** `calendarPageOptions` (`calendar-page-query.utilities.ts`) keys it by
+  `getCalendarReloadKey` and the day it anchors on (so a link with no `layout.date` loads anew on
+  another day). The key is the link's calendar search with `layout` as the layout the page opens
+  on, without what that layout's load does not read. Never in it: `fold`, `layout.ad`,
+  `layout.symbols` and `open` (a load reads the open groups, but a change to `open` alone loads
+  nothing; `useGroupLevels` reads those). Only on the table: `layout.colors`, `select.columns`,
+  `page` and `limit`. Only on the timeline: `layout.scale`. Only on Charts and Totals:
+  `layout.compare` and `select.metrics`. With no window to measure, the link reads as the month.
+  With no `layout` in the link, a width change that changes the layout it opens on changes the key.
+- `routes/index.tsx` draws it with `useQuery` and `keepPreviousData`, so the earlier answer stays,
+  `aria-busy`, while another loads, and one already read shows at once. The loader only awaits it,
+  for the router's skeleton on the first load; except on a preload,
+  `beforeLoad` starts it (`primeCalendarPage`), as the router runs no loader for a link that arrives
+  during the first load, and cancels the page loads nothing shows (`dropHiddenPages`). The page
+  query never retries (each read does), and a failed page on screen is read again only by Retry.
+- A load nobody waits for stops. The query's `signal`, aborted when nothing observes its key or it is
+  cancelled, goes to `loadCalendar`, which adds one aborted when any of its reads fails. `readShared`
+  sends nothing once it is aborted and aborts the fetches nothing else waits on.
 
 - Every layout groups its events through the Group strip's
   facets: an ordered list of up to three levels, each laid
@@ -551,7 +541,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   by the API, never tag links; how long an event lasts is the unit tags beneath `temporality_progressive` (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
   `toCalendarEventsInput` in `calendar-events-api.utilities.ts` turns a grouping
   into `calendarEvents`'s `grouping` input (`[[String!]!]`), and the client computes each event's group keys
-  locally via `readGroupKeys` and `readLevelGroupKeys` (`event-group-keys.utilities.ts`) for the hour grid and timeline bars; the groups themselves come from the loader's tree, which `useGroupLevels` draws. An event
+  locally via `readGroupKeys` and `readLevelGroupKeys` (`event-group-keys.utilities.ts`) for the hour grid and timeline bars; the groups themselves come from the loaded tree, which `useGroupLevels` draws. An event
   falls in every group of a level it has a key for, so an event of two
   planets is listed under both, and a group counts its distinct events. A
   tag above the chosen depth stands for itself, and events with no key at a
@@ -610,7 +600,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   row's events. The `layout.scale` search parameter holds the span it shows, from a
   day in fifteen-minute columns (zoomed up to fifteen times, so minutes read
   apart) to a year in months, and a load reads only the span the scale shows.
-  A grouped timeline's rows come from the loader's tree, which reads every page of every level over
+  A grouped timeline's rows come from the loaded tree, which reads every page of every level over
   the span the scale shows and no flat page: a closed group is its title and count with no bars, and
   an open leaf's events are all read before the load lands. While an open group's subgroups or events
   are still unread, its row beneath is one placeholder row in place of the blank one (`placeGroupRow` with
@@ -693,7 +683,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   tag order and Select's columns. Group offers every tag, leaves included (`isGroupable` is on for all); Sort and Select keep their own. A tag a menu leaves out stays as a folder, a row that only
   opens, when a tag beneath it is offered, and goes with none, so no folder is empty.
   `caelundas-api` rejects a tag that `isGroupable`, `isSortable` or `isSelectable` keeps out with a 400
-  error, so a direct link naming one in `group` fails the route loader and shows `LayoutError`.
+  error, so a direct link naming one in `group` fails the page load and shows `LayoutError`.
   `isFilterable` is menu-only: `filter` keeps every pick, a group level's too, and the menu only hides
   the tag, a pick of which is still named (`valueNames`). Once a page's facets have loaded,
   `dropUnofferedTags` (`useUnofferedTags`) rewrites the link in place without unoffered tags in group
@@ -726,8 +716,8 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   grid of days from a tablet's width, a list of rows on a phone, which opens
   on the table.
 - A failed load, including an API that cannot be reached, shows
-  `LayoutError`, announced as an alert, with Retry; a read that fails in the loader fails the load,
-  and Retry runs the loader again (`IndexError` in `src/routes/index.tsx`).
+  `LayoutError`, announced as an alert, with Retry; a read that fails in a page load fails the
+  page, and Retry reads the page query again, asking again only for the reads that failed.
 - Days with no events keep the calendar and lay `LayoutEmpty` over it:
   "No events yet" for an empty dataset, "Outside the data" with a jump to the
   first covered day, or "No events this month" (or week, or day) inside the

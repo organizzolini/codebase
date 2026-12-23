@@ -1,16 +1,7 @@
-import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import { loadCalendar } from "../../../../src/components/calendar-page/components/index-calendar/calendar-loader.utilities";
-import { resetFollowing } from "../../../../src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
-import { getRouter } from "../../../../src/router";
 import { fieldRule, filterGroup } from "../../../event-filters";
 import { createLevelsLink } from "../../../metrics/calendar-links";
 import {
@@ -34,7 +25,6 @@ import {
   isCalendarEventsTotalsCall,
   readCalendarEventsOpenKeys,
   readServedApi,
-  serveCalendarApi,
 } from "../calendar-api";
 
 import {
@@ -104,10 +94,6 @@ function readGroupOpenKeys(): string[][] {
 }
 
 describe("index", () => {
-  beforeEach(() => {
-    resetFollowing();
-  });
-
   describe("sky link parameters", () => {
     it("keeps them through the calendar's own navigation", async () => {
       await renderCalendarRoute("/?layout.date=2026-03-01&skyfield.lat=51.5");
@@ -651,7 +637,7 @@ describe("index", () => {
       ).toBe(true);
     });
 
-    it("does not abort an in-flight bare opening Signs load or reload when a skyfield update arrives", async () => {
+    it("does not abort the opening Signs load of a bare link when a skyfield update arrives", async () => {
       expect.hasAssertions();
 
       const original = await vi.importActual<typeof CalendarLoader>(
@@ -659,30 +645,6 @@ describe("index", () => {
       );
       const gate = createGate();
       const signals: AbortSignal[] = [];
-
-      serveCalendarApi();
-
-      const router = getRouter();
-
-      router.update({
-        ...router.options,
-        history: createMemoryHistory({
-          initialEntries: [
-            "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
-          ],
-        }),
-        scrollRestoration: false,
-      });
-
-      // Preloading caches a ready match without recording a loaded key, so shouldReload runs during the opening load.
-      await router.preloadRoute({
-        search: {
-          layout: "table",
-          "layout.date": "2026-03-01",
-          "layout.end": "2026-03-30",
-        },
-        to: "/",
-      });
 
       vi.mocked(loadCalendar).mockClear();
       vi.mocked(loadCalendar).mockImplementationOnce(
@@ -696,8 +658,11 @@ describe("index", () => {
           return original.loadCalendar(client, search, signal);
         },
       );
-
-      const loading = router.load();
+      await renderCalendarRoute(
+        "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
+        { waitForLoad: false },
+      );
+      const router = getRenderedRouter();
 
       await waitFor(() => {
         expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(1);
@@ -714,8 +679,6 @@ describe("index", () => {
       });
 
       gate.open();
-      await loading;
-      render(<RouterProvider router={router} />);
       await waitFor(() => {
         expect(router.state.location.search.filter).toBeDefined();
       }, BUILDER_WAIT);

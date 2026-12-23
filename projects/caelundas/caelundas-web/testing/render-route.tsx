@@ -4,7 +4,7 @@ import { vi } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
-import { resetFollowing } from "../src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
+import { PAGE_KEY } from "../src/components/calendar-page/calendar-page-query.constants";
 import { getRouter } from "../src/router";
 
 import { retryAtOnce } from "./api/query-client";
@@ -46,10 +46,12 @@ export interface RenderRouteOptions {
 let rendered: ReturnType<typeof getRouter> | undefined;
 
 /**
- * Forgets every read the last rendered route keeps, so the next load asks the API again.
+ * Forgets the reads the last rendered route keeps, not its pages, so only a page loaded anew asks again.
  */
 export function forgetCachedReads(): void {
-  rendered?.options.context.queryClient.clear();
+  rendered?.options.context.queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== PAGE_KEY,
+  });
 }
 
 /**
@@ -90,9 +92,6 @@ export async function renderCalendarRoute(
   if (options.api === undefined || !("requests" in options.api)) {
     serveCalendarApi(options.api);
   }
-
-  // The loader remembers the link it last read, which a route of another test has no part in.
-  resetFollowing();
 
   const router = getRouter();
 
