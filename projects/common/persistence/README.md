@@ -231,12 +231,16 @@ The job runs as the project's role, which needs the right to schedule its own jo
 A role can never schedule one for another. Members of the `cron_scheduler` role have
 that right, and every project's role joins it, analytical or not: in the chart, in
 Compose, and in the Testcontainers harness. Only a local volume created earlier needs
-it by hand, once, on the rebuilt image, naming each role that schedules jobs:
+it by hand, once, on the rebuilt image. This grants it to every project role there:
 
 ```bash
 pnpm exec nx run persistence:postgres-image:build
 pnpm exec nx run persistence:postgres:up   # restarts on the new image, keeping the volume
-docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d cron -c "CREATE EXTENSION IF NOT EXISTS cron_scheduler;" -c "GRANT cron_scheduler TO caelundas_username;"'
+pnpm exec nx run persistence:postgres-ensure   # waits until it is healthy
+docker exec -i postgres sh -c 'psql -U "$POSTGRES_USER" -d cron' <<'SQL'
+CREATE EXTENSION IF NOT EXISTS cron_scheduler;
+SELECT format('GRANT cron_scheduler TO %I', rolname) FROM pg_roles WHERE rolname LIKE '%\_username' \gexec
+SQL
 ```
 
 The job is committed in the `cron` database at once: if its migration then rolls
