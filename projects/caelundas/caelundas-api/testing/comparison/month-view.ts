@@ -82,25 +82,19 @@ fragment CalendarEventsResultFields on CalendarEventsResult {
 /** The filter the whole view applies. */
 const VIEW_FILTER = [
   {
-    "field": "date",
-    "operator": "BETWEEN",
-    "values": [
-      "2026-11-23",
-      "2027-01-15"
-    ]
+    field: "date",
+    operator: "BETWEEN",
+    values: ["2026-11-23", "2027-01-15"],
   },
   {
-    "field": "aspect",
-    "operator": "IS_ANY_OF",
-    "values": [
-      "aspect_simple",
-      "aspect_compound"
-    ]
+    field: "aspect",
+    operator: "IS_ANY_OF",
+    values: ["aspect_simple", "aspect_compound"],
   },
   {
-    "field": "body",
-    "operator": "IS_NONE_OF",
-    "values": [
+    field: "body",
+    operator: "IS_NONE_OF",
+    values: [
       "body_luminary_moon",
       "body_asteroid_ceres",
       "body_asteroid_pallas",
@@ -109,16 +103,14 @@ const VIEW_FILTER = [
       "body_asteroid_chiron",
       "body_point_lilith",
       "body_point_north-lunar-node",
-      "body_point_lunar-apogee"
-    ]
+      "body_point_lunar-apogee",
+    ],
   },
   {
-    "field": "temporality",
-    "operator": "IS_NONE_OF",
-    "values": [
-      "temporality_perfective_boundary"
-    ]
-  }
+    field: "temporality",
+    operator: "IS_NONE_OF",
+    values: ["temporality_perfective_boundary"],
+  },
 ];
 
 /** The tags of the view's day-count requests, one alias each. */
@@ -142,7 +134,7 @@ export const DAY_TAGS = [
   "aspect_harmonic_harmonic-1_conjunct",
   "aspect_harmonic_harmonic-12_quincunx",
   "aspect_harmonic_harmonic-11_undecile",
-  "aspect_harmonic_harmonic-7_septile"
+  "aspect_harmonic_harmonic-7_septile",
 ];
 
 /** The tags the view groups by. */
@@ -185,33 +177,17 @@ export const GROUP_TAGS = [
   "aspect_compound_stellium_9-body",
   "aspect_compound_stellium_10-body",
   "aspect_compound_stellium_11-body",
-  "aspect_compound_stellium_12-body"
+  "aspect_compound_stellium_12-body",
 ];
 
 /** The first and last day of each week the view lists events of. */
 const WEEKS = [
-  [
-    "2026-11-29",
-    "2026-12-05"
-  ],
-  [
-    "2026-12-06",
-    "2026-12-12"
-  ],
-  [
-    "2026-12-13",
-    "2026-12-19"
-  ],
-  [
-    "2026-12-20",
-    "2026-12-26"
-  ],
-  [
-    "2026-12-27",
-    "2027-01-02"
-  ]
+  ["2026-11-29", "2026-12-05"],
+  ["2026-12-06", "2026-12-12"],
+  ["2026-12-13", "2026-12-19"],
+  ["2026-12-20", "2026-12-26"],
+  ["2026-12-27", "2027-01-02"],
 ];
-
 
 /** The planets the generated events are between. */
 const PLANETS = [
@@ -281,48 +257,6 @@ export function groupsRequest({ days }: { days: boolean }): RecordedRequest {
   ]);
 }
 
-/** One `calendarEvents` alias for each set of arguments, as the web app writes it. */
-function toRequest(
-  calls: readonly Record<string, unknown>[],
-): RecordedRequest {
-  const types: Record<string, string> = {
-    filtering: "[FilterItemInput!]",
-    grouping: "[[String!]!]",
-    pagination: "PaginationInput",
-    selection: "[SelectionItemInput!]",
-    sorting: "[SortLevelInput!]",
-  };
-  const order = [
-    "filtering",
-    "grouping",
-    "sorting",
-    "selection",
-    "pagination",
-  ];
-  const declarations: string[] = [];
-  const aliases: string[] = [];
-  const variables: Record<string, unknown> = {};
-
-  for (const [index, call] of calls.entries()) {
-    const names = order.filter((name) => name in call);
-
-    for (const name of names) {
-      declarations.push(`$${name}${index}: ${types[name]}`);
-      variables[`${name}${index}`] = call[name];
-    }
-
-    const given = names.map((name) => `${name}: $${name}${index}`);
-    aliases.push(
-      `  c${index}: calendarEvents(${given.join(", ")}) {\n    ...CalendarEventsResultFields\n  }`,
-    );
-  }
-
-  return {
-    document: `query CalendarEvents(${declarations.join(", ")}) {\n${aliases.join("\n")}\n}\n\n${FRAGMENTS}`,
-    variables,
-  };
-}
-
 /**
  * Seeds the view's tags, then `count` events across thirty years, each linked to
  * an aspect, two planets and a temporality, some to what the filter leaves out.
@@ -332,9 +266,7 @@ export async function seedMonthView(
   count: number,
 ): Promise<void> {
   // Its own connections, closed after, so none of the API's holds this memory.
-  const seeder = await new DataSource(
-    database.dataSource.options,
-  ).initialize();
+  const seeder = await new DataSource(database.dataSource.options).initialize();
 
   try {
     const ids = await saveTags(seeder);
@@ -409,4 +341,38 @@ async function saveTags(dataSource: DataSource): Promise<Map<string, Tag>> {
   }
 
   return saved;
+}
+
+/** One `calendarEvents` alias for each set of arguments, as the web app writes it. */
+function toRequest(calls: readonly Record<string, unknown>[]): RecordedRequest {
+  const types: Record<string, string> = {
+    filtering: "[FilterItemInput!]",
+    grouping: "[[String!]!]",
+    pagination: "PaginationInput",
+    selection: "[SelectionItemInput!]",
+    sorting: "[SortLevelInput!]",
+  };
+  const order = ["filtering", "grouping", "sorting", "selection", "pagination"];
+  const declarations: string[] = [];
+  const aliases: string[] = [];
+  const variables: Record<string, unknown> = {};
+
+  for (const [index, call] of calls.entries()) {
+    const names = order.filter((name) => name in call);
+
+    for (const name of names) {
+      declarations.push(`$${name}${index}: ${types[name]}`);
+      variables[`${name}${index}`] = call[name];
+    }
+
+    const given = names.map((name) => `${name}: $${name}${index}`);
+    aliases.push(
+      `  c${index}: calendarEvents(${given.join(", ")}) {\n    ...CalendarEventsResultFields\n  }`,
+    );
+  }
+
+  return {
+    document: `query CalendarEvents(${declarations.join(", ")}) {\n${aliases.join("\n")}\n}\n\n${FRAGMENTS}`,
+    variables,
+  };
 }

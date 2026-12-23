@@ -6,21 +6,21 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import {
-  DATABASE_TIMEOUT_MILLISECONDS,
-  startEventsApplication,
-} from "../../../testing/events-application";
-import {
   DAY_TAGS,
   dayCountsRequest,
   groupsRequest,
   seedMonthView,
 } from "../../../testing/comparison/month-view";
+import {
+  DATABASE_TIMEOUT_MILLISECONDS,
+  startEventsApplication,
+} from "../../../testing/events-application";
 
+import type { RecordedRequest } from "../../../testing/comparison/month-view";
 import type {
   EventsApplication,
   GraphqlResponse,
 } from "../../../testing/events-application";
-import type { RecordedRequest } from "../../../testing/comparison/month-view";
 
 /** The production pod's memory limit, which the container gets with no swap. */
 const POD_MEMORY_BYTES = 1024 ** 3;
@@ -99,18 +99,17 @@ describe("the recorded Aspects month view", () => {
       "/sys/fs/cgroup/memory.events",
     ]);
     const logs = await docker("logs");
+    const status = await docker(
+      "inspect",
+      "--format",
+      "{{.State.OOMKilled}} {{.State.Running}}",
+    );
 
     return {
       killed: /^oom_kill (\d+)$/m.exec(memory)?.[1],
       signals: logs.match(/.*was terminated by signal.*/g) ?? [],
       started: server?.started,
-      state: (
-        await docker(
-          "inspect",
-          "--format",
-          "{{.State.OOMKilled}} {{.State.Running}}",
-        )
-      ).trim(),
+      state: status.trim(),
     };
   }
 
@@ -129,10 +128,10 @@ describe("the recorded Aspects month view", () => {
 
       const before = await readHealth();
       const failures: unknown[] = [];
-      let answering = true;
+      const answering = new AbortController();
       let probes = 0;
       const probing = (async (): Promise<void> => {
-        while (answering) {
+        while (!answering.signal.aborted) {
           try {
             await probe.query("select 1");
             probes += 1;
@@ -155,7 +154,7 @@ describe("the recorded Aspects month view", () => {
         groups = await send(groupsRequest({ days: true }));
         answers = [...overlapping, dayCounts, groups];
       } finally {
-        answering = false;
+        answering.abort();
         await probing;
       }
 
