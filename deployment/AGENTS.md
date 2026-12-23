@@ -26,6 +26,7 @@ Child processes run through `@codebase/processes`: `execute` captures the output
 `output: { file }` writes it to a file byte for byte. `ExecutionService.stderrOf`
 keeps the reason a command never ran in the message a caller prints, and its
 `describeError` and `requireVariable` word what a step threw and what it needs set.
+`src/modules/push-images/modules/image-inputs` says whether the files a `docker` target declares as `inputs` changed since the deployed image was built, so `push-images` keeps that image's tag while they have not.
 `src/modules/version-packages/modules/image-build-files` patch-bumps the images whose shared build files changed, which Nx cannot see, at the end of `version-packages`. `src/modules/release-group` reads the Nx release
 group and runs registry calls six at a time; `src/modules/main-tip` notices when
 `main` moved during a release run and sets `RELEASE_SUPERSEDED`, which every

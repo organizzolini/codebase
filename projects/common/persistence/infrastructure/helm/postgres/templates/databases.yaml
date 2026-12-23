@@ -1,6 +1,5 @@
 {{- range .Values.projects }}
 {{- $project := .name }}
-{{- $analytical := .analytical }}
 {{- range .databases }}
 ---
 apiVersion: postgresql.cnpg.io/v1
@@ -18,11 +17,9 @@ spec:
   extensions:
     - name: pg_stat_statements
       ensure: present
-    {{- if $analytical }}
     - name: pg_duckdb
       ensure: present
     - name: pg_ducklake
       ensure: present
-    {{- end }}
 {{- end }}
 {{- end }}
