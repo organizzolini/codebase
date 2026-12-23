@@ -40,7 +40,7 @@ function findDomainTags(): string[] {
 
 const domainTags = findDomainTags();
 
-/** Every domain's tag beside the tags of the domains it may not import. */
+/** Each domain tag, with the tags it may not import. */
 export const ISOLATED_DOMAINS = domainTags.map((domainTag) => ({
   domainTag,
   otherDomainTags: domainTags.filter((tag) => tag !== domainTag),
