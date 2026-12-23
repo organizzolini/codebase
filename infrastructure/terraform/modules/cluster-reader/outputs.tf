@@ -31,3 +31,8 @@ output "port_forward_namespaces" {
   description = "Namespaces that have a port-forward Role."
   value       = keys(kubernetes_role_v1.port_forward)
 }
+
+output "readable_secret_names" {
+  description = "Names of the Secrets the account may read."
+  value       = flatten([for rule in kubernetes_role_v1.postgres.rule : rule.resource_names])
+}

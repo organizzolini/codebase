@@ -5,7 +5,6 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **anti**: The half of `podAntiAffinity` that keeps the pods of one Deployment on different nodes when the pool has more than one, in `helm/kubernetes-deployment/templates/deployment.yaml`.
-- **anytrue**: Terraform function that is true when any element is, used by the `cluster-reader` tests to find a forbidden resource in a rule.
 - **automount**: Whether Kubernetes mounts a service account's token into its pods, `automount_service_account_token`, turned off for `cluster-reader` in `terraform/modules/cluster-reader/main.tf`, since no pod runs as it.
 - **configmap**: Kubernetes object that holds non-secret text, here the dotenv file a job mounts for the CLI.
 - **dimension**: Length of an embedding vector, here the 4096 native dimensions of the sempientor embedding model, which the pgvector column must match.
@@ -19,6 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **nonsensitive**: Terraform function that unmarks a sensitive value, used only in tests so that an assertion may read a mock kubeconfig.
 - **organizzolini**: GitHub organization and the `organizzolini.net` domain that this project's resources live under; every other glossary leaves the word to this one.
 - **poddisruptionbudget**: Kubernetes object that limits how many pods of a Deployment a node drain may evict at once, in `helm/kubernetes-deployment/templates/poddisruptionbudget.yaml`.
+- **regexall**: Terraform function that returns every match of a pattern, used by the `cluster-reader` tests to list the resources the module declares.
 - **sempientor**: The application whose OpenRouter preset, guardrail, and key this Terraform root provisions, kept apart from the refresh-documentation job's.
 - **strcontain**: Terraform function `strcontains`, used by the root tests to check that the reader's kubeconfig holds no administrator token.
 - **surge**: The extra pod a rollout starts before it stops an old one, `maxSurge` in `helm/kubernetes-deployment/templates/deployment.yaml`.

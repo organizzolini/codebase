@@ -73,7 +73,11 @@ kubectl get applications -n argocd   # every Application Synced and Healthy
 
 ### Read-Only Access for Agents
 
-Cloud agents get the `cluster-reader` account, never the administrator's kubeconfig. It reads namespaced resources, pod logs, nodes, volumes and the operators' resources, forwards ports in `organizzolini`, `caelundas`, and `enumerrans`, and reads one Secret, `postgres-reader`. It cannot exec into a pod or change anything. After the apply, with the backend variables above exported and the root initialized (`nx run infrastructure:terraform-init`), print its kubeconfig as one base64 line, on macOS or Linux, and hand that to the agent's environment as a secret:
+Cloud agents get the `cluster-reader` account, never the administrator's kubeconfig. It reads namespaced resources, pod logs, nodes, volumes and the operators' resources, forwards ports in `organizzolini`, `caelundas`, and `enumerrans`, and reads one Secret, `postgres-reader`. RBAC gives it no exec and no write to any Kubernetes object.
+
+**Port forwarding is wider than that.** Kubernetes cannot limit it by port, so the account reaches every port a pod in those three namespaces listens on, loopback included, and only the service behind a port guards it. The CloudNativePG instance manager serves `localhost:8010` without authentication, so the account can re-run an existing `Backup` and set the cluster's WAL archiving status condition.
+
+After the apply, with the backend variables above exported and the root initialized (`nx run infrastructure:terraform-init`), print its kubeconfig as one base64 line, on macOS or Linux, and hand that to the agent's environment as a secret:
 
 ```bash
 (cd infrastructure/terraform && terraform output -raw cluster_reader_kubeconfig | base64 | tr -d '\n')

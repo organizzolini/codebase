@@ -10,10 +10,11 @@ override_resource {
 }
 
 variables {
-  namespace                  = "organizzolini"
-  port_forward_namespaces    = ["organizzolini", "caelundas", "enumerrans"]
-  server                     = "https://cluster.example.com"
-  certificate_authority_data = "bW9jay1jYQ=="
+  namespace                   = "organizzolini"
+  port_forward_namespaces     = ["organizzolini", "caelundas", "enumerrans"]
+  server                      = "https://cluster.example.com"
+  certificate_authority_data  = "bW9jay1jYQ=="
+  postgres_reader_secret_name = "postgres-reader"
 }
 
 run "the_account_reads_and_forwards_ports_and_nothing_more" {
@@ -38,11 +39,29 @@ run "the_account_reads_and_forwards_ports_and_nothing_more" {
         kubernetes_cluster_role_v1.reader.rule,
         kubernetes_role_v1.postgres.rule,
         flatten([for role in kubernetes_role_v1.port_forward : role.rule]),
-        ) : !contains(rule.api_groups, "*") && !(contains(rule.api_groups, "") && anytrue([
-          for resource in rule.resources : contains(["*", "pods/*", "pods/exec"], resource)
+        ) : !contains(rule.api_groups, "*") && (!contains(rule.api_groups, "") || alltrue([
+          for resource in rule.resources : contains(["nodes", "persistentvolumes", "pods/portforward", "secrets"], resource)
       ]))
     ])
-    error_message = "No rule may reach pods/exec, by name or through a core wildcard."
+    error_message = "A core rule may name only nodes, persistentvolumes, pods/portforward and secrets."
+  }
+
+  # A test cannot list a module's resources, so this reads them from the source: a new one must be added here and to the assertions above.
+  assert {
+    condition = toset(flatten([
+      for name in fileset(path.module, "*.tf") : regexall("(?m)^(?:resource|module) \"[^\n{]*[^ \n{]", file("${path.module}/${name}"))
+      ])) == toset([
+      "resource \"kubernetes_service_account_v1\" \"reader\"",
+      "resource \"kubernetes_secret_v1\" \"token\"",
+      "resource \"kubernetes_cluster_role_v1\" \"reader\"",
+      "resource \"kubernetes_cluster_role_binding_v1\" \"view\"",
+      "resource \"kubernetes_cluster_role_binding_v1\" \"reader\"",
+      "resource \"kubernetes_role_v1\" \"port_forward\"",
+      "resource \"kubernetes_role_v1\" \"postgres\"",
+      "resource \"kubernetes_role_binding_v1\" \"port_forward\"",
+      "resource \"kubernetes_role_binding_v1\" \"postgres\"",
+    ])
+    error_message = "A new resource or module here must be covered by these assertions, then listed."
   }
 
   assert {

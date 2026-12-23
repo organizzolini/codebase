@@ -225,8 +225,12 @@ module "cluster_reader" {
     module.caelundas_database.namespace,
     module.enumerrans_database.namespace,
   ]
-  server                     = local.server
-  certificate_authority_data = base64encode(local.ca)
+  postgres_reader_secret_name = module.kubernetes.postgres_reader_secret_name
+  server                      = local.server
+  certificate_authority_data  = base64encode(local.ca)
+
+  # The ClusterRole references nothing that waits for the cluster.
+  depends_on = [module.linode.cluster_ready_id]
 }
 
 # 🚀 Applications

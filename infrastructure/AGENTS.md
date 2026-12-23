@@ -84,6 +84,7 @@ The chart is the smallest correct Job: the image (`image.tag` is required, so an
 
 **Read-only cluster access**: `modules/cluster-reader` creates the `cluster-reader` service account in `organizzolini`, whose kubeconfig goes to cloud agents ([README](README.md#read-only-access-for-agents) covers extracting and rotating it). It holds the built-in `view` role, reads cluster-scoped and operator resources, forwards ports in `organizzolini`, `caelundas` and `enumerrans`, and reads one Secret, `postgres-reader`. Keep it that narrow:
 
+- **The Postgres chart must not go back to in-tree `barmanObjectStore` backups.** Port forwarding reaches the CloudNativePG instance manager's unauthenticated `localhost:8010`, which returns the WAL storage credentials for that setup. Keep the Barman Cloud plugin.
 - **A ConfigMap must never hold a secret.** `view` reads every ConfigMap in every namespace, including the one `kubernetes-job` stores `envFile` in.
 - No rule may name `pods/exec`, `pods/*`, or a wildcard on the core group: Kubernetes can authorize a WebSocket exec as a `get`.
 - `view` is aggregated: a chart or operator whose ClusterRole carries `rbac.authorization.k8s.io/aggregate-to-view` widens this account. Read such a role before installing it, and never let one grant Secrets. Today only cert-manager's does, for its certificate resources.

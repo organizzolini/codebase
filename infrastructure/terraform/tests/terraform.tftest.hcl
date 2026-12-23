@@ -151,6 +151,11 @@ run "publishes_a_read_only_kubeconfig_for_the_cluster_reader" {
   }
 
   assert {
+    condition     = toset(module.cluster_reader.readable_secret_names) == toset(["postgres-reader"])
+    error_message = "The only Secret the account may read is postgres-reader."
+  }
+
+  assert {
     condition     = toset(module.cluster_reader.port_forward_namespaces) == toset(["organizzolini", "caelundas", "enumerrans"])
     error_message = "Port forwarding must be granted in the three application namespaces only."
   }
