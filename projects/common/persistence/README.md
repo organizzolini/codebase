@@ -24,7 +24,7 @@ run migrations or ingest data. Docker must be running.
 
 The Compose init script creates each project's role, database, and schema, and it
 runs only when the `postgres_data` volume is first created. Only the projects
-listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas) get DuckLake: pg_duckdb and
+listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas and enumerrans) get DuckLake: pg_duckdb and
 pg_ducklake in their database, and the `ducklake_superuser` grant to their role.
 Every project's role gets the `cron_scheduler` grant. pg_cron and `cron_scheduler`
 are created once, in the `cron` database (`cron.database_name` in the settings file).
@@ -33,7 +33,7 @@ Limitation: in a DuckLake-enabled database, a restore that drops and recreates
 tables (`postgresql-import --clean --ddl`, `postgresql-sync --mode replace`)
 fails for a table the target lacks. The extensions' `ALTER TABLE` event triggers
 reject the `ALTER TABLE IF EXISTS <missing table>` it emits; tables that exist
-restore normally. The caelundas databases have DuckLake and are sync and import
+restore normally. The caelundas and enumerrans databases have DuckLake and are sync and import
 targets, so migrate the target first, then sync:
 
 ```bash
@@ -56,6 +56,17 @@ The script fails if the project's role already exists, so run it once per
 project. `enumerrans` takes `POSTGRES_PROJECTS=enumerrans` and
 `POSTGRES_EXTENSIONS=enumerrans:roaringbitmap`: its extension is not trusted
 either, and only the rebuilt image carries it.
+
+A volume from before `enumerrans` had DuckLake needs it added once, on the
+rebuilt image:
+
+```bash
+docker exec -i postgres sh -c 'psql -U "$POSTGRES_USER" -d enumerrans_development' <<'SQL'
+CREATE EXTENSION IF NOT EXISTS pg_duckdb;
+CREATE EXTENSION IF NOT EXISTS pg_ducklake;
+GRANT ducklake_superuser TO enumerrans_username;
+SQL
+```
 
 `sempientor` also needs the `vector` extension in its schema. The extension is
 not trusted, so the project role cannot create it: the admin creates it after

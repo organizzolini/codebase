@@ -35,10 +35,9 @@ services:
       # since an untrusted extension such as vector needs a superuser.
       POSTGRES_EXTENSIONS: enumerrans:roaringbitmap sempientor:vector
       # Projects whose database gets DuckLake (pg_duckdb, pg_ducklake, and the
-      # ducklake_superuser grant). Only caelundas, the one project the chart marks
-      # `analytical`; the rest stay off, since the extensions break an import of a
-      # table the target lacks.
-      POSTGRES_ANALYTICAL_PROJECTS: caelundas
+      # ducklake_superuser grant): those the chart marks `analytical`. The rest
+      # stay off, since the extensions break an import of a table the target lacks.
+      POSTGRES_ANALYTICAL_PROJECTS: caelundas enumerrans
     ports:
       - 5432:5432
     volumes:

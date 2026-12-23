@@ -119,8 +119,45 @@ tests:
           any: true
         documentIndex: 1
 
-  - it: keeps DuckLake out of a project that is not analytical
+  - it: gives both enumerrans databases DuckLake
+    template: templates/databases.yaml
     asserts:
+      - contains:
+          path: spec.extensions
+          content:
+            name: pg_duckdb
+            ensure: present
+        documentIndex: 2
+      - contains:
+          path: spec.extensions
+          content:
+            name: pg_ducklake
+            ensure: present
+        documentIndex: 2
+      - contains:
+          path: spec.extensions
+          content:
+            name: pg_duckdb
+            ensure: present
+        documentIndex: 3
+      - contains:
+          path: spec.extensions
+          content:
+            name: pg_ducklake
+            ensure: present
+        documentIndex: 3
+
+  - it: keeps DuckLake out of a project that is not analytical
+    values:
+      - ../values/base.yaml
+      - fixtures/release.yaml
+      - fixtures/two-projects.yaml
+    asserts:
+      - template: templates/databases.yaml
+        equal:
+          path: metadata.name
+          value: lexico-production
+        documentIndex: 2
       - template: templates/databases.yaml
         notContains:
           path: spec.extensions
@@ -134,11 +171,11 @@ tests:
           content:
             name: pg_duckdb
           any: true
-        documentIndex: 3
+        documentIndex: 2
       - template: templates/cluster.yaml
         equal:
           path: spec.managed.roles[1].name
-          value: enumerrans_username
+          value: lexico_username
       - template: templates/cluster.yaml
         notContains:
           path: spec.managed.roles[1].inRoles
@@ -330,16 +367,26 @@ tests:
       - contains:
           path: spec.managed.roles[0].inRoles
           content: ducklake_superuser
+      - equal:
+          path: spec.managed.roles[1].name
+          value: enumerrans_username
+      - contains:
+          path: spec.managed.roles[1].inRoles
+          content: ducklake_superuser
 
   - it: lets every project role schedule pg_cron jobs, analytical or not
     template: templates/cluster.yaml
+    values:
+      - ../values/base.yaml
+      - fixtures/release.yaml
+      - fixtures/two-projects.yaml
     asserts:
       - contains:
           path: spec.managed.roles[0].inRoles
           content: cron_scheduler
       - equal:
           path: spec.managed.roles[1].name
-          value: enumerrans_username
+          value: lexico_username
       - equal:
           path: spec.managed.roles[1].inRoles
           value:

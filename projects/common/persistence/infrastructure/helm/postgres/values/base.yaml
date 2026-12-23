@@ -12,6 +12,7 @@ projects:
       - production
       - staging
   - name: enumerrans
+    analytical: true
     databases:
       - production
       - staging
