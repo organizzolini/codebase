@@ -178,6 +178,13 @@ tests:
       - isNotNull:
           path: spec.pgbouncer.parameters.max_prepared_statements
 
+  - it: pooler keeps each client's own search_path
+    template: templates/pooler.yaml
+    asserts:
+      - equal:
+          path: spec.pgbouncer.parameters.track_extra_parameters
+          value: IntervalStyle,search_path
+
   - it: keeps the volume when the cluster goes
     template: templates/cluster.yaml
     asserts:
