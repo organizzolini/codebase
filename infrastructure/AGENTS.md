@@ -123,6 +123,13 @@ The default `--mode merge` inserts the rows the target lacks and updates the one
 
 The enumerrans ingest Job writes `enumerrans_staging`, and the API reads `enumerrans_production`, so promote each run the same way: `nx run enumerrans-db:sync -- --source staging --target production`, with `--dry-run` first. Until then the site shows the previous data. The default merge only adds and updates rows, so a run whose bound shrank, or whose filters or headings were removed, leaves the old rows in production: use `--mode replace` for that run, with `--dry-run` first.
 
+**Expect a restart**: the cluster has one instance, so a restart takes every project's database down for about three minutes. Most of that is the shutdown waiting for open connections to close, up to CloudNativePG's default `smartShutdownTimeout` of 180 seconds. Two changes cause one, and a pull request with both restarts Postgres twice:
+
+- A setting whose `context` in `pg_settings` is `postmaster`, such as the preload list or `cron.use_background_workers`. Argo CD applies it when the pull request merges, before the release builds any image. Other settings only reload.
+- A new `image.tag`, which the release commit writes whenever the persistence package gets a new version.
+
+Merge such a change away from the daily backup at 03:00 UTC, and say in the pull request's rollout steps how many restarts to expect.
+
 **Rehearse a restore**: bootstrap a throwaway `Cluster` from `postgres-backups` with a `recoveryTarget` and the live cluster's preload list, extension image, parameters, and `ghcr-pull` pull secret, check the row counts against the live cluster, then delete it. Never restore over `postgres`.
 
 ### argocd Chart
@@ -149,6 +156,8 @@ argocd app diff --core <name>                 # the live-versus-desired diff, re
 kubectl get deploy -n <namespace>                          # image tag and ready replicas
 kubectl port-forward -n <namespace> svc/<app> 18080:80     # then curl localhost:18080/graphql
 ```
+
+Time requests there too, before calling a speed target met: the shared node is several times slower than a laptop. Paging the Aspects month view in a browser took under 0.2 seconds a request locally and up to 1.0 second in production.
 
 For a web application, open the changed page too, since an API that answers does not prove the page draws. The build has the API's address baked in, so serve the forwarded page through a local proxy that rewrites it. A browser pane that is hidden draws about one frame a second, so wait for animations to end before judging a chart.
 
