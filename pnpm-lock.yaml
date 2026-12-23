@@ -603,6 +603,9 @@ catalogs:
     openwiki:
       specifier: ^0.9.0
       version: 0.9.0
+    oxc-parser:
+      specifier: ^0.161.0
+      version: 0.161.0
     oxfmt:
       specifier: ^0.82.0
       version: 0.82.0
@@ -3682,12 +3685,18 @@ importers:
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      esquery:
+        specifier: 'catalog:'
+        version: 1.7.0
       ignore:
         specifier: 'catalog:'
         version: 7.0.17
       mdast:
         specifier: 'catalog:'
         version: 3.0.0
+      oxc-parser:
+        specifier: 'catalog:'
+        version: 0.161.0
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -3737,6 +3746,9 @@ importers:
       '@swc/helpers':
         specifier: 'catalog:'
         version: 0.5.24
+      '@types/esquery':
+        specifier: 'catalog:'
+        version: 1.5.4
       '@types/mdast':
         specifier: 'catalog:'
         version: 4.0.4

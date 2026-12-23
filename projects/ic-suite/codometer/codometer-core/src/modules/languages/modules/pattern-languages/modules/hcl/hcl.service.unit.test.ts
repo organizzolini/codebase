@@ -8,6 +8,7 @@ import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { HclSyntaxService } from "../../../../../syntax/modules/hcl-syntax/hcl-syntax.service";
+import { ScriptSyntaxService } from "../../../../../syntax/modules/script-syntax/script-syntax.service";
 import { SyntaxService } from "../../../../../syntax/syntax.service";
 
 import { HclService } from "./hcl.service";
@@ -57,7 +58,7 @@ describe(HclService, () => {
 
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(HclService, {
-      providers: [HclSyntaxService, SyntaxService],
+      providers: [HclSyntaxService, ScriptSyntaxService, SyntaxService],
     });
 
     service = instance;
@@ -70,7 +71,7 @@ describe(HclService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(HclService, {
-      providers: [HclSyntaxService, SyntaxService],
+      providers: [HclSyntaxService, ScriptSyntaxService, SyntaxService],
     });
 
     expect(instance).toBeInstanceOf(HclService);
