@@ -319,6 +319,17 @@ describe("dictionary lemmas integration suite", () => {
       });
     });
 
+    it("opens a page whose offset is beyond a 32-bit integer", async () => {
+      const pagination = { page: 30_000_000, size: 100 };
+
+      await expect(
+        service.lemmas(query({ pagination })),
+      ).resolves.toStrictEqual({
+        lemmas: [],
+        pageInfo: { ...pagination, total: 9 },
+      });
+    });
+
     it("counts the lemmas on a page past the end", async () => {
       await expect(
         service.lemmas(query({ pagination: { page: 9, size: 5 } })),
@@ -454,6 +465,28 @@ describe("dictionary lemmas integration suite", () => {
           query({ grouping, path: ["part-of-speech/noun", "gender/none"] }),
         ),
       ).resolves.toStrictEqual(["\u0101ra", "Bellum", "rosa"]);
+    });
+
+    it("narrows to a frequency band, ranked over every lemma", async () => {
+      const bands = { levels: ["frequency"] };
+
+      await expect(
+        lemmas(query({ grouping: bands, path: ["frequency/top-100"] })),
+      ).resolves.toStrictEqual(["amo", "amor", "puella", "rosa"]);
+      await expect(
+        lemmas(query({ grouping: bands, path: ["frequency/101-to-1000"] })),
+      ).resolves.toStrictEqual([]);
+    });
+
+    it("narrows to a first letter, macrons ignored", async () => {
+      await expect(
+        lemmas(
+          query({
+            grouping: { levels: ["first-letter"] },
+            path: ["first-letter/a"],
+          }),
+        ),
+      ).resolves.toStrictEqual(["abb\u00E6to", "amo", "amor", "\u0101ra"]);
     });
 
     it("reads a join two headings need once, within a filter", async () => {

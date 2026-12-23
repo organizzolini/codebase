@@ -615,6 +615,11 @@ describe("dictionary filter SQL integration suite", () => {
       meanings: ["night"],
       partOfSpeech: "noun",
     });
+    const kept = await seed({
+      lemma: "lux",
+      meanings: ["day", "night"],
+      partOfSpeech: "noun",
+    });
     await ingestAnalytical(database);
     await seed({ lemma: "dies", meanings: ["day"], partOfSpeech: "noun" });
     await database.repository(Lexeme).softDelete(gone.id);
@@ -622,9 +627,9 @@ describe("dictionary filter SQL integration suite", () => {
     // Not yet copied, then deleted since the copy.
     await expect(
       matches(where("translation", MATCHES, "day")),
-    ).resolves.toStrictEqual({});
+    ).resolves.toStrictEqual({ [kept.lemma]: 1 });
     await expect(
       matches(where("translation", MATCHES, "night")),
-    ).resolves.toStrictEqual({});
+    ).resolves.toStrictEqual({ [kept.lemma]: 1 });
   });
 });

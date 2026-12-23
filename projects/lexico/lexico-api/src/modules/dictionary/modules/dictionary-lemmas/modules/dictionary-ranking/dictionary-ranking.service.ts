@@ -47,10 +47,11 @@ export class DictionaryRankingService {
     const parameters = [...compiled.parameters];
     const { conditions, joins } = this.requestsService.narrow(path, parameters);
     const where = conditions.length > 0 ? conditions.join(" and ") : "true";
-    const integer = (value: number): string =>
-      `cast(${analyticalValue(parameters, String(value))} as integer)`;
-    const limit = integer(pagination.size);
-    const offset = integer((pagination.page - 1) * pagination.size);
+    // A far page's offset is past 32 bits.
+    const bigint = (value: number): string =>
+      `cast(${analyticalValue(parameters, String(value))} as bigint)`;
+    const limit = bigint(pagination.size);
+    const offset = bigint((pagination.page - 1) * pagination.size);
     const order = orderOf(sorts);
 
     return queryAnalytical<DictionaryPageRow>(
