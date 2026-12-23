@@ -146,7 +146,6 @@ describe(NumberTag, () => {
       analytical: true,
       database: DatabaseModule,
       entities: [...DATABASE_ENTITIES],
-      extensions: ["roaringbitmap"],
       migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
       project: "enumerrans",
     });

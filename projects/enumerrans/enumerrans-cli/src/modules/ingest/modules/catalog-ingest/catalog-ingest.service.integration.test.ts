@@ -59,7 +59,6 @@ describe("catalog ingest against a database", () => {
       analytical: true,
       database: EnumerransDatabaseModule,
       entities: [...ENUMERRANS_DATABASE_ENTITIES],
-      extensions: ["roaringbitmap"],
       migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
       project: "enumerrans",
     });
