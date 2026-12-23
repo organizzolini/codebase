@@ -800,38 +800,21 @@ const codependixConfiguration: CodependixConfiguration = {
         name: "react-does-not-depend-on-nestjs",
         to: { project: ["!(interface)"], tags: ["framework:nestjs"] },
       },
-      {
-        from: { tags: ["domain:caelundas"] },
-        kind: "forbid",
+      ...[
+        "affirmancy",
+        "caelundas",
+        "enumerrans",
+        "lexico",
+        "meanderaw",
+        "sempientor",
+      ].map((domain) => ({
+        from: { tags: [`domain:${domain}`] },
+        kind: "forbid" as const,
         message:
           "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
-        name: "caelundas-does-not-reach-lexico",
-        to: { tags: ["domain:lexico"] },
-      },
-      {
-        from: { tags: ["domain:lexico"] },
-        kind: "forbid",
-        message:
-          "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
-        name: "lexico-does-not-reach-caelundas",
-        to: { tags: ["domain:caelundas"] },
-      },
-      {
-        from: { tags: ["domain:enumerrans"] },
-        kind: "forbid",
-        message:
-          "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
-        name: "enumerrans-does-not-reach-other-domains",
-        to: { tags: ["domain:caelundas", "domain:lexico"] },
-      },
-      {
-        from: { tags: ["domain:caelundas", "domain:lexico"] },
-        kind: "forbid",
-        message:
-          "The domains share no code by design; anything genuinely common belongs in a package none of them owns.",
-        name: "other-domains-do-not-reach-enumerrans",
-        to: { tags: ["domain:enumerrans"] },
-      },
+        name: `${domain}-does-not-reach-other-domains`,
+        to: { tags: [`domain:!(${domain})`] },
+      })),
       {
         from: { tags: ["name:testing"] },
         kind: "allow",
