@@ -147,16 +147,10 @@ export class EventsService {
       return false;
     }
 
-    return filter.rules.length === 0 || this.isMatchingDateRule(filter, dates);
-  }
+    if (filter.rules.length === 0) {
+      return true;
+    }
 
-  /**
-   * Whether the filter's only rule names exactly `dates`.
-   */
-  private isMatchingDateRule(
-    filter: EventFilterGroup,
-    dates: DateRange | null | undefined,
-  ): boolean {
     if (filter.rules.length !== 1 || dates === null || dates === undefined) {
       return false;
     }
@@ -270,18 +264,13 @@ export class EventsService {
   // 🌎 Public Methods
 
   /**
-   * The span and zone of the whole dataset, open edges left out, or null when it holds no event.
+   * The size and zone of the whole dataset, or null when it holds no event.
    */
   public async describeDataset(): Promise<EventsDataset | null> {
     const total = await this.calendarEventRepository
       .createQueryBuilder("event")
       .select("count(event.id)", "count")
-      .addSelect(
-        "min(event.start) filter (where isfinite(event.start))",
-        "start",
-      )
-      .addSelect("max(event.end) filter (where isfinite(event.end))", "end")
-      .getRawOne<{ count: string; end: Date | null; start: Date | null }>();
+      .getRawOne<{ count: string }>();
     const timezone = await this.findPrimaryTimezone();
 
     if (
@@ -292,12 +281,7 @@ export class EventsService {
       return null;
     }
 
-    return {
-      count: Number(total.count),
-      end: total.end,
-      start: total.start,
-      timezone,
-    };
+    return { count: Number(total.count), timezone };
   }
 
   /**

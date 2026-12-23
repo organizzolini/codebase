@@ -134,21 +134,17 @@ describe(EventsService, () => {
   });
 
   describe("describeDataset", () => {
-    it("describes the dataset from its count, span and busiest zone", async () => {
+    it("describes the dataset from its count and busiest zone", async () => {
       expect.hasAssertions();
 
-      const start = new Date("2026-03-01T00:00:00Z");
-      const end = new Date("2026-03-02T00:00:00Z");
       const { service } = await build(
         [],
         [],
-        [{ count: "2", end, start }, { timezone: "America/New_York" }],
+        [{ count: "2" }, { timezone: "America/New_York" }],
       );
 
       await expect(service.describeDataset()).resolves.toStrictEqual({
         count: 2,
-        end,
-        start,
         timezone: "America/New_York",
       });
     });

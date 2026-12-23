@@ -517,12 +517,15 @@ describe(GroupingService, () => {
         endLocalDay: "2026-04-02",
       });
 
-      for (const field of ["day", "weekday", "hour", "duration"]) {
+      for (const field of ["day", "weekday", "hour"]) {
         await expect(keysOf(open, level(field))).resolves.toStrictEqual([]);
       }
 
       await expect(keysOf(open, level("end_day"))).resolves.toStrictEqual([
         "end_day_2026_04_02",
+      ]);
+      await expect(keysOf(open, level("duration"))).resolves.toStrictEqual([
+        "duration_months",
       ]);
     });
 

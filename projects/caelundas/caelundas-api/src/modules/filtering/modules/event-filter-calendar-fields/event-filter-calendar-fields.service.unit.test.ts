@@ -76,6 +76,22 @@ describe(EventFilterCalendarFieldsService, () => {
     ).toBe(false);
   });
 
+  it("counts an open event among the longest", () => {
+    expect.hasAssertions();
+
+    const open = createEventRecord({ ...OPEN_EDGES, id: "open" });
+
+    expect(
+      service.compileCalendarRule(
+        rule(
+          CALENDAR_FIELD_IDS.duration,
+          "is_any_of",
+          DURATION_BUCKETS.at(-1)?.value ?? "",
+        ),
+      )?.(open),
+    ).toBe(true);
+  });
+
   it.each([
     ["duration", "is_none_of", "is_any_of", [DURATION_BUCKETS[0]?.value ?? ""]],
     ["hour", "not_between", "between", ["0", "12"]],

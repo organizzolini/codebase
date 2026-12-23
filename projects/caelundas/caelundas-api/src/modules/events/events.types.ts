@@ -47,11 +47,9 @@ export interface EventRecord extends Omit<
   startLocalHour: number;
 }
 
-/** The span and dominant timezone of the whole dataset. */
+/** The size and dominant timezone of the whole dataset. */
 export interface EventsDataset {
   count: number;
-  end: Date | null;
-  start: Date | null;
   timezone: string;
 }
 

@@ -56,13 +56,17 @@ export class SortingService {
     ranks: TagRanks,
   ): number {
     const [left, right] = pair;
+    const prefix = ranks.prefixes.get(level.tag ?? "");
 
     if (level.key === "name") {
       return NATURAL_COLLATOR.compare(left.name, right.name);
     }
 
     if (level.key === "tag") {
-      return this.compareTagPlaces(level, pair, ranks);
+      return (
+        this.placeTags(left.tags, prefix, ranks) -
+        this.placeTags(right.tags, prefix, ranks)
+      );
     }
 
     if (level.key === "duration") {
@@ -72,21 +76,6 @@ export class SortingService {
     return level.key === "end"
       ? this.compareNumbers(left.end, right.end)
       : this.compareNumbers(left.start, right.start);
-  }
-
-  /** Orders two events by where their tags fall beneath the sort's tag. */
-  private compareTagPlaces(
-    level: SortLevel,
-    pair: readonly [EventRecord, EventRecord],
-    ranks: TagRanks,
-  ): number {
-    const [left, right] = pair;
-    const prefix = ranks.prefixes.get(level.tag ?? "");
-
-    return (
-      this.placeTags(left.tags, prefix, ranks) -
-      this.placeTags(right.tags, prefix, ranks)
-    );
   }
 
   /** A group's number for a key: its count, first start, earliest end, or total duration. */
@@ -211,8 +200,9 @@ export class SortingService {
 
     return events.toSorted((left, right) => {
       for (const level of applicable) {
-        const sign = SORT_SIGNS[level.direction];
-        const result = sign * this.compareEvents(level, [left, right], ranks);
+        const result =
+          SORT_SIGNS[level.direction] *
+          this.compareEvents(level, [left, right], ranks);
 
         if (result !== 0) {
           return result;
