@@ -5,7 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { RenderFormatService } from "./render-format.service";
 import { RenderService } from "./render.service";
 
-import type { MetricRow, ProjectFailure } from "../changes/changes.types";
+import type { MetricRow, ProjectFailure } from "../comparison/comparison.types";
 
 /** Builds a row with only the fields a case cares about. */
 function buildRow(overrides: Partial<MetricRow> = {}): MetricRow {

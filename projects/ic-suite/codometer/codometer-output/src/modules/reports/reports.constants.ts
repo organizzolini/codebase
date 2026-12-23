@@ -17,7 +17,11 @@ export const REPORT_GLOBS = [
   "tools/*/codometer-report.json",
 ];
 
-/** Report shape this diff reads; malformed reports count as nothing. */
+/**
+ * Report shape read from disk; malformed reports count as nothing.
+ *
+ * Reports on `main` may predate a field, so what a comparison never needs has a default.
+ */
 export const codometerReportSchema = z.object({
   failures: z
     .array(
@@ -30,12 +34,23 @@ export const codometerReportSchema = z.object({
         subject: z.string(),
       }),
     )
-    .optional(),
+    .default([]),
   targets: z.array(
     z.object({
       empty: z.boolean(),
+      files: z.number().default(0),
       metrics: z.array(
         z.object({
+          instances: z
+            .array(
+              z.object({
+                file: z.string(),
+                line: z.number().optional(),
+                measured: z.number(),
+              }),
+            )
+            .nullable()
+            .default(null),
           limits: z.array(
             z.object({
               breached: z.boolean(),
@@ -45,6 +60,7 @@ export const codometerReportSchema = z.object({
             }),
           ),
           name: z.string(),
+          path: z.string().default(""),
           unit: z.enum(["bytes"]).nullable(),
           value: z.number(),
         }),

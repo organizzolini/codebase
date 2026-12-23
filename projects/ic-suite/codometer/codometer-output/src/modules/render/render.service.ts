@@ -3,7 +3,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { RenderFormatService } from "./render-format.service";
 import { HEADING, TABLE_HEADER } from "./render.constants";
 
-import type { MetricRow, ProjectFailure } from "../changes/changes.types";
+import type { MetricRow, ProjectFailure } from "../comparison/comparison.types";
 import type { RenderSectionArguments } from "./render.types";
 
 /** Renders codometer's measured changes as the body of the report. */

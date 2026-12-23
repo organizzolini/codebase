@@ -2,12 +2,13 @@ import path from "node:path";
 
 import { ConfigurationService } from "@codometer/input";
 import {
-  ChangesService,
   CODOMETER_MARKERS,
+  ComparisonService,
   DeliveryService,
   DocumentsService,
   RenderConfigurationService,
   RenderService,
+  ReportsService,
 } from "@codometer/output";
 import { Injectable } from "@nestjs/common";
 
@@ -41,7 +42,7 @@ import type {
   ResolvedCodometerConfiguration,
   RunMode,
 } from "@codometer/input";
-import type { MetricCollection } from "@codometer/output";
+import type { MetricCollection, ReportLocation } from "@codometer/output";
 
 /**
  * The whole run behind `codometer measure`, `changes` and `configuration`.
@@ -60,7 +61,8 @@ export class RunService {
     private readonly deliveryService: DeliveryService,
     private readonly reportService: ReportService,
     private readonly destinationsService: DestinationsService,
-    private readonly changesService: ChangesService,
+    private readonly reportsService: ReportsService,
+    private readonly comparisonService: ComparisonService,
     private readonly documentsService: DocumentsService,
     private readonly renderService: RenderService,
     private readonly listingService: ConfigurationListingService,
@@ -95,6 +97,20 @@ export class RunService {
         },
       ],
     };
+  }
+
+  /** Reads one project's reports, where each side has one, and joins them. */
+  private compareReports(location: ReportLocation): MetricCollection {
+    const { afterPath, beforePath, project } = location;
+
+    return this.comparisonService.compare({
+      after: this.reportsService.read(afterPath),
+      before:
+        beforePath === undefined
+          ? undefined
+          : this.reportsService.read(beforePath),
+      project,
+    });
   }
 
   /** Says what failed a run as plain lines: each failing limit, each part that could not be measured, each stale report. */
@@ -325,12 +341,19 @@ export class RunService {
       options.directory,
     );
 
-    return this.changesService.collect({
-      baselineDirectory: this.configurationService.parseOptionalOption(
-        options.baseline,
-      ),
-      workingDirectory: path.resolve(workingDirectory, directory ?? ""),
-    });
+    const collections = this.reportsService
+      .find({
+        baselineDirectory: this.configurationService.parseOptionalOption(
+          options.baseline,
+        ),
+        workingDirectory: path.resolve(workingDirectory, directory ?? ""),
+      })
+      .map((location) => this.compareReports(location));
+
+    return {
+      failures: collections.flatMap((collection) => collection.failures),
+      rows: collections.flatMap((collection) => collection.rows),
+    };
   }
 
   /** Renders what `collectChanges` found and puts it where the options say: a file, a document, or standard output. */
