@@ -46,6 +46,38 @@ export class EventFilterTimeKeysService {
 
   // 🔏 Private Methods
 
+  /** A duration key as a test of the event's minutes, or null. */
+  private compileDurationKey(value: string): EventPredicate | null {
+    const bucket = DURATION_BUCKETS.find((entry) => entry.value === value);
+
+    return bucket === undefined
+      ? null
+      : (event) =>
+          event.durationMinutes >= bucket.minimum &&
+          event.durationMinutes <= bucket.maximum;
+  }
+
+  /** A parsed time key as a test of an event, or null. */
+  private compileParsedKey(parsed: ParsedTimeKey): EventPredicate | null {
+    if (parsed.period === "duration") {
+      return this.compileDurationKey(parsed.bucket);
+    }
+
+    if (parsed.period === "hour") {
+      return parsed.edge === "end"
+        ? (event) => event.endLocalHour === parsed.value
+        : (event) => event.startLocalHour === parsed.value;
+    }
+
+    if (parsed.period === "weekday") {
+      return parsed.edge === "end"
+        ? (event) => this.readWeekday(event.endLocalDay) === parsed.value
+        : (event) => this.readWeekday(event.startLocalDay) === parsed.value;
+    }
+
+    return this.compileRangeKey(parsed.edge, parsed.range);
+  }
+
   /** A date-period time key's range as a test on its event edge. */
   private compileRangeKey(edge: TimeEdge, range: DateRange): EventPredicate {
     const [first, last] = range;
@@ -70,32 +102,55 @@ export class EventFilterTimeKeysService {
       : field;
   }
 
+  /** Parses a `duration` key, which only bounds the start edge. */
+  private parseDurationKey(edge: TimeEdge, raw: string): null | ParsedTimeKey {
+    return edge === "start" &&
+      DURATION_BUCKETS.some(({ value }) => value === raw)
+      ? { bucket: raw, edge: "start", period: "duration" }
+      : null;
+  }
+
+  /** Parses a two-digit `hour` key on the start or end edge. */
+  private parseHourKey(
+    edge: "end" | "start",
+    raw: string,
+  ): null | ParsedTimeKey {
+    const value = /^\d{2}$/u.test(raw) ? Number(raw) : Number.NaN;
+
+    return value >= HOURS.minimum && value <= HOURS.maximum
+      ? { edge, period: "hour", value }
+      : null;
+  }
+
+  /** Reads a `YYYY_MM` value into the month's first and last day. */
+  private parseMonthRange(raw: string): DateRange | null {
+    const first = /^\d{4}_\d{2}$/u.test(raw)
+      ? this.readValidDay(`${raw}_01`)
+      : null;
+
+    return first === null
+      ? null
+      : [
+          first,
+          new Date(
+            Date.UTC(Number(raw.slice(0, 4)), Number(raw.slice(5, 7)), 0),
+          )
+            .toISOString()
+            .slice(0, 10),
+        ];
+  }
+
   /** Reads a `year`, `month`, `week`, or `day` value into its first and last local day. */
   private parsePeriodRange(
     period: "day" | "month" | "week" | "year",
     raw: string,
   ): DateRange | null {
     if (period === "year") {
-      return /^\d{4}$/u.test(raw) && this.readValidDay(`${raw}_01_01`) !== null
-        ? [`${raw}-01-01`, `${raw}-12-31`]
-        : null;
+      return this.parseYearRange(raw);
     }
 
     if (period === "month") {
-      const first = /^\d{4}_\d{2}$/u.test(raw)
-        ? this.readValidDay(`${raw}_01`)
-        : null;
-
-      return first === null
-        ? null
-        : [
-            first,
-            new Date(
-              Date.UTC(Number(raw.slice(0, 4)), Number(raw.slice(5, 7)), 0),
-            )
-              .toISOString()
-              .slice(0, 10),
-          ];
+      return this.parseMonthRange(raw);
     }
 
     const start = this.readValidDay(raw);
@@ -104,10 +159,34 @@ export class EventFilterTimeKeysService {
       return null;
     }
 
-    if (period === "day") {
-      return [start, start];
+    return period === "day" ? [start, start] : this.parseWeekRange(start);
+  }
+
+  /** Parses a non-date time key (`duration`, `hour`, or `weekday`), or null. */
+  private parseScalarTimeKey(
+    edge: TimeEdge,
+    period: string,
+    raw: string,
+  ): null | ParsedTimeKey {
+    if (period === "duration") {
+      return this.parseDurationKey(edge, raw);
     }
 
+    if (edge === "during") {
+      return null;
+    }
+
+    if (period === "hour") {
+      return this.parseHourKey(edge, raw);
+    }
+
+    return period === "weekday" && /^[0-6]$/u.test(raw)
+      ? { edge, period: "weekday", value: Number(raw) }
+      : null;
+  }
+
+  /** The seven days from a Sunday, or null for any other weekday. */
+  private parseWeekRange(start: string): DateRange | null {
     return this.readWeekday(start) === 0
       ? [
           start,
@@ -121,33 +200,10 @@ export class EventFilterTimeKeysService {
       : null;
   }
 
-  /** Parses a non-date time key (`duration`, `hour`, or `weekday`), or null. */
-  private parseScalarTimeKey(
-    edge: TimeEdge,
-    period: string,
-    raw: string,
-  ): null | ParsedTimeKey {
-    if (period === "duration") {
-      return edge === "start" &&
-        DURATION_BUCKETS.some(({ value }) => value === raw)
-        ? { bucket: raw, edge: "start", period: "duration" }
-        : null;
-    }
-
-    if (edge === "during") {
-      return null;
-    }
-
-    if (period === "hour") {
-      const value = /^\d{2}$/u.test(raw) ? Number(raw) : Number.NaN;
-
-      return value >= HOURS.minimum && value <= HOURS.maximum
-        ? { edge, period: "hour", value }
-        : null;
-    }
-
-    return period === "weekday" && /^[0-6]$/u.test(raw)
-      ? { edge, period: "weekday", value: Number(raw) }
+  /** Reads a `YYYY` value into the year's first and last day. */
+  private parseYearRange(raw: string): DateRange | null {
+    return /^\d{4}$/u.test(raw) && this.readValidDay(`${raw}_01_01`) !== null
+      ? [`${raw}-01-01`, `${raw}-12-31`]
       : null;
   }
 
@@ -156,29 +212,38 @@ export class EventFilterTimeKeysService {
     texts: readonly string[],
     duringOnly: boolean,
   ): DateRange | null {
-    let first: string | undefined;
-    let last: string | undefined;
+    const firsts: string[] = [];
+    const lasts: string[] = [];
 
     for (const value of texts) {
-      const parsed = this.parseTimeKey(value);
+      const range = this.readBoundedRange(value, duringOnly);
 
-      if (
-        parsed === null ||
-        !("range" in parsed) ||
-        (duringOnly && parsed.edge !== "during")
-      ) {
+      if (range === null) {
         return null;
       }
 
-      first =
-        first === undefined || parsed.range[0] < first
-          ? parsed.range[0]
-          : first;
-      last =
-        last === undefined || parsed.range[1] > last ? parsed.range[1] : last;
+      firsts.push(range[0]);
+      lasts.push(range[1]);
     }
 
+    const first = firsts.toSorted()[0];
+    const last = lasts.toSorted().at(-1);
+
     return first === undefined || last === undefined ? null : [first, last];
+  }
+
+  /** The date range of one time key, or null if it has none that counts. */
+  private readBoundedRange(
+    value: string,
+    duringOnly: boolean,
+  ): DateRange | null {
+    const parsed = this.parseTimeKey(value);
+
+    return parsed === null ||
+      !("range" in parsed) ||
+      (duringOnly && parsed.edge !== "during")
+      ? null
+      : parsed.range;
   }
 
   /** Validates a `YYYY_MM_DD` string as a real calendar day in `YYYY-MM-DD` form. */
@@ -229,35 +294,7 @@ export class EventFilterTimeKeysService {
 
     const parsed = this.parseTimeKey(key);
 
-    if (parsed === null) {
-      return null;
-    }
-
-    if (parsed.period === "duration") {
-      const bucket = DURATION_BUCKETS.find(
-        ({ value }) => value === parsed.bucket,
-      );
-
-      return bucket === undefined
-        ? null
-        : (event) =>
-            event.durationMinutes >= bucket.minimum &&
-            event.durationMinutes <= bucket.maximum;
-    }
-
-    if (parsed.period === "hour") {
-      return parsed.edge === "end"
-        ? (event) => event.endLocalHour === parsed.value
-        : (event) => event.startLocalHour === parsed.value;
-    }
-
-    if (parsed.period === "weekday") {
-      return parsed.edge === "end"
-        ? (event) => this.readWeekday(event.endLocalDay) === parsed.value
-        : (event) => this.readWeekday(event.startLocalDay) === parsed.value;
-    }
-
-    return this.compileRangeKey(parsed.edge, parsed.range);
+    return parsed === null ? null : this.compileParsedKey(parsed);
   }
 
   /** A tag-operator rule on a time period whose values are valid time keys. */

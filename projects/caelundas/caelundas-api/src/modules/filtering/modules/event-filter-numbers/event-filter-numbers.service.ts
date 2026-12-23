@@ -33,6 +33,19 @@ export class EventFilterNumbersService {
 
   // 🔏 Private Methods
 
+  /** Whether a tag sits beneath the root, by primary path or ancestry. */
+  private isBeneath(
+    index: TagIndex,
+    id: string,
+    rootId: string | undefined,
+  ): boolean {
+    return (
+      rootId !== undefined &&
+      (index.primary.get(id)?.rootId === rootId ||
+        index.ancestors.get(id)?.has(rootId) === true)
+    );
+  }
+
   /**
    * The number a tag's name ends in, such as 6 for Harmonic 6, or none.
    */
@@ -122,9 +135,7 @@ export class EventFilterNumbersService {
         const number = this.readTagNumber(index.nodes.get(id)?.name);
 
         if (
-          rootId !== undefined &&
-          (index.primary.get(id)?.rootId === rootId ||
-            index.ancestors.get(id)?.has(rootId) === true) &&
+          this.isBeneath(index, id, rootId) &&
           number !== null &&
           condition.test(number)
         ) {

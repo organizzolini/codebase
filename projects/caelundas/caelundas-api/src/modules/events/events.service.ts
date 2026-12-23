@@ -147,10 +147,16 @@ export class EventsService {
       return false;
     }
 
-    if (filter.rules.length === 0) {
-      return true;
-    }
+    return filter.rules.length === 0 || this.isMatchingDateRule(filter, dates);
+  }
 
+  /**
+   * Whether the filter's only rule names exactly `dates`.
+   */
+  private isMatchingDateRule(
+    filter: EventFilterGroup,
+    dates: DateRange | null | undefined,
+  ): boolean {
     if (filter.rules.length !== 1 || dates === null || dates === undefined) {
       return false;
     }

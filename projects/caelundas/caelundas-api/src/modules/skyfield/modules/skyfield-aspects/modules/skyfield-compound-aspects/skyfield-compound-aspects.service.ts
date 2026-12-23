@@ -48,6 +48,45 @@ export class SkyfieldCompoundAspectsService {
     }
   }
 
+  /** Adds the wanted 3-body patterns one triple forms. */
+  private addTripleEdges(
+    triple: readonly SkyfieldBodyPlacement[],
+    context: PatternContext,
+    want: Readonly<{ trine: boolean; tSquare: boolean; yod: boolean }>,
+  ): void {
+    if (want.trine) {
+      this.addEdges(
+        context.matches,
+        this.matchTriangle(context.index, triple, "trine"),
+        "grand_trine",
+      );
+    }
+
+    if (want.tSquare) {
+      this.addEdges(
+        context.matches,
+        this.matchApexTriple(triple, {
+          ...context,
+          base: "opposite",
+          legs: "square",
+        }),
+        "t_square",
+      );
+    }
+
+    if (want.yod) {
+      this.addEdges(
+        context.matches,
+        this.matchApexTriple(triple, {
+          ...context,
+          base: "sextile",
+          legs: "quincunx",
+        }),
+        "yod",
+      );
+    }
+  }
+
   /** Detects hexagrams (two disjoint grand trines). */
   private collectHexagrams(
     bodies: readonly SkyfieldBodyPlacement[],
@@ -205,37 +244,11 @@ export class SkyfieldCompoundAspectsService {
     }
 
     for (const triple of combinations(bodies, 3)) {
-      if (wantTrine) {
-        this.addEdges(
-          context.matches,
-          this.matchTriangle(context.index, triple, "trine"),
-          "grand_trine",
-        );
-      }
-
-      if (wantTSquare) {
-        this.addEdges(
-          context.matches,
-          this.matchApexTriple(triple, {
-            ...context,
-            base: "opposite",
-            legs: "square",
-          }),
-          "t_square",
-        );
-      }
-
-      if (wantYod) {
-        this.addEdges(
-          context.matches,
-          this.matchApexTriple(triple, {
-            ...context,
-            base: "sextile",
-            legs: "quincunx",
-          }),
-          "yod",
-        );
-      }
+      this.addTripleEdges(triple, context, {
+        trine: wantTrine,
+        tSquare: wantTSquare,
+        yod: wantYod,
+      });
     }
   }
 
