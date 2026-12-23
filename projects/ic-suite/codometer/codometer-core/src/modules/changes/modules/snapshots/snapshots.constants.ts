@@ -82,9 +82,7 @@ export class NoSharedCommitError extends Error {
 /** Raised when a folder is not inside a git working tree. */
 export class NotARepositoryError extends Error {
   constructor(directory: string, cause: Error) {
-    super(`${directory} is not inside a git repository.\n${cause.message}`, {
-      cause,
-    });
+    super(`${directory} is not inside a git repository.`, { cause });
     this.name = "NotARepositoryError";
   }
 }

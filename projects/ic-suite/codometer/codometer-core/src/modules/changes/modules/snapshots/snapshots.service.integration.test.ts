@@ -536,7 +536,10 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
     const failure = compare(directory, readRoot);
 
     await expect(failure).rejects.toThrow(NotARepositoryError);
-    await expect(failure).rejects.toThrow(directory);
+    await expect(failure).rejects.toMatchObject({
+      cause: expect.any(Error) as unknown,
+      message: `${directory} is not inside a git repository.`,
+    });
   });
 
   it("does not blame the folder when git cannot be run", async () => {

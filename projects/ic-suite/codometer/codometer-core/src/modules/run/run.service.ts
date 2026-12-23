@@ -12,6 +12,7 @@ import {
 } from "@codometer/output";
 import { Injectable } from "@nestjs/common";
 
+import { MissingChangesError } from "../changes/changes.constants";
 import { MeasureService } from "../measure/measure.service";
 import { SourceScopeService } from "../measure/modules/source-scope/source-scope.service";
 
@@ -42,7 +43,12 @@ import type {
   MeasureCommandOptions,
   ResolvedCodometerConfiguration,
 } from "@codometer/input";
-import type { MetricCollection, ReportLocation } from "@codometer/output";
+import type { CodometerChangeReport } from "@codometer/interface";
+import type {
+  DocumentDestination,
+  MetricCollection,
+  ReportLocation,
+} from "@codometer/output";
 
 /**
  * The whole run behind `codometer measure`, `changes` and `configuration`.
@@ -292,6 +298,14 @@ export class RunService {
     }
   }
 
+  /** The file and document the options name for a change report. */
+  private readDestination(options: ChangesRunOptions): DocumentDestination {
+    return {
+      markdown: this.configurationService.parseOptionalOption(options.markdown),
+      output: this.configurationService.parseOptionalOption(options.output),
+    };
+  }
+
   // 🌎 Public Methods
 
   /** Diffs every project's report against the baseline, from the directory the options name beneath the working directory. */
@@ -318,6 +332,51 @@ export class RunService {
     };
   }
 
+  /** Renders what a branch changed, by the types `--config` declares, and emits it within `--maximum-characters`. */
+  async emitChangeReport(
+    options: ChangesRunOptions,
+    report: CodometerChangeReport,
+  ): Promise<void> {
+    const configurationPath =
+      this.configurationService.requireConfigurationPath(
+        this.configurationService.parseOptionalOption(options.config),
+        "--config",
+      );
+    const { changes } = await this.configurationService.loadConfiguration({
+      configurationPath,
+    });
+
+    if (changes === undefined) {
+      throw new MissingChangesError(configurationPath);
+    }
+
+    const maximum = this.configurationService.parseOptionalOption(
+      options.maximumCharacters,
+    );
+    const body = this.renderService.renderChanges({
+      baselineUrl: this.configurationService.parseOptionalOption(
+        options.baselineUrl,
+      ),
+      maximumCharacters:
+        maximum === undefined
+          ? undefined
+          : Number(maximum) -
+            this.documentsService.wrap("", CODOMETER_MARKERS).length,
+      pullRequestUrl: this.configurationService.parseOptionalOption(
+        options.pullRequestUrl,
+      ),
+      report,
+      types: changes.types,
+    });
+
+    await this.documentsService.emit({
+      body,
+      destination: this.readDestination(options),
+      label: "codometer changes",
+      markers: CODOMETER_MARKERS,
+    });
+  }
+
   /** Renders what `collectChanges` found and puts it where the options say: a file, a document, or standard output. */
   async emitChanges(
     options: ChangesRunOptions,
@@ -333,12 +392,7 @@ export class RunService {
 
     await this.documentsService.emit({
       body,
-      destination: {
-        markdown: this.configurationService.parseOptionalOption(
-          options.markdown,
-        ),
-        output: this.configurationService.parseOptionalOption(options.output),
-      },
+      destination: this.readDestination(options),
       label: "codometer changes",
       markers: CODOMETER_MARKERS,
     });

@@ -29,6 +29,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { captureOutput, createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { MissingChangesError } from "../changes/changes.constants";
 import { MeasureService } from "../measure/measure.service";
 import { SourceScopeService } from "../measure/modules/source-scope/source-scope.service";
 
@@ -54,6 +55,7 @@ import type {
   ResolvedCodometerInput,
   ResolvedCodometerLimit,
 } from "@codometer/input";
+import type { CodometerChangeReport } from "@codometer/interface";
 import type {
   JsonService,
   MarkdownService,
@@ -703,7 +705,9 @@ describe(RunService, () => {
           >({
             destination: expect.objectContaining<
               Partial<ResolvedMarkdownDestination>
-            >({ custom: [customStatistic] }),
+            >({
+              custom: [customStatistic],
+            }),
           }),
         );
       });
@@ -1078,7 +1082,10 @@ describe(RunService, () => {
           failures: [
             ...(after?.failures ?? []),
             ...(before?.failures ?? []),
-          ].map((failure) => ({ ...failure, project })),
+          ].map((failure) => ({
+            ...failure,
+            project,
+          })),
           rows: [{ ...row, project }],
         }),
       );
@@ -1149,6 +1156,94 @@ describe(RunService, () => {
 
       expect(readFileSync(destination, "utf8")).toContain(
         "https://example.test/actions/runs/1",
+      );
+    });
+  });
+
+  describe("emitChangeReport", () => {
+    const report: CodometerChangeReport = {
+      failures: [],
+      items: [],
+      metrics: [],
+      sizes: [],
+      uncovered: Array.from(
+        { length: 9 },
+        (_, index) => `src/loose-${index}.ts`,
+      ),
+    };
+
+    beforeEach(() => {
+      vi.mocked(configurationService.loadConfiguration).mockResolvedValue({
+        ...buildConfiguration(),
+        changes: {
+          ignore: [],
+          projects: {
+            configuration: "codometer.config.ts",
+            marker: "**/project.json",
+          },
+          types: [],
+        },
+      });
+    });
+
+    /** Emits to a fresh file, and returns what it holds. */
+    async function emit(options: ChangesRunOptions): Promise<string> {
+      const destination = path.join(
+        createTemporaryDirectory("changes"),
+        "section.md",
+      );
+
+      await buildService().emitChangeReport(
+        { config: "codometer.config.ts", output: destination, ...options },
+        report,
+      );
+
+      return readFileSync(destination, "utf8").trimEnd();
+    }
+
+    it("writes what the branch changed between the markers", async () => {
+      const written = await emit({});
+
+      expect(written).toContain("<!-- codometer-changes:start -->");
+      expect(written).toContain("No structural changes.");
+      expect(written).toContain("loose-8.ts");
+      expect(configurationService.loadConfiguration).toHaveBeenCalledWith({
+        configurationPath: "codometer.config.ts",
+      });
+    });
+
+    it("links names, and the baseline, where it is told to", async () => {
+      const written = await emit({
+        baselineUrl: "https://example.test/runs/1",
+        pullRequestUrl: "https://example.test/pull/1",
+      });
+
+      expect(written).toContain("https://example.test/pull/1");
+    });
+
+    it("counts the markers against the most characters it may hold", async () => {
+      const whole = await emit({});
+      const fitting = await emit({ maximumCharacters: String(whole.length) });
+      const shortened = await emit({
+        maximumCharacters: String(whole.length - 1),
+      });
+
+      expect(fitting).toBe(whole);
+      expect(shortened.length).toBeLessThan(whole.length);
+      expect(shortened).toContain("not listed");
+    });
+
+    it("refuses a configuration with no changes", async () => {
+      vi.mocked(configurationService.loadConfiguration).mockResolvedValue(
+        buildConfiguration(),
+      );
+
+      await expect(emit({})).rejects.toThrow(MissingChangesError);
+    });
+
+    it("refuses to guess the configuration", async () => {
+      await expect(emit({ config: undefined })).rejects.toThrow(
+        ConfigurationPathRequiredError,
       );
     });
   });
