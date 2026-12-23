@@ -28,8 +28,7 @@ export function checkFilterable(
     const picked = value === OTHER ? branch : value;
     const tag = TAGS.find(({ slug }) => slug === picked);
 
-    // A disabled tag stays valid and matches nothing.
-    if (tag !== undefined && !tag.isDisabled && !tag.isFilterable) {
+    if (tag !== undefined && !tag.isFilterable) {
       throw new RangeError(`${branch}/${value} cannot be filtered by.`);
     }
   }
@@ -56,9 +55,16 @@ export function smallestFractionAtLeast(
 
   const [mantissa = "", exponent = "0"] = text.toLowerCase().split("e");
   const [whole = "", decimals = ""] = mantissa.split(".");
-  // So tiny an exponent keeps only its sign, and would cost a huge power.
-  const power = Math.max(Number(exponent), -1000) - decimals.length;
-  const digits = BigInt(`${whole}${decimals}`);
+  const written = `${whole}${decimals}`;
+  const digits = BigInt(written);
+  // Zero passes any limit, so its exponent would cost a huge power.
+  if (digits === 0n) return { denominator: 1, numerator: 0 };
+
+  // Below 10 ** -1000 only the sign matters, so no smaller power is computed.
+  const power = Math.max(
+    Number(exponent) - decimals.length,
+    -1000 - written.length,
+  );
 
   return ceilingFraction(
     digits * 10n ** BigInt(Math.max(power, 0)),

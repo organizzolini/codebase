@@ -60,4 +60,20 @@ describe(smallestFractionAtLeast, () => {
       expect(found.numerator / found.denominator + 0).toBe(best + 0);
     }
   });
+
+  it.each([
+    ["0e+300000000", "0/1"],
+    ["0.000e300000000", "0/1"],
+    ["-0e300000000", "0/1"],
+    [`${"1".repeat(2000)}e-2000`, "1/9"],
+    [`-${"1".repeat(2000)}e-999999999`, "0/1"],
+    [`0.${"0".repeat(2000)}1e-999999999`, "1/1000000"],
+  ])("answers %s at once", (text, expected) => {
+    expect.hasAssertions();
+
+    const started = performance.now();
+
+    expect(atLeast(text, 1_000_000)).toBe(expected);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
 });

@@ -12,11 +12,11 @@ import { ingest } from "./enumerrans-application";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { ModuleMetadata } from "@nestjs/common";
 
-/** The DuckLake copies, as the migration's ingest job names them. */
+/** The DuckLake table, as the migration's ingest job names it. */
 const ANALYTICAL_TABLES = ["numbers"];
 
 /**
- * A database the real ingest filled, and its DuckLake copies the real
+ * A database the real ingest filled, and its DuckLake table the real
  * analytical ingest filled from it.
  */
 export async function startNumbersDatabase(
