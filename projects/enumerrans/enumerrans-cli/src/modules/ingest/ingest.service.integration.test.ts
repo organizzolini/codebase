@@ -301,14 +301,29 @@ describe(IngestService, () => {
   it("rolls back the catalog and numbers when a write after the catalog fails", async () => {
     expect.hasAssertions();
 
+    // A retired tag with a number, so its delete must roll back too.
+    await database.dataSource.query(
+      "insert into tags (slug, name, note) values ('perfection-family', 'Perfection family', 'Retired.')",
+    );
+    await database.dataSource.query(
+      "insert into number_tags (value, tag_id) select 6, id from tags where slug = 'perfection-family'",
+    );
     const before = await snapshot();
     const numbers = database.module.get(NumbersIngestService);
-    vi.spyOn(numbers, "write").mockRejectedValueOnce(
-      new Error("injected failure"),
-    );
+    const write = numbers.write.bind(numbers);
+    vi.spyOn(numbers, "write").mockImplementationOnce(async (...options) => {
+      await write(...options);
+      throw new Error("injected failure");
+    });
 
-    await expect(service.ingest(50)).rejects.toThrow("injected failure");
-    await expect(snapshot()).resolves.toStrictEqual(before);
+    try {
+      await expect(service.ingest(50)).rejects.toThrow("injected failure");
+      await expect(snapshot()).resolves.toStrictEqual(before);
+    } finally {
+      await database.dataSource.query(
+        "delete from tags where slug = 'perfection-family'",
+      );
+    }
   });
 
   it("gives every metric the root of its expression tree", async () => {

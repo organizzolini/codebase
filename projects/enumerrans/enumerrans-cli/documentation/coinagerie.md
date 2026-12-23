@@ -14,9 +14,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **divisor**: A number that divides another with no remainder.
 - **factorize**: To split n into its primes and their exponents, with enumerrans-core's `factorize`.
 - **fate**: Where an aliquot or quasi-aliquot sequence ends: at 0, in a cycle, or unresolved at a cap. Each number gets one fate tag per sequence.
-- **filterable**: Whether the Filter menu offers the tag or group.
+- **filterable**: Whether the Filter menu offers the tag.
 - **friendliness**: Whether a number shares its abundancy with another: friendly, solitary or unknown.
-- **groupable**: Whether the Group menu offers the tag or group.
+- **groupable**: Whether the Group menu offers the tag, grouping by its children.
 - **infinitary**: Of the divisors whose prime exponents have binary digits that are subsets of those in the number's own exponents.
 - **ingest**: The command that computes numbers 1 to `--max` and empties and refills the database in one transaction.
 - **numerator**: The top of the abundancy fraction in lowest terms.
