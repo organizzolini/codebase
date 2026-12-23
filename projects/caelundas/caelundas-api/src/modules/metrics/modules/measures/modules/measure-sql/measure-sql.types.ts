@@ -3,41 +3,35 @@ import type { CatalogMeasure } from "../../measures.types";
 
 // 🏷️ Types
 
+/** A column's name and its SQL. */
+export type Column = readonly [name: string, sql: string];
+
 /** What is measured over each group of events. */
 export interface MeasureSqlOptions {
   /** Columns of the distinct values each group counts. */
   columns: readonly string[];
   index: TagIndex;
+  /** Whether During keys are measured over their own periods. */
+  isSpanned: boolean;
+  /** The columns of `grouping` holding the group keys. */
+  keys: readonly string[];
+  /** The tag links, joined to `grouping e`. */
+  links: string;
   measures: readonly CatalogMeasure[];
-  /** For each tag a sort reads, the column of each event's place under it. */
+  /** Each tag a sort reads, with its place's column in `grouping`. */
   places: ReadonlyMap<string, string>;
-  /** The day spans each group counts the events running through. */
-  spans: readonly Readonly<{ first: string; last: string }>[];
+  /** The group's start or end, when a sort reads it. */
+  sorts: ReadonlySet<string>;
+  /** The length of the read's span, for a group of no event. */
+  spanLength: string;
   /** The tags whose paths beneath each group counts. */
   tags: readonly string[];
+  /** The read's zone, as SQL. */
+  zone: string;
 }
 
-/** The groupings as they are planned. */
-export interface MeasureSqlPlan {
-  columns: Map<string, string>;
-  /** The slots counting every tag of each event. */
-  counted: string[];
-  /** The intervals one window covers, as `values` rows. */
-  covered: string[];
-  /** The columns the distinct and covered groupings give. */
-  pivoted: string[];
-  /** The aggregates of a group's rows. */
-  plain: string[];
-  /** Each tag and the number its column counts it as, as `values` rows. */
-  tagged: string[];
-  /** The values of each event counted distinct, by slot. */
-  valued: Readonly<{ slot: string; value: string }>[];
-}
-
-/** The CTEs, and the column of each value in `measured`. */
-export interface MeasureSqlRelations {
-  clauses: string[];
-  columns: ReadonlyMap<string, string>;
-  /** The columns of `measured` beside its group. */
-  values: string[];
+/** The select of `measures`, and its columns beside the keys and measures. */
+export interface MeasureSqlRelation {
+  carried: readonly string[];
+  sql: string;
 }

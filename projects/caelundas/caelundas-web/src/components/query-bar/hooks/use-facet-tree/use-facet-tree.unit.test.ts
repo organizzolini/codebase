@@ -613,6 +613,39 @@ describe(useFacetTree, () => {
     expect(labels.match(/"KID"/g)).toHaveLength(1);
   });
 
+  it("gives a tag beneath a shared one a value of its own under each parent", () => {
+    const tag = (
+      depth: number,
+      id: string,
+      path: string,
+      parents: string[] = [],
+    ): FacetValueFieldsFragment =>
+      facetValue({ count: 1, depth, id, name: id, parents, path });
+    const aspect = facet({
+      id: "aspect",
+      name: "Aspect",
+      values: [
+        tag(1, "compound", "compound"),
+        tag(2, "stellium", "compound_stellium", ["Harmonic 1"]),
+        tag(3, "3-body", "compound_stellium_3-body"),
+        tag(1, "harmonic-1", "harmonic-1"),
+        tag(2, "stellium", "harmonic-1_stellium", ["Compound"]),
+        tag(3, "3-body", "harmonic-1_stellium_3-body"),
+      ],
+    });
+    const [tags] = build("group", [aspect]);
+    const parents = tags?.children?.[0]?.children ?? [];
+
+    expect(
+      parents.flatMap((parent) =>
+        valuesOf(parent.children?.[0]?.children ?? []),
+      ),
+    ).toStrictEqual([
+      "3-body@@compound_stellium_3-body",
+      "3-body@@harmonic-1_stellium_3-body",
+    ]);
+  });
+
   it("lists the Date folder alone without tag roots", () => {
     const rows = build("group", DERIVED_FACETS);
 

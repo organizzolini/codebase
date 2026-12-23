@@ -23,6 +23,8 @@ import type { KeyboardEvent, ReactNode } from "react";
 /** The items, how they are picked, and what a pick changes. */
 export interface QueryMenuTreeProperties {
   className?: string;
+  /** Focuses the search box on mount. */
+  focusSearch?: boolean | undefined;
   items: readonly QueryMenuNode[];
   /**
    * What the search box is named by, for a screen reader.
@@ -162,6 +164,7 @@ export function QueryMenuTree(
       data-testid="query-menu-tree"
     >
       <QuerySearch
+        focusSearch={properties.focusSearch}
         label={label}
         onArrowDown={() => {
           if (activeKey !== undefined) {

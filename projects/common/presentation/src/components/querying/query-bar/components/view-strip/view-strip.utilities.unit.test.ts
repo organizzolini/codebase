@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { EMPTY_QUERY, FULL_QUERY } from "../../query-bar.fixtures";
 
-import { toShownView, toViewed } from "./view-strip.utilities";
+import { toLinkedViews, toShownView, toViewed } from "./view-strip.utilities";
 
 import type { QueryCatalogOption, QueryState } from "../../query-bar.types";
 
@@ -62,6 +62,21 @@ describe("view strip utilities", () => {
         viewing: FULL_QUERY.viewing,
       });
       expect(toViewed(FULL_QUERY, undefined)).toBe(FULL_QUERY);
+    });
+  });
+
+  describe(toLinkedViews, () => {
+    it("links the views nested beneath one too", () => {
+      const nested = { children: [VIEW], name: "All", slug: "all" };
+      const [linked] = toLinkedViews(
+        EMPTY_QUERY,
+        [nested],
+        (next) => `?view=${next.viewing?.view ?? ""}`,
+      );
+
+      expect(linked?.children?.[0]).toMatchObject({
+        node: { render: { props: { href: "?view=overview" } } },
+      });
     });
   });
 });

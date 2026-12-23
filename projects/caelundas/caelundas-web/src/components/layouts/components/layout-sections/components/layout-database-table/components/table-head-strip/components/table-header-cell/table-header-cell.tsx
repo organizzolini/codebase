@@ -21,7 +21,7 @@ import { PILL_CLASS_NAME } from "../../../../layout-database-table.constants";
 
 import { SORT_ITEMS } from "./table-header-cell.constants";
 
-import type { SortDirection } from "../../../../../../../../../../graphql/generated/operations";
+import type { SortDirection } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
 import type { TableColumn } from "../../../../layout-database-table.types";
 import type { HeaderActions } from "./table-header-cell.types";
 import type { ReactNode } from "react";

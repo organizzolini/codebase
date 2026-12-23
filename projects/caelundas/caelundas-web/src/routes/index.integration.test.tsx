@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { renderRoute } from "@codebase/testing/react";
 
@@ -16,16 +16,11 @@ import {
   queryMonthEvent,
 } from "../../testing/calendar/calendar-page";
 import { renderCalendarRoute } from "../../testing/render-route";
-import { resetFollowing } from "../components/calendar-page/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
 import { getRouter } from "../router";
 
 import { Route } from "./index";
 
 describe("index", () => {
-  beforeEach(() => {
-    resetFollowing();
-  });
-
   it("renders its page", async () => {
     serveCalendarApi();
 

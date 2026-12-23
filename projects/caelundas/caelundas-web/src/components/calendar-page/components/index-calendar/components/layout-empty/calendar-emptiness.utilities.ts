@@ -26,6 +26,7 @@ import type {
   GroupTree,
   LoadedLevel,
 } from "../layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
@@ -33,18 +34,22 @@ import type {
  * Explains why the load's days hold no events: from the top level's total on a grouped layout, from the events on another.
  */
 export async function describeLoad(
+  client: QueryClient,
   search: CalendarSearch,
-  reads: Readonly<{
-    events: Promise<{ events: readonly CalendarEventRecord[] }>;
-    groups: Promise<GroupTree | null>;
-  }>,
-  context: EmptinessContext,
+  context: EmptinessContext &
+    Readonly<{
+      events: Promise<{ events: readonly CalendarEventRecord[] }>;
+      groups: Promise<GroupTree | null>;
+    }>,
 ): Promise<CalendarEmptiness | null> {
   if (search.layout === "skyfield") {
     return null;
   }
 
-  const [{ events }, groups] = await Promise.all([reads.events, reads.groups]);
+  const [{ events }, groups] = await Promise.all([
+    context.events,
+    context.groups,
+  ]);
   // Each event's days, read once for every check below.
   const eventDays = Array.from(events, toOwnEventDays);
 
@@ -58,16 +63,20 @@ export async function describeLoad(
       context.visible,
     )
       ? null
-      : describeEmptiness({ ...context, eventDays: [] });
+      : describeEmptiness(client, { ...context, eventDays: [] });
   }
 
   if (isMetricLayout(search.layout)) {
     return null;
   }
 
-  return describeEmptiness({
+  return describeEmptiness(client, {
     ...context,
-    eventDays: await readShownEventDays(search.layout, eventDays, context),
+    eventDays: await readShownEventDays(client, {
+      context,
+      eventDays,
+      layout: search.layout,
+    }),
   });
 }
 
@@ -78,11 +87,12 @@ export async function describeLoad(
  * a filter emptied them.
  */
 async function describeEmptiness(
+  client: QueryClient,
   data: EmptinessContext & {
     eventDays: readonly (readonly [string, string])[];
   },
 ): Promise<CalendarEmptiness | null> {
-  const { dataset, eventDays, filtered, visible } = data;
+  const { dataset, eventDays, filtered, signal, visible } = data;
   const days = toDays(visible);
 
   if (hasShown(eventDays, days)) {
@@ -106,13 +116,17 @@ async function describeEmptiness(
   }
 
   // One unfiltered event is all the notice asks: the latest ending, so a midnight ending answers only when none ends later.
-  const [answer] = await readCalendarEvents([
-    toCalendarEventsInput({
-      days,
-      pagination: { limit: 1, page: 1 },
-      sort: [{ sortDirection: "DESC", sortKey: "END" }],
-    }),
-  ]);
+  const [answer] = await readCalendarEvents(
+    client,
+    [
+      toCalendarEventsInput({
+        days,
+        pagination: { limit: 1, page: 1 },
+        sort: [{ sortDirection: "DESC", sortKey: "END" }],
+      }),
+    ],
+    signal,
+  );
 
   return hasShown(Array.from(readProbeEvents(answer), toOwnEventDays), days)
     ? { kind: "filter" }
@@ -183,23 +197,31 @@ function readProbeEvents(
  * The event days the notice judges: when a week's or day's own edges show none, one event running through it.
  */
 async function readShownEventDays(
-  layout: CalendarSearch["layout"],
-  eventDays: readonly (readonly [string, string])[],
-  context: EmptinessContext,
+  client: QueryClient,
+  load: Readonly<{
+    context: EmptinessContext;
+    eventDays: readonly (readonly [string, string])[];
+    layout: CalendarSearch["layout"];
+  }>,
 ): Promise<readonly (readonly [string, string])[]> {
+  const { context, eventDays, layout } = load;
   const days = toDays(context.visible);
 
   if (!isEdgesLayout(layout) || hasShown(eventDays, days)) {
     return eventDays;
   }
 
-  const [answer] = await readCalendarEvents([
-    toCalendarEventsInput({
-      days,
-      filter: withoutEndingOn(context.filter, days[0]),
-      pagination: { limit: 1, page: 1 },
-    }),
-  ]);
+  const [answer] = await readCalendarEvents(
+    client,
+    [
+      toCalendarEventsInput({
+        days,
+        filter: withoutEndingOn(context.filter, days[0]),
+        pagination: { limit: 1, page: 1 },
+      }),
+    ],
+    context.signal,
+  );
 
   return Array.from(readProbeEvents(answer), toOwnEventDays);
 }

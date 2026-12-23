@@ -84,7 +84,7 @@ describe(CalendarTagsService, () => {
         },
       ],
     });
-    const input = { pagination: { limit: 10, page: 1 } };
+    const input = { pagination: { page: 1, size: 10 } };
     const result = await instance.read(input);
 
     expect(parse).toHaveBeenCalledWith(input, index, catalog);

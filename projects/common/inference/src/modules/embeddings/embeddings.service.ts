@@ -6,7 +6,10 @@ import {
   InferenceHttpError,
   OPENROUTER_BASE_URL,
 } from "../inference/inference.constants";
-import { parseEmbeddings } from "../inference/inference.utilities";
+import {
+  failureReason,
+  parseEmbeddings,
+} from "../inference/inference.utilities";
 import { RateLimiterService } from "../rate-limiter/rate-limiter.service";
 
 import type {
@@ -62,9 +65,12 @@ export class EmbeddingsService {
     });
 
     if (!response.ok) {
+      // An unreadable body must not hide the status, which decides a retry.
+      const reason = failureReason(await response.text().catch(() => ""));
+
       throw new InferenceHttpError(
         response.status,
-        `Embedding request failed with status ${String(response.status)}`,
+        `Embedding request failed with status ${String(response.status)}${reason && `: ${reason}`}`,
       );
     }
 

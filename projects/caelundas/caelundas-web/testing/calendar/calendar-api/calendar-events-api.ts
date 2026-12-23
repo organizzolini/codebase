@@ -1,5 +1,3 @@
-import { Kind, parse, valueFromASTUntyped } from "graphql";
-
 import {
   KEY_FORMATS_BY_FIELD,
   NATURAL_COLLATOR,
@@ -13,11 +11,7 @@ import { METRIC_CATALOG_FIXTURE } from "../../metrics/metric-catalog-fixture";
 import type {
   CalendarEventsQueryVariables,
   CalendarEventsResultFieldsFragment,
-  CalendarGroupFieldsFragment,
-  EventSpanInput,
   FilterItemInput,
-  MetricValueFieldsFragment,
-  SelectionItemInput,
   SortLevelInput,
 } from "../../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "../calendar-fixture";
@@ -61,12 +55,16 @@ export interface CalendarApiTree {
 }
 
 /**
- * One extracted aliased `calendarEvents` call from a GraphQL request.
+ * One group as the API answers it.
  */
-export interface ExtractedCalendarEventsCall {
-  alias: string;
-  variables: CalendarEventsQueryVariables;
-}
+type CalendarGroupNode = NonNullable<
+  CalendarEventsResultFieldsFragment["groupPage"]
+>["nodes"][number];
+
+/**
+ * One value as the API answers it.
+ */
+type CalendarValue = CalendarGroupNode["values"][number];
 
 /**
  * One group bucket before sorting and pagination.
@@ -84,9 +82,7 @@ interface GroupBucket {
  */
 interface ParsedSelection {
   columns: string[];
-  days: boolean;
   metrics: string[];
-  spans: EventSpanInput[];
   tags: string[];
 }
 
@@ -127,6 +123,22 @@ const CATALOG_SLUGS = new Set(
   METRIC_CATALOG_FIXTURE.metrics.map((metric) => metric.slug),
 );
 
+const COLUMN_NAMES: ReadonlySet<string> = new Set([
+  "duration",
+  "end",
+  "name",
+  "start",
+]);
+
+const RESERVED_SORT_FIELDS: ReadonlySet<string> = new Set([
+  "count",
+  "duration",
+  "end",
+  "group",
+  "name",
+  "start",
+]);
+
 const DAY_FORMATS = new Map<string, Intl.DateTimeFormat>();
 const HOUR_FORMATS = new Map<string, Intl.DateTimeFormat>();
 const TIMESTAMP_FORMATS = new Map<string, Intl.DateTimeFormat>();
@@ -147,7 +159,7 @@ export function answerCalendarEvents(
   validateGrouping(grouping, tree);
   validateSorting(sorting, tree);
 
-  const selection = parseSelection(toList(variables.selection), tree);
+  const selection = parseSelection(variables.selection ?? [], tree);
   const overlapDates = readOverlapDates(filtering);
   const filtered = events
     .filter((event) => matchesAll(event, tree, filtering))
@@ -157,110 +169,68 @@ export function answerCalendarEvents(
         left.name.localeCompare(right.name),
     );
   const timezone = events[0]?.timezone ?? "UTC";
-  const values = selection.metrics.map((metric) =>
-    measureMetric(metric, filtered, tree, overlapDates),
-  );
+  const page = variables.pagination ?? {};
+  const size = page.size ?? 100;
 
-  if (grouping.length > 0) {
-    const firstLevel = grouping[0] ?? [];
-    const buckets = buildGroupBuckets(filtered, tree, firstLevel, overlapDates);
-    const ordered = sortGroupBuckets(buckets, sorting, tree);
-    const page = variables.pagination ?? {};
-    const limit = page.limit ?? 100;
-    const count = Math.max(1, Math.ceil(ordered.length / limit));
-    const current = Math.min(page.page ?? 1, count);
-    const from = (current - 1) * limit;
-    const nodes: CalendarGroupFieldsFragment[] = ordered
-      .slice(from, from + limit)
-      .map((bucket) => ({
-        key: bucket.key,
-        label: bucket.label,
-        values: [
-          ...measureGroupBucket(bucket, selection, tree, timezone),
-          ...(selection.days ? countDays(bucket.events, overlapDates) : []),
-        ],
-      }));
+  if (grouping.length === 0 && selection.metrics.length > 0) {
+    const values = selection.metrics.map((metric) =>
+      measureMetric(metric, filtered, tree, overlapDates),
+    );
 
     return {
       eventPage: null,
       groupPage: {
-        nodes,
-        pageInfo: { count, limit, page: current },
-        totalCount: ordered.length,
+        nodes: [{ levels: [], values }],
+        pageInfo: { count: 1, page: 1, size },
+        totalCount: 1,
       },
       timezone,
-      values,
+    };
+  }
+
+  if (grouping.length > 0) {
+    const nodes = buildGroupNodes(filtered, {
+      grouping,
+      overlapDates,
+      selection,
+      sorting,
+      timezone,
+      tree,
+    });
+    const count = Math.max(1, Math.ceil(nodes.length / size));
+    const current = Math.min(page.page ?? 1, count);
+    const from = (current - 1) * size;
+
+    return {
+      eventPage: null,
+      groupPage: {
+        nodes: nodes.slice(from, from + size),
+        pageInfo: { count, page: current, size },
+        totalCount: nodes.length,
+      },
+      timezone,
     };
   }
 
   const orderedEvents = orderUngroupedEvents(filtered, sorting, tree);
-  const page = variables.pagination ?? {};
-  const limit = page.limit ?? 100;
-  const count = Math.max(1, Math.ceil(orderedEvents.length / limit));
+  const count = Math.max(1, Math.ceil(orderedEvents.length / size));
   const current = Math.min(page.page ?? 1, count);
-  const from = (current - 1) * limit;
-  const nodes = orderedEvents
-    .slice(from, from + limit)
-    .map((event) => shapeEvent(event, tree, selection));
+  const from = (current - 1) * size;
 
   return {
     eventPage: {
-      nodes,
-      pageInfo: { count, limit, page: current },
+      nodes: orderedEvents
+        .slice(from, from + size)
+        .map((event) => shapeEvent(event, tree, selection)),
+      pageInfo: { count, page: current, size },
       totalCount: orderedEvents.length,
     },
     groupPage: null,
     timezone,
-    values,
   };
 }
 
 // 🌎 Public Functions
-
-/**
- * Extracts every `calendarEvents` field selection (with alias and resolved
- * variables) from a GraphQL query document.
- */
-export function extractCalendarEventsCalls(
-  query: string,
-  variables: Record<string, unknown>,
-): ExtractedCalendarEventsCall[] {
-  const document = parse(query);
-  const calls: ExtractedCalendarEventsCall[] = [];
-
-  for (const definition of document.definitions) {
-    if (definition.kind !== Kind.OPERATION_DEFINITION) {
-      continue;
-    }
-
-    for (const selection of definition.selectionSet.selections) {
-      if (
-        selection.kind !== Kind.FIELD ||
-        selection.name.value !== "calendarEvents"
-      ) {
-        continue;
-      }
-
-      const alias = selection.alias?.value ?? selection.name.value;
-      const resolved: Record<string, unknown> = {};
-
-      for (const argument of selection.arguments ?? []) {
-        const value = valueFromASTUntyped(argument.value, variables);
-
-        if (value !== undefined) {
-          resolved[argument.name.value] = value;
-        }
-      }
-
-      calls.push({
-        alias,
-        variables: resolved,
-      });
-    }
-  }
-
-  return calls;
-}
 
 /**
  * Validates and filters fixture events by `calendarEvents`-style `filtering`.
@@ -275,6 +245,13 @@ export function filterCalendarFixtureEvents(
   validateFiltering(filtering, tree);
 
   return events.filter((event) => matchesAll(event, tree, filtering));
+}
+
+/**
+ * Whether a selected or sorted name is a metric.
+ */
+export function isMetricName(name: string): boolean {
+  return CATALOG_SLUGS.has(name) || name === "total-duration";
 }
 
 // 🔏 Private Functions
@@ -324,6 +301,54 @@ function buildGroupBuckets(
   }
 
   return buildPickedBuckets(events, tree, entries);
+}
+
+/**
+ * The groups of one level, each split by day when `during_day` follows it; no other second level is answered.
+ */
+function buildGroupNodes(
+  events: readonly FixtureEvent[],
+  context: Readonly<{
+    grouping: readonly (readonly string[])[];
+    overlapDates: null | readonly [string, string];
+    selection: ParsedSelection;
+    sorting: readonly SortLevelInput[];
+    timezone: string;
+    tree: CalendarApiTree;
+  }>,
+): CalendarGroupNode[] {
+  const { grouping, overlapDates, selection, sorting, timezone, tree } =
+    context;
+  const [firstLevel = [], ...deeper] = grouping;
+  const isByDay = deeper.length === 1 && deeper[0]?.join(",") === "during_day";
+
+  if (deeper.length > 0 && !isByDay) {
+    throw new Error("The web asks for one level, or one and its days.");
+  }
+
+  const ordered = sortGroupBuckets(
+    buildGroupBuckets(events, tree, firstLevel, overlapDates),
+    sorting,
+    tree,
+  );
+
+  return ordered.flatMap((bucket) => {
+    const level = { key: bucket.key, label: bucket.label };
+
+    return isByDay
+      ? buildPeriodBuckets(bucket.events, "during_day", overlapDates).map(
+          (day) => ({
+            levels: [level, { key: day.key, label: day.label }],
+            values: measureGroupBucket(day, selection, tree, timezone),
+          }),
+        )
+      : [
+          {
+            levels: [level],
+            values: measureGroupBucket(bucket, selection, tree, timezone),
+          },
+        ];
+  });
 }
 
 /**
@@ -554,32 +579,6 @@ function countColumnDistinct(
 }
 
 /**
- * A group's `day:YYYY-MM-DD` values: its events on each day of the date filter, in day order.
- */
-function countDays(
-  events: readonly FixtureEvent[],
-  overlapDates: null | readonly [string, string],
-): MetricValueFieldsFragment[] {
-  const counts = new Map<string, number>();
-
-  for (const event of events) {
-    for (const key of readDerivedKeys(event, "during_day", overlapDates)) {
-      const day = key.slice("during_day_".length).replaceAll("_", "-");
-
-      counts.set(day, (counts.get(day) ?? 0) + 1);
-    }
-  }
-
-  return [...counts]
-    .toSorted(([left], [right]) => left.localeCompare(right))
-    .map(([day, value]) => ({
-      metric: `day:${day}`,
-      previous: null,
-      value,
-    }));
-}
-
-/**
  * Counts distinct sub-paths beneath a selected tag across a group's events.
  */
 function countTagDistinct(
@@ -721,9 +720,12 @@ function matchesFilterItem(
 
   if (field === "date" && values.length === 2) {
     const [from = "", to = ""] = values;
+    // An open edge overlaps every day past it.
     const overlaps =
-      readLocalDay(event.end, event.timezone) >= from &&
-      readLocalDay(event.start, event.timezone) <= to;
+      (event.isEndOpen === true ||
+        readLocalDay(event.end, event.timezone) >= from) &&
+      (event.isStartOpen === true ||
+        readLocalDay(event.start, event.timezone) <= to);
 
     held = operator === "NOT_BETWEEN" ? !overlaps : overlaps;
   } else if (field === "text") {
@@ -909,8 +911,8 @@ function measureGroupBucket(
   selection: ParsedSelection,
   tree: CalendarApiTree,
   timezone: string,
-): MetricValueFieldsFragment[] {
-  const result: MetricValueFieldsFragment[] = [];
+): CalendarValue[] {
+  const result: CalendarValue[] = [];
 
   for (const metric of selection.metrics) {
     result.push(
@@ -920,40 +922,14 @@ function measureGroupBucket(
 
   for (const column of selection.columns) {
     result.push({
-      metric: `column:${column}`,
-      previous: null,
+      field: column,
       value: countColumnDistinct(bucket.events, column, timezone),
-    });
-  }
-
-  // An event runs through a span when its local days hold both ends, its last
-  // being the day before a midnight it ends on, or when that edge is open.
-  for (const { first, last } of selection.spans) {
-    result.push({
-      metric: `span:${first}:${last}`,
-      previous: null,
-      value: bucket.events.filter(
-        (event) =>
-          (event.isStartOpen === true ||
-            readLocalDay(event.start, event.timezone) <= first) &&
-          (event.isEndOpen === true ||
-            readLocalDay(
-              new Date(
-                Math.max(
-                  new Date(event.start).getTime(),
-                  new Date(event.end).getTime() - 1,
-                ),
-              ).toISOString(),
-              event.timezone,
-            ) >= last),
-      ).length,
     });
   }
 
   for (const tag of selection.tags) {
     result.push({
-      metric: `tag:${tag}`,
-      previous: null,
+      field: tag,
       value: countTagDistinct(bucket.events, tag, tree),
     });
   }
@@ -969,7 +945,7 @@ function measureMetric(
   events: readonly FixtureEvent[],
   tree: CalendarApiTree,
   days: null | readonly [string, string],
-): MetricValueFieldsFragment {
+): CalendarValue {
   const durations = events.map((event) =>
     Math.round(
       (new Date(event.end).getTime() - new Date(event.start).getTime()) /
@@ -982,7 +958,7 @@ function measureMetric(
 
   let value: null | number;
 
-  switch (slug) {
+  switch (slug === "total-duration" ? "duration" : slug) {
     case "average-duration": {
       value =
         progressive.length === 0
@@ -1079,7 +1055,7 @@ function measureMetric(
     }
   }
 
-  return { metric: slug, previous: null, value };
+  return { field: slug, value };
 }
 
 /**
@@ -1108,12 +1084,12 @@ function orderUngroupedEvents(
   }
 
   return events.toSorted((left, right) => {
-    for (const level of sorting) {
-      const sign = level.sortDirection === "DESC" ? -1 : 1;
+    for (const { field, order } of sorting) {
+      const sign = order === "DESCENDING" ? -1 : 1;
 
-      if (level.sortKey === "TAG" && typeof level.tag === "string") {
-        const leftPath = firstMatchingPath(left, tree, level.tag);
-        const rightPath = firstMatchingPath(right, tree, level.tag);
+      if (tree.byId.has(field)) {
+        const leftPath = firstMatchingPath(left, tree, field);
+        const rightPath = firstMatchingPath(right, tree, field);
 
         if (leftPath !== rightPath) {
           if (leftPath === null) {
@@ -1126,10 +1102,9 @@ function orderUngroupedEvents(
 
           return sign * NATURAL_COLLATOR.compare(leftPath, rightPath);
         }
-      } else if (level.sortKey === "METRIC") {
-        const metric = level.metric ?? "";
-        const first = readEventMetricValue(left, metric);
-        const second = readEventMetricValue(right, metric);
+      } else {
+        const first = readEventMetricValue(left, field);
+        const second = readEventMetricValue(right, field);
 
         if (first !== undefined && second !== undefined && first !== second) {
           return sign * (first < second ? -1 : 1);
@@ -1184,54 +1159,46 @@ function parseDuringKeyDays(
 }
 
 /**
- * Validates and splits `SelectionItemInput[]` into columns, tags, metrics, and spans.
+ * Validates and splits selected names into columns, tags and metrics: a column first, then a tag, then a metric.
  */
 function parseSelection(
-  items: readonly SelectionItemInput[],
+  names: readonly string[] | string,
   tree: CalendarApiTree,
 ): ParsedSelection {
   const columns: string[] = [];
   const metrics: string[] = [];
-  const spans: EventSpanInput[] = [];
   const tags: string[] = [];
 
-  for (const item of items) {
-    if (item.column !== undefined && item.column !== null) {
-      columns.push(item.column);
-    } else if (item.metric !== undefined && item.metric !== null) {
-      metrics.push(item.metric);
-    } else if (item.span !== undefined && item.span !== null) {
-      spans.push(item.span);
-    } else if (item.tag !== undefined && item.tag !== null) {
-      if (item.tag.startsWith("tag:")) {
-        throw new Error(
-          `Tag keys must not use the "tag:" prefix: "${item.tag}".`,
-        );
+  for (const name of new Set([names].flat())) {
+    if (COLUMN_NAMES.has(name)) {
+      columns.push(name);
+      continue;
+    }
+
+    if (name.startsWith("tag:")) {
+      throw new Error(`Tag keys must not use the "tag:" prefix: "${name}".`);
+    }
+
+    const tag = tree.byId.get(name);
+
+    if (tag === undefined) {
+      if (!isMetricName(name)) {
+        throw new Error(`Unknown selection "${name}".`);
       }
 
-      const tag = tree.byId.get(item.tag);
-
-      if (tag === undefined) {
-        throw new Error(`Unknown tag "${item.tag}".`);
-      }
-
+      metrics.push(name);
+    } else {
       if ((tag.hiddenFrom ?? []).includes("select")) {
         throw new Error(
-          `The tag ${item.tag} cannot be selected: its isSelectable flag is off.`,
+          `The tag ${name} cannot be selected: its isSelectable flag is off.`,
         );
       }
 
-      tags.push(item.tag);
+      tags.push(name);
     }
   }
 
-  return {
-    columns: [...new Set(columns)],
-    days: items.some((item) => item.days === true),
-    metrics: [...new Set(metrics)],
-    spans,
-    tags: [...new Set(tags)],
-  };
+  return { columns, metrics, tags };
 }
 
 /**
@@ -1573,10 +1540,10 @@ function sortGroupBuckets(
   }
 
   return buckets.toSorted((left, right) => {
-    for (const level of sorting) {
-      const sign = level.sortDirection === "DESC" ? -1 : 1;
+    for (const { field, order } of sorting) {
+      const sign = order === "DESCENDING" ? -1 : 1;
 
-      if (level.sortKey === "TAG") {
+      if (field === "group" || tree.byId.has(field)) {
         if (left.key === null || right.key === null) {
           const nullOrder =
             Number(left.key === null) - Number(right.key === null);
@@ -1592,8 +1559,7 @@ function sortGroupBuckets(
           return sign * result;
         }
       } else {
-        const metric = level.metric ?? "count";
-        const result = compareGroupMetric(left, right, metric, sign, tree);
+        const result = compareGroupMetric(left, right, field, sign, tree);
 
         if (result !== 0) {
           return result;
@@ -1740,36 +1706,30 @@ function validateGrouping(
 }
 
 /**
- * Validates every `TAG` sort level against prefixes, existence, and `isSortable`.
+ * Validates every sort level's field against prefixes, existence, and `isSortable`.
  */
 function validateSorting(
   sorting: readonly SortLevelInput[],
   tree: CalendarApiTree,
 ): void {
-  for (const level of sorting) {
-    if (
-      level.sortKey !== "TAG" ||
-      typeof level.tag !== "string" ||
-      level.tag === ""
-    ) {
+  for (const { field } of sorting) {
+    if (RESERVED_SORT_FIELDS.has(field)) {
       continue;
     }
 
-    if (level.tag.startsWith("tag:")) {
-      throw new Error(
-        `Tag keys must not use the "tag:" prefix: "${level.tag}".`,
-      );
+    if (field.startsWith("tag:")) {
+      throw new Error(`Tag keys must not use the "tag:" prefix: "${field}".`);
     }
 
-    const tag = tree.byId.get(level.tag);
+    const tag = tree.byId.get(field);
 
     if (tag === undefined) {
-      throw new Error(`Unknown tag "${level.tag}".`);
-    }
-
-    if ((tag.hiddenFrom ?? []).includes("sort")) {
+      if (!isMetricName(field)) {
+        throw new Error(`Unknown tag "${field}".`);
+      }
+    } else if ((tag.hiddenFrom ?? []).includes("sort")) {
       throw new Error(
-        `The tag ${level.tag} cannot be sorted by: its isSortable flag is off.`,
+        `The tag ${field} cannot be sorted by: its isSortable flag is off.`,
       );
     }
   }

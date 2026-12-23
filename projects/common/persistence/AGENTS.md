@@ -147,6 +147,11 @@ the modules, so the roots carry no `moved` blocks.
 - **Test a DuckDB query at the shipped `duckdb.max_memory`.** A test that raises
   the cap to pass hides an out-of-memory failure production will hit. Shrink
   the fixture, or change the shipped cap and pod memory together.
+- **Size Postgres memory for idle sessions as well as running queries.** Each
+  session runs its own DuckDB, which keeps a finished query's memory until its
+  limit is lowered, so a pool of sessions can fill the pod with nothing running.
+  Free it before the transaction commits, as `queryCapped` does: after that, the
+  pooler may hand the session to another client.
 - **Add a unique constraint through an index.** `squawk` bans adding one
   directly, so create the unique index first, then adopt it with
   `ADD CONSTRAINT ... UNIQUE USING INDEX ... DEFERRABLE INITIALLY DEFERRED`

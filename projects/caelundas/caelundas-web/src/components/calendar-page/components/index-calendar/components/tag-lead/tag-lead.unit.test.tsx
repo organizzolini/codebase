@@ -41,6 +41,19 @@ describe(TagLead, () => {
     expect(screen.getByTestId("tag-lead").textContent).toBe("♀");
   });
 
+  it("leads a whole transit of a sign with its own symbol, not the full moon its name shares", () => {
+    render(
+      <CalendarSymbolsContext value="emojis">
+        <TagLead
+          id="sign_transit_full"
+          label="Full"
+        />
+      </CalendarSymbolsContext>,
+    );
+
+    expect(screen.getByTestId("tag-lead").textContent).toBe("→");
+  });
+
   it("prefers the symbol to the icon the facets or the caller give", () => {
     render(
       <CalendarSymbolsContext value="emojis">

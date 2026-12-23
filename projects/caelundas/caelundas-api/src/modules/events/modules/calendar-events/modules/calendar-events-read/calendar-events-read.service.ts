@@ -1,35 +1,36 @@
 import { Injectable } from "@nestjs/common";
 
+import { METRIC_ALIASES } from "../../../../../metrics/modules/measures/measures.constants";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { TagsService } from "../../../../../tags/tags.service";
 import { EventsService } from "../../../../events.service";
+import { DEFAULT_TIMEZONE } from "../../../events-query/events-query.constants";
 import { EventsQueryService } from "../../../events-query/events-query.service";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
-import { DATASET_SUMMARY_METRIC_SLUGS } from "../../calendar-events.constants";
 import { CalendarEventsInputService } from "../calendar-events-input/calendar-events-input.service";
-import { CalendarEventsMeasureService } from "../calendar-events-measure/calendar-events-measure.service";
 
+import type { MetricValueEntity } from "../../../../../metrics/metrics.entities";
 import type { MetricCatalog } from "../../../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../../../tags/tags.types";
 import type {
   EventsQuery,
   EventsRow,
+  EventsStatement,
 } from "../../../events-query/events-query.types";
-import type { TagRanks } from "../../../sorting/sorting.types";
 import type {
   CalendarEventsAnswer,
   CalendarEventsInput,
-  MeasureContext,
-  MeasuredRows,
   ParsedCalendarEventsInput,
+  ParsedSelection,
 } from "../../calendar-events.types";
+import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Serves calendarEvents by composing filtering, grouping, sorting,
- * selection, pagination and metric evaluation.
+ * selection, pagination and the statements that answer them.
  */
 @Injectable()
 export class CalendarEventsReadService {
@@ -40,7 +41,6 @@ export class CalendarEventsReadService {
     private readonly eventsQueryService: EventsQueryService,
     private readonly groupingService: GroupingService,
     private readonly calendarEventsInputService: CalendarEventsInputService,
-    private readonly calendarEventsMeasureService: CalendarEventsMeasureService,
     private readonly measuresService: MeasuresService,
     private readonly paginationService: PaginationService,
     private readonly selectionService: SelectionService,
@@ -50,30 +50,23 @@ export class CalendarEventsReadService {
 
   // 🔐 Private Fields
 
-  private readonly datasetSummaryMetrics = new Set<string>(
-    DATASET_SUMMARY_METRIC_SLUGS,
-  );
-
   // 🔑 Public Fields
 
   // 🔏 Private Methods
 
   /**
-   * The page of events the statement picked, its records read for it alone.
+   * The page of events of the statement's rows, their records read for it alone.
    */
   private async buildEventPage(
     rows: readonly EventsRow[],
     options: Readonly<{
       index: TagIndex;
       parsed: ParsedCalendarEventsInput;
-      total: number;
     }>,
   ): Promise<NonNullable<CalendarEventsAnswer["eventPage"]>> {
-    const { index, parsed, total } = options;
-    const ids = rows
-      .filter((row) => row["part"] === "event")
-      .toSorted((left, right) => Number(left["n"]) - Number(right["n"]))
-      .map((row) => String(row["id"]));
+    const { index, parsed } = options;
+    const total = Number(rows[0]?.["total"] ?? 0);
+    const ids = rows.map((row) => String(row["id"]));
     const records = await this.eventsService.findRecords(ids, index);
 
     return {
@@ -86,40 +79,34 @@ export class CalendarEventsReadService {
     };
   }
 
-  /**
-   * The page of groups the statement picked and placed, named.
-   */
+  /** The page of groups of the statement's rows, named and measured. */
   private buildGroupPage(
-    groups: MeasuredRows["groups"],
+    rows: readonly EventsRow[],
     options: Readonly<{
       index: TagIndex;
       parsed: ParsedCalendarEventsInput;
-      total: number;
     }>,
   ): NonNullable<CalendarEventsAnswer["groupPage"]> {
-    const { index, parsed, total } = options;
-    const [level] = parsed.firstLevel;
+    const { index, parsed } = options;
+    // The whole set is one row, which counts no rows beside it.
+    const total = Number(rows[0]?.["total"] ?? rows.length);
 
     return {
-      nodes: [...groups].map(([key, values]) => {
-        const heading = this.groupingService.describe(level, key, index);
+      nodes: rows.map((row) => ({
+        levels: parsed.grouping.map((level, at) => {
+          const { key, label } = this.groupingService.describe(
+            level,
+            String(row[`k${String(at)}`]),
+            index,
+          );
 
-        return { key: heading.key, label: heading.label, values };
-      }),
+          return { key, label };
+        }),
+        values: this.toValues(row, parsed.selection),
+      })),
       pageInfo: this.paginationService.place(total, parsed.page).info,
       totalCount: total,
     };
-  }
-
-  /**
-   * Whether a query asks only for unfiltered dataset span metrics on page 1
-   * with limit 1, which reads in the dataset's most common zone.
-   */
-  private isDatasetSummary(parsed: ParsedCalendarEventsInput): boolean {
-    return (
-      this.readsOneUnfilteredEvent(parsed) &&
-      this.selectsOnlySummaryMetrics(parsed.selection)
-    );
   }
 
   /**
@@ -137,177 +124,95 @@ export class CalendarEventsReadService {
     return { catalog, index };
   }
 
-  /** Each tag's place in facet order, which sorts by a tag read. */
-  private rankTags(index: TagIndex): TagRanks {
-    return this.sortingService.rank(this.eventsService.rankFacets(index));
+  /** The zone every read is in: the dataset's most common. */
+  private async readZone(): Promise<string> {
+    const statement = this.eventsQueryService.compileZone();
+    const [row] = await this.run<{ timezone: string }>(statement);
+
+    return row?.timezone ?? DEFAULT_TIMEZONE;
   }
 
-  /**
-   * Evaluates a calendarEvents query with one statement over the analytical
-   * tables.
-   */
-  private async readEvents(
+  /** Runs one compiled statement. */
+  private async run<T extends object = EventsRow>(
+    statement: EventsStatement,
+  ): Promise<T[]> {
+    const { parameters, sql } = statement;
+
+    return this.eventsService.query<T>(sql, parameters);
+  }
+
+  /** What the page's statement compiles from. */
+  private async toQuery(
     parsed: ParsedCalendarEventsInput,
     context: Readonly<{ catalog: MetricCatalog; index: TagIndex }>,
-  ): Promise<CalendarEventsAnswer> {
-    const { index } = context;
-    const ranks = this.rankTags(index);
-    const query = this.toQuery(parsed, context, ranks);
-    const { columns, rows } = await this.runStatement(query);
-    const header = rows.find((row) => row["part"] === "header");
-    const { groups, whole } = this.calendarEventsMeasureService.measure(
-      rows,
-      this.toMeasureContext(parsed, {
-        catalog: context.catalog,
-        header,
-        query,
-        statementColumns: columns,
-      }),
-    );
-    const answer = {
-      timezone: String(header?.["zone"]),
-      values: whole,
-    };
-
-    if (parsed.grouped) {
-      const groupPage = this.buildGroupPage(groups, {
-        index,
-        parsed,
-        total: Number(header?.["n"]),
-      });
-
-      return { ...answer, eventPage: null, groupPage };
-    }
-
-    const eventPage = await this.buildEventPage(rows, {
-      index,
-      parsed,
-      total: Number(header?.["total"]),
-    });
-
-    return { ...answer, eventPage, groupPage: null };
-  }
-
-  /**
-   * Whether a query is ungrouped, unfiltered, unsorted and pages one event.
-   */
-  private readsOneUnfilteredEvent(parsed: ParsedCalendarEventsInput): boolean {
-    return (
-      !parsed.grouped &&
-      parsed.dates === null &&
-      parsed.filter === null &&
-      parsed.sort.eventLevels.length === 0 &&
-      parsed.page.page === 1 &&
-      parsed.page.limit === 1
-    );
-  }
-
-  /** Runs the one statement, naming the column of each measured value. */
-  private async runStatement(query: EventsQuery): Promise<{
-    columns: ReadonlyMap<string, string>;
-    rows: EventsRow[];
-  }> {
-    const { columns, parameters, sql } = this.eventsQueryService.compile(query);
-    const rows = await this.eventsService.query<EventsRow>(sql, parameters);
-
-    return { columns, rows };
-  }
-
-  /**
-   * Whether a query selects dataset span metrics and nothing else.
-   */
-  private selectsOnlySummaryMetrics(
-    selection: ParsedCalendarEventsInput["selection"],
-  ): boolean {
-    return (
-      selection.columns.length === 0 &&
-      selection.tags.length === 0 &&
-      selection.spans.length === 0 &&
-      selection.metrics.length > 0 &&
-      selection.metrics.every((metric) =>
-        this.datasetSummaryMetrics.has(metric.slug),
-      )
-    );
-  }
-
-  /** What the statement's measured rows are read with. */
-  private toMeasureContext(
-    parsed: ParsedCalendarEventsInput,
-    options: Readonly<{
-      catalog: MetricCatalog;
-      header: EventsRow | undefined;
-      query: EventsQuery;
-      statementColumns: ReadonlyMap<string, string>;
-    }>,
-  ): MeasureContext {
-    const { catalog, header, query, statementColumns } = options;
-
-    return {
-      catalog,
-      columns: query.columns,
-      isSpanned: query.group?.isSpanned === true,
-      metrics: parsed.selection.metrics,
-      span: {
-        end: Number(header?.["span_end"] ?? 0),
-        start: Number(header?.["span_start"] ?? 0),
-      },
-      spans: query.spans,
-      statementColumns,
-      tags: query.tags,
-    };
-  }
-
-  /** What the one statement compiles from. */
-  private toQuery(
-    parsed: ParsedCalendarEventsInput,
-    context: Readonly<{ catalog: MetricCatalog; index: TagIndex }>,
-    ranks: TagRanks,
-  ): EventsQuery {
+  ): Promise<EventsQuery> {
     const { catalog, index } = context;
-    const [level] = parsed.firstLevel;
+    const { grouping, selection } = parsed;
+    const grouped = grouping.length > 0;
 
     return {
       catalog,
-      columns: level === undefined ? [] : parsed.selection.columns,
+      columns: grouped ? selection.columns : [],
       dates: parsed.dates,
       filter: parsed.filter,
-      group:
-        level === undefined
-          ? null
-          : {
-              days: parsed.selection.days,
-              isSpanned: this.calendarEventsMeasureService.isSpanned(level),
-              level,
-            },
-      groupSort: parsed.sort.groupLevels,
+      grouping,
       index,
-      measures: this.measuresService.collectMeasures(
-        [...parsed.selection.metrics, ...parsed.sort.sortMetrics],
-        catalog,
-      ),
+      metrics: selection.metrics,
       page: parsed.page,
-      ranks,
-      sort: parsed.sort.eventLevels,
+      // Each tag's place in facet order, which sorts by a tag read.
+      ranks: this.sortingService.rank(this.eventsService.rankFacets(index)),
+      sort: parsed.sort,
       spanDates: parsed.overlapDates,
-      spans: level === undefined ? [] : parsed.selection.spans,
-      tags: level === undefined ? [] : parsed.selection.tags,
-      zone: this.isDatasetSummary(parsed) ? "primary" : "first",
+      tags: grouped ? selection.tags : [],
+      zone: await this.readZone(),
     };
+  }
+
+  /** A value per selected name, in order, from a group's row. */
+  private toValues(
+    row: EventsRow,
+    { columns, names, tags }: ParsedSelection,
+  ): GraphQLData<MetricValueEntity>[] {
+    return names.map((field) => {
+      const tag = tags.indexOf(field);
+      let column = METRIC_ALIASES[field] ?? field;
+
+      if (columns.includes(field)) {
+        column = `distinct_${field}`;
+      } else if (tag !== -1) {
+        column = `distinct_tag${String(tag)}`;
+      }
+
+      // A tag with no path beneath it has no column, and counts none.
+      const value = row[column] ?? (tag === -1 ? null : 0);
+
+      return { field, value: value === null ? null : Number(value) };
+    });
   }
 
   // 🌎 Public Methods
 
   /**
-   * Evaluates one calendarEvents query and returns its paged groups or events.
+   * Evaluates one calendarEvents query: its page of groups or events.
    */
   public async read(input: CalendarEventsInput): Promise<CalendarEventsAnswer> {
     const context = await this.loadContext();
+    const { index } = context;
     const parsed = this.calendarEventsInputService.parse(
       input,
-      context.index,
+      index,
       context.catalog,
     );
+    const query = await this.toQuery(parsed, context);
+    const rows = await this.run(this.eventsQueryService.compile(query));
+    const options = { index, parsed };
+    const events =
+      query.grouping.length === 0 && parsed.selection.metrics.length === 0;
 
-    return this.readEvents(parsed, context);
+    return {
+      eventPage: events ? await this.buildEventPage(rows, options) : null,
+      groupPage: events ? null : this.buildGroupPage(rows, options),
+      timezone: query.zone,
+    };
   }
 }

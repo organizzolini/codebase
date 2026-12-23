@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { listTextOperators } from "./move-menu.utilities";
+import {
+  listTextOperators,
+  toRangeBounds,
+  toRangeRule,
+} from "./move-menu.utilities";
 
 describe("move menu utilities", () => {
   describe(listTextOperators, () => {
@@ -14,6 +18,20 @@ describe("move menu utilities", () => {
           strips: ["filter"],
         }),
       ).toStrictEqual(["CONTAINS"]);
+    });
+  });
+
+  describe(toRangeRule, () => {
+    it.each([
+      [{ end: 5, start: 3 }, undefined],
+      [{ end: 5, outside: true, start: 3 }, true],
+      [{ outside: true, start: 3 }, true],
+      [{}, undefined],
+    ])("writes %j, and reads the same bounds back", (bounds, negated) => {
+      const rule = toRangeRule("digits", bounds);
+
+      expect(rule.negated).toBe(negated);
+      expect(toRangeBounds(rule)).toStrictEqual(bounds);
     });
   });
 });

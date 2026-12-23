@@ -5,6 +5,7 @@ import {
 } from "./query-menu-tree.constants";
 
 import type {
+  Modifiers,
   QueryMenuDrawn,
   QueryMenuKeyAction,
   QueryMenuLimit,
@@ -22,6 +23,11 @@ export function hasBox(node: QueryMenuNode, multiple: boolean): boolean {
   }
 
   return node.checkable === true || (multiple && node.checkable === "leaves");
+}
+
+/** Whether a click or key carries a modifier, so opens a link elsewhere. */
+export function isModified(event: Readonly<Modifiers>): boolean {
+  return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
 /** What the list says beneath itself: why rows are capped, and that a search was cut. */
@@ -121,11 +127,11 @@ export function listRows(
   items: readonly QueryMenuNode[],
   state: Readonly<{ open: readonly string[]; query: string }>,
 ): QueryMenuDrawn {
-  const query = state.query.trim().toLowerCase();
+  const words = state.query.toLowerCase().split(/\s+/u).filter(Boolean);
 
-  return query === ""
+  return words.length === 0
     ? { isCut: false, rows: listOpenRows(items, state.open) }
-    : listMatches(items, query);
+    : listMatches(items, words);
 }
 
 /** The distinct values of some nodes. */
@@ -286,7 +292,7 @@ function isPress(key: string, row: QueryMenuRow): boolean {
 /** A flat row per value matching the search, an enabled one if any, up to the limit. */
 function listMatches(
   items: readonly QueryMenuNode[],
-  query: string,
+  words: readonly string[],
 ): QueryMenuDrawn {
   const matches = new Map<string, QueryMenuRow>();
   const pending: { isDisabled: boolean; node: QueryMenuNode }[] = [];
@@ -298,11 +304,21 @@ function listMatches(
   for (let next = pending.shift(); next !== undefined; next = pending.shift()) {
     const { node } = next;
     const isDisabled = next.isDisabled || node.disabled === true;
-    const isBranch = node.children !== undefined || node.lazy === true;
+
+    // Every word must be in the label, the note or a keyword.
+    const text = [node.label, node.note, ...(node.keywords ?? [])]
+      .join(" ")
+      .toLowerCase();
+    let hasWords = true;
+
+    for (const word of words) {
+      hasWords &&= text.includes(word);
+    }
 
     if (
-      (!isBranch || node.checkable === true) &&
-      `${node.label} ${node.note ?? ""}`.toLowerCase().includes(query) &&
+      (node.checkable === true ||
+        (node.children === undefined && node.lazy !== true)) &&
+      hasWords &&
       (matches.get(node.value)?.isDisabled ?? true)
     ) {
       matches.set(node.value, {

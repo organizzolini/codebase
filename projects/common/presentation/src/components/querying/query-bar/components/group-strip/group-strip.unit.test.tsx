@@ -11,6 +11,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryBar } from "../../query-bar";
 import { CATALOG, EMPTY_QUERY, TREE_CATALOG } from "../../query-bar.fixtures";
 
+import { GroupStrip } from "./group-strip";
+
 import type { QueryBarProperties } from "../../query-bar";
 import type {
   QueryAttribute,
@@ -32,6 +34,26 @@ const LOADED: QueryCatalog = {
         }
       : attribute,
   ),
+};
+
+/** A catalog whose Primes attribute nests another, both with filters. */
+const NESTED: QueryCatalog = {
+  ...CATALOG,
+  attributes: [
+    {
+      discrete: { options: [{ name: "Two", slug: "two" }] },
+      name: "Primes",
+      slug: "primes",
+      strips: ["group"],
+    },
+    {
+      discrete: { options: [{ name: "Three", slug: "three" }] },
+      name: "Mersenne",
+      parents: ["primes"],
+      slug: "mersenne",
+      strips: ["group"],
+    },
+  ],
 };
 
 // 🔐 Private Functions
@@ -854,5 +876,104 @@ describe("group strip", () => {
 
       expect(row(even, /^Four/).getAttribute("aria-disabled")).toBe("true");
     });
+  });
+
+  it("says its hint on the opener", () => {
+    render(
+      <GroupStrip
+        catalog={CATALOG}
+        hint="Colors events by the first group"
+        onChange={vi.fn<(next: QueryState) => void>()}
+        value={EMPTY_QUERY}
+      />,
+    );
+
+    expect(button("Group").title).toBe("Colors events by the first group");
+  });
+
+  it("offers a group's nested groups beside its filters", async () => {
+    render(<Harness catalog={NESTED} />);
+    const tree = await openGroups();
+
+    fireEvent.click(row(tree, /^Primes/));
+    tick(tree, /^Mersenne/);
+
+    expect(grouping()).toStrictEqual({ levels: ["mersenne"] });
+    expect(button("Mersenne")).toBeDefined();
+
+    fireEvent.click(row(tree, /^Two/));
+
+    expect(grouping()).toStrictEqual({
+      filters: ["primes/two"],
+      levels: ["mersenne", "primes"],
+    });
+  });
+
+  it("marks a nested group its filter narrows", async () => {
+    render(<Harness catalog={NESTED} />);
+    const tree = await openGroups();
+
+    fireEvent.click(row(tree, /^Primes/));
+    fireEvent.click(row(tree, /^Mersenne/));
+    fireEvent.click(row(tree, /^Three/));
+
+    expect(grouping()).toStrictEqual({
+      filters: ["mersenne/three"],
+      levels: ["mersenne"],
+    });
+    expect(row(tree, /^Mersenne/).getAttribute("aria-checked")).toBe("mixed");
+  });
+
+  it("loads a nested group's options", async () => {
+    const onLoadOptions = vi.fn<(group: string) => void>();
+
+    render(
+      <Harness
+        catalog={{
+          ...NESTED,
+          attributes: NESTED.attributes.map((attribute) =>
+            attribute.slug === "mersenne"
+              ? { ...attribute, discrete: {} }
+              : attribute,
+          ),
+        }}
+        onLoadOptions={onLoadOptions}
+      />,
+    );
+    const tree = await openGroups();
+
+    fireEvent.click(row(tree, /^Primes/));
+    fireEvent.click(row(tree, /^Mersenne/));
+
+    expect(onLoadOptions).toHaveBeenCalledExactlyOnceWith("mersenne");
+  });
+
+  it.each([
+    ["Loading…", []],
+    ["Could not load", ["shapes"]],
+  ])("says %s of a lazy group above nested ones", async (status, failed) => {
+    const shapes: QueryAttribute = {
+      discrete: {},
+      name: "Shapes",
+      slug: "shapes",
+      strips: ["group"],
+    };
+
+    render(
+      <Harness
+        catalog={{
+          ...CATALOG,
+          attributes: [
+            shapes,
+            { ...shapes, name: "Primes", parents: ["shapes"], slug: "primes" },
+          ],
+        }}
+        failedAttributes={failed}
+      />,
+    );
+
+    fireEvent.click(row(await openGroups(), /^Shapes/));
+
+    expect(screen.getByText(status)).toBeDefined();
   });
 });

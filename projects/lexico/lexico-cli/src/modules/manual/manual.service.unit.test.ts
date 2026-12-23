@@ -332,6 +332,21 @@ describe(ManualService, () => {
   });
 
   describe("buildAdjectivalForms", () => {
+    it("gives each form the gender, case, and number it is listed under", () => {
+      const forms = service.buildAdjectivalForms({
+        feminine: { ablative: { singular: ["hāc"] } },
+        neuter: { nominative: { plural: ["haec"], singular: ["hoc"] } },
+      });
+
+      expect(
+        forms.map((form) => [form.gender, form.case, form.number]),
+      ).toStrictEqual([
+        ["feminine", "ablative", "singular"],
+        ["neuter", "nominative", "plural"],
+        ["neuter", "nominative", "singular"],
+      ]);
+    });
+
     it("returns empty array when values are empty", () => {
       const forms = service.buildAdjectivalForms({
         masculine: {

@@ -37,8 +37,6 @@ export interface CatalogMetric {
   note: string;
   slug: string;
   unit: MetricUnit;
-  /** Derived: its expression reads 0 over no events. */
-  zeroIfEmpty: boolean;
 }
 
 /** What a metric reads over no events: a number, or none. */
@@ -63,12 +61,6 @@ export type ExpressionNode =
 
 /** An operator an expression node may name. */
 export type ExpressionOperator = keyof typeof EXPRESSION_OPERATORS;
-
-/** A half-open span of time, in epoch milliseconds. */
-export interface MeasuredSpan {
-  end: number;
-  start: number;
-}
 
 /** How a measure is computed from events, keyed by its slug. */
 export interface MeasureSpec {

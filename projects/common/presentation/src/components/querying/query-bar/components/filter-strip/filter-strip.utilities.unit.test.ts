@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { toGroupRows } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { CATALOG } from "../../query-bar.fixtures";
-import { toGroupRows } from "../group-strip/components/query-nodes/query-nodes.utilities";
 
 import {
   toChangedRules,
@@ -101,6 +101,7 @@ describe("filter strip utilities", () => {
         continuous: { kind: "text", operators: ["CONTAINS"] },
         disabled: true,
         discrete: { options: [{ name: "Even", slug: "even" }] },
+        keywords: ["odd"],
         name: "Parity",
         slug: "parity",
         strips: ["filter"],
@@ -127,7 +128,11 @@ describe("filter strip utilities", () => {
         },
       ]);
       expect(targets).toMatchObject([
-        { children: [{ disabled: true, value: "both:parity" }] },
+        {
+          children: [
+            { disabled: true, keywords: ["odd"], value: "both:parity" },
+          ],
+        },
       ]);
     });
   });

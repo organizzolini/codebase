@@ -3,6 +3,12 @@ import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 
 // 🏷️ Types
 
+/** The modifier keys of a click or key. */
+export type Modifiers = Record<
+  "altKey" | "ctrlKey" | "metaKey" | "shiftKey",
+  boolean
+>;
+
 /** A row of button choices, one picked. */
 export interface QueryMenuButtonsInput {
   kind: "buttons";
@@ -87,6 +93,8 @@ export interface QueryMenuNode {
    * Drawn beneath the label in place of a box; never picked.
    */
   input?: QueryMenuInput | undefined;
+  /** Searched, never shown. */
+  keywords?: readonly string[] | undefined;
   label: string;
   /**
    * A branch whose children are not loaded yet; expanding it calls `onExpand`.

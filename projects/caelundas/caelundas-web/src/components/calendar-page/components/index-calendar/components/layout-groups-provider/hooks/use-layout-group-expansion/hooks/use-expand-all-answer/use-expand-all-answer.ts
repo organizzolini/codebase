@@ -1,4 +1,4 @@
-import { useEffect, useRef as useReference } from "react";
+import { useEffect, useEffectEvent, useRef as useReference } from "react";
 
 import { TOP_LEVEL } from "../../../use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
 import { expandDepth } from "../../../use-group-levels/use-group-levels.utilities";
@@ -27,29 +27,42 @@ export function useExpandAllAnswer(
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  useEffect(() => {
+  // Kept aside, so only another Expand all, or a Collapse all, starts or stops a read.
+  const read = useEffectEvent((signal: AbortSignal): void => {
     if (expansion === null || expansion.serial === answered.current) {
       return;
     }
 
-    answered.current = expansion.serial;
-
     // A layout that reads no groups has every one it draws registered, and open already.
-    if (levelCount === 0) {
+    if (levelCount === 0 || expansion.levels.length === 0) {
+      answered.current = expansion.serial;
+
       return;
     }
 
-    void expandAll(TOP_LEVEL, expandDepth(levelCount, TOP_LEVEL)).then(
-      (ids) => {
-        // The level of a group is its number of `/<n>:` segments less one.
-        open(
-          ids.filter((id) =>
-            expansion.levels.includes((id.match(/\/\d+:/gu)?.length ?? 1) - 1),
-          ),
-        );
-      },
-    );
-  }, [answered, expandAll, expansion, levelCount, open]);
+    void expandAll(expandDepth(levelCount, TOP_LEVEL), signal).then((ids) => {
+      if (signal.aborted) {
+        return;
+      }
+
+      answered.current = expansion.serial;
+      // The level of a group is its number of `/<n>:` segments less one.
+      open(
+        ids.filter((id) =>
+          expansion.levels.includes((id.match(/\/\d+:/gu)?.length ?? 1) - 1),
+        ),
+      );
+    });
+  });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    read(controller.signal);
+
+    return () => {
+      controller.abort();
+    };
+  }, [expansion?.serial, expansion?.levels.length]);
 
   // 🎁 Result
   return {};

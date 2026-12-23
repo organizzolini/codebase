@@ -1,4 +1,10 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -172,6 +178,42 @@ describe("index", () => {
         selecting: { attributes: [] },
       });
     });
+  });
+
+  it("reopens a range's Outside from the link it wrote", async () => {
+    const { router } = await renderNumbersRoute(
+      link({
+        filtering: {
+          rules: [
+            { field: "digit-sum", operator: "BETWEEN", values: ["3", "6"] },
+          ],
+        },
+      }),
+    );
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "from 3 to below 6" }),
+    );
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Outside" }));
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({
+        filtering: { rules: [{ field: "digit-sum", negated: true }] },
+      });
+    });
+
+    const written = router.state.location.href;
+
+    cleanup();
+    await renderNumbersRoute(written);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "outside 3 to below 6" }),
+    );
+
+    const outside = await screen.findByRole("checkbox", { name: "Outside" });
+
+    expect(outside.getAttribute("aria-checked")).toBe("true");
   });
 
   it("round-trips the query state through the URL", async () => {

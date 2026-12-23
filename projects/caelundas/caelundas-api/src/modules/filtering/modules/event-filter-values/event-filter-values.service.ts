@@ -30,6 +30,11 @@ export class EventFilterValuesService {
 
   // 🌎 Public Methods
 
+  /** Whether a calendar has every one of the days. */
+  public areCalendarDays(days: readonly string[]): boolean {
+    return days.every((day) => this.readDay(day) !== null);
+  }
+
   /**
    * Reads a pair of `YYYY-MM-DD` days in order, or `null`.
    */

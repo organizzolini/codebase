@@ -1,7 +1,5 @@
-import type {
-  MetricFieldsFragment,
-  MetricValueFieldsFragment,
-} from "../../../../../../graphql/generated/operations";
+import type { MetricFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type { MetricValue } from "../../../../../calendar-frame/events-api.types";
 import type { MetricChange } from "../../layout-database-metrics.types";
 
 // 🏷️ Types
@@ -14,9 +12,9 @@ export interface UseMetricValuesResult {
    * One metric's value among a group's or the total's, or nothing.
    */
   findMetricValue: (
-    values: readonly MetricValueFieldsFragment[],
+    values: readonly MetricValue[],
     slug: string,
-  ) => MetricValueFieldsFragment | undefined;
+  ) => MetricValue | undefined;
   /**
    * How a metric moved from the previous period.
    */
