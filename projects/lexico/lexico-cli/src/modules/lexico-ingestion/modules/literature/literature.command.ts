@@ -168,7 +168,7 @@ export class LiteratureCommand extends CommandRunner {
     this.logger.info("📚 Selected texts for ingestion", undefined, {
       count: textsToIngest.length,
     });
-    await this.ingestAndDateAuthors(textsToIngest);
+    await this.ingestSelectedTexts(textsToIngest);
     const endTime = performance.now();
     const duration = ((endTime - startTime) / 1000).toFixed(2);
     this.logger.info("📚 Ingested literature", undefined, {
@@ -179,7 +179,7 @@ export class LiteratureCommand extends CommandRunner {
   /**
    * Ingests the selected texts, dates their authors, then recounts lemma frequencies.
    */
-  private async ingestAndDateAuthors(texts: LibraryEntry[]): Promise<void> {
+  private async ingestSelectedTexts(texts: LibraryEntry[]): Promise<void> {
     await this.helper.ingestAllAuthors(texts);
     await this.authorEraService.dateAuthors();
     await this.lexemeFrequencyService.refresh();
