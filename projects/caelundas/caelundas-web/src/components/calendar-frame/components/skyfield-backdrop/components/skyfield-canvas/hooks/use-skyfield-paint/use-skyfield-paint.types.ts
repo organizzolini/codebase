@@ -1,25 +1,51 @@
 import type { SkyfieldShape } from "../use-skyfield-shapes/use-skyfield-shapes.types";
-import type { SkyfieldFrame } from "../use-skyfield-view/use-skyfield-view.types";
+import type {
+  ScreenPoint,
+  SkyfieldFrame,
+  Viewport,
+} from "../use-skyfield-view/use-skyfield-view.types";
 import type { RefObject as ReferenceObject } from "react";
 
 // 🏷️ Types
 
-/** Where the turning sky's animation had got to. */
+/** Where the turning sky had got to. */
 export interface SkyfieldDriftPhase {
   markMs: number;
   periodSeconds: number | undefined;
-  /** Angle the turning canvas was drawn at. */
+  /** Frame angle the turn was made from. */
   rotationDegrees: number;
-  running: boolean;
   /** Fraction of a turn made. */
   turn: number;
+}
+
+/** How far a drifting sky is turned, and how long one painting lasts. */
+export interface SkyfieldDriftSpan {
+  /** Degrees the element turns before the next painting. */
+  degrees: number;
+  /** Pixels past each edge of the window that the turn uncovers. */
+  margin: number;
+}
+
+/** The canvas's size, and how its shapes are turned onto it. */
+export interface SkyfieldPlacement extends Viewport {
+  turn?: SkyfieldTurn;
+}
+
+/** A turn of the shapes about the pole. */
+export interface SkyfieldTurn {
+  /** Degrees clockwise on screen. */
+  degrees: number;
+  /** The pole where the shapes were projected. */
+  from: ScreenPoint;
+  /** The pole on the canvas. */
+  to: ScreenPoint;
 }
 
 /** What the canvas draws, and whether it turns. */
 export interface UseSkyfieldPaintProperties {
   /** The frame the shapes were projected on. */
   drawn: SkyfieldFrame;
-  /** Rotate the element, which holds the whole turning disc. */
+  /** Turn the sky about the pole. */
   drift: boolean;
   /** The window's frame, whose pole the canvas is placed on. */
   frame: SkyfieldFrame;

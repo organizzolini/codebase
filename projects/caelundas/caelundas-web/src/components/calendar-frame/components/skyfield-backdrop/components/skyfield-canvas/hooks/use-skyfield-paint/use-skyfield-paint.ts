@@ -1,5 +1,6 @@
 import {
   useLayoutEffect,
+  useReducer,
   useRef as useReference,
   useSyncExternalStore,
 } from "react";
@@ -10,7 +11,10 @@ import {
   readSkyfieldIconLoads,
   subscribeSkyfieldIcons,
 } from "./skyfield-icon.utilities";
-import { paintSkyfieldCanvas } from "./skyfield-paint.utilities";
+import {
+  computeDriftSpan,
+  paintSkyfieldCanvas,
+} from "./skyfield-paint.utilities";
 
 import type {
   SkyfieldDriftPhase,
@@ -21,8 +25,8 @@ import type {
 // 🧩 Hook
 
 /**
- * Paints the shapes onto a canvas, and turns a drifting one with a CSS
- * animation rather than repainting it.
+ * Paints the shapes onto a canvas. A drifting one is painted with a margin,
+ * turned by the browser until the margin is used, then painted again.
  */
 export function useSkyfieldPaint(
   properties: Readonly<UseSkyfieldPaintProperties>,
@@ -31,13 +35,14 @@ export function useSkyfieldPaint(
 
   // 🪝 Hooks
   const canvasReference = useReference<HTMLCanvasElement | null>(null);
+  const animationReference = useReference<Animation | null>(null);
   const phaseReference = useReference<SkyfieldDriftPhase>({
     markMs: 0,
     periodSeconds: undefined,
     rotationDegrees: 0,
-    running: false,
     turn: 0,
   });
+  const [spans, endSpan] = useReducer(countSpan, 0);
   const hidden = useSyncExternalStore(subscribeVisibility, readHidden);
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -55,38 +60,62 @@ export function useSkyfieldPaint(
 
   // 🏗 Setup
   const period = drift && !reducedMotion ? siderealPeriod : undefined;
-  const { pole, rotationDegrees } = frame;
 
   // 💪 Handlers
 
   // ♻️ Lifecycle
   useLayoutEffect(() => {
     const canvas = canvasReference.current;
+    const turn = advancePhase(phaseReference.current, {
+      period: hidden ? undefined : period,
+      rotationDegrees: frame.rotationDegrees,
+    });
 
     if (canvas === null || hidden) {
+      animationReference.current?.pause();
+
       return;
     }
 
-    paintSkyfieldCanvas(canvas, shapes, drawn.viewport);
-    // A drifting disc is centred on the pole, which it turns about.
-    canvas.style.position = "absolute";
-    canvas.style.left = `${String(pole.x - drawn.pole.x)}px`;
-    canvas.style.top = `${String(pole.y - drawn.pole.y)}px`;
+    const span =
+      period === undefined
+        ? { degrees: 0, margin: 0 }
+        : computeDriftSpan(frame.viewport, drawn.viewport.width / 2);
+    const pole = {
+      x: frame.pole.x + span.margin,
+      y: frame.pole.y + span.margin,
+    };
+
+    // The old turn is dropped and the new painting made in one frame.
+    animationReference.current?.cancel();
+    paintSkyfieldCanvas(canvas, shapes, {
+      height: frame.viewport.height + 2 * span.margin,
+      // Painted mid-turn; a still sky is painted as it was projected.
+      turn: {
+        degrees: -(turn * 360 + span.degrees / 2),
+        from: drawn.pole,
+        to: pole,
+      },
+      width: frame.viewport.width + 2 * span.margin,
+    });
     // A canvas wider than its container must not be shrunk to fit it.
     canvas.style.setProperty("max-width", "none");
-  }, [drawn, hidden, iconsLoaded, pixelRatio, pole, shapes]);
+    Object.assign(canvas.style, {
+      left: `${String(-span.margin)}px`,
+      position: "absolute",
+      top: `${String(-span.margin)}px`,
+      transformOrigin: `${String(pole.x)}px ${String(pole.y)}px`,
+    });
+    animationReference.current = turnElement(canvas, span.degrees, period);
+    animationReference.current?.addEventListener("finish", endSpan);
+  }, [drawn, frame, hidden, iconsLoaded, period, pixelRatio, shapes, spans]);
 
-  useLayoutEffect(() => {
-    const canvas = canvasReference.current;
-
-    if (canvas !== null) {
-      turnCanvas(canvas, phaseReference.current, {
-        hidden,
-        period,
-        rotationDegrees,
-      });
-    }
-  }, [hidden, period, rotationDegrees]);
+  useLayoutEffect(
+    () => () => {
+      animationReference.current?.cancel();
+    },
+    [],
+  );
 
   // 🎁 Result
   return { canvasReference };
@@ -94,17 +123,36 @@ export function useSkyfieldPaint(
 
 // 🔏 Private Functions
 
-/** Adds the turn made since the last mark, if it was turning. */
-function advancePhase(phase: SkyfieldDriftPhase, running: boolean): void {
+/**
+ * The fraction of a turn to show, none while not turning. A frame at another
+ * angle already holds what was made, so starts again.
+ */
+function advancePhase(
+  phase: SkyfieldDriftPhase,
+  {
+    period,
+    rotationDegrees,
+  }: Readonly<{ period: number | undefined; rotationDegrees: number }>,
+): number {
   const now = performance.now();
 
-  if (phase.running && phase.periodSeconds !== undefined) {
+  if (rotationDegrees !== phase.rotationDegrees) {
+    phase.turn = 0;
+    phase.rotationDegrees = rotationDegrees;
+  } else if (phase.periodSeconds !== undefined) {
     phase.turn =
       (phase.turn + (now - phase.markMs) / 1000 / phase.periodSeconds) % 1;
   }
 
   phase.markMs = now;
-  phase.running = running;
+  phase.periodSeconds = period;
+
+  return period === undefined ? 0 : phase.turn;
+}
+
+/** Counts the spans turned through, so each end paints the next. */
+function countSpan(count: number): number {
+  return count + 1;
 }
 
 /** Whether the tab is hidden, when nothing is painted or turned. */
@@ -165,44 +213,21 @@ function subscribeVisibility(listener: () => void): () => void {
   };
 }
 
-/** Starts, pauses or stops the turn; a canvas redrawn at another angle starts over. */
-function turnCanvas(
+/** Turns the element through a span, if the sky is turning. */
+function turnElement(
   canvas: HTMLCanvasElement,
-  phase: SkyfieldDriftPhase,
-  {
-    hidden,
-    period,
-    rotationDegrees,
-  }: Readonly<{
-    hidden: boolean;
-    period: number | undefined;
-    rotationDegrees: number;
-  }>,
-): void {
-  advancePhase(phase, !hidden);
-
-  if (rotationDegrees !== phase.rotationDegrees) {
-    Object.assign(phase, {
-      periodSeconds: undefined,
-      rotationDegrees,
-      turn: 0,
-    });
-  }
-
+  degrees: number,
+  period: number | undefined,
+): Animation | null {
   if (period === undefined) {
-    canvas.style.animation = "";
-    phase.periodSeconds = undefined;
-
-    return;
+    return null;
   }
 
-  if (period !== phase.periodSeconds) {
-    // Reading a box between the two makes the browser start it afresh.
-    canvas.style.animation = "none";
-    canvas.getBoundingClientRect();
-    canvas.style.animation = `skyfield-drift ${String(period)}s linear ${String(-phase.turn * period || 0)}s infinite`;
-    phase.periodSeconds = period;
-  }
-
-  canvas.style.animationPlayState = hidden ? "paused" : "running";
+  return canvas.animate(
+    [
+      { rotate: `${String(degrees / 2)}deg` },
+      { rotate: `${String(-degrees / 2)}deg` },
+    ],
+    { duration: (degrees / 360) * period * 1000, fill: "forwards" },
+  );
 }

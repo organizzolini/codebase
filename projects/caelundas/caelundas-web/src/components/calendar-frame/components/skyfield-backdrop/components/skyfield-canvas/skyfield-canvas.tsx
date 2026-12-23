@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
 /** What one canvas of sky is drawn from. */
 export interface SkyfieldCanvasProperties {
   className?: string;
-  /** Draw the whole turning disc once and rotate the element. */
+  /** Turn the sky about the pole. */
   drift: boolean;
   frame: SkyfieldFrame;
   scene: SkyfieldScene;

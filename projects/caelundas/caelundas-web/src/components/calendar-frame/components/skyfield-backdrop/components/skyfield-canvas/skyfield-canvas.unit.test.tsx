@@ -2,6 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { installAnimations } from "../../../../../../../testing/browser/animations";
 import { installRecordingContext } from "../../../../../../../testing/browser/recording-context";
 import {
   createSkyfieldFrame,
@@ -14,6 +15,7 @@ import { getSkyfieldProjection } from "../../hooks/use-skyfield-overrides/skyfie
 
 import { SkyfieldCanvas } from "./skyfield-canvas";
 
+import type { RecordedAnimation } from "../../../../../../../testing/browser/animations";
 import type { RecordingContext } from "../../../../../../../testing/browser/recording-context";
 import type { SkyfieldCanvasProperties } from "./skyfield-canvas";
 
@@ -71,9 +73,11 @@ function setHidden(hidden: boolean): void {
 
 describe(SkyfieldCanvas, () => {
   let recording: RecordingContext;
+  let animations: RecordedAnimation[];
 
   beforeEach(() => {
     recording = installRecordingContext();
+    animations = installAnimations();
   });
 
   it("leaves a pointer nothing to read while the disc drifts", () => {
@@ -243,26 +247,25 @@ describe(SkyfieldCanvas, () => {
     expect(recording.named("lineTo")).toHaveLength(0);
   });
 
-  it("draws a drifting sky as a disc about the pole and turns it", () => {
+  it("draws a drifting sky past the window's edges and turns it", () => {
     const { canvas } = mount();
 
     // The pole at (400, 300) is 500 pixels from the farthest corner.
-    expect([canvas.width, canvas.height]).toStrictEqual([1000, 1000]);
+    // The window and the 22 pixels a turn of five degrees uncovers.
+    expect([canvas.width, canvas.height]).toStrictEqual([844, 644]);
     expect([canvas.style.left, canvas.style.top]).toStrictEqual([
-      "-100px",
-      "-200px",
+      "-22px",
+      "-22px",
     ]);
-    expect(canvas.style.animation).toContain(
-      "100s linear infinite skyfield-drift",
-    );
-    expect(canvas.style.animationPlayState).toBe("running");
+    expect(canvas.style.transformOrigin).toBe("422px 322px");
+    expect(animations).toHaveLength(1);
   });
 
   it("draws a steady sky at the window's size, without turning", () => {
     const { canvas } = mount({ drift: false });
 
     expect([canvas.width, canvas.height]).toStrictEqual([800, 600]);
-    expect(canvas.style.animation).toBe("");
+    expect(animations).toHaveLength(0);
   });
 
   it("repaints only when something drawn changes", () => {
@@ -279,8 +282,7 @@ describe(SkyfieldCanvas, () => {
 
   it("redraws on a resize and keeps the turn's phase", () => {
     const now = vi.spyOn(performance, "now").mockReturnValue(0);
-    const { canvas, update } = mount();
-    const { animation } = canvas.style;
+    const { update } = mount();
 
     now.mockReturnValue(25_000);
     update({
@@ -288,31 +290,25 @@ describe(SkyfieldCanvas, () => {
     });
 
     expect(recording.named("clearRect")).toHaveLength(2);
-    expect(canvas.style.animation).toBe(animation);
-
-    // A new period a quarter turn in starts a quarter of the way along.
-    update({
-      scene: createSkyfieldScene({ siderealPeriodSeconds: 200 }),
-    });
-
-    expect(canvas.style.animation).toContain("200s linear -50s");
+    // A quarter of the 100 second turn on, centred on the next span.
+    expect(Number(recording.named("rotate").at(-1)?.args[0])).toBeCloseTo(
+      -(92.5 * Math.PI) / 180,
+      2,
+    );
   });
 
   it("starts the turn afresh for a sky drawn at another angle", () => {
     const now = vi.spyOn(performance, "now").mockReturnValue(0);
-    const { canvas, update } = mount();
-
-    const turned = createSkyfieldFrame({ rotationDegrees: -90 });
+    const { update } = mount();
 
     now.mockReturnValue(25_000);
-    update({ frame: turned });
-    update({
-      frame: turned,
-      scene: createSkyfieldScene({ siderealPeriodSeconds: 200 }),
-    });
+    update({ frame: createSkyfieldFrame({ rotationDegrees: -90 }) });
 
     // The new drawing already holds the quarter turn made, so none is owed.
-    expect(canvas.style.animation).toContain("200s linear infinite");
+    expect(Number(recording.named("rotate").at(-1)?.args[0])).toBeCloseTo(
+      -(2.5 * Math.PI) / 180,
+      2,
+    );
   });
 
   it("keeps the star rings when the drifting disc outgrows the window", () => {
@@ -335,25 +331,25 @@ describe(SkyfieldCanvas, () => {
   });
 
   it("neither paints nor turns in a hidden tab", () => {
-    const { canvas, update } = mount();
+    const { update } = mount();
 
     setHidden(true);
     update({ style: createSkyfieldStyle({ lines: false }) });
 
     expect(recording.named("clearRect")).toHaveLength(1);
-    expect(canvas.style.animationPlayState).toBe("paused");
+    expect(animations[0]?.paused).toBe(true);
 
     setHidden(false);
 
     expect(recording.named("clearRect")).toHaveLength(2);
-    expect(canvas.style.animationPlayState).toBe("running");
+    expect(animations).toHaveLength(2);
   });
 
   it("holds the sky still for reduced motion", () => {
     setReducedMotion(true);
 
-    const { canvas } = mount();
+    mount();
 
-    expect(canvas.style.animation).toBe("");
+    expect(animations).toHaveLength(0);
   });
 });

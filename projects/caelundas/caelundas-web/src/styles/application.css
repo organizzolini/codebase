@@ -5,10 +5,3 @@
 :root {
   --color-primary: hsl(var(--primary));
 }
-
-/* The backdrop's sky, drawn once and turned about the celestial pole. */
-@keyframes skyfield-drift {
-  to {
-    rotate: -360deg;
-  }
-}

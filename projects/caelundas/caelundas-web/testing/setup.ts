@@ -1,6 +1,7 @@
 import { configure } from "@testing-library/react";
 import { beforeEach } from "vitest";
 
+import { installAnimations } from "./browser/animations";
 import { installViewport } from "./browser/viewport";
 
 // A loaded CI runner can take over a second, the default, to draw what a press loads; a wait that succeeds ends at once either way.
@@ -41,5 +42,6 @@ globalThis.ResizeObserver = class {
 };
 
 beforeEach(() => {
+  installAnimations();
   installViewport();
 });

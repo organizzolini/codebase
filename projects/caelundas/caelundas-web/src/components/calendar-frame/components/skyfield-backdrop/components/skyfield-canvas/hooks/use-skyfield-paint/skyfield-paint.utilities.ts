@@ -1,8 +1,10 @@
+import { RADIANS_PER_DEGREE } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.constants";
 import { SKYFIELD_HALO_COLOR } from "../../skyfield-canvas.constants";
 import { isOnCanvas } from "../use-skyfield-view/skyfield-projection.utilities";
 
 import { loadSkyfieldIcon, tintSkyfieldIcon } from "./skyfield-icon.utilities";
 import {
+  DRIFT_SPAN_DEGREES,
   GLOW_SPRITE_PIXELS,
   GLOW_SPRITES,
   MAXIMUM_CANVAS_PIXELS,
@@ -20,11 +22,44 @@ import type {
   SkyfieldStroke,
 } from "../use-skyfield-shapes/use-skyfield-shapes.types";
 import type {
+  ScreenPoint,
   SkyfieldFrame,
   Viewport,
 } from "../use-skyfield-view/use-skyfield-view.types";
+import type {
+  SkyfieldDriftSpan,
+  SkyfieldPlacement,
+  SkyfieldTurn,
+} from "./use-skyfield-paint.types";
 
 // 🌎 Public Functions
+
+/**
+ * The widest turn whose window and margin still fit the canvas cap at the
+ * screen's full ratio, within limits.
+ */
+export function computeDriftSpan(
+  { height, width }: Viewport,
+  reach: number,
+): SkyfieldDriftSpan {
+  const pixels = MAXIMUM_CANVAS_PIXELS / globalThis.devicePixelRatio ** 2;
+  const fitting = Math.floor(
+    (Math.sqrt((width - height) ** 2 + 4 * pixels) - width - height) / 4,
+  );
+  // Painted mid-turn, the farthest corner moves this chord either way.
+  const least = Math.ceil(
+    2 * reach * Math.sin((DRIFT_SPAN_DEGREES.minimum * RADIANS_PER_DEGREE) / 4),
+  );
+  const most = Math.ceil(
+    2 * reach * Math.sin((DRIFT_SPAN_DEGREES.maximum * RADIANS_PER_DEGREE) / 4),
+  );
+  const margin = Math.min(most, Math.max(least, fitting));
+
+  return {
+    degrees: (4 * Math.asin(margin / (2 * reach))) / RADIANS_PER_DEGREE,
+    margin,
+  };
+}
 
 /** The tuning view's marks: the star rings, the window and the pole. */
 export function drawSkyfieldTuning(
@@ -41,20 +76,19 @@ export function drawSkyfieldTuning(
   context.restore();
 }
 
-/** Sizes a canvas to the window and draws the shapes in order over nothing. */
+/** Sizes a canvas and draws the shapes, turned if asked, over nothing. */
 export function paintSkyfieldCanvas(
   canvas: HTMLCanvasElement,
   shapes: readonly SkyfieldShape[],
-  viewport: Viewport,
+  placement: SkyfieldPlacement,
 ): void {
-  const context = prepareCanvas(canvas, viewport);
+  const context = prepareCanvas(canvas, placement);
 
   if (context === null) {
     return;
   }
 
-  context.save();
-  context.textBaseline = "alphabetic";
+  beginShapes(context, placement.turn);
 
   for (const shape of shapes) {
     switch (shape.kind) {
@@ -67,7 +101,7 @@ export function paintSkyfieldCanvas(
         break;
       }
       case "mark": {
-        paintMark(context, shape, viewport);
+        paintMark(context, shape, placement);
         break;
       }
       case "path": {
@@ -94,6 +128,21 @@ export function paintSkyfieldTuning(
 }
 
 // 🔏 Private Functions
+
+/** Saves the context and sets it up for the shapes, turned if asked. */
+function beginShapes(
+  context: CanvasRenderingContext2D,
+  turn: SkyfieldTurn | undefined,
+): void {
+  context.save();
+  context.textBaseline = "alphabetic";
+
+  if (turn !== undefined) {
+    context.translate(turn.to.x, turn.to.y);
+    context.rotate(turn.degrees * RADIANS_PER_DEGREE);
+    context.translate(-turn.from.x, -turn.from.y);
+  }
+}
 
 /** The pole's dot and the two names, scaled with the view. */
 function drawPole(
@@ -226,12 +275,11 @@ function paintGlows(
 function paintMark(
   context: CanvasRenderingContext2D,
   mark: SkyfieldMark,
-  viewport: Viewport,
+  { turn, ...viewport }: SkyfieldPlacement,
 ): void {
   const { alpha, icons, point, scale } = mark;
-
   // Farther than any mark reaches from its point.
-  if (!isOnCanvas(viewport, point, 200 * scale)) {
+  if (!isOnCanvas(viewport, turnPoint(turn, point), 200 * scale)) {
     return;
   }
 
@@ -241,12 +289,13 @@ function paintMark(
   context.setLineDash([]);
   context.globalAlpha = alpha;
 
-  // Icons are tinted sharp at the context's scale.
-  const { a } = context.getTransform();
+  // Icons are tinted sharp at the context's scale, however it is turned.
+  const { a, b } = context.getTransform();
 
   for (const { color, size, url, x, y } of icons) {
     const image = loadSkyfieldIcon(url);
-    const tinted = image && tintSkyfieldIcon(image, color, size * a);
+    const tinted =
+      image && tintSkyfieldIcon(image, color, size * Math.hypot(a, b));
 
     if (tinted) {
       context.drawImage(tinted, x, y, size, size);
@@ -424,4 +473,24 @@ function traceRuns(
   if (closed) {
     context.closePath();
   }
+}
+
+/** Where a turn puts a point of the shapes on the canvas. */
+function turnPoint(
+  turn: SkyfieldTurn | undefined,
+  point: ScreenPoint,
+): ScreenPoint {
+  if (turn === undefined) {
+    return point;
+  }
+
+  const { degrees, from, to } = turn;
+  const { x, y } = point;
+  const cosine = Math.cos(degrees * RADIANS_PER_DEGREE);
+  const sine = Math.sin(degrees * RADIANS_PER_DEGREE);
+
+  return {
+    x: to.x + (x - from.x) * cosine - (y - from.y) * sine,
+    y: to.y + (x - from.x) * sine + (y - from.y) * cosine,
+  };
 }

@@ -25,7 +25,7 @@ export function createRecordingContext(): RecordingContext {
   let state: Record<string, unknown> = { lineDash: [] };
   const answers: Record<string, (args: unknown[]) => unknown> = {
     createRadialGradient: () => ({ addColorStop: () => {} }),
-    getTransform: () => ({ a: 1 }),
+    getTransform: () => ({ a: 1, b: 0 }),
     measureText: ([text]) => ({ width: String(text).length * 6 }),
     restore: () => {
       state = stack.pop() ?? state;

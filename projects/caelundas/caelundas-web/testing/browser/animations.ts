@@ -1,0 +1,45 @@
+// jsdom animates nothing: an element's `animate` is answered with an
+// animation that keeps what it was asked and finishes when a test says.
+
+/** One turn asked of an element. */
+export interface RecordedAnimation {
+  cancelled: boolean;
+  /** Milliseconds from the first keyframe to the last. */
+  duration: number;
+  /** Ends the animation, as the browser does after its duration. */
+  finish: () => void;
+  keyframes: Keyframe[];
+  paused: boolean;
+}
+
+/** Answers `animate` for the test, keeping every animation asked for. */
+export function installAnimations(): RecordedAnimation[] {
+  const animations: RecordedAnimation[] = [];
+
+  Element.prototype.animate = (keyframes, options): Animation => {
+    const target = new EventTarget();
+    const recorded: RecordedAnimation = {
+      cancelled: false,
+      duration:
+        typeof options === "object" ? Number(options.duration) : Number.NaN,
+      finish: () => {
+        target.dispatchEvent(new Event("finish"));
+      },
+      keyframes: Array.isArray(keyframes) ? keyframes : [],
+      paused: false,
+    };
+
+    animations.push(recorded);
+
+    return Object.assign(target, {
+      cancel: () => {
+        recorded.cancelled = true;
+      },
+      pause: () => {
+        recorded.paused = true;
+      },
+    }) as unknown as Animation;
+  };
+
+  return animations;
+}
