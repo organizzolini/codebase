@@ -5,6 +5,7 @@ import {
   toGrouping,
   toPartialNodes,
   toPicks,
+  toPlacedNodes,
 } from "./group-strip.utilities";
 
 describe("group strip utilities", () => {
@@ -92,6 +93,50 @@ describe("group strip utilities", () => {
       expect(toChangedPicks(none, { added: [], removed: [] })).toStrictEqual(
         none,
       );
+    });
+  });
+
+  describe(toPlacedNodes, () => {
+    const leaf = (value: string): { label: string; value: string } => ({
+      label: value,
+      value,
+    });
+
+    it("puts a nested row where its option is, at any depth", () => {
+      const parity = {
+        children: [
+          {
+            children: [leaf("parity/loop"), leaf("parity/joins")],
+            defaultOpen: true,
+            label: "Kinds",
+            value: "category:parity/Kinds",
+          },
+          leaf("parity/unresolved"),
+          // What it nests: one in a category of its own, one with no option.
+          {
+            children: [leaf("loop")],
+            defaultOpen: true,
+            label: "Cycles",
+            value: "category:Cycles",
+          },
+          leaf("other"),
+        ],
+        label: "Parity",
+        nests: true,
+        value: "parity",
+      };
+      const [placed] = toPlacedNodes([parity]);
+
+      expect(
+        placed?.children?.map((node) => [
+          node.value,
+          node.children?.map((child) => child.value),
+        ]),
+      ).toStrictEqual([
+        ["category:parity/Kinds", ["loop", "parity/joins"]],
+        ["parity/unresolved", undefined],
+        ["other", undefined],
+      ]);
     });
   });
 });

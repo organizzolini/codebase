@@ -79,7 +79,7 @@ export function toGroupOpener(
   }
 
   return {
-    items: toPartialNodes(toWithoutReplaced(branches), filters),
+    items: toPartialNodes(toPlacedNodes(branches), filters),
     // A group's own box adds no filter, so only a `group/filter` is capped.
     limit:
       maximum === undefined
@@ -205,6 +205,45 @@ export function toPicks(
   return { filters: [...filters], levels: [...levels] };
 }
 
+/** The rows with each nested group where its parent's option of the same slug was. */
+export function toPlacedNodes(
+  nodes: readonly QueryMenuNode[],
+  swaps: ReadonlyMap<string, QueryMenuNode> = new Map(),
+  placed = new Set<QueryMenuNode>(),
+): QueryMenuNode[] {
+  const kept: QueryMenuNode[] = [];
+
+  for (const found of nodes) {
+    if (placed.has(found)) continue;
+
+    const node = swaps.get(found.value) ?? found;
+    // A nesting row's own rows, by the option each replaces.
+    const within = new Map(node.nests === true ? [] : swaps);
+    const pending = node.nests === true ? [...(node.children ?? [])] : [];
+
+    placed.add(node);
+
+    for (const child of pending) {
+      // Only a category's rows are walked: a heading's are nested in it.
+      pending.push(...((child.defaultOpen && child.children) || []));
+      within.set(
+        `${node.value}/${child.value.replace(HEADING_PREFIX, "")}`,
+        child,
+      );
+    }
+
+    const children =
+      node.children && toPlacedNodes(node.children, within, placed);
+
+    // A category goes once all its rows have moved.
+    if (children?.length !== 0 || !found.value.startsWith(CATEGORY_PREFIX)) {
+      kept.push(children === undefined ? node : { ...node, children });
+    }
+  }
+
+  return kept;
+}
+
 /**
  * The order to toggle changes in: a group's box goes after its filters leave,
  * and before any arrive, which it would clear.
@@ -234,40 +273,6 @@ export function toToggleOrder({
   }
 
   return [...leaving, ...boxes, ...arriving];
-}
-
-/** The rows less each option that a group nested beside it shares a slug with. */
-export function toWithoutReplaced(
-  nodes: readonly QueryMenuNode[],
-  replaced: ReadonlySet<string> = new Set(),
-): QueryMenuNode[] {
-  const kept: QueryMenuNode[] = [];
-
-  for (const node of nodes) {
-    if (replaced.has(node.value)) continue;
-
-    const nested = new Set(replaced);
-    // Rows nested here, those in categories included; options hold a `/`.
-    const pending = node.nests === true ? [...(node.children ?? [])] : [];
-
-    for (const { children = [], value } of pending) {
-      if (value.includes("/")) continue;
-
-      if (value.startsWith(HEADING_PREFIX)) {
-        nested.add(`${node.value}/${value.slice(HEADING_PREFIX.length)}`);
-      } else if (value.startsWith(CATEGORY_PREFIX)) {
-        pending.push(...children);
-      } else {
-        nested.add(`${node.value}/${value}`);
-      }
-    }
-
-    const children = node.children && toWithoutReplaced(node.children, nested);
-
-    kept.push(children === undefined ? node : { ...node, children });
-  }
-
-  return kept;
 }
 
 // 🔏 Private Functions

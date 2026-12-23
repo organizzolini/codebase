@@ -43,6 +43,13 @@ function button(name: RegExp | string): HTMLElement {
   );
 }
 
+/** The count drawn on a branch's own line, the first within it. */
+function counts(branch: HTMLElement): null | string {
+  const [own] = within(branch).getAllByTestId("query-option-counts");
+
+  return own?.textContent ?? null;
+}
+
 /** Opens the Group strip's menu over the tree of attributes. */
 async function drawTree(
   initial: QueryState = EMPTY_QUERY,
@@ -630,12 +637,24 @@ describe("group strip", () => {
         within(parity)
           .getAllByRole("treeitem")
           .map((item) => item.dataset["value"]),
-      ).toStrictEqual(["parity/odd", "parity/zero", "even"]);
+      ).toStrictEqual(["parity/odd", "even", "parity/zero"]);
 
       tick(tree, /^Parity/);
 
       expect(grouping()).toStrictEqual({ levels: ["parity"] });
       expect(row(openBranches(parity, /^Even/), /^Four/)).toBeDefined();
+    });
+
+    it("counts a grouped attribute beneath each above it", async () => {
+      const tree = await drawTree({
+        ...EMPTY_QUERY,
+        grouping: { levels: ["even"] },
+      });
+      const size = openBranches(tree, /^Size/);
+
+      expect(counts(size)).toBe("1/7");
+      expect(counts(row(size, /^Parity/))).toBe("1/5");
+      expect(row(size, /^Parity/).getAttribute("aria-checked")).toBe("mixed");
     });
 
     it("keeps the option in the level's own menu", async () => {

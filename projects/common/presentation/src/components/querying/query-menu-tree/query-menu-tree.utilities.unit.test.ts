@@ -155,6 +155,17 @@ describe("query-menu-tree utilities", () => {
       expect(toCounts(PARITY, ["prime"])).toBeUndefined();
     });
 
+    it("counts a branch that is picked itself, though never the node", () => {
+      const boxed: QueryMenuNode = {
+        checkable: true,
+        children: [{ ...PARITY, checkable: true }],
+        label: "All",
+        value: "all",
+      };
+
+      expect(toCounts(boxed, ["parity", "all"])).toBe("1/3");
+    });
+
     it("counts a leaf listed twice once", () => {
       const twice = { children: [PARITY, PARITY], label: "T", value: "t" };
 

@@ -147,7 +147,9 @@ takes a search `placeholder`.
 `icon`, `trailing` text, a `render` element (a router's link), `radio`,
 `disabled`, `defaultOpen`, and may sit under several branches. A `checkable`
 branch picks itself, or with `"leaves"` every leaf beneath, its box disabled
-until a lazy one loads, or while a cap rules its pick out. A tree given a `verb` adds an ellipsis menu (by
+until a lazy one loads, or while a cap rules its pick out. A branch's
+`picked/total` counts the leaves and picked-by-itself branches beneath, each value
+once. A tree given a `verb` adds an ellipsis menu (by
 descendants, children or leaves) to branches that are not `plain`; the strips
 keep it off the Range and Text branches and off a branch holding leaves alone,
 and a `solo` row (an attribute's Range or Text leaf) is never taken by one. A `QueryMenuLimit` is asked
