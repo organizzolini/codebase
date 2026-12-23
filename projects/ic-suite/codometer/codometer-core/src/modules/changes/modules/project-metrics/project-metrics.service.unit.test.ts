@@ -1,5 +1,4 @@
 import { ConfigurationService } from "@codometer/input";
-import { ReportsService } from "@codometer/output";
 import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -19,7 +18,6 @@ describe(ProjectMetricsService, () => {
         DestinationsService,
         ProjectsService,
         ReportService,
-        ReportsService,
         SourceScopeService,
       ],
     });

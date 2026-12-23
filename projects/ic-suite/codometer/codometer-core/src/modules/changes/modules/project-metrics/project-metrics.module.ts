@@ -1,5 +1,4 @@
 import { ConfigurationModule } from "@codometer/input";
-import { ReportsModule } from "@codometer/output";
 import { Module } from "@nestjs/common";
 
 import { SourceScopeModule } from "../../../measure/modules/source-scope/source-scope.module";
@@ -20,7 +19,6 @@ import { ProjectMetricsService } from "./project-metrics.service";
     DestinationsModule,
     ProjectsModule,
     ReportModule,
-    ReportsModule,
     SourceScopeModule,
   ],
   providers: [ProjectMetricsService],

@@ -75,19 +75,3 @@ export interface SideArguments {
   side: Snapshot;
   target: ProjectTarget;
 }
-
-/** The bundle sizes of every project that has any. */
-export interface WeighedProjects {
-  failures: ChangeFailures;
-  sizes: ProjectMetrics[];
-}
-
-/** What `weigh` reads. */
-export interface WeighProjectsArguments {
-  /** Absolute; undefined with nothing to compare with. */
-  baselineDirectory: string | undefined;
-  /** The projects of the after side. */
-  projects: Project[];
-  /** The real repository. */
-  root: string;
-}

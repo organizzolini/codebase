@@ -6,6 +6,7 @@ import { Injectable } from "@nestjs/common";
 import { MeasureService } from "../measure/measure.service";
 
 import { MissingChangesError } from "./changes.constants";
+import { BundleSizesService } from "./modules/bundle-sizes/bundle-sizes.service";
 import { ClassificationService } from "./modules/classification/classification.service";
 import { ItemsService } from "./modules/items/items.service";
 import { ROOT_PROJECT_NAME } from "./modules/items/modules/projects/projects.constants";
@@ -35,6 +36,7 @@ export class ChangesService {
   // 🏗 Dependency Injection
 
   constructor(
+    private readonly bundleSizes: BundleSizesService,
     private readonly classification: ClassificationService,
     private readonly configurations: ConfigurationService,
     private readonly items: ItemsService,
@@ -60,7 +62,7 @@ export class ChangesService {
   }: AssembleReportArguments): CodometerChangeReport {
     const { marker } = settings.projects;
     const measured = this.metrics.shape(changes, outcomes);
-    const weighed = this.metrics.weigh({
+    const weighed = this.bundleSizes.weigh({
       baselineDirectory:
         args.baselineDirectory &&
         path.resolve(args.workingDirectory, args.baselineDirectory),
