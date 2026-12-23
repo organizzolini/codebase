@@ -5,7 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **admin**: The throwaway benchmark server's superuser, named by the root `.env`, as whom `benchmark.sh` loads and times.
-- **analytical**: The `lexico_analytical` schema of DuckLake copies that dictionary searches read, built by the benchmark's `ingest.sql`.
+- **analytical**: The `lexico_analytical` schema of DuckLake copies that dictionary searches read, built by migration `1798200000000` and, in a throwaway database, by the benchmark's `ingest.sql`.
 - **archaic**: Era value for the earliest period of Latin, one of the author era enum values.
 - **awk**: The `awk` program, which `benchmark.sh` uses to reduce psql's timings and result rows to the summary table.
 - **bellun**: A misspelling of _bellum_, one of the four terms the dictionary search benchmark times.

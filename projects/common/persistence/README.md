@@ -226,7 +226,8 @@ The procedure:
 
 - Copies an enum column as text, since pg_ducklake cannot read one: give the
   analytical column `text`. Such a table's rows are first staged in a temporary
-  table.
+  table. Only plain enum columns are staged, not arrays of enums or domains over
+  them.
 - Rebuilds a table whose files are missing, as after a restore, or every table
   with `rebuild => true`: an empty table like it, with the same partition and sort
   keys, then every table reloaded.
