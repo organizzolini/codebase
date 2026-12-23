@@ -32,6 +32,7 @@ const FIXTURE_DIRECTORIES = new Set(["compiled", "corpus"]);
 
 /** Exit code per example under `--check limits`, keyed by path. */
 const EXPECTED_EXIT_CODES: Record<string, number> = {
+  "changes/codometer.config.ts": 0,
   "compression/brotli.config.ts": 0,
   "compression/gzip.config.ts": 0,
   "compression/none.config.ts": 0,

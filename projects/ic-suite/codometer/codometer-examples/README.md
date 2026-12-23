@@ -52,6 +52,7 @@ codometer --config ../<name>/<file>.config.ts
 | [output](examples/output/README.md) | Where does the report, the document, and the badge block land? |
 | [discovery](examples/discovery/README.md) | Which configuration file answers? |
 | [staleness](examples/staleness/README.md) | Why is `--check reports` failing when nothing changed? |
+| [changes](examples/changes/README.md) | What did a branch create, update, delete and move? |
 
 ## The fixtures
 
@@ -162,7 +163,10 @@ needs the numbers. That is the last row of the
 [`--output-*` / `--check` matrix](examples/write-check/README.md), and it is
 exactly what this repository's own `codometer` Nx target runs per project.
 
-The second is the report a reviewer reads: `codometer changes` joins each
+To list what a branch created, updated, deleted and moved, run
+`codometer changes --base <ref>`: see [changes](examples/changes/README.md).
+
+The second is the report a reviewer reads: `codometer changes --baseline` joins each
 project's fresh `codometer-report.json` against a snapshot of the base branch's
 and renders what moved. The join key is the metric's `name` — its target's name
 then its path — which is why a target's name is worth choosing once and leaving
