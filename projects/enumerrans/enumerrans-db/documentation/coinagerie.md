@@ -43,6 +43,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **migrator**: A data source built over the migrations, to run the latest one down and up again.
 - **numerator**: The top of the abundancy fraction in lowest terms.
 - **oei**: The On-Line Encyclopedia of Integer Sequences, which gives each tag, group and field its A-number links.
+- **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command; `pauseCronJob` does it.
 - **perfect**: A number equal to its aliquot sum, such as 6 and 28; qualified names apply the idea to other divisor sums or multiples.
 - **perfection**: Only in Perfection family: perfect numbers and their variants and relatives.
 - **plpgsql**: The Postgres procedural language the guard triggers are written in.

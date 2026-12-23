@@ -11,7 +11,10 @@ import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
 } from "../../fixtures/fixture-persistence";
-import { startPostgresContainer } from "../../postgres-container/postgres-container.utilities";
+import {
+  pauseCronJob,
+  startPostgresContainer,
+} from "../../postgres-container/postgres-container.utilities";
 
 import type { StartedPostgresContainer } from "../../postgres-container/postgres-container.types";
 import type { MigrationInterface, QueryRunner } from "typeorm";
@@ -51,7 +54,6 @@ class FixtureIngestMigration1700000000000 implements MigrationInterface {
 describe("ingest-analytical-data", () => {
   let container: StartedPostgresContainer;
   let owner: DataSource;
-  let admin: DataSource;
 
   /** Rows in each analytical table of the fixture. */
   async function analyticalCounts(): Promise<{
@@ -97,21 +99,13 @@ describe("ingest-analytical-data", () => {
         migrations: [],
       }),
     );
-    admin = new DataSource(
-      postgresDataSourceOptions(
-        { schema: "public", ...container.admin },
-        { entities: [], migrations: [] },
-      ),
-    );
-    await Promise.all([owner.initialize(), admin.initialize()]);
+    await owner.initialize();
     // So pg_cron's own minute does not copy rows during these tests.
-    await admin.query("UPDATE cron.job SET active = false WHERE jobname = $1", [
-      JOB,
-    ]);
+    await pauseCronJob(container.admin, JOB);
   }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
-    await Promise.all([owner.destroy(), admin.destroy()]);
+    await owner.destroy();
     await container.stop();
   }, INTEGRATION_TEST_TIMEOUT_MILLISECONDS);
 
