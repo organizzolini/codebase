@@ -514,7 +514,7 @@ change no row. A `declaration` item is compared by its own code.
 Any other change to a file counts as an edit to the first of these that there is:
 
 1. The items with the `file` extent that are this file.
-2. The `stem` items with the longest name the file name starts with.
+2. The `stem` items in its folder with the longest name its name starts with.
 3. The nearest `folder` items above it. A file that declares one of them counts
    for that one alone.
 

@@ -666,7 +666,7 @@ The section holds, in this order:
    projects. Or "No structural changes."
 3. **Also changed**: each changed file that has no row and `ignore` does not
    name. No type owns it, or its type's `changes` leaves that change out. A file
-   that cannot be parsed is under Problems only.
+   that a type with a `selector` cannot parse is under Problems only.
 4. **Bundle sizes** that changed, compared with the latest `main`. They need
    each project built, so it has a `codometer-report.json`, and `--baseline`.
    Without `--baseline`, only a breached size is reported, under Problems.
