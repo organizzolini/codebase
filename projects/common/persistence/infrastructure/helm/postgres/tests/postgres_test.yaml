@@ -224,7 +224,7 @@ tests:
           value: 16Mi
       - equal:
           path: spec.template.spec.containers[0].resources.limits.memory
-          value: 64Mi
+          value: 128Mi
 
   - it: barman sidecar has requests and limits
     template: templates/object-store.yaml
