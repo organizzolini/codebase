@@ -40,14 +40,28 @@ the target first, then move rows into it:
 ```bash
 nx run caelundas-db:migration:run   # the local database
 nx run caelundas-db:sync -- --source production --target local
-
-nx run lexico-db:migration:run
-pnpm exec nx run persistence:start:postgresql-import --args="--target-uri postgresql://lexico_username:lexico_password@localhost:5432/lexico_development --schema lexico --table words --data --clean --file ../lexico/lexico-cli/data/lexico.dump"
 ```
 
-A dump holds no enumerated types, so a database with no migrations refuses
-`--ddl` for Lexico's tables whatever the extensions. To restore one table that
-was dropped, keep `--ddl` and leave out `--clean`.
+To move the whole Lexico dictionary through a dump file, name every table.
+`--clean --data` truncates only the listed tables, without `CASCADE`, so it
+refuses a list that leaves out a table referencing one of them. Export first,
+then migrate and import into the database that takes the rows:
+
+```bash
+tables="$(printf -- '--table %s ' authors forms inflections lexemes lines principal_parts pronunciations texts tokens translations word_forms word_lexemes words)"
+pnpm exec nx run persistence:start:postgresql-export --args="--source-uri postgresql://lexico_username:lexico_password@localhost:5432/lexico_development --schema lexico $tables --data --file ../../lexico/lexico-cli/data/lexico.dump"
+```
+
+```bash
+pnpm exec nx run lexico-db:migration:run
+pnpm exec nx run persistence:start:postgresql-import --args="--target-uri postgresql://lexico_username:lexico_password@localhost:5432/lexico_development --schema lexico $tables --data --clean --file ../../lexico/lexico-cli/data/lexico.dump"
+```
+
+Run both in one shell, which keeps `tables`. The export refuses to replace an
+existing dump without `--overwrite`. A dump holds no enumerated types, so a
+database with no migrations refuses `--ddl` for Lexico's tables whatever the
+extensions. To restore one dropped table from a dump that has its definition,
+keep `--ddl` and leave out `--clean`.
 
 A volume that already exists predates
 the extensions and must be recreated once with
