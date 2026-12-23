@@ -1,7 +1,9 @@
 import type {
   QueryBarIcons,
   QueryCatalogOption,
+  QueryOperator,
   QuerySliceKey,
+  QuerySortLevel,
 } from "./query-bar.types";
 
 // 🔐 Private Constants
@@ -38,3 +40,29 @@ export const PAGE_KEEPING_SLICES: ReadonlySet<QuerySliceKey> = new Set([
 
 /** The rows per page the page strip offers. */
 export const PAGE_SIZES = [25, 50, 100] as const;
+
+/** The slug of the sort by how well results match. */
+export const RELEVANCE_SORT = "relevance";
+
+/** How results order while a scored rule has a value. */
+export const RELEVANCE_DEFAULT: QuerySortLevel = {
+  direction: "DESCENDING",
+  slug: RELEVANCE_SORT,
+};
+
+/** The relevance sort, where the catalog does not describe it. */
+export const RELEVANCE_OPTION: QueryCatalogOption = {
+  name: "Relevance",
+  note: "How well results match the search, best first.",
+  slug: RELEVANCE_SORT,
+};
+
+/** Milliseconds typing must pause before the search box writes. */
+export const SEARCH_DELAY = 300;
+
+/** The operators whose matches have a score. */
+export const SCORED_OPERATORS: ReadonlySet<QueryOperator> = new Set([
+  "MATCHES",
+  "MEANS",
+  "SIMILAR_TO",
+]);

@@ -490,14 +490,9 @@ describe("filter strip", () => {
     ]);
   });
 
-  it("says a negated range is not one, and draws no text rule", () => {
+  it("says a negated range is not one", () => {
     render(
-      <Harness
-        initial={[
-          { ...DIGITS, negated: true, values: ["40", ""] },
-          { field: "parity", operator: "CONTAINS", values: ["ev"] },
-        ]}
-      />,
+      <Harness initial={[{ ...DIGITS, negated: true, values: ["40", ""] }]} />,
     );
 
     expect(names()).toStrictEqual([

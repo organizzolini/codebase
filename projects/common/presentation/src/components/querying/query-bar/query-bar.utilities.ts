@@ -1,4 +1,9 @@
-import { DEFAULT_PAGE_SIZE, PAGE_KEEPING_SLICES } from "./query-bar.constants";
+import {
+  DEFAULT_PAGE_SIZE,
+  PAGE_KEEPING_SLICES,
+  RELEVANCE_SORT,
+  SCORED_OPERATORS,
+} from "./query-bar.constants";
 
 import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
 import type {
@@ -15,6 +20,7 @@ import type {
   QueryFoldableStrip,
   QueryInputShape,
   QuerySliceKey,
+  QuerySortLevel,
   QueryState,
 } from "./query-bar.types";
 
@@ -28,7 +34,7 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
     if (isUnset(rule)) continue;
 
     // Each option counts beside its condition, under the API's cap on values.
-    count += rule.operator === "BETWEEN" ? 1 : rule.values.length + 1;
+    count += rule.operator === "BETWEEN" ? 1 : toSentValues(rule).length + 1;
     count += rule.negated === true ? 1 : 0;
   }
 
@@ -48,6 +54,24 @@ export function findDiscrete(
   }
 
   return undefined;
+}
+
+/** Whether a rule with a value scores its matches, so relevance can sort. */
+export function hasScoredRule(value: QueryState): boolean {
+  for (const rule of value.filtering?.rules ?? []) {
+    // Excluded matches have no score.
+    const isKept = rule.negated !== true;
+
+    if (
+      isKept &&
+      SCORED_OPERATORS.has(rule.operator) &&
+      rule.values.join("").trim() !== ""
+    ) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 /** The attributes a query names options of, whose names need loading. */
@@ -79,6 +103,20 @@ export function listOffered(
   }
 
   return offered;
+}
+
+/** The sort levels, less relevance while nothing is scored. */
+export function listSortLevels(
+  levels: readonly QuerySortLevel[],
+  isScored: boolean,
+): QuerySortLevel[] {
+  const listed: QuerySortLevel[] = [];
+
+  for (const level of levels) {
+    if (isScored || level.slug !== RELEVANCE_SORT) listed.push(level);
+  }
+
+  return listed;
 }
 
 /** The name of the option with a slug, else the slug itself. */
@@ -281,6 +319,7 @@ export function toNodes(
  */
 export function toQueryInput(state: QueryState): QueryInputShape {
   const { filtering, grouping, selecting, sorting, viewing } = state;
+  const levels = listSortLevels(sorting?.levels ?? [], hasScoredRule(state));
   const clauses: QueryFilterNode[] = [];
 
   for (const rule of filtering?.rules ?? []) {
@@ -307,11 +346,26 @@ export function toQueryInput(state: QueryState): QueryInputShape {
             attributes: [...selecting.attributes],
           },
         }),
-    ...(sorting === undefined
+    // Sorting emptied of relevance is left out.
+    ...(sorting === undefined ||
+    (levels.length === 0 && sorting.levels.length > 0)
       ? {}
-      : { sorting: { levels: [...sorting.levels] } }),
+      : { sorting: { levels } }),
     ...(viewing === undefined ? {} : { viewing }),
   };
+}
+
+/** The query less a relevance sort that nothing scores for. */
+export function toRankedQuery(next: QueryState): QueryState {
+  const { sorting, ...unsorted } = next;
+
+  if (sorting === undefined || hasScoredRule(next)) return next;
+
+  const levels = listSortLevels(sorting.levels, false);
+
+  if (levels.length === sorting.levels.length) return next;
+
+  return levels.length === 0 ? unsorted : { ...next, sorting: { levels } };
 }
 
 /**
@@ -376,15 +430,26 @@ export function toToggled(
 
 /** Whether a rule has nothing to compare with, so is never sent. */
 function isUnset({ values }: QueryFilterRule): boolean {
-  return values.join("") === "";
+  return values.join("").trim() === "";
 }
 
 /** A rule as the API's nodes: none while it has no value. */
 function toClauses(rule: QueryFilterRule): QueryFilterNode[] {
   if (isUnset(rule)) return [];
 
-  const { field, negated, operator, values } = rule;
-  const node = { condition: { field, operator, values: [...values] } };
+  const { field, negated, operator } = rule;
+  const node = { condition: { field, operator, values: toSentValues(rule) } };
 
   return [negated === true ? { not: node } : node];
+}
+
+/** A rule's values, less blank ones; a range's two bounds keep their places. */
+function toSentValues({ operator, values }: QueryFilterRule): string[] {
+  const sent: string[] = [];
+
+  for (const value of values) {
+    if (operator === "BETWEEN" || value.trim() !== "") sent.push(value);
+  }
+
+  return sent;
 }

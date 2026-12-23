@@ -2,7 +2,14 @@ import { ArrowUpDown } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
+  RELEVANCE_DEFAULT,
+  RELEVANCE_OPTION,
+  RELEVANCE_SORT,
+} from "../../query-bar.constants";
+import {
+  hasScoredRule,
   listOffered,
+  listSortLevels,
   nameOf,
   setSlice,
   toFold,
@@ -18,6 +25,7 @@ import type {
   QueryCatalogOption,
   QuerySortDirection,
   QuerySortLevel,
+  QueryState,
 } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
@@ -53,10 +61,7 @@ export function SortStrip(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const { chosen, options, slugs, standing } = toSorting(
-    value.sorting?.levels ?? [],
-    catalog,
-  );
+  const { chosen, options, slugs, standing } = toSorting(value, catalog);
   // The standing default is drawn while it orders the results, though never named.
   const levels = standing === undefined ? chosen : [...chosen, standing];
 
@@ -76,10 +81,10 @@ export function SortStrip(
 
     const next = picked.map(
       (slug) =>
-        levels.find((level) => level.slug === slug) ?? {
-          direction: "ASCENDING" as const,
-          slug,
-        },
+        levels.find((level) => level.slug === slug) ??
+        (slug === RELEVANCE_SORT
+          ? RELEVANCE_DEFAULT
+          : { direction: "ASCENDING" as const, slug }),
     );
     const added = picked.find((slug) => !levels.some((l) => l.slug === slug));
 
@@ -107,8 +112,10 @@ export function SortStrip(
       key: level.slug,
       label: nameOf(options, level.slug),
       menu: toReplaceMenu(items, picks, (slug) => {
+        const replacement =
+          slug === RELEVANCE_SORT ? RELEVANCE_DEFAULT : { ...level, slug };
         const next = levels.map((entry) =>
-          entry === level ? { ...level, slug } : entry,
+          entry === level ? replacement : entry,
         );
 
         const applied = toApplied(next, slug, catalog.exclusiveSorts);
@@ -195,14 +202,18 @@ function toApplied(
 }
 
 /** Splits the levels into those chosen and the default sort that still stands. */
-function toSorting(
-  levels: readonly QuerySortLevel[],
-  { attributes, defaultSort, exclusiveSorts = [], sorts = [] }: QueryCatalog,
-): SortingDrawn {
-  const options = [...sorts, ...listOffered(attributes, "sort")];
+function toSorting(value: QueryState, catalog: QueryCatalog): SortingDrawn {
+  const { attributes, exclusiveSorts = [], sorts = [] } = catalog;
+  const isScored = hasScoredRule(value);
+  // Relevance orders by default while scored, and is not offered otherwise.
+  const defaultSort = isScored ? RELEVANCE_DEFAULT : catalog.defaultSort;
+  const levels = listSortLevels(value.sorting?.levels ?? [], isScored);
   const all = {
     chosen: levels,
-    options,
+    options: toSortOptions(
+      [...sorts, ...listOffered(attributes, "sort")],
+      isScored,
+    ),
     slugs: levels.map((level) => level.slug),
     standing: undefined,
   };
@@ -225,8 +236,24 @@ function toSorting(
 
   return {
     chosen,
-    options,
+    options: all.options,
     slugs: [...slugs, slug],
     standing: defaultSort,
   };
+}
+
+/** What can be sorted by, relevance first and only while something is scored. */
+function toSortOptions(
+  offered: readonly QueryCatalogOption[],
+  isScored: boolean,
+): QueryCatalogOption[] {
+  let relevance = RELEVANCE_OPTION;
+  const others: QueryCatalogOption[] = [];
+
+  for (const option of offered) {
+    if (option.slug === RELEVANCE_SORT) relevance = option;
+    else others.push(option);
+  }
+
+  return isScored ? [relevance, ...others] : others;
 }

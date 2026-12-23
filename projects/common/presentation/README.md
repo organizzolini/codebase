@@ -117,11 +117,19 @@ with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50).
 The catalog lists its `attributes` once, each naming the `strips` that offer it, in the
 order they list it. A `discrete` one has options to pick, whose `options` may arrive
 later; a `continuous` one of kind `number` takes a range, and one with both offers both
-in one filter branch. A `text` one has no filter drawn yet. Each slug is listed once.
+in one filter branch. A `text` one takes values compared by the `operators` it lists.
+Each slug is listed once.
 
 A filter rule is a `field`, an `operator` and `values`, `negated` for "is none of":
 `IS` takes option slugs, and `BETWEEN` a start, inclusive, and an end, exclusive, either
-`""` when open. `toQueryInput` writes each rule with a value as a `condition`.
+`""` when open. `toQueryInput` writes each rule with a value as a `condition`; blank
+text is no value. `STARTS_WITH` and `CONTAINS` can be `negated`.
+
+A catalog that names a `search` attribute gets a search box above the strips, which
+writes one `MATCHES` rule on it 300 ms after typing stops, or on Enter. While a
+`MATCHES`, `SIMILAR_TO` or `MEANS` rule has a value, the sort strip offers
+`relevance` and shows it as the default, best first. That default is not sent: the API
+must order by relevance when a query with such a condition names no sort.
 
 The sort strip offers the attributes that sort, and first any extra `sorts` the catalog
 lists, for orders the API takes that are not attributes. Of each set in the catalog's

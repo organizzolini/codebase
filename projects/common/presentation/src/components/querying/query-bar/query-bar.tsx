@@ -1,6 +1,7 @@
 import { useEffect, useRef as useReference } from "react";
 
 import { DisplayStrip } from "./components/display-strip/display-strip";
+import { SearchBox } from "./components/filter-strip/components/search-box/search-box";
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
 import { LayoutStrip } from "./components/layout-strip/layout-strip";
@@ -9,9 +10,17 @@ import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 import { NO_ICONS } from "./query-bar.constants";
-import { listNamedGroups, noteFailures } from "./query-bar.utilities";
+import {
+  listNamedGroups,
+  noteFailures,
+  toRankedQuery,
+} from "./query-bar.utilities";
 
-import type { QueryBarIcons, QueryBarStripProperties } from "./query-bar.types";
+import type {
+  QueryBarIcons,
+  QueryBarStripProperties,
+  QueryState,
+} from "./query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -49,7 +58,7 @@ export interface QueryBarProperties extends Omit<
 // 🧩 Component
 
 /**
- * Renders the query bar: layout, display, view, select, group, sort, filter and page strips over one controlled query.
+ * Renders the query bar: a search box, then layout, display, view, select, group, sort, filter and page strips over one query.
  */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const {
@@ -70,7 +79,14 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const lastFailed = useReference<readonly string[]>([]);
 
   // 🏗 Setup
-  const strip = { catalog, onChange, value };
+  // Every strip's change passes here, so relevance never outlives its scores.
+  const strip = {
+    catalog,
+    onChange: (next: QueryState): void => {
+      onChange(toRankedQuery(next));
+    },
+    value,
+  };
   const drawn = icons === false ? NO_ICONS : icons;
 
   // A group whose filters arrived is answered; one still without may be asked again.
@@ -119,6 +135,12 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       className={className}
       data-testid="query-bar"
     >
+      {catalog.search === undefined ? null : (
+        <SearchBox
+          {...strip}
+          field={catalog.search}
+        />
+      )}
       <LayoutStrip
         {...strip}
         icon={drawn?.layout}

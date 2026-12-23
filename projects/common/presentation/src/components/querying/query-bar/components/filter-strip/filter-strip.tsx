@@ -11,8 +11,13 @@ import {
 
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
+  TextPanel,
+  type TextPanelProperties,
+} from "./components/text-panel/text-panel";
+import { toTextFacet } from "./components/text-panel/text-panel.utilities";
+import {
   toDiscreteFacet,
-  toFilterLimit,
+  toMoveMenu,
   toOpener,
   toPickedRules,
   toRangeFacet,
@@ -42,7 +47,7 @@ export interface FilterStripProperties extends QueryBarStripProperties {
 // 🧩 Component
 
 /**
- * Renders the filter strip: a facet per attribute's options or range, all of which the results must match.
+ * Renders the filter strip: a facet per options, range or text rule, all of which the results must match.
  */
 export function FilterStrip(
   properties: Readonly<FilterStripProperties>,
@@ -61,12 +66,11 @@ export function FilterStrip(
 
   // 🏗 Setup
   const rules = value.filtering?.rules ?? [];
-  const { items, picked, targets, toPicked } = toOpener(
+  const { items, picked, targets, texts, toLimit, toPicked } = toOpener(
     catalog,
     rules,
     toGroupNodes(catalog.attributes, false, failedGroups),
   );
-  const toLimit = toFilterLimit(catalog.limits?.filterNodes);
 
   // 💪 Handlers
   const handleRules = (next: readonly QueryFilterRule[]): void => {
@@ -82,7 +86,7 @@ export function FilterStrip(
     const toggled = toToggled(picked, next);
 
     if (toggled !== undefined) {
-      handleRules(toPickedRules(rules, toggled));
+      handleRules(toPickedRules(rules, toggled, catalog.attributes));
     }
   };
   const facets: QueryFacetModel[] = [];
@@ -109,15 +113,24 @@ export function FilterStrip(
           onApply={onApply}
         />
       ),
+      renderTextPanel: (panel: TextPanelProperties): ReactElement => (
+        <TextPanel
+          key={panel.value}
+          {...panel}
+        />
+      ),
       rules,
       targets,
+      texts,
       toLimit,
+      toMenu: toMoveMenu,
     };
 
-    // A text rule is kept and sent, but has no facet yet.
     if (rule.operator === "BETWEEN") {
       facets.push(toRangeFacet(rule, context));
-    } else if (rule.operator === "IS") {
+    } else if (texts.has(rule)) {
+      facets.push(toTextFacet(rule, context));
+    } else {
       facets.push(toDiscreteFacet(rule, context));
     }
   }

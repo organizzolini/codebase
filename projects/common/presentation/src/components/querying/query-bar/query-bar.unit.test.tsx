@@ -11,7 +11,12 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { QueryBar } from "./query-bar";
-import { CATALOG, EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
+import {
+  CATALOG,
+  EMPTY_QUERY,
+  FULL_QUERY,
+  SEARCH_CATALOG,
+} from "./query-bar.fixtures";
 
 import type { QueryBarProperties } from "./query-bar";
 import type {
@@ -77,12 +82,15 @@ async function isDisabled(name: RegExp): Promise<boolean> {
 }
 
 /** The bar over a query it keeps, as a caller does. */
-function Kept(properties: Readonly<{ initial: QueryState }>): ReactNode {
-  const [value, setValue] = useState(properties.initial);
+function Kept(
+  properties: Readonly<{ catalog?: QueryCatalog; initial: QueryState }>,
+): ReactNode {
+  const { catalog = CATALOG, initial } = properties;
+  const [value, setValue] = useState(initial);
 
   return (
     <QueryBar
-      catalog={CATALOG}
+      catalog={catalog}
       onChange={setValue}
       value={value}
     />
@@ -158,6 +166,11 @@ function renderBar(
   return onChange;
 }
 
+/** The button of a sort level, by its name and direction. */
+function sortedBy(name: string): HTMLElement | null {
+  return screen.queryByRole("button", { name: `Sorted by ${name}` });
+}
+
 const RULES: QueryState["filtering"] = {
   rules: [
     { field: "parity", operator: "IS", values: ["even"] },
@@ -229,6 +242,108 @@ describe(QueryBar, () => {
     press(await openMenu("View"), /^Custom/);
 
     expect(changed(onChange)).toStrictEqual(withoutView);
+  });
+
+  describe("relevance", () => {
+    const catalog: QueryCatalog = {
+      ...SEARCH_CATALOG,
+      defaultSort: { direction: "ASCENDING", slug: "digits" },
+    };
+    const scored: QueryState = {
+      ...EMPTY_QUERY,
+      filtering: {
+        rules: [{ field: "title", operator: "MATCHES", values: ["am"] }],
+      },
+    };
+    it("is the default, best first, while a scored rule has a value", () => {
+      renderBar(scored, { catalog });
+
+      expect(sortedBy("Relevance, descending")).not.toBeNull();
+      expect(sortedBy("Digits, ascending")).toBeNull();
+    });
+
+    it("is not offered, nor drawn from a link, without one", async () => {
+      renderBar(
+        {
+          ...EMPTY_QUERY,
+          sorting: {
+            levels: [{ direction: "DESCENDING", slug: "relevance" }],
+          },
+        },
+        { catalog },
+      );
+
+      expect(sortedBy("Digits, ascending")).not.toBeNull();
+      expect(
+        within(await openMenu("Sort")).queryByRole("treeitem", {
+          name: /^Relevance/,
+        }),
+      ).toBeNull();
+    });
+
+    it("gives way to a pick, the catalog's default included", async () => {
+      const onChange = renderBar(scored, { catalog });
+
+      press(await openMenu("Sort"), /^Digits/);
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "ASCENDING", slug: "digits" },
+      ]);
+    });
+
+    it("is added best first", async () => {
+      const onChange = renderBar(
+        {
+          ...scored,
+          sorting: { levels: [{ direction: "ASCENDING", slug: "parity" }] },
+        },
+        { catalog },
+      );
+
+      press(await openMenu("Sort"), /^Relevance/);
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "ASCENDING", slug: "parity" },
+        { direction: "DESCENDING", slug: "relevance" },
+      ]);
+    });
+
+    it("replaces a level from its facet best first", async () => {
+      const onChange = renderBar(
+        {
+          ...scored,
+          sorting: { levels: [{ direction: "ASCENDING", slug: "parity" }] },
+        },
+        { catalog },
+      );
+
+      press(
+        await openFacet("Sort", "Sorted by Parity, ascending"),
+        /^Relevance/,
+      );
+
+      expect(changed(onChange).sorting?.levels).toStrictEqual([
+        { direction: "DESCENDING", slug: "relevance" },
+      ]);
+    });
+
+    it("leaves with the last scored filter, and the default returns", async () => {
+      render(
+        <Kept
+          catalog={catalog}
+          initial={{
+            ...scored,
+            sorting: {
+              levels: [{ direction: "ASCENDING", slug: "relevance" }],
+            },
+          }}
+        />,
+      );
+
+      await choose("Filter", "Title", "Remove");
+
+      expect(sortedBy("Digits, ascending")).not.toBeNull();
+    });
   });
 
   describe("the default sort", () => {

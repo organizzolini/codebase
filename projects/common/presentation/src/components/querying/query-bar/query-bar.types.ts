@@ -69,6 +69,10 @@ export interface QueryCatalog {
    */
   metrics?: readonly QueryCatalogOption[] | undefined;
   /**
+   * The text attribute the search box writes to; no box without it.
+   */
+  search?: string | undefined;
+  /**
    * Sorts the API takes beside the attributes.
    */
   sorts?: readonly QueryCatalogOption[] | undefined;

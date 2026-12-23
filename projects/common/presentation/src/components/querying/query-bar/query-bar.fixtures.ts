@@ -15,7 +15,7 @@ export const CATALOG: QueryCatalog = {
       strips: ["filter", "select", "sort"],
     },
     {
-      // Text, so selected among the fields; no text filter is drawn yet.
+      // Text, so selected among the fields and filtered by what it contains.
       continuous: { kind: "text", operators: ["CONTAINS"] },
       discrete: {
         options: [
@@ -77,4 +77,29 @@ export const FULL_QUERY: QueryState = {
   selecting: { attributes: ["digits", "prime"] },
   sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
   viewing: { view: "overview" },
+};
+
+/** A catalog with text to search: one attribute takes every text operator. */
+export const SEARCH_CATALOG: QueryCatalog = {
+  ...CATALOG,
+  attributes: [
+    ...CATALOG.attributes,
+    {
+      continuous: {
+        kind: "text",
+        operators: [
+          "MEANS",
+          "SIMILAR_TO",
+          "CONTAINS",
+          "STARTS_WITH",
+          "IS",
+          "MATCHES",
+        ],
+      },
+      name: "Title",
+      slug: "title",
+      strips: ["filter", "sort"],
+    },
+  ],
+  search: "title",
 };

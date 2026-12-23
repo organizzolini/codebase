@@ -5,6 +5,7 @@ import * as shared from "../../../index";
 import { EMPTY_QUERY, FULL_QUERY } from "./query-bar.fixtures";
 import {
   countFilterNodes,
+  hasScoredRule,
   nameOf,
   setSlice,
   toFold,
@@ -13,6 +14,7 @@ import {
   toLoadStatus,
   toNodes,
   toQueryInput,
+  toRankedQuery,
   toReplaceMenu,
   toSingle,
   toToggled,
@@ -133,6 +135,115 @@ describe("query-bar utilities", () => {
       expect(
         setSlice(bare, "pagination", { page: 1, size: 25 }).open,
       ).toStrictEqual({ even: 1 });
+    });
+  });
+
+  describe(hasScoredRule, () => {
+    it.each<[QueryOperator, string[], boolean | undefined, boolean]>([
+      ["MATCHES", ["am"], undefined, true],
+      ["SIMILAR_TO", ["am"], undefined, true],
+      ["MEANS", ["am"], undefined, true],
+      ["CONTAINS", ["am"], undefined, false],
+      ["MATCHES", [], undefined, false],
+      ["MATCHES", [" "], undefined, false],
+      ["MATCHES", ["am"], true, false],
+    ])(
+      "reads %s %j, negated %s, as %s",
+      (operator, values, negated, scored) => {
+        expect(
+          hasScoredRule({
+            ...EMPTY_QUERY,
+            filtering: {
+              rules: [{ field: "title", negated, operator, values }],
+            },
+          }),
+        ).toBe(scored);
+      },
+    );
+  });
+
+  describe("a sort by relevance", () => {
+    const relevance = { direction: "DESCENDING", slug: "relevance" } as const;
+    const digits = { direction: "ASCENDING", slug: "digits" } as const;
+    const matches: QueryFilterRule = {
+      field: "title",
+      operator: "MATCHES",
+      values: ["am"],
+    };
+
+    it.each([
+      [[relevance], undefined],
+      [[digits, relevance], { levels: [digits] }],
+    ])("leaves %j with the last scored rule", (levels, sorting) => {
+      const next = toRankedQuery({ ...EMPTY_QUERY, sorting: { levels } });
+
+      expect(next.sorting).toStrictEqual(sorting);
+    });
+
+    it("stays while a scored rule does, and is not sent without one", () => {
+      const scored = {
+        ...EMPTY_QUERY,
+        filtering: { rules: [matches] },
+        sorting: { levels: [relevance] },
+      };
+
+      expect(toRankedQuery(scored)).toBe(scored);
+
+      expect(toQueryInput(scored).sorting).toStrictEqual({
+        levels: [relevance],
+      });
+      expect(
+        toQueryInput({ ...EMPTY_QUERY, sorting: { levels: [relevance] } }),
+      ).not.toHaveProperty("sorting");
+    });
+
+    it("is left to the API while it is only the default", () => {
+      expect(
+        toQueryInput({ ...EMPTY_QUERY, filtering: { rules: [matches] } }),
+      ).not.toHaveProperty("sorting");
+    });
+  });
+
+  describe("text values", () => {
+    it.each(["a/b", "a, b", `"a" 'b'`, "amāre "])(
+      "sends %j as typed",
+      (text) => {
+        const rule: QueryFilterRule = {
+          field: "title",
+          operator: "CONTAINS",
+          values: [text, " "],
+        };
+
+        expect(
+          toQueryInput({ ...EMPTY_QUERY, filtering: { rules: [rule] } })
+            .filtering,
+        ).toStrictEqual({
+          root: {
+            and: [
+              {
+                condition: {
+                  field: "title",
+                  operator: "CONTAINS",
+                  values: [text],
+                },
+              },
+            ],
+          },
+        });
+      },
+    );
+
+    it("neither sends nor counts a blank one", () => {
+      const rule: QueryFilterRule = {
+        field: "title",
+        operator: "MATCHES",
+        values: ["  "],
+      };
+
+      expect(countFilterNodes([rule])).toBe(0);
+      expect(
+        toQueryInput({ ...EMPTY_QUERY, filtering: { rules: [rule] } }),
+      ).not.toHaveProperty("filtering");
     });
   });
 
