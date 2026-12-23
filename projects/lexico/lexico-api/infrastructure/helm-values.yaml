@@ -20,7 +20,8 @@ resources:
     cpu: 100m
     memory: 192Mi
   limits:
-    cpu: 500m
+    # One core, all that Node's main thread can use
+    cpu: "1"
     # Node sizes its heap from this limit: about 536 MiB at 1Gi
     memory: 1Gi
 
