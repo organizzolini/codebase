@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { ComparisonModule } from "../../../comparison/comparison.module";
-import { RenderFormatService } from "../../render-format.service";
+import { RenderFormatModule } from "../../../render-format/render-format.module";
 
 import { MetricTablesService } from "./metric-tables.service";
 
@@ -11,7 +11,7 @@ import { MetricTablesService } from "./metric-tables.service";
 @Module({
   controllers: [],
   exports: [MetricTablesService],
-  imports: [ComparisonModule],
-  providers: [MetricTablesService, RenderFormatService],
+  imports: [RenderFormatModule, ComparisonModule],
+  providers: [MetricTablesService],
 })
 export class MetricTablesModule {}

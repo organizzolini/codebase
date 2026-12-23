@@ -25,6 +25,7 @@ describe("codometer-output index", () => {
         "REPORT_GLOBS",
         "RenderConfigurationModule",
         "RenderConfigurationService",
+        "RenderFormatModule",
         "RenderFormatService",
         "RenderModule",
         "RenderService",

@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { RenderFormatService } from "../../render-format.service";
+import { RenderFormatModule } from "../../../render-format/render-format.module";
 
 import { ChangeTableService } from "./change-table.service";
 
@@ -10,7 +10,7 @@ import { ChangeTableService } from "./change-table.service";
 @Module({
   controllers: [],
   exports: [ChangeTableService],
-  imports: [],
-  providers: [ChangeTableService, RenderFormatService],
+  imports: [RenderFormatModule],
+  providers: [ChangeTableService],
 })
 export class ChangeTableModule {}

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { RenderFormatService } from "../../render-format.service";
+import { RenderFormatService } from "../../../render-format/render-format.service";
 
 import type { BreachedMetric } from "./change-problems.types";
 import type {

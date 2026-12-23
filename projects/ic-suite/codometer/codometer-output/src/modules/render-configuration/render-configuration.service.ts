@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { RenderFormatService } from "../render/render-format.service";
+import { RenderFormatService } from "../render-format/render-format.service";
 
 import {
   ABSENT_LABEL,

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { RenderFormatService } from "../render/render-format.service";
+import { RenderFormatService } from "../render-format/render-format.service";
 
 import { RenderConfigurationService } from "./render-configuration.service";
 

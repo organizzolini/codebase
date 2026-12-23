@@ -1,10 +1,11 @@
 import { Inject, Injectable } from "@nestjs/common";
 
+import { RenderFormatService } from "../render-format/render-format.service";
+
 import { ChangeProblemsService } from "./modules/change-problems/change-problems.service";
 import { ChangeTableService } from "./modules/change-table/change-table.service";
 import { MetricTablesService } from "./modules/metric-tables/metric-tables.service";
 import { SectionFitService } from "./modules/section-fit/section-fit.service";
-import { RenderFormatService } from "./render-format.service";
 import { FOOTER, HEADING, TABLE_HEADER } from "./render.constants";
 
 import type {

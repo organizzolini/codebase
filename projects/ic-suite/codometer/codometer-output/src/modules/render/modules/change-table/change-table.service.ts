@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import { Inject, Injectable } from "@nestjs/common";
 
-import { RenderFormatService } from "../../render-format.service";
+import { RenderFormatService } from "../../../render-format/render-format.service";
 
 import {
   CHANGE_CELLS,

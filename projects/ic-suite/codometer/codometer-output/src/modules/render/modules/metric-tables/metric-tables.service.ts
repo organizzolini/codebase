@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { ComparisonService } from "../../../comparison/comparison.service";
-import { RenderFormatService } from "../../render-format.service";
+import { RenderFormatService } from "../../../render-format/render-format.service";
 import { BEFORE_TABLE_HEADER } from "../../render.constants";
 
 import type {

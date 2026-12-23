@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { RenderFormatService } from "../../render-format.service";
+import { RenderFormatModule } from "../../../render-format/render-format.module";
 
 import { ChangeProblemsService } from "./change-problems.service";
 
@@ -10,7 +10,7 @@ import { ChangeProblemsService } from "./change-problems.service";
 @Module({
   controllers: [],
   exports: [ChangeProblemsService],
-  imports: [],
-  providers: [ChangeProblemsService, RenderFormatService],
+  imports: [RenderFormatModule],
+  providers: [ChangeProblemsService],
 })
 export class ChangeProblemsModule {}

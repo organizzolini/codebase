@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ComparisonService } from "../../../comparison/comparison.service";
-import { RenderFormatService } from "../../render-format.service";
+import { RenderFormatService } from "../../../render-format/render-format.service";
 import { TABLE_HEADER } from "../../render.constants";
 
 import { MetricTablesService } from "./metric-tables.service";
