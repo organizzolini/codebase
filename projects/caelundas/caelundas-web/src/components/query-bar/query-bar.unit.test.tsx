@@ -182,6 +182,25 @@ describe(QueryBar, () => {
     expect(names.indexOf("Select")).toBeLessThan(names.indexOf("Group"));
   });
 
+  it("words the sort menu's search, and opens its tag order and Metrics", async () => {
+    await renderBar({ layout: "table" });
+
+    fireEvent.click(
+      within(screen.getByTestId("sort-strip")).getByRole("button", {
+        name: "Sort",
+      }),
+    );
+
+    await expect(
+      screen.findByPlaceholderText("Sort by..."),
+    ).resolves.toBeDefined();
+    expect(
+      screen
+        .getByRole("treeitem", { name: /^Metrics/u })
+        .getAttribute("aria-expanded"),
+    ).toBe("true");
+  });
+
   describe("folding", () => {
     it("folds the strips the link names, and no others", async () => {
       await renderFolded("select,sort");

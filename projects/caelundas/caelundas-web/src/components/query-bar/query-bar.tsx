@@ -110,6 +110,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
             <SortStrip
               catalog={catalog}
               className="contents"
+              menus={{ placeholder: "Sort by...", revealPicks: true }}
               onChange={query.onChange}
               value={query.value}
             />

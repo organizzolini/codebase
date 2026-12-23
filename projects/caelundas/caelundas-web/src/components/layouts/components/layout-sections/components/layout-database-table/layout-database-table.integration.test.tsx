@@ -128,8 +128,6 @@ describe("table layout", () => {
 
     fireEvent.click(within(strip).getByRole("button", { name: "Sort" }));
 
-    fireEvent.click(await screen.findByRole("treeitem", { name: /Metrics/u }));
-
     await waitFor(() => {
       expect(screen.getByRole("treeitem", { name: /Name/u })).toBeDefined();
     });

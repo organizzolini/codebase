@@ -146,6 +146,7 @@ function toSortOptions(
       ...(isMetricLayout(layout) || roots.length === 0
         ? {}
         : { children: roots }),
+      defaultOpen: true,
       icon: createElement(TagIcon, { name: icon }),
       name,
       note,
@@ -156,6 +157,7 @@ function toSortOptions(
   if (measures.length > 0) {
     sorts.push({
       children: measures,
+      defaultOpen: true,
       folder: true,
       icon: createElement(TagIcon, { name: "ruler" }),
       name: "Metrics",
@@ -167,20 +169,26 @@ function toSortOptions(
   return sorts;
 }
 
-/** The facet tree's rows as catalog options. */
-function toTagOptions(nodes: readonly CascaderNode[]): QueryCatalogOption[] {
+/** The facet tree's rows as catalog options, those beneath a root titled. */
+function toTagOptions(
+  nodes: readonly CascaderNode[],
+  root?: string,
+): QueryCatalogOption[] {
   const options: QueryCatalogOption[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const node of nodes) {
     options.push({
-      ...(node.children && { children: toTagOptions(node.children) }),
+      ...(node.children && {
+        children: toTagOptions(node.children, root ?? node.label),
+      }),
       ...(Object.hasOwn(node.data ?? {}, "folder") ? { folder: true } : {}),
       icon: node.icon,
       ...(node.keywords && { keywords: node.keywords }),
       name: node.label,
       note: node.description,
       slug: node.value,
+      ...(root === undefined ? {} : { title: `${root} › ${node.label}` }),
     });
   }
 

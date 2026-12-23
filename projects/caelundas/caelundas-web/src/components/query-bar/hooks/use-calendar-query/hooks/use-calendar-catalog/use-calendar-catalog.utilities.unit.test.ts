@@ -86,4 +86,43 @@ describe(toCalendarCatalog, () => {
       "type",
     ]);
   });
+
+  it("opens the tag order and Metrics from the start", () => {
+    const catalog = toCalendarCatalog(base);
+
+    expect(catalog.sorts?.map((sort) => sort.defaultOpen)).toStrictEqual([
+      true,
+      true,
+    ]);
+  });
+
+  it("titles each tag beneath a root with its path", () => {
+    const catalog = toCalendarCatalog({
+      ...base,
+      tags: [
+        {
+          children: [
+            {
+              children: [
+                {
+                  children: [{ label: "Barycenter", value: "barycenter" }],
+                  label: "Mars",
+                  value: "mars",
+                },
+              ],
+              label: "Body",
+              value: "body",
+            },
+          ],
+          label: "Tags",
+          value: "tags",
+        },
+      ],
+    });
+    const root = catalog.sorts?.[0]?.children?.[0];
+
+    expect(root?.title).toBeUndefined();
+    expect(root?.children?.[0]?.title).toBe("Body › Mars");
+    expect(root?.children?.[0]?.children?.[0]?.title).toBe("Body › Barycenter");
+  });
 });

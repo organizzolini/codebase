@@ -169,7 +169,6 @@ describe("sort strip", () => {
     expect(within(strip()).getByText("Aspect")).toBeDefined();
 
     await open();
-    fireEvent.click(screen.getByRole("treeitem", { name: /Metrics/u }));
     fireEvent.click(await screen.findByRole("treeitem", { name: /Count/u }));
 
     await waitFor(() => {
@@ -184,7 +183,6 @@ describe("sort strip", () => {
     const { getSearch } = await renderStrip();
 
     await open();
-    fireEvent.click(screen.getByRole("treeitem", { name: /Metrics/u }));
     fireEvent.click(await screen.findByRole("treeitem", { name: /Name/u }));
 
     await waitFor(() => {
@@ -201,14 +199,12 @@ describe("sort strip", () => {
     );
 
     await open();
-    fireEvent.click(screen.getByRole("treeitem", { name: /Metrics/u }));
 
     await expect(
       screen.findByRole("treeitem", { name: /Progressive events/u }),
     ).resolves.toBeDefined();
     expect(screen.queryByRole("treeitem", { name: /Count/u })).toBeNull();
 
-    fireEvent.click(screen.getByRole("treeitem", { name: /Metrics/u }));
     fireEvent.keyDown(screen.getByRole("treeitem", { name: /Tag order/u }), {
       key: "Escape",
     });
