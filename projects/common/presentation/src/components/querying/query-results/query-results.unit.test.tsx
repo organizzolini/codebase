@@ -7,7 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useOpenPaths } from "../query-link/hooks/use-open-paths/use-open-paths";
 
@@ -150,6 +150,11 @@ const NESTED = { grouping: { levels: ["color", "shape"] } };
 const GROUPED = { grouping: { levels: ["color"] } };
 
 describe(QueryResults, () => {
+  // jsdom does not scroll, and a resized heading is scrolled back into view.
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = (): void => {};
+  });
+
   it.each([
     ["rows", {}, "rowRequests"],
     ["headings", GROUPED, "levelRequests"],
