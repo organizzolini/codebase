@@ -24,6 +24,11 @@ import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modu
 import { PostgresqlDumpService } from "../../../postgresql-utilities/modules/postgresql-dump/postgresql-dump.service";
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
+import {
+  postgresDataSourceOptions,
+  runMigrationsLocked,
+} from "../../../postgresql/modules/postgresql-connection/postgresql-connection.utilities";
+import { POSTGRES_READER_ROLE } from "../../../postgresql/postgresql.constants";
 import { PostgresqlMergeCatalogService } from "../postgresql-merge/modules/postgresql-merge-catalog/postgresql-merge-catalog.service";
 import { PostgresqlMergeLinksService } from "../postgresql-merge/modules/postgresql-merge-links/postgresql-merge-links.service";
 import { PostgresqlMergeRowsService } from "../postgresql-merge/modules/postgresql-merge-rows/postgresql-merge-rows.service";
@@ -38,22 +43,35 @@ import type { PostgresConnection } from "../../../postgresql/postgresql.types";
 import type { PostgresqlTransferPlan } from "./postgresql-transfer.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
-const READER = "fixture_reader";
 const READER_PASSWORD = "fixture_reader_password";
 
 /** `database` as the reader. */
 function asReader({ connection }: FixtureDatabase): PostgresConnection {
-  return { ...connection, password: READER_PASSWORD, username: READER };
+  return {
+    ...connection,
+    password: READER_PASSWORD,
+    username: POSTGRES_READER_ROLE,
+  };
 }
 
-/** The login the cluster shares: it reads every table and writes none. */
-async function createReader({ admin }: FixtureDatabase): Promise<void> {
-  const dataSource = new DataSource({ ...admin, type: "postgres" });
-  await dataSource.initialize();
-  await dataSource.query(
-    `CREATE ROLE ${READER} LOGIN PASSWORD '${READER_PASSWORD}' IN ROLE pg_read_all_data`,
+/** The login the cluster shares, made as production makes it: bare, then granted by a start. */
+async function createReader({
+  admin,
+  connection,
+}: FixtureDatabase): Promise<void> {
+  const superuser = new DataSource({ ...admin, type: "postgres" });
+  await superuser.initialize();
+  await superuser.query(
+    `CREATE ROLE ${POSTGRES_READER_ROLE} LOGIN PASSWORD '${READER_PASSWORD}'`,
   );
-  await dataSource.destroy();
+  await superuser.destroy();
+
+  const owner = new DataSource(
+    postgresDataSourceOptions(connection, { entities: [], migrations: [] }),
+  );
+  await owner.initialize();
+  await runMigrationsLocked(owner);
+  await owner.destroy();
 }
 
 const WIDGET_ONE = "019a0000-0000-7000-8000-000000000001";
@@ -359,6 +377,16 @@ describe(PostgresqlTransferService, () => {
           "SELECT 1 FROM information_schema.columns WHERE table_schema = 'fixture' AND table_name = 'widgets' AND column_name = 'extra'",
         ),
       ).resolves.toHaveLength(0);
+
+      // The recreated table is still the reader's to read.
+      const reader = new DataSource({ ...asReader(cluster), type: "postgres" });
+      await reader.initialize();
+      onTestFinished(async () => reader.destroy());
+      const rows = await reader.query<unknown[]>(
+        "SELECT id FROM fixture.widgets",
+      );
+
+      expect(rows).toHaveLength(1);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
@@ -442,9 +470,9 @@ describe(PostgresqlTransferService, () => {
           "INSERT INTO fixture.widgets (display_name) VALUES ('refused')",
         ),
       ).rejects.toThrow(/permission denied/u);
-      await expect(reader.query("SHOW search_path")).resolves.toStrictEqual([
-        { search_path: '"$user", public' },
-      ]);
+      await expect(
+        reader.query<{ search_path: string }[]>("SHOW search_path"),
+      ).resolves.toStrictEqual([{ search_path: '"$user", public' }]);
 
       await service.run(plan({ mode, source: "production", target: "local" }));
 

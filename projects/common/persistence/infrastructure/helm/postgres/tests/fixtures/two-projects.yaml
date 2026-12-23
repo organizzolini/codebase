@@ -1,6 +1,5 @@
 projects:
   - name: caelundas
-    analytical: true
     databases:
       - production
       - staging

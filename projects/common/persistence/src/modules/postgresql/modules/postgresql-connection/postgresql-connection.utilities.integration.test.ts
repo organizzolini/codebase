@@ -3,9 +3,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
+import { CreateWidgets1767225600000 } from "../../../../../testing/fixtures/migrations/1767225600000-create-widgets";
 import { CreateRaceProbe1767225700000 } from "../../../../../testing/fixtures/migrations/1767225700000-create-race-probe";
 import { Break1767225800000 } from "../../../../../testing/fixtures/migrations/1767225800000-break";
-import { MigrationFailedError } from "../../postgresql.constants";
+import {
+  MigrationFailedError,
+  POSTGRES_READER_ROLE,
+} from "../../postgresql.constants";
 
 import {
   openDataSource,
@@ -15,6 +19,9 @@ import {
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 
 // 🧪 Tests
+
+/** The password the test gives the read-only login. */
+const READER_PASSWORD = "fixture_reader_password";
 
 /** Starting Postgres takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
@@ -89,5 +96,165 @@ describe(openDataSource, () => {
     await source.destroy();
 
     expect(rows[0]?.count).toBe("1");
+  });
+
+  /** The login the cluster shares, on the DuckLake-capable image. */
+  describe("with the read-only login", () => {
+    let container: StartedPostgresContainer;
+    let admin: DataSource;
+    let owner: DataSource;
+    let reader: DataSource;
+    let cronReader: DataSource;
+
+    /** Opens a data source on `connection`, with no migrations of its own. */
+    async function connect(
+      connection: StartedPostgresContainer["admin"],
+    ): Promise<DataSource> {
+      return openDataSource(
+        postgresDataSourceOptions(
+          { schema: "public", ...connection },
+          { entities: [], migrations: [] },
+        ),
+      );
+    }
+
+    /** Starts the application: its migrations, then the reader's grants. */
+    async function start(): Promise<void> {
+      const application = await openDataSource(
+        postgresDataSourceOptions(container.connection, {
+          entities: [],
+          migrations: [CreateWidgets1767225600000],
+        }),
+      );
+      await application.destroy();
+    }
+
+    beforeAll(async () => {
+      container = await startPostgresContainer({
+        analytical: true,
+        migrations: [],
+        project: "fixture",
+      });
+      // As the container's admin, in the project's database.
+      admin = await connect({
+        ...container.admin,
+        database: container.connection.database,
+      });
+      owner = await connect(container.connection);
+
+      // Before the login exists, a start grants nothing and succeeds.
+      await start();
+      await owner.query(
+        "CREATE VIEW fixture.widget_names AS SELECT display_name FROM fixture.widgets",
+      );
+      await owner.query(
+        "CREATE MATERIALIZED VIEW fixture.widget_counts AS SELECT count(*) FROM fixture.widgets",
+      );
+      await owner.query("CREATE SEQUENCE fixture.numbers");
+      await owner.query(
+        "CREATE TABLE fixture.lake (id integer) USING ducklake",
+      );
+      // A table the project's role cannot grant must not stop its next start.
+      await admin.query("CREATE TABLE fixture.strangers (id integer)");
+
+      await admin.query(
+        `CREATE ROLE ${POSTGRES_READER_ROLE} LOGIN PASSWORD '${READER_PASSWORD}'`,
+      );
+      await start();
+      await start();
+
+      const login = {
+        password: READER_PASSWORD,
+        username: POSTGRES_READER_ROLE,
+      };
+      reader = await connect({ ...container.connection, ...login });
+      cronReader = await connect({ ...container.admin, ...login });
+    }, CONTAINER_TIMEOUT_MILLISECONDS);
+
+    afterAll(async () => {
+      await Promise.all(
+        [admin, owner, reader, cronReader].map(async (source) =>
+          source.destroy(),
+        ),
+      );
+      await container.stop();
+    });
+
+    it.each([
+      "widgets",
+      "widget_names",
+      "widget_counts",
+      "numbers",
+      "migrations",
+    ])("lets the reader read %s", async (relation) => {
+      const rows = await reader.query<unknown[]>(
+        `SELECT * FROM fixture.${relation}`,
+      );
+
+      expect(rows).toBeInstanceOf(Array);
+    });
+
+    it("lets the reader read what the owner creates, or recreates, later", async () => {
+      await owner.query("CREATE TABLE fixture.later (id integer)");
+      await owner.query("DROP TABLE fixture.later");
+      await owner.query(
+        "CREATE TABLE fixture.later (id integer GENERATED ALWAYS AS IDENTITY)",
+      );
+      await owner.query(
+        "CREATE MATERIALIZED VIEW fixture.later_counts AS SELECT count(*) FROM fixture.later",
+      );
+
+      const rows = await reader.query<unknown[]>(
+        "SELECT * FROM fixture.later, fixture.later_counts",
+      );
+
+      expect(rows).toStrictEqual([]);
+
+      const sequence = await reader.query<unknown[]>(
+        "SELECT last_value FROM fixture.later_id_seq",
+      );
+
+      expect(sequence).toHaveLength(1);
+    });
+
+    it("gives the reader no inherited role and no write", async () => {
+      const inherited = await admin.query<unknown[]>(
+        "SELECT 1 FROM pg_auth_members WHERE member = $1::regrole",
+        [POSTGRES_READER_ROLE],
+      );
+
+      expect(inherited).toStrictEqual([]);
+
+      await expect(
+        reader.query(
+          "INSERT INTO fixture.widgets (display_name) VALUES ('refused')",
+        ),
+      ).rejects.toThrow(/permission denied/u);
+    });
+
+    it.each([
+      ["a table its owner cannot grant", "SELECT * FROM fixture.strangers"],
+      ["a DuckLake table", "SELECT * FROM fixture.lake"],
+      [
+        "a server file through DuckDB",
+        "SELECT * FROM ducklake.query('SELECT content FROM read_text(''/etc/hostname'')')",
+      ],
+    ])("refuses the reader %s", async (_name, sql) => {
+      await expect(reader.query(sql)).rejects.toThrow(/permission denied/u);
+    });
+
+    it("refuses the reader a pg_cron job", async () => {
+      await expect(
+        cronReader.query("SELECT cron.schedule('1 second', 'SELECT 1')"),
+      ).rejects.toThrow(/permission denied/u);
+    });
+
+    it("lets the owner read the server file the reader is refused", async () => {
+      const rows = await owner.query<unknown[]>(
+        "SELECT * FROM ducklake.query('SELECT content FROM read_text(''/etc/hostname'')')",
+      );
+
+      expect(rows).toHaveLength(1);
+    });
   });
 });

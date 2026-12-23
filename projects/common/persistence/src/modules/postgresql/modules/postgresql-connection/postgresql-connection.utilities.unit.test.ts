@@ -392,6 +392,9 @@ describe("database utilities", () => {
         "select pg_advisory_xact_lock(7361040911)",
         "set local search_path to fixture",
         "migrate",
+        expect.stringContaining(
+          "grant usage on schema fixture to postgres_reader",
+        ),
         "commit",
         "release",
       ]);
@@ -405,6 +408,21 @@ describe("database utilities", () => {
       expect(calls).not.toContain("set local search_path to fixture");
       expect(calls.some((call) => call.includes("search_path"))).toBe(false);
     });
+
+    it.each(["cron", "ducklake", "public", "fixture_analytical"])(
+      "grants the read-only login nothing on the %s schema",
+      async (schema) => {
+        const calls: string[] = [];
+
+        await runMigrationsLocked(
+          sourceOf(recordingRunner(calls), calls, undefined, schema),
+        );
+
+        expect(calls.some((call) => call.includes("postgres_reader"))).toBe(
+          false,
+        );
+      },
+    );
 
     it("refuses to migrate under a schema it could not name unquoted", async () => {
       const calls: string[] = [];
