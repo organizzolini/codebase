@@ -66,6 +66,15 @@ GRANT ducklake_superuser TO enumerrans_username;
 SQL
 ```
 
+A volume from before the roaring bitmap extension left the image keeps
+`roaringbitmap` in `enumerrans`, with no library behind it, so a dump of that
+database does not restore. After running the migrations, drop it once as the
+admin:
+
+```bash
+docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d enumerrans_development -c "DROP EXTENSION IF EXISTS roaringbitmap;"'
+```
+
 `sempientor` also needs the `vector` extension in its schema. The extension is
 not trusted, so the project role cannot create it: the admin creates it after
 the schema, connected to the project's database. The script above does this
