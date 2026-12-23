@@ -64,7 +64,8 @@ describe("event grouping", () => {
     const api = readServedApi();
 
     await waitFor(() => {
-      expect(api.requests.calendarEvents.at(-1)?.grouping).toHaveLength(4);
+      // The first level alone, of the four the tag roots give.
+      expect(api.requests.calendarEvents.at(-1)?.grouping).toHaveLength(1);
     });
 
     // The roots head the rows, and open Aspect to show the tags beneath it.
@@ -91,22 +92,12 @@ describe("event grouping", () => {
       await screen.findByRole("menuitemcheckbox", { name: "Group by leaves" }),
     );
 
-    // The tags picked also own a filter rule, which reads the groups once more.
+    // Only the first of the levels picked is sent: an open group reads the next.
     await waitFor(() => {
       expect(
-        api.requests.calendarEvents.some(
-          (request) =>
-            Array.isArray(request.grouping) && request.grouping.length === 2,
-        ),
-      ).toBe(true);
+        api.requests.calendarEvents.map((request) => request.grouping),
+      ).toContainEqual([["aspect_simple"]]);
     });
-
-    const grouped = api.requests.calendarEvents.find(
-      (request) =>
-        Array.isArray(request.grouping) && request.grouping.length === 2,
-    );
-
-    expect(grouped?.grouping?.[1]).toStrictEqual(["element_fire"]);
 
     await waitFor(async () => {
       await expect(readGrouping()).resolves.toContain("Fire");

@@ -109,12 +109,8 @@ describe("events api", () => {
     });
     expect(api.requests.calendarEvents).toStrictEqual([
       {
-        pagination: { limit: 1, page: 1 },
-        selection: [
-          { metric: "events" },
-          { metric: "first-start" },
-          { metric: "last-start" },
-        ],
+        pagination: { page: 1, size: 1 },
+        selection: ["events", "first-start", "last-start"],
       },
     ]);
 
@@ -153,7 +149,7 @@ describe("events api", () => {
     expect(api.requests.calendarEvents).toStrictEqual([
       {
         filtering: [{ field: "date", operator: "BETWEEN", values: [...DAYS] }],
-        pagination: { limit: 10, page: 1 },
+        pagination: { page: 1, size: 10 },
       },
     ]);
     expect(event?.start).toStrictEqual(new Date(period.start));
@@ -187,7 +183,7 @@ describe("events api", () => {
     });
 
     expect(api.requests.calendarEvents[0]).toMatchObject({
-      selection: [{ column: "start" }],
+      selection: ["start"],
     });
     expect(event).toMatchObject({ durationMinutes: 0, name: "" });
   });
@@ -207,8 +203,8 @@ describe("events api", () => {
     expect(api.requests.calendarEvents).toStrictEqual([
       {
         filtering: [{ field: "date", operator: "BETWEEN", values: [...DAYS] }],
-        pagination: { limit: 10, page: 1 },
-        sorting: [{ metric: "name", sortDirection: "DESC", sortKey: "METRIC" }],
+        pagination: { page: 1, size: 10 },
+        sorting: [{ field: "name", order: "DESCENDING" }],
       },
     ]);
   });
@@ -238,7 +234,7 @@ describe("events api", () => {
     ]);
   });
 
-  it("batches multiple calendarEvents calls through the mocked API with grouping, selection, and filtering", async () => {
+  it("answers multiple calendarEvents calls through the mocked API with grouping, selection, and filtering", async () => {
     expect.hasAssertions();
 
     const api = serveCalendarApi({
@@ -268,10 +264,8 @@ describe("events api", () => {
           },
         ],
         grouping: [["body"]],
-        selection: [{ column: "name" }, { tag: "sign" }, { metric: "events" }],
-        sorting: [
-          { metric: "events", sortDirection: "DESC", sortKey: "METRIC" },
-        ],
+        selection: ["name", "sign", "events"],
+        sorting: [{ field: "events", order: "DESCENDING" }],
       },
       {
         filtering: [
@@ -282,7 +276,7 @@ describe("events api", () => {
           },
         ],
         grouping: [["aspect_simple"]],
-        selection: [{ metric: "events" }],
+        selection: ["events"],
       },
       {
         filtering: [
@@ -297,20 +291,18 @@ describe("events api", () => {
             values: ["group_only_tag"],
           },
         ],
-        pagination: { limit: 2, page: 1 },
-        selection: [{ column: "start" }, { tag: "body" }],
+        pagination: { page: 1, size: 2 },
+        selection: ["start", "body"],
       },
     ]);
 
-    expect(api.requests.calendarEventsBatches).toBe(1);
     expect(api.requests.calendarEvents).toHaveLength(3);
-    expect(results[0]?.values).toStrictEqual([
-      { metric: "events", previous: null, value: 4 },
-    ]);
+    // A grouped read answers no total: the page reads it apart.
+    expect(results[0]?.values).toStrictEqual([]);
     expect(results[0]?.groupPage?.nodes[0]?.values).toStrictEqual([
       { metric: "events", previous: null, value: 2 },
-      { metric: "column:name", previous: null, value: 2 },
-      { metric: "tag:sign", previous: null, value: 2 },
+      { metric: "name", previous: null, value: 2 },
+      { metric: "sign", previous: null, value: 2 },
     ]);
     expect(results[0]?.groupPage?.nodes.some((node) => node.key === null)).toBe(
       false,
@@ -512,15 +504,15 @@ describe("events api", () => {
 
     // Finding 2: selection validates tag: prefix, unknown tag, and isSelectable
     await expect(
-      readCalendarEvents([{ selection: [{ tag: "tag:body" }] }]),
+      readCalendarEvents([{ selection: ["tag:body"] }]),
     ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
 
     await expect(
-      readCalendarEvents([{ selection: [{ tag: "unknown_select_tag" }] }]),
-    ).rejects.toThrow('Unknown tag "unknown_select_tag"');
+      readCalendarEvents([{ selection: ["unknown_select_tag"] }]),
+    ).rejects.toThrow('Unknown selection "unknown_select_tag"');
 
     await expect(
-      readCalendarEvents([{ selection: [{ tag: "no_select_tag" }] }]),
+      readCalendarEvents([{ selection: ["no_select_tag"] }]),
     ).rejects.toThrow(
       "The tag no_select_tag cannot be selected: its isSelectable flag is off.",
     );
@@ -528,7 +520,7 @@ describe("events api", () => {
     await expect(
       readCalendarEvents([
         {
-          sorting: [{ sortDirection: "ASC", sortKey: "TAG", tag: "tag:body" }],
+          sorting: [{ field: "tag:body", order: "ASCENDING" }],
         },
       ]),
     ).rejects.toThrow('Tag keys must not use the "tag:" prefix');
@@ -536,9 +528,7 @@ describe("events api", () => {
     await expect(
       readCalendarEvents([
         {
-          sorting: [
-            { sortDirection: "ASC", sortKey: "TAG", tag: "unknown_sort_tag" },
-          ],
+          sorting: [{ field: "unknown_sort_tag", order: "ASCENDING" }],
         },
       ]),
     ).rejects.toThrow('Unknown tag "unknown_sort_tag"');
@@ -565,7 +555,7 @@ describe("events api", () => {
             },
           ],
           grouping: [["during_week"]],
-          selection: [{ metric: "events" }],
+          selection: ["events"],
         },
         {
           filtering: [
@@ -586,8 +576,8 @@ describe("events api", () => {
             },
           ],
           sorting: [
-            { metric: "duration", sortDirection: "DESC", sortKey: "METRIC" },
-            { sortDirection: "ASC", sortKey: "TAG", tag: "body" },
+            { field: "duration", order: "DESCENDING" },
+            { field: "body", order: "ASCENDING" },
           ],
         },
         // TAG precedes METRIC -> body tag ASC sorts Sun/Mars/Mercury/Venus order first
@@ -600,8 +590,8 @@ describe("events api", () => {
             },
           ],
           sorting: [
-            { sortDirection: "ASC", sortKey: "TAG", tag: "body" },
-            { metric: "duration", sortDirection: "DESC", sortKey: "METRIC" },
+            { field: "body", order: "ASCENDING" },
+            { field: "duration", order: "DESCENDING" },
           ],
         },
       ]);

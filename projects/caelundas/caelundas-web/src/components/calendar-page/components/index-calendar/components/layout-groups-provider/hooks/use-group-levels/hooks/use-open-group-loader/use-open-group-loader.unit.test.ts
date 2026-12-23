@@ -241,7 +241,7 @@ describe(useOpenGroupLoader, () => {
     });
   });
 
-  describe("batched open groups", () => {
+  describe("open groups read together", () => {
     it("batches all missing parents and leaf events into one readOpen call", async () => {
       const readOpen = vi.fn().mockResolvedValue(undefined);
       const tree = createTree("tag:body", "tag:sign");

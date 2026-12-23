@@ -20,7 +20,7 @@ export interface GroupLevelReaders {
   readLevels: (
     options: Readonly<{ depth: number; page: number; parents: string[] }>,
   ) => Promise<GroupPageRead[]>;
-  /** Batches missing open parents and leaf event groups in one `calendarEvents` request. */
+  /** Reads missing open parents and leaf event groups together. */
   readOpen: (
     options: Readonly<{
       events: readonly string[];

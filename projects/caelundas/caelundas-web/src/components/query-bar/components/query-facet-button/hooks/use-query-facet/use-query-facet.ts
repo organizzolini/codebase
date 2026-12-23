@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 
-import type { SortDirection } from "../../../../../../graphql/generated/operations";
+import type { SortDirection } from "../../../sort-strip/sort-strip.types";
 import type { UseQueryFacetResult } from "./use-query-facet.types";
 
 // 🧩 Hook

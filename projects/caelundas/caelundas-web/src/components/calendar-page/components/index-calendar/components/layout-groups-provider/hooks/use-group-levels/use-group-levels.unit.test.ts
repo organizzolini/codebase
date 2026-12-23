@@ -144,7 +144,9 @@ describe(useGroupLevels, () => {
   it("starts over for a new tree of the same query, so a Retry's answer is kept", () => {
     const { rerender, result } = renderHook(
       ({ loaded }) => useGroupLevels(loaded, new Set()),
-      { initialProps: { loaded: tree(GROUPED, level("", [node(A, false)])) } },
+      {
+        initialProps: { loaded: tree(GROUPED, level("", [node(A, false)])) },
+      },
     );
 
     expect(result.current.groups?.map((group) => group.id)).toStrictEqual([A]);
@@ -154,7 +156,7 @@ describe(useGroupLevels, () => {
     expect(result.current.groups?.map((group) => group.id)).toStrictEqual([B]);
   });
 
-  it("reads one batched request for a group opened, by the tree's own query, and none for a cached one", async () => {
+  it("reads once for a group opened, by the tree's own query, and none for a cached one", async () => {
     expect.hasAssertions();
 
     serveBatch({ events: [], levels: [level(A, [node(A_X, false)])] });
@@ -162,7 +164,9 @@ describe(useGroupLevels, () => {
     const loaded = tree(GROUPED, level("", [node(A, true)]));
     const { rerender, result } = renderHook(
       ({ open }) => useGroupLevels(loaded, open),
-      { initialProps: { open: new Set<string>() } },
+      {
+        initialProps: { open: new Set<string>() },
+      },
     );
 
     expect(readGroupBatch).not.toHaveBeenCalled();
@@ -197,7 +201,9 @@ describe(useGroupLevels, () => {
     const second = tree(GROUPED, level("", [node(A, true)]));
     const { rerender, result } = renderHook(
       ({ loaded }) => useGroupLevels(loaded, new Set([A])),
-      { initialProps: { loaded: first } },
+      {
+        initialProps: { loaded: first },
+      },
     );
 
     await waitFor(() => {
@@ -217,7 +223,7 @@ describe(useGroupLevels, () => {
     ).toStrictEqual([[{ page: 1, parent: A }], [{ page: 1, parent: A }]]);
   });
 
-  it("reads the events of an open group that has none in one batched read", async () => {
+  it("reads the events of an open group that has none in one read", async () => {
     expect.hasAssertions();
 
     serveBatch({ events: [{ parent: B, read: EVENTS }], levels: [] });
@@ -325,7 +331,9 @@ describe(useGroupLevels, () => {
     const loaded = tree(GROUPED, level("", [node(A, false)]));
     const { rerender } = renderHook(
       ({ open }) => useGroupLevels(loaded, open, onOpenChange),
-      { initialProps: { open: new Set(["/0:gone"]) } },
+      {
+        initialProps: { open: new Set(["/0:gone"]) },
+      },
     );
 
     await waitFor(() => {
@@ -450,7 +458,9 @@ describe(useGroupLevels, () => {
 
     const { rerender, result } = renderHook(
       ({ loaded }) => useGroupLevels(loaded, new Set([A])),
-      { initialProps: { loaded: tree(GROUPED, level("", [node(A, true)])) } },
+      {
+        initialProps: { loaded: tree(GROUPED, level("", [node(A, true)])) },
+      },
     );
 
     await waitFor(() => {
@@ -472,7 +482,9 @@ describe(useGroupLevels, () => {
 
     const { rerender, result } = renderHook(
       ({ loaded }) => useGroupLevels(loaded, new Set([A])),
-      { initialProps: { loaded: tree(GROUPED, level("", [node(A, true)])) } },
+      {
+        initialProps: { loaded: tree(GROUPED, level("", [node(A, true)])) },
+      },
     );
 
     rerender({
@@ -497,7 +509,9 @@ describe(useGroupLevels, () => {
 
     const { rerender, result } = renderHook(
       ({ loaded }) => useGroupLevels(loaded, new Set([A])),
-      { initialProps: { loaded: tree(GROUPED, level("", [node(A, true)])) } },
+      {
+        initialProps: { loaded: tree(GROUPED, level("", [node(A, true)])) },
+      },
     );
 
     rerender({
@@ -568,7 +582,9 @@ describe(useGroupLevels, () => {
 
     const { rerender, result } = renderHook(
       ({ loaded }) => useGroupLevels(loaded, new Set([B])),
-      { initialProps: { loaded: tree(GROUPED, level("", [node(B, false)])) } },
+      {
+        initialProps: { loaded: tree(GROUPED, level("", [node(B, false)])) },
+      },
     );
 
     await waitFor(() => {

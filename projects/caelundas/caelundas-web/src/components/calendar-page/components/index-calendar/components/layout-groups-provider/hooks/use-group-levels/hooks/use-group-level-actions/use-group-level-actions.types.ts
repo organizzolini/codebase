@@ -10,7 +10,7 @@ export interface UseGroupLevelActionsResult {
   clear: (asked: string, parents: readonly string[]) => void;
   /** The error of the last read that failed, cleared when the query changes. */
   error: Error | null;
-  /** Reads every level beneath a parent, the empty id for the top, in one request; resolves to the ids of the groups it opened. */
+  /** Reads every level beneath a parent, the empty id for the top; resolves to the ids of the groups it opened. */
   expandAll: (parent: string, depth: number) => Promise<string[]>;
   /** Notes that a read of these parents failed. */
   fail: (asked: string, reason: unknown, failed: FailedParents) => void;

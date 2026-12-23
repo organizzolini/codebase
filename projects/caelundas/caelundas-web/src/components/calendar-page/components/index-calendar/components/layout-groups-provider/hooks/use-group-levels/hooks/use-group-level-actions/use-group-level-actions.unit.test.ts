@@ -284,7 +284,7 @@ describe(useGroupLevelActions, () => {
       expect(result.current.error).toBeNull();
     });
 
-    it("reads a failed batch again for every parent in one request, and clears it", async () => {
+    it("reads a failed batch again for every parent together, and clears it", async () => {
       const readLevels = vi
         .fn<GroupLevelReaders["readLevels"]>()
         .mockResolvedValueOnce([]);

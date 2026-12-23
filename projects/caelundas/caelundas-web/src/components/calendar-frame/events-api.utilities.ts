@@ -1,7 +1,10 @@
 import { print } from "graphql";
 import { z } from "zod";
 
-import { TagsDocument } from "../../graphql/generated/operations";
+import {
+  CalendarEventsDocument,
+  TagsDocument,
+} from "../../graphql/generated/operations";
 import {
   mapCalendarEventsResult,
   toCalendarEventsInput,
@@ -18,17 +21,15 @@ import {
 } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import {
-  batchedCalendarEventsSchema,
   CACHED_READS,
-  CALENDAR_ARGUMENT_SPECS,
   CALENDAR_EVENTS_CACHE,
-  CALENDAR_EVENTS_FRAGMENTS,
+  calendarEventsSchema,
   DEFAULT_CAELUNDAS_API_URL,
-  PENDING_CALENDAR_BATCH,
   responseSchema,
 } from "./events-api.constants";
 
 import type {
+  CalendarEventsQuery,
   FacetFieldsFragment,
   TagsQuery,
 } from "../../graphql/generated/operations";
@@ -58,12 +59,8 @@ import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 export async function describeDataset(): Promise<EventsDataset | null> {
   const [answer] = await readCalendarEvents([
     {
-      pagination: { limit: 1, page: 1 },
-      selection: [
-        { metric: "events" },
-        { metric: "first-start" },
-        { metric: "last-start" },
-      ],
+      pagination: { page: 1, size: 1 },
+      selection: ["events", "first-start", "last-start"],
     },
   ]);
   const values = new Map(
@@ -124,55 +121,6 @@ export async function findFacets(
   return tags;
 }
 
-/** Flushes the active microtask batch as one aliased `calendarEvents` GraphQL HTTP POST request. */
-export async function flushPendingBatch(): Promise<
-  Record<string, CalendarEventsRead>
-> {
-  const batch = PENDING_CALENDAR_BATCH.current;
-
-  PENDING_CALENDAR_BATCH.current = undefined;
-
-  if (batch === undefined || batch.selections.length === 0) {
-    return {};
-  }
-
-  const header =
-    batch.declarations.length === 0
-      ? "query CalendarEvents"
-      : `query CalendarEvents(${batch.declarations.join(", ")})`;
-  const environment: Record<string, unknown> = import.meta.env;
-  const response = await fetch(
-    z
-      .string()
-      .min(1)
-      .catch(DEFAULT_CAELUNDAS_API_URL)
-      .parse(environment["VITE_CAELUNDAS_API_URL"]),
-    {
-      body: JSON.stringify({
-        query: `${header} {\n${batch.selections.join("\n")}\n}\n\n${CALENDAR_EVENTS_FRAGMENTS}`,
-        variables: batch.variables,
-      }),
-      headers: { "content-type": "application/json" },
-      method: "POST",
-    },
-  );
-  const body = responseSchema.parse(await response.json());
-
-  if (body.errors?.[0] !== undefined) {
-    throw new Error(body.errors[0].message);
-  }
-
-  const resolved: Record<string, CalendarEventsRead> = {};
-
-  for (const [alias, raw] of Object.entries(
-    batchedCalendarEventsSchema.parse(body.data),
-  )) {
-    resolved[alias] = mapCalendarEventsResult(raw);
-  }
-
-  return resolved;
-}
-
 /** The ids of the columns the table shows: the link's, else the defaults. */
 export function getSelectedColumnIds(
   columns: readonly string[] | undefined,
@@ -189,6 +137,7 @@ export async function queryApi<
 >(
   document: TypedDocumentNode<TResult, TVariables>,
   variables: TVariables,
+  schema: z.ZodType<TResult> = z.custom<TResult>(),
 ): Promise<TResult> {
   const environment: Record<string, unknown> = import.meta.env;
   const url = z
@@ -207,17 +156,13 @@ export async function queryApi<
     throw new Error(body.errors[0].message);
   }
 
-  return z.custom<TResult>().parse(body.data);
+  return schema.parse(body.data);
 }
 
-/** Reads one or more `calendarEvents` queries in a single aliased GraphQL HTTP request, coalescing microtask calls and caching answers. */
+/** Answers each `calendarEvents` call from the cache, else by a request of its own. */
 export async function readCalendarEvents(
   calls: readonly CalendarEventsCall[],
 ): Promise<CalendarEventsRead[]> {
-  if (calls.length === 0) {
-    return [];
-  }
-
   const resolved: Promise<CalendarEventsRead>[] = [];
 
   for (const call of calls) {
@@ -231,32 +176,23 @@ export async function readCalendarEvents(
     let entry = CALENDAR_EVENTS_CACHE.get(key);
 
     if (entry === undefined) {
-      const batch = (PENDING_CALENDAR_BATCH.current ??= {
-        declarations: [],
-        promise: Promise.resolve().then(flushPendingBatch),
-        selections: [],
-        variables: {},
-      });
-      const target: { key: string; promise?: Promise<CalendarEventsRead> } = {
-        key,
-      };
+      const read = queryApi(
+        CalendarEventsDocument,
+        call,
+        calendarEventsSchema,
+      ).then(toCalendarEventsRead);
 
-      entry = readBatchAlias(
-        batch.promise,
-        appendBatchCall(batch, call),
-        target,
-      );
-      target.promise = entry;
+      // The caller awaits the same promise, so this only forgets the failure,
+      // unless a newer read took its place.
+      read.catch(() => {
+        if (CALENDAR_EVENTS_CACHE.get(key) === read) {
+          CALENDAR_EVENTS_CACHE.delete(key);
+        }
+      });
+      entry = read;
     }
 
-    keepInCache(
-      key,
-      entry,
-      Math.max(
-        calls.length,
-        PENDING_CALENDAR_BATCH.current?.selections.length ?? 0,
-      ),
-    );
+    keepInCache(key, entry, calls.length);
     resolved.push(entry);
   }
 
@@ -335,33 +271,6 @@ export function toEventSelectInput(
 
 // 🔏 Private Functions
 
-/** Appends one aliased `calendarEvents` call to the pending microtask batch and returns its index. */
-function appendBatchCall(
-  batch: NonNullable<typeof PENDING_CALENDAR_BATCH.current>,
-  call: CalendarEventsCall,
-): number {
-  const index = batch.selections.length;
-  const args: string[] = [];
-
-  for (const [name, graphQlType] of CALENDAR_ARGUMENT_SPECS) {
-    const value = call[name];
-
-    if (value !== undefined && value !== null) {
-      const variableName = `${name}${String(index)}`;
-
-      batch.declarations.push(`$${variableName}: ${graphQlType}`);
-      args.push(`${name}: $${variableName}`);
-      batch.variables[variableName] = value;
-    }
-  }
-
-  batch.selections.push(
-    `  c${String(index)}: calendarEvents${args.length === 0 ? "" : `(${args.join(", ")})`} {\n    ...CalendarEventsResultFields\n  }`,
-  );
-
-  return index;
-}
-
 /** Joins written groups and rules under a combinator, leaving out the empty list, or answers `null` when both are. */
 function joinInputs(
   combinator: EventFilterGroupInput["combinator"],
@@ -379,16 +288,21 @@ function joinInputs(
   };
 }
 
-/** Moves a key to the end of the cache and evicts the oldest past the limit. */
+/** Moves a key to the end of the cache; a new one evicts the oldest past the limit. */
 function keepInCache(
   key: string,
   value: Promise<CalendarEventsRead>,
-  batchLength: number,
+  callCount: number,
 ): void {
-  const capacity = Math.max(CACHED_READS, batchLength);
+  const capacity = Math.max(CACHED_READS, callCount);
 
-  CALENDAR_EVENTS_CACHE.delete(key);
+  const isKept = CALENDAR_EVENTS_CACHE.delete(key);
+
   CALENDAR_EVENTS_CACHE.set(key, value);
+
+  if (isKept) {
+    return;
+  }
 
   for (const oldest of CALENDAR_EVENTS_CACHE.keys()) {
     if (CALENDAR_EVENTS_CACHE.size <= capacity) {
@@ -406,30 +320,6 @@ function pushWritten<TWritten>(
 ): void {
   if (written !== null) {
     list.push(written);
-  }
-}
-
-/** Extracts one alias answer from a batched `calendarEvents` response. */
-async function readBatchAlias(
-  batchPromise: Promise<Record<string, CalendarEventsRead>>,
-  index: number,
-  target: { key: string; promise?: Promise<CalendarEventsRead> },
-): Promise<CalendarEventsRead> {
-  try {
-    const batch = await batchPromise;
-    const entry = batch[`c${String(index)}`];
-
-    if (entry === undefined) {
-      throw new Error(`Missing calendarEvents result for c${String(index)}.`);
-    }
-
-    return entry;
-  } catch (error) {
-    if (CALENDAR_EVENTS_CACHE.get(target.key) === target.promise) {
-      CALENDAR_EVENTS_CACHE.delete(target.key);
-    }
-
-    throw error;
   }
 }
 
@@ -462,6 +352,13 @@ function reconcileRuleInput(
     path: [],
     values: [rootKey],
   };
+}
+
+/** Maps one `calendarEvents` response. */
+function toCalendarEventsRead({
+  calendarEvents,
+}: CalendarEventsQuery): CalendarEventsRead {
+  return mapCalendarEventsResult(calendarEvents);
 }
 
 /** Writes one rule, or answers `null` while it is not finished: a range needs both ends. */

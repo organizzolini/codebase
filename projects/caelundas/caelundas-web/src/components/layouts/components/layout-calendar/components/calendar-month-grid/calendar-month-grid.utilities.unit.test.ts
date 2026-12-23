@@ -28,7 +28,6 @@ const VIEW = {
   colors: undefined,
   expanded: new Set<string>(),
   failed: new Set<string>(),
-  month: MONTH,
   spans: SPANS,
   timeZone: "UTC",
   week: WEEK,
@@ -231,7 +230,10 @@ describe("calendar month grid utilities", () => {
       const [node] = toDayGroups(
         [createLoadedGroup("Aspect", { days: { [DAY]: 2 } })],
         DAY,
-        { ...OPEN, failed: new Set(["/0:Aspect"]) },
+        {
+          ...OPEN,
+          failed: new Set(["/0:Aspect"]),
+        },
       );
 
       expect(node).not.toHaveProperty("pending");
@@ -308,26 +310,22 @@ describe("calendar month grid utilities", () => {
       expect(node?.pending).toStrictEqual({ kind: "events" });
     });
 
-    it("leaves a day outside the month the events through both, which the month's bar draws", () => {
+    it("leaves a day outside the month the events through the grid, which the month's bar draws", () => {
       // April 2nd is in the week of March 29th, which ends on April 4th.
+      const week = { first: "2026-03-29", last: "2026-04-04" };
       const view = {
         ...VIEW,
         expanded: new Set(["/0:Aspect"]),
-        spans: [
-          MONTH,
-          { first: "2026-03-29", last: "2026-04-04" },
-          { first: "2026-03-01", last: "2026-04-04" },
-          { first: "2026-03-01", last: "2026-04-02" },
-        ],
-        week: { first: "2026-03-29", last: "2026-04-04" },
+        spans: [{ first: "2026-03-01", last: "2026-04-04" }, week],
+        week,
       };
-      // Through the month and on to the 2nd, so the month's bar draws it.
+      // From before the grid to past it, so the month's bar draws it.
       const across = createRecord(
         "across",
         "2026-02-20T00:00:00Z",
-        "2026-04-02T12:00:00Z",
+        "2026-04-10T12:00:00Z",
       );
-      // From within the month to the 2nd, so the day draws it.
+      // From within the grid to the 2nd, so the day draws it.
       const tail = createRecord(
         "tail",
         "2026-03-20T00:00:00Z",
@@ -338,7 +336,7 @@ describe("calendar month grid utilities", () => {
           createLoadedGroup("Aspect", {
             days: { "2026-04-02": 2 },
             events: [across, tail],
-            spanCounts: [1, 0, 0, 1],
+            spanCounts: [1, 1],
           }),
         ],
         "2026-04-02",
@@ -372,11 +370,11 @@ describe("calendar month grid utilities", () => {
       "2026-03-08T01:00:00Z",
       "2026-03-14T23:00:00Z",
     );
-    // Ends at the midnight after Friday, so it misses Saturday.
+    // Ends late on Friday, so it misses Saturday.
     const short = createRecord(
       "short",
       "2026-03-08T01:00:00Z",
-      "2026-03-14T00:00:00Z",
+      "2026-03-13T23:00:00Z",
     );
     const group = createLoadedGroup("Aspect", {
       events: [month, week, short],
@@ -410,6 +408,16 @@ describe("calendar month grid utilities", () => {
       ).toStrictEqual([]);
     });
 
+    it("counts an event ending at midnight on that day, as the API does", () => {
+      const midnight = createRecord(
+        "midnight",
+        "2026-03-08T01:00:00Z",
+        "2026-03-14T00:00:00Z",
+      );
+
+      expect(toBandView(WEEK_BAND).holds(midnight, group)).toBe(true);
+    });
+
     it("counts an instant on its own day", () => {
       const instant = createRecord("instant", "2026-03-09T00:00:00Z");
 
@@ -423,21 +431,17 @@ describe("calendar month grid utilities", () => {
   });
 
   describe(toMonthSpans, () => {
-    it("asks for the month, each week, and each week and outside day with the month, each once", () => {
-      // March 2026 starts on a Sunday and ends on Tuesday the 31st.
+    it("asks for the whole grid, then each of its weeks", () => {
+      // March 2026 starts on a Sunday, and its grid runs on to April 4th.
       expect(
         toMonthSpans(getMonthGrid(new Date("2026-03-10T12:00:00Z"))),
       ).toStrictEqual([
-        { first: "2026-03-01", last: "2026-03-31" },
+        { first: "2026-03-01", last: "2026-04-04" },
         { first: "2026-03-01", last: "2026-03-07" },
         { first: "2026-03-08", last: "2026-03-14" },
         { first: "2026-03-15", last: "2026-03-21" },
         { first: "2026-03-22", last: "2026-03-28" },
         { first: "2026-03-29", last: "2026-04-04" },
-        { first: "2026-03-01", last: "2026-04-04" },
-        { first: "2026-03-01", last: "2026-04-01" },
-        { first: "2026-03-01", last: "2026-04-02" },
-        { first: "2026-03-01", last: "2026-04-03" },
       ]);
     });
   });

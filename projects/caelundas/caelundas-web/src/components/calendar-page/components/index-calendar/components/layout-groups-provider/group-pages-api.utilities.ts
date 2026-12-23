@@ -10,9 +10,9 @@ import {
   buildPathFiltering,
   parseGroupPath,
 } from "./hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-extras.utilities";
+import { appendCountCalls } from "./hooks/use-group-levels/hooks/use-open-group-loader/calendar-group-plan.utilities";
 import { toGroupPages } from "./hooks/use-group-levels/use-group-levels.utilities";
 
-import type { SelectionItemInput } from "../../../../../../graphql/generated/operations";
 import type {
   BatchTarget,
   CalendarEventsCall,
@@ -31,8 +31,8 @@ import type { GroupLevelsQuery } from "./hooks/use-group-levels/hooks/use-group-
 // 🌎 Public Functions
 
 /**
- * Reads groups beneath each parent, opening `depth` levels through batched
- * `calendarEvents` requests.
+ * Reads groups beneath each parent, opening `depth` levels through
+ * `calendarEvents` reads, each level's together.
  */
 export async function findGroupPages(
   query: OpenGroupCallQuery,
@@ -49,8 +49,6 @@ export async function findGroupPages(
     previous: options.extras?.compareToPrevious
       ? toCalendarEventsInput({
           ...wave.query,
-          // Only metrics are compared, so the previous period counts no days.
-          extras: { ...options.extras, days: false },
           previousPeriod: true,
         })
       : undefined,
@@ -59,8 +57,11 @@ export async function findGroupPages(
   while (wave.remaining > 0) {
     const plan = {
       calls: [] as CalendarEventsCall[],
+      counts: [] as CalendarEventsCall[],
       eventSlots: [] as { index: number; parent: string }[],
       levelSlots: [] as {
+        countFrom: number;
+        countTo: number;
         currentIndex: number;
         parent: string;
         previousIndex?: number;
@@ -68,19 +69,21 @@ export async function findGroupPages(
     };
 
     for (const target of wave.levels) {
-      plan.levelSlots.push({
+      const at = {
+        countFrom: plan.counts.length,
         currentIndex: plan.calls.length,
-        parent: target.parent,
-        ...(bases.previous ? { previousIndex: plan.calls.length + 1 } : {}),
-      });
+      };
+
       plan.calls.push(
         toOpenGroupCall(
           {
             ...wave.query,
             base: bases.current,
-            pagination: { limit: options.page.limit, page: target.page },
+            extras: options.extras,
+            pagination: { page: target.page, size: options.page.limit },
           },
           target.parent,
+          plan.counts,
         ),
         ...(bases.previous
           ? [
@@ -88,33 +91,50 @@ export async function findGroupPages(
                 {
                   ...wave.query,
                   base: bases.previous,
-                  pagination: { limit: options.page.limit, page: target.page },
+                  pagination: { page: target.page, size: options.page.limit },
                 },
                 target.parent,
               ),
             ]
           : []),
       );
+      plan.levelSlots.push({
+        ...at,
+        countTo: plan.counts.length,
+        parent: target.parent,
+        ...(bases.previous ? { previousIndex: at.currentIndex + 1 } : {}),
+      });
     }
 
     for (const target of wave.events) {
-      plan.eventSlots.push({ index: plan.calls.length, parent: target.parent });
-      plan.calls.push(
-        toOpenGroupCall(
-          {
-            ...wave.query,
-            base: bases.leaf,
-            isLeaf: true,
-            pagination: { limit: options.page.limit, page: target.page },
-          },
-          target.parent,
-        ),
-      );
+      plan.eventSlots.push({
+        index:
+          plan.calls.push(
+            toOpenGroupCall(
+              {
+                ...wave.query,
+                base: bases.leaf,
+                isLeaf: true,
+                pagination: { page: target.page, size: options.page.limit },
+              },
+              target.parent,
+            ),
+          ) - 1,
+        parent: target.parent,
+      });
     }
 
-    const answers = await readCalendarEvents(plan.calls);
+    const answers = await readCalendarEvents([...plan.calls, ...plan.counts]);
     const levels = toGroupPages(answers, plan.levelSlots, wave.query);
-    const extraBatch = buildExtraCalls(bases, levels, options.extras);
+    const extraBatch = buildExtraCalls(
+      bases,
+      { extras: options.extras, levels },
+      {
+        answers: answers.slice(plan.calls.length),
+        calls: plan.counts,
+        slots: plan.levelSlots,
+      },
+    );
 
     applyExtraAnswers(
       extraBatch,
@@ -131,8 +151,8 @@ export async function findGroupPages(
 }
 
 /**
- * Reads group levels and leaf event pages in one batched `calendarEvents`
- * request, with a batched follow-up for `previews`.
+ * Reads group levels and leaf event pages together through `calendarEvents`,
+ * with a follow-up for `previews`.
  */
 export async function readGroupBatch(
   query: GroupLevelsQuery,
@@ -152,16 +172,17 @@ export async function readGroupBatch(
     previous: query.extras?.compareToPrevious
       ? toCalendarEventsInput({
           ...query,
-          // Only metrics are compared, so the previous period counts no days.
-          extras: { ...query.extras, days: false },
           previousPeriod: true,
         })
       : undefined,
   };
   const plan = {
     calls: [] as CalendarEventsCall[],
+    counts: [] as CalendarEventsCall[],
     eventSlots: [] as { index: number; parent: string }[],
     levelSlots: [] as {
+      countFrom: number;
+      countTo: number;
       currentIndex: number;
       parent: string;
       previousIndex?: number;
@@ -169,19 +190,21 @@ export async function readGroupBatch(
   };
 
   for (const target of options.levels) {
-    plan.levelSlots.push({
+    const at = {
+      countFrom: plan.counts.length,
       currentIndex: plan.calls.length,
-      parent: target.parent,
-      ...(bases.previous ? { previousIndex: plan.calls.length + 1 } : {}),
-    });
+    };
+
     plan.calls.push(
       toOpenGroupCall(
         {
           ...query,
           base: bases.current,
-          pagination: { limit, page: target.page },
+          extras: query.extras,
+          pagination: { page: target.page, size: limit },
         },
         target.parent,
+        plan.counts,
       ),
       ...(bases.previous
         ? [
@@ -189,33 +212,50 @@ export async function readGroupBatch(
               {
                 ...query,
                 base: bases.previous,
-                pagination: { limit, page: target.page },
+                pagination: { page: target.page, size: limit },
               },
               target.parent,
             ),
           ]
         : []),
     );
+    plan.levelSlots.push({
+      ...at,
+      countTo: plan.counts.length,
+      parent: target.parent,
+      ...(bases.previous ? { previousIndex: at.currentIndex + 1 } : {}),
+    });
   }
 
   for (const target of options.events) {
-    plan.eventSlots.push({ index: plan.calls.length, parent: target.parent });
-    plan.calls.push(
-      toOpenGroupCall(
-        {
-          ...query,
-          base: bases.leaf,
-          isLeaf: true,
-          pagination: { limit, page: target.page },
-        },
-        target.parent,
-      ),
-    );
+    plan.eventSlots.push({
+      index:
+        plan.calls.push(
+          toOpenGroupCall(
+            {
+              ...query,
+              base: bases.leaf,
+              isLeaf: true,
+              pagination: { page: target.page, size: limit },
+            },
+            target.parent,
+          ),
+        ) - 1,
+      parent: target.parent,
+    });
   }
 
-  const answers = await readCalendarEvents(plan.calls);
+  const answers = await readCalendarEvents([...plan.calls, ...plan.counts]);
   const levels = toGroupPages(answers, plan.levelSlots, query);
-  const extraBatch = buildExtraCalls(bases, levels, query.extras);
+  const extraBatch = buildExtraCalls(
+    bases,
+    { extras: query.extras, levels },
+    {
+      answers: answers.slice(plan.calls.length),
+      calls: plan.counts,
+      slots: plan.levelSlots,
+    },
+  );
 
   applyExtraAnswers(
     extraBatch,
@@ -226,10 +266,11 @@ export async function readGroupBatch(
   return { events: collectEventPages(answers, plan.eventSlots), levels };
 }
 
-/** Builds one `calendarEvents` call for an opened path, scoping `tag:*` levels and appending path filters. */
+/** Builds one `calendarEvents` call for an opened path, adding to `counts` the reads that count its groups. */
 export function toOpenGroupCall(
   context: Readonly<OpenGroupCallContext>,
   path: readonly OpenGroupStep[] | string,
+  counts: CalendarEventsCall[] = [],
 ): CalendarEventsCall {
   const steps = typeof path === "string" ? parseGroupPath(path) : path;
   const remaining = context.isLeaf
@@ -240,12 +281,16 @@ export function toOpenGroupCall(
         readNextLevelField(context.grouping, steps.length),
       );
 
-  return assembleOpenCall(context.base, {
+  const call = assembleOpenCall(context.base, {
     filtering: buildPathFiltering(context.base, steps),
     pagination: context.pagination ?? context.base.pagination,
     remaining,
     selection: selectOpenItems(context.base.selection, remaining.length > 0),
   });
+
+  appendCountCalls(call, context.extras, counts);
+
+  return call;
 }
 
 // 🔏 Private Functions
@@ -315,7 +360,7 @@ function assembleOpenCall(
     filtering: CalendarEventsCall["filtering"];
     pagination: OpenGroupCallContext["pagination"];
     remaining: string[][];
-    selection: SelectionItemInput[];
+    selection: string[];
   }>,
 ): CalendarEventsCall {
   return {
@@ -329,7 +374,7 @@ function assembleOpenCall(
   };
 }
 
-/** Collects returned event pages from a wave's batched answers. */
+/** Collects returned event pages from a wave's answers. */
 function collectEventPages(
   answers: readonly CalendarEventsRead[],
   eventSlots: readonly { index: number; parent: string }[],
@@ -405,7 +450,7 @@ function resolveRemainingGrouping(
   const lastStep = steps.at(-1);
 
   if (lastStep === undefined || nextField !== ALL_TAGS_FIELD) {
-    return baseGrouping.slice(steps.length);
+    return baseGrouping.slice(steps.length, steps.length + 1);
   }
 
   if (lastStep.key === null) {
@@ -419,31 +464,12 @@ function resolveRemainingGrouping(
     : [];
 }
 
-/** Ensures `{ metric: "events" }` on grouped calls, and counts days on no others. */
+/** Ensures `events` is selected on grouped calls. */
 function selectOpenItems(
-  selection: readonly SelectionItemInput[] | undefined,
+  selection: readonly string[] | undefined,
   isGrouped: boolean,
-): SelectionItemInput[] {
-  const items: SelectionItemInput[] = [];
+): string[] {
+  const names = [...(selection ?? [])];
 
-  // A loop rather than a callback keeps the call stack shallow.
-  for (const item of selection ?? []) {
-    if (isGrouped || item.days !== true) {
-      items.push(item);
-    }
-  }
-
-  if (!isGrouped) {
-    return items;
-  }
-
-  for (const item of items) {
-    if (item.metric === "events") {
-      return items;
-    }
-  }
-
-  items.push({ metric: "events" });
-
-  return items;
+  return !isGrouped || names.includes("events") ? names : [...names, "events"];
 }

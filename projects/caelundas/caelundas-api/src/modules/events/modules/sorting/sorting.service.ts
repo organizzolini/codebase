@@ -1,37 +1,42 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
+import { SortOrder } from "@codebase/interface";
+
 import { toDurationSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
-import { PATH_SEPARATOR, TAG_ROOT_PREFIX } from "../../../tags/tags.constants";
+import { METRIC_ALIASES } from "../../../metrics/modules/measures/measures.constants";
+import { MeasuresService } from "../../../metrics/modules/measures/measures.service";
+import { PATH_SEPARATOR } from "../../../tags/tags.constants";
 import { TagsService } from "../../../tags/tags.service";
 
 import {
-  EVENT_SORT_KEYS,
+  EVENT_SORT_KINDS,
   NO_PLACE,
-  RESERVED_METRIC_SLUGS,
-  SORT_KEYS,
-  sortLevelSchema,
+  RESERVED_SORT_FIELDS,
 } from "./sorting.constants";
 
+import type { MetricCatalog } from "../../../metrics/modules/measures/measures.types";
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../../../tags/tags.types";
 import type {
-  EventSortLevelInput,
+  OrderKey,
+  SortDirection,
   SortLevel,
-  SortLevelKey,
-  SortOrder,
   TagRanks,
 } from "./sorting.types";
-import type { GraphQLData } from "@codebase/interface";
+import type { GraphQLData, SortLevelInput } from "@codebase/interface";
 
 /**
- * Reads the isSortable flag: it rejects a sort by a tag it keeps out, and
- * compiles the order of events to SQL.
+ * Resolves what each sort level orders by, rejecting a tag whose isSortable
+ * flag is off, and compiles the order of events to SQL.
  */
 @Injectable()
 export class SortingService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly tagsService: TagsService) {}
+  constructor(
+    private readonly measuresService: MeasuresService,
+    private readonly tagsService: TagsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -44,29 +49,64 @@ export class SortingService {
     level: SortLevel,
     places: ReadonlyMap<string, string>,
   ): null | string {
-    if (level.key === "tag") {
-      const column = places.get(level.tag ?? "");
+    if (level.kind === "tag") {
+      const column = places.get(level.tag);
 
       return column === undefined
         ? null
         : `coalesce(p.${column}, ${String(NO_PLACE)})`;
     }
 
-    if (level.key === "duration") {
+    if (level.kind === "duration") {
       return toDurationSql("m");
     }
 
     // By code point, as the analytical engine orders text.
-    if (level.key === "name") {
+    if (level.kind === "name") {
       return "m.name";
     }
 
-    return level.key === "end" ? `m."end"` : "m.start";
+    return level.kind === "end" ? `m."end"` : "m.start";
   }
 
-  /** A tag sort's key: the tag's order, or with no tag the groups' own tag order. */
-  private readTagKey(tag: null | string | undefined): SortLevelKey {
-    return tag === undefined || tag === null ? "order" : "tag";
+  /** Why an ungrouped read cannot sort by a field. */
+  private refuse(field: string, catalog: MetricCatalog): BadRequestException {
+    return new BadRequestException(
+      catalog.metrics.has(METRIC_ALIASES[field] ?? field)
+        ? `Ungrouped, only a grouped read can sort by the metric "${field}".`
+        : `Unknown tag "${field}": a sort level orders by ${RESERVED_SORT_FIELDS.join(", ")}, a tag key, or a metric when grouped.`,
+    );
+  }
+
+  /** What one field names: a reserved field, then a tag, then a metric. */
+  private resolve(
+    field: string,
+    direction: SortDirection,
+    context: Readonly<{
+      catalog: MetricCatalog;
+      grouped: boolean;
+      index: TagIndex;
+    }>,
+  ): SortLevel[] {
+    const { catalog, grouped, index } = context;
+    const reserved = RESERVED_SORT_FIELDS.find((name) => name === field);
+
+    // A group's duration is the catalog's total, clipped in a During group.
+    if (reserved !== undefined && !(grouped && reserved === "duration")) {
+      return [{ direction, kind: reserved }];
+    }
+
+    if (reserved === undefined && index.idByKey.has(field)) {
+      return [{ direction, kind: "tag", tag: field }];
+    }
+
+    if (grouped) {
+      return this.measuresService
+        .resolveMetrics(catalog, [field])
+        .map((metric) => ({ direction, kind: "metric", metric }));
+    }
+
+    throw this.refuse(field, catalog);
   }
 
   // 🌎 Public Methods
@@ -78,9 +118,9 @@ export class SortingService {
   public compileOrder(
     levels: readonly SortLevel[],
     places: ReadonlyMap<string, string>,
-  ): SortOrder[] {
+  ): OrderKey[] {
     return levels
-      .filter(({ key }) => EVENT_SORT_KEYS.has(key))
+      .filter(({ kind }) => EVENT_SORT_KINDS.has(kind))
       .flatMap((level) => {
         const expression = this.compileLevel(level, places);
 
@@ -131,7 +171,6 @@ export class SortingService {
 
     for (const facet of facets) {
       prefixes.set(facet.id, `${facet.slug}${PATH_SEPARATOR}`);
-      prefixes.set(`tag:${facet.id}`, `${facet.slug}${PATH_SEPARATOR}`);
 
       for (const value of facet.values) {
         ranks.set(value.id, rank);
@@ -147,66 +186,43 @@ export class SortingService {
   }
 
   /**
-   * The levels a query was given, checked: a key the sort lacks or a tag the
-   * isSortable flag keeps out is a bad request. Reads the flags only when a
-   * level names a tag.
+   * The levels a query was given, resolved: a field nothing answers to, or a
+   * tag the isSortable flag keeps out, is a bad request.
    */
   public sanitize(
-    levels: null | readonly EventSortLevelInput[] | undefined,
-    index: TagIndex,
+    levels: null | readonly GraphQLData<SortLevelInput>[] | undefined,
+    context: Readonly<{
+      catalog: MetricCatalog;
+      grouped: boolean;
+      index: TagIndex;
+    }>,
   ): SortLevel[] {
-    const parsed = (levels ?? []).map((level) => {
-      const result = sortLevelSchema.safeParse({
-        direction: level.sortDirection,
-        key: level.sortKey,
-        metric: level.metric,
-        tag: level.tag,
-      });
+    const { index } = context;
+    const resolved = (levels ?? []).flatMap(({ field, order }) =>
+      this.resolve(
+        field,
+        order === SortOrder.DESCENDING ? "desc" : "asc",
+        context,
+      ),
+    );
 
-      if (!result.success) {
-        throw new BadRequestException(
-          `A sort level orders by one of ${SORT_KEYS.join(", ")}, asc or desc.`,
-        );
-      }
-
-      const { key, metric, tag } = result.data;
-      const reads: SortLevelKey | undefined =
-        key === "tag"
-          ? this.readTagKey(tag)
-          : RESERVED_METRIC_SLUGS.find((slug) => slug === metric);
-
-      if (reads === undefined) {
-        throw new BadRequestException(
-          `A sort by metric reads only ${RESERVED_METRIC_SLUGS.join(", ")} on events and groups; other metrics are not available yet.`,
-        );
-      }
-
-      return {
-        direction: result.data.direction ?? "asc",
-        key: reads,
-        tag: key === "tag" ? (tag ?? undefined) : undefined,
-      } satisfies SortLevel;
-    });
-
-    if (!parsed.some((level) => level.tag !== undefined)) {
-      return parsed;
+    if (!resolved.some((level) => level.kind === "tag")) {
+      return resolved;
     }
 
     const blocked = this.tagsService.findBlocked(index, "sort");
 
-    for (const { tag } of parsed) {
+    for (const level of resolved) {
       const id =
-        tag === undefined
-          ? undefined
-          : index.idByKey.get(tag.replace(TAG_ROOT_PREFIX, ""));
+        level.kind === "tag" ? index.idByKey.get(level.tag) : undefined;
 
-      if (id !== undefined && blocked.has(id)) {
+      if (level.kind === "tag" && id !== undefined && blocked.has(id)) {
         throw new BadRequestException(
-          `The tag ${tag} cannot be sorted by: its isSortable flag is off.`,
+          `The tag ${level.tag} cannot be sorted by: its isSortable flag is off.`,
         );
       }
     }
 
-    return parsed;
+    return resolved;
   }
 }

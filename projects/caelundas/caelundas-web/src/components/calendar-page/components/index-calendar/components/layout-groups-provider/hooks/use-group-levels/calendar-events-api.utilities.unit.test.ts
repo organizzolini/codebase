@@ -5,29 +5,25 @@ import { stubFetch } from "@codebase/testing";
 import {
   forgetCachedReads,
   serveCalendarApi,
+  toReadResponse,
 } from "../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   CACHED_READS,
   CALENDAR_EVENTS_CACHE,
   OPEN_END,
   OPEN_START,
-  PENDING_CALENDAR_BATCH,
 } from "../../../../../../../calendar-frame/events-api.constants";
-import {
-  flushPendingBatch,
-  readCalendarEvents,
-} from "../../../../../../../calendar-frame/events-api.utilities";
+import { readCalendarEvents } from "../../../../../../../calendar-frame/events-api.utilities";
 
 import { toCalendarEventsInput } from "./calendar-events-api.utilities";
 
 import type { CalendarEventsResultFieldsFragment } from "../../../../../../../../graphql/generated/operations";
 
-const PAGE_INFO = { count: 1, limit: 10, page: 1 };
+const PAGE_INFO = { count: 1, page: 1, size: 10 };
 
 describe("calendar events api", () => {
   afterEach(() => {
     CALENDAR_EVENTS_CACHE.clear();
-    PENDING_CALENDAR_BATCH.current = undefined;
     vi.unstubAllEnvs();
   });
 
@@ -276,11 +272,11 @@ describe("calendar events api", () => {
           ],
         }).sorting,
       ).toStrictEqual([
-        { sortDirection: "ASC", sortKey: "TAG" },
-        { sortDirection: "DESC", sortKey: "TAG", tag: "body" },
-        { metric: "count", sortDirection: "DESC", sortKey: "METRIC" },
-        { metric: "duration", sortDirection: "ASC", sortKey: "METRIC" },
-        { metric: "name", sortDirection: "ASC", sortKey: "METRIC" },
+        { field: "group", order: "ASCENDING" },
+        { field: "body", order: "DESCENDING" },
+        { field: "count", order: "DESCENDING" },
+        { field: "duration", order: "ASCENDING" },
+        { field: "name", order: "ASCENDING" },
       ]);
 
       expect(
@@ -299,7 +295,7 @@ describe("calendar events api", () => {
         }),
       ).toStrictEqual({
         filtering: [{ operator: "IS_ANY_OF" }],
-        sorting: [{ sortKey: "TAG" }],
+        sorting: [{ field: "group", order: "ASCENDING" }],
       });
     });
 
@@ -314,13 +310,13 @@ describe("calendar events api", () => {
           },
         }).selection,
       ).toStrictEqual([
-        { column: "name" },
-        { column: "start" },
-        { column: "duration" },
-        { tag: "body" },
-        { tag: "aspect_simple" },
-        { metric: "events" },
-        { metric: "duration" },
+        "name",
+        "start",
+        "duration",
+        "body",
+        "aspect_simple",
+        "events",
+        "total-duration",
       ]);
 
       expect(
@@ -333,13 +329,7 @@ describe("calendar events api", () => {
             tags: ["tag:body", "aspect_simple"],
           },
         }).selection,
-      ).toStrictEqual([
-        { column: "name" },
-        { tag: "body" },
-        { tag: "aspect_simple" },
-        { tag: "sign" },
-        { metric: "events" },
-      ]);
+      ).toStrictEqual(["name", "body", "aspect_simple", "sign", "events"]);
 
       expect(
         toCalendarEventsInput({
@@ -352,13 +342,7 @@ describe("calendar events api", () => {
             tags: ["aspect_simple"],
           },
         }).selection,
-      ).toStrictEqual([
-        { column: "name" },
-        { column: "start" },
-        { tag: "aspect_simple" },
-        { tag: "body" },
-        { metric: "events" },
-      ]);
+      ).toStrictEqual(["name", "start", "aspect_simple", "body", "events"]);
     });
 
     it("maps pagination from pagination, page object, or page/pageSize fields", () => {
@@ -366,14 +350,14 @@ describe("calendar events api", () => {
         toCalendarEventsInput({
           pagination: { limit: 15, page: 4 },
         }).pagination,
-      ).toStrictEqual({ limit: 15, page: 4 });
+      ).toStrictEqual({ page: 4, size: 15 });
 
       expect(
         toCalendarEventsInput({
           days: ["2026-03-01", "2026-03-31"],
           page: { limit: 25, page: 2 },
         }).pagination,
-      ).toStrictEqual({ limit: 25, page: 2 });
+      ).toStrictEqual({ page: 2, size: 25 });
 
       expect(
         toCalendarEventsInput({
@@ -381,7 +365,7 @@ describe("calendar events api", () => {
           page: 3,
           pageSize: 50,
         }).pagination,
-      ).toStrictEqual({ limit: 50, page: 3 });
+      ).toStrictEqual({ page: 3, size: 50 });
     });
   });
 
@@ -395,7 +379,7 @@ describe("calendar events api", () => {
       expect(stub).not.toHaveBeenCalled();
     });
 
-    it("sends three calls in one aliased HTTP request, answers in call order, and caches by input", async () => {
+    it("sends each call as a request of its own, answers in call order, and caches by input", async () => {
       expect.hasAssertions();
 
       const makeResult = (
@@ -404,56 +388,52 @@ describe("calendar events api", () => {
       ): CalendarEventsResultFieldsFragment => ({
         eventPage: null,
         groupPage: {
-          nodes: [{ key: label.toLowerCase(), label, values: [] }],
+          nodes: [
+            { levels: [{ key: label.toLowerCase(), label }], values: [] },
+          ],
           pageInfo: PAGE_INFO,
           totalCount,
         },
         timezone: "America/New_York",
-        values: [{ metric: "events", previous: null, value: totalCount }],
       });
       const stub = stubFetch(
-        Response.json({
-          data: {
-            c0: makeResult("First", 1),
-            c1: makeResult("Second", 2),
-            c2: {
-              eventPage: {
-                nodes: [
-                  {
-                    durationMinutes: 60,
-                    end: "2026-03-04T16:20:00.000Z",
-                    groups: [],
-                    id: "e-third",
-                    name: "Third Event",
-                    note: "Details",
-                    start: "2026-03-04T15:20:00.000Z",
-                    startLocalDay: "2026-03-04",
-                    startLocalHour: 10,
-                    tags: [],
-                    timezone: "America/New_York",
-                  },
-                ],
-                pageInfo: PAGE_INFO,
-                totalCount: 1,
+        toReadResponse(makeResult("First", 1)),
+        toReadResponse(makeResult("Second", 2)),
+        toReadResponse({
+          eventPage: {
+            nodes: [
+              {
+                durationMinutes: 60,
+                end: "2026-03-04T16:20:00.000Z",
+                groups: [],
+                id: "e-third",
+                name: "Third Event",
+                note: "Details",
+                start: "2026-03-04T15:20:00.000Z",
+                startLocalDay: "2026-03-04",
+                startLocalHour: 10,
+                tags: [],
+                timezone: "America/New_York",
               },
-              groupPage: null,
-              timezone: "America/New_York",
-              values: [],
-            },
+            ],
+            pageInfo: PAGE_INFO,
+            totalCount: 1,
           },
+          groupPage: null,
+          timezone: "America/New_York",
         }),
       );
 
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const calls = [
-        { grouping: [["body"]], pagination: { limit: 10, page: 1 } },
-        { grouping: [["aspect"]], pagination: { limit: 10, page: 1 } },
-        { pagination: { limit: 10, page: 1 } },
+        { grouping: [["body"]], pagination: { page: 1, size: 10 } },
+        { grouping: [["aspect"]], pagination: { page: 1, size: 10 } },
+        { pagination: { page: 1, size: 10 } },
       ];
       const firstRead = await readCalendarEvents(calls);
 
-      expect(stub).toHaveBeenCalledTimes(1);
+      expect(stub).toHaveBeenCalledTimes(3);
 
       const [firstCall, secondCall] = calls;
 
@@ -461,16 +441,17 @@ describe("calendar events api", () => {
         throw new Error("Expected calls");
       }
 
-      const [, init] = stub.mock.calls[0] ?? [];
-      const bodyText = typeof init?.body === "string" ? init.body : "";
-      const body = JSON.parse(bodyText) as {
-        query: string;
-        variables: Record<string, unknown>;
-      };
+      for (const [at, [, init]] of stub.mock.calls.entries()) {
+        const bodyText = typeof init?.body === "string" ? init.body : "";
+        const body = JSON.parse(bodyText) as {
+          query: string;
+          variables: Record<string, unknown>;
+        };
 
-      expect(body.query).toContain("c0: calendarEvents");
-      expect(body.query).toContain("c1: calendarEvents");
-      expect(body.query).toContain("c2: calendarEvents");
+        expect(body.query.match(/calendarEvents\(/gu)).toHaveLength(1);
+        expect(body.variables).toStrictEqual(calls[at]);
+      }
+
       expect(firstRead[0]?.groupPage?.nodes[0]?.label).toBe("First");
       expect(firstRead[1]?.groupPage?.nodes[0]?.label).toBe("Second");
       expect(firstRead[2]?.eventPage?.events[0]?.start).toStrictEqual(
@@ -485,30 +466,26 @@ describe("calendar events api", () => {
 
       const cachedRead = await readCalendarEvents([secondCall, firstCall]);
 
-      expect(stub).toHaveBeenCalledTimes(1);
+      expect(stub).toHaveBeenCalledTimes(3);
       expect(cachedRead[0]?.groupPage?.nodes[0]?.label).toBe("Second");
       expect(cachedRead[1]?.groupPage?.nodes[0]?.label).toBe("First");
     });
 
-    it("deduplicates identical calls inside one batch and evicts oldest cache entries past limit", async () => {
+    it("deduplicates identical calls in flight and evicts oldest cache entries past limit", async () => {
       expect.hasAssertions();
 
       const stub = stubFetch(
-        Response.json({
-          data: {
-            c0: {
-              eventPage: null,
-              groupPage: null,
-              timezone: "UTC",
-              values: [{ metric: "events", previous: null, value: 5 }],
-            },
-          },
+        toReadResponse({
+          eventPage: null,
+          groupPage: null,
+          timezone: "UTC",
+          values: [{ metric: "events", previous: null, value: 5 }],
         }),
       );
 
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const duplicate = { pagination: { limit: 1, page: 1 } };
+      const duplicate = { pagination: { page: 1, size: 1 } };
       const results = await readCalendarEvents([duplicate, duplicate]);
 
       expect(stub).toHaveBeenCalledTimes(1);
@@ -528,19 +505,15 @@ describe("calendar events api", () => {
       }
 
       stubFetch(
-        Response.json({
-          data: {
-            c0: {
-              eventPage: null,
-              groupPage: null,
-              timezone: "UTC",
-              values: [],
-            },
-          },
+        toReadResponse({
+          eventPage: null,
+          groupPage: null,
+          timezone: "UTC",
+          values: [],
         }),
       );
 
-      await readCalendarEvents([{ pagination: { limit: 2, page: 99 } }]);
+      await readCalendarEvents([{ pagination: { page: 99, size: 2 } }]);
 
       expect(CALENDAR_EVENTS_CACHE.size).toBe(CACHED_READS);
     });
@@ -551,19 +524,19 @@ describe("calendar events api", () => {
       stubFetch(Response.json({ errors: [{ message: "boom" }] }));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const call = { pagination: { limit: 5, page: 1 } };
+      const call = { pagination: { page: 1, size: 5 } };
 
       await expect(readCalendarEvents([call])).rejects.toThrow("boom");
       expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
     });
 
-    it("rejects null alias results with a validation error instead of TypeError", async () => {
+    it("rejects a null result with a validation error instead of TypeError", async () => {
       expect.hasAssertions();
 
-      stubFetch(Response.json({ data: { c0: null } }));
+      stubFetch(toReadResponse(null));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const call = { pagination: { limit: 5, page: 1 } };
+      const call = { pagination: { page: 1, size: 5 } };
       let caught: unknown;
 
       try {
@@ -577,7 +550,7 @@ describe("calendar events api", () => {
       expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
     });
 
-    it("supports bare no-argument calls, prunes empty nested filter groups, and rejects missing aliases", async () => {
+    it("supports bare no-argument calls, prunes empty nested filter groups, and rejects a missing result", async () => {
       expect.hasAssertions();
 
       expect(
@@ -591,46 +564,42 @@ describe("calendar events api", () => {
       ).toStrictEqual({});
 
       stubFetch(
-        Response.json({
-          data: {
-            c0: {
-              eventPage: {
-                nodes: [
-                  {
-                    durationMinutes: null,
-                    end: "2026-03-04T16:20:00.000Z",
-                    groups: [],
-                    id: "e-bare",
-                    name: null,
-                    note: "",
-                    start: "2026-03-04T15:20:00.000Z",
-                    startLocalDay: "2026-03-04",
-                    startLocalHour: 10,
-                    tags: [],
-                    timezone: "UTC",
-                  },
-                  {
-                    durationMinutes: null,
-                    end: null,
-                    groups: [],
-                    id: "e-open",
-                    name: "Open",
-                    note: "",
-                    start: null,
-                    startLocalDay: null,
-                    startLocalHour: null,
-                    tags: [],
-                    timezone: "UTC",
-                  },
-                ],
-                pageInfo: PAGE_INFO,
-                totalCount: 2,
+        toReadResponse({
+          eventPage: {
+            nodes: [
+              {
+                durationMinutes: null,
+                end: "2026-03-04T16:20:00.000Z",
+                groups: [],
+                id: "e-bare",
+                name: null,
+                note: "",
+                start: "2026-03-04T15:20:00.000Z",
+                startLocalDay: "2026-03-04",
+                startLocalHour: 10,
+                tags: [],
+                timezone: "UTC",
               },
-              groupPage: null,
-              timezone: "UTC",
-              values: [],
-            },
+              {
+                durationMinutes: null,
+                end: null,
+                groups: [],
+                id: "e-open",
+                name: "Open",
+                note: "",
+                start: null,
+                startLocalDay: null,
+                startLocalHour: null,
+                tags: [],
+                timezone: "UTC",
+              },
+            ],
+            pageInfo: PAGE_INFO,
+            totalCount: 2,
           },
+          groupPage: null,
+          timezone: "UTC",
+          values: [],
         }),
       );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
@@ -659,58 +628,48 @@ describe("calendar events api", () => {
       stubFetch(Response.json({ data: {} }));
 
       await expect(
-        readCalendarEvents([{ pagination: { limit: 1, page: 1 } }]),
-      ).rejects.toThrow("Missing calendarEvents result for c0");
+        readCalendarEvents([{ pagination: { page: 1, size: 1 } }]),
+      ).rejects.toThrow("calendarEvents");
     });
 
-    it("cancels an un-flushed pending batch cleanly when forgetCachedReads runs", async () => {
+    it("asks again once forgetCachedReads forgets a read in flight", async () => {
       expect.hasAssertions();
 
       const api = serveCalendarApi();
-      const pending = readCalendarEvents([
-        { pagination: { limit: 1, page: 1 } },
-      ]);
-
-      expect(PENDING_CALENDAR_BATCH.current).toBeDefined();
+      const call = { pagination: { page: 1, size: 1 } };
+      const pending = readCalendarEvents([call]);
 
       forgetCachedReads();
 
-      expect(PENDING_CALENDAR_BATCH.current).toBeUndefined();
       expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
 
-      await expect(pending).rejects.toThrow(
-        "Missing calendarEvents result for c0",
-      );
-      expect(api.requests.calendarEventsBatches).toBe(0);
+      const [afterReset] = await readCalendarEvents([call]);
+      await pending;
 
-      const [afterReset] = await readCalendarEvents([
-        { pagination: { limit: 1, page: 1 } },
-      ]);
-
-      expect(api.requests.calendarEventsBatches).toBe(1);
+      expect(api.requests.calendarEvents).toHaveLength(2);
       expect(afterReset?.eventPage?.events.length).toBeGreaterThan(0);
     });
 
-    it("keeps in-flight entries of a >24-call batch cached when followed by a 1-call cache hit in the same tick", async () => {
+    it("keeps in-flight entries of a call list longer than the cache when followed by a 1-call cache hit", async () => {
       expect.hasAssertions();
 
       const fullBatch = Array.from(
         { length: CACHED_READS + 1 },
-        (_, index) => ({ pagination: { limit: 1, page: index + 1 } }),
+        (_, index) => ({
+          pagination: { limit: 1, page: index + 1 },
+        }),
       );
-      const data = Object.fromEntries(
-        fullBatch.map((_, index) => [
-          `c${String(index)}`,
-          {
+
+      stubFetch(
+        ...fullBatch.map((_, index) =>
+          toReadResponse({
             eventPage: null,
             groupPage: null,
             timezone: "UTC",
             values: [{ metric: "events", previous: null, value: index }],
-          },
-        ]),
+          }),
+        ),
       );
-
-      stubFetch(Response.json({ data }));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const batchPromise = readCalendarEvents(fullBatch);
@@ -733,34 +692,25 @@ describe("calendar events api", () => {
       expect(hitResults[0]).toStrictEqual(batchResults[0]);
     });
 
-    it("rejects the whole batch and evicts every entry from cache when GraphQL returns errors", async () => {
+    it("rejects every read and evicts each from cache when GraphQL returns errors", async () => {
       expect.hasAssertions();
 
-      stubFetch(
-        Response.json({
-          data: null,
-          errors: [{ message: "c1 failed" }],
-        }),
-      );
+      const failure = { data: null, errors: [{ message: "c1 failed" }] };
+
+      stubFetch(Response.json(failure), Response.json(failure));
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
-      const first = readCalendarEvents([{ pagination: { limit: 1, page: 1 } }]);
+      const first = readCalendarEvents([{ pagination: { page: 1, size: 1 } }]);
       const second = readCalendarEvents([
-        { grouping: [["body"]], pagination: { limit: 1, page: 1 } },
+        { grouping: [["body"]], pagination: { page: 1, size: 1 } },
       ]);
 
       await expect(first).rejects.toThrow("c1 failed");
       await expect(second).rejects.toThrow("c1 failed");
       expect(CALENDAR_EVENTS_CACHE.size).toBe(0);
     });
-  });
 
-  describe(flushPendingBatch, () => {
-    it("returns an empty map when no batch is queued", async () => {
-      await expect(flushPendingBatch()).resolves.toStrictEqual({});
-    });
-
-    it("sends an argument-less query with no variable declarations and coalesces concurrent calls", async () => {
+    it("answers a read with no arguments, and concurrent reads each by its own request", async () => {
       const api = serveCalendarApi();
       const [plain] = await readCalendarEvents([{}]);
 
@@ -776,7 +726,7 @@ describe("calendar events api", () => {
                 values: ["2026-03-01", "2026-03-31"],
               },
             ],
-            selection: [{ metric: "events" }],
+            selection: ["events"],
           },
         ]),
         readCalendarEvents([
@@ -789,12 +739,12 @@ describe("calendar events api", () => {
               },
             ],
             grouping: [["body"]],
-            selection: [{ metric: "events" }],
+            selection: ["events"],
           },
         ]),
       ]);
 
-      expect(api.requests.calendarEventsBatches).toBe(2);
+      expect(api.requests.calendarEvents).toHaveLength(3);
       expect(first[0]?.values[0]?.value).toBe(4);
       expect(second[0]?.groupPage?.nodes.length).toBeGreaterThan(0);
     });

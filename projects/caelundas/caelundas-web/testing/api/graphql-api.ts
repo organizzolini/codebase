@@ -7,7 +7,6 @@ import {
   CALENDAR_EVENTS_CACHE,
   CONSTANTS_CACHE,
   FACETS_CACHE,
-  PENDING_CALENDAR_BATCH,
 } from "../../src/components/calendar-frame/events-api.constants";
 import { CATALOG_CACHE } from "../../src/components/calendar-page/components/index-calendar/components/calendar-providers/components/metric-catalog-provider/metric-catalog-provider.constants";
 
@@ -18,7 +17,6 @@ registerTestServer({
     // First, as a response still on its way would fill the caches again.
     await graphqlTestServer.reset();
     CALENDAR_EVENTS_CACHE.clear();
-    PENDING_CALENDAR_BATCH.current = undefined;
     CONSTANTS_CACHE.clear();
     FACETS_CACHE.clear();
     CATALOG_CACHE.clear();

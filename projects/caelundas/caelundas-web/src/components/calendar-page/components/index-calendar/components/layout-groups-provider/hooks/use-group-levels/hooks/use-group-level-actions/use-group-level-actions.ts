@@ -146,7 +146,7 @@ export function useGroupLevelActions(
 // 🔏 Private Functions
 
 /**
- * Retries a failed open-group batch of parents and leaf events in one request.
+ * Retries a failed set of open parents and leaf events, read together.
  */
 async function readOpenOf(
   deps: Readonly<
@@ -177,7 +177,7 @@ async function readOpenOf(
 }
 
 /**
- * Reads every parent named in one request, at one depth and page; a failure names them all.
+ * Reads every parent named together, at one depth and page; a failure names them all.
  */
 async function readParentsOf(
   deps: Readonly<
