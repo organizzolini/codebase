@@ -6,7 +6,7 @@ import { ComparisonService } from "../../../comparison/comparison.service";
 import { RenderFormatService } from "../../render-format.service";
 import { TABLE_HEADER } from "../../render.constants";
 
-import { ProjectMetricsService } from "./project-metrics.service";
+import { MetricTablesService } from "./metric-tables.service";
 
 import type { MetricRow } from "../../../comparison/comparison.types";
 import type { ProjectMetrics } from "@codometer/interface";
@@ -51,11 +51,11 @@ function buildRow(overrides: Partial<MetricRow> = {}): MetricRow {
   };
 }
 
-describe(ProjectMetricsService, () => {
-  let service: ProjectMetricsService;
+describe(MetricTablesService, () => {
+  let service: MetricTablesService;
 
   beforeAll(async () => {
-    const { instance } = await buildTestingModule(ProjectMetricsService, {
+    const { instance } = await buildTestingModule(MetricTablesService, {
       providers: [ComparisonService, RenderFormatService],
     });
 
@@ -63,11 +63,11 @@ describe(ProjectMetricsService, () => {
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(ProjectMetricsService, {
+    const { instance } = await buildTestingModule(MetricTablesService, {
       providers: [ComparisonService, RenderFormatService],
     });
 
-    expect(instance).toBeInstanceOf(ProjectMetricsService);
+    expect(instance).toBeInstanceOf(MetricTablesService);
   });
 
   describe("hasChanged", () => {

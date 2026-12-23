@@ -14,8 +14,8 @@ import { ComparisonService } from "../comparison/comparison.service";
 
 import { ChangeProblemsService } from "./modules/change-problems/change-problems.service";
 import { ChangeTableService } from "./modules/change-table/change-table.service";
-import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
-import { SectionBudgetService } from "./modules/section-budget/section-budget.service";
+import { MetricTablesService } from "./modules/metric-tables/metric-tables.service";
+import { SectionFitService } from "./modules/section-fit/section-fit.service";
 import { RenderFormatService } from "./render-format.service";
 import { RenderModule } from "./render.module";
 import { RenderService } from "./render.service";
@@ -50,9 +50,9 @@ describe(RenderService, () => {
         ChangeProblemsService,
         ChangeTableService,
         ComparisonService,
-        ProjectMetricsService,
+        MetricTablesService,
         RenderFormatService,
-        SectionBudgetService,
+        SectionFitService,
       ],
     });
 
@@ -65,9 +65,9 @@ describe(RenderService, () => {
         ChangeProblemsService,
         ChangeTableService,
         ComparisonService,
-        ProjectMetricsService,
+        MetricTablesService,
         RenderFormatService,
-        SectionBudgetService,
+        SectionFitService,
       ],
     });
 

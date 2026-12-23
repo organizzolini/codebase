@@ -2,8 +2,8 @@ import { Module } from "@nestjs/common";
 
 import { ChangeProblemsModule } from "./modules/change-problems/change-problems.module";
 import { ChangeTableModule } from "./modules/change-table/change-table.module";
-import { ProjectMetricsModule } from "./modules/project-metrics/project-metrics.module";
-import { SectionBudgetModule } from "./modules/section-budget/section-budget.module";
+import { MetricTablesModule } from "./modules/metric-tables/metric-tables.module";
+import { SectionFitModule } from "./modules/section-fit/section-fit.module";
 import { RenderFormatService } from "./render-format.service";
 import { RenderService } from "./render.service";
 
@@ -14,8 +14,8 @@ import { RenderService } from "./render.service";
   imports: [
     ChangeProblemsModule,
     ChangeTableModule,
-    ProjectMetricsModule,
-    SectionBudgetModule,
+    MetricTablesModule,
+    SectionFitModule,
   ],
   providers: [RenderFormatService, RenderService],
 })

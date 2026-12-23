@@ -2,9 +2,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SectionBudgetService } from "./section-budget.service";
+import { SectionFitService } from "./section-fit.service";
 
-import type { SectionParts } from "./section-budget.types";
+import type { SectionParts } from "./section-fit.types";
 
 const HEADING = "## ⏲️ Codometer";
 const FOOTER = "*Updated automatically when you push new commits.*";
@@ -53,11 +53,11 @@ const WITHOUT_LAST_NAMES = {
 };
 const SHORTEST = { ...WITHOUT_FILES, table: UNNAMED };
 
-describe(SectionBudgetService, () => {
-  let service: SectionBudgetService;
+describe(SectionFitService, () => {
+  let service: SectionFitService;
 
   beforeAll(async () => {
-    const { instance } = await buildTestingModule(SectionBudgetService);
+    const { instance } = await buildTestingModule(SectionFitService);
     service = instance;
   });
 
@@ -76,9 +76,9 @@ describe(SectionBudgetService, () => {
   }
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(SectionBudgetService);
+    const { instance } = await buildTestingModule(SectionFitService);
 
-    expect(instance).toBeInstanceOf(SectionBudgetService);
+    expect(instance).toBeInstanceOf(SectionFitService);
   });
 
   it("cuts nothing without a limit", () => {

@@ -3,15 +3,15 @@ import { Module } from "@nestjs/common";
 import { ComparisonModule } from "../../../comparison/comparison.module";
 import { RenderFormatService } from "../../render-format.service";
 
-import { ProjectMetricsService } from "./project-metrics.service";
+import { MetricTablesService } from "./metric-tables.service";
 
 /**
  * Renders measured metrics as markdown tables.
  */
 @Module({
   controllers: [],
-  exports: [ProjectMetricsService],
+  exports: [MetricTablesService],
   imports: [ComparisonModule],
-  providers: [ProjectMetricsService, RenderFormatService],
+  providers: [MetricTablesService, RenderFormatService],
 })
-export class ProjectMetricsModule {}
+export class MetricTablesModule {}

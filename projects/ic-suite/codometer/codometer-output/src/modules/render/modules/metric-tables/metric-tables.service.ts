@@ -11,12 +11,12 @@ import type {
 import type {
   RenderProjectsArguments,
   RenderSizesArguments,
-} from "./project-metrics.types";
+} from "./metric-tables.types";
 import type { ProjectMetrics } from "@codometer/interface";
 
 /** Renders the metric tables, one block for each project. */
 @Injectable()
-export class ProjectMetricsService {
+export class MetricTablesService {
   // 🏗 Dependency Injection
 
   constructor(

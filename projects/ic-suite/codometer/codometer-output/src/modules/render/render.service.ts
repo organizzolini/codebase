@@ -2,8 +2,8 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { ChangeProblemsService } from "./modules/change-problems/change-problems.service";
 import { ChangeTableService } from "./modules/change-table/change-table.service";
-import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
-import { SectionBudgetService } from "./modules/section-budget/section-budget.service";
+import { MetricTablesService } from "./modules/metric-tables/metric-tables.service";
+import { SectionFitService } from "./modules/section-fit/section-fit.service";
 import { RenderFormatService } from "./render-format.service";
 import { FOOTER, HEADING, TABLE_HEADER } from "./render.constants";
 
@@ -24,10 +24,10 @@ export class RenderService {
     private readonly problems: ChangeProblemsService,
     @Inject(ChangeTableService)
     private readonly table: ChangeTableService,
-    @Inject(ProjectMetricsService)
-    private readonly projectMetrics: ProjectMetricsService,
-    @Inject(SectionBudgetService)
-    private readonly budget: SectionBudgetService,
+    @Inject(MetricTablesService)
+    private readonly metricTables: MetricTablesService,
+    @Inject(SectionFitService)
+    private readonly sectionFit: SectionFitService,
   ) {}
 
   // 🔐 Private Fields
@@ -45,7 +45,7 @@ export class RenderService {
 
     return [...rowsByProject]
       .filter(([, rows]) =>
-        rows.every((row) => this.projectMetrics.lacksBaseline(row)),
+        rows.every((row) => this.metricTables.lacksBaseline(row)),
       )
       .map(([project]) => project)
       .toSorted();
@@ -97,12 +97,12 @@ export class RenderService {
     const { items, metrics, sizes, unlisted } = report;
     const table = { items, pullRequestUrl, types };
 
-    return this.budget.fit({
+    return this.sectionFit.fit({
       maximumCharacters,
       parts: {
-        fold: this.projectMetrics.renderFold(metrics),
+        fold: this.metricTables.renderFold(metrics),
         problems: this.problems.renderProblems(report),
-        sizes: this.projectMetrics.renderSizes({ baselineUrl, sizes }),
+        sizes: this.metricTables.renderSizes({ baselineUrl, sizes }),
         table: this.table.renderTable(table),
         unlisted: this.table.renderUnlisted({ pullRequestUrl, unlisted }),
       },
@@ -116,7 +116,7 @@ export class RenderService {
    * something to show.
    */
   renderSection(args: RenderSectionArguments): string {
-    const blocks = this.projectMetrics.renderProjects({
+    const blocks = this.metricTables.renderProjects({
       ...args,
       header: TABLE_HEADER,
       skipsNewProjects: true,

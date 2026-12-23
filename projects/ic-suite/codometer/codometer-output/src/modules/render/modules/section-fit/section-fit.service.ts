@@ -2,13 +2,13 @@ import { Injectable } from "@nestjs/common";
 
 import { FOOTER, HEADING, TOO_LONG } from "../../render.constants";
 
-import { METRICS_LEFT_OUT } from "./section-budget.constants";
+import { METRICS_LEFT_OUT } from "./section-fit.constants";
 
-import type { FitSectionArguments, SectionPiece } from "./section-budget.types";
+import type { FitSectionArguments, SectionPiece } from "./section-fit.types";
 
 /** Puts the section together, cutting its least important parts to fit. */
 @Injectable()
-export class SectionBudgetService {
+export class SectionFitService {
   // 🏗 Dependency Injection
 
   constructor() {}
