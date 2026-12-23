@@ -1,8 +1,4 @@
-import {
-  keepPreviousData,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 
@@ -104,9 +100,14 @@ function IndexPage(): ReactNode {
   const search = Route.useSearch({ select: readCalendarSearch });
   const isWide = useSyncExternalStore(subscribeToViewport, isWideViewport);
   // While another link loads, the last answer stays up and the empty notice waits.
+  const options = calendarPageOptions(client, search);
   const { data, error, isError, isFetching, refetch } = useQuery({
-    ...calendarPageOptions(client, search),
-    placeholderData: keepPreviousData,
+    ...options,
+    // A link that failed shows the skeleton on Retry, not the page before it.
+    placeholderData: (previous) =>
+      client.getQueryState(options.queryKey)?.errorUpdateCount === 0
+        ? previous
+        : undefined,
   });
 
   // 🏗 Setup

@@ -1,7 +1,7 @@
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 
-import { toPageQuery } from "../../../../calendar-group-reads.utilities";
+import { groupPageOptions } from "../../../../calendar-group-reads.utilities";
 import {
   countGroupLevels,
   findMissing,
@@ -62,14 +62,15 @@ export function useOpenGroupReads(
       }
 
       setKept((held) =>
-        held.asked.get(parent)?.page === next.page
+        held.key !== tree.store.key ||
+        (held.asked.get(parent)?.page ?? 0) >= next.page
           ? held
           : { ...held, asked: new Map(held.asked).set(parent, next) },
       );
       void client.resetQueries({
         exact: true,
         predicate: (query) => query.state.status === "error",
-        queryKey: toPageQuery(client, tree, { ...next, parent }).queryKey,
+        queryKey: groupPageOptions(client, tree, { ...next, parent }).queryKey,
       });
     },
     [client, tree],
@@ -120,17 +121,19 @@ function listPageQueries(
   }>,
 ): {
   parents: string[];
-  queries: (ReturnType<typeof toPageQuery> & { enabled: boolean })[];
+  queries: (ReturnType<typeof groupPageOptions> & { enabled: boolean })[];
 } {
   const parents: string[] = [];
-  const queries: (ReturnType<typeof toPageQuery> & { enabled: boolean })[] = [];
+  const queries: (ReturnType<typeof groupPageOptions> & {
+    enabled: boolean;
+  })[] = [];
 
   if (tree === null) {
     return { parents, queries };
   }
 
   for (const read of listPageReads(tree, open, asked)) {
-    const options = toPageQuery(client, tree, read);
+    const options = groupPageOptions(client, tree, read);
     const status = client.getQueryState(options.queryKey)?.status;
 
     if (read.isOpen || status !== "pending") {

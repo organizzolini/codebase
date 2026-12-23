@@ -27,6 +27,31 @@ import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
+/** One parent's page, read as a query of its own. */
+export function groupPageOptions(
+  client: QueryClient,
+  { query }: Pick<GroupTree, "query">,
+  { isEvents, page, parent }: Omit<PageRead, "isOpen">,
+): {
+  queryFn: (context: { signal: AbortSignal }) => Promise<GroupBatchRead>;
+  queryKey: readonly unknown[];
+  retry: false;
+} {
+  const targets = [{ page, parent }];
+
+  return {
+    queryFn: async ({ signal }): Promise<GroupBatchRead> =>
+      readGroupBatch(client, query, {
+        events: isEvents ? targets : [],
+        levels: isEvents ? [] : targets,
+        signal,
+      }),
+    queryKey: [OPEN_GROUP_KEY, query, isEvents, parent, page],
+    // Each read retries itself; this only composes them.
+    retry: false,
+  };
+}
+
 /**
  * Reads the top level, each open group's children, and each open leaf's events
  * through `calendarEvents`, together; every remaining page when asked.
@@ -86,31 +111,6 @@ export function toGroupPagesOptions(
     extras: query.extras,
     page: { limit: query.pageSize ?? DEFAULT_PAGE_SIZE, page: options.page },
     parents: options.parents,
-  };
-}
-
-/** One parent's page, read as a query of its own. */
-export function toPageQuery(
-  client: QueryClient,
-  { query }: Pick<GroupTree, "query">,
-  { isEvents, page, parent }: Omit<PageRead, "isOpen">,
-): {
-  queryFn: (context: { signal: AbortSignal }) => Promise<GroupBatchRead>;
-  queryKey: readonly unknown[];
-  retry: false;
-} {
-  const targets = [{ page, parent }];
-
-  return {
-    queryFn: async ({ signal }): Promise<GroupBatchRead> =>
-      readGroupBatch(client, query, {
-        events: isEvents ? targets : [],
-        levels: isEvents ? [] : targets,
-        signal,
-      }),
-    queryKey: [OPEN_GROUP_KEY, query, isEvents, parent, page],
-    // Each read retries itself; this only composes them.
-    retry: false,
   };
 }
 

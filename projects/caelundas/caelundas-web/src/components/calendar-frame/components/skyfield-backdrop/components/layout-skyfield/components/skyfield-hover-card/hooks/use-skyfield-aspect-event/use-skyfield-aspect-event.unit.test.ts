@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createQueryWrapper,
@@ -11,6 +11,8 @@ import { calendarEventsOptions } from "../../../../../../../../events-api.utilit
 import { publishSkyfieldEvents } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import { useSkyfieldAspectEvent } from "./use-skyfield-aspect-event";
+import { FAILED_DAY_RETRY_MILLISECONDS } from "./use-skyfield-aspect-event.constants";
+
 const ASPECT = {
   actualAngleDegrees: 60.1,
   aspectGlyph: "⚹\uFE0E",
@@ -39,6 +41,7 @@ describe(useSkyfieldAspectEvent, () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     publishSkyfieldEvents([]);
   });
 
@@ -207,6 +210,32 @@ describe(useSkyfieldAspectEvent, () => {
     expect(result.current.event?.id).toBe(
       "skyfield-aspect:sextile:neptune:pluto",
     );
+  });
+
+  it("leaves a day that failed alone for a while, then reads it again as the pointer moves", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const api = serveCalendarApi();
+    api.fail("offline");
+    const timeMs = Date.parse("2026-12-03T12:00:00.000Z");
+    const { rerender } = renderHook(
+      (moved: number) =>
+        useSkyfieldAspectEvent({ aspect: ASPECT, timeMs: timeMs + moved }),
+      { ...options, initialProps: 0 },
+    );
+    await waitFor(() => {
+      expect(client.getQueryState(toDayKey("2026-12-03"))?.status).toBe(
+        "error",
+      );
+    });
+
+    rerender(1);
+
+    expect(client.isFetching()).toBe(0);
+
+    vi.setSystemTime(Date.now() + FAILED_DAY_RETRY_MILLISECONDS);
+    rerender(2);
+
+    expect(client.isFetching()).toBe(1);
   });
 
   it("matches published store events by exact eventId or eclipse tag and handles invalid timezone and a day already read", async () => {

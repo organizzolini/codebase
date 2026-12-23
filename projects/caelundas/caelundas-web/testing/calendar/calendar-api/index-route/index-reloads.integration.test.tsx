@@ -487,6 +487,34 @@ describe("index", () => {
       expect(screen.getByText("The events could not be loaded")).toBeDefined();
     });
 
+    it("shows the skeleton, not the page before, while a failed link is read again", async () => {
+      await renderCalendarRoute(
+        `/?layout=table&layout.date=2026-03-01${ALL_EVENTS}`,
+      );
+      await screen.findByTestId("layout-database-table", {}, BUILDER_WAIT);
+      await settle();
+      readServedApi().fail("April is down");
+      await getRenderedRouter().navigate({
+        search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
+        to: "/",
+      });
+
+      const retry = await screen.findByRole("button", { name: "Retry" });
+      readServedApi().recover();
+      const held = readServedApi().hold("groupPages");
+      fireEvent.click(retry);
+      await held.requested;
+
+      expect(screen.queryByText("The events could not be loaded")).toBeNull();
+      expect(screen.queryByTestId("layout-database-table")).toBeNull();
+
+      held.release();
+
+      await expect(
+        screen.findByTestId("layout-database-table", {}, BUILDER_WAIT),
+      ).resolves.toBeDefined();
+    });
+
     it("asks the API again on Retry for the read that failed", async () => {
       await renderCalendarRoute(createLevelsLink("table"), {
         api: { groupPagesError: "The groups are down" },

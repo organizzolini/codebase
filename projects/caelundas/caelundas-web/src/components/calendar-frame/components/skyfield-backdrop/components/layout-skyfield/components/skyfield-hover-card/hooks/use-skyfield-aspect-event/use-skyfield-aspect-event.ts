@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useSyncExternalStore } from "react";
 
 import { toCalendarEventsInput } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
@@ -37,6 +37,7 @@ export function useSkyfieldAspectEvent(
   const day = formatCalendarDay(activeTimeMs, timeZone);
 
   // 🪝 Hooks
+  const client = useQueryClient();
   const loadedEvents = useSyncExternalStore(
     subscribeSkyfieldEvents,
     getSkyfieldEvents,
@@ -51,18 +52,22 @@ export function useSkyfieldAspectEvent(
         : matchAspectEvent(loadedEvents, aspect, activeTimeMs),
     [activeTimeMs, aspect, loadedEvents],
   );
+  const dayOptions = calendarEventsOptions(
+    toCalendarEventsInput({
+      days: [day, day],
+      page: { limit: 500, page: 1 },
+    }),
+  );
+  const failedAt = client.getQueryState(dayOptions.queryKey)?.errorUpdatedAt;
   const { data: dayEvents } = useQuery({
-    ...calendarEventsOptions(
-      toCalendarEventsInput({
-        days: [day, day],
-        page: { limit: 500, page: 1 },
-      }),
-    ),
+    ...dayOptions,
     // A day that just failed is left alone, so hovering does not flood the API.
-    enabled: ({ state }) =>
+    enabled:
       aspect !== undefined &&
       matchedFromStore === undefined &&
-      Date.now() - state.errorUpdatedAt >= FAILED_DAY_RETRY_MILLISECONDS,
+      Date.now() - (failedAt ?? 0) >= FAILED_DAY_RETRY_MILLISECONDS,
+    // A failure renders again, which turns the read off until the wait is over.
+    notifyOnChangeProps: ["data", "error"],
     select: selectAspectEvents,
   });
   const event = useMemo(

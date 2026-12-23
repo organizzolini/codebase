@@ -2,13 +2,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
 
 import {
+  groupPageOptions,
   toGroupPagesOptions,
-  toPageQuery,
 } from "../../../../calendar-group-reads.utilities";
 import { findGroupPages } from "../../../../group-pages-api.utilities";
 import { readOpened } from "../../use-group-levels.utilities";
 
 import type { GroupTree } from "../use-group-level-store/calendar-group-tree.types";
+import type { UseOpenGroupReadsResult } from "../use-open-group-reads/use-open-group-reads.types";
 import type {
   ExpandAllRead,
   UseExpandAllReadResult,
@@ -17,10 +18,11 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads every level together, leaving each page where its group's own query finds it.
+ * Reads every level together, leaving each page where its group's own query finds it, and asks `want` to draw it.
  */
 export function useExpandAllRead(
   tree: GroupTree | null,
+  want: UseOpenGroupReadsResult["want"],
 ): UseExpandAllReadResult {
   // 🪝 Hooks
   const client = useQueryClient();
@@ -37,13 +39,14 @@ export function useExpandAllRead(
       });
 
       for (const level of answered) {
-        const { queryKey } = toPageQuery(client, asked, {
+        const { queryKey } = groupPageOptions(client, asked, {
           isEvents: false,
           page: 1,
           parent: level.parent,
         });
 
         client.setQueryData(queryKey, { events: [], levels: [level] });
+        want(level.parent, { isEvents: false, page: 1 });
       }
 
       return answered;

@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createQueryWrapper } from "../../../../../../../../../../../testing/api/query-client";
 
@@ -7,7 +7,7 @@ import { useExpandAllRead } from "./use-expand-all-read";
 
 describe(useExpandAllRead, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useExpandAllRead(null), {
+    const { result } = renderHook(() => useExpandAllRead(null, vi.fn()), {
       wrapper: createQueryWrapper(),
     });
 
@@ -19,7 +19,7 @@ describe(useExpandAllRead, () => {
   });
 
   it("reads nothing without a tree", async () => {
-    const { result } = renderHook(() => useExpandAllRead(null), {
+    const { result } = renderHook(() => useExpandAllRead(null, vi.fn()), {
       wrapper: createQueryWrapper(),
     });
 

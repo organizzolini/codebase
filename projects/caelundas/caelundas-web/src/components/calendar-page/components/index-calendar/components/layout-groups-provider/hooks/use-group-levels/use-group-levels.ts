@@ -21,7 +21,7 @@ export function useGroupLevels(
 ): UseGroupLevelsResult {
   // 🪝 Hooks
   const reads = useOpenGroupReads(tree, open);
-  const expansion = useExpandAllRead(tree);
+  const expansion = useExpandAllRead(tree, reads.want);
   const { store } = useGroupLevelStore(tree, reads.reads, {
     onOpenChange,
     open,

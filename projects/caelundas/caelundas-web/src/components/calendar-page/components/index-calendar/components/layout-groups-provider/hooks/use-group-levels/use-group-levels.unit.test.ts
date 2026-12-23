@@ -287,6 +287,29 @@ describe(useGroupLevels, () => {
     expect(listSent()).not.toContain(`${A}@1`);
   });
 
+  it("draws what an expand-all read beneath groups left closed", async () => {
+    expect.hasAssertions();
+
+    findGroupPages.mockResolvedValueOnce([
+      level(A, [node(A_X, false)]),
+      level(B, [node(B_X, false)]),
+    ]);
+    const { result } = draw(
+      tree(GROUPED, level("", [node(A, true), node(B, true)])),
+    );
+
+    await act(async () => {
+      await result.current.expandAll(2, new AbortController().signal);
+    });
+
+    expect(
+      result.current.groups?.map((group) =>
+        group.children?.map((child) => child.id),
+      ),
+    ).toStrictEqual([[A_X], [B_X]]);
+    expect(readGroupBatch).not.toHaveBeenCalled();
+  });
+
   it("shows an expand-all's failure, and reads it again on retry", async () => {
     expect.hasAssertions();
 

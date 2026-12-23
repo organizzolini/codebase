@@ -524,8 +524,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `page` and `limit`. Only on the timeline: `layout.scale`. Only on Charts and Totals:
   `layout.compare` and `select.metrics`. With no window to measure, the link reads as the month.
   With no `layout` in the link, a width change that changes the layout it opens on changes the key.
-- `routes/index.tsx` draws it with `useQuery` and `keepPreviousData`, so the earlier answer stays,
-  `aria-busy`, while another loads, and one already read shows at once. The loader only awaits it,
+- `routes/index.tsx` draws it with `useQuery` and the previous answer as placeholder, so that stays,
+  `aria-busy`, while another loads (a failed link shows the skeleton on Retry instead), and one
+  already read shows at once. The loader only awaits it,
   for the router's skeleton on the first load; except on a preload,
   `beforeLoad` starts it (`primeCalendarPage`), as the router runs no loader for a link that arrives
   during the first load, and cancels the page loads nothing shows (`dropHiddenPages`). The page
