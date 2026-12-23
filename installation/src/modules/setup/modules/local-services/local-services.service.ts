@@ -94,11 +94,11 @@ export class LocalServicesService {
   }
 
   /** Starts the daemon, gets the image, starts Postgres, then checks its roles. */
-  private async start(): Promise<void> {
+  private async start(): Promise<boolean> {
     this.image.clearLogin();
 
     if (!(await this.ensureDaemon()) || !this.image.ensureImage()) {
-      return;
+      return false;
     }
 
     console.info("🐘 Starting Postgres...");
@@ -113,10 +113,12 @@ export class LocalServicesService {
         `⚠️  Postgres did not start. Retry with: pnpm exec nx run ${POSTGRES_UP_TARGET}`,
       );
 
-      return;
+      return false;
     }
 
     await this.roles.reportMissingRoles();
+
+    return true;
   }
 
   /** Starts a daemon of its own, detached, and waits for it to answer. */
@@ -144,16 +146,20 @@ export class LocalServicesService {
 
   // 🌎 Public Methods
 
-  /** Starts the local services, printing why when they cannot start. */
-  public async startLocalServices(): Promise<void> {
+  /** Starts the local services, saying whether Postgres started, else why. */
+  public async startLocalServices(): Promise<boolean> {
+    let isStarted = false;
+
     try {
       await this.lock.hold(async () => {
-        await this.start();
+        isStarted = await this.start();
       });
     } catch (error: unknown) {
       console.info(
         `⚠️  Local services did not start: ${this.execution.describeError(error)}`,
       );
     }
+
+    return isStarted;
   }
 }

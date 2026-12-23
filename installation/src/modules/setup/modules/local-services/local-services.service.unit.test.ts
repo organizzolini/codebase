@@ -104,7 +104,7 @@ describe(LocalServicesService, () => {
 
     const { fake, subject } = await createService({ installed: ["dockerd"] });
 
-    await subject.startLocalServices();
+    await expect(subject.startLocalServices()).resolves.toBe(true);
 
     expect(fake.detached).toStrictEqual([]);
     expect(withoutLock(fake.commands)).toStrictEqual([
@@ -202,7 +202,7 @@ describe(LocalServicesService, () => {
       responses: { [POSTGRES_UP]: { status: 1 } },
     });
 
-    await expect(subject.startLocalServices()).resolves.toBeUndefined();
+    await expect(subject.startLocalServices()).resolves.toBe(false);
     expect(report).toContain(
       `⚠️  Postgres did not start. Retry with: ${POSTGRES_UP}`,
     );
@@ -229,6 +229,45 @@ describe(LocalServicesService, () => {
     expect(report.at(-1)).toContain(logPath);
   });
 
+  it.each([
+    ["no daemon can be started", { [DOCKER_INFO]: { status: 1 } }],
+    [
+      "the image is missing and does not build",
+      { [IMAGE_CHECK]: { status: 1 }, "sh -c": { status: 1 } },
+    ],
+  ])("says Postgres was not started when %s", async (_name, responses) => {
+    expect.hasAssertions();
+
+    const { fake, subject } = await createService({ responses });
+    vi.spyOn(PostgresImageService.prototype, "ensureImage").mockReturnValue(
+      false,
+    );
+
+    await expect(subject.startLocalServices()).resolves.toBe(false);
+    expect(fake.commands).not.toContain(POSTGRES_UP);
+  });
+
+  it("says Postgres was not started when the lock is never obtained", async () => {
+    expect.hasAssertions();
+
+    vi.spyOn(LocalServicesLockService.prototype, "hold").mockResolvedValue();
+    const { fake, subject } = await createService();
+
+    await expect(subject.startLocalServices()).resolves.toBe(false);
+    expect(fake.commands).toStrictEqual([]);
+  });
+
+  it("counts Postgres as started when a role is missing", async () => {
+    expect.hasAssertions();
+
+    const { subject } = await createService({
+      responses: { [ROLE_CHECK[1] ?? ""]: { stdout: "fixture" } },
+    });
+
+    await expect(subject.startLocalServices()).resolves.toBe(true);
+    expect(report.at(-1)).toContain("no role for fixture");
+  });
+
   it("starts one daemon for two calls at once", async () => {
     expect.hasAssertions();
 
@@ -252,7 +291,7 @@ describe(LocalServicesService, () => {
     fs.writeFileSync(path.join(workspace.home, ".local"), "");
     const { fake, subject } = await createService();
 
-    await expect(subject.startLocalServices()).resolves.toBeUndefined();
+    await expect(subject.startLocalServices()).resolves.toBe(false);
     expect(fake.commands).toStrictEqual([]);
     expect(report).toHaveLength(1);
     expect(report[0]).toMatch(/^⚠️ {2}Local services did not start: ENOTDIR/);
