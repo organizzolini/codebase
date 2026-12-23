@@ -5,6 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **archaic**: Era label for the earliest Latin authors, the first period of the library era filter.
+- **band**: A range of frequency ranks, such as the top 100 lemmas, that the dictionary's frequency attribute offers as an option.
 - **book**: Division of a literary work used as a text locator, such as book one of Vergil's Aeneid in literature fixtures.
 - **cano**: Latin verb "to sing" seeded as the one-candidate word in the word-card fixture, whose first-person singular form the card describes.
 - **corpus**: Fixture collection of literary texts and lines seeded into the database, used by literature search and lookup tests.
@@ -13,13 +14,16 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **db**: Suffix of the POSTGRES_DB environment variable, naming the Postgres database the API connects to and tests stub.
 - **degree**: Comparison level of adjectives and adverbs, such as comparative or superlative, modeled on the adverb form entities.
 - **deletable**: Shared base type for soft-deletable rows, exposing id and audit columns through GraphQL types across modules.
-- **dictionary**: The reference of Latin lemmas that search looks up, and the module that holds it.
+- **dictionary**: The reference of Latin lemmas: the module holding its search and the catalog of attributes a query names.
 - **disambiguator**: Numeric lexeme field separating homographs that share a lemma, such as two entries spelled the same way.
+- **discrete**: Of a dictionary attribute: having a fixed set of options, such as parts of speech.
 - **edition**: Published version of a Text, such as its series or volume, shown beside its collection in the library.
 - **fasti**: Ovid's poem on the Roman calendar, seeded in the library catalog as a work with twelve numbered books.
 - **headword**: Dictionary entry spelling of a lexeme, which a word card offers as a reading when a word has no form but is that headword.
 - **imperial**: Era label for authors of the Roman Empire, such as Ovid in the library catalog fixture.
+- **inflect**: To change a word's ending for its grammatical role; inflected forms are the words a lemma takes.
 - **inscription**: Text recording one EDCS inscription, a child of its province book with its own find-spot and dates.
+- **letter**: An alphabet letter; a lemma's first letter is a dictionary attribute.
 - **lexeme**: Dictionary entry for a Latin word, the core entity of the lexicon carrying its lemma, translations, forms, and pronunciation.
 - **literature**: Domain module for authors, texts, lines, tokens, and passages, the largest area of the lexico API's resolvers and services.
 - **mapper**:
@@ -30,6 +34,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pronunciation**: Lexeme field recording how a word is pronounced, with phonemes, phonetic spelling, and variant data mapped to GraphQL.
 - **provenance**:
 - **recognise**: Stem of recognisedWordCount, the count of a text's Tokens linked to a dictionary Word.
+- **similar**: Of the similar-to filter operator: matching near spellings of a text.
 - **spot**: Part of findSpot, the place where an inscription was found.
 - **translation**: English sense of a lexeme, a Translation entity joined to lexemes and returned in search results and lexeme types.
 - **valerius**: Roman poet named in the literature search corpus fixture, whose texts the corpus lists for search tests.

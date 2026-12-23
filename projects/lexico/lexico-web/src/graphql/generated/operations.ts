@@ -104,6 +104,57 @@ export type AuthorLookupInput = {
   slug?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type CatalogLimits = {
+  __typename?: 'CatalogLimits';
+  /** Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none). */
+  filterNodes: Scalars['Int']['output'];
+  /** Filters narrowing a grouping. */
+  groupingFilters: Scalars['Int']['output'];
+};
+
+/** How a filter condition compares its field with its values. */
+export enum ConditionOperator {
+  Between = 'BETWEEN',
+  Contains = 'CONTAINS',
+  Is = 'IS',
+  Matches = 'MATCHES',
+  Means = 'MEANS',
+  SimilarTo = 'SIMILAR_TO',
+  StartsWith = 'STARTS_WITH'
+}
+
+export type DictionaryAttribute = {
+  __typename?: 'DictionaryAttribute';
+  /** Whether it has a set of options. */
+  isDiscrete: Scalars['Boolean']['output'];
+  /** Whether its values are numbers. */
+  isNumeric: Scalars['Boolean']['output'];
+  name: Scalars['String']['output'];
+  note: Scalars['String']['output'];
+  /** The operators a filter on it may use. */
+  operators: Array<ConditionOperator>;
+  /** Its options; empty when it has no fixed set. */
+  options: Array<DictionaryOption>;
+  slug: Scalars['String']['output'];
+  /** The strips that offer it. */
+  strips: Array<QueryStrip>;
+};
+
+export type DictionaryCatalog = {
+  __typename?: 'DictionaryCatalog';
+  attributes: Array<DictionaryAttribute>;
+  limits: CatalogLimits;
+  /** The sorts, the default first. */
+  sorts: Array<DictionaryOption>;
+};
+
+export type DictionaryOption = {
+  __typename?: 'DictionaryOption';
+  name: Scalars['String']['output'];
+  note?: Maybe<Scalars['String']['output']>;
+  slug: Scalars['String']['output'];
+};
+
 export type FiniteVerbForm = Form & {
   __typename?: 'FiniteVerbForm';
   id: Scalars['ID']['output'];
@@ -551,6 +602,8 @@ export type Query = {
   __typename?: 'Query';
   author?: Maybe<Author>;
   authors: AuthorConnection;
+  /** The attributes, their options, and the sorts and limits of a dictionary query. */
+  dictionaryCatalog: DictionaryCatalog;
   /** Returns true if the GraphQL API service is running and healthy. */
   health: Scalars['Boolean']['output'];
   /** Retrieves a single dictionary lexeme by ID. */
@@ -738,6 +791,14 @@ export type QueryWordCandidatesArgs = {
 export type QueryWordsArgs = {
   data: Array<Scalars['String']['input']>;
 };
+
+/** A strip of the query bar that offers an attribute. */
+export enum QueryStrip {
+  Filter = 'FILTER',
+  Group = 'GROUP',
+  Select = 'SELECT',
+  Sort = 'SORT'
+}
 
 /** Classification of where and how a search match was found. */
 export enum SearchMatchSource {

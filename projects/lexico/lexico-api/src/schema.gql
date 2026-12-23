@@ -95,10 +95,65 @@ input AuthorLookupInput {
   slug: String
 }
 
+type CatalogLimits {
+  """
+  Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none).
+  """
+  filterNodes: Int!
+
+  """Filters narrowing a grouping."""
+  groupingFilters: Int!
+}
+
+"""How a filter condition compares its field with its values."""
+enum ConditionOperator {
+  BETWEEN
+  CONTAINS
+  IS
+  MATCHES
+  MEANS
+  SIMILAR_TO
+  STARTS_WITH
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
+
+type DictionaryAttribute {
+  """Whether it has a set of options."""
+  isDiscrete: Boolean!
+
+  """Whether its values are numbers."""
+  isNumeric: Boolean!
+  name: String!
+  note: String!
+
+  """The operators a filter on it may use."""
+  operators: [ConditionOperator!]!
+
+  """Its options; empty when it has no fixed set."""
+  options: [DictionaryOption!]!
+  slug: String!
+
+  """The strips that offer it."""
+  strips: [QueryStrip!]!
+}
+
+type DictionaryCatalog {
+  attributes: [DictionaryAttribute!]!
+  limits: CatalogLimits!
+
+  """The sorts, the default first."""
+  sorts: [DictionaryOption!]!
+}
+
+type DictionaryOption {
+  name: String!
+  note: String
+  slug: String!
+}
 
 type FiniteVerbForm implements Form {
   id: ID!
@@ -583,6 +638,11 @@ type Query {
     last: Int
   ): AuthorConnection!
 
+  """
+  The attributes, their options, and the sorts and limits of a dictionary query.
+  """
+  dictionaryCatalog: DictionaryCatalog!
+
   """Returns true if the GraphQL API service is running and healthy."""
   health: Boolean!
 
@@ -811,6 +871,14 @@ type Query {
     """List of surface word data to look up."""
     data: [String!]!
   ): [Word!]!
+}
+
+"""A strip of the query bar that offers an attribute."""
+enum QueryStrip {
+  FILTER
+  GROUP
+  SELECT
+  SORT
 }
 
 """Classification of where and how a search match was found."""
