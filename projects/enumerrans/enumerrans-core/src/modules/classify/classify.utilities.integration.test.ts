@@ -69,9 +69,11 @@ describe(classify, () => {
 
   describe("over n = 1 to 1000000", () => {
     const counts = new Map<TagSlug, number>();
+    let million: RangeContext;
 
     beforeAll(() => {
-      const million = createRangeContext(1_000_000);
+      // One past the largest magnitude, which nothing may tag.
+      million = createRangeContext(1_000_001);
       for (let n = 1n; n <= 1_000_000n; n++) {
         for (const tag of classify(n, million)) {
           counts.set(tag, (counts.get(tag) ?? 0) + 1);
@@ -81,6 +83,25 @@ describe(classify, () => {
 
     it.each(COUNTS_TO_A_MILLION)("tags %s %d times", (tag, count) => {
       expect(counts.get(tag)).toBe(count);
+    });
+
+    it.each([
+      [1001, "magnitude-1001-10000"],
+      [10_000, "magnitude-1001-10000"],
+      [10_001, "magnitude-10001-100000"],
+      [100_000, "magnitude-10001-100000"],
+      [100_001, "magnitude-100001-1000000"],
+      [1_000_000, "magnitude-100001-1000000"],
+    ])("tags %d as %s", (n, expected) => {
+      const tags = [...classify(BigInt(n), million)];
+
+      expect(tags.filter((tag) => tag.startsWith("magnitude"))).toStrictEqual([
+        expected,
+      ]);
+    });
+
+    it("throws a RangeError above the largest magnitude", () => {
+      expect(() => classify(1_000_001n, million)).toThrow(/magnitude/);
     });
   });
 });

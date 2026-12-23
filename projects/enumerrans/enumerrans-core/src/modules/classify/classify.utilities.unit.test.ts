@@ -1,11 +1,11 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { FIXTURE_TAGS, readValues } from "../../../testing/classify.fixtures";
 import { divisorSum } from "../divisors/divisors.utilities";
 
 import { classify, createRangeContext } from "./classify.utilities";
 
-import type { RangeContext, TagSlug } from "./classify.types";
+import type { TagSlug } from "./classify.types";
 
 const MAX = 1000;
 const context = createRangeContext(MAX);
@@ -90,12 +90,6 @@ describe(classify, () => {
   });
 
   describe("magnitude and touchability", () => {
-    let largest: RangeContext;
-
-    beforeAll(() => {
-      largest = createRangeContext(1_000_001);
-    });
-
     it.each([
       [1, "magnitude-1-10"],
       [10, "magnitude-1-10"],
@@ -103,22 +97,12 @@ describe(classify, () => {
       [100, "magnitude-11-100"],
       [101, "magnitude-101-1000"],
       [1000, "magnitude-101-1000"],
-      [1001, "magnitude-1001-10000"],
-      [10_000, "magnitude-1001-10000"],
-      [10_001, "magnitude-10001-100000"],
-      [100_000, "magnitude-10001-100000"],
-      [100_001, "magnitude-100001-1000000"],
-      [1_000_000, "magnitude-100001-1000000"],
     ])("tags %d as %s", (n, expected) => {
-      const tags = [...classify(BigInt(n), largest)];
+      const tags = [...classify(BigInt(n), context)];
 
       expect(tags.filter((tag) => tag.startsWith("magnitude"))).toStrictEqual([
         expected,
       ]);
-    });
-
-    it("throws a RangeError above the largest magnitude", () => {
-      expect(() => classify(1_000_001n, largest)).toThrow(/magnitude/);
     });
 
     it("tags as touchable every number it does not tag untouchable", () => {

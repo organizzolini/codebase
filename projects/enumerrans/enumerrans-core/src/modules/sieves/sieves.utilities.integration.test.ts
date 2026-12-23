@@ -6,6 +6,9 @@ import { readValues } from "../../../testing/classify.fixtures";
 
 import { divisorSieve, reachedAliquotSums } from "./sieves.utilities";
 
+// Counting to 1,000,000 took 7.3 s on a full CI runner, against 0.6 s on an idle machine.
+const TIMEOUT = 20_000;
+
 /** The OEIS terms for n = 1 to 10,000 of a divisors fixture. */
 function readTerms(fixture: string): number[] {
   return readFileSync(
@@ -38,11 +41,15 @@ describe("sieves over a whole range", () => {
       expect(reached[10_001]).toBe(1);
     });
 
-    it("finds 150,232 untouchable numbers up to 1,000,000", () => {
-      const reached = reachedAliquotSums(divisorSieve(1_000_001));
+    it(
+      "finds 150,232 untouchable numbers up to 1,000,000",
+      () => {
+        const reached = reachedAliquotSums(divisorSieve(1_000_001));
 
-      expect(untouchableUpTo(reached, 1_000_000)).toHaveLength(150_232);
-    });
+        expect(untouchableUpTo(reached, 1_000_000)).toHaveLength(150_232);
+      },
+      TIMEOUT,
+    );
   });
 
   describe(divisorSieve, () => {
