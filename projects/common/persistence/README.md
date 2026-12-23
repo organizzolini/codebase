@@ -131,7 +131,10 @@ memory setting, so a DuckLake query's DuckDB may use 80% of the container's memo
 until the session runs `SET_DUCKLAKE_MEMORY_LIMIT_SQL`. pg_cron runs its jobs in
 background workers, which need no password. Compose
 passes each line to Postgres as a `-c` flag, the Testcontainers harness does the
-same, and the chart reads the same file. Change the settings there only.
+same, and the chart reads the same file. Change the settings there only, then
+update the tests that pin their values: the chart's `tests/postgres_test.yaml` and
+`postgres-container.ducklake.integration.test.ts`. Some settings
+[restart the cluster](../../../infrastructure/AGENTS.md#postgres-runbooks).
 
 ### DuckLake transactions and pg_cron
 
@@ -164,7 +167,7 @@ The timings print as `first DuckDB query per fresh connection (ms)`.
 
 A migration keeps DuckLake copies of its tables in `<schema>_analytical`. It
 cannot import `@codebase/persistence`, so it freezes a copy of the SQL below:
-[caelundas-db's migration `1797950000000`](../../caelundas/caelundas-db/migrations/1797950000000-migration.ts)
+[caelundas-db's migration `1798100000000`](../../caelundas/caelundas-db/migrations/1798100000000-migration.ts)
 is the example. In `up`, set the DuckLake path before the first `USING ducklake`
 table, create each table under the same name as its source, and schedule the job
 last. In `down`, unschedule it last.
