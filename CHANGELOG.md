@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.23.0](https://github.com/organizzolini/codebase/compare/v7.22.1...v7.23.0) (2026-12-23)
+
+### ✨ Features
+
+* **presentation:** ✨ give the shared query strips what Caelundas's have ([#3697](https://github.com/organizzolini/codebase/issues/3697)) ([e0eaa11](https://github.com/organizzolini/codebase/commit/e0eaa1132123e68600c0c5ba1e44cb226493acaf)), closes [#3661](https://github.com/organizzolini/codebase/issues/3661) [#3662](https://github.com/organizzolini/codebase/issues/3662) [#3663](https://github.com/organizzolini/codebase/issues/3663) [#3664](https://github.com/organizzolini/codebase/issues/3664) [#3665](https://github.com/organizzolini/codebase/issues/3665) [#3666](https://github.com/organizzolini/codebase/issues/3666) [#3667](https://github.com/organizzolini/codebase/issues/3667), references [#3482](https://github.com/organizzolini/codebase/issues/3482)
+
 ## [7.22.1](https://github.com/organizzolini/codebase/compare/v7.22.0...v7.22.1) (2026-12-23)
 
 ### ⚡ Performance Improvements
