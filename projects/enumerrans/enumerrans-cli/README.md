@@ -54,24 +54,17 @@ login is never read.
 
 ## Staging, then production
 
-The cluster Job writes `enumerrans_staging`, while `enumerrans-api` reads
-`enumerrans_production`, so a run changes nothing the site shows until its data is
-promoted. After the Job finishes, copy staging to production, with `--dry-run` first:
+Start a run from Actions, then **enumerrans-cli**, then **Run workflow**. Its inputs are
+`environment`, the database to fill, and `max`. `enumerrans-api` reads
+`enumerrans_production`, so fill `staging` first, check it, then run `production`.
 
-```bash
-nx run enumerrans-db:sync -- --source staging --target production --dry-run
-nx run enumerrans-db:sync -- --source staging --target production
-```
+Each run empties and refills the tables in one transaction, so the site shows the old
+data until the new data is complete. Do not copy staging to production with
+`enumerrans-db:sync`: a merge deletes nothing, so a number would keep a tag it has lost,
+and `--mode replace` cannot drop a table that the `tag_trees` view reads.
 
-The default merge only adds and updates rows. If a later run used a lower `--max`, or
-a filter or heading disappeared, production keeps the stale rows: sync with
-`--mode replace` instead (with `--dry-run` first).
-
-Start a run from Actions, then **enumerrans-cli**, then **Run workflow**; its one input
-is `max`. A green run means the Job was created, not that the ingest finished: follow
-the Job with the commands the run summary prints. The `sync` target is described in
-the [infrastructure guide](../../../infrastructure/AGENTS.md) and the
-[persistence README](../../common/persistence/README.md#syncing-with-the-cluster).
+A green run means the Job was created, not that the ingest finished: follow the Job with
+the commands the run summary prints.
 
 ## OEIS fixtures
 

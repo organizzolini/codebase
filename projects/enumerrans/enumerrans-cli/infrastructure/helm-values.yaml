@@ -17,6 +17,9 @@ args:
   - --max
   - "10000"
 
+# The ingestion workflow replaces this with the database its `environment` input names.
+database: enumerrans_staging
+
 resources:
   requests:
     cpu: 250m
@@ -31,7 +34,7 @@ env:
   - name: ENUMERRANS_POSTGRES_PORT
     value: "5432"
   - name: ENUMERRANS_POSTGRES_DATABASE
-    value: enumerrans_staging
+    value: "{{ .Values.database }}"
   - name: ENUMERRANS_POSTGRES_SCHEMA
     value: enumerrans
   - name: ENUMERRANS_POSTGRES_USERNAME
