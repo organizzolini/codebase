@@ -13,7 +13,7 @@ A virtual machine with 4 CPUs (Intel Xeon, 2.3 GHz) and 15 GiB, shared with othe
 | API      | the production pod's 384 MiB and half a CPU                                                                            |
 | Ingest   | the Job's 1,536 MiB and 1 CPU: 3 min 12 s into an empty database, then 20 s to copy                                    |
 
-The database is 2.3 GB and its DuckLake copy 53 MB.
+The database is 2.1 GB and its DuckLake copy 53 MB.
 
 ## Requests
 
