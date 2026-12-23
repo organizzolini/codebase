@@ -185,6 +185,13 @@ tests:
           path: spec.pgbouncer.parameters.track_extra_parameters
           value: IntervalStyle,search_path
 
+  - it: pooler pods carry a checksum of the parameters, so a change restarts them
+    template: templates/pooler.yaml
+    asserts:
+      - matchRegex:
+          path: spec.template.metadata.annotations["checksum/parameters"]
+          pattern: ^[0-9a-f]{64}$
+
   - it: keeps the volume when the cluster goes
     template: templates/cluster.yaml
     asserts:
