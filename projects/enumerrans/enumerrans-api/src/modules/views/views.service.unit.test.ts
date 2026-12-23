@@ -18,7 +18,7 @@ vi.mock(import("./views.constants"), async (importOriginal) => {
         note: "",
         query: {
           grouping: { levels: ["perfection-family"] },
-          selecting: { fields: ["divisor-count"], tags: [] },
+          selecting: { attributes: ["divisor-count"] },
         },
         slug: "selecting-view",
       },
@@ -60,7 +60,7 @@ describe(ViewsService, () => {
     expect(views.map(({ selecting }) => selecting)).toStrictEqual([
       null,
       null,
-      { fields: ["divisor-count"], tags: [] },
+      { attributes: ["divisor-count"] },
     ]);
   });
 
@@ -85,11 +85,8 @@ describe(ViewsService, () => {
         for (const { field } of query.sorting?.levels ?? []) {
           expect(field === "count" || FIELD_SLUGS.has(field)).toBe(true);
         }
-        for (const field of query.selecting?.fields ?? []) {
-          expect(FIELD_SLUGS.has(field)).toBe(true);
-        }
-        for (const tag of query.selecting?.tags ?? []) {
-          expect(TAG_SLUGS.has(tag)).toBe(true);
+        for (const slug of query.selecting?.attributes ?? []) {
+          expect(FIELD_SLUGS.has(slug) || TAG_SLUGS.has(slug)).toBe(true);
         }
       },
     );

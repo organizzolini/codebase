@@ -7,7 +7,12 @@ import { BitmapQueryService } from "@codebase/persistence";
 import { BITMAP_TABLES } from "../requests/requests.constants";
 import { guarded, toBitmapRequest } from "../requests/requests.utilities";
 
-import { fieldsOf, fieldValuesOf, tagsOf } from "./numbers.utilities";
+import {
+  fieldsOf,
+  fieldValuesOf,
+  selectionOf,
+  tagsOf,
+} from "./numbers.utilities";
 
 import type { NumberRowEntity, NumbersPageEntity } from "./numbers.entities";
 import type { GraphQLData, QueryInput } from "@codebase/interface";
@@ -42,6 +47,7 @@ export class NumbersService {
   ): Promise<GraphQLData<NumbersPageEntity>> {
     return guarded(async () => {
       const request = toBitmapRequest(input);
+      const { fields, tags } = selectionOf(request.selecting);
       const { members, total } = await this.bitmapQueryService.members(
         BITMAP_TABLES,
         request.query,
@@ -49,11 +55,7 @@ export class NumbersService {
       );
 
       return {
-        numbers: await this.rowsOf(
-          members.map(Number),
-          request.selecting?.fields,
-          request.selecting?.tags,
-        ),
+        numbers: await this.rowsOf(members.map(Number), fields, tags),
         pageInfo: { ...request.pagination, total },
       };
     });

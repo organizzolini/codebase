@@ -3,6 +3,8 @@
 # ------------------------------------------------------
 
 type Catalog {
+  """Every group, field and tag, one per slug."""
+  attributes: [CatalogAttribute!]!
   fields: [CatalogField!]!
   groups: [CatalogGroup!]!
   limits: CatalogLimits!
@@ -11,6 +13,23 @@ type Catalog {
   oeis: [CatalogOeis!]!
   tags: [CatalogTag!]!
   views: [View!]!
+}
+
+type CatalogAttribute {
+  """Whether it has a set of options."""
+  isDiscrete: Boolean!
+
+  """Whether its values are numbers."""
+  isNumeric: Boolean!
+  name: String!
+  note: String!
+
+  """The operators a filter on it may use."""
+  operators: [ConditionOperator!]!
+  slug: String!
+
+  """The strips that offer it."""
+  strips: [QueryStrip!]!
 }
 
 type CatalogField {
@@ -23,28 +42,15 @@ type CatalogField {
 }
 
 type CatalogGroup {
-  field: String
-  isFilterable: Boolean!
-  isGroupable: Boolean!
-  isSelectable: Boolean!
-  isSortable: Boolean!
-
-  """How it slices: tag, field-value, field-range or number-range."""
-  kind: String!
-  name: String!
-  note: String!
-
   """The OEIS sequences it cites."""
   oeis: [String!]!
-  rank: Int!
   slug: String!
-
-  """The bucket size of a range group."""
-  width: Float
 }
 
 type CatalogLimits {
-  """Nodes of a filter tree, its root one."""
+  """
+  Nodes of a filter tree, its root one, each condition value one more (a BETWEEN's none).
+  """
   filterNodes: Int!
 
   """Filters narrowing a grouping."""
@@ -83,32 +89,51 @@ type CatalogTag {
 
   """The OEIS sequences it cites."""
   oeis: [String!]!
-
-  """The tags it sits under."""
-  parents: [String!]!
-  rank: Int!
   slug: String!
+}
+
+"""How a filter condition compares its field with its values."""
+enum ConditionOperator {
+  BETWEEN
+  CONTAINS
+  IS
+  MATCHES
+  MEANS
+  SIMILAR_TO
+  STARTS_WITH
+}
+
+input FilterConditionInput {
+  """The field's slug."""
+  field: String!
+
+  """How to compare."""
+  operator: ConditionOperator!
+
+  """
+  Each at most 256 characters. BETWEEN takes an inclusive start, exclusive end, either empty when open. IS matches exact text or option slug.
+  """
+  values: [String!]!
 }
 
 input FilterNodeInput {
   """Every child must hold."""
   and: [FilterNodeInput!]
 
-  """A filter's slug, as group/filter."""
-  filter: String
+  """A comparison of a field."""
+  condition: FilterConditionInput
 
   """The child must not hold."""
   not: FilterNodeInput
 
   """At least one child must hold."""
   or: [FilterNodeInput!]
-
-  """A range of a field."""
-  range: RangeInput
 }
 
 input FilteringInput {
-  """The root of the tree, at most 8 deep and 64 nodes."""
+  """
+  The root of the tree, at most 8 deep and 64 nodes, each condition value one more (a BETWEEN's none).
+  """
   root: FilterNodeInput!
 }
 
@@ -216,7 +241,7 @@ input PaginationInput {
 
 type Query {
   """
-  The groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from the level query.
+  The attributes, groups, tags, fields, measures, metrics, OEIS sequences and views a query can name. A group's filters, with counts, come from the level query.
   """
   catalog: Catalog!
 
@@ -250,23 +275,17 @@ input QueryInput {
   viewing: ViewingInput
 }
 
-input RangeInput {
-  """The end, exclusive; open when absent."""
-  end: Float
-
-  """The field's slug."""
-  field: String!
-
-  """The start, inclusive; open when absent."""
-  start: Float
+"""A strip of the query bar that offers an attribute."""
+enum QueryStrip {
+  FILTER
+  GROUP
+  SELECT
+  SORT
 }
 
 input SelectingInput {
-  """Field slugs to return; at most 64."""
-  fields: [String!]!
-
-  """Tag slugs to return; at most 64."""
-  tags: [String!]!
+  """Attribute slugs to return; at most 128."""
+  attributes: [String!]!
 }
 
 input SortLevelInput {
@@ -305,11 +324,8 @@ type View {
 }
 
 type ViewSelecting {
-  """The field slugs it selects."""
-  fields: [String!]!
-
-  """The tag slugs it selects."""
-  tags: [String!]!
+  """The attribute slugs it selects."""
+  attributes: [String!]!
 }
 
 type ViewSortLevel {

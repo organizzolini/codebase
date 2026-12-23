@@ -107,6 +107,17 @@ button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names non
 `QueryPager`, in `querying/query-pager/`, is the same pager for a caller's own
 rows, and `COUNT_FORMAT` writes its counts.
 
+`querying/query-link/` keeps the query in the page's link, without a router:
+`readQuery` reads it, dropping each invalid part, `findUnknownSlug` checks it
+against the catalog, `toChosen` leaves out defaults, and its hooks take `value`
+and `onChange`, which the page wires to its router.
+
+`querying/query-results/` draws what the query finds, as one table or cards,
+under headings read only once open. The page gives `QueryResults` its reads and
+how a row is drawn, and `useResults` what it remembers. `OptionFailures` draws
+what `useAttributeOptions` could not read. A read's answer may
+depend only on what an API is sent of the query, its metrics and the path.
+
 ### Theming Strategy
 
 - Tailwind CSS + CSS variables

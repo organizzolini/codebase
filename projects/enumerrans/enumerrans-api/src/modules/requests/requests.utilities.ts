@@ -1,8 +1,8 @@
 import { GraphQLError } from "graphql";
 import { ZodError } from "zod";
 
-import { FIELDS } from "@codebase/enumerrans-core";
-import { queryInputSchema } from "@codebase/interface";
+import { FIELDS, GROUPS, TAGS } from "@codebase/enumerrans-core";
+import { ConditionOperator, queryInputSchema } from "@codebase/interface";
 import { BitmapIdentifierError, UnknownSlugError } from "@codebase/persistence";
 
 import { VIEWS } from "../views/views.constants";
@@ -50,24 +50,11 @@ export function filterNodeOf(node: FilterTreeNode): FilterNode {
   if (present(node.not)) {
     return { not: filterNodeOf(node.not) };
   }
-  if (present(node.filter)) {
-    return { filter: referenceOf(node.filter) };
-  }
-  if (present(node.range)) {
-    const { end, field, start } = node.range;
-
-    return {
-      range: {
-        column: fieldOf(field).column,
-        ...(present(end) ? { end } : {}),
-        ...(present(start) ? { start } : {}),
-      },
-    };
+  if (present(node.condition)) {
+    return conditionNodeOf(node.condition);
   }
 
-  throw new RangeError(
-    "A filter node sets none of and, or, not, filter or range.",
-  );
+  throw new RangeError("A filter node sets none of and, or, not or condition.");
 }
 
 /** Runs `work`, turning the errors a bad query causes into GraphQL errors with a code. */
@@ -150,6 +137,52 @@ export function toBitmapRequest(input: GraphQLData<QueryInput>): BitmapRequest {
 }
 
 // 🔏 Private Functions
+
+/** IS on a group ORs its filters; BETWEEN on a field ranges it. @throws RangeError for another operator, or NOT_FOUND. */
+function conditionNodeOf({
+  field,
+  operator,
+  values,
+}: NonNullable<FilterTreeNode["condition"]>): FilterNode {
+  const isGroup = GROUPS.some(({ slug }) => slug === field);
+  const isField = FIELDS.some(({ slug }) => slug === field);
+
+  if (operator === ConditionOperator.IS && isGroup) {
+    // The database takes no null byte, so no stored option holds one.
+    const missing = values.find((value) => value.includes("\0"));
+
+    if (missing !== undefined) {
+      throw notFound(`${field}/${missing}`, "group or filter");
+    }
+
+    return {
+      or: values.map((slug) => ({ filter: { group: field, slug } })),
+    };
+  }
+  if (operator === ConditionOperator.BETWEEN && isField) {
+    // Validated as two numbers, an empty one an open side.
+    const [start = "", end = ""] = values;
+
+    return {
+      range: {
+        column: fieldOf(field).column,
+        ...(end === "" ? {} : { end: Number(end) }),
+        ...(start === "" ? {} : { start: Number(start) }),
+      },
+    };
+  }
+  if (isGroup || isField || TAGS.some(({ slug }) => slug === field)) {
+    const names = new Map<string, string>(
+      Object.entries(ConditionOperator).map(([name, value]) => [value, name]),
+    );
+
+    throw new RangeError(
+      `${String(names.get(operator))} does not apply to ${field}.`,
+    );
+  }
+
+  throw notFound(field, "attribute");
+}
 
 /** The member sort of a level: the number itself for `value`, else a field's column. */
 function memberSortOf({

@@ -2,6 +2,7 @@ import { Layers } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
+  listOffered,
   setSlice,
   toFold,
   toGroupNodes,
@@ -22,21 +23,21 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The strip's properties, what loads filters, and what opens headings. */
+/** The strip's properties, what loads options, and what opens headings. */
 export interface GroupStripProperties extends QueryBarStripProperties {
   /**
-   * Groups whose filters failed to load.
+   * Attributes whose options failed to load.
    */
-  failedGroups?: readonly string[] | undefined;
+  failedAttributes?: readonly string[] | undefined;
   /**
    * Given a level, counted from 0, the outermost.
    */
   onCollapseAll?: ((level: number) => void) | undefined;
   onExpandAll?: ((level: number) => void) | undefined;
   /**
-   * Called with a group's slug as a menu opens needing its filters.
+   * Called with an attribute's slug as a menu opens needing its options.
    */
-  onLoadFilters?: ((group: string) => void) | undefined;
+  onLoadOptions?: ((attribute: string) => void) | undefined;
 }
 
 // 🧩 Component
@@ -50,12 +51,12 @@ export function GroupStrip(
   const {
     catalog,
     className,
-    failedGroups = [],
+    failedAttributes = [],
     icon = Layers,
     onChange,
     onCollapseAll,
     onExpandAll,
-    onLoadFilters,
+    onLoadOptions,
     value,
   } = properties;
 
@@ -118,11 +119,11 @@ export function GroupStrip(
     facets.push(
       toLevelFacet({
         catalog,
-        failedGroups,
+        failedAttributes,
         filters,
         level,
         limit,
-        onLoadFilters,
+        onLoadOptions,
         onToggle: handleToggle,
         options,
       }),
@@ -143,12 +144,16 @@ export function GroupStrip(
         icon,
         menu: {
           items: toPartialNodes(
-            toGroupNodes(catalog.groups, true, failedGroups),
+            toGroupNodes(
+              listOffered(catalog.attributes, "group"),
+              true,
+              failedAttributes,
+            ),
             filters,
           ),
           limit,
           multiple: true,
-          onExpand: onLoadFilters,
+          onExpand: onLoadOptions,
           onValueChange: (next) => {
             handleToggle(toToggled(picked, next));
           },

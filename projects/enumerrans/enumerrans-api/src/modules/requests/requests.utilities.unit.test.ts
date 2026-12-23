@@ -20,6 +20,13 @@ const requestOf = (
 ): ReturnType<typeof toBitmapRequest> =>
   toBitmapRequest({ pagination: PAGE, ...query });
 
+const is = (
+  field: string,
+  value: string,
+): NonNullable<GraphQLData<QueryInput>["filtering"]>["root"] => ({
+  condition: { field, operator: "is", values: [value] },
+});
+
 const settled = async <Value>(value: Value): Promise<Value> =>
   new Promise((resolve) => {
     resolve(value);
@@ -49,13 +56,13 @@ describe("enumerrans-api query mapping", () => {
       });
     });
 
-    it("splits group/filter leaves of the path and the tree", () => {
+    it("splits group/filter of the path, and maps the tree's conditions", () => {
       const { position, query } = requestOf({
         filtering: {
           root: {
             and: [
-              { filter: "primality/prime" },
-              { not: { or: [{ filter: "abundance/abundant" }] } },
+              is("primality", "prime"),
+              { not: { or: [is("abundance", "abundant")] } },
             ],
           },
         },
@@ -69,10 +76,12 @@ describe("enumerrans-api query mapping", () => {
       ]);
       expect(query.filter).toStrictEqual({
         and: [
-          { filter: { group: "primality", slug: "prime" } },
+          { or: [{ filter: { group: "primality", slug: "prime" } }] },
           {
             not: {
-              or: [{ filter: { group: "abundance", slug: "abundant" } }],
+              or: [
+                { or: [{ filter: { group: "abundance", slug: "abundant" } }] },
+              ],
             },
           },
         ],
@@ -87,44 +96,6 @@ describe("enumerrans-api query mapping", () => {
       expect(query.chosenHeadings).toStrictEqual([
         { group: "abundance", slug: "perfect" },
       ]);
-    });
-
-    it("keys a range leaf by its field's column and drops open bounds", () => {
-      const { query } = requestOf({
-        filtering: { root: { range: { field: "divisor-sum", start: 10 } } },
-      });
-
-      expect(query.filter).toStrictEqual({
-        range: { column: "divisor_sum", start: 10 },
-      });
-    });
-
-    it("keeps a closed range's both bounds", () => {
-      expect(
-        requestOf({
-          filtering: {
-            root: { range: { end: 20, field: "divisor-sum", start: 10 } },
-          },
-        }).query.filter,
-      ).toStrictEqual({
-        range: { column: "divisor_sum", end: 20, start: 10 },
-      });
-    });
-
-    it("keys a range leaf with only an upper bound", () => {
-      expect(
-        requestOf({
-          filtering: { root: { range: { end: 4, field: "divisor-sum" } } },
-        }).query.filter,
-      ).toStrictEqual({ range: { column: "divisor_sum", end: 4 } });
-    });
-
-    it("names an unknown range field NOT_FOUND", () => {
-      expect(() =>
-        requestOf({
-          filtering: { root: { range: { end: 4, field: "no-such-field" } } },
-        }),
-      ).toThrow(/no-such-field/);
     });
 
     it("orders headings by count in the level's order", () => {
@@ -266,9 +237,9 @@ describe("enumerrans-api query mapping", () => {
     it("hands the selection through, or none when it is absent", () => {
       expect(requestOf({}).selecting).toBeUndefined();
       expect(
-        requestOf({ selecting: { fields: ["divisor-sum"], tags: ["prime"] } })
+        requestOf({ selecting: { attributes: ["divisor-sum", "prime"] } })
           .selecting,
-      ).toStrictEqual({ fields: ["divisor-sum"], tags: ["prime"] });
+      ).toStrictEqual({ attributes: ["divisor-sum", "prime"] });
     });
 
     it("validates the query with the shared schema first", () => {
@@ -327,6 +298,84 @@ describe("enumerrans-api query mapping", () => {
       await expect(
         codeOf(async () => guarded(async () => settled(filterNodeOf({})))),
       ).resolves.toBe("BAD_USER_INPUT");
+    });
+  });
+
+  describe("filterNodeOf of a condition", () => {
+    const filterOf = (
+      condition: NonNullable<Parameters<typeof filterNodeOf>[0]["condition"]>,
+    ): unknown => filterNodeOf({ condition });
+
+    it("reads IS on a group as an or of its filters", () => {
+      expect(
+        filterOf({
+          field: "abundance",
+          operator: "is",
+          values: ["deficient", "perfect"],
+        }),
+      ).toStrictEqual({
+        or: [
+          { filter: { group: "abundance", slug: "deficient" } },
+          { filter: { group: "abundance", slug: "perfect" } },
+        ],
+      });
+    });
+
+    it.each([
+      [["10", "20"], { end: 20, start: 10 }],
+      [["10", ""], { start: 10 }],
+      [["", "2.5"], { end: 2.5 }],
+    ])("reads BETWEEN %j on a field as its range", (values, bounds) => {
+      expect(
+        filterOf({ field: "divisor-sum", operator: "between", values }),
+      ).toStrictEqual({ range: { column: "divisor_sum", ...bounds } });
+    });
+
+    it.each([
+      ["CONTAINS", "contains", "abundance"],
+      ["STARTS_WITH", "starts-with", "divisor-sum"],
+      ["IS", "is", "divisor-sum"],
+      ["IS", "is", "deficient"],
+      ["BETWEEN", "between", "abundance"],
+    ] as const)(
+      "rejects %s (%s) on %s as BAD_USER_INPUT, naming both",
+      async (name, operator, field) => {
+        const work = async (): Promise<unknown> =>
+          guarded(async () =>
+            settled(filterOf({ field, operator, values: ["1", "2"] })),
+          );
+
+        await expect(codeOf(work)).resolves.toBe("BAD_USER_INPUT");
+        await expect(work()).rejects.toThrow(
+          `${name} does not apply to ${field}`,
+        );
+      },
+    );
+
+    it("names a condition on an unknown attribute NOT_FOUND", () => {
+      expect(() =>
+        filterOf({ field: "no-such-field", operator: "is", values: ["a"] }),
+      ).toThrow(/no-such-field/);
+    });
+
+    it("is what a query's filtering maps to", () => {
+      expect(
+        requestOf({
+          filtering: {
+            root: {
+              not: {
+                condition: {
+                  field: "primality",
+                  operator: "is",
+                  values: ["prime"],
+                },
+              },
+            },
+          },
+        }).query.filter,
+      ).toStrictEqual({
+        not: { or: [{ filter: { group: "primality", slug: "prime" } }] },
+      });
     });
   });
 

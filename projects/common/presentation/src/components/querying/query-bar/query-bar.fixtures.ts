@@ -2,41 +2,59 @@ import type { QueryCatalog, QueryState } from "./query-bar.types";
 
 // 🔑 Public Constants
 
-/** A small catalog: two of everything, one group's filters not loaded yet. */
+/** A small catalog: one attribute's options not loaded yet. */
 export const CATALOG: QueryCatalog = {
+  attributes: [
+    {
+      continuous: { kind: "number" },
+      links: [{ href: "https://oeis.org/A000040", label: "A000040" }],
+      name: "Digits",
+      note: "How many digits",
+      select: { heading: "Fields" },
+      slug: "digits",
+      strips: ["filter", "select", "sort"],
+    },
+    {
+      // Text, so selected among the fields and filtered by what it contains.
+      continuous: { kind: "text", operators: ["CONTAINS"] },
+      discrete: {
+        options: [
+          { name: "Even", slug: "even" },
+          { name: "Odd", slug: "odd" },
+        ],
+      },
+      name: "Parity",
+      note: "Divisible by two or not",
+      select: { heading: "Fields" },
+      slug: "parity",
+      strips: ["filter", "group", "select", "sort"],
+    },
+    {
+      discrete: {},
+      name: "Primes",
+      slug: "primes",
+      strips: ["filter", "group"],
+    },
+    {
+      name: "Prime",
+      select: { heading: "Tags" },
+      slug: "prime",
+      strips: ["select"],
+    },
+    {
+      name: "Square",
+      select: { heading: "Tags" },
+      slug: "square",
+      strips: ["select"],
+    },
+  ],
   displays: [
     { name: "Compact", slug: "compact" },
     { name: "Notes", slug: "notes" },
   ],
-  fields: [
-    {
-      links: [{ href: "https://oeis.org/A000040", label: "A000040" }],
-      name: "Digits",
-      note: "How many digits",
-      numeric: true,
-      slug: "digits",
-    },
-    { name: "Parity", numeric: false, slug: "parity" },
-  ],
-  groups: [
-    {
-      filters: [
-        { name: "Even", slug: "even" },
-        { name: "Odd", slug: "odd" },
-      ],
-      name: "Parity",
-      note: "Divisible by two or not",
-      slug: "parity",
-    },
-    { name: "Primes", slug: "primes" },
-  ],
   layouts: [
     { name: "Table", slug: "table" },
     { name: "Cards", slug: "cards" },
-  ],
-  tags: [
-    { name: "Prime", slug: "prime" },
-    { name: "Square", slug: "square" },
   ],
   views: [
     { name: "Overview", slug: "overview" },
@@ -51,12 +69,37 @@ export const EMPTY_QUERY: QueryState = { display: [], layout: "table" };
 export const FULL_QUERY: QueryState = {
   display: ["notes"],
   filtering: {
-    rules: [{ filters: ["even"], group: "parity", operator: "any" }],
+    rules: [{ field: "parity", operator: "IS", values: ["even"] }],
   },
   grouping: { levels: ["parity"] },
   layout: "table",
   pagination: { page: 3, size: 25 },
-  selecting: { fields: ["digits"], tags: ["prime"] },
+  selecting: { attributes: ["digits", "prime"] },
   sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
   viewing: { view: "overview" },
+};
+
+/** A catalog with text to search: one attribute takes every text operator. */
+export const SEARCH_CATALOG: QueryCatalog = {
+  ...CATALOG,
+  attributes: [
+    ...CATALOG.attributes,
+    {
+      continuous: {
+        kind: "text",
+        operators: [
+          "MEANS",
+          "SIMILAR_TO",
+          "CONTAINS",
+          "STARTS_WITH",
+          "IS",
+          "MATCHES",
+        ],
+      },
+      name: "Title",
+      slug: "title",
+      strips: ["filter", "sort"],
+    },
+  ],
+  search: "title",
 };

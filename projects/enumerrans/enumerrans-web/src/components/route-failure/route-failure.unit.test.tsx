@@ -38,5 +38,6 @@ describe(RouteFailure, () => {
     );
 
     expect(screen.getByText("The API is down.")).toBeDefined();
+    expect(screen.getByText("The numbers could not be read")).toBeDefined();
   });
 });

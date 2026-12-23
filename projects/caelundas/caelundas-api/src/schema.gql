@@ -307,6 +307,35 @@ enum FilterOperator {
   NOT_CONTAINS
 }
 
+type Heading {
+  """The heading's count of items."""
+  count: Int!
+
+  """The filter's slug, as group/filter."""
+  filter: String!
+
+  """The metrics asked for, over this heading's items."""
+  metrics: [HeadingMetric!]!
+  name: String!
+  note: String
+}
+
+type HeadingMetric {
+  """The metric's slug."""
+  slug: String!
+
+  """Null when the metric is undefined, as a division by zero."""
+  value: Float
+}
+
+type LevelPageInfo {
+  page: Int!
+  size: Int!
+
+  """How many headings the level holds."""
+  total: Int!
+}
+
 type Measure {
   """Its lucide icon slug."""
   icon: String!

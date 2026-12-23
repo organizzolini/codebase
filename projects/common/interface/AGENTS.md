@@ -37,6 +37,8 @@ src/
       graphql-server.types.ts       # Connection, Edge, GraphQLObjectOf, GraphQLFields
       graphql-server.utilities.ts   # Paginated, createEdgeType: run at class definition
       graphql-server.service.ts     # Cursors, connections, mapRelation* helpers, injectable
+    query-inputs/                   # The QueryInput shape and its Zod schema
+    query-outputs/                  # Heading, level page and catalog object types
     graphql-client/
       graphql-client.constants.ts   # Scalar map and generated paths
       graphql-client.types.ts       # GraphqlCodegenOptions

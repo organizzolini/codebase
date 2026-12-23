@@ -1,6 +1,7 @@
 import { useEffect, useRef as useReference } from "react";
 
 import { DisplayStrip } from "./components/display-strip/display-strip";
+import { SearchBox } from "./components/filter-strip/components/search-box/search-box";
 import { FilterStrip } from "./components/filter-strip/filter-strip";
 import { GroupStrip } from "./components/group-strip/group-strip";
 import { LayoutStrip } from "./components/layout-strip/layout-strip";
@@ -9,9 +10,17 @@ import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 import { NO_ICONS } from "./query-bar.constants";
-import { listNamedGroups, noteFailures } from "./query-bar.utilities";
+import {
+  listNamedAttributes,
+  noteFailures,
+  toRankedQuery,
+} from "./query-bar.utilities";
 
-import type { QueryBarIcons, QueryBarStripProperties } from "./query-bar.types";
+import type {
+  QueryBarIcons,
+  QueryBarStripProperties,
+  QueryState,
+} from "./query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -22,9 +31,9 @@ export interface QueryBarProperties extends Omit<
   "icon"
 > {
   /**
-   * Groups whose filters failed to load; drop one as it is asked for again.
+   * Attributes whose options failed to load; drop one as it is asked for again.
    */
-  failedGroups?: readonly string[] | undefined;
+  failedAttributes?: readonly string[] | undefined;
   /**
    * Replaces the openers' icons, or draws none when false.
    */
@@ -38,10 +47,10 @@ export interface QueryBarProperties extends Omit<
    */
   onExpandAll?: ((level: number) => void) | undefined;
   /**
-   * Called when a group's filters are needed and absent;
+   * Called when an attribute's options are needed and absent;
    * the caller fetches them and redraws the catalog.
    */
-  onLoadFilters?: ((group: string) => void) | undefined;
+  onLoadOptions?: ((attribute: string) => void) | undefined;
   /** How many rows the page strip pages; without it the strip cannot tell the last page. */
   total?: number | undefined;
 }
@@ -49,18 +58,18 @@ export interface QueryBarProperties extends Omit<
 // 🧩 Component
 
 /**
- * Renders the query bar: layout, display, view, select, group, sort, filter and page strips over one controlled query.
+ * Renders the query bar: a search box, then layout, display, view, select, group, sort, filter and page strips over one query.
  */
 export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const {
     catalog,
     className = "flex flex-wrap items-center gap-2",
-    failedGroups = [],
+    failedAttributes = [],
     icons,
     onChange,
     onCollapseAll,
     onExpandAll,
-    onLoadFilters,
+    onLoadOptions,
     total,
     value,
   } = properties;
@@ -70,42 +79,50 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const lastFailed = useReference<readonly string[]>([]);
 
   // 🏗 Setup
-  const strip = { catalog, onChange, value };
+  // Every strip's change passes here, so relevance never outlives its scores.
+  const strip = {
+    catalog,
+    onChange: (next: QueryState): void => {
+      onChange(toRankedQuery(next));
+    },
+    value,
+  };
   const drawn = icons === false ? NO_ICONS : icons;
 
-  // A group whose filters arrived is answered; one still without may be asked again.
-  for (const group of catalog.groups) {
-    if (group.filters !== undefined) {
-      requested.current.delete(group.slug);
+  // An attribute whose options arrived is answered; one still without may be asked again.
+  for (const { discrete, slug } of catalog.attributes) {
+    if (discrete?.options !== undefined) {
+      requested.current.delete(slug);
     }
   }
 
-  noteFailures(requested.current, lastFailed.current, failedGroups);
-  lastFailed.current = failedGroups;
+  noteFailures(requested.current, lastFailed.current, failedAttributes);
+  lastFailed.current = failedAttributes;
 
   // 💪 Handlers
-  // Once per group: asking again while the first answer is awaited helps no one.
-  const handleLoadFilters = (slug: string): void => {
-    // Only a group of the catalog's, still without filters, is asked for.
-    for (const group of catalog.groups) {
+  // Once per attribute: asking again while the first answer is awaited helps no one.
+  const handleLoadOptions = (slug: string): void => {
+    // Only an attribute of the catalog's, still without options, is asked for.
+    for (const attribute of catalog.attributes) {
       if (
-        group.slug === slug &&
-        group.filters === undefined &&
+        attribute.slug === slug &&
+        attribute.discrete !== undefined &&
+        attribute.discrete.options === undefined &&
         !requested.current.has(slug)
       ) {
         requested.current.add(slug);
-        onLoadFilters?.(slug);
+        onLoadOptions?.(slug);
       }
     }
   };
 
   // ♻️ Lifecycle
-  // A shared link names filters, whose names need their group loaded.
-  // A failed group waits for a press, so a failing API cannot cause a loop.
+  // A shared link names filters, whose names need their options loaded.
+  // A failed attribute waits for a press, so a failing API cannot cause a loop.
   useEffect(() => {
-    for (const slug of listNamedGroups(value)) {
-      if (!failedGroups.includes(slug)) {
-        handleLoadFilters(slug);
+    for (const slug of listNamedAttributes(value)) {
+      if (!failedAttributes.includes(slug)) {
+        handleLoadOptions(slug);
       }
     }
   });
@@ -118,6 +135,12 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       className={className}
       data-testid="query-bar"
     >
+      {catalog.search === undefined ? null : (
+        <SearchBox
+          {...strip}
+          field={catalog.search}
+        />
+      )}
       <LayoutStrip
         {...strip}
         icon={drawn?.layout}
@@ -136,11 +159,11 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       />
       <GroupStrip
         {...strip}
-        failedGroups={failedGroups}
+        failedAttributes={failedAttributes}
         icon={drawn?.group}
         onCollapseAll={onCollapseAll}
         onExpandAll={onExpandAll}
-        onLoadFilters={handleLoadFilters}
+        onLoadOptions={handleLoadOptions}
       />
       <SortStrip
         {...strip}
@@ -148,9 +171,9 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       />
       <FilterStrip
         {...strip}
-        failedGroups={failedGroups}
+        failedAttributes={failedAttributes}
         icon={drawn?.filter}
-        onLoadFilters={handleLoadFilters}
+        onLoadOptions={handleLoadOptions}
       />
       <PageStrip
         {...strip}

@@ -1,6 +1,5 @@
 import type {
   CatalogQuery,
-  LevelQuery,
   NumbersQuery,
 } from "../../graphql/generated/operations";
 import type {
@@ -14,13 +13,14 @@ import type {
 /** The catalog as the API sends it. */
 export type ApiCatalog = CatalogQuery["catalog"];
 
-/** How a change to the query moves through history. */
-export interface NavigationOptions {
-  /** Replaces the history entry instead of adding one. */
-  replace?: boolean;
-  /** False keeps the reader where they are. */
-  resetScroll?: boolean;
+/** A table's columns: each field, and one for any tags. */
+export interface Columns {
+  fields: readonly string[];
+  tags: readonly string[];
 }
+
+/** One number as the API lists it. */
+export type NumberRow = NumbersQuery["numbers"]["numbers"][number];
 
 /** The query bar's catalog, its views knowing their levels. */
 export interface NumbersCatalog extends QueryCatalog {
@@ -44,23 +44,4 @@ export interface QueryDefaults {
   selecting: NonNullable<QueryState["selecting"]>;
   /** The view's own sort, if any. */
   sorting?: QueryState["sorting"];
-}
-
-/** One read of the API, and its answer once settled. */
-export interface Read<TResult> {
-  data?: TResult;
-  promise: Promise<TResult>;
-}
-
-/** Reads of one document, by their variables. */
-export type ReadCache<TResult> = Map<string, Read<TResult>>;
-
-/** What one page of results remembers. */
-export interface Results {
-  /** Drawn headings' path keys, by their level's path key. */
-  drawn: Map<string, readonly string[]>;
-  /** A resized heading's path key, until it is back in view. */
-  kept: Set<string>;
-  levels: ReadCache<LevelQuery>;
-  numbers: ReadCache<NumbersQuery>;
 }

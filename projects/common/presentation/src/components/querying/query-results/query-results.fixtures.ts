@@ -1,0 +1,219 @@
+import { createElement, Fragment } from "react";
+
+import { toQueryInput } from "../query-bar/query-bar.utilities";
+
+import { toRequest } from "./query-results.utilities";
+
+import type { QueryCatalog, QueryState } from "../query-bar/query-bar.types";
+import type {
+  QueryHeading,
+  QueryLevelAnswer,
+  QueryResultsMemory,
+  QueryResultsSettings,
+  QueryResultsShared,
+} from "./query-results.types";
+import type { ReactElement } from "react";
+
+/** The fake reads, and what steers them. */
+export interface FakeReads {
+  /** How many headings a group has instead of its own, and rows there are. */
+  counts: { headings?: number; rows: number };
+  fail: (message: string) => void;
+  /** Holds every read asked from now until the returned function is called. */
+  hold: () => () => void;
+  levelRequests: FakeRequest[];
+  /** Lets reads asked from now through, those held still held. */
+  pass: () => void;
+  readLevel: QueryResultsShared<Item>["readLevel"];
+  readRows: QueryResultsShared<Item>["readRows"];
+  recover: () => void;
+  rowRequests: FakeRequest[];
+}
+
+/** One read the fake was asked for. */
+export interface FakeRequest {
+  path: readonly string[];
+  query: QueryState;
+}
+
+/** One thing the fake results hold. */
+export interface Item {
+  id: string;
+  weight: number;
+}
+
+/** The headings of each group. */
+const GROUPS: Readonly<Record<string, readonly string[]>> = {
+  color: ["red", "blue"],
+  shape: ["round", "square"],
+};
+
+export const CATALOG: QueryCatalog = {
+  attributes: [
+    { discrete: {}, name: "Color", slug: "color", strips: ["group"] },
+    { discrete: {}, name: "Shape", slug: "shape", strips: ["group"] },
+  ],
+  displays: [],
+  layouts: [],
+  metrics: [{ name: "Mean weight", slug: "mean-weight" }],
+  views: [],
+};
+
+export const COLUMNS = [
+  { name: "Item", slug: "item" },
+  { name: "Weight", slug: "weight" },
+];
+
+/** An item as a card. */
+export function renderCard(item: Item): ReactElement {
+  return createElement("article", null, item.id);
+}
+
+/** An item's cells, a row header first. */
+export function renderCells(item: Item): ReactElement {
+  return createElement(
+    Fragment,
+    null,
+    createElement("th", { scope: "row" }, item.id),
+    createElement("td", null, item.weight),
+  );
+}
+
+/** A read of headings and rows, which can be held back or made to fail. */
+export function serveReads(): FakeReads {
+  const levelRequests: FakeRequest[] = [];
+  const rowRequests: FakeRequest[] = [];
+  const counts: FakeReads["counts"] = { rows: 3 };
+  let gate = Promise.resolve();
+  let failure: string | undefined;
+
+  /** Answers once the gate open when it was asked opens. */
+  async function answer<TAnswer>(given: TAnswer): Promise<TAnswer> {
+    const message = failure;
+
+    await gate;
+    if (message !== undefined) throw new Error(message);
+
+    return given;
+  }
+
+  const readLevel: FakeReads["readLevel"] = async (query, path) => {
+    levelRequests.push({ path, query });
+
+    return answer(toLevel(query, path, counts.headings));
+  };
+  const readRows: FakeReads["readRows"] = async (query, path) => {
+    rowRequests.push({ path, query });
+
+    return answer(toRows(query, counts.rows));
+  };
+
+  return {
+    counts,
+    fail: (message) => {
+      failure = message;
+    },
+    hold: () => {
+      let open: (() => void) | undefined;
+      gate = new Promise((resolve) => {
+        open = resolve;
+      });
+
+      return () => {
+        gate = Promise.resolve();
+        open?.();
+      };
+    },
+    levelRequests,
+    pass: () => {
+      gate = Promise.resolve();
+    },
+    readLevel,
+    readRows,
+    recover: () => {
+      failure = undefined;
+    },
+    rowRequests,
+  };
+}
+
+/** An empty memory of one page of results. */
+export function toMemory(): QueryResultsMemory<Item> {
+  return {
+    drawn: new Map(),
+    kept: new Set(),
+    levels: new Map(),
+    rows: new Map(),
+  };
+}
+
+/** What a level is drawn with, over fake reads. */
+export function toSettings(
+  reads: FakeReads,
+  overrides: Partial<QueryResultsSettings<Item>> = {},
+): QueryResultsSettings<Item> {
+  const value = overrides.value ?? { display: [], layout: "list" };
+
+  return {
+    columns: COLUMNS,
+    depth: 0,
+    layout: "list",
+    metrics: CATALOG.metrics ?? [],
+    noun: "items",
+    onChange: () => {},
+    readLevel: reads.readLevel,
+    readRows: reads.readRows,
+    renderCard,
+    renderCells,
+    request: toRequest(toQueryInput(value)),
+    results: toMemory(),
+    rowKey: (item) => item.id,
+    value,
+    ...overrides,
+  };
+}
+
+/** One page of the headings at a path. */
+function toLevel(
+  query: QueryState,
+  path: readonly string[],
+  headingCount: number | undefined,
+): QueryLevelAnswer {
+  const group = query.grouping?.levels[path.length] ?? "";
+  const names = [...(GROUPS[group] ?? [])];
+  const { page, size } = query.pagination ?? { page: 1, size: 50 };
+  const headings: QueryHeading[] = [];
+  const metrics: QueryHeading["metrics"][number][] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  if (headingCount !== undefined) {
+    names.length = 0;
+    for (let index = 0; index < headingCount; index += 1) {
+      names.push(`${group}${index}`);
+    }
+  }
+  for (const slug of query.selecting?.metrics ?? []) {
+    metrics.push({ slug, value: 7 / 3 });
+  }
+  for (const name of names.slice((page - 1) * size, page * size)) {
+    headings.push({ count: 2, filter: `${group}/${name}`, metrics, name });
+  }
+
+  return { headings, total: names.length };
+}
+
+/** One page of rows. */
+function toRows(
+  query: QueryState,
+  total: number,
+): { rows: Item[]; total: number } {
+  const { page, size } = query.pagination ?? { page: 1, size: 50 };
+  const first = (page - 1) * size;
+  const rows: Item[] = [];
+
+  for (let index = 0; index < Math.min(size, total - first); index += 1) {
+    rows.push({ id: `item-${first + index + 1}`, weight: index });
+  }
+
+  return { rows, total };
+}

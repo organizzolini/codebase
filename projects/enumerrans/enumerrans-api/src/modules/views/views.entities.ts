@@ -7,11 +7,8 @@ import { SortOrder } from "@codebase/interface";
 /** What a view selects of each number. */
 @ObjectType("ViewSelecting")
 export class ViewSelectingEntity {
-  @Field(() => [String], { description: "The field slugs it selects." })
-  fields!: string[];
-
-  @Field(() => [String], { description: "The tag slugs it selects." })
-  tags!: string[];
+  @Field(() => [String], { description: "The attribute slugs it selects." })
+  attributes!: string[];
 }
 
 /** One level a view sorts by. */

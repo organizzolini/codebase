@@ -109,8 +109,7 @@ describe("index", () => {
     );
     await screen.findByTestId("query-bar");
     const selecting = {
-      fields: ["divisor-count", "divisor-sum", "aliquot-sum"],
-      tags: [],
+      attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
     };
 
     await router.navigate({
@@ -159,7 +158,7 @@ describe("index", () => {
 
   it("keeps an emptied selection in the link", async () => {
     const { router } = await renderNumbersRoute(
-      link({ selecting: { fields: ["digit-sum"], tags: [] } }),
+      link({ selecting: { attributes: ["digit-sum"] } }),
     );
     const strip = await screen.findByRole("group", { name: "Select" });
 
@@ -170,7 +169,7 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        selecting: { fields: [], tags: [] },
+        selecting: { attributes: [] },
       });
     });
   });
@@ -180,9 +179,8 @@ describe("index", () => {
       grouping: { levels: ["parity"] },
       layout: "table",
       selecting: {
-        fields: ["digit-sum"],
+        attributes: ["digit-sum"],
         metrics: ["mean-digit-sum"],
-        tags: [],
       },
     };
     const { router } = await renderNumbersRoute(link(state));
@@ -291,7 +289,7 @@ describe("index", () => {
     await renderNumbersRoute(
       link({
         layout: "table",
-        selecting: { fields: ["divisor-count", "digit-sum"], tags: [] },
+        selecting: { attributes: ["divisor-count", "digit-sum"] },
       }),
     );
 
@@ -351,7 +349,7 @@ describe("index", () => {
 
   it("names a stale slug and offers the defaults", async () => {
     const { router } = await renderNumbersRoute(
-      link({ selecting: { fields: ["gone"], tags: [] } }),
+      link({ selecting: { attributes: ["gone"] } }),
       (api) => {
         api.fail("No field is named gone.", "NOT_FOUND");
       },

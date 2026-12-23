@@ -27,6 +27,7 @@ export {
   Paginated,
 } from "./modules/graphql-server/graphql-server.utilities";
 export {
+  CONDITION_MAXIMUM_LENGTH,
   FILTER_MAXIMUM_DEPTH,
   FILTER_MAXIMUM_NODES,
   GROUPING_MAXIMUM_FILTERS,
@@ -35,17 +36,17 @@ export {
   PAGE_MAXIMUM_SIZE,
   PATH_MAXIMUM_LENGTH,
   queryInputSchema,
-  SELECTING_MAXIMUM_FIELDS,
-  SELECTING_MAXIMUM_TAGS,
+  SELECTING_MAXIMUM_ATTRIBUTES,
   SORTING_MAXIMUM_LEVELS,
 } from "./modules/query-inputs/query-inputs.constants";
 export {
+  ConditionOperator,
+  FilterConditionInput,
   FilteringInput,
   FilterNodeInput,
   GroupingInput,
   PaginationInput,
   QueryInput,
-  RangeInput,
   SelectingInput,
   SortingInput,
   SortLevelInput,
@@ -53,3 +54,12 @@ export {
   ViewingInput,
 } from "./modules/query-inputs/query-inputs.entities";
 export type { QueryInputValue } from "./modules/query-inputs/query-inputs.types";
+export {
+  CatalogAttribute,
+  CatalogLimits,
+  Heading,
+  HeadingMetric,
+  LevelPage,
+  LevelPageInfo,
+  QueryStrip,
+} from "./modules/query-outputs/query-outputs.entities";

@@ -1,37 +1,12 @@
-import { createContext } from "react";
 import { z } from "zod";
 
-import type { Results } from "./numbers-page.types";
+import type { CatalogQuery } from "../../graphql/generated/operations";
 import type {
+  QueryAttribute,
   QueryCatalogOption,
-  QueryFilterRule,
 } from "@codebase/presentation";
 
 // 🔐 Private Constants
-
-/** Drops an invalid part of the search instead of failing it. */
-const lenient = <TSchema extends z.ZodType>(
-  schema: TSchema,
-): z.ZodOptional<
-  z.ZodPipe<z.ZodUnknown, z.ZodTransform<undefined | z.output<TSchema>>>
-> =>
-  z
-    .unknown()
-    .transform((value) => schema.safeParse(value).data)
-    .optional();
-
-const filterRuleSchema: z.ZodType<QueryFilterRule> = z.union([
-  z.object({
-    filters: z.array(z.string()),
-    group: z.string(),
-    operator: z.enum(["any", "none"]),
-  }),
-  z.object({
-    end: z.number().exactOptional(),
-    field: z.string(),
-    start: z.number().exactOptional(),
-  }),
-]);
 
 // 🔑 Public Constants
 
@@ -53,17 +28,27 @@ export const DEFAULT_SORT = {
   order: "ASCENDING",
 } as const;
 
-/** The most decimal places a value is drawn with. */
-export const DECIMAL_PLACES = 4;
-
 /** The API's default GraphQL URL, when the build variable is unset. */
 export const DEFAULT_ENUMERRANS_API_URL = "http://localhost:1607/graphql";
 
 /** What a query that names no selection selects. */
 export const DEFAULT_SELECTING = {
-  fields: ["divisor-count", "divisor-sum", "aliquot-sum"],
-  tags: [],
+  attributes: ["divisor-count", "divisor-sum", "aliquot-sum"],
 };
+
+/** The API's strips, as the query bar names them. */
+export const STRIPS: Readonly<
+  Record<
+    CatalogQuery["catalog"]["attributes"][number]["strips"][number],
+    QueryAttribute["strips"][number]
+  >
+> = { FILTER: "filter", GROUP: "group", SELECT: "select", SORT: "sort" };
+
+/** The Select menu's branch for what has a value. */
+export const FIELDS_HEADING = "Fields";
+
+/** The Select menu's branch for what a number is or is not. */
+export const TAGS_HEADING = "Tags";
 
 /** The layout a link names none for. */
 export const DEFAULT_LAYOUT = "list";
@@ -74,17 +59,11 @@ export const FILTER_PAGE_SIZE = 100;
 /** Most pages read for a group: 10,000 filters, or it fails. */
 export const MAX_FILTER_PAGES = 100;
 
-/** Joins a heading's filters into its key in `open`. */
-export const PATH_SEPARATOR = ">";
-
 /** The layouts the results can be drawn in. */
 export const LAYOUTS: readonly QueryCatalogOption[] = [
   { name: "List", slug: "list" },
   { name: "Table", slug: "table" },
 ];
-
-/** What one page of results remembers; absent, nothing is. */
-export const ResultsContext = createContext<Results | undefined>(undefined);
 
 /** Validates a GraphQL response envelope: data and errors. */
 export const responseSchema = z.object({
@@ -97,47 +76,6 @@ export const responseSchema = z.object({
       }),
     )
     .optional(),
-});
-
-/** The link's search as a query, invalid parts defaulted. */
-export const searchSchema = z.object({
-  display: z.array(z.string()).catch([]),
-  filtering: lenient(z.object({ rules: z.array(filterRuleSchema) })),
-  folded: lenient(
-    z.array(z.enum(["display", "filter", "group", "select", "sort"])),
-  ),
-  grouping: lenient(
-    z.object({
-      filters: z.array(z.string()).exactOptional(),
-      levels: z.array(z.string()),
-    }),
-  ),
-  layout: z.string().catch(DEFAULT_LAYOUT),
-  open: lenient(z.record(z.string(), z.number().int().min(1))),
-  pagination: lenient(
-    z.object({
-      page: z.number().int().min(1),
-      size: z.number().int().min(1).max(100),
-    }),
-  ),
-  selecting: lenient(
-    z.object({
-      fields: z.array(z.string()),
-      metrics: z.array(z.string()).exactOptional(),
-      tags: z.array(z.string()),
-    }),
-  ),
-  sorting: lenient(
-    z.object({
-      levels: z.array(
-        z.object({
-          field: z.string(),
-          order: z.enum(["ASCENDING", "DESCENDING"]),
-        }),
-      ),
-    }),
-  ),
-  viewing: lenient(z.object({ view: z.string() })),
 });
 
 /** What the API answered with instead of data. */

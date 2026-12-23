@@ -14,8 +14,10 @@ import {
 import { RouteFailure } from "../components/route-failure/route-failure";
 import { CatalogDocument } from "../graphql/generated/operations";
 
-import type { NavigationOptions } from "../components/numbers-page/numbers-page.types";
-import type { QueryState } from "@codebase/presentation";
+import type {
+  QueryNavigationOptions,
+  QueryState,
+} from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🧭 Route
@@ -66,7 +68,7 @@ function IndexPage(): ReactNode {
   // 💪 Handlers
   const handleChange = (
     next: QueryState,
-    options?: NavigationOptions,
+    options?: QueryNavigationOptions,
   ): void => {
     void navigate({ ...options, search: next });
   };

@@ -128,7 +128,7 @@ export function QueryOption(
           </span>
         )}
       </div>
-      {row.isExpanded && children.length === 0 && node.status !== undefined ? (
+      {row.isExpanded && node.status !== undefined ? (
         <p
           className="text-muted-foreground py-1.5 pe-2 text-sm"
           style={{ paddingInlineStart: `${(row.depth + 1) * 1.25 + 0.5}rem` }}

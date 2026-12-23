@@ -2,7 +2,10 @@ import { FIELDS, TAGS } from "@codebase/enumerrans-core";
 
 import { notFound } from "../requests/requests.utilities";
 
-import type { FieldDefinition } from "../requests/requests.types";
+import type {
+  BitmapRequest,
+  FieldDefinition,
+} from "../requests/requests.types";
 import type { NumberFieldEntity } from "./numbers.entities";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -35,6 +38,34 @@ export function fieldValuesOf(
 
     return { slug, value: value === null ? null : Number(value) };
   });
+}
+
+/**
+ * The selected attributes as field and tag slugs, each joining its kind.
+ * @throws a NOT_FOUND error for an attribute that is neither.
+ */
+export function selectionOf(selecting: BitmapRequest["selecting"]): {
+  fields?: string[];
+  tags?: string[];
+} {
+  if (selecting === undefined) {
+    return {};
+  }
+
+  const fields: string[] = [];
+  const tags: string[] = [];
+
+  for (const attribute of selecting.attributes) {
+    if (FIELDS.some(({ slug }) => slug === attribute)) {
+      fields.push(attribute);
+    } else if (TAGS.some(({ slug }) => slug === attribute)) {
+      tags.push(attribute);
+    } else {
+      throw notFound(attribute, "selectable attribute");
+    }
+  }
+
+  return { fields, tags };
 }
 
 /** The tags named; undefined, meaning all, when none are asked for. @throws a NOT_FOUND error for an unknown slug. */
