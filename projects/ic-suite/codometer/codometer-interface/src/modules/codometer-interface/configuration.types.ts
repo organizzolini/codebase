@@ -17,7 +17,7 @@ export type CodometerChangeKind = "created" | "deleted" | "moved" | "updated";
 
 /** What a change report lists, and where each project is. */
 export interface CodometerChanges {
-  /** Files that never count and are never listed. */
+  /** Files never counted or listed. `**` skips dot folders. */
   ignore?: string[] | undefined;
   projects: CodometerChangeProjects;
   /** In report order. */
@@ -38,9 +38,9 @@ export interface CodometerChangeType {
    * A stem is the files beside it starting with its name. Defaults to `declaration` with a `selector`, else `file`.
    */
   extent?: "declaration" | "file" | "folder" | "stem" | undefined;
-  /** Globs of the files holding items. Not with `folders`. */
+  /** Globs of item files, not with `folders`. `**` skips dot folders. */
   files?: string | string[] | undefined;
-  /** Each matching folder is one item, owning all it holds. */
+  /** Each matching folder is one item. `**` skips dot folders. */
   folders?: string | string[] | undefined;
   label: string;
   name?: CodometerChangeName | undefined;
@@ -248,7 +248,7 @@ interface CodometerChangeName {
   from?: "declaration" | "file" | "folder" | undefined;
   /** Selector run on the file; its value leads, with a dot. */
   prefix?: string | undefined;
-  /** Selectors run inside the item; the first value found wins. */
+  /** Run inside the item, never a folder; first value wins. */
   selectors?: string[] | undefined;
   trimSuffix?: string | undefined;
 }

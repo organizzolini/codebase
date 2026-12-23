@@ -5,7 +5,7 @@ Codometer's analysis: language parsers, comment analyzers, file discovery, size 
 ## Modules
 
 - `languages/` — Runs every language analyzer over the discovered files (`LanguagesService`), with the parsed and notebook analyzers under `languages/modules/` and the pattern-scanned ones (`hcl/`, `shell/`, `sql/`, `toml/`) under `languages/modules/pattern-languages/` (`PatternLanguagesService`).
-- `changes/` — What a branch changed (`ChangesService`); its `snapshots/` submodule writes both sides out of git as plain files without touching the repository's index or working tree (`SnapshotsService`). The person's own clean and smudge filters still run. Unreachable objects are left in the object store.
+- `changes/` — What a branch changed (`ChangesService`); its `snapshots/` submodule writes both sides out of git as plain files without touching the repository's index or working tree (`SnapshotsService`). The person's own clean and smudge filters still run. Unreachable objects are left in the object store. Its `items/` submodule finds the items one side holds where the branch changed something (`ItemsService`), over `names/` (`NamesService`) and `projects/` (`ProjectsService`).
 - `comments/` — Comment-length measurement for every language (`CommentsModule`).
 - `discovery/` — Discovers and categorizes the files of a codebase directory (`DiscoveryService`); its `ignore-rules/` submodule reads gitignore-syntax rules (`IgnoreRulesService`).
 - `syntax/` — Turns scripts and HCL into trees, searches them with `esquery` selectors, and strips imports (`SyntaxService`); its `script-syntax/` submodule parses TypeScript and JavaScript with `oxc-parser` (`ScriptSyntaxService`), and `hcl-syntax/` parses HCL into blocks and attributes (`HclSyntaxService`).
