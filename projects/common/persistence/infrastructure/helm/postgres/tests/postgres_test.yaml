@@ -85,35 +85,7 @@ tests:
               ensure: present
         documentIndex: 3
 
-  - it: gives both enumerrans databases DuckLake
-    template: templates/databases.yaml
-    asserts:
-      - contains:
-          path: spec.extensions
-          content:
-            name: pg_duckdb
-            ensure: present
-        documentIndex: 2
-      - contains:
-          path: spec.extensions
-          content:
-            name: pg_ducklake
-            ensure: present
-        documentIndex: 2
-      - contains:
-          path: spec.extensions
-          content:
-            name: pg_duckdb
-            ensure: present
-        documentIndex: 3
-      - contains:
-          path: spec.extensions
-          content:
-            name: pg_ducklake
-            ensure: present
-        documentIndex: 3
-
-  - it: keeps DuckLake out of a project that is not analytical
+  - it: gives every project's databases and role DuckLake
     values:
       - ../values/base.yaml
       - fixtures/release.yaml
@@ -125,25 +97,25 @@ tests:
           value: lexico-production
         documentIndex: 2
       - template: templates/databases.yaml
-        notContains:
-          path: spec.extensions
-          content:
-            name: pg_ducklake
-          any: true
-        documentIndex: 2
-      - template: templates/databases.yaml
-        notContains:
+        contains:
           path: spec.extensions
           content:
             name: pg_duckdb
-          any: true
+            ensure: present
+        documentIndex: 2
+      - template: templates/databases.yaml
+        contains:
+          path: spec.extensions
+          content:
+            name: pg_ducklake
+            ensure: present
         documentIndex: 2
       - template: templates/cluster.yaml
         equal:
           path: spec.managed.roles[1].name
           value: lexico_username
       - template: templates/cluster.yaml
-        notContains:
+        contains:
           path: spec.managed.roles[1].inRoles
           content: ducklake_superuser
 
@@ -330,36 +302,23 @@ tests:
       - notExists:
           path: spec.postgresql.parameters.shared_preload_libraries
 
-  - it: gives an analytical project role ducklake_superuser
-    template: templates/cluster.yaml
-    asserts:
-      - contains:
-          path: spec.managed.roles[0].inRoles
-          content: ducklake_superuser
-      - equal:
-          path: spec.managed.roles[1].name
-          value: enumerrans_username
-      - contains:
-          path: spec.managed.roles[1].inRoles
-          content: ducklake_superuser
-
-  - it: lets every project role schedule pg_cron jobs, analytical or not
+  - it: lets every project role schedule pg_cron jobs and use DuckLake
     template: templates/cluster.yaml
     values:
       - ../values/base.yaml
       - fixtures/release.yaml
       - fixtures/two-projects.yaml
     asserts:
-      - contains:
-          path: spec.managed.roles[0].inRoles
-          content: cron_scheduler
       - equal:
-          path: spec.managed.roles[1].name
-          value: lexico_username
+          path: spec.managed.roles[0].inRoles
+          value:
+            - cron_scheduler
+            - ducklake_superuser
       - equal:
           path: spec.managed.roles[1].inRoles
           value:
             - cron_scheduler
+            - ducklake_superuser
       - contains:
           path: spec.managed.roles
           content:
@@ -437,34 +396,6 @@ tests:
             - pg_duckdb
             - pg_ducklake
             - pg_cron
-
-  - it: adds the DuckLake extensions to each analytical project database
-    template: templates/databases.yaml
-    asserts:
-      - contains:
-          path: spec.extensions
-          content:
-            name: pg_duckdb
-            ensure: present
-        documentIndex: 0
-      - contains:
-          path: spec.extensions
-          content:
-            name: pg_ducklake
-            ensure: present
-        documentIndex: 0
-      - contains:
-          path: spec.extensions
-          content:
-            name: pg_duckdb
-            ensure: present
-        documentIndex: 1
-      - contains:
-          path: spec.extensions
-          content:
-            name: pg_ducklake
-            ensure: present
-        documentIndex: 1
 
   - it: grows storage to 40Gi
     template: templates/cluster.yaml

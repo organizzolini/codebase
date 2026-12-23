@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.25.0](https://github.com/organizzolini/codebase/compare/v7.24.0...v7.25.0) (2026-12-23)
+
+### ✨ Features
+
+* **persistence,deployment,infrastructure:** ✨ restart Postgres only for image changes, with DuckLake everywhere ([#3796](https://github.com/organizzolini/codebase/issues/3796)) ([c995c56](https://github.com/organizzolini/codebase/commit/c995c56c47015e73de1614b96a9e1b9a7961ffc4)), closes [#3795](https://github.com/organizzolini/codebase/issues/3795), references [#3696](https://github.com/organizzolini/codebase/issues/3696)
+* **persistence:** ✨ turn on ducklake for the enumerrans databases ([#3696](https://github.com/organizzolini/codebase/issues/3696)) ([a95d5c0](https://github.com/organizzolini/codebase/commit/a95d5c0024fc74db21a916204d0f24881f716357)), closes [#3672](https://github.com/organizzolini/codebase/issues/3672) [#3677](https://github.com/organizzolini/codebase/issues/3677), references [#3671](https://github.com/organizzolini/codebase/issues/3671) [#3668](https://github.com/organizzolini/codebase/issues/3668)
+
+### 🐛 Bug Fixes
+
+* **dependencies,deployment,configuration:** 🐛 release again with a large nx cache ([#3799](https://github.com/organizzolini/codebase/issues/3799)) ([c6dd254](https://github.com/organizzolini/codebase/commit/c6dd254259b1265fd77122e6e3485a2669bf02a3)), closes [#3798](https://github.com/organizzolini/codebase/issues/3798), references [#3696](https://github.com/organizzolini/codebase/issues/3696) [#3713](https://github.com/organizzolini/codebase/issues/3713) [#3796](https://github.com/organizzolini/codebase/issues/3796)
+* **presentation,lexico,configuration:** 🐛 leave the styles an application never draws out of its stylesheet ([#3713](https://github.com/organizzolini/codebase/issues/3713)) ([67c6459](https://github.com/organizzolini/codebase/commit/67c6459c3782d3b823e5943fe23a293080ac6961)), closes [#3712](https://github.com/organizzolini/codebase/issues/3712), references [#3697](https://github.com/organizzolini/codebase/issues/3697) [#3704](https://github.com/organizzolini/codebase/issues/3704) [#3697](https://github.com/organizzolini/codebase/issues/3697) [#3711](https://github.com/organizzolini/codebase/issues/3711)
+
+### 📝 Documentation
+
+* **caelundas:** 📝 describe tag row values and glyphs as they work now ([#3779](https://github.com/organizzolini/codebase/issues/3779)) ([37d6ecb](https://github.com/organizzolini/codebase/commit/37d6ecb2375a006c23b991838d285d85cf8a007d)), closes [#3778](https://github.com/organizzolini/codebase/issues/3778), references [#3723](https://github.com/organizzolini/codebase/issues/3723) [#3723](https://github.com/organizzolini/codebase/issues/3723)
+
+### ♻️ Code Refactoring
+
+* **infrastructure,persistence:** ♻️ serve every project's database from one terraform module ([#3800](https://github.com/organizzolini/codebase/issues/3800)) ([26fe05c](https://github.com/organizzolini/codebase/commit/26fe05c0b1bef04a005b737fdad1489766abb3e1)), closes [#3462](https://github.com/organizzolini/codebase/issues/3462), references [#3796](https://github.com/organizzolini/codebase/issues/3796) [#3447](https://github.com/organizzolini/codebase/issues/3447)
+
 ## [7.24.0](https://github.com/organizzolini/codebase/compare/v7.23.1...v7.24.0) (2026-12-23)
 
 ### ✨ Features
