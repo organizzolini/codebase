@@ -174,7 +174,7 @@ clipping need no special case; only a place that must change its form does:
 | Database to code | Reads `±Infinity` (`CalendarInstant`), and the local day as the text `-infinity` or `infinity` | `createMomentTransformer`, `createLocalDayTransformer` here |
 | API to JSON | Answers null, as JSON has no infinity | `SelectionService.apply` in `caelundas-api` |
 | JSON to page | Reads null as a day outside any event, which every view draws and sorts | `mapBatchEventPage` in `caelundas-web` |
-| Page to text | Writes `∞` | `isOpenEdge` in `caelundas-web` |
+| Page to text | Writes `∞` | `OPEN_EDGE_TIMES` in `caelundas-web` |
 
 SQL that subtracts or converts an edge tests `isfinite` first. An open span has no
 length: it counts in the `events` measure, not in `progressive-events` or
