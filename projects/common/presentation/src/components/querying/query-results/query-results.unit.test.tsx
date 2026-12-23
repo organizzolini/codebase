@@ -150,6 +150,49 @@ const NESTED = { grouping: { levels: ["color", "shape"] } };
 const GROUPED = { grouping: { levels: ["color"] } };
 
 describe(QueryResults, () => {
+  it.each([
+    ["rows", {}, "rowRequests"],
+    ["headings", GROUPED, "levelRequests"],
+  ] as const)(
+    "reads %s by the catalog's default page size",
+    async (_, state, asked) => {
+      const reads = renderPage(state, serveReads(), {
+        catalog: { ...CATALOG, pageSizes: [10, 20] },
+      });
+      await settle();
+
+      expect(reads[asked][0]?.query.pagination).toStrictEqual({
+        page: 1,
+        size: 10,
+      });
+    },
+  );
+
+  it("reads and pages an opened heading by the catalog's sizes", async () => {
+    const reads = serveReads();
+    reads.counts.rows = 30;
+    renderPage(GROUPED, reads, {
+      catalog: { ...CATALOG, pageSizes: [10, 20] },
+    });
+
+    await press("red");
+    const pager = await screen.findByRole("group", { name: "red pager" });
+
+    expect(reads.rowRequests[0]?.query.pagination).toStrictEqual({
+      page: 1,
+      size: 10,
+    });
+
+    fireEvent.click(within(pager).getByRole("button", { name: /of 30/u }));
+    const sizes = await screen.findByRole("group", { name: "Rows per page" });
+
+    expect(
+      within(sizes)
+        .getAllByRole("button")
+        .map((button) => button.textContent),
+    ).toStrictEqual(["10", "20"]);
+  });
+
   it("applies its class name", () => {
     renderPage({}, serveReads(), { className: "query-results" });
 

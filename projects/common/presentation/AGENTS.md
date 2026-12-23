@@ -119,7 +119,8 @@ what `useAttributeOptions` could not read. A read's answer may
 depend only on what an API is sent of the query, its metrics and the path.
 
 The catalog's `pageSizes` replace the pager's 25, 50 and 100; without 50 among
-them, the first is the default, which `toQueryInput` asks for when given them.
+them, the first is the default, which `toQueryInput` asks for when given them,
+and `QueryResults` reads and pages by.
 
 A range rule with `negated`, the panel's Outside, holds everything not in
 `[start, end)`, records with no value included: the API gets the range under a

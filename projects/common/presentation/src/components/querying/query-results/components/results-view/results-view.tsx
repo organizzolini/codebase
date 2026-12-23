@@ -42,10 +42,11 @@ export function ResultsView<TRow>(
     title = "",
   } = properties;
 
-  const { layout, readRows, request, results, value } = settings;
+  const { defaultPageSize, layout, readRows, request, results, value } =
+    settings;
 
   // 🪝 Hooks
-  const { page, query, size } = useLevelPage(value, path);
+  const { page, query, size } = useLevelPage(value, path, defaultPageSize);
 
   // 🏗 Setup
 

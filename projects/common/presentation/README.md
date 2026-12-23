@@ -113,7 +113,8 @@ layout and pagination) against a `QueryCatalog`, and `toQueryInput` turns the st
 into the API's query input. Its page strip shows the current page and, when given
 the `total` of rows, the last page too, and bounds the next button by it. A query
 with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50). The page sizes offered
-are the catalog's `pageSizes`, else 25, 50 and 100.
+are the catalog's `pageSizes`, else 25, 50 and 100; without 50 among them the first is
+the default, in the page strip and in the results' reads and heading pagers.
 
 Menu searches read each option's label, note and hidden `keywords`; every word typed must
 be in one of them.
