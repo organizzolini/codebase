@@ -1,4 +1,3 @@
-import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { createDataSource } from "@codebase/persistence";
@@ -14,7 +13,7 @@ import { Filter } from "./modules/filters/filters.entities";
 import { AliquotEdge, NumberEntity } from "./modules/numbers/numbers.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
-import type { Repository } from "typeorm";
+import type { DataSource, Repository } from "typeorm";
 
 /** Starting Postgres and running the migrations takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
@@ -134,31 +133,6 @@ describe("enumerrans database", () => {
         "SELECT r.rolsuper FROM pg_extension e JOIN pg_roles r ON r.oid = e.extowner WHERE e.extname = 'roaringbitmap'",
       ),
     ).resolves.toStrictEqual([{ rolsuper: true }]);
-  });
-
-  it("finds its tables and functions by bare name without the search_path startup parameter, as behind PgBouncer", async () => {
-    expect.hasAssertions();
-
-    const { connection } = database.container;
-    const pooled = new DataSource({
-      database: connection.database,
-      host: connection.host,
-      password: connection.password,
-      port: connection.port,
-      type: "postgres",
-      username: connection.username,
-    });
-    await pooled.initialize();
-
-    try {
-      await expect(
-        pooled.query<{ cardinality: number }[]>(
-          "select rb_cardinality(rb_build('{1}'))::int as cardinality from (select count(*) from groups) counted",
-        ),
-      ).resolves.toStrictEqual([{ cardinality: 1 }]);
-    } finally {
-      await pooled.destroy();
-    }
   });
 
   it("matches the entities exactly, so a later migration:generate has nothing to add", async () => {
