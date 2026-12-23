@@ -121,7 +121,7 @@ in one filter branch. A `text` one takes values compared by the `operators` it l
 Each slug is listed once.
 
 A filter rule is a `field`, an `operator` and `values`, `negated` for "is none of":
-`IS` takes option slugs, and `BETWEEN` a start, inclusive, and an end, exclusive, either
+`IS` takes option slugs, or exact text on an attribute with no options, and `BETWEEN` a start, inclusive, and an end, exclusive, either
 `""` when open. `toQueryInput` writes each rule with a value as a `condition`; blank
 text is no value. `STARTS_WITH` and `CONTAINS` can be `negated`.
 
