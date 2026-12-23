@@ -2,6 +2,7 @@
 
 import type {
   CodeStatisticsResult,
+  CodometerChangeKind,
   CodometerCommentLanguage,
   CodometerSeverity,
   CodometerStatisticGroup,
@@ -11,9 +12,6 @@ import type {
 
 /** Measures an input: `language` counts declarations, `size` compressed bytes. */
 export type CodometerAnalysis = "language" | "size";
-
-/** One thing that can happen to an item between two trees. */
-export type CodometerChangeKind = "created" | "deleted" | "moved" | "updated";
 
 /** What a change report lists, and where each project is. */
 export interface CodometerChanges {

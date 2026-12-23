@@ -17,7 +17,9 @@ export { CodometerInterfaceModule } from "./modules/codometer-interface/codomete
 export { CodometerInterfaceService } from "./modules/codometer-interface/codometer-interface.service";
 
 export type {
+  ChangedItem,
   CodeStatisticsResult,
+  CodometerChangeKind,
   CodometerCommentLanguage,
   CodometerReport,
   CodometerSeverity,
@@ -51,7 +53,6 @@ export {
 } from "./modules/codometer-interface/configuration.constants";
 export type {
   CodometerAnalysis,
-  CodometerChangeKind,
   CodometerChanges,
   CodometerChangeType,
   CodometerCommentSelector,

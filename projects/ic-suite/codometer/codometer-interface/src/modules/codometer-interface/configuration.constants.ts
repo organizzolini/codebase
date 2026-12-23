@@ -5,9 +5,9 @@ const FORMAT_JSON = "json";
 
 // 🔑 Public Constants
 
+import type { CodometerChangeKind } from "./codometer-interface.types";
 import type {
   CodometerAnalysis,
-  CodometerChangeKind,
   CodometerCompression,
   CodometerFormat,
 } from "./configuration.types";

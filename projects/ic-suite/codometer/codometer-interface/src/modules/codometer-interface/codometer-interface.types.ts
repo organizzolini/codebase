@@ -2,6 +2,19 @@ import type { REPORT_FAILURE_KINDS } from "./codometer-interface.constants";
 
 // 🏷️ Types
 
+/** One thing a branch created, updated, deleted or moved. */
+export interface ChangedItem {
+  change: CodometerChangeKind;
+  /** Lines changed in the files it owns; a declaration's, in its file. */
+  edits: number;
+  name: string;
+  /** A file in the diff to link to. */
+  path: string;
+  project: string;
+  /** The change type's label. */
+  type: string;
+}
+
 /** Code statistics by language, typed here for codometer.config.ts. */
 export interface CodeStatisticsResult {
   css: CssStatistics;
@@ -27,6 +40,9 @@ export interface CodeStatisticsResult {
   typescript: TypescriptStatistics;
   yaml: YamlStatistics;
 }
+
+/** One thing that can happen to an item between two trees. */
+export type CodometerChangeKind = "created" | "deleted" | "moved" | "updated";
 
 /** Language a `comment` selector narrows to; JSDoc goes by `kind`. */
 export type CodometerCommentLanguage =
