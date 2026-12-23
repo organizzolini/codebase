@@ -76,7 +76,7 @@ export function QueryMenuPopover(
         align="start"
         aria-label={`${title} menu`}
         className={cn(
-          "w-[min(32rem,calc(100vw-2rem))] max-w-none p-0",
+          "max-h-(--available-height) w-[min(32rem,calc(100vw-2rem))] max-w-none overflow-y-auto p-0",
           className,
         )}
       >

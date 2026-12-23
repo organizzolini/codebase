@@ -42,14 +42,16 @@ export function QueryStrip(
   properties: Readonly<QueryStripProperties>,
 ): ReactNode {
   const { className = "contents", fold, model } = properties;
-  const { closeOnPick, extra, facets, icon: Icon, menu, panel, title } = model;
+  const { closeOnPick, extra, facets, hint, menu, panel, title } = model;
+  const Icon = model.icon;
 
   // 🪝 Hooks
   const [openId, setOpenId] = useState<string>();
   const { keys } = useFacetKeys(facets.map((facet) => facet.key));
 
   // 🏗 Setup
-  const folded = toFoldedStrip(fold, facets.length);
+  const counted = facets.filter((facet) => facet.pinned !== true);
+  const folded = toFoldedStrip(fold, counted.length);
   const isAttached = facets.length > 0 || Boolean(extra);
 
   // 💪 Handlers
@@ -92,6 +94,7 @@ export function QueryStrip(
                   trigger={
                     <Button
                       size="sm"
+                      title={hint}
                       variant="outline"
                     >
                       {Icon === null ? null : <Icon aria-hidden="true" />}
@@ -103,23 +106,21 @@ export function QueryStrip(
             </ButtonGroup>
             {folded === undefined ? null : (
               <QueryFacetFoldedButton
-                names={facets.map((facet) => facet.label)}
+                names={counted.map((facet) => facet.label)}
                 onUnfold={folded.onUnfold}
                 title={title}
               />
             )}
           </div>
-          {folded === undefined ? (
-            <>
-              {facets.map((facet, index) => (
-                <QueryFacet
-                  key={keys[index]}
-                  facet={withFold(facet, fold)}
-                />
-              ))}
-              {extra}
-            </>
-          ) : null}
+          {facets.map((facet, index) =>
+            folded === undefined || facet.pinned === true ? (
+              <QueryFacet
+                key={keys[index]}
+                facet={withFold(facet, fold)}
+              />
+            ) : null,
+          )}
+          {folded === undefined ? extra : null}
         </div>
       </StripMenuContext>
     </div>

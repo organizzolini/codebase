@@ -21,6 +21,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **estimate**: Verb or pre-measurement value in data-grid and cascader virtualization, used to size rows before real measurement.
 - **family**: Pinning family in data-grid, the group of pinned columns whose ids carry a shared prefix above the leaf row.
 - **fire**: Verb for triggering a request or callback, such as a paging fetch that fires once per cursor in cascader async.
+- **forget**: Drops the record of a touch press that ended without a click, so a later click is not read as a tap. `forgetPress` in `use-tap-tooltip.ts`.
 - **gap**: Tailwind gap utility spacing flex and grid children, used across layout examples and component class lists.
 - **grand**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no component in this project.
 - **horizon**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no concept in this project.
@@ -39,6 +40,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **radius**: Corner rounding value, such as rounded-lg in the shadcn components, which the theme tokens scale per style variant.
 - **square**: Shape term for equal width and height, as in the square code block copy button and square corner radius styles.
 - **star**: Rating icon glyph, the StarIcon that the rating component fills for each step and leaves empty otherwise.
+- **tap**: One press and release of a finger, which opens or closes the tooltip of a button that does nothing else. `useTapTooltip` in `use-tap-tooltip.ts`.
 - **tile**: Square product or workspace mark in the sidebar, sized as a 24px tile that the example scales with its frame.
 - **velocity**: Pointer speed used in signature pad smoothing and in the drag sizing mode that varies pen width.
 - **verb**: What a query menu does with the options its branch ellipsis takes, such as Filter, leading each menu item's words.
