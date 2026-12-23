@@ -4,6 +4,9 @@ import type { WheelDivisionDefinition } from "../../../../skyfield.types";
 
 // 🔑 Public Constants
 
+/** How far either side of the ecliptic a decan or half-sign tick reaches. */
+export const SUBDIVISION_HALF_LATITUDE_DEGREES = 4.5;
+
 /** Ecliptic latitude where Wheel of the Year spoke labels sit along the ecliptic. */
 export const WHEEL_LABEL_LATITUDE_DEGREES = 12;
 
@@ -12,6 +15,9 @@ export const WHEEL_SEASON_LABEL_LATITUDE_DEGREES = 28;
 
 /** Approximate tropical ecliptic longitude of Earth's perihelion (early January). */
 export const SOLAR_PERIHELION_LONGITUDE_DEGREES = 103;
+
+/** How far either side of the ecliptic a hexadecan tick reaches. */
+export const HEXADECAN_HALF_LATITUDE_DEGREES = 6;
 
 /** Approximate tropical ecliptic longitude of Earth's aphelion (early July). */
 export const SOLAR_APHELION_LONGITUDE_DEGREES = 283;

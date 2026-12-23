@@ -139,7 +139,7 @@ function toPoint([hours = 0, degrees = 0]: readonly number[]): SkyPoint {
   return [hours, degrees];
 }
 
-/** The largest gap between neighbouring points of a curve. */
+/** The largest gap between adjacent points of a curve. */
 function widestGap(curve: readonly (readonly number[])[]): number {
   const points = curve.map((pair) => toPoint(pair));
 
@@ -186,6 +186,8 @@ describe(SkyfieldSkyService, () => {
   it("keeps the ecliptic within the obliquity and closed", () => {
     const declinations = sky.ecliptic.map((pair) => toPoint(pair)[1]);
 
+    // A whole turn, less than a degree a step.
+    expect(declinations.length).toBeGreaterThan(360);
     expect(
       Math.max(...declinations.map((degrees) => Math.abs(degrees))),
     ).toBeLessThanOrEqual(OBLIQUITY_DEGREES + 0.001);
@@ -197,6 +199,9 @@ describe(SkyfieldSkyService, () => {
     const curves = [...curvesOf(sky), ...curvesOf(pie)];
 
     expect(curves.length).toBeGreaterThan(60);
+    expect(
+      Math.min(...curves.map((curve) => curve.length)),
+    ).toBeGreaterThanOrEqual(2);
     expect(
       Math.max(...curves.map((curve) => widestGap(curve))),
     ).toBeLessThanOrEqual(1);
@@ -212,21 +217,29 @@ describe(SkyfieldSkyService, () => {
 
   it("steps a border along right ascension and declination, short across 0h", () => {
     const [border] = sky.constellationBoundaries;
-    const west = (border?.points ?? [])
-      .map((pair) => toPoint(pair))
-      .filter(([hours]) => hours !== 1);
+    const points = (border?.points ?? []).map((pair) => toPoint(pair));
+    const west = points.filter(([hours]) => hours !== 1);
+    const south = points.filter(([hours]) => hours === 1);
 
     expect(border).toMatchObject({
       firstConstellationId: "Ari",
       secondConstellationId: "Cet",
       sequence: 4,
     });
-    expect(west.every(([hours]) => hours >= 23 || hours < 1)).toBe(true);
-    // Along RA/declination: the first leg stays on its straight line in both.
-    expect(west[1]?.[1]).toBeCloseTo(
-      10 + ((((west[1]?.[0] ?? 0) + 1) % 24) * 4) / 2,
-      3,
-    );
+    // Both legs are some thirty degrees long, at under a degree a step.
+    expect(west.length).toBeGreaterThan(30);
+    expect(south.length).toBeGreaterThan(30);
+
+    for (const [hours, degrees] of west) {
+      expect(hours >= 23 || hours < 1).toBe(true);
+      // Along RA/declination: the first leg stays on its straight line in both.
+      expect(degrees).toBeCloseTo(10 + (((hours + 1) % 24) * 4) / 2, 3);
+    }
+
+    for (const [, degrees] of south) {
+      expect(degrees).toBeGreaterThanOrEqual(-20);
+      expect(degrees).toBeLessThanOrEqual(14);
+    }
   });
 
   it("rounds hours to five decimals and degrees to four", () => {
@@ -299,6 +312,8 @@ describe(SkyfieldSkyService, () => {
       color: "#fbbf24",
       slug: "summer",
     });
+    // A quarter turn, less than a degree a step.
+    expect(sky.activeSeasonArc?.points.length).toBeGreaterThan(90);
     expect(sky.hexadecans).toHaveLength(8);
     expect(sky.solarApsides.map(({ slug }) => slug)).toStrictEqual([
       "perihelion",

@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import {
+  ECLIPTIC_STEP_DEGREES,
   SIGN_BOUNDARY_HALF_LATITUDE_DEGREES,
   SIGN_BOUNDARY_STEPS,
   SIGN_PIE_STEPS,
@@ -9,8 +10,10 @@ import {
 import { SkyfieldProjectionService } from "../skyfield-projection/skyfield-projection.service";
 
 import {
+  HEXADECAN_HALF_LATITUDE_DEGREES,
   SOLAR_APHELION_LONGITUDE_DEGREES,
   SOLAR_PERIHELION_LONGITUDE_DEGREES,
+  SUBDIVISION_HALF_LATITUDE_DEGREES,
   WHEEL_LABEL_LATITUDE_DEGREES,
   WHEEL_OF_THE_YEAR_DIVISIONS,
   WHEEL_SEASON_LABEL_LATITUDE_DEGREES,
@@ -239,11 +242,13 @@ export class SkyfieldAlmanacService {
   /**
    * The hexadecan ticks, midway between the wheel's eight divisions.
    */
-  public buildHexadecans(stepDegrees = 2): SkyPoint[][] {
+  public buildHexadecans(
+    stepDegrees = (2 * HEXADECAN_HALF_LATITUDE_DEGREES) / SIGN_BOUNDARY_STEPS,
+  ): SkyPoint[][] {
     return Array.from({ length: 8 }, (_, index) =>
       this.skyfieldProjectionService.buildEclipticMeridian(
         22.5 + index * 45,
-        [-6, 6],
+        [-HEXADECAN_HALF_LATITUDE_DEGREES, HEXADECAN_HALF_LATITUDE_DEGREES],
         stepDegrees,
       ),
     );
@@ -254,7 +259,7 @@ export class SkyfieldAlmanacService {
    */
   public buildSeasonArc(
     seasonSlug: string,
-    stepDegrees = 5,
+    stepDegrees = ECLIPTIC_STEP_DEGREES,
   ): SkyfieldSeasonArc | undefined {
     const division = WHEEL_OF_THE_YEAR_DIVISIONS.find(
       (entry) => entry.slug === seasonSlug,
@@ -300,7 +305,7 @@ export class SkyfieldAlmanacService {
    */
   public buildSignSubdivisions(
     subdivisions: Readonly<SkyfieldSignSubdivisions>,
-    stepDegrees = 1.5,
+    stepDegrees = (2 * SUBDIVISION_HALF_LATITUDE_DEGREES) / SIGN_BOUNDARY_STEPS,
   ): SkyPoint[][] {
     const longitudes = new Set<number>();
 
@@ -321,7 +326,7 @@ export class SkyfieldAlmanacService {
     return Array.from(longitudes, (lon) =>
       this.skyfieldProjectionService.buildEclipticMeridian(
         lon,
-        [-4.5, 4.5],
+        [-SUBDIVISION_HALF_LATITUDE_DEGREES, SUBDIVISION_HALF_LATITUDE_DEGREES],
         stepDegrees,
       ),
     );
