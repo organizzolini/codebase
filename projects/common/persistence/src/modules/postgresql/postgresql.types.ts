@@ -4,8 +4,10 @@ import type { POSTGRES_ENVIRONMENT_SUFFIXES } from "./postgresql.constants";
 import type { DataSourceOptions } from "typeorm";
 import type { z } from "zod";
 
-/** How one analytical query runs, beyond the memory cap. */
-export interface AnalyticalQuerySettings {
+/** One analytical statement and how it runs, beyond the memory cap. */
+export interface AnalyticalStatement {
+  /** The statement to run. */
+  readonly sql: string;
   /** DuckDB threads for DuckLake scans; the server's own setting when unset. */
   readonly threads?: number;
 }

@@ -473,12 +473,10 @@ describe("analytical ingest", () => {
 
     it("runs a query on the DuckLake threads it asks for", async () => {
       await expect(
-        queryAnalytical(
-          lake,
-          "SELECT * FROM ducklake.query('SELECT current_setting(''threads'')::int AS threads')",
-          [],
-          { threads: 2 },
-        ),
+        queryAnalytical(lake, {
+          sql: "SELECT * FROM ducklake.query('SELECT current_setting(''threads'')::int AS threads')",
+          threads: 2,
+        }),
       ).resolves.toStrictEqual([{ threads: 2 }]);
     });
 

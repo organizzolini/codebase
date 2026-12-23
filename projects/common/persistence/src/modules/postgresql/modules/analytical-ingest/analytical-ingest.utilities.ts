@@ -18,7 +18,7 @@ import {
   setDuckLakeThreadsSql,
 } from "./analytical-ingest.constants";
 
-import type { AnalyticalQuerySettings } from "../../postgresql.types";
+import type { AnalyticalStatement } from "../../postgresql.types";
 import type { QueryRunner } from "typeorm";
 
 // 🌎 Public Functions
@@ -83,20 +83,23 @@ export async function installAnalyticalIngest(
 }
 
 /**
- * Runs `sql` on `<schema>_analytical`, capped and spilled, in one transaction,
+ * Runs a statement on `<schema>_analytical`, capped and spilled, in one transaction,
  * a few at a time. The schema comes from configuration, never a parameter.
  */
 export async function queryAnalytical<
   Row extends object = Record<string, unknown>,
 >(
   dataSource: DataSource,
-  sql: string,
+  statement: AnalyticalStatement | string,
   parameters: readonly unknown[] = [],
-  settings: AnalyticalQuerySettings = {},
 ): Promise<Row[]> {
   await takeQueryPlace();
   try {
-    return await queryInTransaction<Row>(dataSource, sql, parameters, settings);
+    return await queryInTransaction<Row>(
+      dataSource,
+      typeof statement === "string" ? { sql: statement } : statement,
+      parameters,
+    );
   } finally {
     giveBackQueryPlace();
   }
@@ -141,9 +144,8 @@ function giveBackQueryPlace(): void {
 /** Sets the session's memory cap and spill directory, then runs the query on the same session. */
 async function queryCapped<Row extends object>(
   runner: QueryRunner,
-  sql: string,
+  { sql, threads }: AnalyticalStatement,
   parameters: readonly unknown[],
-  { threads }: AnalyticalQuerySettings,
 ): Promise<Row[]> {
   await runner.query(SET_DUCKLAKE_MEMORY_LIMIT_SQL);
   if (threads !== undefined) {
@@ -182,12 +184,11 @@ async function queryCronDatabase(
   }
 }
 
-/** Runs `sql` in a transaction, repairing the session on failure. */
+/** Runs the statement in a transaction, repairing the session on failure. */
 async function queryInTransaction<Row extends object>(
   dataSource: DataSource,
-  sql: string,
+  statement: AnalyticalStatement,
   parameters: readonly unknown[],
-  settings: AnalyticalQuerySettings,
 ): Promise<Row[]> {
   const { options } = dataSource;
   if (options.type !== "postgres" || !options.schema) {
@@ -204,7 +205,7 @@ async function queryInTransaction<Row extends object>(
     await runner.query(postgresSetLocalSearchPath(analytical));
     // So a hung query fails and frees its place.
     await runner.query(SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL);
-    const rows = await queryCapped<Row>(runner, sql, parameters, settings);
+    const rows = await queryCapped<Row>(runner, statement, parameters);
     await runner.commitTransaction();
     return rows;
   } catch (error) {

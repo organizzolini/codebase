@@ -154,7 +154,7 @@ describe("analytical-ingest utilities", () => {
       options: { schema: "fixture", type: "postgres" },
     });
 
-    await queryAnalytical(dataSource, "query", [], { threads: 2 });
+    await queryAnalytical(dataSource, { sql: "query", threads: 2 });
     await queryAnalytical(dataSource, "query without");
 
     const statements = runner.query.mock.calls.map(([sql]) => sql);

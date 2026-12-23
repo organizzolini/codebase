@@ -84,9 +84,8 @@ export class NumbersService {
         this.numbersQueryService.compileNumbers(request);
       const rows = await queryAnalytical<NumbersRow>(
         this.dataSource,
-        sql,
+        { ...ANALYTICAL_QUERY_SETTINGS, sql },
         parameters,
-        ANALYTICAL_QUERY_SETTINGS,
       );
       const values = rows.flatMap(({ value }) =>
         value === null ? [] : [value],

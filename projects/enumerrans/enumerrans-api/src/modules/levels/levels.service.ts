@@ -55,9 +55,8 @@ export class LevelsService {
         this.numbersQueryService.compileLevel(request);
       const rows = await queryAnalytical<LevelRow>(
         this.dataSource,
-        sql,
+        { ...ANALYTICAL_QUERY_SETTINGS, sql },
         parameters,
-        ANALYTICAL_QUERY_SETTINGS,
       );
       const { levels = [], path = [] } = request;
 
