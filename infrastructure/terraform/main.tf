@@ -216,17 +216,12 @@ module "kubernetes" {
 
 # 🚀 Applications
 
-module "caelundas_database" {
-  source = "../../projects/caelundas/caelundas-db/infrastructure/terraform/database"
+# One entry per deployed project, so every database is set up the same way.
+module "database" {
+  source   = "../../projects/common/persistence/infrastructure/terraform/database"
+  for_each = toset(["caelundas", "enumerrans"])
 
-  platform_namespace = module.kubernetes.platform_namespace
-  registry_username  = var.ghcr_pull_username
-  registry_token     = var.ghcr_pull_token
-}
-
-module "enumerrans_database" {
-  source = "../../projects/enumerrans/enumerrans-db/infrastructure/terraform/database"
-
+  project            = each.key
   platform_namespace = module.kubernetes.platform_namespace
   registry_username  = var.ghcr_pull_username
   registry_token     = var.ghcr_pull_token
