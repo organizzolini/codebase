@@ -47,9 +47,10 @@ sides.
 
 Measure each project the change touched, from its own folder, at both refs. A
 project with no configuration of its own is covered by the root's: measure the
-repository root for it, as the block does. **Pass no `--output-*` flag**: a report written into the tree is noise in the
-diff, and some linters read it. The base goes in a throwaway git worktree, so
-both sides are measured on one Node runtime:
+repository root for it, as the block does. **Pass no `--output-*` flag**: a
+report written into the tree is noise in the diff, and some linters read it. The
+base goes in a throwaway git worktree, so both sides are measured on one Node
+runtime:
 
 ```bash
 (
@@ -71,10 +72,10 @@ both sides are measured on one Node runtime:
 ```
 
 It stops at the first failure, and `diff` exits `1` when the sides differ. A
-project the branch adds has no before, so its `before` is `null`. A worktree has no installed dependencies, so install them there first if the
-configuration imports any. The metric `name` is stable across runs and is the
-join key. A metric present before and absent now was removed, which is worth
-saying.
+project the branch adds has no before, so its `before` is `null`. A worktree has
+no installed dependencies, so install them there first if the configuration
+imports any. The metric `name` is stable across runs and is the join key. A
+metric present before and absent now was removed, which is worth saying.
 
 ## Read by kind, not by total
 

@@ -129,8 +129,8 @@ It prints one markdown section, in this order:
 
 On a stacked branch, give the parent branch as `--base`. `codometer changes
 --base` reads both sides through git, so it needs git 2.34 or later and the
-history back to that point, and leaves the index and working tree alone. It needs no build. What counts as an item is declared in
-[changes.md](changes.md).
+history back to that point, and leaves the index and working tree alone. It
+needs no build. What counts as an item is declared in [changes.md](changes.md).
 
 | Flag                       | Purpose                                                                   |
 | -------------------------- | ------------------------------------------------------------------------- |
