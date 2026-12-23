@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { IDENTIFIER_PATTERN } from "../analytical-ingest/analytical-ingest.constants";
 import { PROJECT_NAME_PATTERN } from "../../postgresql.constants";
+import { IDENTIFIER_PATTERN } from "../analytical-ingest/analytical-ingest.constants";
 
 // 🔐 Private Constants
 
