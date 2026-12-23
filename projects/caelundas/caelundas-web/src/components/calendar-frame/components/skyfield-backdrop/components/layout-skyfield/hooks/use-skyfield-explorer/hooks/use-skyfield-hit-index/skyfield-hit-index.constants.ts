@@ -1,19 +1,8 @@
-import { measureSkyfieldLabels } from "../../../../../../hooks/use-skyfield-canvas/hooks/use-skyfield-paint/hooks/use-skyfield-marks/skyfield-labels.utilities";
 import {
   ASPECT_PIXELS,
   BODY_PIXELS,
   CONSTELLATION_PIXELS,
 } from "../use-skyfield-hover/use-skyfield-hover.constants";
-
-import {
-  listAspectItems,
-  listBodyItems,
-  listEclipseItems,
-  listFigureItems,
-  listStarItems,
-} from "./skyfield-hit-items.utilities";
-
-import type { SkyfieldHitSource } from "./use-skyfield-hit-index.types";
 
 // 🔐 Private Constants
 
@@ -39,13 +28,3 @@ export const SKYFIELD_HIT_REACHES = {
   constellation: CONSTELLATION_PIXELS,
   eclipse: ASPECT_PIXELS,
 } as const;
-
-/** What a pointer can land on, each kind in draw order. */
-export const SKYFIELD_HIT_SOURCES: readonly SkyfieldHitSource[] = [
-  listBodyItems,
-  measureSkyfieldLabels,
-  listStarItems,
-  listAspectItems,
-  listEclipseItems,
-  listFigureItems,
-];

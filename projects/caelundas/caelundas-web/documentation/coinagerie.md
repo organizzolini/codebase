@@ -63,6 +63,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **conjunction**: Aspect at zero degrees between two bodies, with harmonic 1 and its own conjunction-0 icon in the glyph map.
 - **constellation**: Named star pattern the night sky draws with its own lines, from catalog records, listed as folders in the sky menu.
 - **contraparallel**: Aspect between bodies with equal declination on opposite sides of the equator; the project lists it only here.
+- **coordinate**: A number placing a point of the sky, the hours and degrees interleaved in one array for projecting a list at once.
 - **cosine**: The cosine of the Moon's angle from the Sun, which sets how far its terminator bulges on the canvas.
 - **cradle**: Calendar glyph mapped from the bed emoji to cradle-icon.png, used for one event label in the glyph map.
 - **crescent**: Moon phase between new and quarter, offered as a filter value and drawn with waxing or waning crescent icons.
@@ -213,7 +214,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **painter**:
 - **pallas**: A Main Belt asteroid, named in event labels such as Mars biquintile Pallas, with its own glyph.
 - **pause**: Flag stopping automatic star drift while the user explores the interactive Skyfield layout in `useSkyfield`.
-- **pen**: The canvas context, frame and scales every skyfield layer draws one frame with.
 - **pentagram**: The star glyph for a five-pointed pattern, mapped to its own PNG icon in the glyph set.
 - **peregrine**: A planet with no dignity or debility in its sign, drawn as a yellow skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **perigee**:
@@ -287,7 +287,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sprite**: The one glow image drawn once and copied behind every bright star.
 - **square**: The 90-degree aspect, a harmonic-four pattern, shown in event names beside its glyph.
 - **star**: Celestial point in the night sky, as in the morning-star and evening-star icons and the sky backdrop.
-- **station**: A body standing still between direct and retrograde motion, drawn as two gold rings.
 - **stellium**: Three or more bodies all in conjunction with one another, named by its count and given a glyph icon.
 - **stretch**: A crowded part of one day in the hour grid: every event touching a time with more than the crowding limit side by side, where events merge into blocks by group. Found by `useFindStretches` in `use-find-stretches.ts`.
 - **subdivision**: A decan or half-sign tick within a zodiac sign, served to the web as `signSubdivisions` in the skyfield `sky` data.

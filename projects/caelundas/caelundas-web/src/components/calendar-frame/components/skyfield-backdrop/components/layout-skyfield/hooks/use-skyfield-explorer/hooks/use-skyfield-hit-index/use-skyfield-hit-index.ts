@@ -28,8 +28,8 @@ export function useSkyfieldHitIndex(): UseSkyfieldHitIndexResult {
       const last = cache.current;
 
       if (
-        last?.view.frame === view.frame &&
-        last.view.scene === view.scene &&
+        last?.view.view === view.view &&
+        last.view.labels === view.labels &&
         last.view.constellations === view.constellations &&
         last.view.lines === view.lines
       ) {
@@ -37,7 +37,7 @@ export function useSkyfieldHitIndex(): UseSkyfieldHitIndexResult {
       }
 
       const index = buildSkyfieldHitIndex(
-        listSkyfieldHitItems(view.scene, view.frame, view),
+        listSkyfieldHitItems(view.view, view.labels, view),
         SKYFIELD_HIT_CELL_PIXELS,
       );
 

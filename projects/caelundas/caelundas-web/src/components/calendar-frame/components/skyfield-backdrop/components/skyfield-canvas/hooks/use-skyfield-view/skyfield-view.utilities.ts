@@ -1,0 +1,291 @@
+import { STAR_COORDINATES } from "./skyfield-projection.constants";
+import {
+  computeEclipticLongitude,
+  projectCoordinates,
+  projectSkyPoint,
+} from "./skyfield-projection.utilities";
+
+import type {
+  SkyfieldScene,
+  SkyfieldSceneBody,
+} from "../../skyfield-canvas.types";
+import type {
+  ScreenPoint,
+  SkyfieldChord,
+  SkyfieldCurve,
+  SkyfieldFrame,
+  SkyfieldMarked,
+  SkyfieldView,
+  Viewport,
+} from "./use-skyfield-view.types";
+
+// 🌎 Public Functions
+
+/** The whole sky as it falls on the screen. */
+export function projectSkyfield(
+  {
+    almanac,
+    bodies,
+    sky,
+  }: Readonly<Pick<SkyfieldScene, "almanac" | "bodies" | "sky">>,
+  frame: SkyfieldFrame,
+): SkyfieldView {
+  const edge = projectSkyPoint(frame, [0, -45]);
+  const placed = projectMarks(frame, bodies, "point");
+  const arc = sky.activeSeasonArc;
+
+  return {
+    apsides: projectMarks(frame, sky.solarApsides, "point"),
+    aspects: projectChords(placed, almanac?.aspects ?? []),
+    bodies: placed,
+    borders: projectCurves(frame, selectBorders(sky)),
+    divisionLabels: projectMarks(frame, sky.wheelDivisions, "labelPoint"),
+    eclipses: projectChords(placed, almanac?.eclipses ?? []),
+    ecliptic: projectCurves(frame, [{ points: sky.ecliptic }]),
+    figures: projectCurves(frame, sky.constellationSegments),
+    frame,
+    hexadecans: projectCurves(frame, wrapCurves(sky.hexadecans)),
+    mapEdgeRadius:
+      edge && Math.hypot(edge.x - frame.pole.x, edge.y - frame.pole.y),
+    moonPhaseDegrees: computeMoonPhase(bodies),
+    seasonArc: projectCurves(frame, arc ? [arc] : []),
+    seasonLabels: projectMarks(frame, sky.seasonLabels, "point"),
+    signBoundaries: projectCurves(frame, sky.signBoundaries),
+    signLabels: projectMarks(frame, sky.signLabels, "point"),
+    spokes: projectCurves(frame, sky.wheelDivisions),
+    stars: {
+      points: projectStars(frame, sky.stars),
+      rows: sky.stars,
+    },
+    subdivisions: projectCurves(frame, wrapCurves(sky.signSubdivisions)),
+  };
+}
+
+/** The square about the pole that reaches the window's farthest corner. */
+export function toDiscFrame(frame: SkyfieldFrame): SkyfieldFrame {
+  const { pole, viewport } = frame;
+  const reach = Math.ceil(
+    Math.hypot(
+      Math.max(pole.x, viewport.width - pole.x),
+      Math.max(pole.y, viewport.height - pole.y),
+    ),
+  );
+  const middle = { x: reach, y: reach };
+
+  return {
+    ...frame,
+    center: middle,
+    pole: middle,
+    viewport: { height: 2 * reach, width: 2 * reach },
+  };
+}
+
+// 🔏 Private Functions
+
+/** The Moon's angle east of the Sun, when both are in the sky. */
+function computeMoonPhase(
+  bodies: readonly SkyfieldSceneBody[],
+): number | undefined {
+  const sun = bodies.find((body) => body.slug === "sun");
+  const moon = bodies.find((body) => body.slug === "moon");
+
+  if (sun === undefined || moon === undefined) {
+    return undefined;
+  }
+
+  const east =
+    computeEclipticLongitude(moon.point) - computeEclipticLongitude(sun.point);
+
+  return ((east % 360) + 360) % 360;
+}
+
+/** Whether the box around any segment of the runs meets the canvas. */
+function meetsCanvas(
+  { height, width }: Viewport,
+  runs: readonly (readonly ScreenPoint[])[],
+): boolean {
+  for (const run of runs) {
+    let previous: ScreenPoint | undefined;
+
+    for (const point of run) {
+      if (
+        previous &&
+        Math.max(previous.x, point.x) >= 0 &&
+        Math.max(previous.y, point.y) >= 0 &&
+        Math.min(previous.x, point.x) <= width &&
+        Math.min(previous.y, point.y) <= height
+      ) {
+        return true;
+      }
+
+      previous = point;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * The straight line of each row whose two bodies both show; a row naming
+ * none, an eclipse, joins the Sun to the Moon.
+ */
+function projectChords<Row extends object>(
+  bodies: readonly SkyfieldMarked<SkyfieldSceneBody>[],
+  rows: readonly (Row & { bodyASlug?: string; bodyBSlug?: string })[],
+): SkyfieldChord<Row>[] {
+  const chords: SkyfieldChord<Row>[] = [];
+  const placed = new Map<string, SkyfieldMarked<SkyfieldSceneBody>>();
+
+  for (const body of bodies) {
+    placed.set(body.row.slug, body);
+  }
+
+  for (const row of rows) {
+    const first = placed.get(row.bodyASlug ?? "sun");
+    const second = placed.get(row.bodyBSlug ?? "moon");
+
+    if (first && second) {
+      const apart =
+        computeEclipticLongitude(first.row.point) -
+        computeEclipticLongitude(second.row.point);
+
+      chords.push({
+        end: second.point,
+        row,
+        separationDegrees: Math.abs(
+          ((((apart + 540) % 360) + 360) % 360) - 180,
+        ),
+        start: first.point,
+      });
+    }
+  }
+
+  return chords;
+}
+
+/** Each curve in runs of two points or more. */
+function projectCurves<Row extends { points: readonly (readonly number[])[] }>(
+  frame: SkyfieldFrame,
+  rows: readonly Row[],
+): SkyfieldCurve<Row>[] {
+  const curves: SkyfieldCurve<Row>[] = [];
+
+  for (const row of rows) {
+    const coordinates = new Float64Array(2 * row.points.length);
+
+    for (const [index, [hours = 0, degrees = 0]] of row.points.entries()) {
+      coordinates[2 * index] = hours;
+      coordinates[2 * index + 1] = degrees;
+    }
+
+    const runs = splitRuns(projectCoordinates(frame, coordinates));
+
+    curves.push({ row, runs, visible: meetsCanvas(frame.viewport, runs) });
+  }
+
+  return curves;
+}
+
+/** The rows whose point of the sky, held under a name, shows. */
+function projectMarks<
+  Field extends "labelPoint" | "point",
+  Row extends Record<Field, readonly number[]>,
+>(
+  frame: SkyfieldFrame,
+  rows: readonly Row[],
+  field: Field,
+): SkyfieldMarked<Row>[] {
+  const coordinates = new Float64Array(2 * rows.length);
+
+  for (const [index, row] of rows.entries()) {
+    const [hours = 0, degrees = 0] = row[field];
+
+    coordinates[2 * index] = hours;
+    coordinates[2 * index + 1] = degrees;
+  }
+
+  const points = projectCoordinates(frame, coordinates);
+  const marks: SkyfieldMarked<Row>[] = [];
+
+  for (const [index, row] of rows.entries()) {
+    const x = points[2 * index] ?? Number.NaN;
+
+    if (!Number.isNaN(x)) {
+      marks.push({ point: { x, y: points[2 * index + 1] ?? 0 }, row });
+    }
+  }
+
+  return marks;
+}
+
+/** Every star's x and y; their hours and degrees are read from a sky once. */
+function projectStars(
+  frame: SkyfieldFrame,
+  stars: SkyfieldView["stars"]["rows"],
+): Float64Array {
+  let coordinates = STAR_COORDINATES.get(stars);
+
+  if (coordinates === undefined) {
+    coordinates = new Float64Array(2 * stars.length);
+
+    for (const [index, star] of stars.entries()) {
+      coordinates[2 * index] = star.rightAscensionHours;
+      coordinates[2 * index + 1] = star.declinationDegrees;
+    }
+
+    STAR_COORDINATES.set(stars, coordinates);
+  }
+
+  return projectCoordinates(frame, coordinates);
+}
+
+/** The shared borders beside a selected constellation. */
+function selectBorders({
+  constellationBoundaries,
+  selectedConstellations,
+}: SkyfieldScene["sky"]): NonNullable<
+  SkyfieldScene["sky"]["constellationBoundaries"]
+> {
+  const selected = new Set(selectedConstellations);
+
+  return (constellationBoundaries ?? []).filter(
+    ({ firstConstellationId, secondConstellationId }) =>
+      selected.has(firstConstellationId) || selected.has(secondConstellationId),
+  );
+}
+
+/** Screen places split where the sky is not drawn; a lone point is no run. */
+function splitRuns(places: Float64Array): ScreenPoint[][] {
+  const runs: ScreenPoint[][] = [];
+  let run: ScreenPoint[] = [];
+
+  for (let index = 0; index < places.length; index += 2) {
+    const point = { x: Number(places[index]), y: Number(places[index + 1]) };
+
+    if (Number.isNaN(point.x)) {
+      run = [];
+      continue;
+    }
+
+    run.push(point);
+
+    if (run.length === 2) {
+      runs.push(run);
+    }
+  }
+
+  return runs;
+}
+
+/** Point lists as rows a curve can be projected from. */
+function wrapCurves(
+  lines: SkyfieldScene["sky"]["hexadecans"],
+): { points: SkyfieldScene["sky"]["hexadecans"][number] }[] {
+  const rows: { points: SkyfieldScene["sky"]["hexadecans"][number] }[] = [];
+
+  for (const points of lines) {
+    rows.push({ points });
+  }
+
+  return rows;
+}

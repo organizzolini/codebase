@@ -1,13 +1,10 @@
 import type { SkyfieldSkyFieldsFragment } from "../../../../../../../../../../graphql/generated/operations";
-import type {
-  SkyfieldLabelBox,
-  SkyfieldScene,
-} from "../../../../../../hooks/use-skyfield-canvas/hooks/use-skyfield-paint/use-skyfield-paint.types";
+import type { SkyfieldConstellationDetail } from "../../../../../../hooks/use-skyfield/skyfield.types";
+import type { SkyfieldLabelBox } from "../../../../../skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types";
 import type {
   ScreenPoint,
-  SkyfieldFrame,
-} from "../../../../../../hooks/use-skyfield-canvas/skyfield-projection.types";
-import type { SkyfieldConstellationDetail } from "../../../../../../hooks/use-skyfield/skyfield.types";
+  SkyfieldView,
+} from "../../../../../skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
 import type { SkyfieldHoveredAspect } from "../../use-skyfield-explorer.types";
 
 // 🏷️ Types
@@ -58,17 +55,11 @@ export interface SkyfieldHitOptions {
   lines: boolean;
 }
 
-/** Lists one kind of thing on screen. */
-export type SkyfieldHitSource = (
-  scene: SkyfieldScene,
-  frame: SkyfieldFrame,
-  options: Readonly<SkyfieldHitOptions>,
-) => readonly SkyfieldHitItem[];
-
-/** The published view an index is built from. */
+/** The published drawing an index is built from. */
 export interface SkyfieldHitView extends SkyfieldHitOptions {
-  frame: SkyfieldFrame;
-  scene: SkyfieldScene;
+  /** Where the renderer drew each clickable label. */
+  labels: readonly SkyfieldLabelBox[];
+  view: SkyfieldView;
 }
 
 /** How a pointer reads the sky on screen. */

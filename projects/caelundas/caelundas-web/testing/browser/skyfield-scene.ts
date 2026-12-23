@@ -1,10 +1,19 @@
+import { paintSkyfieldCanvas } from "../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/hooks/use-skyfield-paint/skyfield-paint.utilities";
+import { projectSkyfield } from "../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/hooks/use-skyfield-view/skyfield-view.utilities";
+
+import { installRecordingContext } from "./recording-context";
+
+import type { SkyfieldShape } from "../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/hooks/use-skyfield-shapes/use-skyfield-shapes.types";
 import type {
-  SkyfieldPen,
+  SkyfieldFrame,
+  SkyfieldView,
+} from "../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
+import type {
   SkyfieldScene,
   SkyfieldStyle,
-} from "../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-canvas/hooks/use-skyfield-paint/use-skyfield-paint.types";
-import type { SkyfieldFrame } from "../../src/components/calendar-frame/components/skyfield-backdrop/hooks/use-skyfield-canvas/skyfield-projection.types";
+} from "../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/skyfield-canvas.types";
 import type { SkyfieldSkyFieldsFragment } from "../../src/graphql/generated/operations";
+import type { RecordingContext } from "./recording-context";
 
 // A sky small enough to work out by hand: the pole in the middle of an
 // 800x600 window, where the equator is 100 pixels from it, hour 0 straight
@@ -23,20 +32,6 @@ export function createSkyfieldFrame(
     scale: 100,
     viewport: { height: 600, width: 800 },
     zoom: 1,
-    ...overrides,
-  };
-}
-
-/** A pen over a context at zoom 1. */
-export function createSkyfieldPen(
-  context: CanvasRenderingContext2D,
-  overrides: Partial<SkyfieldPen> = {},
-): SkyfieldPen {
-  return {
-    context,
-    frame: createSkyfieldFrame(),
-    markScale: 1,
-    strokeScale: 1,
     ...overrides,
   };
 }
@@ -112,4 +107,26 @@ export function createSkyfieldStyle(
     tuning: false,
     ...overrides,
   };
+}
+
+/** A scene projected onto a frame. */
+export function createSkyfieldView(
+  scene: SkyfieldScene = createSkyfieldScene(),
+  frame: SkyfieldFrame = createSkyfieldFrame(),
+): SkyfieldView {
+  return projectSkyfield(scene, frame);
+}
+
+/** Paints shapes on an 800x600 canvas, answering what was drawn. */
+export function paintShapes(
+  shapes: readonly SkyfieldShape[],
+): RecordingContext {
+  const recording = installRecordingContext();
+
+  paintSkyfieldCanvas(document.createElement("canvas"), shapes, {
+    height: 600,
+    width: 800,
+  });
+
+  return recording;
 }

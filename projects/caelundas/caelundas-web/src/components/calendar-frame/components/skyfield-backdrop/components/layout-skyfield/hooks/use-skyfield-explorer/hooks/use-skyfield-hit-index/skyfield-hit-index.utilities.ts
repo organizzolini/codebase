@@ -13,8 +13,8 @@ import {
   SKYFIELD_HIT_REACHES,
 } from "./skyfield-hit-index.constants";
 
-import type { ScreenPoint } from "../../../../../../hooks/use-skyfield-canvas/skyfield-projection.types";
 import type { SkyfieldTarget } from "../../../../../../hooks/use-skyfield-target/use-skyfield-target.types";
+import type { ScreenPoint } from "../../../../../skyfield-canvas/hooks/use-skyfield-view/use-skyfield-view.types";
 import type { SkyfieldCandidate } from "../use-skyfield-hover/use-skyfield-hover.types";
 import type {
   SkyfieldHitIndex,

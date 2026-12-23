@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { installRecordingContext } from "../../../../../../../../../../../testing/browser/recording-context";
 import {
   createSkyfieldFrame,
   createSkyfieldScene,
   createSkyfieldStar,
+  createSkyfieldView,
 } from "../../../../../../../../../../../testing/browser/skyfield-scene";
 
 import {
@@ -15,7 +15,7 @@ import {
 import type {
   SkyfieldScene,
   SkyfieldSceneBody,
-} from "../../../../../../hooks/use-skyfield-canvas/hooks/use-skyfield-paint/use-skyfield-paint.types";
+} from "../../../../../skyfield-canvas/skyfield-canvas.types";
 
 const ORION = {
   designation: "Ori",
@@ -94,21 +94,20 @@ describe("skyfield hit items utilities", () => {
       const scene = createSkyfieldScene({}, { bodies: [body("mars", 6)] });
 
       expect(
-        listSkyfieldHitItems(scene, createSkyfieldFrame(), OPTIONS),
+        listSkyfieldHitItems(createSkyfieldView(scene), [], OPTIONS),
       ).toStrictEqual([
         { kind: "body", point: { x: 500, y: 300 }, slug: "mars" },
       ]);
     });
 
-    it("lists each label's box", () => {
-      installRecordingContext();
+    it("lists the boxes the renderer measured", () => {
+      const labels = [
+        { box: { bottom: 5, left: 0, right: 10, top: 0 }, key: "sign:aries" },
+      ];
 
-      const scene = createSkyfieldScene({
-        signLabels: [{ edge: "start", point: [0, 0], sign: "aries" }],
-      });
-      const items = listSkyfieldHitItems(scene, createSkyfieldFrame(), OPTIONS);
-
-      expect(items).toMatchObject([{ box: {}, key: "sign:aries" }]);
+      expect(
+        listSkyfieldHitItems(createSkyfieldView(), labels, OPTIONS),
+      ).toStrictEqual(labels);
     });
 
     it("lists the stars on the screen with their rows", () => {
@@ -117,8 +116,8 @@ describe("skyfield hit items utilities", () => {
         stars: [near, createSkyfieldStar({ declinationDegrees: -44 })],
       });
       const items = listSkyfieldHitItems(
-        scene,
-        createSkyfieldFrame({ scale: 200 }),
+        createSkyfieldView(scene, createSkyfieldFrame({ scale: 200 })),
+        [],
         OPTIONS,
       );
 
@@ -133,8 +132,8 @@ describe("skyfield hit items utilities", () => {
 
     it("lists aspect and eclipse chords with what their cards show", () => {
       const items = listSkyfieldHitItems(
-        createChordScene(),
-        createSkyfieldFrame(),
+        createSkyfieldView(createChordScene()),
+        [],
         OPTIONS,
       );
       const chords = items.slice(3);
@@ -205,7 +204,11 @@ describe("skyfield hit items utilities", () => {
           { designation: "Gone", points: [[0, 0]] },
         ],
       });
-      const items = listSkyfieldHitItems(scene, createSkyfieldFrame(), OPTIONS);
+      const items = listSkyfieldHitItems(
+        createSkyfieldView(scene),
+        [],
+        OPTIONS,
+      );
 
       expect(items).toMatchObject([
         { designation: "Ori", name: "Orion" },
@@ -228,7 +231,7 @@ describe("skyfield hit items utilities", () => {
       });
 
       expect(
-        listSkyfieldHitItems(scene, createSkyfieldFrame(), {
+        listSkyfieldHitItems(createSkyfieldView(scene), [], {
           ...OPTIONS,
           lines: false,
         }),

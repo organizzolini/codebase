@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   createSkyfieldFrame,
   createSkyfieldScene,
+  createSkyfieldView,
 } from "../../../../../../../../../../../testing/browser/skyfield-scene";
 
 import { useSkyfieldHitIndex } from "./use-skyfield-hit-index";
@@ -21,21 +22,23 @@ describe(useSkyfieldHitIndex, () => {
     const { rerender, result } = renderHook(() => useSkyfieldHitIndex());
     const view = {
       constellations: [],
-      frame: createSkyfieldFrame(),
+      labels: [],
       lines: true,
-      scene: createSkyfieldScene(
-        {},
-        {
-          bodies: [
-            {
-              color: "#ffffff",
-              name: "Mars",
-              point: [6, 0],
-              radius: 7,
-              slug: "mars",
-            },
-          ],
-        },
+      view: createSkyfieldView(
+        createSkyfieldScene(
+          {},
+          {
+            bodies: [
+              {
+                color: "#ffffff",
+                name: "Mars",
+                point: [6, 0],
+                radius: 7,
+                slug: "mars",
+              },
+            ],
+          },
+        ),
       ),
     };
     const { readHitIndex } = result.current;
@@ -50,7 +53,23 @@ describe(useSkyfieldHitIndex, () => {
 
     const turned = readHitIndex({
       ...view,
-      frame: createSkyfieldFrame({ rotationDegrees: 90 }),
+      view: createSkyfieldView(
+        createSkyfieldScene(
+          {},
+          {
+            bodies: [
+              {
+                color: "#ffffff",
+                name: "Mars",
+                point: [6, 0],
+                radius: 7,
+                slug: "mars",
+              },
+            ],
+          },
+        ),
+        createSkyfieldFrame({ rotationDegrees: 90 }),
+      ),
     });
 
     expect(turned).not.toBe(first);
