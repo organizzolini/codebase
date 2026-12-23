@@ -30,7 +30,16 @@ import type { PostgresUriConnection } from "../../../../../postgresql-utilities/
 import type { PostgresMergeResult } from "../../postgresql-merge.types";
 
 /** Parents before children; `links` also needs `tags`, and `slots` a composite key. */
-const TABLES = ["events", "tags", "links", "notes", "others", "days", "slots"];
+const TABLES = [
+  "events",
+  "tags",
+  "links",
+  "notes",
+  "others",
+  "days",
+  "slots",
+  "spans",
+];
 
 const SCHEMA = [
   "CREATE TABLE fixture.events (id int PRIMARY KEY, month int NOT NULL)",
@@ -40,6 +49,7 @@ const SCHEMA = [
   "CREATE TABLE fixture.others (id int PRIMARY KEY)",
   'CREATE TABLE fixture.days ("on" int, ordinal int, month int NOT NULL, PRIMARY KEY ("on", ordinal))',
   'CREATE TABLE fixture.slots (id int PRIMARY KEY, "on" int, ordinal int, FOREIGN KEY ("on", ordinal) REFERENCES fixture.days)',
+  "CREATE TABLE fixture.spans (id int PRIMARY KEY, first_day date NOT NULL, last_day date NOT NULL)",
 ];
 
 /** The connection a service call takes, from a fixture database's. */
@@ -84,6 +94,7 @@ describe(PostgresqlMergeLimitsService, () => {
       "INSERT INTO fixture.others VALUES (1), (2)",
       "INSERT INTO fixture.days VALUES (1, 1, 1), (1, 2, 2)",
       "INSERT INTO fixture.slots VALUES (1, 1, 1), (2, 1, 2), (3, 1, NULL), (4, NULL, 2)",
+      "INSERT INTO fixture.spans VALUES (1, '-infinity', 'infinity'), (2, '2026-03-05', '2026-03-06')",
     ]) {
       await source.query(statement);
     }
@@ -260,6 +271,35 @@ describe(PostgresqlMergeLimitsService, () => {
         /--filter fixture\.events=month = 13 matches no rows/u,
       );
       await expect(copied("tags")).resolves.toStrictEqual([]);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "fails an empty period that open-ended rows overlap, when one must start in it",
+    async () => {
+      expect.hasAssertions();
+
+      /** Rows overlapping a month, provided some row starts inside it. */
+      const during = (first: string, last: string): string =>
+        `first_day <= date '${last}' and last_day >= date '${first}' and exists (select from fixture.spans where first_day between date '${first}' and date '${last}')`;
+
+      await expect(
+        merge({ spans: during("2030-01-01", "2030-01-31") }),
+      ).rejects.toThrow(/matches no rows/u);
+
+      await merge({ spans: during("2026-03-01", "2026-03-31") });
+
+      await expect(copied("spans")).resolves.toStrictEqual([1, 2]);
+
+      const plan = await source.query(
+        `EXPLAIN (FORMAT JSON) SELECT * FROM fixture.spans WHERE ${during("2026-03-01", "2026-03-31")}`,
+      );
+
+      // Uncorrelated, so Postgres evaluates it once for the whole statement.
+      expect(JSON.stringify(plan)).toContain(
+        '"Parent Relationship":"InitPlan"',
+      );
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

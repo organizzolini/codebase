@@ -4,6 +4,8 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+import { ExecutionService } from "@codebase/processes";
+
 import { PostgresqlSeedService } from "../../../src/modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.service";
 import { runCliCommandLine } from "../../command-line-runner";
 
@@ -52,9 +54,11 @@ function tablesOf(folder: string): string[] {
   const directory = path.join(WORKSPACE_ROOT, folder, "migrations");
   const tables = new Set<string>();
   for (const file of fs.globSync("*-up.sql", { cwd: directory }).toSorted()) {
-    const sql = fs.readFileSync(path.join(directory, file), "utf8");
+    const sql = fs
+      .readFileSync(path.join(directory, file), "utf8")
+      .replaceAll(/--.*$/gmu, "");
     for (const [, verb = "", name = ""] of sql.matchAll(
-      /^\s*(create|drop) table (?:if (?:not )?exists )?([\w".]+)/gimu,
+      /\b(create|drop) table (?:if (?:not )?exists )?([\w".]+)/giu,
     )) {
       const [table = "", schema = ""] = name
         .replaceAll('"', "")
@@ -84,6 +88,13 @@ describe("seed targets", () => {
     async ({ argv, name }) => {
       expect.hasAssertions();
 
+      // No step may start anything, whatever route reaches it.
+      vi.spyOn(ExecutionService.prototype, "executeAsync").mockResolvedValue({
+        status: 1,
+        stderr: "",
+        stdout: "",
+        timedOut: false,
+      });
       const steps = vi
         .spyOn(PostgresqlSeedService.prototype, "run")
         .mockResolvedValue();
@@ -108,6 +119,15 @@ describe("seed targets", () => {
 
       expect(filters).toHaveLength(templates.length);
       expect(filters.join(" ")).not.toMatch(/[{}]/u);
+    },
+  );
+
+  it.each(SEEDS.filter(({ argv }) => argv.join(" ").includes("{start}")))(
+    "$name fails a period in which nothing starts",
+    ({ argv }) => {
+      expect(valuesOf(argv, "--filter").join(" ")).toMatch(
+        /and exists \(select from \w+\.\w+ where start_local_day between date '\{start\}' and date '\{end\}'\)/u,
+      );
     },
   );
 
