@@ -67,10 +67,16 @@ export interface QueryBarStripProperties {
 
 /** Everything the strips can offer, supplied by the caller. */
 export interface QueryCatalog {
+  /** The levels drawn while the query names none. */
+  defaultGroup?: readonly (readonly string[])[] | undefined;
   /**
    * How results order when the query names no sort.
    */
   defaultSort?: QuerySortLevel | undefined;
+  /** Draws a grouping level's facet; absent, its groups name it. */
+  describeLevel?:
+    | ((slugs: readonly string[]) => QueryPickLook | undefined)
+    | undefined;
   /**
    * Draws a pick `selects` lacks; absent, its slug names it.
    */
@@ -130,6 +136,8 @@ export interface QueryCatalogGroup extends QueryCatalogOption {
    * Absent until loaded; the filter menu asks for them on expanding.
    */
   filters?: readonly QueryCatalogOption[] | undefined;
+  /** Leads its filters' slugs in a level, where bare ones repeat. */
+  levelPrefix?: string | undefined;
   /** What the search box of its filters says. */
   placeholder?: string | undefined;
 }
@@ -138,7 +146,7 @@ export interface QueryCatalogGroup extends QueryCatalogOption {
 export interface QueryCatalogLimits {
   /** Nodes of the filter tree, its root included. */
   filterNodes?: number | undefined;
-  /** Filters narrowing a grouping, over all its levels. */
+  /** Filters in a grouping, over all its levels. */
   groupingFilters?: number | undefined;
 }
 
@@ -222,7 +230,7 @@ export type QueryFoldableStrip =
 /** The query as the API takes it, with the page named. */
 export interface QueryInputShape {
   filtering?: { root: QueryFilterNode };
-  grouping?: { filters?: string[]; levels: string[] };
+  grouping?: { levels: string[][] };
   pagination: { page: number; size: number };
   sorting?: { levels: QuerySortLevel[] };
   viewing?: { view: string };
@@ -281,11 +289,9 @@ export interface QueryState {
    */
   folded?: readonly QueryFoldableStrip[] | undefined;
   /**
-   * The levels, and the `group/filter` references narrowing any of them.
+   * Each level's slugs from the `groups` tree, outermost first.
    */
-  grouping?:
-    | undefined
-    | { filters?: readonly string[]; levels: readonly string[] };
+  grouping?: undefined | { levels: readonly (readonly string[])[] };
   layout: string;
   /**
    * Each opened heading's page, by its `>`-joined path; never sent.

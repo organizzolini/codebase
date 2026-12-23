@@ -9,7 +9,7 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QueryBar } from "../../query-bar";
-import { CATALOG, EMPTY_QUERY } from "../../query-bar.fixtures";
+import { EMPTY_QUERY, CATALOG as FIXTURE } from "../../query-bar.fixtures";
 
 import { GroupStrip } from "./group-strip";
 
@@ -18,6 +18,15 @@ import type { QueryCatalog, QueryState } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🔐 Private Constants
+
+/** The fixture, its filters unique in a level only under their group. */
+const CATALOG: QueryCatalog = {
+  ...FIXTURE,
+  groups: FIXTURE.groups.map((group) => ({
+    ...group,
+    levelPrefix: `${group.slug}/`,
+  })),
+};
 
 /** The catalog once the Primes filters arrived. */
 const LOADED: QueryCatalog = {
@@ -37,11 +46,13 @@ const NESTED: QueryCatalog = {
       children: [
         {
           filters: [{ name: "Three", slug: "three" }],
+          levelPrefix: "mersenne/",
           name: "Mersenne",
           slug: "mersenne",
         },
       ],
       filters: [{ name: "Two", slug: "two" }],
+      levelPrefix: "primes/",
       name: "Primes",
       slug: "primes",
     },
@@ -131,32 +142,62 @@ const FOLDERS: QueryCatalog = {
   ],
 };
 
-/** A catalog with more groups to switch to, some nested. */
-const MORE_GROUPS: QueryCatalog = {
-  ...CATALOG,
+/** A tag tree per group, one tag under two parents, bare slugs. */
+const TAGS: QueryCatalog = {
+  ...FIXTURE,
+  describeLevel: (slugs) =>
+    slugs.length > 2 ? { name: "Many", title: "Every one of many" } : undefined,
   groups: [
-    ...LOADED.groups,
     {
-      children: [{ filters: [], name: "Year", slug: "year" }],
-      filters: [],
-      folder: true,
-      name: "Date",
-      slug: "date",
+      filters: [
+        {
+          children: [{ name: "Stellium", slug: "sign_stellium" }],
+          name: "Zodiac",
+          slug: "sign_zodiac",
+        },
+        {
+          children: [{ name: "Stellium", slug: "sign_stellium" }],
+          name: "Pattern",
+          slug: "sign_pattern",
+        },
+        { name: "Aries", slug: "sign_aries" },
+        { name: "Taurus", slug: "sign_taurus" },
+      ],
+      name: "Sign",
+      slug: "sign",
     },
-    { filters: [], name: "Sign", slug: "sign" },
+    {
+      filters: [{ name: "Moon", slug: "body_moon" }],
+      name: "Body",
+      slug: "body",
+    },
   ],
 };
 
-/** The strip alone over a query it keeps, its facets able to switch groups. */
-function Switching(
+/** The levels last handed over. */
+function levels(): readonly (readonly string[])[] | undefined {
+  return grouping()?.levels;
+}
+
+/** Opens a facet's menu. */
+async function openFacet(name: RegExp): Promise<HTMLElement> {
+  fireEvent.click(button(name));
+
+  return screen.findByRole("tree");
+}
+
+/** The strip alone over a query it keeps, each level over the whole tree. */
+function Whole(
   properties: Readonly<{
     catalog?: QueryCatalog;
-    initial: QueryState;
-    onLoadFilters?: (group: string) => void;
+    levels?: string[][];
+    onCollapseAll?: (level: number) => void;
   }>,
 ): ReactNode {
-  const { catalog = MORE_GROUPS, initial, onLoadFilters } = properties;
-  const [value, setValue] = useState<QueryState>(initial);
+  const { catalog = TAGS, levels, onCollapseAll } = properties;
+  const [value, setValue] = useState<QueryState>(
+    levels ? { ...EMPTY_QUERY, grouping: { levels } } : EMPTY_QUERY,
+  );
 
   return (
     <GroupStrip
@@ -165,41 +206,11 @@ function Switching(
         emitted.push(next);
         setValue(next);
       }}
-      onLoadFilters={onLoadFilters}
+      onCollapseAll={onCollapseAll}
       value={value}
-      switchLevels
+      wholeTreeLevels
     />
   );
-}
-
-/** Two levels, the first narrowed, to show what a switch keeps. */
-const GROUPED: QueryState = {
-  ...EMPTY_QUERY,
-  grouping: {
-    filters: ["parity/even", "primes/two"],
-    levels: ["parity", "primes"],
-  },
-};
-
-/** Opens a level's menu, then its branch of other groups. */
-async function openSwitch(name: RegExp): Promise<HTMLElement> {
-  fireEvent.click(button(name));
-  const tree = await screen.findByRole("tree");
-
-  fireEvent.click(row(tree, /^Switch group/));
-
-  return tree;
-}
-
-/** The rows of a tree, by what each says. */
-function rows(tree: HTMLElement): (null | string)[] {
-  return within(tree)
-    .getAllByRole("treeitem")
-    .map(
-      (item) =>
-        within(item).getAllByTestId("query-option-line")[0]?.textContent ??
-        null,
-    );
 }
 
 describe("group strip", () => {
@@ -271,7 +282,7 @@ describe("group strip", () => {
 
     tick(tree, /^Parity/);
 
-    expect(grouping()).toStrictEqual({ levels: ["parity"] });
+    expect(grouping()).toStrictEqual({ levels: [["parity"]] });
 
     tick(tree, /^Parity/);
 
@@ -285,25 +296,22 @@ describe("group strip", () => {
     fireEvent.click(row(tree, /^Parity/));
     fireEvent.click(row(tree, /^Even/));
 
-    expect(grouping()).toStrictEqual({
-      filters: ["parity/even"],
-      levels: ["parity"],
-    });
+    expect(grouping()).toStrictEqual({ levels: [["parity/even"]] });
     expect(row(tree, /^Parity/).getAttribute("aria-checked")).toBe("mixed");
 
     fireEvent.click(row(tree, /^Odd/));
 
-    expect(grouping()?.filters).toStrictEqual(["parity/even", "parity/odd"]);
+    expect(grouping()?.levels).toStrictEqual([["parity/even", "parity/odd"]]);
 
     tick(tree, /^Parity/);
 
-    expect(grouping()).toStrictEqual({ levels: ["parity"] });
+    expect(grouping()).toStrictEqual({ levels: [["parity"]] });
   });
 
   it("widens a level whose last filter is cleared, and narrows an unrestricted one", async () => {
     render(
       <Harness
-        initial={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+        initial={{ ...EMPTY_QUERY, grouping: { levels: [["parity"]] } }}
       />,
     );
     const tree = await openGroups();
@@ -311,11 +319,11 @@ describe("group strip", () => {
     fireEvent.click(row(tree, /^Parity/));
     fireEvent.click(row(tree, /^Even/));
 
-    expect(grouping()?.filters).toStrictEqual(["parity/even"]);
+    expect(grouping()?.levels).toStrictEqual([["parity/even"]]);
 
     fireEvent.click(row(tree, /^Even/));
 
-    expect(grouping()).toStrictEqual({ levels: ["parity"] });
+    expect(grouping()).toStrictEqual({ levels: [["parity"]] });
   });
 
   it("labels a narrowed level with its filters, in full in the title", () => {
@@ -323,10 +331,7 @@ describe("group strip", () => {
       <Harness
         initial={{
           ...EMPTY_QUERY,
-          grouping: {
-            filters: ["parity/even", "parity/odd"],
-            levels: ["parity"],
-          },
+          grouping: { levels: [["parity/even", "parity/odd"]] },
         }}
       />,
     );
@@ -338,7 +343,7 @@ describe("group strip", () => {
     cleanup();
     render(
       <Harness
-        initial={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+        initial={{ ...EMPTY_QUERY, grouping: { levels: [["parity"]] } }}
       />,
     );
 
@@ -348,7 +353,7 @@ describe("group strip", () => {
   it("opens one group's filters from its facet, keeping the menu open", async () => {
     render(
       <Harness
-        initial={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+        initial={{ ...EMPTY_QUERY, grouping: { levels: [["parity"]] } }}
       />,
     );
     fireEvent.click(button("Parity"));
@@ -363,7 +368,7 @@ describe("group strip", () => {
     fireEvent.click(row(tree, /^Even/));
     fireEvent.click(row(tree, /^Odd/));
 
-    expect(grouping()?.filters).toStrictEqual(["parity/even", "parity/odd"]);
+    expect(grouping()?.levels).toStrictEqual([["parity/even", "parity/odd"]]);
     expect(screen.getByRole("tree")).toBe(tree);
   });
 
@@ -372,7 +377,7 @@ describe("group strip", () => {
 
     render(
       <Harness
-        initial={{ ...EMPTY_QUERY, grouping: { levels: ["primes"] } }}
+        initial={{ ...EMPTY_QUERY, grouping: { levels: [["primes"]] } }}
         onLoadFilters={onLoadFilters}
       />,
     );
@@ -389,10 +394,7 @@ describe("group strip", () => {
     const onLoadFilters = vi.fn<(group: string) => void>();
     const initial = {
       ...EMPTY_QUERY,
-      grouping: {
-        filters: ["primes/two", "unknown/one"],
-        levels: ["primes", "unknown"],
-      },
+      grouping: { levels: [["primes/two"], ["unknown"]] },
     };
     const { rerender } = render(
       <Harness
@@ -426,17 +428,14 @@ describe("group strip", () => {
       <Harness
         initial={{
           ...EMPTY_QUERY,
-          grouping: {
-            filters: ["parity/even"],
-            levels: ["parity", "primes"],
-          },
+          grouping: { levels: [["parity/even"], ["primes"]] },
         }}
       />,
     );
     fireEvent.click(button("Parity: Even options"));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
-    expect(grouping()).toStrictEqual({ levels: ["primes"] });
+    expect(grouping()).toStrictEqual({ levels: [["primes"]] });
   });
 
   it.each(["Collapse all", "Expand all"])(
@@ -449,7 +448,7 @@ describe("group strip", () => {
         <Harness
           initial={{
             ...EMPTY_QUERY,
-            grouping: { levels: ["parity", "primes"] },
+            grouping: { levels: [["parity"], ["primes"]] },
           }}
           onCollapseAll={onCollapseAll}
           onExpandAll={onExpandAll}
@@ -467,7 +466,7 @@ describe("group strip", () => {
   it("offers neither without a handler", async () => {
     render(
       <Harness
-        initial={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+        initial={{ ...EMPTY_QUERY, grouping: { levels: [["parity"]] } }}
       />,
     );
     fireEvent.click(button("Parity options"));
@@ -482,7 +481,7 @@ describe("group strip", () => {
       <Harness
         initial={{
           ...EMPTY_QUERY,
-          grouping: { filters: ["primes/two"], levels: ["primes"] },
+          grouping: { levels: [["primes/two"]] },
         }}
       />,
     );
@@ -494,7 +493,7 @@ describe("group strip", () => {
   it("says a level's filters are loading, not that there are none", async () => {
     render(
       <Harness
-        initial={{ ...EMPTY_QUERY, grouping: { levels: ["primes"] } }}
+        initial={{ ...EMPTY_QUERY, grouping: { levels: [["primes"]] } }}
       />,
     );
     fireEvent.click(button("Primes"));
@@ -505,7 +504,7 @@ describe("group strip", () => {
 
   it("says a failed load could not load, and asks once more on reopening", async () => {
     const load = vi.fn<(group: string) => void>();
-    const initial = { ...EMPTY_QUERY, grouping: { levels: ["primes"] } };
+    const initial = { ...EMPTY_QUERY, grouping: { levels: [["primes"]] } };
     const draw = (failedGroups: string[]): ReactNode => (
       <Harness
         failedGroups={failedGroups}
@@ -582,7 +581,7 @@ describe("group strip", () => {
         failedGroups={failedGroups}
         initial={{
           ...EMPTY_QUERY,
-          grouping: { filters: ["primes/two"], levels: ["primes"] },
+          grouping: { levels: [["primes/two"]] },
         }}
         onLoadFilters={load}
       />
@@ -612,12 +611,14 @@ describe("group strip", () => {
             { name: "Even", slug: "even" },
             { name: "Odd", slug: "odd" },
           ],
+          levelPrefix: "parity/",
           name: "Parity",
           slug: "parity",
         },
         {
           category: "Kinds",
           filters: [{ name: "Two", slug: "two" }],
+          levelPrefix: "primes/",
           name: "Primes",
           slug: "primes",
         },
@@ -644,30 +645,26 @@ describe("group strip", () => {
         await screen.findByRole("menuitemcheckbox", { name: item }),
       );
     };
-    const narrowed = { filters: ["parity/even"], levels: ["parity"] };
+    const narrowed = { levels: [["parity/even"]] };
 
     it("adds the other levels, keeping its filters", async () => {
       await take("Group by children", narrowed);
 
-      expect(grouping()).toStrictEqual({
-        filters: ["parity/even"],
-        levels: ["parity", "primes"],
-      });
+      expect(levels()).toStrictEqual([["parity/even"], ["primes"]]);
     });
 
     it("keeps its filter among all the descendants taken", async () => {
       await take("Group by descendants", narrowed);
 
-      expect(grouping()).toStrictEqual({
-        filters: ["parity/even", "parity/odd", "primes/two"],
-        levels: ["parity", "primes"],
-      });
+      expect(levels()).toStrictEqual([
+        ["parity/even", "parity/odd"],
+        ["primes/two"],
+      ]);
     });
 
     it("drops it, filters and all, when every level is cleared", async () => {
       await take("Group by children", {
-        filters: ["parity/even"],
-        levels: ["parity", "primes"],
+        levels: [["parity/even"], ["primes"]],
       });
 
       expect(emitted.at(-1)).not.toHaveProperty("grouping");
@@ -694,15 +691,12 @@ describe("group strip", () => {
     fireEvent.click(row(tree, /^Primes/));
     tick(tree, /^Mersenne/);
 
-    expect(grouping()).toStrictEqual({ levels: ["mersenne"] });
+    expect(grouping()).toStrictEqual({ levels: [["mersenne"]] });
     expect(button("Mersenne")).toBeDefined();
 
     fireEvent.click(row(tree, /^Two/));
 
-    expect(grouping()).toStrictEqual({
-      filters: ["primes/two"],
-      levels: ["mersenne", "primes"],
-    });
+    expect(levels()).toStrictEqual([["mersenne"], ["primes/two"]]);
   });
 
   it("marks a nested group its filter narrows", async () => {
@@ -713,10 +707,7 @@ describe("group strip", () => {
     fireEvent.click(row(tree, /^Mersenne/));
     fireEvent.click(row(tree, /^Three/));
 
-    expect(grouping()).toStrictEqual({
-      filters: ["mersenne/three"],
-      levels: ["mersenne"],
-    });
+    expect(levels()).toStrictEqual([["mersenne/three"]]);
     expect(row(tree, /^Mersenne/).getAttribute("aria-checked")).toBe("mixed");
   });
 
@@ -773,7 +764,7 @@ describe("group strip", () => {
           catalog={FOLDERS}
           menus={{ placeholder: "Group by..." }}
           onChange={() => {}}
-          value={{ ...EMPTY_QUERY, grouping: { levels: ["date"] } }}
+          value={{ ...EMPTY_QUERY, grouping: { levels: [["date"]] } }}
         />,
       );
       fireEvent.click(button("Date"));
@@ -794,7 +785,7 @@ describe("group strip", () => {
             onChange={() => {}}
             onCollapseAll={() => {}}
             onExpandAll={() => {}}
-            value={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+            value={{ ...EMPTY_QUERY, grouping: { levels: [["parity"]] } }}
           />,
         );
         fireEvent.click(button("Parity options"));
@@ -810,109 +801,166 @@ describe("group strip", () => {
     );
   });
 
-  describe("switching a level's group", () => {
-    it("offers, beneath the filters, only the groups no level holds", async () => {
-      render(<Switching initial={GROUPED} />);
-      const tree = await openSwitch(/^Parity: Even$/);
+  describe("levels over the whole tree", () => {
+    it("lists every group in a level's menu, its own slugs ticked", async () => {
+      render(<Whole levels={[["sign_aries"]]} />);
+      const tree = await openFacet(/^Sign: Aries$/);
 
-      expect(rows(tree)).toStrictEqual([
-        "Even",
-        "Odd",
-        "Switch group",
-        "Date",
-        "Sign",
+      expect(row(tree, /^Body/).getAttribute("aria-checked")).toBe("false");
+      expect(row(tree, /^Sign/).getAttribute("aria-checked")).toBe("mixed");
+    });
+
+    it("adds another group's slug as the next level, so as to switch", async () => {
+      render(<Whole levels={[["sign_aries"], ["sign_taurus"]]} />);
+      const tree = await openFacet(/^Sign: Aries$/);
+
+      tick(tree, /^Body/);
+
+      expect(levels()).toStrictEqual([
+        ["sign_aries"],
+        ["body"],
+        ["sign_taurus"],
       ]);
 
-      // A folder has no box of its own, only what it holds.
-      fireEvent.click(row(tree, /^Date/));
+      fireEvent.click(row(tree, /^Sign/));
+      fireEvent.click(row(tree, /^Aries/));
 
-      expect(row(tree, /^Date/).hasAttribute("aria-checked")).toBe(false);
-      expect(row(tree, /^Year/).getAttribute("aria-checked")).toBe("false");
+      expect(levels()).toStrictEqual([["body"], ["sign_taurus"]]);
     });
 
-    it("keeps the level's place and drops its filters alone, closing", async () => {
-      render(<Switching initial={GROUPED} />);
-      const tree = await openSwitch(/^Parity: Even$/);
+    it("adds its own group's slug to the level, not to another of it", async () => {
+      render(<Whole levels={[["sign_aries"], ["sign_taurus"]]} />);
+      const tree = await openFacet(/^Sign: Aries$/);
 
       fireEvent.click(row(tree, /^Sign/));
+      fireEvent.click(row(tree, /^Zodiac/));
+      fireEvent.click(row(tree, /^Stellium/));
 
-      expect(grouping()).toStrictEqual({
-        filters: ["primes/two"],
-        levels: ["sign", "primes"],
-      });
-      expect(screen.queryByRole("tree")).toBeNull();
-      expect(button("Sign")).toBeDefined();
+      expect(levels()).toStrictEqual([
+        ["sign_aries", "sign_stellium"],
+        ["sign_taurus"],
+      ]);
     });
 
-    it("switches by the box of a group over others, else by its row", async () => {
-      const catalog: QueryCatalog = {
-        ...CATALOG,
-        groups: [...CATALOG.groups.slice(0, 1), ...NESTED.groups],
-      };
+    it("moves a slug another level holds into this one", async () => {
+      render(<Whole levels={[["sign_aries"], ["sign_taurus"]]} />);
+      const tree = await openFacet(/^Sign: Aries$/);
 
-      render(
-        <Switching
-          catalog={catalog}
-          initial={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
-        />,
-      );
-      const tree = await openSwitch(/^Parity$/);
+      fireEvent.click(row(tree, /^Sign/));
+      fireEvent.click(row(tree, /^Taurus/));
 
-      tick(tree, /^Primes/);
-
-      expect(grouping()).toStrictEqual({ levels: ["primes"] });
-
-      // Its one nested group taken, the parent is a row like any other.
-      cleanup();
-      render(
-        <Switching
-          catalog={catalog}
-          initial={{ ...EMPTY_QUERY, grouping: { levels: ["mersenne"] } }}
-        />,
-      );
-      fireEvent.click(row(await openSwitch(/^Mersenne$/), /^Primes/));
-
-      expect(grouping()).toStrictEqual({ levels: ["primes"] });
+      expect(levels()).toStrictEqual([["sign_aries", "sign_taurus"]]);
     });
 
-    it("still narrows the level, the menu staying open", async () => {
-      render(<Switching initial={GROUPED} />);
-      const tree = await openSwitch(/^Parity: Even$/);
+    it("toggles a tick in the opener within the last level of its group", async () => {
+      render(<Whole levels={[["sign_aries"], ["body"], ["sign_taurus"]]} />);
+      const tree = await openGroups();
 
-      fireEvent.click(row(tree, /^Odd/));
+      fireEvent.click(row(tree, /^Sign/));
+      fireEvent.click(row(tree, /^Zodiac/));
+      fireEvent.click(row(tree, /^Stellium/));
 
-      expect(grouping()?.filters).toContain("parity/odd");
+      expect(levels()).toStrictEqual([
+        ["sign_aries"],
+        ["body"],
+        ["sign_taurus", "sign_stellium"],
+      ]);
+
+      fireEvent.click(row(tree, /^Aries/));
+
+      expect(levels()).toStrictEqual([
+        ["body"],
+        ["sign_taurus", "sign_stellium"],
+      ]);
+    });
+
+    it("ticks both rows of a tag under two parents, repeating no key", async () => {
+      const error = vi.spyOn(console, "error");
+
+      render(<Whole levels={[["sign_stellium"], ["sign_stellium"]]} />);
+      const tree = await openGroups();
+
+      fireEvent.click(row(tree, /^Sign/));
+      fireEvent.click(row(tree, /^Zodiac/));
+      fireEvent.click(row(tree, /^Pattern/));
+      const rows = within(tree).getAllByRole("treeitem", { name: /^Stellium/ });
+
+      expect(
+        rows.map((item) => item.getAttribute("aria-checked")),
+      ).toStrictEqual(["true", "true"]);
+      expect(rows[0]?.dataset["key"]).not.toBe(rows[1]?.dataset["key"]);
+      expect(error).not.toHaveBeenCalled();
+
+      error.mockRestore();
+    });
+
+    it("asks the catalog to name a level", () => {
+      render(
+        <Whole
+          levels={[["sign_aries", "sign_taurus", "body_moon"], ["body"]]}
+        />,
+      );
+
+      // The title names the button too, for a screen reader.
+      expect(button("Every one of many").textContent).toBe("Many");
+      expect(button("Body")).toBeDefined();
+    });
+
+    it("names a level mixing groups by each", () => {
+      render(<Whole levels={[["sign_aries", "body_moon"]]} />);
+
+      expect(button("Sign: Aries, Body: Moon")).toBeDefined();
+    });
+  });
+
+  describe("levels drawn while the query names none", () => {
+    const catalog: QueryCatalog = {
+      ...TAGS,
+      defaultGroup: [["sign", "body"], ["sign"]],
+    };
+
+    it("draws them as one facet, ticking nothing, until a pick replaces them", async () => {
+      render(<Whole catalog={catalog} />);
+      const tree = await openGroups();
+
+      expect(button("Sign, Body")).toBeDefined();
+      expect(row(tree, /^Sign/).getAttribute("aria-checked")).toBe("false");
+      expect(emitted).toStrictEqual([]);
+
+      tick(tree, /^Body/);
+
+      expect(levels()).toStrictEqual([["body"]]);
+      expect(screen.queryByRole("button", { name: "Sign, Body" })).toBeNull();
+    });
+
+    it("replaces them from their own menu, keeping it open", async () => {
+      render(<Whole catalog={catalog} />);
+      const tree = await openFacet(/^Sign, Body$/);
+
+      tick(tree, /^Body/);
+
+      expect(levels()).toStrictEqual([["body"]]);
       expect(screen.getByRole("tree")).toBe(tree);
     });
 
-    it("says filters are on their way above the other groups", async () => {
+    it("collapses all of them, and offers no move or removal", async () => {
+      const onCollapseAll = vi.fn<(level: number) => void>();
+
       render(
-        <Switching
-          catalog={CATALOG}
-          initial={{ ...EMPTY_QUERY, grouping: { levels: ["primes"] } }}
+        <Whole
+          catalog={catalog}
+          onCollapseAll={onCollapseAll}
         />,
       );
-      fireEvent.click(button("Primes"));
-      const tree = await screen.findByRole("tree");
+      fireEvent.click(button("Sign, Body options"));
 
-      expect(rows(tree)).toStrictEqual(["Loading…", "Switch group"]);
-      expect(row(tree, /^Loading/).getAttribute("aria-disabled")).toBe("true");
-    });
+      const remove = await screen.findByRole("menuitem", { name: "Remove" });
 
-    it("offers no switch once every group is a level", async () => {
-      render(
-        <Switching
-          catalog={CATALOG}
-          initial={{
-            ...EMPTY_QUERY,
-            grouping: { levels: ["parity", "primes"] },
-          }}
-        />,
-      );
-      fireEvent.click(button("Parity"));
-      const tree = await screen.findByRole("tree");
+      expect(remove.getAttribute("aria-disabled")).toBe("true");
 
-      expect(rows(tree)).toStrictEqual(["Even", "Odd"]);
+      fireEvent.click(screen.getByRole("menuitem", { name: "Collapse all" }));
+
+      expect(onCollapseAll.mock.calls).toStrictEqual([[0], [1]]);
     });
   });
 });

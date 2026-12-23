@@ -4,20 +4,17 @@ import { toGroupNodes } from "../../../query-menu-nodes/query-menu-nodes.utiliti
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
   setSlice,
-  toChanges,
+  toFindGroup,
   toFold,
   toListOptions,
 } from "../../query-bar.utilities";
 
 import {
-  toBulkChanges,
-  toChangedPicks,
-  toGrouping,
+  toAddedLevels,
   toLevelFacet,
-  toPartialNodes,
-  toPicks,
-  toSwitchNodes,
-  toToggleOrder,
+  toLevelLook,
+  toRemovedLevels,
+  toTreeMenu,
 } from "./group-strip.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
@@ -52,15 +49,15 @@ export interface GroupStripProperties extends QueryBarStripProperties {
    */
   onLoadFilters?: ((group: string) => void) | undefined;
   /**
-   * Lets a level's facet switch it to another group, in place.
+   * Levels span the tree: its menu each facet's, emptied ones going.
    */
-  switchLevels?: boolean | undefined;
+  wholeTreeLevels?: boolean | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders the group strip: the groups the results nest by, outermost first, each with all its headings or chosen ones.
+ * Renders the group strip: the levels results nest by, outermost first.
  */
 export function GroupStrip(
   properties: Readonly<GroupStripProperties>,
@@ -74,69 +71,70 @@ export function GroupStrip(
     onChange,
     onLoadFilters,
     value,
+    wholeTreeLevels = false,
   } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const levels = value.grouping?.levels ?? [];
-  const filters = value.grouping?.filters ?? [];
-  // The opener ticks each unrestricted level, and each narrowed level's filters.
-  const picked: string[] = [...filters];
-
-  for (const level of levels) {
-    if (!filters.some((filter) => filter.startsWith(`${level}/`))) {
-      picked.push(level);
-    }
-  }
-
-  const maximum = catalog.limits?.groupingFilters;
-  // A group's own box adds no filter, so only a `group/filter` is capped.
-  const limit =
-    maximum === undefined
-      ? undefined
-      : {
-          blocks: (added: readonly string[]): boolean =>
-            added.some((entry) => entry.includes("/")) &&
-            toChangedPicks({ filters, levels }, { added, removed: [] }).filters
-              .length > maximum,
-          reason: `Filter limit reached for this grouping: ${maximum}.`,
-        };
+  const chosen = value.grouping?.levels ?? [];
+  const standing = value.grouping ? [] : (catalog.defaultGroup ?? []);
+  const rules = {
+    findGroup: toFindGroup(catalog.groups),
+    wholeTree: wholeTreeLevels,
+  };
+  // The levels standing in for none draw as one, any pick replacing them.
+  const isStanding = standing.length > 0;
+  const drawn = isStanding ? [[...new Set(standing.flat())]] : chosen;
 
   // 💪 Handlers
-  const handleLevels = (next: readonly string[]): void => {
+  const handleLevels = (next: readonly (readonly string[])[]): void => {
     onChange(
-      setSlice(value, "grouping", toGrouping({ filters, levels: next })),
+      setSlice(
+        value,
+        "grouping",
+        next.length === 0 ? undefined : { levels: next },
+      ),
     );
   };
-  const handleChanges = (changes: QueryPickChanges): void => {
+  // A menu's changes, picked from the level at an index or from the opener.
+  const handleChanges = (changes: QueryPickChanges, at?: number): void => {
     if (changes.added.length > 0 || changes.removed.length > 0) {
-      const picks = toPicks({ filters, levels }, ...toToggleOrder(changes));
+      const from = { ...rules, at };
+      const kept = toRemovedLevels(chosen, changes.removed, from);
 
-      onChange(setSlice(value, "grouping", toGrouping(picks)));
+      handleLevels(toAddedLevels(kept, changes.added, from));
     }
   };
+  const tree = {
+    levels: chosen,
+    maximum: catalog.limits?.groupingFilters,
+    nodes: toGroupNodes(catalog.groups, true, failedGroups),
+    onChanges: handleChanges,
+    onLoadFilters,
+    rules,
+  };
+  const opener = toTreeMenu(tree);
   const facets: QueryFacetModel[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const [index, level] of levels.entries()) {
+  for (const [index, level] of drawn.entries()) {
+    const from = isStanding ? rules : { ...rules, at: index };
+    const menu = isStanding ? opener : toTreeMenu({ ...tree, rules: from });
+
     facets.push(
       toLevelFacet({
-        catalog,
         failedGroups,
-        filters,
         handlers: properties,
+        indexes: isStanding ? [...standing.keys()] : [index],
         level,
-        levels,
-        limit,
+        limit: menu.limit,
+        look: toLevelLook(catalog, level, rules.findGroup),
         onChanges: handleChanges,
-        onLevels: handleLevels,
         onLoadFilters,
-        options: toListOptions(levels, index, handleLevels),
-        others: toSwitchNodes(
-          properties.switchLevels === true ? catalog.groups : [],
-          levels,
-        ),
+        options: isStanding ? {} : toListOptions(chosen, index, handleLevels),
+        rules: from,
+        treeMenu: isStanding || wholeTreeLevels ? menu : undefined,
       }),
     );
   }
@@ -156,27 +154,7 @@ export function GroupStrip(
         facets,
         hint,
         icon,
-        menu: {
-          items: toPartialNodes(
-            toGroupNodes(catalog.groups, true, failedGroups),
-            [...levels, ...filters],
-          ),
-          limit,
-          multiple: true,
-          onExpand: onLoadFilters,
-          onValueChange: (next) => {
-            handleChanges(toChanges(picked, next));
-          },
-          // Bulk picks count a narrowed level as picked, so keep its filters.
-          relations: {
-            onValueChange: (next) => {
-              handleChanges(toBulkChanges({ filters, levels }, next));
-            },
-            value: [...levels, ...filters],
-          },
-          value: picked,
-          verb: "Group",
-        },
+        menu: opener,
         title: "Group",
       }}
     />

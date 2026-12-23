@@ -6,6 +6,7 @@ import { CATALOG } from "../../../../../testing/numbers-catalog";
 import { NumbersQueryBar } from "./numbers-query-bar";
 
 import type { NumbersState } from "../../numbers-page.types";
+import type { ReactNode } from "react";
 
 const VALUE: NumbersState = {
   display: [],
@@ -46,5 +47,37 @@ describe(NumbersQueryBar, () => {
       ...VALUE,
       selecting: { fields: ["digit-sum"], tags: [] },
     });
+  });
+
+  it("names a link's narrowed group, loading it, and keeps its failure", async () => {
+    const onChange = vi.fn<(next: NumbersState) => void>();
+    const onLoadFilters = vi.fn<(group: string) => void>();
+    const [first] = CATALOG.groups;
+    const slug = first?.slug ?? "";
+    const value: NumbersState = {
+      display: [],
+      grouping: { filters: [`${slug}/gone`], levels: [slug] },
+      layout: "list",
+    };
+    const draw = (failedGroups: string[]): ReactNode => (
+      <NumbersQueryBar
+        catalog={CATALOG}
+        failedGroups={failedGroups}
+        onChange={onChange}
+        onLoadFilters={onLoadFilters}
+        value={value}
+      />
+    );
+    const { rerender } = render(draw([]));
+
+    expect(onLoadFilters).toHaveBeenCalledExactlyOnceWith(slug);
+
+    rerender(draw([slug]));
+    fireEvent.click(
+      screen.getByRole("button", { name: `${first?.name}: gone` }),
+    );
+
+    await expect(screen.findByText("Could not load")).resolves.toBeDefined();
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

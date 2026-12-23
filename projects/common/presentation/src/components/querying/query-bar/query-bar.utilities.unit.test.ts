@@ -30,7 +30,7 @@ interface InterfaceFilterNodeInput {
 
 interface InterfaceQueryInput {
   filtering?: null | { root: InterfaceFilterNodeInput };
-  grouping?: null | { filters?: null | string[]; levels: string[] };
+  grouping?: null | { levels: string[][] };
   pagination: { page: number; size: number };
   path?: null | string[];
   selecting?: null | { fields: string[]; tags: string[] };
@@ -168,7 +168,7 @@ describe("query-bar utilities", () => {
     it("drops the layout, display and selection and keeps every other slice", () => {
       expect(toQueryInput(FULL_QUERY)).toStrictEqual({
         filtering: { root: { and: [{ or: [{ filter: "parity/even" }] }] } },
-        grouping: { levels: ["parity"] },
+        grouping: { levels: [["parity"]] },
         pagination: { page: 3, size: 25 },
         sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
         viewing: { view: "overview" },
@@ -238,17 +238,14 @@ describe("query-bar utilities", () => {
       ).not.toHaveProperty("filtering");
     });
 
-    it("sends the group filters, and never the opened headings", () => {
+    it("sends the levels, and never the opened headings", () => {
       const input = toQueryInput({
         ...EMPTY_QUERY,
-        grouping: { filters: ["parity/even"], levels: ["parity"] },
+        grouping: { levels: [["parity/even"]] },
         open: { even: 2 },
       });
 
-      expect(input.grouping).toStrictEqual({
-        filters: ["parity/even"],
-        levels: ["parity"],
-      });
+      expect(input.grouping).toStrictEqual({ levels: [["parity/even"]] });
       expect(input).not.toHaveProperty("open");
     });
 

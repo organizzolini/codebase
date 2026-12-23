@@ -87,7 +87,73 @@ describe("numbers-query-bar.utilities", () => {
     });
   });
 
+  describe("a grouping", () => {
+    /** An existing link's: two levels narrowed in turn, one whole. */
+    const grouped: NumbersState = {
+      display: [],
+      grouping: {
+        filters: ["parity/even", "size/big", "parity/odd"],
+        levels: ["parity", "primes", "size"],
+      },
+      layout: "list",
+      open: { even: 2 },
+    };
+    const strip = toStripQuery(grouped);
+    const change = (
+      levels: string[][],
+      state = grouped,
+    ): NumbersState["grouping"] =>
+      fromStripQuery(
+        { ...toStripQuery(state), grouping: { levels } },
+        toStripQuery(state),
+        state,
+      ).grouping;
+
+    it("lists each level's filters, else its group", () => {
+      expect(strip.grouping).toStrictEqual({
+        levels: [["parity/even", "parity/odd"], ["primes"], ["size/big"]],
+      });
+    });
+
+    it("leaves an untouched one as it was, key for key", () => {
+      const next = fromStripQuery(
+        { ...strip, display: ["compact"] },
+        strip,
+        grouped,
+      );
+
+      expect(next.grouping).toBe(grouped.grouping);
+      expect(JSON.stringify(next)).toBe(
+        JSON.stringify({ ...grouped, display: ["compact"] }),
+      );
+    });
+
+    it("keeps the filters' order as levels move, adding new ones last", () => {
+      expect(
+        change([["size/big"], ["parity/even", "parity/odd"], ["primes/two"]]),
+      ).toStrictEqual({
+        filters: ["parity/even", "size/big", "parity/odd", "primes/two"],
+        levels: ["size", "parity", "primes"],
+      });
+    });
+
+    it("writes no filters where none narrow, and nothing without levels", () => {
+      expect(change([["parity"], ["primes"]])).toStrictEqual({
+        levels: ["parity", "primes"],
+      });
+      expect(
+        fromStripQuery({ display: [], layout: "list" }, strip, grouped),
+      ).not.toHaveProperty("grouping");
+    });
+  });
+
   describe(toStripCatalog, () => {
+    it("leads each group's filters in a level with the group", () => {
+      expect(
+        toStripCatalog(CATALOG).groups.map(({ levelPrefix }) => levelPrefix),
+      ).toStrictEqual(CATALOG.groups.map(({ slug }) => `${slug}/`));
+    });
+
     it("draws Fields, Tags and Metrics, the last only when there are any", () => {
       const labels = (catalog: typeof CATALOG): unknown =>
         toStripCatalog(catalog).selects?.map(({ name }) => name);

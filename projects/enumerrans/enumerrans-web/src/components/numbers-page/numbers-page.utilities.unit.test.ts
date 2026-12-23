@@ -232,6 +232,20 @@ describe("numbers-page utilities", () => {
       });
     });
 
+    it("sends the group filters of a narrowed level, in their order", () => {
+      const grouping = {
+        filters: ["parity/even", "size/big", "parity/odd"],
+        levels: ["parity", "size"],
+      };
+
+      expect(JSON.stringify(toApiQuery({ ...state, grouping }, []))).toBe(
+        JSON.stringify({
+          grouping,
+          pagination: { page: 1, size: 50 },
+        }),
+      );
+    });
+
     it("carries the path of the heading opened", () => {
       expect(toApiQuery(state, ["parity/even"]).path).toStrictEqual([
         "parity/even",

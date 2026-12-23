@@ -657,35 +657,35 @@ describe(QueryBar, () => {
 
     expect(changed(onChange)).toStrictEqual({
       ...FIRST_PAGE_QUERY,
-      grouping: { levels: ["parity", "primes"] },
+      grouping: { levels: [["parity"], ["primes"]] },
     });
   });
 
   it("moves a group level from its ellipsis, returning to the first page", async () => {
     const onChange = renderBar({
       ...FULL_QUERY,
-      grouping: { levels: ["parity", "primes"] },
+      grouping: { levels: [["parity"], ["primes"]] },
     });
 
     await choose("Group", "Parity", "Move right");
 
     expect(changed(onChange)).toStrictEqual({
       ...FIRST_PAGE_QUERY,
-      grouping: { levels: ["primes", "parity"] },
+      grouping: { levels: [["primes"], ["parity"]] },
     });
   });
 
   it("removes one of two group levels from its ellipsis", async () => {
     const onChange = renderBar({
       ...FULL_QUERY,
-      grouping: { levels: ["parity", "primes"] },
+      grouping: { levels: [["parity"], ["primes"]] },
     });
 
     await choose("Group", "Primes", "Remove");
 
     expect(changed(onChange)).toStrictEqual({
       ...FIRST_PAGE_QUERY,
-      grouping: { levels: ["parity"] },
+      grouping: { levels: [["parity"]] },
     });
   });
 
@@ -942,7 +942,7 @@ describe(QueryBar, () => {
 
     expect(changed(onChange)).toStrictEqual({
       ...EMPTY_QUERY,
-      grouping: { levels: ["parity"] },
+      grouping: { levels: [["parity"]] },
     });
   });
 
@@ -1131,7 +1131,7 @@ describe(QueryBar, () => {
           onChange={() => {}}
           value={{
             ...EMPTY_QUERY,
-            grouping: { filters: ["parity/even"], levels: ["parity"] },
+            grouping: { levels: [["even"]] },
           }}
         />,
       );
@@ -1333,10 +1333,7 @@ describe(QueryBar, () => {
     };
     const grouped: QueryState = {
       ...EMPTY_QUERY,
-      grouping: {
-        filters: ["parity/even", "parity/two", "parity/four", "parity/odd"],
-        levels: ["parity"],
-      },
+      grouping: { levels: [["even", "two", "four", "odd"]] },
     };
     const selected: QueryState = {
       ...EMPTY_QUERY,
@@ -1410,7 +1407,7 @@ describe(QueryBar, () => {
         grouped,
       );
 
-      expect(next.grouping).toStrictEqual({ levels: ["parity"] });
+      expect(next.grouping).toStrictEqual({ levels: [["parity"]] });
     });
 
     it("clears several from Select", async () => {
@@ -1462,7 +1459,7 @@ describe(QueryBar, () => {
       views: [
         {
           name: "Evens",
-          query: { grouping: { levels: ["parity"] } },
+          query: { grouping: { levels: [["parity"]] } },
           slug: "evens",
         },
       ],
@@ -1475,7 +1472,7 @@ describe(QueryBar, () => {
 
       expect(changed(onChange)).toStrictEqual({
         ...EMPTY_QUERY,
-        grouping: { levels: ["parity"] },
+        grouping: { levels: [["parity"]] },
         viewing: { view: "evens" },
       });
     });
@@ -1488,7 +1485,9 @@ describe(QueryBar, () => {
 
       press(await openFacet("View", "Custom"), "Evens");
 
-      expect(changed(onChange).grouping).toStrictEqual({ levels: ["parity"] });
+      expect(changed(onChange).grouping).toStrictEqual({
+        levels: [["parity"]],
+      });
     });
   });
 

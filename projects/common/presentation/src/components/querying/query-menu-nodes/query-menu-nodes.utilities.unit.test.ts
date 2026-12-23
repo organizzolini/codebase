@@ -17,6 +17,7 @@ describe("query menu nodes", () => {
           [
             {
               filters: [{ name: "Even", slug: "even" }],
+              levelPrefix: "parity/",
               name: "Parity",
               slug: "parity",
             },

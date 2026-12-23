@@ -69,11 +69,18 @@ export function listGroups(
 }
 
 /** The groups a query names filters of, whose names need loading. */
-export function listNamedGroups(value: QueryState): string[] {
+export function listNamedGroups(
+  value: QueryState,
+  findGroup: (slug: string) => QueryCatalogGroup | undefined,
+): string[] {
   const named = new Set<string>();
 
-  for (const reference of value.grouping?.filters ?? []) {
-    named.add(reference.slice(0, reference.indexOf("/")));
+  for (const slug of value.grouping?.levels.flat() ?? []) {
+    const group = findGroup(slug);
+
+    if (group !== undefined && group.slug !== slug) {
+      named.add(group.slug);
+    }
   }
 
   for (const rule of value.filtering?.rules ?? []) {
@@ -191,6 +198,42 @@ export function toDefaultPageSize(sizes?: readonly number[]): number {
     : (sizes[0] ?? DEFAULT_PAGE_SIZE);
 }
 
+/**
+ * Finds the group a level's slug belongs to: itself, or its filter's, loaded or not.
+ */
+export function toFindGroup(
+  groups: readonly QueryCatalogGroup[],
+): (slug: string) => QueryCatalogGroup | undefined {
+  // Walked here rather than by `listGroups`, to keep the call stacks shallow.
+  const all = [...groups];
+
+  for (const group of all) all.push(...(group.children ?? []));
+
+  const known = new Map<string, QueryCatalogGroup>();
+
+  for (const group of all) {
+    const pending = [...(group.filters ?? [])];
+
+    // The loop also reaches what it appends.
+    for (const filter of pending) {
+      known.set(`${group.levelPrefix ?? ""}${filter.slug}`, group);
+      pending.push(...(filter.children ?? []));
+    }
+  }
+
+  // Last, so that a group's own slug is the group.
+  for (const group of all) {
+    known.set(group.slug, group);
+  }
+
+  return (slug) =>
+    known.get(slug) ??
+    all.find(
+      (group) =>
+        group.levelPrefix !== undefined && slug.startsWith(group.levelPrefix),
+    );
+}
+
 /** One strip's fold, which the query keeps and no page resets. */
 export function toFold(
   properties: Readonly<Pick<QueryBarStripProperties, "onChange" | "value">>,
@@ -265,14 +308,7 @@ export function toQueryInput(
     ...(clauses.length === 0 ? {} : { filtering: { root: { and: clauses } } }),
     ...(grouping === undefined
       ? {}
-      : {
-          grouping: {
-            ...(grouping.filters === undefined
-              ? {}
-              : { filters: [...grouping.filters] }),
-            levels: [...grouping.levels],
-          },
-        }),
+      : { grouping: { levels: grouping.levels.map((level) => [...level]) } }),
     pagination: state.pagination ?? {
       page: 1,
       size: toDefaultPageSize(pageSizes),

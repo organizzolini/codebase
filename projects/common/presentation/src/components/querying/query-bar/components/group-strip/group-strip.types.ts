@@ -2,8 +2,15 @@ import type {
   QueryMenuLimit,
   QueryMenuNode,
 } from "../../../query-menu-tree/query-menu-tree.types";
-import type { QueryFacetOptions } from "../../../query-strip/query-strip.types";
-import type { QueryCatalog, QueryPickChanges } from "../../query-bar.types";
+import type {
+  QueryFacetOptions,
+  QueryMenuModel,
+} from "../../../query-strip/query-strip.types";
+import type {
+  QueryCatalogGroup,
+  QueryPickChanges,
+  QueryPickLook,
+} from "../../query-bar.types";
 
 // 🏷️ Types
 
@@ -15,28 +22,48 @@ export interface LevelCapabilities {
   onExpandAll?: ((level: number) => void) | undefined;
 }
 
-/** What one level's facet reads, and what a pick calls. */
-export interface LevelFacetContext {
-  catalog: QueryCatalog;
-  failedGroups: readonly string[];
-  filters: readonly string[];
-  handlers: LevelCapabilities;
-  level: string;
-  /** Every level, to write back with one switched. */
-  levels: readonly string[];
-  limit: QueryMenuLimit | undefined;
-  onChanges: (changes: QueryPickChanges) => void;
-  onLevels: (levels: readonly string[]) => void;
-  onLoadFilters: ((group: string) => void) | undefined;
-  options: QueryFacetOptions;
-  /**
-   * The groups the level can switch to; none when it cannot.
-   */
-  others: readonly QueryMenuNode[];
+/** The levels being changed. */
+export interface LevelDraft {
+  /** The level a new one goes after. */
+  after: number;
+  /** The level picked from, when a facet's menu was. */
+  here: string[] | undefined;
+  levels: string[][];
 }
 
-/** The grouping's levels and the filters narrowing them. */
-export interface LevelPicks {
-  filters: readonly string[];
-  levels: readonly string[];
+/** What one level's facet reads, and what its menu is made of. */
+export interface LevelFacetContext {
+  failedGroups: readonly string[];
+  handlers: LevelCapabilities;
+  /** The levels the facet stands for, which collapse and expand. */
+  indexes: readonly number[];
+  level: readonly string[];
+  limit: QueryMenuLimit | undefined;
+  look: QueryPickLook;
+  onChanges: TreeContext["onChanges"];
+  onLoadFilters: ((group: string) => void) | undefined;
+  options: QueryFacetOptions;
+  rules: LevelRules;
+  /** The whole tree's menu over the level, when levels span it. */
+  treeMenu: QueryMenuModel | undefined;
+}
+
+/** What a change's slugs mean, and which level it came from. */
+export interface LevelRules {
+  /** The level whose facet was picked from; none for the opener. */
+  at?: number | undefined;
+  /** The group a slug is, or is a filter of. */
+  findGroup: (slug: string) => QueryCatalogGroup | undefined;
+  /** Levels span the tree: one emptied goes, never widens. */
+  wholeTree: boolean;
+}
+
+/** What the whole tree's menu reads. */
+export interface TreeContext {
+  levels: readonly (readonly string[])[];
+  maximum: number | undefined;
+  nodes: readonly QueryMenuNode[];
+  onChanges: (changes: QueryPickChanges, at?: number) => void;
+  onLoadFilters: ((group: string) => void) | undefined;
+  rules: LevelRules;
 }

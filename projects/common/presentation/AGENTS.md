@@ -122,6 +122,17 @@ removals act on that list, unless the catalog's `selectRun` keeps picks within
 runs, or `requiresSelect` keeps the last one. `describeSelect` draws a pick the
 tree lacks.
 
+**Grouping.** `grouping.levels` is a list of levels, each listing the slugs of
+the `groups` tree it groups by. A group's `levelPrefix` leads its filters'
+slugs where bare ones repeat, which also names a filter not yet loaded. A tick
+joins the level holding its group, preferring the facet picked from, else adds
+a level after it (last, from the opener); a group's box stands for the group.
+A level is one group, its facet's menu that group's filters, and emptied it
+widens to the group; `wholeTreeLevels` gives each facet the whole tree and drops
+an emptied level. `describeLevel` draws a level's facet, else its groups name
+it, and `defaultGroup` draws as one facet, replaced by any pick, while the
+query names no grouping.
+
 **Catalog options** take a `note`, searched `keywords`, `links`, `icon`, `disabled`, `defaultOpen`,
 a `title` (a sort or select facet's tooltip), `picksLeaves` (a branch whose
 box picks every leaf beneath) and `category` (a branch, open at
@@ -144,9 +155,7 @@ Lazy filter loading is then yours to wire.
 
 Every strip takes `menus`: a search `placeholder`, `revealPicks` (open the
 branches leading to a pick), `noteBranches` (tell apart matches sharing a name)
-and `pickOnEnter`. The group strip takes `switchLevels`: a level's facet also
-offers the groups no level holds, and picking one takes the level's place,
-dropping its filters. The sort and select strips take `bulkFacets`, which gives
+and `pickOnEnter`. The sort and select strips take `bulkFacets`, which gives
 their facet menus the ellipsis; the group strip `canCollapse` and `canExpand`.
 
 The group and sort strips read their ellipsis menus through `relations`, so a

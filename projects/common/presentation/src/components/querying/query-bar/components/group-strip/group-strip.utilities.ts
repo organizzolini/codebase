@@ -2,111 +2,109 @@ import {
   toLoadStatus,
   toNodes,
 } from "../../../query-menu-nodes/query-menu-nodes.utilities";
-import { CATEGORY_PREFIX } from "../../query-bar.constants";
 import { findOption, toChanges } from "../../query-bar.utilities";
 
-import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
+import type {
+  QueryMenuLimit,
+  QueryMenuNode,
+} from "../../../query-menu-tree/query-menu-tree.types";
 import type {
   QueryFacetModel,
   QueryFacetOptions,
+  QueryMenuModel,
 } from "../../../query-strip/query-strip.types";
 import type {
-  QueryCatalogGroup,
-  QueryCatalogNodeOption,
+  QueryCatalog,
   QueryPickChanges,
-  QueryState,
+  QueryPickLook,
 } from "../../query-bar.types";
 import type {
   LevelCapabilities,
+  LevelDraft,
   LevelFacetContext,
-  LevelPicks,
+  LevelRules,
+  TreeContext,
 } from "./group-strip.types";
 
 // 🌎 Public Functions
 
-/** A bulk pick's changes, where a level dropped takes its filters with it. */
+/**
+ * The levels after ticks: each joins its group's level, preferring the one
+ * picked from, else adds a level; group boxes replace filters.
+ */
+export function toAddedLevels(
+  levels: readonly (readonly string[])[],
+  added: readonly string[],
+  { at, findGroup }: Readonly<LevelRules>,
+): string[][] {
+  const next = levels.map((level) => [...level]);
+  const here = at === undefined ? undefined : next[at];
+  const draft = { after: at ?? next.length - 1, here, levels: next };
+  // Looked up once, so that placing a slug calls nothing further.
+  const groups = new Map<string, string>();
+
+  for (const slug of [...next.flat(), ...added]) {
+    groups.set(slug, findGroup(slug)?.slug ?? slug);
+  }
+
+  // Groups arrive before filters, which a group's box would clear.
+  for (const slug of [
+    ...added.filter((entry) => groups.get(entry) === entry),
+    ...added.filter((entry) => groups.get(entry) !== entry),
+  ]) {
+    placeSlug(draft, slug, groups);
+  }
+
+  return next.filter((level) => level.length > 0);
+}
+
+/** A bulk pick's changes, where a group dropped takes its filters too. */
 export function toBulkChanges(
-  { filters, levels }: LevelPicks,
+  ticked: readonly string[],
   next: readonly string[],
+  findGroup: LevelRules["findGroup"],
 ): QueryPickChanges {
-  const { added, removed } = toChanges([...levels, ...filters], next);
-  const cleared = filters.filter((filter) =>
-    removed.includes(filter.slice(0, filter.indexOf("/"))),
+  // A narrowed group counts as picked, so that a bulk pick keeps its filters.
+  const counted = new Set(ticked);
+
+  for (const slug of ticked) {
+    counted.add(findGroup(slug)?.slug ?? slug);
+  }
+
+  const { added, removed } = toChanges([...counted], next);
+  const cleared = ticked.filter((slug) =>
+    removed.includes(findGroup(slug)?.slug ?? slug),
   );
 
   return { added, removed: [...new Set([...removed, ...cleared])] };
 }
 
-/** The levels and filters after several picks are added and taken away. */
-export function toChangedPicks(
-  picks: LevelPicks,
-  changes: Readonly<QueryPickChanges>,
-): LevelPicks {
-  return toPicks(picks, ...toToggleOrder(changes));
-}
-
-/** The grouping of some levels, keeping only their filters. */
-export function toGrouping({
-  filters,
-  levels,
-}: LevelPicks): QueryState["grouping"] {
-  const kept: string[] = [];
-
-  for (const filter of filters) {
-    if (levels.includes(filter.slice(0, filter.indexOf("/")))) {
-      kept.push(filter);
-    }
-  }
-
-  if (levels.length === 0) {
-    return undefined;
-  }
-
-  return { ...(kept.length === 0 ? {} : { filters: kept }), levels };
-}
-
-/** A level's facet: its filters' names, their menu and its options. */
+/** A level's facet: its name, its menu and its options. */
 export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
-  const { catalog, failedGroups, filters, handlers, level, onChanges } =
-    context;
-  const { levels, limit, onLevels, onLoadFilters, options, others } = context;
-  const group = findOption(catalog.groups, level);
+  const { failedGroups, level, look, onLoadFilters, rules } = context;
+  const { at, findGroup } = rules;
+  const [first = ""] = level;
+  const group = findGroup(first);
+  // A level of one group lists its filters, the group itself not ticked.
   const chosen: string[] = [];
-  const names: string[] = [];
 
-  for (const filter of filters) {
-    if (filter.startsWith(`${level}/`)) {
-      chosen.push(filter);
-      const slug = filter.slice(level.length + 1);
-
-      names.push(findOption(group?.filters ?? [], slug)?.name ?? slug);
-    }
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const slug of level) {
+    if (slug !== group?.slug) chosen.push(slug);
   }
 
-  const name = group?.name ?? level;
-  const label = names.length === 0 ? name : `${name}: ${names.join(", ")}`;
-
-  const filterNodes = toNodes(group?.filters ?? [], `${level}/`);
   const status = toLoadStatus(group, failedGroups);
 
   return {
-    closeOnPick: (next) => findSwitch(next) !== undefined,
-    icon: group?.icon,
-    key: level,
-    label,
-    menu: {
-      items: toSwitchItems(filterNodes, status, others),
-      limit,
+    icon: look.icon,
+    key: group?.slug ?? first,
+    label: look.name,
+    menu: context.treeMenu ?? {
+      items: toNodes(group?.filters ?? [], group?.levelPrefix),
+      limit: context.limit,
       multiple: true,
       onValueChange: (next) => {
-        const other = findSwitch(next);
-
-        if (other === undefined) {
-          onChanges(toChanges(chosen, next));
-        } else {
-          // The level's filters leave with its group.
-          onLevels(levels.map((entry) => (entry === level ? other : entry)));
-        }
+        context.onChanges(toChanges(chosen, next), at);
       },
       status,
       value: chosen,
@@ -116,193 +114,241 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
         : { placeholder: group.placeholder }),
     },
     onOpen: () => {
-      onLoadFilters?.(level);
+      for (const slug of level) {
+        onLoadFilters?.(findGroup(slug)?.slug ?? slug);
+      }
     },
     options: {
-      ...options,
-      ...toLevelHandlers(levels.indexOf(level), handlers),
+      ...context.options,
+      ...toLevelHandlers(context.indexes, context.handlers),
     },
-    title: label,
+    title: look.title ?? look.name,
   };
 }
 
-/** A level's Collapse all and Expand all, each only where it can act. */
+/** Collapse all and Expand all over some levels, where either can act. */
 export function toLevelHandlers(
-  level: number,
+  levels: readonly number[],
   handlers: Readonly<LevelCapabilities>,
 ): Pick<QueryFacetOptions, "onCollapseAll" | "onExpandAll"> {
   const { canCollapse, canExpand, onCollapseAll, onExpandAll } = handlers;
+  const collapsible: number[] = [];
+  const opening: number[] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const level of levels) {
+    if (canCollapse?.(level) !== false) collapsible.push(level);
+    if (canExpand?.(level) !== false) opening.push(level);
+  }
 
   return {
     onCollapseAll:
-      onCollapseAll && canCollapse?.(level) !== false
+      onCollapseAll && collapsible.length > 0
         ? () => {
-            onCollapseAll(level);
+            for (const level of collapsible) onCollapseAll(level);
           }
         : undefined,
     onExpandAll:
-      onExpandAll && canExpand?.(level) !== false
+      onExpandAll && opening.length > 0
         ? () => {
-            onExpandAll(level);
+            for (const level of opening) onExpandAll(level);
           }
         : undefined,
   };
 }
 
-/** The opener's branches, each partial when anything beneath is picked. */
-export function toPartialNodes(
-  groups: readonly QueryMenuNode[],
-  picked: readonly string[],
-): QueryMenuNode[] {
-  const nodes: QueryMenuNode[] = [];
+/** The most filters a grouping takes, asked of what a menu would add. */
+export function toLevelLimit(
+  levels: readonly (readonly string[])[],
+  rules: Readonly<LevelRules>,
+  maximum: number | undefined,
+): QueryMenuLimit | undefined {
+  // A group's own box adds no filter, so only a filter is capped.
+  const listFilters = (slugs: readonly string[]): string[] =>
+    slugs.filter((slug) => (rules.findGroup(slug)?.slug ?? slug) !== slug);
 
-  for (const node of groups) {
-    const children = node.children && toPartialNodes(node.children, picked);
-    let partial = picked.some((entry) => entry.startsWith(`${node.value}/`));
+  return maximum === undefined
+    ? undefined
+    : {
+        blocks: (added) =>
+          listFilters(added).length > 0 &&
+          listFilters(toAddedLevels(levels, added, rules).flat()).length >
+            maximum,
+        reason: `Filter limit reached for this grouping: ${maximum}.`,
+      };
+}
+
+/** A level's name and icon: the catalog's, else its groups and filters. */
+export function toLevelLook(
+  catalog: QueryCatalog,
+  level: readonly string[],
+  findGroup: LevelRules["findGroup"],
+): QueryPickLook {
+  const described = catalog.describeLevel?.(level);
+
+  if (described !== undefined) {
+    return described;
+  }
+
+  const parts = new Map<string, string[]>();
+
+  for (const slug of level) {
+    const group = findGroup(slug);
+    const name = group?.name ?? slug;
+    const names = parts.get(name) ?? [];
+
+    parts.set(name, names);
+
+    if (group !== undefined && group.slug !== slug) {
+      const filter = slug.slice(group.levelPrefix?.length ?? 0);
+
+      names.push(findOption(group.filters ?? [], filter)?.name ?? filter);
+    }
+  }
+
+  const labels: string[] = [];
+
+  for (const [name, names] of parts) {
+    labels.push(names.length === 0 ? name : `${name}: ${names.join(", ")}`);
+  }
+
+  return { icon: findGroup(level[0] ?? "")?.icon, name: labels.join(", ") };
+}
+
+/** The tree's branches, each partial when anything beneath is picked. */
+export function toPartialNodes(
+  nodes: readonly QueryMenuNode[],
+  picked: readonly string[],
+  narrowed: ReadonlySet<string>,
+): QueryMenuNode[] {
+  const marked: QueryMenuNode[] = [];
+
+  for (const node of nodes) {
+    const children =
+      node.children && toPartialNodes(node.children, picked, narrowed);
+    // A group is narrowed by a filter it may not have loaded.
+    let partial = narrowed.has(node.value);
 
     for (const child of children ?? []) {
       partial ||= child.partial === true || picked.includes(child.value);
     }
 
-    nodes.push({ ...node, ...(children && { children }), partial });
+    marked.push({ ...node, ...(children && { children }), partial });
   }
 
-  return nodes;
+  return marked;
 }
 
-/** The levels and filters after each `group/filter` or group box pick in turn. */
-export function toPicks(
-  picks: LevelPicks,
-  ...toggled: readonly string[]
-): LevelPicks {
-  const filters = new Set(picks.filters);
-  const levels = new Set(picks.levels);
+/** The levels less what was cleared; an emptied group's level widens to it. */
+export function toRemovedLevels(
+  levels: readonly (readonly string[])[],
+  removed: readonly string[],
+  { at, findGroup, wholeTree }: Readonly<LevelRules>,
+): string[][] {
+  const next = levels.map((level) => [...level]);
+  const from = at === undefined ? next : next.slice(at, at + 1);
+  const groups = new Map<string, string>();
 
-  for (const value of toggled) {
-    const [group = "", slug] = value.split("/");
+  for (const slug of [...next.flat(), ...removed]) {
+    groups.set(slug, findGroup(slug)?.slug ?? slug);
+  }
 
-    if (slug === undefined) {
-      let isNarrowed = false;
+  // Filters leave before groups, so that a level cleared of both goes.
+  for (const slug of [
+    ...removed.filter((entry) => groups.get(entry) !== entry),
+    ...removed.filter((entry) => groups.get(entry) === entry),
+  ]) {
+    const group = groups.get(slug) ?? slug;
 
-      for (const filter of filters) {
-        if (filter.startsWith(`${group}/`)) {
-          filters.delete(filter);
-          isNarrowed = true;
-        }
-      }
+    for (const level of from) {
+      const index = level.indexOf(slug);
 
-      // The box of a narrowed level widens it; any other adds or removes.
-      if (!isNarrowed && !levels.delete(group)) {
-        levels.add(group);
-      }
-    } else {
-      levels.add(group);
+      if (index === -1) continue;
 
-      if (!filters.delete(value)) {
-        filters.add(value);
+      level.splice(index, 1);
+
+      const isLast = level.length === 0 && !wholeTree && group !== slug;
+
+      if (isLast && next.flat().every((held) => groups.get(held) !== group)) {
+        level.push(group);
       }
     }
   }
 
-  return { filters: [...filters], levels: [...levels] };
+  return next.filter((level) => level.length > 0);
 }
 
-/** A radio per group no level holds, nested as the groups are. */
-export function toSwitchNodes(
-  groups: readonly QueryCatalogGroup[],
-  levels: readonly string[],
-): QueryMenuNode[] {
-  const options: QueryCatalogNodeOption[] = [];
+/** The whole tree, ticking what the picked level holds, else what any does. */
+export function toTreeMenu(context: Readonly<TreeContext>): QueryMenuModel {
+  const { levels, onChanges, rules } = context;
+  const { at, findGroup } = rules;
+  const ticked = [...new Set(at === undefined ? levels.flat() : levels[at])];
+  const narrowed = new Set<string>();
 
-  for (const group of groups) {
-    const nested = toSwitchNodes(group.children ?? [], levels);
-    const isFree = group.folder !== true && !levels.includes(group.slug);
-    const node = {
-      checkable: isFree,
-      children: nested.length === 0 ? undefined : nested,
-      label: group.name,
-      plain: true,
-      radio: true,
-      value: group.slug,
-    };
+  for (const slug of ticked) {
+    const group = findGroup(slug)?.slug ?? slug;
 
-    // A group with nothing to pick, itself or beneath, is left out.
-    if (isFree || nested.length > 0) {
-      options.push({ ...group, node });
-    }
+    if (group !== slug) narrowed.add(group);
   }
 
-  return toNodes(options);
-}
-
-/**
- * The order to toggle changes in: a group's box goes after its filters leave,
- * and before any arrive, which it would clear.
- */
-export function toToggleOrder({
-  added,
-  removed,
-}: Readonly<QueryPickChanges>): string[] {
-  const leaving: string[] = [];
-  const boxes: string[] = [];
-  const arriving: string[] = [];
-
-  for (const value of removed) {
-    (value.includes("/") ? leaving : boxes).push(value);
-  }
-
-  for (const value of added) {
-    if (value.includes("/")) {
-      arriving.push(value);
-    }
-  }
-
-  for (const value of added) {
-    if (!value.includes("/")) {
-      boxes.push(value);
-    }
-  }
-
-  return [...leaving, ...boxes, ...arriving];
+  return {
+    items: toPartialNodes(context.nodes, ticked, narrowed),
+    limit: toLevelLimit(levels, rules, context.maximum),
+    multiple: true,
+    onExpand: context.onLoadFilters,
+    onValueChange: (next) => {
+      onChanges(toChanges(ticked, next), at);
+    },
+    relations: {
+      onValueChange: (next) => {
+        onChanges(toBulkChanges(ticked, next, findGroup), at);
+      },
+      value: [...new Set([...ticked, ...narrowed])],
+    },
+    value: ticked,
+    verb: "Group",
+  };
 }
 
 // 🔏 Private Functions
 
-/** The group a pick switches to: filters alone are valued under a group. */
-function findSwitch(next: readonly string[]): string | undefined {
-  return next.find((value) => !value.includes("/"));
-}
+/** Moves a slug into the level holding its group, else into a new one. */
+function placeSlug(
+  draft: LevelDraft,
+  slug: string,
+  groups: ReadonlyMap<string, string>,
+): void {
+  const group = groups.get(slug);
+  const isWhole = group === slug;
+  // The picked level where it holds the group, else the first or last that does.
+  let target: string[] | undefined;
 
-/** A level's filters, then a closed branch of the groups to switch to. */
-function toSwitchItems(
-  filters: QueryMenuNode[],
-  status: string | undefined,
-  others: readonly QueryMenuNode[],
-): QueryMenuNode[] {
-  if (others.length === 0) {
-    return filters;
+  for (const level of draft.levels) {
+    for (const held of level) {
+      const isPreferred =
+        level === draft.here ||
+        target === undefined ||
+        (!isWhole && target !== draft.here);
+
+      if (groups.get(held) === group && isPreferred) target = level;
+    }
   }
 
-  // A tree says its status only when empty, which this branch prevents.
-  const said =
-    status === undefined
-      ? []
-      : [
-          {
-            disabled: true,
-            label: status,
-            value: `${CATEGORY_PREFIX}status`,
-          },
-        ];
+  // A slug sits in one level, and a group's box stands for its filters.
+  for (const level of draft.levels) {
+    for (const held of level.splice(0)) {
+      const isReplaced = isWhole
+        ? groups.get(held) === group
+        : level === target && held === group;
 
-  return [
-    ...said,
-    ...filters,
-    {
-      children: others,
-      label: "Switch group",
-      plain: true,
-      value: `${CATEGORY_PREFIX}switch`,
-    },
-  ];
+      if (held !== slug && !isReplaced) level.push(held);
+    }
+  }
+
+  if (target === undefined) {
+    draft.after += 1;
+    draft.levels.splice(draft.after, 0, [slug]);
+  } else {
+    target.push(slug);
+  }
 }

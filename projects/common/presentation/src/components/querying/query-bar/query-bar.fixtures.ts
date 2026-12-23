@@ -111,7 +111,7 @@ export const FULL_QUERY: QueryState = {
   filtering: {
     rules: [{ filters: ["even"], group: "parity", operator: "any" }],
   },
-  grouping: { levels: ["parity"] },
+  grouping: { levels: [["parity"]] },
   layout: "table",
   pagination: { page: 3, size: 25 },
   selecting: ["digits", "prime"],

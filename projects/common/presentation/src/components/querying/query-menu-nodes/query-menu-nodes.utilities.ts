@@ -80,10 +80,10 @@ export function toGroupNodes(
 
   for (const group of groups) {
     const { children: nested } = group;
+    // A boxed tree picks grouping levels; a filter's picks name their group.
+    const prefix = checkable ? (group.levelPrefix ?? "") : `${group.slug}/`;
     const filters =
-      group.filters === undefined
-        ? undefined
-        : toNodes(group.filters, `${group.slug}/`);
+      group.filters === undefined ? undefined : toNodes(group.filters, prefix);
     // A group picked whole, with no filters to open, is a leaf.
     const isLeaf = checkable && filters?.length === 0 && nested === undefined;
     const node = toPlainWhenFlat({

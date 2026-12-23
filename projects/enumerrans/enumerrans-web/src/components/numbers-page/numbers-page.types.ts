@@ -47,8 +47,16 @@ export interface NumbersSelection {
   tags: readonly string[];
 }
 
-/** The strips' query, its selection as the link holds it. */
-export type NumbersState = Omit<QueryState, "selecting"> & {
+/** The strips' query, its grouping and selection as the link holds them. */
+export type NumbersState = Omit<QueryState, "grouping" | "selecting"> & {
+  grouping?:
+    | undefined
+    | {
+        /** The `group/filter` references narrowing any level. */
+        filters?: readonly string[];
+        /** The groups headings nest by, outermost first. */
+        levels: readonly string[];
+      };
   selecting?: NumbersSelection | undefined;
 };
 

@@ -36,7 +36,7 @@ describe("view strip utilities", () => {
 
     it.each<Partial<QueryState>>([
       { display: [] },
-      { grouping: { levels: ["parity"] } },
+      { grouping: { levels: [["parity"]] } },
       { sorting: undefined },
       { sorting: { levels: [{ field: "digits", order: "DESCENDING" }] } },
     ])("drops it once %j", (change) => {

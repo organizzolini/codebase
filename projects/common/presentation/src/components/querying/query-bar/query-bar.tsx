@@ -13,6 +13,7 @@ import {
   listGroups,
   listNamedGroups,
   noteFailures,
+  toFindGroup,
 } from "./query-bar.utilities";
 
 import type { QueryBarIcons, QueryBarStripProperties } from "./query-bar.types";
@@ -77,6 +78,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   const strip = { catalog, onChange, value };
   const drawn = icons === false ? NO_ICONS : icons;
   const groups = listGroups(catalog.groups);
+  const findGroup = toFindGroup(groups);
 
   // A group whose filters arrived is answered; one still without may be asked again.
   for (const group of groups) {
@@ -108,7 +110,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   // A shared link names filters, whose names need their group loaded.
   // A failed group waits for a press, so a failing API cannot cause a loop.
   useEffect(() => {
-    for (const slug of listNamedGroups(value)) {
+    for (const slug of listNamedGroups(value, findGroup)) {
       if (!failedGroups.includes(slug)) {
         handleLoadFilters(slug);
       }

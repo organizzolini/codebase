@@ -32,7 +32,11 @@ import type {
   NumbersState,
   QueryDefaults,
 } from "./numbers-page.types";
-import type { QueryCatalog, QueryCatalogOption } from "@codebase/presentation";
+import type {
+  QueryCatalog,
+  QueryCatalogOption,
+  QueryInputShape,
+} from "@codebase/presentation";
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
@@ -173,10 +177,22 @@ export function toApiQuery(
   state: NumbersState,
   path: readonly string[],
 ): QueryInput {
-  const { selecting, ...rest } = state;
+  const { grouping, selecting, ...rest } = state;
+
+  // Typed without its grouping, the empty one holding its place in the variables.
+  const input: Omit<QueryInputShape, "grouping"> = toQueryInput({
+    ...rest,
+    ...(grouping && { grouping: { levels: [] } }),
+  });
 
   return {
-    ...toQueryInput(rest),
+    ...input,
+    ...(grouping && {
+      grouping: {
+        ...(grouping.filters && { filters: [...grouping.filters] }),
+        levels: [...grouping.levels],
+      },
+    }),
     ...(selecting && {
       selecting: {
         fields: [...selecting.fields],
