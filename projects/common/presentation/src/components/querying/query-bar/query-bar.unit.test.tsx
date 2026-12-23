@@ -1129,7 +1129,9 @@ describe(QueryBar, () => {
     });
     const count = within(screen.getByRole("group", { name: title })).getByRole(
       "button",
-      { name: new RegExp(`facets?, unfold ${title}$`) },
+      {
+        name: new RegExp(`facets?, unfold ${title}$`),
+      },
     );
 
     fireEvent.click(count);
@@ -1477,7 +1479,9 @@ describe(QueryBar, () => {
       fireEvent.click(
         within(await openFacet("Sort", "Sorted by Count, ascending")).getByRole(
           "treeitem",
-          { name: /^Parity/u },
+          {
+            name: /^Parity/u,
+          },
         ),
       );
 
@@ -1774,6 +1778,46 @@ describe(QueryBar, () => {
       press(await openFacet("View", "Custom"), "Evens");
 
       expect(changed(onChange).grouping).toStrictEqual({ levels: ["parity"] });
+    });
+  });
+
+  describe("the catalog's page sizes", () => {
+    it("offers them in the page strip", async () => {
+      render(
+        <PageStrip
+          catalog={{ ...CATALOG, pageSizes: [10, 20] }}
+          onChange={() => {}}
+          value={FULL_QUERY}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: /^Page Page/ }));
+      const group = await screen.findByRole("group", { name: "Rows per page" });
+
+      expect(
+        within(group)
+          .getAllByRole("button")
+          .map((size) => size.textContent),
+      ).toStrictEqual(["10", "20"]);
+    });
+
+    it.each([
+      [[10, 20], "10"],
+      [[25, 50], "50"],
+    ])("presses the default size among %j", async (pageSizes, pressed) => {
+      render(
+        <PageStrip
+          catalog={{ ...CATALOG, pageSizes }}
+          onChange={() => {}}
+          total={100}
+          value={EMPTY_QUERY}
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: /^Page 1 to/ }));
+      const group = await screen.findByRole("group", { name: "Rows per page" });
+
+      expect(
+        within(group).getByRole("button", { pressed: true }).textContent,
+      ).toBe(pressed);
     });
   });
 

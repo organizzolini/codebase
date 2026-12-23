@@ -11,6 +11,10 @@ import type { ReactNode } from "react";
 /** One thing a query can name, and the strips that offer it. */
 export interface QueryAttribute extends QueryCatalogOption {
   /**
+   * Attributes listed beneath, after its options.
+   */
+  children?: readonly QueryAttribute[] | undefined;
+  /**
    * Free values, filtered by operator rather than picked.
    */
   continuous?:
@@ -41,6 +45,18 @@ export interface QueryBarInputStripProperties extends QueryBarStripProperties {
    * Appended to the opener's menu, such as rows holding inputs.
    */
   items?: readonly QueryMenuNode[] | undefined;
+}
+
+/** A strip whose menu also ticks the caller's own rows. */
+export interface QueryBarPickStripProperties extends QueryBarInputStripProperties {
+  /**
+   * Told of the caller's rows one menu change ticks or clears.
+   */
+  onPick?: ((slugs: readonly string[]) => void) | undefined;
+  /**
+   * The caller's rows that are ticked.
+   */
+  picked?: readonly string[] | undefined;
 }
 
 /** What every strip takes: the catalog, the query and how it changes. */
@@ -86,6 +102,8 @@ export interface QueryCatalog {
    * What the select strip offers over a group's items.
    */
   metrics?: readonly QueryCatalogOption[] | undefined;
+  /** The page sizes offered. */
+  pageSizes?: readonly number[] | undefined;
   /**
    * The text attribute the search box writes to; no box without it.
    */
@@ -132,6 +150,8 @@ export interface QueryCatalogOption {
   folder?: boolean | undefined;
   /** Drawn in menus and facets, hidden from screen readers. */
   icon?: ReactNode;
+  /** Searched, never shown. */
+  keywords?: readonly string[] | undefined;
   /**
    * References opened in a new tab beside the note.
    */
@@ -210,6 +230,12 @@ export interface QueryPickChanges {
 export interface QueryRangeBounds {
   end?: number;
   start?: number;
+}
+
+/** Bounds a range rule keeps, or with `outside` leaves out. */
+export interface QueryRangeFilter extends QueryRangeBounds {
+  /** Everything not in [start, end), records with no value included. */
+  outside?: boolean;
 }
 
 /** An optional query slice, which the bar may remove. */

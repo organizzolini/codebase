@@ -3,11 +3,10 @@
 
 # Each entry gets a managed role `<name>_username` and one Database per
 # `databases` item, named `<name>_<database>`, with schema `<name>`. The admin
-# creates its `extensions` there; `analytical` adds DuckLake and its role grant.
-# Every role may schedule pg_cron jobs as itself.
+# creates its `extensions` there. Every database gets DuckLake, and every role
+# may use it and may schedule pg_cron jobs as itself.
 projects:
   - name: caelundas
-    analytical: true
     databases:
       - production
       - staging

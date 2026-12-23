@@ -10,7 +10,7 @@ import { SelectStrip } from "./components/select-strip/select-strip";
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 import { NO_ICONS } from "./query-bar.constants";
-import { toRankedQuery } from "./query-bar.utilities";
+import { listAttributes, toRankedQuery } from "./query-bar.utilities";
 
 import type {
   QueryBarIcons,
@@ -84,9 +84,10 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
     value,
   };
   const drawn = icons === false ? NO_ICONS : icons;
+  const attributes = listAttributes(catalog.attributes);
 
   // An attribute whose options arrived is answered; one still without may be asked again.
-  for (const { discrete, slug } of catalog.attributes) {
+  for (const { discrete, slug } of attributes) {
     if (discrete?.options !== undefined) {
       requested.current.delete(slug);
     }
@@ -99,7 +100,7 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
   // Once per attribute: asking again while the first answer is awaited helps no one.
   const handleLoadOptions = (slug: string): void => {
     // Only an attribute of the catalog's, still without options, is asked for.
-    for (const attribute of catalog.attributes) {
+    for (const attribute of attributes) {
       if (
         attribute.slug === slug &&
         attribute.discrete !== undefined &&

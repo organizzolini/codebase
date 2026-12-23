@@ -1,9 +1,8 @@
 import {
-  findOption,
-  listOffered,
   toNodes,
   toPlainWhenFlat,
-} from "../../query-bar.utilities";
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { findOption, listOffered } from "../../query-bar.utilities";
 
 import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
 

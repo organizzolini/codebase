@@ -4,7 +4,7 @@
 chart: kubernetes-deployment
 image:
   repository: ghcr.io/organizzolini/enumerrans-web
-  tag: 0.0.6
+  tag: 0.0.8
 
 resources:
   requests:

@@ -20,8 +20,8 @@ run "the_pull_secret_is_a_dockerconfig_for_ghcr_in_the_namespace" {
   }
 
   assert {
-    condition     = jsondecode(kubernetes_secret_v1.image_pull.data[".dockerconfigjson"]).auths["ghcr.io"].username == var.registry_username && jsondecode(kubernetes_secret_v1.image_pull.data[".dockerconfigjson"]).auths["ghcr.io"].password == var.registry_token
-    error_message = "The ghcr.io auth must carry the username and token it is given."
+    condition     = jsondecode(kubernetes_secret_v1.image_pull.data[".dockerconfigjson"]).auths["ghcr.io"].username == var.registry_username && jsondecode(kubernetes_secret_v1.image_pull.data[".dockerconfigjson"]).auths["ghcr.io"].password == var.registry_token && base64decode(jsondecode(kubernetes_secret_v1.image_pull.data[".dockerconfigjson"]).auths["ghcr.io"].auth) == "${var.registry_username}:${var.registry_token}"
+    error_message = "The ghcr.io entry must carry the username and token it is given, and its auth must be base64 of username:token."
   }
 
   assert {

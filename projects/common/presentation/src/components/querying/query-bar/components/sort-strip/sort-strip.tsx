@@ -1,5 +1,9 @@
 import { ArrowUpDown } from "lucide-react";
 
+import {
+  toNodes,
+  toReplaceMenu,
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import {
   RELEVANCE_DEFAULT,
@@ -13,8 +17,6 @@ import {
   setSlice,
   toFold,
   toListOptions,
-  toNodes,
-  toReplaceMenu,
 } from "../../query-bar.utilities";
 
 import { toApplied, toPickedLevels } from "./sort-strip.utilities";

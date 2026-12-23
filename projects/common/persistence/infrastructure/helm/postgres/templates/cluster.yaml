@@ -32,9 +32,7 @@ spec:
         login: true
         inRoles:
           - cron_scheduler
-          {{- if .analytical }}
           - ducklake_superuser
-          {{- end }}
         passwordSecret:
           name: {{ .name }}-postgres
       {{- end }}

@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.24.0](https://github.com/organizzolini/codebase/compare/v7.23.1...v7.24.0) (2026-12-23)
+
+### ✨ Features
+
+* **caelundas:** ✨ lead every body and tag with its own glyph ([#3723](https://github.com/organizzolini/codebase/issues/3723)) ([d527200](https://github.com/organizzolini/codebase/commit/d527200c4f4f1995948a98f3beaa7fb406f78cd0)), closes [#3722](https://github.com/organizzolini/codebase/issues/3722)
+* **presentation,enumerrans:** ✨ filter outside a range and widen the shared query strips ([#3755](https://github.com/organizzolini/codebase/issues/3755)) ([80a684e](https://github.com/organizzolini/codebase/commit/80a684e62129733a55aef3e5a2fb011acc949ec4)), closes [#3725](https://github.com/organizzolini/codebase/issues/3725) [#3726](https://github.com/organizzolini/codebase/issues/3726) [#3727](https://github.com/organizzolini/codebase/issues/3727) [#3728](https://github.com/organizzolini/codebase/issues/3728), references [#3482](https://github.com/organizzolini/codebase/issues/3482)
+
+## [7.23.1](https://github.com/organizzolini/codebase/compare/v7.23.0...v7.23.1) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 point the calendar color rules at tags that exist ([#3753](https://github.com/organizzolini/codebase/issues/3753)) ([c887fb5](https://github.com/organizzolini/codebase/commit/c887fb5a446c99d7c6cdccf838feaa0f3fd9197f)), closes [#3510](https://github.com/organizzolini/codebase/issues/3510)
+* **inference:** 🐛 show openrouter's reason when an embedding request fails ([#3732](https://github.com/organizzolini/codebase/issues/3732)) ([c4508b3](https://github.com/organizzolini/codebase/commit/c4508b3ed0c643553daf6d18826901695af3cc32)), closes [#3609](https://github.com/organizzolini/codebase/issues/3609)
+
+### 📝 Documentation
+
+* **documentation,persistence:** 📝 warn about cached test passes and idle session memory ([#3730](https://github.com/organizzolini/codebase/issues/3730)) ([c880638](https://github.com/organizzolini/codebase/commit/c88063811593d8e7c1c3d66ce4c568fbcfc3d214)), closes [#3729](https://github.com/organizzolini/codebase/issues/3729)
+* **documentation:** 📝 set an issue in progress through rest when work starts ([#3754](https://github.com/organizzolini/codebase/issues/3754)) ([a9e71c7](https://github.com/organizzolini/codebase/commit/a9e71c7a91669837ca63d06a5b13b7c421612387)), closes [#3752](https://github.com/organizzolini/codebase/issues/3752), references [#3752](https://github.com/organizzolini/codebase/issues/3752)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ answer the calendar from one simple query shape ([#3714](https://github.com/organizzolini/codebase/issues/3714)) ([a3fa693](https://github.com/organizzolini/codebase/commit/a3fa693ad92584896eb5cb3933044fab479fc267)), closes [#3698](https://github.com/organizzolini/codebase/issues/3698) [#3699](https://github.com/organizzolini/codebase/issues/3699) [#3700](https://github.com/organizzolini/codebase/issues/3700) [#3701](https://github.com/organizzolini/codebase/issues/3701) [#3702](https://github.com/organizzolini/codebase/issues/3702) [#3703](https://github.com/organizzolini/codebase/issues/3703), references [#3670](https://github.com/organizzolini/codebase/issues/3670) [#3482](https://github.com/organizzolini/codebase/issues/3482)
+* **caelundas:** ♻️ read the calendar through TanStack Query ([#3724](https://github.com/organizzolini/codebase/issues/3724)) ([4bbe0a7](https://github.com/organizzolini/codebase/commit/4bbe0a7bad10a16914ea4de7b90208f3f24642e2)), closes [#3716](https://github.com/organizzolini/codebase/issues/3716) [#3717](https://github.com/organizzolini/codebase/issues/3717) [#3718](https://github.com/organizzolini/codebase/issues/3718) [#3719](https://github.com/organizzolini/codebase/issues/3719), references [#3482](https://github.com/organizzolini/codebase/issues/3482) [#3714](https://github.com/organizzolini/codebase/issues/3714)
+* **conformetry,lexico-cli:** ♻️ remove the remaining type-coverage ignores ([#3733](https://github.com/organizzolini/codebase/issues/3733)) ([fa55dcd](https://github.com/organizzolini/codebase/commit/fa55dcd6c62629c2b8b4470b89cc5774b7c55a92)), closes [#3511](https://github.com/organizzolini/codebase/issues/3511), references [#3485](https://github.com/organizzolini/codebase/issues/3485)
+
 ## [7.23.0](https://github.com/organizzolini/codebase/compare/v7.22.1...v7.23.0) (2026-12-23)
 
 ### ✨ Features

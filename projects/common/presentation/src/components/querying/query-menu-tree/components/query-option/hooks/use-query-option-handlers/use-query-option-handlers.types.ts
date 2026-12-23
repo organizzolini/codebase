@@ -2,12 +2,6 @@ import type { FocusEvent, KeyboardEvent, MouseEvent } from "react";
 
 // 🏷️ Types
 
-/** The modifier keys of a click or key. */
-export type Modifiers = Record<
-  "altKey" | "ctrlKey" | "metaKey" | "shiftKey",
-  boolean
->;
-
 /** Whether the row links, and how its menu opens. */
 export interface UseQueryOptionHandlersOptions {
   isLink: boolean;

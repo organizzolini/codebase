@@ -1,11 +1,8 @@
-import { CATEGORY_PREFIX } from "../../query-bar.constants";
 import {
-  findDiscrete,
-  findOption,
-  toChanges,
   toLoadStatus,
   toNodes,
-} from "../../query-bar.utilities";
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
+import { findDiscrete, findOption, toChanges } from "../../query-bar.utilities";
 
 import type {
   QueryMenuLimit,
@@ -120,29 +117,22 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
   };
 }
 
-/** The opener's branches, each partial when a filter narrows it. */
+/** The opener's branches, each partial when anything beneath is picked. */
 export function toPartialNodes(
   groups: readonly QueryMenuNode[],
-  filters: readonly string[],
+  picked: readonly string[],
 ): QueryMenuNode[] {
   const nodes: QueryMenuNode[] = [];
 
   for (const node of groups) {
-    // A category is no group: its groups are marked instead.
-    if (node.value.startsWith(CATEGORY_PREFIX)) {
-      const children = toPartialNodes(node.children ?? [], filters);
+    const children = node.children && toPartialNodes(node.children, picked);
+    let partial = picked.some((entry) => entry.startsWith(`${node.value}/`));
 
-      nodes.push({ ...node, children });
-      continue;
+    for (const child of children ?? []) {
+      partial ||= child.partial === true || picked.includes(child.value);
     }
 
-    let partial = false;
-
-    for (const filter of filters) {
-      partial ||= filter.startsWith(`${node.value}/`);
-    }
-
-    nodes.push({ ...node, partial });
+    nodes.push({ ...node, ...(children && { children }), partial });
   }
 
   return nodes;

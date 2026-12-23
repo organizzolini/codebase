@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { toGroupNodes } from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { listRelations } from "../../../query-menu-tree/query-menu-tree.utilities";
 import { CATALOG } from "../../query-bar.fixtures";
-import { toGroupNodes } from "../../query-bar.utilities";
 
 import {
   toFilterLimit,

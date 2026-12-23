@@ -10,22 +10,28 @@ import { ExecutionService } from "@codebase/processes";
 
 import { MainTipService } from "../main-tip/main-tip.service";
 
+import { ImageInputsService } from "./modules/image-inputs/image-inputs.service";
 import {
   ATTEST_IMAGES_OUTPUT_LINE,
-  DIGEST_ATTEMPTS,
-  DIGEST_RETRY_DELAY,
   dryRunPushMessage,
   IMAGE_PROJECT_TAG,
   IMAGE_REPOSITORY_PREFIX,
+  IMAGE_REVISION_FORMAT,
   IMAGE_SUBJECTS_FILE,
+  invalidImageMessage,
   invalidVersionMessage,
+  keptMessage,
   NO_IMAGES_MESSAGE,
-  noDigestMessage,
   projectSchema,
   pushArguments,
+  READ_ATTEMPTS,
+  READ_RETRY_DELAY,
   retryingDigestMessage,
+  REVISION_PATTERN,
   skippedMessage,
+  unreadableMessage,
   VALUES_GLOB,
+  valuesSchema,
   VERSION_PATTERN,
 } from "./push-images.constants";
 
@@ -35,8 +41,7 @@ import type { ImageValues } from "./push-images.types";
 /**
  * Pushes each image not yet released and records its digest for attestation,
  * then writes each project's `package.json` version as the image tag in its Helm
- * values. Nothing is tagged unless every push succeeded, and nothing is pushed
- * when `main` has moved.
+ * values. An image whose declared inputs did not change keeps its tag.
  */
 @Injectable()
 export class PushImagesService {
@@ -45,6 +50,7 @@ export class PushImagesService {
   constructor(
     private readonly configService: ConfigService<Environment>,
     private readonly execution: ExecutionService,
+    private readonly imageInputsService: ImageInputsService,
     private readonly mainTipService: MainTipService,
   ) {}
 
@@ -54,36 +60,43 @@ export class PushImagesService {
 
   // 🔏 Private Methods
 
-  /** The `sha256:` digest the registry holds for a pushed image, read again after a failure. */
-  private async digestOf(reference: string): Promise<string> {
-    for (let attempt = 1; ; attempt += 1) {
-      const inspected = this.execution.execute([
-        "docker",
-        "buildx",
-        "imagetools",
-        "inspect",
-        reference,
-        "--format",
-        "{{.Manifest.Digest}}",
-      ]);
-      const digest = inspected.stdout.trim();
+  /**
+   * Whether the deployed image was built from the checkout's inputs. One the
+   * registry cannot show, or naming no commit, was not.
+   */
+  private async isCurrent({
+    file,
+    inputs,
+    repository,
+    tag,
+  }: ImageValues): Promise<boolean> {
+    if (inputs.length === 0 || tag === "") return false;
 
-      if (inspected.status === 0 && digest.startsWith("sha256:")) {
-        return digest;
-      }
+    const reference = `${repository}:${tag}`;
+    let revision: string;
 
-      const failure = noDigestMessage(
-        reference,
-        this.execution.stderrOf(inspected).trim(),
-      );
+    try {
+      revision = await this.readRegistry(reference, {
+        format: IMAGE_REVISION_FORMAT,
+        pattern: REVISION_PATTERN,
+        subject: "commit",
+      });
+    } catch (error: unknown) {
+      console.info(this.execution.describeError(error));
 
-      if (attempt === DIGEST_ATTEMPTS) {
-        throw new Error(failure);
-      }
-
-      console.info(retryingDigestMessage(failure));
-      await setTimeout(DIGEST_RETRY_DELAY * 1000);
+      return false;
     }
+
+    const project = path.dirname(path.dirname(file));
+    const unchanged = this.imageInputsService.unchangedSince(
+      revision,
+      project,
+      inputs,
+    );
+
+    if (unchanged) console.info(keptMessage(reference));
+
+    return unchanged;
   }
 
   /**
@@ -104,32 +117,12 @@ export class PushImagesService {
     );
   }
 
-  /**
-   * Whether a values file's project pushes an image, per its `container:image`
-   * tag; one that names an image it never pushes is left untagged.
-   */
-  private pushesImage(file: string): boolean {
-    const project = path.join(
-      process.cwd(),
-      path.dirname(path.dirname(file)),
-      "project.json",
-    );
-    if (!fs.existsSync(project)) return false;
-
-    const { tags } = projectSchema.parse(
-      JSON.parse(fs.readFileSync(project, "utf8")),
-    );
-
-    return tags.includes(IMAGE_PROJECT_TAG);
-  }
-
   /** Pushes one image unless released and in the registry, adding its digest to `subjects`. Returns the push's exit code. */
   private async pushImage(
-    { document, file }: ImageValues,
+    { file, repository }: ImageValues,
     dryRun: boolean,
     subjects: string[],
   ): Promise<number> {
-    const repository = String(document.getIn(["image", "repository"]));
     const reference = `${repository}:${this.readVersion(file)}`;
 
     if (this.isReleased(reference) && this.registryHas(reference)) {
@@ -150,7 +143,11 @@ export class PushImagesService {
     );
 
     if (status === 0) {
-      const digest = await this.digestOf(reference);
+      const digest = await this.readRegistry(reference, {
+        format: "{{.Manifest.Digest}}",
+        pattern: /^sha256:/v,
+        subject: "digest",
+      });
       subjects.push(`${digest.replace("sha256:", "")}  ${repository}`);
     }
 
@@ -194,14 +191,94 @@ export class PushImagesService {
 
       if (
         typeof repository === "string" &&
-        repository.startsWith(IMAGE_REPOSITORY_PREFIX) &&
-        this.pushesImage(file)
+        repository.startsWith(IMAGE_REPOSITORY_PREFIX)
       ) {
-        images.push({ document, file });
+        const inputs = this.readInputs(file);
+        if (inputs === undefined) continue;
+
+        const image = valuesSchema.safeParse(document.toJS());
+
+        if (!image.success) {
+          const field = image.error.issues[0]?.path.join(".") ?? "image";
+          throw new Error(invalidImageMessage(file, field));
+        }
+
+        const { repository: name, tag } = image.data.image;
+        images.push({
+          document,
+          file,
+          inputs,
+          repository: name,
+          tag: tag ?? "",
+        });
       }
     }
 
     return images;
+  }
+
+  /**
+   * The inputs of a values file's project, per its docker target, or `undefined`
+   * unless its `container:image` tag says it pushes an image.
+   */
+  private readInputs(file: string): readonly string[] | undefined {
+    const project = path.join(
+      process.cwd(),
+      path.dirname(path.dirname(file)),
+      "project.json",
+    );
+    if (!fs.existsSync(project)) return undefined;
+
+    const { tags, targets } = projectSchema.parse(
+      JSON.parse(fs.readFileSync(project, "utf8")),
+    );
+
+    return tags.includes(IMAGE_PROJECT_TAG)
+      ? (targets?.docker?.inputs ?? [])
+      : undefined;
+  }
+
+  /**
+   * One `imagetools` reading of an image that matches `pattern`, read again
+   * after a failure, and thrown with the reason after the last.
+   */
+  private async readRegistry(
+    reference: string,
+    {
+      format,
+      pattern,
+      subject,
+    }: { format: string; pattern: RegExp; subject: string },
+  ): Promise<string> {
+    for (let attempt = 1; ; attempt += 1) {
+      const inspected = this.execution.execute([
+        "docker",
+        "buildx",
+        "imagetools",
+        "inspect",
+        reference,
+        "--format",
+        format,
+      ]);
+      const value = inspected.stdout.trim();
+
+      if (inspected.status === 0 && pattern.test(value)) {
+        return value;
+      }
+
+      const failure = unreadableMessage(
+        subject,
+        reference,
+        this.execution.stderrOf(inspected).trim(),
+      );
+
+      if (attempt === READ_ATTEMPTS) {
+        throw new Error(failure);
+      }
+
+      console.info(retryingDigestMessage(failure));
+      await setTimeout(READ_RETRY_DELAY * 1000);
+    }
   }
 
   /** Reads the version of the project a values file belongs to: the `package.json` beside its `infrastructure` folder. */
@@ -301,13 +378,20 @@ export class PushImagesService {
       }
     }
 
-    const pushed = await this.pushImages(images);
+    // The images whose tag this release moves: all but those still current.
+    const stale: ImageValues[] = [];
+
+    for (const image of images) {
+      if (!(await this.isCurrent(image))) stale.push(image);
+    }
+
+    const pushed = await this.pushImages(stale);
 
     if (pushed !== 0) {
       return pushed;
     }
 
-    this.writeTags(images);
+    this.writeTags(stale);
 
     return 0;
   }

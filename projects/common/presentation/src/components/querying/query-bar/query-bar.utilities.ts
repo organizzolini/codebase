@@ -1,21 +1,17 @@
 import {
-  CATEGORY_PREFIX,
   DEFAULT_PAGE_SIZE,
   PAGE_KEEPING_SLICES,
   RELEVANCE_SORT,
   SCORED_OPERATORS,
 } from "./query-bar.constants";
 
-import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
 import type {
   QueryFacetOptions,
-  QueryMenuModel,
   QueryStripFold,
 } from "../query-strip/query-strip.types";
 import type {
   QueryAttribute,
   QueryBarStripProperties,
-  QueryCatalogNodeOption,
   QueryCatalogOption,
   QueryFilterNode,
   QueryFilterRule,
@@ -43,7 +39,7 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
   return count === 0 ? 0 : count + 1;
 }
 
-/** The attribute of a slug, if it holds options. */
+/** The attribute of a slug, at any depth, if it holds options. */
 export function findDiscrete(
   attributes: readonly QueryAttribute[],
   slug: string,
@@ -53,16 +49,19 @@ export function findDiscrete(
     if (attribute.slug === slug && attribute.discrete !== undefined) {
       return attribute;
     }
+
+    const beneath = findDiscrete(attribute.children ?? [], slug);
+
+    if (beneath !== undefined) return beneath;
   }
 
   return undefined;
 }
 
 /** The option with a slug, at any depth. */
-export function findOption(
-  options: readonly QueryCatalogOption[],
-  slug: string,
-): QueryCatalogOption | undefined {
+export function findOption<
+  T extends { children?: readonly T[] | undefined; slug: string },
+>(options: readonly T[], slug: string): T | undefined {
   for (const option of options) {
     const found =
       option.slug === slug ? option : findOption(option.children ?? [], slug);
@@ -91,6 +90,20 @@ export function hasScoredRule(value: QueryState): boolean {
   }
 
   return false;
+}
+
+/** The attributes with every attribute nested beneath them. */
+export function listAttributes(
+  attributes: readonly QueryAttribute[],
+): QueryAttribute[] {
+  const found = [...attributes];
+
+  // The loop also reaches what it appends.
+  for (const attribute of found) {
+    found.push(...(attribute.children ?? []));
+  }
+
+  return found;
 }
 
 /** The attributes a strip offers, in the catalog's order. */
@@ -210,6 +223,13 @@ export function toChanges(
   return { added, removed };
 }
 
+/** The default page size where offered, else the first size offered. */
+export function toDefaultPageSize(sizes?: readonly number[]): number {
+  return sizes === undefined || sizes.includes(DEFAULT_PAGE_SIZE)
+    ? DEFAULT_PAGE_SIZE
+    : (sizes[0] ?? DEFAULT_PAGE_SIZE);
+}
+
 /** One strip's fold, which the query keeps and no page resets. */
 export function toFold(
   properties: Readonly<Pick<QueryBarStripProperties, "onChange" | "value">>,
@@ -227,34 +247,6 @@ export function toFold(
       onChange({ ...value, folded: others });
     },
   };
-}
-
-/** A menu's branch per attribute over its options, loaded on opening. */
-export function toGroupNodes(
-  attributes: readonly QueryAttribute[],
-  checkable: boolean,
-  failedAttributes: readonly string[] = [],
-): QueryMenuNode[] {
-  const options: QueryCatalogNodeOption[] = [];
-
-  for (const attribute of attributes) {
-    const offered = attribute.discrete?.options;
-    const node = toPlainWhenFlat({
-      checkable,
-      children:
-        offered === undefined
-          ? undefined
-          : toNodes(offered, `${attribute.slug}/`),
-      label: attribute.name,
-      lazy: offered === undefined,
-      status: toLoadStatus(attribute, failedAttributes),
-      value: attribute.slug,
-    });
-
-    options.push({ ...attribute, node });
-  }
-
-  return toNodes(options);
 }
 
 /**
@@ -294,87 +286,14 @@ export function toListOptions<T>(
   };
 }
 
-/** What an attribute's menu says while its options are absent. */
-export function toLoadStatus(
-  attribute: QueryAttribute | undefined,
-  failedAttributes: readonly string[],
-): string | undefined {
-  if (attribute === undefined || attribute.discrete?.options !== undefined) {
-    return undefined;
-  }
-
-  return failedAttributes.includes(attribute.slug)
-    ? "Could not load"
-    : "Loading…";
-}
-
-/** A menu's tree of the options, by category, valued `${prefix}${slug}`. */
-export function toNodes(
-  options: readonly QueryCatalogNodeOption[],
-  prefix = "",
-): QueryMenuNode[] {
-  const nodes: QueryMenuNode[] = [];
-  const branches = new Map<string, QueryMenuNode[]>();
-
-  for (const option of options) {
-    const { category, children, disabled, folder, icon, links, name, note } =
-      option;
-    const node: QueryMenuNode = {
-      label: name,
-      links,
-      note,
-      ...(disabled === undefined ? {} : { disabled }),
-      ...(icon === undefined ? {} : { icon }),
-      value: `${prefix}${option.slug}`,
-      ...(children === undefined
-        ? {}
-        : {
-            checkable: folder !== true,
-            children: toNodes(children, prefix),
-          }),
-      ...option.node,
-    };
-
-    if (category === undefined) {
-      nodes.push(node);
-      continue;
-    }
-
-    let branch = branches.get(category);
-
-    if (branch === undefined) {
-      branch = [];
-      branches.set(category, branch);
-      nodes.push({
-        children: branch,
-        defaultOpen: true,
-        label: category,
-        value: `${CATEGORY_PREFIX}${prefix}${category}`,
-      });
-    }
-
-    branch.push(node);
-  }
-
-  return nodes;
-}
-
-/** The node, without an ellipsis menu when no branch sits beneath it. */
-export function toPlainWhenFlat(node: QueryMenuNode): QueryMenuNode {
-  for (const child of node.children ?? []) {
-    if (child.children !== undefined) {
-      return node;
-    }
-  }
-
-  return { ...node, plain: true };
-}
-
 /**
  * The query as the API takes it: no layout or display, the page named, and
  * the slices copied as plain mutable lists.
  */
-export function toQueryInput(state: QueryState): QueryInputShape {
+export function toQueryInput(
+  state: QueryState,
+  pageSizes?: readonly number[],
+): QueryInputShape {
   const { filtering, grouping, selecting, sorting, viewing } = state;
   const levels = listSortLevels(sorting?.levels ?? [], hasScoredRule(state));
   const clauses: QueryFilterNode[] = [];
@@ -396,7 +315,10 @@ export function toQueryInput(state: QueryState): QueryInputShape {
             levels: [...grouping.levels],
           },
         }),
-    pagination: state.pagination ?? { page: 1, size: DEFAULT_PAGE_SIZE },
+    pagination: state.pagination ?? {
+      page: 1,
+      size: toDefaultPageSize(pageSizes),
+    },
     ...(selecting === undefined
       ? {}
       : {
@@ -426,42 +348,6 @@ export function toRankedQuery(next: QueryState): QueryState {
   return levels.length === 0 ? unsorted : { ...next, sorting: { levels } };
 }
 
-/**
- * The single-pick menu that replaces one pick: it offers no other pick, and
- * picking the current one again changes nothing.
- */
-export function toReplaceMenu(
-  items: readonly QueryMenuNode[],
-  picks: Readonly<{ current: string; picked: readonly string[] }>,
-  onReplace: (next: string) => void,
-): QueryMenuModel {
-  const { current, picked } = picks;
-  const others = new Set(picked);
-  others.delete(current);
-
-  return {
-    items: toFree(items, others),
-    multiple: false,
-    onValueChange: toSingle((next) => {
-      if (next !== current) {
-        onReplace(next);
-      }
-    }),
-    value: [current],
-  };
-}
-
-/** Hands a single-pick menu's one value to a handler. */
-export function toSingle(
-  onPick: (value: string) => void,
-): (values: string[]) => void {
-  return (values) => {
-    for (const value of values.slice(0, 1)) {
-      onPick(value);
-    }
-  };
-}
-
 // 🔏 Private Functions
 
 /** Whether a rule has nothing to compare with, so is never sent. */
@@ -477,26 +363,6 @@ function toClause(
   const node = { condition: { field, operator, values } };
 
   return negated === true ? { not: node } : node;
-}
-
-/** The nodes less others' picks, and less any category that empties. */
-function toFree(
-  nodes: readonly QueryMenuNode[],
-  others: ReadonlySet<string>,
-): QueryMenuNode[] {
-  const free: QueryMenuNode[] = [];
-
-  for (const node of nodes) {
-    const children = node.children && toFree(node.children, others);
-    const isEmptied =
-      node.value.startsWith(CATEGORY_PREFIX) && children?.length === 0;
-
-    if (!others.has(node.value) && !isEmptied) {
-      free.push(children === undefined ? node : { ...node, children });
-    }
-  }
-
-  return free;
 }
 
 /** A rule's values, less blank ones; a range's two bounds keep their places. */

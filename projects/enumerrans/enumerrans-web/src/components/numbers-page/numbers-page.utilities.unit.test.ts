@@ -84,7 +84,9 @@ describe("numbers-page utilities", () => {
   describe(describeFailure, () => {
     it("retitles only what the API did not find", () => {
       expect(describeFailure(new ApiError("Gone.", "NOT_FOUND"))).toMatchObject(
-        { title: "Not found" },
+        {
+          title: "Not found",
+        },
       );
       expect(
         describeFailure(new ApiError("Down.", "INTERNAL")),
@@ -133,7 +135,11 @@ describe("numbers-page utilities", () => {
 
     expect(
       toQueryDefaults(catalog, { ...value, viewing: { view: "v" } }),
-    ).toStrictEqual({ depth: 1, selecting, sorting: undefined });
+    ).toStrictEqual({
+      depth: 1,
+      selecting,
+      sorting: undefined,
+    });
     expect(toQueryDefaults(catalog, value).selecting.attributes).toStrictEqual([
       "divisor-count",
       "divisor-sum",
@@ -513,6 +519,35 @@ describe("numbers-page utilities", () => {
       };
 
       expect(validateNumbersSearch(search)).toStrictEqual(search);
+    });
+
+    it("carries a range turned outside from the link to the API", () => {
+      const rule = {
+        field: "digit-sum",
+        negated: true,
+        operator: "BETWEEN",
+        values: ["3", "5"],
+      };
+      const search = validateNumbersSearch({
+        filtering: { rules: [rule] },
+      });
+
+      expect(search.filtering).toStrictEqual({ rules: [rule] });
+      expect(toApiQuery(search, []).filtering).toStrictEqual({
+        root: {
+          and: [
+            {
+              not: {
+                condition: {
+                  field: "digit-sum",
+                  operator: "BETWEEN",
+                  values: ["3", "5"],
+                },
+              },
+            },
+          ],
+        },
+      });
     });
 
     it("drops the filters and selection of a link in the old shape", () => {

@@ -69,6 +69,25 @@ function row(name: RegExp): HTMLElement {
 }
 
 describe(QueryMenuTree, () => {
+  it.each([true, false])(
+    "puts focus in the search box when focusSearch is %s",
+    (focusSearch) => {
+      render(
+        <QueryMenuTree
+          focusSearch={focusSearch}
+          items={ITEMS}
+          onValueChange={() => {}}
+          value={[]}
+          multiple
+        />,
+      );
+
+      expect(document.activeElement === screen.getByRole("textbox")).toBe(
+        focusSearch,
+      );
+    },
+  );
+
   it("applies its class name", () => {
     render(
       <QueryMenuTree

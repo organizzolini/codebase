@@ -1,11 +1,14 @@
+import {
+  splitCallerValues,
+  toLoadStatus,
+  toNodes,
+} from "../../../query-menu-nodes/query-menu-nodes.utilities";
 import { CATEGORY_PREFIX } from "../../query-bar.constants";
 import {
   countFilterNodes,
   findDiscrete,
   findOption,
   toChanges,
-  toLoadStatus,
-  toNodes,
 } from "../../query-bar.utilities";
 
 import {
@@ -31,7 +34,7 @@ import type {
   QueryCatalog,
   QueryCatalogNodeOption,
   QueryFilterRule,
-  QueryRangeBounds,
+  QueryRangeFilter,
 } from "../../query-bar.types";
 import type { FilterFacetContext } from "./filter-strip.types";
 
@@ -205,10 +208,11 @@ export function toOpener(
     targets,
     texts,
     toLimit: toFilterLimit(catalog.limits?.filterNodes),
+    // The caller's rows make no rule.
     toPicked: (toggled) => {
       let next = [...rules];
 
-      for (const value of toggled) {
+      for (const value of splitCallerValues(toggled).catalog) {
         next = toPickedRules(next, value, catalog.attributes);
       }
 
@@ -303,18 +307,30 @@ export function toRangeFacet(
     label = end === "" ? `from ${start}` : `from ${start} to below ${end}`;
   }
 
-  const bounds: QueryRangeBounds = {
+  const wasBounded = start !== "" || end !== "";
+  // Outside a range is the range negated.
+  const bounds: QueryRangeFilter = {
     ...(start === "" ? {} : { start: Number(start) }),
     ...(end === "" ? {} : { end: Number(end) }),
+    ...(rule.negated === true ? { outside: true } : {}),
   };
-  // A first bound adds a part, which a full filter has no room for.
-  const limit = context.toLimit(() => [
-    ...rules,
-    { field, operator: "BETWEEN", values: ["0", ""] },
-  ]);
-  const wasBounded = start !== "" || end !== "";
-  const blocked =
-    !wasBounded && limit?.blocks([field]) === true ? limit.reason : undefined;
+
+  if (rule.negated === true && wasBounded) label = `not ${label}`;
+
+  // Any bounds take the same room, so one stands for those not yet typed.
+  const toBlocked = (isOutside: boolean): string | undefined => {
+    const next = toReplacedRules(
+      rules,
+      index,
+      toRangeRule(field, { outside: isOutside, start: 0 }),
+    );
+    const limit =
+      countFilterNodes(next) > countFilterNodes(rules)
+        ? context.toLimit(() => next)
+        : undefined;
+
+    return limit?.blocks([field]) === true ? limit.reason : undefined;
+  };
 
   return {
     icon: option?.icon,
@@ -325,9 +341,9 @@ export function toRangeFacet(
     segments: [
       {
         key: "bounds",
-        label: rule.negated === true ? `not ${label}` : label,
+        label,
         panel: (close) =>
-          renderPanel(bounds, blocked, (next: QueryRangeBounds) => {
+          renderPanel(bounds, toBlocked, (next: QueryRangeFilter) => {
             close();
 
             const isBounded =
@@ -336,12 +352,10 @@ export function toRangeFacet(
 
             // Clearing the last bound removes the rule; an unbounded one stays.
             if (isBounded || wasBounded) {
-              const { values } = toRangeRule(field, next);
-
               replaced.splice(
                 index,
                 1,
-                ...(isBounded ? [{ ...rule, values }] : []),
+                ...(isBounded ? [toRangeRule(field, next)] : []),
               );
               onRules(replaced);
             }
@@ -372,30 +386,46 @@ function toBranches(
     }
   }
 
-  for (const { category, discrete, name, slug, strips } of attributes) {
+  for (const {
+    category,
+    children,
+    discrete,
+    name,
+    slug,
+    strips,
+  } of attributes) {
     const node = nodes.get(slug);
 
     if (!discrete || !node || !strips.includes("filter")) continue;
 
-    const { children = [], disabled, icon, label, links, note } = node;
+    const { children: offered = [], disabled, icon, label, links, note } = node;
     const prefix = prefixes.get(slug);
     const kind = {
       label: prefix === RANGE_PREFIX ? "Range" : "Text",
       value: `${prefix}${slug}`,
     };
-    const target = { disabled, icon, label, links, note, value: slug };
+    const target = {
+      disabled,
+      icon,
+      label,
+      links,
+      note,
+      value: slug,
+    };
 
     items.push({
       category,
       name,
       node: prefix
         ? // An empty rule is picked alone, never with the options in bulk.
-          { ...node, children: [...children, { ...kind, solo: true }] }
+          { ...node, children: [...offered, { ...kind, solo: true }] }
         : node,
       slug,
     });
     targets.push({
       category,
+      // Nested attributes are targets beneath their parent.
+      children,
       name,
       node: prefix
         ? {

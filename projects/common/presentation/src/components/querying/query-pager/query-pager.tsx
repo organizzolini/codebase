@@ -18,6 +18,8 @@ export interface QueryPagerProperties {
   onChange: (pagination: { page: number; size: number }) => void;
   page: number;
   size: number;
+  /** The page sizes offered. */
+  sizes?: readonly number[] | undefined;
   /**
    * What is paged, which names the pager.
    */
@@ -36,7 +38,7 @@ export interface QueryPagerProperties {
 export function QueryPager(
   properties: Readonly<QueryPagerProperties>,
 ): ReactNode {
-  const { className, onChange, page, size, title, total } = properties;
+  const { className, onChange, page, size, sizes, title, total } = properties;
 
   // 🪝 Hooks
 
@@ -107,6 +109,7 @@ export function QueryPager(
               onClose={close}
               page={page}
               size={size}
+              sizes={sizes}
               title={title}
               total={total}
             />
