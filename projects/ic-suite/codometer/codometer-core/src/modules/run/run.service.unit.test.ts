@@ -18,7 +18,7 @@ import {
   DeliveryService,
   DocumentsService,
   RenderConfigurationService,
-  RenderFormatService,
+  RenderModule,
   RenderService,
   ReportsService,
 } from "@codometer/output";
@@ -173,6 +173,7 @@ describe(RunService, () => {
   let comparisonService: ComparisonService;
   let listingService: ConfigurationListingService;
   let renderConfigurationService: RenderConfigurationService;
+  let renderService: RenderService;
   let output: CapturedOutput;
 
   /** Builds a run service whose measurement and output are mocked. */
@@ -186,7 +187,7 @@ describe(RunService, () => {
       reportsService,
       comparisonService,
       new DocumentsService(createMock<LoggerService>()),
-      new RenderService(new RenderFormatService()),
+      renderService,
       listingService,
       renderConfigurationService,
       new SourceScopeService(),
@@ -246,6 +247,10 @@ describe(RunService, () => {
     comparisonService = createMock<ComparisonService>();
     listingService = createMock<ConfigurationListingService>();
     renderConfigurationService = createMock<RenderConfigurationService>();
+    const rendering = await Test.createTestingModule({
+      imports: [RenderModule],
+    }).compile();
+    renderService = rendering.get(RenderService);
     output = captureOutput();
     vi.spyOn(configurationService, "loadConfiguration").mockResolvedValue(
       buildConfiguration(),

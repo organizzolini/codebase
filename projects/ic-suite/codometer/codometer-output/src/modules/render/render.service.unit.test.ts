@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ProjectMetricsService } from "./modules/project-metrics/project-metrics.service";
 import { RenderFormatService } from "./render-format.service";
 import { RenderService } from "./render.service";
 
@@ -30,7 +31,7 @@ describe(RenderService, () => {
 
   beforeAll(async () => {
     const { instance } = await buildTestingModule(RenderService, {
-      providers: [RenderFormatService],
+      providers: [ProjectMetricsService, RenderFormatService],
     });
 
     service = instance;
@@ -38,44 +39,10 @@ describe(RenderService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RenderService, {
-      providers: [RenderFormatService],
+      providers: [ProjectMetricsService, RenderFormatService],
     });
 
     expect(instance).toBeInstanceOf(RenderService);
-  });
-
-  describe("hasChanged", () => {
-    it("is false for a row unchanged from its baseline", () => {
-      expect(
-        service.hasChanged(buildRow({ baseValue: 1000, value: 1000 })),
-      ).toBe(false);
-    });
-
-    it("is true for a row whose value differs from its baseline", () => {
-      expect(
-        service.hasChanged(buildRow({ baseValue: 900, value: 1000 })),
-      ).toBe(true);
-    });
-
-    it("is true for a brand-new metric with no baseline", () => {
-      expect(
-        service.hasChanged(buildRow({ baseValue: undefined, value: 1000 })),
-      ).toBe(true);
-    });
-
-    it("is false for a brand-new metric that measured nothing", () => {
-      expect(
-        service.hasChanged(buildRow({ baseValue: undefined, value: 0 })),
-      ).toBe(false);
-    });
-
-    it("is true for a metric breaching its limit even with no change", () => {
-      expect(
-        service.hasChanged(
-          buildRow({ baseValue: 1000, breach: "fail", value: 1000 }),
-        ),
-      ).toBe(true);
-    });
   });
 
   describe("renderSection", () => {
