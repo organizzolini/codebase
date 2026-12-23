@@ -1,6 +1,6 @@
 import type { QueryMenuLimit } from "../../../query-menu-tree/query-menu-tree.types";
 import type { QueryFacetOptions } from "../../../query-strip/query-strip.types";
-import type { QueryCatalog } from "../../query-bar.types";
+import type { QueryCatalog, QueryPickChanges } from "../../query-bar.types";
 
 // 🏷️ Types
 
@@ -11,8 +11,8 @@ export interface LevelFacetContext {
   filters: readonly string[];
   level: string;
   limit: QueryMenuLimit | undefined;
+  onChanges: (changes: QueryPickChanges) => void;
   onLoadFilters: ((group: string) => void) | undefined;
-  onToggle: (toggled: string | undefined) => void;
   options: QueryFacetOptions;
 }
 

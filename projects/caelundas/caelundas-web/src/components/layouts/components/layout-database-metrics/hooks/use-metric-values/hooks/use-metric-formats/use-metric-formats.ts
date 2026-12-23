@@ -5,7 +5,7 @@ import {
   PERCENT_FORMAT,
 } from "../../../../layout-database-metrics.constants";
 
-import type { MetricValueFieldsFragment } from "../../../../../../../../graphql/generated/operations";
+import type { MetricValue } from "../../../../../../../calendar-frame/events-api.types";
 import type { UseMetricFormatsResult } from "./use-metric-formats.types";
 
 // 🧩 Hook
@@ -21,7 +21,7 @@ export function useMetricFormats(): UseMetricFormatsResult {
   const findMetricValue = useCallback<
     UseMetricFormatsResult["findMetricValue"]
   >((values, slug) => {
-    let found: MetricValueFieldsFragment | undefined;
+    let found: MetricValue | undefined;
 
     for (const candidate of values) {
       if (candidate.metric === slug) {

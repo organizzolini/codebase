@@ -1,11 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import { DURATION_BUCKETS } from "../../../../../filtering/modules/event-filter-calendar-fields/event-filter-calendar-fields.constants";
-import {
-  EMPTY_VALUES,
-  PERIOD_AGGREGATES,
-} from "../../../../../metrics/modules/measures/measures.constants";
-import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
 import {
   OTHER_GROUP_LABEL,
@@ -15,32 +10,31 @@ import { GroupingService } from "../../../grouping/grouping.service";
 import { NO_PLACE } from "../../../sorting/sorting.constants";
 
 import {
-  KEY_BODY_SQL,
-  MEASURED_COLUMNS,
   NO_TAG_PLACE,
   NUMBER_WORD,
   OTHER_PLACE,
+  toBodySql,
   toCaseSql,
   toNumberSql,
   toPartSql,
   WEEK_WORDS,
 } from "./group-order.constants";
 
-import type {
-  AggregateKind,
-  CatalogMeasure,
-} from "../../../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../../../tags/tags.types";
 import type {
   EventGroupLevel,
   GroupHeading,
 } from "../../../grouping/grouping.types";
-import type { GroupSortLevel, SortOrder } from "../../../sorting/sorting.types";
-import type { GroupOrderOptions, TagPlace } from "./group-order.types";
+import type { OrderKey, SortLevel } from "../../../sorting/sorting.types";
+import type {
+  GroupOrder,
+  GroupOrderOptions,
+  LevelHeadings,
+} from "./group-order.types";
 
 /**
- * Compiles the order of a read's groups over `measured`: by each sort level,
- * then by the groups' own order and key, as their headings would order them.
+ * Compiles the order of a read's groups over their keys `k0`, `k1`: by each
+ * sort level, then by the groups' own order and key, level by level.
  */
 @Injectable()
 export class GroupOrderService {
@@ -48,7 +42,6 @@ export class GroupOrderService {
 
   constructor(
     private readonly groupingService: GroupingService,
-    private readonly measuresService: MeasuresService,
     private readonly naturalOrderService: NaturalOrderService,
   ) {}
 
@@ -62,7 +55,10 @@ export class GroupOrderService {
    * A label's sort keys: its first word's place, then, for a time key, the
    * month's and the numbers it shows.
    */
-  private compileLabel(words: ReadonlyMap<string, number>): string[] {
+  private compileLabel(headings: LevelHeadings, at: number): string[] {
+    const { months, words } = headings;
+    const key = `k${String(at)}`;
+    const body = `body${String(at)}`;
     const place = (word: string): string => String(words.get(word));
     const names = (
       subject: string,
@@ -70,107 +66,87 @@ export class GroupOrderService {
     ): string =>
       toCaseSql(
         subject,
-        list.map(([at, name]) => [at, place(name)]),
+        list.map(([when, name]) => [when, place(name)]),
       );
-    const month = names(toNumberSql(3), this.listMonths());
+    const month = names(toNumberSql(body, 3), months);
     const weekdays = [...WEEKDAY_NAMES.entries()];
-    const date = `cast(${toPartSql(2)} || '-' || ${toPartSql(3)} || '-' || ${toPartSql(4)} as date)`;
+    const date = `cast(${toPartSql(body, 2)} || '-' || ${toPartSql(body, 3)} || '-' || ${toPartSql(body, 4)} as date)`;
     const buckets = DURATION_BUCKETS.map(
       ({ value }) => [`'${value}'`, place(value)] as const,
     );
-    const first = toCaseSql(toPartSql(1), [
+    const first = toCaseSql(toPartSql(body, 1), [
       ["'day'", names(`cast(extract(dow from ${date}) as integer)`, weekdays)],
-      ["'duration'", toCaseSql(toPartSql(2), buckets)],
+      ["'duration'", toCaseSql(toPartSql(body, 2), buckets)],
       ["'hour'", place(NUMBER_WORD)],
       ["'month'", month],
       ["'week'", place(WEEK_WORDS)],
-      ["'weekday'", names(toNumberSql(2), weekdays)],
+      ["'weekday'", names(toNumberSql(body, 2), weekdays)],
       ["'year'", place(NUMBER_WORD)],
     ]);
     const numbered = (pairs: [string, string][]): string =>
-      toCaseSql(toPartSql(1), pairs, "0");
+      toCaseSql(toPartSql(body, 1), pairs, "0");
 
     return [
-      `coalesce(m.word, case when m.k = '=' then ${place(OTHER_GROUP_LABEL)} else ${first} end)`,
+      `coalesce(${this.toHeading(headings, key, "word")}, case when ${key} = '' then ${place(OTHER_GROUP_LABEL)} else ${first} end)`,
       numbered([
         ["'day'", month],
         ["'week'", month],
       ]),
       numbered([
-        ["'day'", toNumberSql(4)],
-        ["'hour'", `(${toNumberSql(2)} + 11) % 12 + 1`],
-        ["'month'", toNumberSql(2)],
-        ["'week'", toNumberSql(4)],
-        ["'year'", toNumberSql(2)],
+        ["'day'", toNumberSql(body, 4)],
+        ["'hour'", `(${toNumberSql(body, 2)} + 11) % 12 + 1`],
+        ["'month'", toNumberSql(body, 2)],
+        ["'week'", toNumberSql(body, 4)],
+        ["'year'", toNumberSql(body, 2)],
       ]),
       numbered([
-        ["'day'", toNumberSql(2)],
-        ["'hour'", `cast(${toNumberSql(2)} >= 12 as integer)`],
-        ["'week'", toNumberSql(2)],
+        ["'day'", toNumberSql(body, 2)],
+        ["'hour'", `cast(${toNumberSql(body, 2)} >= 12 as integer)`],
+        ["'week'", toNumberSql(body, 2)],
       ]),
     ];
   }
 
-  /** The values one level orders by, none for a tag that places no event. */
+  /** The values one sort level orders by, none for a tag that places no event. */
   private compileLevel(
-    level: GroupSortLevel,
-    options: GroupOrderOptions,
-    words: ReadonlyMap<string, number>,
+    level: SortLevel,
+    headings: readonly LevelHeadings[],
+    places: ReadonlyMap<string, string>,
   ): string[] {
-    if (level.kind === "catalog-metric") {
-      return [this.compileMetric(level, options)];
+    if (level.kind === "metric") {
+      return [`"${level.metric.slug}"`];
     }
 
-    const { key, tag = "" } = level.level;
-
-    if (key === "name") {
-      return this.compileLabel(words);
+    if (level.kind === "name") {
+      return headings.flatMap((heading, at) => this.compileLabel(heading, at));
     }
 
-    if (key === "order") {
-      return [
-        `coalesce(m.own, case when m.k = '=' then ${String(OTHER_PLACE)} else ${String(NO_TAG_PLACE)} end)`,
-        "m.k",
-      ];
+    if (level.kind === "group") {
+      return headings.flatMap((heading, at) => {
+        const key = `k${String(at)}`;
+        const own = this.toHeading(heading, key, "own");
+
+        return [
+          `coalesce(${own}, case when ${key} = '' then ${String(OTHER_PLACE)} else ${String(NO_TAG_PLACE)} end)`,
+          key,
+        ];
+      });
     }
 
-    if (key === "tag") {
-      const column = options.columns.get(`place:${tag}`);
+    if (level.kind === "tag") {
+      const column = places.get(level.tag);
 
       return column === undefined
         ? []
-        : [`coalesce(m.${column}, ${String(NO_PLACE)})`];
+        : [`coalesce(${column}, ${String(NO_PLACE)})`];
     }
 
-    return [`coalesce(m.${MEASURED_COLUMNS[key]}, 0)`];
-  }
-
-  /** A metric over a group's measured columns, as the answer computes it. */
-  private compileMetric(
-    level: Extract<GroupSortLevel, { kind: "catalog-metric" }>,
-    options: GroupOrderOptions,
-  ): string {
-    const { catalog, columns, group } = options;
-    const toValue = (key: string, kind: AggregateKind): string => {
-      const empty = `cast(${String(EMPTY_VALUES[kind])} as double precision)`;
-      const column = columns.get(key);
-
-      return column === undefined ? empty : `coalesce(m.${column}, ${empty})`;
-    };
-    const read = ({ aggregate, slug }: CatalogMeasure): string => {
-      const period = group.isSpanned ? PERIOD_AGGREGATES[slug] : undefined;
-      const plain = toValue(slug, aggregate);
-
-      return period === undefined
-        ? plain
-        : `case when substr(m.k, 2, 7) = 'during_' then ${toValue(`period:${slug}`, period)} else ${plain} end`;
-    };
-
-    return this.measuresService.compileExpression(
-      level.metric.expression,
-      catalog,
-      read,
-    );
+    // A group's duration is a metric, so only these three read a column.
+    return [
+      level.kind === "count" || level.kind === "duration"
+        ? "size"
+        : `first_${level.kind}`,
+    ];
   }
 
   /** The level's heading of each tag with a path at it, by the tag's key. */
@@ -203,12 +179,13 @@ export class GroupOrderService {
   private placeHeadings(
     level: EventGroupLevel,
     index: TagIndex,
-  ): { tags: TagPlace[]; words: ReadonlyMap<string, number> } {
+  ): LevelHeadings {
     const headings = this.listHeadings(level, index);
     const ranks = this.toPlaces(headings.map(({ rank }) => rank));
+    const months = this.listMonths();
     const words = this.toPlaces([
       ...headings.map(({ label }) => label),
-      ...this.listMonths().map(([, name]) => name),
+      ...months.map(([, name]) => name),
       ...WEEKDAY_NAMES,
       ...DURATION_BUCKETS.map(({ value }) => value),
       NUMBER_WORD,
@@ -221,7 +198,30 @@ export class GroupOrderService {
       word: words.get(label) ?? NO_TAG_PLACE,
     }));
 
-    return { tags, words };
+    return { months, tags, words };
+  }
+
+  /**
+   * A tag group's place as a `case` of its key, null for a key naming no tag.
+   * A `case`, never a join: that costs memory.
+   */
+  private toHeading(
+    { tags }: LevelHeadings,
+    key: string,
+    name: "own" | "word",
+  ): string {
+    return tags.length === 0
+      ? "cast(null as bigint)"
+      : toCaseSql(
+          key,
+          tags.map(
+            (tag) =>
+              [
+                `'${tag.key.replaceAll("'", "''")}'`,
+                String(tag[name]),
+              ] as const,
+          ),
+        );
   }
 
   /** Each text's place in natural order, equal ones sharing it. */
@@ -247,62 +247,26 @@ export class GroupOrderService {
     return places;
   }
 
-  /**
-   * The groups of `measured`, each with its tag's places, or its key's body
-   * where it names no tag. A `case`, never a join: that costs memory.
-   */
-  private toSource(tags: readonly TagPlace[]): string {
-    const toPlace = (name: "own" | "word"): string => {
-      const pairs = tags.map(
-        (tag) =>
-          [`'${tag.key.replaceAll("'", "''")}'`, String(tag[name])] as const,
-      );
-      const place =
-        pairs.length === 0
-          ? "cast(null as bigint)"
-          : toCaseSql("substr(m.k, 2)", pairs);
-
-      return `${place} as ${name}`;
-    };
-    const grouped = `select m.*, ${toPlace("own")}, ${toPlace("word")} from measured m where m.k <> ''`;
-
-    return `(select j.*, case when j.own is null then ${KEY_BODY_SQL} end as body from (${grouped}) j)`;
-  }
-
   // 🌎 Public Methods
 
-  /** Groups with sort values, and their order over alias `o`. Nulls last; ties by own order, then key. */
-  public compile(options: GroupOrderOptions): {
-    order: string;
-    relation: string;
-  } {
-    const { group, index, levels } = options;
-    const { tags, words } = this.placeHeadings(group.level, index);
-    const own: GroupSortLevel = {
-      kind: "standard",
-      level: { direction: "asc", key: "order" },
-    };
-    const keys: SortOrder[] = [...levels, own].flatMap((level) => {
-      const { direction } = level.kind === "standard" ? level.level : level;
-
-      return this.compileLevel(level, options, words).map((expression) => ({
-        direction,
+  /** The groups' order keys, ending in their own order, level by level. */
+  public compile(options: GroupOrderOptions): GroupOrder {
+    const { grouping, index, places, sort } = options;
+    const headings = grouping.map((level) => this.placeHeadings(level, index));
+    const own: SortLevel = { direction: "asc", kind: "group" };
+    const keys: OrderKey[] = [...sort, own].flatMap((level) =>
+      this.compileLevel(level, headings, places).map((expression) => ({
+        direction: level.direction,
         expression,
-      }));
-    });
-    const selected = keys.map(
-      ({ expression }, at) => `${expression} as o${String(at)}`,
+      })),
     );
-    const order = [
-      ...keys.map(
-        ({ direction }, at) => `o.o${String(at)} ${direction} nulls last`,
-      ),
-      "o.id",
-    ].join(", ");
+    // A label reads its key's body often, so it is written once.
+    const labelled = sort.some((level) => level.kind === "name")
+      ? grouping.map(
+          (_, at) => `${toBodySql(`k${String(at)}`)} as body${String(at)}`,
+        )
+      : [];
 
-    return {
-      order,
-      relation: `select m.k as id, ${selected.join(", ")} from ${this.toSource(tags)} m`,
-    };
+    return { keys, labelled };
   }
 }

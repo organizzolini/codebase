@@ -9,8 +9,15 @@ import { GroupingSqlService } from "./grouping-sql.service";
 
 import type { TagIndex } from "../../../../../tags/tags.types";
 import type { EventGroupLevel } from "../../grouping.types";
+import type { GroupingSource } from "./grouping-sql.types";
 
 const service = new GroupingSqlService(new GroupingPeriodsService());
+
+const SOURCE: GroupingSource = {
+  days: "span_days",
+  events: "calendar_events",
+  links: "calendar_event_tags",
+};
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000001";
 const MARS = "0199b1a0-0000-7000-8000-000000000002";
@@ -37,7 +44,11 @@ async function compile(
   levels: EventGroupLevel[],
 ): Promise<{ parameters: unknown[]; relations: string[] }> {
   const parameters: unknown[] = [];
-  const relations = service.compile(levels, await INDEX, parameters);
+  const relations = service.compile(levels, {
+    index: await INDEX,
+    parameters,
+    source: SOURCE,
+  });
 
   return { parameters, relations };
 }
@@ -142,5 +153,49 @@ describe(GroupingSqlService, () => {
     expect(relations[0]).toMatch(
       /having min\(cast\(l\.tag_id = t\.ancestor_id as integer\)\) = 1$/u,
     );
+  });
+
+  it("knows which levels measure their groups over their own periods", () => {
+    expect.hasAssertions();
+
+    const level = (field: string, ...tags: string[]): EventGroupLevel => ({
+      field,
+      tags,
+    });
+
+    expect(service.isSpanned(level("during_month"))).toBe(true);
+    expect(service.isSpanned(level("tag:*", "during-month"))).toBe(true);
+    expect(service.isSpanned(level("tag:*", "during_day_2026_03_01"))).toBe(
+      true,
+    );
+    expect(service.isSpanned(level("tag:*", "body_mars"))).toBe(false);
+    expect(service.isSpanned(level("month", "during_month"))).toBe(false);
+  });
+
+  it("gives every part of a During level its period columns", async () => {
+    expect.hasAssertions();
+
+    const { relations } = await compile([
+      { field: "tag:*", tags: [MARS, "during_month", "year_2026"] },
+    ]);
+
+    expect(relations[0]?.split(" as from_day")).toHaveLength(4);
+    expect(relations[0]?.split(" union ")).toHaveLength(3);
+  });
+
+  it("reads the relations it is given", async () => {
+    expect.hasAssertions();
+
+    const source = { days: "days", events: "filtering", links: "links" };
+    const [derived, tagged] = service.compile(
+      [
+        { field: "during_day", tags: [] },
+        { field: "tag:", parent: ROOT, tags: [] },
+      ],
+      { index: await INDEX, parameters: [], source },
+    );
+
+    expect(derived).toContain("from filtering e cross join days d");
+    expect(tagged).toContain("from links l join tag_trees");
   });
 });

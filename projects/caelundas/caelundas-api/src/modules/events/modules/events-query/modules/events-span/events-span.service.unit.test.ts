@@ -26,53 +26,33 @@ describe(EventsSpanService, () => {
 
     const service = await create();
     const parameters: unknown[] = [];
-    const bounded = service
-      .compileScope(["2026-03-01", "2026-03-02"], "'UTC'", parameters)
-      .join(",");
-    const inferred = service.compileScope(null, "'UTC'", []).join(",");
+    const bounded = service.compileDays(
+      ["2026-03-01", "2026-03-02"],
+      "filtering",
+      parameters,
+    );
+    const inferred = service.compileDays(null, "filtering", []);
 
     expect(bounded).toContain("cast($1::text as date) as first_day");
+    expect(bounded).not.toContain("filtering");
     expect(parameters).toStrictEqual(["2026-03-01", "2026-03-02"]);
     expect(inferred).toContain(`${FIRST_DAY_SQL} as first_day`);
-    expect(inferred).toContain(`${LAST_DAY_SQL} as last_day`);
+    expect(inferred).toContain(`${LAST_DAY_SQL} as last_day from filtering m`);
   });
 
   it("measures During keys over their periods, clipped to given dates", async () => {
     expect.hasAssertions();
 
     const service = await create();
-    const clipped = service
-      .compileSpanned({ clipped: true, isSpanned: true, isThrough: false })
-      .join(",");
-    const open = service
-      .compileSpanned({ clipped: false, isSpanned: true, isThrough: false })
-      .join(",");
-    const plain = service
-      .compileSpanned({ clipped: false, isSpanned: false, isThrough: false })
-      .join(",");
+    const zone = "'UTC'";
+    const clipped = service.compilePeriod(["g0"], { clipped: true, zone });
+    const open = service.compilePeriod(["g0"], { clipped: false, zone });
+    const plain = service.compilePeriod([], { clipped: false, zone });
 
     expect(clipped).toContain("greatest(s.span_start, ");
     expect(clipped).toContain("least(s.span_end, ");
-    expect(open).toContain("as first_day");
+    expect(open).toContain("g0.from_day");
     expect(open).not.toContain("least(s.span_end, ");
-    expect(plain).toContain("s.span_start as ss, s.span_end as se");
-    expect(plain).not.toContain("first_day");
-  });
-
-  it("reads each event's last local day only for span counts", async () => {
-    expect.hasAssertions();
-
-    const service = await create();
-    const options = { clipped: false, isSpanned: false };
-    const through = service
-      .compileSpanned({ ...options, isThrough: true })
-      .join(",");
-    const plain = service
-      .compileSpanned({ ...options, isThrough: false })
-      .join(",");
-
-    expect(through).toContain("interval '1 millisecond'");
-    expect(through).toContain("as through_day");
-    expect(plain).not.toContain("through_day");
+    expect(plain).toBe("s.span_start as ss, s.span_end as se");
   });
 });

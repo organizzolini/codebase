@@ -1,9 +1,9 @@
 import {
   countFilterNodes,
-  nameOf,
+  findOption,
+  toChanges,
   toLoadStatus,
   toNodes,
-  toToggled,
 } from "../../query-bar.utilities";
 
 import { OPERATOR_NAMES, RANGE_PREFIX } from "./filter-strip.constants";
@@ -27,6 +27,38 @@ import type {
 
 // 🌎 Public Functions
 
+/** The rules after the opener ticks or clears each of some values. */
+export function toChangedRules(
+  rules: readonly QueryFilterRule[],
+  toggled: readonly string[],
+): QueryFilterRule[] {
+  let next = [...rules];
+
+  for (const value of toggled) {
+    if (value.startsWith(RANGE_PREFIX)) {
+      next = toToggledRange(next, value.slice(RANGE_PREFIX.length));
+      continue;
+    }
+
+    const [group = "", slug = ""] = value.split("/");
+    let index = -1;
+
+    for (const [at, rule] of next.entries()) {
+      if ("group" in rule && rule.group === group && rule.operator === "any") {
+        index = at;
+        break;
+      }
+    }
+
+    next =
+      index === -1
+        ? [...next, { filters: [slug], group, operator: "any" }]
+        : toToggledRules(next, index, [slug]);
+  }
+
+  return next;
+}
+
 /** What disables the picks whose rules would pass a cap. */
 export function toFilterLimit(
   maximum: number | undefined,
@@ -35,7 +67,7 @@ export function toFilterLimit(
     maximum === undefined
       ? undefined
       : {
-          blocks: (next) => countFilterNodes(toNext(next)) > maximum,
+          blocks: (added) => countFilterNodes(toNext(added)) > maximum,
           reason: `Filter limit reached: ${maximum} parts.`,
         };
 }
@@ -51,15 +83,17 @@ export function toGroupFacet(
   const values: string[] = [];
 
   for (const slug of rule.filters) {
-    names.push(nameOf(group?.filters ?? [], slug));
+    names.push(findOption(group?.filters ?? [], slug)?.name ?? slug);
     values.push(`${rule.group}/${slug}`);
   }
 
   const [first = "Any value"] = names;
+  const [only] = rule.filters.length === 1 ? rule.filters : [];
 
   return {
+    icon: group?.icon,
     key: JSON.stringify(rule),
-    label: nameOf(catalog.groups, rule.group),
+    label: findOption(catalog.groups, rule.group)?.name ?? rule.group,
     menu: toMoveMenu(rule, context),
     options: {
       ...options,
@@ -83,7 +117,7 @@ export function toGroupFacet(
             { label: OPERATOR_NAMES.any, value: "any" },
             { label: OPERATOR_NAMES.none, value: "none" },
           ],
-          limit: context.toLimit((next) => [
+          limit: context.toLimit(([next]) => [
             ...rules.slice(0, index),
             { ...rule, operator: next === "none" ? "none" : "any" },
             ...rules.slice(index + 1),
@@ -98,30 +132,39 @@ export function toGroupFacet(
         },
       },
       {
+        icon:
+          only === undefined
+            ? undefined
+            : findOption(group?.filters ?? [], only)?.icon,
         key: "values",
         label: names.length > 1 ? `${first} +${names.length - 1}` : first,
         menu: {
           items: toNodes(group?.filters ?? [], `${rule.group}/`),
-          limit: context.toLimit((next) => [
-            ...rules.slice(0, index),
-            {
-              ...rule,
-              filters: [...rule.filters, next.slice(rule.group.length + 1)],
-            },
-            ...rules.slice(index + 1),
-          ]),
+          limit: context.toLimit((added) => {
+            const filters = [...rule.filters];
+
+            for (const value of added) {
+              filters.push(value.slice(rule.group.length + 1));
+            }
+
+            return [
+              ...rules.slice(0, index),
+              { ...rule, filters },
+              ...rules.slice(index + 1),
+            ];
+          }),
           multiple: true,
           onValueChange: (next) => {
-            const toggled = toToggled(values, next);
+            const { added, removed } = toChanges(values, next);
+            const toggled = toSlugs(rule.group, [...added, ...removed]);
 
-            if (toggled !== undefined) {
-              const slug = toggled.slice(rule.group.length + 1);
-
-              onRules(toToggledRules(rules, index, slug));
+            if (toggled.length > 0) {
+              onRules(toToggledRules(rules, index, toggled));
             }
           },
           status: toLoadStatus(group, context.failedGroups),
           value: values,
+          verb: "Filter",
         },
         onOpen: () => {
           onLoadFilters?.(rule.group);
@@ -140,7 +183,7 @@ export function toOpener(
   picked: string[];
   ranges: QueryMenuNode;
   targets: QueryMenuNode[];
-  toPicked: (toggled: string) => QueryFilterRule[];
+  toPicked: (toggled: readonly string[]) => QueryFilterRule[];
 } {
   const numeric: QueryCatalogOption[] = [];
 
@@ -148,9 +191,13 @@ export function toOpener(
     if (field.numeric) numeric.push(field);
   }
 
-  const ranges: QueryMenuNode = {
-    children: toNodes(numeric, RANGE_PREFIX),
+  // Adding unbounded ranges in bulk means nothing, so no ellipsis beneath.
+  const ranges = {
+    children: toNodes(numeric, RANGE_PREFIX).map((node) =>
+      node.children === undefined ? node : { ...node, plain: true },
+    ),
     label: "Range",
+    plain: true,
     value: RANGE_PREFIX,
   };
 
@@ -158,37 +205,8 @@ export function toOpener(
     picked: toPickedValues(rules),
     ranges,
     targets: [...toNodes(catalog.groups), ranges],
-    toPicked: (toggled) => toPickedRules(rules, toggled),
+    toPicked: (toggled) => toChangedRules(rules, toggled),
   };
-}
-
-/** The rules after the opener ticks a value, or clears its tick. */
-export function toPickedRules(
-  rules: readonly QueryFilterRule[],
-  toggled: string,
-): QueryFilterRule[] {
-  if (toggled.startsWith(RANGE_PREFIX)) {
-    const field = toggled.slice(RANGE_PREFIX.length);
-    const others: QueryFilterRule[] = [];
-
-    for (const rule of rules) {
-      if (!("field" in rule && rule.field === field)) {
-        others.push(rule);
-      }
-    }
-
-    return others.length === rules.length ? [...rules, { field }] : others;
-  }
-
-  const [group = "", slug = ""] = toggled.split("/");
-
-  for (const [index, rule] of rules.entries()) {
-    if ("group" in rule && rule.group === group && rule.operator === "any") {
-      return toToggledRules(rules, index, slug);
-    }
-  }
-
-  return [...rules, { filters: [slug], group, operator: "any" }];
 }
 
 /** What the opener ticks: each field's range and group's first "any" rule. */
@@ -218,6 +236,7 @@ export function toRangeFacet(
 ): QueryFacetModel {
   const { catalog, index, onRules, options, renderPanel, rules } = context;
   const { field, ...bounds } = rule;
+  const option = findOption(catalog.fields, field);
   const { end, start } = bounds;
   let label = end === undefined ? "any value" : `below ${end}`;
 
@@ -230,11 +249,12 @@ export function toRangeFacet(
   const limit = context.toLimit(() => [...rules, { field, start: 0 }]);
   const isUnbounded = start === undefined && end === undefined;
   const blocked =
-    isUnbounded && limit?.blocks(field) === true ? limit.reason : undefined;
+    isUnbounded && limit?.blocks([field]) === true ? limit.reason : undefined;
 
   return {
+    icon: option?.icon,
     key: JSON.stringify(rule),
-    label: nameOf(catalog.fields, field),
+    label: option?.name ?? field,
     menu: toMoveMenu(rule, context),
     options,
     segments: [
@@ -315,11 +335,32 @@ function toReplacedRules(
   return next;
 }
 
-/** The rules with one filter toggled, less a rule left with none. */
+/** The filter slugs of a group's menu values. */
+function toSlugs(group: string, values: readonly string[]): string[] {
+  return values.map((value) => value.slice(group.length + 1));
+}
+
+/** The rules with a field's ranges removed, or one added where it has none. */
+function toToggledRange(
+  rules: readonly QueryFilterRule[],
+  field: string,
+): QueryFilterRule[] {
+  const others: QueryFilterRule[] = [];
+
+  for (const rule of rules) {
+    if (!("field" in rule && rule.field === field)) {
+      others.push(rule);
+    }
+  }
+
+  return others.length === rules.length ? [...rules, { field }] : others;
+}
+
+/** The rules with a rule's filters toggled, less a rule left with none. */
 function toToggledRules(
   rules: readonly QueryFilterRule[],
   index: number,
-  slug: string,
+  slugs: readonly string[],
 ): QueryFilterRule[] {
   const rule = rules[index];
   const next = [...rules];
@@ -327,8 +368,10 @@ function toToggledRules(
   if (rule !== undefined && "group" in rule) {
     const filters = new Set(rule.filters);
 
-    if (!filters.delete(slug)) {
-      filters.add(slug);
+    for (const slug of slugs) {
+      if (!filters.delete(slug)) {
+        filters.add(slug);
+      }
     }
 
     next.splice(

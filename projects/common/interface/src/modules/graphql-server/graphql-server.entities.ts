@@ -10,13 +10,13 @@ export class NumberedPageInfo {
   })
   public count!: number;
 
-  @Field(() => Int, { description: "The most rows a page holds." })
-  public limit!: number;
-
   @Field(() => Int, {
     description: "The page's place, from 1, kept within the pages there are.",
   })
   public page!: number;
+
+  @Field(() => Int, { description: "The most rows a page holds." })
+  public size!: number;
 }
 
 /**
@@ -25,17 +25,17 @@ export class NumberedPageInfo {
 @InputType({ isAbstract: true })
 export abstract class NumberedPageInput {
   @Field(() => Int, {
-    description: "The most rows a page holds; the API's default when absent.",
-    nullable: true,
-  })
-  public limit?: null | number;
-
-  @Field(() => Int, {
     description:
       "The page's place among the pages, from 1; the first when absent.",
     nullable: true,
   })
   public page?: null | number;
+
+  @Field(() => Int, {
+    description: "The most rows a page holds; the API's default when absent.",
+    nullable: true,
+  })
+  public size?: null | number;
 }
 
 /**

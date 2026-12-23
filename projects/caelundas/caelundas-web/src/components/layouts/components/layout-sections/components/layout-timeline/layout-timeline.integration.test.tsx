@@ -336,7 +336,7 @@ describe("calendar timeline", () => {
       ).toStrictEqual([["planetary_direction"]]);
     });
 
-    it("reads every level beneath the top in batched requests on a pill's Expand all", async () => {
+    it("reads every level beneath the top in waves of requests on a pill's Expand all", async () => {
       await renderCalendarRoute(
         `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}`,
       );
@@ -426,7 +426,9 @@ describe("calendar timeline", () => {
     it("keeps the Gantt drawn while a new scale reads its top level", async () => {
       await renderGroupedOnce(
         `/?layout=timeline&layout.date=2026-03-04&group=${ONE_GROUPING}`,
-        { delay: 400 },
+        {
+          delay: 400,
+        },
       );
 
       await findTimelineRows();
@@ -731,7 +733,9 @@ describe("calendar timeline", () => {
 
       await renderCalendarRoute(
         `/?layout=timeline&layout.date=2026-03-10&group=${group}`,
-        { api: withBusyEvents("2026-03-10T14:00:00.000Z", 1) },
+        {
+          api: withBusyEvents("2026-03-10T14:00:00.000Z", 1),
+        },
       );
 
       // Three levels deep, each opened in turn: a weekday, an hour, then Direction.

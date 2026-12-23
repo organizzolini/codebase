@@ -1,3 +1,17 @@
+## 0.0.69 (2026-12-23)
+
+### 🔥 Performance
+
+- **configuration:** ⚡️ stop loading types in eslint ([#3707](https://github.com/organizzolini/codebase/pull/3707), [#3636](https://github.com/organizzolini/codebase/issues/3636), [#3637](https://github.com/organizzolini/codebase/issues/3637), [#3638](https://github.com/organizzolini/codebase/issues/3638), [#3639](https://github.com/organizzolini/codebase/issues/3639))
+
+### 📦 Build
+
+- **infrastructure,persistence,caelundas:** 📦️ run three replicas of each app with more memory and cpu ([#3670](https://github.com/organizzolini/codebase/pull/3670), [#3669](https://github.com/organizzolini/codebase/issues/3669))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.9
+
 ## 0.0.68 (2026-12-23)
 
 ### 🚀 Features

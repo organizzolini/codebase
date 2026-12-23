@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { SortOrder } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -18,17 +19,14 @@ import { EventFilterTimeKeysService } from "../../../../../filtering/modules/eve
 import { EventFilterNumbersService } from "../../../../../filtering/modules/event-filter-numbers/event-filter-numbers.service";
 import { EventFilterValuesService } from "../../../../../filtering/modules/event-filter-values/event-filter-values.service";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
-import { SortDirection, SortKey } from "../../../../events.entities";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
-import { DAYS_RANGE_MESSAGE } from "../../calendar-events.constants";
 
 import { CalendarEventsInputService } from "./calendar-events-input.service";
 import { CalendarEventsFilterService } from "./modules/calendar-events-filter/calendar-events-filter.service";
-import { CalendarEventsSpansService } from "./modules/calendar-events-spans/calendar-events-spans.service";
 
 import type { TagSpec } from "../../../../../../../testing/tags/tag-index";
 import type { Provider } from "@nestjs/common";
@@ -111,7 +109,6 @@ function providers(): Provider[] {
   return [
     ...TAGS_PROVIDERS,
     CalendarEventsFilterService,
-    CalendarEventsSpansService,
     EventFilterValuesService,
     EventFilterNumbersService,
     EventFilterTimeKeysService,
@@ -461,7 +458,7 @@ describe(CalendarEventsInputService, () => {
       ).toThrow(/at most 256 entries/u);
     });
 
-    it("parses parent tags, leaf tags, time periods, time keys and multi-entry picks using only the first level", async () => {
+    it("parses parent tags, leaf tags, time periods, time keys and multi-entry picks one for each level", async () => {
       expect.hasAssertions();
 
       const service = await create();
@@ -469,7 +466,10 @@ describe(CalendarEventsInputService, () => {
 
       expect(
         service.toGrouping([["body_planet"], ["month"]], index),
-      ).toStrictEqual([{ field: "tag:*", parent: "planet", tags: [] }]);
+      ).toStrictEqual([
+        { field: "tag:*", parent: "planet", tags: [] },
+        { field: "month", tags: [] },
+      ]);
       expect(service.toGrouping([["body_planet_mars"]], index)).toStrictEqual([
         { field: "tag:*", tags: ["mars"] },
       ]);
@@ -486,89 +486,43 @@ describe(CalendarEventsInputService, () => {
   });
 
   describe("toSelection", () => {
-    it("enforces exactly one field per item and validates columns, tags and metrics", async () => {
+    it("reads each name as a column, else a tag, else a metric", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const index = await createTagIndex(TAGS);
-      const catalog = createSeedCatalog();
-
-      expect(() =>
-        service.toSelection(
-          [{ column: "name", metric: "events" }],
-          index,
-          catalog,
-        ),
-      ).toThrow(/exactly one/u);
-      expect(() => service.toSelection([{}], index, catalog)).toThrow(
-        /exactly one/u,
+      const parsed = service.toSelection(
+        ["events", "duration", "body_planet", "total-duration", "events"],
+        index,
+        createSeedCatalog(),
       );
-      expect(() =>
-        service.toSelection([{ column: "bogus" }], index, catalog),
-      ).toThrow(/column/u);
-      expect(() =>
-        service.toSelection([{ tag: "unknown_tag" }], index, catalog),
-      ).toThrow(/Unknown tag/u);
-      expect(() =>
-        service.toSelection([{ tag: "tag:body" }], index, catalog),
-      ).toThrow(/tag:/u);
-      expect(() =>
-        service.toSelection([{ tag: "no_select" }], index, catalog),
-      ).toThrow(/isSelectable/u);
-      expect(() =>
-        service.toSelection([{ metric: "bogus" }], index, catalog),
-      ).toThrow(/Unknown metric/u);
+
+      expect(parsed.names).toStrictEqual([
+        "events",
+        "duration",
+        "body_planet",
+        "total-duration",
+      ]);
+      expect(parsed.columns).toStrictEqual(["duration"]);
+      expect(parsed.tags).toStrictEqual(["body_planet"]);
+      expect(parsed.metrics.map((metric) => metric.slug)).toStrictEqual([
+        "events",
+        "duration",
+      ]);
     });
 
-    it("reads days as an item of its own, rejecting a false one", async () => {
+    it("rejects unknown, prefixed and unselectable names", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const index = await createTagIndex(TAGS);
       const catalog = createSeedCatalog();
+      const select = (name: string): unknown =>
+        service.toSelection([name], index, catalog);
 
-      expect(service.toSelection([{ days: true }], index, catalog).days).toBe(
-        true,
-      );
-      expect(service.toSelection([], index, catalog).days).toBe(false);
-      expect(() =>
-        service.toSelection([{ days: false }], index, catalog),
-      ).toThrow(/exactly one/u);
-      expect(() =>
-        service.toSelection([{ days: true, metric: "events" }], index, catalog),
-      ).toThrow(/exactly one/u);
-    });
-
-    it("counts days only over a date filter of at most 366 days, and only when grouped", async () => {
-      expect.hasAssertions();
-
-      const service = await create();
-      const index = await createTagIndex(TAGS);
-      const catalog = createSeedCatalog();
-      const between = (first: string, last: string): object => ({
-        field: "date",
-        operator: FilterOperator.BETWEEN,
-        values: [first, last],
-      });
-      const parse = (
-        filtering: object[],
-        grouping: string[][] = [["month"]],
-      ): unknown =>
-        service.parse(
-          { filtering, grouping, selection: [{ days: true }] },
-          index,
-          catalog,
-        );
-
-      expect(() => parse([between("2028-01-01", "2028-12-31")])).not.toThrow();
-      expect(() => parse([between("2026-01-01", "2027-01-02")])).toThrow(
-        DAYS_RANGE_MESSAGE,
-      );
-      expect(() => parse([between("2026-13-01", "2026-13-02")])).toThrow(
-        "2026-13-01 is not a calendar day.",
-      );
-      expect(() => parse([])).toThrow(DAYS_RANGE_MESSAGE);
-      expect(() => parse([], [])).not.toThrow();
+      expect(() => select("bogus")).toThrow(/Unknown selection "bogus"/u);
+      expect(() => select("tag:body")).toThrow(/tag:/u);
+      expect(() => select("no_select")).toThrow(/isSelectable/u);
     });
 
     it("keeps eventSelection unconstrained when only metrics are selected", async () => {
@@ -576,11 +530,10 @@ describe(CalendarEventsInputService, () => {
 
       const service = await create();
       const index = await createTagIndex(TAGS);
-      const catalog = createSeedCatalog();
       const parsed = service.toSelection(
-        [{ metric: "events" }],
+        ["events"],
         index,
-        catalog,
+        createSeedCatalog(),
       );
 
       expect(parsed.columns).toStrictEqual([]);
@@ -589,237 +542,25 @@ describe(CalendarEventsInputService, () => {
         columns: null,
         tagPaths: null,
       });
-      expect(parsed.metrics.map((metric) => metric.slug)).toStrictEqual([
-        "events",
-      ]);
     });
-    it("parses span items in the order asked and leaves event selection unconstrained", async () => {
+
+    it("refuses an ungrouped read of both events and metrics, sorting the whole set by any metric", async () => {
       expect.hasAssertions();
 
       const service = await create();
       const index = await createTagIndex(TAGS);
       const catalog = createSeedCatalog();
-      const parsed = service.toSelection(
-        [
-          { span: { first: "2026-12-06", last: "2026-12-12" } },
-          { span: { first: "2026-12-08", last: "2026-12-08" } },
-        ],
-        index,
-        catalog,
-      );
-
-      expect(parsed.spans).toStrictEqual([
-        { first: "2026-12-06", last: "2026-12-12" },
-        { first: "2026-12-08", last: "2026-12-08" },
-      ]);
-      expect(parsed.metrics).toStrictEqual([]);
-      expect(parsed.columns).toStrictEqual([]);
-      expect(parsed.tags).toStrictEqual([]);
-      expect(parsed.eventSelection).toStrictEqual({
-        columns: null,
-        tagPaths: null,
-      });
-    });
-
-    it("rejects a span item that also names a column, tag or metric", async () => {
-      expect.hasAssertions();
-
-      const service = await create();
-      const index = await createTagIndex(TAGS);
-      const catalog = createSeedCatalog();
-      const span = { first: "2026-12-06", last: "2026-12-12" };
+      const sorting = [{ field: "events", order: SortOrder.ASCENDING }];
 
       expect(() =>
-        service.toSelection([{ column: "name", span }], index, catalog),
-      ).toThrow(/exactly one/u);
+        service.parse({ selection: ["name", "events"] }, index, catalog),
+      ).toThrow(/not both/u);
       expect(() =>
-        service.toSelection([{ metric: "events", span }], index, catalog),
-      ).toThrow(/exactly one/u);
-    });
-
-    it("rejects more than 64 spans in one read", async () => {
-      expect.hasAssertions();
-
-      const service = await create();
-      const index = await createTagIndex(TAGS);
-      const catalog = createSeedCatalog();
-      const span = { first: "2026-12-06", last: "2026-12-06" };
-
-      expect(() =>
-        service.toSelection(
-          Array.from({ length: 64 }, () => ({ span })),
-          index,
-          catalog,
-        ),
+        service.parse({ selection: ["events"], sorting }, index, catalog),
       ).not.toThrow();
-      expect(() =>
-        service.toSelection(
-          Array.from({ length: 65 }, () => ({ span })),
-          index,
-          catalog,
-        ),
-      ).toThrow(/at most 64 spans/u);
-    });
-
-    it("rejects a span whose first day is after its last day", async () => {
-      expect.hasAssertions();
-
-      const service = await create();
-      const index = await createTagIndex(TAGS);
-      const catalog = createSeedCatalog();
-
-      expect(() =>
-        service.toSelection(
-          [{ span: { first: "2026-12-12", last: "2026-12-06" } }],
-          index,
-          catalog,
-        ),
-      ).toThrow(/must not be after/u);
-    });
-
-    it("rejects a span day that is not a real YYYY-MM-DD date", async () => {
-      expect.hasAssertions();
-
-      const service = await create();
-      const index = await createTagIndex(TAGS);
-      const catalog = createSeedCatalog();
-
-      for (const bad of ["2026-02-30", "2026-12-6", "2026_12_06", "soon"]) {
-        expect(() =>
-          service.toSelection(
-            [{ span: { first: bad, last: "2026-12-12" } }],
-            index,
-            catalog,
-          ),
-        ).toThrow(/real YYYY-MM-DD date/u);
-        expect(() =>
-          service.toSelection(
-            [{ span: { first: "2026-12-06", last: bad } }],
-            index,
-            catalog,
-          ),
-        ).toThrow(/real YYYY-MM-DD date/u);
-      }
-    });
-  });
-
-  describe("toSort", () => {
-    it("allows catalog metrics when grouped and rejects them when ungrouped or unknown", async () => {
-      expect.hasAssertions();
-
-      const service = await create();
-      const index = await createTagIndex(TAGS);
-      const catalog = createSeedCatalog();
-
-      const grouped = service.toSort(
-        [
-          {
-            metric: "events",
-            sortKey: SortKey.METRIC,
-          },
-          {
-            metric: "name",
-            sortDirection: SortDirection.ASC,
-            sortKey: SortKey.METRIC,
-          },
-        ],
-        { catalog, grouped: true, index },
+      expect(() => service.parse({ sorting }, index, catalog)).toThrow(
+        /Ungrouped/u,
       );
-
-      expect(grouped.sortMetrics.map((metric) => metric.slug)).toStrictEqual([
-        "events",
-      ]);
-      expect(grouped.eventLevels).toStrictEqual([
-        { direction: "asc", key: "name", tag: undefined },
-      ]);
-
-      expect(() =>
-        service.toSort([{ metric: "events", sortKey: SortKey.METRIC }], {
-          catalog,
-          grouped: false,
-          index,
-        }),
-      ).toThrow(/reserved|only/u);
-
-      expect(() =>
-        service.toSort([{ metric: "bogus", sortKey: SortKey.METRIC }], {
-          catalog,
-          grouped: true,
-          index,
-        }),
-      ).toThrow(/Unknown metric/u);
-
-      expect(() =>
-        service.toSort([{ sortKey: SortKey.TAG, tag: "no_sort" }], {
-          catalog,
-          grouped: false,
-          index,
-        }),
-      ).toThrow(/isSortable/u);
-
-      expect(() =>
-        service.toSort([{ sortKey: SortKey.TAG, tag: "tag:body" }], {
-          catalog,
-          grouped: false,
-          index,
-        }),
-      ).toThrow(/tag:/u);
-
-      expect(() =>
-        service.toSort([{ sortKey: SortKey.TAG, tag: "unknown_tag" }], {
-          catalog,
-          grouped: false,
-          index,
-        }),
-      ).toThrow(/Unknown tag/u);
-
-      const nonRootTagSort = service.toSort(
-        [
-          { sortKey: SortKey.TAG, tag: "body_planet" },
-          { sortKey: SortKey.TAG, tag: "" },
-        ],
-        { catalog, grouped: true, index },
-      );
-
-      expect(nonRootTagSort.eventLevels).toStrictEqual([
-        { direction: "asc", key: "tag", tag: "body_planet" },
-        { direction: "asc", key: "order", tag: undefined },
-      ]);
-
-      const groupedDuration = service.toSort(
-        [
-          {
-            metric: "duration",
-            sortDirection: SortDirection.DESC,
-            sortKey: SortKey.METRIC,
-          },
-        ],
-        { catalog, grouped: true, index },
-      );
-
-      expect(
-        groupedDuration.sortMetrics.map((metric) => metric.slug),
-      ).toStrictEqual(["duration"]);
-      expect(groupedDuration.groupLevels[0]).toMatchObject({
-        direction: "desc",
-        kind: "catalog-metric",
-      });
-
-      const ungroupedDuration = service.toSort(
-        [
-          {
-            metric: "duration",
-            sortDirection: SortDirection.DESC,
-            sortKey: SortKey.METRIC,
-          },
-        ],
-        { catalog, grouped: false, index },
-      );
-
-      expect(ungroupedDuration.sortMetrics).toStrictEqual([]);
-      expect(ungroupedDuration.eventLevels).toStrictEqual([
-        { direction: "desc", key: "duration", tag: undefined },
-      ]);
     });
   });
 });

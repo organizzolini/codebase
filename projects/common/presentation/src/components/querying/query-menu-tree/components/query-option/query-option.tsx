@@ -1,8 +1,11 @@
 import { cn } from "cn";
-import { Check, ChevronDown, ChevronRight, Minus } from "lucide-react";
 import { useId } from "react";
 
-import { toCounts } from "../../query-menu-tree.utilities";
+import { hasBox, toChecked, toCounts } from "../../query-menu-tree.utilities";
+
+import { QueryOptionLine } from "./components/query-option-line/query-option-line";
+import { useQueryOptionEllipsis } from "./hooks/use-query-option-ellipsis/use-query-option-ellipsis";
+import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
 
 import type {
   QueryMenuNestedRow,
@@ -34,17 +37,23 @@ export function QueryOption(
 
   // 🪝 Hooks
   const labelId = useId();
+  const menu = useQueryOptionEllipsis(row, tree.ellipsis);
 
   // 🏗 Setup
   const isPicked = tree.picked.includes(node.value);
-  const leafCounts = tree.multiple ? toCounts(node, tree.picked) : undefined;
-  const counts = row.isBranch ? leafCounts : undefined;
-  // Only something beneath a checkable branch being picked leaves its box mixed.
-  const isPartial = node.partial === true || leafCounts !== undefined;
-  const checked =
-    !isPicked && node.checkable === true && isPartial ? "mixed" : isPicked;
+  const pickedCounts = toCounts(node, tree.picked);
+  const counts = row.isBranch && tree.multiple ? pickedCounts : undefined;
+  const checked = toChecked(row, tree.picked, pickedCounts);
 
   const isBlocked = tree.isBlocked(row);
+  const hasInput = node.input !== undefined;
+  // Only a leaf that can be picked is a link.
+  const render =
+    row.isBranch || isBlocked || hasInput ? undefined : node.render;
+  const handlers = useQueryOptionHandlers(row, tree, {
+    isLink: render !== undefined,
+    openMenuFromKey: menu.openFromKey,
+  });
 
   // 💪 Handlers
 
@@ -59,88 +68,36 @@ export function QueryOption(
       aria-disabled={isBlocked || undefined}
       aria-labelledby={labelId}
       aria-level={row.depth + 1}
-      aria-selected={row.isBranch || tree.multiple ? undefined : isPicked}
+      aria-selected={
+        row.isBranch || tree.multiple || hasInput ? undefined : isPicked
+      }
       className={cn(
         "[&:focus-visible>div:first-child]:ring-ring outline-none [&:focus-visible>div:first-child]:ring-2",
         className,
       )}
+      data-key={row.key}
       data-testid="query-option"
       data-value={node.value}
-      onClick={(event) => {
-        // A click inside a nested row reaches here too, but is that row's.
-        if (
-          event.target instanceof Element &&
-          event.target.closest('[role="treeitem"]') === event.currentTarget
-        ) {
-          if (event.target.closest('[data-slot="query-option-box"]')) {
-            tree.onCheck(row);
-          } else {
-            tree.onPress(row);
-          }
-        }
-      }}
-      onFocus={(event) => {
-        // A nested row's focus bubbles here; only the row itself is the tab stop.
-        if (event.target === event.currentTarget) {
-          tree.onFocus(node.value);
-        }
-      }}
-      onKeyDown={(event) => {
-        // A key on a link, or in a nested row, is not this row's.
-        if (event.target === event.currentTarget) {
-          tree.onKeyDown(event, row);
-        }
-      }}
+      {...handlers}
       role="treeitem"
-      tabIndex={tree.active === node.value ? 0 : -1}
+      tabIndex={tree.active === row.key ? 0 : -1}
     >
-      <div
-        className={cn(
-          "hover:bg-accent flex min-h-11 cursor-default items-center gap-2 rounded-sm px-2 py-1 text-sm select-none",
-          isBlocked && "opacity-50 hover:bg-transparent",
-        )}
-        style={{ paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` }}
-      >
-        {toMark(row, checked, tree.multiple)}
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span
-            className="min-w-0 truncate"
-            id={labelId}
-          >
-            {node.label}
-          </span>
-          {node.note === undefined ? null : (
-            <span
-              className="text-muted-foreground truncate text-xs"
-              data-testid="query-option-note"
-            >
-              {node.note}
-            </span>
-          )}
-          {toLinks(node.links)}
-        </span>
-        {counts === undefined ? null : (
-          <span
-            className="bg-muted text-muted-foreground rounded px-1 text-xs tabular-nums"
-            data-testid="query-option-counts"
-          >
-            {counts}
-          </span>
-        )}
-      </div>
-      {row.isExpanded && children.length === 0 && node.status !== undefined ? (
-        <p
-          className="text-muted-foreground py-1.5 pe-2 text-sm"
-          style={{ paddingInlineStart: `${(row.depth + 1) * 1.25 + 0.5}rem` }}
-        >
-          {node.status}
-        </p>
-      ) : null}
+      <QueryOptionLine
+        checked={checked}
+        counts={counts}
+        isBlocked={isBlocked}
+        labelId={labelId}
+        menu={menu}
+        render={render}
+        row={row}
+        tree={tree}
+      />
+      {toStatus(row, children.length)}
       {children.length === 0 ? null : (
         <div role="group">
           {children.map((child) => (
             <QueryOption
-              key={child.row.node.value}
+              key={child.row.key}
               nested={child}
               tree={tree}
             />
@@ -153,100 +110,33 @@ export function QueryOption(
 
 // 🔏 Private Functions
 
+/** Whether a box stands for leaves that have not arrived. */
+function isUnloaded({ node }: QueryMenuRow): boolean {
+  return node.checkable === "leaves" && node.children === undefined;
+}
+
 /** The ARIA state of a row besides `aria-selected`: a branch opens, a box is checked. */
 function toAria(
   row: QueryMenuRow,
   checked: "mixed" | boolean,
   multiple: boolean,
 ): Record<string, "mixed" | boolean> {
-  const box =
-    multiple && (!row.isBranch || row.node.checkable === true)
-      ? { "aria-checked": checked }
-      : {};
+  const isCheckable = row.isBranch
+    ? hasBox(row.node, multiple) && !isUnloaded(row)
+    : row.node.input === undefined;
+  const box = multiple && isCheckable ? { "aria-checked": checked } : {};
 
   return row.isBranch ? { "aria-expanded": row.isExpanded, ...box } : box;
 }
 
-/** A row's links, which open apart from picking the row. */
-function toLinks(links: QueryMenuRow["node"]["links"]): ReactNode {
-  return links === undefined ? null : (
-    <span className="flex gap-2 text-xs">
-      {links.map((link) => (
-        <a
-          key={link.href}
-          className="text-primary underline-offset-4 hover:underline"
-          href={link.href}
-          onClick={(event) => {
-            event.stopPropagation();
-          }}
-          rel="noreferrer"
-          target="_blank"
-        >
-          {link.label}
-        </a>
-      ))}
-    </span>
-  );
-}
-
-/** A branch's caret, or a leaf's room for one, then any radio or box. */
-function toMark(
-  row: QueryMenuRow,
-  checked: "mixed" | boolean,
-  multiple: boolean,
-): ReactNode {
-  const isFilled = checked !== false;
-  const Tick = checked === "mixed" ? Minus : Check;
-  const box = (
-    <span
-      aria-hidden="true"
-      className={`border-input flex size-4 shrink-0 items-center justify-center border ${multiple ? "rounded-sm" : "rounded-full"} ${isFilled ? "bg-primary text-primary-foreground" : ""}`}
-      data-state={toState(checked)}
+/** What is said beneath an open branch while it has no rows. */
+function toStatus(row: QueryMenuRow, count: number): ReactNode {
+  return row.isExpanded && count === 0 && row.node.status !== undefined ? (
+    <p
+      className="text-muted-foreground py-1.5 pe-2 text-sm"
+      style={{ paddingInlineStart: `${(row.depth + 1) * 1.25 + 0.5}rem` }}
     >
-      {isFilled ? <Tick className="size-3" /> : null}
-    </span>
-  );
-
-  // A leaf keeps a caret's width, so that it sits deeper than its parent.
-  if (!row.isBranch) {
-    return (
-      <>
-        <span
-          aria-hidden="true"
-          className="size-4 shrink-0"
-        />
-        {box}
-      </>
-    );
-  }
-
-  const Caret = row.isExpanded ? ChevronDown : ChevronRight;
-
-  return (
-    <>
-      <Caret
-        aria-hidden="true"
-        className="text-muted-foreground size-4 shrink-0"
-      />
-      {row.node.checkable === true ? (
-        // The padding widens what a finger can hit.
-        <span
-          className="-m-2 flex shrink-0 cursor-pointer p-2"
-          data-slot="query-option-box"
-          data-testid="query-option-box"
-        >
-          {box}
-        </span>
-      ) : null}
-    </>
-  );
-}
-
-/** What a box's state is named. */
-function toState(checked: "mixed" | boolean): string {
-  if (checked === "mixed") {
-    return "indeterminate";
-  }
-
-  return checked ? "checked" : "unchecked";
+      {row.node.status}
+    </p>
+  ) : null;
 }

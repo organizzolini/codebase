@@ -1,12 +1,15 @@
 import {
   embeddingResponseSchema,
   EMPTY_USAGE,
+  errorResponseSchema,
   HTTP_SERVER_ERROR_CEILING,
   HTTP_SERVER_ERROR_FLOOR,
   HTTP_TOO_MANY_REQUESTS,
   INFERENCE_MINIMUM_DELAY_MILLISECONDS,
   InferenceMissError,
+  MAXIMUM_REASON_LENGTH,
   NETWORK_MESSAGE_PATTERN,
+  OPENROUTER_KEY_PATTERN,
   TRANSIENT_ERROR_NAMES,
   TRANSIENT_NETWORK_CODES,
 } from "./inference.constants";
@@ -54,6 +57,17 @@ export function delayBefore(attempt: number, policy: RetryPolicy): number {
   return policy.jitter
     ? Math.round(ceiling * (0.5 + Math.random() / 2))
     : ceiling;
+}
+
+/** Why OpenRouter refused a request: its error message, or else the body's text. */
+export function failureReason(body: string): string {
+  const reason = (errorMessageIn(body) ?? body)
+    .trim()
+    .replaceAll(OPENROUTER_KEY_PATTERN, "[redacted]");
+
+  return reason.length > MAXIMUM_REASON_LENGTH
+    ? `${reason.slice(0, MAXIMUM_REASON_LENGTH)}…`
+    : reason;
 }
 
 /** Whether the error is an HTTP 5xx, the signal to halve a batch. */
@@ -149,6 +163,15 @@ export function reasoningSetting(
 }
 
 // 🔏 Private Functions
+
+/** The `error.message` of a JSON error body, if the body is one. */
+function errorMessageIn(body: string): string | undefined {
+  try {
+    return errorResponseSchema.parse(JSON.parse(body)).error.message;
+  } catch {
+    return undefined;
+  }
+}
 
 /** Whether the error's code or name says the network or a timeout failed. */
 function isNetworkFailure(failure: FailureShape): boolean {

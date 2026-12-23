@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createQueryWrapper } from "../../../testing/api/query-client";
 import {
   readServedApi,
   serveCalendarApi,
@@ -25,6 +26,7 @@ describe(Layouts, () => {
         timeZone="America/New_York"
         tree={null}
       />,
+      { wrapper: createQueryWrapper() },
     );
 
     expect(screen.getByTestId("layouts").className).toBe("layouts");
@@ -107,18 +109,16 @@ describe(Layouts, () => {
       expect(screen.getByTestId(testId)).toBeDefined();
       expect(screen.getByTestId("calendar-toolbar")).toBeDefined();
 
-      // The groups were read comparing (current + previous period in one batch), by the load, and nothing is read again.
-      const batchesAfterLoad = readServedApi().requests.calendarEventsBatches;
+      // The groups were read comparing (current + previous period together), by the load, and nothing is read again.
+      const readsAfterLoad = readServedApi().requests.calendarEvents.length;
 
-      expect(batchesAfterLoad).toBeGreaterThan(0);
+      expect(readsAfterLoad).toBeGreaterThan(0);
       expect(
         readServedApi().requests.calendarEvents.length,
       ).toBeGreaterThanOrEqual(2);
       expect(
         readServedApi().requests.calendarEvents[0]?.selection,
-      ).toContainEqual({
-        metric: "events",
-      });
+      ).toContainEqual("events");
 
       await waitFor(() => {
         expect(
@@ -127,8 +127,8 @@ describe(Layouts, () => {
         ).toBeGreaterThan(0);
       });
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(
-        batchesAfterLoad,
+      expect(readServedApi().requests.calendarEvents).toHaveLength(
+        readsAfterLoad,
       );
     },
   );

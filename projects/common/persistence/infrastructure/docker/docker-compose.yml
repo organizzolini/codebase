@@ -9,11 +9,11 @@ services:
     image: persistence-postgres:local
     container_name: postgres
     env_file: ../../../../../.env
-    # The benchmark's pod-equal budget. 1 GB matches the chart's memory limit
+    # The pod's budget. 3 GB matches the chart's memory limit
     # (infrastructure/helm/postgres/values/base.yaml); the pod has no CPU limit,
     # and its node has 4 CPUs.
     cpus: 2
-    mem_limit: 1g
+    mem_limit: 3g
     # Each line of the analytical settings file becomes a `-c` flag. The
     # official entrypoint forwards them to its init-time server too, so the
     # extensions load while the init script creates them.

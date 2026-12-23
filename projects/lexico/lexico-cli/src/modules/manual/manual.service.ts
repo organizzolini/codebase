@@ -7,9 +7,9 @@ import {
   AdjectivalForm,
   AdjectiveInflection,
   type Form,
-  type FormCase,
-  type FormGender,
-  type FormNumber,
+  formCaseValues,
+  formGenderValues,
+  formNumberValues,
   Lexeme,
   NounInflection,
   PrincipalPart,
@@ -27,7 +27,10 @@ import {
   PRAENOMEN_ABBREVIATIONS,
 } from "./manual.constants";
 
-import type { ManualPraenomenAbbreviation } from "./manual.types";
+import type {
+  ManualAdjectivalForms,
+  ManualPraenomenAbbreviation,
+} from "./manual.types";
 
 /**
  * Ingests manually-curated dictionary lexemes (hic, ille, omnis, Roman numerals).
@@ -291,25 +294,6 @@ export class ManualService {
   }
 
   /**
-   * Creates a strongly-typed adjectival form from string form dimensions.
-   */
-  private createAdjectivalForm({
-    caseName,
-    gender,
-    number,
-  }: {
-    caseName: string;
-    gender: string;
-    number: string;
-  }): AdjectivalForm {
-    const form = new AdjectivalForm();
-    form.gender = gender as FormGender; // type-coverage:ignore-line
-    form.case = caseName as FormCase; // type-coverage:ignore-line
-    form.number = number as FormNumber; // type-coverage:ignore-line
-    return form;
-  }
-
-  /**
    * Ingests praenomen abbreviations in the manual lexeme ingestion pipeline.
    */
   private async ingestPraenomenAbbreviations(): Promise<void> {
@@ -389,16 +373,20 @@ export class ManualService {
    * Builds adjectival forms for manual lexeme ingestion.
    */
   public buildAdjectivalForms(
-    rawForms: Record<string, Record<string, Record<string, string[]>>>,
+    rawForms: ManualAdjectivalForms,
   ): AdjectivalForm[] {
-    return Object.entries(rawForms).flatMap(([gender, cases]) => {
-      return Object.entries(cases).flatMap(([caseName, numbers]) => {
-        return Object.entries(numbers).flatMap(([number, values]) => {
+    return formGenderValues.flatMap((gender) => {
+      return formCaseValues.flatMap((caseName) => {
+        return formNumberValues.flatMap((number) => {
+          const values = rawForms[gender]?.[caseName]?.[number] ?? [];
           if (values.length === 0) {
             return [];
           }
 
-          const form = this.createAdjectivalForm({ caseName, gender, number });
+          const form = new AdjectivalForm();
+          form.gender = gender;
+          form.case = caseName;
+          form.number = number;
           MANUAL_FORM_WORDS.set(form, values);
           return [form];
         });

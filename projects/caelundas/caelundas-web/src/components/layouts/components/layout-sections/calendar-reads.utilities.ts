@@ -60,6 +60,7 @@ import type {
   TableInputs,
   TreeInputs,
 } from "./calendar-reads.types";
+import type { QueryClient } from "@tanstack/react-query";
 
 // 🌎 Public Functions
 
@@ -67,21 +68,21 @@ import type {
  * Reads the period's events: the table's page, or every page of a flat layout; none for a grouped or metric one.
  */
 export async function readEvents(
+  client: QueryClient,
   search: CalendarSearch,
-  selected: EventsReadQuery,
   context: Readonly<{
     grouping: readonly EventGroupLevelInput[];
+    selected: EventsReadQuery;
     signal?: AbortSignal | undefined;
     visible: DateSpan;
   }>,
 ): Promise<{ events: CalendarEventRecord[]; page: null | PageData }> {
+  const { selected, signal } = context;
+  const paging = { limit: CALENDAR_PAGE_SIZE, signal };
+
   if (search.layout === "skyfield") {
     return {
-      events: await readEveryEvent(
-        selected,
-        CALENDAR_PAGE_SIZE,
-        context.signal,
-      ),
+      events: await readEveryEvent(client, selected, paging),
       page: null,
     };
   }
@@ -95,11 +96,15 @@ export async function readEvents(
   }
 
   if (search.layout === "table") {
-    return findEventPage({
-      ...selected,
-      days: toDays(context.visible),
-      page: toPageQuery(search),
-    });
+    return findEventPage(
+      client,
+      {
+        ...selected,
+        days: toDays(context.visible),
+        page: toPageQuery(search),
+      },
+      signal,
+    );
   }
 
   // A week or day holds the events that start or end on its shown days; the events running through them are drawn by their groups.
@@ -109,9 +114,9 @@ export async function readEvents(
     return {
       events: keepEdgeEvents(
         await readEveryEvent(
+          client,
           { ...selected, days, edgesOnly: true },
-          CALENDAR_PAGE_SIZE,
-          context.signal,
+          paging,
         ),
         days,
       ),
@@ -120,7 +125,7 @@ export async function readEvents(
   }
 
   return {
-    events: await readEveryEvent(selected, CALENDAR_PAGE_SIZE, context.signal),
+    events: await readEveryEvent(client, selected, paging),
     page: null,
   };
 }

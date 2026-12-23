@@ -6,6 +6,7 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startEventsApplication,
 } from "../../../../../testing/events-application";
+import { evaluateExpression } from "../../../../../testing/metrics/evaluate-expression";
 import { createSeedCatalog } from "../../../../../testing/metrics/metric-catalog";
 
 import { EXPRESSION_OPERATORS } from "./measures.constants";
@@ -37,7 +38,6 @@ function shape(catalog: MetricCatalog): unknown {
         expression: metric.expression,
         slug: metric.slug,
         unit: metric.unit,
-        zeroIfEmpty: metric.zeroIfEmpty,
       })),
   };
 }
@@ -153,11 +153,7 @@ describe(
       ).toStrictEqual(
         readings.map((reading) =>
           expressions.map((expression) =>
-            service.evaluate(
-              expression,
-              catalog,
-              ({ slug }) => reading.get(slug) ?? null,
-            ),
+            evaluateExpression(expression, catalog, reading),
           ),
         ),
       );

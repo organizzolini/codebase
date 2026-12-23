@@ -1,6 +1,5 @@
 import { toEventGroupingInput } from "../../../../../../../../../calendar-frame/events-api.utilities";
-
-import { TOP_LEVEL } from "./calendar-group-tree.constants";
+import { pruneOpenChildren } from "../../../../../calendar-providers/hooks/use-open-query/open-groups.utilities";
 
 import type {
   EventFilterGroupInput,
@@ -155,6 +154,26 @@ export function mergePages(
   return { ...store, events, levels };
 }
 
+/** The open ids a complete level still holds; a level with unread pages keeps its ids, which may sit on those. */
+export function pruneOpenIds(
+  open: ReadonlySet<string>,
+  levels: GroupLevelsStore["levels"],
+): string[] {
+  let kept = [...open];
+
+  for (const [parent, level] of levels) {
+    if (level.page.total === level.nodes.length) {
+      kept = pruneOpenChildren(
+        kept,
+        parent,
+        level.nodes.map((node) => node.id),
+      );
+    }
+  }
+
+  return kept;
+}
+
 /**
  * What a layout's groups are read by: days, filter, grouping and sort without a metric sort, plus what each layout asks for.
  */
@@ -189,13 +208,6 @@ export function toGroupLevelsQuery(
     select: options.select,
     sort: sort.length > 0 ? sort : undefined,
   };
-}
-
-/**
- * The parents to ask the API for: none for the top level, which it reads when no parent is named.
- */
-export function toParents(parent: string): string[] {
-  return parent === TOP_LEVEL ? [] : [parent];
 }
 
 // 🔏 Private Functions

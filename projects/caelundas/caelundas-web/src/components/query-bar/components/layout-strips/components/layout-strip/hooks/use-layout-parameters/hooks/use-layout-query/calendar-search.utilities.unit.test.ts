@@ -1,5 +1,6 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { createTestQueryClient } from "../../../../../../../../../../../testing/api/query-client";
 import { serveCalendarApi } from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   facet as createFacet,
@@ -59,7 +60,13 @@ const KEY_PARAMETERS: readonly {
   },
 ];
 
+const client = createTestQueryClient();
+
 describe("calendar search", () => {
+  beforeEach(() => {
+    client.clear();
+  });
+
   describe(validateCalendarSearch, () => {
     it("composes the query, layout and skyfield readers", () => {
       const search = validateCalendarSearch({
@@ -459,7 +466,7 @@ describe("calendar search", () => {
   describe("event group fields", () => {
     beforeAll(async () => {
       serveCalendarApi();
-      fields = createEventGroupFields(await findFacets());
+      fields = createEventGroupFields(await findFacets(client));
     });
 
     describe(createEventGroupFields, () => {

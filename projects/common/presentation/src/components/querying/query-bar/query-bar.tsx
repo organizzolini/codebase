@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
 /** The catalog, the query, its changes and filter loading. */
 export interface QueryBarProperties extends Omit<
   QueryBarStripProperties,
-  "icon"
+  "facets" | "icon"
 > {
   /**
    * Groups whose filters failed to load; drop one as it is asked for again.

@@ -107,6 +107,33 @@ button there. `DEFAULT_PAGE_SIZE` (50) is the page size when the state names non
 `QueryPager`, in `querying/query-pager/`, is the same pager for a caller's own
 rows, and `COUNT_FORMAT` writes its counts.
 
+**Catalog options** take a `note`, `links`, `icon`, `disabled` and `category`
+(a branch, open at first, gathering the options that share it). A group's filters
+nest through `children`, one filter allowed under several parents; a parent can
+be picked unless `folder`. A view's `query` is what picking it sets, and the strip
+says Custom once filter, group, sort or another slice it sets differs.
+
+**Your own strips.** An application composes the exported strips, `QueryStrip`
+or `QueryMenuTree` instead of `QueryBar`. Every strip takes `facets.before` and
+`facets.after`; the layout and display strips take `items`, rows appended to
+their opener's menu; only the catalog's picks reach the query. Lazy filter loading is then yours to wire.
+
+The group and sort strips read their ellipsis menus through `relations`, so a
+bulk pick keeps a level's filters and a standing default sort. A `QueryMenuTree`
+takes a search `placeholder`.
+
+**Menu rows** (`QueryMenuNode`) may hold an `input` (buttons, color or slider), an
+`icon`, `trailing` text, a `render` element (a router's link), `radio`,
+`disabled`, `defaultOpen`, and may sit under several branches. A `checkable`
+branch picks itself, or with `"leaves"` every leaf beneath, its box disabled
+until a lazy one loads, or while a cap rules its pick out. A tree given a `verb` adds an ellipsis menu (by
+descendants, children or leaves) to branches that are not `plain`; the strips
+keep it off the Range branch and off a group or kind holding leaves alone. A `QueryMenuLimit` is asked
+about every value a change would add at once.
+
+**Facets** (`QueryFacetModel`) can be locked with a `lockedReason`, `pinned`
+(drawn while the strip is folded), icon-only, or a plain button with `onPress`.
+
 ### Theming Strategy
 
 - Tailwind CSS + CSS variables

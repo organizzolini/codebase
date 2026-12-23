@@ -1,11 +1,12 @@
 import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.types";
+import type { QueryCatalogOption } from "../../query-bar.types";
 
 // 🏷️ Types
 
 /** One kind of thing to select, as the menu lists it. */
 export interface SelectKind {
-  /** The names of what is selected, by menu value. */
-  chosen: ReadonlyMap<string, string>;
+  /** What is selected, by menu value. */
+  chosen: ReadonlyMap<string, Pick<QueryCatalogOption, "icon" | "name">>;
   key: "fields" | "metrics" | "tags";
   /** Starts the kind's menu values. */
   prefix: string;

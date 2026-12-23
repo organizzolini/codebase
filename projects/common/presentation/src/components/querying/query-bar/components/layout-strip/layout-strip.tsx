@@ -1,10 +1,15 @@
 import { LayoutDashboard } from "lucide-react";
 
 import { QueryStrip } from "../../../query-strip/query-strip";
-import { nameOf, toNodes, toSingle } from "../../query-bar.utilities";
+import {
+  findOption,
+  nameOf,
+  toNodes,
+  toSingle,
+} from "../../query-bar.utilities";
 
 import type { QueryMenuModel } from "../../../query-strip/query-strip.types";
-import type { QueryBarStripProperties } from "../../query-bar.types";
+import type { QueryBarInputStripProperties } from "../../query-bar.types";
 import type { ReactNode } from "react";
 
 // 🧩 Component
@@ -13,12 +18,13 @@ import type { ReactNode } from "react";
  * Renders the layout strip: the one layout the results are drawn in.
  */
 export function LayoutStrip(
-  properties: Readonly<QueryBarStripProperties>,
+  properties: Readonly<QueryBarInputStripProperties>,
 ): ReactNode {
   const {
     catalog,
     className,
     icon = LayoutDashboard,
+    items = [],
     onChange,
     value,
   } = properties;
@@ -30,7 +36,10 @@ export function LayoutStrip(
     items: toNodes(catalog.layouts),
     multiple: false,
     onValueChange: toSingle((layout) => {
-      onChange({ ...value, layout });
+      // A caller's own row is not a layout.
+      if (findOption(catalog.layouts, layout) !== undefined) {
+        onChange({ ...value, layout });
+      }
     }),
     value: [value.layout],
   };
@@ -44,18 +53,20 @@ export function LayoutStrip(
   // 🎨 Markup
   return (
     <QueryStrip
+      added={properties.facets}
       className={className}
       model={{
         closeOnPick: true,
         facets: [
           {
+            icon: findOption(catalog.layouts, value.layout)?.icon,
             key: value.layout,
             label: nameOf(catalog.layouts, value.layout),
             menu,
           },
         ],
         icon,
-        menu,
+        menu: { ...menu, items: [...menu.items, ...items] },
         title: "Layout",
       }}
     />
