@@ -49,7 +49,7 @@ describe("classification of a real branch", () => {
           type: "entity",
         },
       ],
-      uncovered: [],
+      unlisted: [],
     });
   });
 
@@ -64,7 +64,7 @@ describe("classification of a real branch", () => {
     });
 
     expect(result.items).toStrictEqual([]);
-    expect(result.uncovered).toStrictEqual(["store/a.entities.ts"]);
+    expect(result.unlisted).toStrictEqual(["store/a.entities.ts"]);
   });
 
   it("calls an item updated when only its decorator is edited", async () => {
@@ -102,7 +102,7 @@ describe("classification of a real branch", () => {
     expect(rows(result)).toStrictEqual([
       "updated query order shop/src/orders/orders.resolver.ts",
     ]);
-    expect(result.uncovered).toStrictEqual([]);
+    expect(result.unlisted).toStrictEqual([]);
   });
 
   it("lists a query added with its import, and its module", async () => {
@@ -177,7 +177,7 @@ describe("classification of a real branch", () => {
     expect(
       rows(result).map((row) => row.slice(0, row.lastIndexOf(" "))),
     ).toStrictEqual(expected);
-    expect(result.uncovered).toStrictEqual([]);
+    expect(result.unlisted).toStrictEqual([]);
   });
 
   it("reads a rewritten import that git calls a new file as moved", async () => {
@@ -235,7 +235,7 @@ describe("classification of a real branch", () => {
       });
 
       expect(rows(result)).toStrictEqual(listed);
-      expect(result.uncovered).toStrictEqual(others);
+      expect(result.unlisted).toStrictEqual(others);
     },
   );
 
@@ -257,7 +257,7 @@ describe("classification of a real branch", () => {
     expect(rows(result)).toStrictEqual([
       "moved project store store/project.json",
     ]);
-    expect(result.uncovered).toStrictEqual([]);
+    expect(result.unlisted).toStrictEqual([]);
   });
 
   it("says nothing of a module whose tests or README alone changed", async () => {
@@ -273,7 +273,7 @@ describe("classification of a real branch", () => {
       },
     });
 
-    expect(result).toStrictEqual({ failures: [], items: [], uncovered: [] });
+    expect(result).toStrictEqual({ failures: [], items: [], unlisted: [] });
   });
 
   it.each([
@@ -327,7 +327,7 @@ describe("classification of a real branch", () => {
     ]);
   });
 
-  it("creates a new project and leaves none of its files uncovered", async () => {
+  it("creates a new project and leaves none of its files unlisted", async () => {
     expect.hasAssertions();
 
     const result = await classify({
@@ -344,10 +344,10 @@ describe("classification of a real branch", () => {
     expect(rows(result)).toStrictEqual([
       "created project shop shop/project.json",
     ]);
-    expect(result.uncovered).toStrictEqual([]);
+    expect(result.unlisted).toStrictEqual([]);
   });
 
-  it("drops a change the type does not list, leaving its files uncovered", async () => {
+  it("drops a change the type does not list, leaving its files unlisted", async () => {
     expect.hasAssertions();
 
     const result = await classify({
@@ -360,7 +360,7 @@ describe("classification of a real branch", () => {
     expect(result).toStrictEqual({
       failures: [],
       items: [],
-      uncovered: ["shop/values.yaml"],
+      unlisted: ["shop/values.yaml"],
     });
   });
 
@@ -405,7 +405,7 @@ describe("classification of a real branch", () => {
     });
 
     expect(rows(result)).toStrictEqual(["moved entity B store/b.entities.ts"]);
-    expect(result.uncovered).toStrictEqual([]);
+    expect(result.unlisted).toStrictEqual([]);
   });
 
   it("does not pair names two items share", async () => {
@@ -552,7 +552,7 @@ describe("classification of a real branch", () => {
       "deleted query orders shop/src/orders/orders.resolver.ts",
       "deleted module orders shop/src/orders/orders.module.ts",
     ]);
-    expect(result.uncovered).toStrictEqual([]);
+    expect(result.unlisted).toStrictEqual([]);
   });
 
   it("sorts by change, type, most edits, then name", async () => {
@@ -600,7 +600,7 @@ describe("classification of a real branch", () => {
       result.failures.map(({ subject }) => subject).toSorted(),
     ).toStrictEqual(["a/one.module.ts", "a/orders.resolver.ts"]);
     expect(result.items).toStrictEqual([]);
-    expect(result.uncovered).toStrictEqual([]);
+    expect(result.unlisted).toStrictEqual([]);
   });
 
   it("sets a renamed file aside under both names", async () => {
@@ -618,7 +618,7 @@ describe("classification of a real branch", () => {
       "b/orders.resolver.ts",
     ]);
     expect(result.items).toStrictEqual([]);
-    expect(result.uncovered).toStrictEqual([]);
+    expect(result.unlisted).toStrictEqual([]);
   });
 
   it("does not give an outer module the files of one that cannot be read", async () => {
@@ -639,7 +639,7 @@ describe("classification of a real branch", () => {
     });
 
     expect(result.items).toStrictEqual([]);
-    expect(result.uncovered).toStrictEqual(["a/inner/x.ts"]);
+    expect(result.unlisted).toStrictEqual(["a/inner/x.ts"]);
   });
 
   it("still lists a file that does not parse under a type needing no tree", async () => {
@@ -681,6 +681,6 @@ describe("classification of a real branch", () => {
       "created module two b/two.module.ts",
       "updated module one a/link.ts",
     ]);
-    expect(result.uncovered).toStrictEqual(["c/vendor"]);
+    expect(result.unlisted).toStrictEqual(["c/vendor"]);
   });
 });

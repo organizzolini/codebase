@@ -5,8 +5,8 @@ export interface FitSectionArguments {
   /** The longest the section may be; unset for any length. */
   maximumCharacters: number | undefined;
   parts: SectionParts;
-  /** How many files the uncovered part lists. */
-  uncoveredCount: number;
+  /** How many files the unlisted part lists. */
+  unlistedCount: number;
   /** The table's lines again, line for line, naming nothing. */
   unnamedTable: readonly string[];
 }
@@ -17,7 +17,7 @@ export interface SectionParts {
   problems: readonly string[];
   sizes: readonly string[];
   table: readonly string[];
-  uncovered: readonly string[];
+  unlisted: readonly string[];
 }
 
 /** One stretch of the section, and what it says when cut. */

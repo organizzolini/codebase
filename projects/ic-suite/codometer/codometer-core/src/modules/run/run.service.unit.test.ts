@@ -1168,7 +1168,7 @@ describe(RunService, () => {
       items: [],
       metrics: [],
       sizes: [],
-      uncovered: Array.from(
+      unlisted: Array.from(
         { length: 9 },
         (_, index) => `src/loose-${index}.ts`,
       ),

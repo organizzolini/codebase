@@ -12,10 +12,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
   one table row. Typed as `SectionPiece` in `section-budget.types.ts`.
 - **shorter**: What a piece says once it is cut, `SectionPiece.shorter` in
   `section-budget.types.ts`; unset for a piece that is never cut.
-- **uncover**: A changed file that no listed item accounts for, so the change
-  report names it by path on its own line. Nothing to do with test coverage.
-  Rendered by `ChangeTableService.renderUncovered` in
-  `change-table.service.ts`.
+- **unlisted**: A changed file that no listed item accounts for; a change report names it under "Also changed".
 - **unnamed**: Of a table row, saying its names are not listed, its count and
   projects kept. Rendered by `ChangeTableService.renderUnnamedTable` in
   `change-table.service.ts`.

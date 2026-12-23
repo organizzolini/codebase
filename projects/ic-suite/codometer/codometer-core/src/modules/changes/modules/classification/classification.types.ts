@@ -11,7 +11,7 @@ export interface Classification {
   failures: ReportFailure[];
   items: ChangedItem[];
   /** Changed files no listed item accounts for, sorted. */
-  uncovered: string[];
+  unlisted: string[];
 }
 
 /** What `classify` reads: both sides, searched over the same changed paths. */

@@ -6,7 +6,7 @@ import type { ResolvedCodometerChanges } from "@codometer/input";
 // 🏷️ Types
 
 /** What `find` reads. */
-export interface UncoveredArguments {
+export interface UnlistedArguments {
   changes: ChangeSet;
   configuration: ResolvedCodometerChanges;
   /** The decisions that became rows. */

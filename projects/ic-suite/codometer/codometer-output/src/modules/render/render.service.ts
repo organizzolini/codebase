@@ -94,7 +94,7 @@ export class RenderService {
     report,
     types,
   }: RenderChangesArguments): string {
-    const { items, metrics, sizes, uncovered } = report;
+    const { items, metrics, sizes, unlisted } = report;
     const table = { items, pullRequestUrl, types };
 
     return this.budget.fit({
@@ -104,9 +104,9 @@ export class RenderService {
         problems: this.problems.renderProblems(report),
         sizes: this.projectMetrics.renderSizes({ baselineUrl, sizes }),
         table: this.table.renderTable(table),
-        uncovered: this.table.renderUncovered({ pullRequestUrl, uncovered }),
+        unlisted: this.table.renderUnlisted({ pullRequestUrl, unlisted }),
       },
-      uncoveredCount: uncovered.length,
+      unlistedCount: unlisted.length,
       unnamedTable: this.table.renderUnnamedTable(table),
     });
   }

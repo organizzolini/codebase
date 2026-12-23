@@ -48,7 +48,7 @@ export function buildReport(): CodometerChangeReport {
     ],
     metrics: [buildSizes()],
     sizes: [buildSizes()],
-    uncovered: ["scripts/run.sh"],
+    unlisted: ["scripts/run.sh"],
   };
 }
 

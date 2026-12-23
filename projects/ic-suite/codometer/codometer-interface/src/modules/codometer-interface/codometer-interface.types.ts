@@ -54,7 +54,7 @@ export interface CodometerChangeReport {
   /** Compiled output of each project, `bytes` metrics only. */
   sizes: ProjectMetrics[];
   /** Changed files no listed item accounts for. */
-  uncovered: string[];
+  unlisted: string[];
 }
 
 /** Language a `comment` selector narrows to; JSDoc goes by `kind`. */

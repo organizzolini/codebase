@@ -10,7 +10,7 @@ import { DecisionsService } from "./modules/decisions/decisions.service";
 import { LinesService } from "./modules/lines/lines.service";
 import { OwnershipService } from "./modules/ownership/ownership.service";
 import { PairingService } from "./modules/pairing/pairing.service";
-import { UncoveredService } from "./modules/uncovered/uncovered.service";
+import { UnlistedService } from "./modules/unlisted/unlisted.service";
 
 import type { ClassifyArguments } from "./classification.types";
 
@@ -19,7 +19,7 @@ describe(ClassificationService, () => {
     const { instance } = await buildTestingModule(ClassificationService, {
       mocks: [ContentsService, ItemsService],
       providers: [
-        UncoveredService,
+        UnlistedService,
         DecisionsService,
         LinesService,
         OwnershipService,
@@ -36,7 +36,7 @@ describe(ClassificationService, () => {
     const { instance } = await buildTestingModule(ClassificationService, {
       mocks: [ContentsService, ItemsService],
       providers: [
-        UncoveredService,
+        UnlistedService,
         DecisionsService,
         LinesService,
         OwnershipService,
@@ -60,7 +60,7 @@ describe(ClassificationService, () => {
     expect(instance.classify(nothing)).toStrictEqual({
       failures: [],
       items: [],
-      uncovered: [],
+      unlisted: [],
     });
   });
 });

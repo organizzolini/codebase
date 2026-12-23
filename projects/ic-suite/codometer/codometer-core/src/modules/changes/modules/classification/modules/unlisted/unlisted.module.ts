@@ -3,15 +3,15 @@ import { Module } from "@nestjs/common";
 import { ContentsModule } from "../contents/contents.module";
 import { OwnershipModule } from "../ownership/ownership.module";
 
-import { UncoveredService } from "./uncovered.service";
+import { UnlistedService } from "./unlisted.service";
 
 /**
- * Uncovered module: says which changed files no row accounts for.
+ * Unlisted module: says which changed files no row accounts for.
  */
 @Module({
   controllers: [],
-  exports: [UncoveredService],
+  exports: [UnlistedService],
   imports: [ContentsModule, OwnershipModule],
-  providers: [UncoveredService],
+  providers: [UnlistedService],
 })
-export class UncoveredModule {}
+export class UnlistedModule {}

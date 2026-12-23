@@ -144,11 +144,11 @@ describe(ChangeTableService, () => {
     );
   });
 
-  it("links every uncovered file under its own path", () => {
+  it("links every unlisted file under its own path", () => {
     expect(
-      service.renderUncovered({
+      service.renderUnlisted({
         pullRequestUrl: PULL_REQUEST_URL,
-        uncovered: ["README.md", "a [b].txt"],
+        unlisted: ["README.md", "a [b].txt"],
       }),
     ).toStrictEqual([
       expect.stringMatching(
@@ -156,7 +156,7 @@ describe(ChangeTableService, () => {
       ),
     ]);
     expect(
-      service.renderUncovered({ pullRequestUrl: undefined, uncovered: [] }),
+      service.renderUnlisted({ pullRequestUrl: undefined, unlisted: [] }),
     ).toStrictEqual([]);
   });
 

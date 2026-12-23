@@ -6,7 +6,7 @@ import { ItemsService } from "../items/items.service";
 
 import { DecisionsService } from "./modules/decisions/decisions.service";
 import { PairingService } from "./modules/pairing/pairing.service";
-import { UncoveredService } from "./modules/uncovered/uncovered.service";
+import { UnlistedService } from "./modules/unlisted/unlisted.service";
 
 import type { ChangeItem } from "../items/items.types";
 import type { ChangedFile } from "../snapshots/snapshots.types";
@@ -28,7 +28,7 @@ export class ClassificationService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly uncovered: UncoveredService,
+    private readonly unlisted: UnlistedService,
     private readonly decisions: DecisionsService,
     private readonly itemSearch: ItemsService,
     private readonly pairing: PairingService,
@@ -207,7 +207,7 @@ export class ClassificationService {
       failures: this.failuresOf(args),
       items: rows,
       // Rule 8, from the rows really listed.
-      uncovered: this.uncovered.find({
+      unlisted: this.unlisted.find({
         changes: args.changes,
         configuration: args.configuration,
         emitted,

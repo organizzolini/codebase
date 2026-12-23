@@ -140,7 +140,7 @@ describe("classification of items that only look the same", () => {
       "moved query invoices a.resolver.ts",
       "moved query users b.resolver.ts",
     ]);
-    expect(result.uncovered).toStrictEqual([]);
+    expect(result.unlisted).toStrictEqual([]);
   });
 
   it("moves one query and creates another in its old file", async () => {
@@ -178,7 +178,7 @@ describe("classification of items that only look the same", () => {
     expect(rows(result)).toStrictEqual(["deleted skill a skills/a/SKILL.md"]);
   });
 
-  it("moves a project that was also edited, leaving the edit uncovered", async () => {
+  it("moves a project that was also edited, leaving the edit unlisted", async () => {
     expect.hasAssertions();
 
     const result = await classify({
@@ -196,7 +196,7 @@ describe("classification of items that only look the same", () => {
     expect(rows(result)).toStrictEqual([
       "moved project api b/api/project.json",
     ]);
-    expect(result.uncovered).toStrictEqual(["b/api/values.yaml"]);
+    expect(result.unlisted).toStrictEqual(["b/api/values.yaml"]);
   });
 
   it.each([
@@ -216,7 +216,7 @@ describe("classification of items that only look the same", () => {
     });
 
     expect(rows(result)).toStrictEqual([`${change} module a a/x.ts`]);
-    expect(result.uncovered).toStrictEqual([]);
+    expect(result.unlisted).toStrictEqual([]);
   });
 
   it("deletes the one of two same-named queries that went", async () => {
@@ -246,7 +246,7 @@ describe("classification of items that only look the same", () => {
       },
     });
 
-    expect(result.uncovered).toStrictEqual(["q/helper.test.ts"]);
+    expect(result.unlisted).toStrictEqual(["q/helper.test.ts"]);
   });
 
   it("counts and orders the lines each edited query differs by", async () => {

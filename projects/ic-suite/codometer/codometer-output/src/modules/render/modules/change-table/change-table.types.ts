@@ -17,7 +17,7 @@ export interface RenderTableArguments {
 }
 
 /** What the line of other changed files is built from. */
-export interface RenderUncoveredArguments {
+export interface RenderUnlistedArguments {
   pullRequestUrl: string | undefined;
-  uncovered: readonly string[];
+  unlisted: readonly string[];
 }

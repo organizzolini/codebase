@@ -7,7 +7,7 @@ import { OwnershipService } from "../ownership/ownership.service";
 import type { ChangedFile } from "../../../snapshots/snapshots.types";
 import type { CodeArguments } from "../contents/contents.types";
 import type { Decision } from "../decisions/decisions.types";
-import type { UncoveredArguments } from "./uncovered.types";
+import type { UnlistedArguments } from "./unlisted.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
 /**
@@ -15,7 +15,7 @@ import type { UncoveredArguments } from "./uncovered.types";
  */
 @Injectable()
 /* v8 ignore stop */
-export class UncoveredService {
+export class UnlistedService {
   // 🏗 Dependency Injection
 
   constructor(
@@ -32,7 +32,7 @@ export class UncoveredService {
   /**
    * The files git reads as deleted and created, a small one rewritten, whose code is the same imports aside.
    */
-  private findRewritten(args: UncoveredArguments): Set<ChangedFile> {
+  private findRewritten(args: UnlistedArguments): Set<ChangedFile> {
     const codeOf = (
       side: "after" | "before",
       file: ChangedFile,
@@ -64,7 +64,7 @@ export class UncoveredService {
 
   /** Whether some row's item on one side declares a file, or holds it. */
   private isAccounted(
-    { readable }: UncoveredArguments,
+    { readable }: UnlistedArguments,
     file: ChangedFile,
     rows: Decision[],
   ): boolean {
@@ -90,7 +90,7 @@ export class UncoveredService {
 
   /** Whether every path a file has is on `ignore`. */
   private isIgnored(
-    { configuration }: UncoveredArguments,
+    { configuration }: UnlistedArguments,
     { after, before }: ChangedFile,
   ): boolean {
     return [before, after].every(
@@ -99,7 +99,7 @@ export class UncoveredService {
   }
 
   /** Whether a file's code is what it was, imports aside. */
-  private isSameCode(args: UncoveredArguments, file: ChangedFile): boolean {
+  private isSameCode(args: UnlistedArguments, file: ChangedFile): boolean {
     return this.contents.isSame(
       this.sideOf(args, "before", file),
       this.sideOf(args, "after", file),
@@ -108,7 +108,7 @@ export class UncoveredService {
   }
 
   /** Whether a file is left out: ignored, or one that could not be read. */
-  private isSkipped(args: UncoveredArguments, file: ChangedFile): boolean {
+  private isSkipped(args: UnlistedArguments, file: ChangedFile): boolean {
     return (
       args.unreadable.has(file.after ?? file.before ?? "") ||
       this.isIgnored(args, file)
@@ -117,7 +117,7 @@ export class UncoveredService {
 
   /** What reads one side of a file, the declarations that have rows cut out. */
   private sideOf(
-    { changes, emitted }: UncoveredArguments,
+    { changes, emitted }: UnlistedArguments,
     side: "after" | "before",
     file: ChangedFile,
   ): Omit<CodeArguments, "imports"> {
@@ -131,10 +131,10 @@ export class UncoveredService {
   // 🌎 Public Methods
 
   /** Rule 8: the changed files nothing accounts for, sorted. */
-  find(args: UncoveredArguments): string[] {
+  find(args: UnlistedArguments): string[] {
     const moved = args.emitted.filter(({ change }) => change === "moved");
     const others = args.emitted.filter(({ change }) => change !== "moved");
-    const uncovered: string[] = [];
+    const unlisted: string[] = [];
     let rewritten: Set<ChangedFile> | undefined;
 
     for (const file of args.changes.files) {
@@ -150,10 +150,10 @@ export class UncoveredService {
           (rewritten ??= this.findRewritten(args)).has(file));
 
       if (!isMoved) {
-        uncovered.push(current);
+        unlisted.push(current);
       }
     }
 
-    return uncovered.toSorted();
+    return unlisted.toSorted();
   }
 }

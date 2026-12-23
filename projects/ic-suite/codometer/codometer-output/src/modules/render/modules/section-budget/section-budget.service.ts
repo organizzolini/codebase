@@ -53,24 +53,24 @@ export class SectionBudgetService {
   public fit({
     maximumCharacters,
     parts,
-    uncoveredCount,
+    unlistedCount,
     unnamedTable,
   }: FitSectionArguments): string {
-    const files = uncoveredCount === 1 ? "file" : "files";
+    const files = unlistedCount === 1 ? "file" : "files";
     const table = parts.table.map((text, index) => ({
       shorter: unnamedTable[index],
       text,
     }));
-    const uncovered = this.readPieces(
-      parts.uncovered,
-      `**Also changed:** ${uncoveredCount} ${files}, not listed, ${TOO_LONG}`,
+    const unlisted = this.readPieces(
+      parts.unlisted,
+      `**Also changed:** ${unlistedCount} ${files}, not listed, ${TOO_LONG}`,
     );
     const fold = this.readPieces(parts.fold, METRICS_LEFT_OUT);
     const pieces = [
       this.readPieces([HEADING]),
       this.readPieces(parts.problems),
       table,
-      uncovered,
+      unlisted,
       this.readPieces(parts.sizes),
       fold,
       this.readPieces([FOOTER]),
@@ -84,7 +84,7 @@ export class SectionBudgetService {
     if (maximumCharacters !== undefined) {
       this.shorten(
         pieces,
-        [...fold, ...uncovered, ...table.toReversed()],
+        [...fold, ...unlisted, ...table.toReversed()],
         maximumCharacters,
       );
     }

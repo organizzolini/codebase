@@ -81,7 +81,7 @@ export class ChangesService {
       items: classified.items,
       metrics: measured.metrics,
       sizes: weighed.sizes,
-      uncovered: classified.uncovered,
+      unlisted: classified.unlisted,
     };
   }
 

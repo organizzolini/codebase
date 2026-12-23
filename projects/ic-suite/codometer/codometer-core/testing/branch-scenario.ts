@@ -11,7 +11,7 @@ import { DecisionsService } from "../src/modules/changes/modules/classification/
 import { LinesService } from "../src/modules/changes/modules/classification/modules/lines/lines.service";
 import { OwnershipService } from "../src/modules/changes/modules/classification/modules/ownership/ownership.service";
 import { PairingService } from "../src/modules/changes/modules/classification/modules/pairing/pairing.service";
-import { UncoveredService } from "../src/modules/changes/modules/classification/modules/uncovered/uncovered.service";
+import { UnlistedService } from "../src/modules/changes/modules/classification/modules/unlisted/unlisted.service";
 import { ItemsService } from "../src/modules/changes/modules/items/items.service";
 import { NamesService } from "../src/modules/changes/modules/items/modules/names/names.service";
 import { ProjectsService } from "../src/modules/changes/modules/items/modules/projects/projects.service";
@@ -161,7 +161,7 @@ export async function classify({
     {
       providers: [
         ContentsService,
-        UncoveredService,
+        UnlistedService,
         DecisionsService,
         HclSyntaxService,
         ItemsService,

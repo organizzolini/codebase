@@ -5,7 +5,7 @@ import { ItemsModule } from "../items/items.module";
 import { ClassificationService } from "./classification.service";
 import { DecisionsModule } from "./modules/decisions/decisions.module";
 import { PairingModule } from "./modules/pairing/pairing.module";
-import { UncoveredModule } from "./modules/uncovered/uncovered.module";
+import { UnlistedModule } from "./modules/unlisted/unlisted.module";
 
 /**
  * Classification module: says what happened to each item between two sides.
@@ -13,7 +13,7 @@ import { UncoveredModule } from "./modules/uncovered/uncovered.module";
 @Module({
   controllers: [],
   exports: [ClassificationService],
-  imports: [UncoveredModule, DecisionsModule, ItemsModule, PairingModule],
+  imports: [UnlistedModule, DecisionsModule, ItemsModule, PairingModule],
   providers: [ClassificationService],
 })
 export class ClassificationModule {}

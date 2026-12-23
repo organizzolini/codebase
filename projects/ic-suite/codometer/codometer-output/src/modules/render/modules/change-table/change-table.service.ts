@@ -13,7 +13,7 @@ import {
 import type {
   ChangeTypeName,
   RenderTableArguments,
-  RenderUncoveredArguments,
+  RenderUnlistedArguments,
 } from "./change-table.types";
 import type { ChangedItem } from "@codometer/interface";
 
@@ -202,15 +202,13 @@ export class ChangeTableService {
   }
 
   /** One line linking every changed file no item accounts for. */
-  public renderUncovered({
+  public renderUnlisted({
     pullRequestUrl,
-    uncovered,
-  }: RenderUncoveredArguments): string[] {
-    if (uncovered.length === 0) return [];
+    unlisted,
+  }: RenderUnlistedArguments): string[] {
+    if (unlisted.length === 0) return [];
 
-    const links = uncovered.map((path) =>
-      this.link(path, path, pullRequestUrl),
-    );
+    const links = unlisted.map((path) => this.link(path, path, pullRequestUrl));
 
     return [`**Also changed:** ${links.join(", ")}`];
   }

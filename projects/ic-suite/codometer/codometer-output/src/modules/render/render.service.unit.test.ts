@@ -489,7 +489,7 @@ describe(RenderService, () => {
           items: [],
           metrics: [],
           sizes: [],
-          uncovered: [],
+          unlisted: [],
         }),
       ).resolves.toBe(`## ⏲️ Codometer
 

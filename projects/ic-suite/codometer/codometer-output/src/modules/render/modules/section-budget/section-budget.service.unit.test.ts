@@ -25,7 +25,7 @@ const PARTS: SectionParts = {
   problems: ["> [!CAUTION]", "> - broken"],
   sizes: ["**Bundle sizes**", "", "- `web`: 1 kB"],
   table: ["| Type | What |", "| --- | --- |", row("first"), row("second")],
-  uncovered: [`**Also changed:** ${"a/long/path.sh, ".repeat(10)}`],
+  unlisted: [`**Also changed:** ${"a/long/path.sh, ".repeat(10)}`],
 };
 
 const UNNAMED = [
@@ -37,16 +37,16 @@ const UNNAMED = [
 
 /** The document holding these parts, in order, the absent ones left out. */
 function compose(parts: Partial<SectionParts> = {}): string {
-  const { fold, problems, sizes, table, uncovered } = { ...PARTS, ...parts };
+  const { fold, problems, sizes, table, unlisted } = { ...PARTS, ...parts };
 
-  return [[HEADING], problems, table, uncovered, sizes, fold, [FOOTER]]
+  return [[HEADING], problems, table, unlisted, sizes, fold, [FOOTER]]
     .filter((block) => block.length > 0)
     .map((block) => block.join("\n"))
     .join("\n\n");
 }
 
 const WITHOUT_METRICS = { fold: [NO_METRICS] };
-const WITHOUT_FILES = { ...WITHOUT_METRICS, uncovered: [TWO_FILES] };
+const WITHOUT_FILES = { ...WITHOUT_METRICS, unlisted: [TWO_FILES] };
 const WITHOUT_LAST_NAMES = {
   ...WITHOUT_FILES,
   table: [...PARTS.table.slice(0, 3), "| second | left out |"],
@@ -65,12 +65,12 @@ describe(SectionBudgetService, () => {
   function fit(
     maximumCharacters: number | undefined,
     parts: Partial<SectionParts> = {},
-    uncoveredCount = 2,
+    unlistedCount = 2,
   ): string {
     return service.fit({
       maximumCharacters,
       parts: { ...PARTS, ...parts },
-      uncoveredCount,
+      unlistedCount,
       unnamedTable: UNNAMED,
     });
   }
@@ -120,15 +120,15 @@ describe(SectionBudgetService, () => {
   });
 
   it("never says an absent part was left out", () => {
-    const absent = { fold: [], uncovered: [] };
+    const absent = { fold: [], unlisted: [] };
 
     expect(fit(1, absent, 0)).toBe(compose({ ...absent, table: UNNAMED }));
   });
 
   it("skips a step that would make the document longer", () => {
-    const uncovered = ["**Also changed:** `a`"];
+    const unlisted = ["**Also changed:** `a`"];
 
-    expect(fit(1, { uncovered }, 1)).toBe(compose({ ...SHORTEST, uncovered }));
+    expect(fit(1, { unlisted }, 1)).toBe(compose({ ...SHORTEST, unlisted }));
   });
 
   it("passes over a row too short to shorten and cuts the rows above it", () => {

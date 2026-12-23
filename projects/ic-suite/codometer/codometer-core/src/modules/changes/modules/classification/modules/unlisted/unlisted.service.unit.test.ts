@@ -5,21 +5,21 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { ContentsService } from "../contents/contents.service";
 import { OwnershipService } from "../ownership/ownership.service";
 
-import { UncoveredService } from "./uncovered.service";
+import { UnlistedService } from "./unlisted.service";
 
 const MOCKS = { mocks: [ContentsService], providers: [OwnershipService] };
 
-describe(UncoveredService, () => {
+describe(UnlistedService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(UncoveredService, MOCKS);
+    const { instance } = await buildTestingModule(UnlistedService, MOCKS);
 
-    expect(instance).toBeInstanceOf(UncoveredService);
+    expect(instance).toBeInstanceOf(UnlistedService);
   });
 
-  it("leaves a file uncovered unless every path it has is ignored", async () => {
+  it("leaves a file unlisted unless every path it has is ignored", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(UncoveredService, MOCKS);
+    const { instance } = await buildTestingModule(UnlistedService, MOCKS);
     const snapshot = { directory: "nowhere", paths: [] };
 
     expect(
