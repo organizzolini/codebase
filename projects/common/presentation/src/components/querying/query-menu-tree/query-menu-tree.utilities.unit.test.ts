@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  listDefaultOpen,
   listLeaves,
   listRows,
   nestRows,
@@ -49,9 +50,30 @@ describe("query-menu-tree utilities", () => {
     });
   });
 
+  describe(listDefaultOpen, () => {
+    it("lists every branch open from the start by where it sits", () => {
+      const inner: QueryMenuNode = {
+        children: [],
+        defaultOpen: true,
+        label: "Inner",
+        value: "inner",
+      };
+      const leaf = { defaultOpen: true, label: "Leaf", value: "leaf" };
+
+      expect(
+        listDefaultOpen([
+          { children: [inner, leaf], label: "Outer", value: "outer" },
+        ]),
+      ).toStrictEqual([{ key: "outer\u001Finner", node: inner }]);
+    });
+  });
+
   describe(nestRows, () => {
     it("puts the rows beneath a branch in its group", () => {
-      const rows = listRows(ITEMS, { open: ["parity", "odd"], query: "" });
+      const rows = listRows(ITEMS, {
+        open: ["parity", "parity\u001Fodd"],
+        query: "",
+      });
       const nested = nestRows(rows);
 
       expect(nested.map((entry) => entry.row.node.value)).toStrictEqual([
@@ -73,12 +95,12 @@ describe("query-menu-tree utilities", () => {
 
     it("moves down and up, and not past either end", () => {
       expect(readKey("ArrowDown", rows, 0)).toStrictEqual({
+        key: "parity\u001Feven",
         kind: "move",
-        value: "even",
       });
       expect(readKey("ArrowUp", rows, 1)).toStrictEqual({
+        key: "parity",
         kind: "move",
-        value: "parity",
       });
       expect(readKey("ArrowUp", rows, 0)).toBeUndefined();
       expect(readKey("ArrowDown", rows, rows.length - 1)).toBeUndefined();
@@ -89,8 +111,8 @@ describe("query-menu-tree utilities", () => {
         kind: "press",
       });
       expect(readKey("ArrowRight", rows, at("parity"))).toStrictEqual({
+        key: "parity\u001Feven",
         kind: "move",
-        value: "even",
       });
       expect(readKey("ArrowRight", rows, at("prime"))).toBeUndefined();
     });
@@ -112,8 +134,8 @@ describe("query-menu-tree utilities", () => {
         kind: "press",
       });
       expect(readKey("ArrowLeft", rows, at("even"))).toStrictEqual({
+        key: "parity",
         kind: "move",
-        value: "parity",
       });
       expect(readKey("ArrowLeft", rows, at("prime"))).toBeUndefined();
     });
@@ -131,6 +153,12 @@ describe("query-menu-tree utilities", () => {
       expect(toCounts(PARITY, ["deep", "prime"])).toBe("1/2");
       expect(toCounts(PARITY, ["prime"])).toBeUndefined();
     });
+
+    it("counts a leaf listed twice once", () => {
+      const twice = { children: [PARITY, PARITY], label: "T", value: "t" };
+
+      expect(toCounts(twice, ["deep"])).toBe("1/2");
+    });
   });
 
   describe(listRows, () => {
@@ -141,7 +169,10 @@ describe("query-menu-tree utilities", () => {
     });
 
     it("draws an open branch's rows deeper, and marks branches", () => {
-      const rows = listRows(ITEMS, { open: ["parity", "odd"], query: " " });
+      const rows = listRows(ITEMS, {
+        open: ["parity", "parity\u001Fodd"],
+        query: " ",
+      });
 
       expect(
         rows.map((row) => [
@@ -170,6 +201,34 @@ describe("query-menu-tree utilities", () => {
           (row) => row.node.value,
         ),
       ).toStrictEqual(["prime"]);
+    });
+  });
+
+  describe("a value under two branches", () => {
+    const shared = [{ label: "Two", value: "two" }];
+    const items: readonly QueryMenuNode[] = [
+      { children: shared, label: "A", value: "a" },
+      { children: shared, label: "B", value: "b" },
+    ];
+
+    it("keys each row by where it sits", () => {
+      expect(
+        listRows(items, { open: ["a", "b"], query: "" }).map((row) => [
+          row.key,
+          row.parent,
+        ]),
+      ).toStrictEqual([
+        ["a", undefined],
+        ["a\u001Ftwo", "a"],
+        ["b", undefined],
+        ["b\u001Ftwo", "b"],
+      ]);
+    });
+
+    it("is listed once by a search, keyed by its value", () => {
+      expect(
+        listRows(items, { open: [], query: "two" }).map((row) => row.key),
+      ).toStrictEqual(["two"]);
     });
   });
 

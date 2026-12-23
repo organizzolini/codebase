@@ -64,6 +64,7 @@ export function QueryOption(
         "[&:focus-visible>div:first-child]:ring-ring outline-none [&:focus-visible>div:first-child]:ring-2",
         className,
       )}
+      data-key={row.key}
       data-testid="query-option"
       data-value={node.value}
       onClick={(event) => {
@@ -82,7 +83,7 @@ export function QueryOption(
       onFocus={(event) => {
         // A nested row's focus bubbles here; only the row itself is the tab stop.
         if (event.target === event.currentTarget) {
-          tree.onFocus(node.value);
+          tree.onFocus(row.key);
         }
       }}
       onKeyDown={(event) => {
@@ -92,7 +93,7 @@ export function QueryOption(
         }
       }}
       role="treeitem"
-      tabIndex={tree.active === node.value ? 0 : -1}
+      tabIndex={tree.active === row.key ? 0 : -1}
     >
       <div
         className={cn(
@@ -140,7 +141,7 @@ export function QueryOption(
         <div role="group">
           {children.map((child) => (
             <QueryOption
-              key={child.row.node.value}
+              key={child.row.key}
               nested={child}
               tree={tree}
             />

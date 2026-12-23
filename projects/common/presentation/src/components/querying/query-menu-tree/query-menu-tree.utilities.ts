@@ -1,3 +1,5 @@
+import { QUERY_MENU_KEY_SEPARATOR } from "./query-menu-tree.constants";
+
 import type {
   QueryMenuKeyAction,
   QueryMenuNestedRow,
@@ -6,6 +8,21 @@ import type {
 } from "./query-menu-tree.types";
 
 // 🌎 Public Functions
+
+/** Every branch open from the start, with the key of where it sits. */
+export function listDefaultOpen(
+  items: readonly QueryMenuNode[],
+  parent?: string,
+): { key: string; node: QueryMenuNode }[] {
+  return items.flatMap((node) => {
+    const key = toKey(parent, node.value);
+    const inner = listDefaultOpen(node.children ?? [], key);
+
+    return node.defaultOpen === true && isBranch(node)
+      ? [{ key, node }, ...inner]
+      : inner;
+  });
+}
 
 /** The options at or beneath a node, and checkable branches when asked. */
 export function listLeaves(
@@ -40,7 +57,7 @@ export function listLeaves(
 
 /**
  * The rows to draw: open branches as a tree, or every leaf matching the
- * search, flat.
+ * search, flat and once each.
  */
 export function listRows(
   items: readonly QueryMenuNode[],
@@ -48,6 +65,7 @@ export function listRows(
 ): QueryMenuRow[] {
   const query = state.query.trim().toLowerCase();
   const rows: QueryMenuRow[] = [];
+  const listed = new Set<string>();
 
   for (const item of items) {
     if (query === "") {
@@ -60,11 +78,15 @@ export function listRows(
       );
     } else {
       for (const node of listLeaves(item, true)) {
-        if (`${node.label} ${node.note ?? ""}`.toLowerCase().includes(query)) {
+        const text = `${node.label} ${node.note ?? ""}`.toLowerCase();
+
+        if (!listed.has(node.value) && text.includes(query)) {
+          listed.add(node.value);
           rows.push({
             depth: 0,
             isBranch: false,
             isExpanded: false,
+            key: node.value,
             node,
             parent: undefined,
           });
@@ -108,7 +130,7 @@ export function readKey(
     toStep(key, rows, index) ?? toBranchMove(key, row, rows[index + 1]);
 
   if (target !== undefined) {
-    return { kind: "move", value: target };
+    return { key: target, kind: "move" };
   }
 
   if (key === " " && row.isBranch && row.node.checkable === true) {
@@ -123,16 +145,16 @@ export function toCounts(
   node: QueryMenuNode,
   picked: readonly string[],
 ): string | undefined {
-  const leaves = listLeaves(node);
+  const values = new Set(listLeaves(node).map((leaf) => leaf.value));
   let count = 0;
 
-  for (const leaf of leaves) {
-    if (picked.includes(leaf.value)) {
+  for (const value of values) {
+    if (picked.includes(value)) {
       count += 1;
     }
   }
 
-  return count === 0 ? undefined : `${count}/${leaves.length}`;
+  return count === 0 ? undefined : `${count}/${values.size}`;
 }
 
 /** The values with one added, or taken away when it is there. */
@@ -150,6 +172,11 @@ export function toggleValue(
 }
 
 // 🔏 Private Functions
+
+/** Whether a node holds rows, loaded or still to load. */
+function isBranch(node: QueryMenuNode): boolean {
+  return node.children !== undefined || node.lazy === true;
+}
 
 /** Whether a key presses the row: Enter or Space, or Right or Left on a branch that opens or closes. */
 function isPress(key: string, row: QueryMenuRow): boolean {
@@ -172,13 +199,14 @@ function listOpenRows(
     parent: string | undefined;
   }>,
 ): QueryMenuRow[] {
-  const isBranch = node.children !== undefined || node.lazy === true;
-  const isExpanded = isBranch && place.open.includes(node.value);
+  const key = toKey(place.parent, node.value);
+  const isExpanded = isBranch(node) && place.open.includes(key);
   const rows = [
     {
       depth: place.depth,
-      isBranch,
+      isBranch: isBranch(node),
       isExpanded,
+      key,
       node,
       parent: place.parent,
     },
@@ -190,7 +218,7 @@ function listOpenRows(
         ...listOpenRows(child, {
           depth: place.depth + 1,
           open: place.open,
-          parent: node.value,
+          parent: key,
         }),
       );
     }
@@ -206,10 +234,17 @@ function toBranchMove(
   next: QueryMenuRow | undefined,
 ): string | undefined {
   if (key === "ArrowRight") {
-    return next?.parent === row.node.value ? next.node.value : undefined;
+    return next?.parent === row.key ? next.key : undefined;
   }
 
   return key === "ArrowLeft" && !row.isExpanded ? row.parent : undefined;
+}
+
+/** A row's key: its parent's, then its own value. */
+function toKey(parent: string | undefined, value: string): string {
+  return parent === undefined
+    ? value
+    : `${parent}${QUERY_MENU_KEY_SEPARATOR}${value}`;
 }
 
 /** The row Down or Up moves to. */
@@ -219,8 +254,8 @@ function toStep(
   index: number,
 ): string | undefined {
   if (key === "ArrowDown") {
-    return rows[index + 1]?.node.value;
+    return rows[index + 1]?.key;
   }
 
-  return key === "ArrowUp" ? rows[index - 1]?.node.value : undefined;
+  return key === "ArrowUp" ? rows[index - 1]?.key : undefined;
 }

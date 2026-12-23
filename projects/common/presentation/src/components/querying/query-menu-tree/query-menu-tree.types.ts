@@ -5,8 +5,8 @@ import type { KeyboardEvent } from "react";
 
 /** A key moves to a row, ticks its box or presses it. */
 export type QueryMenuKeyAction =
+  | { key: string; kind: "move" }
   | { kind: "check" }
-  | { kind: "move"; value: string }
   | { kind: "press" };
 
 /** Which picks a cap rules out, and why. */
@@ -29,6 +29,8 @@ export interface QueryMenuNode {
    */
   checkable?: boolean | undefined;
   children?: readonly QueryMenuNode[] | undefined;
+  /** A branch open when the menu mounts, which can be closed. */
+  defaultOpen?: boolean | undefined;
   label: string;
   /**
    * A branch whose children are not loaded yet; expanding it calls `onExpand`.
@@ -52,9 +54,13 @@ export interface QueryMenuRow {
   depth: number;
   isBranch: boolean;
   isExpanded: boolean;
+  /**
+   * Where the row sits: the values from the root to it.
+   */
+  key: string;
   node: QueryMenuNode;
   /**
-   * The value of the branch this row sits under, if any.
+   * The key of the branch this row sits under, if any.
    */
   parent: string | undefined;
 }
@@ -62,7 +68,7 @@ export interface QueryMenuRow {
 /** Shared by every row: tab stop, picks, keys and presses. */
 export interface QueryOptionTree {
   /**
-   * The value of the row holding the tree's one tab stop.
+   * The key of the row holding the tree's one tab stop.
    */
   active: string | undefined;
   /**
@@ -77,7 +83,7 @@ export interface QueryOptionTree {
    * Picks a checkable branch from its box.
    */
   onCheck: (row: QueryMenuRow) => void;
-  onFocus: (value: string) => void;
+  onFocus: (key: string) => void;
   onKeyDown: (event: KeyboardEvent<HTMLElement>, row: QueryMenuRow) => void;
   /**
    * Picks a leaf, or opens and closes a branch.
