@@ -350,18 +350,18 @@ export class RunService {
       throw new MissingChangesError(configurationPath);
     }
 
-    const maximum = this.configurationService.parseOptionalOption(
+    const limit = this.configurationService.parseOptionalOption(
       options.maximumCharacters,
     );
+    const maximumCharacters = limit === undefined ? undefined : Number(limit);
     const body = this.renderService.renderChanges({
       baselineUrl: this.configurationService.parseOptionalOption(
         options.baselineUrl,
       ),
       maximumCharacters:
-        maximum === undefined
-          ? undefined
-          : Number(maximum) -
-            this.documentsService.wrap("", CODOMETER_MARKERS).length,
+        maximumCharacters &&
+        maximumCharacters -
+          this.documentsService.wrap("", CODOMETER_MARKERS).length,
       pullRequestUrl: this.configurationService.parseOptionalOption(
         options.pullRequestUrl,
       ),
@@ -374,6 +374,7 @@ export class RunService {
       destination: this.readDestination(options),
       label: "codometer changes",
       markers: CODOMETER_MARKERS,
+      maximumCharacters,
     });
   }
 

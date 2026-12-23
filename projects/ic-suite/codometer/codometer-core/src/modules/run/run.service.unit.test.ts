@@ -55,7 +55,10 @@ import type {
   ResolvedCodometerInput,
   ResolvedCodometerLimit,
 } from "@codometer/input";
-import type { CodometerChangeReport } from "@codometer/interface";
+import type {
+  CodometerChangeReport,
+  CodometerReport,
+} from "@codometer/interface";
 import type {
   JsonService,
   MarkdownService,
@@ -1187,7 +1190,10 @@ describe(RunService, () => {
     });
 
     /** Emits to a fresh file, and returns what it holds. */
-    async function emit(options: ChangesRunOptions): Promise<string> {
+    async function emit(
+      options: ChangesRunOptions,
+      changes = report,
+    ): Promise<string> {
       const destination = path.join(
         createTemporaryDirectory("changes"),
         "section.md",
@@ -1195,7 +1201,7 @@ describe(RunService, () => {
 
       await buildService().emitChangeReport(
         { config: "codometer.config.ts", output: destination, ...options },
-        report,
+        changes,
       );
 
       return readFileSync(destination, "utf8").trimEnd();
@@ -1213,12 +1219,39 @@ describe(RunService, () => {
     });
 
     it("links names, and the baseline, where it is told to", async () => {
-      const written = await emit({
-        baselineUrl: "https://example.test/runs/1",
-        pullRequestUrl: "https://example.test/pull/1",
+      const weigh = (value: number): CodometerReport => ({
+        failures: [],
+        targets: [
+          {
+            empty: false,
+            files: 1,
+            metrics: [
+              {
+                instances: null,
+                limits: [],
+                name: "bundle.size",
+                path: "size",
+                unit: "bytes",
+                value,
+              },
+            ],
+            name: "bundle",
+          },
+        ],
       });
+      const written = await emit(
+        {
+          baselineUrl: "https://example.test/runs/1",
+          pullRequestUrl: "https://example.test/pull/1",
+        },
+        {
+          ...report,
+          sizes: [{ after: weigh(2000), before: weigh(1000), project: "web" }],
+        },
+      );
 
       expect(written).toContain("https://example.test/pull/1");
+      expect(written).toContain("[`main`](https://example.test/runs/1)");
     });
 
     it("counts the markers against the most characters it may hold", async () => {
@@ -1228,6 +1261,14 @@ describe(RunService, () => {
         maximumCharacters: String(whole.length - 1),
       });
 
+      const exceeded = vi.spyOn(DocumentsService.prototype, "emit");
+
+      await emit({ maximumCharacters: "10" });
+
+      expect(exceeded).toHaveBeenCalledWith(
+        expect.objectContaining({ maximumCharacters: 10 }),
+      );
+      exceeded.mockRestore();
       expect(fitting).toBe(whole);
       expect(shortened.length).toBeLessThan(whole.length);
       expect(shortened).toContain("not listed");
