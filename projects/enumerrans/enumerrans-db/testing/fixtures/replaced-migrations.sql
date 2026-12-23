@@ -1,6 +1,11 @@
-set local lock_timeout = '10s';
-
-set local statement_timeout = '5min';
+-- The enumerrans schema as the three migrations the baseline replaced left it,
+-- with the record TypeORM kept of them in its `migrations` table.
+-- `filters.numbers` is `bytea` here, not the bitmap type those migrations used,
+-- so this builds on an image without that extension. No test reads the column.
+insert into migrations ("timestamp", "name") values
+    (1797114638828, 'Migration1797114638828'),
+    (1797144194559, 'Migration1797144194559'),
+    (1797200000000, 'Migration1797200000000');
 
 create table group_edges (
     source_node uuid not null,
@@ -105,7 +110,7 @@ create table filters (
     "end" double precision,
     group_id uuid not null,
     is_heading boolean not null default true,
-    numbers roaringbitmap not null,
+    numbers bytea not null,
     slug text not null,
     "start" double precision,
     tag_id uuid,
@@ -415,3 +420,9 @@ END $$;
 
 create trigger group_edges_guard before insert or update on group_edges
 for each row execute function group_edges_guard();
+
+alter table metric_expressions add "path" text not null;
+
+drop index enumerrans.metric_expressions_natural_key;
+
+create unique index metric_expressions_natural_key on metric_expressions ("path");

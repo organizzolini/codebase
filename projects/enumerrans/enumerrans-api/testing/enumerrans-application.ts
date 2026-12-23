@@ -171,7 +171,6 @@ export async function startNumbersDatabase(
     analytical: true,
     database: EnumerransDatabaseModule,
     entities: [...ENUMERRANS_DATABASE_ENTITIES],
-    extensions: ["roaringbitmap"],
     imports,
     migrations: [...ENUMERRANS_DATABASE_MIGRATIONS],
     project: "enumerrans",
