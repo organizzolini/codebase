@@ -1,4 +1,14 @@
+import type { FormCase, FormGender, FormNumber } from "@codebase/lexico-db";
+
 // 🏷️ Types
+
+/** The words of a manual lexeme's adjectival forms, by gender, case, and number. */
+export type ManualAdjectivalForms = Partial<
+  Record<
+    FormGender,
+    Partial<Record<FormCase, Partial<Record<FormNumber, string[]>>>>
+  >
+>;
 
 /**
  * A stale manual lexeme entry to remove before re-ingesting curated content.
