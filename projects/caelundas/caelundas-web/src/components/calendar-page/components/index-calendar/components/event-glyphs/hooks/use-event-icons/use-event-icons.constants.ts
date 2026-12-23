@@ -56,9 +56,9 @@ export const FILE_BY_SYMBOL: Readonly<Record<string, string>> = {
   // Elements, modalities and polarities
   "∿": "mutable-icon.svg",
   "■": "fixed-icon.svg",
+  "✚": "cardinal-icon.svg",
   "⚊": "positive-icon.svg",
   "⚋": "negative-icon.svg",
-  "✚": "cardinal-icon.svg",
   "🜁": "air-icon.svg",
   "🜂": "fire-icon.svg",
   "🜃": "earth-element-icon.svg",
