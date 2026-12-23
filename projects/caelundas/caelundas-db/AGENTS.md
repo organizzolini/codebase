@@ -165,8 +165,8 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
 The one rule every Caelundas project follows. The ephemeris data runs from 1900 to
 2100, and a span that began before it or ends after it has an **open edge**: a
 `start` of `-infinity` or an `end` of `infinity`, never a date in 1900 or 2100. An
-instant is never open. Because the edge is an infinity, comparing, sorting and
-clipping need no special case; only a place that must change its form does:
+instant is never open. Because the edge is an infinity, comparing, sorting,
+filtering and clipping need no special case. It changes form only here:
 
 | Boundary | What it does | Where |
 | --- | --- | --- |
@@ -176,9 +176,15 @@ clipping need no special case; only a place that must change its form does:
 | JSON to page | Reads null as a day outside any event, which every view draws and sorts | `mapBatchEventPage` in `caelundas-web` |
 | Page to text | Writes `∞` | `OPEN_EDGE_TIMES` in `caelundas-web` |
 
-SQL that subtracts or converts an edge tests `isfinite` first. An open span has no
-length: it counts in the `events` measure, not in `progressive-events` or
-`duration`, and carries `temporality_progressive` with no unit beneath it.
+Two questions have no answer for an infinity, and the code that asks them tests for
+one first (`isfinite`, `Number.isFinite`):
+
+- **Which day or hour is it on?** None, so an event is in no group of its open edge.
+  A `during_` group and a bar reach as far as the days shown.
+- **How much does it add up to?** An open span counts in the `events` measure, not in
+  `progressive-events` or `duration`, and carries `temporality_progressive` with no
+  unit beneath it. Clipped to a period it does have a length, which that period's
+  `duration` counts. To a filter, sort or group its length is longer than any number.
 
 ## Infrastructure
 

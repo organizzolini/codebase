@@ -31,7 +31,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hipparco**: Stem of Hipparcos, the star catalog whose numbers are `Star.hipparcosNumber`, the key constellation edges refer to.
 - **immutable**:
 - **ingest**:
-- **instant**: An event whose start is its end, which is never open.
+- **instant**: A point in time. An event whose start is its end happens at one, and is never open.
 - **initially**:
 - **lateral**:
 - **latitude**: The observer's north-south position in degrees, part of the natural key of `calendar_events`.
