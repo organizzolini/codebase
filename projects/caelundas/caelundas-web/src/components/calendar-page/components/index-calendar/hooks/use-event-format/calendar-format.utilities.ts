@@ -1,7 +1,6 @@
 import {
   OPEN_EDGE_LABEL,
-  OPEN_END,
-  OPEN_START,
+  OPEN_EDGE_TIMES,
 } from "../../../../../calendar-frame/events-api.constants";
 
 // 🌎 Public Functions
@@ -21,29 +20,28 @@ export function formatCalendarDay(day: string): string {
 }
 
 /**
- * Writes the days and times a bar is drawn between, in the zone its dates carry: an instant once, and an open edge as its label.
+ * Writes the two times of a drawn bar, an instant's once, in the reader's zone.
  */
 export function formatDrawnTimes(start: Date, end: Date): string {
-  const [first, last] = [start, end].map((date) =>
-    date
-      .toLocaleString("en-US", {
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-        month: "short",
-      })
-      .replaceAll("\u202F", " "),
-  );
-
-  if (start.getTime() === end.getTime()) {
-    return String(first);
-  }
-
-  const from =
-    start.getTime() === OPEN_START.getTime() ? OPEN_EDGE_LABEL : first;
-  const to = end.getTime() === OPEN_END.getTime() ? OPEN_EDGE_LABEL : last;
-
-  return `${String(from)} – ${String(to)}`;
+  return start.getTime() === end.getTime()
+    ? formatDrawnTime(start)
+    : `${formatDrawnTime(start)} – ${formatDrawnTime(end)}`;
 }
 
 // 🔏 Private Functions
+
+/**
+ * Writes one side of a drawn bar, such as "Mar 4, 10:20 AM".
+ */
+function formatDrawnTime(date: Date): string {
+  return OPEN_EDGE_TIMES.has(date.getTime())
+    ? OPEN_EDGE_LABEL
+    : date
+        .toLocaleString("en-US", {
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          month: "short",
+        })
+        .replaceAll("\u202F", " ");
+}

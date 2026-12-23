@@ -218,15 +218,4 @@ describe(useEventQueryGroup, () => {
       "end-hour",
     ]);
   });
-
-  it("details an open edge as ongoing", () => {
-    const { timings } = buildGroupSections(
-      { ...QUERY_EVENT, end: null, start: null },
-      createQueryValue(),
-    );
-
-    expect(new Set(timings.map((item) => item.detail))).toStrictEqual(
-      new Set(["Ongoing"]),
-    );
-  });
 });

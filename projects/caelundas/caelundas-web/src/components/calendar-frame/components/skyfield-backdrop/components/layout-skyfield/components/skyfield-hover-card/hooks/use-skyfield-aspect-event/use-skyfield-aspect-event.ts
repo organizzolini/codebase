@@ -130,8 +130,8 @@ function distanceToWindow(
   event: Readonly<CalendarEventRecord>,
   timeMs: number,
 ): number {
-  const start = event.start?.getTime() ?? -Infinity;
-  const end = event.end?.getTime() ?? Infinity;
+  const start = event.start.getTime();
+  const end = event.end.getTime();
 
   if (timeMs < start) {
     return start - timeMs;

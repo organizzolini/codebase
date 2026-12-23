@@ -16,17 +16,23 @@ import type { CalendarEventsRead, EventsDataset } from "./events-api.types";
 /** Joins a tag path's slugs. */
 export const PATH_SEPARATOR = "_";
 
-/** Names an open edge, and the length of an event that has one. */
-export const OPEN_EDGE_LABEL = "Ongoing";
-
-/** Where an open start is drawn from: the ephemeris data's first minute, never written as text. */
-export const OPEN_START = new Date("1900-01-01T00:00:00Z");
-
-/** Where an open end is drawn to: the ephemeris data's last minute, never written as text. */
-export const OPEN_END = new Date("2100-12-31T23:59:00Z");
-
 /** Separates a tag path's names where a person reads them. */
 export const NAME_SEPARATOR = " / ";
+
+/** An open start: a day before any event, sorted and drawn like others. */
+export const OPEN_START = new Date("1001-01-01T00:00:00.000Z");
+
+/** An open end: after any event, four digits so days compare as text. */
+export const OPEN_END = new Date("9998-12-31T00:00:00.000Z");
+
+/** What every text writes for an open edge and an endless length. */
+export const OPEN_EDGE_LABEL = "∞";
+
+/** The times of the open edges, which no text shows as a date. */
+export const OPEN_EDGE_TIMES: ReadonlySet<number> = new Set([
+  OPEN_END.getTime(),
+  OPEN_START.getTime(),
+]);
 
 /**
  * The API's default GraphQL URL, when the build variable is unset.

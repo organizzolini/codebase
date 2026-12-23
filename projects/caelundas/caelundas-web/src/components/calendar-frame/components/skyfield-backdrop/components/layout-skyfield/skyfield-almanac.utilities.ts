@@ -1,9 +1,6 @@
 import { flattenFilterRules } from "@codebase/presentation";
 
-import {
-  holdsAt,
-  isEventActiveAt,
-} from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
+import { isEventActiveAt } from "./hooks/use-skyfield-explorer/skyfield-playback.utilities";
 import {
   SKYFIELD_ASPECT_STYLES,
   SKYFIELD_BODY_CLASS_SLUGS,
@@ -298,9 +295,10 @@ function recordBodyEvents(
   }: Readonly<{ activeMs: number; bodySlugs: readonly string[] }>,
 ): void {
   // A dignity holds for the stay in its sign, not the hours around an ingress.
-  const prefixes = holdsAt(event, activeMs)
-    ? SKYFIELD_STAY_EVENT_PREFIXES
-    : SKYFIELD_BODY_EVENT_PREFIXES;
+  const prefixes =
+    event.start.getTime() <= activeMs && activeMs < event.end.getTime()
+      ? SKYFIELD_STAY_EVENT_PREFIXES
+      : SKYFIELD_BODY_EVENT_PREFIXES;
 
   for (const { id } of event.tags) {
     for (const [prefix, kind] of prefixes) {

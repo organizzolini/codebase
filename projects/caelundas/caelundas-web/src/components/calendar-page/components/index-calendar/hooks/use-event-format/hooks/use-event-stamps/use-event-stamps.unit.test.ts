@@ -10,7 +10,6 @@ describe(useEventStamps, () => {
     const { result } = renderHook(() => useEventStamps());
 
     expect(result.current).toStrictEqual({
-      formatDayHeading: expect.any(Function),
       formatEventStamp: expect.any(Function),
       formatEventTime: expect.any(Function),
       readYear: expect.any(Function),
@@ -23,7 +22,6 @@ describe(useEventStamps, () => {
 
     rerender();
 
-    expect(result.current.formatDayHeading).toBe(first.formatDayHeading);
     expect(result.current.formatEventStamp).toBe(first.formatEventStamp);
     expect(result.current.formatEventTime).toBe(first.formatEventTime);
     expect(result.current.readYear).toBe(first.readYear);
@@ -50,15 +48,5 @@ describe(useEventStamps, () => {
 
     expect(formatEventStamp(AT, "UTC")).toBe("Mar 4, 3:20 PM");
     expect(formatEventStamp(AT, "UTC", true)).toBe("Mar 4, 2026, 3:20 PM");
-  });
-
-  it("writes a day's heading, and an open edge as ongoing", () => {
-    const { formatDayHeading, formatEventStamp, formatEventTime } = renderHook(
-      () => useEventStamps(),
-    ).result.current;
-
-    expect(formatDayHeading(AT, "UTC")).toBe("Wed 4");
-    expect(formatEventStamp(null, "UTC", true)).toBe("Ongoing");
-    expect(formatEventTime(null, "UTC")).toBe("Ongoing");
   });
 });

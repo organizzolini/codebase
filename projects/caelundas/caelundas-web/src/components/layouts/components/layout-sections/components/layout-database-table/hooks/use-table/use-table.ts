@@ -1,9 +1,5 @@
 import { useCallback } from "react";
 
-import {
-  OPEN_END,
-  OPEN_START,
-} from "../../../../../../../calendar-frame/events-api.constants";
 import { useCalendarDays } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days";
 import { useDurationSpan } from "../../../../../../hooks/use-duration-span/use-duration-span";
 
@@ -48,15 +44,13 @@ export function useTable(): UseTableResult {
       range: DayRange,
     ): null | { day: string; ongoing: boolean } => {
       const { from, through, timeZone } = range;
-      const startDay = formatCalendarDate(record.start ?? OPEN_START, timeZone);
+      const startDay = formatCalendarDate(record.start, timeZone);
       // An end is not part of the event, so one ending at midnight does not
       // reach into the day that midnight begins.
       const ongoing =
         startDay < from &&
-        formatCalendarDate(
-          new Date((record.end ?? OPEN_END).getTime() - 1),
-          timeZone,
-        ) >= from;
+        formatCalendarDate(new Date(record.end.getTime() - 1), timeZone) >=
+          from;
       const day = ongoing ? from : startDay;
 
       return day >= from && day < through ? { day, ongoing } : null;

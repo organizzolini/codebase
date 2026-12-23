@@ -2,6 +2,8 @@ import {
   CALENDAR_EVENT_COLUMNS,
   CALENDAR_NON_TAG_COLUMNS,
   DAY_MILLISECONDS,
+  OPEN_END,
+  OPEN_START,
 } from "../../../../../../../calendar-frame/events-api.constants";
 import {
   DERIVED_FIELD_IDS,
@@ -160,28 +162,23 @@ export function toCalendarEventsInput(
 
 // 🔏 Private Functions
 
-/** Maps a raw GraphQL `eventPage` fragment into `CalendarEventsRead["eventPage"]`. */
+/** Maps a raw `eventPage`. The one place that reads an open edge, which the API answers as null. */
 function mapBatchEventPage(
   rawEventPage: NonNullable<CalendarEventsResultFieldsFragment["eventPage"]>,
 ): NonNullable<CalendarEventsRead["eventPage"]> {
   const events: CalendarEventRecord[] = [];
 
   for (const event of rawEventPage.nodes) {
-    const end = event.end === null ? null : new Date(event.end);
-    const start = event.start === null ? null : new Date(event.start);
+    const isOpen = event.end === null || event.start === null;
 
     events.push({
       color: null,
-      // Read from the edges: the API also answers null for a column not selected.
-      durationMinutes:
-        end === null || start === null
-          ? null
-          : Math.floor((end.getTime() - start.getTime()) / 60_000),
-      end,
+      durationMinutes: isOpen ? Infinity : Number(event.durationMinutes),
+      end: new Date(event.end ?? OPEN_END),
       id: event.id,
       name: event.name ?? "",
       note: event.note,
-      start,
+      start: new Date(event.start ?? OPEN_START),
       startLocalDay: event.startLocalDay,
       startLocalHour: event.startLocalHour,
       tags: event.tags,
@@ -411,10 +408,7 @@ function toSortingPart(
     const item: SortLevelInput = { sortKey: API_KEYS[level.sortKey] };
     const metrics: Partial<
       Record<typeof level.sortKey, null | string | undefined>
-    > = {
-      ...METRIC_SLUGS,
-      METRIC: level.metric,
-    };
+    > = { ...METRIC_SLUGS, METRIC: level.metric };
     const metric = metrics[level.sortKey];
 
     if (metric) {

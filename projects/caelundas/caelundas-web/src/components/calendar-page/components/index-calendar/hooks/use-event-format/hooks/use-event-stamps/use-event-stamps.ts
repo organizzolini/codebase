@@ -1,13 +1,16 @@
 import { useCallback } from "react";
 
-import { OPEN_EDGE_LABEL } from "../../../../../../../calendar-frame/events-api.constants";
+import {
+  OPEN_EDGE_LABEL,
+  OPEN_EDGE_TIMES,
+} from "../../../../../../../calendar-frame/events-api.constants";
 
 import type { UseEventStampsResult } from "./use-event-stamps.types";
 
 // 🧩 Hook
 
 /**
- * Gives the writers of an instant in a zone: its year, its day, its time of day, and its day and time.
+ * Gives the writers of an instant in a zone: its year, its time of day, and its day and time.
  */
 export function useEventStamps(): UseEventStampsResult {
   // 🪝 Hooks
@@ -23,30 +26,11 @@ export function useEventStamps(): UseEventStampsResult {
   }, []);
 
   /**
-   * Writes a day's heading in a zone, such as "Wed 25".
-   */
-  const formatDayHeading = useCallback(
-    (day: Date, timeZone: string): string => {
-      const weekday = day.toLocaleDateString("en-US", {
-        timeZone,
-        weekday: "short",
-      });
-      const date = day.toLocaleDateString("en-US", {
-        day: "numeric",
-        timeZone,
-      });
-
-      return `${weekday} ${date}`;
-    },
-    [],
-  );
-
-  /**
-   * An instant's time of day in a zone, "10:20 AM", plain space; an open edge's label.
+   * An instant's time of day in a zone, "10:20 AM", plain space.
    */
   const formatEventTime = useCallback(
-    (date: Date | null, timeZone: string): string => {
-      if (date === null) {
+    (date: Date, timeZone: string): string => {
+      if (OPEN_EDGE_TIMES.has(date.getTime())) {
         return OPEN_EDGE_LABEL;
       }
 
@@ -61,10 +45,10 @@ export function useEventStamps(): UseEventStampsResult {
     [],
   );
 
-  /** Writes a moment's day and time in a zone, year optional, or an open edge's label. */
+  /** Writes a moment's day and time in a zone, year optional. */
   const formatEventStamp = useCallback(
-    (date: Date | null, timeZone: string, withYear = false): string => {
-      if (date === null) {
+    (date: Date, timeZone: string, withYear = false): string => {
+      if (OPEN_EDGE_TIMES.has(date.getTime())) {
         return OPEN_EDGE_LABEL;
       }
 
@@ -85,5 +69,5 @@ export function useEventStamps(): UseEventStampsResult {
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { formatDayHeading, formatEventStamp, formatEventTime, readYear };
+  return { formatEventStamp, formatEventTime, readYear };
 }

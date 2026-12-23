@@ -66,13 +66,8 @@ const ALL_MENUS = {
   isSortable: true,
 } as const;
 
-const {
-  getCellText,
-  getColumnWidth,
-  getDayListing,
-  getTableWidth,
-  resolveColumns,
-} = renderHook(() => useTable()).result.current;
+const { getCellText, getColumnWidth, getTableWidth, resolveColumns } =
+  renderHook(() => useTable()).result.current;
 
 function record(id: string, start: string): CalendarEventRecord {
   const at = new Date(start);
@@ -330,28 +325,5 @@ describe(useTable, () => {
       isTimeColumn: expect.any(Function),
       resolveColumns: expect.any(Function),
     });
-  });
-
-  it("writes open edges as ongoing and lists them on the first day shown", () => {
-    const open = { ...record("open", "2026-03-04T10:00:00Z"), end: null };
-    const range = {
-      from: "2026-03-10",
-      through: "2026-03-12",
-      timeZone: "UTC",
-    };
-
-    expect(
-      getCellText(open, { id: "end", kind: "end", label: "End" }, "UTC"),
-    ).toBe("Ongoing");
-    expect(getDayListing(open, range)).toStrictEqual({
-      day: "2026-03-10",
-      ongoing: true,
-    });
-    expect(
-      getDayListing(
-        { ...open, end: new Date("2026-03-20T00:00:00Z"), start: null },
-        range,
-      ),
-    ).toStrictEqual({ day: "2026-03-10", ongoing: true });
   });
 });

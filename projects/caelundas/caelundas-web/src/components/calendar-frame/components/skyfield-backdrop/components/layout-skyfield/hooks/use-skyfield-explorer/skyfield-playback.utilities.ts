@@ -109,28 +109,15 @@ export function getSkyfieldPlaybackClockMs(): number {
   return SKYFIELD_DETAILS_STORE.playbackClockMs;
 }
 
-/** Whether an event's own span holds an instant, an open edge reaching past any. */
-export function holdsAt(
-  { end, start }: Readonly<CalendarEventRecord>,
-  activeMs: number,
-): boolean {
-  return (
-    (start?.getTime() ?? Number.NEGATIVE_INFINITY) <= activeMs &&
-    activeMs < (end?.getTime() ?? Number.POSITIVE_INFINITY)
-  );
-}
-
 /** Whether a calendar event spans `activeMs` or peaks within 12 hours of it. */
 export function isEventActiveAt(
   { end, start }: Readonly<CalendarEventRecord>,
   activeMs: number,
 ): boolean {
-  const startMs = start?.getTime() ?? Number.NEGATIVE_INFINITY;
-  const endMs = end?.getTime() ?? Number.POSITIVE_INFINITY;
-
-  return endMs <= startMs
-    ? Math.abs(startMs - activeMs) <= 12 * 3_600_000
-    : startMs - 60_000 <= activeMs && endMs + 60_000 >= activeMs;
+  return end.getTime() <= start.getTime()
+    ? Math.abs(start.getTime() - activeMs) <= 12 * 3_600_000
+    : start.getTime() - 60_000 <= activeMs &&
+        end.getTime() + 60_000 >= activeMs;
 }
 
 /** Resets Skyfield playback to the start of the active date range and pauses. */

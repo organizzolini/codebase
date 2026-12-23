@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import {
   NAME_SEPARATOR,
   OPEN_EDGE_LABEL,
+  OPEN_EDGE_TIMES,
   PATH_SEPARATOR,
 } from "../../../../../../../../../calendar-frame/events-api.constants";
 import { TIME_FORMATS } from "../../../../layout-database-table.constants";
@@ -23,28 +24,25 @@ export function useTableCells(): UseTableCellsResult {
   // 🪝 Hooks
 
   // 🏗 Setup
-  // A time as the table writes it, in the data's zone, or an open edge's label.
-  const formatCellTime = useCallback(
-    (date: Date | null, timeZone: string): string => {
-      if (date === null) {
-        return OPEN_EDGE_LABEL;
-      }
+  // A time as the table writes it, in the data's zone.
+  const formatCellTime = useCallback((date: Date, timeZone: string): string => {
+    if (OPEN_EDGE_TIMES.has(date.getTime())) {
+      return OPEN_EDGE_LABEL;
+    }
 
-      let format = TIME_FORMATS.get(timeZone);
+    let format = TIME_FORMATS.get(timeZone);
 
-      if (format === undefined) {
-        format = new Intl.DateTimeFormat("en-US", {
-          dateStyle: "medium",
-          timeStyle: "short",
-          timeZone,
-        });
-        TIME_FORMATS.set(timeZone, format);
-      }
+    if (format === undefined) {
+      format = new Intl.DateTimeFormat("en-US", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone,
+      });
+      TIME_FORMATS.set(timeZone, format);
+    }
 
-      return format.format(date);
-    },
-    [],
-  );
+    return format.format(date);
+  }, []);
 
   // The tags an event has beneath a path, each once, with their ids and names past it.
   const getTagCellEntries = useCallback(

@@ -84,20 +84,22 @@ export function useCollectRuns(
 
       // The events come in order of start, so every run is already in order.
       for (const event of events) {
-        // An event with an open edge, or a date that is no time, is left as it is, never thrown at.
-        const start = event.start?.getTime() ?? Number.NaN;
-        const end = event.end?.getTime() ?? Number.NaN;
-        let startDay = "";
-        let endDay = "";
-
+        // An event with a date that is no time is left as it is, never thrown at.
+        const isTime =
+          Number.isFinite(event.start.getTime()) &&
+          Number.isFinite(event.end.getTime());
         // Read here rather than by a helper, which would add a frame to every stack beneath.
-        if (Number.isFinite(end - start)) {
-          startDay = formatDate(new Date(start), options.timeZone);
-          endDay = formatDate(
-            new Date(Math.max(start, end - 1)),
-            options.timeZone,
-          );
-        }
+        const startDay = isTime
+          ? formatDate(event.start, options.timeZone)
+          : "";
+        const endDay = isTime
+          ? formatDate(
+              new Date(
+                Math.max(event.start.getTime(), event.end.getTime() - 1),
+              ),
+              options.timeZone,
+            )
+          : "";
 
         placeEvent({ kept, runs }, event, getRunDay(startDay, endDay, options));
       }

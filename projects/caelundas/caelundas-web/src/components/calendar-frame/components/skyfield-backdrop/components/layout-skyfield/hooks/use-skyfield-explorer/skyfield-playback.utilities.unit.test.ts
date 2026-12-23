@@ -13,7 +13,6 @@ import {
   getSkyfieldPlayback,
   getSkyfieldPlaybackBracket,
   getSkyfieldPlaybackClockMs,
-  holdsAt,
   isEventActiveAt,
   resetSkyfieldPlayback,
   setSkyfieldPlaybackRange,
@@ -72,24 +71,19 @@ describe("skyfield-playback.utilities", () => {
     ["a span an hour past its end", 6, 12, 13, false],
     ["an instant twelve hours away", 0, 0, 12, true],
     ["an instant thirteen hours away", 0, 0, 13, false],
-    ["a span open at both edges", null, null, 13, true],
-    ["a span with an open start past its end", null, 12, 13, false],
-    ["a span with an open end before its start", 14, null, 13, false],
   ])("judges %s", (_case, startHour, endHour, activeHour, expected) => {
     const toDate = (hour: number): Date => new Date(hour * 3_600_000);
-    const toEdge = (hour: null | number): Date | null =>
-      hour === null ? null : toDate(hour);
 
     expect(
       isEventActiveAt(
         {
           color: null,
           durationMinutes: 0,
-          end: toEdge(endHour),
+          end: toDate(endHour),
           id: "event",
           name: "Event",
           note: "",
-          start: toEdge(startHour),
+          start: toDate(startHour),
           tags: [],
           timezone: "UTC",
         },
@@ -97,38 +91,6 @@ describe("skyfield-playback.utilities", () => {
       ),
     ).toBe(expected);
   });
-
-  it.each([
-    [6, 12, 6, true],
-    [6, 12, 12, false],
-    [null, 12, 1, true],
-    [null, 12, 12, false],
-    [6, null, 100, true],
-    [6, null, 5, false],
-  ])(
-    "judges whether a span from %s to %s holds hour %s, null being open",
-    (startHour, endHour, activeHour, expected) => {
-      const toEdge = (hour: null | number): Date | null =>
-        hour === null ? null : new Date(hour * 3_600_000);
-
-      expect(
-        holdsAt(
-          {
-            color: null,
-            durationMinutes: null,
-            end: toEdge(endHour),
-            id: "event",
-            name: "Event",
-            note: "",
-            start: toEdge(startHour),
-            tags: [],
-            timezone: "UTC",
-          },
-          activeHour * 3_600_000,
-        ),
-      ).toBe(expected);
-    },
-  );
 
   it("advances smoothly across contiguous keyframes, interpolates live body details, and stalls cleanly at buffer gaps", () => {
     const start = DAY_START;

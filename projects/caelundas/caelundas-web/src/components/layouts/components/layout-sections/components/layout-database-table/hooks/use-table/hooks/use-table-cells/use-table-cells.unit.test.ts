@@ -1,6 +1,8 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { OPEN_START } from "../../../../../../../../../calendar-frame/events-api.constants";
+
 import { useTableCells } from "./use-table-cells";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -89,6 +91,10 @@ describe(useTableCells, () => {
       expect(formatCellTime(AT, "America/New_York")).toBe(
         "Mar 4, 2026, 5:00 AM",
       );
+    });
+
+    it("writes an open edge as endless", () => {
+      expect(formatCellTime(OPEN_START, "UTC")).toBe("∞");
     });
   });
 

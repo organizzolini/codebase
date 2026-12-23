@@ -9,14 +9,13 @@ import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../../../../testing/calendar/calendar-event-query";
+import { OPEN_END } from "../../../../../../../calendar-frame/events-api.constants";
 import { createEventGroupFields } from "../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 
 import { useEventQueryMenu } from "./use-event-query-menu";
 
 const { formatPeriodValue, listEventTags, readLocalHour, readLocalWeekday } =
   renderHook(() => useEventQueryMenu()).result.current;
-
-const STARTED = new Date("2026-03-04T20:00:00.000Z");
 
 describe(useEventQueryMenu, () => {
   describe(listEventTags, () => {
@@ -193,21 +192,25 @@ describe(useEventQueryMenu, () => {
       ["weekday", "Wednesday"],
       ["hour", "3 PM"],
     ] as const)("writes the %s in the event's own zone", (period, expected) => {
-      expect(formatPeriodValue(STARTED, QUERY_EVENT.timezone, period)).toBe(
-        expected,
-      );
+      expect(
+        formatPeriodValue(QUERY_EVENT.start, QUERY_EVENT.timezone, period),
+      ).toBe(expected);
     });
+  });
+
+  it("writes an open edge as endless, whatever the period", () => {
+    expect(formatPeriodValue(OPEN_END, "UTC", "year")).toBe("∞");
   });
 
   describe(readLocalHour, () => {
     it("reads the hour in the zone", () => {
-      expect(readLocalHour(STARTED, QUERY_EVENT.timezone)).toBe(15);
+      expect(readLocalHour(QUERY_EVENT.start, QUERY_EVENT.timezone)).toBe(15);
     });
   });
 
   describe(readLocalWeekday, () => {
     it("reads the weekday in the zone, Sunday 0", () => {
-      expect(readLocalWeekday(STARTED, QUERY_EVENT.timezone)).toBe(3);
+      expect(readLocalWeekday(QUERY_EVENT.start, QUERY_EVENT.timezone)).toBe(3);
     });
   });
 

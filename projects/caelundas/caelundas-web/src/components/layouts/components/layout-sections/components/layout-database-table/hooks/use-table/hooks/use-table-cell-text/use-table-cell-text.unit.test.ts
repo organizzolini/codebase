@@ -83,17 +83,20 @@ describe(useTableCellText, () => {
     expect(result.current.getCellText(EVENT, TAG, "UTC")).toBe("a tag");
   });
 
-  it("writes no length for an event with an open edge", () => {
+  it("writes the length of an event with an open edge as endless", () => {
     const { result } = renderHook(() =>
       useTableCellText({
-        formatCellTime: vi.fn(),
+        formatCellTime: vi.fn<() => string>(),
         formatDurationSpan,
-        getTagCellText: vi.fn(),
+        getTagCellText: vi.fn<() => string>(),
       }),
     );
 
     expect(
-      result.current.formatEventDuration({ ...EVENT, durationMinutes: null }),
-    ).toBe("Ongoing");
+      result.current.formatEventDuration({
+        ...EVENT,
+        durationMinutes: Infinity,
+      }),
+    ).toBe("∞");
   });
 });

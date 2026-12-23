@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../calendar-frame/events-api.constants";
+
+import {
   formatTimeKey,
   matchTimeEntry,
   ownerOfTimeKey,
@@ -97,44 +102,35 @@ describe("event group time utilities", () => {
       expect(formatTimeKey("day_solstice")).toBe("day_solstice");
       expect(formatTimeKey("body_planet_mars")).toBe("body_planet_mars");
     });
+  });
+
+  describe("an open edge", () => {
+    const open = makeTimeEvent({
+      durationMinutes: Infinity,
+      end: OPEN_END,
+      start: OPEN_START,
+    });
 
     it.each(["day", "hour", "month", "week", "weekday", "year"])(
-      "gives an open start no %s, and an open end none",
+      "is in no %s",
       (period) => {
-        const event = {
-          ...makeTimeEvent(),
-          durationMinutes: null,
-          end: null,
-          start: null,
-          startLocalDay: null,
-          startLocalHour: null,
-        };
-
-        expect(matchTimeEntry(event, period, period)).toStrictEqual([]);
+        expect(matchTimeEntry(open, period, period)).toStrictEqual([]);
         expect(
-          matchTimeEntry(event, `end_${period}`, `end_${period}`),
+          matchTimeEntry(open, `end_${period}`, `end_${period}`),
         ).toStrictEqual([]);
       },
     );
 
-    it("runs an open span through every year to the end of the data, with no length", () => {
-      const event = {
-        ...makeTimeEvent({ start: new Date("2099-03-04T15:20:00.000Z") }),
-        durationMinutes: null,
-        end: null,
-      };
+    it("has no length or covered periods, and leaves the other edge its own", () => {
+      const ended = { ...open, end: new Date("2026-04-05T23:45:00.000Z") };
 
-      expect(matchTimeEntry(event, "during_year", "during_year")).toStrictEqual(
-        ["during_year_2099", "during_year_2100"],
+      expect(matchTimeEntry(open, "duration", "duration")).toStrictEqual([]);
+      expect(matchTimeEntry(ended, "during_day", "during_day")).toStrictEqual(
+        [],
       );
-      expect(matchTimeEntry(event, "duration", "duration")).toStrictEqual([]);
-      expect(
-        matchTimeEntry(
-          { ...event, end: new Date("1901-02-01T00:00:00.000Z"), start: null },
-          "during_year",
-          "during_year",
-        ),
-      ).toStrictEqual(["during_year_1900", "during_year_1901"]);
+      expect(matchTimeEntry(ended, "end_year", "end_year")).toStrictEqual([
+        "end_year_2026",
+      ]);
     });
   });
 });

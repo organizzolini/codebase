@@ -106,15 +106,8 @@ export const METRIC_CATALOG_FIXTURE: MetricsQuery["metrics"] = {
     {
       icon: "move-horizontal",
       name: "Progressive events",
-      note: "Events that last a while, the ones with an open start or end included.",
+      note: "Events that last a while and have a start and an end.",
       slug: "progressive-events",
-      unit: "COUNT",
-    },
-    {
-      icon: "move-horizontal",
-      name: "Closed progressive events",
-      note: "Progressive events with both a start and an end, the ones that have a length.",
-      slug: "closed-progressive-events",
       unit: "COUNT",
     },
     {
@@ -190,7 +183,7 @@ export const METRIC_CATALOG_FIXTURE: MetricsQuery["metrics"] = {
       icon: "move-horizontal",
       measures: ["progressive-events"],
       name: "Progressive events",
-      note: "How many events last a while, the ones with an open start or end included.",
+      note: "How many events last a while and have a start and an end.",
       slug: "progressive-events",
       unit: "COUNT",
     },
@@ -215,7 +208,7 @@ export const METRIC_CATALOG_FIXTURE: MetricsQuery["metrics"] = {
     {
       additive: false,
       icon: "ruler",
-      measures: ["closed-progressive-events", "duration"],
+      measures: ["progressive-events", "duration"],
       name: "Average duration",
       note: "The mean length of the progressive events; perfective events have none.",
       slug: "average-duration",

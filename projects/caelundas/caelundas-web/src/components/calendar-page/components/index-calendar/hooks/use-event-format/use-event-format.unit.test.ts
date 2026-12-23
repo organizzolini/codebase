@@ -2,6 +2,10 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../../testing/calendar/calendar-records";
+import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../calendar-frame/events-api.constants";
 
 import { useEventFormat } from "./use-event-format";
 
@@ -37,25 +41,26 @@ describe(useEventFormat, () => {
     expect(result.current.formatEventWhen).toBe(first.formatEventWhen);
   });
 
-  it("writes an open edge as ongoing, never as a date, and gives it no duration", () => {
+  it("writes an open edge and its length as endless, never as a date", () => {
     const {
       describeEvent,
-      formatDuration,
       formatEventRange,
       formatEventSpan,
+      formatEventStamp,
       formatEventWhen,
     } = renderHook(() => useEventFormat()).result.current;
-    const event = createRecord("neptune", "2090-03-04T10:00:00Z");
-    const open = { ...event, durationMinutes: null, end: null };
+    const open = {
+      ...createRecord("neptune", "2090-03-04T10:00:00Z"),
+      durationMinutes: Infinity,
+      end: OPEN_END,
+    };
 
-    expect(formatDuration(null)).toBe("Ongoing");
-    expect(describeEvent(open)).toBe("Aspect. Ongoing");
-    expect(formatEventRange(open, "UTC")).toBe("10:00 AM – Ongoing");
-    expect(formatEventRange({ end: null, start: null }, "UTC")).toBe("Ongoing");
-    expect(formatEventSpan(null, event.end, "UTC")).toBe(
-      "Ongoing – Mar 4, 2090, 10:00 AM",
+    expect(describeEvent(open)).toBe("Aspect. ∞");
+    expect(formatEventRange(open, "UTC")).toBe("10:00 AM – ∞");
+    expect(formatEventSpan(OPEN_START, open.start, "UTC")).toBe(
+      "∞ – Mar 4, 2090, 10:00 AM",
     );
-    expect(formatEventSpan(null, null, "UTC")).toBe("Ongoing");
-    expect(formatEventWhen(open)).toBe("Mar 4, 2090, 10:00 AM – Ongoing");
+    expect(formatEventStamp(OPEN_START, "Asia/Tokyo", true)).toBe("∞");
+    expect(formatEventWhen(open)).toBe("Mar 4, 2090, 10:00 AM – ∞ · ∞");
   });
 });

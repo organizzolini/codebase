@@ -134,22 +134,6 @@ describe("calendar days", () => {
         "2026-03-10",
       ]);
     });
-
-    it("holds every day of the data on the side an event is open", () => {
-      const date = new Date("2026-03-10T02:00:00Z");
-      const [first, last] = toEventDays({ end: null, start: null }, "UTC");
-
-      expect(first < "1901-01-01").toBe(true);
-      expect(last > "2100-01-01").toBe(true);
-      expect(toEventDays({ end: null, start: date }, "UTC")).toStrictEqual([
-        "2026-03-10",
-        last,
-      ]);
-      expect(toEventDays({ end: date, start: null }, "UTC")).toStrictEqual([
-        first,
-        "2026-03-10",
-      ]);
-    });
   });
 
   describe(getMonthGrid, () => {

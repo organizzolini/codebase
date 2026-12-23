@@ -1,9 +1,5 @@
 import { useCallback } from "react";
 
-import {
-  OPEN_END,
-  OPEN_START,
-} from "../../../../../../../calendar-frame/events-api.constants";
 import { LANE_GAP } from "../../../../components/event-group-calendar/event-group-calendar.constants";
 
 import type { EventGroupNode } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
@@ -38,8 +34,8 @@ export function useBlockSpans(): UseBlockSpansResult {
         let end = Number.NEGATIVE_INFINITY;
 
         for (const event of group.events) {
-          start = Math.min(start, (event.start ?? OPEN_START).getTime());
-          end = Math.max(end, (event.end ?? OPEN_END).getTime());
+          start = Math.min(start, event.start.getTime());
+          end = Math.max(end, event.end.getTime());
         }
 
         spans.push({ end: new Date(end), group, start: new Date(start) });

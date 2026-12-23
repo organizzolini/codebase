@@ -1,6 +1,5 @@
 import { createElement, useCallback } from "react";
 
-import { OPEN_EDGE_LABEL } from "../../../../../../../calendar-frame/events-api.constants";
 import { isOfferedGroup } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-group-layouts.utilities";
 import {
   DERIVED_EDGES,
@@ -157,18 +156,14 @@ function detailDerivedGroup(
   group: Readonly<DerivedGroupDefinition>,
   formatPeriodValue: ReturnType<typeof useEventQueryMenu>["formatPeriodValue"],
 ): string {
-  const first =
-    event.start === null
-      ? OPEN_EDGE_LABEL
-      : formatPeriodValue(event.start, event.timezone, group.period);
-  const final =
-    event.end === null
-      ? OPEN_EDGE_LABEL
-      : formatPeriodValue(event.end, event.timezone, group.period);
-
   if (group.edge !== "during") {
-    return group.edge === "start" ? first : final;
+    const moment = group.edge === "start" ? event.start : event.end;
+
+    return formatPeriodValue(moment, event.timezone, group.period);
   }
+
+  const first = formatPeriodValue(event.start, event.timezone, group.period);
+  const final = formatPeriodValue(event.end, event.timezone, group.period);
 
   return first === final ? first : `${first} – ${final}`;
 }

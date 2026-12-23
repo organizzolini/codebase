@@ -1,7 +1,3 @@
-import {
-  OPEN_END,
-  OPEN_START,
-} from "../../../../../calendar-frame/events-api.constants";
 import { DAYS_PER_WEEK } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 import { DEFAULT_TIMELINE_SCALE } from "../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.constants";
 
@@ -196,14 +192,14 @@ export function toDays(span: DateSpan): readonly [string, string] {
 }
 
 /**
- * The first and last local days an event covers in a zone: one ending at a midnight is last on the day before, and an open edge reaches the end of the data.
+ * The first and last local days an event covers in a zone: one ending at a midnight is last on the day before.
  */
 export function toEventDays(
   event: Pick<CalendarEventRecord, "end" | "start">,
   timeZone: string,
 ): [string, string] {
   return [
-    formatCalendarDate(event.start ?? OPEN_START, timeZone),
+    formatCalendarDate(event.start, timeZone),
     formatCalendarDate(toLastInstant(event), timeZone),
   ];
 }
@@ -214,11 +210,7 @@ export function toEventDays(
 export function toLastInstant(
   event: Pick<CalendarEventRecord, "end" | "start">,
 ): Date {
-  const { end, start } = event;
-
-  return new Date(
-    Math.max((start ?? OPEN_START).getTime(), (end ?? OPEN_END).getTime() - 1),
-  );
+  return new Date(Math.max(event.start.getTime(), event.end.getTime() - 1));
 }
 
 /**

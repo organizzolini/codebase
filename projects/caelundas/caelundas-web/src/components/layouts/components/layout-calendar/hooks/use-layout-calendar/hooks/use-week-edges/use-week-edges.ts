@@ -1,10 +1,6 @@
 import { useCallback } from "react";
 
 import {
-  OPEN_END,
-  OPEN_START,
-} from "../../../../../../../calendar-frame/events-api.constants";
-import {
   addCalendarDays,
   formatCalendarDate,
   toLastInstant,
@@ -17,10 +13,7 @@ import {
   MINUTE_MILLISECONDS,
 } from "./use-week-edges.constants";
 
-import type {
-  CalendarEventRecord,
-  DateSpan,
-} from "../../../../../../../calendar-frame/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
 import type {
   EdgeBlocks,
   EdgeOptions,
@@ -62,7 +55,7 @@ export function useWeekEdges(): UseWeekEdgesResult {
   );
 
   /**
-   * Swaps each event crossing days for blocks on its shown end days, none for an open edge.
+   * Swaps each event crossing days for blocks on its shown end days.
    */
   const addEdgeBlocks = useCallback(
     (
@@ -75,27 +68,27 @@ export function useWeekEdges(): UseWeekEdgesResult {
       const kept: CalendarEventRecord[] = [];
 
       for (const event of events) {
-        const span = toSpan(event);
         // An event with a date that is no time is left as it is, never thrown at.
-        const [startDay, endDay] = Number.isFinite(
-          span.end.getTime() - span.start.getTime(),
-        )
-          ? [
-              formatCalendarDate(span.start, timeZone),
-              formatCalendarDate(toLastInstant(event), timeZone),
-            ]
-          : ["", ""];
+        const isTime = Number.isFinite(
+          event.end.getTime() - event.start.getTime(),
+        );
+        const startDay = isTime
+          ? formatCalendarDate(event.start, timeZone)
+          : "";
+        const endDay = isTime
+          ? formatCalendarDate(toLastInstant(event), timeZone)
+          : "";
 
         // Only an event of one day is drawn whole: any other would repeat its blocks.
         if (startDay === endDay) {
           kept.push(event);
         } else {
           const edges = [
-            ...(isShown(event.start, startDay, options)
-              ? [getStartEdge(span, timeZone, addCalendarDays(startDay, 1))]
+            ...(isShown(startDay, options)
+              ? [getStartEdge(event, timeZone, addCalendarDays(startDay, 1))]
               : []),
-            ...(isShown(event.end, endDay, options)
-              ? [getEndEdge(span, timeZone, endDay)]
+            ...(isShown(endDay, options)
+              ? [getEndEdge(event, timeZone, endDay)]
               : []),
           ];
 
@@ -129,19 +122,8 @@ export function useWeekEdges(): UseWeekEdgesResult {
 // 🔏 Private Functions
 
 /**
- * Whether an edge is a real date on one of the view's days.
+ * Whether a day is among the view's days.
  */
-function isShown(
-  edge: Date | null,
-  day: string,
-  options: Readonly<EdgeOptions>,
-): boolean {
-  return edge !== null && day >= options.firstDay && day <= options.lastDay;
-}
-
-/**
- * An event's span, an open edge reaching the end of the data.
- */
-function toSpan({ end, start }: Readonly<CalendarEventRecord>): DateSpan {
-  return { end: end ?? OPEN_END, start: start ?? OPEN_START };
+function isShown(day: string, options: Readonly<EdgeOptions>): boolean {
+  return day >= options.firstDay && day <= options.lastDay;
 }

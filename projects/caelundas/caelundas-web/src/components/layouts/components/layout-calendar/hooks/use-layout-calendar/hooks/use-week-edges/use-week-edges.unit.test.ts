@@ -61,27 +61,6 @@ describe(useWeekEdges, () => {
       });
     });
 
-    it("marks no open edge, only the end an event has", () => {
-      const long = createRecord(
-        "long",
-        "2026-03-02T08:00:00Z",
-        "2026-03-04T08:00:00Z",
-      );
-      const { blocks } = addEdgeBlocks(
-        [
-          { ...long, end: null, id: "starts" },
-          { ...long, id: "ends", start: null },
-          { ...long, end: null, id: "always", start: null },
-        ],
-        OPTIONS,
-      );
-
-      expect(blocks.map((block) => block.id)).toStrictEqual([
-        "edge:start:starts",
-        "edge:end:ends",
-      ]);
-    });
-
     it("marks only the ends that fall on the days shown", () => {
       const { blocks } = addEdgeBlocks(
         [createRecord("long", "2026-02-20T08:00:00Z", "2026-03-04T08:00:00Z")],
@@ -111,8 +90,8 @@ describe(useWeekEdges, () => {
       );
 
       for (const block of blocks) {
-        expect(Number.isFinite(block.start?.getTime())).toBe(true);
-        expect(Number.isFinite(block.end?.getTime())).toBe(true);
+        expect(Number.isFinite(block.start.getTime())).toBe(true);
+        expect(Number.isFinite(block.end.getTime())).toBe(true);
       }
     });
 
@@ -157,8 +136,8 @@ describe(useWeekEdges, () => {
       expect(
         blocks.map(({ durationMinutes, end, start }) => [
           durationMinutes,
-          start?.toISOString(),
-          end?.toISOString(),
+          start.toISOString(),
+          end.toISOString(),
         ]),
       ).toStrictEqual([
         [120, "2026-03-02T22:00:00.000Z", "2026-03-03T00:00:00.000Z"],
@@ -190,8 +169,8 @@ describe(useWeekEdges, () => {
           timeZone: "America/New_York",
         });
 
-        expect(blocks[0]?.end?.toISOString()).toBe(midnight);
-        expect(blocks[1]?.start?.toISOString()).toBe(midnight);
+        expect(blocks[0]?.end.toISOString()).toBe(midnight);
+        expect(blocks[1]?.start.toISOString()).toBe(midnight);
       },
     );
 
@@ -217,7 +196,7 @@ describe(useWeekEdges, () => {
           timeZone: "America/New_York",
         });
 
-        expect(blocks[1]?.start?.toISOString()).toBe(midnight);
+        expect(blocks[1]?.start.toISOString()).toBe(midnight);
       },
     );
 

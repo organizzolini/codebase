@@ -120,7 +120,7 @@ describe("calendar-format utilities", () => {
   });
 
   describe(formatDrawnTimes, () => {
-    it("writes both sides, an instant once, and an open edge as ongoing", () => {
+    it("writes both sides, an instant once, and an open edge as endless", () => {
       const end = new Date("2026-03-05T07:40:00.000Z");
       const text = formatDrawnTimes(START, end);
 
@@ -128,8 +128,7 @@ describe("calendar-format utilities", () => {
         /^Mar \d+, \d+:\d\d [AP]M – Mar \d+, \d+:\d\d [AP]M$/u,
       );
       expect(text.startsWith(formatDrawnTimes(START, START))).toBe(true);
-      expect(formatDrawnTimes(OPEN_START, OPEN_END)).toBe("Ongoing – Ongoing");
-      expect(formatDrawnTimes(OPEN_END, OPEN_END)).not.toContain("Ongoing");
+      expect(formatDrawnTimes(OPEN_START, OPEN_END)).toBe("∞ – ∞");
     });
   });
 });

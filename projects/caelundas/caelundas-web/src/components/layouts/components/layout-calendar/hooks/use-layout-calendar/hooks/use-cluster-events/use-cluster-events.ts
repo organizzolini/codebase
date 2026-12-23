@@ -1,6 +1,5 @@
 import { useCallback } from "react";
 
-import { OPEN_START } from "../../../../../../../calendar-frame/events-api.constants";
 import { formatCalendarDate } from "../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
 
 import { useCollectRuns } from "./hooks/use-collect-runs/use-collect-runs";
@@ -46,9 +45,7 @@ export function useClusterEvents(): UseClusterEventsResult {
 
       const { kept, runs } = collectRuns(
         events.toSorted(
-          (left, right) =>
-            (left.start ?? OPEN_START).getTime() -
-            (right.start ?? OPEN_START).getTime(),
+          (left, right) => left.start.getTime() - right.start.getTime(),
         ),
         options,
       );
@@ -65,9 +62,7 @@ export function useClusterEvents(): UseClusterEventsResult {
 
       return {
         events: [...kept, ...merged].toSorted(
-          (left, right) =>
-            (left.start ?? OPEN_START).getTime() -
-            (right.start ?? OPEN_START).getTime(),
+          (left, right) => left.start.getTime() - right.start.getTime(),
         ),
         groups,
         members,

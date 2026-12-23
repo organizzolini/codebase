@@ -62,14 +62,14 @@ describe("open edges in every layout", () => {
       });
 
       expect(readPage()).not.toMatch(
-        /\b(?:1899|1900|2100|2101)\b|Dec 31|Jan 1\b/u,
+        /\b(?:1000|1001|1900|2100|9998|9999)\b|Dec 3[01]|Jan 1\b/u,
       );
       expect(screen.queryByText(/Invalid Date/u)).toBeNull();
     },
   );
 
   it.each(["table", "timeline"])(
-    "says an open edge is ongoing in the %s layout",
+    "writes an open edge as endless in the %s layout",
     async (layout) => {
       await renderCalendarRoute(
         `/?layout=${layout}&layout.date=2026-03-04${ALL_EVENTS}`,
@@ -77,7 +77,7 @@ describe("open edges in every layout", () => {
       );
 
       await waitFor(() => {
-        expect(readPage()).toContain("Ongoing");
+        expect(readPage()).toContain("∞");
       });
     },
   );

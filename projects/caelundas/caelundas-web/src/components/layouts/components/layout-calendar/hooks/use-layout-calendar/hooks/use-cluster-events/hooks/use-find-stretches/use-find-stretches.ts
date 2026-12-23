@@ -1,9 +1,5 @@
 import { useCallback } from "react";
 
-import {
-  OPEN_END,
-  OPEN_START,
-} from "../../../../../../../../../calendar-frame/events-api.constants";
 import { CLUSTER_MINIMUM_MILLISECONDS } from "../../../use-layout-calendar-clusters/calendar-clusters.constants";
 
 import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
@@ -90,9 +86,9 @@ export function useFindStretches(): UseFindStretchesResult {
       const drawnEvents: DrawnEvent[] = [];
 
       for (const event of events) {
-        const start = (event.start ?? OPEN_START).getTime();
+        const start = event.start.getTime();
         const end = Math.max(
-          (event.end ?? OPEN_END).getTime(),
+          event.end.getTime(),
           start + CLUSTER_MINIMUM_MILLISECONDS,
         );
 

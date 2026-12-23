@@ -34,20 +34,14 @@ export interface CalendarEventRecord {
    */
   color: null | string;
   /**
-   * Whole minutes from start to end, 0 for an instant, null with an open edge.
+   * Whole minutes from start to end: 0 for an instant, Infinity with an open edge.
    */
-  durationMinutes: null | number;
-  /**
-   * When it ends; null when it runs past the ephemeris data.
-   */
-  end: Date | null;
+  durationMinutes: number;
+  end: Date;
   id: string;
   name: string;
   note: string;
-  /**
-   * When it starts; null when it began before the ephemeris data.
-   */
-  start: Date | null;
+  start: Date;
   /**
    * Local `YYYY-MM-DD` day the event starts on in its own zone.
    */

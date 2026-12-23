@@ -63,7 +63,7 @@ export const TREE = { nameColumnWidth: 176, width: 272 };
 export const COUNT_COLUMN_WIDTH = 88;
 
 /**
- * The Gantt props that never change: the tree column is named Groups, and a bar's label never says the date an open edge is drawn to.
+ * The Gantt props that never change: the tree column is named Groups.
  */
 export const TIMELINE_GANTT_PROPS = {
   barLabel: "auto",

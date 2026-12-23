@@ -189,19 +189,4 @@ describe(useGanttEvents, () => {
       ),
     ).toStrictEqual(["b", "a"]);
   });
-
-  it("draws open edges to the ends of the data", () => {
-    const { toGanttEvent } = renderHook(() => useGanttEvents()).result.current;
-
-    expect(
-      toGanttEvent({ ...record(null), end: null, start: null }, "row", {
-        details: undefined,
-        glyphs: "",
-        name: "",
-      }),
-    ).toMatchObject({
-      end: new Date("2100-12-31T23:59:00Z"),
-      start: new Date("1900-01-01T00:00:00Z"),
-    });
-  });
 });

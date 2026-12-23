@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import type { DateSpan } from "../../../../../../../../../calendar-frame/events-api.types";
+import type { CalendarEventRecord } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { UseCalendarDaysResult } from "../../../../../../../../../calendar-page/components/index-calendar/hooks/use-calendar-days/use-calendar-days.types";
 import type { UseEdgeSpansResult } from "./use-edge-spans.types";
 
@@ -22,7 +22,7 @@ export function useEdgeSpans(
    */
   const getEndEdge = useCallback(
     (
-      event: DateSpan,
+      event: CalendarEventRecord,
       timeZone: string,
       lastDay: string,
     ): { end: Date; side: "end"; start: Date } => {
@@ -40,7 +40,7 @@ export function useEdgeSpans(
    */
   const getStartEdge = useCallback(
     (
-      event: DateSpan,
+      event: CalendarEventRecord,
       timeZone: string,
       nextDay: string,
     ): { end: Date; side: "start"; start: Date } => {

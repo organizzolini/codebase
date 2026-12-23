@@ -38,20 +38,6 @@ describe(useFindStretches, () => {
     });
   });
 
-  it("joins an open event to the crowd its open side reaches", () => {
-    const early = between("early", "08:00", "09:00");
-    const late = between("late", "12:00", "13:00");
-
-    expect(find([{ ...early, end: null }, late])).toStrictEqual({
-      quiet: [],
-      stretches: [["early", "late"]],
-    });
-    expect(find([{ ...late, start: null }, early])).toStrictEqual({
-      quiet: [],
-      stretches: [["late", "early"]],
-    });
-  });
-
   it("keeps each member the same across renders", () => {
     const { rerender, result } = renderHook(() => useFindStretches());
     const first = result.current;
