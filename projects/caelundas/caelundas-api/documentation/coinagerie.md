@@ -8,7 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **alioth**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **almanac**: The calendar markings laid along the ecliptic, namely the Wheel of the Year and the divisions of the zodiac signs. Drawn by `SkyfieldAlmanacService` in `skyfield-almanac.service.ts`.
 - **altitude**: Angle above the horizon in degrees; `bottomAltitudeDegrees` sets the lowest altitude the night sky draws.
-- **analytical**:
+- **analytical**: The DuckLake copies of the events and their tags, in the `caelundas_analytical` schema, which every calendar read queries through `queryAnalytical`.
 - **angle**: The rotation in degrees the night sky is drawn at, set by sidereal time and the observer's longitude.
 - **ap**: Short for apsis, an end of an orbit, as the plural in `nod_aps_ut`, the Swiss Ephemeris nodes-and-apsides function that places the lunar apogee and perigee in `SkyfieldBodiesService`.
 - **apex**: The body of a T-square or yod that holds the same aspect to both ends of the other pair. Matched by `matchApexTriple` in `SkyfieldCompoundAspectsService` in `skyfield-compound-aspects.service.ts`.
@@ -44,6 +44,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **dome**: Whole-sky stereographic projection mode (`fullDome`) centered on the celestial pole in `SkyfieldViewService` and `SkyfieldSvgService`.
 - **draco**:
 - **dubhe**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
+- **duckdb**: The query engine pg_duckdb runs inside Postgres, whose per-query memory `duckdb.max_memory` caps; calendar reads execute in it.
 - **earth**: The planet whose rotation rate sets how fast the night sky turns, `EARTH_ROTATION_RADIANS_PER_SECOND`.
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.
 - **eighth**: A Wheel of the Year division midway between two quarters: Imbolc, Beltane, Lammas, or Samhain. The `eighth` kind in `WHEEL_OF_THE_YEAR_DIVISIONS` in `skyfield-almanac.constants.ts`.
@@ -63,7 +64,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hexagram**: A six-body aspect pattern made of two grand trines that share no body. Detected by `collectHexagrams` in `SkyfieldCompoundAspectsService` in `skyfield-compound-aspects.service.ts`.
 - **hipparco**: Hipparcos, the star catalog whose number identifies each drawn star, as `hipparcosNumber` in `skyfield.entities.ts`.
 - **horizon**: The line where the sky meets the ground; also the `astronomy-engine` function a unit test checks positions with.
-- **ingest**:
+- **ingest**: The copy of the events and tags into those DuckLake tables, which `ingest_analytical_data` does in the database and tests run through `ingest-analytical-data`.
 - **instant**: An event whose start and end are equal, lasting zero minutes.
 - **j2000**: The standard astronomical epoch of 1 January 2000, whose Julian day the sidereal-time calculation counts from.
 - **jd**: Julian Day, the continuous day count, in Universal Time, that the Swiss Ephemeris functions take as the moment to compute. Converted from a `Date` by `toJulianDay` in `SkyfieldBodiesService` in `skyfield-bodies.service.ts`.
