@@ -35,7 +35,6 @@
     ],
     "default": [
       "!{projectRoot}/.cspell/**",
-      "!{projectRoot}/.eslintcache/**",
       "!{projectRoot}/conformetry-templates/**",
       "!{projectRoot}/cspell.config.yaml",
       "{projectRoot}/**/*",
@@ -390,27 +389,22 @@
         "cache": true,
         "configurations": {
           "check": {
-            "cache": true,
-            "cacheLocation": ".eslintcache/"
+            "command": "eslint {args} --config configuration/eslint.config.ts ."
           },
           "write": {
-            "fix": true
+            "command": "eslint {args} --fix --config configuration/eslint.config.ts ."
           }
         },
         "defaultConfiguration": "check",
-        "description": "Fail a project when ESLint reports an error under its root. Runs through the `integration:eslint` batch executor so read-only checks share a bounded pool of persistent ESLint workers while `--fix` runs standalone.",
-        "executor": "integration:eslint",
+        "description": "Fail a project when ESLint reports an error under its root.",
+        "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:language:typescript"]
         },
         "inputs": [
-          "!{projectRoot}/.eslintcache/**",
           "{projectRoot}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,json,jsonc,json5,html,css,scss,md,mdx,yaml,yml}",
           "{workspaceRoot}/configuration/eslint.config.ts",
           "{workspaceRoot}/configuration/lint/codebase-structure.json",
-          "{workspaceRoot}/integration/executors.json",
-          "{workspaceRoot}/integration/src/executors/eslint/**/!(*.test.*|*.spec.*)",
-          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "shared-globals",
           {
             "externalDependencies": [
@@ -437,9 +431,8 @@
           }
         ],
         "options": {
-          "configuration": "configuration/eslint.config.ts"
-        },
-        "outputs": ["{workspaceRoot}/.eslintcache/{projectName}.json"]
+          "cwd": "{projectRoot}"
+        }
       }
     ],
     "fallow": [
