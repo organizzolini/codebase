@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.26.1](https://github.com/organizzolini/codebase/compare/v7.26.0...v7.26.1) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 detect the same stelliums and hexagrams whatever the window ([#3750](https://github.com/organizzolini/codebase/issues/3750)) ([2cde699](https://github.com/organizzolini/codebase/commit/2cde6991b772076330bc8dc1b6289dde21789d8d)), closes [#3508](https://github.com/organizzolini/codebase/issues/3508), references [#3469](https://github.com/organizzolini/codebase/issues/3469)
+* **compliance,deployments:** 🐛 update an issue's status when its pull request has a conflict ([#3735](https://github.com/organizzolini/codebase/issues/3735)) ([7dfbee3](https://github.com/organizzolini/codebase/commit/7dfbee386548f3fd4e972d6e96de5a6fced788c5)), closes [#3649](https://github.com/organizzolini/codebase/issues/3649), references [#3605](https://github.com/organizzolini/codebase/issues/3605)
+
+### ♻️ Code Refactoring
+
+* **configuration:** ♻️ isolate every domain with one boundary rule ([#3751](https://github.com/organizzolini/codebase/issues/3751)) ([93df5ae](https://github.com/organizzolini/codebase/commit/93df5ae9d933ea4a4cdfc1fff7f1e3c3e6d50806)), closes [#3464](https://github.com/organizzolini/codebase/issues/3464)
+
 ## [7.26.0](https://github.com/organizzolini/codebase/compare/v7.25.0...v7.26.0) (2026-12-23)
 
 ### ✨ Features
