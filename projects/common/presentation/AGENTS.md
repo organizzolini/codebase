@@ -131,7 +131,7 @@ A level is one group, its facet's menu that group's filters, and emptied it
 widens to the group; `wholeTreeLevels` gives each facet the whole tree and drops
 an emptied level. `describeLevel` draws a level's facet, else its groups name
 it, and `defaultGroup` draws as one facet, replaced by any pick, while the
-query names no grouping.
+query names no grouping. `limits` caps the levels and the filters a menu adds.
 
 **Catalog options** take a `note`, searched `keywords`, `links`, `icon`, `disabled`, `defaultOpen`,
 a `title` (a sort or select facet's tooltip), `picksLeaves` (a branch whose

@@ -15,6 +15,7 @@ import type {
 } from "../../../query-strip/query-strip.types";
 import type {
   QueryCatalog,
+  QueryCatalogLimits,
   QueryPickChanges,
   QueryPickLook,
 } from "../../query-bar.types";
@@ -157,25 +158,43 @@ export function toLevelHandlers(
   };
 }
 
-/** The most filters a grouping takes, asked of what a menu would add. */
+/** The most levels and filters a grouping takes, asked of additions. */
 export function toLevelLimit(
   levels: readonly (readonly string[])[],
   rules: Readonly<LevelRules>,
-  maximum: number | undefined,
+  limits: Readonly<QueryCatalogLimits> = {},
 ): QueryMenuLimit | undefined {
+  const { groupingFilters, groupingLevels } = limits;
   // A group's own box adds no filter, so only a filter is capped.
   const listFilters = (slugs: readonly string[]): string[] =>
     slugs.filter((slug) => (rules.findGroup(slug)?.slug ?? slug) !== slug);
 
-  return maximum === undefined
-    ? undefined
-    : {
-        blocks: (added) =>
-          listFilters(added).length > 0 &&
-          listFilters(toAddedLevels(levels, added, rules).flat()).length >
-            maximum,
-        reason: `Filter limit reached for this grouping: ${maximum}.`,
-      };
+  if (groupingFilters === undefined && groupingLevels === undefined) {
+    return undefined;
+  }
+
+  const count = groupingLevels ?? Number.POSITIVE_INFINITY;
+  const filters = groupingFilters ?? Number.POSITIVE_INFINITY;
+
+  return {
+    blocks: (added) => {
+      const next = toAddedLevels(levels, added, rules);
+
+      return (
+        next.length > Math.max(count, levels.length) ||
+        (listFilters(added).length > 0 &&
+          listFilters(next.flat()).length > filters)
+      );
+    },
+    reason: [
+      ...(groupingLevels === undefined
+        ? []
+        : [`Level limit for this grouping: ${groupingLevels}.`]),
+      ...(groupingFilters === undefined
+        ? []
+        : [`Filter limit reached for this grouping: ${groupingFilters}.`]),
+    ].join(" "),
+  };
 }
 
 /** A level's name and icon: the catalog's, else its groups and filters. */
@@ -293,7 +312,7 @@ export function toTreeMenu(context: Readonly<TreeContext>): QueryMenuModel {
 
   return {
     items: toPartialNodes(context.nodes, ticked, narrowed),
-    limit: toLevelLimit(levels, rules, context.maximum),
+    limit: toLevelLimit(levels, rules, context.limits),
     multiple: true,
     onExpand: context.onLoadFilters,
     onValueChange: (next) => {

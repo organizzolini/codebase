@@ -8,6 +8,7 @@ import type {
 } from "../../../query-strip/query-strip.types";
 import type {
   QueryCatalogGroup,
+  QueryCatalogLimits,
   QueryPickChanges,
   QueryPickLook,
 } from "../../query-bar.types";
@@ -61,7 +62,7 @@ export interface LevelRules {
 /** What the whole tree's menu reads. */
 export interface TreeContext {
   levels: readonly (readonly string[])[];
-  maximum: number | undefined;
+  limits: QueryCatalogLimits | undefined;
   nodes: readonly QueryMenuNode[];
   onChanges: (changes: QueryPickChanges, at?: number) => void;
   onLoadFilters: ((group: string) => void) | undefined;

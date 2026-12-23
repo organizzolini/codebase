@@ -148,6 +148,8 @@ export interface QueryCatalogLimits {
   filterNodes?: number | undefined;
   /** Filters in a grouping, over all its levels. */
   groupingFilters?: number | undefined;
+  /** Levels in a grouping. */
+  groupingLevels?: number | undefined;
 }
 
 /** A link beside an option's note, such as a reference page. */

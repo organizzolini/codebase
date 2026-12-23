@@ -4,6 +4,7 @@ import { toFindGroup } from "../../query-bar.utilities";
 
 import {
   toAddedLevels,
+  toLevelLimit,
   toPartialNodes,
   toRemovedLevels,
 } from "./group-strip.utilities";
@@ -36,6 +37,37 @@ function toChangedLevels(
 }
 
 describe("group strip utilities", () => {
+  describe(toLevelLimit, () => {
+    it("caps nothing without limits", () => {
+      expect(toLevelLimit([["parity"]], one)).toBeUndefined();
+      expect(toLevelLimit([["parity"]], one, {})?.blocks).toBeUndefined();
+    });
+
+    it("blocks what would add a level past the most there may be", () => {
+      const limit = toLevelLimit([["parity"]], one, { groupingLevels: 1 });
+
+      expect(limit?.blocks(["primes"])).toBe(true);
+      expect(limit?.blocks(["parity/even"])).toBe(false);
+      expect(limit?.reason).toBe("Level limit for this grouping: 1.");
+    });
+
+    it("lets a grouping already past the most change without growing", () => {
+      const levels = [["parity"], ["primes"]];
+      const limit = toLevelLimit(levels, one, { groupingLevels: 1 });
+
+      expect(limit?.blocks(["parity/even"])).toBe(false);
+    });
+
+    it("blocks a filter past the most, never a group's own box", () => {
+      const limit = toLevelLimit([["parity/even"]], one, {
+        groupingFilters: 1,
+      });
+
+      expect(limit?.blocks(["parity/odd"])).toBe(true);
+      expect(limit?.blocks(["primes"])).toBe(false);
+    });
+  });
+
   describe(toPartialNodes, () => {
     it("marks the groups a filter narrows", () => {
       const groups = [

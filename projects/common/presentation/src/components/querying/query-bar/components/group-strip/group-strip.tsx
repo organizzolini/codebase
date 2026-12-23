@@ -108,7 +108,7 @@ export function GroupStrip(
   };
   const tree = {
     levels: chosen,
-    maximum: catalog.limits?.groupingFilters,
+    limits: catalog.limits,
     nodes: toGroupNodes(catalog.groups, true, failedGroups),
     onChanges: handleChanges,
     onLoadFilters,
