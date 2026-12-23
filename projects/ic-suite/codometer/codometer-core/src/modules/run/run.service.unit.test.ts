@@ -30,6 +30,7 @@ import { captureOutput, createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { MeasureService } from "../measure/measure.service";
+import { SourceScopeService } from "../measure/modules/source-scope/source-scope.service";
 
 import { ConfigurationListingService } from "./modules/configuration-listing/configuration-listing.service";
 import { DestinationsService } from "./modules/destinations/destinations.service";
@@ -188,6 +189,7 @@ describe(RunService, () => {
       new RenderService(new RenderFormatService()),
       listingService,
       renderConfigurationService,
+      new SourceScopeService(),
     );
   }
 
@@ -280,6 +282,7 @@ describe(RunService, () => {
         RenderService,
         ReportService,
         ReportsService,
+        SourceScopeService,
       ],
     });
 
@@ -592,20 +595,6 @@ describe(RunService, () => {
           );
         },
       );
-
-      it("keeps an unqualified limit on the default input when scoping to the source tree", async () => {
-        await measure({ check: "limits" });
-
-        expect(measureService.measure).toHaveBeenCalledWith(
-          expect.objectContaining<Partial<MeasureArguments>>({
-            configuration: expect.objectContaining<
-              Partial<ResolvedCodometerConfiguration>
-            >({
-              limits: [expect.objectContaining({ metric: "custom.Comments" })],
-            }),
-          }),
-        );
-      });
     });
 
     describe("--format", () => {

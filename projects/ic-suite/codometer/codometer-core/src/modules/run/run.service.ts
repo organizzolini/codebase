@@ -13,6 +13,7 @@ import {
 import { Injectable } from "@nestjs/common";
 
 import { MeasureService } from "../measure/measure.service";
+import { SourceScopeService } from "../measure/modules/source-scope/source-scope.service";
 
 import { ConfigurationListingService } from "./modules/configuration-listing/configuration-listing.service";
 import { DestinationsService } from "./modules/destinations/destinations.service";
@@ -40,7 +41,6 @@ import type {
 import type {
   MeasureCommandOptions,
   ResolvedCodometerConfiguration,
-  RunMode,
 } from "@codometer/input";
 import type { MetricCollection, ReportLocation } from "@codometer/output";
 
@@ -67,6 +67,7 @@ export class RunService {
     private readonly renderService: RenderService,
     private readonly listingService: ConfigurationListingService,
     private readonly renderConfigurationService: RenderConfigurationService,
+    private readonly sourceScope: SourceScopeService,
   ) {}
 
   // 🔐 Private Fields
@@ -175,23 +176,6 @@ export class RunService {
     };
   }
 
-  /** Whether a limit is written against an input: by its name in front of the metric, or unqualified where that input is the default. */
-  private limitTargetsInput(
-    configuration: ResolvedCodometerConfiguration,
-    metric: string,
-    input: string,
-  ): boolean {
-    if (metric.startsWith(`${input}.`)) {
-      return true;
-    }
-
-    const isQualified = configuration.inputs.some((configured) =>
-      metric.startsWith(`${configured.name}.`),
-    );
-
-    return !isQualified && configuration.defaultInput === input;
-  }
-
   /**
    * Reads the flags into the mode, configuration, print format, and output
    * destinations. Settles a refusal into `rejection`, so the host stops there.
@@ -222,10 +206,15 @@ export class RunService {
     }
 
     const { configurationPath } = loaded;
-    const configuration = this.scopeToMode(
-      this.applyInputsOverride(loaded.configuration, options.inputs),
-      mode,
+    const overridden = this.applyInputsOverride(
+      loaded.configuration,
+      options.inputs,
     );
+    // A source-only run, `--check limits` without `--check weigh`, needs no build.
+    const configuration =
+      mode.checksLimits && !mode.checksWeigh
+        ? this.sourceScope.narrow(overridden)
+        : overridden;
     const formatErrors: string[] = [];
     const format = this.configurationService.resolveFormat(
       options.format,
@@ -301,33 +290,6 @@ export class RunService {
         },
       };
     }
-  }
-
-  /** Narrows a source-only run, `--check limits` without `--check weigh`, to the `codebase` input, dropping the others and the limits written against them so no build is needed. */
-  private scopeToMode(
-    configuration: ResolvedCodometerConfiguration,
-    mode: RunMode,
-  ): ResolvedCodometerConfiguration {
-    if (!mode.checksLimits || mode.checksWeigh) {
-      return configuration;
-    }
-
-    const dropped = configuration.inputs
-      .map((input) => input.name)
-      .filter((name) => name !== SOURCE_INPUT);
-
-    return {
-      ...configuration,
-      inputs: configuration.inputs.filter(
-        (input) => input.name === SOURCE_INPUT,
-      ),
-      limits: configuration.limits.filter(
-        (limit) =>
-          !dropped.some((input) =>
-            this.limitTargetsInput(configuration, limit.metric, input),
-          ),
-      ),
-    };
   }
 
   // 🌎 Public Methods
