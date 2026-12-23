@@ -68,6 +68,7 @@ export type GraphqlError = z.infer<typeof errorSchema>;
 /** Starts the API on a migrated roaring database and fills it with the real ingest. */
 export async function startEnumerransApplication(): Promise<EnumerransApplication> {
   const database = await startDatabaseTestingModule({
+    analytical: true,
     database: EnumerransDatabaseModule,
     entities: [...ENUMERRANS_DATABASE_ENTITIES],
     extensions: ["roaringbitmap"],

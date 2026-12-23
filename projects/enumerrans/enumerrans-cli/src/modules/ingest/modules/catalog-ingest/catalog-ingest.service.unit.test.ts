@@ -8,7 +8,7 @@ import {
   OEIS_SEQUENCES,
   TAGS,
 } from "@codebase/enumerrans-core";
-import { MetricExpression, OeisSequence } from "@codebase/enumerrans-db";
+import { Group, MetricExpression, OeisSequence } from "@codebase/enumerrans-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -86,6 +86,19 @@ describe(CatalogIngestService, () => {
 
     expect(ids.tags.get(TAGS[0]?.slug ?? "")).toBe(`${TAGS[0]?.slug}-id`);
     expect(ids.groups.size).toBe(GROUPS.length);
+  });
+
+  it("points no group at a tag, since each names its own", async () => {
+    const { instance } = await buildTestingModule(CatalogIngestService);
+    const { manager } = catalogManager();
+
+    await instance.write(manager);
+
+    expect(manager.upsert).toHaveBeenCalledWith(
+      Group,
+      GROUPS.map(({ slug }) => expect.objectContaining({ slug, tagId: null })),
+      ["slug"],
+    );
   });
 
   it("upserts each expression by its path, then points each metric at its root", async () => {

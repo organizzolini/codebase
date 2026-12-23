@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { GROUPS, TAGS } from "@codebase/enumerrans-core";
+import { GROUPS } from "@codebase/enumerrans-core";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
@@ -195,9 +195,9 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
       });
 
       expect(headings.map(({ filter }) => filter)).toStrictEqual([
+        "primality/unit",
         "primality/prime",
         "primality/composite",
-        "primality/unit",
       ]);
     });
 
@@ -600,22 +600,13 @@ describe("enumerrans-api GraphQL end-to-end suite", () => {
     const presentFilters = async (): Promise<string[]> => {
       const found: string[] = [];
 
-      for (const { kind, slug, tag } of GROUPS) {
+      for (const { kind, nestedTags = [], slug } of GROUPS) {
         const { headings } = await level({ grouping: { levels: [slug] } });
         const filters = headings.map(({ filter }) => filter);
 
         if (kind === "tag") {
-          // A nested tag is no heading, yet is still a filter of its root.
-          const nested = TAGS.filter(
-            ({ parents, slug: child }) =>
-              child !== tag &&
-              filters.some((filter) =>
-                (parents as readonly string[]).includes(
-                  filter.slice(slug.length + 1),
-                ),
-              ),
-          ).map(({ slug: child }) => `${slug}/${child}`);
-          found.push(...new Set([...filters, ...nested]));
+          // A nested tag is no heading, yet is still a filter of its group.
+          found.push(...filters, ...nestedTags.map((tag) => `${slug}/${tag}`));
         } else {
           found.push(...filters.slice(0, 1), ...filters.slice(-1));
         }

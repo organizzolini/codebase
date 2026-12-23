@@ -18,11 +18,13 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { filterNodeOf } from "../requests/requests.utilities";
 import { ViewsService } from "../views/views.service";
 
+import { SERVED_TAGS } from "./catalog.constants";
 import { CatalogService } from "./catalog.service";
 
 import type * as Core from "@codebase/enumerrans-core";
 
-// Every real group filters and groups, so one is closed to both.
+// Every real group filters and groups, so one is closed to both. One tag is
+// named by no group, as the next ones will be until a group does.
 vi.mock("@codebase/enumerrans-core", async (importOriginal) => {
   const core = await importOriginal<typeof Core>();
 
@@ -33,6 +35,7 @@ vi.mock("@codebase/enumerrans-core", async (importOriginal) => {
         ? { ...group, isFilterable: false, isGroupable: false }
         : group,
     ),
+    TAGS: [...core.TAGS, { ...core.TAGS[0], slug: "unnamed" }],
   };
 });
 
@@ -59,9 +62,6 @@ describe(CatalogService, () => {
 
     expect(catalog.groups.map(({ slug }) => slug)).toStrictEqual(
       GROUPS.map(({ slug }) => slug),
-    );
-    expect(catalog.tags.map(({ slug }) => slug)).toStrictEqual(
-      TAGS.map(({ slug }) => slug),
     );
     expect(catalog.fields.map(({ slug }) => slug)).toStrictEqual(
       FIELDS.map(({ slug }) => slug),
@@ -110,7 +110,7 @@ describe(CatalogService, () => {
 
     expect(new Set(slugs).size).toBe(slugs.length);
     expect(new Set(slugs)).toStrictEqual(
-      new Set([...GROUPS, ...FIELDS, ...TAGS].map(({ slug }) => slug)),
+      new Set([...GROUPS, ...FIELDS, ...SERVED_TAGS].map(({ slug }) => slug)),
     );
   });
 
@@ -177,6 +177,63 @@ describe(CatalogService, () => {
 
       expect({ accepted, slug }).toStrictEqual({ accepted: operators, slug });
     }
+  });
+
+  it("lists the tags served today, and none that no group names", async () => {
+    const service = await build();
+
+    expect(service.catalog().tags.map(({ slug }) => slug)).toStrictEqual([
+      "primality",
+      "unit",
+      "prime",
+      "mersenne-prime",
+      "composite",
+      "multi-perfect",
+      "deficient",
+      "perfect",
+      "tri-perfect",
+      "quad-perfect",
+      "hemi-perfect",
+      "almost-perfect",
+      "near-perfect",
+      "quasi-deficient",
+      "quasi-perfect",
+      "semi-perfect",
+      "unitary-perfect",
+      "bi-unitary-perfect",
+      "infinitary-perfect",
+      "harmonic",
+      "sublime",
+      "highly-composite",
+      "superabundant",
+      "colossally-abundant",
+      "robin-violator",
+      "friendliness",
+      "friendly",
+      "solitary",
+      "friendliness-unknown",
+      "abundance",
+      "abundant",
+      "primitive-abundant",
+      "weird",
+      "aliquot-fate",
+      "terminates",
+      "amicable",
+      "sociable",
+      "aspiring",
+      "socially-aspiring",
+      "unresolved",
+      "untouchable",
+      "quasi-abundant",
+      "quasi-aliquot-fate",
+      "quasi-terminates",
+      "betrothed",
+      "quasi-sociable",
+      "quasi-aspiring",
+      "quasi-socially-aspiring",
+      "quasi-unresolved",
+      "quasi-untouchable",
+    ]);
   });
 
   it("leaves a group's filters to the level query", async () => {

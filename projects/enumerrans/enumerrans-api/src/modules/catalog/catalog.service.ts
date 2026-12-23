@@ -17,6 +17,8 @@ import {
 
 import { ViewsService } from "../views/views.service";
 
+import { SERVED_TAGS } from "./catalog.constants";
+
 import type { CatalogEntity } from "./catalog.entities";
 import type { CatalogAttribute, GraphQLData } from "@codebase/interface";
 
@@ -37,11 +39,11 @@ export class CatalogService {
   // 🔏 Private Methods
 
   /**
-   * One attribute per slug: groups, then fields, then the tags no group
-   * shares a slug with. Each offers only the strips the API answers.
+   * One attribute per slug: groups, then fields, then the served tags no group
+   * shares a slug with. Each offers the strips the API answers.
    */
   private attributes(): GraphQLData<CatalogAttribute>[] {
-    const tagSlugs = new Set<string>(TAGS.map(({ slug }) => slug));
+    const tagSlugs = new Set<string>(SERVED_TAGS.map(({ slug }) => slug));
     const groupSlugs = new Set<string>(GROUPS.map(({ slug }) => slug));
 
     return [
@@ -69,7 +71,7 @@ export class CatalogService {
         slug,
         strips: [QueryStrip.FILTER, QueryStrip.SELECT, QueryStrip.SORT],
       })),
-      ...TAGS.filter(({ slug }) => !groupSlugs.has(slug)).map(
+      ...SERVED_TAGS.filter(({ slug }) => !groupSlugs.has(slug)).map(
         ({ name, note, slug }) => ({
           isDiscrete: false,
           isNumeric: false,
@@ -95,10 +97,11 @@ export class CatalogService {
         oeis: [...oeis],
         slug,
       })),
-      groups: GROUPS.map(({ field, slug, tag }) => ({
+      groups: GROUPS.map(({ field, slug }) => ({
         oeis: [
           ...(FIELDS.find((candidate) => candidate.slug === field)?.oeis ??
-            TAGS.find((candidate) => candidate.slug === tag)?.oeis ??
+            // Most tag groups share a slug with the tag above theirs.
+            TAGS.find((candidate) => candidate.slug === slug)?.oeis ??
             []),
         ],
         slug,
@@ -129,7 +132,7 @@ export class CatalogService {
         note,
         rank,
       })),
-      tags: TAGS.map(({ name, note, oeis, slug }) => ({
+      tags: SERVED_TAGS.map(({ name, note, oeis, slug }) => ({
         name,
         note,
         oeis: [...oeis],
