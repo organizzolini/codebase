@@ -98,7 +98,7 @@ type CalendarGroup {
   label: String!
 
   """
-  Selected metric values over the group's events, followed by selected column and tag distinct counts and span counts.
+  Selected metric values over the group's events, followed by selected column and tag distinct counts, span counts and day counts.
   """
   values: [MetricValue!]!
 }
@@ -463,11 +463,16 @@ type Query {
 }
 
 """
-Selects exactly one event column, tag key, catalog metric slug, or day span.
+Selects exactly one event column, tag key, catalog metric slug, day span, or days.
 """
 input SelectionItemInput {
   """Event column to select: name, start, end, or duration."""
   column: String
+
+  """
+  Counts each group's events on every local day of the date filter they touch.
+  """
+  days: Boolean
 
   """Catalog metric slug to measure."""
   metric: String

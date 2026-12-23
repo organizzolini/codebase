@@ -1,5 +1,3 @@
-import type { EventRecord } from "../../../events/events.types";
-import type { TagIndex } from "../../../tags/tags.types";
 import type {
   AGGREGATE_KINDS,
   EXPRESSION_OPERATORS,
@@ -9,26 +7,8 @@ import type { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 // 🏷️ Types
 
-/** What a measure reads of the events it measures. */
-export interface AggregateContext {
-  index: TagIndex;
-  /** Whether the group lies inside a During period. */
-  isPeriod: boolean;
-  /** The span the clipped measures cut events to, in epoch milliseconds. */
-  span: MeasuredSpan;
-  /** Limits the tags counted to those beneath this tag. */
-  tagRoot: null | string;
-}
-
 /** How a measure's rows combine. */
 export type AggregateKind = (typeof AGGREGATE_KINDS)[number];
-
-/** One kind's aggregate over a group's events. */
-export type Aggregator = (
-  events: readonly EventRecord[],
-  measure: Readonly<{ argument: null | number; read: EventReader | null }>,
-  context: AggregateContext,
-) => null | number;
 
 /** A thing measured about a group of events. */
 export interface CatalogMeasure {
@@ -40,11 +20,9 @@ export interface CatalogMeasure {
   note: string;
   /** Narrows it to the events that last. */
   progressiveOnly: boolean;
-  /** What it reads of an event; none for the kinds that read the event whole. */
-  read: EventReader | null;
+  /** The SQL it reads of an event `e`; none for the kinds that read it whole. */
+  read: null | string;
   slug: string;
-  /** The SQL that stores it in the facts; none when it is not stored. */
-  stored: null | StoredMeasure;
   unit: MetricUnit;
 }
 
@@ -65,9 +43,6 @@ export interface CatalogMetric {
 
 /** What a metric reads over no events: a number, or none. */
 export type EmptyValue = null | number;
-
-/** Reads one event's value; null leaves the event out of an extreme, since an open edge has no instant to read. */
-export type EventReader = (event: EventRecord) => null | number | string;
 
 /** What a node is built against: children and slugs. */
 export interface ExpressionContext {
@@ -102,8 +77,8 @@ export interface MeasureSpec {
   argument?: number | undefined;
   /** Narrows it to the events that last. */
   progressiveOnly?: boolean | undefined;
-  /** What it reads of an event; none for the kinds that read the event whole. */
-  read?: EventReader | undefined;
+  /** The SQL it reads of an event `e`; none for the kinds that read it whole. */
+  read?: string | undefined;
   /** What it is measured in, checked against its row. */
   unit: MetricUnit;
 }
@@ -119,14 +94,4 @@ export interface MetricCatalogRows {
   expressions: MetricExpression[];
   measures: Measure[];
   metrics: Metric[];
-}
-
-/** How a stored measure is computed in SQL, from its catalog row. */
-export interface StoredMeasure {
-  /** Combines the values of events, and of days. */
-  aggregate: "max" | "min" | "sum";
-  /** SQL over `calendar_events` as `e`: the value an event adds. */
-  expression: string;
-  /** SQL over `e` an event must meet; none counts all. */
-  predicate: null | string;
 }

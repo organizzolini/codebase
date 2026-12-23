@@ -52,7 +52,8 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [src/modules/database/database.module.ts](src/modules/database/database.module.ts): NestJS database module
 - [src/modules/database/database.service.ts](src/modules/database/database.service.ts): Database service
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
-- [documentation/metrics-facts.md](documentation/metrics-facts.md): The metrics facts, filters and groups, and the SQL for each metric
+- [documentation/analytical-tables.md](documentation/analytical-tables.md): The local-time columns, the tag trees and the analytical copies
+- [documentation/catalog-tables.md](documentation/catalog-tables.md): The 18 measures the migrations seed
 - [infrastructure/benchmark/README.md](infrastructure/benchmark/README.md): The century-scale metrics benchmark on DuckLake, its timings and decisions
 
 ## 🔭 Caelundas Database
@@ -98,24 +99,17 @@ application's `ConfigModule` must be global, and spreads
 
 ## The schema
 
-| Entity                      | Table                                              | Holds                                                                                       |
-| --------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `CalendarEvent`             | `calendar_events`                                  | One detected event for one observer location                                                |
-| `Tag`                       | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view |
-| `CalendarEventTag`          | `calendar_event_tags`                              | An event carrying a tag                                                                     |
-| `Star`                      | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any     |
-| `Constellation`             | `constellations`                                   | One of the 88 IAU constellations                                                            |
-| `ConstellationEdge`         | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)    |
-| `Measure`                   | `measures`                                         | Seeded catalog: a thing measured about a group of events                                    |
-| `Metric`                    | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                         |
-| `MetricExpression`          | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                         |
-| `CalendarEventFact`         | `calendar_event_facts`                             | One measure at one filter a row: `filter_id`, `measure_id`, `measurement`                   |
-| `Dimension`                 | `dimensions`                                       | Seeded catalog: a way events are sliced (name, day, week, month, year, tag)                 |
-| `DimensionEdge`             | `dimension_edges`                                  | Seeded `@Graph` edges: a time dimension and the coarser one it rolls up into                |
-| `Group`                     | `groups`                                           | Seeded catalog: a set of dimensions (day, tag, day and tag, ...)                            |
-| `GroupDimension`            | `group_dimensions`                                 | The dimensions of a group                                                                   |
-| `Filter`                    | `filters`                                          | A group instantiated: a day, or a tag on a day, each pinning its values                     |
-| `CalendarEventTagSet`       | `calendar_event_tag_sets`                          | Materialized view: an event's tags as two sorted arrays                                     |
+| Entity                | Table                                              | Holds                                                                                       |
+| --------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `CalendarEvent`       | `calendar_events`                                  | One detected event for one observer location                                                |
+| `Tag`                 | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view |
+| `CalendarEventTag`    | `calendar_event_tags`                              | An event carrying a tag                                                                     |
+| `Star`                | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any     |
+| `Constellation`       | `constellations`                                   | One of the 88 IAU constellations                                                            |
+| `ConstellationEdge`   | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)    |
+| `Measure`             | `measures`                                         | Seeded catalog: a thing measured about a group of events                                    |
+| `Metric`              | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                         |
+| `MetricExpression`    | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                         |
 
 Entities are named by class: the shared naming strategy makes the tables
 plural and the columns snake case, so no entity names a table or a schema.
@@ -149,8 +143,7 @@ latitude, longitude)`, so a re-run updates the row it wrote and a second
   generated columns, `(start at time zone timezone)::date` and `extract(hour from ...)`, which
   Postgres 18 accepts because `timezone(text, timestamptz)` is immutable (only a `::text` cast is
   refused); the entity marks them `insert: false, update: false`, so nothing writes them. The
-  duration minutes, temporality and weekday are computed inline; the expressions are in
-  [documentation/metrics-facts.md](documentation/metrics-facts.md).
+  duration minutes, temporality and weekday are computed inline; [documentation/analytical-tables.md](documentation/analytical-tables.md) has the expressions.
 
 ## The read model
 
@@ -162,24 +155,35 @@ among its siblings for each: the API walks every path from the roots, takes the
 shortest as a tag's depth where one is needed, and lists the tag under each parent
 with one id.
 
-### The metrics facts
+### What the reads query
 
-Charts, Totals, the Table and the Timeline read two things. `calendar_event_facts`
-holds **one measure at one filter a row** (a `filter_id`, a `measure_id` and a
-`measurement` in the measure's unit) for the measures that merge across days, over every
-stored event. A
-`filters` row is a `groups` row (a set of `dimensions`) instantiated: it pins a
-`date`, a `tag_id` or an `event_name`, so a local day, or a tag on a day, the
-tag's filters all beneath the day's. The materialized
-view `calendar_event_tag_sets` holds each event's tags as `tag_ids` (given directly)
-and `ancestor_tag_ids`, so a tag filter matches `tag_ids || ancestor_tag_ids`.
-`CaelundasDatabaseService.refreshViews(manager)` refreshes the views concurrently, and
-`FactsService.refresh(manager)` of `caelundas-cli` then brings the filters and facts up to
-date, in the caller's transaction when it has one: a command line ingest ends with it, and
-`nx run caelundas-cli:start:refresh-metrics` does so from a shell. The design, the
-sizes, the inline local-time expressions, the measures, metrics and expression trees
-are in [documentation/metrics-facts.md](documentation/metrics-facts.md), and the
-rows of the catalog tables in [documentation/catalog-tables.md](documentation/catalog-tables.md).
+The API reads events, their tags and the `tag_trees` view, and the analytical copies
+hold the rest. The metrics facts, their filters, groups and dimensions, and the tag
+sets view were dropped in `1798200000000`. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them.
+[documentation/analytical-tables.md](documentation/analytical-tables.md) describes what remains.
+
+## The analytical tables
+
+`caelundas_analytical` holds DuckLake copies of `calendar_events`,
+`calendar_event_tags`, `tags`, `tag_edges` and `tag_trees`, under the same names
+and columns, except that `calendar_event_tags` also carries its event's `start`.
+The two tables with `start` are partitioned by `year("start")` and sorted by it.
+They are not entities, so the entity relationship diagram leaves them out.
+
+Writes to the four source tables mark a change, and a pg_cron job copies all five
+tables each minute while there is one, through
+`caelundas_analytical.ingest_analytical_data`. See the
+[persistence README](../../common/persistence/README.md#analytical-ingest). To
+ingest now, or to see what would be copied:
+
+```bash
+nx run caelundas-db:ingest --args="--environment local --dry-run"
+nx run caelundas-db:ingest --args="--environment staging"
+```
+
+The migrations need the analytical Postgres image (pg_duckdb, pg_ducklake and
+pg_cron, with the role granted `ducklake_superuser` and pg_cron's scheduling), so
+a test harness that runs them passes `analytical: true`.
 
 ## Migrations
 
@@ -201,10 +205,11 @@ quarter dimension and group, with the facts filtered by it, and links a year ove
 renaming the unique indexes and adding one over the id of `tags` and `metric_expressions`;
 `1796600000000` adds `tags.key`, each tag's slugs along its shortest path joined by `/` (by `_` from `1797400000000`, as in `sign_zodiac_aries`), backfills it, and makes `tags_natural_key` unique on it, so a merge matches tags. `metric_expressions` stays keyed on its id.
 `1797300000000` renames `filters.period` to `date` where an earlier version of `1796200000000` left it.
-`1798100000000` stores the spans the ephemeris limits cut off with an infinite edge in place of
-1900-01-01 or 2100-12-31, deleting the repeats that makes; run `refresh-metrics` after it, since the
-stored facts and views are stale until then. Its `down` puts the limits back, but neither the deleted
-repeats nor the unit tags.
+`1798000000000` adds the nullable `stars.name`.
+`1798100000000` creates the analytical tables and their ingest. `1798200000000` drops the metrics facts, filters, groups, dimensions and the tag sets view; its `down` recreates them with their seeds. The functions `window_events`, `expand_keys` and `expand_tags` were dropped with them.
+`1798300000000` stores the spans the ephemeris limits cut off with an infinite edge in place of
+1900-01-01 or 2100-12-31, deleting the repeats that makes; the next ingest copies them to the analytical
+tables. Its `down` puts the limits back, but neither the deleted repeats nor the unit tags.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
@@ -213,6 +218,18 @@ It ends by setting the caelundas role's default `search_path` to its schema (`AL
 The seed (the measures, the metrics, their expression trees with the
 closure rows, then each metric's `expression_id`) and the two functions `expand_keys` and `expand_tags`
 and the seed of the dimensions, their edges, the `groups` and the table comment are further additions, placed before the view. The `tag_edges_guard` and `tags_root_guard` triggers (no cycle, no repeated name or slug among siblings or roots) are hand edits too, placed before the closure view.
+
+`1798100000000` is written entirely by hand, since `generate` knows nothing of
+DuckLake. It sets the database's own `ducklake.default_table_path` before the
+first DuckLake table, and creates the tables, their `_source` views (`start` on
+the tag links, and the tag tree walked live, since a refresh of `tag_trees` marks
+no change), the change triggers, the procedure, and the job. It freezes a copy of
+the SQL of persistence's `installAnalyticalIngest` rather than importing it,
+because TypeORM loads a migration natively and a later change to the helper must
+not change what ran. Its job is scheduled from the `cron` database through a
+second connection, so it is not in the extracted `.sql` pair. A column added to
+one of the five tables needs the same column on its analytical copy, in the same
+migration.
 
 ## Drawing the tag tree
 

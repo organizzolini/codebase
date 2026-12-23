@@ -1,0 +1,13 @@
+{
+  "filtering": [
+    {
+      "field": "date",
+      "negated": false,
+      "operator": "BETWEEN",
+      "values": ["__FROM__", "__TO__"]
+    }
+  ],
+  "grouping": [["during_month"], ["sign"]],
+  "pagination": { "limit": 100 },
+  "selection": [{ "metric": "events" }]
+}

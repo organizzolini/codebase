@@ -6,16 +6,11 @@ import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
-  createEventRecord,
-  OPEN_EDGES,
-} from "../../../../../testing/event-record";
-import {
   createSeedCatalog,
   createSeedRows,
   createSeedTrees,
   SEEDED_METRIC_SLUGS,
 } from "../../../../../testing/metrics/metric-catalog";
-import { createTagIndex } from "../../../../../testing/tags/tag-index";
 
 import {
   MEASURE_REGISTRY,
@@ -26,21 +21,9 @@ import { MeasuresService } from "./measures.service";
 import { CatalogBuilderService } from "./modules/catalog-builder/catalog-builder.service";
 import { MetricUnit } from "./modules/catalog-builder/metric-unit.entities";
 
-import type { EventRecord } from "../../../events/events.types";
-import type {
-  AggregateContext,
-  AggregateKind,
-  CatalogMeasure,
-} from "./measures.types";
-
 const findMeasures = vi.fn<(options: unknown) => Promise<unknown[]>>();
 const findMetrics = vi.fn<(options: unknown) => Promise<unknown[]>>();
 const findTrees = vi.fn<() => Promise<unknown[]>>();
-const HOUR = 3_600_000;
-const START = Date.parse("2026-03-01T00:00:00Z");
-const PLANET = "0199b1a0-0000-7000-8000-000000000002";
-const MARS = "0199b1a0-0000-7000-8000-000000000001";
-
 /** Answers each of the three reads with the seeded rows. */
 function answerSeed(): void {
   const rows = createSeedRows();
@@ -50,41 +33,6 @@ function answerSeed(): void {
   findTrees.mockResolvedValue(createSeedTrees());
 }
 
-/** The context, the tag root and the span of the first six hours. */
-async function contextOf(
-  tagRoot: null | string = null,
-): Promise<AggregateContext> {
-  return {
-    index: await createTagIndex([
-      { children: [{ id: MARS, name: "Mars" }], id: PLANET, name: "Planet" },
-    ]),
-    isPeriod: false,
-    span: { end: START + 6 * HOUR, start: START },
-    tagRoot,
-  };
-}
-
-/** A catalog measure of the kind, the rest left blank. */
-function measureOf(
-  kind: AggregateKind,
-  fields: Partial<CatalogMeasure> = {},
-): CatalogMeasure {
-  return {
-    aggregate: kind,
-    argument: null,
-    icon: "",
-    id: kind,
-    name: kind,
-    note: "",
-    progressiveOnly: false,
-    read: null,
-    slug: kind,
-    stored: null,
-    unit: "count",
-    ...fields,
-  };
-}
-
 /** The value, failing the test when there is none. */
 function only<Value>(value: undefined | Value): Value {
   if (value === undefined) {
@@ -92,26 +40,6 @@ function only<Value>(value: undefined | Value): Value {
   }
 
   return value;
-}
-
-/** An event lasting the hours from the start, tagged by the path if given. */
-function span(
-  id: string,
-  from: number,
-  hours: number,
-  path?: string,
-): EventRecord {
-  return createEventRecord({
-    directTagIds: [MARS],
-    durationMinutes: hours * 60,
-    end: START + (from + hours) * HOUR,
-    id,
-    start: START + from * HOUR,
-    tags:
-      path === undefined
-        ? []
-        : [{ depth: 1, id, name: id, names: [id], path, slug: id }],
-  });
 }
 
 describe(MeasuresService, () => {
@@ -433,266 +361,6 @@ describe(MeasuresService, () => {
       expect(OPERATORS.least(1, null)).toBe(1);
       expect(OPERATORS.coalesce(null, 2)).toBe(2);
       expect(OPERATORS.coalesce(1, 2)).toBe(1);
-    });
-  });
-
-  describe("aggregate", () => {
-    it("sums, counts and spans what each event reads", async () => {
-      expect.hasAssertions();
-
-      const context = await contextOf();
-      const events = [span("a", 0, 2), span("b", 1, 2), span("c", 5, 3)];
-      const read = measureOf("sum", { read: (event) => event.durationMinutes });
-
-      expect(service.aggregate(read, events, context)).toBe(420);
-      expect(
-        service.aggregate(
-          measureOf("count-distinct", { read: (event) => event.startLocalDay }),
-          events,
-          context,
-        ),
-      ).toBe(1);
-      expect(
-        service.aggregate(measureOf("distinct-names"), events, context),
-      ).toBe(3);
-      expect(service.aggregate(measureOf("period"), events, context)).toBe(360);
-      expect(service.aggregate(measureOf("union"), events, context)).toBe(360);
-    });
-
-    it("finds the first and the last of what events read, none for no events", async () => {
-      expect.hasAssertions();
-
-      const context = await contextOf();
-      const events = [span("a", 1, 1), span("b", 3, 1)];
-      const read = (event: EventRecord): number => event.start;
-
-      expect(
-        service.aggregate(measureOf("minimum", { read }), events, context),
-      ).toBe(START + HOUR);
-      expect(
-        service.aggregate(measureOf("maximum", { read }), events, context),
-      ).toBe(START + 3 * HOUR);
-      expect(
-        service.aggregate(measureOf("minimum", { read }), [], context),
-      ).toBeNull();
-      expect(
-        service.aggregate(measureOf("maximum", { read }), [], context),
-      ).toBeNull();
-    });
-
-    it("leaves an open span out of every length, date and day it lacks", async () => {
-      expect.hasAssertions();
-
-      const context = await contextOf();
-      const open = {
-        ...span("open", 0, 1),
-        durationMinutes: OPEN_EDGES.durationMinutes,
-        start: OPEN_EDGES.start,
-        startLocalDay: OPEN_EDGES.startLocalDay,
-      };
-      const measure = (slug: string, events: EventRecord[]): null | number => {
-        const spec = MEASURE_REGISTRY[slug];
-
-        return service.aggregate(
-          measureOf(spec?.aggregate ?? "sum", {
-            argument: spec?.argument ?? null,
-            read: spec?.read ?? null,
-            slug,
-          }),
-          events,
-          context,
-        );
-      };
-      const both = [open, span("closed", 2, 3)];
-
-      expect(measure("events", both)).toBe(2);
-      expect(measure("progressive-events", both)).toBe(1);
-      expect(measure("perfective-events", both)).toBe(0);
-      expect(measure("days-with-events", both)).toBe(1);
-      expect(measure("days-with-events", [open])).toBe(0);
-      expect(measure("duration", both)).toBe(180);
-      expect(measure("covered-duration", both)).toBe(180);
-      expect(measure("shortest-progressive-duration", both)).toBe(180);
-      expect(measure("first-start", both)).toBe(START + 2 * HOUR);
-      expect(measure("first-start", [open])).toBeNull();
-      expect(measure("clipped-duration", [open])).toBe(60);
-    });
-
-    it("finds the minimum and maximum over 150,000 events without blowing the call stack", async () => {
-      expect.hasAssertions();
-
-      const context = await contextOf();
-      const count = 150_000;
-      const events = Array.from({ length: count }, (_, index) =>
-        createEventRecord({
-          id: `event-${String(index)}`,
-          start: START + ((index + 7) % count),
-        }),
-      );
-      const read = (event: EventRecord): number => event.start;
-
-      expect(
-        service.aggregate(
-          measureOf("minimum", { read, slug: "first-start" }),
-          events,
-          context,
-        ),
-      ).toBe(START);
-      expect(
-        service.aggregate(
-          measureOf("maximum", { read, slug: "last-start" }),
-          events,
-          context,
-        ),
-      ).toBe(START + count - 1);
-    });
-
-    it("refuses a measure of a kind that reads a value but has no reader", async () => {
-      expect.hasAssertions();
-
-      const context = await contextOf();
-
-      expect(() =>
-        service.aggregate(measureOf("sum"), [span("a", 0, 1)], context),
-      ).toThrow(/reads no value/u);
-    });
-
-    it("counts the direct tags, those beneath the root when it is given", async () => {
-      expect.hasAssertions();
-
-      const events = [span("a", 0, 1), span("b", 1, 1)];
-
-      expect(
-        service.aggregate(
-          measureOf("distinct-tags"),
-          events,
-          await contextOf(),
-        ),
-      ).toBe(1);
-      expect(
-        service.aggregate(
-          measureOf("distinct-tags"),
-          events,
-          await contextOf(PLANET),
-        ),
-      ).toBe(1);
-      expect(
-        service.aggregate(
-          measureOf("distinct-tags"),
-          events,
-          await contextOf("0199b1a0-0000-7000-8000-0000000000ff"),
-        ),
-      ).toBe(0);
-    });
-
-    it("clips the events to the span, the covered time counting overlaps once", async () => {
-      expect.hasAssertions();
-
-      const context = await contextOf();
-      const events = [span("a", -2, 4), span("b", 1, 3), span("c", 5, 4)];
-
-      expect(service.aggregate(measureOf("clipped-sum"), events, context)).toBe(
-        (2 + 3 + 1) * 60,
-      );
-      expect(
-        service.aggregate(measureOf("clipped-union"), events, context),
-      ).toBe((4 + 1) * 60);
-      expect(
-        service.aggregate(
-          measureOf("clipped-sum"),
-          [span("z", 10, 1)],
-          context,
-        ),
-      ).toBe(0);
-    });
-
-    it("clips only the duration and covered duration inside a During period", async () => {
-      expect.hasAssertions();
-
-      const context = { ...(await contextOf()), isPeriod: true };
-      const events = [span("a", -2, 4), span("b", 1, 3)];
-      const sum = measureOf("sum", {
-        read: (event) => event.durationMinutes,
-        slug: "duration",
-      });
-      const union = measureOf("union", { slug: "covered-duration" });
-      const count = measureOf("sum", { read: () => 1, slug: "events" });
-
-      expect(service.aggregate(sum, events, context)).toBe((2 + 3) * 60);
-      expect(service.aggregate(union, events, context)).toBe(4 * 60);
-      expect(service.aggregate(count, events, context)).toBe(2);
-      expect(
-        service.aggregate(sum, events, { ...context, isPeriod: false }),
-      ).toBe((4 + 3) * 60);
-    });
-
-    it("reads the longest, shortest and median of the events that last", async () => {
-      expect.hasAssertions();
-
-      const context = await contextOf();
-      const events = [
-        span("a", 0, 1),
-        span("b", 0, 3),
-        span("c", 0, 2),
-        span("d", 0, 0),
-      ];
-
-      expect(
-        service.aggregate(measureOf("progressive-max"), events, context),
-      ).toBe(180);
-      expect(
-        service.aggregate(measureOf("progressive-min"), events, context),
-      ).toBe(60);
-      expect(
-        service.aggregate(
-          measureOf("progressive-percentile", { argument: 0.5 }),
-          events,
-          context,
-        ),
-      ).toBe(120);
-      expect(
-        service.aggregate(
-          measureOf("progressive-percentile", { argument: 0.25 }),
-          events,
-          context,
-        ),
-      ).toBe(90);
-      expect(
-        service.aggregate(measureOf("progressive-percentile"), events, context),
-      ).toBe(120);
-      expect(
-        service.aggregate(
-          measureOf("progressive-percentile"),
-          [span("d", 0, 0)],
-          context,
-        ),
-      ).toBeNull();
-      expect(
-        service.aggregate(measureOf("progressive-max"), [], context),
-      ).toBeNull();
-      expect(
-        service.aggregate(measureOf("progressive-min"), [], context),
-      ).toBeNull();
-    });
-
-    it("narrows a progressive-only measure to the events with the Progressive tag or one beneath it", async () => {
-      expect.hasAssertions();
-
-      const context = await contextOf();
-      const events = [
-        span("a", 0, 1, "temporality_progressive"),
-        span("b", 1, 1, "temporality_progressive_hours"),
-        span("c", 2, 1, "temporality_progressive-other"),
-        span("d", 3, 1),
-      ];
-
-      expect(
-        service.aggregate(
-          measureOf("clipped-sum", { progressiveOnly: true }),
-          events,
-          context,
-        ),
-      ).toBe(120);
     });
   });
 

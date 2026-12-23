@@ -1,3 +1,18 @@
+## 0.0.71 (2026-12-23)
+
+### 🚀 Features
+
+- **caelundas:** ✨ finish touch, hidden targets and clicks in the skyfield focus ([#3597](https://github.com/organizzolini/codebase/pull/3597), [#3540](https://github.com/organizzolini/codebase/issues/3540), [#3541](https://github.com/organizzolini/codebase/issues/3541), [#3542](https://github.com/organizzolini/codebase/issues/3542), [#3543](https://github.com/organizzolini/codebase/issues/3543), [#3544](https://github.com/organizzolini/codebase/issues/3544), [#3545](https://github.com/organizzolini/codebase/issues/3545))
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 make every event and menu work by touch ([#3614](https://github.com/organizzolini/codebase/pull/3614), [#3603](https://github.com/organizzolini/codebase/issues/3603))
+- **caelundas,configuration:** 🐛 keep skyfield labels clear of the shapes around them ([#3600](https://github.com/organizzolini/codebase/pull/3600), [#3595](https://github.com/organizzolini/codebase/issues/3595))
+
+### 🔥 Performance
+
+- **lexico,meanderaw,conformetry:** ⚡️ run web unit tests in a shared module registry ([#3596](https://github.com/organizzolini/codebase/pull/3596), [#3520](https://github.com/organizzolini/codebase/issues/3520))
+
 ## 0.0.70 (2026-12-22)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.

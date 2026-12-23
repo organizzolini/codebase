@@ -62,10 +62,12 @@ export type PaginationInput = {
   page?: number | null | undefined;
 };
 
-/** Selects exactly one event column, tag key, catalog metric slug, or day span. */
+/** Selects exactly one event column, tag key, catalog metric slug, day span, or days. */
 export type SelectionItemInput = {
   /** Event column to select: name, start, end, or duration. */
   column?: string | null | undefined;
+  /** Counts each group's events on every local day of the date filter they touch. */
+  days?: boolean | null | undefined;
   /** Catalog metric slug to measure. */
   metric?: string | null | undefined;
   /** Counts each group's events that run through the span, one value per span asked. */

@@ -86,6 +86,31 @@ export interface InsertedEvent {
 type SeedEvent = Required<InsertedEvent>;
 
 /**
+ * Copies the transactional rows into the analytical tables. A pooled backend
+ * that ingested before can hold DuckLake's inlined data as it was and lose the
+ * commit, which a second try reads afresh; pg_cron's backends are always new.
+ */
+export async function ingestAnalyticalData(
+  database: DatabaseTestingModule,
+): Promise<void> {
+  const ingest = async (): Promise<void> => {
+    await database.dataSource.query(
+      `call caelundas_analytical.ingest_analytical_data('caelundas', array['calendar_events', 'calendar_event_tags', 'tags', 'tag_edges', 'tag_trees'])`,
+    );
+  };
+
+  try {
+    await ingest();
+  } catch (error) {
+    if (!String(error).includes("Transaction conflict")) {
+      throw error;
+    }
+
+    await ingest();
+  }
+}
+
+/**
  * Inserts an event with its tag links through the repositories. Call
  * {@link refreshTagViews} after the last one.
  */
@@ -112,56 +137,20 @@ export async function insertCalendarEvent(
 }
 
 /**
- * Refreshes the tag trees and tag sets the reads depend on, and rebuilds the
- * day facts the way `caelundas-cli` does, from the catalog's measure SQL.
+ * Refreshes the tag trees the reads depend on, then copies the rows into the
+ * analytical tables the reads query.
  */
 export async function refreshTagViews(
   database: DatabaseTestingModule,
 ): Promise<void> {
-  const { dataSource } = database;
-
   await database.module
     .get(CaelundasDatabaseService)
-    .refreshViews(dataSource.manager);
-  await dataSource.query(
-    `delete from filters where group_id in (select id from "groups" where slug = 'day')`,
-  );
-  await dataSource.query(
-    `insert into filters (group_id, date)
-    select g.id, e.start_local_day from calendar_events e join "groups" g on g.slug = 'day'
-    group by g.id, e.start_local_day`,
-  );
-
-  const measures = await dataSource.query<
-    {
-      aggregate: string;
-      expression: string;
-      id: string;
-      predicate: null | string;
-    }[]
-  >(
-    `select id, "aggregate", expression, predicate from measures where "aggregate" is not null`,
-  );
-
-  for (const { aggregate, expression, id, predicate } of measures) {
-    const input =
-      predicate === null
-        ? expression
-        : `case when ${predicate} then ${expression} end`;
-
-    await dataSource.query(
-      `insert into calendar_event_facts (filter_id, measure_id, measurement)
-      select f.id, $1::uuid, ${aggregate}(${input}) from calendar_events e
-      join filters f on f.date = e.start_local_day
-      join "groups" g on g.id = f.group_id and g.slug = 'day'
-      group by f.id having ${aggregate}(${input}) <> 0`,
-      [id],
-    );
-  }
+    .refreshViews(database.dataSource.manager);
+  await ingestAnalyticalData(database);
 }
 
 /**
- * Seeds the fixture tags and five events, then refreshes the read model.
+ * Seeds the fixture tags and five events, then refreshes the tag trees.
  * Returns the tags by name.
  */
 export async function seedEvents(
@@ -341,8 +330,13 @@ export async function seedFilterTags(
  * Serves `EventsModule` over Apollo and Express, against a migrated Postgres
  * container on an ephemeral port. Nothing is seeded: call {@link seedEvents}.
  */
-export async function startEventsApplication(): Promise<EventsApplication> {
+export async function startEventsApplication(
+  options: { readonly memoryBytes?: number } = {},
+): Promise<EventsApplication> {
   const database = await startDatabaseTestingModule({
+    ...options,
+    // The migrations create DuckLake tables.
+    analytical: true,
     database: CaelundasDatabaseModule,
     entities: [...CAELUNDAS_DATABASE_ENTITIES],
     imports: [

@@ -2,37 +2,19 @@
 
 <!-- postgresql-erd:start -->
 
-[MetricExpression (14 tables)](#metricexpression-14-tables) · [ConstellationEdge (4 tables)](#constellationedge-4-tables) · [Standalone tables](#standalone-tables)
+[Tag (4 tables)](#tag-4-tables) · [ConstellationEdge (4 tables)](#constellationedge-4-tables) · [MetricExpression (4 tables)](#metricexpression-4-tables) · [Standalone tables](#standalone-tables)
 
-## MetricExpression (14 tables)
+## Tag (4 tables)
 
 ```mermaid
 erDiagram
   direction LR
-  CalendarEventFact }o--|| Filter : filter
-  CalendarEventFact }o--|| Measure : measure
   CalendarEventTag }o--|| CalendarEvent : calendarEvent
   CalendarEventTag }o--|| Tag : tag
-  Dimension ||--o{ DimensionEdge : childEdges
-  Dimension ||--o{ DimensionEdge : parentEdges
-  DimensionEdge }o--|| Dimension : source
-  DimensionEdge }o--|| Dimension : target
-  Filter }o--|| Group : group
-  Filter }o--|| Filter : parent
-  Filter }o--|| Tag : tag
-  GroupDimension }o--|| Dimension : dimension
-  GroupDimension }o--|| Group : group
-  Metric }o--|| MetricExpression : expression
-  MetricExpression ||--o{ MetricExpression : children
-  MetricExpression }o--|| Measure : measure
-  MetricExpression }o--|| Metric : metric
-  MetricExpression }o--|| MetricExpression : parent
   Tag ||--o{ TagEdge : childEdges
   Tag ||--o{ TagEdge : parentEdges
   TagEdge }o--|| Tag : source
   TagEdge }o--|| Tag : target
-  metric_expressions_closure }o--|| MetricExpression : ancestor_id
-  metric_expressions_closure }o--|| MetricExpression : descendant_id
   CalendarEvent {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -50,63 +32,85 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  CalendarEventFact {
-    string filterId PK "not nullable"
-    string measureId PK "not nullable"
-    float measurement "not nullable"
-  }
   CalendarEventTag {
     string calendarEventId PK "not nullable"
     string tagId PK "not nullable"
   }
-  Dimension {
+  Tag {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string icon "not nullable"
+    string icon "nullable"
+    boolean isDefaultGroup "not nullable"
+    boolean isFilterable "not nullable"
+    boolean isGroupable "not nullable"
+    boolean isSelectable "not nullable"
+    boolean isSortable "not nullable"
+    string key "not nullable"
     string name "not nullable"
-    string note "not nullable"
+    string note "nullable"
     int rank "not nullable"
     string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  DimensionEdge {
+  TagEdge {
     string source_node PK "not nullable"
     string target_node PK "not nullable"
   }
-  Filter {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    date date "nullable"
-    string eventName "nullable"
-    string groupId "not nullable"
-    string icon "nullable"
-    string name "nullable"
-    string note "nullable"
-    string parentId "nullable"
-    string slug "nullable"
-    string tagId "nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-  }
-  Group {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    string icon "not nullable"
+```
+
+## ConstellationEdge (4 tables)
+
+```mermaid
+erDiagram
+  direction LR
+  Constellation ||--o{ ConstellationEdge : edges
+  ConstellationBoundary }o--|| Constellation : firstConstellation
+  ConstellationBoundary }o--|| Constellation : secondConstellation
+  ConstellationEdge }o--|| Constellation : constellation
+  ConstellationEdge }o--|| Star : source
+  ConstellationEdge }o--|| Star : target
+  Star ||--o{ ConstellationEdge : incomingEdges
+  Star ||--o{ ConstellationEdge : outgoingEdges
+  Constellation {
+    string designation PK "not nullable"
+    boolean isZodiac "not nullable"
     string name "not nullable"
-    string note "not nullable"
-    int rank "not nullable"
-    string slug "not nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
   }
-  GroupDimension {
-    string dimensionId PK "not nullable"
-    string groupId PK "not nullable"
+  ConstellationBoundary {
+    string firstConstellationId PK "not nullable"
+    string secondConstellationId PK "not nullable"
+    int sequence PK "not nullable"
+    json points "not nullable"
   }
+  ConstellationEdge {
+    string constellationId PK "not nullable"
+    int sourceNode PK "not nullable"
+    int targetNode PK "not nullable"
+  }
+  Star {
+    int hipparcosNumber PK "not nullable"
+    float colorIndex "not nullable"
+    float declinationDegrees "not nullable"
+    float magnitude "not nullable"
+    string name "nullable"
+    float rightAscensionHours "not nullable"
+  }
+```
+
+## MetricExpression (4 tables)
+
+```mermaid
+erDiagram
+  direction LR
+  Metric }o--|| MetricExpression : expression
+  MetricExpression ||--o{ MetricExpression : children
+  MetricExpression }o--|| Measure : measure
+  MetricExpression }o--|| Metric : metric
+  MetricExpression }o--|| MetricExpression : parent
+  metric_expressions_closure }o--|| MetricExpression : ancestor_id
+  metric_expressions_closure }o--|| MetricExpression : descendant_id
   Measure {
     string id PK "not nullable"
     string aggregate "nullable"
@@ -150,70 +154,9 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  Tag {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    string icon "nullable"
-    boolean isDefaultGroup "not nullable"
-    boolean isFilterable "not nullable"
-    boolean isGroupable "not nullable"
-    boolean isSelectable "not nullable"
-    boolean isSortable "not nullable"
-    string key "not nullable"
-    string name "not nullable"
-    string note "nullable"
-    int rank "not nullable"
-    string slug "not nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-  }
-  TagEdge {
-    string source_node PK "not nullable"
-    string target_node PK "not nullable"
-  }
   metric_expressions_closure {
     string ancestor_id PK "not nullable"
     string descendant_id PK "not nullable"
-  }
-```
-
-## ConstellationEdge (4 tables)
-
-```mermaid
-erDiagram
-  direction LR
-  Constellation ||--o{ ConstellationEdge : edges
-  ConstellationBoundary }o--|| Constellation : firstConstellation
-  ConstellationBoundary }o--|| Constellation : secondConstellation
-  ConstellationEdge }o--|| Constellation : constellation
-  ConstellationEdge }o--|| Star : source
-  ConstellationEdge }o--|| Star : target
-  Star ||--o{ ConstellationEdge : incomingEdges
-  Star ||--o{ ConstellationEdge : outgoingEdges
-  Constellation {
-    string designation PK "not nullable"
-    boolean isZodiac "not nullable"
-    string name "not nullable"
-  }
-  ConstellationBoundary {
-    string firstConstellationId PK "not nullable"
-    string secondConstellationId PK "not nullable"
-    int sequence PK "not nullable"
-    json points "not nullable"
-  }
-  ConstellationEdge {
-    string constellationId PK "not nullable"
-    int sourceNode PK "not nullable"
-    int targetNode PK "not nullable"
-  }
-  Star {
-    int hipparcosNumber PK "not nullable"
-    float colorIndex "not nullable"
-    float declinationDegrees "not nullable"
-    float magnitude "not nullable"
-    string name "nullable"
-    float rightAscensionHours "not nullable"
   }
 ```
 
@@ -222,11 +165,6 @@ erDiagram
 ```mermaid
 erDiagram
   direction LR
-  calendar_event_tag_sets["calendar_event_tag_sets (materialized view)"] {
-    array ancestorTagIds "not nullable"
-    string calendarEventId "not nullable"
-    array tagIds "not nullable"
-  }
   tag_trees["tag_trees (materialized view)"] {
     string ancestorId "not nullable"
     string descendantId "not nullable"

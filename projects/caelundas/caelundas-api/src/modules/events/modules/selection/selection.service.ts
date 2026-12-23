@@ -7,7 +7,6 @@ import { columnsSchema, EVENT_COLUMNS } from "./selection.constants";
 
 import type { TagIndex } from "../../../tags/tags.types";
 import type { CalendarEventEntity } from "../../events.entities";
-import type { EventRecord } from "../../events.types";
 import type { EventSelection, EventSelectionInput } from "./selection.types";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -49,20 +48,6 @@ export class SelectionService {
   }
 
   /**
-   * A number, or null for one an open edge leaves without a value.
-   */
-  private readFinite(value: number): null | number {
-    return Number.isFinite(value) ? value : null;
-  }
-
-  /**
-   * A time as a date, or null for an open edge.
-   */
-  private readInstant(time: number): Date | null {
-    return Number.isFinite(time) ? new Date(time) : null;
-  }
-
-  /**
    * The paths of the selected tags, rejecting any kept out by isSelectable.
    */
   private resolveTagPaths(tags: readonly string[], index: TagIndex): string[] {
@@ -100,26 +85,30 @@ export class SelectionService {
   // 🌎 Public Methods
 
   /**
-   * The events with only the columns and tags selected. JSON has no infinity, so an open edge is null.
+   * The events with only the columns and tags selected.
    */
   public apply(
-    events: readonly EventRecord[],
+    events: readonly GraphQLData<CalendarEventEntity>[],
     selection: EventSelection,
   ): GraphQLData<CalendarEventEntity>[] {
     const { columns, tagPaths } = selection;
 
+    if (columns === null && tagPaths === null) {
+      return [...events];
+    }
+
     return events.map((event) => ({
       durationMinutes:
         columns === null || columns.includes("duration")
-          ? this.readFinite(event.durationMinutes)
+          ? event.durationMinutes
           : null,
-      end: this.readInstant(event.end),
+      end: event.end,
       id: event.id,
       name: columns === null || columns.includes("name") ? event.name : null,
       note: event.note,
-      start: this.readInstant(event.start),
-      startLocalDay: Number.isFinite(event.start) ? event.startLocalDay : null,
-      startLocalHour: this.readFinite(event.startLocalHour),
+      start: event.start,
+      startLocalDay: event.startLocalDay,
+      startLocalHour: event.startLocalHour,
       tags:
         tagPaths === null
           ? event.tags

@@ -1,11 +1,7 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
-import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
-import {
-  NATURAL_COLLATOR,
-  PATH_SEPARATOR,
-  TAG_ROOT_PREFIX,
-} from "../../../tags/tags.constants";
+import { toLengthSql } from "../../../filtering/modules/event-filter-sql/event-filter-sql.constants";
+import { PATH_SEPARATOR, TAG_ROOT_PREFIX } from "../../../tags/tags.constants";
 import { TagsService } from "../../../tags/tags.service";
 
 import {
@@ -13,35 +9,29 @@ import {
   NO_PLACE,
   RESERVED_METRIC_SLUGS,
   SORT_KEYS,
-  SORT_SIGNS,
   sortLevelSchema,
 } from "./sorting.constants";
 
 import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { TagIndex } from "../../../tags/tags.types";
-import type { CalendarEventEntity } from "../../events.entities";
-import type { EventRecord } from "../../events.types";
-import type { GroupNode } from "../grouping/grouping.types";
 import type {
   EventSortLevelInput,
   SortLevel,
   SortLevelKey,
+  SortOrder,
   TagRanks,
 } from "./sorting.types";
 import type { GraphQLData } from "@codebase/interface";
 
 /**
  * Reads the isSortable flag: it rejects a sort by a tag it keeps out, and
- * orders events and the group tree by the levels of a sort.
+ * compiles the order of events to SQL.
  */
 @Injectable()
 export class SortingService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly naturalOrderService: NaturalOrderService,
-    private readonly tagsService: TagsService,
-  ) {}
+  constructor(private readonly tagsService: TagsService) {}
 
   // 🔐 Private Fields
 
@@ -49,80 +39,29 @@ export class SortingService {
 
   // 🔏 Private Methods
 
-  /** How two events order under one level, before its direction. */
-  private compareEvents(
+  /** The order of one level over `matched m`, none when it orders nothing. */
+  private compileLevel(
     level: SortLevel,
-    pair: readonly [EventRecord, EventRecord],
-    ranks: TagRanks,
-  ): number {
-    const [left, right] = pair;
-    const prefix = ranks.prefixes.get(level.tag ?? "");
-
-    if (level.key === "name") {
-      return NATURAL_COLLATOR.compare(left.name, right.name);
-    }
-
+    places: ReadonlyMap<string, string>,
+  ): null | string {
     if (level.key === "tag") {
-      return (
-        this.placeTags(left.tags, prefix, ranks) -
-        this.placeTags(right.tags, prefix, ranks)
-      );
+      const column = places.get(level.tag ?? "");
+
+      return column === undefined
+        ? null
+        : `coalesce(p.${column}, ${String(NO_PLACE)})`;
     }
 
     if (level.key === "duration") {
-      return this.compareNumbers(left.durationMinutes, right.durationMinutes);
+      return toLengthSql("m");
     }
 
-    return level.key === "end"
-      ? this.compareNumbers(left.end, right.end)
-      : this.compareNumbers(left.start, right.start);
-  }
-
-  /** A group's number for a key: its count, first start, earliest end, or total duration. */
-  private measureGroup(key: SortLevel["key"], node: GroupNode): number {
-    const measures: Partial<Record<SortLevel["key"], () => number>> = {
-      count: () => node.count,
-      duration: () =>
-        node.events.reduce((sum, event) => sum + event.durationMinutes, 0),
-      end: () =>
-        node.events.reduce(
-          (least, event) => Math.min(least, event.end),
-          node.events[0]?.end ?? 0,
-        ),
-      start: () => node.events[0]?.start ?? 0,
-    };
-
-    return measures[key]?.() ?? 0;
-  }
-
-  /** Where a group falls by a tag: the lowest place of any tag its events carry beneath it. */
-  private placeGroup(
-    node: GroupNode,
-    prefix: string | undefined,
-    ranks: TagRanks,
-  ): number {
-    return this.placeTags(
-      node.events.flatMap((event) => event.tags),
-      prefix,
-      ranks,
-    );
-  }
-
-  /** Where tags fall by a sort's tag: the lowest place of any beneath it, or past every one, so untagged ones come last ascending and first descending. */
-  private placeTags(
-    tags: readonly GraphQLData<CalendarEventEntity>["tags"][number][],
-    prefix: string | undefined,
-    ranks: TagRanks,
-  ): number {
-    let lowest = NO_PLACE;
-
-    for (const tag of tags) {
-      if (prefix !== undefined && tag.path.startsWith(prefix)) {
-        lowest = Math.min(lowest, ranks.ranks.get(tag.id) ?? NO_PLACE);
-      }
+    // By code point, as the analytical engine orders text.
+    if (level.key === "name") {
+      return "m.name";
     }
 
-    return lowest;
+    return level.key === "end" ? `m."end"` : "m.start";
   }
 
   /** A tag sort's key: the tag's order, or with no tag the groups' own tag order. */
@@ -133,124 +72,52 @@ export class SortingService {
   // 🌎 Public Methods
 
   /**
-   * How two groups order under one sort level.
+   * The keys that order `matched m` by the levels that order events, later
+   * keys breaking ties; `places` names each sort tag's column in `p`.
    */
-  public compareGroup(
-    level: SortLevel,
-    pair: readonly [GroupNode, GroupNode],
-    ranks: TagRanks,
-  ): number {
-    const [left, right] = pair;
-    const sign = SORT_SIGNS[level.direction];
-
-    if (level.key === "name") {
-      return (
-        sign *
-        this.naturalOrderService.compareNaturalPaths(left.label, right.label)
-      );
-    }
-
-    if (level.key === "order") {
-      return (
-        sign *
-        this.naturalOrderService.compareNaturalPaths(left.rank, right.rank)
-      );
-    }
-
-    if (level.key === "tag") {
-      const prefix = ranks.prefixes.get(level.tag ?? "");
-
-      return (
-        sign *
-        (this.placeGroup(left, prefix, ranks) -
-          this.placeGroup(right, prefix, ranks))
-      );
-    }
-
-    return (
-      sign *
-      this.compareNumbers(
-        this.measureGroup(level.key, left),
-        this.measureGroup(level.key, right),
-      )
-    );
-  }
-
-  /**
-   * Orders two numbers. Open edges are infinities, and the difference of two alike is NaN, so they compare rather than subtract.
-   */
-  public compareNumbers(left: number, right: number): number {
-    return Number(left > right) - Number(left < right);
-  }
-
-  /**
-   * The events ordered by the levels that order events, later levels breaking
-   * ties; as given when none does, so ties keep the order they came in.
-   */
-  public orderEvents<Event extends EventRecord>(
-    events: readonly Event[],
+  public compileOrder(
     levels: readonly SortLevel[],
-    ranks: TagRanks,
-  ): Event[] {
-    const applicable = levels.filter((level) => EVENT_SORT_KEYS.has(level.key));
+    places: ReadonlyMap<string, string>,
+  ): SortOrder[] {
+    return levels
+      .filter(({ key }) => EVENT_SORT_KEYS.has(key))
+      .flatMap((level) => {
+        const expression = this.compileLevel(level, places);
 
-    if (applicable.length === 0) {
-      return [...events];
-    }
-
-    return events.toSorted((left, right) => {
-      for (const level of applicable) {
-        const result =
-          SORT_SIGNS[level.direction] *
-          this.compareEvents(level, [left, right], ranks);
-
-        if (result !== 0) {
-          return result;
-        }
-      }
-
-      return 0;
-    });
+        return expression === null
+          ? []
+          : [{ direction: level.direction, expression }];
+      });
   }
 
   /**
-   * The tree with every level ordered by the levels, the first first and later
-   * ones breaking ties; in its default order when there are none.
+   * Each tag's place under a sort's tag: the least place of any of its paths
+   * beneath it. A tag with none is left out.
    */
-  public orderGroups(
-    nodes: readonly GroupNode[],
-    levels: readonly SortLevel[],
+  public listPlaces(
+    tag: string,
+    index: TagIndex,
     ranks: TagRanks,
-  ): GroupNode[] {
-    if (levels.length === 0) {
-      return [...nodes];
+  ): [string, number][] {
+    const prefix = ranks.prefixes.get(tag);
+
+    if (prefix === undefined) {
+      return [];
     }
 
-    const compare = (left: GroupNode, right: GroupNode): number => {
-      for (const level of levels) {
-        const result = this.compareGroup(level, [left, right], ranks);
+    const places: [string, number][] = [];
 
-        if (result !== 0) {
-          return result;
-        }
-      }
+    for (const [id, paths] of index.paths) {
+      const beneath = paths
+        .filter(({ path }) => path.startsWith(prefix))
+        .map(({ tagKey }) => ranks.ranks.get(tagKey) ?? NO_PLACE);
 
-      return 0;
-    };
-    const sorted = nodes.map((node) => ({ ...node }));
-    // A loop rather than recursion keeps the stack flat however deep it goes.
-    const pending = [sorted];
-
-    for (let list = pending.pop(); list !== undefined; list = pending.pop()) {
-      list.sort(compare);
-
-      for (const node of list) {
-        node.children = node.children.map((child) => ({ ...child }));
-        pending.push(node.children);
+      if (beneath.length > 0) {
+        places.push([id, Math.min(...beneath)]);
       }
     }
 
-    return sorted;
+    return places;
   }
 
   /**

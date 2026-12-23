@@ -6,7 +6,7 @@ Call stacks traced through `projects/caelundas/caelundas-db`, deepest first. Eac
 
 | Measure | Value |
 | --- | --- |
-| Callables | 28 |
+| Callables | 19 |
 | Files | 20 |
 | Calls traced | 1 |
 | Call stacks | 0 |
@@ -31,5 +31,5 @@ None.
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
-| `DatabaseService.refreshViews` | 1 | `refreshMaterializedViews` | `projects/caelundas/caelundas-db/src/modules/database/database.service.ts:42` |
+| `DatabaseService.refreshViews` | 1 | `refreshMaterializedViews` | `projects/caelundas/caelundas-db/src/modules/database/database.service.ts:41` |
 <!-- callidescope:end -->

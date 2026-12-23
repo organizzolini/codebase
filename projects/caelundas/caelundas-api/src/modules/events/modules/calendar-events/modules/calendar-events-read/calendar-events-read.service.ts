@@ -3,28 +3,28 @@ import { Injectable } from "@nestjs/common";
 import { MeasuresService } from "../../../../../metrics/modules/measures/measures.service";
 import { TagsService } from "../../../../../tags/tags.service";
 import { EventsService } from "../../../../events.service";
+import { EventsQueryService } from "../../../events-query/events-query.service";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { PaginationService } from "../../../pagination/pagination.service";
 import { SelectionService } from "../../../selection/selection.service";
 import { SortingService } from "../../../sorting/sorting.service";
-import {
-  DATASET_SUMMARY_METRIC_SLUGS,
-  DEFAULT_TIMEZONE,
-} from "../../calendar-events.constants";
+import { DATASET_SUMMARY_METRIC_SLUGS } from "../../calendar-events.constants";
 import { CalendarEventsInputService } from "../calendar-events-input/calendar-events-input.service";
 import { CalendarEventsMeasureService } from "../calendar-events-measure/calendar-events-measure.service";
 
-import type {
-  CatalogMetric,
-  MetricCatalog,
-} from "../../../../../metrics/modules/measures/measures.types";
+import type { MetricCatalog } from "../../../../../metrics/modules/measures/measures.types";
 import type { TagIndex } from "../../../../../tags/tags.types";
-import type { DatasetSummary, EventRecord } from "../../../../events.types";
+import type {
+  EventsQuery,
+  EventsRow,
+} from "../../../events-query/events-query.types";
+import type { TagRanks } from "../../../sorting/sorting.types";
 import type {
   CalendarEventsAnswer,
   CalendarEventsInput,
+  MeasureContext,
+  MeasuredRows,
   ParsedCalendarEventsInput,
-  ResolvedSpan,
 } from "../../calendar-events.types";
 
 /**
@@ -37,6 +37,7 @@ export class CalendarEventsReadService {
 
   constructor(
     private readonly eventsService: EventsService,
+    private readonly eventsQueryService: EventsQueryService,
     private readonly groupingService: GroupingService,
     private readonly calendarEventsInputService: CalendarEventsInputService,
     private readonly calendarEventsMeasureService: CalendarEventsMeasureService,
@@ -58,82 +59,63 @@ export class CalendarEventsReadService {
   // 🔏 Private Methods
 
   /**
-   * Builds the paginated eventPage for an ungrouped query.
+   * The page of events the statement picked, its records read for it alone.
    */
-  private buildEventPage(
-    events: readonly EventRecord[],
-    parsed: ParsedCalendarEventsInput,
-  ): NonNullable<CalendarEventsAnswer["eventPage"]> {
-    const cut = this.paginationService.cut(events, parsed.page);
+  private async buildEventPage(
+    rows: readonly EventsRow[],
+    options: Readonly<{
+      index: TagIndex;
+      parsed: ParsedCalendarEventsInput;
+      total: number;
+    }>,
+  ): Promise<NonNullable<CalendarEventsAnswer["eventPage"]>> {
+    const { index, parsed, total } = options;
+    const ids = rows
+      .filter((row) => row["part"] === "event")
+      .toSorted((left, right) => Number(left["n"]) - Number(right["n"]))
+      .map((row) => String(row["id"]));
+    const records = await this.eventsService.findRecords(ids, index);
 
     return {
       nodes: this.selectionService.apply(
-        cut.rows,
+        records,
         parsed.selection.eventSelection,
       ),
-      pageInfo: { count: cut.count, limit: cut.limit, page: cut.page },
-      totalCount: cut.total,
+      pageInfo: this.paginationService.place(total, parsed.page).info,
+      totalCount: total,
     };
   }
 
   /**
-   * Builds the paginated first-level groupPage for a grouped query.
+   * The page of groups the statement picked and placed, named.
    */
   private buildGroupPage(
-    events: readonly EventRecord[],
+    groups: MeasuredRows["groups"],
     options: Readonly<{
-      catalog: MetricCatalog;
       index: TagIndex;
       parsed: ParsedCalendarEventsInput;
-      spanInfo: ResolvedSpan;
-      timezone: string;
+      total: number;
     }>,
   ): NonNullable<CalendarEventsAnswer["groupPage"]> {
-    const { catalog, index, parsed, spanInfo, timezone } = options;
-    const tree = this.groupingService.tree(
-      events,
-      parsed.firstLevel,
-      index.keyById,
-    );
-    const ranks = this.sortingService.rank(
-      this.eventsService.rankFacets(index),
-    );
-    const ordered = this.calendarEventsMeasureService.orderGroups(tree, {
-      catalog,
-      clipped: spanInfo.clipped,
-      index,
-      ranks,
-      sort: parsed.sort,
-      span: spanInfo.span,
-      timezone,
-    });
-    const cut = this.paginationService.cut(ordered, parsed.page);
+    const { index, parsed, total } = options;
+    const [level] = parsed.firstLevel;
 
     return {
-      nodes: cut.rows.map((node) => ({
-        key: node.key,
-        label: node.label,
-        values: this.calendarEventsMeasureService.measureGroup(node, {
-          catalog,
-          clipped: spanInfo.clipped,
-          columns: parsed.selection.columns,
-          index,
-          metrics: parsed.selection.metrics,
-          span: spanInfo.span,
-          spans: parsed.selection.spans,
-          tags: parsed.selection.tags,
-          timezone,
-        }),
-      })),
-      pageInfo: { count: cut.count, limit: cut.limit, page: cut.page },
-      totalCount: cut.total,
+      nodes: [...groups].map(([key, values]) => {
+        const heading = this.groupingService.describe(level, key, index);
+
+        return { key: heading.key, label: heading.label, values };
+      }),
+      pageInfo: this.paginationService.place(total, parsed.page).info,
+      totalCount: total,
     };
   }
 
   /**
-   * Whether a query asks only for unfiltered dataset span metrics on page 1 with limit 1.
+   * Whether a query asks only for unfiltered dataset span metrics on page 1
+   * with limit 1, which reads in the dataset's most common zone.
    */
-  private canSummarizeDataset(parsed: ParsedCalendarEventsInput): boolean {
+  private isDatasetSummary(parsed: ParsedCalendarEventsInput): boolean {
     return (
       !parsed.grouped &&
       parsed.dates === null &&
@@ -166,160 +148,131 @@ export class CalendarEventsReadService {
     return { catalog, index };
   }
 
-  /**
-   * Loads filtered events and applies event-level sorting for ungrouped queries.
-   */
-  private async loadEvents(
-    parsed: ParsedCalendarEventsInput,
-    index: TagIndex,
-  ): Promise<EventRecord[]> {
-    const found = await this.eventsService.findEvents(
-      { dates: parsed.dates },
-      parsed.filter,
-      { grouping: parsed.firstLevel, index },
-    );
-
-    return !parsed.grouped && parsed.sort.eventLevels.length > 0
-      ? this.eventsService.orderEvents(found, parsed.sort.eventLevels, index)
-      : found;
+  /** Each tag's place in facet order, which sorts by a tag read. */
+  private rankTags(index: TagIndex): TagRanks {
+    return this.sortingService.rank(this.eventsService.rankFacets(index));
   }
 
   /**
-   * Answers an unfiltered dataset-span query in SQL without loading all events.
-   */
-  private async readDatasetSummary(
-    parsed: ParsedCalendarEventsInput,
-    index: TagIndex,
-  ): Promise<CalendarEventsAnswer> {
-    const summary = await this.eventsService.summarizeDataset();
-
-    if (summary === null) {
-      return {
-        eventPage: {
-          nodes: [],
-          pageInfo: { count: 1, limit: parsed.page.limit, page: 1 },
-          totalCount: 0,
-        },
-        groupPage: null,
-        timezone: DEFAULT_TIMEZONE,
-        values: this.summarizeMetricValues(parsed.selection.metrics, null),
-      };
-    }
-
-    const first = await this.eventsService.findFirstEvents(
-      parsed.page.limit,
-      index,
-    );
-
-    return {
-      eventPage: {
-        nodes: this.selectionService.apply(
-          first,
-          parsed.selection.eventSelection,
-        ),
-        pageInfo: {
-          count: Math.max(1, Math.ceil(summary.count / parsed.page.limit)),
-          limit: parsed.page.limit,
-          page: 1,
-        },
-        totalCount: summary.count,
-      },
-      groupPage: null,
-      timezone: summary.timezone,
-      values: this.summarizeMetricValues(parsed.selection.metrics, summary),
-    };
-  }
-
-  /**
-   * Evaluates a full calendarEvents query by loading matching events.
+   * Evaluates a calendarEvents query with one statement over the analytical
+   * tables.
    */
   private async readEvents(
     parsed: ParsedCalendarEventsInput,
     context: Readonly<{ catalog: MetricCatalog; index: TagIndex }>,
   ): Promise<CalendarEventsAnswer> {
-    const { catalog, index } = context;
-    const events = await this.loadEvents(parsed, index);
-    const timezone = await this.resolveTimezone(events);
-    const spanInfo = this.calendarEventsMeasureService.resolveSpan(
-      parsed.overlapDates,
-      events,
-      timezone,
+    const { index } = context;
+    const ranks = this.rankTags(index);
+    const query = this.toQuery(parsed, context, ranks);
+    const { columns, rows } = await this.runStatement(query);
+    const header = rows.find((row) => row["part"] === "header");
+    const { groups, whole } = this.calendarEventsMeasureService.measure(
+      rows,
+      this.toMeasureContext(parsed, {
+        catalog: context.catalog,
+        header,
+        query,
+        statementColumns: columns,
+      }),
     );
-    const values = this.calendarEventsMeasureService.measureEvents(events, {
-      catalog,
-      index,
-      metrics: parsed.selection.metrics,
-      span: spanInfo.span,
-    });
+    const answer = {
+      timezone: String(header?.["zone"]),
+      values: whole,
+    };
 
-    return parsed.grouped
-      ? {
-          eventPage: null,
-          groupPage: this.buildGroupPage(events, {
-            catalog,
-            index,
-            parsed,
-            spanInfo,
-            timezone,
-          }),
-          timezone,
-          values,
-        }
-      : {
-          eventPage: this.buildEventPage(events, parsed),
-          groupPage: null,
-          timezone,
-          values,
-        };
-  }
+    if (parsed.grouped) {
+      const groupPage = this.buildGroupPage(groups, {
+        index,
+        parsed,
+        total: Number(header?.["n"]),
+      });
 
-  /**
-   * Reads the timezone from loaded events first, querying dataset metadata only when empty.
-   */
-  private async resolveTimezone(
-    events: readonly EventRecord[],
-  ): Promise<string> {
-    const loaded = events[0]?.timezone;
-
-    if (loaded !== undefined) {
-      return loaded;
+      return { ...answer, eventPage: null, groupPage };
     }
 
-    const dataset = await this.eventsService.describeDataset();
+    const eventPage = await this.buildEventPage(rows, {
+      index,
+      parsed,
+      total: Number(header?.["total"]),
+    });
 
-    return dataset?.timezone ?? DEFAULT_TIMEZONE;
+    return { ...answer, eventPage, groupPage: null };
   }
 
-  /**
-   * Maps SQL dataset summary fields to selected metric values.
-   */
-  private summarizeMetricValues(
-    metrics: readonly CatalogMetric[],
-    summary: DatasetSummary | null,
-  ): CalendarEventsAnswer["values"] {
-    return metrics.map((metric) => {
-      if (metric.slug === "events") {
-        return {
-          metric: metric.slug,
-          previous: null,
-          value: summary?.count ?? 0,
-        };
-      }
+  /** Runs the one statement, naming the column of each measured value. */
+  private async runStatement(query: EventsQuery): Promise<{
+    columns: ReadonlyMap<string, string>;
+    rows: EventsRow[];
+  }> {
+    const { columns, parameters, sql } = this.eventsQueryService.compile(query);
+    const rows = await this.eventsService.query<EventsRow>(sql, parameters);
 
-      if (metric.slug === "first-start") {
-        return {
-          metric: metric.slug,
-          previous: null,
-          value: summary?.firstStart?.getTime() ?? null,
-        };
-      }
+    return { columns, rows };
+  }
 
-      return {
-        metric: metric.slug,
-        previous: null,
-        value: summary?.lastStart?.getTime() ?? null,
-      };
-    });
+  /** What the statement's measured rows are read with. */
+  private toMeasureContext(
+    parsed: ParsedCalendarEventsInput,
+    options: Readonly<{
+      catalog: MetricCatalog;
+      header: EventsRow | undefined;
+      query: EventsQuery;
+      statementColumns: ReadonlyMap<string, string>;
+    }>,
+  ): MeasureContext {
+    const { catalog, header, query, statementColumns } = options;
+
+    return {
+      catalog,
+      columns: query.columns,
+      isSpanned: query.group?.isSpanned === true,
+      metrics: parsed.selection.metrics,
+      span: {
+        end: Number(header?.["span_end"] ?? 0),
+        start: Number(header?.["span_start"] ?? 0),
+      },
+      spans: query.spans,
+      statementColumns,
+      tags: query.tags,
+    };
+  }
+
+  /** What the one statement compiles from. */
+  private toQuery(
+    parsed: ParsedCalendarEventsInput,
+    context: Readonly<{ catalog: MetricCatalog; index: TagIndex }>,
+    ranks: TagRanks,
+  ): EventsQuery {
+    const { catalog, index } = context;
+    const [level] = parsed.firstLevel;
+
+    return {
+      catalog,
+      columns: level === undefined ? [] : parsed.selection.columns,
+      dates: parsed.dates,
+      filter: parsed.filter,
+      group:
+        level === undefined
+          ? null
+          : {
+              days: parsed.selection.days,
+              isSpanned: this.calendarEventsMeasureService.isSpanned(level),
+              level,
+            },
+      groupSort: parsed.sort.groupLevels,
+      index,
+      measures: this.measuresService.collectMeasures(
+        [...parsed.selection.metrics, ...parsed.sort.sortMetrics],
+        catalog,
+      ),
+      page: parsed.page,
+      ranks,
+      sort: parsed.sort.eventLevels,
+      spanDates: parsed.overlapDates,
+      spans: level === undefined ? [] : parsed.selection.spans,
+      tags: level === undefined ? [] : parsed.selection.tags,
+      zone: this.isDatasetSummary(parsed) ? "primary" : "first",
+    };
   }
 
   // 🌎 Public Methods
@@ -335,8 +288,6 @@ export class CalendarEventsReadService {
       context.catalog,
     );
 
-    return this.canSummarizeDataset(parsed)
-      ? this.readDatasetSummary(parsed, context.index)
-      : this.readEvents(parsed, context);
+    return this.readEvents(parsed, context);
   }
 }

@@ -120,6 +120,21 @@ export const OPERATORS: Readonly<
     left === null || right === null ? null : left - right,
 };
 
+/** Each of {@link OPERATORS} in SQL, over two expressions. */
+export const OPERATOR_SQL: Readonly<
+  Record<ExpressionOperator, (left: string, right: string) => string>
+> = {
+  add: (left, right) => `(${left} + ${right})`,
+  coalesce: (left, right) => `coalesce(${left}, ${right})`,
+  divide: (left, right) => `(${left} / nullif(${right}, 0))`,
+  // Both engines skip a null here, as {@link OPERATORS} does.
+  greatest: (left, right) => `greatest(${left}, ${right})`,
+  least: (left, right) => `least(${left}, ${right})`,
+  multiply: (left, right) => `(${left} * ${right})`,
+  percent: (left, right) => `(100 * ${left} / nullif(${right}, 0))`,
+  subtract: (left, right) => `(${left} - ${right})`,
+};
+
 /** How each of the 18 measures is computed from events, by slug. */
 export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
   "clipped-duration": {
@@ -133,25 +148,23 @@ export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
   "covered-duration": { aggregate: "union", unit: MetricUnit.DURATION },
   "days-with-events": {
     aggregate: "count-distinct",
-    read: ({ start, startLocalDay }) =>
-      Number.isFinite(start) ? startLocalDay : null,
+    read: "e.start_local_day",
     unit: MetricUnit.COUNT,
   },
   duration: {
     aggregate: "sum",
-    read: ({ durationMinutes }) =>
-      Number.isFinite(durationMinutes) ? durationMinutes : null,
+    read: "e.minutes",
     unit: MetricUnit.DURATION,
   },
-  events: { aggregate: "sum", read: () => 1, unit: MetricUnit.COUNT },
+  events: { aggregate: "sum", read: "1", unit: MetricUnit.COUNT },
   "first-start": {
     aggregate: "minimum",
-    read: ({ start }) => (Number.isFinite(start) ? start : null),
+    read: "e.f",
     unit: MetricUnit.INSTANT,
   },
   "last-start": {
     aggregate: "maximum",
-    read: ({ start }) => (Number.isFinite(start) ? start : null),
+    read: "e.f",
     unit: MetricUnit.INSTANT,
   },
   "longest-progressive-duration": {
@@ -165,7 +178,7 @@ export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
   },
   "perfective-events": {
     aggregate: "sum",
-    read: ({ end, start }) => Number(start === end),
+    read: "cast(e.f = e.t as integer)",
     unit: MetricUnit.COUNT,
   },
   "period-length": { aggregate: "period", unit: MetricUnit.DURATION },
@@ -181,8 +194,7 @@ export const MEASURE_REGISTRY: Readonly<Record<string, MeasureSpec>> = {
   },
   "progressive-events": {
     aggregate: "sum",
-    read: ({ durationMinutes, end, start }) =>
-      Number(start < end && Number.isFinite(durationMinutes)),
+    read: "cast(e.f < e.t as integer)",
     unit: MetricUnit.COUNT,
   },
   "shortest-progressive-duration": {

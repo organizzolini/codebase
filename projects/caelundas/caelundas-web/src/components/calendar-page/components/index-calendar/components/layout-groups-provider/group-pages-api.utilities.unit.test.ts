@@ -481,93 +481,48 @@ describe("group pages api", () => {
       expect(stub).not.toHaveBeenCalled();
     });
 
-    it("attaches dayCounts for keyed and Other groups when extras.days is set", async () => {
+    it("reads dayCounts for keyed, Other and empty-day groups in one request", async () => {
       expect.hasAssertions();
 
-      const stub = vi.fn<typeof fetch>();
-
-      stub
-        .mockResolvedValueOnce(
-          Response.json({
-            data: {
-              c0: {
-                eventPage: null,
-                groupPage: {
-                  nodes: [
-                    {
-                      key: "aspect_simple",
-                      label: "Simple",
-                      values: [{ metric: "events", previous: null, value: 1 }],
-                    },
-                    {
-                      key: null,
-                      label: "Other",
-                      values: [{ metric: "events", previous: null, value: 2 }],
-                    },
-                  ],
-                  pageInfo: PAGE_INFO,
-                  totalCount: 2,
-                },
-                timezone: "UTC",
-                values: [],
+      const stub = stubFetch(
+        Response.json({
+          data: {
+            c0: {
+              eventPage: null,
+              groupPage: {
+                nodes: [
+                  {
+                    key: "aspect_simple",
+                    label: "Simple",
+                    values: [
+                      { metric: "events", previous: null, value: 1 },
+                      { metric: "day:2026-03-04", previous: null, value: 1 },
+                      { metric: "day:2026-03-06", previous: null, value: 1 },
+                    ],
+                  },
+                  {
+                    key: null,
+                    label: "Other",
+                    values: [
+                      { metric: "events", previous: null, value: 2 },
+                      { metric: "day:2026-03-05", previous: null, value: 2 },
+                    ],
+                  },
+                  {
+                    key: "aspect_compound",
+                    label: "Compound",
+                    values: [{ metric: "events", previous: null, value: 0 }],
+                  },
+                ],
+                pageInfo: PAGE_INFO,
+                totalCount: 3,
               },
+              timezone: "UTC",
+              values: [],
             },
-          }),
-        )
-        .mockResolvedValueOnce(
-          Response.json({
-            data: {
-              c0: {
-                eventPage: null,
-                groupPage: {
-                  nodes: [
-                    {
-                      key: "during_day_2026_03_04",
-                      label: "Day",
-                      values: [
-                        { metric: "duration", previous: null, value: 15 },
-                        { metric: "events", previous: null, value: 1 },
-                      ],
-                    },
-                    {
-                      key: "during_day_2026_03_06",
-                      label: "Day",
-                      values: [
-                        { metric: "events", previous: null, value: null },
-                      ],
-                    },
-                    {
-                      key: null,
-                      label: "Other",
-                      values: [],
-                    },
-                  ],
-                  pageInfo: PAGE_INFO,
-                  totalCount: 2,
-                },
-                timezone: "UTC",
-                values: [],
-              },
-              c1: {
-                eventPage: null,
-                groupPage: {
-                  nodes: [
-                    {
-                      key: "during_day_2026_03_05",
-                      label: "Day",
-                      values: [{ metric: "events", previous: null, value: 2 }],
-                    },
-                  ],
-                  pageInfo: PAGE_INFO,
-                  totalCount: 1,
-                },
-                timezone: "UTC",
-                values: [],
-              },
-            },
-          }),
-        );
-      vi.stubGlobal("fetch", stub);
+          },
+        }),
+      );
       vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
 
       const pages = await findGroupPages(
@@ -583,13 +538,88 @@ describe("group pages api", () => {
         },
       );
 
-      expect(pages[0]?.nodes[0]?.dayCounts).toStrictEqual([
-        { count: 1, day: "2026-03-04" },
-        { count: 0, day: "2026-03-06" },
+      expect(stub).toHaveBeenCalledTimes(1);
+      expect(stub.mock.calls[0]?.[1]?.body).toContain('{"days":true}');
+      expect(pages[0]?.nodes.map((node) => node.dayCounts)).toStrictEqual([
+        [
+          { count: 1, day: "2026-03-04" },
+          { count: 1, day: "2026-03-06" },
+        ],
+        [{ count: 2, day: "2026-03-05" }],
+        [],
       ]);
-      expect(pages[0]?.nodes[1]?.dayCounts).toStrictEqual([
-        { count: 2, day: "2026-03-05" },
+      expect(pages[0]?.nodes[0]).not.toHaveProperty("values");
+    });
+
+    it("leaves compare-only groups no days, and asks none of the previous period", async () => {
+      expect.hasAssertions();
+
+      const read = (key: string, day: string): object => ({
+        eventPage: null,
+        groupPage: {
+          nodes: [
+            {
+              key,
+              label: key,
+              values: [
+                { metric: "events", previous: null, value: 1 },
+                { metric: day, previous: null, value: 1 },
+              ],
+            },
+          ],
+          pageInfo: PAGE_INFO,
+          totalCount: 1,
+        },
+        timezone: "UTC",
+        values: [],
+      });
+      const stub = stubFetch(
+        Response.json({
+          data: {
+            c0: read("aspect_simple", "day:2026-03-04"),
+            c1: read("aspect_compound", "day:2026-02-04"),
+          },
+        }),
+      );
+      vi.stubEnv("VITE_CAELUNDAS_API_URL", "");
+
+      const pages = await findGroupPages(
+        {
+          days: ["2026-03-01", "2026-03-31"],
+          grouping: { levels: [{ field: "tag:aspect" }] },
+        },
+        {
+          depth: 1,
+          extras: { compareToPrevious: true, days: true, metrics: ["events"] },
+          page: { limit: 100, page: 1 },
+          parents: [],
+        },
+      );
+
+      const body = stub.mock.calls[0]?.[1]?.body;
+      const sent = typeof body === "string" ? body : "";
+
+      expect(stub).toHaveBeenCalledTimes(1);
+      expect(sent.split('{"days":true}')).toHaveLength(2);
+      expect(
+        pages[0]?.nodes.map((node) => [node.key, node.dayCounts, node.values]),
+      ).toStrictEqual([
+        ["aspect_compound", [], [{ metric: "events", previous: 1, value: 0 }]],
+        [
+          "aspect_simple",
+          [{ count: 1, day: "2026-03-04" }],
+          [{ metric: "events", previous: 0, value: 1 }],
+        ],
       ]);
+    });
+
+    it("asks no days of an ungrouped read", () => {
+      expect(
+        openCall(
+          { days: ["2026-03-01", "2026-03-31"], extras: { days: true } },
+          [],
+        ),
+      ).not.toHaveProperty("selection");
     });
 
     it("merges compare-to-previous values, compare-only groups before Other, and compared tag previews", async () => {
@@ -796,7 +826,7 @@ describe("group pages api", () => {
       });
     });
 
-    it("covers non-compared previews, self/null preview filtering, non-events day metrics, and explicit parent reads", async () => {
+    it("covers non-compared previews, self/null preview filtering, non-events preview metrics, and explicit parent reads", async () => {
       expect.hasAssertions();
 
       const stub = vi.fn<typeof fetch>();
@@ -897,7 +927,7 @@ describe("group pages api", () => {
       ]);
     });
 
-    it("handles event-only readGroupBatch with null eventPage, Other past grouping depth, and non-events day metrics", async () => {
+    it("handles event-only readGroupBatch with null eventPage, and Other past grouping depth", async () => {
       expect.hasAssertions();
 
       expect(

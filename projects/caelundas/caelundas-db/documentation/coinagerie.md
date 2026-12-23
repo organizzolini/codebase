@@ -5,7 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **admin**:
-- **analytical**:
+- **analytical**: The `caelundas_analytical` schema of DuckLake copies of the events and tags, which the API's calendar reads query and migration `1798100000000` creates.
 - **ascension**: Right ascension, a star's east-west sky coordinate in hours, stored on the `Star` entity.
 - **average**: The mean span length, the `average-duration` metric: the total duration divided by the number of spans.
 - **awk**:
@@ -17,6 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decade**:
 - **declination**: A star's north-south sky coordinate in degrees, stored on the `Star` entity.
 - **deferrable**:
+- **definer**:
 - **degree**: The angle unit of declination, as in `declinationDegrees`.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`, and its primary key.
 - **dignity**: Essential dignity tag branch (`sign_dignity`) beneath `Sign`, ranked after `Transit` and `Zodiac` (`1797400000000-migration.ts`).
@@ -30,13 +31,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **groupable**:
 - **hipparco**: Stem of Hipparcos, the star catalog whose numbers are `Star.hipparcosNumber`, the key constellation edges refer to.
 - **immutable**:
-- **ingest**:
+- **ingest**: The `ingest_analytical_data` procedure, scheduled with pg_cron, that copies changed source tables into the analytical ones.
 - **instant**: A point in time. An event whose start is its end happens at one, and is never open.
 - **initially**:
 - **lateral**:
 - **latitude**: The observer's north-south position in degrees, part of the natural key of `calendar_events`.
 - **longitude**: The observer's east-west position in degrees, part of the natural key of `calendar_events`.
 - **magnitude**: A star's apparent visual brightness, where a lower number is brighter, stored on the `Star` entity.
+- **migrator**:
 - **modality**: Zodiac sign modality tag branch (`sign_zodiac_modality`) migrated beneath `sign_zodiac` (`1797400000000-migration.ts`).
 - **ne**:
 - **phase**: A named step of a body's cycle, stored as a child `Tag` beneath a merged synodic stage (`database.module.integration.test.ts`).
@@ -46,11 +48,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **progressive**:
 - **psql**:
 - **quarter**:
+- **regclass**:
 - **rf**:
 - **sb**:
 - **skyfield**: The tables of the real stars and constellations the backdrop draws.
 - **smallint**:
 - **star**: A star of the HYG catalog, the `Star` entity, keyed by its Hipparcos number.
+- **subscriber**:
+- **taurus**:
 - **tee**:
 - **transit**: Sign transit tag branch (`sign_transit`) seeded beneath `Sign` in migration integration tests (`database.module.integration.test.ts`).
 - **updatable**: The `PostgresqlUpdatableEntity` base from `@codebase/persistence`, which gives `calendar_events` its audit columns.

@@ -1,93 +1,339 @@
+import { DataSource } from "typeorm";
+
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
- * Opens the edges of stored spans that reach an ephemeris limit, once each: `-infinity` or `infinity`, with no local hour and no part in the measures that need a date.
+ * Adds the DuckLake copies of the events, their tags and the tag graph in `caelundas_analytical`, with the ingest that keeps them current.
  */
 export class Migration1798100000000 implements MigrationInterface {
   name = "Migration1798100000000";
 
+  /**
+   * Runs `sql` in pg_cron's database, with this database's name as `$1`.
+   */
+  private async queryCronDatabase(
+    queryRunner: QueryRunner,
+    sql: string,
+  ): Promise<void> {
+    const { options } = queryRunner.dataSource;
+    if (options.type !== "postgres") {
+      throw new Error("The analytical ingest needs a Postgres data source");
+    }
+    const [{ database }] = (await queryRunner.query(
+      "SELECT current_database() AS database",
+    )) as [{ database: string }];
+    // The name is pinned by cron.database_name in analytical.conf.
+    const cron = new DataSource({
+      ...options,
+      database: "cron",
+      entities: [],
+      migrations: [],
+      schema: "public",
+      subscribers: [],
+    });
+    await cron.initialize();
+    try {
+      await cron.query(sql, [database]);
+    } finally {
+      await cron.destroy();
+    }
+  }
+
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
+    // Before the first DuckLake table: each database keeps its files apart.
+    await queryRunner.query(`DO $path$
+      DECLARE
+        path text;
+      BEGIN
+        SELECT split_part(setting, '=', 2) INTO path
+          FROM pg_db_role_setting AS configured
+          JOIN pg_database AS catalog ON catalog.oid = configured.setdatabase,
+            unnest(configured.setconfig) AS setting
+          WHERE catalog.datname = current_database() AND configured.setrole = 0
+            AND setting LIKE 'ducklake.default_table_path=%';
+        IF path IS NULL THEN
+          IF EXISTS (SELECT FROM pg_class JOIN pg_am ON pg_am.oid = pg_class.relam
+              WHERE pg_am.amname = 'ducklake') THEN
+            RAISE EXCEPTION 'A DuckLake table already shares the other databases'' directory';
+          END IF;
+          path := current_setting('ducklake.default_table_path') || '/' || current_database();
+          EXECUTE format('ALTER DATABASE %I SET ducklake.default_table_path = %L', current_database(), path);
+        END IF;
+        PERFORM set_config('ducklake.default_table_path', path, false);
+      END
+      $path$`);
+    await queryRunner.query(`CREATE SCHEMA IF NOT EXISTS caelundas_analytical`);
+    await queryRunner.query(`CREATE TABLE caelundas_analytical.calendar_events (
+        id uuid,
+        created_at timestamptz,
+        created_by uuid,
+        updated_at timestamptz,
+        updated_by uuid,
+        "end" timestamptz,
+        end_local_day date,
+        latitude numeric(9, 6),
+        longitude numeric(9, 6),
+        "name" text,
+        note text,
+        "start" timestamptz,
+        start_local_day date,
+        start_local_hour smallint,
+        timezone text
+      ) USING ducklake`);
+    await queryRunner.query(`CREATE TABLE caelundas_analytical.calendar_event_tags (
+        calendar_event_id uuid,
+        tag_id uuid,
+        "start" timestamptz
+      ) USING ducklake`);
+    await queryRunner.query(`CREATE TABLE caelundas_analytical.tags (
+        id uuid,
+        created_at timestamptz,
+        created_by uuid,
+        updated_at timestamptz,
+        updated_by uuid,
+        icon text,
+        is_default_group boolean,
+        is_filterable boolean,
+        is_groupable boolean,
+        is_selectable boolean,
+        is_sortable boolean,
+        "key" text,
+        "name" text,
+        note text,
+        rank smallint,
+        slug text
+      ) USING ducklake`);
+    await queryRunner.query(`CREATE TABLE caelundas_analytical.tag_edges (
+        source_node uuid,
+        target_node uuid
+      ) USING ducklake`);
+    await queryRunner.query(`CREATE TABLE caelundas_analytical.tag_trees (
+        ancestor_id uuid,
+        descendant_id uuid
+      ) USING ducklake`);
+    // The ingest reads a <table>_source view in place of the table: the links
+    // gain their event's start, and the tree is walked live, since a refresh of
+    // the materialized view marks no change.
+    await queryRunner.query(`CREATE VIEW caelundas_analytical.calendar_event_tags_source AS
+      SELECT link.calendar_event_id, link.tag_id, calendar_event."start"
+      FROM caelundas.calendar_event_tags AS link
+      INNER JOIN caelundas.calendar_events AS calendar_event ON calendar_event.id = link.calendar_event_id`);
+    await queryRunner.query(`CREATE VIEW caelundas_analytical.tag_trees_source AS
+      WITH RECURSIVE walk AS (
+        SELECT id AS ancestor_id, id AS descendant_id FROM caelundas.tags
+        UNION
+        SELECT walk.ancestor_id, edge.target_node
+        FROM walk
+        INNER JOIN caelundas.tag_edges AS edge ON edge.source_node = walk.descendant_id
+      )
+      SELECT ancestor_id, descendant_id FROM walk`);
     await queryRunner.query(
-      `-- An open start has no hour, and the API that reads the null ships with this.
--- squawk-ignore ban-drop-not-null
-ALTER TABLE "calendar_events" ALTER COLUMN "start_local_hour" DROP NOT NULL`,
+      `CALL ducklake.set_partition('caelundas_analytical.calendar_events'::regclass, 'year("start")')`,
     );
     await queryRunner.query(
-      `WITH open_spans AS (SELECT id, row_number() OVER (PARTITION BY "name", latitude, longitude, CASE WHEN "start" > '1900-01-01T00:00:00Z' THEN "start" END, CASE WHEN "end" < '2100-12-31T23:59:00Z' THEN "end" END ORDER BY id) AS place FROM calendar_events WHERE "start" < "end" AND ("start" <= '1900-01-01T00:00:00Z' OR "end" >= '2100-12-31T23:59:00Z')) DELETE FROM calendar_events WHERE id IN (SELECT id FROM open_spans WHERE place > 1)`,
+      `CALL ducklake.set_sort('caelundas_analytical.calendar_events'::regclass, 'start')`,
     );
     await queryRunner.query(
-      `UPDATE calendar_events SET "start" = '-infinity' WHERE "start" <= '1900-01-01T00:00:00Z' AND "start" < "end"`,
+      `CALL ducklake.set_partition('caelundas_analytical.calendar_event_tags'::regclass, 'year("start")')`,
     );
     await queryRunner.query(
-      `UPDATE calendar_events SET "end" = 'infinity' WHERE "end" >= '2100-12-31T23:59:00Z' AND "start" < "end"`,
+      `CALL ducklake.set_sort('caelundas_analytical.calendar_event_tags'::regclass, 'start')`,
     );
+    // The ingest: a mark on every write to a source table, the procedure that
+    // copies, and its job. Frozen here, not imported from persistence.
     await queryRunner.query(
-      `UPDATE calendar_event_tags AS link SET tag_id = progressive.id FROM calendar_events AS e, tags AS unit, tags AS progressive WHERE e.id = link.calendar_event_id AND (e."start" = '-infinity' OR e."end" = 'infinity') AND unit.id = link.tag_id AND starts_with(unit."key", 'temporality_progressive_') AND progressive."key" = 'temporality_progressive'`,
+      `CREATE TABLE caelundas_analytical.ingest_changes (changed_at timestamptz NOT NULL DEFAULT now())`,
     );
-    await queryRunner.query(
-      `UPDATE measures SET predicate = 'isfinite(e."start") and isfinite(e."end")' WHERE slug = 'duration'`,
-    );
-    await queryRunner.query(
-      `UPDATE measures SET predicate = 'e."start" < e."end" and isfinite(e."start") and isfinite(e."end")' WHERE slug = 'progressive-events'`,
-    );
-    await queryRunner.query(
-      `UPDATE measures SET predicate = 'isfinite(e."start")' WHERE slug IN ('first-start', 'last-start')`,
-    );
-    await queryRunner.query(
-      `CREATE OR REPLACE FUNCTION "window_events"(p_start timestamptz, p_end timestamptz) RETURNS TABLE (calendar_event_id uuid, "name" text, note text, timezone text, "start" timestamptz, "end" timestamptz, "day" date, end_local_day date, "hour" smallint, duration_minutes integer, tag_ids uuid[], ancestor_tag_ids uuid[]) LANGUAGE plpgsql STABLE PARALLEL SAFE ROWS 1500 AS $$
-#variable_conflict use_column
+    await queryRunner.query(`CREATE OR REPLACE FUNCTION caelundas_analytical.mark_analytical_change() RETURNS trigger
+      LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $function$
+      BEGIN INSERT INTO caelundas_analytical.ingest_changes DEFAULT VALUES; RETURN NULL; END
+      $function$`);
+    await queryRunner.query(`CREATE TRIGGER mark_analytical_change
+      AFTER INSERT OR UPDATE OR DELETE OR TRUNCATE ON caelundas.calendar_events
+      FOR EACH STATEMENT EXECUTE FUNCTION caelundas_analytical.mark_analytical_change()`);
+    await queryRunner.query(`CREATE TRIGGER mark_analytical_change
+      AFTER INSERT OR UPDATE OR DELETE OR TRUNCATE ON caelundas.calendar_event_tags
+      FOR EACH STATEMENT EXECUTE FUNCTION caelundas_analytical.mark_analytical_change()`);
+    await queryRunner.query(`CREATE TRIGGER mark_analytical_change
+      AFTER INSERT OR UPDATE OR DELETE OR TRUNCATE ON caelundas.tags
+      FOR EACH STATEMENT EXECUTE FUNCTION caelundas_analytical.mark_analytical_change()`);
+    await queryRunner.query(`CREATE TRIGGER mark_analytical_change
+      AFTER INSERT OR UPDATE OR DELETE OR TRUNCATE ON caelundas.tag_edges
+      FOR EACH STATEMENT EXECUTE FUNCTION caelundas_analytical.mark_analytical_change()`);
+    await queryRunner.query(`CREATE OR REPLACE PROCEDURE caelundas_analytical.ingest_analytical_data(
+  schema text,
+  tables text[],
+  only_if_changed boolean DEFAULT false,
+  rebuild boolean DEFAULT false
+) LANGUAGE plpgsql AS $procedure$
+DECLARE
+  analytical constant text := schema || '_analytical';
+  target text;
+  relation text;
+  source regclass;
+  columns text;
+  files text[];
+  partitions text[];
+  sorting text[];
+  found bigint;
+  changes bigint;
+  lost boolean := false;
+  spill text;
 BEGIN
-RETURN QUERY SELECT c.id, c."name", c.note, c.timezone, c."start", c."end", c.start_local_day, c.end_local_day, c.start_local_hour,
-CASE WHEN isfinite(c."start") AND isfinite(c."end")
-THEN floor(extract(epoch from c."end" - c."start") / 60)::integer END,
-s.tag_ids, s.ancestor_tag_ids
-FROM calendar_events c
-JOIN calendar_event_tag_sets s ON s.calendar_event_id = c.id
-WHERE c."start" < p_end AND c."end" >= p_start;
-END $$`,
+  -- One ingest at a time, so two never insert the same rows twice.
+  PERFORM pg_advisory_xact_lock(hashtext(analytical));
+  PERFORM ducklake.raw_query(format('SET memory_limit = %L', '256MB'));
+  -- pg_ducklake's DuckDB has nowhere to spill by default, and refuses a second
+  -- directory once one has been used.
+  SELECT configured['directory']::text INTO spill
+    FROM ducklake.query('SELECT current_setting(''temp_directory'') AS directory') AS configured;
+  IF coalesce(spill, '') = '' THEN
+    PERFORM ducklake.raw_query(
+      format('SET temp_directory = %L', current_setting('ducklake.default_table_path') || '/.spill')
+    );
+  END IF;
+  -- Consumed first: a write committed later keeps its mark for the next run.
+  EXECUTE format('DELETE FROM %I.ingest_changes', analytical);
+  GET DIAGNOSTICS changes = ROW_COUNT;
+
+  FOREACH target IN ARRAY tables LOOP
+    relation := format('%I.%I', analytical, target);
+    -- Dynamic, since pg_duckdb cannot type a PL/pgSQL parameter here.
+    EXECUTE format(
+      $query$SELECT array_agg(file) FROM ducklake.list_files(%L, %L) AS listed,
+        LATERAL unnest(ARRAY[listed['data_file']::text, listed['delete_file']::text]) AS file
+        WHERE file <> ''$query$,
+      analytical, target
+    ) INTO files;
+    found := 0;
+    IF files IS NOT NULL THEN
+      EXECUTE format(
+        'SELECT count(*) FROM ducklake.query(%L)',
+        (SELECT string_agg(format('SELECT file FROM glob(%L)', file), ' UNION ALL ') FROM unnest(files) AS file)
+      ) INTO found;
+    END IF;
+    CONTINUE WHEN NOT rebuild AND found >= coalesce(cardinality(files), 0);
+
+    -- TRUNCATE reads the files, so a lost or rebuilt table is replaced by an
+    -- empty one like it, with the same partition and sort keys.
+    lost := true;
+    partitions := ARRAY(
+      SELECT CASE partitioned.transform
+          WHEN 'identity' THEN quote_ident(attribute.column_name)
+          ELSE format('%s(%I)', partitioned.transform, attribute.column_name)
+        END
+      FROM ducklake.ducklake_partition_column AS partitioned
+      JOIN ducklake.ducklake_partition_info AS info USING (partition_id, table_id)
+      JOIN ducklake.ducklake_table AS lake USING (table_id)
+      JOIN ducklake.ducklake_schema AS namespace USING (schema_id)
+      JOIN ducklake.ducklake_column AS attribute USING (table_id, column_id)
+      WHERE namespace.schema_name = analytical AND lake.table_name = target
+        AND namespace.end_snapshot IS NULL AND lake.end_snapshot IS NULL
+        AND info.end_snapshot IS NULL AND attribute.end_snapshot IS NULL
+      ORDER BY partitioned.partition_key_index
+    );
+    sorting := ARRAY(
+      SELECT format('%s %s NULLS %s', sorted.expression, sorted.sort_direction, split_part(sorted.null_order, '_', 2))
+      FROM ducklake.ducklake_sort_expression AS sorted
+      JOIN ducklake.ducklake_sort_info AS info USING (sort_id, table_id)
+      JOIN ducklake.ducklake_table AS lake USING (table_id)
+      JOIN ducklake.ducklake_schema AS namespace USING (schema_id)
+      WHERE namespace.schema_name = analytical AND lake.table_name = target
+        AND namespace.end_snapshot IS NULL AND lake.end_snapshot IS NULL
+        AND info.end_snapshot IS NULL
+      ORDER BY sorted.sort_key_index
+    );
+    EXECUTE format('ALTER TABLE %s RENAME TO %I', relation, target || '_replaced');
+    EXECUTE format(
+      'CREATE TABLE %s (LIKE %I.%I INCLUDING DEFAULTS) USING ducklake',
+      relation, analytical, target || '_replaced'
+    );
+    EXECUTE format('DROP TABLE %I.%I', analytical, target || '_replaced');
+    IF cardinality(partitions) > 0 THEN
+      EXECUTE format('CALL ducklake.set_partition(%L::regclass, VARIADIC %L::text[])', relation, partitions);
+    END IF;
+    IF cardinality(sorting) > 0 THEN
+      EXECUTE format('CALL ducklake.set_sort(%L::regclass, VARIADIC %L::text[])', relation, sorting);
+    END IF;
+  END LOOP;
+
+  IF NOT only_if_changed OR changes > 0 OR lost THEN
+    -- Every rewrite leaves the old files behind. Delete what earlier runs expired,
+    -- then expire: files go a run after their snapshot, never uncommitted.
+    PERFORM ducklake.raw_query('CALL ducklake_cleanup_old_files(''pgducklake'', cleanup_all => true)');
+    PERFORM ducklake.raw_query(
+      'CALL ducklake_expire_snapshots(''pgducklake'', older_than => now() - INTERVAL ''10 minutes'')'
+    );
+    FOREACH target IN ARRAY tables LOOP
+      relation := format('%I.%I', analytical, target);
+      -- A <table>_source view, when there is one, is read instead of the table.
+      source := coalesce(
+        to_regclass(format('%I.%I', analytical, target || '_source')),
+        format('%I.%I', schema, target)::regclass
+      );
+      SELECT string_agg(quote_ident(attname), ', ' ORDER BY attnum) INTO columns
+        FROM pg_attribute
+        WHERE attrelid = relation::regclass AND attnum > 0 AND NOT attisdropped;
+      EXECUTE format('TRUNCATE %s', relation);
+      EXECUTE format('INSERT INTO %s (%s) SELECT %s FROM %s', relation, columns, columns, source);
+    END LOOP;
+  END IF;
+
+  PERFORM ducklake.raw_query(format('SET memory_limit = %L', current_setting('duckdb.max_memory')));
+END
+$procedure$`);
+    // So the first run ingests the rows already there.
+    await queryRunner.query(
+      `INSERT INTO caelundas_analytical.ingest_changes DEFAULT VALUES`,
+    );
+    // Last, since the cron database commits it at once, whatever happens here.
+    await this.queryCronDatabase(
+      queryRunner,
+      `SELECT cron.schedule_in_database('ingest_analytical_data/' || $1::text || '/caelundas', '* * * * *', $command$SET TRANSACTION ISOLATION LEVEL REPEATABLE READ; CALL caelundas_analytical.ingest_analytical_data('caelundas', ARRAY['calendar_events', 'calendar_event_tags', 'tags', 'tag_edges', 'tag_trees'], only_if_changed => true)$command$, $1::text)`,
     );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
+    // The schema, function and procedure stay: up replaces them.
     await queryRunner.query(
-      `UPDATE measures SET predicate = NULL WHERE slug IN ('duration', 'first-start', 'last-start')`,
+      `DROP TRIGGER IF EXISTS mark_analytical_change ON caelundas.calendar_events`,
     );
     await queryRunner.query(
-      `UPDATE measures SET predicate = 'e."start" < e."end"' WHERE slug = 'progressive-events'`,
+      `DROP TRIGGER IF EXISTS mark_analytical_change ON caelundas.calendar_event_tags`,
     );
     await queryRunner.query(
-      `UPDATE calendar_events SET "end" = greatest('2100-12-31T23:59:00Z'::timestamptz, "start" + INTERVAL '1 minute') WHERE "end" = 'infinity'`,
+      `DROP TRIGGER IF EXISTS mark_analytical_change ON caelundas.tags`,
     );
     await queryRunner.query(
-      `UPDATE calendar_events SET "start" = least('1900-01-01T00:00:00Z'::timestamptz, "end" - INTERVAL '1 minute') WHERE "start" = '-infinity'`,
+      `DROP TRIGGER IF EXISTS mark_analytical_change ON caelundas.tag_edges`,
     );
     await queryRunner.query(
-      `ALTER TABLE "calendar_events" ADD CONSTRAINT "calendar_events_start_local_hour_not_null" CHECK ("start_local_hour" IS NOT NULL) NOT VALID`,
+      `DROP TABLE IF EXISTS caelundas_analytical.ingest_changes`,
     );
     await queryRunner.query(
-      `ALTER TABLE "calendar_events" VALIDATE CONSTRAINT "calendar_events_start_local_hour_not_null"`,
+      `DROP VIEW IF EXISTS caelundas_analytical.calendar_event_tags_source, caelundas_analytical.tag_trees_source`,
     );
     await queryRunner.query(
-      `ALTER TABLE "calendar_events" ALTER COLUMN "start_local_hour" SET NOT NULL`,
+      `DROP TABLE IF EXISTS caelundas_analytical.calendar_event_tags`,
     );
     await queryRunner.query(
-      `ALTER TABLE "calendar_events" DROP CONSTRAINT "calendar_events_start_local_hour_not_null"`,
+      `DROP TABLE IF EXISTS caelundas_analytical.calendar_events`,
     );
     await queryRunner.query(
-      `CREATE OR REPLACE FUNCTION "window_events"(p_start timestamptz, p_end timestamptz) RETURNS TABLE (calendar_event_id uuid, "name" text, note text, timezone text, "start" timestamptz, "end" timestamptz, "day" date, end_local_day date, "hour" smallint, duration_minutes integer, tag_ids uuid[], ancestor_tag_ids uuid[]) LANGUAGE plpgsql STABLE PARALLEL SAFE ROWS 1500 AS $$
-#variable_conflict use_column
-BEGIN
-RETURN QUERY SELECT c.id, c."name", c.note, c.timezone, c."start", c."end", c.start_local_day, c.end_local_day, c.start_local_hour,
-floor(extract(epoch from c."end" - c."start") / 60)::integer,
-s.tag_ids, s.ancestor_tag_ids
-FROM calendar_events c
-JOIN calendar_event_tag_sets s ON s.calendar_event_id = c.id
-WHERE c."start" < p_end AND c."end" >= p_start;
-END $$`,
+      `DROP TABLE IF EXISTS caelundas_analytical.tag_edges`,
+    );
+    await queryRunner.query(
+      `DROP TABLE IF EXISTS caelundas_analytical.tag_trees`,
+    );
+    await queryRunner.query(`DROP TABLE IF EXISTS caelundas_analytical.tags`);
+    // Last, since the cron database commits it at once, whatever happens here.
+    await this.queryCronDatabase(
+      queryRunner,
+      `SELECT cron.unschedule(jobid) FROM cron.job WHERE jobname = 'ingest_analytical_data/' || $1::text || '/caelundas'`,
     );
   }
 }

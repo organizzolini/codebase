@@ -160,6 +160,10 @@ Terraform change, an expand-before-contract migration, or a registry package).
 - **Dependent pull requests stack** with [gh-stack](.agents/skills/gh-stack/SKILL.md);
   independent ones run in parallel worktrees
   ([dispatching-parallel-agents](.agents/skills/dispatching-parallel-agents/SKILL.md)).
+- **Resolve a stack's rebase conflict hunk by hunk**, never with
+  `git checkout --ours`: in a rebase it takes the lower layer's whole file and
+  drops this branch's own lines. Typecheck misses that, so run the upper layer's
+  integration tests too.
 - **Work spanning several pull requests is done when every one is open or
   merged**, not when the first is.
 - **A title names at most three scopes** (`feat(lexico,lexico-db): …`), the ones

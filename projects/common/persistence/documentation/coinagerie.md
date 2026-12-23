@@ -20,6 +20,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **describable**:
 - **district**:
 - **dockerconfig**:
+- **duck**:
 - **duckdb**:
 - **ducklake**:
 - **emotable**:
@@ -30,6 +31,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **gamma**: A placeholder project name in the extractor's unit test fixtures, with no meaning beyond the test.
 - **gap**:
 - **identifiable**: The entity base layer that adds a primary id, first in the identifiable, creatable, updatable, deletable chain.
+- **ingest**: Copying a schema's tables into their DuckLake analytical twins, by the procedure `installAnalyticalIngest` creates and schedules with pg_cron; `ingest-analytical-data` runs it on demand.
 - **initdb**:
 - **injection**: SQL text smuggled in through a slug, such as `'; drop table x; --`; the compiler binds every slug as a parameter, and its unit tests send one.
 - **isready**:
@@ -39,6 +41,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lake**: The DuckLake fixture table in the test schema, as in `lake_a`, which copies from the plain Postgres table of the same letter.
 - **letter**:
 - **mem**: A stray fragment for memory; the one place it appears is the Compose service's `mem_limit` key, and the docs use the full word, so the headword carries no local role.
+- **migrator**:
 - **mislabelled**:
 - **nameable**:
 - **neighborhood**: One weakly connected group of nodes in a drawn graph, each tree of a forest or connected group, which gets its own Mermaid subgraph when the diagram has two or more.
@@ -52,9 +55,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quoter**:
 - **race**: The throwaway project the migration concurrency test names, whose two instances start together on a fresh database.
 - **reaper**: The helper container testcontainers starts to remove a run's containers afterwards, pulled from `REAPER_CONTAINER_IMAGE`.
+- **recycle**: Restarting a session's DuckDB with `ducklake.recycle_ddb()`, which reloads the DuckLake catalogue that a rollback wiped.
 - **redeclared**: A subclass property that repeats a base class's endpoint name, which counts once rather than as a second endpoint.
 - **redeclaring**: A subclass property that gives a base class's endpoint a new name, which leaves two endpoints for one role.
 - **relabelled**:
+- **repair**: Rolling back a failed analytical query and recycling its session, so the pooled connection answers again.
+- **routine**:
 - **serial**: A PostgreSQL integer type that supplies sequential values, mapped
   to Mermaid `int` by `POSTGRESQL_ERD_TYPE_MAP` in
   `postgresql-erd.constants.ts`.
@@ -64,14 +70,19 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **slugger**:
 - **smallint**: A PostgreSQL two-byte integer type, mapped to Mermaid `int` by
   `POSTGRESQL_ERD_TYPE_MAP` in `postgresql-erd.constants.ts`.
+- **spill**:
 - **station**:
 - **subclass**: A concrete entity extending an abstract base in the `expectNaturalKeys` fixtures, whose natural key may cover columns the base declares.
 - **subgraph**: The Mermaid block that groups one neighborhood's nodes and edges under a title, written `subgraph nb0["Title"]` and closed by `end`.
+- **subscriber**:
+- **superuser**:
 - **symbolizable**:
 - **texted**:
 - **translatable**: A foreign key `PostgresqlMergeLinksService` can rewrite from source ids to target ids: one column to a known one-column primary key, which gets an id map.
+- **twin**:
 - **under**:
 - **undirected**: A graph marked `@Graph({ directed: false })`, whose edges have no direction.
+- **uninstall**:
 - **unmarked**:
 - **unnamed**: An entity with no `@Entity` name in the `expectNaturalKeys` fixtures, so TypeORM's naming strategy names its table and its `_natural_key` constraint.
 - **unplaced**: A row that a sort rank does not name, which keeps its place after every ranked row.

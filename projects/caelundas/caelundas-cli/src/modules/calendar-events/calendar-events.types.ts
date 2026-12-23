@@ -50,8 +50,8 @@ export interface StoredCalendarEvent extends Omit<
 
 /** How an upsert behaves. */
 export interface UpsertOptions {
-  /** Whether to rebuild the read model after the write; true by default. */
-  refreshMetrics?: boolean;
+  /** Whether to refresh the tag trees after the write; true by default. */
+  refreshTagTrees?: boolean;
 }
 
 /**
