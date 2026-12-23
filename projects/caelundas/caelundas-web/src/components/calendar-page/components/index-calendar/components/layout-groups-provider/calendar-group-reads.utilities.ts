@@ -28,7 +28,7 @@ import type { OpenGroupLoaderInput } from "./hooks/use-group-levels/hooks/use-op
 
 /**
  * Reads the top level, each open group's children, and each open leaf's events
- * in one batched `calendarEvents` request; every remaining page when asked.
+ * through `calendarEvents`, together; every remaining page when asked.
  */
 export async function readGroupTree(
   query: GroupLevelsQuery,

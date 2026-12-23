@@ -31,8 +31,8 @@ import type { GroupLevelsQuery } from "./hooks/use-group-levels/hooks/use-group-
 // 🌎 Public Functions
 
 /**
- * Reads groups beneath each parent, opening `depth` levels through batched
- * `calendarEvents` requests.
+ * Reads groups beneath each parent, opening `depth` levels through
+ * `calendarEvents` reads, each level's together.
  */
 export async function findGroupPages(
   query: OpenGroupCallQuery,
@@ -49,8 +49,6 @@ export async function findGroupPages(
     previous: options.extras?.compareToPrevious
       ? toCalendarEventsInput({
           ...wave.query,
-          // Only metrics are compared, so the previous period counts no days.
-          extras: { ...options.extras, days: false },
           previousPeriod: true,
         })
       : undefined,
@@ -153,8 +151,8 @@ export async function findGroupPages(
 }
 
 /**
- * Reads group levels and leaf event pages in one batched `calendarEvents`
- * request, with a batched follow-up for `previews`.
+ * Reads group levels and leaf event pages together through `calendarEvents`,
+ * with a follow-up for `previews`.
  */
 export async function readGroupBatch(
   query: GroupLevelsQuery,
@@ -174,8 +172,6 @@ export async function readGroupBatch(
     previous: query.extras?.compareToPrevious
       ? toCalendarEventsInput({
           ...query,
-          // Only metrics are compared, so the previous period counts no days.
-          extras: { ...query.extras, days: false },
           previousPeriod: true,
         })
       : undefined,
@@ -378,7 +374,7 @@ function assembleOpenCall(
   };
 }
 
-/** Collects returned event pages from a wave's batched answers. */
+/** Collects returned event pages from a wave's answers. */
 function collectEventPages(
   answers: readonly CalendarEventsRead[],
   eventSlots: readonly { index: number; parent: string }[],

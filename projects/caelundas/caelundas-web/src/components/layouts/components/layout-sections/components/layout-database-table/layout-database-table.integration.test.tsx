@@ -196,7 +196,7 @@ describe("table layout", () => {
       expect(strip.textContent).toBe("Page1 to 1 of 1");
     });
 
-    it("reads every level beneath the top in one request on Expand all, and opens the groups it brings in, in the link too", async () => {
+    it("reads every level beneath the top at once on Expand all, and opens the groups it brings in, in the link too", async () => {
       await renderCalendarRoute(levelsLink());
 
       const table = await screen.findByTestId("layout-database-table");
@@ -498,7 +498,7 @@ describe("table layout", () => {
           .getByRole("button", { name: /^2026$/u })
           .getAttribute("aria-expanded"),
       ).toBe("true");
-      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(3);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(

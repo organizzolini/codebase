@@ -85,8 +85,7 @@ describe("charts layout", () => {
       await renderCalendarRoute(createLevelsLink("charts"));
 
       const bar = await findBar("2026: 4");
-      const { calendarEvents, calendarEventsBatches } =
-        readServedApi().requests;
+      const { calendarEvents } = readServedApi().requests;
       const groups = calendarEvents.filter((call) =>
         isCalendarEventsGroupCall(call),
       );
@@ -95,7 +94,7 @@ describe("charts layout", () => {
       expect(
         screen.queryAllByRole("button", { name: /^March 2026:/u }),
       ).toHaveLength(0);
-      expect(calendarEventsBatches).toBe(2);
+      expect(calendarEvents).toHaveLength(3);
       expect(groups).toHaveLength(1);
       expect(groups[0]?.grouping).toStrictEqual([["year"]]);
       expect(groups[0]?.selection).toContainEqual("events");
@@ -123,7 +122,7 @@ describe("charts layout", () => {
 
       await findBar("March 2026: 3");
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(4);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)
@@ -222,7 +221,7 @@ describe("charts layout", () => {
         isCalendarEventsGroupCall,
       );
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(5);
       expect(groups).toHaveLength(2);
       expect(
         groups.map((call) => readCalendarEventsDays(call.filtering)),
@@ -244,7 +243,7 @@ describe("charts layout", () => {
       await findBar("Venus: 2");
 
       // Every Body value in FIXTURE_TAGS is a leaf tag with no child tags, so no preview batch is sent.
-      expect(readServedApi().requests.calendarEventsBatches).toBe(2);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(3);
       expect(
         readServedApi().requests.calendarEvents.filter(
           isCalendarEventsGroupCall,
@@ -262,7 +261,7 @@ describe("charts layout", () => {
 
       await findBar("Body: 4");
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(3);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(8);
       expect(
         readServedApi()
           .requests.calendarEvents.filter(isCalendarEventsGroupCall)

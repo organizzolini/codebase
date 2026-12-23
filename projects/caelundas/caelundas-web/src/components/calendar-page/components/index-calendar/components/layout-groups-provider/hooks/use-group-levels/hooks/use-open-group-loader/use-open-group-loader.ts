@@ -16,7 +16,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Reads what the levels lack: each open group's children and each open leaf's events in one batched request, once per tree.
+ * Reads what the levels lack: each open group's children and each open leaf's events together, once per tree.
  */
 export function useOpenGroupLoader(
   input: Readonly<OpenGroupLoaderInput>,

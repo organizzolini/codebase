@@ -151,11 +151,11 @@ describe("index", () => {
 
       await screen.findByRole("grid", { name: "March 2026" });
       await waitFor(() => {
-        expect(api.requests.calendarEventsBatches).toBeGreaterThan(0);
+        expect(api.requests.calendarEvents.length).toBeGreaterThan(0);
       });
 
       forgetCachedReads();
-      const loads = api.requests.calendarEventsBatches;
+      const loads = api.requests.calendarEvents.length;
 
       await router.navigate({
         search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
@@ -163,7 +163,7 @@ describe("index", () => {
       });
 
       await waitFor(() => {
-        expect(api.requests.calendarEventsBatches).toBeGreaterThan(loads);
+        expect(api.requests.calendarEvents.length).toBeGreaterThan(loads);
       });
     });
   });
@@ -312,7 +312,7 @@ describe("index", () => {
         }, BUILDER_WAIT);
         await settle();
 
-        // One batched request for the top level and the open group, the loader's: the layout's own would add more.
+        // The loader's reads of the top level and the open group: the layout's own would add more.
         const openKey = opened.split(":").at(-1) ?? "";
 
         expect(readGroupOpenKeys()).toStrictEqual([[], [openKey]]);
@@ -389,7 +389,7 @@ describe("index", () => {
       await settle();
 
       const { tags } = readServedApi().requests;
-      const reads = readServedApi().requests.calendarEventsBatches;
+      const reads = readServedApi().requests.calendarEvents.length;
       const loads = vi.mocked(loadCalendar).mock.calls.length;
 
       expect(readGroupOpenKeys()).toStrictEqual([[]]);
@@ -411,7 +411,7 @@ describe("index", () => {
       await settle();
 
       expect(readGroupOpenKeys()).toStrictEqual([[], ["year_2026"]]);
-      expect(readServedApi().requests.calendarEventsBatches).toBe(reads + 1);
+      expect(readServedApi().requests.calendarEvents).toHaveLength(reads + 1);
       expect(readServedApi().requests.tags).toStrictEqual(tags);
       expect(vi.mocked(loadCalendar)).toHaveBeenCalledTimes(loads);
       expect(readOpenLink()).toStrictEqual([YEAR]);

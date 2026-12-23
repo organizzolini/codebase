@@ -308,7 +308,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unmeasured**: Stand-in size used before a virtual list is measured, a 720 by 640 default height and width.
 - **unoffered**:
 - **unproject**: Turn a point on the skyfield drawing plane back into right ascension and declination.
-- **untyped**: GraphQL AST argument evaluation via `valueFromASTUntyped` in the mocked API handler.
 - **upright**: Counter-rotated SVG label groups (`[data-skyfield-upright]`) kept horizontal during sky rotation in `useSkyfieldCamera`.
 - **uranus**: Ice giant body whose glyph maps to its own SVG icon in the glyph set.
 - **vega**:

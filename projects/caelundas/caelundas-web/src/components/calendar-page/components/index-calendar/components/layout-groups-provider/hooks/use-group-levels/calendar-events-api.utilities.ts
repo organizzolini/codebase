@@ -42,7 +42,7 @@ export function mapCalendarEventsResult(
   raw: CalendarEventsResultFieldsFragment,
 ): CalendarEventsRead {
   return {
-    eventPage: raw.eventPage ? mapBatchEventPage(raw.eventPage) : null,
+    eventPage: raw.eventPage ? mapEventPage(raw.eventPage) : null,
     ...mapGroupPage(raw.groupPage),
     timezone: raw.timezone,
   };
@@ -160,7 +160,7 @@ function listSelectedTags(query: CalendarEventsInputQuery): string[] {
 }
 
 /** Maps a raw `eventPage`. The one place that reads an open edge, which the API answers as null. */
-function mapBatchEventPage(
+function mapEventPage(
   rawEventPage: NonNullable<CalendarEventsResultFieldsFragment["eventPage"]>,
 ): NonNullable<CalendarEventsRead["eventPage"]> {
   const events: CalendarEventRecord[] = [];
@@ -187,7 +187,7 @@ function mapBatchEventPage(
 }
 
 /** Maps one raw group: its level's key and label, any day, and values by the web's names. */
-function mapBatchGroup({
+function mapGroup({
   levels,
   values,
 }: CalendarGroupFieldsFragment): CalendarGroupRead {
@@ -217,7 +217,7 @@ function mapGroupPage(
   const nodes: CalendarGroupRead[] = [];
 
   for (const node of groupPage.nodes) {
-    nodes.push(mapBatchGroup(node));
+    nodes.push(mapGroup(node));
   }
 
   return groupPage.nodes[0]?.levels.length === 0

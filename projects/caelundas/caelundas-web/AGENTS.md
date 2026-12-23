@@ -38,8 +38,8 @@ flows one way:
 
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
-2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or one level of groups with metrics), `tags` (facets), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `view-strip.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
-3. The browser sends `tags`, `metrics`, and `skyfield` through `queryApi`, and batches `calendarEvents` calls (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals/previews) as aliased `calendarEvents` fields in one GraphQL request via `readCalendarEvents`. The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
+2. `caelundas-api` answers GraphQL over that read model through five queries: `calendarEvents` (filtered, grouped, sorted, selected, and paged events or groups at every grouping level asked, with metrics), `tags` (facets), `metrics` (the metric and measure catalog), `skyfield`, and `health`; views are client constants in `view-strip.constants.ts`. Filters, groupings, sorts, selections, and pages are evaluated there, not here.
+3. The browser sends `tags`, `metrics`, and `skyfield` through `queryApi`, and sends each `calendarEvents` call (including `describeDataset` via `events`, `first-start`, and `last-start`, plus opening groups by filter and reading metric totals/previews) as a request of its own via `readCalendarEvents`, which caches answers and shares identical calls in flight. The client holds only what the API cannot know: lane packing, clustering, event group keys computed locally via `readGroupKeys`/`readLevelGroupKeys`, and the tree of groups a layout draws.
 
 Tests answer GraphQL through a typed `graphql.link` in `testing/`: `caelundasApi`
 in `testing/api/caelundas-api.ts` is the link to the API's URL, and `serveGraphqlApi(...handlers)`
@@ -64,9 +64,9 @@ nx run caelundas-web:codegen-watch    # Regenerate on change
 The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
 
 `src/components/calendar-frame/events-api.utilities.ts` sends `tags`
-to the API with `queryApi` and batches aliased `calendarEvents` calls in one GraphQL request via
-`readCalendarEvents` (used by `describeDataset`, `findEventPage`, `readLayoutMetrics`, and
-`readGroupBatch`), while `calendar-events-api.utilities.ts` builds
+and `calendarEvents` to the API with `queryApi`; `readCalendarEvents` caches one
+request a `calendarEvents` call (used by `describeDataset`, `findEventPage`,
+`readLayoutMetrics`, and `readGroupBatch`), while `calendar-events-api.utilities.ts` builds
 `calendarEvents` variables (`toCalendarEventsInput`, `shiftPreviousDays`). The API's address is the
 `VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when
 unset.
@@ -215,7 +215,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   returns one level of their groups (`CalendarGroup`), the only level a read sends, so the same grouping gives the labels the tree has, and a
   compare-only group exists even with no current event.
   The route loader reads the `metrics` catalog query (`chooseMetrics` picks the metrics, from the catalog,
-  and `readLayoutMetrics` reads their whole-set numbers via `calendarEvents`, batching a second call on `shiftPreviousDays(days)` when comparing) and the groups of the same
+  and `readLayoutMetrics` reads their whole-set numbers via `calendarEvents`, reading a second time on `shiftPreviousDays(days)` when comparing) and the groups of the same
   days and filter (`toMetricInputQuery`), so the layouts draw what the load passes down: `loadedMetrics`
   holds the totals and `tree` the groups. `layout.compare` and `select.metrics` run the loader again.
   Each layout's top hook draws those groups through `useGroupLevels`: a closed group draws its own
@@ -235,9 +235,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   sort; `parseMetrics` maps an old enum name through `OLD_METRIC_ALIASES`
   (`TOTAL_DURATION_MINUTES`) and drops what is no slug, and `resolveMetrics` drops
   the slugs the loaded catalog lacks, falling back to the layout's defaults.
-  `layout.compare` batches a second aliased `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
+  `layout.compare` adds a second `calendarEvents` call for the period before (`shiftPreviousDays`), except while the grouping is by a date
   that splits the period (see Date groups below). No group is ever hidden: every layout
-  draws its groups from the loader's tree, which the client builds one level at a time via batched `calendarEvents` calls, so a group
+  draws its groups from the loader's tree, which the client builds one level at a time via `calendarEvents` calls, so a group
   exists only if an event in the days shown has its key, while the metric layouts
   also synthesize compare-only nodes (`buildCompareOnlyNode`) for previous-period groups with no current event (a link still carrying the
   removed `hideEmpty` is read and the parameter ignored). A Group level that
@@ -251,7 +251,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   metric's lowercased name, singular for one), `NONE` a percent on a 0 to 100 scale (a change in points) and
   `INSTANT` epoch milliseconds as a date and time in the dataset's zone. The picker
   groups metrics by unit (Counts, Durations, Share of time, Times); the Charts hide
-  the `INSTANT` ones; `additive` says a stack adds up to its bar. For Charts, `buildExtraCalls` batches
+  the `INSTANT` ones; `additive` says a stack adds up to its bar. For Charts, `buildExtraCalls` builds
   child-tag `calendarEvents` calls (`grouping: [[key]]`) to attach `previews` onto parent tag groups, so a closed bar stacks
   by them; a preview is data of its parent, never a group of the table, so
   the shared open groups gain no id. Their Select strip
@@ -477,12 +477,12 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   four are in `src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/calendar-group-queries.utilities.ts`. The
   layouts build no query of their own: their requests come from `tree.query`. `readGroupTree`
   (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/calendar-group-reads.utilities.ts`) reads the top level, the children of each open group the link's
-  `open` names, and the events of each open leaf by batching aliased `calendarEvents` calls in one GraphQL request per wave (`readGroupBatch`), opening each group by filter (`toOpenGroupCall` / `buildPathFiltering` drop one level from `grouping` and append its key to `filtering`, sending only the next level, using `{ operator: "IS_ANY_OF", values: levelEntries, negated: true }` for `Other`); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
+  `open` names, and the events of each open leaf by sending each wave's `calendarEvents` calls together (`readGroupBatch`), opening each group by filter (`toOpenGroupCall` / `buildPathFiltering` drop one level from `grouping` and append its key to `filtering`, sending only the next level, using `{ operator: "IS_ANY_OF", values: levelEntries, negated: true }` for `Other`); further pages of any multi-page list follow in subsequent waves until nothing a group needs is missing. A page of groups and a page of
   events are each read via `readCalendarEvents`, which `useGroupLevels` uses too. The store
   the tree fills, and its pure functions, are in `calendar-group-store.utilities.ts` (`use-group-level-store/`).
 - `useGroupLevels` (`src/components/calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/`) draws that tree, and the client reads
   only what a user asks for: a group the load did not read when it opens (`useOpenGroupLoader`),
-  Expand all, which walks every level beneath the top in batched `calendarEvents` waves (`useExpandAllAnswer`), and
+  Expand all, which walks every level beneath the top in waves of `calendarEvents` calls (`useExpandAllAnswer`), and
   Show more (`useGroupLevelActions`). Moving the Page strip reloads through the loader. The open ids
   live in `LayoutGroupsContext`, shared by every layout (`useLayoutOpen`). A failed client read is
   kept with its parent and kind, so Retry reads that group again; `LayoutGroupsError` shows it over
@@ -709,7 +709,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 - Date, weekday, and hour are read in each event's own zone by the API, from
   the read model's `start_local_day` and `start_local_hour`.
 - An [open edge](../caelundas-db/AGENTS.md#open-edges) reaches the web as null, and
-  `mapBatchEventPage` alone turns it into `OPEN_START` or `OPEN_END`, days outside
+  `mapEventPage` alone turns it into `OPEN_START` or `OPEN_END`, days outside
   any event, with an infinite duration. Views then draw, sort and cluster it like
   any other date. What writes a time asks `OPEN_EDGE_TIMES`, to write `∞`
   (`OPEN_EDGE_LABEL`) in its place, and `matchTimeEntry` and `useTimingPicks` ask

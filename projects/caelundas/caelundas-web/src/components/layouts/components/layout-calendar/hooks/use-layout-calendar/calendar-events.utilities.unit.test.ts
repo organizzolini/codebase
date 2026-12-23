@@ -5,6 +5,7 @@ import { stubFetch } from "@codebase/testing";
 import {
   readCalendarEventsOpenKeys,
   serveCalendarApi,
+  toReadResponse,
 } from "../../../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBusyEvents } from "../../../../../../../testing/calendar/calendar-fixture";
 
@@ -168,15 +169,11 @@ describe("calendar events", () => {
 
     it("throws when calendarEvents returns no eventPage", async () => {
       stubFetch(
-        Response.json({
-          data: {
-            c0: {
-              eventPage: null,
-              groupPage: null,
-              timezone: "UTC",
-              values: [],
-            },
-          },
+        toReadResponse({
+          eventPage: null,
+          groupPage: null,
+          timezone: "UTC",
+          values: [],
         }),
       );
 

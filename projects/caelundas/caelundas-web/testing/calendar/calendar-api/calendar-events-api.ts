@@ -1,5 +1,3 @@
-import { Kind, parse, valueFromASTUntyped } from "graphql";
-
 import {
   KEY_FORMATS_BY_FIELD,
   NATURAL_COLLATOR,
@@ -54,14 +52,6 @@ export interface CalendarApiTree {
   depth: (id: string) => number;
   path: (id: string) => string;
   root: (id: string) => string;
-}
-
-/**
- * One extracted aliased `calendarEvents` call from a GraphQL request.
- */
-export interface ExtractedCalendarEventsCall {
-  alias: string;
-  variables: CalendarEventsQueryVariables;
 }
 
 /**
@@ -241,51 +231,6 @@ export function answerCalendarEvents(
 }
 
 // 🌎 Public Functions
-
-/**
- * Extracts every `calendarEvents` field selection (with alias and resolved
- * variables) from a GraphQL query document.
- */
-export function extractCalendarEventsCalls(
-  query: string,
-  variables: Record<string, unknown>,
-): ExtractedCalendarEventsCall[] {
-  const document = parse(query);
-  const calls: ExtractedCalendarEventsCall[] = [];
-
-  for (const definition of document.definitions) {
-    if (definition.kind !== Kind.OPERATION_DEFINITION) {
-      continue;
-    }
-
-    for (const selection of definition.selectionSet.selections) {
-      if (
-        selection.kind !== Kind.FIELD ||
-        selection.name.value !== "calendarEvents"
-      ) {
-        continue;
-      }
-
-      const alias = selection.alias?.value ?? selection.name.value;
-      const resolved: Record<string, unknown> = {};
-
-      for (const argument of selection.arguments ?? []) {
-        const value = valueFromASTUntyped(argument.value, variables);
-
-        if (value !== undefined) {
-          resolved[argument.name.value] = value;
-        }
-      }
-
-      calls.push({
-        alias,
-        variables: resolved,
-      });
-    }
-  }
-
-  return calls;
-}
 
 /**
  * Validates and filters fixture events by `calendarEvents`-style `filtering`.

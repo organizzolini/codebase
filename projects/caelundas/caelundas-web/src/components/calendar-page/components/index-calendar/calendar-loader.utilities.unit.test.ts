@@ -14,6 +14,7 @@ import {
 import { createBusyEvents } from "../../../../../testing/calendar/calendar-fixture";
 import { setViewportWidth } from "../../../../../testing/viewport";
 import {
+  CACHED_READS,
   CONSTANTS_CACHE,
   FACETS_CACHE,
 } from "../../../calendar-frame/events-api.constants";
@@ -879,14 +880,14 @@ describe(loadCalendar, () => {
     const day = (offset: number): string =>
       `2026-03-${String(offset + 1).padStart(2, "0")}`;
 
+    await loadCalendar({ layout: "day", "layout.date": day(0) });
+
     // Past the reads the loader keeps, the first window has been let go.
-    await Array.from({ length: 26 }, (_, offset) => day(offset)).reduce(
-      async (previous, date) => {
-        await previous;
-        await loadCalendar({ layout: "day", "layout.date": date });
-      },
-      Promise.resolve(),
-    );
+    for (let index = 1; index < CACHED_READS; index += 1) {
+      FACETS_CACHE.set(`window-${String(index)}`, Promise.resolve([]));
+    }
+
+    await loadCalendar({ layout: "day", "layout.date": day(1) });
 
     const reads = api.requests.tags.length;
 
@@ -1166,7 +1167,7 @@ describe(loadCalendar, () => {
       ).toHaveLength(1);
     });
 
-    it("sends a metric layout's totals and its groups in the same single HTTP request", async () => {
+    it("reads a metric layout's totals and its groups, a request for each", async () => {
       const api = serveCalendarApi();
       const data = await loadCalendar({
         ...TOTALS,
@@ -1174,7 +1175,7 @@ describe(loadCalendar, () => {
         "layout.compare": true,
       });
 
-      expect(api.requests.calendarEventsBatches).toBe(2);
+      expect(api.requests.calendarEvents).toHaveLength(5);
       expect(layoutCalendarCalls(api)).toHaveLength(4);
       expect(
         api.requests.calendarEvents.filter(
@@ -1406,7 +1407,7 @@ describe(loadCalendar, () => {
         open: ["/0:year_2026", "/0:year_2026/1:month_2027_01"],
       });
 
-      expect(api.requests.calendarEventsBatches).toBe(2);
+      expect(api.requests.calendarEvents).toHaveLength(4);
       expect(layoutCalendarCalls(api)).toHaveLength(3);
       expect(
         data.groups?.store.levels.get("/0:year_2026/1:month_2027_01")?.nodes,
@@ -1522,12 +1523,14 @@ describe(loadCalendar, () => {
     it("stops reading the pages that remain when its signal is aborted, and rejects", async () => {
       const api = serveCalendarApi({ events: WEEK_LONG_EVENTS });
       const firstPage = api.hold("eventPages");
+      const firstGroupPage = api.hold("groupPages");
       const controller = new AbortController();
       const loading = loadCalendar(MARCH_WEEK, controller.signal);
 
-      await firstPage.requested;
+      await Promise.all([firstPage.requested, firstGroupPage.requested]);
       controller.abort();
       firstPage.release();
+      firstGroupPage.release();
 
       await expect(loading).rejects.toMatchObject({ name: "AbortError" });
 

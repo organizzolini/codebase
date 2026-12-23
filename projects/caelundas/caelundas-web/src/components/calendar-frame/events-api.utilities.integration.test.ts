@@ -234,7 +234,7 @@ describe("events api", () => {
     ]);
   });
 
-  it("batches multiple calendarEvents calls through the mocked API with grouping, selection, and filtering", async () => {
+  it("answers multiple calendarEvents calls through the mocked API with grouping, selection, and filtering", async () => {
     expect.hasAssertions();
 
     const api = serveCalendarApi({
@@ -296,7 +296,6 @@ describe("events api", () => {
       },
     ]);
 
-    expect(api.requests.calendarEventsBatches).toBe(1);
     expect(api.requests.calendarEvents).toHaveLength(3);
     // A grouped read answers no total: the page reads it apart.
     expect(results[0]?.values).toStrictEqual([]);

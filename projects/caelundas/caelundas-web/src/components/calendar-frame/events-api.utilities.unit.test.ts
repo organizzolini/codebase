@@ -143,7 +143,7 @@ describe("events api", () => {
 
         answer({
           data: {
-            c0: {
+            calendarEvents: {
               eventPage: null,
               groupPage: null,
               timezone: "UTC",
@@ -165,7 +165,7 @@ describe("events api", () => {
 
         answer({
           data: {
-            c0: {
+            calendarEvents: {
               eventPage: null,
               groupPage: null,
               timezone: "UTC",
@@ -185,7 +185,7 @@ describe("events api", () => {
 
         answer({
           data: {
-            c0: {
+            calendarEvents: {
               eventPage: null,
               groupPage: null,
               timezone: "UTC",
@@ -204,7 +204,7 @@ describe("events api", () => {
 
         answer({
           data: {
-            c0: {
+            calendarEvents: {
               eventPage: null,
               groupPage: null,
               timezone: "UTC",

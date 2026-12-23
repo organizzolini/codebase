@@ -60,7 +60,7 @@ vi.setConfig({ testTimeout: 45_000 });
  * How many reads the mock API has answered or is answering, of every kind the loader sends.
  */
 function countRequests(): number {
-  return readServedApi().requests.calendarEventsBatches;
+  return readServedApi().requests.calendarEvents.length;
 }
 
 describe("index", () => {

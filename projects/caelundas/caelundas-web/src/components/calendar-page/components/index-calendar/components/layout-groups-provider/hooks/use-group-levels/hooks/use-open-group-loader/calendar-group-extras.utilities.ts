@@ -32,7 +32,7 @@ import type {
 
 // 🌎 Public Functions
 
-/** Applies each level's day and span counts, and the batched child-tag previews, to their nodes. */
+/** Applies each level's day and span counts, and the child-tag previews, to their nodes. */
 export function applyExtraAnswers(
   batch: Readonly<{
     counted: readonly CalendarEventsRead[];
@@ -75,7 +75,7 @@ export function applyExtraAnswers(
   }
 }
 
-/** Builds batched child-tag preview calls for a wave's levels. */
+/** Builds child-tag preview calls for a wave's levels. */
 export function buildExtraCalls(
   bases: Readonly<{
     current: CalendarEventsVariables;

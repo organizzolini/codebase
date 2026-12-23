@@ -107,10 +107,10 @@ describe(Layouts, () => {
       expect(screen.getByTestId(testId)).toBeDefined();
       expect(screen.getByTestId("calendar-toolbar")).toBeDefined();
 
-      // The groups were read comparing (current + previous period in one batch), by the load, and nothing is read again.
-      const batchesAfterLoad = readServedApi().requests.calendarEventsBatches;
+      // The groups were read comparing (current + previous period together), by the load, and nothing is read again.
+      const readsAfterLoad = readServedApi().requests.calendarEvents.length;
 
-      expect(batchesAfterLoad).toBeGreaterThan(0);
+      expect(readsAfterLoad).toBeGreaterThan(0);
       expect(
         readServedApi().requests.calendarEvents.length,
       ).toBeGreaterThanOrEqual(2);
@@ -125,8 +125,8 @@ describe(Layouts, () => {
         ).toBeGreaterThan(0);
       });
 
-      expect(readServedApi().requests.calendarEventsBatches).toBe(
-        batchesAfterLoad,
+      expect(readServedApi().requests.calendarEvents).toHaveLength(
+        readsAfterLoad,
       );
     },
   );

@@ -19,7 +19,7 @@ describe(askAgain, () => {
       .mockResolvedValue([]),
   });
 
-  it("reads the levels again at the depth and page they were asked, in one request", () => {
+  it("reads the levels again at the depth and page they were asked, together", () => {
     const again = reads();
 
     askAgain({ depth: 2, kind: "levels", page: 3 }, ["a", "b"], again);

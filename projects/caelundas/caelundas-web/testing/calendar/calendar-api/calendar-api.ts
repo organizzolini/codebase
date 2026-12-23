@@ -7,7 +7,6 @@ import {
   CONSTANTS_CACHE,
   COUNT_PAGE_SIZE,
   FACETS_CACHE,
-  PENDING_CALENDAR_BATCH,
 } from "../../../src/components/calendar-frame/events-api.constants";
 import {
   CalendarEventsDocument,
@@ -28,7 +27,6 @@ import { FIXTURE_EVENTS, FIXTURE_TAGS } from "../calendar-fixture";
 
 import {
   answerCalendarEvents,
-  extractCalendarEventsCalls,
   filterCalendarFixtureEvents,
   isMetricName,
 } from "./calendar-events-api";
@@ -73,7 +71,6 @@ export interface CalendarApi {
   recover: () => void;
   requests: {
     calendarEvents: CalendarEventsQueryVariables[];
-    calendarEventsBatches: number;
     catalog: number;
     skyfield: SkyfieldInput[];
     tags: TagsQueryVariables[];
@@ -183,7 +180,6 @@ let served: CalendarApi | undefined;
  */
 export function forgetCachedReads(): void {
   CALENDAR_EVENTS_CACHE.clear();
-  PENDING_CALENDAR_BATCH.current = undefined;
   CONSTANTS_CACHE.clear();
   FACETS_CACHE.clear();
 }
@@ -368,7 +364,6 @@ export function serveCalendarApi(
     },
     requests: {
       calendarEvents: [],
-      calendarEventsBatches: 0,
       catalog: 0,
       skyfield: [],
       tags: [],
@@ -376,7 +371,7 @@ export function serveCalendarApi(
     settle: settleGraphqlMockServer,
   };
   let failure: string | undefined;
-  let metricsBatches = 0;
+  let metricsReads = 0;
   const answer = async (data: () => unknown): Promise<Response> => {
     if (options.hang === true) {
       await new Promise(() => {});
@@ -387,30 +382,13 @@ export function serveCalendarApi(
       : HttpResponse.json({ errors: [{ message: failure }] });
   };
   const handleCalendarEvents = async (
-    query: string,
-    variables: Record<string, unknown>,
-  ): Promise<Response | undefined> => {
-    const calls = extractCalendarEventsCalls(query, variables);
+    variables: CalendarEventsQueryVariables,
+  ): Promise<Response> => {
+    api.requests.calendarEvents.push(variables);
 
-    if (calls.length === 0) {
-      return undefined;
-    }
-
-    api.requests.calendarEventsBatches += 1;
-
-    for (const call of calls) {
-      api.requests.calendarEvents.push(call.variables);
-    }
-
-    const hasGrouped = calls.some((call) =>
-      isCalendarEventsGroupCall(call.variables),
-    );
-    const hasMetrics = calls.some((call) =>
-      isCalendarEventsTotalsCall(call.variables),
-    );
-    const hasEventPage = calls.some((call) =>
-      isCalendarEventsEventPageCall(call.variables),
-    );
+    const hasGrouped = isCalendarEventsGroupCall(variables);
+    const hasMetrics = isCalendarEventsTotalsCall(variables);
+    const hasEventPage = isCalendarEventsEventPageCall(variables);
 
     if (hasGrouped) {
       api.pending.groupPages += 1;
@@ -431,22 +409,18 @@ export function serveCalendarApi(
     eventGate?.arrive();
     groupGate?.arrive();
 
-    await (eventGate !== undefined &&
-    groupGate !== undefined &&
-    hasGrouped &&
-    options.groupPagesError !== undefined
-      ? groupGate.wait
-      : Promise.all([eventGate?.wait, groupGate?.wait]));
+    await eventGate?.wait;
+    await groupGate?.wait;
 
     if (hasMetrics) {
-      metricsBatches += 1;
+      metricsReads += 1;
 
-      if (options.metricsGate !== undefined && metricsBatches > 1) {
+      if (options.metricsGate !== undefined && metricsReads > 1) {
         await options.metricsGate;
       }
     }
 
-    if (api.requests.calendarEventsBatches > 1 && (options.delay ?? 0) > 0) {
+    if (api.requests.calendarEvents.length > 1 && (options.delay ?? 0) > 0) {
       await new Promise((resolve) => {
         setTimeout(resolve, options.delay);
       });
@@ -493,18 +467,16 @@ export function serveCalendarApi(
     }
 
     try {
-      const data: Record<string, unknown> = {};
-
-      for (const call of calls) {
-        data[call.alias] =
-          options.groupsLikeMetrics === true &&
-          (isCalendarEventsGroupCall(call.variables) ||
-            isCalendarEventsTotalsCall(call.variables))
-            ? answerMetricCalendarEvents(call.variables, options)
-            : answerCalendarEvents(events, tree, call.variables);
-      }
-
-      return HttpResponse.json({ data });
+      return HttpResponse.json({
+        data: {
+          calendarEvents:
+            options.groupsLikeMetrics === true &&
+            (isCalendarEventsGroupCall(variables) ||
+              isCalendarEventsTotalsCall(variables))
+              ? answerMetricCalendarEvents(variables, options)
+              : answerCalendarEvents(events, tree, variables),
+        },
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 
@@ -513,8 +485,8 @@ export function serveCalendarApi(
   };
 
   serveGraphqlApi(
-    caelundasApi.query(CalendarEventsDocument, async ({ query, variables }) =>
-      handleCalendarEvents(query, variables),
+    caelundasApi.query(CalendarEventsDocument, async ({ variables }) =>
+      handleCalendarEvents(variables),
     ),
     caelundasApi.query(MetricsDocument, async () => {
       api.requests.catalog += 1;
@@ -551,13 +523,17 @@ export function serveCalendarApi(
         skyfield: (options.skyfield ?? drawBareSky)(variables.input),
       }));
     }),
-    caelundasApi.operation(async ({ query, variables }) =>
-      handleCalendarEvents(query, variables),
-    ),
   );
   served = api;
 
   return api;
+}
+
+/**
+ * The response to one `calendarEvents` request.
+ */
+export function toReadResponse(read: unknown): Response {
+  return Response.json({ data: { calendarEvents: read } });
 }
 
 /**

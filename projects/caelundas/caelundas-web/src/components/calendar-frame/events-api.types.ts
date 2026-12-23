@@ -13,7 +13,7 @@ import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-str
 // 🏷️ Types
 
 /**
- * One level or event page target for a batched read.
+ * One level or event page target among the reads made together.
  */
 export interface BatchTarget {
   page: number;
@@ -230,7 +230,7 @@ export interface EventsReadQuery {
 }
 
 /**
- * Group-level and leaf-event answers from one batched read.
+ * Group-level and leaf-event answers from reads made together.
  */
 export interface GroupBatchRead {
   events: { parent: string; read: EventPageRead }[];
@@ -444,7 +444,7 @@ export interface PendingContents {
 }
 
 /**
- * Tracks a tag node's preview call indices in a batch.
+ * Tracks a tag node's preview call indices.
  */
 export interface PreviewSlot {
   currentIndex: number;
