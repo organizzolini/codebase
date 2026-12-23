@@ -36,6 +36,7 @@ See [documentation/entity-relationship-diagram.md](documentation/entity-relation
 - [src/modules/database/database.module.ts](src/modules/database/database.module.ts): NestJS database module
 - [src/modules/database/database.service.ts](src/modules/database/database.service.ts): Database service
 - [documentation/entity-relationship-diagram.md](documentation/entity-relationship-diagram.md): Generated entity relationship diagram
+- [documentation/analytical-tables.md](documentation/analytical-tables.md): The DuckLake copies and their ingest
 
 ## Conformetry
 
@@ -166,6 +167,15 @@ migration lands ready to review. Every migration ships a `-up.sql` and
 readable in a diff — those files are linted by `sqlfluff` and checked by
 `squawk` like any other SQL in the repository.
 
+## Analytical copies
+
+`lexico_analytical` holds DuckLake copies of `lexemes` and `inflections`, kept
+current by a pg_cron job; see
+[documentation/analytical-tables.md](documentation/analytical-tables.md). The
+migrations therefore need a database with DuckLake, as the
+[persistence README](../../common/persistence/README.md) sets up, so a test
+harness that runs them passes `analytical: true`.
+
 ## Moving local data out of `postgres`.`public`
 
 Lexico's tables used to live in the shared container's default `postgres`
@@ -245,6 +255,14 @@ maintainer's call once the counts below match.
    }
 
    diff <(row_counts postgres public) <(row_counts lexico_development lexico)
+   ```
+
+7. **Recount the frequencies**, which the restore leaves at 0. This also marks
+   the [analytical copies](documentation/analytical-tables.md) as changed, since
+   a restore with triggers disabled does not:
+
+   ```bash
+   nx run lexico-cli:start:literature --args="--relink"
    ```
 
 Restored rows keep their version 4 ids; rows written afterwards get the

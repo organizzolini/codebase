@@ -87,6 +87,7 @@ async function refresh(): Promise<number> {
 describe("lexeme first letter and frequency", () => {
   beforeAll(async (): Promise<void> => {
     container = await startPostgresContainer({
+      analytical: true,
       migrations: [...LEXICO_DATABASE_MIGRATIONS],
       project: "lexico",
     });
@@ -200,6 +201,8 @@ describe("lexeme first letter and frequency", () => {
     const deleted = await addToken(word);
     await dataSource.getRepository(Token).softDelete(deleted.id);
 
+    // The analytical copies are newer, then the columns.
+    await dataSource.undoLastMigration();
     await dataSource.undoLastMigration();
     await expect(
       dataSource.query<{ column_name: string }[]>(

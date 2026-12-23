@@ -28,6 +28,7 @@ export async function startLexicoDatabaseTestingModule(
 
   try {
     const database = await startDatabaseTestingModule({
+      analytical: true,
       database: LexicoDatabaseModule,
       entities,
       migrations: [...LEXICO_DATABASE_MIGRATIONS],
