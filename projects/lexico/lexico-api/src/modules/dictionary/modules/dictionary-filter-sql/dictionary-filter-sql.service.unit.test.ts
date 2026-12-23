@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { GraphQLError } from "graphql";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ConditionOperator, FilteringInput } from "@codebase/interface";
 import { Lexeme, type Repository } from "@codebase/lexico-db";
@@ -20,9 +20,12 @@ function filtering(root: object): FilteringInput {
 }
 
 /** The error a filter is refused with. */
-function refusal(service: DictionaryFilterSqlService, root: object): unknown {
+async function refusal(
+  service: DictionaryFilterSqlService,
+  root: object,
+): Promise<unknown> {
   try {
-    service.compile(filtering(root));
+    await service.compile(filtering(root));
   } catch (error) {
     return error instanceof GraphQLError
       ? [error.extensions["code"], error.message]
@@ -79,16 +82,16 @@ describe(DictionaryFilterSqlService, () => {
     ["lemma", ConditionOperator.BETWEEN, "a", "BAD_USER_INPUT"],
     ["etymology", ConditionOperator.IS, "a", "BAD_USER_INPUT"],
     ["lemma", ConditionOperator.IS, "a\0", "BAD_USER_INPUT"],
-  ])("refuses %s %s %j as %s", (field, operator, value, code) => {
-    expect(
+  ])("refuses %s %s %j as %s", async (field, operator, value, code) => {
+    await expect(
       refusal(service, {
         condition: { field, operator, values: [value] },
       }),
-    ).toStrictEqual([code, expect.any(String)]);
+    ).resolves.toStrictEqual([code, expect.any(String)]);
   });
 
-  it("refuses a node that sets nothing", () => {
-    expect(refusal(service, {})).toStrictEqual([
+  it("refuses a node that sets nothing", async () => {
+    await expect(refusal(service, {})).resolves.toStrictEqual([
       "BAD_USER_INPUT",
       expect.any(String),
     ]);
@@ -98,8 +101,26 @@ describe(DictionaryFilterSqlService, () => {
     expect(() => service.expressionOf("lemma")).toThrow("lemma");
   });
 
-  it("binds each value a reader gives, never writing it", () => {
-    const { parameters, sql } = service.compile(
+  it("binds each value a reader gives, never writing it", async () => {
+    const query = vi
+      .fn<(sql: string, values: unknown[]) => Promise<unknown[]>>()
+      .mockResolvedValue([]);
+    const { instance } = await buildTestingModule(DictionaryFilterSqlService, {
+      providers: [
+        ...PROVIDERS.slice(0, -1),
+        {
+          provide: getRepositoryToken(Lexeme),
+          useValue: createMock<Repository<Lexeme>>({
+            manager: {
+              dataSource: { getMetadata: () => ({ tablePath: "table" }) },
+              query,
+            },
+          }),
+        },
+      ],
+    });
+
+    const { parameters, sql } = await instance.compile(
       filtering({
         condition: {
           field: "forms",
@@ -108,8 +129,25 @@ describe(DictionaryFilterSqlService, () => {
         },
       }),
     );
+    const [[statement, values] = ["", []]] = query.mock.calls;
 
-    expect(parameters).toStrictEqual([[String.raw`a'm\%%`]]);
+    expect(values).toStrictEqual([[String.raw`a'm\%%`]]);
+    expect(statement).not.toContain("a'm");
+    expect(parameters).toStrictEqual([]);
     expect(sql).not.toContain("a'm");
+  });
+
+  it("asks Postgres nothing for a filter without text", async () => {
+    const { parameters } = await service.compile(
+      filtering({
+        condition: {
+          field: "gender",
+          operator: ConditionOperator.IS,
+          values: ["neuter", "none"],
+        },
+      }),
+    );
+
+    expect(parameters).toStrictEqual(["neuter,"]);
   });
 });

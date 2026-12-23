@@ -26,9 +26,13 @@ export const DICTIONARY_EXPRESSIONS: ReadonlyMap<string, DictionaryExpression> =
       },
     ],
     ["gender", inflectionValue("gender", "noun")],
-    ["part-of-speech", { value: "lexemes.part_of_speech::text" }],
+    ["part-of-speech", { value: "lexemes.part_of_speech" }],
     ["preposition-case", inflectionValue('"case"', "preposition")],
   ]);
+
+/** The score columns of a lemma no scored condition matched. */
+export const NO_SCORES =
+  "cast(null as double precision) as score, cast(null as double precision) as latin_score";
 
 /** The longest text `levenshtein` compares, less the edits allowed. */
 export const SIMILAR_MAXIMUM_LENGTH = 253;

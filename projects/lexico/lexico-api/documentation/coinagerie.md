@@ -4,6 +4,7 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
+- **admin**: The database's superuser login, which a test uses to pause the schedule before copying tables itself.
 - **analytical**: The DuckLake side of Lexico's database, which the test database must have for its migrations to run.
 - **archaic**: Era label for the earliest Latin authors, the first period of the library era filter.
 - **band**: A range of frequency ranks, such as the top 100 lemmas, that the dictionary's frequency attribute offers as an option.
@@ -23,6 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **headword**: Dictionary entry spelling of a lexeme, which a word card offers as a reading when a word has no form but is that headword.
 - **imperial**: Era label for authors of the Roman Empire, such as Ovid in the library catalog fixture.
 - **inflect**: To change a word's ending for its grammatical role; inflected forms are the words a lemma takes.
+- **ingest**: The copy of the dictionary's Postgres tables into the analytical tables that DuckDB reads.
 - **inscription**: Text recording one EDCS inscription, a child of its province book with its own find-spot and dates.
 - **letter**: An alphabet letter; a lemma's first letter is a dictionary attribute.
 - **lexeme**: Dictionary entry for a Latin word, the core entity of the lexicon carrying its lemma, translations, forms, and pronunciation.

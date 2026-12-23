@@ -19,7 +19,6 @@ function recorder(bound: (string | string[])[]): FilterWriter {
       return `$${String(bound.length)}`;
     },
     tables: {
-      inflections: "inflections_table",
       lexemes: "lexemes_table",
       translations: "translations_table",
       wordLexemes: "links_table",
@@ -34,7 +33,7 @@ describe("dictionary filter SQL utilities", () => {
       expect(inflectionValue("degree", "adjective", "adverb")).toStrictEqual({
         join: "inflections",
         value:
-          "coalesce(case when inflections.type in ('adjective', 'adverb') then inflections.degree::text end, '')",
+          "coalesce(case when inflections.type in ('adjective', 'adverb') then inflections.degree end, '')",
       });
     });
   });

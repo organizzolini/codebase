@@ -1,5 +1,7 @@
 /* cspell:words FULLTEXT */
 
+import { GraphQLError } from "graphql";
+
 import { ConditionOperator } from "@codebase/interface";
 
 import { COMBINING_DIACRITICS_PATTERN } from "../search/modules/macrons/macrons.constants";
@@ -15,13 +17,29 @@ import {
   SCORE_WORD_EXACT,
 } from "../search/modules/search-matching/search-matching.constants";
 
+import { NO_SCORES } from "./dictionary-filter-sql.constants";
+
 import type {
   DictionaryExpression,
   FilterWriter,
+  TextMatches,
   TextSource,
 } from "./dictionary-filter-sql.types";
 
 // 🌎 Public Functions
+
+/** Comma-free values as one DuckDB list. */
+export function analyticalList(
+  parameters: unknown[],
+  values: readonly string[],
+): string {
+  return `string_to_array(${analyticalValue(parameters, values.join(","))}, ',')`;
+}
+
+/** A placeholder cast to text, as a bare value reaches DuckDB untyped. */
+export function analyticalValue(parameters: unknown[], value: string): string {
+  return `$${String(parameters.push(value))}::text`;
+}
 
 /** The host's enclitic, as the lemma `-que`, when the host is a word. */
 export function encliticTier(
@@ -49,7 +67,7 @@ export function inflectionValue(
 
   return {
     join: "inflections",
-    value: `coalesce(case when inflections.type in (${list}) then inflections.${column}::text end, '')`,
+    value: `coalesce(case when inflections.type in (${list}) then inflections.${column} end, '')`,
   };
 }
 
@@ -76,6 +94,23 @@ export function literalTier(
   });
 }
 
+/** What Postgres found for one text condition, as a DuckDB relation. */
+export function matchedRelation(
+  parameters: unknown[],
+  matches: TextMatches | undefined,
+): string {
+  if (!matches) {
+    return `select cast(null as uuid) as lexeme_id, ${NO_SCORES} where false`;
+  }
+
+  const column = (values: string): string =>
+    `unnest(string_to_array(${analyticalValue(parameters, values)}, ','))`;
+  const score = (values: string): string =>
+    `cast(nullif(${column(values)}, '') as double precision)`;
+
+  return `select cast(${column(matches.ids)} as uuid) as lexeme_id, ${score(matches.scores)} as score, ${score(matches.latin_scores)} as latin_score`;
+}
+
 /** A lemma or word that is the term, or for a lemma starts with it. */
 export function matchTier(
   writer: FilterWriter,
@@ -97,6 +132,13 @@ export function matchTier(
       `${column} like ${writer.bind(`${escapePattern(term)}%`)}`,
     score: `case when lower(lexemes.lemma) = ${exact} then ${String(SCORE_LEMMA_EXACT)} else ${String(SCORE_PREFIX)} end`,
     source,
+  });
+}
+
+/** A NOT_FOUND error naming what no catalog entry is called. */
+export function notFound(kind: string, name: string): GraphQLError {
+  return new GraphQLError(`No ${kind} is named ${name}.`, {
+    extensions: { code: "NOT_FOUND" },
   });
 }
 
@@ -159,7 +201,7 @@ function escapePattern(text: string): string {
   return text.replaceAll(/[%\\_]/g, String.raw`\$&`);
 }
 
-/** One `lexeme_id, score` select over the live rows a condition holds for. */
+/** One `lexeme_id, score, latin_score` select over the live rows a condition holds for. */
 function tier(
   { tables }: FilterWriter,
   {
@@ -173,13 +215,16 @@ function tier(
   },
 ): string {
   const where = condition(columnOf(source));
+  // A second score names Latin sources, as English tiers share some scores.
+  const latin = source === "translation" ? "null::numeric" : score;
+  const scores = `${score} as score, ${latin} as latin_score`;
 
   if (source === "lemma") {
-    return `select lexemes.id as lexeme_id, ${score} as score from ${tables.lexemes} as lexemes where lexemes.deleted_at is null and ${where}`;
+    return `select lexemes.id as lexeme_id, ${scores} from ${tables.lexemes} as lexemes where lexemes.deleted_at is null and ${where}`;
   }
   if (source === "forms") {
-    return `select links.lexeme_id, ${score} as score from ${tables.words} as words inner join ${tables.wordLexemes} as links on links.word_id = words.id and links.deleted_at is null where words.deleted_at is null and ${where}`;
+    return `select links.lexeme_id, ${scores} from ${tables.words} as words inner join ${tables.wordLexemes} as links on links.word_id = words.id and links.deleted_at is null where words.deleted_at is null and ${where}`;
   }
 
-  return `select translations.lexeme_id, ${score} as score from ${tables.translations} as translations where translations.deleted_at is null and ${where}`;
+  return `select translations.lexeme_id, ${scores} from ${tables.translations} as translations where translations.deleted_at is null and ${where}`;
 }

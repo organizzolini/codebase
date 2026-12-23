@@ -23,10 +23,12 @@ import {
   Word,
   WordLexeme,
 } from "@codebase/lexico-db";
+import { queryAnalytical } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  ingestAnalytical,
   startLexicoDatabaseTestingModule,
 } from "../../../../../testing/database";
 import { LexemesService } from "../../../lexemes/lexemes.service";
@@ -195,15 +197,17 @@ describe("dictionary filter SQL integration suite", () => {
   async function matches(
     root?: FilterNodeInput,
   ): Promise<Record<string, null | number>> {
-    const { parameters, sql } = service.compile(
+    const { parameters, sql } = await service.compile(
       root && Object.assign(new FilteringInput(), { root }),
     );
-    const rows = await database
-      .repository(Lexeme)
-      .manager.query<{ lemma: string; score: null | number }[]>(
-        `select lexemes.lemma, filtered.score from (${sql}) as filtered inner join ${database.repository(Lexeme).metadata.tablePath} as lexemes on lexemes.id = filtered.lexeme_id`,
-        parameters,
-      );
+    const rows = await queryAnalytical<{
+      lemma: string;
+      score: null | number;
+    }>(
+      database.dataSource,
+      `with filtered as (${sql}) select lexemes.lemma, filtered.score from filtered inner join lexemes as lexemes on lexemes.id = filtered.lexeme_id`,
+      parameters,
+    );
     const scores = Object.fromEntries(
       rows.map(({ lemma, score }) => [lemma, score]),
     );
@@ -230,6 +234,7 @@ describe("dictionary filter SQL integration suite", () => {
         await database.repository(Lexeme).softDelete(saved.id);
       }
     }
+    await ingestAnalytical(database);
     ({ instance: service } = await buildTestingModule(
       DictionaryFilterSqlService,
       {
@@ -533,6 +538,7 @@ describe("dictionary filter SQL integration suite", () => {
       await seed({ frequency: 900, lemma, partOfSpeech: "numeral" });
     }
     await seed({ frequency: 800, lemma: "after", partOfSpeech: "numeral" });
+    await ingestAnalytical(database);
 
     const top = await lemmas(where("frequency", IS, "top-100"));
 
@@ -553,6 +559,7 @@ describe("dictionary filter SQL integration suite", () => {
       meanings: ["participle of am\u014D"],
       partOfSpeech: "participle",
     });
+    await ingestAnalytical(database);
 
     for (const [operator, value] of [
       [CONTAINS, "participle of amo"],
@@ -590,6 +597,7 @@ describe("dictionary filter SQL integration suite", () => {
       .softDelete({ lexeme: { id: untranslated.id } });
     const host = await seed({ lemma: "rosa", partOfSpeech: "noun" });
     await database.repository(Lexeme).softDelete(host.id);
+    await ingestAnalytical(database);
 
     for (const root of [
       where("forms", MATCHES, "umbrarum"),
@@ -599,5 +607,24 @@ describe("dictionary filter SQL integration suite", () => {
     ]) {
       await expect(matches(root)).resolves.toStrictEqual({});
     }
+  });
+
+  it("leaves out a lemma the copies and Postgres disagree on", async () => {
+    const gone = await seed({
+      lemma: "nox",
+      meanings: ["night"],
+      partOfSpeech: "noun",
+    });
+    await ingestAnalytical(database);
+    await seed({ lemma: "dies", meanings: ["day"], partOfSpeech: "noun" });
+    await database.repository(Lexeme).softDelete(gone.id);
+
+    // Not yet copied, then deleted since the copy.
+    await expect(
+      matches(where("translation", MATCHES, "day")),
+    ).resolves.toStrictEqual({});
+    await expect(
+      matches(where("translation", MATCHES, "night")),
+    ).resolves.toStrictEqual({});
   });
 });

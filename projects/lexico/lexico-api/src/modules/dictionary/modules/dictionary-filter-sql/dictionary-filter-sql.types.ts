@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-/** A filter as SQL selecting `lexeme_id, score`, and its bound values. */
+/** A filter as SQL selecting `lexeme_id, score, latin_score`, and its values. */
 export interface CompiledFilter {
   parameters: unknown[];
   sql: string;
@@ -15,9 +15,16 @@ export interface DictionaryExpression {
 /** A join an expression reads beyond `lexemes`. */
 export type DictionaryJoin = "inflections" | "ranks";
 
-/** The tables a filter reads, schema included. */
+/** One filter's compiling: its DuckDB values, and its text for Postgres. */
+export interface FilterCompilation {
+  analytical: unknown[];
+  postgres: FilterWriter;
+  /** One Postgres select for each text condition. */
+  texts: string[];
+}
+
+/** The Postgres tables text is matched in, schema included. */
 export interface FilterTables {
-  inflections: string;
   lexemes: string;
   translations: string;
   wordLexemes: string;
@@ -29,6 +36,14 @@ export interface FilterWriter {
   /** The placeholder of a newly bound value, cast to text or text[]. */
   bind: (value: string | string[]) => string;
   tables: FilterTables;
+}
+
+/** One text condition's matches, each column joined by commas. */
+export interface TextMatches {
+  condition: number;
+  ids: string;
+  latin_scores: string;
+  scores: string;
 }
 
 /** Where a text attribute's words are stored. */

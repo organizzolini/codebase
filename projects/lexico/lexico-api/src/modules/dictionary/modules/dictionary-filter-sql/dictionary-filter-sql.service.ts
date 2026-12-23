@@ -3,7 +3,6 @@ import { GraphQLError } from "graphql";
 
 import { ConditionOperator } from "@codebase/interface";
 import {
-  Inflection,
   InjectRepository,
   Lexeme,
   type Repository,
@@ -19,13 +18,17 @@ import { SearchMatchingService } from "../search/modules/search-matching/search-
 
 import {
   DICTIONARY_EXPRESSIONS,
+  NO_SCORES,
   SIMILAR_MAXIMUM_LENGTH,
   TEXT_SOURCES,
 } from "./dictionary-filter-sql.constants";
 import {
+  analyticalList,
   encliticTier,
   literalTier,
+  matchedRelation,
   matchTier,
+  notFound,
   similarTier,
   translationTier,
 } from "./dictionary-filter-sql.utilities";
@@ -33,14 +36,16 @@ import {
 import type {
   CompiledFilter,
   DictionaryJoin,
+  FilterCompilation,
   FilterTables,
   FilterWriter,
+  TextMatches,
   TextSource,
 } from "./dictionary-filter-sql.types";
 import type { FilteringInput, FilterNodeInput } from "@codebase/interface";
 
 /**
- * Compiles a dictionary filter tree into one Postgres select of the matched lemmas and their scores.
+ * Compiles a dictionary filter tree into a DuckDB select of the matched lemmas, Postgres matching its text.
  */
 @Injectable()
 export class DictionaryFilterSqlService {
@@ -80,19 +85,19 @@ export class DictionaryFilterSqlService {
       ? ` having count(*) = ${String(children.length)}`
       : "";
 
-    return `select lexeme_id, max(score) as score from (${union}) as children group by lexeme_id${having}`;
+    return `select lexeme_id, max(score) as score, max(latin_score) as latin_score from (${union}) as children group by lexeme_id${having}`;
   }
 
   /** One condition's lemmas, one row each, or nothing for blank values. */
   private compileCondition(
-    writer: FilterWriter,
+    compilation: FilterCompilation,
     { field, operator, values }: NonNullable<FilterNodeInput["condition"]>,
   ): string | undefined {
     const attribute = this.catalogService
       .catalog()
       .attributes.find(({ slug }) => slug === field);
 
-    if (!attribute) throw this.notFound("attribute", field);
+    if (!attribute) throw notFound("attribute", field);
     if (!attribute.operators.includes(operator)) {
       throw this.badInput(`${operator} does not apply to ${field}.`);
     }
@@ -100,33 +105,33 @@ export class DictionaryFilterSqlService {
     const sources = TEXT_SOURCES.get(field);
 
     return sources
-      ? this.compileText(writer, { operator, sources, values })
-      : this.compileOptions(writer, field, values);
+      ? this.compileText(compilation, { operator, sources, values })
+      : this.compileOptions(compilation, field, values);
   }
 
   /** The tree's lemmas, or nothing when only blanks are left. */
   private compileNode(
-    writer: FilterWriter,
+    compilation: FilterCompilation,
     { and, condition, not, or }: FilterNodeInput,
   ): string | undefined {
     const children = and ?? or;
 
     if (children) {
       const compiled = children
-        .map((child) => this.compileNode(writer, child))
+        .map((child) => this.compileNode(compilation, child))
         .filter((child) => child !== undefined);
 
       return this.combine(compiled, Boolean(and));
     }
     if (not) {
-      const child = this.compileNode(writer, not);
+      const child = this.compileNode(compilation, not);
 
       return (
         child &&
-        `select lexemes.id as lexeme_id, null::numeric as score from ${writer.tables.lexemes} as lexemes where lexemes.deleted_at is null and not exists (select 1 from (${child}) as negated where negated.lexeme_id = lexemes.id)`
+        `select lexemes.id as lexeme_id, ${NO_SCORES} from lexemes as lexemes where lexemes.deleted_at is null and not exists (select 1 from (${child}) as negated where negated.lexeme_id = lexemes.id)`
       );
     }
-    if (condition) return this.compileCondition(writer, condition);
+    if (condition) return this.compileCondition(compilation, condition);
 
     throw this.badInput(
       "A filter node sets none of and, or, not or condition.",
@@ -135,7 +140,7 @@ export class DictionaryFilterSqlService {
 
   /** The lemmas whose value is one of the options. */
   private compileOptions(
-    writer: FilterWriter,
+    { analytical }: FilterCompilation,
     field: string,
     values: readonly string[],
   ): string | undefined {
@@ -148,7 +153,7 @@ export class DictionaryFilterSqlService {
         const option = options?.find(({ slug }) => slug === value);
 
         if (!option) {
-          throw this.notFound("group or filter", `${field}/${value}`);
+          throw notFound("group or filter", `${field}/${value}`);
         }
 
         return option.value;
@@ -158,12 +163,12 @@ export class DictionaryFilterSqlService {
 
     const expression = this.expressionOf(field);
 
-    return `select lexemes.id as lexeme_id, null::numeric as score from ${writer.tables.lexemes} as lexemes ${expression.joins.join(" ")} where lexemes.deleted_at is null and ${expression.value} = any (${writer.bind(stored)})`;
+    return `select lexemes.id as lexeme_id, ${NO_SCORES} from lexemes as lexemes ${expression.joins.join(" ")} where lexemes.deleted_at is null and ${expression.value} in (select unnest(${analyticalList(analytical, stored)}))`;
   }
 
-  /** The lemmas whose text in any of the sources meets any value. */
+  /** The lemmas whose text in any source meets a value, left for Postgres to find. */
   private compileText(
-    writer: FilterWriter,
+    { postgres, texts }: FilterCompilation,
     {
       operator,
       sources,
@@ -185,23 +190,41 @@ export class DictionaryFilterSqlService {
     if (queries.length === 0) return undefined;
 
     const tiers = sources.flatMap((source) =>
-      this.tiersOf(writer, source, { operator, queries }),
+      this.tiersOf(postgres, source, { operator, queries }),
     );
 
     if (tiers.length === 0) {
-      return "select null::uuid as lexeme_id, null::numeric as score where false";
+      return `select null::uuid as lexeme_id, ${NO_SCORES} where false`;
     }
 
     const union = tiers.map((tier) => `(${tier})`).join(" union all ");
+    const index = texts.push(
+      `select lexeme_id, max(score) as score, max(latin_score) as latin_score from (${union}) as tiers group by lexeme_id`,
+    );
 
-    return `select lexeme_id, max(score) as score from (${union}) as tiers group by lexeme_id`;
+    return `select lexeme_id, score, latin_score from text_${String(index - 1)}`;
   }
 
-  /** A NOT_FOUND error naming what no catalog entry is called. */
-  private notFound(kind: string, name: string): GraphQLError {
-    return new GraphQLError(`No ${kind} is named ${name}.`, {
-      extensions: { code: "NOT_FOUND" },
-    });
+  /** What Postgres finds for every text condition, in one statement. */
+  private async matchesOf(
+    texts: readonly string[],
+    parameters: readonly unknown[],
+  ): Promise<Map<number, TextMatches>> {
+    if (texts.length === 0) return new Map();
+
+    const { lexemes } = this.tables();
+    const union = texts
+      .map(
+        (text, index) =>
+          `select ${String(index)} as condition, found.* from (${text}) as found`,
+      )
+      .join(" union all ");
+    const rows = await this.lexemeRepository.manager.query<TextMatches[]>(
+      `select matched.condition, string_agg(matched.lexeme_id::text, ',') as ids, string_agg(coalesce(matched.score::text, ''), ',') as scores, string_agg(coalesce(matched.latin_score::text, ''), ',') as latin_scores from (${union}) as matched inner join ${lexemes} as lexemes on lexemes.id = matched.lexeme_id and lexemes.deleted_at is null group by matched.condition`,
+      [...parameters],
+    );
+
+    return new Map(rows.map((row) => [row.condition, row]));
   }
 
   /** The similar tier of a term long enough for an edit. */
@@ -225,7 +248,6 @@ export class DictionaryFilterSqlService {
     ): string => dataSource.getMetadata(entity).tablePath;
 
     return {
-      inflections: path(Inflection),
       lexemes: path(Lexeme),
       translations: path(Translation),
       wordLexemes: path(WordLexeme),
@@ -293,37 +315,49 @@ export class DictionaryFilterSqlService {
   // 🌎 Public Methods
 
   /**
-   * Selects `lexeme_id, score`, one row per live lemma; score is null without a scored condition. Placeholders start at `$1`.
+   * Selects `lexeme_id, score, latin_score` in DuckDB, one row per live lemma; scores are null without a scored condition. Placeholders start at `$1`.
    */
-  public compile(filtering: FilteringInput | undefined): CompiledFilter {
+  public async compile(
+    filtering: FilteringInput | undefined,
+  ): Promise<CompiledFilter> {
     const parameters: unknown[] = [];
-    const writer: FilterWriter = {
-      bind: (value) => {
-        parameters.push(value);
+    const bound: unknown[] = [];
+    const compilation: FilterCompilation = {
+      analytical: parameters,
+      postgres: {
+        bind: (value) => {
+          bound.push(value);
 
-        return `$${String(parameters.length)}::${Array.isArray(value) ? "text[]" : "text"}`;
+          return `$${String(bound.length)}::${Array.isArray(value) ? "text[]" : "text"}`;
+        },
+        tables: this.tables(),
       },
-      tables: this.tables(),
+      texts: [],
     };
-    const { lexemes } = writer.tables;
-    const matched = filtering && this.compileNode(writer, filtering.root);
+    const matched = filtering && this.compileNode(compilation, filtering.root);
+    const found = await this.matchesOf(compilation.texts, bound);
+    const relations = compilation.texts.map(
+      (_, index) =>
+        `text_${String(index)} as (${matchedRelation(parameters, found.get(index))})`,
+    );
+    const withTexts =
+      relations.length > 0 ? `with ${relations.join(", ")} ` : "";
     const sql = matched
-      ? `select lexemes.id as lexeme_id, matched.score::double precision as score from ${lexemes} as lexemes inner join (${matched}) as matched on matched.lexeme_id = lexemes.id where lexemes.deleted_at is null`
-      : `select lexemes.id as lexeme_id, null::double precision as score from ${lexemes} as lexemes where lexemes.deleted_at is null`;
+      ? `${withTexts}select lexemes.id as lexeme_id, matched.score, matched.latin_score from lexemes as lexemes inner join (${matched}) as matched on matched.lexeme_id = lexemes.id where lexemes.deleted_at is null`
+      : `select lexemes.id as lexeme_id, ${NO_SCORES} from lexemes as lexemes where lexemes.deleted_at is null`;
 
     return { parameters, sql };
   }
 
-  /** An attribute's value and joins, over a `lexemes` alias. */
+  /** An attribute's value and joins in DuckDB, over a `lexemes` alias. */
   public expressionOf(slug: string): { joins: string[]; value: string } {
     const expression = DICTIONARY_EXPRESSIONS.get(slug);
 
-    if (!expression) throw this.notFound("attribute", slug);
+    if (!expression) throw notFound("attribute", slug);
 
-    const { inflections, lexemes } = this.tables();
     const joins: Record<DictionaryJoin, string> = {
-      inflections: `left join ${inflections} as inflections on inflections.lexeme_id = lexemes.id`,
-      ranks: `left join (select id, rank() over (order by frequency desc) as frequency_rank from ${lexemes} where deleted_at is null) as ranks on ranks.id = lexemes.id`,
+      inflections: `left join inflections as inflections on inflections.lexeme_id = lexemes.id`,
+      ranks: `left join (select id, rank() over (order by frequency desc) as frequency_rank from lexemes where deleted_at is null) as ranks on ranks.id = lexemes.id`,
     };
 
     return {
