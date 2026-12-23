@@ -46,7 +46,7 @@ export interface TextMatches {
   scores: null | string;
 }
 
-/** One text condition's Postgres select, deduped by lexeme. */
+/** One text condition's Postgres select of the lexemes it matches. */
 export interface TextSelect {
   isScored: boolean;
   sql: string;

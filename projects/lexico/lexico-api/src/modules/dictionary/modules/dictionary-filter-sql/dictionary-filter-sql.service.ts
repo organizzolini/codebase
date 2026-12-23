@@ -202,12 +202,11 @@ export class DictionaryFilterSqlService {
     const union = tiers.map((tier) => `(${tier})`).join(" union all ");
     const isScored = this.isScoring(operator);
     // Without a ranking every score is null, so only ids are needed.
-    const scores = isScored
-      ? ", max(score) as score, max(latin_score) as latin_score"
-      : "";
     const index = texts.push({
       isScored,
-      sql: `select lexeme_id${scores} from (${union}) as tiers group by lexeme_id`,
+      sql: isScored
+        ? `select lexeme_id, max(score) as score, max(latin_score) as latin_score from (${union}) as tiers group by lexeme_id`
+        : `select lexeme_id from (${union}) as tiers`,
     });
 
     return `select lexeme_id, score, latin_score from text_${String(index - 1)}`;
@@ -253,11 +252,14 @@ export class DictionaryFilterSqlService {
     if (texts.length === 0) return new Map();
 
     const { lexemes } = this.tables();
+    const live = "lexemes.deleted_at is null";
     const selects = texts.map(({ isScored, sql }, index) => {
-      const scores = isScored ? joinedScores("score") : "null::text";
-      const latin = isScored ? joinedScores("latin_score") : "null::text";
+      const condition = `select ${String(index)} as condition, string_agg(lexemes.id::text, ',') as ids`;
 
-      return `select ${String(index)} as condition, string_agg(matched.lexeme_id::text, ',') as ids, ${scores} as scores, ${latin} as latin_scores from (${sql}) as matched inner join ${lexemes} as lexemes on lexemes.id = matched.lexeme_id and lexemes.deleted_at is null having count(*) > 0`;
+      // Without scores a semi-join dedupes the ids, and is cheaper.
+      return isScored
+        ? `${condition}, ${joinedScores("score")} as scores, ${joinedScores("latin_score")} as latin_scores from (${sql}) as matched inner join ${lexemes} as lexemes on lexemes.id = matched.lexeme_id and ${live} having count(*) > 0`
+        : `${condition}, null::text as scores, null::text as latin_scores from ${lexemes} as lexemes where ${live} and lexemes.id in (${sql}) having count(*) > 0`;
     });
     const rows = await this.lexemeRepository.manager.query<TextMatches[]>(
       selects.join(" union all "),
