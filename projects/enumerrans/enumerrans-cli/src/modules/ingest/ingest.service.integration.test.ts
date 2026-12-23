@@ -15,6 +15,7 @@ import {
   ENUMERRANS_DATABASE_MIGRATIONS,
   EnumerransDatabaseModule,
 } from "@codebase/enumerrans-db";
+import { ANALYTICAL_INGEST_JOB } from "@codebase/enumerrans-db/testing";
 import { LoggerModule } from "@codebase/observability";
 import {
   pauseCronJob,
@@ -39,9 +40,6 @@ const CATALOG_QUERY = `
   union all select 'metric_expressions', path, id::text from metric_expressions
   union all select 'oeis', id, id from oeis_sequences
   order by 1, 2`;
-
-/** The analytical ingest's job: its database, then its schema. */
-const ANALYTICAL_JOB = "ingest_analytical_data/enumerrans_testing/enumerrans";
 
 /** Row counts of the number tables. */
 const NUMBERS_QUERY = `
@@ -116,7 +114,7 @@ describe(IngestService, () => {
       providers: [CatalogIngestService, IngestService, NumbersIngestService],
     });
     // A test runs the analytical job's command itself, so the schedule must not.
-    await pauseCronJob(database.container.admin, ANALYTICAL_JOB);
+    await pauseCronJob(database.container.admin, ANALYTICAL_INGEST_JOB);
     service = database.module.get(IngestService);
     await service.ingest(100);
   }, CONTAINER_TIMEOUT_MILLISECONDS);
@@ -214,7 +212,7 @@ describe(IngestService, () => {
     try {
       const [scheduled] = await admin.query<{ command: string }[]>(
         "select command from cron.job where jobname = $1",
-        [ANALYTICAL_JOB],
+        [ANALYTICAL_INGEST_JOB],
       );
       await database.dataSource.query(scheduled?.command ?? "missing job");
     } finally {
