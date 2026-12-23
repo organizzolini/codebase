@@ -11,20 +11,33 @@ import { SnapshotsService } from "./snapshots.service";
 /** The names the temporary folder lists. */
 const listing = vi.hoisted(() => vi.fn<() => string[]>(() => []));
 
+/** What reading a link and opening a path give. */
+const links = vi.hoisted(() => ({
+  open: vi.fn<() => number>(() => 3),
+  read: vi.fn<() => string>(),
+}));
+
 vi.mock("node:child_process", () => ({
   execFileSync: vi.fn<() => string>(() => "/repository\n"),
 }));
 
+// A system with no flag against following a link, as Windows is.
 vi.mock("node:fs", () => ({
+  closeSync: vi.fn<() => void>(),
+  constants: { O_NONBLOCK: 2048, O_RDONLY: 0 },
   cpSync: vi.fn<() => void>(),
   existsSync: vi.fn<() => boolean>(() => false),
+  fstatSync: vi.fn<() => object>(() => ({ isFile: () => true })),
   lstatSync: vi.fn<() => object>(() => ({
     isDirectory: () => true,
     mtimeMs: 0,
   })),
   mkdirSync: vi.fn<() => void>(),
   mkdtempSync: vi.fn<() => string>(),
+  openSync: links.open,
   readdirSync: listing,
+  readFileSync: vi.fn<() => string>(() => "bytes"),
+  readlinkSync: links.read,
   realpathSync: vi.fn<() => string>(),
   rmSync: vi.fn<() => void>(),
 }));
@@ -116,5 +129,26 @@ describe(SnapshotsService, () => {
         workingDirectory: "/r",
       }),
     ).not.toThrow();
+  });
+
+  it("gives a link's target unopened where no flag refuses one", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(SnapshotsService);
+    links.read.mockReturnValueOnce("a.txt");
+
+    expect(instance.readEntry("/side", "link")).toBe("link to a.txt");
+    expect(links.open).not.toHaveBeenCalled();
+  });
+
+  it("opens what is no link where no flag refuses one", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(SnapshotsService);
+    links.read.mockImplementationOnce(() => {
+      throw new Error("not a link");
+    });
+
+    expect(instance.readEntry("/side", "a.txt")).toBe("bytes");
   });
 });

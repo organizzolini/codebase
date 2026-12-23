@@ -188,6 +188,16 @@ export class SnapshotsService {
       : undefined;
   }
 
+  /** Where a link points; `undefined` for anything else. */
+  private readTarget(location: string): string | undefined {
+    try {
+      return readlinkSync(location);
+    } catch {
+      // Whatever else it is, or is not, opening it will say.
+      return undefined;
+    }
+  }
+
   /** Removes a leftover folder. A link or a younger one stays. */
   private removeLeftover(folder: string): void {
     try {
@@ -355,6 +365,14 @@ export class SnapshotsService {
   readEntry(directory: string, filePath: string): Buffer | string | undefined {
     const location = path.join(directory, filePath);
     let descriptor: number;
+
+    // Windows has no flag against following a link, so there ask for a target first.
+    const target =
+      "O_NOFOLLOW" in constants ? undefined : this.readTarget(location);
+
+    if (target !== undefined) {
+      return `link to ${target}`;
+    }
 
     // Opened once, so what was asked about is what gets read.
     try {
