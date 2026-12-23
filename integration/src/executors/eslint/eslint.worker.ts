@@ -84,10 +84,6 @@ export async function lintProject(
     };
   } finally {
     tsParser.clearCaches();
-
-    if (typeof globalThis.gc === "function") {
-      globalThis.gc();
-    }
   }
 }
 
@@ -155,6 +151,13 @@ export async function runWorkerLoop(
       const request = JSON.parse(line) as EslintWorkerRequest;
       const response = await lintProject(ESLint, tsParser, request);
 
+      // Only a last-resort collection frees the types of the finished project.
+      // A plain one can leave gigabytes behind, and the next project runs out.
+      globalThis.gc?.({
+        execution: "sync",
+        flavor: "last-resort",
+        type: "major",
+      });
       output.write(`${JSON.stringify(response)}\n`);
     }
   }
