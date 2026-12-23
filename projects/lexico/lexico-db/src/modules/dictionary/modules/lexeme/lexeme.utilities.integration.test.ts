@@ -194,7 +194,11 @@ describe("lexeme first letter and frequency", () => {
 
   it("drops both columns on reversal, and fills them in for present rows", async () => {
     const lexeme = await addLexeme("video");
-    await addToken(await addWord("videos", lexeme));
+    const word = await addWord("videos", lexeme);
+    await addToken(word);
+    // The backfill must leave this one out too.
+    const deleted = await addToken(word);
+    await dataSource.getRepository(Token).softDelete(deleted.id);
 
     await dataSource.undoLastMigration();
     await expect(
