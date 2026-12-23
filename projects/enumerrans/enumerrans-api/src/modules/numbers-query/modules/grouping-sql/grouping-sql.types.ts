@@ -25,14 +25,16 @@ export interface GroupingSql {
 /** How a level's headings are keyed, over `filtering` as `n`. */
 export interface HeadingsSql {
   readonly columns: readonly string[];
-  /** The `from` of `grouping`, with any join. */
+  /** The `from` of `grouping`. */
   readonly from: string;
   /** The `group by` of `measures`, over `grouping` as `g`. */
   readonly groupBy: string;
+  /** Whether `grouping` sums rows alike before headings join them. */
+  readonly isSummed: boolean;
   /** What `grouping` selects beside the measured columns. */
   readonly keys: string;
+  /** The join onto the headings, in `measures`; empty keeps every row. */
+  readonly narrowing: string;
   /** A heading's slug, in `measures`. */
   readonly slug: string;
-  /** Keeps the chosen headings, in `measures`. */
-  readonly where: string;
 }

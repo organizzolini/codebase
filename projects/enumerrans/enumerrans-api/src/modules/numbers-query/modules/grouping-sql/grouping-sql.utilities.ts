@@ -88,15 +88,14 @@ export function isFractional(bucket: BucketDefinition): boolean {
 }
 
 /**
- * A measure over a heading's rows `g`, a double: exact to 2^53 and never
- * overflowing, and a plain number in both engines.
+ * A measure over a heading's `column`, a double: exact to 2^53, never
+ * overflowing, and plain in both engines.
  */
-export function measureSql({
-  aggregate,
-  expression,
-  slug,
-}: MeasureDefinition): string {
-  return `${String(aggregate)}(g."${String(expression)}")::double precision as "${slug}"`;
+export function measureSql(
+  { aggregate, slug }: MeasureDefinition,
+  column: string,
+): string {
+  return `${String(aggregate)}(${column})::double precision as "${slug}"`;
 }
 
 /** The measures the metrics read over a column, each once; `count` reads none. */
@@ -121,6 +120,17 @@ export function metricSql(node: MetricNode): string {
   return `(${node.operands
     .map((operand) => metricSql(operand))
     .reduce((dividend, divisor) => `${dividend} / nullif(${divisor}, 0)`)})`;
+}
+
+/**
+ * A measure's part over rows alike: a `sum`, `min` or `max` of these parts is
+ * the measure, which no other aggregate is.
+ */
+export function sumSql(
+  { aggregate, expression, slug }: MeasureDefinition,
+  rows: string,
+): string {
+  return `${String(aggregate)}(${rows}."${String(expression)}") as "${slug}"`;
 }
 
 // 🔏 Private Functions
