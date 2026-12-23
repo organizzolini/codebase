@@ -97,12 +97,12 @@ export class PronunciationService {
         replacement,
       );
     }
-    // eslint-disable-next-line @typescript-eslint/no-misused-spread
+    // oxlint-disable-next-line @typescript-eslint/no-misused-spread
     const word = [...normalizedWordString.toLowerCase()];
     const isVowel = (index: number): boolean =>
       index >= 0 &&
       index < word.length &&
-      // eslint-disable-next-line @typescript-eslint/no-misused-spread
+      // oxlint-disable-next-line @typescript-eslint/no-misused-spread
       [..."aeiouāēīōūȳ"].includes(word[index] ?? "");
     const phonemes: string[] = [];
     for (let index = 0; index < word.length; index++) {
@@ -128,7 +128,7 @@ export class PronunciationService {
     // eslint-disable-next-line unicorn/consistent-function-scoping
     const isVowel = (letter: string): boolean =>
       ["a", "e", "i", "o", "u"].includes(letter);
-    // eslint-disable-next-line @typescript-eslint/no-misused-spread
+    // oxlint-disable-next-line @typescript-eslint/no-misused-spread
     const word = [...wordString];
     for (let index = 0; index < word.length; index++) {
       const ch = word[index] ?? "";

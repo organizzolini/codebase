@@ -14,7 +14,7 @@ import type { CreateNodesContext } from "@nx/devkit";
 /** The registration every case runs with, unless it brings its own. */
 const OPTIONS = { projectConfigurationPath: "coinagerie.config.ts" };
 
-describe("coinageriePlugin", () => {
+describe("coinagerie plugin", () => {
   let workspace: FakeWorkspace | undefined;
 
   /** Runs node creation over a fake workspace, as Nx would for a match. */

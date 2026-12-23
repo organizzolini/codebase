@@ -62,7 +62,7 @@ export default defineConfig({
 
   // [6] strict project rules, [7] TypeScript strict and stylistic, [8] React, JSX, and a11y,
   // [9] test relaxations (allow `any` and console), [10] JS relaxations for TS-only rules,
-  // [11] JSON rules, [12] YAML rules, [13] typed rules, [14] to [16] their exceptions for
+  // [11] JSON rules, [12] YAML rules, [13] typed rules, [14] to [17] their exceptions for
   // tests, Vitest configs, and ESLint configs.
   overrides: [
     // ✅ [0] ESLint recommended — base rules for all file types
@@ -521,7 +521,7 @@ export default defineConfig({
       ],
       plugins: ["import", "typescript"],
       rules: {
-        // Disabled: ESLint's type-aware version handles this accurately for
+        // Disabled: ESLint's version handles this accurately for
         // decorator-metadata patterns (NestJS emitDecoratorMetadata). Oxlint
         // does not understand that constructor parameter types are value uses.
         "@typescript-eslint/consistent-type-imports": "off",

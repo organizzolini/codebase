@@ -182,7 +182,7 @@ describe(PackageManifestsCommand, () => {
 
     it("handles non-Error exceptions and returns false", async () => {
       vi.mocked(packageManifestsService.checkAll).mockImplementation(() => {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
+        // oxlint-disable-next-line @typescript-eslint/only-throw-error
         throw "not an error object";
       });
 

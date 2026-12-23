@@ -1188,13 +1188,6 @@ export default [
       ],
 
       // Strict TypeScript rules
-      "@typescript-eslint/await-thenable": "error",
-      "@typescript-eslint/consistent-type-exports": [
-        "error",
-        {
-          fixMixedExportsWithInlineTypeSpecifier: true,
-        },
-      ],
       "@typescript-eslint/consistent-type-imports": [
         "error",
         {
@@ -1263,31 +1256,8 @@ export default [
           selector: "objectLiteralProperty",
         },
       ],
-      "@typescript-eslint/no-confusing-void-expression": [
-        "error",
-        { ignoreArrowShorthand: true, ignoreVoidOperator: true },
-      ],
       "@typescript-eslint/no-explicit-any": "error",
-      "@typescript-eslint/no-floating-promises": "error",
       "@typescript-eslint/no-import-type-side-effects": "error",
-      "@typescript-eslint/no-meaningless-void-operator": "error",
-      "@typescript-eslint/no-misused-promises": "error",
-      "@typescript-eslint/no-unnecessary-type-assertion": "error",
-      "@typescript-eslint/no-unsafe-argument": "error",
-      "@typescript-eslint/no-unsafe-assignment": "error",
-      "@typescript-eslint/no-unsafe-call": "error",
-      "@typescript-eslint/no-unsafe-member-access": "error",
-      "@typescript-eslint/no-unsafe-return": "error",
-      "@typescript-eslint/prefer-nullish-coalescing": "off",
-      "@typescript-eslint/prefer-optional-chain": "error",
-      "@typescript-eslint/prefer-readonly": "error",
-      "@typescript-eslint/prefer-reduce-type-parameter": "error",
-      "@typescript-eslint/prefer-return-this-type": "error",
-      "@typescript-eslint/promise-function-async": "error",
-      "@typescript-eslint/require-await": "error",
-      "@typescript-eslint/restrict-template-expressions": "off",
-      "@typescript-eslint/strict-boolean-expressions": "off",
-      "@typescript-eslint/switch-exhaustiveness-check": "error",
 
       // General best practices
       "@typescript-eslint/no-unused-expressions": "error",
@@ -1299,7 +1269,6 @@ export default [
           varsIgnorePattern: "^_",
         },
       ],
-      "@typescript-eslint/only-throw-error": "error",
       "array-callback-return": "error",
       "better-max-params/better-max-params": [
         "error",
@@ -1499,15 +1468,15 @@ export default [
   // A unit test that mocks a module resets the registry first.
   ...WEB_APPLICATION_ROOTS.map(defineSharedRegistryReset),
 
-  // 🔷 TypeScript Strict Type-Checked
-  // Enables strict + stylistic type-checked rule sets from typescript-eslint.
-  // Requires parserOptions.projectService for type-aware linting.
-  ...tseslint.configs.strictTypeChecked.map((config) => ({
+  // 🔷 TypeScript Strict
+  // The strict and stylistic rules that need no types. Oxlint runs the ones that do, in
+  // `configuration/lint/oxlint.config.ts`, so ESLint never builds a TypeScript program.
+  ...tseslint.configs.strict.map((config) => ({
     ...config,
     files: ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
     ignores: ["lint-staged.config.ts", "prettier.config.ts"],
   })),
-  ...tseslint.configs.stylisticTypeChecked.map((config) => ({
+  ...tseslint.configs.stylistic.map((config) => ({
     ...config,
     files: ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
     ignores: ["lint-staged.config.ts", "prettier.config.ts"],
@@ -1517,15 +1486,16 @@ export default [
     ignores: ["lint-staged.config.ts", "prettier.config.ts"],
     languageOptions: {
       parserOptions: {
-        projectService: true,
-        tsconfigRootDir,
+        // Read from the program when there is one; without it, they must be told.
+        emitDecoratorMetadata: true,
+        experimentalDecorators: true,
+        jsxPragma: null,
       },
     },
     plugins: {
       "@typescript-eslint": tseslint.plugin,
     },
     rules: {
-      "@typescript-eslint/consistent-return": "error",
       "@typescript-eslint/no-empty-function": "off",
       "@typescript-eslint/no-extraneous-class": [
         "error",
@@ -1535,8 +1505,6 @@ export default [
       "@typescript-eslint/no-non-null-assertion": "error",
       "@typescript-eslint/no-shadow": "error",
       "@typescript-eslint/no-useless-constructor": "off",
-      "@typescript-eslint/prefer-nullish-coalescing": "off",
-      "@typescript-eslint/restrict-template-expressions": "off",
     },
   },
 
@@ -1647,14 +1615,8 @@ export default [
     },
     rules: {
       ...vitestPlugin.configs.recommended.rules,
-      "@typescript-eslint/consistent-return": "off",
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/no-shadow": "off", // test scopes commonly shadow outer variables
-      "@typescript-eslint/no-unsafe-assignment": "warn",
-      "@typescript-eslint/no-unsafe-call": "warn",
-      "@typescript-eslint/no-unsafe-member-access": "warn",
-      "@typescript-eslint/no-unsafe-return": "warn",
-      "@typescript-eslint/unbound-method": "off",
       "better-max-params/better-max-params": "off",
       complexity: "off",
       "max-classes-per-file": "off",
@@ -1684,7 +1646,12 @@ export default [
         "error",
         {
           // The shared testing helpers assert for the test that calls them.
-          assertFunctionNames: ["expect", "expectLoggerContext"],
+          assertFunctionNames: [
+            "assertType",
+            "expect",
+            "expectLoggerContext",
+            "expectTypeOf",
+          ],
         },
       ],
       "vitest/no-alias-methods": "error",
@@ -1746,15 +1713,15 @@ export default [
         "error",
         { maxNumberOfTopLevelDescribes: 1 },
       ],
-      "vitest/unbound-method": "error",
       "vitest/valid-describe-callback": "error",
       "vitest/valid-expect": "error",
       "vitest/valid-expect-in-promise": "error",
-    },
-    settings: {
-      vitest: {
-        typecheck: true,
-      },
+      // Without types the rule cannot tell a string or a class from another value, but
+      // Vitest's own signatures reject the rest, so it judges only titles it can read.
+      "vitest/valid-title": [
+        "error",
+        { allowArguments: true, ignoreTypeOfDescribeName: true },
+      ],
     },
   },
 
@@ -1777,8 +1744,7 @@ export default [
   },
 
   // 🟨 JavaScript Config Files
-  // Disables ALL type-checked rules for .js/.mjs/.cjs files since they
-  // lack TypeScript type information (e.g., *.config.cjs, commitlint.config.ts)
+  // Relaxes the rules a JavaScript file cannot follow, having no type annotations
   {
     files: ["**/*.js", "**/*.mjs", "**/*.cjs"],
     plugins: {
@@ -1786,35 +1752,11 @@ export default [
     },
     rules: {
       "@typescript-eslint/no-require-imports": "off",
-      // Disable ALL type-checked rules for JS files
-      "@typescript-eslint/await-thenable": "off",
-      "@typescript-eslint/consistent-return": "off",
-      "@typescript-eslint/consistent-type-exports": "off",
       "@typescript-eslint/explicit-function-return-type": "off",
       "@typescript-eslint/explicit-module-boundary-types": "off",
       "@typescript-eslint/naming-convention": "off",
-      "@typescript-eslint/no-confusing-void-expression": "off",
       "@typescript-eslint/no-empty-function": "off",
-      "@typescript-eslint/no-floating-promises": "off",
-      "@typescript-eslint/no-meaningless-void-operator": "off",
-      "@typescript-eslint/no-misused-promises": "off",
-      "@typescript-eslint/no-unnecessary-boolean-literal-compare": "off",
-      "@typescript-eslint/no-unnecessary-condition": "off",
-      "@typescript-eslint/no-unnecessary-type-assertion": "off",
-      "@typescript-eslint/no-unsafe-argument": "off",
-      "@typescript-eslint/no-unsafe-assignment": "off",
-      "@typescript-eslint/no-unsafe-call": "off",
-      "@typescript-eslint/no-unsafe-member-access": "off",
-      "@typescript-eslint/no-unsafe-return": "off",
       "@typescript-eslint/no-useless-constructor": "off",
-      "@typescript-eslint/only-throw-error": "off",
-      "@typescript-eslint/prefer-optional-chain": "off",
-      "@typescript-eslint/prefer-readonly": "off",
-      "@typescript-eslint/prefer-reduce-type-parameter": "off",
-      "@typescript-eslint/prefer-return-this-type": "off",
-      "@typescript-eslint/promise-function-async": "off",
-      "@typescript-eslint/require-await": "off",
-      "@typescript-eslint/switch-exhaustiveness-check": "off",
     },
   },
 
@@ -1991,37 +1933,6 @@ export default [
       "max-classes-per-file": "off",
       "max-lines": "off",
       "max-lines-per-function": "off",
-    },
-  },
-
-  // 🔬 Vitest Config Files
-  // Disable type-checked rules for vitest configs (circular dependency issues)
-  {
-    files: ["**/vitest.config.ts", "**/vitest.config.base.ts"],
-    plugins: {
-      "@typescript-eslint": tseslint.plugin,
-    },
-    rules: {
-      "@typescript-eslint/no-unsafe-argument": "off",
-      "@typescript-eslint/no-unsafe-assignment": "off",
-      "@typescript-eslint/no-unsafe-call": "off",
-      "@typescript-eslint/no-unsafe-member-access": "off",
-      "@typescript-eslint/no-unsafe-return": "off",
-    },
-  },
-
-  // 🔧 Self-Config
-  // Relaxed rules for eslint.config.ts itself (plugin typing limitations)
-  {
-    files: ["configuration/eslint.config.ts"],
-    plugins: {
-      "@typescript-eslint": tseslint.plugin,
-    },
-    rules: {
-      "@typescript-eslint/no-unnecessary-boolean-literal-compare": "off",
-      "@typescript-eslint/no-unnecessary-condition": "off",
-      "@typescript-eslint/no-unsafe-assignment": "off",
-      "@typescript-eslint/no-unsafe-member-access": "off",
     },
   },
 
