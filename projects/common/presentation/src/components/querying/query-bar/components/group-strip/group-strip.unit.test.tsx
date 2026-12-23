@@ -643,7 +643,7 @@ describe("group strip", () => {
 
       expect(heading.getAttribute("aria-checked")).toBeNull();
       expect(
-        within(tree).queryByRole("treeitem", { name: /^Pari/ }),
+        within(tree).queryByRole("treeitem", { name: /^Parity/ }),
       ).toBeNull();
 
       fireEvent.click(heading);
@@ -795,7 +795,7 @@ describe("group strip", () => {
 
       expect(size.getAttribute("aria-disabled")).toBe("true");
       expect(
-        within(tree).queryByRole("treeitem", { name: /^Pari/ }),
+        within(tree).queryByRole("treeitem", { name: /^Parity/ }),
       ).toBeNull();
 
       const square = row(openBranches(tree, /^Shape/), /^Square/);

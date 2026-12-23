@@ -122,7 +122,8 @@ depend only on what an API is sent of the query, its metrics and the path.
 and `category` (a branch, open at first, gathering those that share it); an
 attribute's `select.heading` nests its categories in the Select menu. Options
 nest through `children`, one allowed under several parents; a parent can be
-picked unless `folder`. An attribute has one `category`. A view's `query` is what picking it sets, and the strip
+picked unless `folder`. A `solo` option is picked only by itself: no ellipsis menu's
+children, descendants or leaves takes it. An attribute has one `category`. A view's `query` is what picking it sets, and the strip
 says Custom once filter, group, sort or another slice it sets differs.
 
 **Attributes beneath attributes.** `parents` names the attributes one is listed

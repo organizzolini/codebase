@@ -157,6 +157,8 @@ export interface QueryCatalogOption {
    */
   query?: Partial<QueryState> | undefined;
   slug: string;
+  /** Picked only by itself, never in bulk. */
+  solo?: boolean | undefined;
 }
 
 /** A comparison of one attribute with some values. */

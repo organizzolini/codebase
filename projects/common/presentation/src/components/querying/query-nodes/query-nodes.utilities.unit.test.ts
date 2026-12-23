@@ -102,6 +102,25 @@ describe("query-nodes utilities", () => {
       expect(nameOf(options, "deep")).toBe("Deep");
     });
 
+    it("keeps a solo option out of a branch's bulk picks", () => {
+      const [group] = toNodes([
+        {
+          children: [
+            { name: "A", slug: "a" },
+            { name: "Rest", slug: "rest", solo: true },
+          ],
+          folder: true,
+          name: "G",
+          slug: "g",
+        },
+      ]);
+
+      expect(group?.children).toMatchObject([
+        { value: "a" },
+        { solo: true, value: "rest" },
+      ]);
+    });
+
     it("keeps the ellipsis off a branch over leaves alone", () => {
       const [group] = toNodes(
         toGroupRows(

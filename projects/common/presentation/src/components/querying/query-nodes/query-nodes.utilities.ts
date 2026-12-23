@@ -131,8 +131,17 @@ export function toNodes(
   const branches = new Map<string, QueryMenuNode[]>();
 
   for (const option of options) {
-    const { category, children, disabled, folder, icon, links, name, note } =
-      option;
+    const {
+      category,
+      children,
+      disabled,
+      folder,
+      icon,
+      links,
+      name,
+      note,
+      solo,
+    } = option;
     const nested = children && toNodes(children, prefix);
     const node: QueryMenuNode = {
       label: name,
@@ -140,6 +149,7 @@ export function toNodes(
       note,
       ...(disabled === undefined ? {} : { disabled }),
       ...(icon === undefined ? {} : { icon }),
+      ...(solo === undefined ? {} : { solo }),
       value: `${prefix}${option.slug}`,
       ...(nested === undefined
         ? {}
