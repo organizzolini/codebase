@@ -211,6 +211,31 @@ describe(PullRequestSweepService, () => {
     expect(moves).toStrictEqual([returned]);
   });
 
+  it("judges by the pull requests as they are after the wait", async () => {
+    open = [pullRequest()];
+    vi.mocked(mergeability.findConflicting).mockImplementation(async () => {
+      await Promise.resolve();
+      open = [pullRequest({ body: "Closes #8", number: 13 })];
+      closed = [
+        closedPullRequest(),
+        closedPullRequest({ body: "Closes #8", number: 11 }),
+      ];
+      statuses = { "7": "In review", "8": "In review" };
+      changes = { ...changes, "8": ["2026-12-23T10:00:00Z"] };
+
+      return {
+        conflicting: new Set([12]),
+        failures: [],
+        unknown: [],
+      };
+    });
+
+    await expect(service.plan()).resolves.toStrictEqual({
+      failures: [],
+      moves: [returned],
+    });
+  });
+
   it("fails rather than guesses when no status change is visible", async () => {
     closed = [closedPullRequest()];
     changes = {};

@@ -21,6 +21,7 @@ import {
 } from "./pull-request-sweep.constants";
 
 import type { IssueMove } from "../../pull-request-status.types";
+import type { ConflictingPullRequests } from "../pull-request-mergeability/pull-request-mergeability.types";
 import type {
   PullRequestClosing,
   SweepPlan,
@@ -178,10 +179,17 @@ export class PullRequestSweepService {
    */
   public async plan(): Promise<SweepPlan> {
     let closed: SweptPullRequest[];
+    let conflicts: ConflictingPullRequests;
     let open: SweptPullRequest[];
 
     try {
-      // Closed first, so one reopened in between counts as open.
+      const waiting = this.readPullRequests(OPEN_PULL_REQUESTS_ARGUMENTS);
+
+      conflicts = await this.pullRequestMergeabilityService.findConflicting(
+        waiting.map((entry) => entry.number),
+      );
+      // Read after that wait, which can outlast a listing. Closed comes first,
+      // so one reopened in between counts as open.
       closed = this.readPullRequests(CLOSED_PULL_REQUESTS_ARGUMENTS);
       open = this.readPullRequests(OPEN_PULL_REQUESTS_ARGUMENTS);
     } catch (error) {
@@ -191,12 +199,8 @@ export class PullRequestSweepService {
       };
     }
 
-    const { conflicting, failures } =
-      await this.pullRequestMergeabilityService.findConflicting(
-        open.map((entry) => entry.number),
-      );
     const starts = open
-      .filter((entry) => conflicting.has(entry.number))
+      .filter((entry) => conflicts.conflicting.has(entry.number))
       .flatMap((entry) =>
         this.linkedIssues(entry).map((issue): IssueMove => ({
           issue,
@@ -207,7 +211,7 @@ export class PullRequestSweepService {
     const returns = this.planReturns(this.findClosings(closed, open));
 
     return {
-      failures: [...failures, ...returns.failures],
+      failures: [...conflicts.failures, ...returns.failures],
       moves: [...starts, ...returns.moves],
     };
   }

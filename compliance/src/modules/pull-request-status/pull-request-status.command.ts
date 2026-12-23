@@ -8,7 +8,7 @@ import { IssueHierarchyService } from "../issue/modules/issue-hierarchy/issue-hi
 import { PullRequestBodyLinksService } from "../pull-request/modules/pull-request-body/pull-request-body-links.service";
 import { PullRequestContextService } from "../pull-request/modules/pull-request-context/pull-request-context.service";
 import { PullRequestReportService } from "../pull-request/pull-request-report.service";
-import { USAGE_LINES } from "../pull-request/pull-request.constants";
+import { PULL_REQUEST_USAGE_LINES } from "../pull-request/pull-request.constants";
 
 import { PullRequestMergeabilityService } from "./modules/pull-request-mergeability/pull-request-mergeability.service";
 import { PullRequestSweepService } from "./modules/pull-request-sweep/pull-request-sweep.service";
@@ -109,7 +109,10 @@ export class PullRequestStatusCommand extends CommandRunner {
 
     if (surplus.length > 0 || (mode ?? WRITE_ARGUMENT) !== WRITE_ARGUMENT) {
       this.abort(
-        ['❌ Expected only "write" after --all', ...USAGE_LINES].join("\n"),
+        [
+          '❌ Expected only "write" after --all',
+          ...PULL_REQUEST_USAGE_LINES,
+        ].join("\n"),
       );
     }
 

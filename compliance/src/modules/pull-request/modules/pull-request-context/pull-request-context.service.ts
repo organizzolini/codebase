@@ -5,7 +5,7 @@ import { Injectable } from "@nestjs/common";
 import {
   MERGE_GROUP_EVENT,
   PULL_REQUEST_EVENT,
-  USAGE_LINES,
+  PULL_REQUEST_USAGE_LINES,
 } from "../../pull-request.constants";
 import { PullRequestGithubService } from "../pull-request-github/pull-request-github.service";
 
@@ -110,7 +110,7 @@ export class PullRequestContextService {
   ): PullRequestResult<PullRequestInvocation> {
     const eventName = environment["GITHUB_EVENT_NAME"] ?? "";
     const [argument, mode, ...surplus] = passedParameters;
-    const usage = USAGE_LINES.join("\n");
+    const usage = PULL_REQUEST_USAGE_LINES.join("\n");
 
     if (
       surplus.length > 0 ||

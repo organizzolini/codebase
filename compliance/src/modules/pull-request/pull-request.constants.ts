@@ -15,7 +15,7 @@ export const UNLINKED_AUTHOR_LOGINS: readonly string[] = [
 ];
 
 /** How to run either command, printed when its input is unusable. */
-export const USAGE_LINES = [
+export const PULL_REQUEST_USAGE_LINES = [
   "Usage: compliance pull-request <number> [write]",
   "   or: compliance pull-request-status <number> [write]",
   "   or: compliance pull-request-status --all [write]",
