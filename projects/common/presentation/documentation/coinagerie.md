@@ -25,6 +25,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **grand**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no component in this project.
 - **horizon**: Word with no occurrence in tracked source, appearing only as a glossary heading and naming no concept in this project.
 - **horizontal**: Orientation option or layout axis, such as a horizontal Separator or a horizontal scroll area in the code block.
+- **inert**: The HTML attribute that keeps an element from focus and presses, set on the input of a menu row that cannot be picked.
 - **ink**: Emoji picker flag set when a glyph measures as drawn by the device font, so the picker knows the emoji is supported.
 - **instant**: Scroll behavior value that jumps to the target without animation, used by data-grid when moving focus to a cell.
 - **letter**: Single character typed for typeahead matching in the cascader, and a letter that a file extension must contain to count.

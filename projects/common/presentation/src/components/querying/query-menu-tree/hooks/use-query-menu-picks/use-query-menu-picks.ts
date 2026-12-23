@@ -28,6 +28,7 @@ export function useQueryMenuPicks(
   const isOverLimit = (row: QueryMenuRow): boolean =>
     row.isDisabled !== true &&
     !row.isBranch &&
+    row.node.input === undefined &&
     !value.includes(row.node.value) &&
     limit?.blocks(row.node.value) === true;
   // A leaves branch whose box the cap keeps from changing anything.

@@ -7,6 +7,7 @@ import { hasBox, toChecked, toCounts } from "../../query-menu-tree.utilities";
 import { QueryOptionBox } from "./components/query-option-box/query-option-box";
 import { QueryOptionContent } from "./components/query-option-content/query-option-content";
 import { QueryOptionEllipsis } from "./components/query-option-ellipsis/query-option-ellipsis";
+import { QueryOptionInput } from "./components/query-option-input/query-option-input";
 import { QueryOptionLink } from "./components/query-option-link/query-option-link";
 import { useQueryOptionEllipsis } from "./hooks/use-query-option-ellipsis/use-query-option-ellipsis";
 import { useQueryOptionHandlers } from "./hooks/use-query-option-handlers/use-query-option-handlers";
@@ -50,8 +51,10 @@ export function QueryOption(
   const checked = toChecked(row, tree.picked);
 
   const isBlocked = tree.isBlocked(row);
+  const hasInput = node.input !== undefined;
   // Only a leaf that can be picked is a link.
-  const render = row.isBranch || isBlocked ? undefined : node.render;
+  const render =
+    row.isBranch || isBlocked || hasInput ? undefined : node.render;
   const indent = { paddingInlineStart: `${row.depth * 1.25 + 0.5}rem` };
   const content = (
     <>
@@ -62,6 +65,14 @@ export function QueryOption(
         node={node}
       >
         {render === undefined ? toLinks(node.links) : null}
+        {node.input === undefined ? null : (
+          <QueryOptionInput
+            inert={isBlocked}
+            input={node.input}
+            name={node.label}
+            tabbable={tree.active === row.key}
+          />
+        )}
       </QueryOptionContent>
     </>
   );
@@ -83,7 +94,9 @@ export function QueryOption(
       aria-disabled={isBlocked || undefined}
       aria-labelledby={labelId}
       aria-level={row.depth + 1}
-      aria-selected={row.isBranch || tree.multiple ? undefined : isPicked}
+      aria-selected={
+        row.isBranch || tree.multiple || hasInput ? undefined : isPicked
+      }
       className={cn(
         "[&:focus-visible>div:first-child]:ring-ring outline-none [&:focus-visible>div:first-child]:ring-2",
         className,
@@ -150,10 +163,10 @@ function toAria(
   checked: "mixed" | boolean,
   multiple: boolean,
 ): Record<string, "mixed" | boolean> {
-  const box =
-    multiple && (!row.isBranch || hasBox(row.node, multiple))
-      ? { "aria-checked": checked }
-      : {};
+  const isCheckable = row.isBranch
+    ? hasBox(row.node, multiple)
+    : row.node.input === undefined;
+  const box = multiple && isCheckable ? { "aria-checked": checked } : {};
 
   return row.isBranch ? { "aria-expanded": row.isExpanded, ...box } : box;
 }
@@ -204,7 +217,7 @@ function toMark(
           aria-hidden="true"
           className="size-4 shrink-0"
         />
-        {box}
+        {row.node.input === undefined ? box : null}
       </>
     );
   }

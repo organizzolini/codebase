@@ -12,6 +12,10 @@ import type {
 
 /** Whether a branch draws a box; one standing for its leaves needs multiple picks. */
 export function hasBox(node: QueryMenuNode, multiple: boolean): boolean {
+  if (node.input !== undefined) {
+    return false;
+  }
+
   return node.checkable === true || (multiple && node.checkable === "leaves");
 }
 
@@ -34,13 +38,13 @@ export function listDefaultOpen(
   });
 }
 
-/** The enabled options at or beneath a node, and checkable branches when asked. */
+/** The enabled, pickable options at or beneath a node, and checkable branches when asked. */
 export function listLeaves(
   node: QueryMenuNode,
   branches = false,
 ): QueryMenuNode[] {
   return walkLeaves(node, branches)
-    .filter((found) => !found.isDisabled)
+    .filter((found) => !found.isDisabled && found.node.input === undefined)
     .map((found) => found.node);
 }
 
@@ -50,7 +54,9 @@ export function listRelations(
 ): Record<"children" | "descendants" | "leaves", string[]> {
   const pickable = (node.children ?? []).filter(
     (child) =>
-      child.disabled !== true && (!isBranch(child) || child.checkable === true),
+      child.disabled !== true &&
+      child.input === undefined &&
+      (!isBranch(child) || child.checkable === true),
   );
 
   return {

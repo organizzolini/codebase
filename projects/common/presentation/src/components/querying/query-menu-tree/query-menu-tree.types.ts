@@ -3,6 +3,25 @@ import type { KeyboardEvent, ReactElement, ReactNode } from "react";
 
 // 🏷️ Types
 
+/** A row of button choices, one picked. */
+export interface QueryMenuButtonsInput {
+  kind: "buttons";
+  /**
+   * What the group is named by, for a screen reader.
+   */
+  label: string;
+  onValueChange: (value: string) => void;
+  options: readonly QueryMenuInputOption[];
+  value: string;
+}
+
+/** A color picked in a panel, written as hexadecimal. */
+export interface QueryMenuColorInput {
+  kind: "color";
+  onValueChange: (value: string) => void;
+  value: string;
+}
+
 /** What a branch's ellipsis menu reads and edits. */
 export interface QueryMenuEllipsis {
   limit: QueryMenuLimit | undefined;
@@ -10,6 +29,20 @@ export interface QueryMenuEllipsis {
   picked: readonly string[];
   /** What the menu does with what it takes, as "Filter". */
   verb: string;
+}
+
+/** What a row holds: buttons, a color picker or a slider. */
+export type QueryMenuInput =
+  | QueryMenuButtonsInput
+  | QueryMenuColorInput
+  | QueryMenuSliderInput;
+
+/** One button: what it says and the value it picks. */
+export interface QueryMenuInputOption {
+  /** Drawn before the label, hidden from screen readers. */
+  icon?: ReactNode;
+  label: string;
+  value: string;
 }
 
 /** A key moves to a row, ticks its box or presses it. */
@@ -44,6 +77,10 @@ export interface QueryMenuNode {
   disabled?: boolean | undefined;
   /** Drawn before the label, hidden from screen readers. */
   icon?: ReactNode;
+  /**
+   * Drawn beneath the label in place of a box; never picked.
+   */
+  input?: QueryMenuInput | undefined;
   label: string;
   /**
    * A branch whose children are not loaded yet; expanding it calls `onExpand`.
@@ -86,6 +123,18 @@ export interface QueryMenuRow {
    * The key of the branch this row sits under, if any.
    */
   parent: string | undefined;
+}
+
+/** A number set on a slider within its range. */
+export interface QueryMenuSliderInput {
+  kind: "slider";
+  maximum: number;
+  minimum: number;
+  onValueChange: (value: number) => void;
+  step: number;
+  /** Written after the number. */
+  unit?: string | undefined;
+  value: number;
 }
 
 /** Shared by every row: tab stop, picks, keys and presses. */

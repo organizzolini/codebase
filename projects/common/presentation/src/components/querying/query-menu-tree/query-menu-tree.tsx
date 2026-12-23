@@ -108,7 +108,7 @@ export function QueryMenuTree(
 
     if (row.isBranch && !(isCheck && hasBox(row.node, multiple))) {
       toggle(row);
-    } else {
+    } else if (row.node.input === undefined) {
       picks.pick(row);
     }
   };
