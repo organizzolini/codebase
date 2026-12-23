@@ -174,6 +174,11 @@ describe(useFilterCascader, () => {
       expect(benefic?.children?.[0]?.description).toContain("also Personal");
     });
 
+    it("gives a tag under one parent a value with its path too", () => {
+      expect(rows()).toContain("tag:body|benefic@@planet_benefic");
+      expect(new Set(rows()).size).toBe(rows().length);
+    });
+
     it("ticks every row of a picked tag, and keeps one rule value for it", () => {
       const query: EventFilterQuery = {
         ...EMPTY,
@@ -376,8 +381,8 @@ describe(useFilterCascader, () => {
       });
 
       expect(value).toStrictEqual([
-        "tag:type|aspect",
-        "tag:type|major",
+        "tag:type|aspect@@aspect",
+        "tag:type|major@@aspect_major-aspect",
         "add|text",
       ]);
     });

@@ -43,6 +43,7 @@ export function TagLead(properties: Readonly<TagLeadProperties>): ReactNode {
   const { lead } = useTagLead(
     (id === undefined ? undefined : icons.get(id)) ?? icon,
     label,
+    id,
   );
   const { mode } = useLeadMode(lead, symbols);
 
