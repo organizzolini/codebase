@@ -143,6 +143,12 @@ The group and sort strips read their ellipsis menus through `relations`, so a
 bulk pick keeps a level's filters and a standing default sort. A `QueryMenuTree`
 takes a search `placeholder`, and `focusSearch` for that box where nothing else focuses it.
 
+A menu's search box is a combobox: Up and Down highlight a row while typing goes
+on, skipping disabled rows. Enter picks a row that can be picked, a branch with
+a box included, and opens any other branch. Right opens with the caret at the
+end, and Left closes while nothing is typed; else they move the caret. Tab
+enters the tree. `pickOnEnter` highlights the first match as it is typed.
+
 **Menu rows** (`QueryMenuNode`) may hold an `input` (buttons, color or slider), an
 `icon`, `trailing` text, a `render` element (a router's link), `radio`,
 `disabled`, `defaultOpen`, and may sit under several branches. A `checkable`

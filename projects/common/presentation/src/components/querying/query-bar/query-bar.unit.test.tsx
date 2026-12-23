@@ -1000,16 +1000,15 @@ describe(QueryBar, () => {
     expect(document.activeElement).toBe(fields);
   });
 
-  it("moves from the search box to the first row with Down", async () => {
+  it("highlights the first row from the search box with Down", async () => {
     renderBar(EMPTY_QUERY);
     const tree = await openMenu("Select");
+    const search = screen.getByRole("combobox", { name: "Search Select" });
 
-    fireEvent.keyDown(screen.getByRole("textbox", { name: "Search Select" }), {
-      key: "ArrowDown",
-    });
+    fireEvent.keyDown(search, { key: "ArrowDown" });
 
-    expect(document.activeElement).toBe(
-      nth(within(tree).getAllByRole("treeitem"), 0),
+    expect(search.getAttribute("aria-activedescendant")).toBe(
+      nth(within(tree).getAllByRole("treeitem"), 0).id,
     );
   });
 

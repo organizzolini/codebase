@@ -116,7 +116,8 @@ with no pagination reads pages of `DEFAULT_PAGE_SIZE` rows (50). The page sizes 
 are the catalog's `pageSizes`, else 25, 50 and 100.
 
 Menu searches read each option's label, note and hidden `keywords`; every word typed must
-be in one of them.
+be in one of them. The search box keeps the focus while Up and Down highlight a row,
+which Enter presses; Tab moves into the tree.
 
 The sort strip offers the catalog's fields, and first any extra `sorts` the catalog
 lists, for orders the API takes that are not fields. Of each set in the catalog's

@@ -156,6 +156,12 @@ export interface QueryOptionTree {
    */
   ellipsis?: QueryMenuEllipsis | undefined;
   /**
+   * The key of the row the search box points to.
+   */
+  highlighted?: string | undefined;
+  /** Starts each row's id. */
+  idPrefix?: string | undefined;
+  /**
    * Whether a row cannot be picked, disabled or past a cap.
    */
   isBlocked: (row: QueryMenuRow) => boolean;
