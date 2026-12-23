@@ -5,6 +5,7 @@ import { ExecutionService, SupervisorService } from "@codebase/processes";
 import {
   POSTGRES_CONTAINER,
   POSTGRES_READINESS_ATTEMPTS,
+  QUERY_TIMEOUT,
 } from "./postgres-roles.constants";
 
 import type { ExecutionResult } from "@codebase/processes";
@@ -32,19 +33,25 @@ export class PostgresRolesService {
 
   /** Runs a command inside the Postgres container. */
   private inContainer(...command: string[]): ExecutionResult {
-    return this.execution.execute([
-      "docker",
-      "exec",
-      POSTGRES_CONTAINER,
-      ...command,
-    ]);
+    return this.execution.execute(
+      ["docker", "exec", POSTGRES_CONTAINER, ...command],
+      { timeout: QUERY_TIMEOUT },
+    );
   }
 
   /** Waits for the server to accept TCP connections, which it does once set up. */
   private async isReady(): Promise<boolean> {
     for (let attempt = 0; attempt < POSTGRES_READINESS_ATTEMPTS; attempt += 1) {
-      if (this.inContainer("pg_isready", "-h", "127.0.0.1").status === 0) {
-        return true;
+      // As the database's user: probing as `root` logs a FATAL line each time.
+      const result = this.inContainer(
+        "sh",
+        "-c",
+        'exec pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
+      );
+
+      // A daemon that stops answering would cost the limit at every attempt.
+      if (result.status === 0 || result.timedOut) {
+        return result.status === 0;
       }
 
       await this.supervisor.wait(1);
@@ -74,9 +81,11 @@ export class PostgresRolesService {
     const failed = [projects, roles].find((result) => result.status !== 0);
 
     if (failed !== undefined) {
-      console.info(
-        `⚠️  Could not check the Postgres roles: ${this.execution.stderrOf(failed).trim()}`,
-      );
+      const reason =
+        this.execution.stderrOf(failed).trim() ||
+        "POSTGRES_PROJECTS is not set in the container";
+
+      console.info(`⚠️  Could not check the Postgres roles: ${reason}`);
 
       return;
     }

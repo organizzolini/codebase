@@ -16,6 +16,10 @@ import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { captureReport } from "../../../../../testing/report";
 import { createTemporaryWorkspace } from "../../../../../testing/temporary-workspace";
 
+import {
+  DOCKER_INFO_TIMEOUT,
+  POSTGRES_UP_TIMEOUT,
+} from "./local-services.constants";
 import { LocalServicesService } from "./local-services.service";
 import { LocalServicesLockService } from "./modules/local-services-lock/local-services-lock.service";
 import { PostgresImageService } from "./modules/postgres-image/postgres-image.service";
@@ -29,9 +33,10 @@ import type { TemporaryWorkspace } from "../../../../../testing/temporary-worksp
 
 const DOCKER_INFO = "docker info";
 const POSTGRES_UP = "pnpm exec nx run persistence:postgres:up";
+const OWN_START = `ps -o lstart= -p ${String(process.pid)}`;
 const IMAGE_CHECK = "docker image inspect persistence-postgres:local";
 const ROLE_CHECK = [
-  "docker exec postgres pg_isready -h 127.0.0.1",
+  'docker exec postgres sh -c exec pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
   "docker exec postgres printenv POSTGRES_PROJECTS",
   'docker exec postgres sh -c exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT rolname FROM pg_roles"',
 ];
@@ -40,11 +45,19 @@ describe(LocalServicesService, () => {
   let workspace: TemporaryWorkspace;
   let report: string[];
 
+  /** The commands run, leaving out the lock's own. */
+  const withoutLock = (commands: string[]): string[] =>
+    commands.filter((command) => command !== OWN_START);
+
   /** Builds the service over a fake machine. */
   const createService = async (
     machine: FakeMachine = {},
   ): Promise<{ fake: FakeMachineRecord; subject: LocalServicesService }> => {
-    const fake = createFakeMachine(machine);
+    const fake = createFakeMachine({
+      ...machine,
+      // Lets one call see that the other still holds the lock.
+      responses: { [OWN_START]: { stdout: "now" }, ...machine.responses },
+    });
     const { module } = await buildTestingModule(LocalServicesService, {
       providers: [
         LocalServicesLockService,
@@ -94,7 +107,7 @@ describe(LocalServicesService, () => {
     await subject.startLocalServices();
 
     expect(fake.detached).toStrictEqual([]);
-    expect(fake.commands).toStrictEqual([
+    expect(withoutLock(fake.commands)).toStrictEqual([
       DOCKER_INFO,
       IMAGE_CHECK,
       POSTGRES_UP,
@@ -121,7 +134,7 @@ describe(LocalServicesService, () => {
       `sh -c exec dockerd > "${logPath}" 2>&1`,
     ]);
     expect(fs.existsSync(path.dirname(logPath))).toBe(true);
-    expect(fake.commands).toStrictEqual([
+    expect(withoutLock(fake.commands)).toStrictEqual([
       DOCKER_INFO,
       DOCKER_INFO,
       "sleep 1",
@@ -204,7 +217,7 @@ describe(LocalServicesService, () => {
     );
     const { fake, subject } = await createService({
       responses: {
-        [`sh -c exec "$@" > "$0" 2>&1 ${logPath} pnpm exec nx run persistence:postgres-image:build`]:
+        [`sh -c exec "$@" > "$0" 2>&1 ${logPath} pnpm exec nx run persistence:postgres-image:build --output-style=stream`]:
           { status: 1 },
         [IMAGE_CHECK]: { status: 1 },
       },
@@ -243,5 +256,33 @@ describe(LocalServicesService, () => {
     expect(fake.commands).toStrictEqual([]);
     expect(report).toHaveLength(1);
     expect(report[0]).toMatch(/^⚠️ {2}Local services did not start: ENOTDIR/);
+  });
+
+  it("limits how long the daemon and Postgres commands may take", async () => {
+    expect.hasAssertions();
+
+    const { fake, subject } = await createService();
+
+    await subject.startLocalServices();
+
+    expect(fake.options.get(DOCKER_INFO)?.timeout).toBe(DOCKER_INFO_TIMEOUT);
+    expect(fake.options.get(POSTGRES_UP)?.timeout).toBe(POSTGRES_UP_TIMEOUT);
+  });
+
+  it("deletes a login left behind, even when no daemon answers", async () => {
+    expect.hasAssertions();
+
+    const folder = path.join(
+      workspace.home,
+      ".local/state/local-services-docker",
+    );
+    fs.mkdirSync(folder, { recursive: true });
+    const { subject } = await createService({
+      responses: { [DOCKER_INFO]: { status: 1 } },
+    });
+
+    await subject.startLocalServices();
+
+    expect(fs.existsSync(folder)).toBe(false);
   });
 });

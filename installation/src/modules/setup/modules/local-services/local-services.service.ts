@@ -15,7 +15,9 @@ import {
 import {
   DOCKER_DAEMON_LOG_PATH,
   DOCKER_DAEMON_READINESS_ATTEMPTS,
+  DOCKER_INFO_TIMEOUT,
   POSTGRES_UP_TARGET,
+  POSTGRES_UP_TIMEOUT,
 } from "./local-services.constants";
 import { LocalServicesLockService } from "./modules/local-services-lock/local-services-lock.service";
 import { PostgresImageService } from "./modules/postgres-image/postgres-image.service";
@@ -84,11 +86,17 @@ export class LocalServicesService {
 
   /** Whether a Docker daemon answers `docker info`. */
   private isDaemonRunning(): boolean {
-    return this.execution.execute(["docker", "info"]).status === 0;
+    const result = this.execution.execute(["docker", "info"], {
+      timeout: DOCKER_INFO_TIMEOUT,
+    });
+
+    return result.status === 0;
   }
 
   /** Starts the daemon, gets the image, starts Postgres, then checks its roles. */
   private async start(): Promise<void> {
+    this.image.clearLogin();
+
     if (!(await this.ensureDaemon()) || !this.image.ensureImage()) {
       return;
     }
@@ -97,6 +105,7 @@ export class LocalServicesService {
 
     const result = this.nx.run(["run", POSTGRES_UP_TARGET], {
       output: "inherit",
+      timeout: POSTGRES_UP_TIMEOUT,
     });
 
     if (result.status !== 0) {

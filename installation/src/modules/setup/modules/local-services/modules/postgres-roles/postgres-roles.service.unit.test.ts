@@ -6,6 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createFakeMachine } from "../../../../../../../testing/fake-machine";
 import { captureReport } from "../../../../../../../testing/report";
 
+import { QUERY_TIMEOUT } from "./postgres-roles.constants";
 import { PostgresRolesService } from "./postgres-roles.service";
 
 import type {
@@ -13,7 +14,8 @@ import type {
   FakeMachineRecord,
 } from "../../../../../../../testing/fake-machine";
 
-const READY = "docker exec postgres pg_isready -h 127.0.0.1";
+const READY =
+  'docker exec postgres sh -c exec pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"';
 const PROJECTS = "docker exec postgres printenv POSTGRES_PROJECTS";
 const ROLES =
   'docker exec postgres sh -c exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT rolname FROM pg_roles"';
@@ -120,4 +122,43 @@ describe(PostgresRolesService, () => {
       ]);
     },
   );
+
+  it("limits how long each command may take", async () => {
+    expect.hasAssertions();
+
+    const { fake, subject } = await createService();
+
+    await subject.reportMissingRoles();
+
+    expect(
+      [READY, PROJECTS, ROLES].map((line) => fake.options.get(line)?.timeout),
+    ).toStrictEqual([QUERY_TIMEOUT, QUERY_TIMEOUT, QUERY_TIMEOUT]);
+  });
+
+  it("stops waiting for a server whose daemon no longer answers", async () => {
+    expect.hasAssertions();
+
+    const { fake, subject } = await createService({
+      responses: { [READY]: { status: 1, timedOut: true } },
+    });
+
+    await subject.reportMissingRoles();
+
+    expect(fake.commands).toStrictEqual([READY]);
+    expect(report).toHaveLength(1);
+  });
+
+  it("says why when the container has no project list", async () => {
+    expect.hasAssertions();
+
+    const { subject } = await createService({
+      responses: { [PROJECTS]: { status: 1 } },
+    });
+
+    await subject.reportMissingRoles();
+
+    expect(report).toStrictEqual([
+      "⚠️  Could not check the Postgres roles: POSTGRES_PROJECTS is not set in the container",
+    ]);
+  });
 });

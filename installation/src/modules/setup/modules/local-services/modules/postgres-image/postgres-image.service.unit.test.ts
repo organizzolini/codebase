@@ -11,6 +11,12 @@ import { createFakeMachine } from "../../../../../../../testing/fake-machine";
 import { captureReport } from "../../../../../../../testing/report";
 import { createTemporaryWorkspace } from "../../../../../../../testing/temporary-workspace";
 
+import {
+  BUILD_TIMEOUT,
+  IMAGE_CHECK_TIMEOUT,
+  LOGIN_TIMEOUT,
+  PULL_TIMEOUT,
+} from "./postgres-image.constants";
 import { PostgresImageService } from "./postgres-image.service";
 
 import type {
@@ -22,12 +28,14 @@ import type { TemporaryWorkspace } from "../../../../../../../testing/temporary-
 const TOKEN = "made-up-token";
 const IMAGE_CHECK = "docker image inspect persistence-postgres:local";
 const LOGIN = "docker login ghcr.io --username codebase --password-stdin";
-const PULL = "pnpm exec nx run persistence:postgres-image:pull";
+const PULL =
+  "pnpm exec nx run persistence:postgres-image:pull --output-style=stream";
 
 describe(PostgresImageService, () => {
   let workspace: TemporaryWorkspace;
   let report: string[];
   let logPath: string;
+  let loginFolder: string;
 
   const createService = async (
     machine: FakeMachine = {},
@@ -42,7 +50,7 @@ describe(PostgresImageService, () => {
 
   /** The command line that builds with a target, logging to the file. */
   const build = (target: string): string =>
-    `sh -c exec "$@" > "$0" 2>&1 ${logPath} pnpm exec nx run ${target}`;
+    `sh -c exec "$@" > "$0" 2>&1 ${logPath} pnpm exec nx run ${target} --output-style=stream`;
 
   /** The temporary Docker configuration a command was given. */
   const configFolderOf = (fake: FakeMachineRecord, line: string): string =>
@@ -55,6 +63,10 @@ describe(PostgresImageService, () => {
     logPath = path.join(
       workspace.home,
       ".local/state/postgres-image-build.log",
+    );
+    loginFolder = path.join(
+      workspace.home,
+      ".local/state/local-services-docker",
     );
   });
 
@@ -94,13 +106,13 @@ describe(PostgresImageService, () => {
     expect(subject.ensureImage()).toBe(true);
     expect(fake.commands).toStrictEqual([
       IMAGE_CHECK,
-      "docker context show",
       LOGIN,
       PULL,
       IMAGE_CHECK,
     ]);
     expect(fake.options.get(LOGIN)?.input).toBe(TOKEN);
-    expect(configFolderOf(fake, PULL)).toBe(configFolderOf(fake, LOGIN));
+    expect(configFolderOf(fake, PULL)).toBe(loginFolder);
+    expect(configFolderOf(fake, LOGIN)).toBe(loginFolder);
     expect(fs.existsSync(configFolderOf(fake, PULL))).toBe(false);
     expect([...fake.commands, ...report].join("\n")).not.toContain(TOKEN);
   });
@@ -173,33 +185,120 @@ describe(PostgresImageService, () => {
     );
   });
 
-  it("keeps the builder, plugins and context of the real configuration", async () => {
+  it("keeps what the real configuration has, without its credential stores", async () => {
     expect.hasAssertions();
 
     vi.stubEnv("GITHUB_PACKAGES_TOKEN", TOKEN);
     const real = path.join(workspace.home, ".docker");
     fs.mkdirSync(path.join(real, "buildx"), { recursive: true });
+    fs.writeFileSync(
+      path.join(real, "config.json"),
+      JSON.stringify({
+        auths: { "docker.io": { auth: "made-up" } },
+        credHelpers: { "ghcr.io": "helper" },
+        credsStore: "keychain",
+        currentContext: "desktop-linux",
+        proxies: { default: { httpProxy: "http://proxy" } },
+      }),
+    );
     const { fake, subject } = await createService({
-      responses: { "docker context show": { stdout: "desktop-linux\n" } },
       sequences: { [IMAGE_CHECK]: [{ status: 1 }, {}] },
     });
-    const seen: string[] = [];
+    const seen: unknown[] = [];
+    const execution = fake.commands;
     const remove = fs.rmSync.bind(fs);
-    vi.spyOn(fs, "rmSync").mockImplementationOnce((folder, options) => {
-      seen.push(
-        fs.readlinkSync(path.join(String(folder), "buildx")),
-        fs.readFileSync(path.join(String(folder), "config.json"), "utf8"),
-      );
+    vi.spyOn(fs, "rmSync").mockImplementation((folder, options) => {
+      const config = path.join(String(folder), "config.json");
+
+      if (fs.existsSync(config)) {
+        seen.push(
+          fs.readlinkSync(path.join(String(folder), "buildx")),
+          JSON.parse(fs.readFileSync(config, "utf8")),
+          fs.statSync(String(folder)).mode & 0o777,
+        );
+      }
+
       remove(folder, options);
     });
 
     subject.ensureImage();
 
-    expect(fake.commands).toContain(PULL);
+    expect(execution).toContain(PULL);
     expect(seen).toStrictEqual([
       path.join(real, "buildx"),
-      '{"auths":{"ghcr.io":{}},"currentContext":"desktop-linux"}',
+      {
+        auths: { "docker.io": { auth: "made-up" }, "ghcr.io": {} },
+        currentContext: "desktop-linux",
+        proxies: { default: { httpProxy: "http://proxy" } },
+      },
+      0o700,
     ]);
     expect(fs.existsSync(path.join(real, "buildx"))).toBe(true);
+  });
+
+  it("starts from an empty configuration when the real one is not JSON", async () => {
+    expect.hasAssertions();
+
+    vi.stubEnv("GITHUB_PACKAGES_TOKEN", TOKEN);
+    fs.mkdirSync(path.join(workspace.home, ".docker"));
+    fs.writeFileSync(path.join(workspace.home, ".docker/config.json"), "{");
+    const { fake, subject } = await createService({
+      sequences: { [IMAGE_CHECK]: [{ status: 1 }, {}] },
+    });
+
+    expect(subject.ensureImage()).toBe(true);
+    expect(fake.commands).toContain(PULL);
+  });
+
+  it("deletes a login that a killed run left behind", async () => {
+    expect.hasAssertions();
+
+    const { subject } = await createService();
+    fs.mkdirSync(loginFolder, { recursive: true });
+    fs.writeFileSync(path.join(loginFolder, "config.json"), "{}");
+
+    subject.clearLogin();
+
+    expect(fs.existsSync(loginFolder)).toBe(false);
+  });
+
+  it("limits how long each command may take", async () => {
+    expect.hasAssertions();
+
+    vi.stubEnv("GITHUB_PACKAGES_TOKEN", TOKEN);
+    const ci = build("persistence:postgres-image:ci");
+    const { fake, subject } = await createService({
+      responses: { [IMAGE_CHECK]: { status: 1 } },
+    });
+
+    subject.ensureImage();
+
+    expect(
+      [IMAGE_CHECK, LOGIN, PULL, ci].map(
+        (line) => fake.options.get(line)?.timeout,
+      ),
+    ).toStrictEqual([
+      IMAGE_CHECK_TIMEOUT,
+      LOGIN_TIMEOUT,
+      PULL_TIMEOUT,
+      BUILD_TIMEOUT,
+    ]);
+  });
+
+  it("reports a build that ran out of time as a failed build", async () => {
+    expect.hasAssertions();
+
+    const { subject } = await createService({
+      responses: {
+        [build("persistence:postgres-image:build")]: {
+          status: 1,
+          timedOut: true,
+        },
+        [IMAGE_CHECK]: { status: 1 },
+      },
+    });
+
+    expect(subject.ensureImage()).toBe(false);
+    expect(report.at(-1)).toContain("did not build");
   });
 });

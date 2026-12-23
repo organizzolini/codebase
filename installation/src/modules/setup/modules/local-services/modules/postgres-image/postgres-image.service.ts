@@ -7,20 +7,29 @@ import { Injectable } from "@nestjs/common";
 import { ExecutionService, NxService } from "@codebase/processes";
 
 import {
+  BUILD_TIMEOUT,
+  DOCKER_CONFIG_SCHEMA,
   IMAGE_BUILD_LOG_PATH,
+  IMAGE_CHECK_TIMEOUT,
+  LOGIN_FOLDER_PATH,
+  LOGIN_TIMEOUT,
   POSTGRES_IMAGE,
   POSTGRES_IMAGE_BUILD_TARGET,
   POSTGRES_IMAGE_CI_TARGET,
   POSTGRES_IMAGE_PULL_TARGET,
+  PULL_TIMEOUT,
   REGISTRY,
   SHARED_DOCKER_CONFIG_ENTRIES,
+  STREAMED_OUTPUT,
 } from "./postgres-image.constants";
+
+import type { z } from "zod";
 
 /**
  * Gets the Postgres image: the published one first, a build when that fails.
  *
  * `GITHUB_PACKAGES_TOKEN` signs in through a Docker configuration that is deleted afterwards,
- * so the token is never stored and never appears in a command line.
+ * or by the next run, and never appears in a command line.
  */
 @Injectable()
 export class PostgresImageService {
@@ -55,8 +64,9 @@ export class PostgresImageService {
           "nx",
           "run",
           target,
+          STREAMED_OUTPUT,
         ],
-        { env: environment },
+        { env: environment, timeout: BUILD_TIMEOUT },
       ).status;
 
     console.info(
@@ -76,8 +86,8 @@ export class PostgresImageService {
   }
 
   /**
-   * Copies what builds need into a temporary configuration. Its `auths` entry
-   * keeps the token out of the system's credential store.
+   * Copies the real configuration into a temporary one, without the stores
+   * that would keep the token.
    */
   private configureDocker(folder: string): void {
     const real =
@@ -89,27 +99,44 @@ export class PostgresImageService {
       }
     }
 
-    const context = this.execution
-      .execute(["docker", "context", "show"])
-      .stdout.trim();
+    const config = this.readConfig(path.join(real, "config.json"));
+    delete config.credHelpers;
+    delete config.credsStore;
 
+    // An `auths` entry stops `docker login` picking a credential store itself.
     fs.writeFileSync(
       path.join(folder, "config.json"),
       JSON.stringify({
-        auths: { [REGISTRY]: {} },
-        ...(context && context !== "default"
-          ? { currentContext: context }
-          : {}),
+        ...config,
+        auths: { ...config.auths, [REGISTRY]: {} },
       }),
+      { mode: 0o600 },
     );
   }
 
   /** Whether the image is on this machine. */
   private exists(): boolean {
     return (
-      this.execution.execute(["docker", "image", "inspect", POSTGRES_IMAGE])
-        .status === 0
+      this.execution.execute(["docker", "image", "inspect", POSTGRES_IMAGE], {
+        timeout: IMAGE_CHECK_TIMEOUT,
+      }).status === 0
     );
+  }
+
+  /** The folder of the signed-in configuration. */
+  private loginFolder(): string {
+    return path.join(os.homedir(), LOGIN_FOLDER_PATH);
+  }
+
+  /** The real Docker configuration, empty when there is none to read. */
+  private readConfig(file: string): z.infer<typeof DOCKER_CONFIG_SCHEMA> {
+    try {
+      return DOCKER_CONFIG_SCHEMA.parse(
+        JSON.parse(fs.readFileSync(file, "utf8")),
+      );
+    } catch {
+      return {};
+    }
   }
 
   /** Runs a task with a temporary Docker configuration signed in to the registry. */
@@ -117,7 +144,9 @@ export class PostgresImageService {
     token: string,
     task: (environment: NodeJS.ProcessEnv, isSignedIn: boolean) => Result,
   ): Result {
-    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "docker-config-"));
+    const folder = this.loginFolder();
+    this.clearLogin();
+    fs.mkdirSync(folder, { mode: 0o700, recursive: true });
 
     try {
       this.configureDocker(folder);
@@ -132,7 +161,7 @@ export class PostgresImageService {
           "codebase",
           "--password-stdin",
         ],
-        { env: environment, input: token },
+        { env: environment, input: token, timeout: LOGIN_TIMEOUT },
       );
 
       if (login.status !== 0) {
@@ -143,11 +172,16 @@ export class PostgresImageService {
 
       return task(environment, login.status === 0);
     } finally {
-      fs.rmSync(folder, { force: true, recursive: true });
+      this.clearLogin();
     }
   }
 
   // 🌎 Public Methods
+
+  /** Deletes the signed-in configuration, including one a killed run left. */
+  public clearLogin(): void {
+    fs.rmSync(this.loginFolder(), { force: true, recursive: true });
+  }
 
   /** Makes sure the image is here, saying why when it cannot be. */
   public ensureImage(): boolean {
@@ -160,9 +194,10 @@ export class PostgresImageService {
     if (token) {
       this.signedIn(token, (environment, isSignedIn) => {
         if (isSignedIn) {
-          this.nx.run(["run", POSTGRES_IMAGE_PULL_TARGET], {
+          this.nx.run(["run", POSTGRES_IMAGE_PULL_TARGET, STREAMED_OUTPUT], {
             env: environment,
             output: "inherit",
+            timeout: PULL_TIMEOUT,
           });
         }
       });

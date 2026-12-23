@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SupervisorService } from "@codebase/processes";
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../../../../../testing/environment";
@@ -11,9 +11,16 @@ import { createFakeMachine } from "../../../../../../../testing/fake-machine";
 import { captureReport } from "../../../../../../../testing/report";
 import { createTemporaryWorkspace } from "../../../../../../../testing/temporary-workspace";
 
+import {
+  LOCK_WAIT_ATTEMPTS,
+  PROCESS_QUERY_TIMEOUT,
+} from "./local-services-lock.constants";
 import { LocalServicesLockService } from "./local-services-lock.service";
 
-import type { FakeMachineRecord } from "../../../../../../../testing/fake-machine";
+import type {
+  FakeMachine,
+  FakeMachineRecord,
+} from "../../../../../../../testing/fake-machine";
 import type { TemporaryWorkspace } from "../../../../../../../testing/temporary-workspace";
 
 /** A process id above any the kernel hands out. */
@@ -21,16 +28,32 @@ const GONE_PROCESS = 99_999_999;
 
 const WAITING = "⏳ Another run is starting local services. Waiting for it...";
 
+/** When the fake `ps` says this process started. */
+const STARTED = "Wed Dec 23 20:00:00 2026";
+
+/** The command that reads a process's start time. */
+const startTimeOf = (pid: number): string => `ps -o lstart= -p ${String(pid)}`;
+
+const OWN_START = startTimeOf(process.pid);
+
 describe(LocalServicesLockService, () => {
   let workspace: TemporaryWorkspace;
   let report: string[];
   let lockPath: string;
 
-  const createService = async (): Promise<{
+  const createService = async (
+    machine: FakeMachine = {},
+  ): Promise<{
     fake: FakeMachineRecord;
     subject: LocalServicesLockService;
   }> => {
-    const fake = createFakeMachine();
+    const fake = createFakeMachine({
+      ...machine,
+      responses: {
+        [OWN_START]: { stdout: `${STARTED}\n` },
+        ...machine.responses,
+      },
+    });
     const { module } = await buildTestingModule(LocalServicesLockService, {
       providers: [...fake.providers],
     });
@@ -59,23 +82,22 @@ describe(LocalServicesLockService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LocalServicesLockService, {
-      mocks: [SupervisorService],
+      mocks: [ExecutionService, SupervisorService],
     });
 
     expect(instance).toBeInstanceOf(LocalServicesLockService);
   });
 
-  it("returns what the task returns and releases the lock", async () => {
+  it("runs the task and releases the lock", async () => {
     expect.hasAssertions();
 
     const { subject } = await createService();
+    const task = vi.fn<() => Promise<void>>();
 
-    await expect(
-      subject.hold(async () => await Promise.resolve("done")),
-    ).resolves.toBe("done");
-    await expect(
-      subject.hold(async () => await Promise.resolve("again")),
-    ).resolves.toBe("again");
+    await subject.hold(task);
+    await subject.hold(task);
+
+    expect(task).toHaveBeenCalledTimes(2);
     expect(report).toStrictEqual([]);
   });
 
@@ -91,9 +113,10 @@ describe(LocalServicesLockService, () => {
         throw new Error("broken");
       }),
     ).rejects.toThrow("broken");
-    await expect(
-      subject.hold(async () => await Promise.resolve("next")),
-    ).resolves.toBe("next");
+    const next = vi.fn<() => Promise<void>>();
+    await subject.hold(next);
+
+    expect(next).toHaveBeenCalledTimes(1);
     expect(report).toStrictEqual([]);
   });
 
@@ -124,25 +147,66 @@ describe(LocalServicesLockService, () => {
   });
 
   it.each([
-    ["a process that is gone", `${String(GONE_PROCESS)} 1`],
-    ["a process id that was reused", `${String(process.pid)} 1`],
-    ["a release", ""],
-  ])("takes over a lock left by %s", async (_name, owner) => {
+    ["a process that is gone", `${String(GONE_PROCESS)} ${STARTED}`, ""],
+    ["a reused process id", `42 ${STARTED}`, "Wed Dec 23 21:00:00 2026"],
+    ["a process whose start time was never read", "42 ", ""],
+    ["a release", "", ""],
+  ])("takes over a lock left by %s", async (_name, owner, started) => {
+    expect.hasAssertions();
+
+    const { subject } = await createService({
+      responses: { [startTimeOf(42)]: { stdout: started } },
+    });
+    leaveLock(owner);
+    const task = vi.fn<() => Promise<void>>();
+
+    await subject.hold(task);
+
+    expect(task).toHaveBeenCalledTimes(1);
+    expect(report).toStrictEqual([]);
+  });
+
+  it("reads a start time the same way in every locale and time zone", async () => {
     expect.hasAssertions();
 
     const { fake, subject } = await createService();
-    leaveLock(owner);
 
-    await subject.hold(async () => {});
+    await subject.hold(async () => {
+      await Promise.resolve();
+    });
 
-    expect(fake.commands).toStrictEqual([]);
+    expect(fake.options.get(OWN_START)).toStrictEqual({
+      env: { LC_ALL: "C", TZ: "UTC" },
+      timeout: PROCESS_QUERY_TIMEOUT,
+    });
+  });
+
+  it("gives up on a holder that outlasts any run, and says what holds it", async () => {
+    expect.hasAssertions();
+
+    const { fake, subject } = await createService({
+      responses: { [startTimeOf(42)]: { stdout: STARTED } },
+    });
+    leaveLock(`42 ${STARTED}`);
+    const task = vi.fn<() => Promise<void>>();
+
+    await expect(subject.hold(task)).resolves.toBeUndefined();
+
+    expect(task).not.toHaveBeenCalled();
+    expect(
+      fake.commands.filter((command) => command === "sleep 1"),
+    ).toHaveLength(LOCK_WAIT_ATTEMPTS);
+    expect(report).toStrictEqual([
+      WAITING,
+      `⚠️  Process 42 still holds ${path.join(lockPath, "1")}, so local services were not started.`,
+    ]);
   });
 
   it("lets only one of two takers win a stale lock", async () => {
     expect.hasAssertions();
 
     const { subject } = await createService();
-    leaveLock(`${String(GONE_PROCESS)} 1`);
+    leaveLock(`${String(GONE_PROCESS)} ${STARTED}`);
     let holders = 0;
     let most = 0;
     const task = async (): Promise<void> => {
@@ -161,7 +225,7 @@ describe(LocalServicesLockService, () => {
     expect.hasAssertions();
 
     const { subject } = await createService();
-    leaveLock(`${String(GONE_PROCESS)} 1`);
+    leaveLock(`${String(GONE_PROCESS)} ${STARTED}`);
     const link = fs.linkSync.bind(fs);
     vi.spyOn(fs, "linkSync").mockImplementationOnce((from, to) => {
       // The winner claimed the next number, then the one after, and tidied up.

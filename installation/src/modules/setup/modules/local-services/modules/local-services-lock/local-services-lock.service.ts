@@ -5,9 +5,13 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { SupervisorService } from "@codebase/processes";
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 
-import { LOCK_PATH } from "./local-services-lock.constants";
+import {
+  LOCK_PATH,
+  LOCK_WAIT_ATTEMPTS,
+  PROCESS_QUERY_TIMEOUT,
+} from "./local-services-lock.constants";
 
 /**
  * Lets one process at a time run a task, taking over from a dead one.
@@ -19,7 +23,10 @@ import { LOCK_PATH } from "./local-services-lock.constants";
 export class LocalServicesLockService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly supervisor: SupervisorService) {}
+  constructor(
+    private readonly execution: ExecutionService,
+    private readonly supervisor: SupervisorService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -66,34 +73,35 @@ export class LocalServicesLockService {
       return true;
     }
 
-    const [pid, startTime] = owner.split(" ");
-
-    if (!pid) {
-      return false;
-    }
-
-    try {
-      process.kill(Number(pid), 0);
-    } catch (error: unknown) {
-      return (
-        error instanceof Error && "code" in error && error.code === "EPERM"
-      );
-    }
+    const separator = owner.indexOf(" ");
+    const startTime = owner.slice(separator + 1);
 
     // A reused process id belongs to a process that started at another time.
-    return this.startTimeOf(Number(pid)) === startTime;
+    return (
+      startTime !== "" &&
+      this.startTimeOf(Number(owner.slice(0, separator))) === startTime
+    );
   }
 
-  /** When a process started, on Linux; empty elsewhere. */
-  private startTimeOf(pid: number): string {
-    try {
-      const stat = fs.readFileSync(`/proc/${String(pid)}/stat`, "utf8");
+  /** Says which process and claim kept this run waiting. */
+  private reportHolder(folder: string): void {
+    const file = path.join(folder, String(Math.max(...this.claimsIn(folder))));
+    const [pid] = fs.readFileSync(file, "utf8").split(" ");
 
-      // Field 22; the name before it may hold spaces, so count from its end.
-      return stat.slice(stat.lastIndexOf(")") + 2).split(" ")[19] ?? "";
-    } catch {
-      return "";
-    }
+    console.info(
+      `⚠️  Process ${String(pid)} still holds ${file}, so local services were not started.`,
+    );
+  }
+
+  /** When a process started, on Linux and macOS; empty when it is gone. */
+  private startTimeOf(pid: number): string {
+    return this.execution
+      .execute(["ps", "-o", "lstart=", "-p", String(pid)], {
+        // Two runs must write the same moment the same way.
+        env: { LC_ALL: "C", TZ: "UTC" },
+        timeout: PROCESS_QUERY_TIMEOUT,
+      })
+      .stdout.trim();
   }
 
   /** Claims the lock, returning the claim's file, unless another holds it. */
@@ -129,8 +137,8 @@ export class LocalServicesLockService {
 
   // 🌎 Public Methods
 
-  /** Runs a task while holding the lock, waiting for whoever has it. */
-  public async hold<Result>(task: () => Promise<Result>): Promise<Result> {
+  /** Runs a task while holding the lock, waiting a bounded time for its holder. */
+  public async hold(task: () => Promise<void>): Promise<void> {
     const folder = path.join(os.homedir(), LOCK_PATH);
     fs.mkdirSync(folder, { recursive: true });
 
@@ -142,13 +150,23 @@ export class LocalServicesLockService {
       );
     }
 
-    while (file === undefined) {
+    for (
+      let attempt = 0;
+      file === undefined && attempt < LOCK_WAIT_ATTEMPTS;
+      attempt += 1
+    ) {
       await this.supervisor.wait(1);
       file = this.take(folder);
     }
 
+    if (file === undefined) {
+      this.reportHolder(folder);
+
+      return;
+    }
+
     try {
-      return await task();
+      await task();
     } finally {
       // Emptied, not deleted, so the numbers only ever grow.
       fs.writeFileSync(file, "");
