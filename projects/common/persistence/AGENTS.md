@@ -118,6 +118,15 @@ the modules, so the roots carry no `moved` blocks.
   only when a query reads it. Add a new migration that checks for the old shape
   first. Read the cluster's `migrations` table to learn what has run, rather than
   trusting a note that says "unreleased".
+- **Test what depends on the pooler through a real PgBouncer.** The test harness
+  and local runs connect straight to Postgres, so a setting the pooler drops
+  passes every test and fails only in production. Run the version the cluster
+  runs, with a pool of one so clients share a server connection, and check
+  whether a parameter needs a restart, since a reload ignores some.
+- **Pin `search_path` on every function that names a table, a trigger's
+  included** (`set search_path to <schema>` in its definition). `sync` and
+  `pg_restore` connect without one, so an unqualified body fails there while the
+  app works.
 - **Write set-based SQL that Postgres can hash.** A small fixture passes with any
   plan; a nested loop over hundreds of thousands of rows never finishes. Delete
   with `not exists`, not `not in (…)`. Join nullable keys as

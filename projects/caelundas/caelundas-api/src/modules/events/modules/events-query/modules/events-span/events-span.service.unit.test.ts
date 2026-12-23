@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { FIRST_DAY_SQL, LAST_DAY_SQL } from "./events-span.constants";
 import { EventsSpanService } from "./events-span.service";
 
 /** The service under test. */
@@ -32,8 +33,8 @@ describe(EventsSpanService, () => {
 
     expect(bounded).toContain("cast($1::text as date) as first_day");
     expect(parameters).toStrictEqual(["2026-03-01", "2026-03-02"]);
-    expect(inferred).toContain("min(m.start_local_day) as first_day");
-    expect(inferred).toContain("max(m.end_local_day) as last_day");
+    expect(inferred).toContain(`${FIRST_DAY_SQL} as first_day`);
+    expect(inferred).toContain(`${LAST_DAY_SQL} as last_day`);
   });
 
   it("measures During keys over their periods, clipped to given dates", async () => {

@@ -24,10 +24,10 @@ run migrations or ingest data. Docker must be running.
 
 The Compose init script creates each project's role, database, and schema, and it
 runs only when the `postgres_data` volume is first created. Only the projects
-listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas and lexico) get DuckLake:
-pg_duckdb and pg_ducklake in their database, the `ducklake_superuser` grant to
-their role, and the right to schedule its own pg_cron jobs. pg_cron is created
-once, in the `cron` database (`cron.database_name` in the settings file).
+listed in `POSTGRES_ANALYTICAL_PROJECTS` (caelundas and lexico) get DuckLake: pg_duckdb and
+pg_ducklake in their database, and the `ducklake_superuser` grant to their role.
+Every project's role gets the `cron_scheduler` grant. pg_cron and `cron_scheduler`
+are created once, in the `cron` database (`cron.database_name` in the settings file).
 
 Limitation: in a DuckLake-enabled database, a restore that drops and recreates
 tables (`postgresql-import --clean --ddl`, `postgresql-sync --mode replace`)
@@ -64,7 +64,7 @@ role, so the script cannot add it. Start the container with
 
 ```bash
 docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d lexico_development -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_duckdb" -c "CREATE EXTENSION IF NOT EXISTS pg_ducklake" -c "GRANT ducklake_superuser TO lexico_username"'
-docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d cron -v ON_ERROR_STOP=1 -c "GRANT USAGE ON SCHEMA cron TO lexico_username" -c "GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO lexico_username"'
+docker exec postgres sh -c 'psql -U "$POSTGRES_USER" -d cron -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS cron_scheduler" -c "GRANT cron_scheduler TO lexico_username"'
 ```
 
 `sempientor` also needs the `vector` extension in its schema. The extension is
@@ -119,6 +119,15 @@ pnpm exec nx run persistence:postgres-image:test    # start the local image, cre
 
 Compiling the bundled query engine takes a long time on a cold layer cache.
 
+The image also carries `cron_scheduler`, this repository's own SQL-only extension,
+in `infrastructure/docker/cron-scheduler`. It gives the `cron_scheduler` role the
+right to schedule pg_cron jobs. It is an extension because a CloudNativePG
+`Database` can declare extensions but not grants on a schema or function. To change
+its grants, add a `cron_scheduler--<from>--<to>.sql` script, raise `default_version`
+in its control file, and set the extension's `version` in the chart: CloudNativePG
+updates an installed extension only to a version it names. An existing local volume
+needs `ALTER EXTENSION cron_scheduler UPDATE`.
+
 Each extension is pinned by commit in that Dockerfile, so bump one by hand:
 Dependabot does not watch them. `roaringbitmap` is not a trusted extension, so an
 admin creates it in the project's schema, as it does `vector`.
@@ -142,7 +151,10 @@ memory setting, so a DuckLake query's DuckDB may use 80% of the container's memo
 until the session runs `SET_DUCKLAKE_MEMORY_LIMIT_SQL`. pg_cron runs its jobs in
 background workers, which need no password. Compose
 passes each line to Postgres as a `-c` flag, the Testcontainers harness does the
-same, and the chart reads the same file. Change the settings there only.
+same, and the chart reads the same file. Change the settings there only, then
+update the tests that pin their values: the chart's `tests/postgres_test.yaml` and
+`postgres-container.ducklake.integration.test.ts`. Some settings
+[restart the cluster](../../../infrastructure/AGENTS.md#postgres-runbooks).
 
 ### DuckLake transactions and pg_cron
 
@@ -175,7 +187,7 @@ The timings print as `first DuckDB query per fresh connection (ms)`.
 
 A migration keeps DuckLake copies of its tables in `<schema>_analytical`. It
 cannot import `@codebase/persistence`, so it freezes a copy of the SQL below:
-[caelundas-db's migration `1797950000000`](../../caelundas/caelundas-db/migrations/1797950000000-migration.ts)
+[caelundas-db's migration `1798100000000`](../../caelundas/caelundas-db/migrations/1798100000000-migration.ts)
 is the example. In `up`, set the DuckLake path before the first `USING ducklake`
 table, create each table under the same name as its source, and schedule the job
 last. In `down`, unschedule it last.
@@ -225,15 +237,20 @@ events and 30 million tag links, partitioned by year, ingested in 23–25 s. The
 backend peaked at about 350 MiB of anonymous memory, and each rewrite wrote
 360 MB of files.
 
-The job runs as the project's role. Its migration needs, once, in the `cron`
-database, the right to schedule its own jobs. A role can never schedule one for
-another. Compose and the Testcontainers harness grant it; on the cluster, or a
-local volume created earlier, run it as `postgres` before the migration:
+The job runs as the project's role, which needs the right to schedule its own jobs.
+A role can never schedule one for another. Members of the `cron_scheduler` role have
+that right, and every project's role joins it, analytical or not: in the chart, in
+Compose, and in the Testcontainers harness. Only a local volume created earlier needs
+it by hand, once, on the rebuilt image. This grants it to every project role there:
 
 ```bash
-kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname cron --set ON_ERROR_STOP=1 \
-  --command 'GRANT USAGE ON SCHEMA cron TO caelundas_username' \
-  --command 'GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO caelundas_username'
+pnpm exec nx run persistence:postgres-image:build
+pnpm exec nx run persistence:postgres:up   # restarts on the new image, keeping the volume
+pnpm exec nx run persistence:postgres-ensure   # waits until it is healthy
+docker exec -i postgres sh -c 'psql -U "$POSTGRES_USER" -d cron' <<'SQL'
+CREATE EXTENSION IF NOT EXISTS cron_scheduler;
+SELECT format('GRANT cron_scheduler TO %I', rolname) FROM pg_roles WHERE rolname LIKE '%\_username' \gexec
+SQL
 ```
 
 The job is committed in the `cron` database at once: if its migration then rolls
@@ -249,8 +266,7 @@ kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql -
   --command 'CREATE EXTENSION IF NOT EXISTS pg_ducklake' \
   --command 'GRANT ducklake_superuser TO lexico_username'
 kubectl --namespace organizzolini exec postgres-1 --container postgres -- psql --dbname cron --set ON_ERROR_STOP=1 \
-  --command 'GRANT USAGE ON SCHEMA cron TO lexico_username' \
-  --command 'GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO lexico_username'
+  --command 'GRANT cron_scheduler TO lexico_username'
 ```
 
 If the chart declares Lexico, give it `analytical: true`, which covers the first
@@ -361,11 +377,7 @@ const tables: BitmapTables = {
   groups: { id: "id", slug: "slug", table: "groups" },
   members: { key: "value", table: "numbers" },
 };
-await service.level(
-  tables,
-  { levels: ["parity"], sort: {} },
-  { page, path: [] },
-);
+await service.level(tables, { levels: ["parity"], sort: {} }, { page, path: [] });
 await service.members(tables, query, { page, path, sort: { column: "size" } });
 ```
 
@@ -504,8 +516,11 @@ and its `up` and `down` methods, then run `lint-code:write` again.
 
 Every pooled connection pins its session's `search_path` to the project's
 schema alone, with no `public` after it, through a startup parameter. A
-transaction-mode pooler drops that parameter, so `runMigrationsLocked` also runs
-`set local search_path` inside its transaction, which holds through the pooler.
+transaction-mode pooler drops that parameter unless told to track it, so the
+postgres chart lists `search_path` in PgBouncer's `track_extra_parameters`,
+which covers every project's database, and new ones need nothing of their own.
+`runMigrationsLocked` also runs `set local search_path` inside its transaction,
+which holds through any pooler.
 Unqualified SQL lands in the
 project's schema, or fails if that schema is missing, and TypeORM's
 `current_schema()` fallback names it too, so a generated column's

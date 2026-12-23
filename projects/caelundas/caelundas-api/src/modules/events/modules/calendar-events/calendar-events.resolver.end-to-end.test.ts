@@ -34,10 +34,10 @@ interface CalendarEventsResponse {
 /** One event returned by eventPage or calendarEvents. */
 interface EventAnswer {
   durationMinutes: null | number;
-  end: string;
+  end: null | string;
   id: string;
   name: null | string;
-  start: string;
+  start: null | string;
   tags: { id: string; name: string; path: string }[];
 }
 
@@ -754,6 +754,221 @@ describe(
           .delete([conjunctEvent.id, jupiterEvent.id]);
         await refreshTagViews(application.database);
       }
+    });
+
+    describe("an open span", () => {
+      const DATES = {
+        field: "date",
+        operator: "BETWEEN",
+        values: ["2026-07-01", "2026-07-02"],
+      };
+      let bounded: CalendarEvent;
+      let open: CalendarEvent;
+
+      beforeAll(async () => {
+        open = await insertCalendarEvent(application.database, {
+          end: "infinity",
+          name: "Pluto Trine Neptune",
+          start: "-infinity",
+          tags: [],
+        });
+        bounded = await insertCalendarEvent(application.database, {
+          end: "2026-07-01T17:00:00Z",
+          name: "Moon Trine Venus",
+          start: "2026-07-01T16:00:00Z",
+          tags: [],
+        });
+        await refreshTagViews(application.database);
+      });
+
+      afterAll(async () => {
+        await application.database
+          .repository(CalendarEvent)
+          .delete([bounded.id, open.id]);
+        await refreshTagViews(application.database);
+      });
+
+      /** The names of the events a filter keeps on those dates, in the sort's order. */
+      async function names(
+        filtering: Record<string, unknown>[],
+        sorting: Record<string, unknown>[] = [],
+      ): Promise<(null | string | undefined)[]> {
+        const { eventPage } = await read({
+          filtering: [DATES, ...filtering],
+          sorting,
+        });
+
+        return (eventPage?.nodes ?? []).map(({ name }) => name);
+      }
+
+      /** Each group's key and first value, on those dates. */
+      async function groups(
+        variables: Record<string, unknown>,
+      ): Promise<unknown[]> {
+        const { groupPage } = await read({ filtering: [DATES], ...variables });
+
+        return (groupPage?.nodes ?? []).map(({ key, values }) => [
+          key,
+          values[0]?.value,
+        ]);
+      }
+
+      it("has null edges and length", async () => {
+        expect.hasAssertions();
+
+        const { eventPage } = await read({ filtering: [DATES] });
+
+        expect(eventPage?.nodes[0]).toStrictEqual({
+          durationMinutes: null,
+          end: null,
+          id: open.id,
+          name: "Pluto Trine Neptune",
+          start: null,
+          tags: [],
+        });
+      });
+
+      it("is kept by a negated filter its positive leaves out, and is the longest", async () => {
+        expect.hasAssertions();
+
+        const rule = (
+          field: string,
+          operator: string,
+          ...values: string[]
+        ): Record<string, unknown> => ({ field, operator, values });
+        const [both, onlyBounded, onlyOpen] = [
+          ["Pluto Trine Neptune", "Moon Trine Venus"],
+          ["Moon Trine Venus"],
+          ["Pluto Trine Neptune"],
+        ];
+
+        // Both events: the first day is a Wednesday, and 16:00 UTC is noon there.
+        await expect(
+          names([rule("hour", "BETWEEN", "0", "23")]),
+        ).resolves.toStrictEqual(onlyBounded);
+        await expect(
+          names([rule("hour", "NOT_BETWEEN", "0", "11")]),
+        ).resolves.toStrictEqual(both);
+        await expect(
+          names([rule("weekday", "IS_ANY_OF", "3")]),
+        ).resolves.toStrictEqual(onlyBounded);
+        await expect(
+          names([rule("weekday", "IS_NONE_OF", "3")]),
+        ).resolves.toStrictEqual(onlyOpen);
+        await expect(
+          names([rule("duration", "IS_ANY_OF", "months")]),
+        ).resolves.toStrictEqual(onlyOpen);
+        await expect(
+          names([rule("duration", "IS_NONE_OF", "months")]),
+        ).resolves.toStrictEqual(onlyBounded);
+        await expect(
+          names(
+            [],
+            [{ metric: "duration", sortDirection: "ASC", sortKey: "METRIC" }],
+          ),
+        ).resolves.toStrictEqual(["Moon Trine Venus", "Pluto Trine Neptune"]);
+      });
+
+      it("is in no group of an open edge, covers the days asked for, and is measured within them", async () => {
+        expect.hasAssertions();
+
+        await expect(
+          groups({ grouping: [["hour"]], selection: [{ metric: "events" }] }),
+        ).resolves.toStrictEqual([
+          ["hour_12", 1],
+          [null, 1],
+        ]);
+        await expect(
+          groups({
+            grouping: [["end_day"]],
+            selection: [{ metric: "events" }],
+          }),
+        ).resolves.toStrictEqual([
+          ["end_day_2026_07_01", 1],
+          [null, 1],
+        ]);
+        await expect(
+          groups({
+            grouping: [["duration"]],
+            selection: [{ metric: "duration" }],
+          }),
+        ).resolves.toStrictEqual([
+          ["duration_hours", 60],
+          ["duration_months", 0],
+        ]);
+        await expect(
+          groups({
+            grouping: [["during_day"]],
+            selection: [{ metric: "duration" }],
+          }),
+        ).resolves.toStrictEqual([
+          ["during_day_2026_07_01", 1500],
+          ["during_day_2026_07_02", 1440],
+        ]);
+        await expect(
+          groups({
+            grouping: [["during_day"]],
+            selection: [{ metric: "average-duration" }],
+            sorting: [
+              {
+                metric: "progressive-events",
+                sortDirection: "DESC",
+                sortKey: "METRIC",
+              },
+            ],
+          }),
+        ).resolves.toStrictEqual([
+          ["during_day_2026_07_01", 750],
+          ["during_day_2026_07_02", 1440],
+        ]);
+        await expect(
+          groups({
+            grouping: [["duration"]],
+            selection: [{ metric: "events" }],
+            sorting: [
+              { metric: "start", sortDirection: "ASC", sortKey: "METRIC" },
+            ],
+          }),
+        ).resolves.toStrictEqual([
+          ["duration_months", 1],
+          ["duration_hours", 1],
+        ]);
+        await expect(
+          groups({
+            grouping: [["hour"]],
+            selection: [
+              { column: "start" },
+              { column: "end" },
+              { column: "duration" },
+            ],
+          }),
+        ).resolves.toStrictEqual([
+          ["hour_12", 1],
+          [null, 1],
+        ]);
+      });
+
+      it("covers only the days the events reach without dates, and leaves the dataset's dates finite", async () => {
+        expect.hasAssertions();
+
+        const months = await read({ grouping: [["during_month"]] });
+        const summary = await read({
+          pagination: { limit: 1, page: 1 },
+          selection: [{ metric: "first-start" }, { metric: "last-start" }],
+        });
+
+        expect(months.groupPage?.nodes.map(({ key }) => key)).toStrictEqual([
+          "during_month_2026_03",
+          "during_month_2026_04",
+          "during_month_2026_05",
+          "during_month_2026_06",
+          "during_month_2026_07",
+        ]);
+        expect(summary.values.map(({ value }) => value)).toStrictEqual([
+          Date.parse("2026-03-05T03:30:00Z"),
+          Date.parse("2026-07-01T16:00:00Z"),
+        ]);
+      });
     });
 
     it("reads only the events that start or end in the days asked for, leaving out events running through them", async () => {

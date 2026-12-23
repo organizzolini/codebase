@@ -43,6 +43,48 @@ export class TagsService {
   // 🔏 Private Methods
 
   /**
+   * The path to a node: its parent's path carried one level further.
+   */
+  private buildPath(
+    node: GraphDescendantsTree<Tag>,
+    parent: null | TagPath,
+  ): TagPath {
+    const rank = String(node.rank).padStart(RANK_WIDTH, "0");
+    const rankStep = `${rank}:${node.slug}`;
+    const own = {
+      name: node.name,
+      tagId: node.id,
+      tagKey: node.key,
+    };
+
+    if (parent === null) {
+      return {
+        ...own,
+        depth: 0,
+        ids: [node.id],
+        names: [node.name],
+        parentId: null,
+        path: node.slug,
+        rankPath: rankStep,
+        rootId: node.id,
+        rootKey: node.key,
+      };
+    }
+
+    return {
+      ...own,
+      depth: parent.depth + 1,
+      ids: [...parent.ids, node.id],
+      names: [...parent.names, node.name],
+      parentId: parent.tagId,
+      path: `${parent.path}${PATH_SEPARATOR}${node.slug}`,
+      rankPath: `${parent.rankPath}${PATH_SEPARATOR}${rankStep}`,
+      rootId: parent.rootId,
+      rootKey: parent.rootKey,
+    };
+  }
+
+  /**
    * Each tag's parents, by id, with the names along one path of each.
    */
   private collectParents(
@@ -118,6 +160,32 @@ export class TagsService {
   }
 
   /**
+   * Records that a tag sits under a parent, inheriting the parent's ancestors.
+   */
+  private recordAncestors(
+    id: string,
+    parentId: string,
+    found: {
+      ancestors: Map<string, Set<string>>;
+      children: Map<string, Set<string>>;
+    },
+  ): void {
+    const above = found.ancestors.get(id) ?? new Set<string>();
+
+    above.add(parentId);
+
+    for (const ancestor of found.ancestors.get(parentId) ?? []) {
+      above.add(ancestor);
+    }
+
+    found.ancestors.set(id, above);
+    found.children.set(
+      parentId,
+      (found.children.get(parentId) ?? new Set<string>()).add(id),
+    );
+  }
+
+  /**
    * Records every node, key and path beneath one root's tree.
    */
   private recordTree(
@@ -169,43 +237,12 @@ export class TagsService {
       paths: Map<string, TagPath[]>;
     },
   ): void {
-    const rank = String(node.rank).padStart(RANK_WIDTH, "0");
-    const path: TagPath = {
-      depth: parent === null ? 0 : parent.depth + 1,
-      ids: parent === null ? [node.id] : [...parent.ids, node.id],
-      name: node.name,
-      names: parent === null ? [node.name] : [...parent.names, node.name],
-      parentId: parent?.tagId ?? null,
-      path:
-        parent === null
-          ? node.slug
-          : `${parent.path}${PATH_SEPARATOR}${node.slug}`,
-      rankPath:
-        parent === null
-          ? `${rank}:${node.slug}`
-          : `${parent.rankPath}${PATH_SEPARATOR}${rank}:${node.slug}`,
-      rootId: parent?.rootId ?? node.id,
-      rootKey: parent?.rootKey ?? node.key,
-      tagId: node.id,
-      tagKey: node.key,
-    };
+    const path = this.buildPath(node, parent);
 
     found.paths.set(node.id, [...(found.paths.get(node.id) ?? []), path]);
 
     if (parent !== null) {
-      const above = found.ancestors.get(node.id) ?? new Set<string>();
-
-      above.add(parent.tagId);
-
-      for (const ancestor of found.ancestors.get(parent.tagId) ?? []) {
-        above.add(ancestor);
-      }
-
-      found.ancestors.set(node.id, above);
-      found.children.set(
-        parent.tagId,
-        (found.children.get(parent.tagId) ?? new Set<string>()).add(node.id),
-      );
+      this.recordAncestors(node.id, parent.tagId, found);
     }
 
     for (const child of node.children) {

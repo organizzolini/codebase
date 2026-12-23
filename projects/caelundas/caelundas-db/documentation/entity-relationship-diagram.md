@@ -27,7 +27,7 @@ erDiagram
     string note "not nullable"
     date start "not nullable"
     date startLocalDay "not nullable"
-    int startLocalHour "not nullable"
+    int startLocalHour "nullable"
     string timezone "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"

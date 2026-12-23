@@ -117,19 +117,8 @@ export class CalendarEventsReadService {
    */
   private isDatasetSummary(parsed: ParsedCalendarEventsInput): boolean {
     return (
-      !parsed.grouped &&
-      parsed.dates === null &&
-      parsed.filter === null &&
-      parsed.sort.eventLevels.length === 0 &&
-      parsed.page.page === 1 &&
-      parsed.page.limit === 1 &&
-      parsed.selection.columns.length === 0 &&
-      parsed.selection.tags.length === 0 &&
-      parsed.selection.spans.length === 0 &&
-      parsed.selection.metrics.length > 0 &&
-      parsed.selection.metrics.every((metric) =>
-        this.datasetSummaryMetrics.has(metric.slug),
-      )
+      this.readsOneUnfilteredEvent(parsed) &&
+      this.selectsOnlySummaryMetrics(parsed.selection)
     );
   }
 
@@ -199,6 +188,20 @@ export class CalendarEventsReadService {
     return { ...answer, eventPage, groupPage: null };
   }
 
+  /**
+   * Whether a query is ungrouped, unfiltered, unsorted and pages one event.
+   */
+  private readsOneUnfilteredEvent(parsed: ParsedCalendarEventsInput): boolean {
+    return (
+      !parsed.grouped &&
+      parsed.dates === null &&
+      parsed.filter === null &&
+      parsed.sort.eventLevels.length === 0 &&
+      parsed.page.page === 1 &&
+      parsed.page.limit === 1
+    );
+  }
+
   /** Runs the one statement, naming the column of each measured value. */
   private async runStatement(query: EventsQuery): Promise<{
     columns: ReadonlyMap<string, string>;
@@ -208,6 +211,23 @@ export class CalendarEventsReadService {
     const rows = await this.eventsService.query<EventsRow>(sql, parameters);
 
     return { columns, rows };
+  }
+
+  /**
+   * Whether a query selects dataset span metrics and nothing else.
+   */
+  private selectsOnlySummaryMetrics(
+    selection: ParsedCalendarEventsInput["selection"],
+  ): boolean {
+    return (
+      selection.columns.length === 0 &&
+      selection.tags.length === 0 &&
+      selection.spans.length === 0 &&
+      selection.metrics.length > 0 &&
+      selection.metrics.every((metric) =>
+        this.datasetSummaryMetrics.has(metric.slug),
+      )
+    );
   }
 
   /** What the statement's measured rows are read with. */

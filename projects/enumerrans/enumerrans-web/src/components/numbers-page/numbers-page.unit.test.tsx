@@ -252,8 +252,8 @@ describe(NumbersPage, () => {
 
     expect(onChange.mock.lastCall?.[0].sorting).toStrictEqual({
       levels: [
-        { direction: "DESCENDING", slug: "count" },
-        { direction: "DESCENDING", slug: "value" },
+        { field: "count", order: "DESCENDING" },
+        { field: "value", order: "DESCENDING" },
       ],
     });
   });
@@ -540,7 +540,7 @@ describe(NumbersPage, () => {
     [
       {
         sorting: {
-          levels: [{ direction: "ASCENDING" as const, slug: "Gone" }],
+          levels: [{ field: "Gone", order: "ASCENDING" as const }],
         },
       },
       "field",
@@ -619,7 +619,7 @@ describe(NumbersPage, () => {
     view.rerender(
       page({
         ...value,
-        sorting: { levels: [{ direction: "ASCENDING", slug: "value" }] },
+        sorting: { levels: [{ field: "value", order: "ASCENDING" }] },
       }),
     );
 
@@ -676,6 +676,8 @@ describe(NumbersPage, () => {
       api.headingCounts = { parity: 120, size: 120 };
       api.totals.numbers = 120;
       renderPage({ grouping, layout: "list", open });
+      // Each level is read after the one above it, so wait for them all.
+      await settleGraphqlMockServer();
 
       fireEvent.click(
         await screen.findByRole("button", {
@@ -683,11 +685,11 @@ describe(NumbersPage, () => {
         }),
       );
       fireEvent.click(await screen.findByRole("button", { name: "25" }));
+      await settleGraphqlMockServer();
 
       await screen.findByRole("button", {
         name: `${names.at(-1)} 1 to 25 of 120`,
       });
-      await settleGraphqlMockServer();
 
       const headings = await Promise.all(
         names.map(async (name) =>

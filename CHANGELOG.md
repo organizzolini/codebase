@@ -2,6 +2,87 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.22.0](https://github.com/organizzolini/codebase/compare/v7.21.0...v7.22.0) (2026-12-23)
+
+### ✨ Features
+
+* **caelundas:** ✨ store clipped event edges as infinity ([#3622](https://github.com/organizzolini/codebase/issues/3622)) ([9fb82ce](https://github.com/organizzolini/codebase/commit/9fb82ce321a67a75f65a95ebc00f0c848f69491b)), closes [#3555](https://github.com/organizzolini/codebase/issues/3555), references [#3515](https://github.com/organizzolini/codebase/issues/3515)
+* **persistence,infrastructure:** ✨ let every project schedule pg_cron jobs ([#3668](https://github.com/organizzolini/codebase/issues/3668)) ([9036337](https://github.com/organizzolini/codebase/commit/9036337f7a5abec58f0448a1802369869c04ba13)), closes [#3660](https://github.com/organizzolini/codebase/issues/3660), references [#3653](https://github.com/organizzolini/codebase/issues/3653) [#3653](https://github.com/organizzolini/codebase/issues/3653)
+
+### 🐛 Bug Fixes
+
+* **integration,configuration:** 🐛 run every check that reads a changed file, not only its project's ([#3657](https://github.com/organizzolini/codebase/issues/3657)) ([e00408d](https://github.com/organizzolini/codebase/commit/e00408dbecc848d87dfbfd560c2c7c87fae14c03)), closes [#3654](https://github.com/organizzolini/codebase/issues/3654), references [#3650](https://github.com/organizzolini/codebase/issues/3650) [#3621](https://github.com/organizzolini/codebase/issues/3621) [#3650](https://github.com/organizzolini/codebase/issues/3650)
+
+### ⚡ Performance Improvements
+
+* **integration,configuration:** ⚡️ reuse each file's lint result through nx's cache ([#3602](https://github.com/organizzolini/codebase/issues/3602)) ([7efbf5d](https://github.com/organizzolini/codebase/commit/7efbf5d9af9bb46c40cdea5bc51503a97c040fd3)), closes [#3598](https://github.com/organizzolini/codebase/issues/3598), references [#3613](https://github.com/organizzolini/codebase/issues/3613) [#3559](https://github.com/organizzolini/codebase/issues/3559)
+
+### ♻️ Code Refactoring
+
+* **interface,presentation,enumerrans:** ♻️ sort by field and order in the shared query ([#3659](https://github.com/organizzolini/codebase/issues/3659)) ([40d34b8](https://github.com/organizzolini/codebase/commit/40d34b81126f135cc45533447c1cc744d251cb92)), closes [#3658](https://github.com/organizzolini/codebase/issues/3658), references [#3482](https://github.com/organizzolini/codebase/issues/3482)
+
+## [7.21.0](https://github.com/organizzolini/codebase/compare/v7.20.0...v7.21.0) (2026-12-23)
+
+### ✨ Features
+
+* **persistence,infrastructure:** ✨ declare the pg_cron scheduling grant ([#3653](https://github.com/organizzolini/codebase/issues/3653)) ([45ad58a](https://github.com/organizzolini/codebase/commit/45ad58ae9f7ad59737d0d14e3b8cfb33a8ca0a9d)), closes [#3651](https://github.com/organizzolini/codebase/issues/3651), references [#3201](https://github.com/organizzolini/codebase/issues/3201) [#3515](https://github.com/organizzolini/codebase/issues/3515)
+
+### 🐛 Bug Fixes
+
+* **configuration:** 🐛 clear stale overrides in the pnpm-audit write ([#3623](https://github.com/organizzolini/codebase/issues/3623)) ([6883971](https://github.com/organizzolini/codebase/commit/68839718bd1af0320083b9f013cdf42b91929ea5)), closes [#3606](https://github.com/organizzolini/codebase/issues/3606), references [#3515](https://github.com/organizzolini/codebase/issues/3515) [#3604](https://github.com/organizzolini/codebase/issues/3604)
+* **configuration:** 🐛 run the workspace checks CI skips when only workflows or scripts change ([#3650](https://github.com/organizzolini/codebase/issues/3650)) ([c72d4a0](https://github.com/organizzolini/codebase/commit/c72d4a052c75cc803beefbf555e96cd5776deb3d)), closes [#3648](https://github.com/organizzolini/codebase/issues/3648), references [#3621](https://github.com/organizzolini/codebase/issues/3621)
+* **deployment:** 🐛 retry reading a pushed image's digest and report the registry's error ([#3643](https://github.com/organizzolini/codebase/issues/3643)) ([484ce79](https://github.com/organizzolini/codebase/commit/484ce795ccd0bb9ab7b4de250efe6e82821f610b)), closes [#3626](https://github.com/organizzolini/codebase/issues/3626)
+* **integration:** 🐛 free each project's memory in eslint workers ([#3613](https://github.com/organizzolini/codebase/issues/3613)) ([19ce602](https://github.com/organizzolini/codebase/commit/19ce60239aa52882018264791224e07a360e90e3)), closes [#3612](https://github.com/organizzolini/codebase/issues/3612), references [#3602](https://github.com/organizzolini/codebase/issues/3602) [#3602](https://github.com/organizzolini/codebase/issues/3602) [#3559](https://github.com/organizzolini/codebase/issues/3559)
+* **persistence,enumerrans:** 🐛 keep each project's search path through the pooler ([#3629](https://github.com/organizzolini/codebase/issues/3629)) ([41ea1b5](https://github.com/organizzolini/codebase/commit/41ea1b5c96ee71ed99478eb6aeeaf7001afa8605)), closes [#3628](https://github.com/organizzolini/codebase/issues/3628), references [#3061](https://github.com/organizzolini/codebase/issues/3061) [#3444](https://github.com/organizzolini/codebase/issues/3444)
+
+### 📝 Documentation
+
+* **documentation,infrastructure,persistence:** 📝 record what restarts the shared postgres and how to ship it ([#3647](https://github.com/organizzolini/codebase/issues/3647)) ([e4352cb](https://github.com/organizzolini/codebase/commit/e4352cb24699b731f00fdcbb20505d41a72d1bf9)), closes [#3201](https://github.com/organizzolini/codebase/issues/3201), references [#3437](https://github.com/organizzolini/codebase/issues/3437) [#3515](https://github.com/organizzolini/codebase/issues/3515)
+* **documentation,persistence,enumerrans:** 📝 record the lessons from shipping enumerrans ([#3652](https://github.com/organizzolini/codebase/issues/3652)) ([c3491f5](https://github.com/organizzolini/codebase/commit/c3491f54c3108d3aa22d6ab5d6029fbf04730efe)), closes [#3061](https://github.com/organizzolini/codebase/issues/3061), references [#3629](https://github.com/organizzolini/codebase/issues/3629)
+* **documentation:** 📝 stop agents suggesting follow-ups ([#3646](https://github.com/organizzolini/codebase/issues/3646)) ([c66f058](https://github.com/organizzolini/codebase/commit/c66f0583f3ad746216a65c6d68a94a1b131d0d0f)), closes [#3645](https://github.com/organizzolini/codebase/issues/3645), references [#3491](https://github.com/organizzolini/codebase/issues/3491)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ split the methods over the complexity limit ([#3625](https://github.com/organizzolini/codebase/issues/3625)) ([a692669](https://github.com/organizzolini/codebase/commit/a69266913554774447a0401d49ccb40ec8975dcf)), closes [#3624](https://github.com/organizzolini/codebase/issues/3624), references [#3622](https://github.com/organizzolini/codebase/issues/3622) [#3622](https://github.com/organizzolini/codebase/issues/3622)
+
+## [7.20.0](https://github.com/organizzolini/codebase/compare/v7.19.0...v7.20.0) (2026-12-23)
+
+### ✨ Features
+
+* **caelundas,persistence:** ✨ query Caelundas metrics from DuckLake analytical tables ([#3515](https://github.com/organizzolini/codebase/issues/3515)) ([e906023](https://github.com/organizzolini/codebase/commit/e906023f89db966b6c7516952ebd007a66eda9ad)), closes [#3211](https://github.com/organizzolini/codebase/issues/3211), references [#3201](https://github.com/organizzolini/codebase/issues/3201) [#3437](https://github.com/organizzolini/codebase/issues/3437) [#3202](https://github.com/organizzolini/codebase/issues/3202)
+
+## [7.19.0](https://github.com/organizzolini/codebase/compare/v7.18.1...v7.19.0) (2026-12-23)
+
+### ✨ Features
+
+* **caelundas:** ✨ finish touch, hidden targets and clicks in the skyfield focus ([#3597](https://github.com/organizzolini/codebase/issues/3597)) ([d9f63de](https://github.com/organizzolini/codebase/commit/d9f63de1703cceb824609bb06dacd7a15efd67f5)), closes [#3540](https://github.com/organizzolini/codebase/issues/3540) [#3541](https://github.com/organizzolini/codebase/issues/3541) [#3542](https://github.com/organizzolini/codebase/issues/3542) [#3543](https://github.com/organizzolini/codebase/issues/3543) [#3544](https://github.com/organizzolini/codebase/issues/3544) [#3545](https://github.com/organizzolini/codebase/issues/3545), references [#3544](https://github.com/organizzolini/codebase/issues/3544) [#3545](https://github.com/organizzolini/codebase/issues/3545) [#3541](https://github.com/organizzolini/codebase/issues/3541) [#3543](https://github.com/organizzolini/codebase/issues/3543) [#3542](https://github.com/organizzolini/codebase/issues/3542) [#3509](https://github.com/organizzolini/codebase/issues/3509) [#3495](https://github.com/organizzolini/codebase/issues/3495) [#3517](https://github.com/organizzolini/codebase/issues/3517)
+* **compliance,deployments,documentation:** ✨ keep parent and child issues in step ([#3558](https://github.com/organizzolini/codebase/issues/3558)) ([db584d1](https://github.com/organizzolini/codebase/commit/db584d1a0984577c2957d188a44673a010ce0759)), closes [#3557](https://github.com/organizzolini/codebase/issues/3557)
+* **compliance,deployments,documentation:** ✨ move the board status with a pull request ([#3605](https://github.com/organizzolini/codebase/issues/3605)) ([7dc7a82](https://github.com/organizzolini/codebase/commit/7dc7a82eaf932294b0c9248d9e03a25abebf879c)), closes [#3601](https://github.com/organizzolini/codebase/issues/3601), references [#3558](https://github.com/organizzolini/codebase/issues/3558) [#3601](https://github.com/organizzolini/codebase/issues/3601) [#3601](https://github.com/organizzolini/codebase/issues/3601) [#3558](https://github.com/organizzolini/codebase/issues/3558)
+* **enumerrans,persistence,presentation:** ✨ explore numbers and their attributes ([#3444](https://github.com/organizzolini/codebase/issues/3444)) ([c610263](https://github.com/organizzolini/codebase/commit/c610263e6d9abb8659f45e59e7b154ba2dbdb932)), closes [#3070](https://github.com/organizzolini/codebase/issues/3070), references [#3443](https://github.com/organizzolini/codebase/issues/3443) [#3061](https://github.com/organizzolini/codebase/issues/3061) [#3071](https://github.com/organizzolini/codebase/issues/3071) [#3072](https://github.com/organizzolini/codebase/issues/3072) [#3073](https://github.com/organizzolini/codebase/issues/3073) [#3074](https://github.com/organizzolini/codebase/issues/3074) [#3075](https://github.com/organizzolini/codebase/issues/3075) [#3076](https://github.com/organizzolini/codebase/issues/3076) [#3077](https://github.com/organizzolini/codebase/issues/3077) [#3078](https://github.com/organizzolini/codebase/issues/3078) [#3079](https://github.com/organizzolini/codebase/issues/3079) [#3080](https://github.com/organizzolini/codebase/issues/3080) [#3081](https://github.com/organizzolini/codebase/issues/3081) [#3082](https://github.com/organizzolini/codebase/issues/3082) [#3083](https://github.com/organizzolini/codebase/issues/3083) [#3084](https://github.com/organizzolini/codebase/issues/3084) [#3443](https://github.com/organizzolini/codebase/issues/3443) [#3137](https://github.com/organizzolini/codebase/issues/3137) [#3436](https://github.com/organizzolini/codebase/issues/3436)
+* **enumerrans,presentation,persistence:** ✨ explore numbers from connected query strips ([#3514](https://github.com/organizzolini/codebase/issues/3514)) ([679fdbb](https://github.com/organizzolini/codebase/commit/679fdbb5fc894267ca0973ea5b71380bc75787fc)), closes [#3475](https://github.com/organizzolini/codebase/issues/3475), references [#3444](https://github.com/organizzolini/codebase/issues/3444) [#3482](https://github.com/organizzolini/codebase/issues/3482) [#3444](https://github.com/organizzolini/codebase/issues/3444) [#3061](https://github.com/organizzolini/codebase/issues/3061) [#3476](https://github.com/organizzolini/codebase/issues/3476) [#3477](https://github.com/organizzolini/codebase/issues/3477) [#3478](https://github.com/organizzolini/codebase/issues/3478) [#3479](https://github.com/organizzolini/codebase/issues/3479) [#3480](https://github.com/organizzolini/codebase/issues/3480) [#3481](https://github.com/organizzolini/codebase/issues/3481) [#3444](https://github.com/organizzolini/codebase/issues/3444) [#3482](https://github.com/organizzolini/codebase/issues/3482)
+
+### 🐛 Bug Fixes
+
+* **caelundas,configuration:** 🐛 keep skyfield labels clear of the shapes around them ([#3600](https://github.com/organizzolini/codebase/issues/3600)) ([0d8c08a](https://github.com/organizzolini/codebase/commit/0d8c08ad38b3cb16d77627e65eb6cdd7fc3061b8)), closes [#3595](https://github.com/organizzolini/codebase/issues/3595)
+* **caelundas:** 🐛 make every event and menu work by touch ([#3614](https://github.com/organizzolini/codebase/issues/3614)) ([c8e8f8a](https://github.com/organizzolini/codebase/commit/c8e8f8a2ab4820fd88beed7465347d9bda4b74ca)), closes [#3603](https://github.com/organizzolini/codebase/issues/3603)
+* **enumerrans:** 🐛 give the enumerrans apps a version so releases stop failing ([#3611](https://github.com/organizzolini/codebase/issues/3611)) ([b90fe36](https://github.com/organizzolini/codebase/commit/b90fe36182f9841f49caec8c11873ec9055c1a47)), closes [#3608](https://github.com/organizzolini/codebase/issues/3608), references [#3444](https://github.com/organizzolini/codebase/issues/3444)
+* **sempientor:** 🐛 assay a large survey in waves of its best coinages ([#3607](https://github.com/organizzolini/codebase/issues/3607)) ([0329ac7](https://github.com/organizzolini/codebase/commit/0329ac79df512b36c9d761afcbfe61611f03dbae)), closes [#3549](https://github.com/organizzolini/codebase/issues/3549)
+* **testing:** 🐛 keep a project's own resize observer in the react setup ([#3616](https://github.com/organizzolini/codebase/issues/3616)) ([7e9ca37](https://github.com/organizzolini/codebase/commit/7e9ca3753d3846605ac6a925c000eabb39b694bb)), closes [#3615](https://github.com/organizzolini/codebase/issues/3615), references [#3514](https://github.com/organizzolini/codebase/issues/3514) [#3596](https://github.com/organizzolini/codebase/issues/3596) [#3514](https://github.com/organizzolini/codebase/issues/3514) [#3604](https://github.com/organizzolini/codebase/issues/3604)
+
+### ⚡ Performance Improvements
+
+* **documentation:** ⚡️ leave full validation to ci ([#3621](https://github.com/organizzolini/codebase/issues/3621)) ([4fe567a](https://github.com/organizzolini/codebase/commit/4fe567a734c51f0e9de397f865877228b618f1f1)), closes [#3620](https://github.com/organizzolini/codebase/issues/3620)
+* **integration,deployments:** ⚡️ lint every project within the lint leg's limit ([#3559](https://github.com/organizzolini/codebase/issues/3559)) ([1fa55d1](https://github.com/organizzolini/codebase/commit/1fa55d1d2f9bbc20fad09e831831056c7487fc7a)), closes [#3461](https://github.com/organizzolini/codebase/issues/3461), references [#3443](https://github.com/organizzolini/codebase/issues/3443) [#3426](https://github.com/organizzolini/codebase/issues/3426)
+* **lexico,meanderaw,conformetry:** ⚡️ run web unit tests in a shared module registry ([#3596](https://github.com/organizzolini/codebase/issues/3596)) ([8bb97e9](https://github.com/organizzolini/codebase/commit/8bb97e912a9207360b974c33836faf81addb2923)), closes [#3520](https://github.com/organizzolini/codebase/issues/3520), references [#3518](https://github.com/organizzolini/codebase/issues/3518) [#3548](https://github.com/organizzolini/codebase/issues/3548)
+
+### 📝 Documentation
+
+* **documentation:** 📝 link every folder in the readme project tree ([#3617](https://github.com/organizzolini/codebase/issues/3617)) ([d57666c](https://github.com/organizzolini/codebase/commit/d57666c7c7b0b5352e4e746a0975d5143aa5c375)), closes [#3610](https://github.com/organizzolini/codebase/issues/3610)
+
+### 📦 Build System
+
+* **dependencies,integration:** ⬆️ replace stale overrides with upgrades ([#3604](https://github.com/organizzolini/codebase/issues/3604)) ([b7ac2d0](https://github.com/organizzolini/codebase/commit/b7ac2d0cf3ab588237817c9af1019cc5177ef076)), closes [#3599](https://github.com/organizzolini/codebase/issues/3599), references [#3561](https://github.com/organizzolini/codebase/issues/3561) [#2876](https://github.com/organizzolini/codebase/issues/2876) [#3561](https://github.com/organizzolini/codebase/issues/3561)
+
 ## [7.18.1](https://github.com/organizzolini/codebase/compare/v7.18.0...v7.18.1) (2026-12-22)
 
 ### 🐛 Bug Fixes

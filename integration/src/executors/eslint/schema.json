@@ -5,12 +5,12 @@
   "properties": {
     "cache": {
       "default": true,
-      "description": "Read and update the ESLint content cache during checks.",
+      "description": "Reuse the results of files that lint the same as before.",
       "type": "boolean"
     },
     "cacheLocation": {
       "default": ".eslintcache/",
-      "description": "Workspace-relative directory holding ESLint's cache files.",
+      "description": "Workspace-relative directory holding each project's lint results.",
       "type": "string"
     },
     "configuration": {

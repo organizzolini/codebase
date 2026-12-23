@@ -268,6 +268,28 @@ export class SkyfieldAlmanacService {
     );
   }
 
+  /** The optional labels, ticks, and Helios markers the wheel asks for. */
+  private formatWheelExtras(
+    geometry: SkyGeometry,
+    wheel: Readonly<SkyfieldWheelSelection>,
+  ): string[] {
+    const parts: string[] = [];
+
+    if (wheel.intervals === true) {
+      parts.push(this.formatSeasonLabels(geometry, wheel.activeSeason));
+    }
+
+    if (wheel.hexadecans) {
+      parts.push(this.formatHexadecanTicks(geometry));
+    }
+
+    if (wheel.helios) {
+      parts.push(this.formatHeliosPoints(geometry));
+    }
+
+    return parts;
+  }
+
   /** Converts ecliptic longitude and latitude (degrees) to equatorial RA hours and Dec degrees. */
   private toEclipticPoint(
     longitudeDegrees: number,
@@ -355,17 +377,7 @@ export class SkyfieldAlmanacService {
       }
     }
 
-    if (wheel.intervals === true) {
-      parts.push(this.formatSeasonLabels(geometry, wheel.activeSeason));
-    }
-
-    if (wheel.hexadecans) {
-      parts.push(this.formatHexadecanTicks(geometry));
-    }
-
-    if (wheel.helios) {
-      parts.push(this.formatHeliosPoints(geometry));
-    }
+    parts.push(...this.formatWheelExtras(geometry, wheel));
 
     const content = parts.join("");
 

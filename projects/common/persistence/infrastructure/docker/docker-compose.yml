@@ -76,20 +76,21 @@ configs:
 
       # pg_cron keeps its jobs in the database named by cron.database_name. The
       # server already runs with that setting, so ask it rather than repeat the name.
-      cron_database=$$(psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -tAc "SHOW cron.database_name")
-      # A volume that already has it takes a new project's run too.
-      if [ -z "$$(psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -tAc "SELECT 1 FROM pg_database WHERE datname = '$$cron_database'")" ]; then
-        psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -c "CREATE DATABASE \"$$cron_database\";"
-      fi
-      # Outside the test above, so a database left without the extension gets it.
-      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$cron_database" -c "CREATE EXTENSION IF NOT EXISTS pg_cron;"
+      # Skips what exists, so this script can run again to add a project.
+      cron_database=$(psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -tAc "SHOW cron.database_name")
+      psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" <<SQL
+      SELECT 'CREATE DATABASE "$$cron_database"' WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '$$cron_database') \gexec
+      \connect "$$cron_database"
+      CREATE EXTENSION IF NOT EXISTS pg_cron;
+      CREATE EXTENSION IF NOT EXISTS cron_scheduler;
+      SQL
 
       for project in $$POSTGRES_PROJECTS; do
         case "$$project" in
           '' | [!a-z]* | *[!a-z0-9_]*) echo "bad project: $$project" >&2; exit 1 ;;
         esac
         psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" <<SQL
-      CREATE ROLE $${project}_username LOGIN PASSWORD '$${project}_password';
+      CREATE ROLE $${project}_username LOGIN PASSWORD '$${project}_password' IN ROLE cron_scheduler;
       CREATE DATABASE $${project}_development OWNER $${project}_username;
       \connect $${project}_development
       CREATE SCHEMA $${project} AUTHORIZATION $${project}_username;
@@ -112,12 +113,6 @@ configs:
       CREATE EXTENSION pg_duckdb;
       CREATE EXTENSION pg_ducklake;
       GRANT ducklake_superuser TO $${project}_username;
-      SQL
-            # A project's migration schedules its own jobs: a role may only
-            # ever schedule as itself.
-            psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$cron_database" <<SQL
-      GRANT USAGE ON SCHEMA cron TO $${project}_username;
-      GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO $${project}_username;
       SQL
           fi
         done

@@ -2,6 +2,8 @@ import { createElement } from "react";
 
 import {
   NAME_SEPARATOR,
+  OPEN_EDGE_LABEL,
+  OPEN_EDGE_TIMES,
   PATH_SEPARATOR,
 } from "../../../../../../../calendar-frame/events-api.constants";
 import { TAG_FIELD_PREFIX } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
@@ -38,11 +40,13 @@ export function useEventQueryMenu(): UseEventQueryMenuResult {
     timeZone: string,
     period: DerivedPeriodId,
   ): string {
-    return PERIOD_FORMATTERS[period](
-      formatCalendarDate(date, timeZone),
-      date,
-      timeZone,
-    );
+    return OPEN_EDGE_TIMES.has(date.getTime())
+      ? OPEN_EDGE_LABEL
+      : PERIOD_FORMATTERS[period](
+          formatCalendarDate(date, timeZone),
+          date,
+          timeZone,
+        );
   }
 
   /**

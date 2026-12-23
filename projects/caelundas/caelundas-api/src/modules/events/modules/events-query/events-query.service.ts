@@ -84,7 +84,7 @@ export class EventsQueryService {
 
     const [relation = ""] = this.groupingSqlService.compile(
       [{ field: `${DURING_FIELD_PREFIX}day`, tags: [] }],
-      { dates: query.spanDates, index: query.index },
+      query.index,
       parameters,
     );
 
@@ -137,7 +137,7 @@ export class EventsQueryService {
 
     const [relation = ""] = this.groupingSqlService.compile(
       [query.group.level],
-      { dates: query.spanDates, index: query.index },
+      query.index,
       parameters,
     );
     // The relation reads the events and links: here the matched ones.

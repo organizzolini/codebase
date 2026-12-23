@@ -235,9 +235,12 @@ pnpm exec nx run-many --target=knip              # or --configuration=write (cau
 ```
 
 ```bash
-# Affected projects only — the fastest useful check
-pnpm exec nx affected --target=lint-code --base=main
+# Committed changes only, selected the way CI selects them
+NX_LEGACY_AFFECTED=false NX_BASE=origin/main NX_HEAD=HEAD TARGET=lint-code \
+  pnpm exec nx run integration:start:run-affected
 ```
+
+Prefer that to `nx affected --target=lint-code`, which misses a changed file that only one of the group's checks reads.
 
 Always run tasks through Nx rather than the underlying tool, so caching and the task graph apply. Note there is **no `test` target** in this workspace — the test target is `vitest`, reached through `test-code`.
 
@@ -251,8 +254,8 @@ Every pull request runs two workflows, 🧑‍🎤 Continuous Integration and �
 
 | Check                    | Runs                                                                                                                                                                                                          | Local equivalent                                                                       |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| 🧑‍⚕️ Static                | Typecheck and type coverage, formatting, spelling, markdown and YAML, dead code, and dependency checks                                                                                                        | `nx affected --target=typecheck-code,format-code,deprecate-code --configuration=check` |
-| 🧶 Lint                  | ESLint, oxlint, and the linters for shell, SQL, Python, CSS, Docker, Helm, Kubernetes, Terraform, and workflows                                                                                               | `nx affected --target=lint-code --configuration=check`                                 |
+| 🧑‍⚕️ Static                | Typecheck and type coverage, formatting, spelling, markdown and YAML, dead code, and dependency checks                                                                                                        | `run-affected` with `TARGET=typecheck-code,format-code,deprecate-code` |
+| 🧶 Lint                  | ESLint, oxlint, and the linters for shell, SQL, Python, CSS, Docker, Helm, Kubernetes, Terraform, and workflows                                                                                               | `run-affected` with `TARGET=lint-code`                                 |
 | 💂 Guard                 | Catalog manifests, glossaries, the lockfile, project ports, the pull request template, the README project table, TypeORM migration SQL, VS Code extensions, and CodeQL status on pull requests                | `nx affected --target=guard-code`                                                      |
 | 🔬 Callidescope Restrict | Call-stack depth and breadth limits                                                                                                                                                                           | `nx affected --target=callidescope-restrict`                                           |
 | 🕸️ Codependix Bound      | Dependency boundary rules                                                                                                                                                                                     | `nx affected --target=codependix-bound`                                                |

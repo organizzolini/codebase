@@ -40,7 +40,7 @@ interface InterfaceQueryInput {
   path?: null | string[];
   selecting?: null | { fields: string[]; tags: string[] };
   sorting?: null | {
-    levels: { direction: "ASCENDING" | "DESCENDING"; slug: string }[];
+    levels: { field: string; order: "ASCENDING" | "DESCENDING" }[];
   };
   viewing?: null | { view: string };
 }
@@ -200,7 +200,7 @@ describe("query-bar utilities", () => {
         grouping: { levels: ["parity"] },
         pagination: { page: 3, size: 25 },
         selecting: { fields: ["digits"], tags: ["prime"] },
-        sorting: { levels: [{ direction: "ASCENDING", slug: "digits" }] },
+        sorting: { levels: [{ field: "digits", order: "ASCENDING" }] },
         viewing: { view: "overview" },
       });
     });

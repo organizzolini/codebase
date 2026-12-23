@@ -1,4 +1,7 @@
+import moment from "moment-timezone";
+
 import { POSTGRES_MAXIMUM_PARAMETERS } from "../../caelundas-cli.constants";
+import { maximumDate, minimumDate } from "../input/input.constants";
 
 // 🔐 Private Constants
 
@@ -40,6 +43,15 @@ export const CALENDAR_EVENT_BATCH_SIZE = Math.floor(
 export const CALENDAR_EVENT_TAG_BATCH_SIZE = Math.floor(
   POSTGRES_MAXIMUM_PARAMETERS / 2,
 );
+
+/** A span starting at or before this minute is open: nothing earlier is searched. */
+export const EARLIEST_START = moment.utc(minimumDate);
+
+/** A span ending at or after this minute is open: nothing later is searched. */
+export const LATEST_END = moment
+  .utc(maximumDate)
+  .endOf("day")
+  .startOf("minute");
 
 /** Decimal places the `latitude` and `longitude` columns store. */
 export const COORDINATE_DECIMAL_PLACES = 6;

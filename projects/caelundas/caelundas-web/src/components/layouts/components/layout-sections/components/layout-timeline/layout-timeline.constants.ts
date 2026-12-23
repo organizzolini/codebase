@@ -1,5 +1,7 @@
 import { createElement } from "react";
 
+import { formatDrawnTimes } from "../../../../../calendar-page/components/index-calendar/hooks/use-event-format/calendar-format.utilities";
+
 import { EventTimelineCard } from "./components/event-timeline-card/event-timeline-card";
 import { EventTimelineMenu } from "./components/event-timeline-menu/event-timeline-menu";
 import { EventTimeline } from "./components/event-timeline/event-timeline";
@@ -65,7 +67,10 @@ export const COUNT_COLUMN_WIDTH = 88;
  */
 export const TIMELINE_GANTT_PROPS = {
   barLabel: "auto",
-  i18n: { labels: { resources: "Groups" } },
+  i18n: {
+    functions: { formatEventTime: formatDrawnTimes },
+    labels: { resources: "Groups" },
+  },
   infiniteScroll: false,
   initialCenter: "anchor",
   interactions: INTERACTIONS,

@@ -144,14 +144,14 @@ export type QuerySliceKey =
   | "sorting"
   | "viewing";
 
-/** Which way a sort level orders, named as the GraphQL enum is. */
-export type QuerySortDirection = "ASCENDING" | "DESCENDING";
-
-/** One sort level: the slug it orders by and its direction. */
+/** One sort level: the field it orders by and its order. */
 export interface QuerySortLevel {
-  direction: QuerySortDirection;
-  slug: string;
+  field: string;
+  order: QuerySortOrder;
 }
+
+/** Which way a sort level orders, named as the GraphQL enum is. */
+export type QuerySortOrder = "ASCENDING" | "DESCENDING";
 
 /** The API query, plus the layout and display the client keeps. */
 export interface QueryState {

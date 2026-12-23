@@ -17,6 +17,14 @@
   ],
   "name": "configuration",
   "namedInputs": {
+    "production": [
+      "!{projectRoot}/**/*.md",
+      "!{projectRoot}/documentation/**",
+      "!{projectRoot}/lint/.cspell/**",
+      "!{projectRoot}/python/**",
+      "!{projectRoot}/security/**",
+      "default"
+    ],
     "vendored-skills": [
       "!{workspaceRoot}/.agents/skills/brainstorming/**",
       "!{workspaceRoot}/.agents/skills/callidescope-review/**",
@@ -413,22 +421,7 @@
         "cwd": "{workspaceRoot}"
       }
     },
-    "format-code": {
-      "inputs": [
-        "{projectRoot}/**/*",
-        "{workspaceRoot}/*.{ts,tsx,js,jsx,md,yaml,yml,json}",
-        "{workspaceRoot}/.agents/**",
-        "{workspaceRoot}/.devcontainer/**",
-        "{workspaceRoot}/.github/**",
-        "{workspaceRoot}/.vscode/**",
-        "{workspaceRoot}/documentation/**",
-        "{workspaceRoot}/notepads/**",
-        "{workspaceRoot}/planning/**",
-        "{workspaceRoot}/scripts/**",
-        "vendored-skills",
-        "workspace-files"
-      ]
-    },
+    "format-code": {},
     "gitleaks": {
       "cache": true,
       "configurations": {
@@ -599,11 +592,11 @@
           "command": "pnpm audit --audit-level=moderate --ignore-unfixable --ignore-registry-errors"
         },
         "write": {
-          "command": "jq 'del(.pnpm.overrides)' package.json > package.temporary.json && mv package.temporary.json package.json && pnpm update --no-frozen-lockfile && pnpm audit --fix --ignore-unfixable; pnpm install --no-frozen-lockfile"
+          "command": "sed -E '/^overrides:/,/^[a-z]/{/^  .?@?[a-z0-9][^@>:]*@/d;}' pnpm-workspace.yaml > pnpm-workspace.temporary.yaml && mv pnpm-workspace.temporary.yaml pnpm-workspace.yaml && pnpm install --lockfile-only --no-frozen-lockfile --config.allowUnusedPatches=true && pnpm audit --fix --audit-level=moderate && pnpm install --no-frozen-lockfile"
         }
       },
       "defaultConfiguration": "check",
-      "description": "Scan for fixable security vulnerabilities (check, which passes when the advisory registry is unreachable) or clean stale overrides and re-fix (write)",
+      "description": "Scan for fixable security vulnerabilities (check, which passes when the advisory registry is unreachable) or drop the name@range overrides in pnpm-workspace.yaml and add back those an advisory needs (write)",
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{workspaceRoot}"

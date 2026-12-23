@@ -100,6 +100,18 @@ describe(TagPathsService, () => {
       },
     );
 
+    it("files an open span under Progressive alone, its length unknown", () => {
+      const paths = buildTagPathsService().classifyEvent({
+        end: Infinity,
+        start: moment.utc("2090-01-01T00:00:00Z"),
+        tags: ["Astronomy"],
+      });
+
+      expect(under(paths, "Temporality")).toStrictEqual([
+        ["Temporality", "Progressive"],
+      ]);
+    });
+
     it("gives an instant no duration", () => {
       expect(under(classify(["Astronomy"]), "Temporality")).toStrictEqual([
         ["Temporality", "Perfective"],

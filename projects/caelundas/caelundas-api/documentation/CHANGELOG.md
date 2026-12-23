@@ -1,3 +1,39 @@
+## 0.0.67 (2026-12-23)
+
+### 🚀 Features
+
+- **caelundas:** ✨ store clipped event edges as infinity ([#3622](https://github.com/organizzolini/codebase/pull/3622), [#3555](https://github.com/organizzolini/codebase/issues/3555))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.8
+
+## 0.0.66 (2026-12-23)
+
+### 💅 Refactors
+
+- **caelundas:** ♻️ split the methods over the complexity limit ([#3625](https://github.com/organizzolini/codebase/pull/3625), [#3624](https://github.com/organizzolini/codebase/issues/3624))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.7
+
+## 0.0.65 (2026-12-23)
+
+### 🚀 Features
+
+- **caelundas,persistence:** ✨ query Caelundas metrics from DuckLake analytical tables ([#3515](https://github.com/organizzolini/codebase/pull/3515), [#3211](https://github.com/organizzolini/codebase/issues/3211))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.6
+
+## 0.0.64 (2026-12-23)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.5
+
 ## 0.0.63 (2026-12-22)
 
 ### 🧱 Updated Dependencies

@@ -1,3 +1,5 @@
+import { OPEN_EDGE_LABEL } from "../../../../../calendar-frame/events-api.constants";
+
 import type { DurationUnit } from "./calendar-format.types";
 
 // 🔐 Private Constants
@@ -28,6 +30,12 @@ export const DURATION_UNITS: readonly {
   { minutes: MINUTES_PER_HOUR, unit: "hour" },
   { minutes: 1, unit: "minute" },
 ];
+
+/** The lengths with a name: an instant's and an open event's. */
+export const NAMED_DURATIONS: ReadonlyMap<number, string> = new Map([
+  [0, "Instant"],
+  [Infinity, OPEN_EDGE_LABEL],
+]);
 
 /** Groups a count's thousands, as in "2,678 days". */
 export const COUNT_FORMAT = new Intl.NumberFormat("en-US");

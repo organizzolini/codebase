@@ -49,8 +49,8 @@ export const SORTS: readonly QueryCatalogOption[] = [
 
 /** How the API orders numbers when a query names no sort. */
 export const DEFAULT_SORT = {
-  direction: "ASCENDING",
-  slug: VALUE_SORT,
+  field: VALUE_SORT,
+  order: "ASCENDING",
 } as const;
 
 /** The most decimal places a value is drawn with. */
@@ -131,8 +131,8 @@ export const searchSchema = z.object({
     z.object({
       levels: z.array(
         z.object({
-          direction: z.enum(["ASCENDING", "DESCENDING"]),
-          slug: z.string(),
+          field: z.string(),
+          order: z.enum(["ASCENDING", "DESCENDING"]),
         }),
       ),
     }),

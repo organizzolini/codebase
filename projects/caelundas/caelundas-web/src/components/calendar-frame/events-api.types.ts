@@ -34,7 +34,7 @@ export interface CalendarEventRecord {
    */
   color: null | string;
   /**
-   * Whole minutes from start to end, 0 for an instant.
+   * Whole minutes from start to end: 0 for an instant, Infinity with an open edge.
    */
   durationMinutes: number;
   end: Date;
@@ -45,11 +45,11 @@ export interface CalendarEventRecord {
   /**
    * Local `YYYY-MM-DD` day the event starts on in its own zone.
    */
-  startLocalDay?: string;
+  startLocalDay?: null | string;
   /**
    * Local hour `0..23` the event starts in within its own zone.
    */
-  startLocalHour?: number;
+  startLocalHour?: null | number;
   tags: EventTagFieldsFragment[];
   timezone: string;
 }

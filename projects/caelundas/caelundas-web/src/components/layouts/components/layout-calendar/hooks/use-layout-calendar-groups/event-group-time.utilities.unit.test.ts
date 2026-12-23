@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  OPEN_END,
+  OPEN_START,
+} from "../../../../../calendar-frame/events-api.constants";
+
+import {
   formatTimeKey,
   matchTimeEntry,
   ownerOfTimeKey,
@@ -96,6 +101,38 @@ describe("event group time utilities", () => {
       expect(formatTimeKey("duration_hours")).toBe("hours");
       expect(formatTimeKey("day_solstice")).toBe("day_solstice");
       expect(formatTimeKey("body_planet_mars")).toBe("body_planet_mars");
+    });
+  });
+
+  describe("an open edge", () => {
+    const open = makeTimeEvent({
+      durationMinutes: Infinity,
+      end: OPEN_END,
+      start: OPEN_START,
+    });
+
+    it.each(["day", "hour", "month", "week", "weekday", "year"])(
+      "is in no %s",
+      (period) => {
+        expect(matchTimeEntry(open, period, period)).toStrictEqual([]);
+        expect(
+          matchTimeEntry(open, `end_${period}`, `end_${period}`),
+        ).toStrictEqual([]);
+      },
+    );
+
+    it("is in the longest duration and no covered period, and leaves the other edge its own", () => {
+      const ended = { ...open, end: new Date("2026-04-05T23:45:00.000Z") };
+
+      expect(matchTimeEntry(open, "duration", "duration")).toStrictEqual([
+        "duration_months",
+      ]);
+      expect(matchTimeEntry(ended, "during_day", "during_day")).toStrictEqual(
+        [],
+      );
+      expect(matchTimeEntry(ended, "end_year", "end_year")).toStrictEqual([
+        "end_year_2026",
+      ]);
     });
   });
 });

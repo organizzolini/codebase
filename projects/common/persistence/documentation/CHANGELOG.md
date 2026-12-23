@@ -1,0 +1,32 @@
+## 0.0.8 (2026-12-23)
+
+### 🚀 Features
+
+- **persistence,infrastructure:** ✨ let every project schedule pg_cron jobs ([#3668](https://github.com/organizzolini/codebase/pull/3668), [#3660](https://github.com/organizzolini/codebase/issues/3660))
+
+### 🩹 Fixes
+
+- **integration,configuration:** 🐛 run every check that reads a changed file, not only its project's ([#3657](https://github.com/organizzolini/codebase/pull/3657), [#3654](https://github.com/organizzolini/codebase/issues/3654))
+
+## 0.0.7 (2026-12-23)
+
+### 🚀 Features
+
+- **persistence,infrastructure:** ✨ declare the pg_cron scheduling grant ([#3653](https://github.com/organizzolini/codebase/pull/3653), [#3651](https://github.com/organizzolini/codebase/issues/3651))
+
+### 🩹 Fixes
+
+- **persistence,enumerrans:** 🐛 keep each project's search path through the pooler ([#3629](https://github.com/organizzolini/codebase/pull/3629), [#3628](https://github.com/organizzolini/codebase/issues/3628))
+
+## 0.0.6 (2026-12-23)
+
+### 🚀 Features
+
+- **caelundas,persistence:** ✨ query Caelundas metrics from DuckLake analytical tables ([#3515](https://github.com/organizzolini/codebase/pull/3515), [#3211](https://github.com/organizzolini/codebase/issues/3211))
+
+## 0.0.5 (2026-12-23)
+
+### 🚀 Features
+
+- **enumerrans,presentation,persistence:** ✨ explore numbers from connected query strips ([#3514](https://github.com/organizzolini/codebase/pull/3514), [#3475](https://github.com/organizzolini/codebase/issues/3475))
+- **enumerrans,persistence,presentation:** ✨ explore numbers and their attributes ([#3444](https://github.com/organizzolini/codebase/pull/3444), [#3070](https://github.com/organizzolini/codebase/issues/3070))

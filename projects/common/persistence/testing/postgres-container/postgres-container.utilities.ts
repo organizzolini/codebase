@@ -58,7 +58,7 @@ export function analyticalSettingValue(
 
 /**
  * First-start SQL: the local Docker init's role, database, and schema, plus
- * extensions. `analytical` adds DuckLake and pg_cron, as Compose does.
+ * extensions and the right to schedule pg_cron jobs. `analytical` adds DuckLake.
  */
 export function postgresInitializationSql(
   connection: PostgresConnection,
@@ -69,21 +69,15 @@ export function postgresInitializationSql(
   }: {
     readonly analytical?: boolean;
     /** The database pg_cron lives in, from `cron.database_name`. */
-    readonly cronDatabase?: string;
+    readonly cronDatabase: string;
     readonly extensions?: readonly string[];
-  } = {},
+  },
 ): string {
   const analyticalSql = analytical
     ? [
         "CREATE EXTENSION pg_duckdb;",
         "CREATE EXTENSION pg_ducklake;",
         `GRANT ducklake_superuser TO ${connection.username};`,
-        `CREATE DATABASE ${requireIdentifier(cronDatabase, "cronDatabase")};`,
-        String.raw`\connect ${cronDatabase}`,
-        "CREATE EXTENSION pg_cron;",
-        // What a migration needs to schedule its own jobs, and no one else's.
-        `GRANT USAGE ON SCHEMA cron TO ${connection.username};`,
-        `GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO ${connection.username};`,
       ]
     : [];
   return [
@@ -98,6 +92,12 @@ export function postgresInitializationSql(
       return `CREATE EXTENSION ${extension} SCHEMA ${connection.schema};`;
     }),
     ...analyticalSql,
+    `CREATE DATABASE ${requireIdentifier(cronDatabase, "cronDatabase")};`,
+    String.raw`\connect ${cronDatabase}`,
+    "CREATE EXTENSION pg_cron;",
+    // What a migration needs to schedule its own jobs, and no one else's.
+    "CREATE EXTENSION cron_scheduler;",
+    `GRANT cron_scheduler TO ${connection.username};`,
     "",
   ].join("\n");
 }
@@ -237,8 +237,8 @@ async function limitMemory(id: string, bytes: number): Promise<void> {
 }
 
 /** Returns the name when it is a plain lowercase identifier, which SQL can take unquoted. */
-function requireIdentifier(value: string | undefined, option: string): string {
-  if (value === undefined || !/^[a-z][a-z0-9_]*$/.test(value)) {
+function requireIdentifier(value: string, option: string): string {
+  if (!/^[a-z][a-z0-9_]*$/.test(value)) {
     throw new Error(`Invalid ${option}: ${value}`);
   }
   return value;

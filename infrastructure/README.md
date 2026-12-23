@@ -113,7 +113,7 @@ For caelundas, the project that most recently joined the list:
 docker exec -e POSTGRES_PROJECTS=caelundas postgres sh /docker-entrypoint-initdb.d/databases.sh
 ```
 
-The script stops at the first object that already exists, so name only the
+The script stops at a project that already exists, so name only the
 projects the volume lacks. Never use `persistence:postgres:recreate` for this:
 it deletes the volume and every row in it.
 

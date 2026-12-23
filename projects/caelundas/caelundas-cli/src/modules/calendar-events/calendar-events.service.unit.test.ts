@@ -18,6 +18,7 @@ import { TagPathsService } from "./modules/tag-paths/tag-paths.service";
 import { TagsService } from "./modules/tags/tags.service";
 
 import type { TagPath } from "./modules/tags/tags.types";
+import type { CalendarEdge } from "@codebase/caelundas-db";
 
 const tagPaths = buildTagPathsService();
 
@@ -98,6 +99,53 @@ describe(CalendarEventsService, () => {
       expect(
         service.calendarEventKey("Mars trine Venus", start, start),
       ).not.toBe(service.calendarEventKey("Mars trine Venus", start, end));
+    });
+  });
+
+  describe("openEdges", () => {
+    const open = (
+      start: string,
+      end: string,
+    ): { end: unknown; start: unknown } => {
+      const edges = service.openEdges({
+        description: "",
+        end: moment.utc(end),
+        start: moment.utc(start),
+        summary: "Mars trine Venus",
+        tags: [],
+      });
+      const text = (instant: CalendarEdge): number | string =>
+        typeof instant === "number" ? instant : instant.toISOString();
+
+      return { end: text(edges.end), start: text(edges.start) };
+    };
+
+    it.each([
+      ["at the limits", "1900-01-01T00:00:00Z", "2100-12-31T23:59:00Z"],
+      ["past the limits", "1899-12-31T14:00:00Z", "2101-01-01T04:59:00Z"],
+    ])("opens a span's edges %s", (_name, start, end) => {
+      expect(open(start, end)).toStrictEqual({
+        end: Infinity,
+        start: -Infinity,
+      });
+    });
+
+    it("keeps the dates of a span a minute inside the limits", () => {
+      expect(
+        open("1900-01-01T00:01:00Z", "2100-12-31T23:58:00Z"),
+      ).toStrictEqual({
+        end: "2100-12-31T23:58:00.000Z",
+        start: "1900-01-01T00:01:00.000Z",
+      });
+    });
+
+    it("keeps the minute of an instant at a limit", () => {
+      expect(
+        open("2100-12-31T23:59:00Z", "2100-12-31T23:59:00Z"),
+      ).toStrictEqual({
+        end: "2100-12-31T23:59:00.000Z",
+        start: "2100-12-31T23:59:00.000Z",
+      });
     });
   });
 
