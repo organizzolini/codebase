@@ -1,3 +1,5 @@
+// 🔐 Private Constants
+
 // 🔑 Public Constants
 
 /** Farthest polar distance elsewhere, just short of the antipode. */

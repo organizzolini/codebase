@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resetFollowing } from "../../../../src/components/calendar-page/components/index-calendar/hooks/use-index-calendar/calendar-follow.utilities";
+import { setViewportWidth } from "../../../browser/viewport";
 import {
   fieldRule,
   filterGroup,
@@ -9,7 +10,6 @@ import {
   tagRule,
 } from "../../../event-filters";
 import { renderCalendarRoute } from "../../../render-route";
-import { setViewportWidth } from "../../../viewport";
 import { DAG_FIXTURE_TAGS, FIXTURE_TAGS } from "../../calendar-fixture";
 import {
   BUILDER_TEST,

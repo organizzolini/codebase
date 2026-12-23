@@ -1,4 +1,4 @@
-// 🏷 Types
+// 🏷️ Types
 
 /** A place on the screen, in CSS pixels. */
 export interface ScreenPoint {

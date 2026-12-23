@@ -63,11 +63,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **conjunction**: Aspect at zero degrees between two bodies, with harmonic 1 and its own conjunction-0 icon in the glyph map.
 - **constellation**: Named star pattern the night sky draws with its own lines, from catalog records, listed as folders in the sky menu.
 - **contraparallel**: Aspect between bodies with equal declination on opposite sides of the equator; the project lists it only here.
+- **cosine**: The cosine of the Moon's angle from the Sun, which sets how far its terminator bulges on the canvas.
 - **cradle**: Calendar glyph mapped from the bed emoji to cradle-icon.png, used for one event label in the glyph map.
 - **crescent**: Moon phase between new and quarter, offered as a filter value and drawn with waxing or waning crescent icons.
 - **crosshair**:
 - **ctm**: Current transformation matrix from SVG `getScreenCTM()` used to invert pointer coordinates in `useSkyfieldHover`.
 - **cue**:
+- **curve**: A run of `[hours, degrees]` points of the sky, stroked as one path and split where it leaves the sky.
 - **cut**: Verb for removing or trimming: a view is added or cut from the list, and night sky rings are cut at the window edge.
 - **dag**:
 - **damp**: Exponential smoothing rate (`CAMERA_DAMPING_RATE`) easing camera transitions in `useSkyfieldCamera`.
@@ -158,6 +160,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lay**:
 - **ldml**:
 - **leo**: The zodiac sign of the lion, whose ♌ glyph maps to leo-icon.svg and tags events as `sign_zodiac_leo`.
+- **letter**: A character of a label; canvas text keeps the season names' letter spacing, and the test context counts 6 pixels for each.
 - **libra**: The scales sign of the zodiac, ♎ mapped to libra-icon.svg, and a constellation folder the night-sky picker lists.
 - **lightweight**:
 - **lilith**: The Black Moon point, the lunar apogee body whose ⚸ glyph maps to its SVG icon in the glyph table.
@@ -178,6 +181,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **median**:
 - **mercurian**: Marker tag of Mercury's synodic cycle, drawn with the Mercury glyph.
 - **mercury**: The innermost planet, named in the calendar's color scheme tests and in a Mercury retrograde filter fixture.
+- **meridian**: A sign boundary drawn pole to pole across the whole skyfield, in the pie view.
+- **microtask**: The queued callback a test image uses to finish loading just after it is made.
 - **midpoint**: Center ecliptic longitude (`midpointLongitude`) of each zodiac sign in `ZODIAC_SIGNS` used when focusing a sign.
 - **monday**:
 - **monochrome**:
@@ -208,6 +213,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **painter**:
 - **pallas**: A Main Belt asteroid, named in event labels such as Mars biquintile Pallas, with its own glyph.
 - **pause**: Flag stopping automatic star drift while the user explores the interactive Skyfield layout in `useSkyfield`.
+- **pen**: The canvas context, frame and scales every skyfield layer draws one frame with.
 - **pentagram**: The star glyph for a five-pointed pattern, mapped to its own PNG icon in the glyph set.
 - **peregrine**: A planet with no dignity or debility in its sign, drawn as a yellow skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **perigee**:
@@ -253,6 +259,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sagittarius**:
 - **samhain**: Seasonal festival event at a cross-quarter day, mapped to its own PNG icon in the glyph set.
 - **saturn**: Ringed planet whose glyph and aspect events, such as Mars squares, appear across the calendar.
+- **scene**: Everything drawn in the sky at one instant: the sky, bodies, almanac, highlight and symbol mode.
 - **scorpio**: Zodiac sign of the scorpion, whose glyph maps to its own SVG icon in the glyph set.
 - **screenshot**: Image of the running app kept under documentation/screenshots, named for when it was captured and the view it shows; a compared view has a `_before` and an `_after`.
 - **season**: The quarter of the ecliptic from a solstice or equinox, a skyfield focus target such as `season:spring`.
@@ -277,8 +284,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **south**: The descending lunar node glyph, mapped to its own SVG icon beside the north node.
 - **southern**:
 - **spring**: The March equinox division on the Wheel of the Year, marked by its blossom glyph on the skyfield.
+- **sprite**: The one glow image drawn once and copied behind every bright star.
 - **square**: The 90-degree aspect, a harmonic-four pattern, shown in event names beside its glyph.
 - **star**: Celestial point in the night sky, as in the morning-star and evening-star icons and the sky backdrop.
+- **station**: A body standing still between direct and retrograde motion, drawn as two gold rings.
 - **stellium**: Three or more bodies all in conjunction with one another, named by its count and given a glyph icon.
 - **stretch**: A crowded part of one day in the hour grid: every event touching a time with more than the crowding limit side by side, where events merge into blocks by group. Found by `useFindStretches` in `use-find-stretches.ts`.
 - **subdivision**: A decan or half-sign tick within a zodiac sign, served to the web as `signSubdivisions` in the skyfield `sky` data.
@@ -310,6 +319,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **unmeasured**: Stand-in size used before a virtual list is measured, a 720 by 640 default height and width.
 - **unoffered**:
 - **unproject**: Turn a point on the skyfield drawing plane back into right ascension and declination.
+- **unselected**: A constellation the query does not choose, whose borders are not drawn.
 - **untyped**: GraphQL AST argument evaluation via `valueFromASTUntyped` in the mocked API handler.
 - **upright**: Counter-rotated SVG label groups (`[data-skyfield-upright]`) kept horizontal during sky rotation in `useSkyfieldCamera`.
 - **uranus**: Ice giant body whose glyph maps to its own SVG icon in the glyph set.

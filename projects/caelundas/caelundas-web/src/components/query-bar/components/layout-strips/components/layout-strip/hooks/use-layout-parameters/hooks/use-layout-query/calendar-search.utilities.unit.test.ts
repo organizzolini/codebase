@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { setViewportWidth } from "../../../../../../../../../../../testing/browser/viewport";
 import { serveCalendarApi } from "../../../../../../../../../../../testing/calendar/calendar-api/calendar-api";
 import {
   facet as createFacet,
   facet,
   facetValue,
 } from "../../../../../../../../../../../testing/calendar/calendar-builders";
-import { setViewportWidth } from "../../../../../../../../../../../testing/viewport";
 import { findFacets } from "../../../../../../../../../calendar-frame/events-api.utilities";
 import { ALL_TAGS_FIELD } from "../../../../../../../group-strip/hooks/use-group-query/event-groups.constants";
 import { LAYOUT_NAMES, METRIC_LAYOUTS } from "../../layout-names.constants";

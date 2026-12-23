@@ -1,9 +1,9 @@
 import { act, cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { setReducedMotion } from "../../../../../testing/browser/viewport";
 import { readServedApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { renderCalendarRoute } from "../../../../../testing/render-route";
-import { setReducedMotion } from "../../../../../testing/viewport";
 import { getRouter } from "../../../../router";
 import { Layouts } from "../../../layouts/layouts";
 import { CalendarFrame } from "../../calendar-frame";

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { setViewportWidth } from "../../../../../testing/browser/viewport";
 import {
   isCalendarEventsDatasetCall,
   isCalendarEventsEventPageCall,
@@ -11,7 +12,6 @@ import {
   serveCalendarApi,
 } from "../../../../../testing/calendar/calendar-api/calendar-api";
 import { createBusyEvents } from "../../../../../testing/calendar/calendar-fixture";
-import { setViewportWidth } from "../../../../../testing/viewport";
 import {
   CONSTANTS_CACHE,
   FACETS_CACHE,
