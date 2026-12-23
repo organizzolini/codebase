@@ -8,6 +8,7 @@ import { Migration1794720814951 } from "../../../migrations/1794720814951-migrat
 import { Migration1796500000000 } from "../../../migrations/1796500000000-migration";
 import { Migration1796600000000 } from "../../../migrations/1796600000000-migration";
 import { Migration1796700000000 } from "../../../migrations/1796700000000-migration";
+import { Migration1798200000000 } from "../../../migrations/1798200000000-migration";
 import {
   AdjectivalForm,
   AdverbForm,
@@ -79,6 +80,7 @@ export const LEXICO_DATABASE_MIGRATIONS = [
   Migration1796500000000,
   Migration1796600000000,
   Migration1796700000000,
+  Migration1798200000000,
 ] as const;
 
 /** TypeORM migration source: reads `LEXICO_POSTGRES_*`, never synchronizes. */

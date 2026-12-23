@@ -13,6 +13,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **conjunction**: Part-of-speech value for conjunctions, stored in the lexemes part_of_speech enum with the other word classes.
 - **csel**: Collection value for the Corpus Scriptorum Ecclesiasticorum Latinorum editions, one of the text collection enum values.
 - **damerau**: First name in Damerau-Levenshtein distance, the edit distance counting a swap of neighbours as one edit.
+- **deactivate**: To stop pg_cron running a job on its own, as the analytical tests do before running its command themselves.
+- **definer**: Part of Postgres's `SECURITY DEFINER`: the function marking a change runs as its owner, so any role that writes a source table can mark it.
 - **degree**: Comparison degree value, comparative, positive, or superlative, stored in the forms and inflections degree enums.
 - **deletable**: Name of the PostgresqlDeletableEntity base class from @codebase/persistence, which gives every entity soft-delete columns.
 - **dictionary**: The src/modules/dictionary module, whose child modules hold the Word, Lexeme, Form, Inflection, and Translation entity classes.
@@ -52,6 +54,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **spot**: Second word of find-spot, the place an inscription was found, recorded on the texts table.
 - **stem**: An English word reduced by Postgres full-text search, so that _loved_ matches _love_.
 - **strpo**: Part of `strpos`, the function that tells whether a translation holds the search term.
+- **subscriber**: TypeORM's listener for entity events; the cron database connection is given none.
 - **tee**: The `tee` program, which `benchmark.sh` uses to print and keep its output at once.
 - **translation**: Entity for one English sense of a lexeme, held in the translations table with its full-text search column.
 - **tsquery**: A Postgres full-text query, which a translation's `tsvector` is matched against.
