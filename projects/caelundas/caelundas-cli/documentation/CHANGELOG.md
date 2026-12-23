@@ -1,3 +1,13 @@
+## 0.0.68 (2026-12-23)
+
+### 🚀 Features
+
+- **caelundas:** ✨ store clipped event edges as infinity ([#3622](https://github.com/organizzolini/codebase/pull/3622), [#3555](https://github.com/organizzolini/codebase/issues/3555))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.8
+
 ## 0.0.67 (2026-12-23)
 
 ### 💅 Refactors
