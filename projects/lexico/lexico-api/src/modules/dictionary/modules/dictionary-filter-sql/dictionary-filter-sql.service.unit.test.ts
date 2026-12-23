@@ -101,6 +101,40 @@ describe(DictionaryFilterSqlService, () => {
     expect(() => service.expressionOf("lemma")).toThrow("lemma");
   });
 
+  it("binds one list, not three, for a text condition without scores", async () => {
+    const query = vi
+      .fn<(sql: string, values: unknown[]) => Promise<unknown[]>>()
+      .mockResolvedValue([
+        { condition: 0, ids: "first,second", latin_scores: null, scores: null },
+      ]);
+    const { instance } = await buildTestingModule(DictionaryFilterSqlService, {
+      providers: [
+        ...PROVIDERS.slice(0, -1),
+        {
+          provide: getRepositoryToken(Lexeme),
+          useValue: createMock<Repository<Lexeme>>({
+            manager: {
+              dataSource: { getMetadata: () => ({ tablePath: "table" }) },
+              query,
+            },
+          }),
+        },
+      ],
+    });
+
+    const { parameters } = await instance.compile(
+      filtering({
+        condition: {
+          field: "forms",
+          operator: ConditionOperator.CONTAINS,
+          values: ["am"],
+        },
+      }),
+    );
+
+    expect(parameters).toStrictEqual(["first,second"]);
+  });
+
   it("binds each value a reader gives, never writing it", async () => {
     const query = vi
       .fn<(sql: string, values: unknown[]) => Promise<unknown[]>>()

@@ -25,6 +25,7 @@ import {
 import {
   analyticalList,
   encliticTier,
+  joinedScores,
   literalTier,
   matchedRelation,
   matchTier,
@@ -40,6 +41,7 @@ import type {
   FilterTables,
   FilterWriter,
   TextMatches,
+  TextSelect,
   TextSource,
 } from "./dictionary-filter-sql.types";
 import type { FilteringInput, FilterNodeInput } from "@codebase/interface";
@@ -198,9 +200,15 @@ export class DictionaryFilterSqlService {
     }
 
     const union = tiers.map((tier) => `(${tier})`).join(" union all ");
-    const index = texts.push(
-      `select lexeme_id, max(score) as score, max(latin_score) as latin_score from (${union}) as tiers group by lexeme_id`,
-    );
+    const isScored = this.isScoring(operator);
+    // Without a ranking every score is null, so only ids are needed.
+    const scores = isScored
+      ? ", max(score) as score, max(latin_score) as latin_score"
+      : "";
+    const index = texts.push({
+      isScored,
+      sql: `select lexeme_id${scores} from (${union}) as tiers group by lexeme_id`,
+    });
 
     return `select lexeme_id, score, latin_score from text_${String(index - 1)}`;
   }
@@ -218,11 +226,7 @@ export class DictionaryFilterSqlService {
     const isLatin = TEXT_SOURCES.get(condition.field)?.some(
       (source) => source !== "translation",
     );
-    const isScored =
-      condition.operator === ConditionOperator.MATCHES ||
-      condition.operator === ConditionOperator.SIMILAR_TO;
-
-    if (!isLatin || !isScored) return [];
+    if (!isLatin || !this.isScoring(condition.operator)) return [];
 
     return condition.values.flatMap((value) => {
       const { enclitic, host } = this.matchingService.decomposeEnclitic(
@@ -233,22 +237,30 @@ export class DictionaryFilterSqlService {
     });
   }
 
+  /** Whether an operator ranks what it matches. */
+  private isScoring(operator: ConditionOperator): boolean {
+    return (
+      operator === ConditionOperator.MATCHES ||
+      operator === ConditionOperator.SIMILAR_TO
+    );
+  }
+
   /** What Postgres finds for every text condition, in one statement. */
   private async matchesOf(
-    texts: readonly string[],
+    texts: readonly TextSelect[],
     parameters: readonly unknown[],
   ): Promise<Map<number, TextMatches>> {
     if (texts.length === 0) return new Map();
 
     const { lexemes } = this.tables();
-    const union = texts
-      .map(
-        (text, index) =>
-          `select ${String(index)} as condition, found.* from (${text}) as found`,
-      )
-      .join(" union all ");
+    const selects = texts.map(({ isScored, sql }, index) => {
+      const scores = isScored ? joinedScores("score") : "null::text";
+      const latin = isScored ? joinedScores("latin_score") : "null::text";
+
+      return `select ${String(index)} as condition, string_agg(matched.lexeme_id::text, ',') as ids, ${scores} as scores, ${latin} as latin_scores from (${sql}) as matched inner join ${lexemes} as lexemes on lexemes.id = matched.lexeme_id and lexemes.deleted_at is null having count(*) > 0`;
+    });
     const rows = await this.lexemeRepository.manager.query<TextMatches[]>(
-      `select matched.condition, string_agg(matched.lexeme_id::text, ',') as ids, string_agg(coalesce(matched.score::text, ''), ',') as scores, string_agg(coalesce(matched.latin_score::text, ''), ',') as latin_scores from (${union}) as matched inner join ${lexemes} as lexemes on lexemes.id = matched.lexeme_id and lexemes.deleted_at is null group by matched.condition`,
+      selects.join(" union all "),
       [...parameters],
     );
 

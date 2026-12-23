@@ -20,7 +20,7 @@ export interface FilterCompilation {
   analytical: unknown[];
   postgres: FilterWriter;
   /** One Postgres select for each text condition. */
-  texts: string[];
+  texts: TextSelect[];
 }
 
 /** The Postgres tables text is matched in, schema included. */
@@ -38,12 +38,18 @@ export interface FilterWriter {
   tables: FilterTables;
 }
 
-/** One text condition's matches, each column joined by commas. */
+/** A text condition's matches, comma joined, maybe without scores. */
 export interface TextMatches {
   condition: number;
   ids: string;
-  latin_scores: string;
-  scores: string;
+  latin_scores: null | string;
+  scores: null | string;
+}
+
+/** One text condition's Postgres select, deduped by lexeme. */
+export interface TextSelect {
+  isScored: boolean;
+  sql: string;
 }
 
 /** Where a text attribute's words are stored. */

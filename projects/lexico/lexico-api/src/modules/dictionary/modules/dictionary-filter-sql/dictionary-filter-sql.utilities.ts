@@ -71,6 +71,11 @@ export function inflectionValue(
   };
 }
 
+/** A score column of the matches as one comma-joined string. */
+export function joinedScores(column: "latin_score" | "score"): string {
+  return `string_agg(coalesce(matched.${column}::text, ''), ',')`;
+}
+
 /** Text compared as written by `is`, `starts with` or `contains`; with no score. */
 export function literalTier(
   writer: FilterWriter,
@@ -105,10 +110,13 @@ export function matchedRelation(
 
   const column = (values: string): string =>
     `unnest(string_to_array(${analyticalValue(parameters, values)}, ','))`;
-  const score = (values: string): string =>
-    `cast(nullif(${column(values)}, '') as double precision)`;
+  const score = (values: null | string): string =>
+    values === null
+      ? "cast(null as double precision)"
+      : `cast(nullif(${column(values)}, '') as double precision)`;
+  const lexemeId = `cast(${column(matches.ids)} as uuid) as lexeme_id`;
 
-  return `select cast(${column(matches.ids)} as uuid) as lexeme_id, ${score(matches.scores)} as score, ${score(matches.latin_scores)} as latin_score`;
+  return `select ${lexemeId}, ${score(matches.scores)} as score, ${score(matches.latin_scores)} as latin_score`;
 }
 
 /** A lemma or word that is the term, or for a lemma starts with it. */
