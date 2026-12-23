@@ -82,7 +82,7 @@ export async function installAnalyticalIngest(
 
 /**
  * Runs `sql` on `<schema>_analytical`, capped and spilled, in one transaction,
- * a few at a time. The schema comes from configuration, never a parameter.
+ * one at a time per process. The schema comes from configuration, never a parameter.
  */
 export async function queryAnalytical<
   Row extends object = Record<string, unknown>,

@@ -72,7 +72,7 @@ describe("analytical-ingest utilities", () => {
     ).rejects.toThrow("needs a Postgres data source");
   });
 
-  it("runs two analytical queries at once, and the rest in arrival order", async () => {
+  it("runs one analytical query at a time, in arrival order", async () => {
     const started: string[] = [];
     const finish: (() => void)[] = [];
     const dataSource = fakeDataSource(async (sql) => {
@@ -87,7 +87,7 @@ describe("analytical-ingest utilities", () => {
       async (sql) => queryAnalytical(dataSource, sql),
     );
 
-    for (const count of [2, 3, 4, 5]) {
+    for (const count of [1, 2, 3, 4, 5]) {
       await vi.waitFor(() => {
         expect(started).toHaveLength(count);
       });
@@ -98,10 +98,9 @@ describe("analytical-ingest utilities", () => {
 
       expect(started).toHaveLength(count);
 
-      finish[count - 2]?.();
+      finish[count - 1]?.();
     }
 
-    finish[4]?.();
     await Promise.all(queries);
 
     expect(started).toStrictEqual([

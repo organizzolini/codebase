@@ -518,13 +518,12 @@ describe("analytical ingest", () => {
         "SELECT count(*) FROM event a, event b, event c, event d, event e WHERE (a.amount + b.amount + c.amount + d.amount + e.amount) % 7 = 0";
 
       const results = await Promise.allSettled(
-        [slow, slow, "SELECT count(*)::int AS n FROM event"].map(async (sql) =>
+        [slow, "SELECT count(*)::int AS n FROM event"].map(async (sql) =>
           queryAnalytical(session, sql),
         ),
       );
 
       expect(results).toMatchObject([
-        { reason: { message: /statement timeout/ }, status: "rejected" },
         { reason: { message: /statement timeout/ }, status: "rejected" },
         { status: "fulfilled", value: [{ n: 300 }] },
       ]);
