@@ -84,7 +84,7 @@ export class ReportsService {
       beforePath:
         baselineDirectory === undefined
           ? undefined
-          : path.join(workingDirectory, baselineDirectory, reportPath),
+          : path.resolve(workingDirectory, baselineDirectory, reportPath),
       project: this.readProjectName(reportPath),
     }));
   }

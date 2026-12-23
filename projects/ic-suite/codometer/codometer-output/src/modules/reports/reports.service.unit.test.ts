@@ -156,6 +156,24 @@ describe(ReportsService, () => {
     );
   });
 
+  it.each([{ form: "absolute" }, { form: "relative" }])(
+    "reads a baseline given as an $form directory",
+    ({ form }) => {
+      const workingDirectory = writeWorkspace({
+        ".baseline/packages/logging/codometer-report.json": REPORT,
+      });
+      const baselineDirectory =
+        form === "absolute"
+          ? path.join(workingDirectory, ".baseline")
+          : ".baseline";
+
+      const [location] = service.find({ baselineDirectory, workingDirectory });
+
+      expect(location?.project).toBe("logging");
+      expect(service.read(location?.beforePath ?? "")).toStrictEqual(REPORT);
+    },
+  );
+
   it("reads a report back with everything it wrote", () => {
     expect(readWritten(REPORT)).toStrictEqual(REPORT);
   });
