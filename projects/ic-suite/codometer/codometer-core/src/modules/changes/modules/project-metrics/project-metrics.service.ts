@@ -16,7 +16,7 @@ import type {
   MeasurementResult,
 } from "../../../measure/measure.types";
 import type { Project } from "../items/modules/projects/projects.types";
-import type { ChangedFile, ChangeSet } from "../snapshots/snapshots.types";
+import type { ChangedFile, Branch } from "../snapshots/snapshots.types";
 import type {
   MeasuredProjects,
   MeasureProjectsArguments,
@@ -28,6 +28,7 @@ import type {
 } from "./project-metrics.types";
 import type { ResolvedCodometerConfiguration } from "@codometer/input";
 import type {
+  ChangeFailure,
   CodometerReport,
   ProjectMetrics,
   ReportFailure,
@@ -58,17 +59,17 @@ export class ProjectMetricsService {
 
   /** Why a project could not be measured, naming its configuration and no temporary folder. */
   private failureOf(
-    changes: ChangeSet,
+    branch: Branch,
     target: ProjectTarget,
     { error, isBefore }: { error: unknown; isBefore: boolean },
-  ): MeasuredProjects["failures"][number] {
+  ): ChangeFailure {
     const reason = error instanceof Error ? error.message : String(error);
     const prefix = isBefore ? BEFORE_BRANCH_PREFIX : "";
 
     return {
       project: target.name,
-      reason: `${prefix}${this.scrub(changes, target, reason)}`,
-      subject: path.relative(changes.root, target.configurationPath),
+      reason: `${prefix}${this.scrub(branch, target, reason)}`,
+      subject: path.relative(branch.root, target.configurationPath),
     };
   }
 
@@ -77,8 +78,8 @@ export class ProjectMetricsService {
     project: string,
     before: CodometerReport | undefined,
     after: CodometerReport,
-  ): MeasuredProjects["failures"] {
-    const failures: MeasuredProjects["failures"] = [];
+  ): ChangeFailure[] {
+    const failures: ChangeFailure[] = [];
     const current = new Set<string>();
 
     for (const { reason, subject } of after.failures) {
@@ -101,14 +102,14 @@ export class ProjectMetricsService {
 
   /** The ignore files to read, and the links among them, which are not followed. */
   private ignoreFilesOf(
-    changes: ChangeSet,
+    branch: Branch,
     target: ProjectTarget,
     { excludeFrom }: ResolvedCodometerConfiguration,
-  ): { followed: string[]; skipped: MeasuredProjects["failures"] } {
+  ): { followed: string[]; skipped: ChangeFailure[] } {
     // Read from the after side alone, so editing one is no change in the code.
-    const directory = path.join(changes.after.directory, target.root);
+    const directory = path.join(branch.after.directory, target.root);
     const followed: string[] = [];
-    const skipped: MeasuredProjects["failures"] = [];
+    const skipped: ChangeFailure[] = [];
 
     for (const name of excludeFrom) {
       const file = path.resolve(directory, name);
@@ -187,7 +188,7 @@ export class ProjectMetricsService {
 
   /** One side's report, naming no temporary folder. */
   private reportOf(
-    changes: ChangeSet,
+    branch: Branch,
     target: ProjectTarget,
     measurement: MeasurementResult,
   ): CodometerReport {
@@ -197,8 +198,8 @@ export class ProjectMetricsService {
     for (const failure of report.failures) {
       failures.push({
         ...failure,
-        reason: this.scrub(changes, target, failure.reason),
-        subject: this.scrub(changes, target, failure.subject),
+        reason: this.scrub(branch, target, failure.reason),
+        subject: this.scrub(branch, target, failure.subject),
       });
     }
 
@@ -207,7 +208,7 @@ export class ProjectMetricsService {
 
   /** Takes the temporary folders and the checkout out of a sentence, leaving its paths relative. */
   private scrub(
-    { after, before, root }: ChangeSet,
+    { after, before, root }: Branch,
     target: ProjectTarget,
     text: string,
   ): string {
@@ -230,22 +231,22 @@ export class ProjectMetricsService {
    * The projects to measure: those a changed file sits in on either side. A file in no configured project is covered by the repository root.
    */
   private selectTargets(args: MeasureProjectsArguments): ProjectTarget[] {
-    const { changes, configurationPath, settings } = args;
+    const { branch, configurationPath, settings } = args;
     const { configuration, marker } = settings.projects;
     const sides = {
-      after: this.projects.list(changes.after, marker),
-      before: this.projects.list(changes.before, marker),
+      after: this.projects.list(branch.after, marker),
+      before: this.projects.list(branch.before, marker),
     };
-    const pairs = this.pairProjects(changes.files, sides, marker);
+    const pairs = this.pairProjects(branch.files, sides, marker);
     const targets = new Map<string, ProjectTarget>();
 
     const cover = (pair: ProjectPair | undefined): void => {
       const root = pair?.after.root ?? ".";
-      const own = path.join(changes.root, root, configuration);
+      const own = path.join(branch.root, root, configuration);
       // One only the compared commit holds is still the project's, so loading it says so.
       const isConfigured =
         existsSync(own) ||
-        changes.after.paths.includes(path.posix.join(root, configuration));
+        branch.after.paths.includes(path.posix.join(root, configuration));
       const target =
         pair && root !== "." && isConfigured
           ? {
@@ -264,7 +265,7 @@ export class ProjectMetricsService {
       targets.set(target.root, target);
     };
 
-    for (const { after, before } of changes.files) {
+    for (const { after, before } of branch.files) {
       if (after !== undefined) {
         const holder = this.projects.locate(sides.after, after);
         cover(pairs.find((pair) => pair.after === holder));
@@ -289,7 +290,7 @@ export class ProjectMetricsService {
 
   /** How to measure one side of a project as `codometer measure` would, leaving out what it writes itself. */
   private sideArguments(args: SideArguments): MeasureArguments {
-    const { changes, configuration, target } = args;
+    const { branch, configuration, target } = args;
     const directory = path.join(args.side.directory, args.root);
     const { destinations } = this.destinations.resolveDestinations({
       configuration,
@@ -298,7 +299,7 @@ export class ProjectMetricsService {
     });
 
     return {
-      commandDirectory: path.join(changes.root, target.root),
+      commandDirectory: path.join(branch.root, target.root),
       configuration,
       outputPaths: this.destinations.listOutputPaths({
         destinations,
@@ -310,7 +311,7 @@ export class ProjectMetricsService {
 
   /** How to measure both sides of a project, or why it cannot be, and what is left unread. */
   private sidesOf(
-    changes: ChangeSet,
+    branch: Branch,
     target: ProjectTarget,
     outcome: Awaited<ReturnType<ProjectMetricsService["load"]>>,
   ): Omit<PreparedProject, "target"> {
@@ -321,22 +322,18 @@ export class ProjectMetricsService {
     let skipped: PreparedProject["skipped"] = [];
 
     try {
-      const ignored = this.ignoreFilesOf(
-        changes,
-        target,
-        outcome.configuration,
-      );
+      const ignored = this.ignoreFilesOf(branch, target, outcome.configuration);
       const configuration = {
         ...outcome.configuration,
         excludeFrom: ignored.followed,
       };
-      const shared = { changes, configuration, target };
+      const shared = { branch, configuration, target };
       skipped = ignored.skipped;
 
       const after = this.sideArguments({
         ...shared,
         root: target.root,
-        side: changes.after,
+        side: branch.after,
       });
       const before =
         target.before === undefined
@@ -344,7 +341,7 @@ export class ProjectMetricsService {
           : this.sideArguments({
               ...shared,
               root: target.before,
-              side: changes.before,
+              side: branch.before,
             });
 
       return { sides: { after, before }, skipped };
@@ -368,14 +365,14 @@ export class ProjectMetricsService {
     );
 
     return loaded.map(({ outcome, target }) => ({
-      ...this.sidesOf(args.changes, target, outcome),
+      ...this.sidesOf(args.branch, target, outcome),
       target,
     }));
   }
 
   /** Turns what was measured into a row for each project, and what could not be measured. */
-  shape(changes: ChangeSet, outcomes: ProjectOutcome[]): MeasuredProjects {
-    const failures: MeasuredProjects["failures"] = [];
+  collectMetrics(branch: Branch, outcomes: ProjectOutcome[]): MeasuredProjects {
+    const failures: ChangeFailure[] = [];
     const metrics: ProjectMetrics[] = [];
 
     for (const { measured, skipped, target } of outcomes) {
@@ -386,9 +383,9 @@ export class ProjectMetricsService {
           throw measured.error;
         }
 
-        const after = this.reportOf(changes, target, measured.after);
+        const after = this.reportOf(branch, target, measured.after);
         const before =
-          measured.before && this.reportOf(changes, target, measured.before);
+          measured.before && this.reportOf(branch, target, measured.before);
 
         failures.push(...this.failuresOf(target.name, before, after));
         metrics.push({ after, before, project: target.name });
@@ -396,7 +393,7 @@ export class ProjectMetricsService {
         // The current numbers stand; only the old side is lost.
         if ("error" in measured) {
           failures.push(
-            this.failureOf(changes, target, {
+            this.failureOf(branch, target, {
               error: measured.error,
               isBefore: true,
             }),
@@ -404,7 +401,7 @@ export class ProjectMetricsService {
         }
       } catch (error: unknown) {
         failures.push(
-          this.failureOf(changes, target, { error, isBefore: false }),
+          this.failureOf(branch, target, { error, isBefore: false }),
         );
       }
     }

@@ -1,5 +1,5 @@
 import type { ItemSearch } from "../items/items.types";
-import type { ChangeSet } from "../snapshots/snapshots.types";
+import type { Branch } from "../snapshots/snapshots.types";
 import type { DecideArguments } from "./modules/decisions/decisions.types";
 import type { ResolvedCodometerChanges } from "@codometer/input";
 import type { ChangedItem, ReportFailure } from "@codometer/interface";
@@ -18,8 +18,8 @@ export interface Classification {
 export interface ClassifyArguments {
   after: ItemSearch;
   before: ItemSearch;
-  changes: ChangeSet;
-  configuration: ResolvedCodometerChanges;
+  branch: Branch;
+  settings: ResolvedCodometerChanges;
 }
 
 /** Rule 1's outcome: what of each side can be compared. */

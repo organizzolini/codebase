@@ -2,9 +2,9 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { prefixOf } from "./ownership.utilities";
+import { pathPrefixOf } from "./ownership.utilities";
 
-import type { ChangeItem } from "../../../items/items.types";
+import type { TreeItem } from "../../../items/items.types";
 
 /**
  * Says which items of one side a file belongs to.
@@ -28,10 +28,10 @@ export class OwnershipService {
 
   /** The nearest folder items; a folder's declaring file is its own alone. */
   private folderOwners(
-    items: ChangeItem[],
+    items: TreeItem[],
     filePath: string,
     unreadableFolders: string[],
-  ): ChangeItem[] {
+  ): TreeItem[] {
     const above = items.filter(
       ({ extent }) =>
         extent.kind === "folder" && this.holdsPath(extent.path, filePath),
@@ -57,11 +57,11 @@ export class OwnershipService {
 
   /** Whether a folder holds a path, at any depth. */
   private holdsPath(folder: string, filePath: string): boolean {
-    return filePath.startsWith(prefixOf(folder));
+    return filePath.startsWith(pathPrefixOf(folder));
   }
 
   /** The stem items with the longest stem the file's name starts with. */
-  private stemOwners(items: ChangeItem[], filePath: string): ChangeItem[] {
+  private stemOwners(items: TreeItem[], filePath: string): TreeItem[] {
     const folder = path.posix.dirname(filePath);
     const name = path.posix.basename(filePath);
     const reaching = items.filter(
@@ -85,10 +85,10 @@ export class OwnershipService {
    * An unreadable folder is one whose own item cannot be read; no folder above it takes its files.
    */
   ownersOf(
-    items: ChangeItem[],
+    items: TreeItem[],
     filePath: string,
     unreadableFolders: string[] = [],
-  ): ChangeItem[] {
+  ): TreeItem[] {
     const own = items.filter(
       ({ extent }) => extent.kind === "file" && extent.path === filePath,
     );
@@ -105,7 +105,7 @@ export class OwnershipService {
   }
 
   /** Whether a file sits inside an item's extent; a declaration has none. */
-  sitsInside(item: ChangeItem, filePath: string, items: ChangeItem[]): boolean {
+  sitsInside(item: TreeItem, filePath: string, items: TreeItem[]): boolean {
     const { kind, path: extentPath } = item.extent;
 
     if (kind === "folder") {

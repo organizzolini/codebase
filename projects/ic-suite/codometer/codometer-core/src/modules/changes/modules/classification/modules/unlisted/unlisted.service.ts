@@ -37,20 +37,20 @@ export class UnlistedService {
       side: "after" | "before",
       file: ChangedFile,
     ): string | undefined =>
-      this.contents.code({
+      this.contents.readCode({
         ...this.sideOf(args, side, file),
         imports: "names",
       });
     const rewritten = new Set<ChangedFile>();
     const deleted = new Map(
-      args.changes.files.flatMap((file) =>
+      args.branch.files.flatMap((file) =>
         file.after === undefined
           ? [[codeOf("before", file), file] as const]
           : [],
       ),
     );
 
-    for (const file of args.changes.files) {
+    for (const file of args.branch.files) {
       const after = file.before === undefined && codeOf("after", file);
       const found = after ? deleted.get(after) : undefined;
 
@@ -90,11 +90,11 @@ export class UnlistedService {
 
   /** Whether every path a file has is on `ignore`. */
   private isIgnored(
-    { configuration }: UnlistedArguments,
+    { settings }: UnlistedArguments,
     { after, before }: ChangedFile,
   ): boolean {
     return [before, after].every(
-      (each) => each === undefined || matchesAny(configuration.ignore, each),
+      (each) => each === undefined || matchesAny(settings.ignore, each),
     );
   }
 
@@ -117,13 +117,13 @@ export class UnlistedService {
 
   /** What reads one side of a file, the declarations that have rows cut out. */
   private sideOf(
-    { changes, emitted }: UnlistedArguments,
+    { branch, emitted }: UnlistedArguments,
     side: "after" | "before",
     file: ChangedFile,
   ): Omit<CodeArguments, "imports"> {
     return {
       declarations: emitted.flatMap(({ pair }) => pair[side] ?? []),
-      directory: changes[side].directory,
+      directory: branch[side].directory,
       path: file[side],
     };
   }
@@ -137,7 +137,7 @@ export class UnlistedService {
     const unlisted: string[] = [];
     let rewritten: Set<ChangedFile> | undefined;
 
-    for (const file of args.changes.files) {
+    for (const file of args.branch.files) {
       const current = file.after ?? file.before ?? "";
 
       if (this.isSkipped(args, file) || this.isAccounted(args, file, others)) {

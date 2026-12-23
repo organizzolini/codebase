@@ -5,7 +5,7 @@ import { ContentsService } from "../contents/contents.service";
 import { LinesService } from "../lines/lines.service";
 import { OwnershipService } from "../ownership/ownership.service";
 
-import type { ChangeItem } from "../../../items/items.types";
+import type { TreeItem } from "../../../items/items.types";
 import type { ChangedFile } from "../../../snapshots/snapshots.types";
 import type { CodeArguments } from "../contents/contents.types";
 import type { ItemPair } from "../pairing/pairing.types";
@@ -56,7 +56,7 @@ export class DecisionsService {
 
   /** The lines that differ: in a declaration's own code, else in its files. */
   private countEdits(
-    { changes }: DecideArguments,
+    { branch }: DecideArguments,
     { after, before }: ItemPair,
     files: ChangedFile[],
   ): number {
@@ -65,9 +65,10 @@ export class DecisionsService {
     }
 
     return this.lines.countDiffering(
-      (before && this.contents.declaration(changes.before.directory, before)) ??
+      (before &&
+        this.contents.readDeclaration(branch.before.directory, before)) ??
         "",
-      (after && this.contents.declaration(changes.after.directory, after)) ??
+      (after && this.contents.readDeclaration(branch.after.directory, after)) ??
         "",
     );
   }
@@ -104,9 +105,9 @@ export class DecisionsService {
     side: "after" | "before",
     changed: ChangedFile[],
   ): Ownership {
-    const { configuration, readable, unreadableFolders } = args;
+    const { settings, readable, unreadableFolders } = args;
     const counting = new Set(
-      configuration.types
+      settings.types
         .filter((type) => type.countsIgnored)
         .map((type) => type.label),
     );
@@ -119,7 +120,7 @@ export class DecisionsService {
         continue;
       }
 
-      const counted = matchesAny(configuration.ignore, filePath)
+      const counted = matchesAny(settings.ignore, filePath)
         ? readable[side].filter((item) => counting.has(item.type))
         : readable[side];
 
@@ -137,13 +138,13 @@ export class DecisionsService {
 
   /** Whether a declaration's own code differs. */
   private isDeclarationEdited(
-    { changes }: DecideArguments,
-    before: ChangeItem,
-    after: ChangeItem,
+    { branch }: DecideArguments,
+    before: TreeItem,
+    after: TreeItem,
   ): boolean {
     return (
-      this.contents.declaration(changes.before.directory, before) !==
-      this.contents.declaration(changes.after.directory, after)
+      this.contents.readDeclaration(branch.before.directory, before) !==
+      this.contents.readDeclaration(branch.after.directory, after)
     );
   }
 
@@ -186,7 +187,7 @@ export class DecisionsService {
    */
   private isPairEdited(
     args: DecideArguments,
-    { after, before }: { after: ChangeItem; before: ChangeItem },
+    { after, before }: { after: TreeItem; before: TreeItem },
     owned: { moved: boolean; now: ChangedFile[]; old: ChangedFile[] },
   ): boolean {
     // A new name in the same place is an edit, wherever it was written.
@@ -222,12 +223,12 @@ export class DecisionsService {
 
   /** Rule 7: whether the type lists a change. */
   private listedChange(
-    { configuration }: DecideArguments,
+    { settings }: DecideArguments,
     { change, pair }: Decision,
   ): CodometerChangeKind | undefined {
     const label = (pair.after ?? pair.before).type;
     const listed = new Set(
-      configuration.types.flatMap((type) =>
+      settings.types.flatMap((type) =>
         type.label === label ? type.changes : [],
       ),
     );
@@ -250,20 +251,20 @@ export class DecisionsService {
 
   /** What reads one side of a file, its declarations cut out. */
   private sideOf(
-    { all, changes }: DecideArguments,
+    { all, branch }: DecideArguments,
     side: "after" | "before",
     file: ChangedFile,
   ): Omit<CodeArguments, "imports"> {
     return {
       declarations: all[side],
-      directory: changes[side].directory,
+      directory: branch[side].directory,
       path: file[side],
     };
   }
 
   /** The code of some files on one side, in no particular order. */
   private sortedCode(
-    { all, changes }: DecideArguments,
+    { all, branch }: DecideArguments,
     side: "after" | "before",
     files: ChangedFile[],
   ): string {
@@ -271,9 +272,9 @@ export class DecisionsService {
 
     for (const file of files) {
       codes.push(
-        this.contents.code({
+        this.contents.readCode({
           declarations: all[side],
-          directory: changes[side].directory,
+          directory: branch[side].directory,
           imports: "names",
           path: file[side],
         }),
@@ -292,7 +293,7 @@ export class DecisionsService {
     const changed: ChangedFile[] = [];
 
     // A file whose rest is unchanged, declarations cut out, has no owner.
-    for (const file of args.changes.files) {
+    for (const file of args.branch.files) {
       if (
         file.after !== file.before ||
         !this.contents.isSame(

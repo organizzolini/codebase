@@ -9,11 +9,11 @@ import { LinesService } from "../lines/lines.service";
 
 import { PairingService } from "./pairing.service";
 
-import type { ChangeItem } from "../../../items/items.types";
+import type { TreeItem } from "../../../items/items.types";
 import type { ChangedFile } from "../../../snapshots/snapshots.types";
 
 /** A `folders` item, whose path is its folder and which has no code. */
-function folder(name: string, at: string): ChangeItem {
+function folder(name: string, at: string): TreeItem {
   return { ...item(name, at, ""), extent: { kind: "folder", path: at } };
 }
 
@@ -22,9 +22,9 @@ function item(
   name: string,
   at: string,
   code = `the code of ${name}`,
-  kind: ChangeItem["extent"]["kind"] = "declaration",
+  kind: TreeItem["extent"]["kind"] = "declaration",
   type = "thing",
-): ChangeItem {
+): TreeItem {
   return {
     extent: { kind, path: kind === "folder" ? path.dirname(at) : at },
     name,
@@ -46,12 +46,12 @@ describe(PairingService, () => {
 
   /** Each pair as `before>after`, by name and path. */
   function pair(
-    before: ChangeItem[],
-    after: ChangeItem[],
+    before: TreeItem[],
+    after: TreeItem[],
     files: ChangedFile[] = [],
     paths: string[] = [],
   ): string[] {
-    const written = (each: ChangeItem | undefined): string =>
+    const written = (each: TreeItem | undefined): string =>
       each ? `${each.name}@${each.path}` : "";
     const snapshot = { directory: "", paths };
 
@@ -59,7 +59,7 @@ describe(PairingService, () => {
       .pair({
         after,
         before,
-        changes: { after: snapshot, before: snapshot, files, root: "" },
+        branch: { after: snapshot, before: snapshot, files, root: "" },
       })
       .map((each) => `${written(each.before)}>${written(each.after)}`);
   }
@@ -70,10 +70,10 @@ describe(PairingService, () => {
       providers: [LinesService],
     });
     // The code of an item is whatever it was made to hold.
-    mock(ContentsService).declaration.mockImplementation(
+    mock(ContentsService).readDeclaration.mockImplementation(
       (_, each) => each.project,
     );
-    mock(ContentsService).code.mockReturnValue("");
+    mock(ContentsService).readCode.mockReturnValue("");
     service = instance;
   });
 

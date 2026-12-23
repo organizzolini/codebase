@@ -9,7 +9,7 @@ import type { ReportFailure } from "@codometer/interface";
 // 🏷️ Types
 
 /** One thing a tree holds that a change report can list. */
-export interface ChangeItem {
+export interface TreeItem {
   /** The source whose edits count as editing the item. */
   extent: { kind: ResolvedCodometerChangeType["extent"]; path: string };
   name: string;
@@ -26,14 +26,14 @@ export interface ChangeItem {
 export interface FindItemsArguments {
   /** Every path either side of the branch changed. */
   changedPaths: string[];
-  configuration: ResolvedCodometerChanges;
+  settings: ResolvedCodometerChanges;
   snapshot: Snapshot;
 }
 
 /** The items of one tree, and the files that could not be read. */
 export interface ItemSearch {
   failures: ReportFailure[];
-  items: ChangeItem[];
+  items: TreeItem[];
 }
 
 /** What one search of a tree holds on to. */

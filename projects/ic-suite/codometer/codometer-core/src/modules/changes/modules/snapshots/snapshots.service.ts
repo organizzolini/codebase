@@ -36,7 +36,7 @@ import {
 
 import type {
   ChangedFile,
-  ChangeSet,
+  Branch,
   CompareArguments,
   GitArguments,
   Snapshot,
@@ -304,7 +304,7 @@ export class SnapshotsService {
   /**
    * Writes out the branch and the point where it left `base` into temporary folders, which the caller gives back to `remove`.
    */
-  open(args: CompareArguments): ChangeSet {
+  open(args: CompareArguments): Branch {
     const root = this.findRoot(args.workingDirectory);
     const baseCommit = this.resolveCommit(root, args.base);
     const headName = args.head ?? "HEAD";
@@ -378,7 +378,7 @@ export class SnapshotsService {
   }
 
   /** Deletes the folders `open` wrote both sides into. */
-  remove({ after }: ChangeSet): void {
+  remove({ after }: Branch): void {
     rmSync(path.dirname(after.directory), { force: true, recursive: true });
   }
 }

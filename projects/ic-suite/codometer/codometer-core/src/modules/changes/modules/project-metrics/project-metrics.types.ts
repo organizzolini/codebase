@@ -3,30 +3,24 @@ import type {
   MeasurementResult,
 } from "../../../measure/measure.types";
 import type { Project } from "../items/modules/projects/projects.types";
-import type { ChangeSet, Snapshot } from "../snapshots/snapshots.types";
+import type { Branch, Snapshot } from "../snapshots/snapshots.types";
 import type {
   ResolvedCodometerChanges,
   ResolvedCodometerConfiguration,
 } from "@codometer/input";
-import type {
-  CodometerChangeReport,
-  ProjectMetrics,
-} from "@codometer/interface";
+import type { ChangeFailure, ProjectMetrics } from "@codometer/interface";
 
 // 🏷️ Types
 
-/** What could not be read or measured, under its project. */
-export type ChangeFailures = CodometerChangeReport["failures"];
-
 /** What measuring found, one entry for each touched project. */
 export interface MeasuredProjects {
-  failures: ChangeFailures;
+  failures: ChangeFailure[];
   metrics: ProjectMetrics[];
 }
 
 /** What `prepare` reads. */
 export interface MeasureProjectsArguments {
-  changes: ChangeSet;
+  branch: Branch;
   /** The top configuration's path, which measures the repository root. */
   configurationPath: string;
   settings: ResolvedCodometerChanges;
@@ -39,7 +33,7 @@ export interface PreparedProject {
     | Error
     | { after: MeasureArguments; before: MeasureArguments | undefined };
   /** What is left unread on both sides. */
-  skipped: ChangeFailures;
+  skipped: ChangeFailure[];
   target: ProjectTarget;
 }
 
@@ -51,7 +45,7 @@ export interface ProjectOutcome {
     /** Thrown by the before side when `after` is there, else by the project. */
     error?: unknown;
   };
-  skipped: ChangeFailures;
+  skipped: ChangeFailure[];
   target: ProjectTarget;
 }
 
@@ -74,7 +68,7 @@ export interface ProjectTarget {
 
 /** One side of one project, to be measured. */
 export interface SideArguments {
-  changes: ChangeSet;
+  branch: Branch;
   configuration: ResolvedCodometerConfiguration;
   /** The project's folder on that side, relative. */
   root: string;

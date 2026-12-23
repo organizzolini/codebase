@@ -8,7 +8,7 @@ import { DecisionsService } from "./modules/decisions/decisions.service";
 import { PairingService } from "./modules/pairing/pairing.service";
 import { UnlistedService } from "./modules/unlisted/unlisted.service";
 
-import type { ChangeItem } from "../items/items.types";
+import type { TreeItem } from "../items/items.types";
 import type { ChangedFile } from "../snapshots/snapshots.types";
 import type {
   Classification,
@@ -44,9 +44,9 @@ export class ClassificationService {
   private failuresOf({
     after,
     before,
-    changes,
+    branch,
   }: ClassifyArguments): ReportFailure[] {
-    const renames = this.renamesOf(changes.files);
+    const renames = this.renamesOf(branch.files);
     const failed = new Set(after.failures.map(({ subject }) => subject));
     const old = before.failures.map(({ reason, subject, ...failure }) => ({
       ...failure,
@@ -64,13 +64,13 @@ export class ClassificationService {
    * Rule 6: the item's own file if it changed, else its most-edited one. A deleted item links to where it was.
    */
   private linkTo(
-    { changes }: ClassifyArguments,
+    { branch }: ClassifyArguments,
     { owned, pair }: Decision,
   ): string | undefined {
     const side = pair.after ? "after" : "before";
     const own = (pair.after ?? pair.before).path;
 
-    if (changes.files.some((file) => file[side] === own)) {
+    if (branch.files.some((file) => file[side] === own)) {
       return own;
     }
 
@@ -99,7 +99,7 @@ export class ClassificationService {
 
   /** Rule 1: the items of each side that can be read. */
   private setAsideUnreadable(args: ClassifyArguments): Readable {
-    const renames = this.renamesOf(args.changes.files);
+    const renames = this.renamesOf(args.branch.files);
     const unreadable = new Set(
       args.after.failures.map(({ subject }) => subject),
     );
@@ -115,7 +115,7 @@ export class ClassificationService {
     }
 
     const needingTree = new Set(
-      args.configuration.types
+      args.settings.types
         .filter((type) => this.itemSearch.needsTree(type))
         .map((type) => type.label),
     );
@@ -137,10 +137,10 @@ export class ClassificationService {
 
   /** Rule 9: by change, then type, then most edits, then name. */
   private sort(
-    { configuration }: ClassifyArguments,
+    { settings }: ClassifyArguments,
     rows: ChangedItem[],
   ): ChangedItem[] {
-    const ranks = configuration.types.map((type) => type.label);
+    const ranks = settings.types.map((type) => type.label);
 
     return rows.toSorted(
       (left, right) =>
@@ -165,7 +165,7 @@ export class ClassificationService {
 
     for (const decision of decisions) {
       const { change, edits, pair } = decision;
-      const { name, project, type }: ChangeItem = pair.after ?? pair.before;
+      const { name, project, type }: TreeItem = pair.after ?? pair.before;
       const link = this.linkTo(args, decision);
 
       if (link !== undefined) {
@@ -189,13 +189,13 @@ export class ClassificationService {
     const pairs = this.pairing.pair({
       after: readable.items.after,
       before: readable.items.before,
-      changes: args.changes,
+      branch: args.branch,
     });
     // Rules 4, 5 and 7.
     const decisions = this.decisions.decide({
       all: { after: args.after.items, before: args.before.items },
-      changes: args.changes,
-      configuration: args.configuration,
+      branch: args.branch,
+      settings: args.settings,
       pairs,
       readable: readable.items,
       unreadableFolders: readable.unreadableFolders,
@@ -208,8 +208,8 @@ export class ClassificationService {
       items: rows,
       // Rule 8, from the rows really listed.
       unlisted: this.unlisted.find({
-        changes: args.changes,
-        configuration: args.configuration,
+        branch: args.branch,
+        settings: args.settings,
         emitted,
         readable: readable.items,
         unreadable: readable.unreadable,

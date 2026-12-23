@@ -32,13 +32,13 @@ import {
 } from "./snapshots.constants";
 import { SnapshotsService } from "./snapshots.service";
 
-import type { ChangedFile, ChangeSet } from "./snapshots.types";
+import type { ChangedFile, Branch } from "./snapshots.types";
 
 /** Ten lines, so a rename with one edited line still reads as a rename. */
 const LINES = "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n";
 
 /** A reader for tests that only care whether the comparison succeeds. */
-const readRoot = (changes: ChangeSet): string => changes.root;
+const readRoot = (branch: Branch): string => branch.root;
 
 /** Commits everything in the working tree. */
 function commit(directory: string): void {
@@ -49,17 +49,17 @@ function commit(directory: string): void {
 /** Compares a repository's branch with `main` and reads what came back. */
 async function compare<Result>(
   workingDirectory: string,
-  read: (changes: ChangeSet) => Result,
+  read: (branch: Branch) => Result,
   head?: string,
 ): Promise<Result> {
   const { instance } = await buildTestingModule(SnapshotsService);
 
-  const changes = instance.open({ base: "main", head, workingDirectory });
+  const branch = instance.open({ base: "main", head, workingDirectory });
 
   try {
-    return read(changes);
+    return read(branch);
   } finally {
-    instance.remove(changes);
+    instance.remove(branch);
   }
 }
 
@@ -98,7 +98,7 @@ async function listChanges(
   root: string,
   head?: string,
 ): Promise<ChangedFile[]> {
-  const files = await compare(root, (changes) => changes.files, head);
+  const files = await compare(root, (branch) => branch.files, head);
 
   return files.toSorted((left, right) =>
     String(left.after ?? left.before).localeCompare(

@@ -49,8 +49,8 @@ describe(ClassificationService, () => {
     const nothing: ClassifyArguments = {
       after: search,
       before: search,
-      changes: { after: snapshot, before: snapshot, files: [], root: "." },
-      configuration: {
+      branch: { after: snapshot, before: snapshot, files: [], root: "." },
+      settings: {
         ignore: [],
         projects: { configuration: "c.ts", marker: "**/project.json" },
         types: [],

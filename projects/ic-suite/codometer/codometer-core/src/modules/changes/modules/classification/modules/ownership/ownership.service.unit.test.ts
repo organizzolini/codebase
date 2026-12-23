@@ -4,14 +4,14 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { OwnershipService } from "./ownership.service";
 
-import type { ChangeItem } from "../../../items/items.types";
+import type { TreeItem } from "../../../items/items.types";
 
 /** An item with the given extent, declared by `path`. */
 function item(
-  kind: ChangeItem["extent"]["kind"],
+  kind: TreeItem["extent"]["kind"],
   extentPath: string,
   declaredBy = extentPath,
-): ChangeItem {
+): TreeItem {
   return {
     extent: { kind, path: extentPath },
     name: declaredBy,

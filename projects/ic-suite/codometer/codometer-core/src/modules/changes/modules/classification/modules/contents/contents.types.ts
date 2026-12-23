@@ -1,11 +1,11 @@
-import type { ChangeItem } from "../../../items/items.types";
+import type { TreeItem } from "../../../items/items.types";
 
 // 🏷️ Types
 
-/** What `code` reads. */
+/** What `readCode` reads. */
 export interface CodeArguments {
   /** One side's items; the declarations among them in the file are left out. */
-  declarations: ChangeItem[];
+  declarations: TreeItem[];
   /** The side's folder. */
   directory: string;
   /**

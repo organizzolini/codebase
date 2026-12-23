@@ -8,14 +8,14 @@ import { OwnershipService } from "../ownership/ownership.service";
 
 import { DecisionsService } from "./decisions.service";
 
-import type { ChangeItem } from "../../../items/items.types";
+import type { TreeItem } from "../../../items/items.types";
 
 const MOCKS = {
   mocks: [ContentsService],
   providers: [LinesService, OwnershipService],
 };
 
-const item: ChangeItem = {
+const item: TreeItem = {
   extent: { kind: "file", path: "a.ts" },
   name: "a",
   path: "a.ts",
@@ -40,8 +40,8 @@ describe(DecisionsService, () => {
     expect(
       instance.decide({
         all: { after: [item], before: [] },
-        changes: { after: snapshot, before: snapshot, files: [], root: "." },
-        configuration: {
+        branch: { after: snapshot, before: snapshot, files: [], root: "." },
+        settings: {
           ignore: [],
           projects: { configuration: "c.ts", marker: "**/project.json" },
           types: [],

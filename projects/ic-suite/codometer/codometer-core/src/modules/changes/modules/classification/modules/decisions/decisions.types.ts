@@ -1,8 +1,5 @@
-import type { ChangeItem } from "../../../items/items.types";
-import type {
-  ChangedFile,
-  ChangeSet,
-} from "../../../snapshots/snapshots.types";
+import type { TreeItem } from "../../../items/items.types";
+import type { ChangedFile, Branch } from "../../../snapshots/snapshots.types";
 import type { ItemPair } from "../pairing/pairing.types";
 import type { ResolvedCodometerChanges } from "@codometer/input";
 import type { CodometerChangeKind } from "@codometer/interface";
@@ -12,12 +9,12 @@ import type { CodometerChangeKind } from "@codometer/interface";
 /** What `decide` reads. */
 export interface DecideArguments {
   /** Each side's items, unreadable ones included: their declarations are cut. */
-  all: { after: ChangeItem[]; before: ChangeItem[] };
-  changes: ChangeSet;
-  configuration: ResolvedCodometerChanges;
+  all: { after: TreeItem[]; before: TreeItem[] };
+  branch: Branch;
+  settings: ResolvedCodometerChanges;
   pairs: ItemPair[];
   /** Each side's items that can be read, which alone own files. */
-  readable: { after: ChangeItem[]; before: ChangeItem[] };
+  readable: { after: TreeItem[]; before: TreeItem[] };
   /** Folders of unreadable items, which no outer folder item owns into. */
   unreadableFolders: string[];
 }
@@ -32,4 +29,4 @@ export interface Decision {
 }
 
 /** The changed files each item owns. */
-export type Ownership = Map<ChangeItem, ChangedFile[]>;
+export type Ownership = Map<TreeItem, ChangedFile[]>;

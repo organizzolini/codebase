@@ -24,7 +24,7 @@ describe(UnlistedService, () => {
 
     expect(
       instance.find({
-        changes: {
+        branch: {
           after: snapshot,
           before: snapshot,
           files: [
@@ -34,7 +34,7 @@ describe(UnlistedService, () => {
           ],
           root: ".",
         },
-        configuration: {
+        settings: {
           ignore: ["*.md"],
           projects: { configuration: "c.ts", marker: "**/project.json" },
           types: [],

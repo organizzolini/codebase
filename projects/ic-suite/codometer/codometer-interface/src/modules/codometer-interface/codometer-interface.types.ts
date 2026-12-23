@@ -2,6 +2,13 @@ import type { REPORT_FAILURE_KINDS } from "./codometer-interface.constants";
 
 // 🏷️ Types
 
+/** Something a change report could not read or measure. */
+export interface ChangeFailure {
+  project: string;
+  reason: string;
+  subject: string;
+}
+
 /** One thing a branch created, updated, deleted or moved. */
 export interface ChangedItem {
   change: CodometerChangeKind;
@@ -47,7 +54,7 @@ export type CodometerChangeKind = "created" | "deleted" | "moved" | "updated";
 /** What a branch changed: its items, and its projects measured on both sides. */
 export interface CodometerChangeReport {
   /** What could not be read or measured, and the project holding it. */
-  failures: { project: string; reason: string; subject: string }[];
+  failures: ChangeFailure[];
   items: ChangedItem[];
   /** The source of each touched project. */
   metrics: ProjectMetrics[];

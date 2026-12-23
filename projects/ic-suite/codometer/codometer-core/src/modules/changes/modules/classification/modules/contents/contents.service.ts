@@ -6,7 +6,7 @@ import { SyntaxService } from "../../../../../syntax/syntax.service";
 import { SnapshotsService } from "../../../snapshots/snapshots.service";
 
 import type { SyntaxMatch } from "../../../../../syntax/syntax.types";
-import type { ChangeItem } from "../../../items/items.types";
+import type { TreeItem } from "../../../items/items.types";
 import type { CodeArguments, Span } from "./contents.types";
 
 /* v8 ignore start -- the decorator helper emits a branch no test can reach */
@@ -74,7 +74,7 @@ export class ContentsService {
   /**
    * A file's code: blank lines and line ends dropped. A link or binary file is compared whole, and anything else, such as a submodule, is `undefined`.
    */
-  code({
+  readCode({
     declarations,
     directory,
     imports,
@@ -114,9 +114,9 @@ export class ContentsService {
   }
 
   /** A declaration's code, indentation aside, since moving it re-indents it. */
-  declaration(
+  readDeclaration(
     directory: string,
-    { path: filePath, span }: ChangeItem,
+    { path: filePath, span }: TreeItem,
   ): string | undefined {
     return this.snapshots
       .readEntry(directory, filePath)
@@ -136,16 +136,17 @@ export class ContentsService {
     after: Omit<CodeArguments, "imports">,
     imports: "keep" | "names",
   ): boolean {
-    const written = this.code({ ...before, imports: "keep" });
+    const written = this.readCode({ ...before, imports: "keep" });
 
     if (written === undefined) {
       return false;
     }
 
     return (
-      written === this.code({ ...after, imports: "keep" }) ||
+      written === this.readCode({ ...after, imports: "keep" }) ||
       (imports === "names" &&
-        this.code({ ...before, imports }) === this.code({ ...after, imports }))
+        this.readCode({ ...before, imports }) ===
+          this.readCode({ ...after, imports }))
     );
   }
 }

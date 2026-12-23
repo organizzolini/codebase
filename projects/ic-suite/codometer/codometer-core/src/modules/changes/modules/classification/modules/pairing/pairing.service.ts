@@ -2,9 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import { ContentsService } from "../contents/contents.service";
 import { LinesService } from "../lines/lines.service";
-import { prefixOf } from "../ownership/ownership.utilities";
+import { pathPrefixOf } from "../ownership/ownership.utilities";
 
-import type { ChangeItem } from "../../../items/items.types";
+import type { TreeItem } from "../../../items/items.types";
 import type {
   ItemPair,
   MatchKeys,
@@ -36,8 +36,8 @@ export class PairingService {
   /** Whether two items share at least half of their code. */
   private areAlike(
     { code }: PairingState,
-    before: ChangeItem,
-    after: ChangeItem,
+    before: TreeItem,
+    after: TreeItem,
   ): boolean {
     return this.lines.areAlike(
       code("before", before) ?? "",
@@ -49,15 +49,15 @@ export class PairingService {
    * An item's own code: a declaration's, else its declaring file's without imports. A `folders` item has none.
    */
   private codeOf(
-    { after, before }: PairArguments["changes"],
+    { after, before }: PairArguments["branch"],
     side: "after" | "before",
-    item: ChangeItem,
+    item: TreeItem,
   ): string | undefined {
     const { directory } = side === "after" ? after : before;
     const code =
       item.extent.kind === "declaration"
-        ? this.contents.declaration(directory, item)
-        : this.contents.code({
+        ? this.contents.readDeclaration(directory, item)
+        : this.contents.readCode({
             declarations: [],
             directory,
             imports: "drop",
@@ -72,25 +72,25 @@ export class PairingService {
    * The after folder item most of a folder's files were renamed into, when that is more than half of them. The deepest of equals.
    */
   private folderHolding(
-    { extent }: ChangeItem,
-    candidates: ChangeItem[],
-    { before: { paths }, files }: PairArguments["changes"],
-  ): ChangeItem | undefined {
-    const prefix = prefixOf(extent.path);
+    { extent }: TreeItem,
+    candidates: TreeItem[],
+    { before: { paths }, files }: PairArguments["branch"],
+  ): TreeItem | undefined {
+    const prefix = pathPrefixOf(extent.path);
     const half = paths.filter((each) => each.startsWith(prefix)).length / 2;
     const moved = files.flatMap(({ after, before }) =>
       after && before?.startsWith(prefix) ? [after] : [],
     );
-    let found: undefined | { count: number; item: ChangeItem };
+    let found: undefined | { count: number; item: TreeItem };
 
     for (const item of candidates) {
-      const folder = prefixOf(item.extent.path);
+      const folder = pathPrefixOf(item.extent.path);
       const count = moved.filter((each) => each.startsWith(folder)).length;
       const better =
         !found ||
         count > found.count ||
         (count === found.count &&
-          folder.length > prefixOf(found.item.extent.path).length);
+          folder.length > pathPrefixOf(found.item.extent.path).length);
 
       if (count > half && better) {
         found = { count, item };
@@ -102,10 +102,10 @@ export class PairingService {
 
   /** Items by the key each has, in order; one without a key is left out. */
   private groupBy(
-    items: Set<ChangeItem>,
+    items: Set<TreeItem>,
     key: MatchKeys["after"],
-  ): Map<string, ChangeItem[]> {
-    const groups = new Map<string, ChangeItem[]>();
+  ): Map<string, TreeItem[]> {
+    const groups = new Map<string, TreeItem[]>();
 
     for (const item of items) {
       const found = key(item);
@@ -148,7 +148,7 @@ export class PairingService {
   private matchContents(
     left: Unpaired,
     state: PairingState,
-    accepts: (before: ChangeItem, after: ChangeItem) => boolean,
+    accepts: (before: TreeItem, after: TreeItem) => boolean,
   ): ItemPair[] {
     const pairs: ItemPair[] = [];
 
@@ -156,7 +156,7 @@ export class PairingService {
       const candidates = [...left.after].filter((each) =>
         accepts(before, each),
       );
-      const after = this.folderHolding(before, candidates, state.changes);
+      const after = this.folderHolding(before, candidates, state.branch);
 
       if (after) {
         pairs.push({ after, before });
@@ -172,11 +172,11 @@ export class PairingService {
    * The stages of folder items. The evidence is the folder, not one file of it: across projects, only its files or its staying put count.
    */
   private matchFolders(left: Unpaired, state: PairingState): ItemPair[] {
-    const place = (item: ChangeItem): string =>
+    const place = (item: TreeItem): string =>
       this.placeOf(item.path, item.name);
-    const renamed = (item: ChangeItem): string =>
+    const renamed = (item: TreeItem): string =>
       this.placeOf(item.project, state.translated(item));
-    const named = (item: ChangeItem): string =>
+    const named = (item: TreeItem): string =>
       this.placeOf(item.project, item.name);
     // A folder two items share is not evidence of where either one went.
     const shared = new Set([
@@ -218,7 +218,7 @@ export class PairingService {
   private matchIdentical(left: Unpaired, state: PairingState): ItemPair[] {
     const key = (
       side: "after" | "before",
-      item: ChangeItem,
+      item: TreeItem,
     ): string | undefined => {
       const code = state.code(side, item);
 
@@ -235,7 +235,7 @@ export class PairingService {
    * Stage 4: the only two of a name. In one project a declaration is itself however much it changed; otherwise the two must be alike.
    */
   private matchName(left: Unpaired, state: PairingState): ItemPair[] {
-    const named = (item: ChangeItem): string =>
+    const named = (item: TreeItem): string =>
       this.placeOf(item.project, item.name);
 
     return [
@@ -267,9 +267,9 @@ export class PairingService {
 
   /** Stage 1: the same path and name, identical code first. */
   private matchPlace(left: Unpaired, state: PairingState): ItemPair[] {
-    const after = (item: ChangeItem): string =>
+    const after = (item: TreeItem): string =>
       this.placeOf(item.path, item.name);
-    const before = (item: ChangeItem): string =>
+    const before = (item: TreeItem): string =>
       this.placeOf(state.translated(item), item.name);
 
     return [
@@ -307,26 +307,26 @@ export class PairingService {
   }
 
   /** The items whose folder holds another of them. */
-  private sharingFolders(items: Set<ChangeItem>): ChangeItem[] {
+  private sharingFolders(items: Set<TreeItem>): TreeItem[] {
     const folders = this.groupBy(items, ({ extent }) => extent.path);
 
     return [...folders.values()].filter(({ length }) => length > 1).flat();
   }
 
   /** What the stages share: git's renames applied, and each item's code once. */
-  private start({ changes }: PairArguments): PairingState {
+  private start({ branch }: PairArguments): PairingState {
     const renames = new Map(
-      changes.files.flatMap(({ after, before }) =>
+      branch.files.flatMap(({ after, before }) =>
         before && after ? [[before, after] as const] : [],
       ),
     );
-    const codes = new Map<ChangeItem, string | undefined>();
+    const codes = new Map<TreeItem, string | undefined>();
 
     return {
-      changes,
+      branch,
       code: (side, item) => {
         if (!codes.has(item)) {
-          codes.set(item, this.codeOf(changes, side, item));
+          codes.set(item, this.codeOf(branch, side, item));
         }
 
         return codes.get(item);

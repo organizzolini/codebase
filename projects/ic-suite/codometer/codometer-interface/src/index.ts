@@ -18,6 +18,7 @@ export { CodometerInterfaceService } from "./modules/codometer-interface/codomet
 
 export type {
   ChangedItem,
+  ChangeFailure,
   CodeStatisticsResult,
   CodometerChangeKind,
   CodometerChangeReport,

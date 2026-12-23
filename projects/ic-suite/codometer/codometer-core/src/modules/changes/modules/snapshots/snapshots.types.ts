@@ -11,7 +11,7 @@ export interface ChangedFile {
 }
 
 /** Both sides of a branch, on disk while they are being read. */
-export interface ChangeSet {
+export interface Branch {
   after: Snapshot;
   before: Snapshot;
   /** What differs between them; a submodule is listed here and in no snapshot. */

@@ -13,7 +13,7 @@ import { ProjectsService } from "./modules/projects/projects.service";
 
 import type { SyntaxTree } from "../../../syntax/syntax.types";
 import type {
-  ChangeItem,
+  TreeItem,
   FindItemsArguments,
   ItemSearch,
   ItemSearchState,
@@ -55,20 +55,18 @@ export class ItemsService {
     type: ResolvedCodometerChangeType,
     filePath: string,
   ): boolean {
-    return (
-      type.countsIgnored || !matchesAny(state.configuration.ignore, filePath)
-    );
+    return type.countsIgnored || !matchesAny(state.settings.ignore, filePath);
   }
 
   /** The items the files of the tree declare, a closed folder's aside. */
   private findFileItems(
     state: ItemSearchState,
     closed: (filePath: string) => string | undefined,
-  ): ChangeItem[] {
-    const items: ChangeItem[] = [];
+  ): TreeItem[] {
+    const items: TreeItem[] = [];
 
     for (const filePath of state.snapshot.paths) {
-      const reaching = state.configuration.types.filter(
+      const reaching = state.settings.types.filter(
         (type) =>
           type.files.length > 0 &&
           this.reaches(state, type, filePath) &&
@@ -89,7 +87,7 @@ export class ItemsService {
   private findFolderItems(
     state: ItemSearchState,
     closed: (filePath: string) => string | undefined,
-  ): ChangeItem[] {
+  ): TreeItem[] {
     const contents = new Map<string, string[]>();
 
     for (const filePath of state.snapshot.paths) {
@@ -103,7 +101,7 @@ export class ItemsService {
     }
 
     return [...contents].flatMap(([folder, held]) =>
-      state.configuration.types
+      state.settings.types
         .filter(
           (type) =>
             matchesAny(type.folders, folder) &&
@@ -154,7 +152,7 @@ export class ItemsService {
     state: ItemSearchState,
     filePath: string,
     types: ResolvedCodometerChangeType[],
-  ): ChangeItem[] {
+  ): TreeItem[] {
     const tree = types.some((type) => this.needsTree(type))
       ? this.readTree(state, filePath)
       : undefined;
@@ -163,7 +161,7 @@ export class ItemsService {
     const extents = { declaration: filePath, file: filePath, folder, stem };
     const project = this.projectOf(state, filePath);
 
-    const items: ChangeItem[] = [];
+    const items: TreeItem[] = [];
 
     for (const { extent, label, name, selector } of types) {
       const declared = tree && selector && this.syntax.query(tree, selector);
@@ -254,7 +252,7 @@ export class ItemsService {
 
   /** The changed paths, indexed by folder, and the tree's projects. */
   private startSearch(search: FindItemsArguments): ItemSearchState {
-    const { changedPaths, configuration, snapshot } = search;
+    const { changedPaths, settings, snapshot } = search;
     const changedNames = new Map<string, string[]>();
 
     for (const filePath of changedPaths) {
@@ -269,7 +267,7 @@ export class ItemsService {
       changed: new Set(changedPaths),
       changedNames,
       failures: [],
-      projects: this.projects.list(snapshot, configuration.projects.marker),
+      projects: this.projects.list(snapshot, settings.projects.marker),
       // `.` is the tree itself, which holds every changed file.
       touched: new Set(
         changedPaths.flatMap((each) => [".", ...this.ancestorsOf(each)]),
@@ -284,7 +282,7 @@ export class ItemsService {
    */
   find(search: FindItemsArguments): ItemSearch {
     const state = this.startSearch(search);
-    const closed = this.folderCloser(search.configuration.types);
+    const closed = this.folderCloser(search.settings.types);
     const items = [
       ...this.findFolderItems(state, closed),
       ...this.findFileItems(state, closed),

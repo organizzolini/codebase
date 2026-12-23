@@ -176,7 +176,7 @@ export async function classify({
       ],
     },
   );
-  const configuration = {
+  const settings = {
     ignore,
     projects: {
       configuration: "codometer.config.ts",
@@ -185,27 +185,27 @@ export async function classify({
     types,
   };
 
-  const changes = snapshots.open({
+  const branch = snapshots.open({
     base: "main",
     head: undefined,
     workingDirectory: repository.root,
   });
 
   try {
-    const changedPaths = changes.files.flatMap(({ after, before: old }) =>
+    const changedPaths = branch.files.flatMap(({ after, before: old }) =>
       [old, after].filter((each) => each !== undefined),
     );
-    const search = (snapshot: typeof changes.after): ItemSearch =>
-      items.find({ changedPaths, configuration, snapshot });
+    const search = (snapshot: typeof branch.after): ItemSearch =>
+      items.find({ changedPaths, settings, snapshot });
 
     return classification.classify({
-      after: search(changes.after),
-      before: search(changes.before),
-      changes,
-      configuration,
+      after: search(branch.after),
+      before: search(branch.before),
+      branch,
+      settings,
     });
   } finally {
-    snapshots.remove(changes);
+    snapshots.remove(branch);
   }
 }
 

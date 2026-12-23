@@ -21,9 +21,10 @@ import type {
   ReportChangesArguments,
 } from "./changes.types";
 import type { ProjectOutcome } from "./modules/project-metrics/project-metrics.types";
-import type { ChangeSet } from "./modules/snapshots/snapshots.types";
+import type { Branch } from "./modules/snapshots/snapshots.types";
 import type { ResolvedCodometerChanges } from "@codometer/input";
 import type {
+  ChangeFailure,
   CodometerChangeReport,
   ReportFailure,
 } from "@codometer/interface";
@@ -57,24 +58,24 @@ export class ChangesService {
   /** Makes the report out of what was found and measured, reading the last of the two sides. */
   private assemble({
     args,
-    changes,
+    branch,
     classified,
     outcomes,
     settings,
   }: AssembleReportArguments): CodometerChangeReport {
     const { marker } = settings.projects;
-    const measured = this.metrics.shape(changes, outcomes);
+    const measured = this.metrics.collectMetrics(branch, outcomes);
     const weighed = this.bundleSizes.weigh({
       baselineDirectory:
         args.baselineDirectory &&
         path.resolve(args.workingDirectory, args.baselineDirectory),
-      projects: this.projects.list(changes.after, marker),
-      root: changes.root,
+      projects: this.projects.list(branch.after, marker),
+      root: branch.root,
     });
 
     return {
       failures: this.unique([
-        ...this.attribute(changes, marker, classified.failures),
+        ...this.attribute(branch, marker, classified.failures),
         ...measured.failures,
         ...weighed.failures,
       ]),
@@ -87,15 +88,15 @@ export class ChangesService {
 
   /** Puts each file that could not be read under the project holding it, after the branch or before. */
   private attribute(
-    changes: ChangeSet,
+    branch: Branch,
     marker: string,
     failures: ReportFailure[],
-  ): CodometerChangeReport["failures"] {
-    const after = this.projects.list(changes.after, marker);
-    const before = this.projects.list(changes.before, marker);
+  ): ChangeFailure[] {
+    const after = this.projects.list(branch.after, marker);
+    const before = this.projects.list(branch.before, marker);
 
     return failures.map(({ reason, subject }) => {
-      const holder = changes.after.paths.includes(subject)
+      const holder = branch.after.paths.includes(subject)
         ? this.projects.locate(after, subject)
         : this.projects.locate(before, subject);
 
@@ -104,7 +105,7 @@ export class ChangesService {
   }
 
   /** Both sides' changed paths, which both item searches must be given. */
-  private changedPathsOf({ files }: ChangeSet): string[] {
+  private changedPathsOf({ files }: Branch): string[] {
     const paths = new Set<string>();
 
     for (const { after, before } of files) {
@@ -120,7 +121,7 @@ export class ChangesService {
 
   /** Reads the top configuration, which must say what counts as a change, then writes out both sides. */
   private async openBranch(args: ReportChangesArguments): Promise<{
-    changes: ChangeSet;
+    branch: Branch;
     configurationPath: string;
     settings: ResolvedCodometerChanges;
   }> {
@@ -137,15 +138,13 @@ export class ChangesService {
     }
 
     const { base, head, workingDirectory } = args;
-    const changes = this.snapshots.open({ base, head, workingDirectory });
+    const branch = this.snapshots.open({ base, head, workingDirectory });
 
-    return { changes, configurationPath, settings };
+    return { branch, configurationPath, settings };
   }
 
   /** Says each failure once, since both sides of a project can fail the same way. */
-  private unique(
-    failures: CodometerChangeReport["failures"],
-  ): CodometerChangeReport["failures"] {
+  private unique(failures: ChangeFailure[]): ChangeFailure[] {
     return [
       ...new Map(
         failures.map((failure) => [JSON.stringify(failure), failure]),
@@ -157,25 +156,24 @@ export class ChangesService {
 
   /** Lists what the branch changed since it left `base`, and measures every touched project on both sides. */
   async report(args: ReportChangesArguments): Promise<BranchReport> {
-    const { changes, configurationPath, settings } =
-      await this.openBranch(args);
+    const { branch, configurationPath, settings } = await this.openBranch(args);
 
     // Everything is read inside, since both sides are gone once removed.
     try {
       const search = {
-        changedPaths: this.changedPathsOf(changes),
-        configuration: settings,
+        changedPaths: this.changedPathsOf(branch),
+        settings,
       };
       const classified = this.classification.classify({
-        after: this.items.find({ ...search, snapshot: changes.after }),
-        before: this.items.find({ ...search, snapshot: changes.before }),
-        changes,
-        configuration: settings,
+        after: this.items.find({ ...search, snapshot: branch.after }),
+        before: this.items.find({ ...search, snapshot: branch.before }),
+        branch,
+        settings,
       });
       const outcomes: ProjectOutcome[] = [];
 
       for (const { sides, skipped, target } of await this.metrics.prepare({
-        changes,
+        branch,
         configurationPath,
         settings,
       })) {
@@ -199,7 +197,7 @@ export class ChangesService {
       return {
         report: this.assemble({
           args,
-          changes,
+          branch,
           classified,
           outcomes,
           settings,
@@ -207,7 +205,7 @@ export class ChangesService {
         types: settings.types,
       };
     } finally {
-      this.snapshots.remove(changes);
+      this.snapshots.remove(branch);
     }
   }
 }

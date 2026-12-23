@@ -15,7 +15,7 @@ import { ItemsService } from "./items.service";
 import { NamesService } from "./modules/names/names.service";
 import { ProjectsService } from "./modules/projects/projects.service";
 
-import type { ChangeItem, ItemSearch } from "./items.types";
+import type { TreeItem, ItemSearch } from "./items.types";
 import type { ResolvedCodometerChangeType } from "@codometer/input";
 
 const PROVIDERS = [
@@ -119,7 +119,7 @@ describe(ItemsService, () => {
 
     return service.find({
       changedPaths: options.changed ?? paths,
-      configuration: {
+      settings: {
         ignore: options.ignore ?? [],
         projects: {
           configuration: "codometer.config.ts",
@@ -134,7 +134,7 @@ describe(ItemsService, () => {
   /** Each item as `type name path`. */
   function listed({ items }: ItemSearch): string[] {
     return items.map(
-      (item: ChangeItem) => `${item.type} ${item.name} ${item.path}`,
+      (item: TreeItem) => `${item.type} ${item.name} ${item.path}`,
     );
   }
 

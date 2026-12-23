@@ -22,7 +22,7 @@ describe(ContentsService, () => {
     imports: "drop" | "keep" | "names" = "keep",
     spans: { end: number; start: number }[] = [],
   ): string | undefined =>
-    service.code({
+    service.readCode({
       declarations: spans.map((span) => ({
         extent: { kind: "declaration", path: filePath },
         name: "left",
@@ -107,7 +107,7 @@ describe(ContentsService, () => {
 
   it("has no code for what is not there", () => {
     expect(
-      service.code({
+      service.readCode({
         declarations: [],
         directory: tree(),
         imports: "keep",
@@ -120,7 +120,7 @@ describe(ContentsService, () => {
 
   it("reads a declaration whatever its indentation", () => {
     expect(
-      service.declaration(tree(), {
+      service.readDeclaration(tree(), {
         extent: { kind: "declaration", path: "a.yaml" },
         name: "b",
         path: "a.yaml",

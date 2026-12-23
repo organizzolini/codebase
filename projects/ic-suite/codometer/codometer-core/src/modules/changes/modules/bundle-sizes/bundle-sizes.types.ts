@@ -1,12 +1,11 @@
 import type { Project } from "../items/modules/projects/projects.types";
-import type { ChangeFailures } from "../project-metrics/project-metrics.types";
-import type { ProjectMetrics } from "@codometer/interface";
+import type { ChangeFailure, ProjectMetrics } from "@codometer/interface";
 
 // 🏷️ Types
 
 /** The bundle sizes of every project that has any. */
 export interface WeighedProjects {
-  failures: ChangeFailures;
+  failures: ChangeFailure[];
   sizes: ProjectMetrics[];
 }
 
