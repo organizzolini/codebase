@@ -181,6 +181,12 @@ See the [write-tests skill](../../../.agents/skills/write-tests/SKILL.md) and th
 
 ## Syncing with the cluster
 
+To fill a local database for testing, run `nx run caelundas-db:seed` (add
+`-- --start=<date> --end=<date>` for other days): it migrates, copies this month's
+production events, and ingests them. Add a new table to its `--table` list in
+`project.json`. See the
+[persistence README](../../common/persistence/README.md#seeding-a-local-database).
+
 Run `nx run caelundas-db:sync -- --source <endpoint> --target <endpoint>` to move
 this project's tables between `local` and its `production` or `staging`
 databases in the cluster, over a `kubectl port-forward` that closes afterwards.

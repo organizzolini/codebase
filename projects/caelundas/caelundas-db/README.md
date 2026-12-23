@@ -33,6 +33,16 @@ would try to create its tables again: reset it with
 `nx run persistence:postgres:recreate`, then start an application or run
 `nx run caelundas-db:migration:run`.
 
+### Seeding a local database
+
+`nx run caelundas-db:seed` migrates the local database, through the
+`migration` target that comes with the first migration. A project with a
+production database also sets `POSTGRESQL_SEED_SOURCE` to `production` in the
+`seed` target's `options.env`, which then loads rows through the `sync` target.
+It declares what is loaded in the same target's `options.args`, as `--filter`
+templates; see the
+[persistence README](../../common/persistence/README.md#seeding-a-local-database).
+
 ### Entity relationship diagram
 
 The entity relationship diagram is generated from every TypeORM entity file

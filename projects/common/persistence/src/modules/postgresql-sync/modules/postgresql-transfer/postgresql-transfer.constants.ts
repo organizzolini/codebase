@@ -46,8 +46,9 @@ export const refreshedViewsMessage = (
   dryRun: boolean,
   target: string,
 ): string => {
-  if (views.length === 0) return `🔁 No materialized views in ${target}`;
-  const verb = dryRun ? "Would refresh" : "Refreshed";
+  if (views.length === 0)
+    return `🔁 Skipped refreshing: no materialized views in ${target}`;
+  const verb = dryRun ? "Previewed refreshing" : "Refreshed";
   return `🔁 ${verb} the materialized views of ${target}: ${views.join(", ")}`;
 };
 

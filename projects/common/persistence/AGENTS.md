@@ -2,7 +2,7 @@
 
 **Type**: NestJS library package (`@codebase/persistence`) and nest-commander
 command line (`postgresql-export`, `postgresql-import`, `postgresql-sync`,
-`typeorm-migration-sql`, and the drawing commands `render-tree-data`,
+`postgresql-seed`, `typeorm-migration-sql`, and the drawing commands `render-tree-data`,
 `render-directed-acyclic-graph-data`, and `render-graph-data`)
 
 **Purpose**: Three jobs. The library is the one way a database-backed project
@@ -57,6 +57,7 @@ src/
         modules/postgresql-merge-rows/     # Pages each table: verify, upsert, then the deferred writes
         modules/postgresql-merge-sql/      # Builds the statements, reads nothing
       modules/postgresql-port-forward/  # Reads the project's role Secret and holds one kubectl port-forward open for every cluster database
+      modules/postgresql-seed/      # The postgresql-seed command behind every `seed` target: nx run start, migrate, sync, and ingest, with --filter templates
       modules/postgresql-refresh/   # Refreshes the target schema's materialized views after a sync, those read first
       modules/postgresql-transfer/  # PostgresqlTransferService: resolves both ends, lists the tables, then merges or replaces them, dry run included
     bitmap-query/                   # BitmapQueryService, BitmapQueryModule: a filter tree compiled to one roaring-bitmap SQL expression, grouped level counts, paged members; the adopter names the tables, and the member key may be integer or bigint, below 2^31

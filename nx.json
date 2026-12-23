@@ -1086,6 +1086,15 @@
       "description": "Security scanning: secrets, Python AST, dependency vulnerabilities, licenses, and infrastructure misconfiguration. An nx:noop aggregator.",
       "executor": "nx:noop"
     },
+    "seed": {
+      "cache": false,
+      "description": "Migrate a database project's local database and load part of its production rows, through the persistence postgresql-seed command, one step at a time: start the local services, ensure Postgres, run the migrations, and, when the target sets `POSTGRESQL_SEED_SOURCE` to `production`, sync from production to local and refresh the materialized views. A project declares its limits as `--filter` templates in `options.args`, with `{start}`, `{end}`, or `{maximum}`; the persistence README lists the options. It only ever writes to the local database. Never cached: it reads and changes live databases.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "SWC_NODE_PROJECT=projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register projects/common/persistence/src/persistence.main.ts postgresql-seed --project {projectName} {args}",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "spell-check": [
       {
         "cache": true,

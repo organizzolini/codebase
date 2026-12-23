@@ -17,6 +17,16 @@ each entity to `DATABASE_ENTITIES` in
 Keep migrations under `migrations/`. They are never run or synchronized on
 application startup.
 
+### Seeding a local database
+
+`nx run lexico-db:seed` migrates the local database, through the
+`migration` target that comes with the first migration. A project with a
+production database also sets `POSTGRESQL_SEED_SOURCE` to `production` in the
+`seed` target's `options.env`, which then loads rows through the `sync` target.
+It declares what is loaded in the same target's `options.args`, as `--filter`
+templates; see the
+[persistence README](../../common/persistence/README.md#seeding-a-local-database).
+
 ### Entity relationship diagram
 
 The entity relationship diagram is generated from every TypeORM entity file

@@ -63,6 +63,14 @@
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
+    "seed": {
+      "options": {
+        "args": "--filter \"numbers=value <= {maximum}\" --filter \"number_tags=value <= {maximum}\"",
+        "env": {
+          "POSTGRESQL_SEED_SOURCE": "production"
+        }
+      }
+    },
     "spell-check": {},
     "sqlfluff-format": {},
     "sqlfluff-lint": {},
@@ -71,6 +79,7 @@
     "sync": {
       "options": {
         "env": {
+          "PGOPTIONS": "-c search_path=enumerrans",
           "POSTGRESQL_SYNC_PROJECT": "enumerrans"
         }
       }

@@ -611,7 +611,9 @@ describe(PostgresqlTransferService, () => {
 
       await service.run(plan({ refreshViews: true }));
 
-      expect(logged().join("\n")).toContain("No materialized views");
+      expect(logged().join("\n")).toContain(
+        "Skipped refreshing: no materialized views",
+      );
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

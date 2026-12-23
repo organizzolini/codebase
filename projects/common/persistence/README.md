@@ -409,7 +409,7 @@ await service.members(tables, query, { page, path, sort: { column: "size" } });
 - `query.chosenHeadings` keeps only the filters it names as headings, and `total` counts those. A
   level whose group it names none of keeps all, and `members` ignores it.
 - `query.measures` asks for totals over each heading's own numbers: `{ name, aggregate:
-  "count" | "max" | "min" | "sum", column? }`, a `column` of the members table for all but
+"count" | "max" | "min" | "sum", column? }`, a `column` of the members table for all but
   `count`. Each heading returns `measures`, `{ [name]: number | null }` (`{}` when none were
   asked); an empty set gives `0` for count and `null` for the others. They are computed inside
   the level statement as a lateral aggregate over the heading's set, restriction and path.
@@ -767,6 +767,58 @@ URI carrying query parameters is refused, so nothing can set a TLS mode or any
 other connection option. The truncate for `--clean --data` connects through
 the `pg` driver with no `ssl` option at all. A server that requires TLS is
 therefore not reachable through these commands today.
+
+## Seeding a local database
+
+Every `*-db` project has a `seed` target, which gives a machine with nothing but
+Docker a migrated local database holding production rows, to test API routes and
+take screenshots against. It only ever writes to `local`.
+
+```bash
+pnpm exec nx run caelundas-db:seed                                            # this UTC month's events
+pnpm exec nx run caelundas-db:seed -- --start=2026-03-01 --end=2026-03-31
+pnpm exec nx run enumerrans-db:seed -- --maximum=1000
+pnpm exec nx run lexico-db:seed                                               # migrate only
+```
+
+The `postgresql-seed` command runs these steps one at a time and stops at the
+first that fails:
+
+1. `installation:start:local-services`
+2. `persistence:postgres-ensure`
+3. `<project>:migration:run`
+4. When the target sets `POSTGRESQL_SEED_SOURCE` to `production`, as
+   `caelundas-db` and `enumerrans-db` do, `<project>:sync -- --source production
+--target local --refresh-views`, with the project's `--filter` and `--table`.
+   Without it, the project is only migrated.
+5. With `--ingest`, `<project>:ingest -- --environment local`, so the analytical
+   copies hold the new rows without waiting for pg_cron.
+
+A production seed reads the cluster with the kubeconfig in `KUBECONFIG`, by
+default the workspace's `.kube/config`, and fails before step 1 when there is
+none. A cloud session writes it from `CLUSTER_READER_KUBECONFIG` with
+`pnpm exec nx run installation:start:kubeconfig`.
+
+| Project         | Option                           | Loads                                                    | Default                                                |
+| --------------- | -------------------------------- | -------------------------------------------------------- | ------------------------------------------------------ |
+| `caelundas-db`  | `--start <date>`, `--end <date>` | `calendar_events` overlapping those days, and their tags | This UTC month; with only `--start`, one month from it |
+| `enumerrans-db` | `--maximum <number>`             | `numbers` up to it, their `number_tags`, and their edges | Every number                                           |
+
+Dates are `YYYY-MM-DD` and `--maximum` a whole number; anything else is refused
+before any step runs, as is `--end` without `--start`. A period with no events
+fails and names it. An event still open at one end overlaps every period on that
+side. Every other table is copied in full, so counts stored in them, such as
+enumerrans' `filters`, stay production's. An `aliquot_edges` row is kept by its
+`source`, so its `target` may be past `--maximum`. As with any sync, rows already
+in the local database stay.
+
+A project declares its limit in its `seed` target, as `--filter` templates in
+`options.args` in which `{start}`, `{end}`, and `{maximum}` are filled. A
+condition naming `{maximum}` is left out without `--maximum`. A condition reaches
+only the tables whose foreign keys lead to it, so a table with none needs its
+own. `--table` names the only tables to sync: `caelundas-db` leaves out the
+metric catalog, which its migrations seed and a merge of every table refuses, so
+a new table there must be added.
 
 ## Syncing with the cluster
 

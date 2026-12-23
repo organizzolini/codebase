@@ -35,6 +35,16 @@ about a run (sources, documents, model messages, failed attempts, token usage)
 lives in LangGraph checkpoints, found by that thread id. Write affirmations with
 `GenerationService.addAffirmations`.
 
+### Seeding a local database
+
+`nx run affirmancy-db:seed` migrates the local database, through the
+`migration` target that comes with the first migration. A project with a
+production database also sets `POSTGRESQL_SEED_SOURCE` to `production` in the
+`seed` target's `options.env`, which then loads rows through the `sync` target.
+It declares what is loaded in the same target's `options.args`, as `--filter`
+templates; see the
+[persistence README](../../common/persistence/README.md#seeding-a-local-database).
+
 ### Entity relationship diagram
 
 The entity relationship diagram is generated from every TypeORM entity file

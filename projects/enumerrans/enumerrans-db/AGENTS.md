@@ -29,9 +29,9 @@
   query took 220-290 ms or ran out of memory, and a column per tag takes
   24-53 ms. The spec requires under 100 ms.
 - Never edit a migration that has run; add the next one.
-- The edge and root guard triggers name their tables without a schema, so
-  `nx run enumerrans-db:sync` fails on `group_edges` unless run with
-  `PGOPTIONS="-c search_path=enumerrans"`.
+- The edge and root guard triggers name their tables without a schema, so the
+  `sync` target, which `seed` runs, sets `PGOPTIONS="-c search_path=enumerrans"`;
+  any other client writing to `group_edges` needs it too.
 - `sync --mode replace` cannot drop a table a view reads, so merge `tags` and
   `tag_edges`, which `tag_trees` reads, and `numbers` and `number_tags`, which
   `numbers_source` reads.
