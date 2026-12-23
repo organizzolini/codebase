@@ -29,9 +29,19 @@ export const skippedMessage = (reference: string): string =>
 export const dryRunPushMessage = (reference: string): string =>
   `🌵 Dry run, would push ${reference}`;
 
-/** Reports a digest the registry would not give for a pushed image. */
-export const noDigestMessage = (reference: string): string =>
-  `❌ Cannot read the digest of ${reference}`;
+/** How many times a pushed image's digest is read in all. */
+export const DIGEST_ATTEMPTS = 4;
+
+/** Seconds between digest reads, as the registry can trail a push. */
+export const DIGEST_RETRY_DELAY = 5;
+
+/** Reports a digest the registry would not give, and why. */
+export const noDigestMessage = (reference: string, reason: string): string =>
+  `❌ Cannot read the digest of ${reference}${reason === "" ? "" : `: ${reason}`}`;
+
+/** Follows a failed digest read with when it is tried again. */
+export const retryingDigestMessage = (failure: string): string =>
+  `${failure}\n🔁 Trying again in ${String(DIGEST_RETRY_DELAY)}s`;
 
 /** Every project-owned Helm values file, which semantic-release also commits. */
 export const VALUES_GLOB = "projects/*/*/infrastructure/helm-values.yaml";

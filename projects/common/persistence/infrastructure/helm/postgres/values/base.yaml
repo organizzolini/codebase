@@ -79,6 +79,8 @@ pooler:
     max_prepared_statements: "100"
     default_pool_size: "10"
     max_client_conn: "100"
+    # Without search_path here, a project's unqualified SQL finds no tables
+    track_extra_parameters: IntervalStyle,search_path
   resources:
     requests:
       cpu: 10m
