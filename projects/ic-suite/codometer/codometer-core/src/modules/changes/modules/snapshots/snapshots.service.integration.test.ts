@@ -312,6 +312,31 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
     });
   });
 
+  it("leaves an initialized submodule's index alone", async () => {
+    expect.hasAssertions();
+
+    const library = createRepository({ "inner.txt": "inner\n" });
+    const root = createRepository({ "a.txt": "a\n" });
+    git(
+      root,
+      "-c",
+      "protocol.file.allow=always",
+      "submodule",
+      "add",
+      library,
+      "module",
+    );
+    commit(root);
+    const index = path.join(root, ".git/modules/module/index");
+    const later = new Date("2040-01-01T00:00:00Z");
+    utimesSync(path.join(root, "module/inner.txt"), later, later);
+    const bytes = readFileSync(index);
+
+    await compare(root, readRoot);
+
+    expect(readFileSync(index)).toStrictEqual(bytes);
+  });
+
   it("reads the whole repository from a folder inside it", async () => {
     expect.hasAssertions();
 

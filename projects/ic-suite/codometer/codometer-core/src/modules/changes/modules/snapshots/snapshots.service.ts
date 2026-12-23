@@ -159,6 +159,8 @@ export class SnapshotsService {
         encoding: "utf8",
         env: {
           ...environment,
+          // Else `add` has git refresh, and so rewrite, each submodule's own index.
+          GIT_OPTIONAL_LOCKS: "0",
           // Writing a side out must not download into the repository.
           GIT_LFS_SKIP_SMUDGE: "1",
           ...(args.index === undefined ? {} : { GIT_INDEX_FILE: args.index }),
@@ -271,8 +273,9 @@ export class SnapshotsService {
       base: [args.base, baseCommit],
       head: [headName, headCommit],
     });
-    const scratch = realpathSync(
-      mkdtempSync(path.join(tmpdir(), "codometer-changes-")),
+    // Resolved first, so no failure can leave a folder behind.
+    const scratch = mkdtempSync(
+      path.join(realpathSync(tmpdir()), "codometer-changes-"),
     );
 
     try {
