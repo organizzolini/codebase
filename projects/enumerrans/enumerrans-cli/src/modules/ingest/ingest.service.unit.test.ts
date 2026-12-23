@@ -88,7 +88,7 @@ describe(IngestService, () => {
     await built.instance.ingest(12);
 
     expect(manager.query).toHaveBeenCalledWith(
-      "analyze numbers, divisor_edges, aliquot_edges, filters",
+      "analyze numbers, number_tags, divisor_edges, aliquot_edges, filters",
     );
   });
 

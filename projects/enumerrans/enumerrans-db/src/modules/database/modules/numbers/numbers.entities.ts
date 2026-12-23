@@ -16,6 +16,8 @@ import {
   GraphTarget,
 } from "@codebase/persistence";
 
+import { Tag } from "../catalog/catalog.entities";
+
 import type { Relation } from "typeorm";
 
 // 🧬 Entities
@@ -144,4 +146,25 @@ export class DivisorEdge {
   @JoinColumn({ name: "target" })
   @ManyToOne(() => NumberEntity, { onDelete: "CASCADE" })
   targetNumber?: Relation<NumberEntity>;
+}
+
+/**
+ * One row of `number_tags`: a tag a number carries.
+ *
+ * `value` has no foreign key to `numbers`; the tag is deleted with its links.
+ */
+@Entity()
+@Index("number_tags_tag_id_value", ["tagId", "value"])
+export class NumberTag {
+  @JoinColumn({ name: "tag_id" })
+  @ManyToOne(() => Tag, { onDelete: "CASCADE" })
+  tag?: Relation<Tag>;
+
+  /** The tag carried. */
+  @PrimaryColumn("uuid")
+  tagId!: string;
+
+  /** The number that carries it. */
+  @PrimaryColumn("bigint")
+  value!: string;
 }

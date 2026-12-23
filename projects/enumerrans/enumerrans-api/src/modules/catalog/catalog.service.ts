@@ -15,6 +15,8 @@ import {
 
 import { ViewsService } from "../views/views.service";
 
+import { SERVED_TAGS } from "./catalog.constants";
+
 import type { CatalogEntity } from "./catalog.entities";
 import type { GraphQLData } from "@codebase/interface";
 
@@ -57,7 +59,6 @@ export class CatalogService {
           note,
           rank,
           slug,
-          tag,
           width,
         }) => ({
           field: field ?? null,
@@ -70,7 +71,8 @@ export class CatalogService {
           note,
           oeis: [
             ...(FIELDS.find((candidate) => candidate.slug === field)?.oeis ??
-              TAGS.find((candidate) => candidate.slug === tag)?.oeis ??
+              // Most tag groups share a slug with the tag above theirs.
+              TAGS.find((candidate) => candidate.slug === slug)?.oeis ??
               []),
           ],
           rank,
@@ -104,7 +106,7 @@ export class CatalogService {
         note,
         rank,
       })),
-      tags: TAGS.map(({ name, note, oeis, parents, rank, slug }) => ({
+      tags: SERVED_TAGS.map(({ name, note, oeis, parents, rank, slug }) => ({
         name,
         note,
         oeis: [...oeis],
