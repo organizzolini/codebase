@@ -368,7 +368,7 @@ describe("main end-to-end suite", () => {
       ).resolves.toBe(1);
     });
 
-    it("leaves the read model current after a run", async () => {
+    it("leaves the tag trees current after a run", async () => {
       expect.hasAssertions();
 
       await run(
@@ -377,27 +377,20 @@ describe("main end-to-end suite", () => {
         [detectable("Fresh", "2026-07-05T12:00:00Z")],
       );
       const { dataSource } = database;
-      const [counts] = await dataSource.query<
-        { events: string; facts: string }[]
-      >(
-        `select
-          (select count(*) from calendar_events) as events,
-          (select count(*) from calendar_event_tag_sets) as facts`,
-      );
       const fresh = await dataSource.query<
         { is_direct: boolean; tag_name: string }[]
       >(
-        `select t.name as tag_name, t.id = any(f.tag_ids) as is_direct
-          from calendar_event_tag_sets as f
-          inner join calendar_events as e on e.id = f.calendar_event_id
-          inner join tags as t on t.id = any(f.tag_ids || f.ancestor_tag_ids)
+        `select t.name as tag_name, t.id = l.tag_id as is_direct
+          from calendar_events as e
+          inner join calendar_event_tags as l on l.calendar_event_id = e.id
+          inner join tag_trees as tt on tt.descendant_id = l.tag_id
+          inner join tags as t on t.id = tt.ancestor_id
           where e.name = 'Fresh'
           order by t.name`,
       );
 
-      expect(counts?.facts).toBe(counts?.events);
-      // The tag the event was given, and the node above it, are in the facts
-      // refreshed in the transaction that wrote the event.
+      // The tag the event was given, and the node above it, are in the tag
+      // trees refreshed after the run wrote the event.
       expect(fresh).toStrictEqual(
         expect.arrayContaining([
           { is_direct: true, tag_name: "Perfective" },

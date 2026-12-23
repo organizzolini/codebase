@@ -110,7 +110,7 @@ describe("the month's bars draw the groups the API counted", () => {
     expect(readPills(readCell("2027-01-01"))).toStrictEqual([]);
   });
 
-  it("reads one group query and its days' counts, and no events, while every group is closed", async () => {
+  it("reads one group query, its days' counts with it, and no events, while every group is closed", async () => {
     await renderCalendarRoute(MONTH, { api: { events: EVENTS } });
 
     await waitFor(() => {
@@ -128,10 +128,8 @@ describe("the month's bars draw the groups the API counted", () => {
     expect(
       reads.filter((call) => isCalendarEventsEventPageCall(call)),
     ).toStrictEqual([]);
-    expect(reads.map((call) => call.grouping)).toStrictEqual([
-      [["body"]],
-      [["during_day"]],
-    ]);
+    expect(reads.map((call) => call.grouping)).toStrictEqual([[["body"]]]);
+    expect(reads[0]?.selection).toContainEqual({ days: true });
   });
 
   it("lists in an open bar only the events that run through its span, a week's leaving out the month's", async () => {

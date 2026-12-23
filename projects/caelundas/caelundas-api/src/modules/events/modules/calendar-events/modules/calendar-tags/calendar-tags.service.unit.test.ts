@@ -79,7 +79,7 @@ describe(CalendarTagsService, () => {
 
     expect(parse).toHaveBeenCalledWith(input, index, catalog);
     expect(findFacets).toHaveBeenCalledWith(
-      { dates: ["2026-03-01", "2026-03-31"] },
+      ["2026-03-01", "2026-03-31"],
       parsedFilter,
       index,
     );

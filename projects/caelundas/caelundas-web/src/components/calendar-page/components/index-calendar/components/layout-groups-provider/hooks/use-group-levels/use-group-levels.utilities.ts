@@ -217,6 +217,8 @@ export function toGroupPages(
             at,
             0,
             buildCompareOnlyNode(previous, {
+              // A group only in the previous period has no events now.
+              counts: readEventCounts([], query.extras),
               emptyValues,
               extras: query.extras,
               hasChildren: nodeHasChildren(previous.key, level, query),
@@ -281,6 +283,7 @@ export function toPages(store: GroupLevelsStore): Map<string, PageData> {
 function buildCompareOnlyNode(
   previous: CalendarGroupFieldsFragment,
   context: Readonly<{
+    counts: Pick<GroupNodeRead, "count" | "dayCounts" | "spanCounts">;
     emptyValues: ReadonlyMap<string, null | number>;
     extras: GroupLevelsQuery["extras"];
     hasChildren: boolean;
@@ -305,7 +308,7 @@ function buildCompareOnlyNode(
   }
 
   return {
-    count: 0,
+    ...context.counts,
     events: null,
     hasChildren: context.hasChildren,
     id: `${context.parent}/${String(context.level)}:${previous.key ?? ""}`,

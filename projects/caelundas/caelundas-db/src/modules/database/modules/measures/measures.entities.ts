@@ -7,7 +7,7 @@ import { CatalogEntity } from "../facets/facets.entities";
 /**
  * One row of the `measures` table: a thing measured about a group of events, in the catalog only.
  *
- * Reference data the migration seeds. A measure with an `aggregate` is stored in `calendar_event_facts`, which the refresh computes in SQL from `expression` and `predicate` over `calendar_events` aliased `e`.
+ * Reference data the migration seeds. A measure's `aggregate`, `expression` and `predicate` describe SQL over `calendar_events` aliased `e`; no statement reads them since the metrics facts were dropped.
  */
 @Check("measures_aggregate", `"aggregate" in ('max', 'min', 'sum')`)
 @Check("measures_unit", `"unit" in ('count', 'duration', 'instant', 'none')`)

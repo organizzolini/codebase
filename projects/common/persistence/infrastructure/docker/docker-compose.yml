@@ -112,6 +112,14 @@ configs:
       cron_database=$(psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -tAc "SHOW cron.database_name")
       psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$POSTGRES_DB" -c "CREATE DATABASE \"$$cron_database\";"
       psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$cron_database" -c "CREATE EXTENSION pg_cron;"
+      # A project's migration schedules its own jobs: a role may only ever
+      # schedule as itself.
+      for analytical in $${POSTGRES_ANALYTICAL_PROJECTS:-}; do
+        psql -v ON_ERROR_STOP=1 --username "$$POSTGRES_USER" --dbname "$$cron_database" <<SQL
+      GRANT USAGE ON SCHEMA cron TO $${analytical}_username;
+      GRANT EXECUTE ON FUNCTION cron.schedule_in_database(text, text, text, text, text, boolean) TO $${analytical}_username;
+      SQL
+      done
 
 volumes:
   postgres_data:

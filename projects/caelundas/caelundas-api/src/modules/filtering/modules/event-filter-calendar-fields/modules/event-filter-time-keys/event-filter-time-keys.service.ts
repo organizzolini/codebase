@@ -18,13 +18,12 @@ import {
 import type {
   DateRange,
   EventFilterRule,
-  EventPredicate,
   ParsedTimeKey,
   TimeEdge,
 } from "../../../../filtering.types";
 
 /**
- * Parses and compiles time-period tag keys and reads their bounding date ranges.
+ * Parses time-period tag keys and reads their bounding date ranges.
  */
 @Injectable()
 export class EventFilterTimeKeysService {
@@ -36,60 +35,11 @@ export class EventFilterTimeKeysService {
 
   // 🔐 Private Fields
 
-  private readonly discreteOperators = new Set<string>(
-    Object.values(DISCRETE_OPERATORS),
-  );
-
   private readonly timePeriodIds = new Set<string>(TIME_PERIOD_IDS);
 
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** A duration key as a test of the event's minutes, or null. */
-  private compileDurationKey(value: string): EventPredicate | null {
-    const bucket = DURATION_BUCKETS.find((entry) => entry.value === value);
-
-    return bucket === undefined
-      ? null
-      : (event) =>
-          event.durationMinutes >= bucket.minimum &&
-          event.durationMinutes <= bucket.maximum;
-  }
-
-  /** A parsed time key as a test of an event, or null. */
-  private compileParsedKey(parsed: ParsedTimeKey): EventPredicate | null {
-    if (parsed.period === "duration") {
-      return this.compileDurationKey(parsed.bucket);
-    }
-
-    if (parsed.period === "hour") {
-      return parsed.edge === "end"
-        ? (event) => event.endLocalHour === parsed.value
-        : (event) => event.startLocalHour === parsed.value;
-    }
-
-    if (parsed.period === "weekday") {
-      return parsed.edge === "end"
-        ? (event) => this.readWeekday(event.endLocalDay) === parsed.value
-        : (event) => this.readWeekday(event.startLocalDay) === parsed.value;
-    }
-
-    return this.compileRangeKey(parsed.edge, parsed.range);
-  }
-
-  /** A date-period time key's range as a test on its event edge. */
-  private compileRangeKey(edge: TimeEdge, range: DateRange): EventPredicate {
-    const [first, last] = range;
-
-    if (edge === "end") {
-      return (event) => event.endLocalDay >= first && event.endLocalDay <= last;
-    }
-
-    return edge === "during"
-      ? (event) => event.endLocalDay >= first && event.startLocalDay <= last
-      : (event) => event.startLocalDay >= first && event.startLocalDay <= last;
-  }
 
   /** Normalizes legacy hyphenated end/during prefixes to underscore form. */
   private normalizeTimeField(field: string): string {
@@ -285,47 +235,6 @@ export class EventFilterTimeKeysService {
   }
 
   // 🌎 Public Methods
-
-  /** Turns one time key or bare time period id into a test of an event, or null. */
-  public compileTimeKey(key: string): EventPredicate | null {
-    if (this.isTimePeriod(key)) {
-      return () => true;
-    }
-
-    const parsed = this.parseTimeKey(key);
-
-    return parsed === null ? null : this.compileParsedKey(parsed);
-  }
-
-  /** A tag-operator rule on a time period whose values are valid time keys. */
-  public compileTimeRule(
-    operator: string,
-    values: readonly string[],
-  ): EventPredicate | null {
-    const texts = this.eventFilterValuesService.readTexts(values);
-
-    if (texts.length === 0 || !this.discreteOperators.has(operator)) {
-      return null;
-    }
-
-    const tests: EventPredicate[] = [];
-    let hasValid = false;
-
-    for (const key of texts) {
-      const test = this.compileTimeKey(key);
-
-      hasValid ||= test !== null;
-      tests.push(test ?? (() => false));
-    }
-
-    if (!hasValid) {
-      return null;
-    }
-
-    return operator === DISCRETE_OPERATORS.IS_ANY_OF
-      ? (event) => tests.some((test) => test(event))
-      : (event) => !tests.some((test) => test(event));
-  }
 
   /** Whether a field id names a known time period (including legacy hyphenated forms). */
   public isTimePeriod(field: string): boolean {

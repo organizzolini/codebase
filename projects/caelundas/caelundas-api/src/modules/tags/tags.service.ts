@@ -268,23 +268,6 @@ export class TagsService {
   }
 
   /**
-   * How many of the events carry each tag or a tag beneath it.
-   */
-  public countEvents(
-    events: readonly { allTagIds: ReadonlySet<string> }[],
-  ): Map<string, number> {
-    const counts = new Map<string, number>();
-
-    for (const event of events) {
-      for (const id of event.allTagIds) {
-        counts.set(id, (counts.get(id) ?? 0) + 1);
-      }
-    }
-
-    return counts;
-  }
-
-  /**
    * The ids of the tags an operation's flag keeps out.
    */
   public findBlocked(index: TagIndex, operation: FacetOperation): Set<string> {

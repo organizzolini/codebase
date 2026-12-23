@@ -12,11 +12,11 @@ Its views are one per project area (`caelundas`, `lexico`, `ic-suite`, …), plu
 
 ## Fields
 
-| Field    | Set on                                                   | Values                    | Who sets it                                      |
-| -------- | -------------------------------------------------------- | ------------------------- | ------------------------------------------------ |
-| Status   | Spec, parent issue, and commit sub-issue                 | Todo, In Progress, Done   | Todo and Done are automatic; you set In Progress |
-| Priority | Spec and any standalone issue                            | Urgent, High, Medium, Low | The agent that files it; never changed after     |
-| Effort   | Parent issue (one pull request) and any standalone issue | Low, Medium, High         | The agent that plans or files it                 |
+| Field    | Set on                                                   | Values                             | Who sets it                                                 |
+| -------- | -------------------------------------------------------- | ---------------------------------- | ----------------------------------------------------------- |
+| Status   | Spec, parent issue, and commit sub-issue                 | Todo, In progress, In review, Done | You set In progress when work starts; the rest is automatic |
+| Priority | Spec and any standalone issue                            | Urgent, High, Medium, Low          | The agent that files it; never changed after                |
+| Effort   | Parent issue (one pull request) and any standalone issue | Low, Medium, High                  | The agent that plans or files it                            |
 
 Never invent a value outside the list. If a field has no option you need, say so rather than editing the field.
 
@@ -52,6 +52,7 @@ Priority is how soon the work matters. Decide it yourself and do not ask the use
 - **When you file or plan an issue**, set Effort on every parent issue and standalone issue, and Priority on every root issue (a spec or a standalone issue) as part of filing it: `compliance issue` fails a root issue without one as soon as it opens.
 - **Before a pull request leaves draft**, both fields must be filled: `compliance pull-request` fails until the issue it closes has an Effort and the root of that issue's hierarchy has a Priority. If that root is an older issue with no Priority, fill the empty field from [Choosing priority](#choosing-priority) and say so in your report; never overwrite one that is set.
 - **When you start work**, set Status to **In Progress** on every layer the work is about to move — the spec, the parent issue, and the commit sub-issue. This replaces the retired `status:in-progress` label. Do it before the first failing test. Continuous Compliance starts any open ancestor you miss.
+- **Once a pull request is open**, Continuous Compliance sets the issues it closes to In progress, then to In review when every check passes. Never set In review by hand.
 - **When work finishes**, close the issue. The board marks it Done; there is nothing to set.
 - **When you find an open item with no Effort**, estimate it. Do not pad: a wrong Effort is corrected by the next reader, a missing one is not noticed.
 
@@ -77,7 +78,7 @@ set_field() {
   gh project item-edit --id "$item" --project-id "$project" \
     --field-id "$(jq -r --arg f "$field" '.fields[] | select(.name == $f) | .id' <<<"$fields")" \
     --single-select-option-id "$(jq -r --arg f "$field" --arg o "$option" \
-      '.fields[] | select(.name == $f) | .options[] | select(.name == $o) | .id' <<<"$fields")"
+      '.fields[] | select(.name == $f) | .options[] | select((.name | ascii_downcase) == ($o | ascii_downcase)) | .id' <<<"$fields")"
 }
 ```
 

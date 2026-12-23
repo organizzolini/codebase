@@ -2,10 +2,7 @@
 
 // 🔑 Public Constants
 
-/** Zone used when the dataset holds no event. */
-export const DEFAULT_TIMEZONE = "UTC";
-
-/** Metric slugs answered directly by the SQL dataset summary path. */
+/** Metric slugs of a dataset summary, read in the most common zone. */
 export const DATASET_SUMMARY_METRIC_SLUGS = [
   "events",
   "first-start",
@@ -14,6 +11,15 @@ export const DATASET_SUMMARY_METRIC_SLUGS = [
 
 /** Prefix for column distinct-value metrics on groups. */
 export const COLUMN_METRIC_PREFIX = "column:";
+
+/** Prefix for per-day event counts on groups, followed by the day. */
+export const DAY_METRIC_PREFIX = "day:";
+
+/** Most days a date filter may cover when a read counts days. */
+export const MAXIMUM_COUNTED_DAYS = 366;
+
+/** Rejects counting days over no date filter or too long a one. */
+export const DAYS_RANGE_MESSAGE = `Counting days needs a date filter of at most ${String(MAXIMUM_COUNTED_DAYS)} days.`;
 
 /** Prefix for tag distinct-value metrics on groups. */
 export const TAG_METRIC_PREFIX = "tag:";

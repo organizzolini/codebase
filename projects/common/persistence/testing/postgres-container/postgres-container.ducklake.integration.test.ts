@@ -224,7 +224,7 @@ describe("duckLake transactions and pg_cron", () => {
       const run = await awaitCronRun(admin, jobId);
 
       expect(run).toStrictEqual({
-        return_message: "1 row",
+        return_message: "SELECT 1",
         status: "succeeded",
       });
     } finally {
@@ -237,7 +237,7 @@ describe("duckLake transactions and pg_cron", () => {
       owner.query<{ threads: string }[]>(
         "SELECT * FROM ducklake.query('SELECT current_setting(''threads'')::varchar AS threads')",
       ),
-    ).resolves.toStrictEqual([{ threads: "2" }]);
+    ).resolves.toStrictEqual([{ threads: "1" }]);
   });
 
   it("times the first DuckDB query on a fresh connection against the second on the same one", async () => {

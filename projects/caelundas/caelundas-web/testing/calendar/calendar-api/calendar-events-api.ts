@@ -84,6 +84,7 @@ interface GroupBucket {
  */
 interface ParsedSelection {
   columns: string[];
+  days: boolean;
   metrics: string[];
   spans: EventSpanInput[];
   tags: string[];
@@ -174,7 +175,10 @@ export function answerCalendarEvents(
       .map((bucket) => ({
         key: bucket.key,
         label: bucket.label,
-        values: measureGroupBucket(bucket, selection, tree, timezone),
+        values: [
+          ...measureGroupBucket(bucket, selection, tree, timezone),
+          ...(selection.days ? countDays(bucket.events, overlapDates) : []),
+        ],
       }));
 
     return {
@@ -547,6 +551,32 @@ function countColumnDistinct(
   }
 
   return distinct.size;
+}
+
+/**
+ * A group's `day:YYYY-MM-DD` values: its events on each day of the date filter, in day order.
+ */
+function countDays(
+  events: readonly FixtureEvent[],
+  overlapDates: null | readonly [string, string],
+): MetricValueFieldsFragment[] {
+  const counts = new Map<string, number>();
+
+  for (const event of events) {
+    for (const key of readDerivedKeys(event, "during_day", overlapDates)) {
+      const day = key.slice("during_day_".length).replaceAll("_", "-");
+
+      counts.set(day, (counts.get(day) ?? 0) + 1);
+    }
+  }
+
+  return [...counts]
+    .toSorted(([left], [right]) => left.localeCompare(right))
+    .map(([day, value]) => ({
+      metric: `day:${day}`,
+      previous: null,
+      value,
+    }));
 }
 
 /**
@@ -1195,6 +1225,7 @@ function parseSelection(
 
   return {
     columns: [...new Set(columns)],
+    days: items.some((item) => item.days === true),
     metrics: [...new Set(metrics)],
     spans,
     tags: [...new Set(tags)],

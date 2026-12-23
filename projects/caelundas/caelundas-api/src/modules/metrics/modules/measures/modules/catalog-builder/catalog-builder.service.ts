@@ -16,7 +16,6 @@ import type {
   ExpressionOperator,
   MetricCatalog,
   MetricCatalogRows,
-  StoredMeasure,
 } from "../../measures.types";
 import type { Measure, MetricExpression } from "@codebase/caelundas-db";
 
@@ -68,7 +67,6 @@ export class CatalogBuilderService {
       progressiveOnly: spec.progressiveOnly ?? false,
       read: spec.read ?? null,
       slug: row.slug,
-      stored: this.toStored(row),
       unit,
     };
   }
@@ -233,23 +231,6 @@ export class CatalogBuilderService {
     }
 
     return slug;
-  }
-
-  /**
-   * The SQL a stored measure's row carries, or none when the row has no aggregate.
-   */
-  private toStored(row: Measure): null | StoredMeasure {
-    const { aggregate, expression, predicate } = row;
-
-    if (
-      (aggregate !== "max" && aggregate !== "min" && aggregate !== "sum") ||
-      expression === null ||
-      expression === undefined
-    ) {
-      return null;
-    }
-
-    return { aggregate, expression, predicate: predicate ?? null };
   }
 
   /**

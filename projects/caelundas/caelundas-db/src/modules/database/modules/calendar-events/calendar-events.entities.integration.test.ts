@@ -1,4 +1,7 @@
+import { randomUUID } from "node:crypto";
+
 import moment from "moment-timezone";
+import { DataSource } from "typeorm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
@@ -16,6 +19,9 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 /** Starting Postgres and running the migration takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
+/** The analytical ingest's job: its database, then its schema. */
+const JOB = "ingest_analytical_data/caelundas_testing/caelundas";
+
 /** The generated columns of one event, as the database stores them. */
 interface LocalTimeRow {
   end_local_day: string;
@@ -25,7 +31,8 @@ interface LocalTimeRow {
 
 /**
  * Inserts events on a throwaway Postgres migrated by the real migration and
- * asserts the stored generated columns hold each event's local day and hour.
+ * asserts the stored generated columns hold each event's local day and hour,
+ * and that the analytical ingest copies events and tags into DuckLake.
  */
 describe(CalendarEvent, () => {
   let database: DatabaseTestingModule;
@@ -62,6 +69,7 @@ describe(CalendarEvent, () => {
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
+      analytical: true,
       database: DatabaseModule,
       entities: [...DATABASE_ENTITIES],
       migrations: [...CAELUNDAS_DATABASE_MIGRATIONS],
@@ -192,5 +200,247 @@ describe(CalendarEvent, () => {
          values ('x', now(), now(), 1, 1, 'x', 'UTC', 3)`,
       ),
     ).rejects.toThrow(/(can only be|cannot insert a non-DEFAULT)/u);
+  });
+
+  describe("caelundas_analytical copies", () => {
+    let admin: DataSource;
+
+    const query = async <Row extends object>(
+      sql: string,
+      parameters: unknown[] = [],
+    ): Promise<Row[]> => database.dataSource.query<Row[]>(sql, parameters);
+
+    /** Each row of `source` as JSON with sorted keys, themselves sorted. */
+    const jsonRows = async (source: string): Promise<string[]> => {
+      const rows = await query(source);
+      return rows
+        .map((row) => JSON.stringify(row, Object.keys(row).toSorted()))
+        .toSorted((left, right) => left.localeCompare(right));
+    };
+
+    /** Each column of `table` as its name and type, in name order. */
+    const columns = async (table: string): Promise<string[]> => {
+      const rows = await query<{ definition: string }>(
+        `select attname || ' ' || format_type(atttypid, atttypmod) as definition
+           from pg_attribute
+          where attrelid = $1::regclass and attnum > 0 and not attisdropped
+          order by attname`,
+        [table],
+      );
+      return rows.map(({ definition }) => definition);
+    };
+
+    beforeAll(async () => {
+      admin = new DataSource({ type: "postgres", ...database.container.admin });
+      await admin.initialize();
+      // The test runs the job's command itself, so the schedule must not.
+      await admin.query(
+        "update cron.job set active = false where jobname = $1",
+        [JOB],
+      );
+    });
+
+    afterAll(async () => {
+      await admin.destroy();
+    });
+
+    it("schedules one job that copies every row and column, the tag links with their event's start, partitioned and sorted by it", async () => {
+      expect.hasAssertions();
+
+      const morning = await save(
+        "2030-03-04T14:00:00Z",
+        "2030-03-04T15:20:00Z",
+        "America/New_York",
+      );
+      const evening = await save(
+        "2031-06-01T10:00:00Z",
+        "2031-06-01T11:00:00Z",
+        "Europe/London",
+      );
+      const [sign, aries, taurus] = await query<{ id: string }>(
+        `insert into tags ("key", name, slug)
+         values ('sign', 'Sign', 'sign'), ('sign_aries', 'Aries', 'aries'), ('sign_taurus', 'Taurus', 'taurus')
+         returning id`,
+      );
+      await query(
+        `insert into tag_edges (source_node, target_node) values ($1, $2), ($1, $3)`,
+        [sign?.id, aries?.id, taurus?.id],
+      );
+      await query(
+        `insert into calendar_event_tags (calendar_event_id, tag_id) values ($1, $2), ($1, $3), ($4, $2)`,
+        [morning.id, aries?.id, taurus?.id, evening.id],
+      );
+
+      const [job] = await admin.query<
+        { command: string; database: string; username: string }[]
+      >("select command, database, username from cron.job where jobname = $1", [
+        JOB,
+      ]);
+
+      expect(job).toMatchObject({
+        database: "caelundas_testing",
+        username: "caelundas_username",
+      });
+
+      // Ingested before the view is refreshed, which marks no change.
+      await query(job?.command ?? "missing job");
+      await query("refresh materialized view tag_trees");
+
+      for (const table of [
+        "calendar_events",
+        "tag_edges",
+        "tag_trees",
+        "tags",
+      ]) {
+        const copied = await jsonRows(
+          `select * from caelundas_analytical.${table}`,
+        );
+
+        expect(copied.length).toBeGreaterThan(0);
+        expect(copied).toStrictEqual(
+          await jsonRows(`select * from caelundas.${table}`),
+        );
+        await expect(
+          columns(`caelundas_analytical.${table}`),
+        ).resolves.toStrictEqual(await columns(`caelundas.${table}`));
+      }
+
+      const links = await jsonRows(
+        "select * from caelundas_analytical.calendar_event_tags",
+      );
+
+      expect(links).toHaveLength(3);
+      expect(links).toStrictEqual(
+        await jsonRows(
+          `select link.*, event."start" from caelundas.calendar_event_tags as link
+           join caelundas.calendar_events as event on event.id = link.calendar_event_id`,
+        ),
+      );
+      await expect(
+        columns("caelundas_analytical.calendar_event_tags"),
+      ).resolves.toStrictEqual([
+        "calendar_event_id uuid",
+        "start timestamp with time zone",
+        "tag_id uuid",
+      ]);
+      await expect(
+        query(
+          `select lake.table_name, partitioned.transform, attribute.column_name
+             from ducklake.ducklake_partition_column as partitioned
+             join ducklake.ducklake_partition_info as info using (partition_id, table_id)
+             join ducklake.ducklake_table as lake using (table_id)
+             join ducklake.ducklake_column as attribute using (table_id, column_id)
+            where lake.end_snapshot is null and info.end_snapshot is null and attribute.end_snapshot is null
+            order by lake.table_name`,
+        ),
+      ).resolves.toStrictEqual(
+        ["calendar_event_tags", "calendar_events"].map((table) => ({
+          column_name: "start",
+          table_name: table,
+          transform: "year",
+        })),
+      );
+      await expect(
+        query(
+          `select lake.table_name, sorted.expression
+             from ducklake.ducklake_sort_expression as sorted
+             join ducklake.ducklake_sort_info as info using (sort_id, table_id)
+             join ducklake.ducklake_table as lake using (table_id)
+            where lake.end_snapshot is null and info.end_snapshot is null
+            order by lake.table_name`,
+        ),
+      ).resolves.toStrictEqual(
+        ["calendar_event_tags", "calendar_events"].map((table) => ({
+          expression: '"start"',
+          table_name: table,
+        })),
+      );
+    });
+
+    it("marks a change on a write to each source table", async () => {
+      expect.hasAssertions();
+
+      const count = async (): Promise<number> => {
+        const [row] = await query<{ count: string }>(
+          "select count(*) as count from caelundas_analytical.ingest_changes",
+        );
+        return Number(row?.count);
+      };
+      /** How many marks one write adds. */
+      const marks = async (write: () => Promise<unknown>): Promise<number> => {
+        const before = await count();
+        await write();
+        return (await count()) - before;
+      };
+      const event = await save(
+        "2032-01-01T10:00:00Z",
+        "2032-01-01T11:00:00Z",
+        "Europe/London",
+      );
+      const [parent, tag] = [randomUUID(), randomUUID()];
+
+      await expect(
+        marks(async () =>
+          query("update calendar_events set note = 'again' where id = $1", [
+            event.id,
+          ]),
+        ),
+      ).resolves.toBe(1);
+      await expect(
+        marks(async () =>
+          query(
+            `insert into tags (id, "key", name, slug) values ($1, 'marked', 'Marked', 'marked'), ($2, 'marking', 'Marking', 'marking')`,
+            [tag, parent],
+          ),
+        ),
+      ).resolves.toBe(1);
+      await expect(
+        marks(async () =>
+          query(
+            "insert into tag_edges (source_node, target_node) values ($1, $2)",
+            [parent, tag],
+          ),
+        ),
+      ).resolves.toBe(1);
+      await expect(
+        marks(async () =>
+          query(
+            "insert into calendar_event_tags (calendar_event_id, tag_id) values ($1, $2)",
+            [event.id, tag],
+          ),
+        ),
+      ).resolves.toBe(1);
+    });
+
+    it("removes the job and the tables on revert, and installs them again", async () => {
+      expect.hasAssertions();
+
+      const migrator = new DataSource({
+        ...database.dataSource.options,
+        migrations: [...CAELUNDAS_DATABASE_MIGRATIONS],
+      });
+      await migrator.initialize();
+      const installed = async (): Promise<number[]> => {
+        const jobs = await admin.query<unknown[]>(
+          "select 1 from cron.job where jobname = $1",
+          [JOB],
+        );
+        const tables = await query(
+          "select 1 from pg_class where relnamespace = to_regnamespace('caelundas_analytical') and relkind = 'r'",
+        );
+        return [jobs.length, tables.length];
+      };
+
+      await migrator.undoLastMigration();
+      await migrator.undoLastMigration();
+
+      await expect(installed()).resolves.toStrictEqual([0, 0]);
+
+      await migrator.runMigrations({ transaction: "each" });
+      await migrator.destroy();
+
+      // The five copies and the change marks.
+      await expect(installed()).resolves.toStrictEqual([1, 6]);
+    });
   });
 });
