@@ -8,7 +8,7 @@ import type { z } from "zod";
 export interface AnalyticalStatement {
   /** The statement to run. */
   readonly sql: string;
-  /** DuckDB threads for DuckLake scans; the server's own setting when unset. */
+  /** DuckDB threads for this statement; `ducklake.threads` when unset. */
   readonly threads?: number;
 }
 

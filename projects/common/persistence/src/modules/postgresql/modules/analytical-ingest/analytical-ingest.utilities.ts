@@ -13,6 +13,7 @@ import {
   MAX_CONCURRENT_ANALYTICAL_QUERIES,
   RECYCLE_DUCKLAKE_SQL,
   RECYCLE_TIMEOUT_MILLISECONDS,
+  RESET_DUCKLAKE_THREADS_SQL,
   SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL,
   SET_DUCKLAKE_MEMORY_LIMIT_SQL,
   SET_DUCKLAKE_SPILL_DIRECTORY_SQL,
@@ -84,8 +85,8 @@ export async function installAnalyticalIngest(
 }
 
 /**
- * Runs a statement on `<schema>_analytical`, capped and spilled, in one transaction,
- * one at a time per process. The schema comes from configuration, never a parameter.
+ * Runs one statement on `<schema>_analytical`, capped and spilled, in one transaction,
+ * singly per process. The schema comes from configuration, never a parameter.
  */
 export async function queryAnalytical<
   Row extends object = Record<string, unknown>,
@@ -149,9 +150,12 @@ async function queryCapped<Row extends object>(
   parameters: readonly unknown[],
 ): Promise<Row[]> {
   await runner.query(SET_DUCKLAKE_MEMORY_LIMIT_SQL);
-  if (threads !== undefined) {
-    await runner.query(setDuckLakeThreadsSql(threads));
-  }
+  // Set every time, since the session keeps the last query's threads.
+  await runner.query(
+    threads === undefined
+      ? RESET_DUCKLAKE_THREADS_SQL
+      : setDuckLakeThreadsSql(threads),
+  );
   await runner.query(SET_DUCKLAKE_SPILL_DIRECTORY_SQL);
   const rows = (await runner.query(sql, [...parameters])) as Row[];
   // Before the commit, after which the pooler may hand the session to another client.

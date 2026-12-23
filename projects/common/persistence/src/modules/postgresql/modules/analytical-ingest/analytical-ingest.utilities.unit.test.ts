@@ -11,6 +11,7 @@ import { analyticalSettingValue } from "../../../../../testing/postgres-containe
 import {
   CRON_DATABASE,
   RECYCLE_TIMEOUT_MILLISECONDS,
+  RESET_DUCKLAKE_THREADS_SQL,
 } from "./analytical-ingest.constants";
 import {
   installAnalyticalIngest,
@@ -145,7 +146,7 @@ describe("analytical-ingest utilities", () => {
     expect(repairs).toStrictEqual(["call ducklake.recycle_ddb()"]);
   });
 
-  it("sets the DuckLake threads a query asks for, before running it", async () => {
+  it("sets each query's DuckLake threads, or the server's, before running it", async () => {
     const runner = createMock<QueryRunner>({ isTransactionActive: true });
     runner.query.mockResolvedValue([]);
     const dataSource = createMock<DataSource>({
@@ -160,10 +161,14 @@ describe("analytical-ingest utilities", () => {
 
     expect(statements.filter((sql) => sql.includes("threads"))).toStrictEqual([
       "SELECT ducklake.raw_query('SET threads = 2')",
+      RESET_DUCKLAKE_THREADS_SQL,
     ]);
     expect(
       statements.indexOf("SELECT ducklake.raw_query('SET threads = 2')"),
     ).toBeLessThan(statements.indexOf("query"));
+    expect(statements.indexOf(RESET_DUCKLAKE_THREADS_SQL)).toBeLessThan(
+      statements.indexOf("query without"),
+    );
   });
 
   it("bounds each statement's time, inside the transaction", async () => {

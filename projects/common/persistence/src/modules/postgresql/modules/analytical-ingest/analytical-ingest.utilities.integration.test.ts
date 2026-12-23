@@ -471,13 +471,20 @@ describe("analytical ingest", () => {
       await lakeContainer.stop();
     });
 
-    it("runs a query on the DuckLake threads it asks for", async () => {
+    it("runs each query on the DuckLake threads it asks for, or the server's", async () => {
+      // One connection, so the second query gets the first one's session.
+      const session = await openSmall(1);
+      const sql =
+        "SELECT * FROM ducklake.query('SELECT current_setting(''threads'')::int AS threads')";
+
       await expect(
-        queryAnalytical(lake, {
-          sql: "SELECT * FROM ducklake.query('SELECT current_setting(''threads'')::int AS threads')",
-          threads: 2,
-        }),
+        queryAnalytical(session, { sql, threads: 2 }),
       ).resolves.toStrictEqual([{ threads: 2 }]);
+      await expect(queryAnalytical(session, sql)).resolves.toStrictEqual([
+        { threads: 1 },
+      ]);
+
+      await session.destroy();
     });
 
     it("runs a grouped query over the schema's DuckLake table and returns its rows", async () => {
