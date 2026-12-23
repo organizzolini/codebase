@@ -2,19 +2,19 @@
 
 // 🔑 Public Constants
 
-/** The word a label of digits, such as "3 PM", compares by: ahead of letters. */
+/** A digit label's word, such as "3 PM": before letters. */
 export const NUMBER_WORD = "0";
 
 /** The words a week's label begins with. */
 export const WEEK_WORDS = "Week of";
 
-/** The own order of a group of no tag: its key decides, after the tags. */
+/** Own order of a group of no tag: after tags. */
 export const NO_TAG_PLACE = 1_000_000_000;
 
-/** The own order of the group of events with none of the level's keys: last. */
+/** Own order of the keyless events' group: last. */
 export const OTHER_PLACE = 2_000_000_000;
 
-/** A group's key without the prefix saying which of an event's days it reads. */
+/** A group's key without its which-days prefix. */
 export const KEY_BODY_SQL =
   "case when substr(j.k, 2, 7) = 'during_' then substr(j.k, 9) when substr(j.k, 2, 4) = 'end_' then substr(j.k, 6) else substr(j.k, 2) end";
 

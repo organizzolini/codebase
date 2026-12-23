@@ -143,10 +143,7 @@ export class CalendarEventsMeasureService {
     );
   }
 
-  /**
-   * The whole set's values, over no events when none matched, and those of
-   * each group of the page. The whole has no counts and no period of its own.
-   */
+  /** The values of the whole set, without counts or period, and of each page group. */
   public measure(
     rows: readonly EventsRow[],
     context: MeasureContext,

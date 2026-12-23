@@ -42,7 +42,7 @@ function shape(catalog: MetricCatalog): unknown {
   };
 }
 
-/** What a measure may read: none, zero, and numbers that do not divide evenly. */
+/** Values a measure may read, some dividing unevenly. */
 const READINGS: readonly EmptyValue[] = [null, 0, 3, 7.25, 1_000_000.5];
 
 /** Rows of readings: all none, all zero, then a repeatable mix. */

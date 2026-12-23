@@ -17,12 +17,12 @@ import { NO_PLACE } from "../../../sorting/sorting.constants";
 import {
   KEY_BODY_SQL,
   MEASURED_COLUMNS,
+  NO_TAG_PLACE,
   NUMBER_WORD,
   OTHER_PLACE,
   toCaseSql,
   toNumberSql,
   toPartSql,
-  NO_TAG_PLACE,
   WEEK_WORDS,
 } from "./group-order.constants";
 
@@ -270,10 +270,7 @@ export class GroupOrderService {
 
   // 🌎 Public Methods
 
-  /**
-   * The groups with their sort values, and their order over an alias `o`.
-   * Nulls order last in both directions; ties go by own order, then key.
-   */
+  /** Groups with sort values, and their order over alias `o`. Nulls last; ties by own order, then key. */
   public compile(options: GroupOrderOptions): {
     order: string;
     relation: string;

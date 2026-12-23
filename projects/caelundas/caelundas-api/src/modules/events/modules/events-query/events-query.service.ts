@@ -376,10 +376,7 @@ export class EventsQueryService {
 
   // 🌎 Public Methods
 
-  /**
-   * The one statement answering a read: a `header` row, a `group` row per group
-   * of the page and one for the whole set, and its `day` or `event` rows.
-   */
+  /** One statement: a `header` row, `group` rows with the whole set's, and `day` or `event` rows. */
   public compile(query: EventsQuery): EventsStatement {
     const parameters: unknown[] = [];
     const match = this.match(query, parameters);

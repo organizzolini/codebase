@@ -5,7 +5,7 @@ const YEAR = [
   { field: "date", operator: "BETWEEN", values: ["2026-01-01", "2026-12-31"] },
 ];
 
-/** A tag, each time grouping, During ones, and levels mixing tags and times. */
+/** Tag, time, During, and mixed groupings. */
 const GROUPINGS = [
   ["planet"],
   ["month"],
@@ -25,7 +25,7 @@ const GROUPINGS = [
   ["hour_12", "aspect_harmonic", "duration_weeks"],
 ];
 
-/** Every key a group sorts by: the reserved ones, then some catalog metrics. */
+/** Every reserved sort key, then catalog metrics. */
 const SORTS = [
   ...[
     "name",

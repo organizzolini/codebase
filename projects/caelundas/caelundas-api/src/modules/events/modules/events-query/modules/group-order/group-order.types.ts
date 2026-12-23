@@ -15,7 +15,7 @@ export interface GroupOrderOptions {
   levels: readonly GroupSortLevel[];
 }
 
-/** A tag group's place in tree order, and its label's among the words. */
+/** A tag group's places in tree and label order. */
 export interface TagPlace {
   key: string;
   own: number;
