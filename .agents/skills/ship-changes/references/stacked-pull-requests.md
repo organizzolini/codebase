@@ -19,16 +19,18 @@ gh stack merge <top-pr> --yes --squash
 
 ### Without the `gh stack` extension
 
-A Claude Code session has no `gh stack`, so use the REST calls behind it. Register the pull requests as a stack, bottom first, as soon as the second one opens: until then GitHub neither merges them together nor scans the upper ones with CodeQL.
+Where `gh stack` is missing, as in a cloud session, use REST. Register the pull requests as a stack, bottom first, as soon as the second one opens: until then GitHub neither merges them together nor scans the upper ones with CodeQL.
 
 ```bash
-gh api -X POST repos/{owner}/{repo}/stacks -F 'pull_requests[]=<bottom>' -F 'pull_requests[]=<next>'   # prints the stack's number
+gh api -X POST repos/{owner}/{repo}/stacks -F 'pull_requests[]=<bottom>' -F 'pull_requests[]=<next>' --jq .number
 gh api -X POST repos/{owner}/{repo}/stacks/<stack>/add -F 'pull_requests[]=<top>'
-gh api -X PUT repos/{owner}/{repo}/pulls/<top-pr>/merge-async -f merge_action=merge_queue -f sha=<top head>   # prints details.uuid
-gh api repos/{owner}/{repo}/pulls/<top-pr>/merge-async/<uuid>                                              # until not `pending`
+gh api -X PUT repos/{owner}/{repo}/pulls/<top-pr>/merge-async -f merge_action=merge_queue -f sha=<top head> --jq .details.uuid
+gh api repos/{owner}/{repo}/pulls/<top-pr>/merge-async/<uuid> --jq .status   # until not `pending`
 ```
 
-`enqueued` means the whole stack is in the queue, and `failed` says which rule refused it. `ccr/auto_merge` and the plain `merge` endpoint do not take a stack.
+`enqueued` means the whole stack is in the queue, and `failed` says which rule refused it. The plain `merge` endpoint does not take a stack.
+
+To pass on a fix from a lower layer, or from `main`, merge each branch into the one above it, bottom first. The queue squashes each layer, so merge commits do not stop it.
 
 ## Step 1 across layers
 
