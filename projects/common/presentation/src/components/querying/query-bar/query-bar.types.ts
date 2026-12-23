@@ -22,12 +22,23 @@ export interface QueryAttribute extends QueryCatalogOption {
    */
   discrete?: undefined | { options?: readonly QueryCatalogOption[] };
   /**
+   * The slugs of attributes the Group, Select and Sort menus list it beneath.
+   */
+  parents?: readonly string[] | undefined;
+  /**
    * The Select menu's branch for it, and a note shown there instead.
    */
   select?:
     | undefined
     | { heading?: string | undefined; note?: string | undefined };
   strips: readonly Exclude<QueryFoldableStrip, "display">[];
+}
+
+/** An option as a menu lists it, perhaps beneath others. */
+export interface QueryAttributeRow extends QueryCatalogNodeOption {
+  parents?: readonly string[] | undefined;
+  select?: QueryAttribute["select"];
+  strips?: QueryAttribute["strips"] | undefined;
 }
 
 /** Icons in place of the strips' own, by strip; null draws none. */

@@ -1,14 +1,12 @@
 import { SlidersHorizontal } from "lucide-react";
 
-import { QueryStrip } from "../../../query-strip/query-strip";
-import { toListOptions } from "../../../query-strip/query-strip.utilities";
 import {
-  findOption,
-  nameOf,
-  toFold,
   toNodes,
   toReplaceMenu,
-} from "../../query-bar.utilities";
+} from "../../../query-nodes/query-nodes.utilities";
+import { QueryStrip } from "../../../query-strip/query-strip";
+import { toListOptions } from "../../../query-strip/query-strip.utilities";
+import { findOption, nameOf, toFold } from "../../query-bar.utilities";
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type { QueryBarInputStripProperties } from "../../query-bar.types";

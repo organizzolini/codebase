@@ -1,14 +1,14 @@
 import {
-  findOption,
-  listOffered,
   toNodes,
   toPlainWhenFlat,
-} from "../../query-bar.utilities";
+} from "../../../query-nodes/query-nodes.utilities";
+import { findOption, listOffered } from "../../query-bar.utilities";
 
 import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
 
 import type {
   QueryAttribute,
+  QueryAttributeRow,
   QueryCatalog,
   QueryCatalogNodeOption,
   QueryCatalogOption,
@@ -22,10 +22,11 @@ import type { SelectMenu } from "./select-strip.types";
 export function toSelectMenu(
   catalog: QueryCatalog,
   selecting: QueryState["selecting"],
+  tree: readonly QueryAttributeRow[],
 ): SelectMenu {
   const { attributes = [], metrics = [] } = selecting ?? {};
   const offered = listOffered(catalog.attributes, "select");
-  const { headings, rows } = toRows(offered);
+  const { headings, rows } = toRows(tree);
 
   for (const [heading, members] of headings) {
     heading.node = toPlainWhenFlat({
@@ -70,7 +71,7 @@ export function toSelectMenu(
  * The menu's options as first met: one standing for each heading, over its
  * members, and the rest at the top.
  */
-function toRows(attributes: readonly QueryAttribute[]): {
+function toRows(attributes: readonly QueryAttributeRow[]): {
   headings: Map<QueryCatalogNodeOption, QueryCatalogNodeOption[]>;
   rows: QueryCatalogNodeOption[];
 } {
@@ -79,12 +80,10 @@ function toRows(attributes: readonly QueryAttribute[]): {
   const rows: QueryCatalogNodeOption[] = [];
 
   for (const attribute of attributes) {
-    const { note, select } = attribute;
-    const row = { ...attribute, note: select?.note ?? note };
-    const name = select?.heading;
+    const name = attribute.select?.heading;
 
     if (name === undefined) {
-      rows.push(row);
+      rows.push(attribute);
       continue;
     }
 
@@ -95,7 +94,7 @@ function toRows(attributes: readonly QueryAttribute[]): {
       rows.push(heading);
     }
 
-    headings.set(heading, [...(headings.get(heading) ?? []), row]);
+    headings.set(heading, [...(headings.get(heading) ?? []), attribute]);
   }
 
   return { headings, rows };

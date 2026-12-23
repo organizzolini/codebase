@@ -1,13 +1,9 @@
 import { Filter } from "lucide-react";
 
+import { toGroupRows } from "../../../query-nodes/query-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
-import {
-  setSlice,
-  toChanges,
-  toFold,
-  toGroupNodes,
-} from "../../query-bar.utilities";
+import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
 import { RangePanel } from "./components/range-panel/range-panel";
 import {
@@ -68,7 +64,7 @@ export function FilterStrip(
   const { items, picked, targets, texts, toLimit, toPicked } = toOpener(
     catalog,
     rules,
-    toGroupNodes(catalog.attributes, false, failedAttributes),
+    toGroupRows(catalog.attributes, false, failedAttributes),
   );
 
   // 💪 Handlers

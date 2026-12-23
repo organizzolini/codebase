@@ -1,20 +1,14 @@
 import {
-  CATEGORY_PREFIX,
   DEFAULT_PAGE_SIZE,
   PAGE_KEEPING_SLICES,
   RELEVANCE_SORT,
   SCORED_OPERATORS,
 } from "./query-bar.constants";
 
-import type { QueryMenuNode } from "../query-menu-tree/query-menu-tree.types";
-import type {
-  QueryMenuModel,
-  QueryStripFold,
-} from "../query-strip/query-strip.types";
+import type { QueryStripFold } from "../query-strip/query-strip.types";
 import type {
   QueryAttribute,
   QueryBarStripProperties,
-  QueryCatalogNodeOption,
   QueryCatalogOption,
   QueryFilterNode,
   QueryFilterRule,
@@ -264,110 +258,6 @@ export function toFold(
   };
 }
 
-/** A menu's branch per attribute over its options, loaded on opening. */
-export function toGroupNodes(
-  attributes: readonly QueryAttribute[],
-  checkable: boolean,
-  failedAttributes: readonly string[] = [],
-): QueryMenuNode[] {
-  const options: QueryCatalogNodeOption[] = [];
-
-  for (const attribute of attributes) {
-    const offered = attribute.discrete?.options;
-    const node = toPlainWhenFlat({
-      checkable,
-      children:
-        offered === undefined
-          ? undefined
-          : toNodes(offered, `${attribute.slug}/`),
-      label: attribute.name,
-      lazy: offered === undefined,
-      status: toLoadStatus(attribute, failedAttributes),
-      value: attribute.slug,
-    });
-
-    options.push({ ...attribute, node });
-  }
-
-  return toNodes(options);
-}
-
-/** What an attribute's menu says while its options are absent. */
-export function toLoadStatus(
-  attribute: QueryAttribute | undefined,
-  failedAttributes: readonly string[],
-): string | undefined {
-  if (attribute === undefined || attribute.discrete?.options !== undefined) {
-    return undefined;
-  }
-
-  return failedAttributes.includes(attribute.slug)
-    ? "Could not load"
-    : "Loading…";
-}
-
-/** A menu's tree of the options, by category, valued `${prefix}${slug}`. */
-export function toNodes(
-  options: readonly QueryCatalogNodeOption[],
-  prefix = "",
-): QueryMenuNode[] {
-  const nodes: QueryMenuNode[] = [];
-  const branches = new Map<string, QueryMenuNode[]>();
-
-  for (const option of options) {
-    const { category, children, disabled, folder, icon, links, name, note } =
-      option;
-    const node: QueryMenuNode = {
-      label: name,
-      links,
-      note,
-      ...(disabled === undefined ? {} : { disabled }),
-      ...(icon === undefined ? {} : { icon }),
-      value: `${prefix}${option.slug}`,
-      ...(children === undefined
-        ? {}
-        : {
-            checkable: folder !== true,
-            children: toNodes(children, prefix),
-          }),
-      ...option.node,
-    };
-
-    if (category === undefined) {
-      nodes.push(node);
-      continue;
-    }
-
-    let branch = branches.get(category);
-
-    if (branch === undefined) {
-      branch = [];
-      branches.set(category, branch);
-      nodes.push({
-        children: branch,
-        defaultOpen: true,
-        label: category,
-        value: `${CATEGORY_PREFIX}${prefix}${category}`,
-      });
-    }
-
-    branch.push(node);
-  }
-
-  return nodes;
-}
-
-/** The node, without an ellipsis menu when no branch sits beneath it. */
-export function toPlainWhenFlat(node: QueryMenuNode): QueryMenuNode {
-  for (const child of node.children ?? []) {
-    if (child.children !== undefined) {
-      return node;
-    }
-  }
-
-  return { ...node, plain: true };
-}
-
 /**
  * The query as the API takes it: no layout or display, the page named, and
  * the slices copied as plain mutable lists.
@@ -424,31 +314,6 @@ export function toRankedQuery(next: QueryState): QueryState {
   return levels.length === 0 ? unsorted : { ...next, sorting: { levels } };
 }
 
-/**
- * The single-pick menu that replaces one pick: it offers no other pick, and
- * picking the current one again changes nothing.
- */
-export function toReplaceMenu(
-  items: readonly QueryMenuNode[],
-  picks: Readonly<{ current: string; picked: readonly string[] }>,
-  onReplace: (next: string) => void,
-): QueryMenuModel {
-  const { current, picked } = picks;
-  const others = new Set(picked);
-  others.delete(current);
-
-  return {
-    items: toFree(items, others),
-    multiple: false,
-    onValueChange: toSingle((next) => {
-      if (next !== current) {
-        onReplace(next);
-      }
-    }),
-    value: [current],
-  };
-}
-
 /** Hands a single-pick menu's one value to a handler. */
 export function toSingle(
   onPick: (value: string) => void,
@@ -475,26 +340,6 @@ function toClause(
   const node = { condition: { field, operator, values } };
 
   return negated === true ? { not: node } : node;
-}
-
-/** The nodes less others' picks, and less any category that empties. */
-function toFree(
-  nodes: readonly QueryMenuNode[],
-  others: ReadonlySet<string>,
-): QueryMenuNode[] {
-  const free: QueryMenuNode[] = [];
-
-  for (const node of nodes) {
-    const children = node.children && toFree(node.children, others);
-    const isEmptied =
-      node.value.startsWith(CATEGORY_PREFIX) && children?.length === 0;
-
-    if (!others.has(node.value) && !isEmptied) {
-      free.push(children === undefined ? node : { ...node, children });
-    }
-  }
-
-  return free;
 }
 
 /** A rule's values, less blank ones; a range's two bounds keep their places. */

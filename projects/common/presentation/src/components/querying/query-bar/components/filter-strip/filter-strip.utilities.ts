@@ -1,11 +1,13 @@
+import {
+  toLoadStatus,
+  toNodes,
+} from "../../../query-nodes/query-nodes.utilities";
 import { CATEGORY_PREFIX } from "../../query-bar.constants";
 import {
   countFilterNodes,
   findDiscrete,
   findOption,
   toChanges,
-  toLoadStatus,
-  toNodes,
 } from "../../query-bar.utilities";
 
 import {
@@ -28,6 +30,7 @@ import type { QueryMenuNode } from "../../../query-menu-tree/query-menu-tree.typ
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
   QueryAttribute,
+  QueryAttributeRow,
   QueryCatalog,
   QueryFilterRule,
   QueryRangeBounds,
@@ -203,7 +206,7 @@ export function toFilterLimit(
 export function toOpener(
   catalog: QueryCatalog,
   rules: readonly QueryFilterRule[],
-  branches: readonly QueryMenuNode[],
+  rows: readonly QueryAttributeRow[],
 ): {
   items: QueryMenuNode[];
   picked: string[];
@@ -214,6 +217,7 @@ export function toOpener(
 } {
   const { attributes } = catalog;
   const { discrete, kinds } = toKinds(attributes);
+  const branches = toNodes(rows);
   const items = toBranches(branches, discrete, false);
   const targets = toBranches(branches, discrete, true);
   const texts = new Set<QueryFilterRule>();

@@ -1,12 +1,12 @@
 import { Eye } from "lucide-react";
 
+import { toNodes } from "../../../query-nodes/query-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { CUSTOM_VIEW } from "../../query-bar.constants";
 import {
   findOption,
   nameOf,
   setSlice,
-  toNodes,
   toSingle,
 } from "../../query-bar.utilities";
 

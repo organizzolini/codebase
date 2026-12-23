@@ -122,8 +122,17 @@ depend only on what an API is sent of the query, its metrics and the path.
 and `category` (a branch, open at first, gathering those that share it); an
 attribute's `select.heading` nests its categories in the Select menu. Options
 nest through `children`, one allowed under several parents; a parent can be
-picked unless `folder`. An attribute is listed once, so has one `category`. A view's `query` is what picking it sets, and the strip
+picked unless `folder`. An attribute has one `category`. A view's `query` is what picking it sets, and the strip
 says Custom once filter, group, sort or another slice it sets differs.
+
+**Attributes beneath attributes.** `parents` names the attributes one is listed
+beneath in the Group, Select and Sort menus (`toAttributeTree`, in
+`querying/query-nodes/`); the Filter menu nests only options. A parent the strip
+does not offer is a heading with no box, shown only over something offered; one
+it offers is a box and a branch. Several parents show it under each. A disabled
+parent disables what is reached through it. Unknown parents, and links closing a
+cycle, are ignored. In the Group menu a nested attribute takes the place of a
+parent's option of the same slug, which the level's own menu still picks.
 
 **Your own strips.** An application composes the exported strips, `QueryStrip`
 or `QueryMenuTree` instead of `QueryBar`. Every strip takes `facets.before` and

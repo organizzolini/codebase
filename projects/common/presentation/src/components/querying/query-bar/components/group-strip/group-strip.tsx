@@ -1,14 +1,12 @@
 import { Layers } from "lucide-react";
 
+import {
+  toAttributeTree,
+  toGroupRows,
+} from "../../../query-nodes/query-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
-import {
-  listOffered,
-  setSlice,
-  toChanges,
-  toFold,
-  toGroupNodes,
-} from "../../query-bar.utilities";
+import { setSlice, toChanges, toFold } from "../../query-bar.utilities";
 
 import {
   toBulkChanges,
@@ -21,6 +19,7 @@ import {
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
+  QueryAttributeRow,
   QueryBarStripProperties,
   QueryPickChanges,
 } from "../../query-bar.types";
@@ -72,11 +71,10 @@ export function GroupStrip(
   const filters = value.grouping?.filters ?? [];
   const { items, limit, picked } = toGroupOpener(
     { filters, levels },
-    toGroupNodes(
-      listOffered(catalog.attributes, "group"),
-      true,
-      failedAttributes,
-    ),
+    toAttributeTree<QueryAttributeRow>(
+      toGroupRows(catalog.attributes, true, failedAttributes),
+      "group",
+    ).nodes,
     catalog.limits?.groupingFilters,
   );
 

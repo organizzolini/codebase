@@ -9,7 +9,7 @@ import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { QueryBar } from "../../query-bar";
-import { CATALOG, EMPTY_QUERY } from "../../query-bar.fixtures";
+import { CATALOG, EMPTY_QUERY, TREE_CATALOG } from "../../query-bar.fixtures";
 
 import type { QueryBarProperties } from "../../query-bar";
 import type { QueryCatalog, QueryState } from "../../query-bar.types";
@@ -43,6 +43,21 @@ function button(name: RegExp | string): HTMLElement {
   );
 }
 
+/** Opens the Group strip's menu over the tree of attributes. */
+async function drawTree(
+  initial: QueryState = EMPTY_QUERY,
+  catalog: QueryCatalog = TREE_CATALOG,
+): Promise<HTMLElement> {
+  render(
+    <Harness
+      catalog={catalog}
+      initial={initial}
+    />,
+  );
+
+  return openGroups();
+}
+
 /** The grouping last handed over. */
 function grouping(): QueryState["grouping"] {
   return emitted.at(-1)?.grouping;
@@ -68,6 +83,21 @@ function Harness(
       value={value}
     />
   );
+}
+
+/** Opens branches in turn, each inside the one before. */
+function openBranches(
+  tree: HTMLElement,
+  ...names: readonly RegExp[]
+): HTMLElement {
+  let scope = tree;
+
+  for (const name of names) {
+    scope = row(scope, name);
+    fireEvent.click(scope);
+  }
+
+  return scope;
 }
 
 /** Opens the Group strip's menu. */
@@ -571,6 +601,176 @@ describe("group strip", () => {
       });
 
       expect(emitted.at(-1)).not.toHaveProperty("grouping");
+    });
+  });
+
+  describe("attributes beneath attributes", () => {
+    it("heads them with an ancestor that cannot be picked", async () => {
+      const tree = await drawTree();
+      const heading = row(tree, /^Size/);
+
+      expect(heading.getAttribute("aria-checked")).toBeNull();
+      expect(
+        within(tree).queryByRole("treeitem", { name: /^Pari/ }),
+      ).toBeNull();
+
+      fireEvent.click(heading);
+
+      expect(emitted).toStrictEqual([]);
+      expect(row(heading, /^Parity/).getAttribute("aria-checked")).toBe(
+        "false",
+      );
+    });
+
+    it("draws a box and a branch, its attribute in place of its option", async () => {
+      const tree = await drawTree();
+      const parity = openBranches(tree, /^Size/, /^Parity/);
+
+      expect(
+        within(parity)
+          .getAllByRole("treeitem")
+          .map((item) => item.dataset["value"]),
+      ).toStrictEqual(["parity/odd", "parity/zero", "even"]);
+
+      tick(tree, /^Parity/);
+
+      expect(grouping()).toStrictEqual({ levels: ["parity"] });
+      expect(row(openBranches(parity, /^Even/), /^Four/)).toBeDefined();
+    });
+
+    it("keeps the option in the level's own menu", async () => {
+      render(
+        <Harness
+          catalog={TREE_CATALOG}
+          initial={{ ...EMPTY_QUERY, grouping: { levels: ["parity"] } }}
+        />,
+      );
+      fireEvent.click(button("Parity"));
+      fireEvent.click(row(await screen.findByRole("tree"), /^Even/));
+
+      expect(grouping()).toStrictEqual({
+        filters: ["parity/even"],
+        levels: ["parity"],
+      });
+    });
+
+    it("marks a narrowed one beneath others, and what holds it", async () => {
+      const tree = await drawTree({
+        ...EMPTY_QUERY,
+        grouping: { filters: ["even/four"], levels: ["even"] },
+      });
+      const parity = openBranches(tree, /^Size/);
+
+      expect(row(parity, /^Parity/).getAttribute("aria-checked")).toBe("mixed");
+
+      const even = row(openBranches(parity, /^Parity/), /^Even/);
+
+      expect(even.getAttribute("aria-checked")).toBe("mixed");
+    });
+
+    it("takes them with a branch's ellipsis menu", async () => {
+      const tree = await drawTree();
+
+      fireEvent.click(
+        within(tree).getByRole("button", { name: "Size options" }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitemcheckbox", {
+          name: "Group by children",
+        }),
+      );
+
+      expect(grouping()).toStrictEqual({
+        levels: ["parity", "square"],
+      });
+    });
+
+    it("lists one under each parent, picked once for both", async () => {
+      const tree = await drawTree();
+      const size = openBranches(tree, /^Size/);
+      const shape = openBranches(tree, /^Shape/);
+
+      fireEvent.click(
+        within(row(size, /^Square/)).getByTestId("query-option-box"),
+      );
+
+      expect(grouping()).toStrictEqual({ levels: ["square"] });
+      expect(row(shape, /^Square/).getAttribute("aria-checked")).toBe("true");
+    });
+
+    it("disables all beneath, unless reached through an enabled parent", async () => {
+      const tree = await drawTree(EMPTY_QUERY, {
+        ...TREE_CATALOG,
+        attributes: TREE_CATALOG.attributes.map((attribute) =>
+          attribute.slug === "size"
+            ? { ...attribute, disabled: true }
+            : attribute,
+        ),
+      });
+      const size = openBranches(tree, /^Size/);
+
+      expect(size.getAttribute("aria-disabled")).toBe("true");
+      expect(
+        within(tree).queryByRole("treeitem", { name: /^Pari/ }),
+      ).toBeNull();
+
+      const square = row(openBranches(tree, /^Shape/), /^Square/);
+
+      expect(square.getAttribute("aria-disabled")).toBeNull();
+    });
+
+    it("hides none that name each other, or an unknown one", async () => {
+      const tree = await drawTree();
+      const length = openBranches(tree, /^Length/);
+
+      expect(row(length, /^Prime/)).toBeDefined();
+    });
+
+    it("lists every attribute at the top without parents", async () => {
+      const tree = await drawTree(EMPTY_QUERY, {
+        ...TREE_CATALOG,
+        attributes: TREE_CATALOG.attributes.map(
+          ({ parents: _parents, ...attribute }) => attribute,
+        ),
+      });
+
+      expect(
+        within(tree)
+          .getAllByRole("treeitem")
+          .map((item) => item.dataset["value"]),
+      ).toStrictEqual(["parity", "even", "square", "prime", "length"]);
+    });
+
+    it("loads a nested one's options as it opens", async () => {
+      const load = vi.fn<(group: string) => void>();
+      const catalog: QueryCatalog = {
+        ...TREE_CATALOG,
+        attributes: TREE_CATALOG.attributes.map((attribute) =>
+          attribute.slug === "square"
+            ? { ...attribute, discrete: {} }
+            : attribute,
+        ),
+      };
+
+      render(
+        <Harness
+          catalog={catalog}
+          onLoadOptions={load}
+        />,
+      );
+      openBranches(await openGroups(), /^Shape/, /^Square/);
+
+      expect(load).toHaveBeenCalledExactlyOnceWith("square");
+    });
+
+    it("caps filters picked beneath others", async () => {
+      const tree = await drawTree(EMPTY_QUERY, {
+        ...TREE_CATALOG,
+        limits: { groupingFilters: 0 },
+      });
+      const even = openBranches(tree, /^Size/, /^Parity/, /^Even/);
+
+      expect(row(even, /^Four/).getAttribute("aria-disabled")).toBe("true");
     });
   });
 });

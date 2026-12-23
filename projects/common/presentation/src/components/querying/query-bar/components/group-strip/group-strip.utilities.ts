@@ -1,11 +1,9 @@
-import { CATEGORY_PREFIX } from "../../query-bar.constants";
 import {
-  findDiscrete,
-  nameOf,
-  toChanges,
   toLoadStatus,
   toNodes,
-} from "../../query-bar.utilities";
+} from "../../../query-nodes/query-nodes.utilities";
+import { CATEGORY_PREFIX, HEADING_PREFIX } from "../../query-bar.constants";
+import { findDiscrete, nameOf, toChanges } from "../../query-bar.utilities";
 
 import type {
   QueryMenuLimit,
@@ -81,7 +79,7 @@ export function toGroupOpener(
   }
 
   return {
-    items: toPartialNodes(branches, filters),
+    items: toPartialNodes(toWithoutReplaced(branches), filters),
     // A group's own box adds no filter, so only a `group/filter` is capped.
     limit:
       maximum === undefined
@@ -140,7 +138,7 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
   };
 }
 
-/** The opener's branches, each partial when a filter narrows it. */
+/** The opener's rows, each group partial when a filter narrows it. */
 export function toPartialNodes(
   groups: readonly QueryMenuNode[],
   filters: readonly string[],
@@ -148,21 +146,23 @@ export function toPartialNodes(
   const nodes: QueryMenuNode[] = [];
 
   for (const node of groups) {
-    // A category is no group: its groups are marked instead.
-    if (node.value.startsWith(CATEGORY_PREFIX)) {
-      const children = toPartialNodes(node.children ?? [], filters);
+    const { value } = node;
+    const children = node.children && toPartialNodes(node.children, filters);
+    const walked = children === undefined ? node : { ...node, children };
 
-      nodes.push({ ...node, children });
+    // Neither a heading nor an option is a group: only groups are marked.
+    if (value.startsWith(CATEGORY_PREFIX) || value.includes("/")) {
+      nodes.push(walked);
       continue;
     }
 
     let partial = false;
 
     for (const filter of filters) {
-      partial ||= filter.startsWith(`${node.value}/`);
+      partial ||= filter.startsWith(`${value}/`);
     }
 
-    nodes.push({ ...node, partial });
+    nodes.push({ ...walked, partial });
   }
 
   return nodes;
@@ -234,6 +234,40 @@ export function toToggleOrder({
   }
 
   return [...leaving, ...boxes, ...arriving];
+}
+
+/** The rows less each option that a group nested beside it shares a slug with. */
+export function toWithoutReplaced(
+  nodes: readonly QueryMenuNode[],
+  replaced: ReadonlySet<string> = new Set(),
+): QueryMenuNode[] {
+  const kept: QueryMenuNode[] = [];
+
+  for (const node of nodes) {
+    if (replaced.has(node.value)) continue;
+
+    const nested = new Set(replaced);
+    // Rows nested here, those in categories included; options hold a `/`.
+    const pending = node.nests === true ? [...(node.children ?? [])] : [];
+
+    for (const { children = [], value } of pending) {
+      if (value.includes("/")) continue;
+
+      if (value.startsWith(HEADING_PREFIX)) {
+        nested.add(`${node.value}/${value.slice(HEADING_PREFIX.length)}`);
+      } else if (value.startsWith(CATEGORY_PREFIX)) {
+        pending.push(...children);
+      } else {
+        nested.add(`${node.value}/${value}`);
+      }
+    }
+
+    const children = node.children && toWithoutReplaced(node.children, nested);
+
+    kept.push(children === undefined ? node : { ...node, children });
+  }
+
+  return kept;
 }
 
 // 🔏 Private Functions

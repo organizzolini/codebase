@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { toGroupRows } from "../../../query-nodes/query-nodes.utilities";
 import { CATALOG } from "../../query-bar.fixtures";
-import { toGroupNodes } from "../../query-bar.utilities";
 
 import {
   toChangedRules,
@@ -108,7 +108,7 @@ describe("filter strip utilities", () => {
       const { items, targets } = toOpener(
         { ...CATALOG, attributes: [parity] },
         [],
-        toGroupNodes([parity], false),
+        toGroupRows([parity], false),
       );
 
       expect(items).toMatchObject([

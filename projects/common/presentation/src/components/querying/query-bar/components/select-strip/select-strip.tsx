@@ -1,8 +1,12 @@
 import { ListChecks } from "lucide-react";
 
+import {
+  toAttributeTree,
+  toReplaceMenu,
+} from "../../../query-nodes/query-nodes.utilities";
 import { QueryStrip } from "../../../query-strip/query-strip";
 import { toListOptions } from "../../../query-strip/query-strip.utilities";
-import { toFold, toReplaceMenu } from "../../query-bar.utilities";
+import { toFold } from "../../query-bar.utilities";
 
 import { ATTRIBUTE_PREFIX, METRIC_PREFIX } from "./select-strip.constants";
 import { toSelectMenu } from "./select-strip.utilities";
@@ -27,6 +31,7 @@ export function SelectStrip(
   const { chosen, items, ranks, values } = toSelectMenu(
     catalog,
     value.selecting,
+    toAttributeTree(catalog.attributes, "select", ATTRIBUTE_PREFIX).rows,
   );
 
   // 💪 Handlers
@@ -64,11 +69,12 @@ export function SelectStrip(
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const section of chosen) {
     const own = [...section.keys()];
-    const others = values.filter((entry) => !section.has(entry));
 
     for (const [current, { icon: drawn, name }] of section) {
       // A pick moves among its own heading's, since headings are listed in turn.
       const moves = toListOptions(own, own.indexOf(current), (next) => {
+        const others = values.filter((entry) => !section.has(entry));
+
         handleChange([...others, ...next]);
       });
 

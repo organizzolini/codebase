@@ -163,3 +163,58 @@ export const SEARCH_CATALOG: QueryCatalog = {
   ],
   search: "title",
 };
+
+/** Attributes under attributes, with two parents and a cycle. */
+export const TREE_CATALOG: QueryCatalog = {
+  ...CATALOG,
+  attributes: [
+    { name: "Size", slug: "size", strips: [] },
+    { name: "Shape", slug: "shape", strips: [] },
+    {
+      discrete: {
+        options: [
+          { name: "Odd", slug: "odd" },
+          { name: "Even", slug: "even" },
+          { name: "Zero", slug: "zero" },
+        ],
+      },
+      name: "Parity",
+      parents: ["size"],
+      slug: "parity",
+      strips: ["group", "select", "sort"],
+    },
+    {
+      discrete: {
+        options: [
+          { name: "Two", slug: "two" },
+          { name: "Four", slug: "four" },
+        ],
+      },
+      name: "Even",
+      parents: ["parity"],
+      slug: "even",
+      strips: ["group", "select", "sort"],
+    },
+    {
+      discrete: { options: [] },
+      name: "Square",
+      parents: ["size", "shape"],
+      slug: "square",
+      strips: ["group", "select", "sort"],
+    },
+    {
+      discrete: { options: [] },
+      name: "Prime",
+      parents: ["length"],
+      slug: "prime",
+      strips: ["group", "select", "sort"],
+    },
+    {
+      discrete: { options: [] },
+      name: "Length",
+      parents: ["prime", "unknown"],
+      slug: "length",
+      strips: ["group", "select", "sort"],
+    },
+  ],
+};

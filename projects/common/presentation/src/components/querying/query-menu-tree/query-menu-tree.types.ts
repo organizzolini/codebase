@@ -87,6 +87,10 @@ export interface QueryMenuNode {
    */
   lazy?: boolean | undefined;
   links?: readonly QueryCatalogLink[] | undefined;
+  /**
+   * A branch of rows that stand on their own, so it can head them unpicked.
+   */
+  nests?: boolean | undefined;
   note?: string | undefined;
   /**
    * A branch with something picked beneath that it may not list.
