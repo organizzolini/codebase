@@ -43,10 +43,9 @@ export function countFilterNodes(rules: readonly QueryFilterRule[]): number {
 }
 
 /** The option with a slug, at any depth. */
-export function findOption(
-  options: readonly QueryCatalogOption[],
-  slug: string,
-): QueryCatalogOption | undefined {
+export function findOption<
+  T extends { children?: readonly T[] | undefined; slug: string },
+>(options: readonly T[], slug: string): T | undefined {
   for (const option of options) {
     const found =
       option.slug === slug ? option : findOption(option.children ?? [], slug);
@@ -57,6 +56,20 @@ export function findOption(
   }
 
   return undefined;
+}
+
+/** The groups with every group nested beneath them. */
+export function listGroups(
+  groups: readonly QueryCatalogGroup[],
+): QueryCatalogGroup[] {
+  const found = [...groups];
+
+  // The loop also reaches what it appends.
+  for (const group of found) {
+    found.push(...(group.children ?? []));
+  }
+
+  return found;
 }
 
 /** The groups a query names filters of, whose names need loading. */
@@ -74,6 +87,22 @@ export function listNamedGroups(value: QueryState): string[] {
   }
 
   return [...named];
+}
+
+/** Every value in a menu's tree, which tells a caller's rows apart. */
+export function listOwnValues(
+  items: readonly QueryMenuNode[],
+): ReadonlySet<string> {
+  const values = new Set<string>();
+  const pending = [...items];
+
+  // The loop also reaches what it appends.
+  for (const node of pending) {
+    values.add(node.value);
+    pending.push(...(node.children ?? []));
+  }
+
+  return values;
 }
 
 /** The name of the option with a slug, else the slug itself. */
@@ -203,12 +232,20 @@ export function toGroupNodes(
   const options: QueryCatalogNodeOption[] = [];
 
   for (const group of groups) {
+    const { children: nested } = group;
+    const filters =
+      group.filters === undefined
+        ? undefined
+        : toNodes(group.filters, `${group.slug}/`);
     const node = toPlainWhenFlat({
       checkable,
       children:
-        group.filters === undefined
-          ? undefined
-          : toNodes(group.filters, `${group.slug}/`),
+        nested === undefined
+          ? filters
+          : [
+              ...(filters ?? []),
+              ...toGroupNodes(nested, checkable, failedGroups),
+            ],
       label: group.name,
       lazy: group.filters === undefined,
       status: toLoadStatus(group, failedGroups),

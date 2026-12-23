@@ -13,6 +13,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryBar } from "../../query-bar";
 import { CATALOG, EMPTY_QUERY } from "../../query-bar.fixtures";
 
+import { FilterStrip } from "./filter-strip";
+
 import type {
   QueryCatalog,
   QueryFilterRule,
@@ -458,5 +460,31 @@ describe("filter strip", () => {
     fireEvent.click(button("Any value"));
 
     await expect(screen.findByText("Could not load")).resolves.toBeDefined();
+  });
+
+  it("lists a caller's rows last, and hands their ticks to onPick alone", async () => {
+    const onChange = vi.fn<(next: QueryState) => void>();
+    const onPick = vi.fn<(slugs: readonly string[]) => void>();
+
+    render(
+      <FilterStrip
+        catalog={{ ...CATALOG, limits: { filterNodes: 1 } }}
+        items={[{ label: "Stars", value: "stars" }]}
+        onChange={onChange}
+        onPick={onPick}
+        picked={["stars"]}
+        value={EMPTY_QUERY}
+      />,
+    );
+    const tree = await open("Filter");
+
+    expect(within(tree).getAllByRole("treeitem").at(-1)?.textContent).toContain(
+      "Stars",
+    );
+
+    press(tree, /^Stars/);
+
+    expect(onPick).toHaveBeenCalledExactlyOnceWith(["stars"]);
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

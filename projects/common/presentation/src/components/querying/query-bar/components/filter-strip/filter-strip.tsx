@@ -20,7 +20,7 @@ import {
 
 import type { QueryFacetModel } from "../../../query-strip/query-strip.types";
 import type {
-  QueryBarStripProperties,
+  QueryBarPickStripProperties,
   QueryFilterRule,
 } from "../../query-bar.types";
 import type { ReactElement, ReactNode } from "react";
@@ -28,7 +28,7 @@ import type { ReactElement, ReactNode } from "react";
 // 🔖 Type
 
 /** The strip's properties, and what loads a group's filters. */
-export interface FilterStripProperties extends QueryBarStripProperties {
+export interface FilterStripProperties extends QueryBarPickStripProperties {
   /**
    * Groups whose filters failed to load.
    */
@@ -52,8 +52,11 @@ export function FilterStrip(
     className,
     failedGroups = [],
     icon = Filter,
+    items = [],
     onChange,
     onLoadFilters,
+    onPick,
+    picked = [],
     value,
   } = properties;
 
@@ -61,7 +64,9 @@ export function FilterStrip(
 
   // 🏗 Setup
   const rules = value.filtering?.rules ?? [];
-  const { picked, ranges, targets, toPicked } = toOpener(catalog, rules);
+  const opener = toOpener(catalog, rules, items);
+  const { ranges, targets, toPicked } = opener;
+  const ticked = [...opener.picked, ...picked];
   const toLimit = toFilterLimit(catalog.limits?.filterNodes);
 
   // 💪 Handlers
@@ -74,12 +79,18 @@ export function FilterStrip(
       ),
     );
   };
-  const handlePick = (next: readonly string[]): void => {
-    const { added, removed } = toChanges(picked, next);
+  const handleMenuChange = (next: readonly string[]): void => {
+    const { added, removed } = toChanges(ticked, next);
     const toggled = [...added, ...removed];
+    const rows = toggled.filter((entry) => opener.own.has(entry));
+    const rest = toggled.filter((entry) => !opener.own.has(entry));
 
-    if (toggled.length > 0) {
-      handleRules(toChangedRules(rules, toggled));
+    if (rows.length > 0) {
+      onPick?.(rows);
+    }
+
+    if (rest.length > 0) {
+      handleRules(toChangedRules(rules, rest));
     }
   };
   const facets: QueryFacetModel[] = [];
@@ -132,12 +143,16 @@ export function FilterStrip(
         facets,
         icon,
         menu: {
-          items: [...toGroupNodes(catalog.groups, false, failedGroups), ranges],
+          items: [
+            ...toGroupNodes(catalog.groups, false, failedGroups),
+            ranges,
+            ...items,
+          ],
           limit: toLimit(toPicked),
           multiple: true,
           onExpand: onLoadFilters,
-          onValueChange: handlePick,
-          value: picked,
+          onValueChange: handleMenuChange,
+          value: ticked,
           verb: "Filter",
         },
         title: "Filter",

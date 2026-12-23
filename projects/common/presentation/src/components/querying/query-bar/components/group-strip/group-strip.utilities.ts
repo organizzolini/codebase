@@ -58,7 +58,7 @@ export function toGrouping({
 export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
   const { catalog, failedGroups, filters, level, onChanges, options } = context;
   const { limit, onLoadFilters } = context;
-  const group = catalog.groups.find((entry) => entry.slug === level);
+  const group = findOption(catalog.groups, level);
   const chosen: string[] = [];
   const names: string[] = [];
 
@@ -71,7 +71,7 @@ export function toLevelFacet(context: LevelFacetContext): QueryFacetModel {
     }
   }
 
-  const name = findOption(catalog.groups, level)?.name ?? level;
+  const name = group?.name ?? level;
   const label = names.length === 0 ? name : `${name}: ${names.join(", ")}`;
 
   return {
@@ -105,11 +105,12 @@ export function toPartialNodes(
   const nodes: QueryMenuNode[] = [];
 
   for (const node of groups) {
+    const children = node.children && toPartialNodes(node.children, filters);
+    const marked = children === undefined ? node : { ...node, children };
+
     // A category is no group: its groups are marked instead.
     if (node.value.startsWith(CATEGORY_PREFIX)) {
-      const children = toPartialNodes(node.children ?? [], filters);
-
-      nodes.push({ ...node, children });
+      nodes.push(marked);
       continue;
     }
 
@@ -119,7 +120,7 @@ export function toPartialNodes(
       partial ||= filter.startsWith(`${node.value}/`);
     }
 
-    nodes.push({ ...node, partial });
+    nodes.push({ ...marked, partial });
   }
 
   return nodes;

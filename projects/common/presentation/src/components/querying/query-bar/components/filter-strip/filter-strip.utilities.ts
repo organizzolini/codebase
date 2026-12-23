@@ -1,6 +1,7 @@
 import {
   countFilterNodes,
   findOption,
+  listOwnValues,
   toChanges,
   toLoadStatus,
   toNodes,
@@ -78,7 +79,7 @@ export function toGroupFacet(
   context: FilterFacetContext,
 ): QueryFacetModel {
   const { catalog, index, onLoadFilters, onRules, options, rules } = context;
-  const group = catalog.groups.find((entry) => entry.slug === rule.group);
+  const group = findOption(catalog.groups, rule.group);
   const names: string[] = [];
   const values: string[] = [];
 
@@ -93,7 +94,7 @@ export function toGroupFacet(
   return {
     icon: group?.icon,
     key: JSON.stringify(rule),
-    label: findOption(catalog.groups, rule.group)?.name ?? rule.group,
+    label: group?.name ?? rule.group,
     menu: toMoveMenu(rule, context),
     options: {
       ...options,
@@ -179,7 +180,12 @@ export function toGroupFacet(
 export function toOpener(
   catalog: QueryCatalog,
   rules: readonly QueryFilterRule[],
+  items: readonly QueryMenuNode[],
 ): {
+  /**
+   * The values of the caller's rows, which make no rule.
+   */
+  own: ReadonlySet<string>;
   picked: string[];
   ranges: QueryMenuNode;
   targets: QueryMenuNode[];
@@ -201,11 +207,18 @@ export function toOpener(
     value: RANGE_PREFIX,
   };
 
+  const own = listOwnValues(items);
+
   return {
+    own,
     picked: toPickedValues(rules),
     ranges,
     targets: [...toNodes(catalog.groups), ranges],
-    toPicked: (toggled) => toChangedRules(rules, toggled),
+    toPicked: (toggled) =>
+      toChangedRules(
+        rules,
+        toggled.filter((value) => !own.has(value)),
+      ),
   };
 }
 
@@ -236,7 +249,7 @@ export function toRangeFacet(
 ): QueryFacetModel {
   const { catalog, index, onRules, options, renderPanel, rules } = context;
   const { field, ...bounds } = rule;
-  const option = findOption(catalog.fields, field);
+  const option = findOption<QueryCatalogOption>(catalog.fields, field);
   const { end, start } = bounds;
   let label = end === undefined ? "any value" : `below ${end}`;
 

@@ -21,6 +21,18 @@ export interface QueryBarInputStripProperties extends QueryBarStripProperties {
   items?: readonly QueryMenuNode[] | undefined;
 }
 
+/** A strip whose menu also ticks the caller's own rows. */
+export interface QueryBarPickStripProperties extends QueryBarInputStripProperties {
+  /**
+   * Told of the caller's rows one menu change ticks or clears.
+   */
+  onPick?: ((slugs: readonly string[]) => void) | undefined;
+  /**
+   * The caller's rows that are ticked.
+   */
+  picked?: readonly string[] | undefined;
+}
+
 /** What every strip takes: the catalog, the query and how it changes. */
 export interface QueryBarStripProperties {
   catalog: QueryCatalog;
@@ -79,6 +91,10 @@ export interface QueryCatalogField extends QueryCatalogOption {
 
 /** A group, whose filters may arrive after the group is first drawn. */
 export interface QueryCatalogGroup extends QueryCatalogOption {
+  /**
+   * Groups listed beneath, after its filters.
+   */
+  children?: readonly QueryCatalogGroup[] | undefined;
   /**
    * Absent until loaded; the filter menu asks for them on expanding.
    */

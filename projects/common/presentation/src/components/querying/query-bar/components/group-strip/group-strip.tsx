@@ -34,6 +34,8 @@ export interface GroupStripProperties extends QueryBarStripProperties {
    * Groups whose filters failed to load.
    */
   failedGroups?: readonly string[] | undefined;
+  /** The opener's tooltip. */
+  hint?: string | undefined;
   /**
    * Given a level, counted from 0, the outermost.
    */
@@ -57,6 +59,7 @@ export function GroupStrip(
     catalog,
     className,
     failedGroups = [],
+    hint,
     icon = Layers,
     onChange,
     onCollapseAll,
@@ -149,6 +152,7 @@ export function GroupStrip(
       fold={toFold(properties, "group")}
       model={{
         facets,
+        hint,
         icon,
         menu: {
           items: toPartialNodes(
