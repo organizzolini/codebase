@@ -197,13 +197,14 @@
     "actionlint": [
       {
         "cache": true,
-        "description": "Lint every workflow under .github/workflows with actionlint (expression types, shell steps through shellcheck, runner labels, permissions scopes). actionlint reads workflows only, so the composite actions under .github/actions are covered by zizmor. .github/actionlint.yaml holds each ignored message with its reason. Part of lint-code. Requires actionlint on PATH.",
+        "description": "Lint every workflow under .github/workflows with actionlint (expression types, shell steps through shellcheck, runner labels, permissions scopes). actionlint lints workflows only, so zizmor covers the composite actions under .github/actions, but it reads each action's inputs to check the workflows that call it. .github/actionlint.yaml holds each ignored message with its reason. Part of lint-code. Requires actionlint on PATH.",
         "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:name:configuration"]
         },
         "inputs": [
           "{workspaceRoot}/.github/actionlint.yaml",
+          "{workspaceRoot}/.github/actions/**/action.yml",
           "{workspaceRoot}/.github/workflows/*.yml",
           {
             "externalDependencies": []
