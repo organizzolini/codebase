@@ -40,6 +40,7 @@ export {
   CHECK_SEPARATOR,
   CHECK_WEIGH,
   CODOMETER_ANALYSES,
+  CODOMETER_CHANGE_KINDS,
   CODOMETER_COMPRESSIONS,
   CODOMETER_FORMATS,
   DEFAULT_JSON_INDENTATION,
@@ -50,6 +51,9 @@ export {
 } from "./modules/codometer-interface/configuration.constants";
 export type {
   CodometerAnalysis,
+  CodometerChangeKind,
+  CodometerChanges,
+  CodometerChangeType,
   CodometerCommentSelector,
   CodometerCompression,
   CodometerConfiguration,

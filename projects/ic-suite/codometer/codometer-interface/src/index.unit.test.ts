@@ -18,6 +18,7 @@ describe("codometer-interface index", () => {
         "CHECK_SEPARATOR",
         "CHECK_WEIGH",
         "CODOMETER_ANALYSES",
+        "CODOMETER_CHANGE_KINDS",
         "CODOMETER_COMMENT_LANGUAGES",
         "CODOMETER_COMPRESSIONS",
         "CODOMETER_FORMATS",
