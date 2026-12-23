@@ -10,7 +10,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **fstat**: Node's `fstatSync`, which says what an open descriptor holds, so a path is never asked about and then read.
 - **lf**: A line feed, git's `core.eol=lf`; also LFS, git's large file storage, in `GIT_LFS_SKIP_SMUDGE`.
 - **modifier**: A keyword such as `static` that a codometer statistic lists under `symbols.modifiers` to count only declarations carrying it.
-- **newer**: Committed later than the point a branch left its base; a change report leaves such commits out.
 - **nofollow**: The `O_NOFOLLOW` flag: opening a symbolic link fails instead of following it.
 - **nonblock**: The `O_NONBLOCK` flag: opening a pipe returns at once instead of waiting for a writer.
 - **oxc**: The Rust JavaScript toolchain whose `oxc-parser` reads TypeScript and JavaScript into ESTree.

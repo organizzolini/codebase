@@ -183,7 +183,7 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
 
     const root = createRepository({ "shared.txt": "shared\n" });
     git(root, "switch", "main");
-    writeFileTree(root, { "newer.txt": "newer\n" });
+    writeFileTree(root, { "base.txt": "base\n" });
     commit(root);
     git(root, "switch", "branch");
     writeFileTree(root, { "own.txt": "own\n" });
