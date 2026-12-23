@@ -157,9 +157,8 @@ export class EventsQueryService {
       metrics,
       query.catalog,
     );
-    let bound: string | undefined;
-    const zone = (): string =>
-      (bound ??= `$${String(context.parameters.push(query.zone))}::text`);
+    // DuckDB loses every column's type over a bound zone, so it is written in.
+    const zone = `'${query.zone.replaceAll("'", "''")}'`;
     const grouped = this.compileGrouping(query, measures, { ...context, zone });
     const keys = query.grouping.map((_, at) => `k${String(at)}`);
     const measured = this.compileMeasures(query, measures, {
@@ -305,10 +304,10 @@ export class EventsQueryService {
       "filtering",
       context.parameters,
     );
-    const span = this.eventsSpanService.compileSpan(days, context.zone());
+    const span = this.eventsSpanService.compileSpan(days, context.zone);
     const columns = this.eventsSpanService.compilePeriod(during, {
       clipped: spanDates !== null,
-      zone: during.length > 0 ? context.zone() : "",
+      zone: context.zone,
     });
 
     return {

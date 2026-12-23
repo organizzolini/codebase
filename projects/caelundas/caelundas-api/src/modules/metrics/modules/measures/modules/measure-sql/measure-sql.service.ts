@@ -88,7 +88,7 @@ export class MeasureSqlService {
       const value = (): string =>
         column === "duration"
           ? "coalesce(e.minutes, -1)"
-          : `coalesce(cast(extract(epoch from date_trunc('minute', timezone(${zone()}, ${instant}))) as bigint), -1)`;
+          : `coalesce(cast(extract(epoch from date_trunc('minute', timezone(${zone}, ${instant}))) as bigint), -1)`;
       const count =
         column === "name" ? "count(*)" : `count(distinct ${value()})`;
 

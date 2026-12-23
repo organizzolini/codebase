@@ -267,18 +267,20 @@ describe(EventsQueryService, () => {
       );
     });
 
-    it("binds the zone only where a clause reads it", async () => {
+    it("writes the zone in, quoted, as DuckDB types no column over a bound one", async () => {
       expect.hasAssertions();
 
       const service = await create();
-      const zone = "Asia/Kolkata";
-      const read = service.compile(await query({ zone }));
-      const columns = service.compile(
-        await query({ columns: ["start"], grouping: BY_MONTH, zone }),
+      const { parameters, sql } = service.compile(
+        await query({
+          columns: ["start"],
+          grouping: BY_MONTH,
+          zone: "Etc/O'Clock",
+        }),
       );
 
-      expect(read.parameters).toStrictEqual([]);
-      expect(columns.parameters).toStrictEqual([zone]);
+      expect(parameters).toStrictEqual([]);
+      expect(sql).toContain("timezone('Etc/O''Clock',");
     });
   });
 

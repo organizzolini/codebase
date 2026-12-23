@@ -27,7 +27,7 @@ export interface MeasureSqlOptions {
   /** The tags whose paths beneath each group counts. */
   tags: readonly string[];
   /** The read's zone, as SQL. */
-  zone: () => string;
+  zone: string;
 }
 
 /** The select of `measures`, and its columns beside the keys and measures. */

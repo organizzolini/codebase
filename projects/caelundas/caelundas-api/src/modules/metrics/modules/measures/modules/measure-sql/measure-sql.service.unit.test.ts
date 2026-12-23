@@ -41,7 +41,7 @@ async function compile(
     sorts: new Set(),
     spanLength: "0",
     tags: [],
-    zone: () => "$1::text",
+    zone: "'UTC'",
     ...options,
   });
 }

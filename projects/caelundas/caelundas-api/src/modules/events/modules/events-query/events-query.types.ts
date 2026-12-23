@@ -67,8 +67,8 @@ export interface EventsStatementContext {
 
 /** What a statement of groups compiles with. */
 export interface GroupsContext extends EventsStatementContext {
-  /** The read's zone as SQL, bound where first read. */
-  zone: () => string;
+  /** The read's zone as SQL. */
+  zone: string;
 }
 
 /** What a read's span adds to `grouping`: nothing when none reads it. */

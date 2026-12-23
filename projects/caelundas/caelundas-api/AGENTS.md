@@ -42,7 +42,7 @@ select * from pagination
 
 Events skip from `filtering` to `sorting`, with `order by … limit` and no window over every event; the whole set stops at `metrics`. Never keep a second form of a statement or an in-memory filter, group, measure or order: change the compilers.
 
-The SQL must parse in both Postgres and DuckDB. Compare ids with `=` joined by `or` (pg_duckdb loses the parameter types of an `in (...)` list), type a selected parameter with a cast from text, and inline, not bind, a value that reaches an output column. Compare days as dates, so DuckLake skips files.
+The SQL must parse in both Postgres and DuckDB. Compare ids with `=` joined by `or` (pg_duckdb loses the parameter types of an `in (...)` list), type a selected parameter with a cast from text to another type, and inline, not bind, text a function takes, such as the zone: one parameter DuckDB cannot type leaves every output column untyped, which pg_duckdb refuses. Compare days as dates, so DuckLake skips files.
 
 - **pg_duckdb corrupts its heap** on some shapes: run `events.module.integration.test.ts`, which replays the month view that killed production, on every change to the statements.
 - **The 384 MB cap** (`duckdb.max_memory`) is held by operators, not rows: count numbers, never text, distinct.
