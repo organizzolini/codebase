@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+
+import { smallestFractionAtLeast } from "./filtering-sql.utilities";
+
+/** The fraction as `numerator/denominator`. */
+function atLeast(text: string, maximumDenominator: number): string {
+  const { denominator, numerator } = smallestFractionAtLeast(text, {
+    limit: 1000,
+    maximumDenominator,
+  });
+
+  return `${numerator}/${denominator}`;
+}
+
+describe(smallestFractionAtLeast, () => {
+  it.each([
+    ["5", "5/1"],
+    ["5.0000000000000000001", "6/1"],
+    ["-2.5", "-2/1"],
+    ["-0.5", "0/1"],
+    ["1e-999999999", "1/1"],
+    ["-1e-999999999", "0/1"],
+    ["1e+21", "1000/1"],
+    ["-1e+21", "-1000/1"],
+    ["2.5e1", "25/1"],
+  ])("rounds %s up to %s", (text, expected) => {
+    expect.hasAssertions();
+
+    expect(atLeast(text, 1)).toBe(expected);
+  });
+
+  it.each([
+    ["2.5", "5/2"],
+    ["1.1", "11/10"],
+    ["0.1e1", "1/1"],
+    ["1.33333333333333333333333333", "4/3"],
+    ["1.33333333333333333333333334", "1333331/999998"],
+  ])("finds the smallest fraction at least %s", (text, expected) => {
+    expect.hasAssertions();
+
+    expect(atLeast(text, 1_000_000)).toBe(expected);
+  });
+
+  it("agrees with trying every denominator", () => {
+    expect.hasAssertions();
+
+    const maximum = 12;
+    for (let thousandths = -3000; thousandths <= 3000; thousandths += 7) {
+      let best = Number.POSITIVE_INFINITY;
+      for (let denominator = 1; denominator <= maximum; denominator += 1) {
+        const numerator = Math.ceil((thousandths * denominator) / 1000);
+        best = Math.min(best, numerator / denominator);
+      }
+      const found = smallestFractionAtLeast(String(thousandths / 1000), {
+        limit: 1000,
+        maximumDenominator: maximum,
+      });
+
+      // Adding zero turns -0 into 0.
+      expect(found.numerator / found.denominator + 0).toBe(best + 0);
+    }
+  });
+});

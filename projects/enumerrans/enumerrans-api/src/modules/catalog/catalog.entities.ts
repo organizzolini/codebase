@@ -2,7 +2,7 @@ import { Field, Int, ObjectType } from "@nestjs/graphql";
 
 import { CatalogAttribute, CatalogLimits } from "@codebase/interface";
 
-import { ViewEntity } from "../views/views.entities";
+import { ViewEntity } from "../requests/modules/views/views.entities";
 
 // 🧬 Entities
 

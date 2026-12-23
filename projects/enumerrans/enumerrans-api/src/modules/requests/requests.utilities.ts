@@ -5,11 +5,10 @@ import { FIELDS, GROUPS, TAGS } from "@codebase/enumerrans-core";
 import { ConditionOperator, queryInputSchema } from "@codebase/interface";
 import { BitmapIdentifierError, UnknownSlugError } from "@codebase/persistence";
 
-import { VIEWS } from "../views/views.constants";
-
+import { VIEWS } from "./modules/views/views.constants";
 import { COUNT_SORT, HEADING_ORDER, VALUE_SORT } from "./requests.constants";
 
-import type { View } from "../views/views.types";
+import type { View } from "./modules/views/views.types";
 import type {
   BitmapRequest,
   FieldDefinition,

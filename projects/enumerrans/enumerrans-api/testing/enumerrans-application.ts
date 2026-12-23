@@ -65,6 +65,45 @@ export interface EnumerransApplication {
 /** An error a response carries, with its code. */
 export type GraphqlError = z.infer<typeof errorSchema>;
 
+/**
+ * Runs the real `ingest` as its own process, with the database's environment,
+ * from inside the workspace so the swc hook resolves.
+ */
+export async function ingest(
+  environment: Readonly<Record<string, string>>,
+): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
+    execFile(
+      process.execPath,
+      [
+        "--import",
+        "@swc-node/register/esm-register",
+        "src/enumerrans-cli.main.ts",
+        "ingest",
+        "--max",
+        String(INGESTED_MAXIMUM),
+      ],
+      {
+        cwd: CLI_ROOT,
+        env: {
+          ...process.env,
+          ...environment,
+          SWC_NODE_PROJECT: "configuration/tsconfig.json",
+        },
+      },
+      (error) => {
+        if (error === null) {
+          resolve();
+        } else {
+          reject(
+            new Error(`The ingest failed: ${error.message}`, { cause: error }),
+          );
+        }
+      },
+    );
+  });
+}
+
 /** Starts the API on a migrated roaring database and fills it with the real ingest. */
 export async function startEnumerransApplication(): Promise<EnumerransApplication> {
   const database = await startDatabaseTestingModule({
@@ -127,45 +166,6 @@ export async function startEnumerransApplication(): Promise<EnumerransApplicatio
     await database.close();
     throw error;
   }
-}
-
-/**
- * Runs the real `ingest` as its own process, with the database's environment,
- * from inside the workspace so the swc hook resolves.
- */
-async function ingest(
-  environment: Readonly<Record<string, string>>,
-): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    execFile(
-      process.execPath,
-      [
-        "--import",
-        "@swc-node/register/esm-register",
-        "src/enumerrans-cli.main.ts",
-        "ingest",
-        "--max",
-        String(INGESTED_MAXIMUM),
-      ],
-      {
-        cwd: CLI_ROOT,
-        env: {
-          ...process.env,
-          ...environment,
-          SWC_NODE_PROJECT: "configuration/tsconfig.json",
-        },
-      },
-      (error) => {
-        if (error === null) {
-          resolve();
-        } else {
-          reject(
-            new Error(`The ingest failed: ${error.message}`, { cause: error }),
-          );
-        }
-      },
-    );
-  });
 }
 
 /** Posts a document and returns the response's data and errors. */

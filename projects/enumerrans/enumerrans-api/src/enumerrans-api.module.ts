@@ -12,6 +12,7 @@ import { CatalogModule } from "./modules/catalog/catalog.module";
 import { CorsModule } from "./modules/cors/cors.module";
 import { LevelsModule } from "./modules/levels/levels.module";
 import { NumberModule } from "./modules/number/number.module";
+import { NumbersQueryModule } from "./modules/numbers-query/numbers-query.module";
 import { NumbersModule } from "./modules/numbers/numbers.module";
 import { RequestsModule } from "./modules/requests/requests.module";
 
@@ -40,6 +41,7 @@ import { RequestsModule } from "./modules/requests/requests.module";
     LoggerModule,
     NumberModule,
     NumbersModule,
+    NumbersQueryModule,
     RequestsModule,
   ],
 })

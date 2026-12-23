@@ -15,8 +15,8 @@ import {
 } from "@codebase/interface";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { ViewsService } from "../requests/modules/views/views.service";
 import { filterNodeOf } from "../requests/requests.utilities";
-import { ViewsService } from "../views/views.service";
 
 import { SERVED_TAGS } from "./catalog.constants";
 import { CatalogService } from "./catalog.service";

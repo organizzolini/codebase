@@ -15,7 +15,7 @@ import {
   QueryStrip,
 } from "@codebase/interface";
 
-import { ViewsService } from "../views/views.service";
+import { ViewsService } from "../requests/modules/views/views.service";
 
 import { SERVED_TAGS } from "./catalog.constants";
 

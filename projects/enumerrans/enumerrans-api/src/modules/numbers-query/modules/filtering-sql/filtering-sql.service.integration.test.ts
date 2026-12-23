@@ -1,0 +1,405 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { TAGS } from "@codebase/enumerrans-core";
+import {
+  ConditionOperator,
+  FILTER_MAXIMUM_NODES,
+  queryInputSchema,
+} from "@codebase/interface";
+import { queryAnalytical } from "@codebase/persistence";
+
+import {
+  DATABASE_TIMEOUT_MILLISECONDS,
+  INGESTED_MAXIMUM,
+} from "../../../../../testing/enumerrans-application";
+import { startNumbersDatabase } from "../../../../../testing/numbers-database";
+
+import { CARRIED_BRANCHES } from "./filtering-sql.constants";
+import { FilteringSqlModule } from "./filtering-sql.module";
+import { FilteringSqlService } from "./filtering-sql.service";
+
+import type { FilterTreeNode } from "../../../requests/requests.types";
+import type { NumbersSchema } from "./filtering-sql.types";
+import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+/** Every ingested number. */
+const ALL = Array.from({ length: INGESTED_MAXIMUM }, (_, index) => index + 1);
+
+/** A BETWEEN leaf. */
+function between(field: string, start: string, end: string): FilterTreeNode {
+  return {
+    condition: {
+      field,
+      operator: ConditionOperator.BETWEEN,
+      values: [start, end],
+    },
+  };
+}
+
+/** The divisors of n, by trial division. */
+function divisorsOf(value: number): number[] {
+  return ALL.filter((candidate) => value % candidate === 0);
+}
+
+/** An IS leaf. */
+function is(field: string, ...values: string[]): FilterTreeNode {
+  return { condition: { field, operator: ConditionOperator.IS, values } };
+}
+
+/** Whether sigma(n) / n is at least `numerator / denominator`, in integers. */
+function isAtLeast(
+  value: number,
+  numerator: number,
+  denominator: number,
+): boolean {
+  return sigma(value) * denominator >= numerator * value;
+}
+
+/** Whether n is prime. */
+function isPrime(value: number): boolean {
+  return divisorsOf(value).length === 2;
+}
+
+/** Whether the interface accepts a filter tree. */
+function parses(root: FilterTreeNode): boolean {
+  return queryInputSchema.safeParse({
+    filtering: { root },
+    pagination: { page: 1, size: 1 },
+  }).success;
+}
+
+/** sigma(n). */
+function sigma(value: number): number {
+  return divisorsOf(value).reduce((sum, divisor) => sum + divisor, 0);
+}
+
+describe(FilteringSqlService, { timeout: 120_000 }, () => {
+  let database: DatabaseTestingModule;
+  let service: FilteringSqlService;
+
+  beforeAll(async () => {
+    database = await startNumbersDatabase([FilteringSqlModule]);
+    service = database.module.get(FilteringSqlService, { strict: false });
+  }, DATABASE_TIMEOUT_MILLISECONDS);
+
+  afterAll(async () => {
+    await database.close();
+  }, DATABASE_TIMEOUT_MILLISECONDS);
+
+  /** The numbers a filter keeps, which Postgres and DuckLake must agree on. */
+  async function keep(
+    root: FilterTreeNode | undefined,
+    path: readonly string[] = [],
+  ): Promise<number[]> {
+    const run = async (schema: NumbersSchema): Promise<number[]> => {
+      const { parameters, sql } = service.compile(schema, root, path);
+      const ordered = `select f."value" from (${sql}) as f order by 1`;
+      const rows =
+        schema === "enumerrans"
+          ? await database.dataSource.query<{ value: string }[]>(
+              ordered,
+              parameters,
+            )
+          : await queryAnalytical<{ value: string }>(
+              database.dataSource,
+              ordered,
+              parameters,
+            );
+
+      return rows.map(({ value }) => Number(value));
+    };
+    const transactional = await run("enumerrans");
+    const analytical = await run("enumerrans_analytical");
+
+    expect(analytical).toStrictEqual(transactional);
+
+    return analytical;
+  }
+
+  it("keeps every number without a filter", async () => {
+    expect.hasAssertions();
+
+    await expect(keep(undefined)).resolves.toStrictEqual(ALL);
+  });
+
+  it("names as carried exactly the branches numbers link to", async () => {
+    expect.hasAssertions();
+
+    const rows = await database.dataSource.query<{ slug: string }[]>(
+      "select distinct t.slug from tags t join tag_edges e on e.source_node = t.id join number_tags n on n.tag_id = t.id order by 1",
+    );
+
+    expect(rows.map(({ slug }) => slug)).toStrictEqual(
+      [...CARRIED_BRANCHES].toSorted(),
+    );
+  });
+
+  describe("tags", () => {
+    it.each(["multi-perfect", "in-a-loop", "abundance"])(
+      "keeps the multi-parent tag picked under %s",
+      async (branch) => {
+        expect.hasAssertions();
+
+        await expect(keep(is(branch, "perfect"))).resolves.toStrictEqual([
+          6, 28,
+        ]);
+      },
+    );
+
+    it("keeps a child of a branch that cannot be picked itself", async () => {
+      expect.hasAssertions();
+
+      await expect(keep(is("primality", "prime"))).resolves.toStrictEqual(
+        ALL.filter((value) => isPrime(value)),
+      );
+      await expect(
+        keep(is("magnitude", "magnitude-1-10")),
+      ).resolves.toStrictEqual(ALL.slice(0, 10));
+    });
+
+    it("keeps everything beneath a child", async () => {
+      expect.hasAssertions();
+
+      const expected = ALL.filter((value) => {
+        const total = sigma(value);
+        const isMulti = total % value === 0 && total / value >= 2;
+        const doubled = (2 * total) / value;
+
+        return (
+          isMulti ||
+          (Number.isInteger(doubled) && doubled >= 3 && doubled % 2 === 1)
+        );
+      });
+
+      await expect(
+        keep(is("perfection", "exact-ratio")),
+      ).resolves.toStrictEqual(expected);
+    });
+
+    it("keeps any of the values picked", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        keep(is("multi-perfect", "perfect", "tri-perfect")),
+      ).resolves.toStrictEqual([6, 28, 120]);
+    });
+
+    it("keeps a carried branch's numbers that fit no child as other", async () => {
+      expect.hasAssertions();
+
+      await expect(keep(is("prime", "other"))).resolves.toStrictEqual(
+        ALL.filter(
+          (value) => isPrime(value) && ![3, 7, 31, 127].includes(value),
+        ),
+      );
+      await expect(keep(is("superabundant", "other"))).resolves.toStrictEqual([
+        1, 4, 24, 36, 48, 180, 240,
+      ]);
+    });
+
+    it("keeps the numbers that fit no child of any other branch as other", async () => {
+      expect.hasAssertions();
+
+      const children = TAGS.filter(({ parents }) =>
+        parents.includes("perfection"),
+      ).map(({ slug }) => slug);
+
+      await expect(keep(is("perfection", "other"))).resolves.toStrictEqual(
+        await keep({ not: is("perfection", ...children) }),
+      );
+    });
+
+    it("keeps none for a disabled tag", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        keep(is("near-misses", "quasi-perfect")),
+      ).resolves.toStrictEqual([]);
+    });
+  });
+
+  describe("trees", () => {
+    it("combines and, or and not", async () => {
+      expect.hasAssertions();
+
+      const found = await keep({
+        and: [
+          { or: [is("abundant", "weird"), is("prime", "mersenne-prime")] },
+          { not: between("divisor-count", "", "3") },
+        ],
+      });
+
+      // 70 is the one weird number; the primes have two divisors.
+      expect(found).toStrictEqual([70]);
+    });
+
+    it("takes the largest tree the interface allows", async () => {
+      expect.hasAssertions();
+
+      let chain = between("abundancy", "2.5", "");
+      for (let depth = 0; depth < 6; depth += 1) {
+        chain = { not: chain };
+      }
+      // The root, the chain's 7 nodes, 26 leaves of 2 and 1 of 4: 64 nodes.
+      const root = {
+        or: [
+          chain,
+          ...Array.from({ length: 26 }, () => is("prime", "mersenne-prime")),
+          is("multi-perfect", "perfect", "tri-perfect", "quad-perfect"),
+        ],
+      };
+
+      expect(FILTER_MAXIMUM_NODES).toBe(64);
+      expect(parses(root)).toBe(true);
+      expect(parses({ or: [...root.or, between("abundancy", "1", "")] })).toBe(
+        false,
+      );
+      await expect(keep(root)).resolves.toStrictEqual(
+        ALL.filter(
+          (value) =>
+            isAtLeast(value, 5, 2) ||
+            [3, 6, 7, 28, 31, 120, 127].includes(value),
+        ),
+      );
+    });
+
+    it("keeps what both the path and the filter keep", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        keep(between("divisor-sum", "", "40"), [
+          "primality/prime",
+          "abundance/deficient",
+          "aliquot-sum-by-magnitude/1",
+        ]),
+      ).resolves.toStrictEqual(
+        ALL.filter((value) => isPrime(value) && value + 1 < 40),
+      );
+      await expect(keep(undefined, ["primality/other"])).resolves.toStrictEqual(
+        [],
+      );
+    });
+  });
+
+  describe("ranges", () => {
+    it("includes the start and excludes the end, either side open", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        keep(between("divisor-count", "9", "10")),
+      ).resolves.toStrictEqual(
+        ALL.filter((value) => divisorsOf(value).length === 9),
+      );
+      await expect(
+        keep(between("divisor-sum", "", "4")),
+      ).resolves.toStrictEqual([1, 2]);
+      await expect(
+        keep(between("divisor-count", "16", "")),
+      ).resolves.toStrictEqual(
+        ALL.filter((value) => divisorsOf(value).length >= 16),
+      );
+    });
+
+    it("takes bounds between and beyond the stored values", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        keep(between("divisor-count", "2.5", "3.0000000000000000001")),
+      ).resolves.toStrictEqual(
+        ALL.filter((value) => divisorsOf(value).length === 3),
+      );
+      await expect(
+        keep(between("divisor-count", "-1e+21", "1e+21")),
+      ).resolves.toStrictEqual(ALL);
+      await expect(
+        keep(between("divisor-count", "99999", "")),
+      ).resolves.toStrictEqual([]);
+      await expect(
+        keep(between("abundancy", "-1e+21", "1e+21")),
+      ).resolves.toStrictEqual(ALL);
+    });
+
+    it("compares abundancy exactly", async () => {
+      expect.hasAssertions();
+
+      // sigma(3) / 3 = 4/3, which no double holds.
+      await expect(
+        keep(
+          between(
+            "abundancy",
+            "1.33333333333333333333333333",
+            "1.33333333333333333333333334",
+          ),
+        ),
+      ).resolves.toStrictEqual([3]);
+      await expect(
+        keep(between("abundancy", "1e-999999999", "1.5")),
+      ).resolves.toStrictEqual(ALL.filter((value) => !isAtLeast(value, 3, 2)));
+    });
+
+    it("keeps the numbers without a value under not", async () => {
+      expect.hasAssertions();
+
+      const unresolved = await keep({
+        not: between("aliquot-length", "0", ""),
+      });
+
+      expect(unresolved).toContain(276);
+      await expect(
+        keep(is("aliquot-length-by-10", "other")),
+      ).resolves.toStrictEqual(unresolved);
+    });
+  });
+
+  describe("buckets", () => {
+    it.each([
+      ["abundancy-by-0-1", "1.3", 13, 14, 10],
+      ["abundancy-by-0-5", "2", 4, 5, 2],
+      ["abundancy-by-1", "2", 2, 3, 1],
+    ])(
+      "keeps %s from %s, up to but not its end",
+      async (bucket, start, low, high, denominator) => {
+        expect.hasAssertions();
+
+        await expect(keep(is(bucket, start))).resolves.toStrictEqual(
+          ALL.filter(
+            (value) =>
+              isAtLeast(value, low, denominator) &&
+              !isAtLeast(value, high, denominator),
+          ),
+        );
+      },
+    );
+
+    it("keeps the numbers on the powers of ten, and below 1", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        keep(is("aliquot-sum-by-magnitude", "below-1")),
+      ).resolves.toStrictEqual([1]);
+      await expect(
+        keep(is("aliquot-sum-by-magnitude", "below-1", "11")),
+      ).resolves.toStrictEqual(
+        ALL.filter((value) => {
+          const sum = sigma(value) - value;
+
+          return sum < 1 || (sum >= 11 && sum < 101);
+        }),
+      );
+    });
+
+    it("keeps a step of a count", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        keep(is("divisor-count-by-10", "10")),
+      ).resolves.toStrictEqual(
+        ALL.filter((value) => {
+          const count = divisorsOf(value).length;
+
+          return count >= 10 && count < 20;
+        }),
+      );
+    });
+  });
+});
