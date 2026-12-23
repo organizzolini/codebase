@@ -375,7 +375,7 @@ describe("index", () => {
     // While the loader runs, its grouping is still the default's, which the strip would name by its internal id.
     let sawInternalId = false;
     const observer = new MutationObserver(() => {
-      sawInternalId ||= document.body.textContent.includes("tag:*");
+      sawInternalId ||= document.body.textContent.includes("tags");
     });
 
     observer.observe(document.body, {
@@ -386,7 +386,7 @@ describe("index", () => {
     await router.navigate({
       search: (previous) => ({
         ...previous,
-        group: [{ field: "tag:sign" }],
+        group: [{ field: "sign" }],
       }),
       to: "/",
     });
@@ -582,7 +582,7 @@ describe("index", () => {
   });
 
   it("drops a tag column the Select menu leaves out from the link, in place", async () => {
-    const columns = encodeURIComponent(JSON.stringify(["name", "tag:body"]));
+    const columns = encodeURIComponent(JSON.stringify(["name", "body"]));
 
     await renderCalendarRoute(
       `/?layout=table&layout.colors=false&layout.date=2026-03-01&select.columns=${columns}${ALL_EVENTS}`,
@@ -607,19 +607,19 @@ describe("index", () => {
     const staleGroup = encodeURIComponent(
       JSON.stringify([
         {
-          field: "tag:sign",
+          field: "sign",
           tags: ["sign_zodiac_aries", "sign_zodiac_taurus"],
         },
         {
-          field: "tag:body",
+          field: "body",
           tags: ["body_luminary_sun", "body_point_south-lunar-node"],
         },
       ]),
     );
     const staleSort = encodeURIComponent(
       JSON.stringify([
-        { direction: "asc", key: "tag", tag: "tag:sign" },
-        { direction: "asc", key: "tag", tag: "tag:removed_root" },
+        { direction: "asc", key: "tag", tag: "sign" },
+        { direction: "asc", key: "tag", tag: "removed_root" },
       ]),
     );
     const staleFilter = filterLink(
@@ -633,7 +633,7 @@ describe("index", () => {
       ),
     );
     const staleColumns = encodeURIComponent(
-      JSON.stringify(["name", "tag:body", "tag:removed_root"]),
+      JSON.stringify(["name", "body", "removed_root"]),
     );
 
     await renderCalendarRoute(
@@ -646,7 +646,7 @@ describe("index", () => {
 
   it("renders LayoutError when a link names a flag-blocked tag in group", async () => {
     const blockedGroup = encodeURIComponent(
-      JSON.stringify([{ field: "tag:body", tags: ["body_planet_mars"] }]),
+      JSON.stringify([{ field: "body", tags: ["body_planet_mars"] }]),
     );
 
     await renderCalendarRoute(

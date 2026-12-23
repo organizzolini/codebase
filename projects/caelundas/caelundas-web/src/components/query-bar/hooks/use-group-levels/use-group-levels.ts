@@ -6,6 +6,7 @@ import {
   COLOR_HINT,
   TAG_PARENT,
 } from "../../components/group-strip/group-strip.constants";
+import { LEVEL_VALUE_PREFIX } from "../../components/group-strip/hooks/use-group-query/event-groups.constants";
 import { isMetricLayout } from "../../components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
 
 import type { FacetValueFieldsFragment } from "../../../../graphql/generated/operations";
@@ -36,21 +37,22 @@ export function useGroupLevels(): UseGroupLevelsResult {
     ): string[] => {
       const value: string[] = [];
 
-      // Loops rather than callbacks keep the call stacks shallow.
-      for (const level of isDefaultGrouping ? [] : grouping) {
-        let field: EventGroupField | undefined;
+      const byId = new Map<string, EventGroupField>();
 
-        for (const candidate of fields) {
-          if (candidate.id === level.field) {
-            field = candidate;
-            break;
-          }
-        }
+      // Loops rather than callbacks keep the call stacks shallow.
+      for (const field of fields) {
+        byId.set(field.id, field);
+      }
+
+      for (const level of isDefaultGrouping ? [] : grouping) {
+        const field = byId.get(level.field);
 
         if (Array.isArray(level.tags)) {
           value.push(...level.tags);
-        } else if (field === undefined || field.levels.length === 0) {
+        } else if (field?.isDerived !== false) {
           value.push(level.field);
+        } else if (field.levels.length === 0) {
+          value.push(`${LEVEL_VALUE_PREFIX}${field.id}`);
         } else {
           value.push(...listChildTags(field, level.parent));
         }

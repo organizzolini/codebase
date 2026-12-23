@@ -49,7 +49,7 @@ export function useGroupStrip(
   const runsApi = useGroupStripRuns();
 
   // 🏗 Setup
-  const { defaultLevels, grouping, rootGrouping } = readGrouping(
+  const { defaultLevels, grouping } = readGrouping(
     { fields, isDefault, levels },
     getRootGrouping,
   );
@@ -64,7 +64,6 @@ export function useGroupStrip(
     menus,
     onChange,
     replace,
-    rootGrouping,
     runsApi,
   });
 
@@ -91,7 +90,6 @@ function readGrouping(
 ): {
   defaultLevels: number[];
   grouping: readonly EventGroupLevelInput[];
-  rootGrouping: readonly EventGroupLevelInput[];
 } {
   const { fields, isDefault, levels } = read;
   const rootGrouping = getRootGrouping(fields);
@@ -99,6 +97,5 @@ function readGrouping(
   return {
     defaultLevels: [...getDefaultGrouping(fields).keys()],
     grouping: isDefault ? rootGrouping : resolveEventGrouping(levels, fields),
-    rootGrouping,
   };
 }

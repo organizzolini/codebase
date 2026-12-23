@@ -79,7 +79,7 @@ describe(FilterStrip, () => {
           {
             id: "planet-sign-events-0-0",
             operator: "is_any_of",
-            path: ["tag:tag-aspect"],
+            path: ["tag-aspect"],
             type: "rule" as const,
             value: ["tag-ingress"],
           },
@@ -142,7 +142,7 @@ describe(FilterStrip, () => {
         {
           filter: filterGroup(
             "and",
-            fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"]),
+            fieldRule("tag-sign", "is_any_of", ["tag-aries"]),
           ),
         },
       );
@@ -190,7 +190,7 @@ describe(FilterStrip, () => {
     ];
     const QUERY = filterGroup(
       "and",
-      fieldRule("tag:tag-aspect", "is_any_of", ["tag-ingress"]),
+      fieldRule("tag-aspect", "is_any_of", ["tag-ingress"]),
       fieldRule("weekday", "is_any_of", [1]),
       fieldRule("date", "between", ["2026-03-01", "2026-03-31"]),
     );

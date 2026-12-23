@@ -140,7 +140,7 @@ describe(useFilterCascader, () => {
 
       expect(type === undefined ? false : isValue(type)).toBe(true);
       expect(tag === undefined ? true : isValue(tag)).toBe(false);
-      expect(isValue({ label: "Aspect", value: "tag:type|aspect" })).toBe(true);
+      expect(isValue({ label: "Aspect", value: "type|aspect" })).toBe(true);
     });
   });
 
@@ -167,15 +167,15 @@ describe(useFilterCascader, () => {
       const benefic = body?.children?.[0]?.children?.[1];
 
       expect(rows().filter((value) => value.includes("venus"))).toStrictEqual([
-        "tag:body|venus@@planet_personal_venus",
-        "tag:body|venus@@planet_benefic_venus",
+        "body|venus@@planet_personal_venus",
+        "body|venus@@planet_benefic_venus",
       ]);
       expect(benefic?.label).toBe("Benefic");
       expect(benefic?.children?.[0]?.description).toContain("also Personal");
     });
 
     it("gives a tag under one parent a value with its path too", () => {
-      expect(rows()).toContain("tag:body|benefic@@planet_benefic");
+      expect(rows()).toContain("body|benefic@@planet_benefic");
       expect(new Set(rows()).size).toBe(rows().length);
     });
 
@@ -186,7 +186,7 @@ describe(useFilterCascader, () => {
           {
             id: "body-rule",
             operator: "is_any_of",
-            path: ["tag:body"],
+            path: ["body"],
             type: "rule",
             value: ["venus", "gone"],
           },
@@ -194,9 +194,9 @@ describe(useFilterCascader, () => {
       };
 
       expect(toFilterValue(SHARED_FIELDS, query)).toStrictEqual([
-        "tag:body|venus@@planet_personal_venus",
-        "tag:body|venus@@planet_benefic_venus",
-        "tag:body|gone",
+        "body|venus@@planet_personal_venus",
+        "body|venus@@planet_benefic_venus",
+        "body|gone",
       ]);
     });
 
@@ -266,7 +266,7 @@ describe(useFilterCascader, () => {
         type: "multiselect",
       },
       {
-        id: "tag:sign",
+        id: "sign",
         label: "Sign",
         options: [
           { data: { depth: 0 }, label: "Zodiac", value: "zodiac" },
@@ -356,10 +356,10 @@ describe(useFilterCascader, () => {
         "Element",
       ]);
       expect(
-        toFilterQuery(["tag:sign|aries"], DESCRIBED, EMPTY).rules[0],
+        toFilterQuery(["sign|aries"], DESCRIBED, EMPTY).rules[0],
       ).toMatchObject({
         operator: "",
-        path: ["tag:sign"],
+        path: ["sign"],
       });
     });
   });
@@ -372,7 +372,7 @@ describe(useFilterCascader, () => {
           {
             id: "type-rule",
             operator: "is_any_of",
-            path: ["tag:type"],
+            path: ["type"],
             type: "rule",
             value: ["aspect", "major"],
           },
@@ -381,8 +381,8 @@ describe(useFilterCascader, () => {
       });
 
       expect(value).toStrictEqual([
-        "tag:type|aspect@@aspect",
-        "tag:type|major@@aspect_major-aspect",
+        "type|aspect@@aspect",
+        "type|major@@aspect_major-aspect",
         "add|text",
       ]);
     });
@@ -395,14 +395,14 @@ describe(useFilterCascader, () => {
             {
               id: "not",
               operator: "is_none_of",
-              path: ["tag:type"],
+              path: ["type"],
               type: "rule",
               value: ["aspect"],
             },
             {
               id: "bare",
               operator: "is_any_of",
-              path: ["tag:type"],
+              path: ["type"],
               type: "rule",
               value: "aspect",
             },
@@ -415,7 +415,7 @@ describe(useFilterCascader, () => {
   describe(toFilterQuery, () => {
     it("writes one rule per attribute with values ticked, all of which must hold", () => {
       const query = toFilterQuery(
-        ["tag:type|aspect", "tag:type|major", "weekday|1"],
+        ["type|aspect", "type|major", "weekday|1"],
         FIELDS,
         EMPTY,
       );
@@ -423,20 +423,20 @@ describe(useFilterCascader, () => {
       expect(query.combinator).toBe("and");
       expect(query.rules).toHaveLength(2);
       expect(query.rules[0]).toMatchObject({
-        path: ["tag:type"],
+        path: ["type"],
         value: ["aspect", "major"],
       });
       expect(query.rules[1]).toMatchObject({ path: ["weekday"], value: ["1"] });
     });
 
     it("keeps the rules the list does not edit, and replaces the ones it does", () => {
-      const query = toFilterQuery(["tag:type|ingress", "add|text"], FIELDS, {
+      const query = toFilterQuery(["type|ingress", "add|text"], FIELDS, {
         ...EMPTY,
         rules: [
           {
             id: "old",
             operator: "is_any_of",
-            path: ["tag:type"],
+            path: ["type"],
             type: "rule",
             value: ["aspect"],
           },
@@ -456,7 +456,7 @@ describe(useFilterCascader, () => {
           {
             id: "old",
             operator: "is_any_of",
-            path: ["tag:type"],
+            path: ["type"],
             type: "rule",
             value: ["aspect"],
           },

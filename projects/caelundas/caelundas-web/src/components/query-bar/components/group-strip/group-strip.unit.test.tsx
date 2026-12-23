@@ -69,7 +69,7 @@ const FACETS = [
   ...DERIVED_FACETS,
 ];
 
-const TYPE: EventGroupLevelInput = { field: "tag:type" };
+const TYPE: EventGroupLevelInput = { field: "type" };
 
 /**
  * The names of the strip's buttons, joined: the opener, then each facet.
@@ -174,7 +174,7 @@ describe(GroupStrip, () => {
   });
 
   it("labels a level that groups by a tag's children with the tag's own name", async () => {
-    await renderStrip([{ field: "tag:type", parent: "aspect" }]);
+    await renderStrip([{ field: "type", parent: "aspect" }]);
 
     expect(readButtonNames()).toBe("GroupAspectMonthDay");
     expect(screen.getByTitle("Type › Aspect")).toBeDefined();
@@ -208,7 +208,7 @@ describe(GroupStrip, () => {
   });
 
   it("moves a level left or right from its menu", async () => {
-    const other: EventGroupLevelInput = { field: "tag:other" };
+    const other: EventGroupLevelInput = { field: "other" };
     const { getSearch } = await renderStrip([TYPE, other]);
 
     fireEvent.click(screen.getByRole("button", { name: "Type options" }));
@@ -222,7 +222,7 @@ describe(GroupStrip, () => {
   });
 
   it("moves a level left from its menu", async () => {
-    const other: EventGroupLevelInput = { field: "tag:other" };
+    const other: EventGroupLevelInput = { field: "other" };
     const { getSearch } = await renderStrip([TYPE, other]);
 
     fireEvent.click(screen.getByRole("button", { name: "Other options" }));
@@ -257,7 +257,7 @@ describe(GroupStrip, () => {
     await waitFor(() => {
       expect(getSearch().group).toStrictEqual([
         { field: "day" },
-        { field: "tag:type", tags: ["type"] },
+        { field: "type", tags: ["type"] },
       ]);
     });
   });
@@ -294,14 +294,14 @@ describe(GroupStrip, () => {
 
     await waitFor(() => {
       expect(getSearch().group).toStrictEqual([
-        { field: "tag:type", tags: ["type"] },
+        { field: "type", tags: ["type"] },
       ]);
     });
   });
 
   it("keeps a root and a tag from that root when both are picked", async () => {
     const { getSearch } = await renderStrip([
-      { field: "tag:type", tags: ["aspect"] },
+      { field: "type", tags: ["aspect"] },
     ]);
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
@@ -309,7 +309,7 @@ describe(GroupStrip, () => {
 
     await waitFor(() => {
       expect(getSearch().group).toStrictEqual([
-        { field: "tag:type", tags: ["type", "aspect"] },
+        { field: "type", tags: ["type", "aspect"] },
       ]);
     });
   });
@@ -328,7 +328,7 @@ describe(GroupStrip, () => {
     );
 
     await waitFor(() => {
-      expect(getSearch().group?.[0]?.field).toBe("tag:type");
+      expect(getSearch().group?.[0]?.field).toBe("type");
     });
   });
 

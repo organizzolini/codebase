@@ -14,7 +14,7 @@ const BOTH = createRecord("both", "2026-03-04T10:00:00Z", undefined, [
   "Sign",
 ]);
 const { addEdgeBlocks } = renderHook(() => useWeekEdges()).result.current;
-const GROUPING = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
+const GROUPING = [{ field: "tags", tags: ["id-Aspect", "id-Sign"] }];
 const EVENTS = [BOTH];
 const OPTIONS = {
   addEdgeBlocks,
@@ -157,7 +157,7 @@ describe(useClusterInput, () => {
       useClusterInput({
         ...OPTIONS,
         events: [conjunct],
-        grouping: [{ field: "tag:*", tags: ["aspect"] }],
+        grouping: [{ field: "tags", tags: ["aspect"] }],
         tags,
       }),
     );
@@ -172,7 +172,7 @@ describe(useClusterInput, () => {
       useClusterInput({
         ...OPTIONS,
         events: [conjunct],
-        grouping: [{ depth: 2, field: "tag:aspect" }],
+        grouping: [{ depth: 2, field: "aspect" }],
         tags,
       }),
     );

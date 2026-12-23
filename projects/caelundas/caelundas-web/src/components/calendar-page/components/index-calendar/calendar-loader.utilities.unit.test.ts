@@ -38,7 +38,7 @@ const RETROGRADE_FILTER = {
     {
       id: "retrograde-rule",
       operator: "is_any_of",
-      path: ["tag:planetary"],
+      path: ["planetary"],
       type: "rule" as const,
       value: ["planetary_direction_retrograde"],
     },
@@ -207,14 +207,14 @@ describe(loadCalendar, () => {
     const data = await loadCalendar(client, {
       ...MARCH,
       filter: EMPTY_EVENT_FILTER,
-      group: [{ field: "tag:body" }],
+      group: [{ field: "body" }],
       "layout.date": "2026-03-04",
     });
     const conjunction = data.events.find(
       (event) => event.id === "event-mars-conjunct-venus",
     );
 
-    expect(data.grouping).toStrictEqual([{ field: "tag:body" }]);
+    expect(data.grouping).toStrictEqual([{ field: "body" }]);
     expect(
       api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
     ).toHaveLength(1);
@@ -233,7 +233,7 @@ describe(loadCalendar, () => {
     const SORTED = {
       ...MARCH,
       filter: EMPTY_EVENT_FILTER,
-      group: [{ field: "tag:body" }],
+      group: [{ field: "body" }],
       sort: [{ direction: "desc", key: "name" }],
     } as const;
     const LEVELS = [{ field: "name", order: "DESCENDING" }];
@@ -435,7 +435,7 @@ describe(loadCalendar, () => {
 
   describe("the month's bars", () => {
     const GROUPED_MONTH = {
-      group: [{ field: "tag:body" }],
+      group: [{ field: "body" }],
       layout: "calendar-month",
       "layout.date": "2026-03-10",
     } as const;
@@ -497,11 +497,11 @@ describe(loadCalendar, () => {
       await loadCalendar(client, {
         ...MARCH,
         filter: EMPTY_EVENT_FILTER,
-        group: [{ field: "tag:body" }],
+        group: [{ field: "body" }],
         layout: "table",
         "layout.colors": false,
         open: ["/0:body_planet_venus"],
-        "select.columns": ["name", "duration", "tag:body"],
+        "select.columns": ["name", "duration", "body"],
         sort: [{ direction: "asc", key: "name" }],
       });
 
@@ -549,11 +549,11 @@ describe(loadCalendar, () => {
       const data = await loadCalendar(client, {
         ...MARCH,
         filter: EMPTY_EVENT_FILTER,
-        group: [{ field: "tag:body" }],
+        group: [{ field: "body" }],
         layout: "table",
         "layout.colors": false,
         open: ["/0:body_planet_venus"],
-        "select.columns": ["name", "tag:body"],
+        "select.columns": ["name", "body"],
       });
       const events =
         data.groups?.store.events.get("/0:body_planet_venus")?.events ?? [];
@@ -607,7 +607,7 @@ describe(loadCalendar, () => {
     const fallback = await loadCalendar(client, MARCH);
     const missing = await loadCalendar(client, {
       ...MARCH,
-      group: [{ field: "tag:tag-missing" }],
+      group: [{ field: "tag-missing" }],
     });
     const none = await loadCalendar(client, { ...MARCH, group: [] });
 
@@ -799,7 +799,7 @@ describe(loadCalendar, () => {
               {
                 id: "rule",
                 operator: "is_any_of",
-                path: ["tag:body"],
+                path: ["body"],
                 type: "rule",
                 value: ["body_planet_venus"],
               },
@@ -843,7 +843,7 @@ describe(loadCalendar, () => {
         {
           id: "rule",
           operator: "is_any_of",
-          path: ["tag:body"],
+          path: ["body"],
           type: "rule" as const,
           value: ["body_planet_venus"],
         },
@@ -957,10 +957,10 @@ describe(loadCalendar, () => {
       const api = serveCalendarApi();
       const data = await loadCalendar(client, {
         ...MARCH,
-        group: [DORMANT, { field: "tag:body" }],
+        group: [DORMANT, { field: "body" }],
       });
 
-      expect(data.grouping).toStrictEqual([{ field: "tag:body" }]);
+      expect(data.grouping).toStrictEqual([{ field: "body" }]);
       expect(
         api.requests.calendarEvents.filter(isCalendarEventsEventPageCall),
       ).toHaveLength(1);
@@ -1023,7 +1023,7 @@ describe(loadCalendar, () => {
 
   describe("the metrics", () => {
     const TOTALS = {
-      group: [{ field: "tag:body" }],
+      group: [{ field: "body" }],
       layout: "totals",
       "layout.date": "2026-03-04",
     } as const;
@@ -1248,7 +1248,7 @@ describe(loadCalendar, () => {
         {
           id: "rule",
           operator: "is_any_of",
-          path: ["tag:body"],
+          path: ["body"],
           type: "rule" as const,
           value: ["body_planet_venus"],
         },

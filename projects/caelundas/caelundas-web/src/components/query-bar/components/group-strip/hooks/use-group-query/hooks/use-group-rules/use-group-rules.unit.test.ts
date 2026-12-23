@@ -13,6 +13,7 @@ function field(id: string): EventGroupField {
   return {
     description: "",
     id,
+    isDerived: false,
     label: id,
     levels: [],
     menus: {
@@ -29,7 +30,7 @@ function field(id: string): EventGroupField {
 
 const { applyGroupRules } = renderHook(() => useGroupRules()).result.current;
 
-const FIELDS = [field("tag:body"), field("tag:sign")];
+const FIELDS = [field("body"), field("sign")];
 
 const EMPTY: EventFilterQuery = {
   combinator: "and",
@@ -46,9 +47,9 @@ function owned(value: string[]): EventFilterQuery {
     ...EMPTY,
     rules: [
       {
-        id: "group:tag:body",
+        id: "group:body",
         operator: "is_any_of",
-        path: ["tag:body"],
+        path: ["body"],
         type: "rule",
         value,
       },
@@ -71,16 +72,12 @@ describe(useGroupRules, () => {
     it("adds no rule for the default grouping or for none", () => {
       expect(applyGroupRules(EMPTY, [], FIELDS)).toBe(EMPTY);
       expect(
-        applyGroupRules(
-          EMPTY,
-          [{ field: "tag:body" }, { field: "tag:sign" }],
-          FIELDS,
-        ),
+        applyGroupRules(EMPTY, [{ field: "body" }, { field: "sign" }], FIELDS),
       ).toBe(EMPTY);
       expect(
         applyGroupRules(
           EMPTY,
-          [{ field: "tag:*", tags: ["tag-body", "tag-sign"] }],
+          [{ field: "tags", tags: ["tag-body", "tag-sign"] }],
           FIELDS,
         ),
       ).toBe(EMPTY);
@@ -90,24 +87,24 @@ describe(useGroupRules, () => {
       const filter = applyGroupRules(
         EMPTY,
         [
-          { field: "tag:body", tags: ["sun", "moon"] },
-          { field: "tag:sign", tags: ["aries"] },
+          { field: "body", tags: ["sun", "moon"] },
+          { field: "sign", tags: ["aries"] },
         ],
         FIELDS,
       );
 
       expect(filter.rules).toStrictEqual([
         {
-          id: "group:tag:body",
+          id: "group:body",
           operator: "is_any_of",
-          path: ["tag:body"],
+          path: ["body"],
           type: "rule",
           value: ["sun", "moon"],
         },
         {
-          id: "group:tag:sign",
+          id: "group:sign",
           operator: "is_any_of",
-          path: ["tag:sign"],
+          path: ["sign"],
           type: "rule",
           value: ["aries"],
         },
@@ -125,8 +122,8 @@ describe(useGroupRules, () => {
       const filter = applyGroupRules(
         { ...EMPTY, rules: [other] },
         [
-          { field: "tag:gone", tags: ["a"] },
-          { field: "tag:sign", tags: ["a"] },
+          { field: "gone", tags: ["a"] },
+          { field: "sign", tags: ["a"] },
         ],
         FIELDS,
       );
@@ -138,7 +135,7 @@ describe(useGroupRules, () => {
     it("rewrites the rule it owns to the level's tags, and removes it when the level no longer picks", () => {
       const rewritten = applyGroupRules(
         OWNED,
-        [{ field: "tag:body", tags: ["sun"] }],
+        [{ field: "body", tags: ["sun"] }],
         FIELDS,
       );
 
@@ -147,7 +144,7 @@ describe(useGroupRules, () => {
       expect(
         applyGroupRules(
           OWNED,
-          [{ field: "tag:body", tags: ["sun", "moon"] }],
+          [{ field: "body", tags: ["sun", "moon"] }],
           FIELDS,
         ),
       ).toBe(OWNED);
@@ -156,15 +153,15 @@ describe(useGroupRules, () => {
     it("writes one is-any-of rule for the tags of a root, across branches", () => {
       const filter = applyGroupRules(
         EMPTY,
-        [{ field: "tag:body", tags: ["planet", "asteroid"] }],
+        [{ field: "body", tags: ["planet", "asteroid"] }],
         FIELDS,
       );
 
       expect(filter.rules).toStrictEqual([
         {
-          id: "group:tag:body",
+          id: "group:body",
           operator: "is_any_of",
-          path: ["tag:body"],
+          path: ["body"],
           type: "rule",
           value: ["planet", "asteroid"],
         },
@@ -176,9 +173,9 @@ describe(useGroupRules, () => {
         ...EMPTY,
         rules: [
           {
-            id: "group:tag:body",
+            id: "group:body",
             operator: "is_any_of",
-            path: ["tag:body"],
+            path: ["body"],
             type: "rule",
             value: ["sun", "moon"],
           },
@@ -188,12 +185,12 @@ describe(useGroupRules, () => {
       expect(
         applyGroupRules(
           older,
-          [{ field: "tag:body", tags: ["sun", "moon"] }],
+          [{ field: "body", tags: ["sun", "moon"] }],
           FIELDS,
         ),
       ).toBe(older);
       expect(
-        applyGroupRules(older, [{ field: "tag:body", tags: ["sun"] }], FIELDS)
+        applyGroupRules(older, [{ field: "body", tags: ["sun"] }], FIELDS)
           .rules[0],
       ).toMatchObject({ operator: "is_any_of", value: ["sun"] });
     });
@@ -209,7 +206,7 @@ describe(useGroupRules, () => {
       };
       const filter = applyGroupRules(
         either,
-        [{ field: "tag:body", tags: ["sun"] }],
+        [{ field: "body", tags: ["sun"] }],
         FIELDS,
       );
 
@@ -224,8 +221,8 @@ describe(useGroupRules, () => {
       const filter = applyGroupRules(
         EMPTY,
         [
-          { field: "tag:body", tags: ["sun"] },
-          { field: "tag:body", tags: ["moon", "sun"] },
+          { field: "body", tags: ["sun"] },
+          { field: "body", tags: ["moon", "sun"] },
         ],
         FIELDS,
       );

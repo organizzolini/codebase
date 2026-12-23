@@ -14,7 +14,6 @@ import {
 import {
   DISCRETE_OPERATORS,
   NUMBER_OPERATORS,
-  TAG_FIELD_PREFIX,
   TAG_OPTIONS_EDITOR,
 } from "../../../use-filter-query/event-filters.constants";
 import {
@@ -98,7 +97,7 @@ function toTagField(facet: FacetFieldsFragment): EventFilterField {
       defaultOperator: NUMBER_OPERATORS.eq,
       description: describeRoot(facet),
       icon: createRootIcon(facet),
-      id: `${TAG_FIELD_PREFIX}${facet.id}`,
+      id: facet.id,
       label: facet.name,
       operators: NUMBER_FIELD_OPERATORS,
       type: "number",
@@ -121,7 +120,7 @@ function toTagField(facet: FacetFieldsFragment): EventFilterField {
     description: describeRoot(facet),
     editor: TAG_OPTIONS_EDITOR,
     icon: createRootIcon(facet),
-    id: `${TAG_FIELD_PREFIX}${facet.id}`,
+    id: facet.id,
     label: facet.name,
     operators: TAG_FIELD_OPERATORS,
     options,

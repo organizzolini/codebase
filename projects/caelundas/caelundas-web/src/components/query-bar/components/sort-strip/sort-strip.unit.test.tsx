@@ -138,13 +138,13 @@ describe(SortStrip, () => {
   });
 
   it("names a tag sort after its root and tag", async () => {
-    await renderStrip([{ direction: "asc", key: "tag", tag: "tag:type" }]);
+    await renderStrip([{ direction: "asc", key: "tag", tag: "type" }]);
 
     expect(screen.getByText("Type")).toBeDefined();
   });
 
   it("opens a tag sort's facet on the whole tree, and replaces it with the pick", async () => {
-    const tag: UrlSort = { direction: "asc", key: "tag", tag: "tag:type" };
+    const tag: UrlSort = { direction: "asc", key: "tag", tag: "type" };
     const { getSearch } = await renderWithSearch(
       <SortStrip
         facets={[
@@ -460,7 +460,7 @@ describe(SortStrip, () => {
       />,
       {
         "select.columns": ["name"],
-        sort: [{ direction: "asc", key: "tag", tag: "tag:type" }],
+        sort: [{ direction: "asc", key: "tag", tag: "type" }],
       },
     );
     fireEvent.click(screen.getByRole("button", { name: "Sort" }));
@@ -473,7 +473,7 @@ describe(SortStrip, () => {
 
     await waitFor(() => {
       expect(getSearch().sort).toStrictEqual([
-        { direction: "asc", key: "tag", tag: "tag:type" },
+        { direction: "asc", key: "tag", tag: "type" },
         { direction: "asc", key: "count" },
       ]);
     });

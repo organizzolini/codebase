@@ -60,7 +60,7 @@ const FIELDS = createEventGroupFields([
   }),
   ...DERIVED_FACETS,
 ]);
-const TYPE: EventGroupLevelInput = { field: "tag:type" };
+const TYPE: EventGroupLevelInput = { field: "type" };
 const DAY: EventGroupLevelInput = { field: "day" };
 
 describe(useGroupStripChange, () => {
@@ -78,7 +78,7 @@ describe(useGroupStripChange, () => {
   describe(toGroupingChange, () => {
     it("is the default again when every tag root, and nothing else, is ticked", () => {
       expect(
-        toGroupingChange(["tag:type"], { fields: FIELDS, grouping: [DAY] }),
+        toGroupingChange(["level:type"], { fields: FIELDS, grouping: [DAY] }),
       ).toStrictEqual([]);
     });
 
@@ -88,10 +88,7 @@ describe(useGroupStripChange, () => {
           fields: FIELDS,
           grouping: [TYPE],
         }),
-      ).toStrictEqual([
-        { field: "tag:type", tags: ["aspect", "conjunct"] },
-        DAY,
-      ]);
+      ).toStrictEqual([{ field: "type", tags: ["aspect", "conjunct"] }, DAY]);
     });
   });
 
@@ -118,42 +115,42 @@ describe(useGroupStripChange, () => {
     });
 
     it("reads a tag root ticked alone as a level of its own children", () => {
-      expect(toGrouping(["tag:type"], [], FIELDS)).toStrictEqual([TYPE]);
+      expect(toGrouping(["level:type"], [], FIELDS)).toStrictEqual([TYPE]);
     });
 
     it("reads every tag ticked, a tag with tags beneath it too, as the one level of groups, with no depth and nothing above or beneath implied", () => {
       expect(toGrouping(["aspect"], [], FIELDS)).toStrictEqual([
-        { field: "tag:type", tags: ["aspect"] },
+        { field: "type", tags: ["aspect"] },
       ]);
       expect(
         toGrouping(["ingress", "major", "conjunct"], [], FIELDS),
       ).toStrictEqual([
-        { field: "tag:type", tags: ["major", "conjunct", "ingress"] },
+        { field: "type", tags: ["major", "conjunct", "ingress"] },
       ]);
     });
 
     it("keeps the levels already there in place and adds new ones after", () => {
       expect(toGrouping(["day", "aspect"], [DAY], FIELDS)).toStrictEqual([
         DAY,
-        { field: "tag:type", tags: ["aspect"] },
+        { field: "type", tags: ["aspect"] },
       ]);
       expect(
         toGrouping(
           ["aspect", "day"],
-          [{ field: "tag:type", tags: ["aspect"] }, DAY],
+          [{ field: "type", tags: ["aspect"] }, DAY],
           FIELDS,
         ),
-      ).toStrictEqual([{ field: "tag:type", tags: ["aspect"] }, DAY]);
+      ).toStrictEqual([{ field: "type", tags: ["aspect"] }, DAY]);
     });
 
     it("gives a level of ticked tags the picks as they are now", () => {
       const before: EventGroupLevelInput = {
-        field: "tag:type",
+        field: "type",
         tags: ["ingress"],
       };
 
       expect(toGrouping(["conjunct"], [before], FIELDS)).toStrictEqual([
-        { field: "tag:type", tags: ["conjunct"] },
+        { field: "type", tags: ["conjunct"] },
       ]);
     });
 

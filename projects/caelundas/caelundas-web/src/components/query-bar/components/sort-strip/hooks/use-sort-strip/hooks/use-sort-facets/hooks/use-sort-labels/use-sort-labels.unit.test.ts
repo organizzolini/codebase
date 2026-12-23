@@ -63,7 +63,7 @@ const IN_SIMPLE: QuerySortLevel = {
 const ASPECT: QuerySortLevel = {
   sortDirection: "ASC",
   sortKey: "TAG",
-  tag: "tag:aspect",
+  tag: "aspect",
 };
 
 const { getSortIcon, labelSort, listSortNames, pathSort } = renderHook(() =>

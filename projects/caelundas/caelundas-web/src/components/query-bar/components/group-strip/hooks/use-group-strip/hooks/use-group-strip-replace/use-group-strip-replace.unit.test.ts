@@ -74,9 +74,9 @@ const FIELDS = createEventGroupFields([
 ]);
 const DAY: EventGroupLevelInput = { field: "day" };
 const WEEKDAY: EventGroupLevelInput = { field: "weekday" };
-const IN_ASPECT: EventGroupLevelInput = { field: "tag:type", parent: "aspect" };
+const IN_ASPECT: EventGroupLevelInput = { field: "type", parent: "aspect" };
 const TYPES: EventGroupLevelInput = {
-  field: "tag:type",
+  field: "type",
   tags: ["aspect", "major"],
 };
 
@@ -107,8 +107,8 @@ describe(useGroupStripReplace, () => {
             levels: [0],
           }),
         ).toStrictEqual([
-          { field: "tag:type", tags: ["major"] },
-          { field: "tag:body", tags: ["sun"] },
+          { field: "type", tags: ["major"] },
+          { field: "body", tags: ["sun"] },
           DAY,
         ]);
       });
@@ -135,12 +135,12 @@ describe(useGroupStripReplace, () => {
           replaceGroupRun(["sun", "moon"], {
             fields: FIELDS,
             grouping: [
-              { field: "tag:type", tags: ["aspect"] },
-              { field: "tag:body", tags: ["sun"] },
+              { field: "type", tags: ["aspect"] },
+              { field: "body", tags: ["sun"] },
             ],
             levels: [0],
           }),
-        ).toStrictEqual([{ field: "tag:body", tags: ["sun", "moon"] }]);
+        ).toStrictEqual([{ field: "body", tags: ["sun", "moon"] }]);
       });
 
       it("replaces only the facet's levels, keeping the others in order", () => {
@@ -172,7 +172,7 @@ describe(useGroupStripReplace, () => {
 
       it("means the default once the picks are every root, in their order", () => {
         expect(
-          replaceGroupRun(["tag:type", "tag:body"], {
+          replaceGroupRun(["level:type", "level:body"], {
             fields: FIELDS,
             grouping: [WEEKDAY],
             levels: [0],
@@ -192,12 +192,12 @@ describe(useGroupStripReplace, () => {
 
       it("picks a root alone as its own children", () => {
         expect(
-          replaceGroupRun(["tag:type"], {
+          replaceGroupRun(["level:type"], {
             fields: FIELDS,
             grouping: [WEEKDAY, DAY],
             levels: [0],
           }),
-        ).toStrictEqual([{ field: "tag:type" }, DAY]);
+        ).toStrictEqual([{ field: "type" }, DAY]);
       });
     });
 
@@ -233,7 +233,7 @@ describe(useGroupStripReplace, () => {
         applyValues(["major"]);
 
         expect(onGroupingChange).toHaveBeenCalledWith([
-          { field: "tag:type", tags: ["major"] },
+          { field: "type", tags: ["major"] },
         ]);
       });
 
@@ -261,7 +261,7 @@ describe(useGroupStripReplace, () => {
             grouping: [DAY],
             levels: [],
           }),
-        ).toStrictEqual([DAY, { field: "tag:body", tags: ["sun"] }]);
+        ).toStrictEqual([DAY, { field: "body", tags: ["sun"] }]);
       });
     });
   });

@@ -54,7 +54,7 @@ export function tagRule(
   return {
     id: `rule-${root}-${operator}-${tags.join("-")}`,
     operator,
-    path: [`tag:${root}`],
+    path: [root],
     type: "rule",
     value: [...tags],
   };

@@ -63,7 +63,8 @@ function makeTagField(
 ): EventGroupField {
   return {
     description: label,
-    id: `tag:${id}`,
+    id,
+    isDerived: false,
     label,
     levels: [],
     menus: {
@@ -465,16 +466,16 @@ describe("event group keys utilities", () => {
       const dagVenus = makeEvent({ tagIds: ["body_planet_venus"] });
 
       expect(
-        readLevelGroupKeys(conjunct, { depth: 2, field: "tag:aspect" }, TAGS),
+        readLevelGroupKeys(conjunct, { depth: 2, field: "aspect" }, TAGS),
       ).toStrictEqual(["aspect_simple_major"]);
       expect(
-        readLevelGroupKeys(simpleOnly, { depth: 2, field: "tag:aspect" }, TAGS),
+        readLevelGroupKeys(simpleOnly, { depth: 2, field: "aspect" }, TAGS),
       ).toStrictEqual(["aspect_simple"]);
       expect(
-        readLevelGroupKeys(marsLeaf, { depth: 2, field: "tag:body" }, TAGS),
+        readLevelGroupKeys(marsLeaf, { depth: 2, field: "body" }, TAGS),
       ).toStrictEqual(["body_planet_mars"]);
       expect(
-        readLevelGroupKeys(dagVenus, { depth: 2, field: "tag:body" }, DAG_TAGS),
+        readLevelGroupKeys(dagVenus, { depth: 2, field: "body" }, DAG_TAGS),
       ).toStrictEqual(["body_planet_venus"]);
     });
 
@@ -484,16 +485,12 @@ describe("event group keys utilities", () => {
       });
 
       expect(
-        readLevelGroupKeys(
-          conjunct,
-          { field: "tag:*", tags: ["aspect"] },
-          TAGS,
-        ),
+        readLevelGroupKeys(conjunct, { field: "tags", tags: ["aspect"] }, TAGS),
       ).toStrictEqual(["aspect"]);
       expect(
         readLevelGroupKeys(
           conjunct,
-          { field: "tag:aspect", tags: ["aspect_simple"] },
+          { field: "aspect", tags: ["aspect_simple"] },
           TAGS,
         ),
       ).toStrictEqual(["aspect_simple"]);
@@ -510,7 +507,7 @@ describe("event group keys utilities", () => {
       expect(
         readLevelGroupKeys(
           event,
-          { field: "tag:aspect", parent: "aspect_simple" },
+          { field: "aspect", parent: "aspect_simple" },
           TAGS,
         ),
       ).toStrictEqual(["aspect_simple_major"]);

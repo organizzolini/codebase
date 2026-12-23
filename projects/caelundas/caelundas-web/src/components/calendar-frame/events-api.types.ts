@@ -395,7 +395,7 @@ export interface OpenGroupCallContext {
   base: CalendarEventsVariables;
   /** What the level's count reads count. */
   extras?: GroupExtras | undefined;
-  /** Groupable parent tag keys for scoping default `tag:*` levels. */
+  /** Groupable parent tag keys for scoping default all-tags levels. */
   groupableParents?: readonly string[] | undefined;
   grouping?: EventGroupingInput | null | undefined;
   isLeaf?: boolean | undefined;
@@ -407,7 +407,7 @@ export interface OpenGroupCallContext {
  */
 export type OpenGroupCallQuery = EventsReadQuery & {
   extras?: GroupExtras | undefined;
-  /** Groupable parent tag keys for scoping default `tag:*` levels. */
+  /** Groupable parent tag keys for scoping default all-tags levels. */
   groupableParents?: readonly string[] | undefined;
   page?: number | PageQuery | undefined;
   pageSize?: number | undefined;

@@ -233,7 +233,7 @@ describe("totals layout", () => {
     it("sends zero preview round-trips when Totals is grouped by parent tags", async () => {
       await renderCalendarRoute(
         createLevelsLink("totals", {
-          group: [{ field: "tag:*", tags: ["aspect", "body"] }],
+          group: [{ field: "tags", tags: ["aspect", "body"] }],
           metrics: ["events"],
         }),
       );

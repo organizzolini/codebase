@@ -1,9 +1,9 @@
 import { useEventQueryFilterRules } from "../../../../../../../calendar-page/components/index-calendar/components/event-menu/hooks/use-event-query-filter/hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 import {
+  DERIVED_FIELD_ID_SET,
   DISCRETE_OPERATORS,
   GROUP_RULE_PREFIX,
   OWNED_OPERATORS,
-  TAG_FIELD_PREFIX,
 } from "../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import { ALL_TAGS_FIELD } from "../../event-groups.constants";
 
@@ -130,7 +130,7 @@ function listGroupPicks(
 
   // Loops rather than callbacks keep the call stacks shallow.
   for (const field of fields) {
-    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+    if (!field.isDerived) {
       known.add(field.id);
     }
   }
@@ -155,7 +155,7 @@ function readOwnedField(node: Readonly<EventFilterNode>): string | undefined {
     node.negated !== true &&
     OWNED_OPERATORS.has(node.operator) &&
     node.path.length === 1 &&
-    node.path[0]?.startsWith(TAG_FIELD_PREFIX) === true
+    !DERIVED_FIELD_ID_SET.has(node.path[0] ?? "")
     ? node.path[0]
     : undefined;
 }

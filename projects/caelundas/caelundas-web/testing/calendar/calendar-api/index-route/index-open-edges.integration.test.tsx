@@ -11,7 +11,7 @@ const ALL_EVENTS = `&filter=${encodeURIComponent(
 
 // The calendar draws a group closed until the link opens it.
 const OPEN_MERCURY = `&group=${encodeURIComponent(
-  JSON.stringify([{ field: "tag:body" }]),
+  JSON.stringify([{ field: "body" }]),
 )}&open=${encodeURIComponent("/0:body_planet_mercury")}`;
 
 const OPEN: FixtureEvent = {

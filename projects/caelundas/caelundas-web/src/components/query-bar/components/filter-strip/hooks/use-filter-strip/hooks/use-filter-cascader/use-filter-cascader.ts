@@ -7,8 +7,8 @@ import { useGroupStripItems } from "../../../../../../hooks/use-group-strip-item
 import { TAG_NODE_DATA } from "../../../../../../hooks/use-group-strip-items/use-group-strip-items.constants";
 import { ROW_PATH_SEPARATOR } from "../../../../../group-strip/group-strip.constants";
 import {
+  DERIVED_FIELD_ID_SET,
   DERIVED_FIELD_IDS,
-  TAG_FIELD_PREFIX,
 } from "../../../use-filter-query/event-filters.constants";
 import { useEventFilterFields } from "../use-event-filter-fields/use-event-filter-fields";
 
@@ -96,7 +96,7 @@ function createFilterItems(
     }
 
     const nodes = nestOptions(entries);
-    const tagRoot = field.id.startsWith(TAG_FIELD_PREFIX);
+    const tagRoot = !DERIVED_FIELD_ID_SET.has(field.id);
 
     (tagRoot ? roots : others).push(toFieldNode(field, nodes, tagRoot));
   }
@@ -119,7 +119,7 @@ function createFilterItems(
       keywords: [field.label],
       label: field.label,
       value: tagRoot
-        ? `${field.id}${VALUE_SEPARATOR}${field.id.slice(TAG_FIELD_PREFIX.length)}`
+        ? `${field.id}${VALUE_SEPARATOR}${field.id}`
         : `field${VALUE_SEPARATOR}${field.id}`,
     };
   }
@@ -175,7 +175,7 @@ function listAddFields(
     if (
       field.id !== DERIVED_FIELD_IDS.date &&
       !(field.type === "multiselect" && field.options !== undefined) &&
-      !field.id.startsWith(TAG_FIELD_PREFIX)
+      DERIVED_FIELD_ID_SET.has(field.id)
     ) {
       adds.push(field);
     }

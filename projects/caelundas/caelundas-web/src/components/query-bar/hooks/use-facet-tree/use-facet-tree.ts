@@ -8,7 +8,6 @@ import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,
 } from "../../components/filter-strip/hooks/use-filter-query/event-filter-fields.constants";
-import { TAG_FIELD_PREFIX } from "../../components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   ROW_PATH_SEPARATOR,
   TAG_PARENT,
@@ -173,10 +172,6 @@ function buildTree(
     const item = toFieldItem(field, children, flag);
 
     if (item !== undefined) {
-      if (flag === "isGroupable" && field.id.startsWith(TAG_FIELD_PREFIX)) {
-        item.value = field.id.slice(TAG_FIELD_PREFIX.length);
-      }
-
       if (field.edge === undefined) {
         roots.push(item);
       } else {
@@ -292,7 +287,7 @@ function listFields(
 
   // A loop rather than `filter` keeps the call stack shallow.
   for (const field of fields) {
-    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+    if (!field.isDerived) {
       if (
         capability === "group" ||
         (field.levels.length > 0 && isSelected(field, selected))
@@ -359,11 +354,7 @@ function toFieldItem(
 ): CascaderNode | undefined {
   const offered = field.menus[flag];
 
-  if (
-    field.id.startsWith(TAG_FIELD_PREFIX) &&
-    !offered &&
-    children.length === 0
-  ) {
+  if (!field.isDerived && !offered && children.length === 0) {
     return undefined;
   }
 

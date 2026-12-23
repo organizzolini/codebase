@@ -413,7 +413,7 @@ describe(readGroupTree, () => {
     expect(tree.store.events.get(FIFTH)?.events).toStrictEqual([]);
   });
 
-  it("scopes default tag:* opening to the opened root and reads leaf tags directly as events", async () => {
+  it("scopes default tags opening to the opened root and reads leaf tags directly as events", async () => {
     const api = serveCalendarApi();
     const query = toGroupLevelsQuery({
       days: ["2026-03-01", "2026-03-31"],
@@ -427,15 +427,15 @@ describe(readGroupTree, () => {
         "planetary_direction",
       ],
       grouping: [
-        { field: "tag:*", tags: ["aspect", "planetary", "element"] },
+        { field: "tags", tags: ["aspect", "planetary", "element"] },
         {
           depth: 1,
-          field: "tag:*",
+          field: "tags",
           tags: ["aspect_simple", "planetary_direction", "element_fire"],
         },
         {
           depth: 2,
-          field: "tag:*",
+          field: "tags",
           tags: ["aspect_simple_major", "planetary_direction_retrograde"],
         },
       ],

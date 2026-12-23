@@ -63,7 +63,7 @@ describe(useFilterScope, () => {
     );
 
     expect(result.current.fields.map((field) => field.id)).toContain(
-      "tag:tag-sign",
+      "tag-sign",
     );
   });
 
@@ -101,9 +101,7 @@ describe(useFilterScope, () => {
     ];
     const sharedFilter = filterGroup(
       "and",
-      fieldRule("tag:planetary", "is_any_of", [
-        "planetary_direction_retrograde",
-      ]),
+      fieldRule("planetary", "is_any_of", ["planetary_direction_retrograde"]),
     );
     const { wrapper } = await createSearchWrapper({
       filter: sharedFilter,
@@ -119,10 +117,10 @@ describe(useFilterScope, () => {
     );
 
     expect(result.current.fields.map((field) => field.id)).toContain(
-      "tag:planetary",
+      "planetary",
     );
     expect(result.current.fields.map((field) => field.id)).not.toContain(
-      "tag:daily",
+      "daily",
     );
     expect(result.current.query).toStrictEqual(sharedFilter);
   });

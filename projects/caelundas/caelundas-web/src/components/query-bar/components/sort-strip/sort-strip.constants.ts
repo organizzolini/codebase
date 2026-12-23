@@ -53,7 +53,7 @@ export const SORT_OPTIONS = [
 export const TAG_SORT_PREFIX = "by:";
 
 /** The row holding the tag roots without a tag order. */
-export const TAG_SORT_PARENT = `${TAG_SORT_PREFIX}tag:*`;
+export const TAG_SORT_PARENT = `${TAG_SORT_PREFIX}tags`;
 
 /** The row holding the measurable keys and the chart metrics. */
 export const METRICS_PARENT = "metrics";

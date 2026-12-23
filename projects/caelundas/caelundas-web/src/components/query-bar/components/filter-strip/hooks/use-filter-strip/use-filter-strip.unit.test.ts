@@ -45,7 +45,7 @@ const FACETS = [
     ],
   }),
 ];
-const SIGN = fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], {
+const SIGN = fieldRule("tag-sign", "is_any_of", ["tag-aries"], {
   id: "sign",
 });
 const RANGE: FilterDateRange = {
@@ -133,7 +133,7 @@ describe(useFilterStrip, () => {
     const { result } = await setup({
       filter: filterGroup(
         "and",
-        fieldRule("tag:tag-sign", "is_any_of", ["tag-aries", "tag-taurus"], {
+        fieldRule("tag-sign", "is_any_of", ["tag-aries", "tag-taurus"], {
           id: "sign",
         }),
       ),
@@ -163,7 +163,7 @@ describe(useFilterStrip, () => {
     });
 
     await run(() => {
-      result.current.facets[0]?.menu?.onValueChange(["tag:tag-sign", "hour"]);
+      result.current.facets[0]?.menu?.onValueChange(["tag-sign", "hour"]);
     });
 
     expect(getSearch().filter?.rules).toStrictEqual([]);
@@ -196,8 +196,8 @@ describe(useFilterStrip, () => {
 
     await run(() => {
       result.current.facets[0]?.segments?.[1]?.menu?.onValueChange([
-        "tag:tag-sign|tag-aries@@aries",
-        "tag:tag-sign|tag-taurus@@taurus",
+        "tag-sign|tag-aries@@aries",
+        "tag-sign|tag-taurus@@taurus",
       ]);
     });
 
@@ -310,7 +310,7 @@ describe(useFilterStrip, () => {
     await run(() => {
       result.current.menu.onValueChange([
         ...result.current.menu.value,
-        "tag:tag-sign|tag-aries",
+        "tag-sign|tag-aries",
       ]);
     });
 
@@ -331,16 +331,16 @@ describe(useFilterStrip, () => {
     const { getSearch, result } = await setup();
 
     await run(() => {
-      result.current.menu.onValueChange(["tag:tag-sign|tag-aries@@aries"]);
+      result.current.menu.onValueChange(["tag-sign|tag-aries@@aries"]);
     });
 
     expect(getSearch().filter?.rules[0]).toMatchObject({
       operator: "is_any_of",
-      path: ["tag:tag-sign"],
+      path: ["tag-sign"],
       value: ["tag-aries"],
     });
     expect(result.current.menu.value).toStrictEqual([
-      "tag:tag-sign|tag-aries@@aries",
+      "tag-sign|tag-aries@@aries",
     ]);
   });
 
@@ -390,7 +390,7 @@ describe(useFilterStrip, () => {
       {
         filter: filterGroup(
           "and",
-          fieldRule("tag:planetary", "is_any_of", [
+          fieldRule("planetary", "is_any_of", [
             "planetary_direction_retrograde",
           ]),
         ),
@@ -400,7 +400,7 @@ describe(useFilterStrip, () => {
 
     expect(result.current.facets.map((item) => item.key)).toStrictEqual([
       "date",
-      "tag:planetary-is_any_of",
+      "planetary-is_any_of",
     ]);
     expect(
       result.current.menu.items[0]?.children?.map((item) => item.label),

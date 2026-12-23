@@ -17,9 +17,7 @@ import {
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 
 // Grouped by body alone.
-const BODY_GROUPING = encodeURIComponent(
-  JSON.stringify([{ field: "tag:body" }]),
-);
+const BODY_GROUPING = encodeURIComponent(JSON.stringify([{ field: "body" }]));
 
 const WEEK = `/?layout=calendar-week&layout.date=2026-03-04&group=${BODY_GROUPING}`;
 

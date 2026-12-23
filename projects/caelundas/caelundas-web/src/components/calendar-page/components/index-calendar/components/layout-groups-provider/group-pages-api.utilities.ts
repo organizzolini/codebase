@@ -447,7 +447,7 @@ function readNextLevelField(
   return grouping?.levels?.[depth]?.field;
 }
 
-/** Computes remaining grouping levels for an opened path, scoping `tag:*` to the opened parent. */
+/** Computes remaining grouping levels for an opened path, scoping all-tags levels to the opened parent. */
 function resolveRemainingGrouping(
   context: Readonly<OpenGroupCallContext>,
   steps: readonly OpenGroupStep[],

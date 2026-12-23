@@ -17,7 +17,7 @@ const READ = {
   end: new Date("2026-04-01T00:00:00.000Z"),
   start: new Date("2026-03-01T00:00:00.000Z"),
 };
-const GROUPING = [{ field: "tag:*" }];
+const GROUPING = [{ field: "tags" }];
 const CONTEXT = { grouping: GROUPING, visible: READ };
 
 const client = createTestQueryClient();
@@ -115,21 +115,21 @@ describe("calendar reads", () => {
             {
               id: "r1",
               operator: "is_any_of",
-              path: ["tag:sign"],
+              path: ["sign"],
               type: "rule",
               value: ["sign_transit_full"],
             },
             {
               id: "r2",
               operator: "is_none_of",
-              path: ["tag:temporality"],
+              path: ["temporality"],
               type: "rule",
               value: ["temporality_perfective_boundary"],
             },
             {
               id: "r3",
               operator: "gt",
-              path: ["tag:temporality"],
+              path: ["temporality"],
               type: "rule",
               value: 1,
             },
@@ -139,16 +139,11 @@ describe("calendar reads", () => {
         layout: "table",
         "layout.colors": false,
         "layout.date": "2026-03-15",
-        "select.columns": [
-          "name",
-          "tag:sign",
-          "tag:hidden_select",
-          "tag:unknown",
-        ],
+        "select.columns": ["name", "sign", "hidden_select", "unknown"],
         sort: [
-          { direction: "asc", key: "tag", tag: "tag:sign" },
+          { direction: "asc", key: "tag", tag: "sign" },
           { direction: "asc", key: "tag", tag: "sign_transit_full" },
-          { direction: "asc", key: "tag", tag: "tag:unknown" },
+          { direction: "asc", key: "tag", tag: "unknown" },
           { direction: "desc", key: "count" },
         ],
       };
@@ -167,7 +162,7 @@ describe("calendar reads", () => {
         rules: [
           {
             filterOperator: "IS_ANY_OF",
-            path: ["tag:sign"],
+            path: ["sign"],
             values: ["sign_transit_full"],
           },
           {
@@ -183,18 +178,18 @@ describe("calendar reads", () => {
         ],
       });
       expect(queries.selected.sort).toStrictEqual([
-        { sortDirection: "ASC", sortKey: "TAG", tag: "tag:sign" },
+        { sortDirection: "ASC", sortKey: "TAG", tag: "sign" },
         { sortDirection: "DESC", sortKey: "COUNT" },
       ]);
       expect(queries.selected.select).toStrictEqual({
         columns: ["name"],
-        tags: ["tag:sign"],
+        tags: ["sign"],
       });
       expect(inputs.sort).toStrictEqual([
-        { sortDirection: "ASC", sortKey: "TAG", tag: "tag:sign" },
+        { sortDirection: "ASC", sortKey: "TAG", tag: "sign" },
         { sortDirection: "DESC", sortKey: "COUNT" },
       ]);
-      expect(inputs.table.columnIds).toStrictEqual(["name", "tag:sign"]);
+      expect(inputs.table.columnIds).toStrictEqual(["name", "sign"]);
     });
 
     it("drops unknown metric sorts from tree inputs when a metric catalog is chosen", () => {
@@ -439,14 +434,14 @@ describe("calendar reads", () => {
       expect(api.requests.calendarEvents).toHaveLength(1);
     });
 
-    it("drops non-selected tags on an ungrouped table when tag:body is selected and colors are off", async () => {
+    it("drops non-selected tags on an ungrouped table when body is selected and colors are off", async () => {
       const api = serveCalendarApi();
       const tableQueries = resolveQueries(
         {
           layout: "table",
           "layout.colors": false,
           "layout.date": "2026-03-15",
-          "select.columns": ["name", "tag:body"],
+          "select.columns": ["name", "body"],
         },
         { facets: [], read: READ },
       );

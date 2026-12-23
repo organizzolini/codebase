@@ -56,7 +56,6 @@ describe(useGroupFacets, () => {
           menus: MENUS,
           onChange: vi.fn<() => void>(),
           replace: REPLACE,
-          rootGrouping: ROOT_GROUPING,
           runsApi: RUNS_API,
         }),
       { wrapper },

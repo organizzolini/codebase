@@ -7,10 +7,8 @@ import {
   OPEN_START,
   TOTAL_DURATION_NAME,
 } from "../../../../../../../calendar-frame/events-api.constants";
-import {
-  DERIVED_FIELD_IDS,
-  TAG_FIELD_PREFIX,
-} from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { DERIVED_FIELD_IDS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { ALL_TAGS_FIELD } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import { METRIC_SLUGS } from "../../../../../../../query-bar/components/sort-strip/sort-strip.constants";
 
 import type {
@@ -63,7 +61,7 @@ export function readColumnCountsEntry(
   const columnCounts: number[] = [];
 
   for (const column of columns) {
-    columnCounts.push(byMetric.get(column.replace(TAG_FIELD_PREFIX, "")) ?? 0);
+    columnCounts.push(byMetric.get(column) ?? 0);
   }
 
   return { columnCounts };
@@ -139,22 +137,22 @@ export function toCalendarEventsInput(
 
 // 🔏 Private Functions
 
-/** The deduplicated, stripped tag keys the selection and counted columns name. */
+/** The deduplicated tag keys the selection and counted columns name. */
 function listSelectedTags(query: CalendarEventsInputQuery): string[] {
   const tags = new Set<string>();
 
   for (const raw of new Set(query.select?.tags)) {
-    tags.add(raw.replace(TAG_FIELD_PREFIX, ""));
+    tags.add(raw);
   }
 
   for (const raw of new Set(query.extras?.columns)) {
     if (!CALENDAR_NON_TAG_COLUMNS.has(raw)) {
-      tags.add(raw.replace(TAG_FIELD_PREFIX, ""));
+      tags.add(raw);
     }
   }
 
   tags.delete("");
-  tags.delete("*");
+  tags.delete(ALL_TAGS_FIELD);
 
   return [...tags];
 }
@@ -348,22 +346,18 @@ function toFilterRuleItem(
     return null;
   }
 
-  const cleanedField = rawField
-    .replace(/^tag:/u, "")
-    .replace(/^(end|during)-/u, "$1_");
+  const cleanedField = rawField.replace(/^(end|during)-/u, "$1_");
   const isLiteral = /^(?:text|duration-minutes)$/u.test(cleanedField);
   const values: string[] = [];
 
   for (const value of rule.values ?? []) {
-    values.push(
-      isLiteral
-        ? value
-        : value.replace(/^tag:/u, "").replace(/^(end|during)-/u, "$1_"),
-    );
+    values.push(isLiteral ? value : value.replace(/^(end|during)-/u, "$1_"));
   }
 
   return {
-    ...(/^$|^\*$/u.test(cleanedField) ? {} : { field: cleanedField }),
+    ...(["", ALL_TAGS_FIELD].includes(cleanedField)
+      ? {}
+      : { field: cleanedField }),
     ...(rule.negated ? { negated: true } : {}),
     operator: rule.filterOperator,
     ...(values.length > 0 ? { values } : {}),
@@ -381,9 +375,7 @@ function toGroupingPart(
     const entries: string[] = [];
 
     for (const entry of raw) {
-      entries.push(
-        entry.replace(/^tag:/u, "").replace(/^(end|during)-/u, "$1_"),
-      );
+      entries.push(entry.replace(/^(end|during)-/u, "$1_"));
     }
 
     result.push(entries);
@@ -442,7 +434,7 @@ function toSortingPart(
     const names: Partial<Record<string, string>> = {
       ...METRIC_SLUGS,
       METRIC: metric ?? "",
-      ...(tag ? { TAG: tag.replace(TAG_FIELD_PREFIX, "") } : {}),
+      ...(tag ? { TAG: tag } : {}),
     };
 
     result.push({

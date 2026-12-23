@@ -26,7 +26,7 @@ describe(useSortQuery, () => {
     const { wrapper } = await createSearchWrapper({
       sort: [
         { direction: "desc", key: "start" },
-        { direction: "asc", key: "tag", tag: "tag:body" },
+        { direction: "asc", key: "tag", tag: "body" },
       ],
     });
     const { result } = renderHook(() => useSortQuery(), { wrapper });
@@ -37,7 +37,7 @@ describe(useSortQuery, () => {
 
     expect(result.current.value).toStrictEqual([
       { sortDirection: "DESC", sortKey: "START" },
-      { sortDirection: "ASC", sortKey: "TAG", tag: "tag:body" },
+      { sortDirection: "ASC", sortKey: "TAG", tag: "body" },
     ]);
     expect(result.current.isDefault).toBe(false);
   });

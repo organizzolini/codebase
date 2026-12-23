@@ -1,7 +1,6 @@
 import { createElement } from "react";
 
 import { PATH_SEPARATOR } from "../../../../../../../calendar-frame/events-api.constants";
-import { TAG_FIELD_PREFIX } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { TagLead } from "../../../tag-lead/tag-lead";
 
 import type { FacetValueFieldsFragment } from "../../../../../../../../graphql/generated/operations";
@@ -74,14 +73,11 @@ function findCommonPath(rows: readonly FacetValueFieldsFragment[]): string[] {
 
 /** Include a selected root alongside its selected descendants. */
 function includeRoot(
-  field: Pick<EventGroupField, "icon" | "id" | "label">,
+  field: Pick<EventGroupField, "icon" | "id" | "isDerived" | "label">,
   ids: readonly string[],
   summary: TagSummary,
 ): TagSummary {
-  if (
-    !field.id.startsWith(TAG_FIELD_PREFIX) ||
-    !ids.includes(field.id.slice(TAG_FIELD_PREFIX.length))
-  ) {
+  if (field.isDerived || !ids.includes(field.id)) {
     return summary;
   }
   return {
@@ -257,7 +253,10 @@ function pluralize(word: string): string {
  * What a facet says of a level's tags: one name, or a count and the nearest shared parent's plural; names for its tooltip.
  */
 function summarizeTags(
-  field: Pick<EventGroupField, "icon" | "id" | "label" | "nodes" | "values">,
+  field: Pick<
+    EventGroupField,
+    "icon" | "id" | "isDerived" | "label" | "nodes" | "values"
+  >,
   ids: readonly string[],
 ): TagSummary {
   const rows = pickShortestRows(field.values, ids);

@@ -49,7 +49,6 @@ export function useGroupFacets(
     menus,
     onChange,
     replace,
-    rootGrouping,
     runsApi,
   } = properties;
 
@@ -65,7 +64,6 @@ export function useGroupFacets(
   // 🏗 Setup
   const runs = toGroupRuns(grouping);
   const runLevels = toRunLevels(runs);
-  const defaultValue = rootGrouping.map((level) => level.field);
   // A facet's menu lists the whole tree, as the opener does; the rows ticked replace its run.
   const toMenu = (
     indexes: readonly number[],
@@ -75,9 +73,7 @@ export function useGroupFacets(
       menus.createTagsMenu(items, {
         defaultExpanded: [ALL_TAGS_FIELD],
         onPick: (next) => {
-          const picks = toTaggedIds(next, value).filter(
-            (id) => !defaultValue.includes(id),
-          );
+          const picks = toTaggedIds(next, value);
 
           if (isDefault && picks.length === 0) {
             return;
@@ -107,7 +103,7 @@ export function useGroupFacets(
           icon: createElement(Tags, { "aria-hidden": true }),
           key: FIRST_FACET_KEY,
           label: DEFAULT_GROUP_LABEL,
-          menu: toMenu([...grouping.keys()], defaultValue),
+          menu: toMenu([...grouping.keys()], []),
         },
       ]
     : [];

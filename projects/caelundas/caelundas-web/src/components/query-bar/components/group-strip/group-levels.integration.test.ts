@@ -77,9 +77,7 @@ describe("event grouping", () => {
   });
 
   it("reads the table's groups again with the grouping picked", async () => {
-    await renderCalendarRoute(
-      groupedLink("2026-03-04", [{ field: "tag:aspect" }]),
-    );
+    await renderCalendarRoute(groupedLink("2026-03-04", [{ field: "aspect" }]));
     const api = readServedApi();
 
     // A root has no box of its own: its menu picks the tags beneath it.
@@ -107,8 +105,8 @@ describe("event grouping", () => {
   it("restores the grouping a link holds", async () => {
     await renderCalendarRoute(
       groupedLink("2026-03-04", [
-        { field: "tag:body" },
-        { field: "tag:aspect", parent: "aspect_simple" },
+        { field: "body" },
+        { field: "aspect", parent: "aspect_simple" },
       ]),
     );
 
@@ -116,9 +114,7 @@ describe("event grouping", () => {
   });
 
   it("returns to the Tags facet when the last level is removed from the link", async () => {
-    await renderCalendarRoute(
-      groupedLink("2026-03-04", [{ field: "tag:aspect" }]),
-    );
+    await renderCalendarRoute(groupedLink("2026-03-04", [{ field: "aspect" }]));
 
     fireEvent.click(
       await within(await findToolbar()).findByRole("button", {
@@ -136,22 +132,18 @@ describe("event grouping", () => {
     { expected: "GroupTags", group: "not-a-grouping" },
     {
       expected: "GroupStart / Month",
-      group: [{ field: "tag:moon" }, { field: "month" }],
+      group: [{ field: "moon" }, { field: "month" }],
     },
     {
       expected: "GroupAspectStart / Month",
-      group: [
-        { depth: 0, field: "tag:aspect" },
-        { field: 7 },
-        { field: "month" },
-      ],
+      group: [{ depth: 0, field: "aspect" }, { field: 7 }, { field: "month" }],
     },
     {
       expected: "GroupElementStart / MonthBody",
       group: [
-        { field: "tag:element" },
+        { field: "element" },
         { field: "month" },
-        { field: "tag:body" },
+        { field: "body" },
         { field: "hour" },
       ],
     },

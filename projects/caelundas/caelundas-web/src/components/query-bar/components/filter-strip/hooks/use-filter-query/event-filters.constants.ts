@@ -6,11 +6,6 @@ import type { EventFilterQuery } from "./event-filters.types";
 // 🔑 Public Constants
 
 /**
- * Prefix of every tag field's id, naming its tag root.
- */
-export const TAG_FIELD_PREFIX = "tag:";
-
-/**
  * Operators over a set of values: any of, or none of.
  */
 export const DISCRETE_OPERATORS = {
@@ -50,6 +45,13 @@ export const DERIVED_FIELD_IDS = {
   text: "text",
   weekday: "weekday",
 } as const;
+
+/**
+ * The filter fields that are no tag root.
+ */
+export const DERIVED_FIELD_ID_SET: ReadonlySet<string> = new Set(
+  Object.values(DERIVED_FIELD_IDS),
+);
 
 /**
  * The builder's name for the tag editor.

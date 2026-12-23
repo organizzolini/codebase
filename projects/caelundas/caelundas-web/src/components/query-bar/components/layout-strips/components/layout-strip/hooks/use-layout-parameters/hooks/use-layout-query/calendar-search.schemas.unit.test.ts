@@ -75,7 +75,7 @@ describe("calendar search schemas", () => {
       const search = {
         filter: { combinator: "and", id: "f", rules: [], type: "group" },
         fold: "group",
-        group: [{ field: "tag:type" }],
+        group: [{ field: "type" }],
         layout: "table",
         "layout.ad": "e",
         "layout.colors": false,
@@ -99,7 +99,7 @@ describe("calendar search schemas", () => {
       expect(
         read({
           clusters: true,
-          color: { field: "tag:type" },
+          color: { field: "type" },
           hideEmpty: true,
           "skyfield.surfaceOpacity": 0.7,
         }),
@@ -204,7 +204,7 @@ describe("calendar search schemas", () => {
 
     it("keeps the first three levels of a grouping, the most the strip nests", () => {
       const levels = ["a", "b", "c", "d", "e"].map((field) => ({
-        field: `tag:${field}`,
+        field,
       }));
 
       expect(read({ group: levels })["group"]).toStrictEqual(
@@ -216,13 +216,13 @@ describe("calendar search schemas", () => {
       expect(
         read({
           group: [
-            { field: "tag:type", tags: ["a", "b"] },
-            { field: "tag:planet", tags: [1, 2] },
+            { field: "type", tags: ["a", "b"] },
+            { field: "planet", tags: [1, 2] },
           ],
         })["group"],
       ).toMatchObject([
-        { field: "tag:type", tags: ["a", "b"] },
-        { field: "tag:planet" },
+        { field: "type", tags: ["a", "b"] },
+        { field: "planet" },
       ]);
     });
 
@@ -266,10 +266,8 @@ describe("calendar search schemas", () => {
 
     it("reads a base column in capitals as its lowercase id, and keeps a tag's id as written", () => {
       expect(
-        read({ "select.columns": ["NAME", "START", "tag:Body"] })[
-          "select.columns"
-        ],
-      ).toStrictEqual(["name", "start", "tag:Body"]);
+        read({ "select.columns": ["NAME", "START", "Body"] })["select.columns"],
+      ).toStrictEqual(["name", "start", "Body"]);
     });
 
     it("reads a filter's operator and combinator in capitals as their lowercase", () => {
@@ -280,7 +278,7 @@ describe("calendar search schemas", () => {
           {
             id: "rule",
             operator: "IS_ANY_OF",
-            path: ["tag:sign"],
+            path: ["sign"],
             type: "rule",
             value: ["aries"],
           },
@@ -404,14 +402,14 @@ describe("calendar search schemas", () => {
   describe("sort mapping", () => {
     const sorts = [
       { direction: "asc", key: "name" },
-      { direction: "desc", key: "tag", tag: "tag:body" },
+      { direction: "desc", key: "tag", tag: "body" },
       { direction: "asc", key: "metric", metric: "events" },
     ] as const;
 
     it("writes each link sort as one level of the API's input, in order", () => {
       expect(toSortLevels(sorts)).toStrictEqual([
         { sortDirection: "ASC", sortKey: "NAME" },
-        { sortDirection: "DESC", sortKey: "TAG", tag: "tag:body" },
+        { sortDirection: "DESC", sortKey: "TAG", tag: "body" },
         { metric: "events", sortDirection: "ASC", sortKey: "METRIC" },
       ]);
       expect(toSortLevels(undefined)).toStrictEqual([]);

@@ -216,7 +216,7 @@ describe("use-group-levels utilities", () => {
         {
           days: ["2026-03-01", "2026-03-31"],
           extras: { compareToPrevious: true, metrics: ["events"] },
-          grouping: { levels: [{ field: "tag:body" }] },
+          grouping: { levels: [{ field: "body" }] },
         },
       );
 
@@ -231,7 +231,7 @@ describe("use-group-levels utilities", () => {
       ]);
     });
 
-    it("marks leaves and Other as having no children under default tag:* grouping", () => {
+    it("marks leaves and Other as having no children under default tags grouping", () => {
       const pages = toGroupPages(
         [
           {
@@ -266,8 +266,8 @@ describe("use-group-levels utilities", () => {
           groupableParents: ["aspect"],
           grouping: {
             levels: [
-              { field: "tag:*", tags: ["aspect", "temporality"] },
-              { depth: 1, field: "tag:*", tags: ["aspect_simple"] },
+              { field: "tags", tags: ["aspect", "temporality"] },
+              { depth: 1, field: "tags", tags: ["aspect_simple"] },
             ],
           },
         },
@@ -342,7 +342,7 @@ describe("use-group-levels utilities", () => {
             ],
             zeroIfEmpty: ["events", "duration", "unique-names"],
           },
-          grouping: { levels: [{ field: "tag:body" }] },
+          grouping: { levels: [{ field: "body" }] },
         },
       );
 

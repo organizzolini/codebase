@@ -71,9 +71,13 @@ export interface EventGroupField {
    */
   icon?: ReactNode;
   /**
-   * `tag:` and the root's id for a tag root, or a derived field's id.
+   * The tag root's key, or a derived field's id.
    */
   id: string;
+  /**
+   * Whether it reads an event's time or length, not tags.
+   */
+  isDerived: boolean;
   label: string;
   /**
    * For a tag root, the tag names at each depth below it, from depth 1; empty for a derived field.

@@ -42,12 +42,12 @@ describe(CalendarPage, () => {
   it("drops unoffered tags from the link in place", async () => {
     serveCalendarApi();
     const { getSearch, wrapper } = await createSearchWrapper({
-      group: ["tag:missing"],
+      group: ["missing"],
     });
 
     render(
       <CalendarPage
-        group={[{ field: "tag:missing" }]}
+        group={[{ field: "missing" }]}
         loaded={LOADED}
       />,
       { wrapper },

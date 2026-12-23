@@ -128,8 +128,8 @@ describe(useSortLevels, () => {
       ]);
       expect(items[0]?.label).toBe("Tag order");
       expect(items[0]?.children?.map((item) => item.value)).toStrictEqual([
-        "by:tag:aspect",
-        "by:tag:body",
+        "by:aspect",
+        "by:body",
       ]);
     });
 
@@ -202,7 +202,7 @@ describe(useSortLevels, () => {
         }),
       ]);
       const aspect = createSortItems(tags)[0]?.children?.find(
-        (item) => item.value === "by:tag:aspect",
+        (item) => item.value === "by:aspect",
       );
       const [simple] = aspect?.children ?? [];
 
@@ -215,7 +215,7 @@ describe(useSortLevels, () => {
 
     it("prefixes each tag and the tags beneath it, so none is taken for a key", () => {
       const aspect = createSortItems(TAGS)[0]?.children?.find(
-        (item) => item.value === "by:tag:aspect",
+        (item) => item.value === "by:aspect",
       );
 
       expect(aspect?.children?.map((child) => child.value)).toStrictEqual([

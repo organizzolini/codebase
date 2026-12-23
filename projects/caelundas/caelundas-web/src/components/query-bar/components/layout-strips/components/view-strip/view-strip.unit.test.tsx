@@ -60,7 +60,7 @@ const OMITTED_BODIES = EXPECTED_BODIES.filter(
 function bodyGroup(
   search: undefined | ViewSearch,
 ): NonNullable<ViewSearch["group"]>[number] | undefined {
-  return search?.group?.find((group) => group.field === "tag:body");
+  return search?.group?.find((group) => group.field === "body");
 }
 
 function parseHrefSearch(
@@ -149,21 +149,21 @@ describe(ViewStrip, () => {
           {
             id: "view-aspects-kept",
             operator: "is_any_of",
-            path: ["tag:aspect"],
+            path: ["aspect"],
             type: "rule",
             value: ["aspect_simple", "aspect_compound"],
           },
           {
             id: "view-aspects-omit-bodies",
             operator: "is_none_of",
-            path: ["tag:body"],
+            path: ["body"],
             type: "rule",
             value: OMITTED_BODIES,
           },
           {
             id: "view-omit-boundary",
             operator: "is_none_of",
-            path: ["tag:temporality"],
+            path: ["temporality"],
             type: "rule",
             value: ["temporality_perfective_boundary"],
           },
@@ -172,7 +172,7 @@ describe(ViewStrip, () => {
       },
       group: [
         {
-          field: "tag:aspect",
+          field: "aspect",
           tags: [
             "aspect_harmonic_harmonic-1_conjunct",
             "aspect_harmonic_harmonic-6_sextile",
@@ -217,8 +217,8 @@ describe(ViewStrip, () => {
         },
       ],
       sort: [
-        { direction: "asc", key: "tag", tag: "tag:aspect" },
-        { direction: "asc", key: "tag", tag: "tag:body" },
+        { direction: "asc", key: "tag", tag: "aspect" },
+        { direction: "asc", key: "tag", tag: "body" },
       ],
     });
   });
@@ -227,11 +227,11 @@ describe(ViewStrip, () => {
     expect(EXPECTED_BODIES).toHaveLength(89);
     expect(new Set(EXPECTED_BODIES).size).toBe(89);
     expect(bodyGroup(SIGNS?.search)).toStrictEqual({
-      field: "tag:body",
+      field: "body",
       tags: EXPECTED_BODIES,
     });
     expect(bodyGroup(SYNODIC?.search)).toStrictEqual({
-      field: "tag:body",
+      field: "body",
       tags: EXPECTED_BODIES,
     });
   });
@@ -252,7 +252,7 @@ describe(ViewStrip, () => {
           {
             id: "view-solar-kept",
             operator: "is_any_of",
-            path: ["tag:yearly"],
+            path: ["yearly"],
             type: "rule",
             value: [
               "yearly_quarters",
@@ -265,15 +265,15 @@ describe(ViewStrip, () => {
           {
             id: "view-omit-boundary",
             operator: "is_none_of",
-            path: ["tag:temporality"],
+            path: ["temporality"],
             type: "rule",
             value: ["temporality_perfective_boundary"],
           },
         ],
         type: "group",
       },
-      group: [{ field: "tag:yearly" }],
-      sort: [{ direction: "asc", key: "tag", tag: "tag:yearly" }],
+      group: [{ field: "yearly" }],
+      sort: [{ direction: "asc", key: "tag", tag: "yearly" }],
     });
   });
 
@@ -286,22 +286,22 @@ describe(ViewStrip, () => {
           {
             id: "view-terrestrial-kept",
             operator: "is_any_of",
-            path: ["tag:daily"],
+            path: ["daily"],
             type: "rule",
             value: ["daily_solar", "daily_lunar", "daily_twilight"],
           },
           {
             id: "view-omit-boundary",
             operator: "is_none_of",
-            path: ["tag:temporality"],
+            path: ["temporality"],
             type: "rule",
             value: ["temporality_perfective_boundary"],
           },
         ],
         type: "group",
       },
-      group: [{ field: "tag:daily" }],
-      sort: [{ direction: "asc", key: "tag", tag: "tag:daily" }],
+      group: [{ field: "daily" }],
+      sort: [{ direction: "asc", key: "tag", tag: "daily" }],
     });
   });
 
@@ -314,22 +314,22 @@ describe(ViewStrip, () => {
           {
             id: "view-lunar-kept",
             operator: "is_any_of",
-            path: ["tag:lunar"],
+            path: ["lunar"],
             type: "rule",
             value: ["lunar_phase", "lunar_apsides"],
           },
           {
             id: "view-omit-boundary",
             operator: "is_none_of",
-            path: ["tag:temporality"],
+            path: ["temporality"],
             type: "rule",
             value: ["temporality_perfective_boundary"],
           },
         ],
         type: "group",
       },
-      group: [{ field: "tag:lunar" }],
-      sort: [{ direction: "asc", key: "tag", tag: "tag:lunar" }],
+      group: [{ field: "lunar" }],
+      sort: [{ direction: "asc", key: "tag", tag: "lunar" }],
     });
   });
 
@@ -342,22 +342,22 @@ describe(ViewStrip, () => {
           {
             id: "view-eclipses-kept",
             operator: "is_any_of",
-            path: ["tag:eclipse"],
+            path: ["eclipse"],
             type: "rule",
             value: ["eclipse_solar", "eclipse_lunar"],
           },
           {
             id: "view-omit-boundary",
             operator: "is_none_of",
-            path: ["tag:temporality"],
+            path: ["temporality"],
             type: "rule",
             value: ["temporality_perfective_boundary"],
           },
         ],
         type: "group",
       },
-      group: [{ field: "tag:eclipse" }],
-      sort: [{ direction: "asc", key: "tag", tag: "tag:eclipse" }],
+      group: [{ field: "eclipse" }],
+      sort: [{ direction: "asc", key: "tag", tag: "eclipse" }],
     });
   });
 
@@ -370,14 +370,14 @@ describe(ViewStrip, () => {
           {
             id: "view-synodic-0",
             operator: "is_any_of",
-            path: ["tag:planetary"],
+            path: ["planetary"],
             type: "rule",
             value: ["planetary_synodic"],
           },
           {
             id: "view-omit-boundary",
             operator: "is_none_of",
-            path: ["tag:temporality"],
+            path: ["temporality"],
             type: "rule",
             value: ["temporality_perfective_boundary"],
           },
@@ -386,7 +386,7 @@ describe(ViewStrip, () => {
       },
       group: [
         {
-          field: "tag:planetary",
+          field: "planetary",
           tags: [
             "planetary_synodic_conjunction",
             "planetary_synodic_rise-and-set",
@@ -399,13 +399,13 @@ describe(ViewStrip, () => {
           ],
         },
         {
-          field: "tag:body",
+          field: "body",
           tags: EXPECTED_BODIES,
         },
       ],
       sort: [
-        { direction: "asc", key: "tag", tag: "tag:planetary" },
-        { direction: "asc", key: "tag", tag: "tag:body" },
+        { direction: "asc", key: "tag", tag: "planetary" },
+        { direction: "asc", key: "tag", tag: "body" },
       ],
     });
   });
@@ -441,7 +441,7 @@ describe(ViewStrip, () => {
 
     await setSearch({
       ...signsSearch,
-      group: [{ field: "tag:sign" }],
+      group: [{ field: "sign" }],
     });
 
     await waitFor(() => {

@@ -1,5 +1,3 @@
-import { TAG_FIELD_PREFIX } from "../../../../components/filter-strip/hooks/use-filter-query/event-filters.constants";
-
 import type {
   EventGroupLevelInput,
   TagMenuFlag,
@@ -197,7 +195,7 @@ function keepPicks<Pick extends null | number | string>(
 }
 
 /**
- * The ids of the tags a menu leaves out, the roots as their `tag:` field too.
+ * The ids of the tags a menu leaves out, roots included.
  */
 function listUnoffered(
   fields: readonly EventGroupField[],
@@ -207,13 +205,12 @@ function listUnoffered(
 
   for (const field of fields) {
     // A derived root is no tag, and its id, such as duration, may name a column.
-    if (!field.id.startsWith(TAG_FIELD_PREFIX)) {
+    if (field.isDerived) {
       continue;
     }
 
     if (!field.menus[flag]) {
       unoffered.add(field.id);
-      unoffered.add(field.id.slice(TAG_FIELD_PREFIX.length));
     }
 
     for (const value of field.values) {

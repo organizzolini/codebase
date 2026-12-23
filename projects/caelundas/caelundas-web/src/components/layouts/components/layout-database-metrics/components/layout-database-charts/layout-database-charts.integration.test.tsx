@@ -235,7 +235,7 @@ describe("charts layout", () => {
     it("sends zero preview calls for leaf tags on Charts", async () => {
       await renderCalendarRoute(
         createLevelsLink("charts", {
-          group: [{ field: "tag:body" }],
+          group: [{ field: "body" }],
           metrics: ["events"],
         }),
       );
@@ -254,7 +254,7 @@ describe("charts layout", () => {
     it("previews groupable parent tags on Charts via the route loader facets", async () => {
       await renderCalendarRoute(
         createLevelsLink("charts", {
-          group: [{ field: "tag:*" }],
+          group: [{ field: "tags" }],
           metrics: ["events"],
         }),
       );

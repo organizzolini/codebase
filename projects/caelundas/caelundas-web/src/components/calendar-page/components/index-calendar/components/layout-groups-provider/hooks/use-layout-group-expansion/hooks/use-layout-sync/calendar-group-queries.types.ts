@@ -18,7 +18,7 @@ export type ToTableQueryOptions = Partial<TableInputs> &
      */
     filter?: EventFilterGroupInput | null | undefined;
     /**
-     * Groupable parent tag keys for scoping default `tag:*` levels.
+     * Groupable parent tag keys for scoping default all-tags levels.
      */
     groupableParents?: readonly string[] | undefined;
     grouping: readonly EventGroupLevelInput[];

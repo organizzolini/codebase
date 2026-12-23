@@ -73,7 +73,7 @@ const FIELDS = createEventGroupFields([
   }),
   ...DERIVED_FACETS,
 ]);
-const ASPECT = "tag:aspect";
+const ASPECT = "aspect";
 
 describe(useGroupStripRuns, () => {
   it("returns its result", () => {
@@ -174,19 +174,17 @@ describe(useGroupStripRuns, () => {
             ],
           }),
         ]);
-        const [run] = toGroupRuns([{ field: "tag:body", parent: "body-tag" }]);
+        const [run] = toGroupRuns([{ field: "body", parent: "body-tag" }]);
 
         expect(run === undefined ? "" : pathGroupRun(run, fields)).toBe("Body");
       });
 
       it("writes a field the data lacks by its id, in the path and the label", () => {
-        const [run] = toGroupRuns([{ field: "tag:gone" }]);
+        const [run] = toGroupRuns([{ field: "gone" }]);
 
-        expect(run === undefined ? "" : pathGroupRun(run, FIELDS)).toBe(
-          "tag:gone",
-        );
+        expect(run === undefined ? "" : pathGroupRun(run, FIELDS)).toBe("gone");
         expect(run === undefined ? "" : labelGroupRun(run, FIELDS)).toBe(
-          "tag:gone",
+          "gone",
         );
       });
 

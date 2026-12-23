@@ -35,13 +35,13 @@ describe(useFilterFieldFacet, () => {
   describe(createFieldItems, () => {
     it("nests tag roots under a Tag row that only opens", () => {
       const items = createFieldItems([
-        { id: "tag:sign", label: "Sign", type: "multiselect" },
+        { id: "sign", label: "Sign", type: "multiselect" },
         { id: "hour", label: "Hour", type: "number" },
       ]);
 
       expect(items.map((item) => item.label)).toStrictEqual(["Tag", "Hour"]);
       expect(items[0]?.children?.map((child) => child.value)).toStrictEqual([
-        "tag:sign",
+        "sign",
       ]);
     });
 
@@ -55,7 +55,7 @@ describe(useFilterFieldFacet, () => {
   });
 
   describe(moveRuleField, () => {
-    const sign = fieldRule("tag:sign", "is_any_of", ["aries"], { id: "sign" });
+    const sign = fieldRule("sign", "is_any_of", ["aries"], { id: "sign" });
     const hour = fieldRule("hour", "eq", [3], { id: "hour" });
 
     it("resets the operator and values to the new field's", () => {
@@ -141,7 +141,7 @@ describe(useFilterFieldFacet, () => {
     it("leaves the query when the field is the rule's own or the rule is unknown", () => {
       const query = filterGroup("and", sign);
 
-      expect(moveRuleField(query, "sign", { id: "tag:sign" })).toBe(query);
+      expect(moveRuleField(query, "sign", { id: "sign" })).toBe(query);
       expect(moveRuleField(query, "missing", WEEKDAY)).toBe(query);
     });
   });

@@ -50,7 +50,7 @@ describe(loadCalendar, () => {
           {
             id: "rule",
             operator: "is_any_of",
-            path: ["tag:body"],
+            path: ["body"],
             type: "rule",
             value: ["body_planet_venus"],
           },
@@ -302,7 +302,7 @@ describe(loadCalendar, () => {
               {
                 id: "rule",
                 operator: "is_any_of",
-                path: ["tag:body"],
+                path: ["body"],
                 type: "rule",
                 value: ["body_planet_venus"],
               },

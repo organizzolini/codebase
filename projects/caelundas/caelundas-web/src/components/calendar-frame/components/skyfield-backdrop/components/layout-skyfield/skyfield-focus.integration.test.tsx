@@ -245,7 +245,7 @@ describe("skyfield focus", () => {
           {
             id: "no-mars",
             operator: "is_none_of",
-            path: ["tag:body"],
+            path: ["body"],
             type: "rule",
             value: ["body_planet_mars"],
           },

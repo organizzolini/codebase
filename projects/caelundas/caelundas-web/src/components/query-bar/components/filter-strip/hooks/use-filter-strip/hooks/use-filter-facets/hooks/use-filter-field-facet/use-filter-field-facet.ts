@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
 import { useGroupLevels } from "../../../../../../../../hooks/use-group-levels/use-group-levels";
-import { TAG_FIELD_PREFIX } from "../../../../../use-filter-query/event-filters.constants";
+import { DERIVED_FIELD_ID_SET } from "../../../../../use-filter-query/event-filters.constants";
 import { TAG_PARENT_VALUE } from "../../../use-filter-cascader/use-filter-cascader.constants";
 
 import type {
@@ -44,7 +44,7 @@ export function useFilterFieldFacet(): UseFilterFieldFacetResult {
           value: field.id,
         };
 
-        (field.id.startsWith(TAG_FIELD_PREFIX) ? roots : others).push(node);
+        (DERIVED_FIELD_ID_SET.has(field.id) ? others : roots).push(node);
       }
 
       return roots.length === 0

@@ -110,7 +110,8 @@ function record(id: string, start: string): CalendarEventRecord {
 const FIELDS: EventGroupField[] = [
   {
     description: "",
-    id: "tag:aspect",
+    id: "aspect",
+    isDerived: false,
     label: "Aspect",
     levels: [],
     menus: ALL_MENUS,
@@ -130,7 +131,7 @@ const FIELDS: EventGroupField[] = [
   },
 ];
 const TAG_COLUMN: TableColumn = {
-  id: "tag:aspect",
+  id: "aspect",
   kind: "tag",
   label: "Aspect",
   prefix: "aspect",
@@ -213,24 +214,24 @@ describe(useTable, () => {
     });
 
     it("keeps the order of the ids and names a tag root or a tag", () => {
-      expect(
-        resolveColumns(["simple", "tag:aspect", "end"], FIELDS),
-      ).toStrictEqual([
-        {
-          id: "simple",
-          kind: "tag",
-          label: "Aspect › Simple",
-          name: "Simple",
-          prefix: "aspect_simple",
-        },
-        TAG_COLUMN,
-        {
-          icon: "calendar-arrow-up",
-          id: "end",
-          kind: "end",
-          label: "End",
-        },
-      ]);
+      expect(resolveColumns(["simple", "aspect", "end"], FIELDS)).toStrictEqual(
+        [
+          {
+            id: "simple",
+            kind: "tag",
+            label: "Aspect › Simple",
+            name: "Simple",
+            prefix: "aspect_simple",
+          },
+          TAG_COLUMN,
+          {
+            icon: "calendar-arrow-up",
+            id: "end",
+            kind: "end",
+            label: "End",
+          },
+        ],
+      );
     });
 
     it("leaves out an id the data does not have", () => {

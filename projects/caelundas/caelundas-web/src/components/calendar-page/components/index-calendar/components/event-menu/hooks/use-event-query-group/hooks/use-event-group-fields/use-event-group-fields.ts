@@ -1,5 +1,3 @@
-import { TAG_FIELD_PREFIX } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-
 import type { EventGroupLevelInput } from "../../../../../../../../../calendar-frame/events-api.types";
 import type { EventGroupField } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
 import type { UseEventGroupFieldsResult } from "./use-event-group-fields.types";
@@ -34,7 +32,7 @@ function getRootGrouping(
 
   // A loop rather than a filter callback keeps the call stacks shallow.
   for (const field of fields) {
-    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+    if (!field.isDerived) {
       grouping.push({ field: field.id });
     }
   }

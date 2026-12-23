@@ -264,12 +264,12 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   lists metrics, there is no Page strip, and Sort may order by a metric (`key:
   "metric"`).
 - **Group levels own Filter rules.** A level that picks tags of one tag root
-  (`{ field: "tag:<root>", tags }`, what the Group menu and the event menu's
+  (`{ field: "<root>", tags }`, what the Group menu and the event menu's
   Group by write) is mirrored as a top-level Filter rule `is_any_of` (the
   union of the picks, an event falls in every group it matches) on that root, id `group:<field>`, valued with the tags, so events
   outside the picked tags are excluded for real and the rule shows as a facet the
   user may edit or remove. The default (no `group`, or every root with no picked tags), an empty
-  grouping, and a `tag:*` level own no rule. Both directions are in
+  grouping, and a `tags` level own no rule. Both directions are in
   `useGroupQuery` (its `useGroupRules`), in the same `navigate`
   call as the edit: `useGroupQuery`'s `onChange` runs `applyGroupRules` over the link's
   filter (or the default view's when the link has none), rewriting, adding or
@@ -661,7 +661,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   typed with `calendar-search.schemas.ts`), and each menu item is a TanStack
   Router `<Link>` to the current location with `filter`, `group` and `sort`
   replaced by the view's. Every view is always listed. Every view but All Events
-  also omits the boundary moments (`tag:temporality` `is_none_of`
+  also omits the boundary moments (`temporality` `is_none_of`
   `temporality_perfective_boundary`, a moment a span starts or ends on, and each
   station), ANDed beside its kept tags. Signs groups by each sign
   (`sign_zodiac_*`) then each body (`body_*`), Aspects by each pattern leaf then
@@ -672,7 +672,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `sort` redirects in place to Signs (`OPENING_VIEW_SEARCH`) inside the route's
   `beforeLoad`, with no wait for facets; an omitted `filter` when
   `group` or `sort` is set means unfiltered.
-- Tags are named by their `_`-joined key everywhere in the link (`tag:<root>`
+- Tags are named by their `_`-joined key everywhere in the link (`<root>`
   fields, filter values, `group` `parent` and `tags`, `sort` `tag`,
   `select.columns` and `open` group ids), and display `name`s come from the
   API's facets (which name same-named tags apart, such as "Synodic Conjunction"
@@ -761,7 +761,7 @@ Each key is named for the strip or area it drives, read by one hook:
 keys (`filter`, `group`, `sort`, `select.columns`, `select.metrics`, `fold`,
 `page`, `limit`; a view is the strips' keys set together) and
 `useSkyfieldParameters` owns `skyfield.*`. Wherever a link names a tag (a
-`tag:<root>` field, filter values, `group` `parent` or `tags`, `sort` `tag`,
+`<root>` field, filter values, `group` `parent` or `tags`, `sort` `tag`,
 `select.columns`, or `open` group paths), it uses the tag's `_`-joined key
 (such as `sign_zodiac_aries` or `planetary_synodic_conjunction`), never a
 database UUID. Old links need not keep working,

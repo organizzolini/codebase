@@ -108,7 +108,7 @@ describe(SelectStrip, () => {
   });
 
   it("shows the picked columns in their order, tags included", async () => {
-    await renderStrip(["tag:type", "name"]);
+    await renderStrip(["type", "name"]);
 
     expect(screen.getByText("Type")).toBeDefined();
     expect(screen.getByText("Name")).toBeDefined();
@@ -229,16 +229,13 @@ describe(SelectStrip, () => {
   });
 
   it("replaces a selected facet from its menu while preserving other selections", async () => {
-    const { getSearch } = await renderStrip(["name", "tag:type"]);
+    const { getSearch } = await renderStrip(["name", "type"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Name" }));
     fireEvent.click(await screen.findByRole("treeitem", { name: /Start/u }));
 
     await waitFor(() => {
-      expect(getSearch()["select.columns"]).toStrictEqual([
-        "start",
-        "tag:type",
-      ]);
+      expect(getSearch()["select.columns"]).toStrictEqual(["start", "type"]);
     });
   });
 

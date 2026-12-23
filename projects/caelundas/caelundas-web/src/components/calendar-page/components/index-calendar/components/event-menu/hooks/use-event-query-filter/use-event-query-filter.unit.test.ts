@@ -23,7 +23,7 @@ const MARS_FILTER: EventFilterQuery = {
     {
       id: "rule-body",
       operator: "is_any_of",
-      path: ["tag:body"],
+      path: ["body"],
       type: "rule",
       value: ["body_luminary_sun"],
     },
@@ -75,9 +75,9 @@ describe(useEventQueryFilter, () => {
         ...query.filter,
         rules: [
           {
-            id: "menu-tag:body",
+            id: "menu-body",
             operator: "is_any_of",
-            path: ["tag:body"],
+            path: ["body"],
             type: "rule",
             value: ["body_planet_mars"],
           },
@@ -99,7 +99,7 @@ describe(useEventQueryFilter, () => {
           {
             id: "rule-body",
             operator: "is_any_of",
-            path: ["tag:body"],
+            path: ["body"],
             type: "rule",
             value: ["body_luminary_sun", "body_planet_mars"],
           },
@@ -129,9 +129,9 @@ describe(useEventQueryFilter, () => {
         rules: [
           either,
           {
-            id: "menu-tag:body",
+            id: "menu-body",
             operator: "is_any_of",
-            path: ["tag:body"],
+            path: ["body"],
             type: "rule",
             value: ["body_planet_mars"],
           },

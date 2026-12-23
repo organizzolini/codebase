@@ -6,11 +6,11 @@ import type { EventGroupField } from "../../../../../../../../../query-bar/compo
 
 const FIELDS = [
   {
-    id: "tag:body",
+    id: "body",
     label: "Body",
     nodes: [
       {
-        id: "tag:tag-mars",
+        id: "tag-mars",
         name: "Mars",
         names: ["Planet", "Mars"],
         path: "planet_mars",
@@ -42,16 +42,16 @@ describe(resolveColumns, () => {
   });
 
   it("names a tag root by its label, and a tag beneath one by its path", () => {
-    const [root, node] = resolveColumns(["tag:body", "tag:tag-mars"], FIELDS);
+    const [root, node] = resolveColumns(["body", "tag-mars"], FIELDS);
 
     expect(root).toStrictEqual({
-      id: "tag:body",
+      id: "body",
       kind: "tag",
       label: "Body",
       prefix: "body",
     });
     expect(node).toStrictEqual({
-      id: "tag:tag-mars",
+      id: "tag-mars",
       kind: "tag",
       label: "Body › Planet › Mars",
       name: "Mars",

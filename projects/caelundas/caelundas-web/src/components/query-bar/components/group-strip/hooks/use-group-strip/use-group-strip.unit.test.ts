@@ -83,10 +83,7 @@ describe(useGroupStrip, () => {
   });
 
   it("lists a facet for each run of levels the link names", async () => {
-    const result = await renderStrip([
-      { field: "tag:type" },
-      { field: "year" },
-    ]);
+    const result = await renderStrip([{ field: "type" }, { field: "year" }]);
 
     expect(result.names).toStrictEqual(["Type", "Start / Year"]);
     expect(result.facets.map((item) => item.label)).toStrictEqual([
@@ -102,7 +99,7 @@ describe(useGroupStrip, () => {
   });
 
   it("offers no Collapse all while no group is loaded", async () => {
-    const result = await renderStrip([{ field: "tag:type" }], "calendar-month");
+    const result = await renderStrip([{ field: "type" }], "calendar-month");
 
     const type = result.facets.find((item) => item.label === "Type");
 
@@ -117,7 +114,7 @@ describe(useGroupStrip, () => {
       onFold: vi.fn<() => void>(),
       onUnfold: vi.fn<() => void>(),
     };
-    const result = await renderStrip([{ field: "tag:type" }], "timeline", fold);
+    const result = await renderStrip([{ field: "type" }], "timeline", fold);
 
     result.facets[0]?.ellipsis?.onFold?.();
 
@@ -125,10 +122,7 @@ describe(useGroupStrip, () => {
   });
 
   it("moves a run only where there is a neighbor to move past", async () => {
-    const result = await renderStrip([
-      { field: "tag:type" },
-      { field: "year" },
-    ]);
+    const result = await renderStrip([{ field: "type" }, { field: "year" }]);
 
     expect(result.facets[0]?.ellipsis?.onMoveLeft).toBeUndefined();
     expect(result.facets[0]?.ellipsis?.onMoveRight).toBeDefined();
@@ -136,18 +130,15 @@ describe(useGroupStrip, () => {
   });
 
   it("keeps only a run when there are others, and not when it is alone", async () => {
-    const several = await renderStrip([
-      { field: "tag:type" },
-      { field: "year" },
-    ]);
-    const alone = await renderStrip([{ field: "tag:type" }]);
+    const several = await renderStrip([{ field: "type" }, { field: "year" }]);
+    const alone = await renderStrip([{ field: "type" }]);
 
     expect(several.facets[0]?.ellipsis?.onOnly).toBeDefined();
     expect(alone.facets[0]?.ellipsis?.onOnly).toBeUndefined();
   });
 
   it("names only the groups the layout offers, the others waiting in the link", async () => {
-    const group = [{ field: "year" }, { field: "tag:type" }];
+    const group = [{ field: "year" }, { field: "type" }];
 
     const month = await renderStrip(group, "calendar-month");
     const table = await renderStrip(group, "table");

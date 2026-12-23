@@ -72,17 +72,15 @@ async function readMenuLabels(submenu: string): Promise<string[]> {
 
 // Aspect's children, then the bodies, as a link holds them.
 const NESTED_GROUPING = encodeURIComponent(
-  JSON.stringify([{ field: "tag:aspect" }, { field: "tag:body" }]),
+  JSON.stringify([{ field: "aspect" }, { field: "body" }]),
 );
 
 // Grouped by body alone, as the rows these tests count are.
-const BODY_GROUPING = encodeURIComponent(
-  JSON.stringify([{ field: "tag:body" }]),
-);
+const BODY_GROUPING = encodeURIComponent(JSON.stringify([{ field: "body" }]));
 
 // Grouped by Planetary's children, which every event below is tagged with, so one group holds every event once, as the markers these tests count are.
 const ONE_GROUPING = encodeURIComponent(
-  JSON.stringify([{ field: "tag:planetary" }]),
+  JSON.stringify([{ field: "planetary" }]),
 );
 
 // The fixture's events, each tagged Direction, the one tag beneath Planetary.
@@ -647,9 +645,9 @@ describe("calendar timeline", () => {
   it("nests a tag grouped below its root's children under each tag between", async () => {
     const grouping = encodeURIComponent(
       JSON.stringify([
-        { field: "tag:aspect" },
-        { field: "tag:aspect", parent: "aspect_simple" },
-        { field: "tag:aspect", parent: "aspect_simple_major" },
+        { field: "aspect" },
+        { field: "aspect", parent: "aspect_simple" },
+        { field: "aspect", parent: "aspect_simple_major" },
       ]),
     );
 
@@ -727,7 +725,7 @@ describe("calendar timeline", () => {
         JSON.stringify([
           { field: "weekday" },
           { field: "hour" },
-          { field: "tag:planetary" },
+          { field: "planetary" },
         ]),
       );
 
@@ -768,7 +766,7 @@ describe("calendar timeline", () => {
       expect(router?.state.location.search.group).toStrictEqual([
         { field: "weekday" },
         { field: "hour" },
-        { field: "tag:planetary", tags: ["planetary_direction"] },
+        { field: "planetary", tags: ["planetary_direction"] },
       ]);
     });
   });

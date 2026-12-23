@@ -64,7 +64,7 @@ describe(IndexCalendar, () => {
     const { getSearch, wrapper } = await createSearchWrapper({
       filter: {
         combinator: "and",
-        rules: [{ field: "tag:body", operator: "is", value: "Mars" }],
+        rules: [{ field: "body", operator: "is", value: "Mars" }],
       },
     });
     const emptyLoaded: CalendarData = {

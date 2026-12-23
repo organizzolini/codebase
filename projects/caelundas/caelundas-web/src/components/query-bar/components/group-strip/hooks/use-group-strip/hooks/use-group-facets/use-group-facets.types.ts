@@ -39,10 +39,6 @@ export interface UseGroupFacetsProperties {
    */
   replace: UseGroupStripReplaceResult;
   /**
-   * Every tag root as a level, which the default grouping is.
-   */
-  rootGrouping: readonly EventGroupLevelInput[];
-  /**
    * What the runs say of themselves, given by the strip so the stack stays shallow.
    */
   runsApi: UseGroupStripRunsResult;

@@ -69,7 +69,7 @@ describe(useGroupStripItems, () => {
       expect(
         isOfferedRow({ data: { folder: true }, label: "A", value: "a" }),
       ).toBe(false);
-      expect(isPickedRow({ label: "Tag", value: "tag:*" })).toBe(false);
+      expect(isPickedRow({ label: "Tag", value: "tags" })).toBe(false);
       expect(isPickedRow(NO_NODE)).toBe(true);
     });
   });

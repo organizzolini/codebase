@@ -24,7 +24,7 @@ describe(useGroupQuery, () => {
 
   it("reads the levels the link names", async () => {
     const { wrapper } = await createSearchWrapper({
-      group: [{ field: "tag:type" }],
+      group: [{ field: "type" }],
     });
     const { result } = renderHook(() => useGroupQuery(), { wrapper });
 
@@ -32,7 +32,7 @@ describe(useGroupQuery, () => {
       await Promise.resolve();
     });
 
-    expect(result.current.value).toStrictEqual([{ field: "tag:type" }]);
+    expect(result.current.value).toStrictEqual([{ field: "type" }]);
     expect(result.current.isDefault).toBe(false);
   });
 
@@ -45,13 +45,13 @@ describe(useGroupQuery, () => {
     const before = getHistoryLength();
 
     await act(async () => {
-      result.current.onChange([{ field: "tag:type" }]);
+      result.current.onChange([{ field: "type" }]);
       await Promise.resolve();
     });
 
     expect(getSearch()).toMatchObject({
       fold: "group",
-      group: [{ field: "tag:type" }],
+      group: [{ field: "type" }],
     });
     expect(getSearch().page).toBeUndefined();
     expect(getHistoryLength()).toBe(before + 1);
@@ -59,7 +59,7 @@ describe(useGroupQuery, () => {
 
   it("drops an empty grouping from the link, the default standing for none", async () => {
     const { getSearch, wrapper } = await createSearchWrapper({
-      group: [{ field: "tag:type" }],
+      group: [{ field: "type" }],
       page: 2,
     });
     const { result } = renderHook(() => useGroupQuery(), { wrapper });
@@ -76,7 +76,7 @@ describe(useGroupQuery, () => {
   it("clears the grouping to the default on reset", async () => {
     const { getSearch, wrapper } = await createSearchWrapper({
       fold: "group",
-      group: [{ field: "tag:type" }],
+      group: [{ field: "type" }],
     });
     const { result } = renderHook(() => useGroupQuery(), { wrapper });
 
@@ -92,7 +92,7 @@ describe(useGroupQuery, () => {
   describe("with a layout", () => {
     it("reads only the levels the layout offers, a table keeping what a month leaves out", async () => {
       const { wrapper } = await createSearchWrapper({
-        group: [{ field: "during-day" }, { field: "tag:type" }],
+        group: [{ field: "during-day" }, { field: "type" }],
       });
       const month = renderHook(
         () => useGroupQuery([], { layout: "calendar-month" }),
@@ -108,10 +108,10 @@ describe(useGroupQuery, () => {
         await Promise.resolve();
       });
 
-      expect(month.result.current.value).toStrictEqual([{ field: "tag:type" }]);
+      expect(month.result.current.value).toStrictEqual([{ field: "type" }]);
       expect(table.result.current.value).toStrictEqual([
         { field: "during-day" },
-        { field: "tag:type" },
+        { field: "type" },
       ]);
     });
 
@@ -140,7 +140,7 @@ describe(useGroupQuery, () => {
 
     it("keeps the unused levels in the link when it writes", async () => {
       const { getSearch, wrapper } = await createSearchWrapper({
-        group: [{ field: "during-day" }, { field: "tag:type" }],
+        group: [{ field: "during-day" }, { field: "type" }],
       });
       const { result } = renderHook(
         () => useGroupQuery([], { layout: "calendar-month" }),
@@ -148,13 +148,13 @@ describe(useGroupQuery, () => {
       );
 
       await act(async () => {
-        result.current.onChange([{ field: "tag:sign" }]);
+        result.current.onChange([{ field: "sign" }]);
         await Promise.resolve();
       });
 
       expect(getSearch().group).toStrictEqual([
         { field: "during-day" },
-        { field: "tag:sign" },
+        { field: "sign" },
       ]);
 
       await act(async () => {

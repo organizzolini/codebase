@@ -1,5 +1,4 @@
 import { PATH_SEPARATOR } from "../calendar-frame/events-api.constants";
-import { TAG_FIELD_PREFIX } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   TAG_KEY_COLLATOR,
   TIME_PERIOD_SET,
@@ -33,7 +32,7 @@ export function createTagTree(fields: readonly EventGroupField[]): TagTree {
   };
 
   for (const field of fields) {
-    if (field.id.startsWith(TAG_FIELD_PREFIX)) {
+    if (!field.isDerived) {
       indexFieldTags(field, state);
     }
   }
@@ -111,13 +110,10 @@ export function readLevelGroupKeys(
     return readNamedEntries(event, picked, tags);
   }
 
-  if (level.field.startsWith(TAG_FIELD_PREFIX)) {
+  if (tags.nodes.has(level.field)) {
     return readTagsByDepth(
       event,
-      {
-        depth: level.depth,
-        root: level.field.slice(TAG_FIELD_PREFIX.length),
-      },
+      { depth: level.depth, root: level.field },
       tags,
     );
   }
@@ -184,7 +180,7 @@ function indexFieldTags(
     order: number;
   },
 ): void {
-  const rootKey = field.id.slice(TAG_FIELD_PREFIX.length);
+  const rootKey = field.id;
   const stack: string[] = [rootKey];
 
   recordTagPlace(
@@ -338,9 +334,7 @@ function readNamedEntries(
   const tagKeys = new Set<string>();
   const timeKeys = new Set<string>();
 
-  for (const rawEntry of entries) {
-    const entry = rawEntry.replace(/^tag:/u, "");
-
+  for (const entry of entries) {
     if (tags.nodes.has(entry)) {
       if (eventTags.has(entry)) {
         tagKeys.add(entry);

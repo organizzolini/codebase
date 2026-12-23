@@ -16,7 +16,7 @@ describe("event group tree utilities", () => {
       colorOf: undefined,
       colors: undefined,
       fields: [],
-      grouping: [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }],
+      grouping: [{ field: "tags", tags: ["id-Aspect", "id-Sign"] }],
     };
 
     it("puts an event in the group of each key it has, sorted by rank", () => {
@@ -72,8 +72,8 @@ describe("event group tree utilities", () => {
       const [aspect] = toKeyedGroups([fire], {
         ...VIEW_KEYED,
         grouping: [
-          { field: "tag:*", tags: ["id-Aspect", "id-Sign"] },
-          { field: "tag:s", tags: ["fire"] },
+          { field: "tags", tags: ["id-Aspect", "id-Sign"] },
+          { field: "s", tags: ["fire"] },
         ],
       });
 
@@ -111,8 +111,8 @@ describe("event group tree utilities", () => {
         ...VIEW_KEYED,
         colors: new Map([["id-Aspect", "blue"]]),
         grouping: [
-          { field: "tag:*", tags: ["id-Aspect", "id-Sign"] },
-          { field: "tag:s", tags: ["fire"] },
+          { field: "tags", tags: ["id-Aspect", "id-Sign"] },
+          { field: "s", tags: ["fire"] },
         ],
       });
 
@@ -123,7 +123,7 @@ describe("event group tree utilities", () => {
       expect(toKeyedGroups([], VIEW_KEYED)).toStrictEqual([]);
     });
 
-    it("nests default scoped tag:* grouping with real facets and preserves below-root paths", async () => {
+    it("nests default scoped tags grouping with real facets and preserves below-root paths", async () => {
       const fields = createEventGroupFields(await findFixtureFacets());
       const grouping = getDefaultGrouping(fields);
       const event = {
@@ -283,7 +283,7 @@ describe("event group tree utilities", () => {
         colorOf: undefined,
         colors: undefined,
         fields,
-        grouping: [{ field: "tag:*", tags: ["aspect"] }],
+        grouping: [{ field: "tags", tags: ["aspect"] }],
       });
 
       expect(
@@ -294,7 +294,7 @@ describe("event group tree utilities", () => {
         colorOf: undefined,
         colors: undefined,
         fields,
-        grouping: [{ depth: 2, field: "tag:aspect" }],
+        grouping: [{ depth: 2, field: "aspect" }],
       });
 
       expect(depthTwo.map(({ key, label }) => ({ key, label }))).toStrictEqual([

@@ -12,15 +12,15 @@ import {
 
 const day = { field: "during-day" };
 const hour = { field: "hour" };
-const planet = { field: "tag:planet" };
-const sign = { field: "tag:sign" };
-const body = { field: "tag:body" };
+const planet = { field: "planet" };
+const sign = { field: "sign" };
+const body = { field: "body" };
 
 describe("event group layouts utilities", () => {
   describe(isOfferedGroup, () => {
     it.each(LAYOUT_NAMES)("offers every tag field in %s", (layout) => {
-      expect(isOfferedGroup("tag:planet", layout)).toBe(true);
-      expect(isOfferedGroup("tag:*", layout)).toBe(true);
+      expect(isOfferedGroup("planet", layout)).toBe(true);
+      expect(isOfferedGroup("tags", layout)).toBe(true);
     });
 
     it.each(["calendar-month", "calendar-week", "calendar-day"] as const)(

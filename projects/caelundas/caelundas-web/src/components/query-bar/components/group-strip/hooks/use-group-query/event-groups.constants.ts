@@ -183,7 +183,12 @@ export const DEFAULT_GROUP_LABEL = "Tags";
 /**
  * The field of a level over every tag root.
  */
-export const ALL_TAGS_FIELD = "tag:*";
+export const ALL_TAGS_FIELD = "tags";
+
+/**
+ * Marks a root's whole level, apart from its root tag's row.
+ */
+export const LEVEL_VALUE_PREFIX = "level:";
 
 /**
  * Each derived field's definition, by id.

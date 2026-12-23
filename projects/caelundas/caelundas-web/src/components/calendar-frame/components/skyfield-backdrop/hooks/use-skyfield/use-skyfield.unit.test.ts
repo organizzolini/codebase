@@ -260,7 +260,7 @@ describe(useSkyfield, () => {
           {
             id: "r1",
             operator: "is_any_of",
-            path: ["tag:sign"],
+            path: ["sign"],
             type: "rule",
             value: ["sign_transit_full"],
           },

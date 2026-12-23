@@ -5,10 +5,10 @@ import { useEventQueryFilterRules } from "../../../../../calendar-page/component
 import { useEventFilterTree } from "../use-filter-strip/hooks/use-event-filter-tree/use-event-filter-tree";
 
 import {
+  DERIVED_FIELD_ID_SET,
   EMPTY_EVENT_FILTER,
   GROUP_RULE_PREFIX,
   OWNED_OPERATORS,
-  TAG_FIELD_PREFIX,
 } from "./event-filters.constants";
 
 import type { EventGroupLevelInput } from "../../../../../calendar-frame/events-api.types";
@@ -162,7 +162,7 @@ function readOwnedField(node: Readonly<EventFilterNode>): string | undefined {
     node.negated !== true &&
     OWNED_OPERATORS.has(node.operator) &&
     node.path.length === 1 &&
-    node.path[0]?.startsWith(TAG_FIELD_PREFIX) === true
+    !DERIVED_FIELD_ID_SET.has(node.path[0] ?? "")
     ? node.path[0]
     : undefined;
 }

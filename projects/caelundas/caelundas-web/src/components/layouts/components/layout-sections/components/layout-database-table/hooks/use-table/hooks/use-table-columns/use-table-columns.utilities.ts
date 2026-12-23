@@ -1,5 +1,4 @@
 import { PATH_SEPARATOR } from "../../../../../../../../../calendar-frame/events-api.constants";
-import { TAG_FIELD_PREFIX } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   BASE_COLUMNS,
   DEFAULT_COLUMN_IDS,
@@ -25,10 +24,8 @@ export function findColumn(
   }
 
   for (const field of fields) {
-    const root = field.id.replace(TAG_FIELD_PREFIX, "");
-
     if (field.id === id) {
-      return { id, kind: "tag", label: field.label, prefix: root };
+      return { id, kind: "tag", label: field.label, prefix: field.id };
     }
 
     for (const node of field.nodes) {
@@ -39,7 +36,7 @@ export function findColumn(
           kind: "tag",
           label: [field.label, ...node.names].join(" › "),
           name: node.name,
-          prefix: `${root}${PATH_SEPARATOR}${node.path}`,
+          prefix: `${field.id}${PATH_SEPARATOR}${node.path}`,
         };
       }
     }

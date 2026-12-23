@@ -287,7 +287,7 @@ describe("calendar group queries utilities", () => {
           {
             id: "rule",
             operator: "is_any_of",
-            path: ["tag:tag-body"],
+            path: ["tag-body"],
             type: "rule" as const,
             value: ["tag-venus"],
           },

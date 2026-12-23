@@ -23,7 +23,7 @@ function createOptions(
     compare: false,
     days: DAYS,
     filter: null,
-    grouping: [{ field: "tag:body" }],
+    grouping: [{ field: "body" }],
     ...change,
   };
 }
@@ -252,7 +252,7 @@ describe("calendar metrics", () => {
             rules: [
               {
                 filterOperator: "IS_ANY_OF",
-                path: ["tag:body"],
+                path: ["body"],
                 values: ["body_luminary_sun"],
               },
             ],

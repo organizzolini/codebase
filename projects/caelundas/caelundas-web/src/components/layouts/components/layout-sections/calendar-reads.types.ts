@@ -55,7 +55,7 @@ export interface TreeInputs {
   days: readonly [string, string];
   filter: EventFilterGroupInput | null;
   /**
-   * Groupable parent tag keys from facets for scoping default `tag:*` levels.
+   * Groupable parent tag keys from facets for scoping default all-tags levels.
    */
   groupableParents?: readonly string[] | undefined;
   grouping: readonly EventGroupLevelInput[];

@@ -113,9 +113,9 @@ describe(useSelectStrip, () => {
         "end",
         "duration",
       ]);
-      expect(values[4]).toBe("tag:*");
+      expect(values[4]).toBe("tags");
       expect(
-        result.current.menu.selectable?.({ label: "Tag", value: "tag:*" }),
+        result.current.menu.selectable?.({ label: "Tag", value: "tags" }),
       ).toBe(false);
     });
 

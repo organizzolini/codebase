@@ -110,7 +110,7 @@ describe(useEventQueryGroup, () => {
 
   it("appends a period as the innermost level", () => {
     const query = createQueryValue({
-      grouping: [{ field: "tag:body" }],
+      grouping: [{ field: "body" }],
       isDefaultGrouping: false,
     });
     const month = buildGroupSections(QUERY_EVENT, query).timings.find(
@@ -120,14 +120,14 @@ describe(useEventQueryGroup, () => {
     month?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "tag:body", tags: ["body_luminary_sun", "body_planet_mars"] },
+      { field: "body", tags: ["body_luminary_sun", "body_planet_mars"] },
       { field: "end-month" },
     ]);
   });
 
   it("moves a period already grouped to the end", () => {
     const query = createQueryValue({
-      grouping: [{ field: "month" }, { field: "tag:body" }],
+      grouping: [{ field: "month" }, { field: "body" }],
       isDefaultGrouping: false,
     });
     const month = buildGroupSections(QUERY_EVENT, query).timings.find(
@@ -139,7 +139,7 @@ describe(useEventQueryGroup, () => {
     month?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "tag:body", tags: ["body_luminary_sun", "body_planet_mars"] },
+      { field: "body", tags: ["body_luminary_sun", "body_planet_mars"] },
       { field: "month" },
     ]);
   });
@@ -157,7 +157,7 @@ describe(useEventQueryGroup, () => {
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
       { field: "end-day" },
-      { field: "tag:aspect", tags: ["aspect_simple_major"] },
+      { field: "aspect", tags: ["aspect_simple_major"] },
     ]);
   });
 
@@ -171,7 +171,7 @@ describe(useEventQueryGroup, () => {
 
   it("counts how many tags beneath a parent are grouped by, apart from the parent's own pick", () => {
     const query = createQueryValue({
-      grouping: [{ field: "tag:body", tags: ["body_luminary_sun"] }],
+      grouping: [{ field: "body", tags: ["body_luminary_sun"] }],
       isDefaultGrouping: false,
     });
     const body = buildGroupSections(QUERY_EVENT, query).tags.find(

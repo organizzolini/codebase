@@ -7,7 +7,6 @@ import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,
 } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filter-fields.constants";
-import { TAG_FIELD_PREFIX } from "../../../../../../../filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   ALL_TAGS_FIELD,
   DERIVED_GROUPS,
@@ -58,6 +57,7 @@ export function createEventGroupFields(
         description: describeRoot(facet),
         ...findDerivedRoot(facet),
         id: facet.id,
+        isDerived: true,
         label: facet.name,
         levels: [],
         menus: toMenus(facet),
@@ -81,7 +81,8 @@ export function createEventGroupFields(
     tagFields.push({
       description: describeRoot(facet),
       icon: createRootIcon(facet),
-      id: `${TAG_FIELD_PREFIX}${facet.id}`,
+      id: facet.id,
+      isDerived: false,
       label: facet.name,
       levels: levels.map((names) => [...new Set(names)]),
       menus: toMenus(facet),
@@ -187,8 +188,8 @@ export function getDefaultGrouping(
 
   // Loops rather than filter callbacks keep the call stacks shallow.
   for (const field of fields) {
-    if (field.id.startsWith(TAG_FIELD_PREFIX) && field.menus.isGroupable) {
-      roots.push(field.id.slice(TAG_FIELD_PREFIX.length));
+    if (!field.isDerived && field.menus.isGroupable) {
+      roots.push(field.id);
       collectGroupableBeneath(field.values, beneath);
     }
   }
@@ -447,7 +448,7 @@ function resolveTagLevel(
     return { above: undefined, level: { field: field.id } };
   }
 
-  const known = new Set<string>([field.id.replace(TAG_FIELD_PREFIX, "")]);
+  const known = new Set<string>([field.id]);
 
   for (const value of field.values) {
     known.add(value.id);

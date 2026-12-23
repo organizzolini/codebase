@@ -75,16 +75,16 @@ describe(useEventFilterFields, () => {
     const fields = createEventFilterFields(facets);
 
     expect(fields.map((field) => [field.id, field.label])).toStrictEqual([
-      ["tag:aspect", "Aspect"],
-      ["tag:body", "Body"],
-      ["tag:element", "Element"],
-      ["tag:planetary", "Planetary"],
-      ["tag:sign", "Sign"],
+      ["aspect", "Aspect"],
+      ["body", "Body"],
+      ["element", "Element"],
+      ["planetary", "Planetary"],
+      ["sign", "Sign"],
       ...DERIVED_FIELDS,
     ]);
     expect(
       fields
-        .find((field) => field.id === "tag:aspect")
+        .find((field) => field.id === "aspect")
         ?.options?.map((option) => [option.value, option.label]),
     ).toStrictEqual([
       ["aspect_simple", "Simple"],
@@ -97,7 +97,7 @@ describe(useEventFilterFields, () => {
   it("counts the events each tag matches, its descendants' included", async () => {
     const facets = await findFixtureFacets();
     const typeField = createEventFilterFields(facets).find(
-      (field) => field.id === "tag:aspect",
+      (field) => field.id === "aspect",
     );
 
     expect(
@@ -129,7 +129,7 @@ describe(useEventFilterFields, () => {
       (candidate) => candidate.label === "Aspect Harmonic",
     );
 
-    expect(field).toMatchObject({ id: "tag:aspect-harmonic", type: "number" });
+    expect(field).toMatchObject({ id: "aspect-harmonic", type: "number" });
     expect(field?.operators).toStrictEqual(
       expect.arrayContaining([
         expect.objectContaining({ label: "equals", value: "eq" }),
@@ -168,7 +168,7 @@ describe(useEventFilterFields, () => {
       createEventFilterFields(facets)
         .filter((field) => field.label === "Temporality")
         .map((field) => field.id),
-    ).toStrictEqual(["tag:motion"]);
+    ).toStrictEqual(["motion"]);
   });
 
   it("makes only the derived fields for an empty database", async () => {
@@ -181,7 +181,7 @@ describe(useEventFilterFields, () => {
 
   it("picks the tags with the checkbox editor, each indented by its depth", async () => {
     const fields = createEventFilterFields(await findFixtureFacets());
-    const type = fields.find((field) => field.id === "tag:aspect");
+    const type = fields.find((field) => field.id === "aspect");
 
     expect(type?.editor).toBe("tag-options");
     expect(

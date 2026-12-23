@@ -183,7 +183,7 @@ export function toGroupLevelsQuery(
     extras: GroupLevelsQuery["extras"];
     /** The filter as the API reads it: written by the caller, so its call stack is not under every read. */
     filter?: EventFilterGroupInput | null | undefined;
-    /** Groupable parent tag keys for scoping default `tag:*` levels. */
+    /** Groupable parent tag keys for scoping default all-tags levels. */
     groupableParents?: readonly string[] | undefined;
     grouping: readonly EventGroupLevelInput[];
     /** The top level's page, from 1; the first when absent. */

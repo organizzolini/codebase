@@ -123,7 +123,7 @@ describe("charts segments", () => {
 
   it("stacks a closed tag group's bar by the child tags the API previews", async () => {
     await renderChartWithStrip(
-      [{ field: "tag:*", tags: ["aspect", "body"] }],
+      [{ field: "tags", tags: ["aspect", "body"] }],
       ["aspect", "body"],
     );
 

@@ -60,10 +60,10 @@ const FIELDS = createEventGroupFields([
   }),
   ...DERIVED_FACETS,
 ]);
-const TYPE: EventGroupLevelInput = { field: "tag:type" };
+const TYPE: EventGroupLevelInput = { field: "type" };
 const DAY: EventGroupLevelInput = { field: "day" };
-const IN_ASPECT: EventGroupLevelInput = { field: "tag:type", parent: "aspect" };
-const IN_MAJOR: EventGroupLevelInput = { field: "tag:type", parent: "major" };
+const IN_ASPECT: EventGroupLevelInput = { field: "type", parent: "aspect" };
+const IN_MAJOR: EventGroupLevelInput = { field: "type", parent: "major" };
 
 describe(useGroupLevels, () => {
   it("returns its result", () => {
@@ -94,6 +94,16 @@ describe(useGroupLevels, () => {
         ]);
       });
 
+      it("keeps a root with no tags beneath apart from its root tag's row", () => {
+        const fields = createEventGroupFields([
+          facet({ id: "moon", name: "Moon", values: [] }),
+        ]);
+
+        expect(toGroupValue([{ field: "moon" }], fields)).toStrictEqual([
+          "level:moon",
+        ]);
+      });
+
       it("ticks nothing for no grouping", () => {
         expect(toGroupValue([], FIELDS)).toStrictEqual([]);
       });
@@ -101,7 +111,7 @@ describe(useGroupLevels, () => {
       it("ticks the tags a level makes a group of each", () => {
         expect(
           toGroupValue(
-            [{ field: "tag:type", tags: ["ingress", "conjunct"] }],
+            [{ field: "type", tags: ["ingress", "conjunct"] }],
             FIELDS,
           ),
         ).toStrictEqual(["ingress", "conjunct"]);
@@ -118,13 +128,13 @@ describe(useGroupLevels, () => {
       it("names a level of picked tags by the tags", () => {
         expect(
           labelGroupLevel(
-            { field: "tag:type", tags: ["ingress", "conjunct"] },
+            { field: "type", tags: ["ingress", "conjunct"] },
             FIELDS,
           ),
         ).toBe("Type › Conjunct, Ingress");
-        expect(
-          labelGroupLevel({ field: "tag:type", tags: ["gone"] }, FIELDS),
-        ).toBe("Type");
+        expect(labelGroupLevel({ field: "type", tags: ["gone"] }, FIELDS)).toBe(
+          "Type",
+        );
       });
 
       it("names a level by its id when the field is gone", () => {

@@ -61,7 +61,7 @@ function fieldOf(id: string): EventFilterField {
   return found;
 }
 
-const SIGN = fieldOf("tag:tag-sign");
+const SIGN = fieldOf("tag-sign");
 const WEEKDAY = fieldOf("weekday");
 const HOUR = fieldOf("hour");
 const DATE = fieldOf("date");
@@ -99,7 +99,7 @@ describe(useFilterValue, () => {
     const apply = vi.fn<() => void>();
     const label = (value: unknown): string | undefined =>
       createValueSegment(
-        fieldRule("tag:tag-sign", "is_any_of", value as string[]),
+        fieldRule("tag-sign", "is_any_of", value as string[]),
         SIGN,
         apply,
       )?.label;
@@ -111,8 +111,8 @@ describe(useFilterValue, () => {
 
   it("names a pick the Filter menu leaves out by its tag's name", () => {
     const segment = createValueSegment(
-      fieldRule("tag:tag-dignity", "is_any_of", ["tag-rulership"]),
-      fieldOf("tag:tag-dignity"),
+      fieldRule("tag-dignity", "is_any_of", ["tag-rulership"]),
+      fieldOf("tag-dignity"),
       vi.fn<() => void>(),
     );
 

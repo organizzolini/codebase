@@ -25,7 +25,7 @@ const SPANS = [
   { first: "2026-03-03", last: "2026-03-05" },
 ];
 
-const FLAT = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
+const FLAT = [{ field: "tags", tags: ["id-Aspect", "id-Sign"] }];
 
 /** A group of one event running through both days, read unless said otherwise. */
 function group(

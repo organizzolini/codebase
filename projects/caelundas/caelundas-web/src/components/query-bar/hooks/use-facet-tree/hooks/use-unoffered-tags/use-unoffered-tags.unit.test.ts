@@ -52,7 +52,7 @@ function filterOf(...values: string[]): EventFilterQuery {
     id: "root",
     rules: [
       {
-        field: "tag:root",
+        field: "root",
         id: "rule",
         operator: "is_any_of",
         type: "rule",
@@ -80,26 +80,23 @@ describe(useUnofferedTags, () => {
       expect(
         cleanGrouping(
           [
-            { field: "tag:root", parent: "hidden" },
-            { field: "tag:root", tags: ["hidden"] },
-            { field: "tag:root", tags: ["hidden", "shown"] },
-            { field: "tag:hidden" },
+            { field: "root", parent: "hidden" },
+            { field: "root", tags: ["hidden"] },
+            { field: "root", tags: ["hidden", "shown"] },
+            { field: "other" },
             { field: "day" },
           ],
           HIDDEN,
         ),
       ).toStrictEqual([
-        { field: "tag:root", tags: ["shown"] },
-        { field: "tag:hidden" },
+        { field: "root", tags: ["shown"] },
+        { field: "other" },
         { field: "day" },
       ]);
     });
 
     it("returns the same grouping when nothing was left out", () => {
-      const grouping = [
-        { field: "day" },
-        { field: "tag:root", tags: ["shown"] },
-      ];
+      const grouping = [{ field: "day" }, { field: "root", tags: ["shown"] }];
 
       expect(cleanGrouping(grouping, HIDDEN)).toBe(grouping);
       expect(cleanGrouping(undefined, HIDDEN)).toBeUndefined();
@@ -154,10 +151,10 @@ describe(useUnofferedTags, () => {
               ...filter,
               rules: filter.rules.map((rule) => ({
                 ...rule,
-                id: "group:tag:root",
+                id: "group:root",
               })),
             },
-            group: [{ field: "tag:root", tags: ["hidden"] }],
+            group: [{ field: "root", tags: ["hidden"] }],
           },
           fields,
         ),
@@ -188,11 +185,11 @@ describe(useUnofferedTags, () => {
         dropUnofferedTags(
           {
             filter: filterOf("root", "shown"),
-            group: [{ field: "tag:root", tags: ["root", "shown"] }],
+            group: [{ field: "root", tags: ["root", "shown"] }],
           },
           fields,
         ),
-      ).toStrictEqual({ group: [{ field: "tag:root", tags: ["shown"] }] });
+      ).toStrictEqual({ group: [{ field: "root", tags: ["shown"] }] });
     });
 
     it("names only what changed, by each menu's flag", () => {
@@ -200,7 +197,7 @@ describe(useUnofferedTags, () => {
         dropUnofferedTags(
           {
             filter: filterOf("hidden"),
-            group: [{ field: "tag:root", parent: "hidden" }],
+            group: [{ field: "root", parent: "hidden" }],
             "select.columns": ["name", "hidden"],
             sort: [{ direction: "asc", key: "tag", tag: "hidden" }],
           },
@@ -215,7 +212,7 @@ describe(useUnofferedTags, () => {
 
     it("reads the root's own flag, and names nothing when no tag was left out", () => {
       expect(
-        dropUnofferedTags({ "select.columns": ["tag:root", "name"] }, FIELDS),
+        dropUnofferedTags({ "select.columns": ["root", "name"] }, FIELDS),
       ).toStrictEqual({
         "select.columns": ["name"],
       });

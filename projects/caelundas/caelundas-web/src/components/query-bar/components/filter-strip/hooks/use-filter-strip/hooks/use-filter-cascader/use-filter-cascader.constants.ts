@@ -23,7 +23,7 @@ export const COMBINATOR = "and";
 /**
  * The Tag row, holding the tag roots, which only opens.
  */
-export const TAG_PARENT_VALUE = `field${VALUE_SEPARATOR}tag:*`;
+export const TAG_PARENT_VALUE = `field${VALUE_SEPARATOR}tags`;
 
 /** The note a tag option carries. */
 export const TAG_NOTE = z.object({ note: z.string() });

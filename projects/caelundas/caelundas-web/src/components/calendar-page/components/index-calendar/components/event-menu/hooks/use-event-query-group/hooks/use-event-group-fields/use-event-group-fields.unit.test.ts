@@ -12,6 +12,7 @@ function fieldOf(id: string): EventGroupField {
   return {
     description: "",
     id,
+    isDerived: id === "month",
     label: id,
     levels: [],
     menus: {
@@ -36,14 +37,14 @@ describe(useEventGroupFields, () => {
   describe(getRootGrouping, () => {
     it("lists every tag root as a level of its own, in order", () => {
       const fields = [
-        fieldOf("tag:tag-body"),
+        fieldOf("tag-body"),
         fieldOf("month"),
-        fieldOf("tag:tag-aspect"),
+        fieldOf("tag-aspect"),
       ];
 
       expect(getRootGrouping(fields)).toStrictEqual([
-        { field: "tag:tag-body" },
-        { field: "tag:tag-aspect" },
+        { field: "tag-body" },
+        { field: "tag-aspect" },
       ]);
     });
 

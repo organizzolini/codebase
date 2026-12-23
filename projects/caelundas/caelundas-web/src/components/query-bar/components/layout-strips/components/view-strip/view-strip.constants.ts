@@ -10,7 +10,7 @@ import type { ViewLink } from "./view-strip.types";
 const WITHOUT_BOUNDARIES: EventFilterRule = {
   id: "view-omit-boundary",
   operator: "is_none_of",
-  path: ["tag:temporality"],
+  path: ["temporality"],
   type: "rule",
   value: ["temporality_perfective_boundary"],
 };
@@ -68,7 +68,7 @@ const SUN_AND_PLANET_KEYS = new Set(
 const ONLY_SUN_AND_PLANETS: EventFilterRule = {
   id: "view-aspects-omit-bodies",
   operator: "is_none_of",
-  path: ["tag:body"],
+  path: ["body"],
   type: "rule",
   value: BODY_KEYS.filter((key) => !SUN_AND_PLANET_KEYS.has(key)),
 };
@@ -82,7 +82,7 @@ const SIGNS_SEARCH: ViewSearch = {
       {
         id: "view-signs-0",
         operator: "is_any_of",
-        path: ["tag:sign"],
+        path: ["sign"],
         type: "rule",
         value: ["sign_transit_full"],
       },
@@ -92,7 +92,7 @@ const SIGNS_SEARCH: ViewSearch = {
   },
   group: [
     {
-      field: "tag:sign",
+      field: "sign",
       tags: [
         "sign_zodiac_aries",
         "sign_zodiac_taurus",
@@ -108,11 +108,11 @@ const SIGNS_SEARCH: ViewSearch = {
         "sign_zodiac_pisces",
       ],
     },
-    { field: "tag:body", tags: BODY_KEYS },
+    { field: "body", tags: BODY_KEYS },
   ],
   sort: [
-    { direction: "asc", key: "tag", tag: "tag:sign" },
-    { direction: "asc", key: "tag", tag: "tag:body" },
+    { direction: "asc", key: "tag", tag: "sign" },
+    { direction: "asc", key: "tag", tag: "body" },
   ],
 };
 
@@ -152,7 +152,7 @@ export const VIEWS: readonly ViewLink[] = [
           {
             id: "view-aspects-kept",
             operator: "is_any_of",
-            path: ["tag:aspect"],
+            path: ["aspect"],
             type: "rule",
             value: ["aspect_simple", "aspect_compound"],
           },
@@ -163,7 +163,7 @@ export const VIEWS: readonly ViewLink[] = [
       },
       group: [
         {
-          field: "tag:aspect",
+          field: "aspect",
           tags: [
             "aspect_harmonic_harmonic-1_conjunct",
             "aspect_harmonic_harmonic-6_sextile",
@@ -208,8 +208,8 @@ export const VIEWS: readonly ViewLink[] = [
         },
       ],
       sort: [
-        { direction: "asc", key: "tag", tag: "tag:aspect" },
-        { direction: "asc", key: "tag", tag: "tag:body" },
+        { direction: "asc", key: "tag", tag: "aspect" },
+        { direction: "asc", key: "tag", tag: "body" },
       ],
     },
   },
@@ -234,7 +234,7 @@ export const VIEWS: readonly ViewLink[] = [
           {
             id: "view-retrogrades-0",
             operator: "is_any_of",
-            path: ["tag:planetary"],
+            path: ["planetary"],
             type: "rule",
             value: ["planetary_direction"],
           },
@@ -242,7 +242,7 @@ export const VIEWS: readonly ViewLink[] = [
         ],
         type: "group",
       },
-      group: [{ field: "tag:planetary", parent: "planetary_direction" }],
+      group: [{ field: "planetary", parent: "planetary_direction" }],
       sort: [{ direction: "asc", key: "tag", tag: "planetary_direction" }],
     },
   },
@@ -260,7 +260,7 @@ export const VIEWS: readonly ViewLink[] = [
           {
             id: "view-solar-kept",
             operator: "is_any_of",
-            path: ["tag:yearly"],
+            path: ["yearly"],
             type: "rule",
             value: [
               "yearly_quarters",
@@ -274,8 +274,8 @@ export const VIEWS: readonly ViewLink[] = [
         ],
         type: "group",
       },
-      group: [{ field: "tag:yearly" }],
-      sort: [{ direction: "asc", key: "tag", tag: "tag:yearly" }],
+      group: [{ field: "yearly" }],
+      sort: [{ direction: "asc", key: "tag", tag: "yearly" }],
     },
   },
   {
@@ -291,7 +291,7 @@ export const VIEWS: readonly ViewLink[] = [
           {
             id: "view-terrestrial-kept",
             operator: "is_any_of",
-            path: ["tag:daily"],
+            path: ["daily"],
             type: "rule",
             value: ["daily_solar", "daily_lunar", "daily_twilight"],
           },
@@ -299,8 +299,8 @@ export const VIEWS: readonly ViewLink[] = [
         ],
         type: "group",
       },
-      group: [{ field: "tag:daily" }],
-      sort: [{ direction: "asc", key: "tag", tag: "tag:daily" }],
+      group: [{ field: "daily" }],
+      sort: [{ direction: "asc", key: "tag", tag: "daily" }],
     },
   },
   {
@@ -317,7 +317,7 @@ export const VIEWS: readonly ViewLink[] = [
           {
             id: "view-lunar-kept",
             operator: "is_any_of",
-            path: ["tag:lunar"],
+            path: ["lunar"],
             type: "rule",
             value: ["lunar_phase", "lunar_apsides"],
           },
@@ -325,8 +325,8 @@ export const VIEWS: readonly ViewLink[] = [
         ],
         type: "group",
       },
-      group: [{ field: "tag:lunar" }],
-      sort: [{ direction: "asc", key: "tag", tag: "tag:lunar" }],
+      group: [{ field: "lunar" }],
+      sort: [{ direction: "asc", key: "tag", tag: "lunar" }],
     },
   },
   {
@@ -343,7 +343,7 @@ export const VIEWS: readonly ViewLink[] = [
           {
             id: "view-synodic-0",
             operator: "is_any_of",
-            path: ["tag:planetary"],
+            path: ["planetary"],
             type: "rule",
             value: ["planetary_synodic"],
           },
@@ -353,7 +353,7 @@ export const VIEWS: readonly ViewLink[] = [
       },
       group: [
         {
-          field: "tag:planetary",
+          field: "planetary",
           tags: [
             "planetary_synodic_conjunction",
             "planetary_synodic_rise-and-set",
@@ -365,11 +365,11 @@ export const VIEWS: readonly ViewLink[] = [
             "planetary_synodic_closing",
           ],
         },
-        { field: "tag:body", tags: BODY_KEYS },
+        { field: "body", tags: BODY_KEYS },
       ],
       sort: [
-        { direction: "asc", key: "tag", tag: "tag:planetary" },
-        { direction: "asc", key: "tag", tag: "tag:body" },
+        { direction: "asc", key: "tag", tag: "planetary" },
+        { direction: "asc", key: "tag", tag: "body" },
       ],
     },
   },
@@ -386,7 +386,7 @@ export const VIEWS: readonly ViewLink[] = [
           {
             id: "view-eclipses-kept",
             operator: "is_any_of",
-            path: ["tag:eclipse"],
+            path: ["eclipse"],
             type: "rule",
             value: ["eclipse_solar", "eclipse_lunar"],
           },
@@ -394,8 +394,8 @@ export const VIEWS: readonly ViewLink[] = [
         ],
         type: "group",
       },
-      group: [{ field: "tag:eclipse" }],
-      sort: [{ direction: "asc", key: "tag", tag: "tag:eclipse" }],
+      group: [{ field: "eclipse" }],
+      sort: [{ direction: "asc", key: "tag", tag: "eclipse" }],
     },
   },
   {

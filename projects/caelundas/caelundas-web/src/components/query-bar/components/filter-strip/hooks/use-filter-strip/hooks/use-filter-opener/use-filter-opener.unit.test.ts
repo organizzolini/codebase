@@ -69,7 +69,7 @@ describe(useFilterOpener, () => {
       }),
     );
 
-    result.current.onValueChange(["tag:tag-sign|tag-aries"]);
+    result.current.onValueChange(["tag-sign|tag-aries"]);
 
     expect(onChange).toHaveBeenCalledTimes(1);
   });

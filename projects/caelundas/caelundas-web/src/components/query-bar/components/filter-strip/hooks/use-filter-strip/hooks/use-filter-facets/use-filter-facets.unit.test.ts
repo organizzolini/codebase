@@ -79,7 +79,7 @@ describe(useFilterFacets, () => {
     const facets = createFacets(
       filterGroup(
         "and",
-        fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], { id: "sign" }),
+        fieldRule("tag-sign", "is_any_of", ["tag-aries"], { id: "sign" }),
       ),
     );
 
@@ -96,7 +96,7 @@ describe(useFilterFacets, () => {
     const [item] = createFacets(
       filterGroup(
         "and",
-        fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], { id: "sign" }),
+        fieldRule("tag-sign", "is_any_of", ["tag-aries"], { id: "sign" }),
       ),
     );
     const operation = item?.segments?.find(
@@ -108,10 +108,10 @@ describe(useFilterFacets, () => {
 
   it("moves a rule left or right past its neighbor, and neither past the ends", () => {
     const onChange = vi.fn<(next: EventFilterQuery) => void>();
-    const first = fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], {
+    const first = fieldRule("tag-sign", "is_any_of", ["tag-aries"], {
       id: "first",
     });
-    const second = fieldRule("tag:tag-sign", "is_any_of", [], { id: "second" });
+    const second = fieldRule("tag-sign", "is_any_of", [], { id: "second" });
     const [one, two] = createFacets(
       filterGroup("and", first, second),
       onChange,
@@ -149,7 +149,7 @@ describe(useFilterFacets, () => {
     const facets = createFacets(
       filterGroup(
         "and",
-        fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], { id: "sign" }),
+        fieldRule("tag-sign", "is_any_of", ["tag-aries"], { id: "sign" }),
       ),
       vi.fn<() => void>(),
       {
@@ -208,7 +208,7 @@ describe(useFilterFacets, () => {
     const { createFilterFacets } = renderHook(() => useFilterFacets()).result
       .current;
     const [emptyValueFacet] = createFilterFacets(
-      filterGroup("and", fieldRule("tag:tag-sign", "custom_op", undefined)),
+      filterGroup("and", fieldRule("tag-sign", "custom_op", undefined)),
       {
         createValueSegment: () => undefined,
         date: undefined,
@@ -227,7 +227,7 @@ describe(useFilterFacets, () => {
     const [item] = createFacets(
       filterGroup(
         "and",
-        fieldRule("tag:tag-sign", "is_any_of", ["tag-aries"], { id: "sign" }),
+        fieldRule("tag-sign", "is_any_of", ["tag-aries"], { id: "sign" }),
       ),
       onChange,
     );

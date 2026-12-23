@@ -12,7 +12,7 @@ import type { GridLayoutName } from "../../../query-bar/components/layout-strips
 import type { ToolbarNavigation } from "../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 import type { DayOpener } from "./components/time-label/time-label.types";
 
-const GROUPING = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
+const GROUPING = [{ field: "tags", tags: ["id-Aspect", "id-Sign"] }];
 
 function renderGrid(
   properties: {

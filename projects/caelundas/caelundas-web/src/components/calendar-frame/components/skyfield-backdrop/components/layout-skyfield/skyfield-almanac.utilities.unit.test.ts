@@ -154,7 +154,7 @@ describe(scanSkyfieldCalendarEvents, () => {
         {
           id: "r1",
           operator: "is_any_of",
-          path: ["tag:sign"],
+          path: ["sign"],
           type: "rule",
           value: [
             "eclipse_lunar_total",
@@ -247,7 +247,7 @@ describe(scanSkyfieldCalendarEvents, () => {
         {
           id: "r1",
           operator: "is_any_of",
-          path: ["tag:sign"],
+          path: ["sign"],
           type: "rule",
           value: ["sign_transit_full", "yearly_helios_perihelion"],
         },
@@ -279,7 +279,7 @@ describe(scanSkyfieldCalendarEvents, () => {
         {
           id: "r-unknown",
           operator: "is_any_of",
-          path: ["tag:body"],
+          path: ["body"],
           type: "rule",
           value: [
             "body_planet_vulcan",
@@ -326,7 +326,7 @@ describe(scanSkyfieldCalendarEvents, () => {
         {
           id: "syn-0",
           operator: "is_any_of",
-          path: ["tag:planetary"],
+          path: ["planetary"],
           type: "rule",
           value: ["planetary_synodic"],
         },
@@ -362,14 +362,14 @@ describe(scanSkyfieldCalendarEvents, () => {
         {
           id: "body-picked",
           operator: "is_any_of",
-          path: ["tag:body"],
+          path: ["body"],
           type: "rule",
           value: ["body_luminary_sun", "body_planet"],
         },
         {
           id: "aspect-picked",
           operator: "is_any_of",
-          path: ["tag:aspect"],
+          path: ["aspect"],
           type: "rule",
           value: ["aspect_simple", "aspect_compound"],
         },
@@ -413,14 +413,14 @@ describe(scanSkyfieldCalendarEvents, () => {
         {
           id: "body-excluded",
           operator: "is_none_of",
-          path: ["tag:body"],
+          path: ["body"],
           type: "rule",
           value: ["body_luminary_moon", "body_asteroid", "body_point"],
         },
         {
           id: "aspect-picked",
           operator: "is_any_of",
-          path: ["tag:aspect"],
+          path: ["aspect"],
           type: "rule",
           value: ["aspect_simple", "aspect_compound"],
         },
@@ -545,7 +545,7 @@ describe(scanSkyfieldCalendarEvents, () => {
     ): EventFilterNode => ({
       id: tag,
       operator,
-      path: ["tag:body"],
+      path: ["body"],
       type: "rule" as const,
       value: [tag],
     });

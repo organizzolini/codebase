@@ -78,9 +78,9 @@ describe(EventMenuContent, () => {
       ...query.filter,
       rules: [
         {
-          id: "menu-tag:aspect",
+          id: "menu-aspect",
           operator: "is_any_of",
-          path: ["tag:aspect"],
+          path: ["aspect"],
           type: "rule",
           value: ["aspect_simple_major", "aspect_harmonic_harmonic-1_conjunct"],
         },
@@ -115,11 +115,11 @@ describe(EventMenuContent, () => {
     expect(query.onGroupingChange).toHaveBeenCalledTimes(1);
     expect(query.onGroupingChange).toHaveBeenCalledWith([
       {
-        field: "tag:body",
+        field: "body",
         tags: ["body_luminary_sun", "body_planet_mars"],
       },
       {
-        field: "tag:aspect",
+        field: "aspect",
         tags: [
           "aspect_simple",
           "aspect_simple_major",
@@ -173,9 +173,9 @@ describe(EventMenuContent, () => {
   it("removes grouped descendants without removing unrelated groups", async () => {
     const query = createQueryValue({
       grouping: [
-        { field: "tag:body", tags: ["body_luminary_sun"] },
+        { field: "body", tags: ["body_luminary_sun"] },
         {
-          field: "tag:aspect",
+          field: "aspect",
           tags: ["aspect_simple_major", "aspect_harmonic_harmonic-1_conjunct"],
         },
       ],
@@ -203,7 +203,7 @@ describe(EventMenuContent, () => {
     );
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "tag:body", tags: ["body_luminary_sun"] },
+      { field: "body", tags: ["body_luminary_sun"] },
     ]);
   });
 
@@ -250,7 +250,7 @@ describe(EventMenuContent, () => {
           {
             id: "aspect",
             operator: "is_any_of",
-            path: ["tag:aspect"],
+            path: ["aspect"],
             type: "rule",
             value: [
               "aspect_simple",
@@ -289,7 +289,7 @@ describe(EventMenuContent, () => {
         {
           id: "aspect",
           operator: "is_any_of",
-          path: ["tag:aspect"],
+          path: ["aspect"],
           type: "rule",
           value: ["aspect_simple"],
         },
@@ -340,9 +340,9 @@ describe(EventMenuContent, () => {
       ...query.filter,
       rules: [
         {
-          id: "menu-tag:aspect",
+          id: "menu-aspect",
           operator: "is_any_of",
-          path: ["tag:aspect"],
+          path: ["aspect"],
           type: "rule",
           value: ["aspect_simple"],
         },
@@ -352,7 +352,7 @@ describe(EventMenuContent, () => {
 
   it("counts grouped tags outside the event in a branch", async () => {
     const query = createQueryValue({
-      grouping: [{ field: "tag:body", tags: ["body_luminary_sun"] }],
+      grouping: [{ field: "body", tags: ["body_luminary_sun"] }],
       isDefaultGrouping: false,
     });
 

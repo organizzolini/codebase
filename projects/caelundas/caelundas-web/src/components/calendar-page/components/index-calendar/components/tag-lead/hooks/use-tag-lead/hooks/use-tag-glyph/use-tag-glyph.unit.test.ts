@@ -97,7 +97,7 @@ describe(useTagGlyph, () => {
   });
 
   it("reads a tag's id where its label joins its ancestors another way, as a column's does", () => {
-    expect(glyph("Body › Luminary", "tag:body_luminary")).toBe("☀️🌙");
+    expect(glyph("Body › Luminary", "body_luminary")).toBe("☀️🌙");
     expect(
       glyph("Station Retrograde", "planetary_direction_station_retrograde"),
     ).toBe("↩️");

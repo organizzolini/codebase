@@ -244,7 +244,7 @@ describe("index", () => {
 
     // The month and the timeline group by tags, as the calendar does, so their link names two levels of tags.
     const tags = encodeURIComponent(
-      JSON.stringify([{ field: "tag:aspect" }, { field: "tag:body" }]),
+      JSON.stringify([{ field: "aspect" }, { field: "body" }]),
     );
     const SIMPLE = "/0:aspect_simple";
     const openSimple = `&open=${encodeURIComponent(JSON.stringify([SIMPLE]))}`;
@@ -317,7 +317,7 @@ describe("index", () => {
         await renderCalendarRoute(
           createLevelsLink(layout, {
             // A date grouping rules the comparison out, so the levels are tags.
-            group: [{ field: "tag:aspect" }, { field: "tag:body" }],
+            group: [{ field: "aspect" }, { field: "body" }],
             metrics: ["events", "unique-names"],
             open: [SIMPLE],
           }),
@@ -407,7 +407,7 @@ describe("index", () => {
     });
 
     it("ends with a group open and its children drawn when it was opened while a month's reload ran", async () => {
-      const body = encodeURIComponent(JSON.stringify([{ field: "tag:body" }]));
+      const body = encodeURIComponent(JSON.stringify([{ field: "body" }]));
 
       await renderCalendarRoute(
         `/?layout=calendar-month&layout.date=2026-03-04&group=${body}`,
@@ -597,7 +597,7 @@ describe("index", () => {
         JSON.stringify(
           filterGroup(
             "and",
-            fieldRule("tag:aspect", "is_any_of", [
+            fieldRule("aspect", "is_any_of", [
               "aspect_harmonic_harmonic-1_conjunct",
             ]),
           ),
@@ -606,14 +606,14 @@ describe("index", () => {
       const group = encodeURIComponent(
         JSON.stringify([
           {
-            field: "tag:body",
+            field: "body",
             tags: ["body_planet_mars", "body_planet_venus"],
           },
         ]),
       );
       const open = encodeURIComponent(JSON.stringify(["/0:body_planet_mars"]));
       const sort = encodeURIComponent(
-        JSON.stringify([{ direction: "asc", key: "tag", tag: "tag:body" }]),
+        JSON.stringify([{ direction: "asc", key: "tag", tag: "body" }]),
       );
 
       await renderCalendarRoute(

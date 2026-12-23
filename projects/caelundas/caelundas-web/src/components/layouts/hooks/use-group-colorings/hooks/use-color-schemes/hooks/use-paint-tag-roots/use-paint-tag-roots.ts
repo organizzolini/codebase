@@ -1,6 +1,5 @@
 import { useCallback } from "react";
 
-import { TAG_FIELD_PREFIX } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import { COLOR_PALETTE } from "../../../../calendar-color-schemes.constants";
 import { useTagTree } from "../use-tag-tree/use-tag-tree";
 
@@ -87,12 +86,9 @@ export function usePaintTagRoots(
 
       // Loops rather than mapping callbacks keep the call stacks shallow.
       for (const field of fields) {
-        if (
-          level.depth === undefined &&
-          field.id.startsWith(TAG_FIELD_PREFIX)
-        ) {
+        if (level.depth === undefined && !field.isDerived) {
           const color = pickColor(paint.offset + painted.length);
-          const rootId = field.id.slice(TAG_FIELD_PREFIX.length);
+          const rootId = field.id;
           const depths: number[] = [];
 
           for (const option of field.options) {

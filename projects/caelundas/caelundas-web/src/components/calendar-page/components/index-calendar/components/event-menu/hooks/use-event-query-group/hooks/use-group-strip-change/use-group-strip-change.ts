@@ -1,4 +1,4 @@
-import { TAG_FIELD_PREFIX } from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+import { LEVEL_VALUE_PREFIX } from "../../../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
 import { resolveEventGrouping } from "../../../../../../../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.utilities";
 import { useEventGroupFields } from "../use-event-group-fields/use-event-group-fields";
 
@@ -84,12 +84,8 @@ function pickTags(
 ): string[] {
   const tags: string[] = [];
 
-  if (field.id.startsWith(TAG_FIELD_PREFIX)) {
-    const root = field.id.slice(TAG_FIELD_PREFIX.length);
-
-    if (ticked.has(root)) {
-      tags.push(root);
-    }
+  if (!field.isDerived && ticked.has(field.id)) {
+    tags.push(field.id);
   }
 
   // A loop rather than a callback keeps the call stacks shallow.
@@ -161,7 +157,11 @@ function wantLevels(
 
     if (tags.length > 0) {
       wanted.set(`${field.id}||*`, { field: field.id, tags });
-    } else if (ticked.has(field.id)) {
+    } else if (
+      ticked.has(
+        field.isDerived ? field.id : `${LEVEL_VALUE_PREFIX}${field.id}`,
+      )
+    ) {
       wanted.set(`${field.id}|`, { field: field.id });
     }
   }

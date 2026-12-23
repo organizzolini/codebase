@@ -69,7 +69,7 @@ describe(useFacetTree, () => {
 
     expect(rest).toStrictEqual([]);
     expect(tags?.label).toBe("Tag");
-    expect(tags?.value).toBe("tag:*");
+    expect(tags?.value).toBe("tags");
     expect(valuesOf(tags?.children ?? [])).toStrictEqual(
       fixture.filter((root) => !root.isDerived).map((root) => root.id),
     );
@@ -154,7 +154,7 @@ describe(useFacetTree, () => {
 
     expect(rest).toStrictEqual([]);
     expect(roots.map((root) => root.value)).toStrictEqual(
-      fixture.filter((root) => !root.isDerived).map((root) => `tag:${root.id}`),
+      fixture.filter((root) => !root.isDerived).map((root) => root.id),
     );
     expect(JSON.stringify(outline(roots))).not.toContain("body_luminary_sun");
     expect(JSON.stringify(outline(roots))).toContain("aspect_simple_major");
@@ -167,14 +167,11 @@ describe(useFacetTree, () => {
   });
 
   it("limits the roots to those a selected column names or holds", () => {
-    const [tags] = build("sort", fixture, [
-      "tag:aspect",
-      "planetary_direction",
-    ]);
+    const [tags] = build("sort", fixture, ["aspect", "planetary_direction"]);
 
     expect(tags?.children?.map((root) => root.value)).toStrictEqual([
-      "tag:aspect",
-      "tag:planetary",
+      "aspect",
+      "planetary",
     ]);
   });
 
@@ -215,15 +212,9 @@ describe(useFacetTree, () => {
 
     expect(outline(build("sort", facets))).toStrictEqual([
       [
-        "tag:*",
+        "tags",
         "Tag",
-        [
-          [
-            "tag:root",
-            "Root",
-            [["parent*", "Parent", [["child", "Child", []]]]],
-          ],
-        ],
+        [["root", "Root", [["parent*", "Parent", [["child", "Child", []]]]]]],
       ],
     ]);
   });
@@ -235,7 +226,7 @@ describe(useFacetTree, () => {
     ];
 
     expect(outline(build("group", facets))).toStrictEqual([
-      ["tag:*", "Tag", [["shown", "Shown", []]]],
+      ["tags", "Tag", [["shown", "Shown", []]]],
     ]);
   });
 

@@ -11,7 +11,6 @@ import {
   toDays,
   toRangeDates,
 } from "../../../calendar-page/components/index-calendar/hooks/use-calendar-days/calendar-days.utilities";
-import { TAG_FIELD_PREFIX } from "../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 import {
   isComparing,
   pickOfferedGroups,
@@ -256,7 +255,7 @@ function isAllowedSort(
     sortable === undefined ||
     level.sortKey !== "TAG" ||
     !level.tag ||
-    sortable.has(level.tag.replace(TAG_FIELD_PREFIX, ""))
+    sortable.has(level.tag)
   );
 }
 
@@ -310,7 +309,7 @@ function listPreviewKeys(facets: readonly FacetFieldsFragment[]): string[] {
   return [...keys];
 }
 
-/** Whether facets are present and any grouping level uses default `tag:*`. */
+/** Whether facets are present and any grouping level is over all tags. */
 function needsGroupableParents(
   facets: readonly FacetFieldsFragment[],
   grouping: readonly EventGroupLevelInput[],
@@ -373,7 +372,7 @@ function resolveSelectableColumnIds(
   const kept = new Set<string>();
 
   for (const id of picked) {
-    if (allowed.has(id.replace(TAG_FIELD_PREFIX, ""))) {
+    if (allowed.has(id)) {
       kept.add(id);
     }
   }

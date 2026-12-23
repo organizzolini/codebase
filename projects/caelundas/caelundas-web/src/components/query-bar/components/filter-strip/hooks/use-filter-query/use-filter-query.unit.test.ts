@@ -27,9 +27,9 @@ function owned(value: string[]): EventFilterQuery {
     ...EMPTY_EVENT_FILTER,
     rules: [
       {
-        id: "group:tag:body",
+        id: "group:body",
         operator: "is_any_of",
-        path: ["tag:body"],
+        path: ["body"],
         type: "rule",
         value,
       },
@@ -101,7 +101,7 @@ describe(useFilterQuery, () => {
   });
 
   it("keeps the grouping when no owned rule changed", async () => {
-    const group = [{ field: "tag:body", tags: ["sun", "moon"] }];
+    const group = [{ field: "body", tags: ["sun", "moon"] }];
     const { getSearch, result } = await setup({
       filter: owned(["sun", "moon"]),
       group,
@@ -118,7 +118,7 @@ describe(useFilterQuery, () => {
   it("moves a level's tags to an edited owned rule's values", async () => {
     const { getSearch, result } = await setup({
       filter: owned(["sun", "moon"]),
-      group: [{ field: "tag:body", tags: ["sun", "moon"] }],
+      group: [{ field: "body", tags: ["sun", "moon"] }],
     });
 
     await act(async () => {
@@ -126,15 +126,13 @@ describe(useFilterQuery, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch().group).toStrictEqual([
-      { field: "tag:body", tags: ["sun"] },
-    ]);
+    expect(getSearch().group).toStrictEqual([{ field: "body", tags: ["sun"] }]);
   });
 
   it("picks the whole root once its owned rule is removed or left empty", async () => {
     const { getSearch, result } = await setup({
       filter: owned(["sun", "moon"]),
-      group: [{ field: "tag:body", tags: ["sun", "moon"] }],
+      group: [{ field: "body", tags: ["sun", "moon"] }],
     });
 
     await act(async () => {
@@ -142,7 +140,7 @@ describe(useFilterQuery, () => {
       await Promise.resolve();
     });
 
-    expect(getSearch().group).toStrictEqual([{ field: "tag:body" }]);
+    expect(getSearch().group).toStrictEqual([{ field: "body" }]);
   });
 
   it("reads a lone value and drops the empty ones of a list", async () => {
@@ -150,9 +148,9 @@ describe(useFilterQuery, () => {
       ...EMPTY_EVENT_FILTER,
       rules: [
         {
-          id: "group:tag:body",
+          id: "group:body",
           operator: "is_any_of",
-          path: ["tag:body"],
+          path: ["body"],
           type: "rule",
           value: "sun",
         },
@@ -161,7 +159,7 @@ describe(useFilterQuery, () => {
 
     const lone = await setup({
       filter: scalar,
-      group: [{ field: "tag:body", tags: ["sun"] }],
+      group: [{ field: "body", tags: ["sun"] }],
     });
 
     await act(async () => {
@@ -169,11 +167,11 @@ describe(useFilterQuery, () => {
       await Promise.resolve();
     });
 
-    expect(lone.getSearch().group).toStrictEqual([{ field: "tag:body" }]);
+    expect(lone.getSearch().group).toStrictEqual([{ field: "body" }]);
 
     const listed = await setup({
       filter: owned(["sun", "", "moon"]),
-      group: [{ field: "tag:body", tags: ["sun", "moon"] }],
+      group: [{ field: "body", tags: ["sun", "moon"] }],
     });
 
     await act(async () => {
@@ -182,7 +180,7 @@ describe(useFilterQuery, () => {
     });
 
     expect(listed.getSearch().group).toStrictEqual([
-      { field: "tag:body", tags: ["sun"] },
+      { field: "body", tags: ["sun"] },
     ]);
   });
 
@@ -190,7 +188,7 @@ describe(useFilterQuery, () => {
     const { getSearch, result } = await setup(
       {
         filter: owned(["sun"]),
-        group: [{ field: "tag:body", tags: ["sun"] }],
+        group: [{ field: "body", tags: ["sun"] }],
         page: 2,
       },
       { effectiveFilter: EMPTY_EVENT_FILTER },
@@ -203,7 +201,7 @@ describe(useFilterQuery, () => {
 
     expect(getSearch()).not.toHaveProperty("filter");
     expect(getSearch().page).toBeUndefined();
-    expect(getSearch().group).toStrictEqual([{ field: "tag:body" }]);
+    expect(getSearch().group).toStrictEqual([{ field: "body" }]);
   });
 
   describe("drafts", () => {

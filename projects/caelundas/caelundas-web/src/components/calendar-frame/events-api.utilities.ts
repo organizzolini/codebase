@@ -16,10 +16,10 @@ import {
   DEFAULT_COLUMN_IDS,
 } from "../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
 import {
+  DERIVED_FIELD_ID_SET,
   DERIVED_FIELD_IDS,
   FILTER_OPERATORS,
   RANGE_OPERATORS,
-  TAG_FIELD_PREFIX,
 } from "../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
 
 import {
@@ -408,13 +408,11 @@ function reconcileRuleInput(
 ): EventFilterRuleInput {
   const first = written.path[0] ?? "";
 
-  if (knownTags === undefined || !first.startsWith(TAG_FIELD_PREFIX)) {
-    return written;
-  }
-
-  const rootKey = first.slice(TAG_FIELD_PREFIX.length);
-
-  if (knownTags.has(rootKey)) {
+  if (
+    knownTags === undefined ||
+    knownTags.has(first) ||
+    DERIVED_FIELD_ID_SET.has(first)
+  ) {
     return written;
   }
 
@@ -428,7 +426,7 @@ function reconcileRuleInput(
       ? "IS_NONE_OF"
       : "IS_ANY_OF",
     path: [],
-    values: [rootKey],
+    values: [first],
   };
 }
 

@@ -115,7 +115,7 @@ describe(useSelectStripScope, () => {
       const root = {
         sortDirection: "ASC",
         sortKey: "TAG",
-        tag: "tag:body",
+        tag: "body",
       } as const;
       const tag = {
         sortDirection: "ASC",
@@ -124,7 +124,7 @@ describe(useSelectStripScope, () => {
       } as const;
 
       expect(dropHiddenSorts([root, tag], ["name"], fields)).toBeUndefined();
-      expect(dropHiddenSorts([root, tag], ["tag:body"], fields)).toStrictEqual([
+      expect(dropHiddenSorts([root, tag], ["body"], fields)).toStrictEqual([
         root,
         tag,
       ]);
@@ -132,9 +132,7 @@ describe(useSelectStripScope, () => {
         root,
         tag,
       ]);
-      expect(
-        dropHiddenSorts([root, tag], ["tag:zodiac"], fields),
-      ).toBeUndefined();
+      expect(dropHiddenSorts([root, tag], ["zodiac"], fields)).toBeUndefined();
     });
 
     it("is none for the default sort and when every sort goes", () => {
@@ -165,8 +163,8 @@ describe(useSelectStripScope, () => {
     const fields = createEventGroupFields(FACETS);
 
     it("keeps a root whose own column is selected, whole", () => {
-      const kept = restrictGroupFields(fields, ["tag:body"]).filter(
-        (field) => field.id === "tag:body",
+      const kept = restrictGroupFields(fields, ["body"]).filter(
+        (field) => field.id === "body",
       );
 
       expect(kept).toHaveLength(1);
@@ -176,7 +174,7 @@ describe(useSelectStripScope, () => {
     it("keeps only the selected tags of a root with no column of its own", () => {
       const kept = restrictGroupFields(fields, ["planet"]);
 
-      expect(kept.map((field) => field.id)).toStrictEqual(["tag:body"]);
+      expect(kept.map((field) => field.id)).toStrictEqual(["body"]);
       expect(kept[0]?.nodes.map((node) => node.id)).toStrictEqual(["planet"]);
     });
 
