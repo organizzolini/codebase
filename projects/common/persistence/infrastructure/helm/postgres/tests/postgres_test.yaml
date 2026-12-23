@@ -255,10 +255,10 @@ tests:
     asserts:
       - equal:
           path: spec.resources.requests.memory
-          value: 1Gi
+          value: 4Gi
       - equal:
           path: spec.resources.limits.memory
-          value: 1Gi
+          value: 4Gi
 
   - it: mounts the analytical extension image as one image volume
     template: templates/cluster.yaml
@@ -301,7 +301,7 @@ tests:
     asserts:
       - equal:
           path: spec.postgresql.parameters["duckdb.max_memory"]
-          value: "96"
+          value: "384"
       - equal:
           path: spec.postgresql.parameters["duckdb.threads"]
           value: "2"

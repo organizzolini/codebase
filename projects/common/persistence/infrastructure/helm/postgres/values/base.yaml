@@ -36,12 +36,13 @@ cluster:
     storageClass: linode-block-storage-retain
   resources:
     # Equal, so Postgres is the last pod the kernel kills under memory pressure.
-    # 1Gi: the #3201 benchmark met the decade target in it. pg_ducklake ignores
-    # duckdb.max_memory, so each session must cap its own DuckLake queries.
+    # 4Gi, half the node: shared_buffers, the ingest, and about nine analytical
+    # queries at once at the duckdb.max_memory cap. pg_ducklake ignores that
+    # setting, so each session must cap its own DuckLake queries.
     requests:
-      memory: 1Gi
+      memory: 4Gi
     limits:
-      memory: 1Gi
+      memory: 4Gi
   postgresql:
     shared_preload_libraries:
       - pg_stat_statements

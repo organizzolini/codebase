@@ -5,11 +5,9 @@ import { LoggerService } from "@codebase/observability";
 import { postgresSetLocalSearchPath } from "../postgresql-connection/postgresql-connection.utilities";
 
 import {
-  ANALYTICAL_QUERY_QUEUE,
   CRON_DATABASE,
   IDENTIFIER_PATTERN,
   INGEST_PROCEDURE_SQL,
-  MAX_CONCURRENT_ANALYTICAL_QUERIES,
   RECYCLE_DUCKLAKE_SQL,
   RECYCLE_TIMEOUT_MILLISECONDS,
   SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL,
@@ -82,7 +80,7 @@ export async function installAnalyticalIngest(
 
 /**
  * Runs `sql` on `<schema>_analytical`, capped and spilled, in one transaction,
- * a few at a time. The schema comes from configuration, never a parameter.
+ * repairing the session on failure. The schema comes from configuration, never a parameter.
  */
 export async function queryAnalytical<
   Row extends object = Record<string, unknown>,
@@ -91,11 +89,29 @@ export async function queryAnalytical<
   sql: string,
   parameters: readonly unknown[] = [],
 ): Promise<Row[]> {
-  await takeQueryPlace();
+  const { options } = dataSource;
+  if (options.type !== "postgres" || !options.schema) {
+    throw new Error(
+      "The analytical query needs a schema on a Postgres data source",
+    );
+  }
+  const analytical = `${options.schema}_analytical`;
+
+  const runner = dataSource.createQueryRunner();
   try {
-    return await queryInTransaction<Row>(dataSource, sql, parameters);
+    await runner.startTransaction();
+    // Local to the transaction, so the pooled connection keeps its search path.
+    await runner.query(postgresSetLocalSearchPath(analytical));
+    // So a hung query fails and frees its connection.
+    await runner.query(SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL);
+    const rows = await queryCapped<Row>(runner, sql, parameters);
+    await runner.commitTransaction();
+    return rows;
+  } catch (error) {
+    await repairSession(runner);
+    throw error;
   } finally {
-    giveBackQueryPlace();
+    await runner.release();
   }
 }
 
@@ -127,13 +143,6 @@ export async function uninstallAnalyticalIngest(
 }
 
 // 🔏 Private Functions
-
-/** Hands the place straight to the next query waiting, so none jumps ahead. */
-function giveBackQueryPlace(): void {
-  const next = ANALYTICAL_QUERY_QUEUE.waiting.shift();
-  if (next) next();
-  else ANALYTICAL_QUERY_QUEUE.running -= 1;
-}
 
 /** Sets the session's memory cap and spill directory, then runs the query on the same session. */
 async function queryCapped<Row extends object>(
@@ -172,38 +181,6 @@ async function queryCronDatabase(
     await cron.query(sql, parameters(database));
   } finally {
     await cron.destroy();
-  }
-}
-
-/** Runs `sql` in a transaction, repairing the session on failure. */
-async function queryInTransaction<Row extends object>(
-  dataSource: DataSource,
-  sql: string,
-  parameters: readonly unknown[],
-): Promise<Row[]> {
-  const { options } = dataSource;
-  if (options.type !== "postgres" || !options.schema) {
-    throw new Error(
-      "The analytical query needs a schema on a Postgres data source",
-    );
-  }
-  const analytical = `${options.schema}_analytical`;
-
-  const runner = dataSource.createQueryRunner();
-  try {
-    await runner.startTransaction();
-    // Local to the transaction, so the pooled connection keeps its search path.
-    await runner.query(postgresSetLocalSearchPath(analytical));
-    // So a hung query fails and frees its place.
-    await runner.query(SET_ANALYTICAL_STATEMENT_TIMEOUT_SQL);
-    const rows = await queryCapped<Row>(runner, sql, parameters);
-    await runner.commitTransaction();
-    return rows;
-  } catch (error) {
-    await repairSession(runner);
-    throw error;
-  } finally {
-    await runner.release();
   }
 }
 
@@ -311,15 +288,4 @@ async function setDatabaseDuckLakePath(
     "SELECT set_config('ducklake.default_table_path', $1, false)",
     [path],
   );
-}
-
-/** Waits until fewer than the limit are running. */
-async function takeQueryPlace(): Promise<void> {
-  if (ANALYTICAL_QUERY_QUEUE.running < MAX_CONCURRENT_ANALYTICAL_QUERIES) {
-    ANALYTICAL_QUERY_QUEUE.running += 1;
-    return;
-  }
-  await new Promise<void>((resolve) => {
-    ANALYTICAL_QUERY_QUEUE.waiting.push(resolve);
-  });
 }

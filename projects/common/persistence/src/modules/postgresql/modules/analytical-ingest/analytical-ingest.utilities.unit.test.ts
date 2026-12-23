@@ -72,7 +72,7 @@ describe("analytical-ingest utilities", () => {
     ).rejects.toThrow("needs a Postgres data source");
   });
 
-  it("runs two analytical queries at once, and the rest in arrival order", async () => {
+  it("starts every analytical query at once, none waiting for another", async () => {
     const started: string[] = [];
     const finish: (() => void)[] = [];
     const dataSource = fakeDataSource(async (sql) => {
@@ -82,54 +82,17 @@ describe("analytical-ingest utilities", () => {
       });
       return [];
     });
+    const statements = ["query 1", "query 2", "query 3", "query 4", "query 5"];
 
-    const queries = ["query 1", "query 2", "query 3", "query 4", "query 5"].map(
-      async (sql) => queryAnalytical(dataSource, sql),
+    const queries = statements.map(async (sql) =>
+      queryAnalytical(dataSource, sql),
     );
-
-    for (const count of [2, 3, 4, 5]) {
-      await vi.waitFor(() => {
-        expect(started).toHaveLength(count);
-      });
-      // Time for any query past the limit to start.
-      await new Promise((resolve) => {
-        setImmediate(resolve);
-      });
-
-      expect(started).toHaveLength(count);
-
-      finish[count - 2]?.();
-    }
-
-    finish[4]?.();
-    await Promise.all(queries);
-
-    expect(started).toStrictEqual([
-      "query 1",
-      "query 2",
-      "query 3",
-      "query 4",
-      "query 5",
-    ]);
-  });
-
-  it("frees the place of a query that fails", async () => {
-    const dataSource = fakeDataSource((sql) => {
-      if (sql === "query bad") throw new Error("bad cast");
-      return [];
+    await vi.waitFor(() => {
+      expect(started).toStrictEqual(statements);
     });
+    for (const resolve of finish) resolve();
 
-    const results = await Promise.allSettled(
-      ["query bad", "query bad", "query good"].map(async (sql) =>
-        queryAnalytical(dataSource, sql),
-      ),
-    );
-
-    expect(results.map(({ status }) => status)).toStrictEqual([
-      "rejected",
-      "rejected",
-      "fulfilled",
-    ]);
+    await expect(Promise.all(queries)).resolves.toHaveLength(5);
   });
 
   it("throws the query's error when the session cannot be repaired", async () => {

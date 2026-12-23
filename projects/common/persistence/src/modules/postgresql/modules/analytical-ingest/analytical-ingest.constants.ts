@@ -24,15 +24,6 @@ const setDuckLakeSpillDirectory = `SELECT configured['directory']::text INTO spi
 /** pg_cron's database; `cron.database_name` is superuser-only. */
 export const CRON_DATABASE = "cron";
 
-/** Each query may use `duckdb.max_memory` of the shared 1 GB Postgres. */
-export const MAX_CONCURRENT_ANALYTICAL_QUERIES = 2;
-
-/** This process's places for analytical queries, and who waits, in order. */
-export const ANALYTICAL_QUERY_QUEUE: {
-  running: number;
-  waiting: (() => void)[];
-} = { running: 0, waiting: [] };
-
 /** How long one analytical statement may run; the slowest takes 13 s. */
 export const ANALYTICAL_STATEMENT_TIMEOUT = "30s";
 
