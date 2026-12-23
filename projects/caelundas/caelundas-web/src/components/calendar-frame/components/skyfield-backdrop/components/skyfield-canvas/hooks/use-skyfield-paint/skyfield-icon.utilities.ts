@@ -56,7 +56,7 @@ export function tintSkyfieldIcon(
   const context = tinted.getContext("2d");
 
   if (context !== null) {
-    // Fitted and centered, as an SVG `<image>` fits its box.
+    // Fitted and centered in its box, keeping its shape.
     const fit = pixels / Math.max(image.naturalWidth, image.naturalHeight);
     const width = image.naturalWidth * fit;
     const height = image.naturalHeight * fit;

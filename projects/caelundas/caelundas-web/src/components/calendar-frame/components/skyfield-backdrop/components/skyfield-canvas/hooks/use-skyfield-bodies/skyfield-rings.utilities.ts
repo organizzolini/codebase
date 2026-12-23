@@ -1,5 +1,6 @@
-import { RADIANS_PER_DEGREE } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.constants";
 import { resolveSkyfieldOutline } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { RADIANS_PER_DEGREE } from "../../skyfield-canvas.constants";
+
 import {
   FALLBACK_LUNAR_PHASE_ANGLES,
   SKYFIELD_MOTION_STYLES,
@@ -7,7 +8,7 @@ import {
   SKYFIELD_OUTLINE_RADIUS,
   SKYFIELD_OUTLINE_SIZES,
   SKYFIELD_SHAPE_REACHES,
-} from "../../../layout-skyfield/layout-skyfield.constants";
+} from "./skyfield-bodies.constants";
 
 import type { SkyfieldBodyEventDetail } from "../../../../hooks/use-skyfield/skyfield.types";
 import type { SkyfieldPath } from "../use-skyfield-shapes/use-skyfield-shapes.types";
@@ -182,7 +183,7 @@ function shapeMotion(radius: number, slug: string): SkyfieldPath[] {
         },
       ],
       kind: "path",
-      // Arcs grow with the mark, as the SVG's paths did.
+      // Arcs grow with the mark.
       stroke: { alpha, cap: "round", color, width: Number(style.width) },
     };
     const arrow: SkyfieldPath = {

@@ -23,7 +23,6 @@ describe(useSkyfieldHitIndex, () => {
     const { rerender, result } = renderHook(() => useSkyfieldHitIndex());
     const view = {
       constellations: [],
-      labelShapes: [],
       lines: true,
       view: createSkyfieldView(
         createSkyfieldScene(
@@ -41,6 +40,7 @@ describe(useSkyfieldHitIndex, () => {
           },
         ),
       ),
+      wheelShapes: [],
     };
     const { readHitIndex } = result.current;
     const first = readHitIndex(view);
@@ -78,16 +78,16 @@ describe(useSkyfieldHitIndex, () => {
   });
 
   it.each([
-    ["the labels", { labelShapes: [] }],
+    ["the labels", { wheelShapes: [] }],
     ["the lines", { lines: false }],
     ["the constellations", { constellations: [] }],
   ])("builds again once %s change", (_name, changed) => {
     const { result } = renderHook(() => useSkyfieldHitIndex());
     const view = {
       constellations: [],
-      labelShapes: [],
       lines: true,
       view: createSkyfieldView(),
+      wheelShapes: [],
     };
     const first = result.current.readHitIndex(view);
 
@@ -98,14 +98,14 @@ describe(useSkyfieldHitIndex, () => {
 
   it("reads the labels to measure only when it builds", () => {
     const { result } = renderHook(() => useSkyfieldHitIndex());
-    const labelShapes: never[] = [];
+    const wheelShapes: never[] = [];
     // Measuring is the only thing that walks the shapes.
-    const walk = vi.spyOn(labelShapes, Symbol.iterator);
+    const walk = vi.spyOn(wheelShapes, Symbol.iterator);
     const view = {
       constellations: [],
-      labelShapes,
       lines: true,
       view: createSkyfieldView(),
+      wheelShapes,
     };
 
     expect(walk).not.toHaveBeenCalled();

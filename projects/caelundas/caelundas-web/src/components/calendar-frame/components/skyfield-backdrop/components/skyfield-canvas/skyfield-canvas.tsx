@@ -3,10 +3,10 @@ import { useLayoutEffect } from "react";
 import { publishSkyfieldProjection } from "../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 
 import { useSkyfieldBodies } from "./hooks/use-skyfield-bodies/use-skyfield-bodies";
-import { useSkyfieldLabels } from "./hooks/use-skyfield-labels/use-skyfield-labels";
 import { useSkyfieldPaint } from "./hooks/use-skyfield-paint/use-skyfield-paint";
 import { useSkyfieldShapes } from "./hooks/use-skyfield-shapes/use-skyfield-shapes";
 import { useSkyfieldView } from "./hooks/use-skyfield-view/use-skyfield-view";
+import { useSkyfieldWheel } from "./hooks/use-skyfield-wheel/use-skyfield-wheel";
 
 import type { SkyfieldFrame } from "./hooks/use-skyfield-view/use-skyfield-view.types";
 import type { SkyfieldScene, SkyfieldStyle } from "./skyfield-canvas.types";
@@ -37,7 +37,7 @@ export function SkyfieldCanvas(
 
   // 🪝 Hooks
   const { view } = useSkyfieldView({ drift, frame, scene });
-  const { labelShapes } = useSkyfieldLabels({ style, symbols, view });
+  const { wheelShapes } = useSkyfieldWheel({ style, symbols, view });
   const { bodyShapes } = useSkyfieldBodies({
     almanac,
     highlight,
@@ -48,9 +48,9 @@ export function SkyfieldCanvas(
   const { shapes } = useSkyfieldShapes({
     bodyShapes,
     highlight,
-    labelShapes,
     style,
     view,
+    wheelShapes,
   });
   const { canvasReference } = useSkyfieldPaint({
     drawn: view.frame,
@@ -72,10 +72,10 @@ export function SkyfieldCanvas(
     if (canvas) {
       // A turning disc is not where its view says, so a pointer reads nothing.
       publishSkyfieldProjection(
-        drift ? undefined : { canvas, labelShapes, view },
+        drift ? undefined : { canvas, view, wheelShapes },
       );
     }
-  }, [canvasReference, drift, labelShapes, view]);
+  }, [canvasReference, drift, wheelShapes, view]);
 
   useLayoutEffect(
     () => () => {

@@ -134,8 +134,8 @@ export interface CalendarApiOptions {
    */
   metricsGate?: Promise<unknown>;
   /**
-   * Builds the sky for each request; a bare SVG the size asked for by
-   * default.
+   * Builds the sky for each request; a bare sky with unclamped measurements
+   * by default.
    */
   skyfield?: (input: SkyfieldInput) => SkyfieldQuery["skyfield"];
   /**

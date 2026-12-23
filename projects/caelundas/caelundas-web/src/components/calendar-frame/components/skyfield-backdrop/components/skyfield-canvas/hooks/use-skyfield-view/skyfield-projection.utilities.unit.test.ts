@@ -31,7 +31,6 @@ const FRAME: SkyfieldFrame = {
   center: { x: 0, y: 0 },
   outerPolarDegrees: 135,
   pole: { x: 0, y: 0 },
-  projection: "stereographic",
   rotationDegrees: 0,
   scale: 100,
   viewport: VIEWPORT,

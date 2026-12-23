@@ -10,10 +10,10 @@ import {
 
 import {
   measureLabels,
-  shapeApsides,
+  shapeHexadecansAndApsides,
   shapeSeasons,
   shapeSignLabels,
-  shapeSpokes,
+  shapeTicksArcAndSpokes,
 } from "./skyfield-wheel.utilities";
 
 import type { SkyfieldStyle } from "../../skyfield-canvas.types";
@@ -30,7 +30,7 @@ const scene = createSkyfieldScene({
       slug: "spring",
     },
   ],
-  signLabels: [{ edge: "start", point: [0, 0], sign: "aries" }],
+  signLabels: [{ point: [0, 0], sign: "aries" }],
   solarApsides: [
     { color: "#00000b", name: "Perihelion", point: [6, 0], slug: "perihelion" },
   ],
@@ -56,9 +56,9 @@ const view = createSkyfieldView(scene);
 /** The whole wheel inside the signs, bottom first. */
 function shapeWheel(drawn: SkyfieldView, look: SkyfieldStyle): SkyfieldShape[] {
   return [
-    ...shapeSpokes(drawn, look, "emojis"),
+    ...shapeTicksArcAndSpokes(drawn, look, "emojis"),
     ...shapeSeasons(drawn),
-    ...shapeApsides(drawn, look),
+    ...shapeHexadecansAndApsides(drawn, look),
   ];
 }
 
@@ -91,7 +91,7 @@ describe("skyfield wheel utilities", () => {
     });
   });
 
-  describe(shapeSpokes, () => {
+  describe(shapeTicksArcAndSpokes, () => {
     it("names each division, season and apsis", () => {
       const marks = shapeWheel(view, style).filter(
         (shape) => shape.kind === "mark",
@@ -114,7 +114,7 @@ describe("skyfield wheel utilities", () => {
 
       const view = createSkyfieldView(
         createSkyfieldScene({
-          activeSeasonArc: { color: "#0000aa", points, slug: "spring" },
+          activeSeasonArc: { color: "#0000aa", points },
           hexadecans: [points],
           seasonLabels: [
             {

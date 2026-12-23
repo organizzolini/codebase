@@ -1,10 +1,10 @@
-import { RADIANS_PER_DEGREE } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.constants";
 import {
   DEFAULT_OBSERVER,
   MINIMUM_BOTTOM_ALTITUDE_DEGREES,
   OBLIQUITY_DEGREES,
   POLE_MARGIN_DEGREES,
 } from "../../../../hooks/use-skyfield/skyfield.constants";
+import { RADIANS_PER_DEGREE } from "../../skyfield-canvas.constants";
 
 import {
   OUTER_DEGREES,
@@ -54,7 +54,6 @@ export function computeBackdropView(
     center: { x: viewport.width / 2, y: viewport.height / 2 },
     outerPolarDegrees: OUTER_DEGREES,
     pole: { x: viewport.width / 2, y: -scale * topTangent },
-    projection: "stereographic",
     rotationDegrees: -settings.siderealDegrees,
     scale,
     viewport,
@@ -95,7 +94,6 @@ export function computePolarView(
     center,
     outerPolarDegrees: POLAR_VIEW_OUTER_DEGREES,
     pole: { x: center.x, y: center.y - scale * Math.tan(polePolar / 2) },
-    projection: "stereographic",
     rotationDegrees: -(
       settings.siderealDegrees +
       (camera.longitudeDegrees - DEFAULT_OBSERVER.longitudeDegrees)
@@ -133,7 +131,6 @@ export function createPlaneFrame(viewport: Viewport): SkyfieldFrame {
     center: { x: viewport.width / 2, y: viewport.height / 2 },
     outerPolarDegrees: OUTER_DEGREES,
     pole: { x: 0, y: 0 },
-    projection: "stereographic",
     rotationDegrees: 0,
     scale: viewport.height / REFERENCE_SPAN,
     viewport,

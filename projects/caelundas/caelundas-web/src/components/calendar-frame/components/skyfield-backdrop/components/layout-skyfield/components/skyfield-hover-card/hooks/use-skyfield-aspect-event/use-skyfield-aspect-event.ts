@@ -3,7 +3,6 @@ import { useMemo, useSyncExternalStore } from "react";
 
 import { toCalendarEventsInput } from "../../../../../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/calendar-events-api.utilities";
 import { calendarEventsOptions } from "../../../../../../../../events-api.utilities";
-import { SKYFIELD_BODY_EMOJIS } from "../../../../../../hooks/use-skyfield-camera/use-skyfield-camera.constants";
 import { clampCardPosition } from "../../../../../../hooks/use-skyfield-overrides/skyfield-geometry.utilities";
 import {
   getEmptySkyfieldEvents,
@@ -11,6 +10,7 @@ import {
   subscribeSkyfieldEvents,
 } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
 import { SKYFIELD_BODIES } from "../../../../../../hooks/use-skyfield/skyfield.constants";
+import { SKYFIELD_BODY_EMOJIS } from "../../../../../skyfield-canvas/skyfield-canvas.constants";
 
 import { FAILED_DAY_RETRY_MILLISECONDS } from "./use-skyfield-aspect-event.constants";
 

@@ -26,7 +26,7 @@ import type {
 
 /**
  * Paints the shapes onto a canvas. A drifting one is painted with a margin,
- * turned by the browser until the margin is used, then painted again.
+ * turned through it by the browser, then painted again.
  */
 export function useSkyfieldPaint(
   properties: Readonly<UseSkyfieldPaintProperties>,
@@ -104,7 +104,7 @@ export function useSkyfieldPaint(
       left: `${String(-span.margin)}px`,
       position: "absolute",
       top: `${String(-span.margin)}px`,
-      transformOrigin: `${String(pole.x)}px ${String(pole.y)}px`,
+      transformOrigin: [`${String(pole.x)}px`, `${String(pole.y)}px`].join(" "),
     });
     animationReference.current = turnElement(canvas, span.degrees, period);
     animationReference.current?.addEventListener("finish", endSpan);

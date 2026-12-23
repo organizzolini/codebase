@@ -175,7 +175,6 @@ function publishBody(slug: string, x: number, y: number, poleY = 300): void {
 
   publishSkyfieldProjection({
     canvas: document.createElement("canvas"),
-    labelShapes: [],
     view: createSkyfieldView(
       createSkyfieldScene(
         {},
@@ -193,6 +192,7 @@ function publishBody(slug: string, x: number, y: number, poleY = 300): void {
       ),
       frame,
     ),
+    wheelShapes: [],
   });
 }
 

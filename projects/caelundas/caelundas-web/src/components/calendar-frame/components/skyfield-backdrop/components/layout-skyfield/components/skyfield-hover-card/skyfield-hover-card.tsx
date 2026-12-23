@@ -3,8 +3,8 @@ import { useContext } from "react";
 import { CalendarSymbolsContext } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/event-glyphs";
 import { EventCard } from "../../../../../../../layouts/components/event-card/event-card";
-import { splitEventLabelSymbols } from "../../../../hooks/use-skyfield-camera/skyfield-symbols.utilities";
 import { formatSkyfieldHoverCard } from "../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
+import { splitEventLabelSymbols } from "../../../skyfield-canvas/skyfield-canvas.utilities";
 
 import { SkyfieldHoverAttributes } from "./components/skyfield-hover-attributes/skyfield-hover-attributes";
 import { useSkyfieldAspectEvent } from "./hooks/use-skyfield-aspect-event/use-skyfield-aspect-event";

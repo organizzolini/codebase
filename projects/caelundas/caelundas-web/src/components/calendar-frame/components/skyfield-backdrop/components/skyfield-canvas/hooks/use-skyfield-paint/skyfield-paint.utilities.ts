@@ -1,5 +1,7 @@
-import { RADIANS_PER_DEGREE } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.constants";
-import { SKYFIELD_HALO_COLOR } from "../../skyfield-canvas.constants";
+import {
+  RADIANS_PER_DEGREE,
+  SKYFIELD_HALO_COLOR,
+} from "../../skyfield-canvas.constants";
 import { isOnCanvas } from "../use-skyfield-view/skyfield-projection.utilities";
 
 import { loadSkyfieldIcon, tintSkyfieldIcon } from "./skyfield-icon.utilities";

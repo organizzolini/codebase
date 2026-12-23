@@ -117,8 +117,8 @@ describe("skyfield view utilities", () => {
       const view = projectSkyfield(
         createSkyfieldScene({
           signLabels: [
-            { edge: "start", point: [0, 0], sign: "aries" },
-            { edge: "start", point: [0, -80], sign: "leo" },
+            { point: [0, 0], sign: "aries" },
+            { point: [0, -80], sign: "leo" },
           ],
         }),
         createSkyfieldFrame(),

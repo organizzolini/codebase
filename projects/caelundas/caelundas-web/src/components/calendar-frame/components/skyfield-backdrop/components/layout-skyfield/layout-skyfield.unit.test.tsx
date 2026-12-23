@@ -127,7 +127,6 @@ describe(LayoutSkyfield, () => {
     // The Sun at 6h on the equator, 100 pixels right of the pole.
     publishSkyfieldProjection({
       canvas: document.createElement("canvas"),
-      labelShapes: [],
       view: createSkyfieldView(
         createSkyfieldScene(
           {},
@@ -144,6 +143,7 @@ describe(LayoutSkyfield, () => {
           },
         ),
       ),
+      wheelShapes: [],
     });
 
     const surface = screen.getByTestId("skyfield-explorer-surface");

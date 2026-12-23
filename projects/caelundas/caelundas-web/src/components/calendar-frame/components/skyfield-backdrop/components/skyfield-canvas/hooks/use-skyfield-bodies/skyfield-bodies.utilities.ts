@@ -1,21 +1,21 @@
 import {
-  resolveSkyfieldIconFiles,
-  splitEventLabelSymbols,
-} from "../../../../hooks/use-skyfield-camera/skyfield-symbols.utilities";
-import {
-  SKYFIELD_ASPECT_EMOJIS,
   SKYFIELD_BODY_EMOJIS,
   SKYFIELD_EMOJI_FONT,
+  SKYFIELD_HALO_COLOR,
   SKYFIELD_LABEL_FONT,
-} from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.constants";
-import { SKYFIELD_HALO_COLOR } from "../../skyfield-canvas.constants";
+} from "../../skyfield-canvas.constants";
 import {
   computeMarkScale,
   computeStrokeScale,
+  resolveSkyfieldIconFiles,
   scaleStroke,
+  splitEventLabelSymbols,
 } from "../../skyfield-canvas.utilities";
 
-import { ASPECT_STROKES } from "./skyfield-bodies.constants";
+import {
+  ASPECT_STROKES,
+  SKYFIELD_ASPECT_EMOJIS,
+} from "./skyfield-bodies.constants";
 import {
   computeShapesReach,
   shapeEvent,

@@ -2,7 +2,7 @@ import {
   SKYFIELD_DIGNITY_STYLES,
   SKYFIELD_SYNODIC_STYLES,
 } from "../../components/layout-skyfield/layout-skyfield.constants";
-import { SKYFIELD_BODY_EMOJIS } from "../use-skyfield-camera/use-skyfield-camera.constants";
+import { SKYFIELD_BODY_EMOJIS } from "../../components/skyfield-canvas/skyfield-canvas.constants";
 import {
   EMPTY_SKYFIELD_DETAILS,
   EMPTY_SKYFIELD_EVENTS,

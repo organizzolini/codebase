@@ -10,7 +10,7 @@ import { vi } from "vitest";
 import { readSkyfieldHitTarget } from "../../../src/components/calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/skyfield-hit-index.utilities";
 import { listSkyfieldHitItems } from "../../../src/components/calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/hooks/use-skyfield-hit-index/skyfield-hit-items.utilities";
 import { setSkyfieldPlaybackRange } from "../../../src/components/calendar-frame/components/skyfield-backdrop/components/layout-skyfield/hooks/use-skyfield-explorer/skyfield-playback.utilities";
-import { measureLabels } from "../../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/hooks/use-skyfield-labels/skyfield-wheel.utilities";
+import { measureLabels } from "../../../src/components/calendar-frame/components/skyfield-backdrop/components/skyfield-canvas/hooks/use-skyfield-wheel/skyfield-wheel.utilities";
 import {
   getSkyfieldCameraPose,
   getSkyfieldDetails,
@@ -209,7 +209,7 @@ function findMark(focus: string): SkyfieldHitItem | undefined {
 
   return listSkyfieldHitItems(
     projection.view,
-    measureLabels(projection.labelShapes),
+    measureLabels(projection.wheelShapes),
     {
       constellations: getSkyfieldDetails().constellations,
       lines: true,

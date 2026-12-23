@@ -90,8 +90,8 @@ export interface SkyfieldMotionStyle extends SkyfieldStyle {
 /** What the canvas last drew, which a pointer reads. */
 export interface SkyfieldProjected {
   canvas: HTMLCanvasElement;
-  labelShapes: readonly SkyfieldShape[];
   view: SkyfieldView;
+  wheelShapes: readonly SkyfieldShape[];
 }
 
 /** Inputs for the skyfield camera animator. */

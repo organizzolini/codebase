@@ -67,9 +67,9 @@ export interface SkyfieldHitOptions {
 
 /** The published drawing an index is built from. */
 export interface SkyfieldHitView extends SkyfieldHitOptions {
-  /** The renderer's labels, measured when the index is built. */
-  labelShapes: readonly SkyfieldShape[];
   view: SkyfieldView;
+  /** The renderer's labels, measured when the index is built. */
+  wheelShapes: readonly SkyfieldShape[];
 }
 
 /** What a screen point landed on. */

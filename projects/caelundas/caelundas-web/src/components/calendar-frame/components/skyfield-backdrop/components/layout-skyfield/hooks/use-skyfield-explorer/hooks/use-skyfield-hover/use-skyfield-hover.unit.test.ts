@@ -109,7 +109,7 @@ function publishDetails(bodies = [SUN]): void {
 }
 
 /** Publishes a sky whose pole is at (400, 300), the equator 100 pixels out. */
-function publishSky(labelShapes: readonly SkyfieldShape[] = []): void {
+function publishSky(wheelShapes: readonly SkyfieldShape[] = []): void {
   const canvas = document.createElement("canvas");
 
   canvas.getBoundingClientRect = () => new DOMRect(LEFT, TOP, 800, 600);
@@ -184,8 +184,8 @@ function publishSky(labelShapes: readonly SkyfieldShape[] = []): void {
 
   publishSkyfieldProjection({
     canvas,
-    labelShapes,
     view: createSkyfieldView(scene),
+    wheelShapes,
   });
 }
 

@@ -68,13 +68,11 @@ fragment SkyfieldSkyFields on SkyfieldSky {
   activeSeasonArc {
     color
     points
-    slug
   }
   constellationBoundaries @include(if: $includeBoundaries) {
     firstConstellationId
     points
     secondConstellationId
-    sequence
   }
   constellationSegments {
     designation
@@ -94,10 +92,8 @@ fragment SkyfieldSkyFields on SkyfieldSky {
   siderealPeriodSeconds
   signBoundaries {
     points
-    sign
   }
   signLabels {
-    edge
     point
     sign
   }

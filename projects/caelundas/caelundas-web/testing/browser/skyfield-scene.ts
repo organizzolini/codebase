@@ -27,7 +27,6 @@ export function createSkyfieldFrame(
     center: { x: 400, y: 300 },
     outerPolarDegrees: 135,
     pole: { x: 400, y: 300 },
-    projection: "stereographic",
     rotationDegrees: 0,
     scale: 100,
     viewport: { height: 600, width: 800 },

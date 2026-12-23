@@ -5,7 +5,7 @@ import {
   getSkyfieldDrawing,
   getSkyfieldProjection,
 } from "../../../../../../hooks/use-skyfield-overrides/skyfield-store.utilities";
-import { measureLabels } from "../../../../../skyfield-canvas/hooks/use-skyfield-labels/skyfield-wheel.utilities";
+import { measureLabels } from "../../../../../skyfield-canvas/hooks/use-skyfield-wheel/skyfield-wheel.utilities";
 import { BODY_PIXELS } from "../use-skyfield-hover/use-skyfield-hover.constants";
 
 import { SKYFIELD_HIT_CELL_PIXELS } from "./skyfield-hit-index.constants";
@@ -42,7 +42,7 @@ export function useSkyfieldHitIndex(): UseSkyfieldHitIndexResult {
 
       if (
         last?.view.view === view.view &&
-        last.view.labelShapes === view.labelShapes &&
+        last.view.wheelShapes === view.wheelShapes &&
         last.view.constellations === view.constellations &&
         last.view.lines === view.lines
       ) {
@@ -50,7 +50,7 @@ export function useSkyfieldHitIndex(): UseSkyfieldHitIndexResult {
       }
 
       const index = buildSkyfieldHitIndex(
-        listSkyfieldHitItems(view.view, measureLabels(view.labelShapes), view),
+        listSkyfieldHitItems(view.view, measureLabels(view.wheelShapes), view),
         SKYFIELD_HIT_CELL_PIXELS,
       );
 
@@ -72,9 +72,9 @@ export function useSkyfieldHitIndex(): UseSkyfieldHitIndexResult {
       const origin = projection.canvas.getBoundingClientRect();
       const index = readHitIndex({
         constellations: getSkyfieldDetails().constellations,
-        labelShapes: projection.labelShapes,
         lines: getSkyfieldDrawing()?.style.lines ?? true,
         view: projection.view,
+        wheelShapes: projection.wheelShapes,
       });
       const item = findSkyfieldHit(
         index,

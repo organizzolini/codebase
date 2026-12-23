@@ -169,7 +169,9 @@ describe(useSkyfieldPaint, () => {
       expect(canvas.width * canvas.height).toBeLessThanOrEqual(16_777_216);
       expect(canvas.style.top).toBe(canvas.style.left);
       expect(canvas.style.transformOrigin).toBe(
-        `${String(width / 2 + margin)}px ${String(margin - 200)}px`,
+        [`${String(width / 2 + margin)}px`, `${String(margin - 200)}px`].join(
+          " ",
+        ),
       );
       // The corners stay covered half the span either way.
       expect(margin).toBeGreaterThanOrEqual(

@@ -1,18 +1,21 @@
-import { resolveSkyfieldIconFiles } from "../../../../hooks/use-skyfield-camera/skyfield-symbols.utilities";
 import {
   SKYFIELD_EMOJI_FONT,
   SKYFIELD_LABEL_FONT,
-  SKYFIELD_SIGN_EMOJIS,
-  SKYFIELD_WHEEL_EMOJIS,
-} from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.constants";
+} from "../../skyfield-canvas.constants";
 import {
   computeMarkScale,
   computeStrokeScale,
+  resolveSkyfieldIconFiles,
   scaleStroke,
   shapeCurves,
 } from "../../skyfield-canvas.utilities";
 
-import { MEASURE, SKYFIELD_SYMBOL_FONT } from "./skyfield-wheel.constants";
+import {
+  MEASURE,
+  SKYFIELD_SIGN_EMOJIS,
+  SKYFIELD_SYMBOL_FONT,
+  SKYFIELD_WHEEL_EMOJIS,
+} from "./skyfield-wheel.constants";
 
 import type { CalendarSymbols } from "../../../../../../../calendar-page/components/index-calendar/components/event-glyphs/calendar-symbols.types";
 import type { SkyfieldStyle } from "../../skyfield-canvas.types";
@@ -49,7 +52,7 @@ export function measureLabels(
 }
 
 /** The hexadecans, then Earth's apsides, each a name beside a diamond. */
-export function shapeApsides(
+export function shapeHexadecansAndApsides(
   view: SkyfieldView,
   style: SkyfieldStyle,
 ): SkyfieldShape[] {
@@ -192,7 +195,7 @@ export function shapeSignLabels(
 }
 
 /** The ticks, the season's arc, then each spoke under its name. */
-export function shapeSpokes(
+export function shapeTicksArcAndSpokes(
   view: SkyfieldView,
   style: SkyfieldStyle,
   symbols: CalendarSymbols,

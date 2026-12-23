@@ -14,18 +14,18 @@ import type {
 export function useSkyfieldShapes(
   properties: Readonly<UseSkyfieldShapesProperties>,
 ): UseSkyfieldShapesResult {
-  const { bodyShapes, highlight, labelShapes, style, view } = properties;
+  const { bodyShapes, highlight, style, view, wheelShapes } = properties;
 
   // 🪝 Hooks
   const shapes = useMemo(
     () => [
       ...shapeGround(view, style),
-      ...labelShapes,
+      ...wheelShapes,
       ...shapeFigures(view, style, highlight),
       ...shapeStars(view, style),
       ...bodyShapes,
     ],
-    [bodyShapes, highlight, labelShapes, style, view],
+    [bodyShapes, highlight, wheelShapes, style, view],
   );
 
   // 🏗 Setup

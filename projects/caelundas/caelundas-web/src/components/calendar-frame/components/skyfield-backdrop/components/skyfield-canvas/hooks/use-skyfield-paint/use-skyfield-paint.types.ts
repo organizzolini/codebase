@@ -18,7 +18,7 @@ export interface SkyfieldDriftPhase {
   turn: number;
 }
 
-/** How far a drifting sky is turned, and how long one painting lasts. */
+/** How far one painting of a drifting sky turns. */
 export interface SkyfieldDriftSpan {
   /** Degrees the element turns before the next painting. */
   degrees: number;

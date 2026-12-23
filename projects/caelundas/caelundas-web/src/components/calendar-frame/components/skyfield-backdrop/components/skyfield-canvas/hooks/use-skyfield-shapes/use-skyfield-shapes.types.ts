@@ -131,9 +131,9 @@ export interface SkyfieldStroke {
 export interface UseSkyfieldShapesProperties {
   bodyShapes: readonly SkyfieldShape[];
   highlight: string | undefined;
-  labelShapes: readonly SkyfieldShape[];
   style: SkyfieldStyle;
   view: SkyfieldView;
+  wheelShapes: readonly SkyfieldShape[];
 }
 
 /** Everything to paint, bottom first. */

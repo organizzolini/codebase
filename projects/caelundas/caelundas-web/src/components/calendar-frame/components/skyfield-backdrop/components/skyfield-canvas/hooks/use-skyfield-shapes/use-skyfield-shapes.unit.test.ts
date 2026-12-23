@@ -32,9 +32,9 @@ describe(useSkyfieldShapes, () => {
       useSkyfieldShapes({
         bodyShapes: [marker("bodies")],
         highlight: undefined,
-        labelShapes: [marker("labels")],
         style: createSkyfieldStyle(),
         view,
+        wheelShapes: [marker("labels")],
       }),
     );
 

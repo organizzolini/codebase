@@ -152,7 +152,7 @@ and rewritten when a setting next changes.
 
 ## Stars and constellations
 
-The API draws the skyfield from its `stars`, `constellations` and
+The API builds the skyfield from its `stars`, `constellations` and
 `constellation_edges` tables, which `caelundas-cli`'s `skyfield` command fills,
 and this app draws on a canvas the coordinates its `skyfield` query returns.
 The list of all 88 constellations in the Display menu is a constant in

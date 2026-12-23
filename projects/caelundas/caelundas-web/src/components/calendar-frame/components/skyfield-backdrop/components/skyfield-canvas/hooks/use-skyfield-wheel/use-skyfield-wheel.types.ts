@@ -6,13 +6,13 @@ import type { SkyfieldView } from "../use-skyfield-view/use-skyfield-view.types"
 // 🏷️ Types
 
 /** What the sky's labels are made from. */
-export interface UseSkyfieldLabelsProperties {
+export interface UseSkyfieldWheelProperties {
   style: SkyfieldStyle;
   symbols: CalendarSymbols;
   view: SkyfieldView;
 }
 
 /** The sign and wheel marks. */
-export interface UseSkyfieldLabelsResult {
-  labelShapes: readonly SkyfieldShape[];
+export interface UseSkyfieldWheelResult {
+  wheelShapes: readonly SkyfieldShape[];
 }

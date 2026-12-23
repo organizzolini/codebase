@@ -29,17 +29,28 @@ export function installAnimations(): RecordedAnimation[] {
       paused: false,
     };
 
-    animations.push(recorded);
-
-    return Object.assign(target, {
+    const animation = Object.assign(target, {
       cancel: () => {
         recorded.cancelled = true;
       },
       pause: () => {
         recorded.paused = true;
       },
-    }) as unknown as Animation;
+    });
+
+    if (!isAnimation(animation)) {
+      throw new Error("The recorded animation cannot be cancelled");
+    }
+
+    animations.push(recorded);
+
+    return animation;
   };
 
   return animations;
+}
+
+/** Whether something is cancelled as an animation is. */
+function isAnimation(value: object): value is Animation {
+  return "cancel" in value;
 }

@@ -8,27 +8,27 @@ import {
   createSkyfieldView,
 } from "../../../../../../../../../testing/browser/skyfield-scene";
 
-import { useSkyfieldLabels } from "./use-skyfield-labels";
+import { useSkyfieldWheel } from "./use-skyfield-wheel";
 
-describe(useSkyfieldLabels, () => {
+describe(useSkyfieldWheel, () => {
   it("returns its result", () => {
     installRecordingContext();
 
     const view = createSkyfieldView(
       createSkyfieldScene({
-        signLabels: [{ edge: "start", point: [0, 0], sign: "aries" }],
+        signLabels: [{ point: [0, 0], sign: "aries" }],
       }),
     );
     const style = createSkyfieldStyle();
     const { rerender, result } = renderHook(() =>
-      useSkyfieldLabels({ style, symbols: "emojis", view }),
+      useSkyfieldWheel({ style, symbols: "emojis", view }),
     );
     const first = result.current;
 
     rerender();
 
-    expect(result.current).toStrictEqual({ labelShapes: first.labelShapes });
-    expect(result.current.labelShapes).toBe(first.labelShapes);
-    expect(first.labelShapes).toMatchObject([{ key: "sign:aries" }]);
+    expect(result.current).toStrictEqual({ wheelShapes: first.wheelShapes });
+    expect(result.current.wheelShapes).toBe(first.wheelShapes);
+    expect(first.wheelShapes).toMatchObject([{ key: "sign:aries" }]);
   });
 });

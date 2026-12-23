@@ -31,7 +31,7 @@ describe("skyfield grid utilities", () => {
 
   describe("sign boundaries", () => {
     const scene = createSkyfieldScene({
-      signBoundaries: [{ points: POINTS, sign: "aries" }],
+      signBoundaries: [{ points: POINTS }],
     });
 
     it("draws ticks solid and three times the ecliptic's opacity", () => {
@@ -65,7 +65,6 @@ describe("skyfield grid utilities", () => {
           firstConstellationId: "Ari",
           points: POINTS,
           secondConstellationId: "Tau",
-          sequence: 1,
         },
       ],
       ecliptic: POINTS,

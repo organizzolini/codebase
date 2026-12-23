@@ -1,10 +1,10 @@
-import { PLEIADES_HIGHLIGHT_ATTRIBUTES } from "../../../../hooks/use-skyfield-camera/use-skyfield-camera.constants";
 import { isOnCanvas } from "../use-skyfield-view/skyfield-projection.utilities";
 
 import {
   GLOW_MAGNITUDE_LIMIT,
   GLOW_RADIUS_FACTOR,
   PLEIADES,
+  PLEIADES_HIGHLIGHT_ATTRIBUTES,
   STARS_BY_COLOR,
 } from "./skyfield-shapes.constants";
 

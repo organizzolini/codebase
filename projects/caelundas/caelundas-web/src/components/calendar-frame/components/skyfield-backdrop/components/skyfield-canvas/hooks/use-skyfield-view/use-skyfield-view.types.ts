@@ -39,7 +39,6 @@ export interface SkyfieldFrame {
   /** Farthest polar distance drawn. */
   outerPolarDegrees: number;
   pole: ScreenPoint;
-  projection: SkyfieldProjectionName;
   /** Screen turn of right ascension 0h, which points up at zero. */
   rotationDegrees: number;
   /** Pixels at 90° from the pole. */
@@ -56,9 +55,6 @@ export interface SkyfieldMarked<Row> {
   point: ScreenPoint;
   row: Row;
 }
-
-/** A way of projecting the sky. */
-export type SkyfieldProjectionName = "stereographic";
 
 /** A sky projected onto the screen. */
 export interface SkyfieldView {

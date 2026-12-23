@@ -8,8 +8,10 @@ import {
 import {
   computeMarkScale,
   computeStrokeScale,
+  resolveSkyfieldIconFiles,
   scaleStroke,
   shapeCurves,
+  splitEventLabelSymbols,
 } from "./skyfield-canvas.utilities";
 
 describe("skyfield canvas utilities", () => {
@@ -57,6 +59,32 @@ describe("skyfield canvas utilities", () => {
           stroke,
         ),
       ).toStrictEqual([{ kind: "path", runs: [], stroke }]);
+    });
+  });
+
+  describe(resolveSkyfieldIconFiles, () => {
+    it("resolves single, composite, variation-selector, and unknown symbols to icon files", () => {
+      expect(resolveSkyfieldIconFiles("☀\uFE0F")).toStrictEqual([
+        expect.objectContaining({ file: "sun-icon.svg" }),
+      ]);
+      expect(resolveSkyfieldIconFiles("🌚")).toStrictEqual([
+        expect.objectContaining({ file: "moon-icon.svg" }),
+        expect.objectContaining({ file: "apoapsis-icon.svg" }),
+      ]);
+      expect(resolveSkyfieldIconFiles("?")).toStrictEqual([]);
+    });
+  });
+
+  describe(splitEventLabelSymbols, () => {
+    it("splits leading event symbols from English event labels", () => {
+      expect(splitEventLabelSymbols("♃↩️ Jupiter Retrograde")).toStrictEqual({
+        label: "Jupiter Retrograde",
+        symbols: "♃↩️",
+      });
+      expect(splitEventLabelSymbols("Total Solar Eclipse")).toStrictEqual({
+        label: "Total Solar Eclipse",
+        symbols: "",
+      });
     });
   });
 });
