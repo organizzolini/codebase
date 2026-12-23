@@ -22,9 +22,9 @@ import {
 import { bootstrapPlugin, runBootstrapCli } from "./bootstrap.utilities";
 import { DEFAULT_OUTPUT_PATH } from "./generator.constants";
 
-import type { GeneratorService } from "./generator.service";
 import type { OptionsService } from "../options/options.service";
 import type { ProjectsService } from "../plugin/modules/projects/projects.service";
+import type { GeneratorService } from "./generator.service";
 
 // What the emitted files contain is the generator service's business and is
 // tested there; what these functions own is putting them where Nx looks.
