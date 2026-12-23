@@ -58,6 +58,24 @@ describe(useResults, () => {
     expect(result.current.total).toBeUndefined();
   });
 
+  it("tells a changed query's total though it equals the last", () => {
+    const { rerender, result } = renderHook(({ value }) => useResults(value), {
+      initialProps: { value: VALUE },
+    });
+    act(() => {
+      result.current.onTotal(60);
+    });
+    rerender({ value: { ...VALUE, selecting: { attributes: ["weight"] } } });
+
+    expect(result.current.total).toBeUndefined();
+
+    act(() => {
+      result.current.onTotal(60);
+    });
+
+    expect(result.current.total).toBe(60);
+  });
+
   it.each([
     ["a filter change", { filtering: { rules: [] } }, []],
     ["a second resize", { pagination: { page: 1, size: 100 } }, ["second"]],

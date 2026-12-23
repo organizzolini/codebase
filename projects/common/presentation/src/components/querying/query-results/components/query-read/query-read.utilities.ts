@@ -1,5 +1,3 @@
-import { DEFAULT_PAGE_SIZE } from "../../../query-bar/query-bar.constants";
-
 import type {
   QueryReading,
   ReadAnswer,
@@ -9,33 +7,13 @@ import type {
 
 // 🌎 Public Functions
 
-/**
- * A read's key, and its scope: the key without its page. Only what an API is
- * sent counts, never what only the page draws.
- */
+/** A read's key, and its scope: the key without its page. */
 export function toReadKeys(asked: Readonly<ReadAsked>): {
   key: string;
   scope: string;
 } {
-  const { metrics = [], path, query } = asked;
-  const { filtering, grouping, selecting, sorting, viewing } = query;
-  const rules: unknown[] = [];
-
-  // A rule with no value is never sent; a loop keeps the call stacks shallow.
-  for (const rule of filtering?.rules ?? []) {
-    if (rule.values.join("").trim() !== "") rules.push(rule);
-  }
-
-  const scope = JSON.stringify([
-    path,
-    metrics,
-    rules,
-    grouping,
-    selecting?.attributes,
-    sorting,
-    viewing,
-  ]);
-  const { page = 1, size = DEFAULT_PAGE_SIZE } = query.pagination ?? {};
+  const { metrics = [], page, path, request, size } = asked;
+  const scope = JSON.stringify([path, metrics, request]);
 
   return { key: JSON.stringify([scope, page, size]), scope };
 }

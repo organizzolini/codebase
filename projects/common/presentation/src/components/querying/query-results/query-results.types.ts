@@ -57,6 +57,8 @@ export interface QueryResultsSettings<TRow> extends QueryResultsShared<TRow> {
   layout: "list" | "table";
   /** The metrics a metric's slug is named by. */
   metrics: readonly QueryCatalogOption[];
+  /** What the query asks of an API, apart from its page, by `toRequest`. */
+  request: string;
 }
 
 /** What the application gives, which every level takes unchanged. */

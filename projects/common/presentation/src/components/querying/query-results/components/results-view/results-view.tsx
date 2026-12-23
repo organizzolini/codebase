@@ -42,10 +42,10 @@ export function ResultsView<TRow>(
     title = "",
   } = properties;
 
-  const { layout, readRows, results, value } = settings;
+  const { layout, readRows, request, results, value } = settings;
 
   // 🪝 Hooks
-  const { query } = useLevelPage(value, path);
+  const { page, query, size } = useLevelPage(value, path);
 
   // 🏗 Setup
 
@@ -58,7 +58,7 @@ export function ResultsView<TRow>(
   // 🎨 Markup
   return (
     <QueryRead
-      asked={{ path, query }}
+      asked={{ page, path, request, size }}
       cache={results.rows}
       onTotal={onTotal}
       read={async () => readRows(query, path)}

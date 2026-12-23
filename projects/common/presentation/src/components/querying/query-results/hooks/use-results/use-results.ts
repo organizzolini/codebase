@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { toReadKeys } from "../../components/query-read/query-read.utilities";
+import { toQueryInput } from "../../../query-bar/query-bar.utilities";
+import { toRequest } from "../../query-results.utilities";
 
 import { scrollBackWhenRead } from "./use-results.utilities";
 
@@ -25,7 +26,7 @@ export function useResults<TRow>(value: QueryState): UseResultsResult<TRow> {
 
   // 🏗 Setup
   // The query apart from its page: what a total is of.
-  const { scope } = toReadKeys({ path: [], query: value });
+  const scope = toRequest(toQueryInput(value));
   const total = counted?.scope === scope ? counted.total : undefined;
 
   // 💪 Handlers

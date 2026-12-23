@@ -7,7 +7,9 @@ import {
 } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { toQueryInput } from "../../../query-bar/query-bar.utilities";
 import { serveReads } from "../../query-results.fixtures";
+import { toRequest } from "../../query-results.utilities";
 
 import { QueryRead } from "./query-read";
 
@@ -35,7 +37,12 @@ function Reading(properties: Readonly<ReadingProperties>): ReactNode {
 
   return (
     <QueryRead
-      asked={{ path: [path], query }}
+      asked={{
+        page: query.pagination?.page ?? 1,
+        path: [path],
+        request: toRequest(toQueryInput(query)),
+        size: query.pagination?.size ?? 50,
+      }}
       cache={cache}
       onTotal={onTotal}
       read={read ?? (async () => reads.readRows(query, [path]))}
@@ -90,7 +97,9 @@ describe(QueryRead, () => {
 
     expect(shown()).toBe("none fine loading");
     await showing("item-1 fine idle");
-    expect(onTotal).toHaveBeenCalledExactlyOnceWith(3);
+    await waitFor(() => {
+      expect(onTotal).toHaveBeenCalledExactlyOnceWith(3);
+    });
   });
 
   it("reads again only for what an answer depends on", async () => {

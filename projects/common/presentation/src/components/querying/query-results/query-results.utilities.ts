@@ -1,3 +1,5 @@
+import type { QueryInputShape } from "../query-bar/query-bar.types";
+
 // 🌎 Public Functions
 
 /** Dims what awaits the next page. */
@@ -13,6 +15,16 @@ export function toError(thrown: unknown): Error {
 /** The indent of a table row's first cell at a depth. */
 export function toIndent(depth: number): string {
   return `${0.5 + depth * 1.5}rem`;
+}
+
+/**
+ * What a query asks of an API, apart from its page: a read's answer depends on
+ * this, its path and its page.
+ */
+export function toRequest(input: QueryInputShape): string {
+  const { pagination: _pagination, ...request } = input;
+
+  return JSON.stringify(request);
 }
 
 // 🔏 Private Functions

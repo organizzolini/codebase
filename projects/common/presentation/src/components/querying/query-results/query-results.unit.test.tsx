@@ -408,28 +408,32 @@ describe(QueryResults, () => {
     expect(reads.rowRequests).toHaveLength(1);
   });
 
-  it("keeps a page's rows, dimmed, until the next arrives", async () => {
-    const reads = serveReads();
-    reads.counts.rows = 60;
-    renderPage({ ...GROUPED, open: { "color/red": 1 } }, reads);
-    const next = await screen.findByRole("button", { name: "Next page" });
-    const release = reads.hold();
+  it.each(["list", "table"] as const)(
+    "keeps a heading's rows and focused pager in a %s until its next page",
+    async (layout) => {
+      const reads = serveReads();
+      reads.counts.rows = 60;
+      renderPage({ ...GROUPED, layout, open: { "color/red": 1 } }, reads);
+      const next = await screen.findByRole("button", { name: "Next page" });
+      const release = reads.hold();
 
-    next.focus();
-    fireEvent.click(next);
+      next.focus();
+      fireEvent.click(next);
 
-    const row = screen.getByRole("rowheader", { name: "item-1" }).closest("tr");
+      const busy = screen.getByText("item-1").closest("[aria-busy='true']");
 
-    expect(row?.getAttribute("aria-busy")).toBe("true");
-    expect(row?.className).toContain("opacity-50");
-    expect(document.activeElement).toBe(next);
-    expect(screen.queryByLabelText("Loading")).toBeNull();
+      expect(busy?.className).toContain("opacity-50");
+      expect(document.activeElement).toBe(next);
+      expect(screen.queryByLabelText("Loading")).toBeNull();
 
-    release();
+      release();
 
-    await screen.findByRole("rowheader", { name: "item-51" });
-    expect(screen.queryByRole("rowheader", { name: "item-1" })).toBeNull();
-  });
+      const arrived = await screen.findByText("item-51");
+
+      expect(arrived.closest("[aria-busy='true']")).toBeNull();
+      expect(screen.queryByText("item-1")).toBeNull();
+    },
+  );
 
   it("never draws a late answer to an older query over a newer one", async () => {
     const reads = serveReads();
@@ -469,7 +473,9 @@ describe(QueryResults, () => {
     const view = render(page(value));
     await screen.findByText("item-1");
 
-    expect(screen.getByTestId("total").textContent).toBe("60");
+    await waitFor(() => {
+      expect(screen.getByTestId("total").textContent).toBe("60");
+    });
 
     const release = reads.hold();
     view.rerender(page({ ...value, pagination: { page: 2, size: 50 } }));

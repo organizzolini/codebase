@@ -41,10 +41,10 @@ export function HeadingLevel<TRow>(
     settings,
     title = "",
   } = properties;
-  const { depth, readLevel, results, value } = settings;
+  const { depth, readLevel, request, results, value } = settings;
 
   // 🪝 Hooks
-  const { query } = useLevelPage(value, path);
+  const { page, query, size } = useLevelPage(value, path);
 
   // 🏗 Setup
   const isLast = path.length + 1 >= depth;
@@ -58,7 +58,13 @@ export function HeadingLevel<TRow>(
   // 🎨 Markup
   return (
     <QueryRead
-      asked={{ metrics: value.selecting?.metrics ?? [], path, query }}
+      asked={{
+        metrics: value.selecting?.metrics ?? [],
+        page,
+        path,
+        request,
+        size,
+      }}
       cache={results.levels}
       onTotal={onTotal}
       read={async () => readLevel(query, path)}

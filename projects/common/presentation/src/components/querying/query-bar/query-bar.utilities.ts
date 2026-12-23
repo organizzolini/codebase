@@ -322,8 +322,9 @@ export function toQueryInput(state: QueryState): QueryInputShape {
   const levels = listSortLevels(sorting?.levels ?? [], hasScoredRule(state));
   const clauses: QueryFilterNode[] = [];
 
+  // Its callees call nothing, so that a component's call stack has room for it.
   for (const rule of filtering?.rules ?? []) {
-    clauses.push(...toClauses(rule));
+    if (!isUnset(rule)) clauses.push(toClause(rule, toSentValues(rule)));
   }
 
   return {
@@ -433,14 +434,14 @@ function isUnset({ values }: QueryFilterRule): boolean {
   return values.join("").trim() === "";
 }
 
-/** A rule as the API's nodes: none while it has no value. */
-function toClauses(rule: QueryFilterRule): QueryFilterNode[] {
-  if (isUnset(rule)) return [];
+/** A rule with a value as the API's node, over the values it sends. */
+function toClause(
+  { field, negated, operator }: QueryFilterRule,
+  values: string[],
+): QueryFilterNode {
+  const node = { condition: { field, operator, values } };
 
-  const { field, negated, operator } = rule;
-  const node = { condition: { field, operator, values: toSentValues(rule) } };
-
-  return [negated === true ? { not: node } : node];
+  return negated === true ? { not: node } : node;
 }
 
 /** A rule's values, less blank ones; a range's two bounds keep their places. */

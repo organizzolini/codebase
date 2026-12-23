@@ -1,5 +1,9 @@
 import { createElement, Fragment } from "react";
 
+import { toQueryInput } from "../query-bar/query-bar.utilities";
+
+import { toRequest } from "./query-results.utilities";
+
 import type { QueryCatalog, QueryState } from "../query-bar/query-bar.types";
 import type {
   QueryHeading,
@@ -148,6 +152,8 @@ export function toSettings(
   reads: FakeReads,
   overrides: Partial<QueryResultsSettings<Item>> = {},
 ): QueryResultsSettings<Item> {
+  const value = overrides.value ?? { display: [], layout: "list" };
+
   return {
     columns: COLUMNS,
     depth: 0,
@@ -159,9 +165,10 @@ export function toSettings(
     readRows: reads.readRows,
     renderCard,
     renderCells,
+    request: toRequest(toQueryInput(value)),
     results: toMemory(),
     rowKey: (item) => item.id,
-    value: { display: [], layout: "list" },
+    value,
     ...overrides,
   };
 }

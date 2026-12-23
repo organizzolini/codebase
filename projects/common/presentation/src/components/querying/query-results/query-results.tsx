@@ -1,6 +1,9 @@
+import { toQueryInput } from "../query-bar/query-bar.utilities";
+
 import { HeadingLevel } from "./components/heading-level/heading-level";
 import { ResultsTable } from "./components/results-table/results-table";
 import { ResultsView } from "./components/results-view/results-view";
+import { toRequest } from "./query-results.utilities";
 
 import type { QueryCatalog } from "../query-bar/query-bar.types";
 import type {
@@ -37,6 +40,7 @@ export function QueryResults<TRow>(
     ...shared,
     layout: shared.value.layout === "table" ? "table" : "list",
     metrics: catalog.metrics ?? [],
+    request: toRequest(toQueryInput(shared.value)),
   };
   const content = isGrouped ? (
     <HeadingLevel

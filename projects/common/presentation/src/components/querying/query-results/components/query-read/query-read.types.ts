@@ -1,5 +1,3 @@
-import type { QueryState } from "../../../query-bar/query-bar.types";
-
 // 🏷️ Types
 
 /** What a read holds: its data or its error, or neither yet. */
@@ -27,9 +25,12 @@ export interface ReadAnswer<TAnswer> {
 export interface ReadAsked {
   /** The metrics headings are read with. */
   metrics?: readonly string[];
+  /** The level's own page. */
+  page: number;
   path: readonly string[];
-  /** The query, with the level's own page. */
-  query: QueryState;
+  /** What the query asks of an API, apart from its page. */
+  request: string;
+  size: number;
 }
 
 /** What the last failed read failed with. */
