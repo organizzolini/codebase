@@ -1,3 +1,13 @@
+## 0.0.7 (2026-12-23)
+
+### 🚀 Features
+
+- **persistence,infrastructure:** ✨ declare the pg_cron scheduling grant ([#3653](https://github.com/organizzolini/codebase/pull/3653), [#3651](https://github.com/organizzolini/codebase/issues/3651))
+
+### 🩹 Fixes
+
+- **persistence,enumerrans:** 🐛 keep each project's search path through the pooler ([#3629](https://github.com/organizzolini/codebase/pull/3629), [#3628](https://github.com/organizzolini/codebase/issues/3628))
+
 ## 0.0.6 (2026-12-23)
 
 ### 🚀 Features

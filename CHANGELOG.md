@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [7.21.0](https://github.com/organizzolini/codebase/compare/v7.20.0...v7.21.0) (2026-12-23)
+
+### ✨ Features
+
+* **persistence,infrastructure:** ✨ declare the pg_cron scheduling grant ([#3653](https://github.com/organizzolini/codebase/issues/3653)) ([45ad58a](https://github.com/organizzolini/codebase/commit/45ad58ae9f7ad59737d0d14e3b8cfb33a8ca0a9d)), closes [#3651](https://github.com/organizzolini/codebase/issues/3651), references [#3201](https://github.com/organizzolini/codebase/issues/3201) [#3515](https://github.com/organizzolini/codebase/issues/3515)
+
+### 🐛 Bug Fixes
+
+* **configuration:** 🐛 clear stale overrides in the pnpm-audit write ([#3623](https://github.com/organizzolini/codebase/issues/3623)) ([6883971](https://github.com/organizzolini/codebase/commit/68839718bd1af0320083b9f013cdf42b91929ea5)), closes [#3606](https://github.com/organizzolini/codebase/issues/3606), references [#3515](https://github.com/organizzolini/codebase/issues/3515) [#3604](https://github.com/organizzolini/codebase/issues/3604)
+* **configuration:** 🐛 run the workspace checks CI skips when only workflows or scripts change ([#3650](https://github.com/organizzolini/codebase/issues/3650)) ([c72d4a0](https://github.com/organizzolini/codebase/commit/c72d4a052c75cc803beefbf555e96cd5776deb3d)), closes [#3648](https://github.com/organizzolini/codebase/issues/3648), references [#3621](https://github.com/organizzolini/codebase/issues/3621)
+* **deployment:** 🐛 retry reading a pushed image's digest and report the registry's error ([#3643](https://github.com/organizzolini/codebase/issues/3643)) ([484ce79](https://github.com/organizzolini/codebase/commit/484ce795ccd0bb9ab7b4de250efe6e82821f610b)), closes [#3626](https://github.com/organizzolini/codebase/issues/3626)
+* **integration:** 🐛 free each project's memory in eslint workers ([#3613](https://github.com/organizzolini/codebase/issues/3613)) ([19ce602](https://github.com/organizzolini/codebase/commit/19ce60239aa52882018264791224e07a360e90e3)), closes [#3612](https://github.com/organizzolini/codebase/issues/3612), references [#3602](https://github.com/organizzolini/codebase/issues/3602) [#3602](https://github.com/organizzolini/codebase/issues/3602) [#3559](https://github.com/organizzolini/codebase/issues/3559)
+* **persistence,enumerrans:** 🐛 keep each project's search path through the pooler ([#3629](https://github.com/organizzolini/codebase/issues/3629)) ([41ea1b5](https://github.com/organizzolini/codebase/commit/41ea1b5c96ee71ed99478eb6aeeaf7001afa8605)), closes [#3628](https://github.com/organizzolini/codebase/issues/3628), references [#3061](https://github.com/organizzolini/codebase/issues/3061) [#3444](https://github.com/organizzolini/codebase/issues/3444)
+
+### 📝 Documentation
+
+* **documentation,infrastructure,persistence:** 📝 record what restarts the shared postgres and how to ship it ([#3647](https://github.com/organizzolini/codebase/issues/3647)) ([e4352cb](https://github.com/organizzolini/codebase/commit/e4352cb24699b731f00fdcbb20505d41a72d1bf9)), closes [#3201](https://github.com/organizzolini/codebase/issues/3201), references [#3437](https://github.com/organizzolini/codebase/issues/3437) [#3515](https://github.com/organizzolini/codebase/issues/3515)
+* **documentation,persistence,enumerrans:** 📝 record the lessons from shipping enumerrans ([#3652](https://github.com/organizzolini/codebase/issues/3652)) ([c3491f5](https://github.com/organizzolini/codebase/commit/c3491f54c3108d3aa22d6ab5d6029fbf04730efe)), closes [#3061](https://github.com/organizzolini/codebase/issues/3061), references [#3629](https://github.com/organizzolini/codebase/issues/3629)
+* **documentation:** 📝 stop agents suggesting follow-ups ([#3646](https://github.com/organizzolini/codebase/issues/3646)) ([c66f058](https://github.com/organizzolini/codebase/commit/c66f0583f3ad746216a65c6d68a94a1b131d0d0f)), closes [#3645](https://github.com/organizzolini/codebase/issues/3645), references [#3491](https://github.com/organizzolini/codebase/issues/3491)
+
+### ♻️ Code Refactoring
+
+* **caelundas:** ♻️ split the methods over the complexity limit ([#3625](https://github.com/organizzolini/codebase/issues/3625)) ([a692669](https://github.com/organizzolini/codebase/commit/a69266913554774447a0401d49ccb40ec8975dcf)), closes [#3624](https://github.com/organizzolini/codebase/issues/3624), references [#3622](https://github.com/organizzolini/codebase/issues/3622) [#3622](https://github.com/organizzolini/codebase/issues/3622)
+
 ## [7.20.0](https://github.com/organizzolini/codebase/compare/v7.19.0...v7.20.0) (2026-12-23)
 
 ### ✨ Features
