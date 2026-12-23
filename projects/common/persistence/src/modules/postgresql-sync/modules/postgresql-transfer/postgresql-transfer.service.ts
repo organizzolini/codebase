@@ -23,7 +23,10 @@ import {
 
 import type { PostgresUriConnection } from "../../../postgresql-utilities/postgresql-utilities.types";
 import type { PostgresMergeResult } from "../postgresql-merge/postgresql-merge.types";
-import type { PostgresqlPortForward } from "../postgresql-port-forward/postgresql-port-forward.types";
+import type {
+  PostgresqlClusterAccess,
+  PostgresqlPortForward,
+} from "../postgresql-port-forward/postgresql-port-forward.types";
 import type {
   PostgresqlTransferEndpoint,
   PostgresqlTransferLabels,
@@ -86,9 +89,21 @@ export class PostgresqlTransferService {
   private async connect(
     plan: PostgresqlTransferPlan,
   ): Promise<PostgresqlTransferSession> {
-    const forward = await this.portForward.open({ project: plan.project });
-    const source = this.endpoint(plan, forward, plan.source);
-    const target = this.endpoint(plan, forward, plan.target);
+    const access: PostgresqlClusterAccess[] = [];
+    if (plan.source !== "local") access.push("read");
+    if (plan.target !== "local") access.push("write");
+    const forward = await this.portForward.open({
+      access,
+      project: plan.project,
+    });
+    const source = this.endpoint(plan, forward, {
+      access: "read",
+      endpoint: plan.source,
+    });
+    const target = this.endpoint(plan, forward, {
+      access: "write",
+      endpoint: plan.target,
+    });
 
     return {
       forward,
@@ -102,11 +117,17 @@ export class PostgresqlTransferService {
   private endpoint(
     { local, project }: PostgresqlTransferPlan,
     forward: PostgresqlPortForward,
-    endpoint: PostgresqlTransferEndpoint,
+    {
+      access,
+      endpoint,
+    }: {
+      access: PostgresqlClusterAccess;
+      endpoint: PostgresqlTransferEndpoint;
+    },
   ): { connection: PostgresUriConnection; label: string } {
     if (endpoint !== "local") {
       return {
-        connection: forward.connect(endpoint),
+        connection: forward.connect(endpoint, access),
         label: `${project}_${endpoint} in the cluster`,
       };
     }

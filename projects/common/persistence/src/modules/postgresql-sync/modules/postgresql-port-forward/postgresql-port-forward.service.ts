@@ -4,6 +4,7 @@ import net from "node:net";
 import { Injectable } from "@nestjs/common";
 
 import {
+  accessNotOpenedMessage,
   forwardExitedMessage,
   forwardTimeoutMessage,
   POSTGRES_CLUSTER_NAMESPACE,
@@ -13,13 +14,15 @@ import {
   POSTGRES_FORWARD_READY_PATTERN,
   POSTGRES_FORWARD_READY_TIMEOUT_MILLISECONDS,
   POSTGRES_FORWARD_SIGNALS,
+  POSTGRES_READER_SECRET,
   POSTGRES_ROLE_SECRET_SCHEMA,
   PostgresPortForwardError,
   secretUnreadableMessage,
 } from "./postgresql-port-forward.constants";
 
-import type { PostgresUriConnection } from "../../../postgresql-utilities/postgresql-utilities.types";
 import type {
+  PostgresqlClusterAccess,
+  PostgresqlClusterRole,
   PostgresqlForwardOutcome,
   PostgresqlPortForward,
   PostgresqlPortForwardOptions,
@@ -28,7 +31,7 @@ import type { ChildProcess } from "node:child_process";
 
 /**
  * Reaches a project's database in the cluster through `kubectl port-forward`:
- * reads the role from the `<project>-postgres` Secret, forwards a free local
+ * reads each role its access needs from a Secret, forwards a free local
  * port to the cluster's Postgres, and stops the forward when the work is done,
  * whether it finished, failed, or the process exits.
  */
@@ -87,13 +90,10 @@ export class PostgresqlPortForwardService {
   }
 
   /**
-   * The role in the `<project>-postgres` Secret.
+   * The role in `secret`.
    * @throws PostgresPortForwardError when `kubectl` cannot read it.
    */
-  private async readRole(
-    project: string,
-  ): Promise<Pick<PostgresUriConnection, "password" | "username">> {
-    const secret = `${project}-postgres`;
+  private async readRole(secret: string): Promise<PostgresqlClusterRole> {
     const { error, stderr, stdout } = await new Promise<{
       error: Error | null;
       stderr: string;
@@ -226,9 +226,17 @@ export class PostgresqlPortForwardService {
    * @throws PostgresPortForwardError.
    */
   async open({
+    access,
     project,
   }: PostgresqlPortForwardOptions): Promise<PostgresqlPortForward> {
-    const role = await this.readRole(project);
+    const secrets = {
+      read: POSTGRES_READER_SECRET,
+      write: `${project}-postgres`,
+    };
+    const roles = new Map<PostgresqlClusterAccess, PostgresqlClusterRole>();
+    for (const kind of access) {
+      roles.set(kind, await this.readRole(secrets[kind]));
+    }
     const port = await this.freePort();
     const child = await this.start(port);
     const release = this.guard(child);
@@ -238,12 +246,18 @@ export class PostgresqlPortForwardService {
         release();
         await this.stop(child);
       },
-      connect: (environment) => ({
-        ...role,
-        database: `${project}_${environment}`,
-        host: POSTGRES_FORWARD_ADDRESS,
-        port,
-      }),
+      connect: (environment, kind) => {
+        const role = roles.get(kind);
+        if (role === undefined) {
+          throw new PostgresPortForwardError(accessNotOpenedMessage(kind));
+        }
+        return {
+          ...role,
+          database: `${project}_${environment}`,
+          host: POSTGRES_FORWARD_ADDRESS,
+          port,
+        };
+      },
     };
   }
 }

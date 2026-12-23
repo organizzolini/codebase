@@ -70,10 +70,13 @@ export class IngestRunService {
    */
   private async open(plan: IngestRunPlan): Promise<IngestRunSession> {
     if (plan.environment !== "local") {
-      const forward = await this.portForward.open({ project: plan.project });
+      const forward = await this.portForward.open({
+        access: ["write"],
+        project: plan.project,
+      });
       return {
         close: async () => forward.close(),
-        connection: forward.connect(plan.environment),
+        connection: forward.connect(plan.environment, "write"),
         label: `${plan.project}_${plan.environment} in the cluster`,
       };
     }

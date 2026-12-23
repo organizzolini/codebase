@@ -737,11 +737,15 @@ database. Each is `local`, the project's `<PROJECT>_POSTGRES_*` database, or
 one of its databases in the cluster, `production` or `staging`
 (`<project>_production`, `<project>_staging`). Syncing from `production`
 to `local` brings cluster data down, `local` to `production` sends it up, and
-`staging` to `production` promotes it. The command reads the role from the `<project>-postgres`
-Secret with `kubectl`, forwards a free local port to the cluster's
-`postgres-rw` service once for both ends, moves the tables, and closes the
-forward afterwards, whether the run finished, failed, or was interrupted.
-Every `*-db` project has a `sync` target that names its project:
+`staging` to `production` promotes it. A cluster source is read with the
+shared read-only login in the `postgres-reader` Secret, and a cluster target is
+written as the project's own role, from the `<project>-postgres` Secret; only
+the Secrets a run needs are read, so copying from the cluster to `local` needs
+no write credential. The command reads them with `kubectl`, forwards a free
+local port to the cluster's `postgres-rw` service once for both ends, moves the
+tables, and closes the forward afterwards, whether the run finished, failed, or
+was interrupted. `ingest-analytical-data` always writes, so it always uses the
+project's role. Every `*-db` project has a `sync` target that names its project:
 
 ```bash
 pnpm exec nx run caelundas-db:sync -- --source production --target local --dry-run

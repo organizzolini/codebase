@@ -7,6 +7,9 @@ import { z } from "zod";
 /** The namespace of the shared cluster and each role Secret. */
 export const POSTGRES_CLUSTER_NAMESPACE = "organizzolini";
 
+/** The Secret of the role that reads every project and writes none. */
+export const POSTGRES_READER_SECRET = "postgres-reader";
+
 /** The port the cluster's Postgres listens on. */
 export const POSTGRES_CLUSTER_PORT = 5432;
 
@@ -55,6 +58,10 @@ export const forwardExitedMessage = (detail: string): string =>
 /** Message: the forward was not ready in time. */
 export const forwardTimeoutMessage = (seconds: number): string =>
   `kubectl port-forward was not ready after ${String(seconds)} seconds: check that your kubeconfig points at the cluster`;
+
+/** Message: a connection the forward read no Secret for. */
+export const accessNotOpenedMessage = (access: string): string =>
+  `The port forward was not opened for ${access} access`;
 
 /** Message: the role's Secret could not be read. */
 export const secretUnreadableMessage = (
