@@ -364,6 +364,30 @@ describe("filter strip", () => {
     expect(button("Two")).toBeDefined();
   });
 
+  it("searches the move menu by an attribute's keywords", async () => {
+    const attributes = CATALOG.attributes.map((attribute) =>
+      attribute.slug === "primes"
+        ? { ...attribute, keywords: ["sieve"] }
+        : attribute,
+    );
+
+    render(
+      <Harness
+        catalog={{ ...CATALOG, attributes }}
+        initial={[EVEN]}
+      />,
+    );
+    const tree = await open("Parity");
+
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "sieve" },
+    });
+
+    expect(
+      within(tree).getByRole("treeitem", { name: /Primes/u }),
+    ).toBeDefined();
+  });
+
   it("adds another empty rule on the same group beside it", async () => {
     render(<Harness initial={[EVEN, DIGITS]} />);
     await option("Add another");

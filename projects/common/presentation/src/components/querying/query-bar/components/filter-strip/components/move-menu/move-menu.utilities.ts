@@ -1,6 +1,7 @@
 import { RANGE_PREFIX, TEXT_PREFIX } from "../../filter-strip.constants";
 import { TEXT_OPERATORS } from "../text-panel/text-panel.constants";
 
+import type { QueryMenuNode } from "../../../../../query-menu-tree/query-menu-tree.types";
 import type { QueryMenuModel } from "../../../../../query-strip/query-strip.types";
 import type {
   QueryAttribute,
@@ -39,6 +40,19 @@ export function toDiscreteRule(
   negated = false,
 ): QueryFilterRule {
   return { field, ...(negated ? { negated } : {}), operator: "IS", values };
+}
+
+/** A kind's branch, with no ellipsis: valueless rules mean nothing in bulk. */
+export function toKindBranch(
+  label: string,
+  value: string,
+  children: QueryMenuNode[],
+): QueryMenuNode {
+  for (const child of children) {
+    if (child.children !== undefined) child.plain = true;
+  }
+
+  return { children, label, plain: true, value };
 }
 
 /** The menu that moves a rule to another attribute, valueless. */

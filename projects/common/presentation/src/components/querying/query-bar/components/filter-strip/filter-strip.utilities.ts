@@ -14,6 +14,7 @@ import {
 import {
   listTextOperators,
   toDiscreteRule,
+  toKindBranch,
   toMoveMenu,
   toRangeBounds,
   toRangeRule,
@@ -368,7 +369,16 @@ function toBranches(
   const found: QueryMenuNode[] = [];
 
   for (const branch of branches) {
-    const { children = [], disabled, icon, label, links, note, value } = branch;
+    const {
+      children = [],
+      disabled,
+      icon,
+      keywords,
+      label,
+      links,
+      note,
+      value,
+    } = branch;
 
     if (value.startsWith(CATEGORY_PREFIX)) {
       const within = toBranches(children, discrete, isTarget);
@@ -381,7 +391,7 @@ function toBranches(
     if (!discrete.has(value)) continue;
 
     const prefix = discrete.get(value);
-    const target = { disabled, icon, label, links, note, value };
+    const target = { disabled, icon, keywords, label, links, note, value };
 
     if (prefix === undefined) {
       found.push(isTarget ? target : branch);
@@ -407,19 +417,6 @@ function toBranches(
   }
 
   return found;
-}
-
-/** A kind's branch, with no ellipsis: valueless rules mean nothing in bulk. */
-function toKindBranch(
-  label: string,
-  value: string,
-  children: QueryMenuNode[],
-): QueryMenuNode {
-  for (const child of children) {
-    if (child.children !== undefined) child.plain = true;
-  }
-
-  return { children, label, plain: true, value };
 }
 
 /**
