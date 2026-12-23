@@ -20,8 +20,8 @@ nx run configuration:local-registry      # a local Verdaccio registry for publis
 
 `lint-code`, `format-code`, `deprecate-code`, `secure-code`, and `guard-code` are
 the aggregates every project declares. Here they gather the root-file checks
-below, so `nx affected --target=lint-code` reaches them the way it reaches any
-other project.
+below, so CI's `run-affected` command reaches them the way it reaches any other
+project.
 
 ## What it owns
 

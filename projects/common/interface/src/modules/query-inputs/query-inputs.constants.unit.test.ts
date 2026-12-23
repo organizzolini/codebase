@@ -50,7 +50,7 @@ function slugs(count: number): string[] {
   return Array.from({ length: count }, (_, index) => `level-${index}`);
 }
 
-describe("queryInputSchema", () => {
+describe("query input schema", () => {
   describe("valid inputs", () => {
     it("accepts a query that sets every strip", () => {
       expect.hasAssertions();
