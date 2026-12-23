@@ -37,6 +37,7 @@ describe(PullRequestMergeabilityService, () => {
   const pullRequest = (fields: object = {}): GithubCliResult =>
     respond({
       body: "body",
+      closedAt: null,
       draft: false,
       mergeable: true,
       merged: false,
@@ -119,6 +120,7 @@ describe(PullRequestMergeabilityService, () => {
       ok: true,
       value: {
         body: "body",
+        closedAt: null,
         reason: "every check passed and nothing conflicts",
         status: "In review",
       },
@@ -194,6 +196,27 @@ describe(PullRequestMergeabilityService, () => {
     await expect(evaluate()).resolves.toBe(status);
     expect(setTimeout).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["In progress in conflict", { mergeable: false }, "In progress"],
+    ["no status without one", {}, undefined],
+    ["no status as a draft without one", { draft: true }, undefined],
+    [
+      "In progress as a draft in conflict",
+      { draft: true, mergeable: false },
+      "In progress",
+    ],
+  ])(
+    "earns %s, without reading checks, when only conflicts matter",
+    async (_, fields, status) => {
+      vi.mocked(github.run).mockReturnValue(pullRequest(fields));
+
+      const result = await service.evaluate(12, { conflictsOnly: true });
+
+      expect(result).toMatchObject({ ok: true, value: { status } });
+      expect(github.run).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("reports a pull request it cannot read", async () => {
     vi.mocked(github.run).mockReturnValue({ ...respond({}), succeeded: false });
