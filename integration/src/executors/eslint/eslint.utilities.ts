@@ -166,22 +166,32 @@ export async function runEslintPool(args: {
   const results: Record<string, EslintTaskResult> = {};
   let cursor = 0;
 
+  const nextTask = (): BatchedEslintTask | undefined => {
+    const task = ordered[cursor];
+
+    cursor += 1;
+
+    return task;
+  };
+  const onResult = (id: string, result: EslintTaskResult): void => {
+    results[id] = result;
+  };
+
   await Promise.all(
-    Array.from({ length: count }, async () =>
-      driveWorker({
-        nextTask: () => {
-          const task = ordered[cursor];
+    Array.from({ length: count }, async () => {
+      for (let first = nextTask(); first !== undefined; first = nextTask()) {
+        const isHeavy = priorityOf(first.root) < HEAVY_ROOT_PATTERNS.length;
 
-          cursor += 1;
-
-          return task;
-        },
-        onResult: (id, result) => {
-          results[id] = result;
-        },
-        workspaceRoot: args.workspaceRoot,
-      }),
-    ),
+        // A large project gets a process to itself, since it needs most of the
+        // heap and a collection may not free it all for the next project.
+        await driveWorker({
+          first,
+          nextTask: isHeavy ? () => {} : nextTask,
+          onResult,
+          workspaceRoot: args.workspaceRoot,
+        });
+      }
+    }),
   );
 
   return results;
@@ -189,18 +199,13 @@ export async function runEslintPool(args: {
 
 // 🔏 Private Functions
 
-/** Drives one persistent worker process until the shared task queue is empty. */
+/** Drives one worker process from `first` until `nextTask` has no more. */
 async function driveWorker(args: {
+  readonly first: BatchedEslintTask;
   readonly nextTask: () => BatchedEslintTask | undefined;
   readonly onResult: (id: string, result: EslintTaskResult) => void;
   readonly workspaceRoot: string;
 }): Promise<void> {
-  const first = args.nextTask();
-
-  if (first === undefined) {
-    return;
-  }
-
   const spawnOptions: SpawnOptionsWithStdioTuple<
     StdioPipe,
     StdioPipe,
@@ -226,7 +231,7 @@ async function driveWorker(args: {
       ],
       spawnOptions,
     );
-    let active: BatchedEslintTask | undefined = first;
+    let active: BatchedEslintTask | undefined = args.first;
     let buffer = "";
     let stderr = "";
 
@@ -290,11 +295,11 @@ async function driveWorker(args: {
     });
 
     const initial: EslintWorkerRequest = {
-      cache: first.cache,
-      cacheLocation: first.cacheLocation,
-      configuration: first.configuration,
-      id: first.id,
-      projectRoot: first.root,
+      cache: args.first.cache,
+      cacheLocation: args.first.cacheLocation,
+      configuration: args.first.configuration,
+      id: args.first.id,
+      projectRoot: args.first.root,
       workspaceRoot: args.workspaceRoot,
     };
 

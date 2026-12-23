@@ -14,6 +14,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **drive**: To feed one persistent ESLint worker project after project and collect each verdict, as `driveWorker` does in `eslint.runner.ts`; everyday "drive" suggests steering, here it is a loop over a work queue.
 - **elapse**: The cumulative polling time (`elapsedMilliseconds`) spent waiting for CodeQL runs and checks to settle before hitting the startup or maximum wait timeout in `VerifyCodeqlService`.
 - **fatal**: An ESLint result severity above an ordinary error, such as a file that could not be parsed. The worker counts `fatalErrorCount` beside `errorCount` and fails a project on either, in `eslint.worker.ts`.
+- **flavor**: How thorough a V8 garbage collection is: `regular` or `last-resort`.
+- **garbage**: Memory that nothing uses any more, which V8 collects.
 - **gc**: The garbage collector, exposed to a persistent ESLint worker by `--expose-gc` so it can free a finished project's TypeScript program before starting the next; called as `globalThis.gc` in `eslint.worker.ts`.
 - **gigabyte**: The unit of the memory budget for one persistent ESLint worker, `GIGABYTES_PER_WORKER` in `eslint.constants.ts`, which with the CPU count bounds the worker pool size in `chooseWorkerCount`.
 - **grace**: The initial startup window (`STARTUP_GRACE_MILLISECONDS`) during which `VerifyCodeqlService` waits for GitHub to create a CodeQL run or check run before failing for a missing check.
