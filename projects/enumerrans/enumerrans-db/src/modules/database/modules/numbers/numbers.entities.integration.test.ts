@@ -279,31 +279,34 @@ describe(NumberTag, () => {
     const unrelated = ids[4];
     await ingest();
 
-    await query("insert into number_tags (value, tag_id) values (2, $1)", [
-      ids[3],
-    ]);
-    await ingest();
+    // Cleaned up even on a failure, so the revert test starts from the seed.
+    try {
+      await query("insert into number_tags (value, tag_id) values (2, $1)", [
+        ids[3],
+      ]);
+      await ingest();
 
-    await expect(taggedNumbers()).resolves.toHaveProperty("2", [
-      "exact_ratio",
-      "near_misses",
-      "perfect",
-      "perfection",
-    ]);
+      await expect(taggedNumbers()).resolves.toHaveProperty("2", [
+        "exact_ratio",
+        "near_misses",
+        "perfect",
+        "perfection",
+      ]);
 
-    await query(
-      "insert into tag_edges (source_node, target_node) values ($1, $2)",
-      [unrelated, ids[0]],
-    );
-    await ingest();
+      await query(
+        "insert into tag_edges (source_node, target_node) values ($1, $2)",
+        [unrelated, ids[0]],
+      );
+      await ingest();
 
-    await expect(taggedNumbers()).resolves.toHaveProperty("1", [
-      "perfection",
-      "primality",
-    ]);
-
-    await query("delete from tag_edges where source_node = $1", [unrelated]);
-    await query("delete from number_tags where value = 2");
+      await expect(taggedNumbers()).resolves.toHaveProperty("1", [
+        "perfection",
+        "primality",
+      ]);
+    } finally {
+      await query("delete from tag_edges where source_node = $1", [unrelated]);
+      await query("delete from number_tags where value = 2");
+    }
   });
 
   it("removes the job and the copies on revert, and copies the kept rows again after", async () => {

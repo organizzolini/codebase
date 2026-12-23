@@ -1,3 +1,4 @@
+import { DataSource } from "typeorm";
 import {
   afterAll,
   afterEach,
@@ -251,7 +252,7 @@ describe(IngestService, () => {
   });
 
   // A tag added without a migration that adds its column fails here.
-  it("copies one boolean column per tag onto the analytical numbers", async () => {
+  it("copies one boolean column per tag, true for each number under it", async () => {
     expect.hasAssertions();
 
     const rows = await database.dataSource.query<{ column: string }[]>(
@@ -263,6 +264,50 @@ describe(IngestService, () => {
     expect(rows.map(({ column }) => column).toSorted()).toStrictEqual(
       TAGS.map(({ slug }) => slug.replaceAll("-", "_")).toSorted(),
     );
+
+    // The analytical ingest's job, run here rather than on its schedule.
+    const job = "ingest_analytical_data/enumerrans_testing/enumerrans";
+    const admin = new DataSource({
+      type: "postgres",
+      ...database.container.admin,
+    });
+    await admin.initialize();
+    try {
+      await admin.query(
+        "update cron.job set active = false where jobname = $1",
+        [job],
+      );
+      const [scheduled] = await admin.query<{ command: string }[]>(
+        "select command from cron.job where jobname = $1",
+        [job],
+      );
+      await database.dataSource.query(scheduled?.command ?? "missing job");
+    } finally {
+      await admin.destroy();
+    }
+
+    const copied = await database.dataSource.query<Record<string, unknown>[]>(
+      "select * from enumerrans_analytical.numbers",
+    );
+    const linked = await database.dataSource.query<
+      { count: string; slug: string }[]
+    >(
+      `select t.slug, count(distinct n.value)::text as count from number_tags n
+       join tag_trees r on r.descendant_id = n.tag_id
+       join tags t on t.id = r.ancestor_id group by t.slug`,
+    );
+    const expected = new Map(
+      linked.map(({ count, slug }) => [slug, Number(count)]),
+    );
+    const counts = TAGS.map(({ slug }) => [
+      slug,
+      copied.filter((row) => row[slug.replaceAll("-", "_")] === true).length,
+    ]);
+
+    expect(counts).toStrictEqual(
+      TAGS.map(({ slug }) => [slug, expected.get(slug) ?? 0]),
+    );
+    expect(expected.size).toBeGreaterThan(TAGS.length / 2);
   });
 
   it("counts the primes up to 100 in the prime filter", async () => {

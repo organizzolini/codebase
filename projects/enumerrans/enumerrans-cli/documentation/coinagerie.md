@@ -6,6 +6,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 
 - **abundance**: Whether a number's aliquot sum is below, equal to or above the number; also the tag group of that name.
 - **abundancy**: The ratio sigma(n) / n, how abundant a number is, stored as a double for sorting and as a reduced fraction.
+- **admin**: The superuser login of the test container, on the cron database, which can switch the ingest job off.
 - **aliquot**: Relating to s(n), the sum of the proper divisors of n, as in the aliquot sum and the aliquot sequence n, s(n), s(s(n)).
 - **analytical**: Of the DuckLake copies: a test database asks for it so the migrations that create them can run.
 - **bi**: Prefix of bi-unitary: a divisor d of n counts when d and n / d have no common unitary divisor but 1.
