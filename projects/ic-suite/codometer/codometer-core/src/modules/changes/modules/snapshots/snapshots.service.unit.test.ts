@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs";
 
 import { describe, expect, it, vi } from "vitest";
 
@@ -15,8 +15,13 @@ vi.mock("node:child_process", () => ({
 vi.mock("node:fs", () => ({
   cpSync: vi.fn<() => void>(),
   existsSync: vi.fn<() => boolean>(() => false),
+  lstatSync: vi.fn<() => object>(() => ({
+    isDirectory: () => true,
+    mtimeMs: 0,
+  })),
   mkdirSync: vi.fn<() => void>(),
   mkdtempSync: vi.fn<() => string>(),
+  readdirSync: vi.fn<() => string[]>(() => []),
   realpathSync: vi.fn<() => string>(),
   rmSync: vi.fn<() => void>(),
 }));
@@ -84,5 +89,31 @@ describe(SnapshotsService, () => {
       force: true,
       recursive: true,
     });
+  });
+
+  it.each([
+    ["a leftover cannot be removed", rmSync],
+    ["the temporary folder cannot be listed", readdirSync],
+  ])("runs all the same when %s", async (_, failing) => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(SnapshotsService);
+    vi.mocked(realpathSync).mockReturnValue("/temporary");
+    vi.mocked(mkdtempSync).mockReturnValue("/temporary/changes");
+    vi.mocked(execFileSync).mockReturnValue("");
+    vi.mocked(readdirSync).mockReturnValue([
+      "codometer-changes-old",
+    ] as unknown as ReturnType<typeof readdirSync>);
+    vi.mocked(failing).mockImplementationOnce(() => {
+      throw new Error("not permitted");
+    });
+
+    expect(() =>
+      instance.open({
+        base: "main",
+        head: "main",
+        workingDirectory: "/r",
+      }),
+    ).not.toThrow();
   });
 });

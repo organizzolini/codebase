@@ -550,36 +550,78 @@ describe(`${SnapshotsService.name} over a real repository`, () => {
 
     await expect(compare(root, readRoot)).rejects.toThrow("ENOENT");
   });
-});
 
-describe(`${SnapshotsService.name} reading an entry of a side`, () => {
-  it.each([
-    ["a file's bytes", "a.txt", Buffer.from("a\n")],
-    ["where a link points, unfollowed", "link", "link to a.txt"],
-    ["where a dangling link points", "dangling", "link to nowhere"],
-    ["nothing for a folder", "folder", undefined],
-    ["nothing for a missing path", "missing", undefined],
-    ["nothing for a path through a file", "a.txt/inside", undefined],
-  ])("returns %s", async (_, filePath, expected) => {
-    expect.hasAssertions();
+  describe("reading an entry of a side", () => {
+    it.each([
+      ["a file's bytes", "a.txt", Buffer.from("a\n")],
+      ["where a link points, unfollowed", "link", "link to a.txt"],
+      ["where a dangling link points", "dangling", "link to nowhere"],
+      ["nothing for a folder", "folder", undefined],
+      ["nothing for a missing path", "missing", undefined],
+      ["nothing for a path through a file", "a.txt/inside", undefined],
+    ])("returns %s", async (_, filePath, expected) => {
+      expect.hasAssertions();
 
-    const directory = createTemporaryDirectory("entry");
-    writeFileTree(directory, { "a.txt": "a\n", "folder/b.txt": "b\n" });
-    symlinkSync("a.txt", path.join(directory, "link"));
-    symlinkSync("nowhere", path.join(directory, "dangling"));
-    const { instance } = await buildTestingModule(SnapshotsService);
+      const directory = createTemporaryDirectory("entry");
+      writeFileTree(directory, { "a.txt": "a\n", "folder/b.txt": "b\n" });
+      symlinkSync("a.txt", path.join(directory, "link"));
+      symlinkSync("nowhere", path.join(directory, "dangling"));
+      const { instance } = await buildTestingModule(SnapshotsService);
 
-    expect(instance.readEntry(directory, filePath)).toStrictEqual(expected);
+      expect(instance.readEntry(directory, filePath)).toStrictEqual(expected);
+    });
+
+    it("raises what is no question of what the path holds", async () => {
+      expect.hasAssertions();
+
+      const directory = createTemporaryDirectory("entry");
+      const { instance } = await buildTestingModule(SnapshotsService);
+
+      expect(() => instance.readEntry(directory, "a".repeat(5000))).toThrow(
+        "ENAMETOOLONG",
+      );
+    });
   });
 
-  it("raises what is no question of what the path holds", async () => {
-    expect.hasAssertions();
+  describe("what interrupted runs left", () => {
+    /** A temporary folder holding entries last written `days` ago. */
+    function temporaryFolder(entries: Record<string, number>): string {
+      const temporary = createTemporaryDirectory("temporary");
 
-    const directory = createTemporaryDirectory("entry");
-    const { instance } = await buildTestingModule(SnapshotsService);
+      for (const [name, days] of Object.entries(entries)) {
+        const folder = path.join(temporary, name);
+        const then = new Date(Date.now() - days * 86_400_000);
+        writeFileTree(folder, { "after/a.txt": "a\n" });
+        utimesSync(folder, then, then);
+      }
 
-    expect(() => instance.readEntry(directory, "a".repeat(5000))).toThrow(
-      "ENAMETOOLONG",
-    );
+      return temporary;
+    }
+
+    it("removes its own day-old folders and nothing else", async () => {
+      expect.hasAssertions();
+
+      const root = createRepository({ "a.txt": "a\n" });
+      const temporary = temporaryFolder({
+        "another-tool-old": 3,
+        "codometer-changes-fresh": 0,
+        "codometer-changes-old": 2,
+      });
+      const elsewhere = temporaryFolder({ "codometer-changes-target": 3 });
+      const link = path.join(temporary, "codometer-changes-link");
+      symlinkSync(path.join(elsewhere, "codometer-changes-target"), link);
+      overrideEnvironment({ TMPDIR: temporary });
+
+      await compare(root, readRoot);
+
+      expect(readdirSync(temporary).toSorted()).toStrictEqual([
+        "another-tool-old",
+        "codometer-changes-fresh",
+        "codometer-changes-link",
+      ]);
+      expect(
+        readdirSync(path.join(elsewhere, "codometer-changes-target")),
+      ).toStrictEqual(["after"]);
+    });
   });
 });

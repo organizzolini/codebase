@@ -5,9 +5,11 @@ import {
   cpSync,
   existsSync,
   fstatSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   openSync,
+  readdirSync,
   readFileSync,
   readlinkSync,
   realpathSync,
@@ -23,9 +25,11 @@ import {
   DIFF_ARGUMENTS,
   GIT_LOCATION_VARIABLES,
   GIT_SETTINGS,
+  LEFTOVER_AGE_MILLISECONDS,
   MAXIMUM_OUTPUT_BYTES,
   NoSharedCommitError,
   NotARepositoryError,
+  SCRATCH_PREFIX,
   SUBMODULE_MODE,
   UnknownRevisionError,
 } from "./snapshots.constants";
@@ -184,6 +188,39 @@ export class SnapshotsService {
       : undefined;
   }
 
+  /** Removes a leftover folder. A link or a younger one stays. */
+  private removeLeftover(folder: string): void {
+    try {
+      const found = lstatSync(folder);
+
+      if (
+        found.isDirectory() &&
+        Date.now() - found.mtimeMs > LEFTOVER_AGE_MILLISECONDS
+      ) {
+        rmSync(folder, { force: true, recursive: true });
+      }
+    } catch {
+      // Another person's, or gone already: no reason to fail this run.
+    }
+  }
+
+  /** Removes what interrupted runs left: Ctrl-C ends a run before its `finally`. */
+  private removeLeftovers(temporary: string): void {
+    let names: string[] = [];
+
+    try {
+      names = readdirSync(temporary);
+    } catch {
+      // A folder that can be written to but not listed still serves.
+    }
+
+    for (const name of names) {
+      if (name.startsWith(SCRATCH_PREFIX)) {
+        this.removeLeftover(path.join(temporary, name));
+      }
+    }
+  }
+
   /** The commit a ref names. A leading `-` would read as an option. */
   private resolveCommit(root: string, reference: string): string {
     if (reference.startsWith("-")) {
@@ -277,9 +314,9 @@ export class SnapshotsService {
       head: [headName, headCommit],
     });
     // Resolved first, so no failure can leave a folder behind.
-    const scratch = mkdtempSync(
-      path.join(realpathSync(tmpdir()), "codometer-changes-"),
-    );
+    const temporary = realpathSync(tmpdir());
+    this.removeLeftovers(temporary);
+    const scratch = mkdtempSync(path.join(temporary, SCRATCH_PREFIX));
 
     try {
       const tree =

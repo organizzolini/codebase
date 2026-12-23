@@ -61,8 +61,14 @@ export const GIT_SETTINGS = [
   "core.splitIndex=false",
 ];
 
+/** How old a temporary folder must be before it counts as left behind. */
+export const LEFTOVER_AGE_MILLISECONDS = 24 * 60 * 60 * 1000;
+
 /** Room for the listing of a very large repository. */
 export const MAXIMUM_OUTPUT_BYTES = 1024 * 1024 * 1024;
+
+/** What every temporary folder of this tool is named from. */
+export const SCRATCH_PREFIX = "codometer-changes-";
 
 /** The mode of a submodule, which is a commit and not a file. */
 export const SUBMODULE_MODE = "160000";
