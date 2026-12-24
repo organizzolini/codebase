@@ -135,8 +135,8 @@ run "the_kubernetes_and_database_modules_wire_the_namespaces_and_secrets" {
   }
 
   assert {
-    condition     = { caelundas = [module.caelundas_database.namespace, module.caelundas_database.role], enumerrans = [module.enumerrans_database.namespace, module.enumerrans_database.role], meanderaw = [module.meanderaw_database.namespace, module.meanderaw_database.role] } == { caelundas = ["caelundas", "caelundas_username"], enumerrans = ["enumerrans", "enumerrans_username"], meanderaw = ["meanderaw", "meanderaw_username"] }
-    error_message = "The database module must create the caelundas, enumerrans and meanderaw namespaces and serve each project's role."
+    condition     = { caelundas = [module.caelundas_database.namespace, module.caelundas_database.role], enumerrans = [module.enumerrans_database.namespace, module.enumerrans_database.role], meanderaw = [module.meanderaw_database.namespace, module.meanderaw_database.role], lexico = [module.lexico_database.namespace, module.lexico_database.role] } == { caelundas = ["caelundas", "caelundas_username"], enumerrans = ["enumerrans", "enumerrans_username"], meanderaw = ["meanderaw", "meanderaw_username"], lexico = ["lexico", "lexico_username"] }
+    error_message = "The database module must create the caelundas, enumerrans, meanderaw and lexico namespaces and serve each project's role."
   }
 }
 
@@ -173,12 +173,12 @@ run "publishes_a_read_only_kubeconfig_for_the_cluster_reader" {
   }
 
   assert {
-    condition     = toset(module.cluster_reader.readable_secret_names) == toset(["caelundas-postgres-reader", "enumerrans-postgres-reader", "meanderaw-postgres-reader"])
+    condition     = toset(module.cluster_reader.readable_secret_names) == toset(["caelundas-postgres-reader", "enumerrans-postgres-reader", "meanderaw-postgres-reader", "lexico-postgres-reader"])
     error_message = "The only Secrets the account may read are each project's read-only login."
   }
 
   assert {
-    condition     = toset(module.cluster_reader.port_forward_namespaces) == toset(["organizzolini", "caelundas", "enumerrans", "meanderaw"])
+    condition     = toset(module.cluster_reader.port_forward_namespaces) == toset(["organizzolini", "caelundas", "enumerrans", "meanderaw", "lexico"])
     error_message = "Port forwarding must be granted in the platform and application namespaces only."
   }
 }
