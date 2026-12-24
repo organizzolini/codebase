@@ -20,31 +20,35 @@ begin
 end
 $function$;
 
-drop table if exists lexico_analytical.meanings;
-drop table if exists benchmark.meanings;
+drop table if exists lexico_analytical.lexeme_embeddings;
+drop table if exists benchmark.lexeme_embeddings;
 
-create table benchmark.meanings as
+create table benchmark.lexeme_embeddings as
 select
     id as lexeme_id,
+    'benchmark' as "model",
     benchmark.unit_vector(:size) as embedding
 from benchmark.lexemes_copied;
 
--- DuckLake has no fixed-size array type: a `real[]` column is stored as a list.
-create table lexico_analytical.meanings (
+-- As migration 1798300000000 makes it. DuckLake has no fixed-size array type: a
+-- `real[]` column is stored as a list.
+create table lexico_analytical.lexeme_embeddings (
     lexeme_id uuid,
+    "model" text,
     embedding real[]
 ) using ducklake;
 
 -- A default row group holds every vector at once, which the ingest's 256 MB cannot.
-call ducklake.set_option('parquet_row_group_size', 8192, 'lexico_analytical.meanings'::regclass);
+call ducklake.set_option('parquet_row_group_size', 8192);
 select ducklake.raw_query('SET memory_limit = ''256MB''');
 select ducklake.raw_query(format(
     'SET temp_directory = %L', current_setting('ducklake.default_table_path') || '/.spill'
 ));
 
 \timing on
-insert into lexico_analytical.meanings (lexeme_id, embedding)
+insert into lexico_analytical.lexeme_embeddings (lexeme_id, "model", embedding)
 select
     lexeme_id,
+    "model",
     embedding
-from benchmark.meanings;
+from benchmark.lexeme_embeddings;

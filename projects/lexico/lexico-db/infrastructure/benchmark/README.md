@@ -130,43 +130,43 @@ lemmas.
 Task #3588: can `means` (spec #3556) stay under a warm p95 of 500 ms? **Yes at
 512 numbers a vector, not at 1,024.** The benchmark gives each of the 53,257
 lemmas a random unit vector, so these figures say nothing about what `means`
-finds. Each statement ([means](means)) takes the closest 200 lemmas with no
-index, joined to `lexemes`: all of them, nouns only, counted by part of speech,
-and a page of 50.
+finds. Each statement ([means](means)) takes the closest 200 lemmas of one model
+with no index, from a `lexeme_embeddings` shaped as the real copy is, joined to
+`lexemes`: all of them, nouns only, counted by part of speech, and a page of 50.
 
 Measured as the other searches are, except that a run also frees DuckLake's
 memory before its commit, as `queryAnalytical` does. Milliseconds and MB. The
-first four figures are from a run of this part alone on a kept container, at a
-load of 0.9 to 1.2. _Loaded_ is the p95 of one whole run while other work shared
-the machine, at a load of 0.9 to 5.5.
+first four figures are from one whole run on 2026-12-24 at a load of 0.6 to 1.3.
+_Loaded_ is the p95 of an earlier whole run, without the model filter, while
+other work shared the machine, at a load of 0.9 to 5.5.
 
 | Numbers | Statement   | First | Median |     p95 | Peak | Loaded p95 |
 | ------: | ----------- | ----: | -----: | ------: | ---: | ---------: |
-|     256 | closest 200 |   189 |    139 |     158 |  137 |        283 |
-|     256 | nouns only  |   156 |    124 |     131 |  139 |        289 |
-|     256 | by part     |   177 |    136 |     142 |  138 |        332 |
-|     256 | page of 50  |   175 |    139 |     149 |  138 |        405 |
-|     512 | closest 200 |   322 |    268 |     278 |  197 |        469 |
-|     512 | nouns only  |   269 |    230 |     275 |  195 |    **629** |
-|     512 | by part     |   308 |    268 |     339 |  199 |    **536** |
-|     512 | page of 50  |   311 |    266 |     293 |  200 |    **577** |
-|   1,024 | closest 200 |   741 |    623 | **698** |  286 |    **813** |
-|   1,024 | nouns only  |   602 |    518 | **623** |  281 |    **924** |
-|   1,024 | by part     |   655 |    681 | **752** |  259 |    **859** |
-|   1,024 | page of 50  |   656 |    593 | **642** |  287 |    **696** |
+|     256 | closest 200 |   222 |    169 |     221 |  138 |        283 |
+|     256 | nouns only  |   216 |    166 |     196 |  136 |        289 |
+|     256 | by part     |   258 |    175 |     206 |  139 |        332 |
+|     256 | page of 50  |   227 |    162 |     197 |  137 |        405 |
+|     512 | closest 200 |   383 |    325 |     359 |  204 |        469 |
+|     512 | nouns only  |   333 |    265 |     300 |  206 |    **629** |
+|     512 | by part     |   356 |    345 |     384 |  202 |    **536** |
+|     512 | page of 50  |   401 |    302 |     344 |  196 |    **577** |
+|   1,024 | closest 200 |   741 |    658 | **710** |  289 |    **813** |
+|   1,024 | nouns only  |   580 |    550 | **629** |  284 |    **924** |
+|   1,024 | by part     |   664 |    676 | **758** |  257 |    **859** |
+|   1,024 | page of 50  |   719 |    688 | **739** |  291 |    **696** |
 
 | Numbers | On disk | Ingest       |
 | ------: | ------: | ------------ |
 |     256 |   55 MB | 0.5 to 0.8 s |
-|     512 |  110 MB | 1.0 to 1.4 s |
-|   1,024 |  219 MB | 2.1 to 2.4 s |
+|     512 |  110 MB | 1.0 to 1.5 s |
+|   1,024 |  219 MB | 2.1 to 2.6 s |
 
 - **512 is the decision for a quiet machine, not a busy one.** Its p95 stayed at
   or under 389 ms in every run of this part alone, at loads of 0.9 to 6. Whole
   runs on a busy machine took it past 500 ms: to 629 ms above, and to 890 ms at
   a load near 8, where 256 reached 559 ms. 1,024 missed in every run.
 - **The cap held.** Every statement ran under the 384 MB DuckDB limit, and no
-  backend's resident memory passed 289 MB.
+  backend's resident memory passed 291 MB.
 - **DuckLake 1.1.0 has no fixed-size array.** A `FLOAT[3]` column fails with
   `unsupported type`. A Postgres `real[]` column is stored as a list, and
   inserting from one works.
@@ -178,9 +178,10 @@ the machine, at a load of 0.9 to 5.5.
   `cast(lower($1) as real[])`. `ducklake.query` takes no bound value.
 - **The ingest must shrink the row groups.** At its 256 MB, inserting 512 or
   1,024 numbers a lemma into a new table runs out of memory. With
-  `parquet_row_group_size` 8192 ([means/ingest.sql](means/ingest.sql)) all three
-  sizes fit. The option belongs to the table, so a table the ingest recreates
-  would need it again.
+  `parquet_row_group_size` 8192 all three sizes fit. DuckLake refuses the option
+  on a table made in the same transaction, which is how a migration makes one and
+  how the ingest rebuilds a lost one, so migration `1798300000000` sets it for
+  the database's whole DuckLake catalogue.
 
 ## How the two forms differ
 

@@ -189,7 +189,7 @@ measure_means() {
   local size ingest bytes vector query binding
   for size in "${VECTOR_SIZES[@]}"; do
     ingest="$(psql_admin -At -v size="$size" -f "$QUERIES/ingest.sql" 2>>"$LOG" | awk '/^Time: / {print $2}')"
-    bytes="$(psql_admin -At -c "select sum(listed['data_file_size_bytes']::bigint) from ducklake.list_files('lexico_analytical', 'meanings') as listed")"
+    bytes="$(psql_admin -At -c "select sum(listed['data_file_size_bytes']::bigint) from ducklake.list_files('lexico_analytical', 'lexeme_embeddings') as listed")"
     echo "means $size: ingest ms $ingest, ducklake bytes $bytes" | tee -a "$OUT/facts.txt"
     vector="$(psql_admin -At -c "select array_to_json(benchmark.unit_vector($size))")"
     for query in means-closest means-filtered means-groups means-page; do

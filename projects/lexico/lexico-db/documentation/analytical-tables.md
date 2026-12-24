@@ -1,23 +1,46 @@
 # Analytical tables
 
-`lexico_analytical` holds DuckLake copies of two tables, `lexemes` and
-`inflections`, for the dictionary to filter, group and page. Postgres finds the
-text matches in its own tables, so `words`, `word_lexemes` and `translations` are
-not copied; the [benchmark](../infrastructure/benchmark/README.md) has the
-timings behind that.
+`lexico_analytical` holds DuckLake copies of three tables: `lexemes` and
+`inflections`, for the dictionary to filter, group and page, and
+`lexeme_embeddings`, for it to search by meaning. Postgres finds the text
+matches in its own tables, so `words`, `word_lexemes` and `translations` are not
+copied; the [benchmark](../infrastructure/benchmark/README.md) has the timings
+behind that.
 
 ## The copies
 
-Each copy has its table's name and every one of its columns. Enum columns, such as
+The `lexemes` and `inflections` copies each have its table's name and every one of its columns. Enum columns, such as
 `part_of_speech` and `declension`, are `text`: pg_ducklake cannot read a Postgres
 enum, so the ingest stages the rows as text first. A migration that changes a
 column of either table changes its copy too.
 
+## Meaning vectors
+
+`lexico.lexeme_embeddings` holds one vector of `EMBEDDING_DIMENSIONS` (512)
+numbers per lemma, with the model that made it and a hash of the text it was made
+from. Its copy holds `lexeme_id`, `model` and `embedding`, and only for lemmas
+that are not soft-deleted, through the view
+`lexico_analytical.lexeme_embeddings_source`. Deleting a lemma deletes its vector
+with it. `lexico.query_embeddings` caches the vector of each searched query and
+model, and is not copied.
+
+**A search compares a query vector only with copies of the same `model`.** While
+a model changes, both models' vectors are present, and a similarity across models
+means nothing.
+
+A search compares them with `list_cosine_similarity(embedding, cast(lower($1) as
+real[]))`, the vector bound as `[…]` text, and no index.
+
+The copy's row groups are held to 8,192 rows, or an ingest of a full dictionary's
+vectors passes its memory. The option is set for the database's whole DuckLake
+catalogue, so it also holds for the other copies, and outlives a rebuilt table.
+
 ## The ingest
 
-Migration `1798200000000` marks a change on every write statement to either table.
+Migration `1798200000000` marks a change on every write statement to `lexemes`
+or `inflections`, and `1798300000000` to `lexeme_embeddings`.
 Its pg_cron job, `ingest_analytical_data/<database>/lexico`, runs each minute and,
-when marked, replaces both copies in one transaction. To run it now, use
+when marked, replaces the three copies in one transaction. To run it now, use
 [`ingest-analytical-data`](../../../common/persistence/README.md#ingesting-analytical-data).
 A restore with triggers disabled leaves no mark, so run `ingest-analytical-data`
 after it, which copies without needing one.
@@ -40,7 +63,8 @@ on a 4-core machine.
 | Heap tables with indexes | 21 MB lexemes, 10 MB inflections |
 
 Repeated text compresses better than real text, so a real dictionary's copies are
-larger.
+larger. These figures are from before the meaning vectors; the
+[benchmark](../infrastructure/benchmark/README.md#search-by-meaning) has theirs.
 
 The mark adds about 0.1 ms to each write statement. A dictionary ingest of 4,065
 lexemes wrote 16,229 marks, about 1.6 s of its 50 to 60 s. A literature ingest

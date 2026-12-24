@@ -201,7 +201,8 @@ describe("lexeme first letter and frequency", () => {
     const deleted = await addToken(word);
     await dataSource.getRepository(Token).softDelete(deleted.id);
 
-    // The analytical copies are newer, then the columns.
+    // The meaning vectors are newest, then the analytical copies, then the columns.
+    await dataSource.undoLastMigration();
     await dataSource.undoLastMigration();
     await dataSource.undoLastMigration();
     await expect(

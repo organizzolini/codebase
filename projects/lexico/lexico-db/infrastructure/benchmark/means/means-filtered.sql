@@ -4,10 +4,12 @@ with closest as (
         lexemes.id,
         lexemes.lemma,
         lexemes.part_of_speech,
-        list_cosine_similarity(meanings.embedding, cast(lower($1) as real[])) as similarity
-    from meanings
-    inner join lexemes on meanings.lexeme_id = lexemes.id
-    where lexemes.part_of_speech = $2
+        list_cosine_similarity(lexeme_embeddings.embedding, cast(lower($1) as real[])) as similarity
+    from lexeme_embeddings
+    inner join lexemes on lexeme_embeddings.lexeme_id = lexemes.id
+    where
+        lexeme_embeddings."model" = 'benchmark'
+        and lexemes.part_of_speech = $2
     order by similarity desc
     limit 200
 )

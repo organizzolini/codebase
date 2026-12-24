@@ -98,6 +98,8 @@ which are the shared container's admin login. The importing application's
 | `PrincipalPart` | The principal parts a verb or noun is cited by |
 | `Translation` | An English sense |
 | `Pronunciation` | Classical and ecclesiastical variants |
+| `LexemeEmbedding` | A lexeme's meaning vector, for search by meaning |
+| `QueryEmbedding` | A searched query's meaning vector, cached |
 
 `Form` and `Inflection` are both **single-table hierarchies**, because Latin
 morphology does not fit one flat row. A form is an `AdjectivalForm`,
@@ -123,8 +125,10 @@ date. A merging `lexico-db:sync` takes the source's counts, so recount after it:
 
 ### Base classes
 
-Every entity but `Inflection` extends
-[`@codebase/persistence`](../../common/persistence/README.md)'s `PostgresqlDeletableEntity` directly. It
+The two embedding entities hold derived data, so extend
+[`@codebase/persistence`](../../common/persistence/README.md)'s
+`PostgresqlUpdatableEntity`, without soft deletion. Every other entity but
+`Inflection` extends its `PostgresqlDeletableEntity` directly. It
 declares the columns — a `uuid` id the database assigns with `uuidv7()`, then
 the created, updated, and soft-deleted timestamps and their nullable `*By`
 columns — so no entity restates them.
@@ -170,8 +174,8 @@ readable in a diff — those files are linted by `sqlfluff` and checked by
 
 ## Analytical copies
 
-`lexico_analytical` holds DuckLake copies of `lexemes` and `inflections`, kept
-current by a pg_cron job; see
+`lexico_analytical` holds DuckLake copies of `lexemes`, `inflections` and
+`lexeme_embeddings`, kept current by a pg_cron job; see
 [documentation/analytical-tables.md](documentation/analytical-tables.md). The
 migrations therefore need a database with DuckLake, as the
 [persistence README](../../common/persistence/README.md) sets up, so a test
