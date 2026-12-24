@@ -48,12 +48,14 @@ describe(EventFilterValuesService, () => {
     expect(values.readIntegerRange(["1", "30"], BOUNDS)).toBeNull();
   });
 
-  it("keeps the distinct whole numbers in bounds", () => {
+  it("reads distinct whole numbers in bounds, or none when one is not", () => {
     expect.hasAssertions();
 
-    expect(
-      values.readIntegers(["1", "1", "x", "99", " +3 "], BOUNDS),
-    ).toStrictEqual([1, 3]);
+    expect(values.readIntegers(["1", "1", " +3 "], BOUNDS)).toStrictEqual([
+      1, 3,
+    ]);
+    expect(values.readIntegers(["1", "x"], BOUNDS)).toBeNull();
+    expect(values.readIntegers(["1", "99"], BOUNDS)).toBeNull();
   });
 
   it("reads a range of numbers, or none", () => {
