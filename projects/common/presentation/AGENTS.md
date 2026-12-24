@@ -127,6 +127,25 @@ A range rule with `negated`, the panel's Outside, holds everything not in
 `not`. A `ViewStrip` given `toHref` draws each view's row as a link to the query
 it sets, a plain click still calling `onChange`.
 
+A numeric attribute with `continuous.operators` compares in words (`EQ`, `NEQ`,
+`GT`, `GTE`, `LT`, `LTE`, `BETWEEN`, `NOT_BETWEEN`) in place of the range panel:
+a new rule takes the first, and `values` hold both numbers of a between, else
+one, or none while unfinished. `toQueryInput` sends `BETWEEN` and throws for the
+others, which are the application's to send. `continuous` also takes `minimum`,
+`maximum` and `step`.
+
+A grouping is `levels`, one attribute each with `filters` narrowing them, or
+`lists`, each level holding any attributes (`attribute`) and options
+(`attribute/option`). `GroupStrip wholeTreeLevels` edits `lists`, every level's
+menu the whole tree; `catalog.defaultGroup` is drawn while the query lists none,
+`describeLevel` names a level, and `limits.groupingLevels` caps them.
+`toQueryInput` leaves `lists` out, and `readQuery` does not read them.
+
+**Selecting.** `requiresSelect` keeps one pick, and an attribute or option with
+`picksLeaves` has a box that picks every leaf beneath. A picked attribute Select
+does not offer is still drawn, by its `name` and `title`. A catalog opens a
+branch with `defaultOpen`.
+
 **Catalog attributes and options** take a `note`, searched `keywords`, `links`, `icon`, `disabled`
 and `category` (a branch, open at first, gathering those that share it); an
 attribute's `select.heading` nests its categories in the Select menu. Options

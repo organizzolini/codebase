@@ -153,6 +153,16 @@ has one, and the `metrics` when there are any: they are worked out for each grou
 to send. The display strip is for how results are presented, and is not drawn when the
 catalog has no `displays`.
 
+A catalog may set `requiresSelect`, keeping the last pick, and give a branch
+`picksLeaves`, so that its box picks what is beneath it.
+
+A numeric attribute that lists `continuous.operators` is compared in words
+(equals, is at least, is between and so on) instead of by From and Below. Only its
+`BETWEEN` is sent by `toQueryInput`; the application sends the others.
+
+A grouping may instead be `lists` of the attributes and options each level holds,
+edited by `GroupStrip wholeTreeLevels`; the application sends those too.
+
 The view strip says "Custom" while no preset view is picked; picking Custom clears one.
 
 Each opener draws an icon. `icons` replaces some, by strip (`null` draws none), and
