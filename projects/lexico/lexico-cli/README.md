@@ -90,8 +90,10 @@ returns 512 numbers, in `configuration/.env` or the environment. No other
 command needs them. **The translations are sent to a hosted model**
 (OpenRouter).
 
-After changing the model, let this finish before switching the API to it: a
-search compares only vectors of one model.
+To change the model, run this with the new one, then switch the API to it. Each
+new vector replaces the old one, and a search compares only vectors of one
+model, so search by meaning finds less and less from the start of the run, and
+nothing between its end and the switch.
 
 ## Moving data between databases
 

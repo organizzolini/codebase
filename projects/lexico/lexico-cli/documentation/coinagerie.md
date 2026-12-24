@@ -108,7 +108,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **severus**:
 - **sidonius**:
 - **slaby**: Name part of Epigraphik-Datenbank Clauss-Slaby, the EDCS source whose command and chunk schema live in this project.
-- **spend**:
 - **spot**:
 - **sulpicius**:
 - **terence**: Literature constants slug expanded to publius terentius afer, the comic playwright whose name the constants supply.
@@ -117,7 +116,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **translation**: Gloss entity for one meaning of a lexeme, saved per lexeme and parsed from the Wiktionary translations list.
 - **twin**: Lowercase Wiktionary page that shares its lemma with a capitalized page, such as ambrosius and Ambrosius, so the capitalized page numbers its lexemes above it.
 - **undated**:
-- **unless**:
 - **valerius**: Name part shared by the Catullus, Martial, and Valerius Flaccus literature slugs, which each expand to a full Valerius name.
 - **varro**: Literature constants slug for Varro, expanded to marcus terentius varro, whose Res rusticae the library ingests.
 - **vellius**: Literature constants slug expanded to gaius velleius patereculus, the historian whose name the constants supply.

@@ -76,7 +76,7 @@ export class EmbeddingsService {
   }
 
   /** Embeds one batch; false once the day's requests are spent. */
-  private async embedUnlessSpent(
+  private async embedWithinQuota(
     ids: string[],
     model: string,
     progress: { done: number; left: number },
@@ -208,7 +208,7 @@ export class EmbeddingsService {
 
       const progress = { done, left: stale.length - done };
 
-      if (!(await this.embedUnlessSpent(ids, model, progress))) return;
+      if (!(await this.embedWithinQuota(ids, model, progress))) return;
 
       done += ids.length;
       this.logger.info("🧭 Embedded a batch", undefined, {

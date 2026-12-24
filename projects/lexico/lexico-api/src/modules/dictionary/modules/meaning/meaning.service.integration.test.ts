@@ -225,7 +225,7 @@ describe("search by meaning integration suite", () => {
     expect(fillerIds).toHaveLength(FILLERS);
   });
 
-  it("never matches an untranslated lemma or another model's vector", async () => {
+  it("never matches a lemma without a vector or another model's vector", async () => {
     expect.hasAssertions();
 
     const { names } = await read({

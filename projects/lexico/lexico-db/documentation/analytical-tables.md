@@ -25,8 +25,8 @@ with it. `lexico.query_embeddings` caches the vector of each searched query and
 model, and is not copied.
 
 **A search compares a query vector only with copies of the same `model`.** While
-a model changes, both models' vectors are present, and a similarity across models
-means nothing.
+a model changes, both models' vectors are present, one per lemma, and a similarity
+across models means nothing.
 
 A search compares them with `list_cosine_similarity(embedding, cast(lower($1) as
 real[]))`, the vector bound as `[…]` text, and no index.

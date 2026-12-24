@@ -106,8 +106,9 @@ To set it up:
 
 1. Run the lexico migrations.
 2. Set both variables for `lexico-cli`, and run its `embeddings` command.
-3. Set both for the API, with the same model. Vectors of another model never
-   match, so change the model here only after the command has finished.
+3. Set both for the API, with the same model. Where the command has not run,
+   `means` finds nothing. Vectors of another model never match; to
+   change it, see [`embeddings`](../lexico-cli/README.md#meaning-vectors).
 
 Its limits:
 
