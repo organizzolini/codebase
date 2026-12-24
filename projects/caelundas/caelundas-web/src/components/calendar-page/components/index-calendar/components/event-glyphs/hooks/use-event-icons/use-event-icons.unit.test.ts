@@ -314,7 +314,7 @@ describe(useEventIcons, () => {
       ["△☀️🌙♂️", "Sun, Moon, Mars grand trine", "grand-trine-icon.svg"],
       ["☀️△🌙", "Sun trine Moon", "trine-120-icon.svg"],
       ["⭐☀️🌙", "Sun, Moon quintuple stellium", "quintuple-stellium-icon.svg"],
-      ["⭐☀️🌙", "Sun, Moon pentagram", "pentagram-icon.png"],
+      ["⭐☀️🌙", "Sun, Moon pentagram", "pentagram-icon.svg"],
     ])("draws %s in %s with %s", (glyphs, name, file) => {
       expect(
         toGlyphParts(glyphs, name).map((part) =>

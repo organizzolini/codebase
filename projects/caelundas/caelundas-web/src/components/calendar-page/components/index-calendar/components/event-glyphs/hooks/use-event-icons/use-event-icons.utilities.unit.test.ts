@@ -14,7 +14,7 @@ describe("event icon utilities", () => {
     });
 
     it("keeps the files given when the name or the symbol says nothing", () => {
-      const files = ["pentagram-icon.png"];
+      const files = ["pentagram-icon.svg"];
 
       expect(toNamedFiles("⭐", "Quintuple", files)).toBe(files);
       expect(toNamedFiles("♀", "Venus stellium", files)).toBe(files);

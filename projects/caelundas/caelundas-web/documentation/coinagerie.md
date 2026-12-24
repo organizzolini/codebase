@@ -152,7 +152,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hebe**: The event glyph for the minor planet Hebe, mapped to its SVG icon file in the calendar icon table (`FILE_BY_SYMBOL` in `use-event-icons.constants.ts`).
 - **helio**:
 - **hexadecan**: A sixteenth-harmonic point of the zodiac, named by ordinal such as Fifth Hexadecan, which the CLI emits as an event.
-- **hexagram**: The dotted six-pointed star emoji, mapped to its PNG icon in the calendar icon table.
+- **hexagram**: The dotted six-pointed star emoji, mapped to its SVG icon in the calendar icon table.
 - **hipparco**: Stem of Hipparcos star catalog number (`hipparcosNumber`) displayed on star and constellation hover cards in `SkyfieldHoverCard`.
 - **hollow**: A group in a test whose subgroups are not read yet, so it has a row beneath it to open into and no rows of its own.
 - **horizontal**:
@@ -233,7 +233,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **painter**:
 - **pallas**: A Main Belt asteroid, named in event labels such as Mars biquintile Pallas, with its own glyph.
 - **pause**: Stopping the Skyfield layout's playback where it stands, from its Play strip.
-- **pentagram**: The star glyph for a five-pointed pattern, mapped to its own PNG icon in the glyph set.
+- **pentagram**: The star glyph for a five-pointed pattern, mapped to its own SVG icon in the glyph set.
 - **peregrine**: A planet with no dignity or debility in its sign, drawn as a yellow skyfield glow (`SKYFIELD_DIGNITY_STYLES`).
 - **perigee**:
 - **perihelion**: Earth's nearest point to the Sun, a skyfield focus target at ecliptic longitude 103 degrees.

@@ -79,7 +79,7 @@ describe("skyfield canvas utilities", () => {
         resolveSkyfieldIconFiles("⭐", "quintuple-stellium-icon.svg"),
       ).toMatchObject([{ file: "quintuple-stellium-icon.svg" }]);
       expect(resolveSkyfieldIconFiles("⭐")).toMatchObject([
-        { file: "pentagram-icon.png" },
+        { file: "pentagram-icon.svg" },
       ]);
     });
   });
