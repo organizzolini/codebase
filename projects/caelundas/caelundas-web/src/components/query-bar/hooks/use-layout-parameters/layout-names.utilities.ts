@@ -34,6 +34,13 @@ export function isMetricLayout(
 }
 
 /**
+ * Whether a layout shows 366 days at most: the table, Charts and Totals.
+ */
+export function isYearBounded(layout: LayoutName | undefined): boolean {
+  return layout === "table" || isMetricLayout(layout);
+}
+
+/**
  * Reads a value as a layout, or nothing.
  */
 export function parseLayoutName(value: unknown): LayoutName | undefined {

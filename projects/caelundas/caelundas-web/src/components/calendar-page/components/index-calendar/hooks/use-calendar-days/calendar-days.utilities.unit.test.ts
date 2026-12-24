@@ -156,6 +156,22 @@ describe("calendar days", () => {
     });
   });
 
+  describe(`${snapDates.name} on a year-bounded layout`, () => {
+    it.each(["table", "charts", "totals"] as const)(
+      "keeps at most 366 days from the first on the %s",
+      (layout) => {
+        expect(snapDates(layout, ["2026-01-01", "2027-06-01"])).toStrictEqual([
+          "2026-01-01",
+          "2027-01-01",
+        ]);
+        expect(snapDates(layout, ["2026-01-01", "2027-01-01"])).toStrictEqual([
+          "2026-01-01",
+          "2027-01-01",
+        ]);
+      },
+    );
+  });
+
   describe(snapDates, () => {
     it.each([
       ["calendar-day", "2026-12-23", "2026-12-31", "2026-12-23", "2026-12-23"],

@@ -1,5 +1,7 @@
 import { DAYS_PER_WEEK } from "../../../../../layouts/components/layout-calendar/components/layout-calendar-frame/components/layout-calendar-month/layout-calendar-month.constants";
 import { DEFAULT_TIMELINE_SCALE } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.constants";
+import { isYearBounded } from "../../../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { MAXIMUM_DAYS } from "../../../../../query-bar/query-string.constants";
 
 import {
   BUFFER_DAYS,
@@ -247,17 +249,24 @@ export function shiftDays(date: Date, days: number): Date {
 }
 
 /**
- * The dates a layout shows of a range: a calendar's period, else the range itself.
+ * The dates a layout shows of a range: a calendar's period, else the range itself, the table's, Charts' and Totals' at most 366 days.
  */
 export function snapDates(
   layout: LayoutName,
   dates: readonly [string, string],
 ): readonly [string, string] {
-  return layout === "calendar-day" ||
+  if (
+    layout === "calendar-day" ||
     layout === "calendar-week" ||
     layout === "calendar-month"
-    ? periodDates(layout, framedDay(dates))
-    : dates;
+  ) {
+    return periodDates(layout, framedDay(dates));
+  }
+
+  const [first, last] = dates;
+  const limit = addCalendarDays(first, MAXIMUM_DAYS - 1);
+
+  return isYearBounded(layout) && last > limit ? [first, limit] : dates;
 }
 
 /**

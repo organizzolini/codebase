@@ -161,4 +161,23 @@ describe(useLayoutQuery, () => {
 
     expect(getSearch().group).toStrictEqual([["body"]]);
   });
+
+  it.each(["table", "charts", "totals"] as const)(
+    "caps a longer range at 366 days from its first as the layout changes to %s",
+    async (layout) => {
+      const { getSearch, result } = await setup({
+        filter: [dateRule("2026-03-04", "2028-03-03")],
+        layout: "timeline",
+      });
+
+      await act(async () => {
+        result.current.onChange({ layout });
+        await Promise.resolve();
+      });
+
+      expect(getSearch().filter).toStrictEqual([
+        dateRule("2026-03-04", "2027-03-04"),
+      ]);
+    },
+  );
 });
