@@ -1,12 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { SiderealTime } from "astronomy-engine";
 
-import {
-  DEGREES_PER_HOUR,
-  J2000_JULIAN_DAY,
-  MILLISECONDS_PER_DAY,
-  UNIX_EPOCH_JULIAN_DAY,
-} from "../../skyfield.constants";
+import { DEGREES_PER_HOUR } from "../../skyfield.constants";
 
 /**
  * Tells where the sky stands for a place and moment, as sidereal time.
@@ -26,37 +21,11 @@ export class SkyfieldSiderealTimeService {
   // 🌎 Public Methods
 
   /**
-   * Greenwich mean sidereal time in hours. Use it only when astronomy-engine's
-   * `SiderealTime` is unavailable; the two agree to within a few seconds.
+   * Local apparent sidereal time in degrees, from 0 up to 360.
    */
-  public greenwichMeanHours(date: Date): number {
-    const days =
-      date.getTime() / MILLISECONDS_PER_DAY +
-      UNIX_EPOCH_JULIAN_DAY -
-      J2000_JULIAN_DAY;
-    const degrees = (280.460_618_37 + 360.985_647_366_29 * days) % 360;
+  public localDegrees(date: Date, longitudeDegrees: number): number {
+    const degrees = SiderealTime(date) * DEGREES_PER_HOUR + longitudeDegrees;
 
-    return ((degrees + 360) % 360) / DEGREES_PER_HOUR;
-  }
-
-  /**
-   * Local sidereal time in degrees, from 0 up to 360. Pass astronomy-engine's
-   * `SiderealTime(date)` as `greenwichHours` when it is available.
-   */
-  public localDegrees(
-    date: Date,
-    longitudeDegrees: number,
-    greenwichHours?: number,
-  ): number {
-    const hours = greenwichHours ?? this.greenwichMeanHours(date);
-
-    return (((hours * DEGREES_PER_HOUR + longitudeDegrees) % 360) + 360) % 360;
-  }
-
-  /**
-   * The starting angle from astronomy-engine's apparent sidereal time.
-   */
-  public startingDegrees(date: Date, longitudeDegrees: number): number {
-    return this.localDegrees(date, longitudeDegrees, SiderealTime(date));
+    return ((degrees % 360) + 360) % 360;
   }
 }

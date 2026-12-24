@@ -27,6 +27,7 @@ import {
   filterCalendarFixtureEvents,
   isMetricName,
 } from "./calendar-events-api";
+import { createBareSky } from "./calendar-sky";
 
 import type {
   CalendarEventsQueryVariables,
@@ -133,8 +134,8 @@ export interface CalendarApiOptions {
    */
   metricsGate?: Promise<unknown>;
   /**
-   * Builds the sky for each request; a bare SVG the size asked for by
-   * default.
+   * Builds the sky for each request; a bare sky
+   * by default.
    */
   skyfield?: (input: SkyfieldInput) => SkyfieldQuery["skyfield"];
   /**
@@ -755,29 +756,9 @@ function createTree(tags: readonly FixtureTag[]): Tree {
   };
 }
 
-/**
- * A bare sky the size asked for, with the measurements of an unclamped one.
- */
-function drawBareSky(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
-  const svg = `<svg data-latitude="${String(input.latitudeDegrees ?? 90)}" data-still="${String(input.still ?? false)}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(input.width)} ${String(input.height)}"><rect fill="#000" height="${String(input.height)}" width="${String(input.width)}"/></svg>`;
-
-  return {
-    measurements: {
-      bottomAltitudeDegrees: input.bottomAltitudeDegrees ?? 0,
-      fieldOfViewClamped: false,
-      fieldOfViewLimitDegrees: 89,
-      periodSeconds: 600,
-      poleDistanceAboveScreen: 0,
-      realTimeMultiple: 1,
-      segmentsDrawn: 0,
-      starsDrawn: 0,
-      starsInCatalog: 0,
-      svgLength: svg.length,
-      topAltitudeDegrees: 90,
-      verticalFieldOfViewDegrees: input.verticalFieldOfViewDegrees ?? 90,
-    },
-    svg,
-  };
+/** A bare sky. */
+function drawBareSky(): SkyfieldQuery["skyfield"] {
+  return { sky: createBareSky(0) };
 }
 
 /**
