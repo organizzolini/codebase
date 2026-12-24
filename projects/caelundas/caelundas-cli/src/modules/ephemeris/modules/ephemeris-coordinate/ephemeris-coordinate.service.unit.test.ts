@@ -57,6 +57,12 @@ vi.mock("../../ephemeris.constants", async (importOriginal) => {
   };
 });
 
+// The real limit takes seconds to fill through mocks.
+vi.mock("./ephemeris-coordinate.constants", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  ORBIT_CACHE_LIMIT: 3,
+}));
+
 import {
   EphemerisUnavailableError,
   SWISS_EPHEMERIS_FLAGS,

@@ -4,15 +4,11 @@ import type { DateRange } from "../../../filtering/filtering.types";
 
 // 🔑 Public Constants
 
-/** Zone used when the dataset holds no event. */
-export const DEFAULT_TIMEZONE = "UTC";
+/** The zone every read is in: that of the one place every ingestion observes from. */
+export const TIMEZONE = "America/New_York";
 
 /** Only the columns read after the filter, so the set stays small. */
 export const FILTERING_SELECT = `select e.id, e.name, e.start, e."end", e.start_local_day, e.end_local_day, e.start_local_hour, e.timezone from calendar_events e`;
-
-/** The dataset's most common zone. */
-export const PRIMARY_TIMEZONE_SQL =
-  "select e.timezone from calendar_events e group by e.timezone order by count(*) desc, e.timezone limit 1";
 
 /** The tag links of every event. */
 export const EVERY_LINK = "calendar_event_tags";

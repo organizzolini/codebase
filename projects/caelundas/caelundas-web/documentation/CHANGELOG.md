@@ -1,3 +1,17 @@
+## 0.0.88 (2026-12-24)
+
+### 🩹 Fixes
+
+- **caelundas:** 🐛 hydrate the loading screen the build drew before the link's own ([#3910](https://github.com/organizzolini/codebase/pull/3910), [#3909](https://github.com/organizzolini/codebase/issues/3909))
+
+### 🔥 Performance
+
+- **infrastructure,caelundas,persistence:** ⚡️ use the node's idle cpu and speed up calendar reads ([#3875](https://github.com/organizzolini/codebase/pull/3875), [#3868](https://github.com/organizzolini/codebase/issues/3868))
+
+## 0.0.87 (2026-12-24)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
 ## 0.0.86 (2026-12-24)
 
 ### 🚀 Features

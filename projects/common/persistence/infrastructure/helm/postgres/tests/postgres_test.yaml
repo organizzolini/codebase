@@ -246,7 +246,7 @@ tests:
       - isNotNull:
           path: spec.pgbouncer.parameters.max_prepared_statements
 
-  - it: pooler holds six pods of every API at ten connections each
+  - it: pooler holds four pods of every API at ten connections each
     template: templates/pooler.yaml
     asserts:
       - equal:
@@ -300,6 +300,8 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].resources.limits.memory
           value: 128Mi
+      - notExists:
+          path: spec.template.spec.containers[0].resources.limits.cpu
 
   - it: barman sidecar has requests and limits
     template: templates/object-store.yaml

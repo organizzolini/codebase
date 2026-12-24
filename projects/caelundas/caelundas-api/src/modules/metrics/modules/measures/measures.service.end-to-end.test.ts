@@ -61,7 +61,7 @@ const QUERY = `
 `;
 
 /**
- * Measures the percent-of-time metrics over a seeded fixture of ten days:
+ * Measures the percent-of-time metrics over a seeded fixture of ten days in New York:
  * Alpha holds two overlapping progressive spans, a plain span and a
  * progressive instant; Beta one progressive span crossing the first day's start
  * and one plain span crossing its end; Gamma one progressive span, before the
@@ -76,7 +76,7 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
   async function insertEvent(seed: InsertedEvent): Promise<void> {
     await insertCalendarEvent(application.database, {
       ...seed,
-      timezone: "UTC",
+      timezone: "America/New_York",
     });
   }
 
@@ -157,45 +157,45 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
     );
 
     await insertEvent({
-      end: "2026-05-02T12:00:00.000Z",
+      end: "2026-05-02T12:00:00.000-04:00",
       name: "Alpha One",
-      start: "2026-05-02T00:00:00.000Z",
+      start: "2026-05-02T00:00:00.000-04:00",
       tags: [alpha, progressive],
     });
     await insertEvent({
-      end: "2026-05-02T18:00:00.000Z",
+      end: "2026-05-02T18:00:00.000-04:00",
       name: "Alpha Two",
-      start: "2026-05-02T06:00:00.000Z",
+      start: "2026-05-02T06:00:00.000-04:00",
       tags: [alpha, progressive],
     });
     await insertEvent({
-      end: "2026-05-03T06:00:00.000Z",
+      end: "2026-05-03T06:00:00.000-04:00",
       name: "Alpha Plain",
-      start: "2026-05-03T00:00:00.000Z",
+      start: "2026-05-03T00:00:00.000-04:00",
       tags: [alpha],
     });
     await insertEvent({
-      end: "2026-05-04T00:00:00.000Z",
+      end: "2026-05-04T00:00:00.000-04:00",
       name: "Alpha Instant",
-      start: "2026-05-04T00:00:00.000Z",
+      start: "2026-05-04T00:00:00.000-04:00",
       tags: [alpha, progressive],
     });
     await insertEvent({
-      end: "2026-05-01T12:00:00.000Z",
+      end: "2026-05-01T12:00:00.000-04:00",
       name: "Beta Entering",
-      start: "2026-04-30T12:00:00.000Z",
+      start: "2026-04-30T12:00:00.000-04:00",
       tags: [beta, progressive],
     });
     await insertEvent({
-      end: "2026-05-11T12:00:00.000Z",
+      end: "2026-05-11T12:00:00.000-04:00",
       name: "Beta Leaving",
-      start: "2026-05-10T12:00:00.000Z",
+      start: "2026-05-10T12:00:00.000-04:00",
       tags: [beta],
     });
     await insertEvent({
-      end: "2026-04-25T06:00:00.000Z",
+      end: "2026-04-25T06:00:00.000-04:00",
       name: "Gamma Before",
-      start: "2026-04-25T00:00:00.000Z",
+      start: "2026-04-25T00:00:00.000-04:00",
       tags: [gamma, progressive],
     });
     await refreshTagViews(application.database);

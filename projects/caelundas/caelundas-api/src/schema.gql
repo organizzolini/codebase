@@ -65,7 +65,7 @@ type CalendarEventTag {
 }
 
 """
-Filtered calendar events result: dataset timezone, and either a groupPage or an eventPage.
+Filtered calendar events result: its time zone, and either a groupPage or an eventPage.
 """
 type CalendarEventsResult {
   """
@@ -78,7 +78,7 @@ type CalendarEventsResult {
   """
   groupPage: CalendarGroupPage
 
-  """The dataset's IANA time zone, or UTC when the dataset holds no events."""
+  """The IANA time zone every answer is in: always America/New_York."""
   timezone: String!
 }
 
@@ -411,7 +411,7 @@ input PaginationInput {
 
 type Query {
   """
-  Filters, groups, sorts, selects and pages calendar events, returning the dataset timezone and either a groupPage or an eventPage.
+  Filters, groups, sorts, selects and pages calendar events, returning their time zone and either a groupPage or an eventPage.
   """
   calendarEvents(
     """Top-level filter rules and nested groups, joined with AND."""

@@ -20,7 +20,6 @@ import { MeasuresService } from "../../../../../metrics/modules/measures/measure
 import { NaturalOrderService } from "../../../../../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../../../../../tags/tags.service";
 import { EventsService } from "../../../../events.service";
-import { DEFAULT_TIMEZONE } from "../../../events-query/events-query.constants";
 import { EventsQueryService } from "../../../events-query/events-query.service";
 import { GroupingService } from "../../../grouping/grouping.service";
 import { GroupingPeriodsService } from "../../../grouping/modules/grouping-periods/grouping-periods.service";
@@ -41,7 +40,6 @@ import type { Provider } from "@nestjs/common";
 /** The service under test, its statements faked: each compiled query names its rows. */
 async function create(
   answer: (query: EventsQuery) => EventsRow[] = () => [],
-  zone: null | string = "UTC",
 ): Promise<{
   compile: ReturnType<typeof vi.fn<(query: EventsQuery) => unknown>>;
   events: Record<string, ReturnType<typeof vi.fn>>;
@@ -54,12 +52,11 @@ async function create(
   vi.spyOn(measures, "getCatalog").mockResolvedValue(createSeedCatalog());
 
   const compiled: EventsQuery[] = [];
-  const zones = zone === null ? [] : [{ timezone: zone }];
   const events = {
     findRecords: vi.fn<() => unknown>().mockResolvedValue([]),
     query: vi.fn<(sql: string) => Promise<unknown>>(async (sql) => {
       const query = compiled[Number(sql)];
-      const rows = query === undefined ? zones : answer(query);
+      const rows = query === undefined ? [] : answer(query);
 
       return await Promise.resolve(rows);
     }),
@@ -69,7 +66,6 @@ async function create(
     parameters: [],
     sql: String(compiled.push(query) - 1),
   }));
-  const compileZone = (): unknown => ({ parameters: [], sql: "zone" });
   const providers: Provider[] = [
     ...TAGS_PROVIDERS,
     CalendarEventsFilterService,
@@ -85,7 +81,7 @@ async function create(
     PaginationService,
     SelectionService,
     SortingService,
-    { provide: EventsQueryService, useValue: { compile, compileZone } },
+    { provide: EventsQueryService, useValue: { compile } },
     { provide: EventsService, useValue: events },
     { provide: MeasuresService, useValue: measures },
     {
@@ -115,10 +111,10 @@ describe(CalendarEventsReadService, () => {
     expect(instance).toBeInstanceOf(CalendarEventsReadService);
   });
 
-  it("answers an empty page in the dataset's busiest zone", async () => {
+  it("answers an empty page in New York's zone, in one statement", async () => {
     expect.hasAssertions();
 
-    const { compile, events, service } = await create(() => [], "Asia/Kolkata");
+    const { compile, events, service } = await create();
 
     await expect(service.read({})).resolves.toStrictEqual({
       eventPage: {
@@ -127,22 +123,12 @@ describe(CalendarEventsReadService, () => {
         totalCount: 0,
       },
       groupPage: null,
-      timezone: "Asia/Kolkata",
+      timezone: "America/New_York",
     });
     expect(compile).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ zone: "Asia/Kolkata" }),
+      expect.objectContaining({ zone: "America/New_York" }),
     );
-    expect(events["query"]).toHaveBeenCalledTimes(2);
-  });
-
-  it("reads in the default zone when the dataset holds no event", async () => {
-    expect.hasAssertions();
-
-    const { service } = await create(() => [], null);
-
-    await expect(service.read({})).resolves.toMatchObject({
-      timezone: DEFAULT_TIMEZONE,
-    });
+    expect(events["query"]).toHaveBeenCalledExactlyOnceWith("0", []);
   });
 
   it("reads records for the ids of the event rows, in their order", async () => {

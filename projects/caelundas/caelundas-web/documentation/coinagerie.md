@@ -264,6 +264,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **radial**: A canvas radial gradient, the star glow and ground shading drawn behind the night sky.
 - **radius**:
 - **reconnect**: The browser coming back online, on which the query client is set not to read again.
+- **recoverable**: Describes an error React repairs by itself, as when the browser's first render differs from the page the build drew; React's `onRecoverableError` reports it.
 - **rectangle**: Shape word in the Mystic Rectangle aspect name, mapped to its own SVG icon via a door emoji.
 - **redraw**: Rendering the camera strips again once the pose they show changes.
 - **refetch**: Reading a query again from the API, as a Retry button does after a failed read.

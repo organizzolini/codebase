@@ -1,3 +1,13 @@
+## 0.0.17 (2026-12-24)
+
+### 🔥 Performance
+
+- **infrastructure,caelundas,persistence:** ⚡️ use the node's idle cpu and speed up calendar reads ([#3875](https://github.com/organizzolini/codebase/pull/3875), [#3868](https://github.com/organizzolini/codebase/issues/3868))
+
+## 0.0.16 (2026-12-24)
+
+This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.
+
 ## 0.0.15 (2026-12-24)
 
 This was a version bump only for enumerrans-web to align it with other projects, there were no code changes.

@@ -119,13 +119,12 @@ export class TagsService {
    * Reads every field with its values, the values in their rank.
    */
   public async index(): Promise<TagIndex> {
-    const roots = await this.tagRepository.getRoots();
+    const trees = await this.tagRepository.findTrees();
     const children = new Map<string, readonly string[]>();
     const nodes = new Map<string, TagNode>();
     const paths = new Map<string, TagPath>();
 
-    for (const root of roots) {
-      const tree = await this.tagRepository.findDescendantsTree(root);
+    for (const tree of trees) {
       const values = tree.children.toSorted((left, right) =>
         this.naturalOrderService.compareRanked(left, right),
       );
@@ -152,7 +151,7 @@ export class TagsService {
       keyById: new Map([...nodes.values()].map(({ id, key }) => [id, key])),
       nodes,
       paths,
-      roots: roots.map(({ id }) => id),
+      roots: trees.map(({ id }) => id),
     };
   }
 

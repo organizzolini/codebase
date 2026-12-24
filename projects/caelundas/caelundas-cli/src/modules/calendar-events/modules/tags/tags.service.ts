@@ -194,7 +194,7 @@ export class TagsService {
       slugs: new Map(),
     };
 
-    for (const root of await this.tagRepository.getRoots()) {
+    for (const root of await this.tagRepository.findRoots()) {
       this.readTree(
         known,
         await this.tagRepository.findDescendantsTree(root),

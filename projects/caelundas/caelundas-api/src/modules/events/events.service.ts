@@ -8,7 +8,10 @@ import { queryAnalytical } from "@codebase/persistence";
 import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
-import { MILLISECONDS_PER_MINUTE } from "./events.constants";
+import {
+  ANALYTICAL_QUERY_THREADS,
+  MILLISECONDS_PER_MINUTE,
+} from "./events.constants";
 import { EventsQueryService } from "./modules/events-query/events-query.service";
 
 import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
@@ -184,7 +187,7 @@ export class EventsService {
   ): Promise<Row[]> {
     return queryAnalytical<Row>(
       this.calendarEventRepository.manager.dataSource,
-      sql,
+      { sql, threads: ANALYTICAL_QUERY_THREADS },
       parameters,
     );
   }

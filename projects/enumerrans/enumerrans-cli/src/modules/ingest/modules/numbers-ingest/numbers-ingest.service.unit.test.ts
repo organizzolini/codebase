@@ -68,7 +68,8 @@ describe(NumbersIngestService, () => {
     ).toBe(false);
   });
 
-  // Each statement's last parameter is its chunk's last number.
+  // Each statement's last parameter is its chunk's last number. The slowest
+  // passing CI run took 3.2 seconds, so the limit is about three times that.
   it("sends one chunk of numbers at a time, each table's parents first", async () => {
     const { instance } = await buildTestingModule(NumbersIngestService);
     const manager = createMock<EntityManager>();
@@ -105,7 +106,7 @@ describe(NumbersIngestService, () => {
     expect(builtAtSend.slice(4, 8)).toStrictEqual(
       Array.from({ length: 4 }, () => CHUNK_SIZE),
     );
-  });
+  }, 10_000);
 
   it("records Object as its injection type, as a circular import would", async () => {
     vi.resetModules();

@@ -4,14 +4,13 @@
 chart: kubernetes-deployment
 image:
   repository: ghcr.io/organizzolini/enumerrans-web
-  tag: 0.0.15
+  tag: 0.0.17
 
 resources:
   requests:
     cpu: 10m
     memory: 16Mi
   limits:
-    cpu: 500m
     memory: 128Mi
 
 # Unprivileged nginx writes its pid file to the temporary directory and its request buffers to /var/cache/nginx

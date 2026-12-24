@@ -280,16 +280,6 @@ describe(EventsQueryService, () => {
     });
   });
 
-  describe("compileZone", () => {
-    it("takes the dataset's most common zone", async () => {
-      expect.hasAssertions();
-
-      const service = await create();
-
-      expect(service.compileZone().sql).toContain("group by e.timezone");
-    });
-  });
-
   describe("compileFacets", () => {
     it("narrows the links to the matched events only when narrowed", async () => {
       expect.hasAssertions();
