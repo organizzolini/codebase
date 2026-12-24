@@ -58,6 +58,9 @@ overrides:
   # recharts leaves react-is to its app. Unpinned, each project resolves another
   # old copy and so its own recharts, and production charts draw nothing.
   recharts>react-is: ^19.3.1
+  # It pins an older es-toolkit than the other Nest packages do, and so ships every
+  # API image 2,000 more files. Remove once 12.1.2 or later is installed.
+  "@nestjs/config>es-toolkit": 1.53.2
 catalog:
   "@apollo/server": ^6.0.0
   "@as-integrations/express5": ^2.0.0
