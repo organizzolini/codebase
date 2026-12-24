@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { PostgresMergeClient } from "./postgresql-merge.types";
+
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -12,15 +14,9 @@ export const POSTGRES_MERGE_FETCH_SCHEMA = z.array(
   z.object({ row: z.string() }),
 );
 
-/** A table's columns that a sequence or identity feeds, with that sequence. */
-export const POSTGRES_MERGE_SEQUENCES_SQL = `SELECT a.attname AS name, pg_get_serial_sequence($1, a.attname) AS sequence
-FROM pg_attribute a
-WHERE a.attrelid = $1::regclass AND a.attnum > 0 AND NOT a.attisdropped
-  AND pg_get_serial_sequence($1, a.attname) IS NOT NULL`;
-
-/** The rows of {@link POSTGRES_MERGE_SEQUENCES_SQL}. */
-export const POSTGRES_MERGE_SEQUENCES_SCHEMA = z.array(
-  z.object({ name: z.string(), sequence: z.string() }),
+/** The `pg` client under a query runner. */
+export const POSTGRES_MERGE_CLIENT_SCHEMA = z.custom<PostgresMergeClient>(
+  (value) => typeof value === "object" && value !== null && "query" in value,
 );
 
 /** Whatever rows a statement returns, which the caller then parses. */

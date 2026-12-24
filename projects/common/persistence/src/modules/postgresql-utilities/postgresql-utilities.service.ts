@@ -3,7 +3,6 @@ import os from "node:os";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
-import { DataSource } from "typeorm";
 
 import { ExecutionService } from "@codebase/processes";
 
@@ -61,26 +60,6 @@ export class PostgresqlUtilitiesService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** A driver connection to `connection`, not yet opened. */
-  private dataSource({
-    database,
-    host,
-    password,
-    port,
-    username,
-  }: PostgresUriConnection): DataSource {
-    return new DataSource({
-      applicationName: "database",
-      database,
-      host,
-      logging: false,
-      password,
-      port,
-      type: "postgres",
-      username,
-    });
-  }
 
   /**
    * The Postgres error code `error` carries. A TypeORM `QueryFailedError`
@@ -203,7 +182,7 @@ export class PostgresqlUtilitiesService {
     connection,
     schema,
   }: PostgresListTablesOptions): Promise<string[]> {
-    const dataSource = this.dataSource(connection);
+    const dataSource = this.credentials.dataSource(connection);
 
     try {
       await dataSource.initialize();
@@ -289,7 +268,7 @@ export class PostgresqlUtilitiesService {
     connection,
     tables,
   }: PostgresTruncateOptions): Promise<void> {
-    const dataSource = this.dataSource(connection);
+    const dataSource = this.credentials.dataSource(connection);
     const { password } = connection;
 
     try {

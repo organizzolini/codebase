@@ -128,6 +128,8 @@ psql
 raspberrypi
 readyz
 recordset
+refclassid
+refobjid
 regclass
 regconfig
 regnamespace
@@ -142,6 +144,7 @@ retag
 rhysd
 roaringbitmap
 rolsuper
+rulename
 runid
 ryuk
 schemaname

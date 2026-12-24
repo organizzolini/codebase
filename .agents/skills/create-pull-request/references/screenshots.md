@@ -16,7 +16,7 @@ Continuous Integration does not fail without one. It is still expected, because 
 
 A screenshot is the record of a manual test, not a substitute for one. Tests check what you thought of; using the page finds what you did not.
 
-1. Start the app with its `start` target, on seeded data.
+1. Fill its database with `nx run <project>-db:seed`, then start the app with its `start` target.
 2. Do what the change is for, as a person would: click it, type in it, follow the link it writes.
 3. Try the edges it touches: empty, loading and failed data, a phone's width, dark and light, and the keyboard.
 4. Watch the browser's console for errors, and fix what you find before capturing.

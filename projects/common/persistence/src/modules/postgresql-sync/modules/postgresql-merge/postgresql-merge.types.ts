@@ -6,6 +6,15 @@ import type {
 } from "../../../postgresql-utilities/postgresql-utilities.types";
 import type { DataSource, QueryRunner } from "typeorm";
 
+/** A `pg` client running one statement through the extended protocol. */
+export interface PostgresMergeClient {
+  query: (config: {
+    queryMode: "extended";
+    text: string;
+    values: unknown[];
+  }) => Promise<{ rows: unknown[] }>;
+}
+
 /** A table's columns, as `merge` reads them from the target. */
 export interface PostgresMergeColumns {
   /** Every column an insert can fill: generated columns are left out. */
@@ -42,6 +51,9 @@ export interface PostgresMergeLink {
 export interface PostgresMergeOptions {
   /** Read everything, write nothing: the target's transaction is rolled back. */
   readonly dryRun: boolean;
+
+  /** A SQL condition per qualified table, limiting the rows copied. */
+  readonly filters?: ReadonlyMap<string, string> | undefined;
 
   /** Rows fetched from the source and upserted per page; a default when not given. */
   readonly pageRows?: number | undefined;
@@ -93,6 +105,9 @@ export interface PostgresMergeSessions {
 /** A table's names, columns, and translated keys. */
 export interface PostgresMergeTable {
   readonly columns: PostgresMergeColumns;
+
+  /** The condition the source rows copied must meet; every row when absent. */
+  readonly limit?: string | undefined;
 
   /** Foreign keys translated through a parent's id map. */
   readonly links: readonly PostgresMergeLink[];

@@ -4,6 +4,7 @@ import { DiscoveryModule } from "@nestjs/core";
 import { LoggerModule } from "@codebase/observability";
 
 import { PostgresqlErdModule } from "./modules/postgresql-erd/postgresql-erd.module";
+import { PostgresqlSeedModule } from "./modules/postgresql-sync/modules/postgresql-seed/postgresql-seed.module";
 import { PostgresqlSyncModule } from "./modules/postgresql-sync/postgresql-sync.module";
 import { PostgresqlExportModule } from "./modules/postgresql-utilities/modules/postgresql-export/postgresql-export.module";
 import { PostgresqlImportModule } from "./modules/postgresql-utilities/modules/postgresql-import/postgresql-import.module";
@@ -27,6 +28,7 @@ import { TypeormMigrationSqlModule } from "./modules/typeorm-migration-sql/typeo
     PostgresqlErdModule,
     PostgresqlExportModule,
     PostgresqlImportModule,
+    PostgresqlSeedModule,
     PostgresqlSyncModule,
     RenderDirectedAcyclicGraphDataModule,
     RenderGraphDataModule,

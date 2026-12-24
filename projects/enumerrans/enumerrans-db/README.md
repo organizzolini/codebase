@@ -44,6 +44,14 @@ the table within about a minute, as the shared
 [analytical ingest](../../common/persistence/README.md#analytical-ingest) does.
 The migrations therefore need a database with `pg_duckdb` and `pg_ducklake`.
 
+### Seeding a local database
+
+Run `nx run enumerrans-db:seed`; see the
+[persistence README](../../common/persistence/README.md#seeding-a-local-database).
+
+It loads the numbers up to 10,000 with their tags and edges; pass
+`-- --limit maximum=<number>` for another bound.
+
 ### Entity relationship diagram
 
 The entity relationship diagram is generated from every TypeORM entity file

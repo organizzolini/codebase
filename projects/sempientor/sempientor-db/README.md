@@ -29,6 +29,11 @@ application startup.
 
 `senses.embedding` is a nullable `halfvec(4096)` beside `embedding_model`, `embedding_dimensions` and `embedding_version`, which record what produced it. The migration creates an HNSW index on `l2_normalize(subvector(embedding, 1, 1024))::halfvec(1024)` with `halfvec_cosine_ops`, the 1024-dimension slice of the similarity funnel. Both need the pgvector `vector` extension in the `sempientor` schema, which the project role cannot create: see the [persistence README](../../common/persistence/README.md), and pass `extensions: ["vector"]` to `startDatabaseTestingModule` in an integration test. The column is `select: false`, so load it with an explicit `select`.
 
+### Seeding a local database
+
+Run `nx run sempientor-db:seed`; see the
+[persistence README](../../common/persistence/README.md#seeding-a-local-database).
+
 ### Entity relationship diagram
 
 The entity relationship diagram is generated from every TypeORM entity file
