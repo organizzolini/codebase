@@ -160,10 +160,7 @@ plural and the columns snake case, so no entity names a table or a schema.
 There are no derived tag tables: a tag's parents are the rows of `tag_edges`, its
 ancestors and descendants the materialized view `tag_trees` (every path of the
 graph walked once, refreshed first by `refreshViews`), and an event's tags are
-`calendar_event_tags`. A tag with several parents has a depth, a path and a place
-among its siblings for each: the API walks every path from the roots, takes the
-shortest as a tag's depth where one is needed, and lists the tag under each parent
-with one id.
+`calendar_event_tags`. A field has no parent and a value has one, its field.
 
 ### What the reads query
 
