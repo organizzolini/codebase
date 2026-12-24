@@ -122,7 +122,7 @@ export const ASPECT_FIELDS: readonly TagFieldDefinition[] = [
       ...family(
         "sparkles",
         [["Stellium", "Bodies bunched together, counted by how many."]],
-        "Stellium",
+        "Any Size",
       ),
     ],
   ),

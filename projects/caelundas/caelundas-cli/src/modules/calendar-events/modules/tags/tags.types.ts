@@ -29,11 +29,11 @@ export interface KnownTags {
 /** The group a point sits in beneath `body_point`. */
 export type PointSubgroup =
   | "Deep Sky"
+  | "Earth Apsis"
   | "Lunar"
   | "Planetary Apsis"
   | "Planetary Focus"
-  | "Planetary Node"
-  | "Solar Apsis";
+  | "Planetary Node";
 
 /** A tag as the taxonomy declares it. */
 export interface TagDefinition {

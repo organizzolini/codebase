@@ -172,7 +172,7 @@ describe(TagPathsService, () => {
           "Event Type: Synodic Phase",
           "Synodic Cycle: Venusian",
           "Synodic Phase: Morning Rise",
-          "Synodic Stage: Rise and set",
+          "Synodic Stage: Rise and Set",
           "Temporality: Perfective",
         ],
       ],

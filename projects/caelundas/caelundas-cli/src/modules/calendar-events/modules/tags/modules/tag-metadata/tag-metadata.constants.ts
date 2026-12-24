@@ -130,7 +130,7 @@ export const TAG_TAXONOMY: readonly TagFieldDefinition[] = [
             "Points of the Moon's orbit, mean, true and osculating.",
           ],
           [
-            "Solar Apsis",
+            "Earth Apsis",
             "sun",
             "Where the Earth comes nearest the Sun and lies farthest.",
           ],

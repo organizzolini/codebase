@@ -787,9 +787,9 @@ describe(
 
         // It only writes the flat tags where old ones are stored, so store one and run it again.
         await database.dataSource.query(`delete from tags`);
-        await database.dataSource.query(
-          `delete from migrations where name = 'Migration1798500000000'`,
-        );
+        // The section column, then the event move.
+        await database.dataSource.undoLastMigration();
+        await database.dataSource.undoLastMigration();
         await database.dataSource.query(
           `insert into tags ("key", name, slug) values ('body', 'Body', 'body')`,
         );

@@ -201,7 +201,7 @@ export const STAGE_NOTES: Readonly<Record<string, string>> = {
   Conjunction: "The planet lines up with the Sun, hidden in its glare.",
   Elongation: "The planet stands farthest from the Sun.",
   Opposition: "The planet is opposite the Sun.",
-  "Rise and set": "The planet rises or sets with the Sun's light.",
+  "Rise and Set": "The planet rises or sets with the Sun's light.",
   Visibility: "The span the planet is seen at one end of the day.",
   Widening:
     "The span the planet widens from the Sun, from rise to greatest elongation or opposition.",

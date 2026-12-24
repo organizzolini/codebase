@@ -117,7 +117,7 @@ describe(TagMetadataService, () => {
     expect(subject.tagFields(["Synodic Phase", "Morning Rise"])).toMatchObject({
       icon: "sunrise",
       note: "The planet rises in the morning.",
-      section: "Rise and set",
+      section: "Rise and Set",
     });
     expect(subject.tagFields(["Body", "Mars Perihelion"]).icon).toBe(
       "arrow-down-left",

@@ -181,14 +181,14 @@ export const SYNODIC_STAGE_BY_PHASE: Readonly<Record<string, string>> = {
   "eastern brightest": "Brightest",
   "eastern elongation": "Elongation",
   "evening closing": "Closing",
-  "evening rise": "Rise and set",
-  "evening set": "Rise and set",
+  "evening rise": "Rise and Set",
+  "evening set": "Rise and Set",
   "evening visibility": "Visibility",
   "evening widening": "Widening",
   "inferior conjunction": "Conjunction",
   "morning closing": "Closing",
-  "morning rise": "Rise and set",
-  "morning set": "Rise and set",
+  "morning rise": "Rise and Set",
+  "morning set": "Rise and Set",
   "morning visibility": "Visibility",
   "morning widening": "Widening",
   "solar conjunction": "Conjunction",
@@ -230,7 +230,7 @@ export const ASTEROID_PLACEMENT: Record<
 /** The classes of point, in rank order. */
 export const POINT_SUBGROUPS: readonly PointSubgroup[] = [
   "Lunar",
-  "Solar Apsis",
+  "Earth Apsis",
   "Planetary Node",
   "Planetary Apsis",
   "Planetary Focus",
@@ -242,8 +242,8 @@ export const POINT_SUBGROUP_BY_POINT: Record<
   "lilith" | CalculatedPoint,
   PointSubgroup
 > = {
-  "earth aphelion": "Solar Apsis",
-  "earth perihelion": "Solar Apsis",
+  "earth aphelion": "Earth Apsis",
+  "earth perihelion": "Earth Apsis",
   "interpolated lunar apogee": "Lunar",
   "interpolated lunar perigee": "Lunar",
   lilith: "Lunar",

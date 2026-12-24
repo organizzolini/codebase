@@ -19,7 +19,7 @@ import type { TagDefinition, TagFieldDefinition } from "../../tags.types";
 /** Each synodic stage with its icon, in the order a cycle reaches it. */
 const SYNODIC_STAGES: readonly (readonly [string, string])[] = [
   ["Conjunction", "merge"],
-  ["Rise and set", "sun-moon"],
+  ["Rise and Set", "sun-moon"],
   ["Visibility", "eye"],
   ["Widening", "unfold-horizontal"],
   ["Elongation", "move-horizontal"],
