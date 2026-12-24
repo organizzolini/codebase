@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { BoundarySearchService } from "../../../../../boundary-search/boundary-search.service";
+import { SweepScheduleService } from "../../../../../boundary-search/modules/sweep-schedule/sweep-schedule.service";
 import { EphemerisService } from "../../../../../ephemeris/ephemeris.service";
+import { maximumSpeedByBody } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-bodies.constants";
 import { EphemerisConstantsService } from "../../../../../ephemeris/modules/ephemeris-constants/ephemeris-constants.service";
 import { signs } from "../../../../../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 import {
@@ -11,6 +14,10 @@ import {
   ingressBodies as signIngressBodies,
 } from "../../../../perfective.constants";
 
+import {
+  DEGREES_PER_SIGN,
+  INGRESS_BOUNDARY_DEGREES,
+} from "./ingresses.constants";
 import { IngressStaysService } from "./modules/ingress-stays/ingress-stays.service";
 import { IngressesComposerService } from "./modules/ingresses-composer/ingresses-composer.service";
 import { SignTransitsService } from "./modules/sign-transits/sign-transits.service";
@@ -40,6 +47,9 @@ export class IngressesService {
     private readonly logger: LoggerService,
     private readonly signTransitsService: SignTransitsService,
     private readonly ephemerisConstantsService: EphemerisConstantsService,
+    private readonly boundarySearchService: BoundarySearchService,
+    private readonly ephemerisService: EphemerisService,
+    private readonly sweepScheduleService: SweepScheduleService,
   ) {
     this.logger.setContext(IngressesService.name);
   }
@@ -114,6 +124,38 @@ export class IngressesService {
     );
   }
 
+  /** The bodies that may cross into a sign, decan or half at the minute. */
+  private listDueBodies(args: {
+    coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
+    minute: Moment;
+  }): Body[] {
+    const { coordinateEphemerisByBody, minute } = args;
+    const timestamp = minute.toISOString();
+
+    return this.sweepScheduleService.takeDue<Body>({
+      ephemeris: coordinateEphemerisByBody,
+      getQuietMinutes: (body) => {
+        const into =
+          this.ephemerisService.getCoordinateFromEphemeris(
+            EphemerisService.getBodyEphemeris(coordinateEphemerisByBody, body),
+            timestamp,
+            "longitude",
+          ) % DEGREES_PER_SIGN;
+
+        return this.boundarySearchService.getLeapMinutes(
+          Math.min(
+            ...INGRESS_BOUNDARY_DEGREES.map((degrees) =>
+              Math.abs(into - degrees),
+            ),
+          ),
+          maximumSpeedByBody[body],
+        );
+      },
+      minute,
+      subjects: signIngressBodies,
+    });
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -160,10 +202,11 @@ export class IngressesService {
     coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
+    const due = { ...args, bodies: this.listDueBodies(args) };
     const events = [
-      ...this.getSignIngressEvents(args),
-      ...this.getDecanIngressEvents(args),
-      ...this.getPeakIngressEvents(args),
+      ...this.getSignIngressEvents(due),
+      ...this.getDecanIngressEvents(due),
+      ...this.getPeakIngressEvents(due),
     ];
     this.logger.debug("🔍 Detected ingress events", undefined, {
       count: events.length,
@@ -219,16 +262,22 @@ export class IngressesService {
    * boundaries, which are sign ingresses.
    */
   getDecanIngressEvents(args: {
+    /** The bodies to check; every ingress body when left out. */
+    bodies?: readonly Body[];
     coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
-    const { coordinateEphemerisByBody, minute } = args;
+    const {
+      bodies = decanIngressBodies,
+      coordinateEphemerisByBody,
+      minute,
+    } = args;
 
     const previousMinute = minute.clone().subtract(1, "minute");
 
     const decanIngressEvents: DetectedCalendarEvent[] = [];
 
-    for (const body of decanIngressBodies) {
+    for (const body of bodies) {
       const coordinateEphemeris = EphemerisService.getBodyEphemeris(
         coordinateEphemerisByBody,
         body,
@@ -276,16 +325,22 @@ export class IngressesService {
    * sign.
    */
   getPeakIngressEvents(args: {
+    /** The bodies to check; every ingress body when left out. */
+    bodies?: readonly Body[];
     coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
-    const { coordinateEphemerisByBody, minute } = args;
+    const {
+      bodies = peakIngressBodies,
+      coordinateEphemerisByBody,
+      minute,
+    } = args;
 
     const previousMinute = minute.clone().subtract(1, "minute");
 
     const peakIngressEvents: DetectedCalendarEvent[] = [];
 
-    for (const body of peakIngressBodies) {
+    for (const body of bodies) {
       const coordinateEphemeris = EphemerisService.getBodyEphemeris(
         coordinateEphemerisByBody,
         body,
@@ -329,16 +384,22 @@ export class IngressesService {
    * monitors every configured body.
    */
   getSignIngressEvents(args: {
+    /** The bodies to check; every ingress body when left out. */
+    bodies?: readonly Body[];
     coordinateEphemerisByBody: Partial<Record<Body, CoordinateEphemeris>>;
     minute: Moment;
   }): DetectedCalendarEvent[] {
-    const { coordinateEphemerisByBody, minute } = args;
+    const {
+      bodies = signIngressBodies,
+      coordinateEphemerisByBody,
+      minute,
+    } = args;
 
     const previousMinute = minute.clone().subtract(1, "minute");
 
     const signIngressEvents: DetectedCalendarEvent[] = [];
 
-    for (const body of signIngressBodies) {
+    for (const body of bodies) {
       const coordinateEphemeris = EphemerisService.getBodyEphemeris(
         coordinateEphemerisByBody,
         body,

@@ -8,6 +8,7 @@ import {
 } from "./aspects.constants";
 import { AspectsService } from "./aspects.service";
 import { AspectEdgesModule } from "./modules/aspect-edges/aspect-edges.module";
+import { AspectScheduleModule } from "./modules/aspect-schedule/aspect-schedule.module";
 import { AspectsUtilitiesModule } from "./modules/aspects-utilities/aspects-utilities.module";
 import { CompositeAspectsModule } from "./modules/composite-aspects/composite-aspects.module";
 import { MajorAspectsModule } from "./modules/major-aspects/major-aspects.module";
@@ -34,6 +35,7 @@ import type {
     LoggerModule,
     AspectsUtilitiesModule,
     AspectEdgesModule,
+    AspectScheduleModule,
     CompositeAspectsModule,
     MajorAspectsModule,
     MinorAspectsModule,

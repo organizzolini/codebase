@@ -169,10 +169,16 @@ export class EphemerisAggregationService {
       observerLongitude,
       start,
     } = args;
-    if (this.ephemerisConstantsService.isCalculatedPoint(body)) {
+    const needsAzimuth = featureSets.azimuthElevationSet.has(body);
+    const needsIllumination = featureSets.illuminationSet.has(body);
+    const needsDistance = featureSets.distanceSet.has(body);
+    if (
+      this.ephemerisConstantsService.isCalculatedPoint(body) ||
+      (!needsAzimuth && !needsIllumination && !needsDistance)
+    ) {
       allEntries.coordinateEntries.push([
         body,
-        this.ephemerisCoordinateService.computeCalculatedPointBodyMinutes({
+        this.ephemerisCoordinateService.computeBodyMinutes({
           body,
           end,
           start,
@@ -180,9 +186,6 @@ export class EphemerisAggregationService {
       ]);
       return;
     }
-    const needsAzimuth = featureSets.azimuthElevationSet.has(body);
-    const needsIllumination = featureSets.illuminationSet.has(body);
-    const needsDistance = featureSets.distanceSet.has(body);
     const swissEphemerisConstant =
       this.ephemerisConstantsService.getSwissEphemerisConstantForBody(body);
     const result = this.computeNonCalculatedPointBodyMinutes({

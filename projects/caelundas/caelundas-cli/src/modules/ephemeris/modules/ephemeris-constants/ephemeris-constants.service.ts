@@ -11,6 +11,10 @@ import {
 } from "../../ephemeris.constants";
 
 import {
+  maximumSpeedByBody,
+  maximumSpeedFromSunByBody,
+} from "./ephemeris-bodies.constants";
+import {
   bodies,
   calculatedPoints,
   lunarPhases,
@@ -92,6 +96,18 @@ export class EphemerisConstantsService {
    */
   public bodyFromDisplayName(displayName: string): Body | undefined {
     return this.bodyByDisplayName.get(displayName);
+  }
+
+  /** The most degrees a day two bodies can close on each other. */
+  public getMaximumRelativeSpeed(body1: Body, body2: Body): number {
+    const fromSun =
+      body1 === "sun"
+        ? maximumSpeedFromSunByBody[body2]
+        : body2 === "sun"
+          ? maximumSpeedFromSunByBody[body1]
+          : undefined;
+
+    return fromSun ?? maximumSpeedByBody[body1] + maximumSpeedByBody[body2];
   }
 
   /**
