@@ -91,7 +91,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
 - **sky**: The night sky as coordinate data, in right ascension hours and declination degrees, that the skyfield query's `sky` field serves for a client to project and draw. Built by `SkyfieldSkyService` in `skyfield-sky.service.ts`.
 - **skyfield**: The real stars behind the calendar, served as coordinates by the skyfield query and drawn by the web app.
-- **solar**: Of the Sun, as in the constants for the longitudes of perihelion and aphelion in `skyfield-wheel.constants.ts`, and the sunrise tag `daily_solar_rise` in tests.
+- **solar**: Of the Sun, as in the constants for the longitudes of perihelion and aphelion in `skyfield-wheel.constants.ts`.
 - **solstice**: Either of the two points in the year when the Sun reaches its highest or lowest declination, used as a fixture tag key.
 - **south**: The direction of negative declination or latitude; see `southern`.
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
