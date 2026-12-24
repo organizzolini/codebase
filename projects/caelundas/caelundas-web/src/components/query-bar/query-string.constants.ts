@@ -150,6 +150,7 @@ export const SKYFIELD_MENUS = {
 export const PICKER_MENUS = {
   noteBranches: true,
   pickOnEnter: true,
+  plain: true,
   revealPicks: true,
 } as const;
 
