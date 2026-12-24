@@ -1,6 +1,7 @@
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { dateParameter } from "../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../testing/render-route";
 import { CalendarFrame } from "../calendar-frame/calendar-frame";
 
@@ -33,7 +34,7 @@ describe("skyfield load failures", () => {
   it("draws nothing and reports a skyfield the API cannot draw, leaving the calendar", async () => {
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    await renderCalendarRoute("/?layout.date=2026-03-01", {
+    await renderCalendarRoute(`/?${dateParameter("2026-03-01")}`, {
       api: { skyfieldError: "The catalog could not be read" },
     });
     await screen.findByRole("grid", { name: "March 2026" });

@@ -1,4 +1,4 @@
-import type { SortDirection } from "../../../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { SortOrder } from "../../../../../../../../../../graphql/generated/operations";
 
 // 🔐 Private Constants
 
@@ -7,7 +7,7 @@ import type { SortDirection } from "../../../../../../../../../query-bar/compone
 /**
  * How each way of sorting is said.
  */
-export const SORT_DIRECTIONS: Readonly<Record<SortDirection, string>> = {
-  ASC: "ascending",
-  DESC: "descending",
+export const SORT_DIRECTIONS: Readonly<Record<SortOrder, string>> = {
+  ASCENDING: "ascending",
+  DESCENDING: "descending",
 };

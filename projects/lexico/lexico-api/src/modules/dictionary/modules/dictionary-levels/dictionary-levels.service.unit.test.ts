@@ -1,14 +1,20 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Lexeme, type Repository } from "@codebase/lexico-db";
+import { queryAnalytical } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DictionaryFilterSqlService } from "../dictionary-filter-sql/dictionary-filter-sql.service";
 import { DictionaryRequestsService } from "../dictionary-requests/dictionary-requests.service";
 
 import { DictionaryLevelsService } from "./dictionary-levels.service";
+
+vi.mock("@codebase/persistence", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  queryAnalytical: vi.fn<typeof queryAnalytical>(),
+}));
 
 const PROVIDERS = [
   {
@@ -65,5 +71,43 @@ describe(DictionaryLevelsService, () => {
     expect(filterSqlService.check).toHaveBeenCalledWith(undefined);
     expect(filterSqlService.compile).not.toHaveBeenCalled();
     expect(requestsService.matched).not.toHaveBeenCalled();
+  });
+
+  it("refuses a stored value the catalog does not name, rather than count too few", async () => {
+    vi.mocked(queryAnalytical).mockResolvedValue([
+      { heading: "unheard-of", heading_count: "2", total: "1" },
+    ]);
+    const { instance } = await buildTestingModule(DictionaryLevelsService, {
+      providers: [
+        {
+          provide: DictionaryFilterSqlService,
+          useValue: createMock<DictionaryFilterSqlService>({
+            expressionOf: () => ({ joins: [], value: "gender" }),
+          }),
+        },
+        {
+          provide: DictionaryRequestsService,
+          useValue: createMock<DictionaryRequestsService>({
+            matched: async () =>
+              await Promise.resolve({ parameters: [], sql: "with matched" }),
+            read: () => ({
+              chosen: [],
+              levels: ["gender"],
+              pagination: { page: 1, size: 5 },
+              path: [],
+              sorts: [],
+            }),
+          }),
+        },
+        {
+          provide: getRepositoryToken(Lexeme),
+          useValue: createMock<Repository<Lexeme>>(),
+        },
+      ],
+    });
+
+    await expect(
+      instance.level({ pagination: { page: 1, size: 5 } }),
+    ).rejects.toThrow("No gender option stores unheard-of.");
   });
 });

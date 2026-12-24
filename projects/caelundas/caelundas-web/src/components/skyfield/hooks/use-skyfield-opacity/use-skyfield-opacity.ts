@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 
-import { parseLayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { parseLayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
 import { useSkyfieldOverrides } from "../use-skyfield-overrides/use-skyfield-overrides";
 
 import type { UseSkyfieldOpacityResult } from "./use-skyfield-opacity.types";

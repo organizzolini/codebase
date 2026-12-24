@@ -171,12 +171,12 @@ export class CalendarGroupEntity {
 export class CalendarGroupPageEntity extends Numbered(CalendarGroupEntity) {}
 
 /**
- * Answer of the calendarEvents query: dataset zone, and either a page of
+ * Answer of the calendarEvents query: New York's zone, and either a page of
  * groups or a page of events.
  */
 @ObjectType("CalendarEventsResult", {
   description:
-    "Filtered calendar events result: dataset timezone, and either a groupPage or an eventPage.",
+    "Filtered calendar events result: its time zone, and either a groupPage or an eventPage.",
 })
 export class CalendarEventsResultEntity {
   @Field(() => EventPageEntity, {
@@ -195,7 +195,7 @@ export class CalendarEventsResultEntity {
 
   @Field(() => String, {
     description:
-      "The dataset's IANA time zone, or UTC when the dataset holds no events.",
+      "The IANA time zone every answer is in: always America/New_York.",
   })
   timezone!: string;
 }

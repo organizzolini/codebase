@@ -32,6 +32,6 @@ describe(KubeconfigCommand, () => {
 
     await subject.run();
 
-    expect(kubeconfig.downloadKubeconfig).toHaveBeenCalledWith();
+    expect(kubeconfig.writeKubeconfig).toHaveBeenCalledWith();
   });
 });

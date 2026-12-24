@@ -143,7 +143,7 @@ function shapeHeliosRing(radius: number, slug: string): SkyfieldPath {
 
 /** A station's two rings, or the arrowed arcs of a moving body. */
 function shapeMotion(radius: number, slug: string): SkyfieldPath[] {
-  if (slug === "station") {
+  if (slug.startsWith("station")) {
     return [
       {
         arcs: [{ radius: radius * SKYFIELD_SHAPE_REACHES.motion, x: 0, y: 0 }],

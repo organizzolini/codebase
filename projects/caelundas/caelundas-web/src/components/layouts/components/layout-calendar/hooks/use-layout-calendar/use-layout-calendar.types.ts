@@ -1,8 +1,8 @@
 import type { CalendarEventRecord } from "../../../../../calendar-frame/events-api.types";
 import type {
   EventGroupField,
-  TagTree,
-} from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+  TagIndex,
+} from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type {
   CalendarLayoutProperties,
   LayoutCalendarGeometry,
@@ -56,7 +56,7 @@ export type UseLayoutCalendarProperties = Pick<
   | "timeZone"
 > & {
   /**
-   * The tag roots and derived fields the grouping names.
+   * The tag fields and derived fields the grouping names.
    */
   fields: readonly EventGroupField[];
   /**
@@ -66,7 +66,7 @@ export type UseLayoutCalendarProperties = Pick<
   /**
    * Prebuilt tag hierarchy for client group key derivation.
    */
-  tags?: TagTree;
+  tags?: TagIndex;
 };
 
 /**

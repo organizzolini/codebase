@@ -50,7 +50,7 @@ describe("calendar events", () => {
       const events = await readEveryEvent(
         client,
         { days: ["2026-03-01", "2026-03-31"] },
-        { limit: 500 },
+        { size: 500 },
       );
 
       expect(events).toHaveLength(1001);
@@ -109,7 +109,7 @@ describe("calendar events", () => {
     it("asks the API for the starts and ends of each shown day, and of the day after the last", async () => {
       const api = serveCalendarApi({ events: EVENTS, tags: [] });
 
-      await readEveryEvent(client, EDGES, { limit: 500 });
+      await readEveryEvent(client, EDGES, { size: 500 });
 
       expect(
         readCalendarEventsOpenKeys(api.requests.calendarEvents[0]?.filtering),
@@ -126,7 +126,7 @@ describe("calendar events", () => {
       serveCalendarApi({ events: EVENTS, tags: [] });
 
       const events = keepEdgeEvents(
-        await readEveryEvent(client, EDGES, { limit: 500 }),
+        await readEveryEvent(client, EDGES, { size: 500 }),
         EDGES.days,
       );
 
@@ -148,7 +148,7 @@ describe("calendar events", () => {
       const reading = readEveryEvent(
         client,
         { days: ["2026-03-01", "2026-03-31"] },
-        { limit: 500, signal: controller.signal },
+        { signal: controller.signal, size: 500 },
       );
 
       await vi.waitFor(() => {
@@ -168,7 +168,7 @@ describe("calendar events", () => {
         readEveryEvent(
           client,
           { days: ["2026-03-01", "2026-03-31"] },
-          { limit: 500, signal: AbortSignal.abort() },
+          { signal: AbortSignal.abort(), size: 500 },
         ),
       ).rejects.toMatchObject({ name: "AbortError" });
 
@@ -189,7 +189,7 @@ describe("calendar events", () => {
         readEveryEvent(
           client,
           { days: ["2026-03-01", "2026-03-31"] },
-          { limit: 500 },
+          { size: 500 },
         ),
       ).rejects.toThrow("Missing eventPage in calendarEvents response.");
     });

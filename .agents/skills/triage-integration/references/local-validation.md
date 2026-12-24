@@ -32,6 +32,7 @@ sem --will-cite --id codebase-nx --jobs 3 --fg pnpm exec nx affected --target=co
 
 - **New, untracked files** are invisible to `nx affected`: use `run-many --projects=<project>` instead, with `--parallel=1` for the write pass, since two tools can rewrite one file at once.
 - **"No tasks were run" is not a pass.** A change to only a skill also needs `--target=skill-descriptions`, which CI names itself.
+- **The commit hook skips ESLint**, so a function or file over its limit first fails in CI. To lint only the files you changed, run `pnpm exec eslint --config configuration/eslint.config.ts <files>` from the project's folder; without `--config` it finds no configuration.
 - **A wide `callidescope` run** needs `NODE_OPTIONS=--max-old-space-size=8192`.
 
 ## Quality Gates

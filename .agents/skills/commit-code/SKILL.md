@@ -250,10 +250,10 @@ Commits must also be signed, by GPG or by SSH (`gpg.format=ssh`, which cloud ses
 ```bash
 export GPG_TTY="$(tty)"
 git commit -S -m "feat(lexico): ✨ add new feature"
-git verify-commit HEAD
+git -c gpg.ssh.program=ssh-keygen verify-commit HEAD
 ```
 
-Use `-S` and fail immediately if `git verify-commit HEAD` does not succeed.
+Use `-S` and fail immediately if verification does not succeed. Name `ssh-keygen` because a cloud session's signer only makes SSH signatures, so plain `git verify-commit` rejects a good one; GPG signatures ignore the setting.
 
 > ✅ **Best practice:** Let Husky run signing checks automatically in normal workflows. The pre-commit hook runs `check-commit-signing-configuration.sh` and the pre-push hook runs `check-push-commit-signatures.sh`.
 >
@@ -285,6 +285,7 @@ This is the body"
 ### Tips
 
 - Use `git commit --amend` to edit the last commit message
+- Never pipe `git commit` into `tail` or chain a push after it with `;`: the hook's failure is lost, and the push sends a branch without the commit. Join them with `&&`
 - Test commit messages locally before pushing: `git log --oneline -1`
 - Put detailed explanations in the PR description, not the commit message
 
@@ -332,7 +333,7 @@ Configuration files:
 - Scope: lowercase, from allowed list
 - Subject: lowercase, imperative, no period, <72 chars
 - Header: <128 chars total (count prefix + subject!)
-- Signing: commit with `-S` (GPG or SSH), then verify `HEAD` using `git verify-commit`
+- Signing: commit with `-S` (GPG or SSH), then verify `HEAD` as shown above
 - Body: forbidden (only `Co-authored-by` trailers allowed, added automatically by tools)
 - Footer: forbidden
 - NEVER list multiple changes with commas/"and" — summarize or split commits

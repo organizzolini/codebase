@@ -8,6 +8,7 @@ import { EphemerisService } from "../ephemeris/ephemeris.service";
 import { bodies } from "../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 
 import { AspectsService } from "./modules/aspects/aspects.service";
+import { DeclinationAspectsService } from "./modules/aspects/modules/declination-aspects/declination-aspects.service";
 import { DailyCyclesService } from "./modules/daily-cycles/daily-cycles.service";
 import { DatetimeService } from "./modules/datetime/datetime.service";
 import { EclipsesService } from "./modules/eclipses/eclipses.service";
@@ -73,6 +74,9 @@ describe(PerfectiveService, () => {
     detect: vi.fn<AspectsService["detect"]>(),
     seed: vi.fn<AspectsService["seed"]>(() => []),
   };
+  const declinationAspectsMock = {
+    detect: vi.fn<DeclinationAspectsService["detect"]>(() => []),
+  };
   const eclipsesMock = { detect: vi.fn<EclipsesService["detect"]>() };
   const retrogradesMock = { detect: vi.fn<RetrogradesService["detect"]>() };
   const ingressesMock = { detect: vi.fn<IngressesService["detect"]>() };
@@ -103,6 +107,7 @@ describe(PerfectiveService, () => {
       { provide: DatetimeService, useValue: datetimeMock },
       { provide: EphemerisService, useValue: ephemerisAggMock },
       { provide: AspectsService, useValue: aspectsMock },
+      { provide: DeclinationAspectsService, useValue: declinationAspectsMock },
       { provide: EclipsesService, useValue: eclipsesMock },
       { provide: RetrogradesService, useValue: retrogradesMock },
       { provide: IngressesService, useValue: ingressesMock },

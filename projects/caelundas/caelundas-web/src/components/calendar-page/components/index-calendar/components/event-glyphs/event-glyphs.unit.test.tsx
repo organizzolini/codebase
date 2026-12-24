@@ -16,7 +16,7 @@ describe(EventGlyphs, () => {
   });
 
   it("draws an icon for each symbol and text for the rest", () => {
-    const { container } = render(<EventGlyphs glyphs="♂️ ☌ ♀️ 🎯" />);
+    const { container } = render(<EventGlyphs glyphs="♂️ ☌ ♀️ 🧿" />);
 
     expect(
       [...container.querySelectorAll<HTMLElement>("[data-icon]")].map(
@@ -24,9 +24,9 @@ describe(EventGlyphs, () => {
       ),
     ).toStrictEqual([
       "mars-icon.svg",
-      "conjunction-0-icon.png",
+      "conjunction-0-icon.svg",
       "venus-icon.svg",
     ]);
-    expect(screen.getByTestId("event-glyphs").textContent).toContain("🎯");
+    expect(screen.getByTestId("event-glyphs").textContent).toContain("🧿");
   });
 });

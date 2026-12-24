@@ -3,7 +3,6 @@ import { Injectable } from "@nestjs/common";
 import { DISCRETE_OPERATORS } from "../../../../event-filter-rule.entities";
 import { EventFilterValuesService } from "../../../event-filter-values/event-filter-values.service";
 import {
-  DURATION_BUCKETS,
   DURING_TIME_PREFIX,
   END_TIME_PREFIX,
   HOURS,
@@ -50,14 +49,6 @@ export class EventFilterTimeKeysService {
     return field.startsWith(LEGACY_DURING_TIME_PREFIX)
       ? `${DURING_TIME_PREFIX}${field.slice(LEGACY_DURING_TIME_PREFIX.length)}`
       : field;
-  }
-
-  /** Parses a `duration` key, which only bounds the start edge. */
-  private parseDurationKey(edge: TimeEdge, raw: string): null | ParsedTimeKey {
-    return edge === "start" &&
-      DURATION_BUCKETS.some(({ value }) => value === raw)
-      ? { bucket: raw, edge: "start", period: "duration" }
-      : null;
   }
 
   /** Parses a two-digit `hour` key on the start or end edge. */
@@ -112,16 +103,12 @@ export class EventFilterTimeKeysService {
     return period === "day" ? [start, start] : this.parseWeekRange(start);
   }
 
-  /** Parses a non-date time key (`duration`, `hour`, or `weekday`), or null. */
+  /** Parses a non-date time key (`hour` or `weekday`), or null. */
   private parseScalarTimeKey(
     edge: TimeEdge,
     period: string,
     raw: string,
   ): null | ParsedTimeKey {
-    if (period === "duration") {
-      return this.parseDurationKey(edge, raw);
-    }
-
     if (edge === "during") {
       return null;
     }

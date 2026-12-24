@@ -43,9 +43,9 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  # Compiles the analytical Postgres image once and exports the registry cache the
-  # test legs read. A cold build took about 60 minutes, so 80 leaves room. A
-  # fork's token cannot write the cache, so its legs build the image themselves.
+  # Publishes the analytical Postgres image the database tests start, once per
+  # version of its Docker files. Nothing waits for this job unless that image is
+  # missing. A cold build took about 60 minutes, so 80 leaves room.
   postgres-image:
     name: 🐘 Postgres Image
     runs-on: ubuntu-latest
@@ -64,31 +64,43 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: 🔐 Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # A push that changes the image builds it again, since only `main` refreshes
+      # the `buildcache` tag that later images compile from.
+      - name: 🔎 Find Postgres Image
+        id: published
+        env:
+          BEFORE: ${{ github.event.before }}
+          FOLDER: projects/common/persistence/infrastructure/docker
+        run: |
+          tree="$(git rev-parse "HEAD:${FOLDER}")"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] &&
+            [ "$(git rev-parse --verify --quiet "${BEFORE}:${FOLDER}")" != "$tree" ]; then
+            echo "🔨 This push changes the image."
+          elif docker manifest inspect \
+            "ghcr.io/organizzolini/persistence:postgres-${tree}" > /dev/null; then
+            echo "⏭️ The image is already published."
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: 🕋 Setup Codebase
+        if: steps.published.outputs.found != 'true'
         uses: ./.github/actions/setup-codebase
         with:
           postgres-image: "true"
           python-dependencies: "false"
           nx-cache: "false"
           nx-graph-cache: "true"
-          nx-shas: "true"
-          nx-base: push-before
 
-      # Builds the image ahead of the test legs when a project with tests changed.
-      # A shared setting can start tests without one; those legs reuse the cache.
-      - name: 🚦 Skip Conditionally
-        id: check-skip
-        run: |
-          projects="$(pnpm exec nx show projects --affected --with-target=test-code \
-            --base="$NX_BASE" --head="$NX_HEAD")"
-          if [ -z "$projects" ]; then
-            echo "⏭️ No affected tests need the image."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: 🐘 Build Postgres Image
-        if: steps.check-skip.outputs.skip != 'true'
-        run: pnpm exec nx run persistence:postgres-image:ci-cache
+      - name: 🐘 Publish Postgres Image
+        if: steps.published.outputs.found != 'true'
+        run: pnpm exec nx run persistence:postgres-image:publish
 
   continuous-integration:
     name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
@@ -278,9 +290,8 @@ jobs:
             matrix.check.target != 'plan-terraform' && 'true' || 'false' }}
           persistence: >-
             ${{ matrix.check['postgres-client'] && 'true' || 'false' }}
-          # The integration tests start the analytical Postgres image, which the
-          # step before them builds into this job's Docker daemon.
-          postgres-image: ${{ matrix.check.target == 'test-code' && 'true' || 'false' }}
+          # The database tests pull the analytical Postgres image.
+          container-registry: ${{ matrix.check.target == 'test-code' && 'true' || 'false' }}
           uv: ${{ matrix.check.target != 'plan-terraform' && 'true' || 'false' }}
           # The infrastructure project's Terraform checks, tflint, kubeconform,
           # kube-linter, pluto, and hadolint run as part of lint-code, and its plan job
@@ -393,11 +404,42 @@ jobs:
           runCmd: |
             bash .devcontainer/scripts/test-devcontainer.sh
 
-      - name: 🐘 Build Postgres Image
+      # Waits only when this run changes the image and has not published it yet.
+      # A fork cannot publish, so its legs build the image. IC Suite has no database.
+      - name: 🐘 Await Postgres Image
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
-          matrix.check.target == 'test-code'
-        run: pnpm exec nx run persistence:postgres-image:ci
+          matrix.check.target == 'test-code' &&
+          matrix.check.shard != 'ic-suite'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tree="$(git rev-parse HEAD:projects/common/persistence/infrastructure/docker)"
+          jobs="repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/jobs?per_page=100"
+          while true; do
+            # Read before the image, so a job that ends in between is seen next time.
+            conclusion="$(gh api "$jobs" --jq \
+              '.jobs[] | select(.name == "🐘 Postgres Image") | .conclusion // ""' || true)"
+            if docker manifest inspect \
+              "ghcr.io/organizzolini/persistence:postgres-${tree}" > /dev/null 2>&1; then
+              echo "✅ The image is published."
+              exit 0
+            fi
+            case "$conclusion" in
+              "")
+                echo "⏳ Waiting for the 🐘 Postgres Image job to publish the image."
+                sleep 30
+                ;;
+              skipped)
+                pnpm exec nx run persistence:postgres-image:build
+                exit 0
+                ;;
+              *)
+                echo "::error::The 🐘 Postgres Image job ended (${conclusion}) without an image."
+                exit 1
+                ;;
+            esac
+          done
 
       # Nx's task-based affected selects each task by its own inputs, so this
       # asks for a group's checks rather than the group, and adds the instances
@@ -510,20 +552,16 @@ jobs:
             github.event.pull_request.head.repo.full_name == github.repository
             && 'true' || 'false' }}
 
-  # The test legs, apart from the other checks so only they wait for the image.
-  # `!cancelled()` keeps a failed or skipped image job from skipping them, since
-  # GitHub counts a skipped required check as passed.
+  # The test legs, apart from the other checks for their longer timeout.
   test-code:
     name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
-    needs: postgres-image
     runs-on: ubuntu-latest
     permissions: *permissions
-    # A cold test run takes about 15 minutes (web suite 815s). A leg builds the
-    # image itself only when the registry cache is missing.
-    timeout-minutes: 60
+    # A cold test run takes about 15 minutes (web suite 815s), after the image's
+    # cold build when its Docker files change.
+    timeout-minutes: 96
     if: >-
-      !cancelled() &&
-      (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+      github.event_name != 'pull_request' || !github.event.pull_request.draft
     strategy:
       fail-fast: false
       matrix:

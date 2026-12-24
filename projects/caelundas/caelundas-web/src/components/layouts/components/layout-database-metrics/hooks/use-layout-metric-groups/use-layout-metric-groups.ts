@@ -46,7 +46,7 @@ export function useLayoutMetricGroups(
       ),
     [answered, expanded, failed, loaded, sort, sortMetricGroups],
   );
-  const { open, toggle } = useMetricExpansion(groups, shared);
+  const { toggle } = useMetricExpansion(groups, shared);
   const { rows } = useMetricGroupRows(groups, expanded, flattenMetricGroups);
 
   // 🏗 Setup
@@ -56,5 +56,5 @@ export function useLayoutMetricGroups(
   // ♻️ Lifecycle
 
   // 🎁 Result
-  return { expanded, groups, open, rows, toggle };
+  return { expanded, groups, rows, toggle };
 }

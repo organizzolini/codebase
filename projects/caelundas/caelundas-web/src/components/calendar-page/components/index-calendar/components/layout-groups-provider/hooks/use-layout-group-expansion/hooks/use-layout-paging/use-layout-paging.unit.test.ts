@@ -17,7 +17,7 @@ function leaf(id: string, count: null | number): LoadedGroup {
         ? null
         : {
             events: [],
-            page: { count, limit: 1, page: 1, total: count },
+            page: { count, page: 1, size: 1, total: count },
           },
     hasChildren: false,
     id,
@@ -63,8 +63,8 @@ describe(useLayoutPaging, () => {
         loadMoreEvents,
         open: OPEN,
         pages: new Map([
-          ["", { count: 2, limit: 1, page: 1, total: 2 }],
-          ["/0:a", { count: 1, limit: 1, page: 1, total: 1 }],
+          ["", { count: 2, page: 1, size: 1, total: 2 }],
+          ["/0:a", { count: 1, page: 1, size: 1, total: 1 }],
         ]),
       });
     });
@@ -84,7 +84,7 @@ describe(useLayoutPaging, () => {
         loadMore,
         loadMoreEvents,
         open: OPEN,
-        pages: new Map([["", { count: 1, limit: 1, page: 1, total: 2 }]]),
+        pages: new Map([["", { count: 1, page: 1, size: 1, total: 2 }]]),
       });
     });
 
@@ -109,8 +109,8 @@ describe(useLayoutPaging, () => {
         loadMoreEvents,
         open: new Set(["/0:b"]),
         pages: new Map([
-          ["/0:a", { count: 2, limit: 1, page: 1, total: 2 }],
-          ["/0:b", { count: 2, limit: 1, page: 1, total: 2 }],
+          ["/0:a", { count: 2, page: 1, size: 1, total: 2 }],
+          ["/0:b", { count: 2, page: 1, size: 1, total: 2 }],
         ]),
       });
     });

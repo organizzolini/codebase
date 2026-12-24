@@ -21,14 +21,16 @@ export function useTagLead(
   id?: string,
 ): UseTagLeadResult {
   // 🪝 Hooks
-  const { glyph } = useTagGlyph(label, id);
+  const { file, glyph } = useTagGlyph(label, id);
   const { iconName } = useIconName(icon);
 
   // 🏗 Setup
   const named = ICON_BY_TAG_NAME[label.split(NAME_SEPARATOR).at(-1) ?? label];
   let lead: TagLead = { kind: "icon", value: iconName ?? GENERIC_TAG_ICON };
 
-  if (glyph !== undefined) {
+  if (file !== undefined) {
+    lead = { file, kind: "glyph", value: glyph ?? "" };
+  } else if (glyph !== undefined) {
     lead = { kind: "glyph", value: glyph };
   } else if (named !== undefined) {
     lead = { kind: "icon", value: named };

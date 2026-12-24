@@ -50,7 +50,7 @@ Continuous Integration plans a pull request that changes the root and comments t
 
 The root also holds everything the cluster needs. Through `modules/linode` and `modules/cloudflare`, it creates the `organizzolini` LKE cluster (region `us-east`, Newark, one shared `g6-standard-4` pool (4 CPUs, 8 GB, about $48 a month per node) whose autoscaler is capped at one node, on the Kubernetes version hardcoded in `modules/linode/main.tf`; bump it by hand together with the version the `kubeconform` and `pluto` targets check against) and everything Cloudflare does for the public host `caelundas.organizzolini.net`. It imports the existing `organizzolini.net` zone, which it refuses to destroy, and manages no zone settings or other records. Its tunnel routes `/graphql` to `caelundas-api:80` (the Service port, which targets the API's development port) and everything else to `caelundas-web:80`, and a proxied CNAME points the host at the tunnel.
 
-Inside the cluster (`modules/kubernetes` and persistence's `database` module, called once per deployed project) it holds what must not live in git, or must exist before Argo CD. **It creates the `organizzolini`, `caelundas`, and `enumerrans` namespaces**, because the Argo CD applications do not set `CreateNamespace` for them. Through those and the persistence modules they call, it attaches a `ghcr-pull` image-pull secret in `caelundas` and in `enumerrans`, writes another `ghcr-pull` into `organizzolini` for the Postgres cluster's extension image (not on a service account: the cluster names it in `imagePullSecrets`), generates the `caelundas_username` role's password and writes it as the `caelundas-postgres` secret in both `caelundas` and `organizzolini`, does the same for `enumerrans_username` and `enumerrans-postgres`, writes `postgres-backups` and `cloudflared-token` into `organizzolini`, installs the pinned `argo-cd` chart in the core profile (no API server, Dex, or notifications; zero ApplicationSet replicas, since the chart has no switch for that controller), and installs the `argocd-apps` chart with one `root` Application that follows `infrastructure/helm/argocd` on `main`. It also publishes the cluster's kubeconfig as the `KUBECONFIG` Actions secret.
+Inside the cluster (`modules/kubernetes` and persistence's `database` module, called once per deployed project) it holds what must not live in git, or must exist before Argo CD. **It creates the `organizzolini`, `caelundas`, `enumerrans`, and `meanderaw` namespaces**, because the Argo CD applications do not set `CreateNamespace` for them. Through those and the persistence modules they call, it attaches a `ghcr-pull` image-pull secret in `caelundas`, `enumerrans`, and `meanderaw`, writes another `ghcr-pull` into `organizzolini` for the Postgres cluster's extension image (not on a service account: the cluster names it in `imagePullSecrets`), generates the `caelundas_username` role's password and writes it as the `caelundas-postgres` secret in both `caelundas` and `organizzolini`, does the same for `enumerrans` and `meanderaw`, generates each project's read-only login as the `<project>-postgres-reader` secret in `organizzolini` alone, writes `postgres-backups` and `cloudflared-token` there, installs the pinned `argo-cd` chart in the core profile (no API server, Dex, or notifications; zero ApplicationSet replicas, since the chart has no switch for that controller), and installs the `argocd-apps` chart with one `root` Application that follows `infrastructure/helm/argocd` on `main`. It also publishes the cluster's kubeconfig as the `KUBECONFIG` Actions secret.
 
 In CI the Cloudflare account and zone IDs come from the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_ZONE_ID` repository secrets, next to `CLOUDFLARE_API_TOKEN`. The readiness wait runs `kubectl`, which must be on `PATH`.
 
@@ -62,13 +62,53 @@ The Cloudflare token needs these permissions, and nothing else (the tunnel and i
 - Zone → Zone → Read, on `organizzolini.net` only
 - Zone → DNS → Edit, on `organizzolini.net` only
 
-**Reaching the cluster**: on a Mac, `setup` (or `nx run installation:start:kubeconfig`) downloads the kubeconfig with `linode-cli` into the gitignored `.kube/config`, where the devcontainers and VS Code already look. Otherwise, the root has one output, the sensitive `kubeconfig`. The `KUBECONFIG` Actions secret is write-only and serves the workflows, so an operator reads the output from state with the backend variables CI uses (`TF_STATE_BUCKET`, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`):
+**Reaching the cluster**: on a Mac, `setup` (or `nx run installation:start:kubeconfig`) downloads the kubeconfig with `linode-cli` into the gitignored `.kube/config`, where the devcontainers and VS Code already look. Otherwise, the administrator's kubeconfig is the sensitive `kubeconfig` output. The `KUBECONFIG` Actions secret is write-only and serves the workflows, so an operator reads the output from state with the backend variables CI uses (`TF_STATE_BUCKET`, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`):
 
 ```bash
 nx run infrastructure:terraform-init
 (cd infrastructure/terraform && umask 077 && terraform output -raw kubeconfig > ~/.kube/organizzolini.yaml)
 export KUBECONFIG=~/.kube/organizzolini.yaml
 kubectl get applications -n argocd   # every Application Synced and Healthy
+```
+
+### Read-Only Access for Agents
+
+Cloud agents get the `cluster-reader` account, never the administrator's kubeconfig. It reads namespaced resources, pod logs, nodes, volumes and the operators' resources, forwards ports in `organizzolini`, `caelundas`, `enumerrans`, and `meanderaw`, and reads each project's `<project>-postgres-reader` Secret, by name. RBAC gives it no exec and no write to any Kubernetes object.
+
+Each Secret holds that project's `<project>_reader` database login, for its production and staging databases alike. It may read only that project's schema, has no write grant on any table, and cannot read DuckLake tables. It gets its grants when the project's API or CLI next starts against a database. Never give it `pg_read_all_data` or DuckLake access: DuckDB reads server files.
+
+**Port forwarding is wider than that.** Kubernetes cannot limit it by port, so the account reaches every port a pod in those three namespaces listens on, loopback included, and only the service behind a port guards it. The CloudNativePG instance manager serves `localhost:8010` without authentication, so the account can re-run an existing `Backup` and set the cluster's WAL archiving status condition.
+
+After the apply, with the backend variables above exported and the root initialized (`nx run infrastructure:terraform-init`), print its kubeconfig as one base64 line, on macOS or Linux, and hand that to the agent's environment as a secret:
+
+```bash
+(cd infrastructure/terraform && terraform output -raw cluster_reader_kubeconfig | base64 | tr -d '\n')
+```
+
+Check what it may do with that kubeconfig (`pods/exec` as an argument would name a pod called `exec`, so ask with `--subresource`):
+
+```bash
+kubectl auth can-i get secret/caelundas-postgres-reader -n organizzolini  # yes
+kubectl auth can-i get secret/caelundas-postgres -n organizzolini         # no
+kubectl auth can-i get pods --subresource=exec -n organizzolini           # no
+kubectl auth can-i create pods --subresource=exec -n organizzolini        # no
+kubectl auth can-i delete deployments --all-namespaces                    # no
+```
+
+**Rotate the token** by replacing its Secret, which revokes the old token at once. It is an ordinary apply of the root, so export the variables [Manage Terraform](#manage-terraform) lists, and run it from an up-to-date `main`. Then extract the kubeconfig again and replace the agents' copy.
+
+```bash
+nx run infrastructure:terraform-init
+(cd infrastructure/terraform && terraform apply -replace='module.cluster_reader.kubernetes_secret_v1.token')
+```
+
+A new token does not change the database passwords its holder has already read. After a leak, replace those too, one `-replace` per project, with the same variables exported:
+
+```bash
+(cd infrastructure/terraform && terraform apply \
+  -replace='module.database["caelundas"].random_password.reader' \
+  -replace='module.database["enumerrans"].random_password.reader' \
+  -replace='module.database["meanderaw"].random_password.reader')
 ```
 
 ### Merging the Stack
@@ -84,7 +124,7 @@ Owner prerequisites, all in one place:
 - **Actions secrets**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_ZONE_ID` (secrets, not variables).
 - **`LINODE_TOKEN`**: Object Storage and Kubernetes read and write.
 - **`GH_TOKEN`**: able to write Actions secrets.
-- **`GHCR_PULL_TOKEN`**: a classic personal access token with only `read:packages`, owned by the login in `ghcr_pull_username` (default `JimmyPaolini`), who must be able to read the three Caelundas packages and `persistence`. The images stay private: Terraform turns the token into a `ghcr-pull` Secret in the `caelundas` and `enumerrans` namespaces, attached to each one's default service account so every pod pulls with it, and into another in `organizzolini`, which the Postgres cluster names in its `imagePullSecrets`. GHCR takes only classic tokens for this. Plans fail on an empty token.
+- **`GHCR_PULL_TOKEN`**: a classic personal access token with only `read:packages`, owned by the login in `ghcr_pull_username` (default `JimmyPaolini`), who must be able to read the three Caelundas packages and `persistence`. The images stay private: Terraform turns the token into a `ghcr-pull` Secret in the `caelundas`, `enumerrans`, and `meanderaw` namespaces, attached to each one's default service account so every pod pulls with it, and into another in `organizzolini`, which the Postgres cluster names in its `imagePullSecrets`. GHCR takes only classic tokens for this. Plans fail on an empty token.
 
 ### Run Local Services
 

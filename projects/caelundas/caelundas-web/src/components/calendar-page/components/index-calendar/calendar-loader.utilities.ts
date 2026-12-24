@@ -1,14 +1,22 @@
+import { ZodError } from "zod";
+
+import { TOTAL_DURATION_NAME } from "../../../calendar-frame/events-api.constants";
 import {
   describeDataset,
   findFacets,
+  metricCatalogOptions,
+  readShared,
 } from "../../../calendar-frame/events-api.utilities";
 import {
   readEvents,
   resolveQueries,
   resolveTreeInputs,
 } from "../../../layouts/components/layout-sections/calendar-reads.utilities";
-import { toSortLevels } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.schemas";
-import { readOpeningLayout } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.utilities";
+import { BASE_COLUMNS } from "../../../layouts/components/layout-sections/components/layout-database-table/layout-database-table.constants";
+import { readDateView } from "../../../query-bar/components/date-facet/date-facet.utilities";
+import { listTagKeys } from "../../../query-bar/hooks/use-calendar-query/use-calendar-query.utilities";
+import { readOpeningLayout } from "../../../query-bar/hooks/use-layout-parameters/layout-names.utilities";
+import { readSelectedMetrics } from "../../../query-bar/query-string.utilities";
 
 import {
   chooseMetrics,
@@ -28,7 +36,7 @@ import type {
   DateSpan,
   EventsDataset,
 } from "../../../calendar-frame/events-api.types";
-import type { CalendarSearch } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
+import type { CalendarSearch } from "../../../query-bar/hooks/use-layout-parameters/hooks/use-layout-query/calendar-search.types";
 import type { CalendarData } from "./calendar-loader.types";
 import type { ChosenMetrics } from "./components/calendar-providers/components/metric-catalog-provider/calendar-metrics.types";
 import type { QueryClient } from "@tanstack/react-query";
@@ -71,7 +79,7 @@ export async function loadCalendar(
       ? Promise.resolve(null)
       : readLayoutMetrics(client, {
           chosen,
-          compare: search["layout.compare"],
+          compare: search.display?.includes("compare"),
           days: inputs.days,
           filter: queries.filter,
           grouping: queries.grouping,
@@ -115,6 +123,13 @@ export async function loadCalendar(
   };
 }
 
+/** The days the reads of a link's page cover, first and last. */
+export function readWindowDays(
+  linkSearch: CalendarSearch,
+): readonly [string, string] {
+  return toDays(resolveWindow(linkSearch).visible);
+}
+
 // 🔏 Private Functions
 
 /**
@@ -139,13 +154,52 @@ async function readBasics(
     describeDataset(client, signal),
     chooseMetrics(client, {
       layout: search.layout,
-      linked: search["select.metrics"],
+      linked: readSelectedMetrics(search.select),
       signal,
-      sort: toSortLevels(search.sort),
+      sort: search.sort ?? [],
     }),
   ]);
 
+  await refuseUnknownNames(client, search.select ?? [], { facets, signal });
+
   return { anchor, chosen, dataset, facets, read, search, visible };
+}
+
+/**
+ * Refuses the link as a broken one when it names a column, tag or metric there is none of.
+ */
+async function refuseUnknownNames(
+  client: QueryClient,
+  select: readonly string[],
+  {
+    facets,
+    signal,
+  }: Readonly<{ facets: FacetFieldsFragment[]; signal: AbortSignal }>,
+): Promise<void> {
+  // The link names the duration metric in full, as `duration` is the column.
+  const known = new Set([...listTagKeys(facets), TOTAL_DURATION_NAME]);
+
+  for (const { id } of BASE_COLUMNS) known.add(id);
+
+  const others = select.filter((name) => !known.has(name));
+
+  if (others.length === 0) return;
+
+  const { metrics } = await readShared(client, metricCatalogOptions(), signal);
+  const slugs = new Set(metrics.map(({ slug }) => slug));
+  const unknown = others.find((name) => !slugs.has(name));
+
+  if (unknown === undefined) return;
+
+  throw new Error(`No column, tag or metric is named "${unknown}".`, {
+    cause: new ZodError([
+      {
+        code: "custom",
+        message: `No column, tag or metric is named "${unknown}".`,
+        path: ["select"],
+      },
+    ]),
+  });
 }
 
 /**
@@ -162,14 +216,15 @@ function resolveWindow(linkSearch: CalendarSearch): {
     ...linkSearch,
     layout: readOpeningLayout(linkSearch.layout),
   };
-  const anchor = parseCalendarDate(search["layout.date"], new Date());
+  const view = readDateView(search.filter, search.layout);
+  const anchor = parseCalendarDate(view.day, new Date());
 
   return {
     anchor,
     search,
     ...getLayoutDays(search.layout, anchor, {
-      lastDay: search["layout.end"],
-      scale: search["layout.scale"],
+      lastDay: view.lastDay,
+      scale: view.scale,
     }),
   };
 }

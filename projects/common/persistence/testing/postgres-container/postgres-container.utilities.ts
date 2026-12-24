@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { DataSource } from "typeorm";
@@ -18,6 +19,8 @@ import {
   CRON_PAUSE_TIMEOUT_MILLISECONDS,
   POSTGRES_CONTAINER_IMAGE,
   POSTGRES_CONTAINER_INITIALIZATION_PATH,
+  POSTGRES_DOCKER_FOLDER_URL,
+  PUBLISHED_POSTGRES_IMAGE_PREFIX,
   REAPER_CONTAINER_IMAGE,
 } from "./postgres-container.constants";
 
@@ -158,6 +161,44 @@ export function postgresInitializationSql(
 }
 
 /**
+ * The image to start: the local build, or else the one CI published for this
+ * commit's Docker files, pulled on first use.
+ */
+export async function resolvePostgresImage(): Promise<string> {
+  if (await isImageHeld(POSTGRES_CONTAINER_IMAGE)) {
+    return POSTGRES_CONTAINER_IMAGE;
+  }
+
+  try {
+    const tree = await run("git", [
+      "-C",
+      fileURLToPath(POSTGRES_DOCKER_FOLDER_URL),
+      "rev-parse",
+      "HEAD:./",
+    ]);
+    const published = `${PUBLISHED_POSTGRES_IMAGE_PREFIX}${tree.trim()}`;
+    if (!(await isImageHeld(published))) {
+      // Named, so another processor's image fails here rather than runs emulated.
+      const architecture = process.arch === "x64" ? "amd64" : process.arch;
+      await run("docker", [
+        "pull",
+        "--quiet",
+        "--platform",
+        `linux/${architecture}`,
+        published,
+      ]);
+    }
+
+    return published;
+  } catch (error) {
+    throw new Error(
+      `Docker image ${POSTGRES_CONTAINER_IMAGE} is not built, and the published one could not be pulled. Run: nx run persistence:postgres-image:build`,
+      { cause: error },
+    );
+  }
+}
+
+/**
  * Starts a throwaway analytical Postgres with the local layout and the
  * project's real migrations. Resolves with the role's connection, never the
  * admin login.
@@ -171,7 +212,7 @@ export async function startPostgresContainer({
 }: PostgresContainerOptions): Promise<StartedPostgresContainer> {
   // Testcontainers reads this before starting its reaper; only Postgres falls back.
   process.env["RYUK_CONTAINER_IMAGE"] ??= REAPER_CONTAINER_IMAGE;
-  await assertLocalImageBuilt(POSTGRES_CONTAINER_IMAGE);
+  const image = await resolvePostgresImage();
 
   const layout = postgresConnection({
     environment: {},
@@ -188,7 +229,7 @@ export async function startPostgresContainer({
   if (cronDatabase === undefined) {
     throw new Error(`${ANALYTICAL_SETTINGS_URL} must set cron.database_name`);
   }
-  const container = await new PostgreSqlContainer(POSTGRES_CONTAINER_IMAGE)
+  const container = await new PostgreSqlContainer(image)
     .withCommand(["postgres", ...settings])
     .withEnvironment({
       POSTGRES_INITDB_ARGS: "--locale-provider=builtin --locale=C.UTF-8",
@@ -251,24 +292,15 @@ export async function startPostgresContainer({
 
 // 🔏 Private Functions
 
-/**
- * Fails with the build command when the image is missing, since Testcontainers
- * would try to pull an unpublished name.
- */
-async function assertLocalImageBuilt(image: string): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    execFile("docker", ["image", "inspect", image], (error) => {
-      if (error) {
-        reject(
-          new Error(
-            `Docker image ${image} is not built. Run: nx run persistence:postgres-image:build`,
-          ),
-        );
-      } else {
-        resolve();
-      }
-    });
-  });
+/** Whether this machine's Docker already holds the image. */
+async function isImageHeld(image: string): Promise<boolean> {
+  try {
+    await run("docker", ["image", "inspect", image]);
+
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -276,19 +308,16 @@ async function assertLocalImageBuilt(image: string): Promise<void> {
  * `withResourcesQuota` cannot: it leaves as much swap again.
  */
 async function limitMemory(id: string, bytes: number): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    execFile(
-      "docker",
-      ["update", `--memory=${bytes}`, `--memory-swap=${bytes}`, id],
-      (error) => {
-        if (error) {
-          reject(new Error(`Cannot limit container ${id}`, { cause: error }));
-        } else {
-          resolve();
-        }
-      },
-    );
-  });
+  try {
+    await run("docker", [
+      "update",
+      `--memory=${bytes}`,
+      `--memory-swap=${bytes}`,
+      id,
+    ]);
+  } catch (error) {
+    throw new Error(`Cannot limit container ${id}`, { cause: error });
+  }
 }
 
 /** Returns the name when it is a plain lowercase identifier, which SQL can take unquoted. */
@@ -297,4 +326,20 @@ function requireIdentifier(value: string, option: string): string {
     throw new Error(`Invalid ${option}: ${value}`);
   }
   return value;
+}
+
+/** Runs a command and resolves with what it printed. */
+async function run(
+  file: string,
+  commandArguments: readonly string[],
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    execFile(file, commandArguments, (error, stdout) => {
+      if (error) {
+        reject(new Error(`${file} failed: ${error.message}`, { cause: error }));
+      } else {
+        resolve(stdout);
+      }
+    });
+  });
 }

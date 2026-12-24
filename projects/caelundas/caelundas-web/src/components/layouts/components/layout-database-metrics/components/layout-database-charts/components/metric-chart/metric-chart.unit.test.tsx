@@ -26,7 +26,6 @@ function createProperties(
   return {
     bars: [createChartBar()],
     metric: getMetric("events"),
-    onOpen: vi.fn<(parent: string, id: string, color?: string) => void>(),
     onToggle: vi.fn<(id: string, color?: string) => void>(),
     ...overrides,
   };
@@ -79,7 +78,9 @@ describe(MetricChart, () => {
     const onSort = vi.fn<() => void>();
 
     render(
-      <MetricChart {...createProperties({ onSort, sortDirection: "ASC" })} />,
+      <MetricChart
+        {...createProperties({ onSort, sortDirection: "ASCENDING" })}
+      />,
     );
     fireEvent.click(
       screen.getByRole("button", { name: "Sort by Events: ascending" }),

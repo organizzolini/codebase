@@ -2,13 +2,11 @@ import type {
   CalendarEventsQueryVariables,
   EventFilterCombinator,
   EventTagFieldsFragment,
-  FacetValueFieldsFragment,
   FilterItemInput,
   FilterOperator,
   PaginationInput,
   SortLevelInput,
 } from "../../graphql/generated/operations";
-import type { QuerySortLevel } from "../query-bar/components/sort-strip/sort-strip.types";
 import type { QueryFunction, QueryKey } from "@tanstack/react-query";
 
 // 🏷️ Types
@@ -166,22 +164,9 @@ export interface EventFilterRuleInput {
 }
 
 /**
- * Grouping levels and optional color level carried through client state.
+ * Each level's slugs, as the link and the API's grouping take them.
  */
-export interface EventGroupingInput {
-  colorBy?: EventGroupLevelInput | null | undefined;
-  levels?: EventGroupLevelInput[] | null | undefined;
-}
-
-/**
- * One grouping level carried through client state before translation to `calendarEvents.grouping`.
- */
-export interface EventGroupLevelInput {
-  depth?: null | number | undefined;
-  field: string;
-  parent?: null | string | undefined;
-  tags?: null | string[] | undefined;
-}
+export type EventGrouping = readonly (readonly string[])[];
 
 /**
  * One page answered: events and place.
@@ -225,9 +210,18 @@ export interface EventsReadQuery {
   /** Only the events starting or ending on one of `days`. */
   edgesOnly?: boolean | undefined;
   filter?: EventFilterGroupInput | null | undefined;
-  grouping?: EventGroupingInput | null | undefined;
+  grouping?: EventGrouping | undefined;
   select?: EventSelectionInput | null | undefined;
-  sort?: null | QuerySortLevel[] | undefined;
+  sort?: null | SortLevelInput[] | undefined;
+}
+
+/**
+ * One filter rule as the link and the API spell it.
+ */
+export interface FilterRule {
+  field: string;
+  operator: FilterOperator;
+  values: string[];
 }
 
 /**
@@ -239,15 +233,13 @@ export interface GroupBatchRead {
 }
 
 /**
- * Extra counts, metrics, and chart preview keys for a group read.
+ * Extra counts and metrics for a group read.
  */
 export interface GroupExtras {
   columns?: null | string[] | undefined;
   compareToPrevious?: boolean | null | undefined;
   days?: boolean | null | undefined;
   metrics?: null | string[] | undefined;
-  /** Groupable parent tag keys whose child tags Charts previews. */
-  previews?: readonly string[] | undefined;
   /** Spans whose running events each group counts. */
   spans?: readonly EventSpan[] | undefined;
   tagRoot?: null | string | undefined;
@@ -269,7 +261,6 @@ export interface GroupNodeRead {
   key: null | string;
   label: string;
   level: number;
-  previews?: MetricGroup[];
   /** Events running through each span asked, in order. */
   spanCounts?: readonly number[];
   values?: MetricValue[];
@@ -290,7 +281,7 @@ export interface GroupPageRead {
 export interface GroupPagesOptions {
   /** Levels to open beneath each parent. */
   depth: number;
-  /** What else to count or preview in each group. */
+  /** What else to count in each group. */
   extras?: GroupExtras | undefined;
   /** The page of each level to read. */
   page: PageQuery;
@@ -315,7 +306,6 @@ export interface LoadedGroup {
   key: null | string;
   label: string;
   level: number;
-  previews?: MetricGroup[];
   /** Events running through each span asked, in order. */
   spanCounts?: readonly number[];
   values?: MetricValue[];
@@ -327,7 +317,7 @@ export interface LoadedGroup {
 export type MetricDirection = "down" | "flat" | "up";
 
 /**
- * A metrics tree group: values, loaded subgroups and child-tag previews.
+ * A metrics tree group: values and loaded subgroups.
  */
 export interface MetricGroup {
   /** The subgroups loaded beneath it; none until its level is. */
@@ -335,15 +325,12 @@ export interface MetricGroup {
   /** Whether it has subgroups to open into, loaded or not. */
   hasChildren?: boolean;
   id: string;
-  isPreview: boolean;
   key: null | string;
   label: string;
   level: number;
   path: null | string;
   /** What an open group still waits for, drawn as placeholders. */
   pending?: PendingContents;
-  /** The child tags its events carry, each measured. */
-  previews?: readonly MetricGroup[];
   rank: null | string;
   values: MetricValue[];
 }
@@ -381,23 +368,13 @@ export interface MetricValue {
 }
 
 /**
- * A tag a menu lists, and whether it is only a folder.
- */
-export interface OfferedValue {
-  folder: boolean;
-  value: FacetValueFieldsFragment;
-}
-
-/**
  * Prebuilt base and grouping context for `toOpenGroupCall`.
  */
 export interface OpenGroupCallContext {
   base: CalendarEventsVariables;
   /** What the level's count reads count. */
   extras?: GroupExtras | undefined;
-  /** Groupable parent tag keys for scoping default `tag:*` levels. */
-  groupableParents?: readonly string[] | undefined;
-  grouping?: EventGroupingInput | null | undefined;
+  grouping?: EventGrouping | undefined;
   isLeaf?: boolean | undefined;
   pagination?: PaginationInput | undefined;
 }
@@ -407,8 +384,6 @@ export interface OpenGroupCallContext {
  */
 export type OpenGroupCallQuery = EventsReadQuery & {
   extras?: GroupExtras | undefined;
-  /** Groupable parent tag keys for scoping default `tag:*` levels. */
-  groupableParents?: readonly string[] | undefined;
   page?: number | PageQuery | undefined;
   pageSize?: number | undefined;
 };
@@ -425,18 +400,18 @@ export interface OpenGroupStep {
  */
 export interface PageData {
   count: number;
-  limit: number;
   page: number;
+  size: number;
   total: number;
 }
 
 /**
- * A page's place from 1 and row limit; `flat` counts events.
+ * A page's place from 1 and size in rows; `flat` counts events.
  */
 export interface PageQuery {
   flat?: boolean;
-  limit: number;
   page: number;
+  size: number;
 }
 
 /**
@@ -444,15 +419,6 @@ export interface PageQuery {
  */
 export interface PendingContents {
   kind: "events" | "groups";
-}
-
-/**
- * Tracks a tag node's preview call indices.
- */
-export interface PreviewSlot {
-  currentIndex: number;
-  node: GroupNodeRead;
-  previousIndex?: number;
 }
 
 /** A read the client keeps: its key and its fetch. */

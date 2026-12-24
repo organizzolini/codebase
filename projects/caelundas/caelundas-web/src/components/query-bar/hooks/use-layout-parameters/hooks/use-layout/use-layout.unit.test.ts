@@ -1,0 +1,131 @@
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { dateRule } from "../../../../../../../testing/event-filters";
+
+import { useLayout } from "./use-layout";
+
+import type { CalendarSearch } from "../use-layout-query/calendar-search.types";
+
+vi.hoisted(() => {
+  vi.resetModules();
+});
+
+const navigate = vi.hoisted(() =>
+  vi.fn<
+    (options: {
+      replace: boolean;
+      search: (previous: CalendarSearch) => CalendarSearch;
+    }) => Promise<void>
+  >(),
+);
+
+vi.mock(import("@tanstack/react-router"), () => ({
+  useNavigate: () => navigate as never,
+  useSearch: (() => ({})) as never,
+}));
+
+/**
+ * The search the latest navigation wrote, over an empty one or the one given.
+ */
+function readWritten(previous: CalendarSearch = {}): {
+  replace: boolean;
+  search: CalendarSearch;
+} {
+  const [options] = navigate.mock.lastCall ?? [];
+
+  if (options === undefined) {
+    throw new Error("Expected a navigation");
+  }
+
+  return { replace: options.replace, search: options.search(previous) };
+}
+
+describe(useLayout, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useLayout("America/New_York"));
+
+    expect(result.current).toStrictEqual({
+      handleDateChange: expect.any(Function),
+      handleDayOpen: expect.any(Function),
+      handleLayoutChange: expect.any(Function),
+      handleRangeChange: expect.any(Function),
+    });
+  });
+
+  it("opens the layout below a day as a new entry, keeping the rest of the link", () => {
+    const { result } = renderHook(() => useLayout("America/New_York"));
+
+    result.current.handleDayOpen("week", "2026-03-12");
+
+    expect(readWritten()).toStrictEqual({
+      replace: false,
+      search: {
+        display: undefined,
+        filter: [dateRule("2026-03-08", "2026-03-14")],
+        layout: "calendar-week",
+        page: undefined,
+      },
+    });
+  });
+
+  it("writes nothing for a level no layout shows", () => {
+    navigate.mockClear();
+
+    const { result } = renderHook(() => useLayout("America/New_York"));
+
+    result.current.handleDayOpen("year", "2026-03-12");
+
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("snaps the linked days to a new calendar layout, leaving them for any other", () => {
+    const { result } = renderHook(() => useLayout("America/New_York"));
+    const linked = { filter: [dateRule("2026-12-23", "2026-12-31")] };
+
+    result.current.handleLayoutChange("calendar-week");
+
+    expect(readWritten(linked).search.filter).toStrictEqual([
+      dateRule("2026-12-20", "2026-12-26"),
+    ]);
+
+    result.current.handleLayoutChange("table");
+
+    expect(readWritten(linked).search.filter).toStrictEqual(linked.filter);
+  });
+
+  it("writes no days on a layout change of a link that names none", () => {
+    const { result } = renderHook(() => useLayout("America/New_York"));
+
+    result.current.handleLayoutChange("calendar-week");
+
+    expect(readWritten().search).not.toHaveProperty("filter");
+  });
+
+  it("shows the period of an instant's day in the data's zone", () => {
+    const { result } = renderHook(() => useLayout("America/New_York"));
+
+    result.current.handleDateChange(new Date("2027-01-01T03:00:00.000Z"));
+
+    expect(readWritten({ layout: "calendar-day" }).search.filter).toStrictEqual(
+      [dateRule("2026-12-31")],
+    );
+  });
+
+  it("writes a range's days, snapped to the layout", () => {
+    const { result } = renderHook(() => useLayout("America/New_York"));
+    const range = { from: "2026-11-03", to: "2026-11-09" };
+
+    result.current.handleRangeChange("table", range);
+
+    expect(readWritten().search.filter).toStrictEqual([
+      dateRule("2026-11-03", "2026-11-09"),
+    ]);
+
+    result.current.handleRangeChange("calendar-week", range);
+
+    expect(readWritten().search.filter).toStrictEqual([
+      dateRule("2026-11-01", "2026-11-07"),
+    ]);
+  });
+});

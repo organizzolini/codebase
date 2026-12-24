@@ -11,7 +11,6 @@ describe(ChartTooltipHeading, () => {
       <ChartTooltipHeading
         bar={createChartBar()}
         className="chart-tooltip-heading"
-        hidden={0}
       />,
     );
 
@@ -21,19 +20,13 @@ describe(ChartTooltipHeading, () => {
   });
 
   it("names the group alone when it is not compared", () => {
-    render(
-      <ChartTooltipHeading
-        bar={createChartBar()}
-        hidden={0}
-      />,
-    );
+    render(<ChartTooltipHeading bar={createChartBar()} />);
 
     expect(screen.getByText("Alpha")).toBeDefined();
     expect(screen.queryByTestId("chart-tooltip-change")).toBeNull();
-    expect(screen.queryByText(/not listed/)).toBeNull();
   });
 
-  it("gives the change with its percent, and how many pieces are left out", () => {
+  it("gives the change with its percent", () => {
     render(
       <ChartTooltipHeading
         bar={createChartBar({
@@ -44,14 +37,12 @@ describe(ChartTooltipHeading, () => {
             text: "+2 events",
           },
         })}
-        hidden={3}
       />,
     );
 
     expect(screen.getByTestId("chart-tooltip-change").textContent).toBe(
       "+2 events (+50%)",
     );
-    expect(screen.getByText("3 more not listed")).toBeDefined();
   });
 
   it("gives the change alone when it has no percent", () => {
@@ -65,7 +56,6 @@ describe(ChartTooltipHeading, () => {
             text: "No change",
           },
         })}
-        hidden={0}
       />,
     );
 

@@ -1,10 +1,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  createChartBar,
-  createChartSegment,
-} from "../../../../../../../../../testing/metrics/chart-bars";
+import { createChartBar } from "../../../../../../../../../testing/metrics/chart-bars";
 import { getMetric } from "../../../../../../../../../testing/metrics/metric-catalog";
 
 import { useChartsAxis } from "./use-charts-axis";
@@ -114,14 +111,11 @@ describe(useChartsAxis, () => {
   });
 
   describe(findChartMaximum, () => {
-    it("is the biggest stack or previous value, and none without bars", () => {
+    it("is the biggest value or previous value, and none without bars", () => {
       expect(findChartMaximum([])).toBe(0);
       expect(findChartMaximum([createChartBar()])).toBe(6);
       expect(
-        findChartMaximum([
-          createChartBar(),
-          createChartBar({ previous: 9, segments: [createChartSegment()] }),
-        ]),
+        findChartMaximum([createChartBar(), createChartBar({ previous: 9 })]),
       ).toBe(9);
     });
   });

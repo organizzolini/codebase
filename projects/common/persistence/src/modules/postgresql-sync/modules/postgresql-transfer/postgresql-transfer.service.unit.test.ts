@@ -7,6 +7,7 @@ import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/p
 import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
 import { PostgresqlMergeService } from "../postgresql-merge/postgresql-merge.service";
 import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgresql-port-forward.service";
+import { PostgresqlRefreshService } from "../postgresql-refresh/postgresql-refresh.service";
 
 import { PostgresqlTransferService } from "./postgresql-transfer.service";
 
@@ -14,6 +15,7 @@ const moduleOptions = {
   mocks: [
     PostgresqlMergeService,
     PostgresqlPortForwardService,
+    PostgresqlRefreshService,
     PostgresqlUtilitiesService,
   ],
   providers: [PostgresqlTablesService],

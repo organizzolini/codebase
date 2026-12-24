@@ -1,6 +1,5 @@
 import { readCalendarEvents } from "../../../../../calendar-frame/events-api.utilities";
-import { ALL_TAGS_FIELD } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.constants";
-import { DEFAULT_PAGE_SIZE } from "../../../../../query-bar/components/layout-strips/components/page-strip/page-strip.constants";
+import { DEFAULT_PAGE_SIZE } from "../../../../../layouts/components/layout-sections/calendar-reads.constants";
 
 import { toCalendarEventsInput } from "./hooks/use-group-levels/calendar-events-api.utilities";
 import { TOP_LEVEL } from "./hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.constants";
@@ -82,7 +81,7 @@ export async function findGroupPages(
             ...wave.query,
             base: bases.current,
             extras: options.extras,
-            pagination: { page: target.page, size: options.page.limit },
+            pagination: { page: target.page, size: options.page.size },
           },
           target.parent,
           plan.counts,
@@ -93,7 +92,7 @@ export async function findGroupPages(
                 {
                   ...wave.query,
                   base: bases.previous,
-                  pagination: { page: target.page, size: options.page.limit },
+                  pagination: { page: target.page, size: options.page.size },
                 },
                 target.parent,
               ),
@@ -117,7 +116,7 @@ export async function findGroupPages(
                 ...wave.query,
                 base: bases.leaf,
                 isLeaf: true,
-                pagination: { page: target.page, size: options.page.limit },
+                pagination: { page: target.page, size: options.page.size },
               },
               target.parent,
             ),
@@ -133,7 +132,6 @@ export async function findGroupPages(
     );
     const levels = toGroupPages(answers, plan.levelSlots, wave.query);
     const extraBatch = buildExtraCalls(
-      bases,
       { extras: options.extras, levels },
       {
         answers: answers.slice(plan.calls.length),
@@ -145,7 +143,6 @@ export async function findGroupPages(
     applyExtraAnswers(
       extraBatch,
       await readCalendarEvents(client, extraBatch.calls, options.signal),
-      options.extras,
     );
     wave = advanceExpandWave(levels, answers, {
       eventSlots: plan.eventSlots,
@@ -158,7 +155,7 @@ export async function findGroupPages(
 
 /**
  * Reads group levels and leaf event pages together through `calendarEvents`,
- * with a follow-up for `previews`.
+ * with a follow-up for further counts.
  */
 export async function readGroupBatch(
   client: QueryClient,
@@ -169,7 +166,7 @@ export async function readGroupBatch(
     signal?: AbortSignal | undefined;
   }>,
 ): Promise<GroupBatchRead> {
-  const limit = query.pageSize ?? DEFAULT_PAGE_SIZE;
+  const size = query.pageSize ?? DEFAULT_PAGE_SIZE;
   const bases = {
     current: toCalendarEventsInput(query),
     leaf: toCalendarEventsInput({
@@ -209,7 +206,7 @@ export async function readGroupBatch(
           ...query,
           base: bases.current,
           extras: query.extras,
-          pagination: { page: target.page, size: limit },
+          pagination: { page: target.page, size },
         },
         target.parent,
         plan.counts,
@@ -220,7 +217,7 @@ export async function readGroupBatch(
               {
                 ...query,
                 base: bases.previous,
-                pagination: { page: target.page, size: limit },
+                pagination: { page: target.page, size },
               },
               target.parent,
             ),
@@ -244,7 +241,7 @@ export async function readGroupBatch(
               ...query,
               base: bases.leaf,
               isLeaf: true,
-              pagination: { page: target.page, size: limit },
+              pagination: { page: target.page, size },
             },
             target.parent,
           ),
@@ -260,7 +257,6 @@ export async function readGroupBatch(
   );
   const levels = toGroupPages(answers, plan.levelSlots, query);
   const extraBatch = buildExtraCalls(
-    bases,
     { extras: query.extras, levels },
     {
       answers: answers.slice(plan.calls.length),
@@ -272,7 +268,6 @@ export async function readGroupBatch(
   applyExtraAnswers(
     extraBatch,
     await readCalendarEvents(client, extraBatch.calls, options.signal),
-    query.extras,
   );
 
   return { events: collectEventPages(answers, plan.eventSlots), levels };
@@ -287,11 +282,7 @@ export function toOpenGroupCall(
   const steps = typeof path === "string" ? parseGroupPath(path) : path;
   const remaining = context.isLeaf
     ? []
-    : resolveRemainingGrouping(
-        context,
-        steps,
-        readNextLevelField(context.grouping, steps.length),
-      );
+    : (context.base.grouping ?? []).slice(steps.length, steps.length + 1);
 
   const call = assembleOpenCall(context.base, {
     filtering: buildPathFiltering(context.base, steps),
@@ -433,47 +424,10 @@ function initExpandWave(
       ...query,
       extras: options.extras,
       page: options.page.page,
-      pageSize: options.page.limit,
+      pageSize: options.page.size,
     },
     remaining: options.depth,
   };
-}
-
-/** Reads the grouping field at `depth`, or undefined when past the last level. */
-function readNextLevelField(
-  grouping: OpenGroupCallContext["grouping"],
-  depth: number,
-): string | undefined {
-  return grouping?.levels?.[depth]?.field;
-}
-
-/** Computes remaining grouping levels for an opened path, scoping `tag:*` to the opened parent. */
-function resolveRemainingGrouping(
-  context: Readonly<OpenGroupCallContext>,
-  steps: readonly OpenGroupStep[],
-  nextField: string | undefined,
-): string[][] {
-  const baseGrouping = context.base.grouping ?? [];
-
-  if (steps.length >= baseGrouping.length) {
-    return [];
-  }
-
-  const lastStep = steps.at(-1);
-
-  if (lastStep === undefined || nextField !== ALL_TAGS_FIELD) {
-    return baseGrouping.slice(steps.length, steps.length + 1);
-  }
-
-  if (lastStep.key === null) {
-    return [];
-  }
-
-  const parents = context.groupableParents;
-
-  return parents === undefined || parents.includes(lastStep.key)
-    ? [[lastStep.key]]
-    : [];
 }
 
 /** Ensures `events` is selected on grouped calls. */

@@ -148,6 +148,21 @@ describe(MeaningService, () => {
     });
   });
 
+  it("is unavailable when what is thrown is not an error, logging it", async () => {
+    expect.hasAssertions();
+
+    inference.embedOnce.mockRejectedValue("socket closed");
+
+    await expect(service.relationsOf(["love"], [])).rejects.toMatchObject(
+      UNAVAILABLE,
+    );
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(String),
+      { model: "model", reason: "socket closed" },
+    );
+  });
+
   it("is unavailable, saving nothing, when the vectors are of another width", async () => {
     expect.hasAssertions();
 

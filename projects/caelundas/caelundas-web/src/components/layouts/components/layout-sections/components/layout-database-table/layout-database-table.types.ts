@@ -1,13 +1,15 @@
-import type { FacetFieldsFragment } from "../../../../../../graphql/generated/operations";
+import type {
+  FacetFieldsFragment,
+  SortLevelInput,
+} from "../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventGroupLevelInput,
+  EventGrouping,
   PendingContents,
 } from "../../../../../calendar-frame/events-api.types";
 import type { GroupTree } from "../../../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-group-levels/hooks/use-group-level-store/calendar-group-tree.types";
-import type { DateRangeValue } from "../../../../../query-bar/components/filter-strip/components/calendar-date-picker/calendar-date-picker.types";
-import type { EventGroupNode } from "../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
-import type { QuerySortLevel } from "../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { DateRangeValue } from "../../../../../query-bar/components/date-facet/components/calendar-date-picker/calendar-date-picker.types";
+import type { EventGroupNode } from "../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { ToolbarNavigation } from "../../../../hooks/use-layout-toolbar/hooks/use-toolbar-navigation/use-toolbar-navigation.types";
 
 // 🏷️ Types
@@ -52,16 +54,12 @@ export interface TableColumn {
   kind: "duration" | "end" | "group" | "name" | "number" | "start" | "tag";
   label: string;
   /**
-   * For a deep tag column, the tag's own name.
-   */
-  name?: string;
-  /**
-   * For a tag column, the path whose tags the cells name, a root's slug or a tag's whole path.
+   * For a tag column, the slug of the field whose values it names.
    */
   prefix?: string;
 }
 
-/** Events, tag roots, grouping, sorts, columns, days, and handlers. */
+/** Events, tag fields, grouping, sorts, columns, days, and handlers. */
 export interface TableLayoutProperties {
   anchor: Date;
   /**
@@ -82,7 +80,7 @@ export interface TableLayoutProperties {
    * Colors by tag key for the group pills; none when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevelInput[];
+  grouping: EventGrouping;
   /**
    * The last day the table lists, as `YYYY-MM-DD`; the date's whole month when absent.
    */
@@ -90,8 +88,8 @@ export interface TableLayoutProperties {
   onColumnsChange?: ((columns: readonly string[]) => void) | undefined;
   onNavigationChange: (navigation: ToolbarNavigation) => void;
   onRangeChange?: ((range: DateRangeValue) => void) | undefined;
-  onSortChange?: ((sort: QuerySortLevel[] | undefined) => void) | undefined;
-  sort?: readonly QuerySortLevel[] | undefined;
+  onSortChange?: ((sort: SortLevelInput[] | undefined) => void) | undefined;
+  sort?: readonly SortLevelInput[] | undefined;
   timeZone: string;
   /**
    * The groups the load read for the grouped table; none before it lands, and for an ungrouped table.

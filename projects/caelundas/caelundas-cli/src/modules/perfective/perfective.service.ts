@@ -11,6 +11,7 @@ import { EphemerisService } from "../ephemeris/ephemeris.service";
 import { bodies } from "../ephemeris/modules/ephemeris-constants/symbol-ephemeris.constants";
 
 import { AspectsService } from "./modules/aspects/aspects.service";
+import { DeclinationAspectsService } from "./modules/aspects/modules/declination-aspects/declination-aspects.service";
 import { DailyCyclesService } from "./modules/daily-cycles/daily-cycles.service";
 import { DatetimeService } from "./modules/datetime/datetime.service";
 import { EclipsesService } from "./modules/eclipses/eclipses.service";
@@ -49,6 +50,7 @@ export class PerfectiveService {
     private readonly datetimeService: DatetimeService,
     private readonly ephemerisService: EphemerisService,
     private readonly aspectsService: AspectsService,
+    private readonly declinationAspectsService: DeclinationAspectsService,
     private readonly eclipsesService: EclipsesService,
     private readonly dailyCyclesService: DailyCyclesService,
     private readonly twilightsService: TwilightsService,
@@ -127,6 +129,12 @@ export class PerfectiveService {
       : { aspectBodies: previousAspectBodies, events: [] };
     const events: DetectedCalendarEvent[] = [
       ...aspectEvents,
+      ...(families.has("declinationAspects")
+        ? this.declinationAspectsService.detect({
+            coordinateEphemerisByBody: ephemerides.coordinateEphemerisByBody,
+            minute,
+          })
+        : []),
       ...this.detectObservationalEvents(minute, ephemerides, families),
       ...this.orbitalEventsService.detect(minute, ephemerides, families),
     ];

@@ -10,43 +10,48 @@ import {
   aspectBodies,
   aspects,
   COMPOUND_ASPECT_BODIES,
+  declinationAspects,
+  majorAspects,
+  minorAspects,
 } from "../../../../../perfective/modules/aspects/aspects.constants";
-import { SOLAR_INTERVAL_NAMES } from "../../../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
-import { DECAN_TAG_BY_DECAN } from "../../../../../perfective/modules/orbital-events/modules/ingresses/ingresses.constants";
-import { TAG_ROOT, UNCLASSIFIED_RAW_TAGS } from "../../../tags/tags.constants";
+import { MINIMUM_STELLIUM_BODIES } from "../../../../../perfective/modules/aspects/modules/composite-aspects/modules/stellium/stellium.constants";
 import {
-  BODY_CLASS_BY_BODY,
+  symbolByQuadrupleAspect,
+  symbolByQuintupleAspect,
+  symbolBySextupleAspect,
+  symbolByStellium,
+  symbolByTripleAspect,
+} from "../../../../../perfective/modules/aspects/symbol-aspects.constants";
+import {
+  SOLAR_INTERVAL_NAMES,
+  SOLAR_LIGHT_NAMES,
+  SOLAR_WHEEL_NAMES,
+} from "../../../../../perfective/modules/orbital-events/modules/annual-solar-cycle/annual-solar-cycle.constants";
+import {
+  symbolByMartianPhase,
+  symbolByMercurianPhase,
+  symbolByVenusianPhase,
+} from "../../../../../perfective/symbol-perfective.constants";
+import {
+  BODY_TYPE_BY_BODY,
+  DIVISION_AND_SEASON_BY_SOLAR_CYCLE_POINT,
   ELEMENT_BY_SIGN,
-  HALF_NAME_BY_RAW_TAG,
-  KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT,
   MODALITY_BY_SIGN,
   NATURE_AND_HARMONIC_BY_ASPECT,
   NATURE_AND_HARMONIC_BY_PATTERN,
+  NATURE_BY_DECLINATION_ASPECT,
   POLARITY_BY_ELEMENT,
+  POLARITY_BY_PLANET,
   SYNODIC_STAGE_BY_PHASE,
-} from "../../tag-dimensions.constants";
+} from "../../tag-values.constants";
 
-import {
-  ASPECT_CLASSES,
-  ASPECT_PHASE_TAG_MAP,
-  COMPOUND_ASPECT,
-  COMPOUND_CLASSES,
-  DAILY_CYCLES,
-  DIRECTION,
-  ECLIPSE_TYPE_NAMES,
-  HELIOS,
-  LUNAR_PHASE,
-  PLANETARY_PHASE_CYCLES,
-  SIMPLE_ASPECT,
-  TWILIGHT,
-  TWILIGHT_NAMES,
-} from "./tag-map.constants";
+import { CONTEXT_TAG_MAPS, SHARED_TAG_MAP } from "./tag-map.constants";
 
 import type { Body, Sign } from "../../../../../ephemeris/ephemeris.types";
 import type { TagMap, TagPath } from "../../../tags/tags.types";
 
 /**
- * Maps each raw tag to the tree nodes it stands for.
+ * Maps each raw tag to the field values it stands for.
  */
 @Injectable()
 export class TagMapService {
@@ -56,7 +61,14 @@ export class TagMapService {
     private readonly ephemerisConstantsService: EphemerisConstantsService,
   ) {
     this.sharedTagMap = this.buildSharedTagMap();
-    this.contextTagMaps = this.buildContextTagMaps();
+    this.contextTagMaps = {
+      ...CONTEXT_TAG_MAPS,
+      ...this.buildPlanetaryCycleTagMaps(),
+      "Annual Solar Cycle": this.buildSolarYearTagMap(),
+      "Compound Aspect": this.buildCompoundAspectTagMap(),
+      "Monthly Lunar Cycle": this.buildLunarPhaseTagMap(),
+      "Simple Aspect": this.buildSimpleAspectTagMap(),
+    };
   }
 
   // 🔐 Private Fields
@@ -71,332 +83,296 @@ export class TagMapService {
 
   // 🔏 Private Methods
 
-  /** The Sun's yearly points, spans and seasons, directly beneath Yearly. */
-  private buildAnnualSolarCycleTagMap(): TagMap {
+  /** The rank of a simple aspect, the one its class names. */
+  private aspectRank(aspect: string): string {
+    if ((majorAspects as readonly string[]).includes(aspect)) {
+      return "Major";
+    }
+
+    return (minorAspects as readonly string[]).includes(aspect)
+      ? "Minor"
+      : "Specialty";
+  }
+
+  /** An aspect stage, which the raw `Perfective` names Exact. */
+  private aspectStages(): TagMap {
     return {
-      "Annual Solar Cycle": [],
-      ...this.mapEach(
-        ["Advancing", "Aphelion", "Perihelion", "Retreating"],
-        (name) => [...HELIOS, name],
-      ),
-      ...this.mapEach(["Autumn", "Spring", "Summer", "Winter"], (name) => [
-        TAG_ROOT.yearly,
-        "Season",
-        name,
-      ]),
-      ...this.mapEach(SOLAR_INTERVAL_NAMES, (name) => [
-        TAG_ROOT.yearly,
-        "Interval",
-        name,
-      ]),
-      ..._.mapValues(
-        KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT,
-        ([kind, season], name): readonly TagPath[] => [
-          [TAG_ROOT.yearly, ...kind, name],
-          [TAG_ROOT.yearly, "Season", season],
-        ],
-      ),
+      Dissolving: [["Aspect Stage", "Dissolving"]],
+      Forming: [["Aspect Stage", "Forming"]],
+      Perfective: [["Aspect Stage", "Exact"]],
     };
   }
 
-  /** Compound aspects by class and name, with phase, nature, harmonic. */
+  /** A simple or declination aspect's name, rank, nature and harmonic. */
+  private aspectValues(
+    aspect: string,
+    rank: string,
+    natureAndHarmonic: TagPath[],
+  ): [string, TagPath[]] {
+    return [
+      _.startCase(aspect),
+      [
+        ["Simple Aspect", _.startCase(aspect)],
+        ["Aspect Rank", rank],
+        ...natureAndHarmonic,
+      ],
+    ];
+  }
+
+  /** Each compound pattern's name, nature and harmonic; its class gives its size. */
   private buildCompoundAspectTagMap(): TagMap {
-    return this.mergeTagMaps(
-      ASPECT_PHASE_TAG_MAP,
-      {
-        "Compound Aspect": [COMPOUND_ASPECT],
-        ...this.mapClasses(COMPOUND_ASPECT, COMPOUND_CLASSES),
-      },
-      _.mapValues(NATURE_AND_HARMONIC_BY_PATTERN, (natureAndHarmonic) =>
-        this.natureAndHarmonicPaths(natureAndHarmonic),
-      ),
+    const classes = [
+      ["Triple Aspect", symbolByTripleAspect, 3],
+      ["Quadruple Aspect", symbolByQuadrupleAspect, 4],
+      ["Quintuple Aspect", symbolByQuintupleAspect, 5],
+      ["Sextuple Aspect", symbolBySextupleAspect, 6],
+    ] as const;
+    const stelliumSizes = Object.keys(symbolByStellium).map(
+      (_key, index) => index + MINIMUM_STELLIUM_BODIES,
     );
-  }
+    const patterns = [
+      "Stellium",
+      ...classes.flatMap(([, names]) =>
+        Object.keys(names).map((name) => _.startCase(name)),
+      ),
+    ];
 
-  /** The map of each event kind, planetary phases included. */
-  private buildContextTagMaps(): Record<string, TagMap> {
     return {
-      ...this.buildPlanetaryCycleTagMaps(),
-      "Compound Aspect": this.buildCompoundAspectTagMap(),
-      // A moment a span starts or ends on, or a station: stored, but left out of the built-in views.
-      Boundary: {
-        Boundary: [[TAG_ROOT.temporality, "Perfective", "Boundary"]],
-      },
-      // A station is the instant a planet turns, under Station by the direction it turns to.
-      Direction: {
-        Direct: [[...DIRECTION, "Station", "Prograde"]],
-        Direction: [],
-        Retrograde: [[...DIRECTION, "Station", "Retrograde"]],
-      },
-      Directs: { Directs: [[...DIRECTION, "Prograde"]] },
-      Eclipse: this.buildEclipseTagMap(),
-      Ingress: this.mapNone(["Decan", "Ingress", "Peak"]),
-      "Planetary Phase": {
-        "Planetary Phase": [[TAG_ROOT.planetary, "Synodic"]],
-      },
-      Retrogrades: { Retrogrades: [[...DIRECTION, "Retrograde"]] },
-      "Simple Aspect": this.buildSimpleAspectTagMap(),
-      ...this.buildDailyCycleTagMaps(),
-      "Annual Solar Cycle": this.buildAnnualSolarCycleTagMap(),
-      ...this.buildLunarCycleTagMaps(),
-    };
-  }
-
-  /** The twilights, then the Moon's and Sun's daily cycles, each with its points beneath it. */
-  private buildDailyCycleTagMaps(): Record<string, TagMap> {
-    return {
-      Twilight: this.buildTwilightTagMap(),
+      "Compound Aspect": [["Event Type", "Compound Aspect"]],
+      ...this.aspectStages(),
       ...Object.fromEntries(
-        DAILY_CYCLES.map(([name, points]): [string, TagMap] => {
-          const cycle: TagPath = [
-            TAG_ROOT.daily,
-            name.replace(/^Daily /u, "").replace(/ Cycle$/u, ""),
-          ];
-
-          return [
-            name,
-            {
-              [name]: [cycle],
-              ...Object.fromEntries(
-                points.map(([rawTag, point]): [string, readonly TagPath[]] => [
-                  rawTag,
-                  [[...cycle, point]],
-                ]),
-              ),
-            },
-          ];
-        }),
+        classes.map(([className, , size]): [string, TagPath[]] => [
+          className,
+          [["Compound Size", `${String(size)} Bodies`]],
+        ]),
+      ),
+      ...Object.fromEntries(
+        stelliumSizes.map((size): [string, TagPath[]] => [
+          `${String(size)} Body`,
+          [["Compound Size", `${String(size)} Bodies`]],
+        ]),
+      ),
+      ...Object.fromEntries(
+        patterns.map((name): [string, TagPath[]] => [
+          name,
+          [
+            ["Compound Aspect", name],
+            ...this.natureAndHarmonic(NATURE_AND_HARMONIC_BY_PATTERN[name]),
+          ],
+        ]),
       ),
     };
   }
 
-  /** An eclipse's frames and phases; its kind comes from the event. */
-  private buildEclipseTagMap(): TagMap {
+  /** The Moon's phases. */
+  private buildLunarPhaseTagMap(): TagMap {
     return {
-      ...this.mapNone(["Eclipse", "Lunar", "Solar", ...ECLIPSE_TYPE_NAMES]),
-      ...this.mapEach(["Geocentric", "Topocentric Visibility"], (name) => [
-        TAG_ROOT.eclipse,
-        "Frame",
-        name.replace(/ Visibility$/u, ""),
-      ]),
-      ...this.mapEach(["Beginning", "Ending", "Maximum"], (name) => [
-        TAG_ROOT.eclipse,
-        "Phase",
-        name,
-      ]),
+      "Monthly Lunar Cycle": [["Event Type", "Lunar Phase"]],
+      ...Object.fromEntries(
+        lunarPhases.map((phase): [string, TagPath[]] => [
+          _.startCase(phase),
+          [["Moon Phase", _.startCase(phase)]],
+        ]),
+      ),
     };
   }
 
-  /** The Moon's distance and phases. */
-  private buildLunarCycleTagMaps(): Record<string, TagMap> {
-    return {
-      "Lunar Apsides": {
-        "Lunar Apsides": [[TAG_ROOT.lunar, "Apsides"]],
-        ...this.mapEach(
-          ["Advancing", "Apogee", "Perigee", "Retreating"],
-          (name) => [TAG_ROOT.lunar, "Apsides", name],
-        ),
-      },
-      "Monthly Lunar Cycle": {
-        "Monthly Lunar Cycle": [LUNAR_PHASE],
-        ...this.mapEach(
-          lunarPhases.map((phase) => _.startCase(phase)),
-          (name) => [...LUNAR_PHASE, name],
-        ),
-      },
-    };
-  }
-
-  /** Each planet's phases, by the marker of its cycle. */
+  /** Each planet's phases, by the marker of its cycle, which names its planet too. */
   private buildPlanetaryCycleTagMaps(): Record<string, TagMap> {
+    const spans = ["evening visibility", "morning visibility"];
+    const halves = [
+      "evening closing",
+      "evening widening",
+      "morning closing",
+      "morning widening",
+    ];
+    const cycles: readonly [string, Body, string[]][] = [
+      [
+        "Martian",
+        "mars",
+        [
+          ...Object.keys(symbolByMartianPhase),
+          "evening closing",
+          "morning widening",
+        ],
+      ],
+      [
+        "Mercurian",
+        "mercury",
+        [...Object.keys(symbolByMercurianPhase), ...spans, ...halves],
+      ],
+      [
+        "Venusian",
+        "venus",
+        [...Object.keys(symbolByVenusianPhase), ...spans, ...halves],
+      ],
+    ];
+
     return Object.fromEntries(
-      PLANETARY_PHASE_CYCLES.map((cycle) => [
-        cycle.marker,
-        this.mapPlanetaryPhases(cycle),
+      cycles.map(([marker, planet, phases]): [string, TagMap] => [
+        marker,
+        {
+          [marker]: [["Synodic Cycle", marker], ...this.bodyPaths(planet)],
+          ...Object.fromEntries(
+            phases.map((phase): [string, TagPath[]] => [
+              _.startCase(phase),
+              [
+                ["Synodic Stage", SYNODIC_STAGE_BY_PHASE[phase] ?? phase],
+                ["Synodic Phase", _.startCase(phase)],
+              ],
+            ]),
+          ),
+        },
       ]),
     );
   }
 
-  /** The bodies, signs, decans, halves and focal bodies. */
+  /** The bodies, signs and focal bodies, over the fixed shared tags. */
   private buildSharedTagMap(): TagMap {
     return {
+      ...SHARED_TAG_MAP,
       ...Object.fromEntries(
         aspectBodies.map((body): [string, readonly TagPath[]] => [
           this.ephemerisConstantsService.bodyDisplayName(body),
           this.bodyPaths(body),
         ]),
       ),
-      ...this.mapNone(UNCLASSIFIED_RAW_TAGS),
       ...Object.fromEntries(
         signs.map((sign): [string, readonly TagPath[]] => [
           _.startCase(sign),
           this.signPaths(sign),
         ]),
       ),
-      ...this.mapEach(Object.values(DECAN_TAG_BY_DECAN), (name) => [
-        TAG_ROOT.sign,
-        "Transit",
-        "Decan",
-        name,
-      ]),
-      ..._.mapValues(HALF_NAME_BY_RAW_TAG, (name): readonly TagPath[] => [
-        [TAG_ROOT.sign, "Transit", "Half", name],
-      ]),
-      // Which sphere an event is in is its root's job now, not a tag's.
-      ...this.mapNone(["Lunar", "Solar"]),
-      ...this.mapEach(
-        COMPOUND_ASPECT_BODIES.map(
-          (body) =>
-            `${this.ephemerisConstantsService.bodyDisplayName(body)} Focal`,
-        ),
-        (name) => [...COMPOUND_ASPECT, "Focal Body", name],
-      ),
-    };
-  }
-
-  /** Simple aspects by class and name, with nature, harmonic, phase. */
-  private buildSimpleAspectTagMap(): TagMap {
-    return this.mergeTagMaps(
-      ASPECT_PHASE_TAG_MAP,
-      {
-        "Simple Aspect": [SIMPLE_ASPECT],
-        ...this.mapClasses(SIMPLE_ASPECT, ASPECT_CLASSES),
-      },
-      Object.fromEntries(
-        aspects.map((aspect): [string, readonly TagPath[]] => [
-          _.startCase(aspect),
-          this.natureAndHarmonicPaths(NATURE_AND_HARMONIC_BY_ASPECT[aspect]),
-        ]),
-      ),
-    );
-  }
-
-  /** The twilights, and the daylight and night between them. */
-  private buildTwilightTagMap(): TagMap {
-    return {
-      Twilight: [TWILIGHT],
-      ...this.mapEach(TWILIGHT_NAMES, (name) => [...TWILIGHT, name]),
-      ...this.mapEach(["Daylight", "Night"], (name) => [
-        TAG_ROOT.daily,
-        "Solar",
-        name,
-      ]),
-      ...this.mapNone(["Evening", "Morning"]),
-    };
-  }
-
-  /**
-   * Maps each class under `parent`, and each name in it, to its node, title-cased.
-   */
-  private mapClasses(
-    parent: TagPath,
-    classes: readonly (readonly [string, readonly string[]])[],
-  ): TagMap {
-    return Object.fromEntries(
-      classes.flatMap(([className, names]): [string, readonly TagPath[]][] => {
-        const classPath = this.classPath(parent, className);
-
-        return [
-          [className, [classPath]],
-          ...names.map((name): [string, readonly TagPath[]] => [
-            _.startCase(name),
-            [[...classPath, _.startCase(name)]],
-          ]),
-        ];
-      }),
-    );
-  }
-
-  /** A map from each name to the one node `toPath` puts it at. */
-  private mapEach(
-    names: readonly string[],
-    toPath: (name: string) => TagPath,
-  ): TagMap {
-    return Object.fromEntries(names.map((name) => [name, [toPath(name)]]));
-  }
-
-  /** A map from each name to no node at all, as it classifies nothing. */
-  private mapNone(names: readonly string[]): TagMap {
-    return Object.fromEntries(names.map((name) => [name, []]));
-  }
-
-  /**
-   * Raw tags of a planet's phase events; stages sit directly beneath Synodic, with distinct phase names beneath them.
-   */
-  private mapPlanetaryPhases(
-    cycle: (typeof PLANETARY_PHASE_CYCLES)[number],
-  ): TagMap {
-    const { marker, phases, planet } = cycle;
-    const synodicPath: TagPath = [TAG_ROOT.planetary, "Synodic"];
-
-    return {
-      [marker]: [[...synodicPath, marker], ...this.bodyPaths(planet)],
       ...Object.fromEntries(
-        phases.map((phase): [string, readonly TagPath[]] => {
-          const name = _.startCase(phase);
-          const stage = SYNODIC_STAGE_BY_PHASE[phase] ?? name;
-          const stagePath: TagPath = [...synodicPath, stage];
+        COMPOUND_ASPECT_BODIES.map((body): [string, TagPath[]] => {
+          const name = `${this.ephemerisConstantsService.bodyDisplayName(body)} Focal`;
 
-          return [name, [name === stage ? stagePath : [...stagePath, name]]];
+          return [name, [["Focal Body", name]]];
         }),
       ),
     };
   }
 
-  /** One map holding every path each raw tag has in any of `maps`. */
-  private mergeTagMaps(...maps: readonly TagMap[]): TagMap {
-    const merged = new Map<string, TagPath[]>();
-
-    for (const map of maps) {
-      for (const [rawTag, paths] of Object.entries(map)) {
-        merged.set(rawTag, [...(merged.get(rawTag) ?? []), ...paths]);
-      }
-    }
-
-    return Object.fromEntries(merged);
+  /** Simple aspects by name and class, with nature, harmonic, stage. */
+  private buildSimpleAspectTagMap(): TagMap {
+    return {
+      "Simple Aspect": [["Event Type", "Simple Aspect"]],
+      ...this.aspectStages(),
+      ...Object.fromEntries(
+        ["Major", "Minor", "Specialty", "Declination"].map(
+          (rank): [string, TagPath[]] => [
+            `${rank} Aspect`,
+            [["Aspect Rank", rank]],
+          ],
+        ),
+      ),
+      ...Object.fromEntries(
+        aspects.map((aspect) =>
+          this.aspectValues(
+            aspect,
+            this.aspectRank(aspect),
+            this.natureAndHarmonic(NATURE_AND_HARMONIC_BY_ASPECT[aspect]),
+          ),
+        ),
+      ),
+      ...Object.fromEntries(
+        declinationAspects.map((aspect) =>
+          this.aspectValues(aspect, "Declination", [
+            ["Aspect Nature", NATURE_BY_DECLINATION_ASPECT[aspect]],
+          ]),
+        ),
+      ),
+    };
   }
 
-  // 🌎 Public Methods
+  /**
+   * The Sun's yearly points and spans, its seasons and its distance from the Earth.
+   */
+  private buildSolarYearTagMap(): TagMap {
+    return {
+      "Annual Solar Cycle": [],
+      ...Object.fromEntries(
+        ["Advancing", "Aphelion", "Perihelion", "Retreating"].map(
+          (name): [string, TagPath[]] => [
+            name,
+            [
+              ["Event Type", "Solar Apsis"],
+              ["Solar Apsis", name],
+            ],
+          ],
+        ),
+      ),
+      ...Object.fromEntries(
+        ["Autumn", "Spring", "Summer", "Winter"].map(
+          (season): [string, TagPath[]] => [season, [["Season", season]]],
+        ),
+      ),
+      ...Object.fromEntries([
+        ...SOLAR_LIGHT_NAMES.map((name) => this.yearEvent(name, "Halves")),
+        ...SOLAR_WHEEL_NAMES.map((name) =>
+          this.yearEvent(name, "Wheel Eighths"),
+        ),
+        ...SOLAR_INTERVAL_NAMES.map((name) =>
+          this.yearEvent(name, "Wheel Sixteenths"),
+        ),
+      ]),
+      ..._.mapValues(
+        DIVISION_AND_SEASON_BY_SOLAR_CYCLE_POINT,
+        ([division, season], name): readonly TagPath[] => [
+          ...this.yearEvent(name, division)[1],
+          ["Season", season],
+        ],
+      ),
+    };
+  }
 
-  /** The one node a body's raw tag stands for, under its class. */
-  public bodyPaths(body: Body): readonly TagPath[] {
+  /** A nature and a harmonic, or neither for a pattern with no entry. */
+  private natureAndHarmonic(
+    entry: readonly [string, number] | undefined,
+  ): TagPath[] {
+    return entry === undefined
+      ? []
+      : [
+          ["Aspect Nature", entry[0]],
+          ["Harmonic", `Harmonic ${String(entry[1])}`],
+        ];
+  }
+
+  /** A point or span of the Sun's year, with its division. */
+  private yearEvent(name: string, division: string): [string, TagPath[]] {
     return [
+      name,
       [
-        TAG_ROOT.body,
-        ...BODY_CLASS_BY_BODY[body],
-        this.ephemerisConstantsService.bodyDisplayName(body),
+        ["Event Type", "Solar Year"],
+        ["Year Event", name],
+        ["Year Division", division],
       ],
     ];
   }
 
-  /** The node of an aspect class, such as "Major Aspect", under `parent`. */
-  public classPath(parent: TagPath, className: string): TagPath {
-    return [...parent, className.replace(/ Aspect$/u, "")];
-  }
+  // 🌎 Public Methods
 
-  /** The nodes an aspect's nature and harmonic stand for; both sit under Aspect. */
-  public natureAndHarmonicPaths([nature, harmonic]: readonly [
-    string,
-    number,
-  ]): readonly TagPath[] {
+  /** A body with its type, class and polarity. */
+  public bodyPaths(body: Body): readonly TagPath[] {
+    const [type, bodyClass] = BODY_TYPE_BY_BODY[body];
+    const polarity = POLARITY_BY_PLANET[body];
     return [
-      [TAG_ROOT.aspect, "Nature", nature],
-      [TAG_ROOT.aspect, "Harmonic", `Harmonic ${String(harmonic)}`],
+      ["Body", this.ephemerisConstantsService.bodyDisplayName(body)],
+      ["Body Type", type],
+      ...(bodyClass === undefined ? [] : [["Body Class", bodyClass] as const]),
+      ...(polarity === undefined ? [] : [["Body Polarity", polarity] as const]),
     ];
   }
 
-  /**
-   * The nodes a sign stands for: the sign itself, and beneath Zodiac,
-   * the element, modality and polarity it implies.
-   */
-  public signPaths(sign: Sign): readonly [TagPath, ...TagPath[]] {
+  /** A sign with its element, modality and polarity. */
+  public signPaths(sign: Sign): readonly TagPath[] {
     const element = ELEMENT_BY_SIGN[sign];
 
     return [
-      [TAG_ROOT.sign, "Zodiac", _.startCase(sign)],
-      [TAG_ROOT.sign, "Zodiac", "Element", element],
-      [TAG_ROOT.sign, "Zodiac", "Modality", MODALITY_BY_SIGN[sign]],
-      [TAG_ROOT.sign, "Zodiac", "Polarity", POLARITY_BY_ELEMENT[element]],
+      ["Sign", _.startCase(sign)],
+      ["Element", element],
+      ["Modality", MODALITY_BY_SIGN[sign]],
+      ["Sign Polarity", POLARITY_BY_ELEMENT[element]],
     ];
   }
 }

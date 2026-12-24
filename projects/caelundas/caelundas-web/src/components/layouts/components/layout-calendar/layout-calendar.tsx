@@ -5,7 +5,7 @@ import { useGroupLevels } from "../../../calendar-page/components/index-calendar
 import { useLayoutOpen } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-open/use-layout-open";
 import { useLayoutPaging } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-paging/use-layout-paging";
 import { useLayoutSync } from "../../../calendar-page/components/index-calendar/components/layout-groups-provider/hooks/use-layout-group-expansion/hooks/use-layout-sync/use-layout-sync";
-import { createTagTree } from "../../event-group-keys.utilities";
+import { createTagIndex } from "../../event-group-keys.utilities";
 
 import { LayoutCalendarFrame } from "./components/layout-calendar-frame/layout-calendar-frame";
 import { useLayoutCalendarGroups } from "./hooks/use-layout-calendar-groups/use-layout-calendar-groups";
@@ -48,7 +48,7 @@ export function LayoutCalendar(
   // 🪝 Hooks
   // The loader read the tree; only the levels a group opens are read here, at the top, so the stack of a read stays shallow beneath the calendar.
   // A month's cells open groups on its days, and a week's or day's all-day row in its columns.
-  const open = useLayoutOpen(layout === "month" ? "month" : "all-day");
+  const open = useLayoutOpen(layout === "calendar-month" ? "month" : "all-day");
   const levels = useGroupLevels(tree, open.read, open.prune);
   useLayoutPaging({ ...levels, open: open.read });
   const { value: shared } = useLayoutCalendarGroups({
@@ -63,7 +63,7 @@ export function LayoutCalendar(
     spans: tree?.query.extras?.spans,
   });
   const { fields } = shared;
-  const tags = useMemo(() => createTagTree(fields), [fields]);
+  const tags = useMemo(() => createTagIndex(fields), [fields]);
   useLayoutSync({ levels, open, query: tree?.query });
 
   // 🏗 Setup

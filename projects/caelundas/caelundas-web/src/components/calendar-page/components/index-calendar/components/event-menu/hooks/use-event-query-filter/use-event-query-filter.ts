@@ -1,12 +1,10 @@
 import { createElement } from "react";
 
-import { NUMERIC_TAG_NAME } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filter-fields.constants";
-import { DISCRETE_OPERATORS } from "../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
-import { useEventQueryFilterRules } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/hooks/use-group-rules/hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 import { TagIcon } from "../../../tag-icon/tag-icon";
 import { useEventQueryMenu } from "../use-event-query-menu/use-event-query-menu";
 import { useEventQueryTags } from "../use-event-query-tags/use-event-query-tags";
 
+import { useEventQueryFilterRules } from "./hooks/use-event-query-filter-rules/use-event-query-filter-rules";
 import { useTimingPicks } from "./hooks/use-timing-picks/use-timing-picks";
 
 import type { CalendarEventRecord } from "../../../../../../../calendar-frame/events-api.types";
@@ -45,19 +43,6 @@ export function useEventQueryFilter(): UseEventQueryFilterResult {
     const picks = new Map<string, EventQueryPick>();
 
     const sections: EventQuerySections = {
-      onTagsChange: (changes) => {
-        let next = filter;
-
-        for (const change of changes) {
-          const pick = picks.get(change.id);
-
-          if (pick !== undefined && isPickOn(next, pick) !== change.checked) {
-            next = togglePick(next, pick);
-          }
-        }
-
-        onFilterChange(next);
-      },
       tags: buildTagItems(listEventTags(event, query.fields), {
         describe: (tag) => {
           const pick = toTagPick(tag);
@@ -103,26 +88,22 @@ export function useEventQueryFilter(): UseEventQueryFilterResult {
 // 🔏 Private Functions
 
 /**
- * Whether a filter takes the tag: one the event carries, the menu offers, and is no number.
+ * Whether a filter takes the tag: the menu offers the field or value.
  */
 function isTagFilterable(tag: Readonly<EventQueryTag>): boolean {
-  return (
-    tag.value !== undefined &&
-    tag.value.isFilterable &&
-    !tag.field.values.every((candidate) =>
-      NUMERIC_TAG_NAME.test(candidate.name),
-    )
-  );
+  return tag.value === undefined
+    ? tag.field.menus.isFilterable
+    : tag.value.isFilterable;
 }
 
 /**
- * The rule that adds the tag to its root's values.
+ * The rule that adds the tag to its field's values.
  */
 function toTagPick(tag: Readonly<EventQueryTag>): EventQueryPick {
   return {
     fieldId: tag.field.id,
     multi: true,
-    operator: DISCRETE_OPERATORS.isAnyOf,
-    value: tag.id,
+    operator: "IS_ANY_OF",
+    values: [tag.id],
   };
 }

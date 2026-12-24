@@ -11,7 +11,6 @@ import {
   EVERY_LINK,
   FILTERED_LINKS,
   FILTERING_SELECT,
-  PRIMARY_TIMEZONE_SQL,
   SPAN_AGGREGATES,
   toFacetCountsSql,
   toOverlapSql,
@@ -347,11 +346,7 @@ export class EventsQueryService {
         continue;
       }
 
-      const pairs = this.sortingService.listPlaces(
-        level.tag,
-        query.index,
-        query.ranks,
-      );
+      const pairs = this.sortingService.listPlaces(level.tag, query.index);
 
       if (pairs.length > 0) {
         const column = `place${String(places.size)}`;
@@ -419,11 +414,6 @@ export class EventsQueryService {
       parameters,
       sql: `with ${filtering}measures as (${toFacetCountsSql(links)}) select tag_id, count from measures`,
     };
-  }
-
-  /** The dataset's most common zone, which every read is in. */
-  public compileZone(): EventsStatement {
-    return { parameters: [], sql: PRIMARY_TIMEZONE_SQL };
   }
 
   /**

@@ -15,7 +15,7 @@ import type { ReactNode } from "react";
 
 const MARCH = new Date("2026-03-10T12:00:00Z");
 const SPANS = toMonthSpans(getMonthGrid(MARCH));
-const GROUPING = [{ field: "tag:*", tags: ["id-Aspect", "id-Sign"] }];
+const GROUPING = [["id-Aspect", "id-Sign"]];
 // One event through March, and one through its second week: the month, each week, then the spans reaching April.
 const SPAN_COUNTS = [1, 1, 2, 1, 1, 0, 0, 0, 0, 0];
 

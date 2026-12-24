@@ -13,11 +13,8 @@ import type { MeasureSqlOptions } from "./measure-sql.types";
 
 const TEMPORALITY: TagSpec = {
   children: [
-    {
-      children: [{ id: "exact", name: "Exact" }],
-      id: "progressive",
-      name: "Progressive",
-    },
+    { id: "progressive", key: "temporality_progressive", name: "Progressive" },
+    { id: "boundary", key: "temporality_boundary", name: "Boundary" },
   ],
   id: "temporality",
   name: "Temporality",
@@ -85,7 +82,7 @@ describe(MeasureSqlService, () => {
     expect(sql).toContain("on true");
   });
 
-  it("narrows progressive measures to the Progressive tag and those beneath", async () => {
+  it("narrows progressive measures to the Progressive tag", async () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(MeasureSqlService);
@@ -98,9 +95,8 @@ describe(MeasureSqlService, () => {
       "calendar_event_tags",
     );
 
-    expect(progressive).toContain(
-      "l.tag_id = cast('progressive' as uuid) or l.tag_id = cast('exact' as uuid)",
-    );
+    expect(progressive).toContain("l.tag_id = cast('progressive' as uuid)");
+    expect(progressive).not.toContain("boundary");
     expect(without).toContain("where false) as progressive");
   });
 
@@ -109,7 +105,7 @@ describe(MeasureSqlService, () => {
 
     const { carried, sql } = await compile({
       columns: ["name", "start", "end", "duration"],
-      places: new Map([["planet", "place0"]]),
+      places: new Map([["body", "place0"]]),
       tags: ["temporality", "nothing"],
     });
 
@@ -126,6 +122,10 @@ describe(MeasureSqlService, () => {
       'cast(count(*) as double precision) as "distinct_name"',
     );
     expect(sql).toContain("min(e.place0)");
+    // The distinct values of a counted field, numbered.
+    expect(sql).toContain(
+      "(values (cast('boundary' as uuid), 0), (cast('progressive' as uuid), 1)) as p(tag_id, path)",
+    );
   });
 
   it("measures covered minutes through a window a measure", async () => {

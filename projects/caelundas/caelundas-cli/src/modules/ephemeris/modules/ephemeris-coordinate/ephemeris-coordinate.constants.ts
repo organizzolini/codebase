@@ -66,3 +66,6 @@ export const deepSkyPositionByPoint: Record<DeepSkyPoint, DeepSkyPosition> = {
     rightAscension: hoursToDegrees(12, 30, 49.4),
   },
 };
+
+/** Orbits remembered at once: about a day's minutes for every planet. */
+export const ORBIT_CACHE_LIMIT = 20_000;

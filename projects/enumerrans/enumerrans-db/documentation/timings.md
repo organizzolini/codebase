@@ -11,8 +11,8 @@ A virtual machine with 4 CPUs (Intel Xeon, 2.3 GHz) and 15 GiB, shared with othe
 | Part     | Limits and settings                                                                                                                                                                               |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Postgres | the persistence image, the chart's 3 GiB, 2 CPUs (the chart requests 1 and caps none), `shared_buffers` 256 MB, `duckdb.max_memory` 384, DuckDB 2 and DuckLake 1 threads, 2 for the API's queries |
-| API      | one production pod's 1 GiB and one CPU; production runs three                                                                                                                                     |
-| Ingest   | the Job's 1,536 MiB and 1 CPU: 3 min 12 s into an empty database at an earlier 1 GiB Postgres; the copy takes about 20 s                                                                          |
+| API      | one production pod's 1 GiB, and one CPU; production ran three pods then, and runs two now, with no CPU limit                                                                                      |
+| Ingest   | the Job's 1,536 MiB, and 1 CPU: 3 min 12 s into an empty database at an earlier 1 GiB Postgres; the copy takes about 20 s                                                                         |
 
 The database is 2.1 GB. One DuckLake copy of the numbers is 44 MB, written as Parquet
 version 2, uncompressed. The requests were timed on a copy an ingest had rewritten, as

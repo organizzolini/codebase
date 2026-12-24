@@ -37,7 +37,7 @@ describe(CalendarTagsService, () => {
     expect.hasAssertions();
 
     const index = await createTagIndex([
-      { id: "planet", key: "planet", name: "Planet", rank: 1 },
+      { id: "body", key: "body", name: "Body", rank: 1 },
     ]);
     const catalog = createSeedCatalog();
     const parsedFilter = { combinator: "and", groups: [], rules: [] };
@@ -47,15 +47,16 @@ describe(CalendarTagsService, () => {
     };
     const facet: GraphQLData<EventFacetEntity> = {
       icon: null,
-      id: "planet",
+      id: "body",
       isDefaultGroup: true,
       isFilterable: true,
       isGroupable: true,
       isSelectable: true,
       isSortable: true,
-      name: "Planet",
+      name: "Body",
       note: null,
-      slug: "planet",
+      section: null,
+      slug: "body",
       values: [],
     };
     const parse = vi

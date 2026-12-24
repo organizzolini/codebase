@@ -14,14 +14,13 @@ import {
   BUILDER_WAIT,
   pickCalendarLayout,
 } from "../../../../../testing/calendar/calendar-page";
+import { dateParameter } from "../../../../../testing/event-filters";
 import { renderCalendarRoute } from "../../../../../testing/render-route";
 
 // Grouped by body alone.
-const BODY_GROUPING = encodeURIComponent(
-  JSON.stringify([{ field: "tag:body" }]),
-);
+const BODY_GROUPING = encodeURIComponent(JSON.stringify([["body"]]));
 
-const WEEK = `/?layout=week&layout.date=2026-03-04&group=${BODY_GROUPING}`;
+const WEEK = `/?layout=calendar-week&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}`;
 
 /** An event of Mars, its times New York's, where 05:00 UTC is midnight this week. */
 function mars(name: string, start: string, end: string): FixtureEvent {
@@ -31,7 +30,7 @@ function mars(name: string, start: string, end: string): FixtureEvent {
     name,
     note: name,
     start,
-    tagIds: ["body_planet_mars"],
+    tagIds: ["body_mars"],
     timezone: "America/New_York",
   };
 }
@@ -199,7 +198,7 @@ describe("the week draws the groups and events the API read", () => {
 
   it("shows three placeholder pills in each column while the week's groups first load", async () => {
     await renderCalendarRoute(
-      `/?layout=month&layout.date=2026-03-04&group=${BODY_GROUPING}`,
+      `/?layout=calendar-month&${dateParameter("2026-03-04")}&group=${BODY_GROUPING}`,
     );
     await screen.findAllByTestId(
       "calendar-group-pill",
@@ -240,7 +239,7 @@ describe("the week draws the groups and events the API read", () => {
     const busy = createBusyEvents("2026-03-04T14:00:00.000Z", 5).map(
       (event): FixtureEvent => ({
         ...event,
-        tagIds: ["body_planet_mars"],
+        tagIds: ["body_mars"],
       }),
     );
 
@@ -282,11 +281,11 @@ describe("the week draws the groups and events the API read", () => {
       // Monday 22:00 to Tuesday 02:00: shorter than a day.
       mars("Night", "2026-03-03T03:00:00.000Z", "2026-03-03T07:00:00.000Z"),
       // Monday 18:00 to Thursday 06:00: longer than a day.
-      { ...LONG, tagIds: ["body_planet_mercury"] },
+      { ...LONG, tagIds: ["body_mercury"] },
       // Monday 22:00 to Tuesday 00:00: its only day is Monday.
       {
         ...mars("Dusk", "2026-03-03T03:00:00.000Z", "2026-03-03T05:00:00.000Z"),
-        tagIds: ["body_planet_venus"],
+        tagIds: ["body_venus"],
       },
       // Saturday 22:00 to Sunday 01:00: only its first day is shown.
       mars("Late", "2026-03-08T03:00:00.000Z", "2026-03-08T06:00:00.000Z"),

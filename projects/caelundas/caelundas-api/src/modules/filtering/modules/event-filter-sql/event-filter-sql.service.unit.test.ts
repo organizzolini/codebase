@@ -1,3 +1,4 @@
+import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -101,7 +102,7 @@ describe(EventFilterSqlService, () => {
     expect(instance).toBeInstanceOf(EventFilterSqlService);
   });
 
-  it("compiles none for no filter or no finished rule", async () => {
+  it("compiles none for no filter or an empty group", async () => {
     expect.hasAssertions();
 
     await expect(compile(null)).resolves.toStrictEqual({
@@ -109,7 +110,7 @@ describe(EventFilterSqlService, () => {
       sql: null,
     });
     await expect(
-      compile(filterOf([ruleOf("date", "between", ["soon"])])),
+      compile(filterOf([], "and", [filterOf([])])),
     ).resolves.toStrictEqual({
       parameters: [],
       sql: null,
@@ -200,20 +201,6 @@ describe(EventFilterSqlService, () => {
     });
   });
 
-  it("drops a rule whose operator was removed", async () => {
-    expect.hasAssertions();
-
-    await expect(
-      compile(
-        filterOf([
-          ruleOf("", "has_all_of", ["series"]),
-          ruleOf("tag:series", "has_any_of", ["series"]),
-          ruleOf("month", "has_all_of", ["month_2026_03"]),
-        ]),
-      ),
-    ).resolves.toStrictEqual({ parameters: [], sql: null });
-  });
-
   it("joins nested groups under their combinators, negating as asked", async () => {
     expect.hasAssertions();
 
@@ -292,30 +279,44 @@ describe(EventFilterSqlService, () => {
     expect(parameters).toStrictEqual(["mars", 1, 3, 1, 2]);
   });
 
-  it("drops every unfinished rule, whatever its kind", async () => {
+  it.each([
+    ["", "has_all_of", ["series"]],
+    ["", "is_any_of", []],
+    ["", "is_any_of", ["series", ""]],
+    ["tag:series", "has_any_of", ["series"]],
+    ["tag:series", "gt", ["soon"]],
+    ["tag:series", "between", ["6"]],
+    ["month", "has_all_of", ["month_2026_03"]],
+    ["month", "is_any_of", ["soon"]],
+    ["month", "is_any_of", ["month_2026_03", "soon"]],
+    ["duration-minutes", "is_any_of", ["1"]],
+    ["duration-minutes", "gt", ["0x10"]],
+    ["hour", "between", ["1"]],
+    ["hour", "between", ["18", "24"]],
+    ["hour", "between", ["1e1", "20"]],
+    ["hour", "between", ["3", "1"]],
+    ["hour", "contains", ["1"]],
+    ["hour", "gt", ["soon"]],
+    ["hour", "eq", ["1", "2"]],
+    ["text", "contains", [" "]],
+    ["text", "contains", ["a", "b"]],
+    ["text", "eq", ["a"]],
+    ["weekday", "is_any_of", ["9"]],
+    ["weekday", "is_any_of", ["1", "9"]],
+    ["weekday", "is_any_of", []],
+    ["weekday", "between", ["1"]],
+    ["date", "between", ["soon"]],
+    ["date", "contains", ["2026-01-01", "2026-12-31"]],
+    ["nothing", "is_any_of", ["series"]],
+  ])("refuses %s %s %j, naming it", async (path, operator, ruleValues) => {
     expect.hasAssertions();
 
-    await expect(
-      compile(
-        filterOf(
-          [
-            ruleOf("duration", "is_any_of", ["eons"]),
-            ruleOf("duration", "between", ["hours"]),
-            ruleOf("hour", "between", ["1"]),
-            ruleOf("hour", "gt", ["soon"]),
-            ruleOf("tag:series", "gt", ["soon"]),
-            ruleOf("text", "contains", [" "]),
-            ruleOf("weekday", "is_any_of", ["9"]),
-            ruleOf("weekday", "between", ["1"]),
-            ruleOf("date", "contains", ["2026-01-01", "2026-12-31"]),
-            ruleOf("month", "is_any_of", ["soon"]),
-            ruleOf("nothing", "is_any_of", ["series"]),
-          ],
-          "and",
-          [filterOf([])],
-        ),
-      ),
-    ).resolves.toStrictEqual({ parameters: [], sql: null });
+    const refused = compile(filterOf([ruleOf(path, operator, ruleValues)]));
+
+    await expect(refused).rejects.toThrow(BadRequestException);
+    await expect(refused).rejects.toThrow(
+      `filter rule "${path} ${operator} ${JSON.stringify(ruleValues)}"`,
+    );
   });
 
   it("reads each edge's epoch apart, and an open span as infinitely long", () => {
@@ -329,14 +330,14 @@ describe(EventFilterSqlService, () => {
     );
   });
 
-  it("keeps every event for a bare period, and buckets a duration key", async () => {
+  it("keeps every event for a bare period", async () => {
     expect.hasAssertions();
 
     await expect(
-      compile(filterOf([ruleOf("", "is_any_of", ["year", "duration_hours"])])),
+      compile(filterOf([ruleOf("", "is_any_of", ["year"])])),
     ).resolves.toStrictEqual({
-      parameters: [60, 1439],
-      sql: `(true or ${DURATION_SQL} between $1::double precision and $2::double precision)`,
+      parameters: [],
+      sql: "true",
     });
   });
 });

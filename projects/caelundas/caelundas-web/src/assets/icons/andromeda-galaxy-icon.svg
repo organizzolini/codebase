@@ -1,0 +1,18 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<circle cx="12" cy="12" r="3" stroke="black"/>
+<circle cx="12" cy="12" r="3" stroke="black"/>
+<use xlink:href="#stroke0_980_16054" stroke="black"/>
+<use xlink:href="#stroke0_980_16054" stroke="black"/>
+<use xlink:href="#stroke1_980_16054" stroke="black"/>
+<use xlink:href="#stroke1_980_16054" stroke="black"/>
+<use xlink:href="#stroke2_980_16054" stroke="black"/>
+<use xlink:href="#stroke2_980_16054" stroke="black"/>
+<use xlink:href="#stroke3_980_16054" stroke="black"/>
+<use xlink:href="#stroke3_980_16054" stroke="black"/>
+<defs>
+<path id="stroke0_980_16054" d="M12 18C10.4087 18 8.88258 17.3679 7.75736 16.2426C6.63214 15.1174 6 13.5913 6 12" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="stroke1_980_16054" d="M12 5.5C13.7239 5.5 15.3772 6.18482 16.5962 7.40381C17.8152 8.62279 18.5 10.2761 18.5 12" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="stroke2_980_16054" d="M12 2C14.6522 2 17.1957 3.05357 19.0711 4.92893C20.9464 6.80429 22 9.34783 22 12" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="stroke3_980_16054" d="M12 22C9.34784 22 6.8043 20.9464 4.92893 19.0711C3.05357 17.1957 2 14.6522 2 12" stroke-linecap="round" stroke-linejoin="round"/>
+</defs>
+</svg>

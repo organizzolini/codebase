@@ -3,17 +3,13 @@ import { describe, expect, it } from "vitest";
 
 import { useChartState } from "./use-chart-state";
 
-import type { QuerySortLevel } from "../../../../../../../query-bar/components/sort-strip/sort-strip.types";
+import type { SortLevelInput } from "../../../../../../../../graphql/generated/operations";
 
 const { cycleMetricSort, findMetricSortDirection, isMetricSort } = renderHook(
   () => useChartState(),
 ).result.current;
 
-const ASCENDING: QuerySortLevel = {
-  metric: "events",
-  sortDirection: "ASC",
-  sortKey: "METRIC",
-};
+const ASCENDING: SortLevelInput = { field: "events", order: "ASCENDING" };
 
 describe(useChartState, () => {
   it("returns its result", () => {
@@ -48,7 +44,7 @@ describe(useChartState, () => {
 
   describe(findMetricSortDirection, () => {
     it("finds the direction of the metric's sort", () => {
-      expect(findMetricSortDirection([ASCENDING], "events")).toBe("ASC");
+      expect(findMetricSortDirection([ASCENDING], "events")).toBe("ASCENDING");
       expect(findMetricSortDirection([ASCENDING], "spans")).toBeUndefined();
     });
   });
@@ -59,9 +55,7 @@ describe(useChartState, () => {
       const descending = cycleMetricSort(appended, "events");
 
       expect(appended).toStrictEqual([ASCENDING]);
-      expect(descending).toStrictEqual([
-        { ...ASCENDING, sortDirection: "DESC" },
-      ]);
+      expect(descending).toStrictEqual([{ ...ASCENDING, order: "DESCENDING" }]);
       expect(cycleMetricSort(descending, "events")).toBeUndefined();
     });
   });

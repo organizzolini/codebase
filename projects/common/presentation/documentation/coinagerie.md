@@ -46,6 +46,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **reconnect**: A browser coming back online, after which `refetchOnReconnect` says whether to read again.
 - **refetch**: TanStack Query reading again a query it already holds, as `refetchOnWindowFocus` would.
 - **relevance**: How well a result matches a search, the sort offered while a scored filter rule has a value.
+- **removal**: A facet's Remove, which `use-removal-focus` remembers until the facet is gone so focus can follow to a neighbor.
 - **similar**: In the `SIMILAR_TO` operator, spelled near a value, as a fuzzy match.
 - **solo**: A query menu row picked only by itself, which no branch's ellipsis menu takes.
 - **square**: Shape term for equal width and height, as in the square code block copy button and square corner radius styles.

@@ -1,60 +1,30 @@
 // 🏷️ Types
 
-import type { GraphEntity } from "../render/modules/render-entities/render-entities.types";
-import type {
-  FindManyOptions,
-  ObjectLiteral,
-  Repository,
-  SelectQueryBuilder,
-} from "typeorm";
+import type { GraphEdgeMetadata } from "../render/modules/render-entities/render-entities.types";
+import type { FindManyOptions, ObjectLiteral, Repository } from "typeorm";
 
-/** A node with its ancestors nested under `parents`, one entry per parent. */
-export type GraphAncestorsTree<Node extends ObjectLiteral> = Node & {
-  parents: GraphAncestorsTree<Node>[];
-};
+/** The way a step goes: to the parents or the children. */
+export type GraphDirection = "down" | "up";
 
-/** What a walk over one graph entity needs: repositories, key and names. */
-export interface GraphContext<Node extends ObjectLiteral> {
-  /** The generated edge entity. */
-  readonly edge: GraphEntity;
+/** The edge table a graph is walked by, its names quoted. */
+export interface GraphEdges {
+  /** The edge's properties by role. */
+  readonly columns: GraphEdgeMetadata;
+
+  /** The step from a parent to its children. */
+  readonly down: GraphStep;
 
   /** The edge entity's repository. */
-  readonly edges: Repository<Record<string, GraphKey>>;
+  readonly repository: Repository<Record<string, unknown>>;
 
-  /** The node's primary key column. */
-  readonly key: Repository<Node>["metadata"]["primaryColumns"][number];
+  /** The edge table's name. */
+  readonly table: string;
 
-  /** The node entity's name. */
-  readonly name: string;
-
-  /** The quoted key column of the node table. */
-  readonly nodeKeyColumn: string;
-
-  /** The quoted node table path. */
-  readonly nodeTable: string;
-
-  /** The error message for a node without a usable key. */
-  readonly noKeyMessage: string;
-
-  /** Quotes a dotted path for the driver. */
-  readonly quote: (path: string) => string;
-
-  /** The node entity's repository. */
-  readonly repository: Repository<Node>;
-
-  /** The edge property of a parent. */
-  readonly sourceColumn: string;
-
-  /** The edge property of a child. */
-  readonly targetColumn: string;
+  /** The step from a child to its parents. */
+  readonly up: GraphStep;
 }
 
-/** A node with its descendants nested under `children`, one entry per parent. */
-export type GraphDescendantsTree<Node extends ObjectLiteral> = Node & {
-  children: GraphDescendantsTree<Node>[];
-};
-
-/** The find options a walk forwards to its node query, bar `where`. */
+/** The find options a method forwards to its node query, bar `where`. */
 export type GraphFindOptions<Node extends ObjectLiteral> = Pick<
   FindManyOptions<Node>,
   "order" | "relations" | "select"
@@ -63,137 +33,40 @@ export type GraphFindOptions<Node extends ObjectLiteral> = Pick<
 /** The primary key of a graph node. */
 export type GraphKey = number | string;
 
-/** What a `@Graph` node repository adds: TreeRepository-style walks. */
-export interface GraphNavigation<Node extends ObjectLiteral> {
-  /** The number of nodes above `nodes`, themselves included. */
-  countAncestors: (nodes: GraphNodes<Node>) => Promise<number>;
-
-  /** The number of nodes beneath `nodes`, themselves included. */
-  countDescendants: (nodes: GraphNodes<Node>) => Promise<number>;
-
-  /** A query of the nodes above `nodes`, themselves included, over the recursive set `closureAlias`. */
-  createAncestorsQueryBuilder: (
-    alias: string,
-    closureAlias: string,
-    nodes: GraphNodes<Node>,
-  ) => SelectQueryBuilder<Node>;
-
-  /** A query of the nodes beneath `nodes`, themselves included, over the recursive set `closureAlias`. */
-  createDescendantsQueryBuilder: (
-    alias: string,
-    closureAlias: string,
-    nodes: GraphNodes<Node>,
-  ) => SelectQueryBuilder<Node>;
-
-  /** Every node above `nodes`, themselves included. */
-  findAncestors: (
-    nodes: GraphNodes<Node>,
-    options?: GraphFindOptions<Node>,
-  ) => Promise<Node[]>;
-
-  /** The node with its parents nested above it, through to the roots. */
-  findAncestorsTree: (
-    node: GraphKey | Node,
-    options?: GraphFindOptions<Node>,
-  ) => Promise<GraphAncestorsTree<Node>>;
-
-  /** Every node beneath `nodes`, themselves included. */
-  findDescendants: (
-    nodes: GraphNodes<Node>,
-    options?: GraphFindOptions<Node>,
-  ) => Promise<Node[]>;
-
-  /** The node with its children nested beneath it, through to the leaves. */
-  findDescendantsTree: (
-    node: GraphKey | Node,
-    options?: GraphFindOptions<Node>,
-  ) => Promise<GraphDescendantsTree<Node>>;
-
-  /** The nodes with no children. */
-  findLeaves: (options?: GraphFindOptions<Node>) => Promise<Node[]>;
-
-  /** The nodes with no parents. */
-  findRoots: (options?: GraphFindOptions<Node>) => Promise<Node[]>;
-
-  /** Every node above `nodes`, never `nodes` themselves. */
-  getAncestors: (
-    nodes: GraphNodes<Node>,
-    options?: GraphFindOptions<Node>,
-  ) => Promise<Node[]>;
-
-  /** The nodes the given ones refine into, one edge down. */
-  getChildren: (
-    nodes: GraphNodes<Node>,
-    options?: GraphFindOptions<Node>,
-  ) => Promise<Node[]>;
-
-  /** Every node beneath `nodes`, never `nodes` themselves. */
-  getDescendants: (
-    nodes: GraphNodes<Node>,
-    options?: GraphFindOptions<Node>,
-  ) => Promise<Node[]>;
-
-  /** The nodes with no children; `findLeaves` by the other name. */
-  getLeaves: (options?: GraphFindOptions<Node>) => Promise<Node[]>;
-
-  /** The nodes the given ones refine, one edge up. */
-  getParents: (
-    nodes: GraphNodes<Node>,
-    options?: GraphFindOptions<Node>,
-  ) => Promise<Node[]>;
-
-  /** The nodes with no parents; `findRoots` by the other name. */
-  getRoots: (options?: GraphFindOptions<Node>) => Promise<Node[]>;
-
-  /** The other children of the given nodes' parents, never the given nodes. */
-  getSiblings: (
-    nodes: GraphNodes<Node>,
-    options?: GraphFindOptions<Node>,
-  ) => Promise<Node[]>;
-
-  /** Whether `ancestor` lies above `descendant` through any number of edges; a node is not its own ancestor. */
-  isAncestor: (
-    ancestor: GraphKey | Node,
-    descendant: GraphKey | Node,
-  ) => Promise<boolean>;
-}
-
 /** A node, its key, or a list of either to start from. */
 export type GraphNodes<Node extends ObjectLiteral> =
   | GraphKey
   | Node
   | readonly (GraphKey | Node)[];
 
-/** A node repository that also walks its graph. */
-export type GraphRepository<Node extends ObjectLiteral> =
-  GraphNavigation<Node> & Repository<Node>;
+/** How far `findPaths` looks, and for how many. */
+export interface GraphPathOptions {
+  /** The most paths to return; defaults to 100. */
+  readonly limit?: number;
 
-/** What a find walks: edge properties to follow, and query options. */
-export interface GraphSearch<Node extends ObjectLiteral> {
-  /** The find options for the node query. */
-  readonly options?: GraphFindOptions<Node> | undefined;
-
-  /** The edge property it leaves by, then the one it arrives at. */
-  readonly step: readonly [string, string];
+  /** The most edges in a path; defaults to 16. */
+  readonly maximumDepth?: number;
 }
 
-/** A search that also nests what it finds. */
-export interface GraphTreeSearch<
-  Node extends ObjectLiteral,
-  Shape extends Node,
-> extends GraphSearch<Node> {
-  /** Copies a node with the nodes beneath it nested. */
-  readonly nest: (copy: Node, nested: Shape[]) => Shape;
+/** One edge, whichever table stores it. */
+export interface GraphRepositoryEdge {
+  readonly label: null | string;
+  readonly source: GraphKey;
+  readonly target: GraphKey;
+  readonly weight: null | number;
 }
 
-/** How one walk's query is named and which way it goes. */
-export interface GraphWalk {
-  /** The alias of the nodes selected. */
-  readonly alias: string;
+/** A path begun, and the edges the shortest finish makes it. */
+export interface GraphStartedPath {
+  readonly length: number;
+  readonly path: GraphRepositoryEdge[];
+}
 
-  /** The alias of the recursive set. */
-  readonly closureAlias: string;
+/** The quoted edge columns a step leaves by, then reaches. */
+export type GraphStep = readonly [string, string];
 
-  /** The edge property it leaves by, then the one it arrives at. */
-  readonly step: readonly [string, string];
+/** Part of a graph: some nodes, and the edges joining them. */
+export interface GraphSubgraph<Node extends ObjectLiteral> {
+  readonly edges: GraphRepositoryEdge[];
+  readonly nodes: Node[];
 }

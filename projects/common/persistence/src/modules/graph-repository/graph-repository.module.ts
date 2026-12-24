@@ -1,16 +1,15 @@
 import { Module } from "@nestjs/common";
 import { getDataSourceToken, getRepositoryToken } from "@nestjs/typeorm";
 
-import { GraphRepositoryService } from "./graph-repository.service";
-import { createGraphRepository } from "./graph-repository.utilities";
+import { GraphRepository } from "./graph-repository.entities";
 
 import type { GraphEntity } from "../render/modules/render-entities/render-entities.types";
 import type { DynamicModule } from "@nestjs/common";
 import type { DataSource } from "typeorm";
 
 /**
- * Provides each `@Graph` node entity's repository under the token
- * `@InjectRepository(Entity)` reads, with the walks added:
+ * Provides each `@Graph` node entity's `GraphRepository` under the token
+ * `@InjectRepository(Entity)` reads:
  *
  * ```ts
  * GraphRepositoryModule.forFeature([Tag])
@@ -20,9 +19,9 @@ import type { DataSource } from "typeorm";
  */
 @Module({
   controllers: [],
-  exports: [GraphRepositoryService],
+  exports: [],
   imports: [],
-  providers: [GraphRepositoryService],
+  providers: [],
 })
 export class GraphRepositoryModule {
   /** Provides and exports a graph repository for each of `entities`. */
@@ -31,7 +30,7 @@ export class GraphRepositoryModule {
       inject: [getDataSourceToken()],
       provide: getRepositoryToken(entity),
       useFactory: (dataSource: DataSource) =>
-        createGraphRepository(dataSource, entity),
+        new GraphRepository(entity, dataSource.manager),
     }));
 
     return {

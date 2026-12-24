@@ -12,8 +12,9 @@ export default mergeConfig(
          * entity is decorators alone, whose only branches are the
          * `design:type` metadata the compiler emits for each column's type.
          * The integration suite exercises every column against a database.
+         * The graph repository is logic, so it is measured.
          */
-        exclude: ["src/**/*.entities.ts", "src/**/*.test.ts"],
+        exclude: ["src/**/!(graph-repository).entities.ts", "src/**/*.test.ts"],
         include: ["src/**/*.ts"],
       },
       /**

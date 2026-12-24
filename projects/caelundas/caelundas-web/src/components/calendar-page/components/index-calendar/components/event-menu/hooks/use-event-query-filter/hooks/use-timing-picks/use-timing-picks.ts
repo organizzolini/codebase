@@ -1,10 +1,8 @@
 import { OPEN_EDGE_TIMES } from "../../../../../../../../../calendar-frame/events-api.constants";
 import {
-  DERIVED_FIELD_IDS,
-  DISCRETE_OPERATORS,
-  NUMBER_OPERATORS,
+  DATE_FIELD,
   WEEKDAYS,
-} from "../../../../../../../../../query-bar/components/filter-strip/hooks/use-filter-query/event-filters.constants";
+} from "../../../../../../../../../query-bar/query-string.constants";
 import { useCalendarDays } from "../../../../../../hooks/use-calendar-days/use-calendar-days";
 import { useEventFormat } from "../../../../../../hooks/use-event-format/use-event-format";
 import { useEventQueryMenu } from "../../../use-event-query-menu/use-event-query-menu";
@@ -43,10 +41,10 @@ export function useTimingPicks(): UseTimingPicksResult {
     const weekday = readLocalWeekday(event.start, zone);
     const hour = readLocalHour(event.start, zone);
     const range = (day: string): EventQueryPick => ({
-      fieldId: DERIVED_FIELD_IDS.date,
+      fieldId: DATE_FIELD,
       multi: false,
-      operator: NUMBER_OPERATORS.between,
-      value: [day, day],
+      operator: "BETWEEN",
+      values: [day, day],
     });
     const picks = [
       {
@@ -75,10 +73,10 @@ export function useTimingPicks(): UseTimingPicksResult {
         id: "start-weekday",
         label: "Start · Weekday",
         pick: {
-          fieldId: DERIVED_FIELD_IDS.weekday,
+          fieldId: "weekday",
           multi: true,
-          operator: DISCRETE_OPERATORS.isAnyOf,
-          value: String(weekday),
+          operator: "IS_ANY_OF",
+          values: [String(weekday)],
         },
       },
       {
@@ -87,10 +85,10 @@ export function useTimingPicks(): UseTimingPicksResult {
         id: "start-hour",
         label: "Start · Hour",
         pick: {
-          fieldId: DERIVED_FIELD_IDS.hour,
+          fieldId: "hour",
           multi: false,
-          operator: NUMBER_OPERATORS.eq,
-          value: hour,
+          operator: "EQ",
+          values: [String(hour)],
         },
       },
       {
@@ -99,10 +97,10 @@ export function useTimingPicks(): UseTimingPicksResult {
         id: "duration",
         label: "Duration",
         pick: {
-          fieldId: DERIVED_FIELD_IDS.durationMinutes,
+          fieldId: "duration-minutes",
           multi: false,
-          operator: NUMBER_OPERATORS.eq,
-          value: event.durationMinutes,
+          operator: "EQ",
+          values: [String(event.durationMinutes)],
         },
       },
     );

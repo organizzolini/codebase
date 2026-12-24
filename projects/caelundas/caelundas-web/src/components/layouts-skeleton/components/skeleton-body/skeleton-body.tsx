@@ -5,7 +5,7 @@ import { LayoutSkeleton } from "../layout-skeleton/layout-skeleton";
 import { LayoutTimelineSkeleton } from "../layout-timeline-skeleton/layout-timeline-skeleton";
 import { SkeletonColumns } from "../skeleton-columns/skeleton-columns";
 
-import type { LayoutName } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
+import type { LayoutName } from "../../../query-bar/hooks/use-layout-parameters/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -33,7 +33,7 @@ export function SkeletonBody(
   // 🏗 Setup
   let content: ReactNode;
 
-  if (layout === "day" || layout === "week") {
+  if (layout === "calendar-day" || layout === "calendar-week") {
     content = <SkeletonColumns count={COLUMN_COUNTS[layout]} />;
   } else if (layout === "charts" || layout === "totals") {
     content = (
@@ -43,7 +43,7 @@ export function SkeletonBody(
     );
   } else {
     const simpleBodies: Partial<Record<LayoutName, () => ReactNode>> = {
-      month: () => <LayoutCalendarSkeleton />,
+      "calendar-month": () => <LayoutCalendarSkeleton />,
       table: () => <LayoutDatabaseTableSkeleton />,
       timeline: () => <LayoutTimelineSkeleton />,
     };

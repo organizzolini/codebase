@@ -1,3 +1,46 @@
+## 0.0.81 (2026-12-24)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ make every tag a field or one of its values ([#3899](https://github.com/organizzolini/codebase/pull/3899), [#3878](https://github.com/organizzolini/codebase/issues/3878))
+- **persistence,caelundas:** ✨ read any graph through general graph methods ([#3912](https://github.com/organizzolini/codebase/pull/3912), [#3906](https://github.com/organizzolini/codebase/issues/3906))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.20
+
+## 0.0.80 (2026-12-24)
+
+### 🔥 Performance
+
+- **infrastructure,caelundas,persistence:** ⚡️ use the node's idle cpu and speed up calendar reads ([#3875](https://github.com/organizzolini/codebase/pull/3875), [#3868](https://github.com/organizzolini/codebase/issues/3868))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.19
+
+## 0.0.79 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.18
+
+## 0.0.78 (2026-12-24)
+
+### 🚀 Features
+
+- **caelundas,presentation:** ✨ explore the calendar with the shared query strips and one plain link ([#3898](https://github.com/organizzolini/codebase/pull/3898), [#3736](https://github.com/organizzolini/codebase/issues/3736), [#3737](https://github.com/organizzolini/codebase/issues/3737), [#3738](https://github.com/organizzolini/codebase/issues/3738), [#3739](https://github.com/organizzolini/codebase/issues/3739), [#3740](https://github.com/organizzolini/codebase/issues/3740), [#3741](https://github.com/organizzolini/codebase/issues/3741), [#3742](https://github.com/organizzolini/codebase/issues/3742), [#3743](https://github.com/organizzolini/codebase/issues/3743), [#3744](https://github.com/organizzolini/codebase/issues/3744), [#3745](https://github.com/organizzolini/codebase/issues/3745), [#3746](https://github.com/organizzolini/codebase/issues/3746), [#3747](https://github.com/organizzolini/codebase/issues/3747), [#3748](https://github.com/organizzolini/codebase/issues/3748), [#3749](https://github.com/organizzolini/codebase/issues/3749))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.17
+
+## 0.0.77 (2026-12-24)
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.16
+
 ## 0.0.76 (2026-12-24)
 
 ### 🚀 Features

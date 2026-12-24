@@ -2,23 +2,20 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api/calendar-api";
+import { dateRule, filterRule } from "../../../../../testing/event-filters";
 import { createSearchWrapper } from "../../../../../testing/render-with-search";
 
 import { IndexCalendar } from "./index-calendar";
 
-import type { UseLayoutParametersResult } from "../../../query-bar/components/layout-strips/components/layout-strip/hooks/use-layout-parameters/use-layout-parameters.types";
+import type { UseLayoutParametersResult } from "../../../query-bar/hooks/use-layout-parameters/use-layout-parameters.types";
 import type { CalendarData } from "./calendar-loader.types";
 
 const HANDLERS: UseLayoutParametersResult = {
   handleAllDayModeChange: () => {},
-  handleColorsChange: () => {},
-  handleCompareChange: () => {},
   handleDateChange: () => {},
   handleDayOpen: () => {},
   handleLayoutChange: () => {},
   handleRangeChange: () => {},
-  handleScaleChange: () => {},
-  handleSymbolsChange: () => {},
   params: {},
 };
 
@@ -31,7 +28,7 @@ const LOADED: CalendarData = {
   filter: undefined,
   grouping: [],
   groups: null,
-  layout: "month",
+  layout: "calendar-month",
   metrics: null,
   page: null,
 };
@@ -44,7 +41,7 @@ describe(IndexCalendar, () => {
     render(
       <IndexCalendar
         className="index-calendar"
-        layout="month"
+        layout="calendar-month"
         layoutHandlers={HANDLERS}
         loaded={LOADED}
         shown={{ groups: null, metrics: null }}
@@ -62,10 +59,10 @@ describe(IndexCalendar, () => {
   it("shows the emptiness notice only once fetching settles, and clears filters", async () => {
     serveCalendarApi();
     const { getSearch, wrapper } = await createSearchWrapper({
-      filter: {
-        combinator: "and",
-        rules: [{ field: "tag:body", operator: "is", value: "Mars" }],
-      },
+      filter: [
+        dateRule("2026-03-01"),
+        filterRule("body", "IS_ANY_OF", ["body_mars"]),
+      ],
     });
     const emptyLoaded: CalendarData = {
       ...LOADED,
@@ -74,7 +71,7 @@ describe(IndexCalendar, () => {
 
     const { rerender } = render(
       <IndexCalendar
-        layout="month"
+        layout="calendar-month"
         layoutHandlers={HANDLERS}
         loaded={emptyLoaded}
         shown={{ groups: null, metrics: null }}
@@ -90,7 +87,7 @@ describe(IndexCalendar, () => {
     rerender(
       <IndexCalendar
         isFetching={false}
-        layout="month"
+        layout="calendar-month"
         layoutHandlers={HANDLERS}
         loaded={emptyLoaded}
         shown={{ groups: null, metrics: null }}
@@ -102,14 +99,14 @@ describe(IndexCalendar, () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
 
     await waitFor(() => {
-      expect(getSearch().filter).toBeUndefined();
+      expect(getSearch().filter).toStrictEqual([dateRule("2026-03-01")]);
     });
   });
 
   it("passes selected columns through on the table layout", async () => {
     serveCalendarApi();
     const { wrapper } = await createSearchWrapper({
-      "select.columns": ["name"],
+      select: ["name"],
     });
 
     render(

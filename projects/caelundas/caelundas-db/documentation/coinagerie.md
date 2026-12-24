@@ -5,16 +5,14 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **admin**:
+- **advisory**: The Postgres advisory lock the column migration takes to hold off the analytical ingest.
 - **analytical**: The `caelundas_analytical` schema of DuckLake copies of the events and tags, which the API's calendar reads query and migration `1798100000000` creates.
 - **ascension**: Right ascension, a star's east-west sky coordinate in hours, stored on the `Star` entity.
 - **average**: The mean span length, the `average-duration` metric: the total duration divided by the number of spans.
-- **awk**:
-- **benchmark**:
-- **century**:
 - **collate**: The `COLLATE "C"` the tag-key backfill orders by, so a tie between equally short paths breaks by byte order and the key matches the one `caelundas-cli` computes.
+- **concurrently**: The `REFRESH MATERIALIZED VIEW CONCURRENTLY` option that rebuilds `tag_trees` while it stays readable.
 - **constellation**: One of the 88 IAU constellations, the `Constellation` entity, with its figure held as `ConstellationEdge` rows.
 - **coordinate**: A latitude or longitude value, stored as `numeric(9,6)`.
-- **decade**:
 - **declination**: A star's north-south sky coordinate in degrees, stored on the `Star` entity.
 - **deferrable**:
 - **definer**:
@@ -22,46 +20,44 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`, and its primary key.
 - **dignity**: Essential dignity tag branch (`sign_dignity`) beneath `Sign`, ranked after `Transit` and `Zodiac` (`1797400000000-migration.ts`).
 - **dimension**:
-- **du**:
 - **ducklake**:
 - **ecb**:
 - **filetree**: The Mermaid diagram that draws the tag tree as nested, indented entries like a directory listing, chosen with `--diagram filetree` instead of the default flowchart.
 - **filterable**:
-- **fire**: One of the four sign elements, a tag under `sign_zodiac_element`; the migration tests verify its path `sign_zodiac_element_fire`.
+- **fire**: One of the four sign elements, and a value of the Element field.
 - **groupable**:
+- **hashtext**: The Postgres function that turns the analytical schema name into the ingest's advisory lock key.
 - **hipparco**: Stem of Hipparcos, the star catalog whose numbers are `Star.hipparcosNumber`, the key constellation edges refer to.
 - **immutable**:
 - **ingest**: The `ingest_analytical_data` procedure, scheduled with pg_cron, that copies changed source tables into the analytical ones.
 - **initially**:
-- **lateral**:
+- **lateral**: The `CROSS JOIN LATERAL` that lets the event move add several rows for each row it reads.
 - **latitude**: The observer's north-south position in degrees, part of the natural key of `calendar_events`.
 - **longitude**: The observer's east-west position in degrees, part of the natural key of `calendar_events`.
 - **magnitude**: A star's apparent visual brightness, where a lower number is brighter, stored on the `Star` entity.
+- **mem**: The `work_mem` setting the event move raises for its sorts and joins.
 - **migrator**:
-- **modality**: Zodiac sign modality tag branch (`sign_zodiac_modality`) migrated beneath `sign_zodiac` (`1797400000000-migration.ts`).
-- **ne**:
+- **modality**: The Modality field of signs: cardinal, fixed or mutable; an old tag branch in `1797400000000-migration.ts`.
 - **pause**: Deactivating the analytical ingest's pg_cron job, which cancels its current run, before a test runs its command; `pauseCronJob` does it.
 - **phase**: A named step of a body's cycle, stored as a child `Tag` beneath a merged synodic stage (`database.module.integration.test.ts`).
 - **plpgsql**:
-- **polarity**: Zodiac sign polarity tag branch (`sign_zodiac_polarity`) migrated beneath `sign_zodiac` (`1797400000000-migration.ts`).
+- **polarity**: The Sign Polarity and Body Polarity fields; an old tag branch in `1797400000000-migration.ts`.
 - **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **progressive**:
-- **psql**:
 - **quarter**:
 - **regclass**:
-- **rf**:
-- **sb**:
+- **season**: A `season_<name>` tag; a span with no other yearly tag is that season's Year Event.
 - **skyfield**: The tables of the real stars and constellations the backdrop draws.
 - **smallint**:
 - **star**: A star of the HYG catalog, the `Star` entity, keyed by its Hipparcos number.
+- **strpo**: Stem of `strpos`, which the event move uses to tell a field key from a value key by its `_`.
 - **subscriber**:
 - **taurus**:
-- **tee**:
 - **transit**: Sign transit tag branch (`sign_transit`) seeded beneath `Sign` in migration integration tests (`database.module.integration.test.ts`).
+- **trine**: The 120° aspect, the `simple-aspect_trine` value the event move test carries a stored trine to.
 - **updatable**: The `PostgresqlUpdatableEntity` base from `@codebase/persistence`, which gives `calendar_events` its audit columns.
-- **upto**:
-- **warm**:
 - **window**:
+- **xact**: Transaction, as in `pg_advisory_xact_lock`, a lock held until commit.
 - **zodiac**: Boolean on a constellation saying whether the ecliptic crosses it as one of the twelve zodiac signs.
 
 <!-- coinagerie:end -->

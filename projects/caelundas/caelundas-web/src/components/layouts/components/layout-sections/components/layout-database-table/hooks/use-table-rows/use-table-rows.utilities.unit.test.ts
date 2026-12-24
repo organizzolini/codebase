@@ -8,7 +8,7 @@ import type {
   PageData,
 } from "../../../../../../../calendar-frame/events-api.types";
 
-const ONE_OF_TWO: PageData = { count: 2, limit: 1, page: 1, total: 2 };
+const ONE_OF_TWO: PageData = { count: 2, page: 1, size: 1, total: 2 };
 
 function group(
   id: string,

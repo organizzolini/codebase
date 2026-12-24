@@ -84,7 +84,7 @@ export class SetupService {
     await this.softwareService.installSoftware();
     this.environmentFilesService.createEnvironmentFiles();
     this.remoteCacheService.setUpRemoteCache();
-    this.kubeconfigService.downloadKubeconfig();
+    this.kubeconfigService.writeKubeconfig();
     this.dependenciesService.installDependencies();
     this.printCompletion();
   }

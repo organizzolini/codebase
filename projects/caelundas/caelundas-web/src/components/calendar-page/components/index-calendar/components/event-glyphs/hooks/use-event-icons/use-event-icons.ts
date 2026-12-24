@@ -31,8 +31,15 @@ export function useEventIcons(): UseEventIconsResult {
   }, []);
 
   const appendSymbol = useCallback(
-    (parts: GlyphPart[], chars: readonly string[], index: number): number => {
-      const found = readSymbol(chars, index, parts.length === 0);
+    (
+      parts: GlyphPart[],
+      chars: readonly string[],
+      { index, name }: Readonly<{ index: number; name: string }>,
+    ): number => {
+      const found = readSymbol(chars, index, {
+        leading: parts.length === 0,
+        name,
+      });
       const length = found?.length ?? 1;
       const symbol = chars.slice(index, index + length).join("");
 
@@ -50,14 +57,20 @@ export function useEventIcons(): UseEventIconsResult {
   );
 
   const readNamedIcon = useCallback(
-    (chars: readonly string[], name: string): SymbolIcon | undefined => {
-      const file = FILE_BY_EVENT_NAME[name];
-      const url = file === undefined ? undefined : URL_BY_FILE[file];
+    (
+      chars: readonly string[],
+      name: string,
+      tagFile?: string,
+    ): SymbolIcon | undefined => {
       const symbols = chars.filter(
         (character) => !VARIATION_SELECTORS.has(character),
       );
+      const file =
+        tagFile ??
+        (symbols.length === 1 ? FILE_BY_EVENT_NAME[name] : undefined);
+      const url = file === undefined ? undefined : URL_BY_FILE[file];
 
-      return file === undefined || url === undefined || symbols.length !== 1
+      return file === undefined || url === undefined
         ? undefined
         : { file, url };
     },
@@ -75,9 +88,9 @@ export function useEventIcons(): UseEventIconsResult {
   }, []);
 
   const toGlyphParts = useCallback(
-    (glyphs: string, name = ""): GlyphPart[] => {
+    (glyphs: string, name = "", file?: string): GlyphPart[] => {
       const chars = toCharacters(glyphs);
-      const named = readNamedIcon(chars, name);
+      const named = readNamedIcon(chars, name, file);
 
       if (named !== undefined) {
         return [{ ...named, id: "0", kind: "icon", symbol: glyphs }];
@@ -86,7 +99,7 @@ export function useEventIcons(): UseEventIconsResult {
       const parts: GlyphPart[] = [];
 
       for (let index = 0; index < chars.length;) {
-        index += appendSymbol(parts, chars, index);
+        index += appendSymbol(parts, chars, { index, name });
       }
 
       return parts;

@@ -9,6 +9,7 @@ import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modu
 import { PostgresqlTablesService } from "../../../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 
 import { PostgresqlMergeCatalogService } from "./modules/postgresql-merge-catalog/postgresql-merge-catalog.service";
+import { PostgresqlMergeLimitsService } from "./modules/postgresql-merge-limits/postgresql-merge-limits.service";
 import { PostgresqlMergeLinksService } from "./modules/postgresql-merge-links/postgresql-merge-links.service";
 import { PostgresqlMergeRowsService } from "./modules/postgresql-merge-rows/postgresql-merge-rows.service";
 import { PostgresqlMergeSqlService } from "./modules/postgresql-merge-sql/postgresql-merge-sql.service";
@@ -36,9 +37,9 @@ describe(PostgresqlMergeService, () => {
   const service = new PostgresqlMergeService(
     new PostgresqlMergeCatalogService(new PostgresqlTablesService()),
     new PostgresqlCredentialsService(),
+    new PostgresqlMergeLimitsService(),
     new PostgresqlMergeLinksService(sql),
     new PostgresqlMergeRowsService(sql),
-    sql,
   );
 
   beforeAll(async () => {

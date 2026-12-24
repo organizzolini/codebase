@@ -54,6 +54,18 @@ describe(PostgresqlMergeSqlService, () => {
     });
   });
 
+  describe("declareCursorSql with a limit", () => {
+    it("reads only the rows meeting it, still in key order", () => {
+      expect(
+        service.declareCursorSql(
+          '"s"."t"',
+          { all: ["id"], limit: "(id > 1\n)", matchKey: ["id"] },
+          "merge_cursor_0",
+        ),
+      ).toContain('FROM "s"."t" WHERE (id > 1\n) ORDER BY id) AS merge_page');
+    });
+  });
+
   describe("quoteIdentifier", () => {
     it("doubles a quote inside an identifier", () => {
       expect(service.quoteIdentifier('we"ird')).toBe('"we""ird"');

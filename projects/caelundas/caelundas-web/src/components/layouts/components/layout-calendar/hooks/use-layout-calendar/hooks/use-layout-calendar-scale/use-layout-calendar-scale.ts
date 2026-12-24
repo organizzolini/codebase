@@ -23,7 +23,11 @@ export function useLayoutCalendarScale(
   const day = useLayoutCalendarDay(compact);
 
   // 🏗 Setup
-  const scale = { day, month, week }[layout];
+  const scale = {
+    "calendar-day": day,
+    "calendar-month": month,
+    "calendar-week": week,
+  }[layout];
 
   // 💪 Handlers
 

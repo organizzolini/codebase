@@ -5,7 +5,7 @@ import type {
   LoadedGroup,
   PageData,
 } from "../../../../../../../calendar-frame/events-api.types";
-import type { EventGroupNode } from "../../../../../../../query-bar/components/group-strip/hooks/use-group-query/event-groups.types";
+import type { EventGroupNode } from "../../../../../../../query-bar/hooks/use-group-query/event-groups.types";
 import type { TableRowModel } from "../../layout-database-table.types";
 import type { Pending } from "./use-table-rows.types";
 
@@ -125,7 +125,7 @@ function listChildren(
         groupId: group.id,
         id: `${group.id}|more`,
         kind: "more",
-        next: Math.min(level.limit, level.total - children.length),
+        next: Math.min(level.size, level.total - children.length),
         remaining: level.total - children.length,
         shown: children.length,
         total: level.total,
@@ -174,7 +174,7 @@ function listEvents(
         groupId: group.id,
         id: `${group.id}|more`,
         kind: "more",
-        next: Math.min(read.page.limit, remaining),
+        next: Math.min(read.page.size, remaining),
         remaining,
         shown: read.events.length,
         total: read.page.total,

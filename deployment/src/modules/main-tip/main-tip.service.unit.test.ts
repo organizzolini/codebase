@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { setTimeout } from "node:timers/promises";
 
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,8 +16,16 @@ import { MainTipService } from "./main-tip.service";
 
 import type { ProcessesFake, ScriptedCommand } from "../../../testing/mocks";
 
+vi.mock("node:timers/promises", () => ({
+  setTimeout: vi.fn<() => Promise<void>>(),
+}));
+
 const FETCH = "git fetch --quiet origin main";
 const TIP = "git rev-parse FETCH_HEAD";
+const QUEUE = "git ls-remote origin refs/heads/gh-readonly-queue/main/*";
+const QUEUED = succeeded(
+  "fa03e72\trefs/heads/gh-readonly-queue/main/pr-1-dd4627d\n",
+);
 
 describe(MainTipService, () => {
   let reportLines: string[];
@@ -105,6 +114,95 @@ describe(MainTipService, () => {
 
       expect(subject.hasMovedFrom("base")).toBe(true);
       expect(errors).toStrictEqual(["fatal: could not read from remote"]);
+    });
+  });
+
+  describe("hasMovedAfterQueueWait", () => {
+    beforeEach(() => {
+      vi.mocked(setTimeout).mockClear();
+    });
+
+    it("goes on at once when no merge group is queued", async () => {
+      expect.hasAssertions();
+
+      const { service: subject } = await createService({
+        [FETCH]: succeeded(),
+        [QUEUE]: succeeded(),
+        [TIP]: succeeded("base\n"),
+      });
+
+      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(false);
+      expect(setTimeout).not.toHaveBeenCalled();
+    });
+
+    it("waits for a group that leaves the queue without merging", async () => {
+      expect.hasAssertions();
+
+      const { service: subject } = await createService({
+        [FETCH]: succeeded(),
+        [QUEUE]: [QUEUED, QUEUED, succeeded()],
+        [TIP]: succeeded("base\n"),
+      });
+
+      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(false);
+      expect(setTimeout).toHaveBeenCalledTimes(2);
+    });
+
+    it("stops waiting as soon as a group merges", async () => {
+      expect.hasAssertions();
+
+      const { service: subject } = await createService({
+        [FETCH]: succeeded(),
+        [QUEUE]: QUEUED,
+        [TIP]: [succeeded("base\n"), succeeded("newer\n")],
+      });
+
+      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(true);
+      expect(setTimeout).toHaveBeenCalledExactlyOnceWith(30_000);
+    });
+
+    it("notices a merge that emptied the queue", async () => {
+      expect.hasAssertions();
+
+      const { service: subject } = await createService({
+        [FETCH]: succeeded(),
+        [QUEUE]: succeeded(),
+        [TIP]: succeeded("newer\n"),
+      });
+
+      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(true);
+    });
+
+    it("goes on after the longest a group may take", async () => {
+      expect.hasAssertions();
+
+      const { service: subject } = await createService({
+        [FETCH]: succeeded(),
+        [QUEUE]: QUEUED,
+        [TIP]: succeeded("base\n"),
+      });
+
+      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(false);
+      expect(setTimeout).toHaveBeenCalledTimes(64);
+      expect(setTimeout).toHaveBeenLastCalledWith(30_000);
+    });
+
+    it("looks again when the queue cannot be read, and prints why", async () => {
+      expect.hasAssertions();
+
+      const errors: string[] = [];
+      vi.spyOn(console, "error").mockImplementation((line: unknown): void => {
+        errors.push(String(line));
+      });
+      const { service: subject } = await createService({
+        [FETCH]: succeeded(),
+        [QUEUE]: [failed("offline\n", 128), succeeded()],
+        [TIP]: succeeded("base\n"),
+      });
+
+      await expect(subject.hasMovedAfterQueueWait("base")).resolves.toBe(false);
+      expect(setTimeout).toHaveBeenCalledExactlyOnceWith(30_000);
+      expect(errors).toStrictEqual(["offline"]);
     });
   });
 

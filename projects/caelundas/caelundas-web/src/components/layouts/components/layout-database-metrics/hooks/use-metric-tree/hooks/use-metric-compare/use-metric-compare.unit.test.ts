@@ -51,10 +51,13 @@ describe(useMetricCompare, () => {
       .result.current;
 
     expect(
-      compareMetricGroups({ sortKey: "ORDER" }, [LEFT, RIGHT]),
+      compareMetricGroups({ field: "group", order: "ASCENDING" }, [
+        LEFT,
+        RIGHT,
+      ]),
     ).toBeLessThan(0);
     expect(
-      compareMetricGroups({ sortDirection: "DESC", sortKey: "NAME" }, [
+      compareMetricGroups({ field: "name", order: "DESCENDING" }, [
         LEFT,
         RIGHT,
       ]),
@@ -77,12 +80,8 @@ describe(useMetricCompare, () => {
       values: [{ metric: "events", previous: null, value: -5 }],
     } as MetricGroup;
 
-    for (const sortDirection of ["ASC", "DESC"] as const) {
-      const sort = {
-        metric: "events",
-        sortDirection,
-        sortKey: "METRIC",
-      } as const;
+    for (const order of ["ASCENDING", "DESCENDING"] as const) {
+      const sort = { field: "events", order } as const;
 
       expect(compareMetricGroups(sort, [empty, full])).toBeGreaterThan(0);
       expect(compareMetricGroups(sort, [full, empty])).toBeLessThan(0);
@@ -94,8 +93,8 @@ describe(useMetricCompare, () => {
     const { createGroupCompare } = renderHook(() => useMetricCompare(READERS))
       .result.current;
     const compare = createGroupCompare([
-      { sortKey: "NAME" },
-      { sortDirection: "DESC", sortKey: "ORDER" },
+      { field: "name", order: "ASCENDING" },
+      { field: "group", order: "DESCENDING" },
     ]);
 
     expect(compare(LEFT, { ...RIGHT, label: "A" })).toBeGreaterThan(0);
