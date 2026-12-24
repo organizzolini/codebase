@@ -38,7 +38,7 @@ const IMAGE_CHECK = "docker image inspect persistence-postgres:local";
 const ROLE_CHECK = [
   'docker exec postgres sh -c exec pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
   "docker exec postgres printenv POSTGRES_PROJECTS",
-  'docker exec postgres sh -c exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT rolname FROM pg_roles"',
+  `docker exec postgres sh -c exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT project.rolname FROM pg_roles project JOIN pg_roles lake ON lake.rolname = 'ducklake_superuser' AND pg_has_role(project.oid, lake.oid, 'member')"`,
 ];
 
 describe(LocalServicesService, () => {
@@ -265,7 +265,7 @@ describe(LocalServicesService, () => {
     });
 
     await expect(subject.startLocalServices()).resolves.toBe(true);
-    expect(report.at(-1)).toContain("no role for fixture");
+    expect(report.at(-1)).toContain("not set up for fixture");
   });
 
   it("starts one daemon for two calls at once", async () => {

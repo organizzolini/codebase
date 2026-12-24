@@ -17,8 +17,7 @@ import type {
 const READY =
   'docker exec postgres sh -c exec pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"';
 const PROJECTS = "docker exec postgres printenv POSTGRES_PROJECTS";
-const ROLES =
-  'docker exec postgres sh -c exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT rolname FROM pg_roles"';
+const ROLES = `docker exec postgres sh -c exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT project.rolname FROM pg_roles project JOIN pg_roles lake ON lake.rolname = 'ducklake_superuser' AND pg_has_role(project.oid, lake.oid, 'member')"`;
 
 describe(PostgresRolesService, () => {
   let report: string[];
@@ -50,13 +49,13 @@ describe(PostgresRolesService, () => {
     expect(instance).toBeInstanceOf(PostgresRolesService);
   });
 
-  it("names each project whose role is missing, and recreates nothing", async () => {
+  it("names each project the volume is not set up for, and recreates nothing", async () => {
     expect.hasAssertions();
 
     const { fake, subject } = await createService({
       responses: {
         [PROJECTS]: { stdout: "lexico caelundas meanderaw\n" },
-        [ROLES]: { stdout: "postgres\ncaelundas_username\n" },
+        [ROLES]: { stdout: "caelundas_username\n" },
       },
     });
 
@@ -65,7 +64,7 @@ describe(PostgresRolesService, () => {
     expect(report).toStrictEqual(
       ["lexico", "meanderaw"].map(
         (project) =>
-          `⚠️  Postgres has no role for ${project}. Run pnpm exec nx run persistence:postgres:recreate to create it, which erases all local data and may rebuild the image for about an hour.`,
+          `⚠️  Postgres is not set up for ${project}: its volume is older than the image. Run pnpm exec nx run persistence:postgres:recreate to set it up, which erases all local data and may rebuild the image for about an hour.`,
       ),
     );
     expect(fake.commands).toStrictEqual([READY, PROJECTS, ROLES]);

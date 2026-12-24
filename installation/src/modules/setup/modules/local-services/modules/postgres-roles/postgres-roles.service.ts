@@ -11,10 +11,10 @@ import {
 import type { ExecutionResult } from "@codebase/processes";
 
 /**
- * Reports each project the running Postgres has no role for.
+ * Reports each project the running Postgres is not set up for.
  *
- * The container's init script creates `<project>_username` for each name in
- * `POSTGRES_PROJECTS`, but only on an empty volume.
+ * The container's init script sets up each name in `POSTGRES_PROJECTS`, but
+ * only on an empty volume. Its last grant to `<project>_username` proves it ran.
  */
 @Injectable()
 export class PostgresRolesService {
@@ -62,7 +62,7 @@ export class PostgresRolesService {
 
   // 🌎 Public Methods
 
-  /** Prints a line for each project without a role, changing nothing. */
+  /** Prints a line for each project not set up, changing nothing. */
   public async reportMissingRoles(): Promise<void> {
     if (!(await this.isReady())) {
       console.info(
@@ -73,10 +73,11 @@ export class PostgresRolesService {
     }
 
     const projects = this.inContainer("printenv", "POSTGRES_PROJECTS");
+    // The role alone is not enough: an older script made it without DuckLake.
     const roles = this.inContainer(
       "sh",
       "-c",
-      'exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT rolname FROM pg_roles"',
+      `exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT project.rolname FROM pg_roles project JOIN pg_roles lake ON lake.rolname = 'ducklake_superuser' AND pg_has_role(project.oid, lake.oid, 'member')"`,
     );
     const failed = [projects, roles].find((result) => result.status !== 0);
 
@@ -90,12 +91,12 @@ export class PostgresRolesService {
       return;
     }
 
-    const existing = new Set(roles.stdout.split("\n"));
+    const ready = new Set(roles.stdout.split("\n"));
 
     for (const project of projects.stdout.split(/\s+/).filter(Boolean)) {
-      if (!existing.has(`${project}_username`)) {
+      if (!ready.has(`${project}_username`)) {
         console.info(
-          `⚠️  Postgres has no role for ${project}. Run pnpm exec nx run persistence:postgres:recreate to create it, which erases all local data and may rebuild the image for about an hour.`,
+          `⚠️  Postgres is not set up for ${project}: its volume is older than the image. Run pnpm exec nx run persistence:postgres:recreate to set it up, which erases all local data and may rebuild the image for about an hour.`,
         );
       }
     }
