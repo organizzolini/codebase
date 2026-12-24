@@ -34,6 +34,7 @@ export class TileCrossingCountAttributeService implements AttributeEvaluator<num
     formula: String.raw`|E_{\text{band}}| - |E_{\text{tile}}|`,
     key: "tileCrossingCount",
     name: "Tile Crossing Count",
+    section: "Measures",
     valueType: "number",
   };
 

@@ -11,7 +11,7 @@ import type { AttributeMetadata } from "../../attributes.types";
 
 describe("attribute expression builders", () => {
   it("spells a leaf for a number or a reference, and keeps the operands' order", () => {
-    expect(negation(equals(sum("rows", 1), "columns"))).toStrictEqual({
+    expect(negation(equals(sum("rows", 1), "unitColumns"))).toStrictEqual({
       children: [
         {
           children: [
@@ -23,7 +23,7 @@ describe("attribute expression builders", () => {
               kind: "operator",
               operator: "add",
             },
-            { attribute: "columns", kind: "attribute" },
+            { attribute: "unitColumns", kind: "attribute" },
           ],
           kind: "operator",
           operator: "equal",

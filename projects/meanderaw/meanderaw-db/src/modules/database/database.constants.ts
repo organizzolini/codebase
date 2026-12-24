@@ -1,10 +1,5 @@
 import type { ValueTransformer } from "typeorm";
 
-// TypeORM's type omits `identity`, which its migrations and schema diff read.
-declare module "typeorm" {
-  function Generated(strategy: "identity"): PropertyDecorator;
-}
-
 // 🔐 Private Constants
 
 // 🔑 Public Constants
@@ -21,9 +16,6 @@ export const CHARACTERISTIC_INSERT_CHUNK_SIZE = 50_000;
 // Not the migration lock's 7361040911, and past the `int4` range of `hashtext` locks.
 /** The advisory lock every writer of meanders takes. */
 export const MEANDER_WRITE_LOCK_KEY = 7_361_040_912;
-
-/** The generated edge entity of `Tag`, which names no class. */
-export const TAG_EDGE_ENTITY = "TagEdge";
 
 /** A Postgres `bigint` as `number`, which meanders never outgrow. */
 export const BIGINT_NUMBER_TRANSFORMER: ValueTransformer = {

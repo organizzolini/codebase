@@ -2,15 +2,65 @@
 
 <!-- postgresql-erd:start -->
 
-[meander\_characteristics (3 tables)](#meander_characteristics-3-tables) · [tags (2 tables)](#tags-2-tables) · [Standalone tables](#standalone-tables)
+[attributes (7 tables)](#attributes-7-tables) · [Standalone tables](#standalone-tables)
 
-## meander\_characteristics (3 tables)
+## attributes (7 tables)
 
 ```mermaid
 erDiagram
   direction LR
+  attributes ||--o{ attributes : children
+  attributes }o--|| attribute_expressions : expression
+  attributes }o--o{ meanders : meanders
+  attributes }o--|| attributes : parent
+  attribute_expressions }o--|| attributes : attribute
+  attribute_expressions ||--o{ attribute_expressions : children
+  attribute_expressions }o--|| attribute_expressions : parent
+  meanders }o--o{ attributes : attributes
   meander_characteristics }o--|| characteristics : characteristic
   meander_characteristics }o--|| meanders : meander
+  attribute_expressions_closure }o--|| attribute_expressions : ancestor_id
+  attribute_expressions_closure }o--|| attribute_expressions : descendant_id
+  meander_attributes }o--|| meanders : meander_id
+  meander_attributes }o--|| attributes : attribute_id
+  attributes {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string expressionId "nullable"
+    string icon "nullable"
+    boolean isFilterable "not nullable"
+    boolean isFilterRequired "not nullable"
+    boolean isGroupable "not nullable"
+    boolean isGroupDefault "not nullable"
+    boolean isSelectable "not nullable"
+    boolean isSelectedDefault "not nullable"
+    boolean isSortable "not nullable"
+    boolean isSortedDefault "not nullable"
+    string link "nullable"
+    string name "not nullable"
+    string note "nullable"
+    string parentId "nullable"
+    int rank "not nullable"
+    string section "nullable"
+    string slug "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    float value "nullable"
+  }
+  attribute_expressions {
+    string id PK "not nullable"
+    string attributeId "nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string kind "not nullable"
+    string operator "nullable"
+    string parentId "nullable"
+    int position "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+    float value "nullable"
+  }
   characteristics {
     int id PK "not nullable"
     string category "not nullable"
@@ -31,7 +81,6 @@ erDiagram
     string createdBy "nullable"
     boolean isHardcoded "not nullable"
     string lattice "not nullable"
-    int number "not nullable"
     int repeats "not nullable"
     int rows "not nullable"
     simple-array symmetricalCodes "not nullable"
@@ -43,42 +92,13 @@ erDiagram
     string meanderId PK "not nullable"
     float value "not nullable"
   }
-```
-
-## tags (2 tables)
-
-```mermaid
-erDiagram
-  direction LR
-  tags ||--o{ TagEdge : childEdges
-  tags ||--o{ TagEdge : parentEdges
-  TagEdge }o--|| tags : source
-  TagEdge }o--|| tags : target
-  tags {
-    int id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    string documentationUrl "nullable"
-    string formula "nullable"
-    string icon "nullable"
-    boolean isDefaultGroup "not nullable"
-    boolean isFilterable "not nullable"
-    boolean isGroupable "not nullable"
-    boolean isRequired "not nullable"
-    boolean isSelectable "not nullable"
-    boolean isSortable "not nullable"
-    string key "not nullable"
-    string name "not nullable"
-    string note "nullable"
-    int rank "not nullable"
-    string slug "not nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-    float value "nullable"
+  attribute_expressions_closure {
+    string ancestor_id PK "not nullable"
+    string descendant_id PK "not nullable"
   }
-  TagEdge {
-    int source_node PK "not nullable"
-    int target_node PK "not nullable"
+  meander_attributes {
+    string meander_id PK "not nullable"
+    string attribute_id PK "not nullable"
   }
 ```
 
@@ -110,18 +130,10 @@ erDiagram
     float value PK "not nullable"
     int meanderCount "not nullable"
   }
-  meander_tags {
-    int meanderNumber PK "not nullable"
-    int tagId PK "not nullable"
-  }
   shape_counts {
     int columns PK "not nullable"
     int rows PK "not nullable"
     int meanderCount "not nullable"
-  }
-  tag_trees {
-    int ancestorId PK "not nullable"
-    int descendantId PK "not nullable"
   }
 ```
 

@@ -35,6 +35,7 @@ export class EndsAreLatticeNeighborsAttributeService implements AttributeEvaluat
     category: "path",
     description:
       "Whether a Code's exactly two free ends sit one lattice step apart, the column distance taken the shorter way around the cyclic band.",
+    field: "trait",
     formula: String.raw`\left|V_1\right| = 2 \wedge \min(|c_1 - c_2|,\ \text{columns} - |c_1 - c_2|) + |r_1 - r_2| = 1`,
     key: "endsAreLatticeNeighbors",
     name: "Ends Are Lattice Neighbors",

@@ -10,7 +10,6 @@ import {
   BOOLEAN_ATTRIBUTE_KEY_SET,
   BOOLEAN_ATTRIBUTE_KEYS,
   NUMERIC_ATTRIBUTE_KEYS,
-  PATTERN_ATTRIBUTE_KEYS,
 } from "./attributes.constants";
 import { AttributesService } from "./attributes.service";
 import { AttributeContextService } from "./modules/attribute-context/attribute-context.service";
@@ -327,7 +326,12 @@ describe(AttributesService, () => {
     ]);
     expect(
       catalog.filter(({ isPattern }) => isPattern).map(({ key }) => key),
-    ).toStrictEqual([...PATTERN_ATTRIBUTE_KEYS]);
+    ).toStrictEqual(
+      service
+        .metadata()
+        .flatMap(({ field, key }) => (field === "pattern" ? [key] : [])),
+    );
+    expect(catalog.filter(({ isPattern }) => isPattern)).toHaveLength(18);
     expect(
       catalog.find(({ key }) => key === "endsOnBorderRules"),
     ).toMatchObject({

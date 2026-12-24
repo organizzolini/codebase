@@ -37,6 +37,7 @@ export class TotalTurnCountAttributeService implements AttributeEvaluator<number
     formula: String.raw`\sum_{s \in \text{strands}} \left|\{\, t \in \tau(s) : t \neq 0 \,\}\right|`,
     key: "totalTurnCount",
     name: "Total Turn Count",
+    section: "Measures",
     valueType: "number",
   };
 

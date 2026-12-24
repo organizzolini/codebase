@@ -4,16 +4,13 @@ import { Repository } from "typeorm";
 
 import {
   AggregateMarker,
+  Attribute,
+  AttributeExpression,
   Meander,
   MeanderCharacteristic,
-  MeanderTag,
-  Tag,
-  TAG_EDGE_ENTITY,
-  TagTree,
 } from "@codebase/meanderaw-db";
 
-import type { NumberedMeander } from "../draw-run/modules/draw-enumeration/draw-enumeration.types";
-import type { MeanderLinks } from "./draw-write.types";
+import type { LinkedRecord, MeanderLinks } from "./draw-write.types";
 import type { EntityManager, EntityTarget, ObjectLiteral } from "typeorm";
 
 /**
@@ -35,28 +32,29 @@ export class DrawWriteService {
 
   // 🔏 Private Methods
 
-  /** Links each meander to its tags. */
+  /** Links each meander to its attributes. */
   private async insertLinks(
     manager: EntityManager,
     links: readonly MeanderLinks[],
   ): Promise<void> {
     await manager.query(
-      `INSERT INTO ${this.table(MeanderTag, manager)} (meander_number, tag_id)
-       SELECT * FROM unnest($1::bigint[], $2::bigint[])`,
+      `INSERT INTO ${this.linkTable()} (meander_id, attribute_id)
+       SELECT * FROM unnest($1::uuid[], $2::uuid[])`,
       [
-        links.flatMap(({ number, tagIds }) => tagIds.map(() => number)),
-        links.flatMap(({ tagIds }) => tagIds),
+        links.flatMap(({ attributeIds, meanderId }) =>
+          attributeIds.map(() => meanderId),
+        ),
+        links.flatMap(({ attributeIds }) => attributeIds),
       ],
     );
   }
 
-  /** Writes the meanders' own rows. */
+  /** Writes the meanders' own rows, and returns their ids by Code. */
   private async insertMeanders(
     manager: EntityManager,
-    meanders: readonly NumberedMeander[],
-  ): Promise<void> {
-    const fields = meanders.map((meander) => [
-      meander.number,
+    records: readonly LinkedRecord[],
+  ): Promise<ReadonlyMap<string, string>> {
+    const fields = records.map(({ meander }) => [
       meander.code,
       meander.columns,
       meander.rows,
@@ -66,17 +64,32 @@ export class DrawWriteService {
       // As TypeORM's `simple-array` stores it.
       meander.symmetricalCodes.join(","),
     ]);
-
-    await manager.query(
-      `INSERT INTO ${this.table(Meander, manager)}
-         (number, code, "columns", "rows", repeats, lattice, is_hardcoded, symmetrical_codes)
-       SELECT * FROM unnest($1::bigint[], $2::text[], $3::bigint[], $4::bigint[],
-         $5::bigint[], $6::text[], $7::boolean[], $8::text[])`,
+    const inserted = await manager.query<{ code: string; id: string }[]>(
+      `WITH inserted AS (
+         INSERT INTO ${this.table(Meander, manager)}
+           (code, "columns", "rows", repeats, lattice, is_hardcoded, symmetrical_codes)
+         SELECT * FROM unnest($1::text[], $2::bigint[], $3::bigint[],
+           $4::bigint[], $5::text[], $6::boolean[], $7::text[])
+         RETURNING id, code
+       )
+       SELECT id, code FROM inserted ORDER BY code`,
       // One array a column, as `unnest` reads them.
-      Array.from({ length: 8 }, (_, column) =>
+      Array.from({ length: 7 }, (_, column) =>
         fields.map((row) => row[column]),
       ),
     );
+
+    return new Map(inserted.map(({ code, id }) => [code, id]));
+  }
+
+  /** The junction table of the `Meander.attributes` relation. */
+  private linkTable(): string {
+    const relation =
+      this.meanderRepository.metadata.findRelationWithPropertyPath(
+        "attributes",
+      );
+
+    return String(relation?.junctionEntityMetadata?.tablePath);
   }
 
   /** An entity's table, as SQL names it. */
@@ -90,79 +103,65 @@ export class DrawWriteService {
   // 🌎 Public Methods
 
   /**
-   * Deletes the meanders, their links and attributes, and the marker
+   * Deletes the meanders, their links and characteristics, and the marker
    * that says the count tables are current.
    */
   async clear(manager: EntityManager): Promise<void> {
-    for (const entity of [
-      MeanderCharacteristic,
-      Meander,
-      MeanderTag,
-      AggregateMarker,
-    ]) {
+    await manager.getRepository(MeanderCharacteristic).deleteAll();
+    await manager.query(`DELETE FROM ${this.linkTable()}`);
+    for (const entity of [Meander, AggregateMarker]) {
       await manager.getRepository(entity).deleteAll();
     }
   }
 
-  /** Drops the value tags nothing links to. */
-  async dropUnusedValueTags(manager: EntityManager): Promise<void> {
+  /** Drops the number values nothing links to. */
+  async dropUnusedValues(manager: EntityManager): Promise<void> {
     await manager.query(
-      `DELETE FROM ${this.table(Tag, manager)} AS tag
-       WHERE tag.value IS NOT NULL AND NOT EXISTS (
-         SELECT 1 FROM ${this.table(MeanderTag, manager)} AS link
-         WHERE link.tag_id = tag.id
+      `DELETE FROM ${this.table(Attribute, manager)} AS attribute
+       WHERE attribute.value IS NOT NULL AND NOT EXISTS (
+         SELECT 1 FROM ${this.linkTable()} AS link
+         WHERE link.attribute_id = attribute.id
        )`,
     );
   }
 
-  /** Writes a batch's meanders, then links each to its tags. */
+  /** Writes a batch's meanders, then links each to its attributes. */
   async insert(
     manager: EntityManager,
-    meanders: readonly NumberedMeander[],
-    links: readonly MeanderLinks[],
+    records: readonly LinkedRecord[],
   ): Promise<void> {
-    await this.insertMeanders(manager, meanders);
-    await this.insertLinks(manager, links);
-  }
-
-  /**
-   * Drops unlinked value tags, and numbers the next meander after `last`. Both
-   * roll back with the draw, unlike `setval`.
-   */
-  async pruneTagsAndRestartNumbering(
-    manager: EntityManager,
-    last: number,
-  ): Promise<void> {
-    await this.dropUnusedValueTags(manager);
-    const [sequence] = await manager.query<{ name: string }[]>(
-      `SELECT pg_get_serial_sequence($1, 'number') AS name`,
-      [this.table(Meander, manager)],
-    );
-    // Takes no parameters; both parts come from the database and a count.
-    await manager.query(
-      `ALTER SEQUENCE ${sequence?.name} RESTART WITH ${Math.trunc(last) + 1}`,
+    const ids = await this.insertMeanders(manager, records);
+    await this.insertLinks(
+      manager,
+      records.map(({ attributeIds, meander }) => ({
+        attributeIds,
+        meanderId: String(ids.get(meander.code)),
+      })),
     );
   }
 
   /** Replaces one meander's links. */
   async relink(manager: EntityManager, links: MeanderLinks): Promise<void> {
-    await manager
-      .getRepository(MeanderTag)
-      .delete({ meanderNumber: links.number });
+    await manager.query(
+      `DELETE FROM ${this.linkTable()} WHERE meander_id = $1`,
+      [links.meanderId],
+    );
     await this.insertLinks(manager, [links]);
   }
 
   /** Reclaims the replaced rows and refreshes statistics, after the commit. */
   async vacuum(): Promise<void> {
+    const { metadata } =
+      this.meanderRepository.manager.getRepository(AttributeExpression);
     const tables = [
-      Meander,
-      MeanderTag,
-      Tag,
-      TAG_EDGE_ENTITY,
-      TagTree,
-      MeanderCharacteristic,
-      AggregateMarker,
-    ].map((entity) => this.table(entity));
+      this.table(Meander),
+      this.linkTable(),
+      this.table(Attribute),
+      this.table(AttributeExpression),
+      metadata.closureJunctionTable.tablePath,
+      this.table(MeanderCharacteristic),
+      this.table(AggregateMarker),
+    ];
 
     await this.meanderRepository.query(`VACUUM (ANALYZE) ${tables.join(", ")}`);
   }

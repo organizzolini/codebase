@@ -6,11 +6,10 @@ import { EnumerationService } from "../../../../../enumeration/enumeration.servi
 
 import { DrawPoolService } from "./modules/draw-pool/draw-pool.service";
 
-import type { NumberedMeander } from "./draw-enumeration.types";
 import type { MeanderRecord, MeanderShape } from "@codebase/meanderaw-db";
 
 /**
- * Every meander a draw writes, measured and numbered in order of rows, then
+ * Every meander a draw writes, measured, in order of rows, then
  * columns, then Code: the enumerated unit space and the historical corpus.
  *
  * Only one shape's Codes are held at a time, and its rows a batch at a time.
@@ -61,17 +60,6 @@ export class DrawEnumerationService {
     }));
   }
 
-  /** A batch's records, numbered on from the `last` number given out. */
-  private numbered(
-    records: readonly MeanderRecord[],
-    last: number,
-  ): NumberedMeander[] {
-    return records.map((record, index) => ({
-      ...record,
-      number: last + index + 1,
-    }));
-  }
-
   /** Every shape either half holds, by rows then columns. */
   private shapes(): {
     historical: string[];
@@ -111,20 +99,12 @@ export class DrawEnumerationService {
   // 🌎 Public Methods
 
   /** The whole draw, a batch at a time, the same on every run and worker count. */
-  async *batches(): AsyncGenerator<readonly NumberedMeander[]> {
-    let number = 0;
-
+  async *batches(): AsyncGenerator<readonly MeanderRecord[]> {
     try {
       for (const { historical, isEnumerated, shape } of this.shapes()) {
         const items = await this.items(shape, isEnumerated, historical);
 
-        for await (const records of this.drawPoolService.records(
-          shape,
-          items,
-        )) {
-          yield this.numbered(records, number);
-          number += records.length;
-        }
+        yield* this.drawPoolService.records(shape, items);
       }
     } finally {
       await this.drawPoolService.close();

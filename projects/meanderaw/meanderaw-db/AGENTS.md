@@ -53,7 +53,7 @@ src/
     modules/
       characteristic/                    # Characteristic catalog, bridge, and record types
       meander/                           # Meander entity and record/shape types
-      tag/                               # Tags, their trees and links, and refreshTagTrees
+      attribute/                         # Attributes and their expression trees
       meanderaw-database-aggregates/     # Aggregate count entities and rebuild service
 testing/
   characteristics.ts                     # characteristicRecord fixtures for the tests
@@ -64,12 +64,11 @@ testing/
 
 - **Migrations build the schema, never synchronization.** Change `Meander`, then run
   `nx run meanderaw-db:migration:generate` and `nx run meanderaw-db:migration:run`.
-- **Natural keys are named `<table>_natural_key`** (the sync merges on them): `meanders` on `code`, `characteristics` on `key`, both NOT NULL. Every other table has a natural primary key; `tags` on `slug`.
+- **Natural keys are named `<table>_natural_key`** (the sync merges on them): `meanders` on `code`, `characteristics` on `key`, both NOT NULL. `attributes` on `slug`, and `attribute_expressions` on `id`, as no column identifies a node. Every other table has a natural primary key.
 - **Migration timestamps never change.** A migration that has run is history.
-- **`meander_tags` has no foreign keys.** Whoever writes meanders or tags writes their links.
-- **Whoever writes meanders assigns `number` in `rows` order** (then columns, then code): `rows` is always filtered, so DuckLake reads only that slice of each tag's links.
-- **Write meanders or their tags inside `MeanderawDatabaseService.inWriteTransaction`**, so two writers take turns.
-- **Call `refreshTagTrees` after writing `tags` or `tag_edges`**, in the same transaction.
+- **Meanders link to values only**, through the `Meander.attributes` relation, never a field.
+- **Write meanders or attributes inside `MeanderawDatabaseService.inWriteTransaction`**, so two writers take turns.
+- **Every query is sorted**: a statement that can return several rows ends in an `ORDER BY` that decides the order completely.
 - **The DuckLake copies** in `meanderaw_analytical` are filled by the ingest the newest migration installs. A new column needs its copy's column too.
 - **The package has no dependency on `meanderaw-cli`.** Evaluator types stay in the CLI;
   the record's attributes are typed loosely here until #2277 replaces it.
@@ -89,6 +88,6 @@ this project's tables between `local` and its `production` or `staging`
 databases in the cluster, over a `kubectl port-forward` that closes afterwards.
 Merging is the default and deletes nothing; add `--mode replace` to drop and
 recreate the tables and `--dry-run` to preview. Run the dry run first, as
-nothing asks for confirmation. A merge copies `meander_tags` as it is, and its
-numbers and tag ids differ between databases, so sync tags with `--mode replace`. See the
+nothing asks for confirmation. A merge copies `meander_attributes` as it is, and
+its ids differ between databases, so sync attributes with `--mode replace`. See the
 [persistence README](../../common/persistence/README.md#syncing-with-the-cluster).

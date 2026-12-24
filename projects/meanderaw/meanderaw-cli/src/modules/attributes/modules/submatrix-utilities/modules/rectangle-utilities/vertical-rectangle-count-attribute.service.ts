@@ -34,6 +34,7 @@ export class VerticalRectangleCountAttributeService implements AttributeEvaluato
     formula: String.raw`\left|\{\, R \subseteq M : R \text{ an isolated rectangular ring},\ w(R) < h(R) \,\}\right|`,
     key: "verticalRectangleCount",
     name: "Vertical Rectangle Count",
+    section: "Measures",
     submatrix: { columns: 2, rows: 3, variable: true },
     valueType: "number",
   };

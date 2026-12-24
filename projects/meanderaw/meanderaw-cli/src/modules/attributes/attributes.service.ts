@@ -11,7 +11,6 @@ import {
   BOOLEAN_ATTRIBUTE_KEYS,
   IS_REDUCIBLE_CATALOG_ENTRY,
   NUMERIC_ATTRIBUTE_KEYS,
-  PATTERN_ATTRIBUTE_KEY_SET,
 } from "./attributes.constants";
 import { AttributeContextService } from "./modules/attribute-context/attribute-context.service";
 import { AttributeExpressionsService } from "./modules/attribute-expressions/attribute-expressions.service";
@@ -231,18 +230,20 @@ export class AttributesService implements OnApplicationBootstrap {
         ({
           category,
           description,
-          documentationUrl,
+          field,
           formula,
           key,
+          link,
           name,
           valueType,
         }) => ({
           category,
           description,
-          documentationUrl: documentationUrl ?? null,
+          documentationUrl: link ?? null,
           formula: formula ?? null,
-          isPattern: PATTERN_ATTRIBUTE_KEY_SET.has(key),
+          isPattern: field === "pattern",
           key,
+          link,
           name,
           valueType,
         }),
@@ -259,7 +260,7 @@ export class AttributesService implements OnApplicationBootstrap {
     );
     const values = Object.assign(
       measured,
-      this.expressionsService.evaluate(measured, context),
+      this.expressionsService.evaluate({ ...measured, rows: context.rows }),
     );
 
     this.assertAttributes(values);

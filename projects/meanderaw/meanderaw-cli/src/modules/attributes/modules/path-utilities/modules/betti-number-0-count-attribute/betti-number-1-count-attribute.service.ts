@@ -33,6 +33,7 @@ export class BettiNumber1CountAttributeService implements AttributeEvaluator<num
     formula: String.raw`b_1 = |E| - |V| + b_0`,
     key: "bettiNumber1Count",
     name: "Betti Number 1 Count",
+    section: "Measures",
     valueType: "number",
   };
 

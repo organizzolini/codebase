@@ -32,6 +32,7 @@ export class DotCountAttributeService implements AttributeEvaluator<number> {
     formula: String.raw`\left|\{\, p \in M : \text{arms}(p) = \varnothing \,\}\right|`,
     key: "dotCount",
     name: "Dot Count",
+    section: "Measures",
     submatrix: { columns: 1, rows: 1 },
     valueType: "number",
   };

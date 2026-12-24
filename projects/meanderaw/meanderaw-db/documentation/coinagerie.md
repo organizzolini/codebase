@@ -9,11 +9,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **characteristic**: A measured property of a Code's repeating unit, described by one catalog row and stored as a bridge row on each meander that holds it.
 - **chk**: The prefix TypeORM gives a check constraint's generated name, such as the one that keeps a bridge value above 0.
 - **definer**: In SECURITY DEFINER: the change-mark trigger runs as its owner, so any role that writes a source table can mark it.
+- **describable**: Carrying the `note` column the shared persistence Describable mixin adds, which holds an attribute's description.
 - **ducklake**: The table format, from pg_ducklake, of the copies the ingest writes and DuckDB reads.
-- **filterable**: In is_filterable: whether the Filter menu offers a tag.
+- **filterable**: In is_filterable: whether a query may filter by an attribute.
 - **fork**: A point with three branches of ink, counted per meander as a numeric characteristic.
-- **groupable**: In is_groupable: whether the Group menu offers a tag.
-- **ingest**: The analytical ingest, the pg_cron job and procedure that copy the meanders, tags and views into DuckLake.
+- **groupable**: In is_groupable: whether a query may group by an attribute, true for a field.
+- **ingest**: The analytical ingest, the pg_cron job and procedure that copy the meanders, links, attributes and trees into DuckLake.
 - **lattice**: The rows-by-columns grid of points and edges that a Code spells, the shape every meander row is stored with.
 - **meander**:
 - **pause**: Deactivating a pg_cron job, which cancels its current run, before a test runs the job's command.

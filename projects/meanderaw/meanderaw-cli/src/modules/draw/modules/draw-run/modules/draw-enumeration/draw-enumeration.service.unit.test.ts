@@ -10,7 +10,6 @@ import { EnumerationService } from "../../../../../enumeration/enumeration.servi
 import { DrawEnumerationService } from "./draw-enumeration.service";
 import { DrawPoolService } from "./modules/draw-pool/draw-pool.service";
 
-import type { NumberedMeander } from "./draw-enumeration.types";
 import type { DrawWorkerItem } from "./modules/draw-pool/draw-pool.types";
 import type { MeanderRecord, MeanderShape } from "@codebase/meanderaw-db";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
@@ -39,8 +38,8 @@ describe(DrawEnumerationService, () => {
   let enumerationService: EnumerationService;
   let service: DrawEnumerationService;
 
-  const drawn = async (): Promise<NumberedMeander[]> => {
-    const records: NumberedMeander[] = [];
+  const drawn = async (): Promise<MeanderRecord[]> => {
+    const records: MeanderRecord[] = [];
 
     for await (const batch of service.batches()) records.push(...batch);
 
@@ -93,12 +92,17 @@ describe(DrawEnumerationService, () => {
     expect(instance).toBeInstanceOf(DrawEnumerationService);
   });
 
-  it("numbers by rows, then columns, then Code, over both halves", async () => {
+  it("yields by rows, then columns, then Code, over both halves", async () => {
     const records = await drawn();
 
-    expect(
-      records.map(({ code, number }) => `${number}:${code}`),
-    ).toStrictEqual(["1:f", "2:a", "3:b", "4:c", "5:d", "6:e"]);
+    expect(records.map(({ code }) => code)).toStrictEqual([
+      "f",
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+    ]);
   });
 
   it("stores a historical meander whose Code is also enumerated once, as hardcoded", async () => {

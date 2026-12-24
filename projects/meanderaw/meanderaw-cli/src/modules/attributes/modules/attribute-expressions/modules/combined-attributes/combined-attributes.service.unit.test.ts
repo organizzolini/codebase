@@ -4,7 +4,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { CodeModule, MatrixModule } from "@codebase/meanderaw-core";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PATTERN_ATTRIBUTE_KEYS } from "../../../../attributes.constants";
 import { AttributesModule } from "../../../../attributes.module";
 import { AttributesService } from "../../../../attributes.service";
 
@@ -140,7 +139,15 @@ describe(CombinedAttributesService, () => {
   });
 
   it("samples every pattern both held and not", () => {
-    for (const key of PATTERN_ATTRIBUTE_KEYS) {
+    const patterns = new CombinedAttributesService()
+      .definitions()
+      .flatMap(({ metadata }) =>
+        metadata.field === "pattern" ? [metadata.key] : [],
+      );
+
+    expect(patterns).toHaveLength(18);
+
+    for (const key of patterns) {
       const holders = SAMPLE.filter(([, list]) =>
         list.split(" ").includes(key),
       );

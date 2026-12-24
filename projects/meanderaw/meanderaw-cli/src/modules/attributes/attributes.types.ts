@@ -7,6 +7,7 @@ import type {
   NUMERIC_ATTRIBUTE_KEYS,
   STORED_BOOLEAN_KEYS,
 } from "./attributes.constants";
+import type { LetterScript } from "./modules/submatrix-utilities/modules/letter-utilities/letter.types";
 import type { CodeObject, Matrix } from "@codebase/meanderaw-core";
 
 /** How an attribute is read: `submatrix`, `path`, `compound`, or `comparison`. */
@@ -37,6 +38,9 @@ export interface AttributeEvaluatorGroup<
   readonly evaluators: readonly AttributeEvaluator<T>[];
 }
 
+/** A field whose values are yes-or-no attributes. */
+export type AttributeField = "comparison" | "pattern" | "trait";
+
 /** The key of any registered attribute: see {@link ATTRIBUTE_KEYS}. */
 export type AttributeKey = (typeof ATTRIBUTE_KEYS)[number];
 
@@ -61,16 +65,24 @@ export interface AttributeMetadataFields<
   T extends AttributeValue = AttributeValue,
 > {
   readonly description: string;
-  readonly documentationUrl?: string;
+  /** The field a yes-or-no attribute is a value of. */
+  readonly field?: AttributeField;
   readonly formula?: string;
   readonly key: AttributeKeyOf<T>;
+  /** A page that documents it. */
+  readonly link?: string;
   readonly name: string;
+  /** The heading a number, itself a field, is listed under. */
+  readonly section?: AttributeSection;
   readonly valueType: AttributeValueType<T>;
 }
 
 /** A meander's numeric and boolean values, one per key. */
 export type Attributes = NumericAttributeRecord &
   Readonly<Record<BooleanAttributeKey, boolean>>;
+
+/** A heading fields are listed under: letters by their script. */
+export type AttributeSection = "Measures" | "Size" | LetterScript;
 
 /** Every value an attribute may yield. */
 export type AttributeValue = boolean | number;

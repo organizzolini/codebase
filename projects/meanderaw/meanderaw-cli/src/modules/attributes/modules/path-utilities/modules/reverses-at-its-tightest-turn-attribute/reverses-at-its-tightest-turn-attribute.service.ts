@@ -36,6 +36,7 @@ export class ReversesAtItsTightestTurnAttributeService implements AttributeEvalu
     category: "path",
     description:
       "Whether one repeat's ink turns again exactly one lattice step after its walk starts or after its previous turn, over a Code with no three- or four-armed points at all.",
+    field: "trait",
     formula: String.raw`\exists\, i : \tau_i \in \{1, 3\} \wedge \Delta_i = 1`,
     key: "reversesAtItsTightestTurn",
     name: "Reverses At Its Tightest Turn",

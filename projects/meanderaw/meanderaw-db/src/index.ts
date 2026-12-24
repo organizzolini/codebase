@@ -7,11 +7,14 @@ export {
 export {
   BIGINT_NUMBER_TRANSFORMER,
   DATABASE_PROJECT as MEANDERAW_PROJECT,
-  TAG_EDGE_ENTITY,
   UnknownCharacteristicError,
 } from "./modules/database/database.constants";
 export { DatabaseModule as MeanderawDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as MeanderawDatabaseService } from "./modules/database/database.service";
+export {
+  Attribute,
+  AttributeExpression,
+} from "./modules/database/modules/attribute/attribute.entities";
 export { Characteristic } from "./modules/database/modules/characteristic/characteristic.entities";
 export type {
   CharacteristicRecord,
@@ -31,9 +34,3 @@ export {
   ShapeCount,
 } from "./modules/database/modules/meanderaw-database-aggregates/meanderaw-database-aggregates.entities";
 export { MeanderawDatabaseAggregatesService } from "./modules/database/modules/meanderaw-database-aggregates/meanderaw-database-aggregates.service";
-export {
-  MeanderTag,
-  Tag,
-  TagTree,
-} from "./modules/database/modules/tag/tag.entities";
-export { refreshTagTrees } from "./modules/database/modules/tag/tag.utilities";

@@ -37,6 +37,7 @@ export class MaxMonotonicTurnLengthAttributeService implements AttributeEvaluato
     formula: String.raw`\max_{s} \max \left\{\, k : \sigma_i(s) = \dots = \sigma_{i+k-1}(s) \,\right\}`,
     key: "maxMonotonicTurnLength",
     name: "Max Monotonic Turn Length",
+    section: "Measures",
     valueType: "number",
   };
 

@@ -66,13 +66,19 @@ export class DatabaseService {
     );
   }
 
-  /** A table's schema-qualified, quoted name, for raw SQL. */
-  private table(entity: new () => object): string {
-    return this.meanderRepository.manager
-      .getRepository(entity)
-      .metadata.tablePath.split(".")
+  /** A table path's parts, quoted, for raw SQL. */
+  private quoted(tablePath = ""): string {
+    return tablePath
+      .split(".")
       .map((part) => `"${part}"`)
       .join(".");
+  }
+
+  /** A table's schema-qualified, quoted name, for raw SQL. */
+  private table(entity: new () => object): string {
+    return this.quoted(
+      this.meanderRepository.manager.getRepository(entity).metadata.tablePath,
+    );
   }
 
   /**
@@ -124,10 +130,13 @@ export class DatabaseService {
 
   // 🌎 Public Methods
 
-  /** Truncates the meanders and their bridge rows in one statement. The catalog stays. */
+  /** Truncates the meanders and their links in one statement. The catalogs stay. */
   async clear(): Promise<void> {
+    const links = this.meanderRepository.metadata.manyToManyRelations.map(
+      (relation) => this.quoted(relation.junctionEntityMetadata?.tablePath),
+    );
     await this.meanderRepository.query(
-      `TRUNCATE TABLE ${this.table(MeanderCharacteristic)}, ${this.table(Meander)}, ${this.table(AggregateMarker)}`,
+      `TRUNCATE TABLE ${[...links, this.table(MeanderCharacteristic), this.table(Meander), this.table(AggregateMarker)].join(", ")}`,
     );
   }
 

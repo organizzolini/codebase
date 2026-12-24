@@ -1,23 +1,34 @@
-import { Column, Entity, Generated, Index } from "typeorm";
+import { Column, Entity, Index, JoinTable, ManyToMany } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../database.constants";
+
+import type { Attribute } from "../attribute/attribute.entities";
+import type { Relation } from "typeorm";
 
 // 🧬 Entities
 
 /**
  * One row of the `meanders` table: a single meander addressed by its Code.
  * `lattice`, `rows`, and `columns` sit beside it for filtering, and
- * `isHardcoded` records whether it came from the historical corpus. The
- * attributes it holds live in `meander_characteristics`.
+ * `isHardcoded` records whether it came from the historical corpus. Its
+ * attributes are linked through `meander_attributes`.
  */
 @Entity({ name: "meanders" })
 @Index("meanders_natural_key", ["code"], { unique: true })
-@Index("meanders_number", ["number"], { unique: true })
 @Index(["rows", "columns", "code"])
 @Index(["rows", "code"])
 export class Meander extends PostgresqlUpdatableEntity {
+  /** The attribute values it holds. */
+  @JoinTable({
+    inverseJoinColumn: { name: "attribute_id" },
+    joinColumn: { name: "meander_id" },
+    name: "meander_attributes",
+  })
+  @ManyToMany("Attribute", "meanders")
+  attributes?: Relation<Attribute[]>;
+
   @Column({ type: "text" })
   code!: string;
 
@@ -29,11 +40,6 @@ export class Meander extends PostgresqlUpdatableEntity {
 
   @Column({ type: "text" })
   lattice!: string;
-
-  /** The whole number `meander_tags` joins by, beside the uuid. */
-  @Column({ transformer: BIGINT_NUMBER_TRANSFORMER, type: "bigint" })
-  @Generated("identity")
-  number!: number;
 
   @Column({
     default: 1,

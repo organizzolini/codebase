@@ -52,7 +52,7 @@ describe(AttributeExpressionsService, () => {
   ): Readonly<Record<string, AttributeValue>> {
     defined = attributes;
 
-    return service.evaluate(values, { columns: 3, rows: 2 });
+    return service.evaluate({ rows: 2, unitColumns: 3, ...values });
   }
 
   beforeEach(async () => {
@@ -91,10 +91,10 @@ describe(AttributeExpressionsService, () => {
   });
 
   it.each([
-    ["sum", sum("rows", "columns", 1), 6],
-    ["difference", difference("columns", "rows"), 1],
-    ["product", product(2, "rows", "columns"), 12],
-    ["quotient", quotient("columns", "rows"), 1.5],
+    ["sum", sum("rows", "unitColumns", 1), 6],
+    ["difference", difference("unitColumns", "rows"), 1],
+    ["product", product(2, "rows", "unitColumns"), 12],
+    ["quotient", quotient("unitColumns", "rows"), 1.5],
   ])("computes a %s", (_name, expression, value) => {
     expect(
       evaluated({}, [definition("edgeCount", "number", expression)]),
@@ -103,12 +103,12 @@ describe(AttributeExpressionsService, () => {
 
   it.each([
     ["equals", equals("rows", 2), true],
-    ["equals", equals("rows", "columns"), false],
-    ["atLeast", atLeast("columns", 3), true],
+    ["equals", equals("rows", "unitColumns"), false],
+    ["atLeast", atLeast("unitColumns", 3), true],
     ["atLeast", atLeast("rows", 3), false],
     ["atMost", atMost("rows", 2), true],
-    ["atMost", atMost("columns", 2), false],
-    ["allOf", allOf("rows", "columns"), true],
+    ["atMost", atMost("unitColumns", 2), false],
+    ["allOf", allOf("rows", "unitColumns"), true],
     ["allOf", allOf("rows", equals("rows", 3)), false],
     ["negation", negation(equals("rows", 3)), true],
     ["negation", negation("rows"), false],

@@ -143,6 +143,7 @@ export class LetterUtilitiesService {
         ),
         key,
         name: this.displayName(key),
+        section: definition.script,
         submatrix: orientation.window,
         valueType: "number",
       },

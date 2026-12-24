@@ -7,6 +7,10 @@ import { Migration1796600000000 } from "../../../migrations/1796600000000-migrat
 import { Migration1798093295626 } from "../../../migrations/1798093295626-migration";
 
 import { DATABASE_PROJECT } from "./database.constants";
+import {
+  Attribute,
+  AttributeExpression,
+} from "./modules/attribute/attribute.entities";
 import { Characteristic } from "./modules/characteristic/characteristic.entities";
 import { MeanderCharacteristic } from "./modules/characteristic/meander-characteristic.entities";
 import { Meander } from "./modules/meander/meander.entities";
@@ -17,7 +21,6 @@ import {
   CharacteristicValueCount,
   ShapeCount,
 } from "./modules/meanderaw-database-aggregates/meanderaw-database-aggregates.entities";
-import { MeanderTag, Tag, TagTree } from "./modules/tag/tag.entities";
 
 // 🔐 Private Constants
 
@@ -26,16 +29,15 @@ import { MeanderTag, Tag, TagTree } from "./modules/tag/tag.entities";
 /** Tables shared by every meanderaw-schema app. */
 export const DATABASE_ENTITIES = [
   AggregateMarker,
+  Attribute,
+  AttributeExpression,
   Characteristic,
   CharacteristicPairCount,
   CharacteristicShapeCount,
   CharacteristicValueCount,
   Meander,
   MeanderCharacteristic,
-  MeanderTag,
   ShapeCount,
-  Tag,
-  TagTree,
 ] as const;
 
 /** All migrations in order, which `DatabaseModule` applies at start. */

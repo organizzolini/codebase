@@ -264,6 +264,7 @@ export const NUMERIC_ATTRIBUTE_KEYS = (
     "verticalRectangleCount",
     "westEdgeCount",
     "westForkCount",
+    "unitColumns",
     ...LETTER_ATTRIBUTE_KEYS,
   ] as const
 ).toSorted();
@@ -315,33 +316,6 @@ export const BOOLEAN_ATTRIBUTE_KEYS = [
   "totalTurnsEqualTwiceRowsTimesComponents",
 ] as const;
 
-/** Every pattern attribute, alphabetical: the compound booleans under `compound/pattern/`. */
-export const PATTERN_ATTRIBUTE_KEYS = [
-  "isArcade",
-  "isBars",
-  "isBoxes",
-  "isChain",
-  "isClasps",
-  "isComb",
-  "isCross",
-  "isDots",
-  "isDoubleChain",
-  "isFork",
-  "isLines",
-  "isMesh",
-  "isParallel",
-  "isPureTree",
-  "isSnake",
-  "isSwirl",
-  "isWaterfalls",
-  "isWhirl",
-] as const satisfies readonly (typeof BOOLEAN_ATTRIBUTE_KEYS)[number][];
-
-/** {@link PATTERN_ATTRIBUTE_KEYS} as plain strings, for lookups without narrowing. */
-export const PATTERN_ATTRIBUTE_KEY_SET: ReadonlySet<string> = new Set(
-  PATTERN_ATTRIBUTE_KEYS,
-);
-
 /** Every attribute key: numeric first, then boolean, each run alphabetical. */
 export const ATTRIBUTE_KEYS = [
   ...NUMERIC_ATTRIBUTE_KEYS,
@@ -354,17 +328,26 @@ export const STORED_BOOLEAN_KEYS = [
   "isReducible",
 ] as const;
 
-/** `isReducible`'s catalog row, which no evaluator describes. */
-export const IS_REDUCIBLE_CATALOG_ENTRY: CharacteristicRecord = {
-  category: "compound",
+/** Not a key of a meander's drawing: a property of how it is filed. */
+export const IS_REDUCIBLE_METADATA = {
   description:
     "Whether the Code as filed is wider than its repeating unit: a property of the filing rather than of the unit's drawing.",
-  documentationUrl: null,
-  formula: null,
-  isPattern: false,
+  field: "trait",
   key: "isReducible",
   name: "Is Reducible",
   valueType: "boolean",
+} as const;
+
+/** {@link IS_REDUCIBLE_METADATA} as the catalog registers it. */
+export const IS_REDUCIBLE_CATALOG_ENTRY: CharacteristicRecord = {
+  category: "compound",
+  description: IS_REDUCIBLE_METADATA.description,
+  documentationUrl: null,
+  formula: null,
+  isPattern: false,
+  key: IS_REDUCIBLE_METADATA.key,
+  name: IS_REDUCIBLE_METADATA.name,
+  valueType: IS_REDUCIBLE_METADATA.valueType,
 };
 
 /** {@link BOOLEAN_ATTRIBUTE_KEYS} as plain strings, for lookups without narrowing. */

@@ -2,6 +2,7 @@ import { DataSource } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  expectNaturalKeys,
   pauseCronJob,
   startDatabaseTestingModule,
 } from "@codebase/persistence/testing";
@@ -15,8 +16,7 @@ import { DatabaseModule } from "../../database.module";
 import { DatabaseService } from "../../database.service";
 import { Meander } from "../meander/meander.entities";
 
-import { MeanderTag, Tag, TagTree } from "./tag.entities";
-import { refreshTagTrees } from "./tag.utilities";
+import { Attribute, AttributeExpression } from "./attribute.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -26,31 +26,23 @@ const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 /** The analytical ingest's job: its database, then its schema. */
 const INGEST_JOB = "ingest_analytical_data/meanderaw_testing/meanderaw";
 
-/** The migration that adds the tags. */
-const TAGS_MIGRATION = "Migration1798093295626";
+/** The migration that adds the attributes. */
+const ATTRIBUTES_MIGRATION = "Migration1798093295626";
 
-/** A diamond of tags, top to bottom, then an unrelated one. */
-const SLUGS = ["letters", "arabic", "greek", "ain", "dot-count"];
-
-/** Every table with a copy, and each column of its copy. */
+/** Every table with a copy. */
 const COPIES = [
   "meanders",
-  "meander_tags",
-  "tags",
-  "tag_edges",
-  "tag_trees",
-  "views",
+  "meander_attributes",
+  "attributes",
+  "attribute_expressions",
 ];
 
 /**
- * Migrates a throwaway Postgres and asserts the tag tables, the saved views and
- * the DuckLake copies of them and the meanders.
+ * Migrates a throwaway Postgres and asserts the attributes, their expression trees, the links and the DuckLake copies of them and the meanders.
  */
-describe(Tag, () => {
+describe(Attribute, () => {
   let admin: DataSource;
   let database: DatabaseTestingModule;
-  /** Ids of the tags in `SLUGS`. */
-  let ids: number[];
 
   const query = async <Row extends object>(
     sql: string,
@@ -102,14 +94,20 @@ describe(Tag, () => {
     );
   };
 
-  /** The ancestor and descendant slugs of `tag_trees`, sorted. */
-  const trees = async (): Promise<string[]> =>
-    jsonRows(
-      `select ancestor.slug as ancestor, descendant.slug as descendant
-         from tag_trees as tree
-         inner join tags as ancestor on ancestor.id = tree.ancestor_id
-         inner join tags as descendant on descendant.id = tree.descendant_id`,
+  /** Each meander's linked slugs, by Code. */
+  const links = async (): Promise<Record<string, string[]>> => {
+    const meanders = await database.repository(Meander).find({
+      order: { attributes: { slug: "ASC" }, code: "ASC" },
+      relations: { attributes: true },
+    });
+
+    return Object.fromEntries(
+      meanders.map(({ attributes = [], code }) => [
+        code,
+        attributes.map(({ slug }) => slug),
+      ]),
     );
+  };
 
   beforeAll(async () => {
     database = await startDatabaseTestingModule({
@@ -128,31 +126,55 @@ describe(Tag, () => {
       meanderRecord({ code: "01x02y0", symmetricalCodes: ["a", "b"] }),
       meanderRecord({ code: "01x02y1", isHardcoded: false }),
     ]);
-    const tags = await database.repository(Tag).save(
-      SLUGS.map((slug, rank) => ({
-        key: slug,
-        name: slug,
-        rank,
-        slug,
-        ...(slug === "dot-count" ? { isRequired: true, value: 4.5 } : {}),
-      })),
-    );
-    ids = tags.map(({ id }) => id);
-    await query(
-      `insert into tag_edges (source_node, target_node) values ($1, $2), ($1, $3), ($2, $4), ($3, $4)`,
-      ids.slice(0, 4),
-    );
-    await refreshTagTrees(database.dataSource.manager);
-    await query(
-      `insert into meander_tags (meander_number, tag_id)
-       select number, tag_id from meanders, unnest($1::bigint[]) as tag_id`,
-      [[ids[3], ids[4]]],
-    );
-    await query(
-      `insert into views (slug, name, note, rank, query)
-       values ('fork', 'Fork', 'Two forks or more', 1, $1)`,
-      [JSON.stringify({ rules: [{ negated: true, tag: "comb" }] })],
-    );
+    const attributes = database.repository(Attribute);
+    const field = await attributes.save({
+      isFilterRequired: true,
+      isSortedDefault: true,
+      name: "Rows",
+      rank: 0,
+      section: "Size",
+      slug: "rows",
+    });
+    const value = await attributes.save({
+      name: "3",
+      parent: field,
+      rank: 0,
+      slug: "rows-3",
+      value: 3,
+    });
+    const density = await attributes.save({
+      link: "https://example.com/density",
+      name: "Density",
+      note: "How much is inked.",
+      rank: 1,
+      slug: "density",
+    });
+    const trees = database.dataSource.getTreeRepository(AttributeExpression);
+    const root = await trees.save({
+      kind: "operator",
+      operator: "divide",
+      position: 0,
+    });
+    await trees.save({
+      attribute: field,
+      kind: "attribute",
+      parent: root,
+      position: 0,
+    });
+    await trees.save({ kind: "number", parent: root, position: 1, value: 2 });
+    await attributes.update(density.id, { expression: root });
+    const meanders = await database.repository(Meander).find({
+      order: { code: "ASC" },
+    });
+
+    for (const meander of meanders) {
+      await database
+        .repository(Meander)
+        .createQueryBuilder()
+        .relation("attributes")
+        .of(meander)
+        .add([value, density]);
+    }
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
@@ -160,92 +182,95 @@ describe(Tag, () => {
     await database.close();
   }, CONTAINER_TIMEOUT_MILLISECONDS);
 
-  it("numbers each meander with a different whole number, read as one", async () => {
+  it("names a natural key for every table a sync merges", () => {
     expect.hasAssertions();
 
-    const meanders = await database.repository(Meander).find();
-    const numbers = meanders.map(({ number }) => number);
-
-    expect(new Set(numbers).size).toBe(2);
-    expect(numbers.every((number) => Number.isInteger(number))).toBe(true);
+    expect(() => {
+      expectNaturalKeys([...DATABASE_ENTITIES]);
+    }).not.toThrow();
   });
 
-  it("reads every bigint id back as a number", async () => {
+  it("holds a value beneath its field, identified by a uuid", async () => {
     expect.hasAssertions();
 
-    const [link] = await database.repository(MeanderTag).find({ take: 1 });
-    const tag = await database.repository(Tag).findOneByOrFail({ slug: "ain" });
-    const [tree] = await database.repository(TagTree).find({ take: 1 });
-    const [edge] = await database.repository(Tag).find({
-      relations: { childEdges: true },
-      where: { slug: "arabic" },
+    const [field] = await database.repository(Attribute).find({
+      order: { children: { slug: "ASC" } },
+      relations: { children: true },
+      where: { slug: "rows" },
     });
 
-    expect([
-      ...ids,
-      tag.id,
-      link?.meanderNumber,
-      link?.tagId,
-      tree?.ancestorId,
-      tree?.descendantId,
-      ...Object.values(edge?.childEdges?.[0] ?? {}),
-    ]).toStrictEqual(Array.from({ length: 12 }, () => expect.any(Number)));
+    expect(field?.id).toMatch(/^[\da-f-]{36}$/u);
+    expect(
+      field?.children?.map(({ slug, value }) => [slug, value]),
+    ).toStrictEqual([["rows-3", 3]]);
   });
 
-  it("refuses a second tag with one slug, and a second link", async () => {
+  it("links a meander to its attributes through the relation", async () => {
+    expect.hasAssertions();
+
+    await expect(links()).resolves.toStrictEqual({
+      "01x02y0": ["density", "rows-3"],
+      "01x02y1": ["density", "rows-3"],
+    });
+  });
+
+  it("refuses a second attribute with one slug", async () => {
     expect.hasAssertions();
 
     await expect(
-      database.repository(Tag).insert({ key: "x", name: "x", slug: "ain" }),
-    ).rejects.toThrow(/tags_natural_key/u);
+      database
+        .repository(Attribute)
+        .insert({ name: "x", rank: 0, slug: "rows" }),
+    ).rejects.toThrow(/attributes_natural_key/u);
+  });
 
-    const [link] = await database.repository(MeanderTag).find({ take: 1 });
+  it("reads an expression tree, its operands in order", async () => {
+    expect.hasAssertions();
+
+    const { expression } = await database.repository(Attribute).findOneOrFail({
+      relations: { expression: true },
+      where: { slug: "density" },
+    });
+    const nodes = await database.repository(AttributeExpression).find({
+      order: { position: "ASC" },
+      relations: { attribute: true },
+      where: { parentId: expression?.id ?? "" },
+    });
+
+    expect(expression?.operator).toBe("divide");
+    expect(
+      nodes.map(({ attribute, kind, value }) => [
+        kind,
+        attribute?.slug ?? value,
+      ]),
+    ).toStrictEqual([
+      ["attribute", "rows"],
+      ["number", 2],
+    ]);
+  });
+
+  it.each([
+    { kind: "attribute", missing: "no attribute" },
+    { kind: "number", missing: "no number" },
+    { kind: "operator", missing: "no operator" },
+  ])("refuses a $kind node with $missing", async ({ kind }) => {
+    expect.hasAssertions();
 
     await expect(
-      database.repository(MeanderTag).insert({
-        meanderNumber: link?.meanderNumber ?? 0,
-        tagId: link?.tagId ?? 0,
+      database.repository(AttributeExpression).insert({ kind, position: 0 }),
+    ).rejects.toThrow(/attribute_expressions_kind/u);
+  });
+
+  it("refuses an attribute node naming no row of the attributes", async () => {
+    expect.hasAssertions();
+
+    await expect(
+      database.repository(AttributeExpression).insert({
+        attribute: { id: "00000000-0000-0000-0000-000000000000" },
+        kind: "attribute",
+        position: 0,
       }),
-    ).rejects.toThrow(/duplicate key/u);
-  });
-
-  it("lists every ancestor pair once, each tag under itself", async () => {
-    expect.hasAssertions();
-
-    const expected = [
-      ...SLUGS.map((slug) => [slug, slug]),
-      ["letters", "arabic"],
-      ["letters", "greek"],
-      ["letters", "ain"],
-      ["arabic", "ain"],
-      ["greek", "ain"],
-    ];
-
-    await expect(trees()).resolves.toStrictEqual(
-      expected
-        .map(([ancestor, descendant]) =>
-          JSON.stringify({ ancestor, descendant }),
-        )
-        .toSorted((left, right) => left.localeCompare(right)),
-    );
-  });
-
-  it("shows another connection the old links and trees until a rewrite commits", async () => {
-    expect.hasAssertions();
-
-    const before = await database.repository(TagTree).count();
-    const runner = database.dataSource.createQueryRunner();
-    await runner.startTransaction();
-    try {
-      await runner.query("delete from tag_edges");
-      await refreshTagTrees(runner.manager);
-
-      await expect(runner.manager.count(TagTree)).resolves.toBe(SLUGS.length);
-      await expect(database.repository(TagTree).count()).resolves.toBe(before);
-    } finally {
-      await runner.rollbackTransaction();
-      await runner.release();
-    }
+    ).rejects.toThrow(/foreign key/u);
   });
 
   it("copies every table after an ingest, and again after a change", async () => {
@@ -253,13 +278,16 @@ describe(Tag, () => {
 
     await expectCopiesToEqualSources();
 
-    await query("delete from meander_tags where tag_id = $1", [ids[4]]);
-    await query("update views set rank = 2");
+    await query("update attributes set rank = 2 where slug = 'density'");
+    await query(
+      `delete from meander_attributes where attribute_id =
+         (select id from attributes where slug = 'density')`,
+    );
 
     await expectCopiesToEqualSources();
   });
 
-  it("sorts the copied links by tag then number, and the meanders by number", async () => {
+  it("sorts the copied links by attribute then meander, and the meanders by size and Code", async () => {
     expect.hasAssertions();
 
     const sorted = await query<{ expressions: string; table: string }>(
@@ -273,9 +301,11 @@ describe(Tag, () => {
         group by lake.table_name order by lake.table_name`,
     );
 
-    expect(sorted).toStrictEqual([
-      { expressions: "tag_id,meander_number", table: "meander_tags" },
-      { expressions: "number", table: "meanders" },
+    expect(
+      sorted.map((row) => [row.table, row.expressions.replaceAll('"', "")]),
+    ).toStrictEqual([
+      ["meander_attributes", "attribute_id,meander_id"],
+      ["meanders", "rows,columns,code"],
     ]);
   });
 
@@ -287,12 +317,10 @@ describe(Tag, () => {
     await service.clear();
     await service.saveAll([meanderRecord({ code: "01x02y0" })]);
 
-    await expect(
-      database.repository(Meander).findOneByOrFail({ code: "01x02y0" }),
-    ).resolves.toMatchObject({ code: "01x02y0" });
+    await expect(links()).resolves.toStrictEqual({ "01x02y0": [] });
   });
 
-  it("migrates down and up over a filled database, numbering its meanders", async () => {
+  it("migrates down and up over a filled database, keeping its meanders", async () => {
     expect.hasAssertions();
 
     const dataSource = await new DataSource({
@@ -304,18 +332,15 @@ describe(Tag, () => {
       await dataSource.undoLastMigration();
 
       await expect(
-        query("select to_regclass('meanderaw.tags') as tags"),
-      ).resolves.toStrictEqual([{ tags: null }]);
+        query("select to_regclass('meanderaw.attributes') as attributes"),
+      ).resolves.toStrictEqual([{ attributes: null }]);
       await expect(query("select code from meanders")).resolves.toStrictEqual([
         { code: "01x02y0" },
       ]);
 
       await expect(dataSource.runMigrations()).resolves.toMatchObject([
-        { name: TAGS_MIGRATION },
+        { name: ATTRIBUTES_MIGRATION },
       ]);
-      await expect(
-        query("select code, number from meanders"),
-      ).resolves.toStrictEqual([{ code: "01x02y0", number: "1" }]);
     } finally {
       await dataSource.destroy();
     }

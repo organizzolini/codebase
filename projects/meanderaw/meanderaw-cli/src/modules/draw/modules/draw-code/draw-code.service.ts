@@ -3,7 +3,7 @@ import { Inject, Injectable } from "@nestjs/common";
 import { Meander, MeanderawDatabaseService } from "@codebase/meanderaw-db";
 
 import { AttributesService } from "../../../attributes/attributes.service";
-import { TagsService } from "../../../tags/tags.service";
+import { AttributeCatalogService } from "../../../attributes/modules/attribute-catalog/attribute-catalog.service";
 import { DrawRecordService } from "../draw-record/draw-record.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
 
@@ -12,7 +12,7 @@ import type { MeanderRecord } from "@codebase/meanderaw-db";
 import type { EntityManager } from "typeorm";
 
 /**
- * Persists the meander a `--code` drawing names, as one tagged row. It is
+ * Persists the meander a `--code` drawing names, as one linked row. It is
  * recorded `isHardcoded: true`, since a person named it rather than a search.
  */
 @Injectable()
@@ -28,8 +28,8 @@ export class DrawCodeService {
     private readonly drawWriteService: DrawWriteService,
     @Inject(MeanderawDatabaseService)
     private readonly databaseService: MeanderawDatabaseService,
-    @Inject(TagsService)
-    private readonly tagsService: TagsService,
+    @Inject(AttributeCatalogService)
+    private readonly catalogService: AttributeCatalogService,
   ) {}
 
   // 🔐 Private Fields
@@ -37,6 +37,21 @@ export class DrawCodeService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Makes the meander link to its attributes, adding values new to the table. */
+  private async link(
+    manager: EntityManager,
+    meander: Meander,
+    record: MeanderRecord,
+  ): Promise<void> {
+    const ids = await this.catalogService.sync(manager);
+    const slugs = this.catalogService.toSlugs(record);
+    await this.catalogService.addValues(manager, ids, slugs);
+    await this.drawWriteService.relink(manager, {
+      attributeIds: slugs.map((slug) => this.catalogService.id(ids, slug)),
+      meanderId: meander.id,
+    });
+  }
 
   /** The row this Code is stored in; one already there is left as it is. */
   private async store(
@@ -48,26 +63,11 @@ export class DrawCodeService {
     return held ?? this.databaseService.save(record, manager);
   }
 
-  /** Makes the meander link to its attributes' tags, adding values new to the graph. */
-  private async tag(
-    manager: EntityManager,
-    { number }: Meander,
-    record: MeanderRecord,
-  ): Promise<void> {
-    const ids = await this.tagsService.sync(manager);
-    const slugs = this.tagsService.toSlugs(record);
-    await this.tagsService.addValues(manager, ids, slugs);
-    await this.drawWriteService.relink(manager, {
-      number,
-      tagIds: slugs.map((slug) => this.tagsService.id(ids, slug)),
-    });
-  }
-
   // 🌎 Public Methods
 
   /**
    * Draws the one meander `options` names in one transaction: its row and its
-   * tags, or nothing.
+   * links, or nothing.
    */
   async draw(options: CodeDrawingOptions): Promise<Meander> {
     const { code, columns, repeats, rows } = options;
@@ -83,9 +83,8 @@ export class DrawCodeService {
         manager,
       );
       const meander = await this.store(manager, record);
-      await this.tag(manager, meander, record);
-      await this.drawWriteService.dropUnusedValueTags(manager);
-      await this.tagsService.refreshTrees(manager);
+      await this.link(manager, meander, record);
+      await this.drawWriteService.dropUnusedValues(manager);
 
       return meander;
     });

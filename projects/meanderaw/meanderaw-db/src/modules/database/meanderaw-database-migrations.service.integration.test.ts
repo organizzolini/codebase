@@ -72,7 +72,6 @@ describe(DatabaseService, () => {
         "id",
         "is_hardcoded",
         "lattice",
-        "number",
         "repeats",
         "rows",
         "symmetrical_codes",
@@ -139,18 +138,17 @@ describe(DatabaseService, () => {
         dataSource.query<unknown[]>(TABLES_QUERY),
       ).resolves.toStrictEqual([
         { table_name: "aggregate_markers" },
+        { table_name: "attribute_expressions" },
+        { table_name: "attribute_expressions_closure" },
+        { table_name: "attributes" },
         { table_name: "characteristic_pair_counts" },
         { table_name: "characteristic_shape_counts" },
         { table_name: "characteristic_value_counts" },
         { table_name: "characteristics" },
+        { table_name: "meander_attributes" },
         { table_name: "meander_characteristics" },
-        { table_name: "meander_tags" },
         { table_name: "meanders" },
         { table_name: "shape_counts" },
-        { table_name: "tag_edges" },
-        { table_name: "tag_trees" },
-        { table_name: "tags" },
-        { table_name: "views" },
       ]);
 
       for (const _migration of MEANDERAW_DATABASE_MIGRATIONS) {
@@ -167,18 +165,17 @@ describe(DatabaseService, () => {
         dataSource.query<unknown[]>(TABLES_QUERY),
       ).resolves.toStrictEqual([
         { table_name: "aggregate_markers" },
+        { table_name: "attribute_expressions" },
+        { table_name: "attribute_expressions_closure" },
+        { table_name: "attributes" },
         { table_name: "characteristic_pair_counts" },
         { table_name: "characteristic_shape_counts" },
         { table_name: "characteristic_value_counts" },
         { table_name: "characteristics" },
+        { table_name: "meander_attributes" },
         { table_name: "meander_characteristics" },
-        { table_name: "meander_tags" },
         { table_name: "meanders" },
         { table_name: "shape_counts" },
-        { table_name: "tag_edges" },
-        { table_name: "tag_trees" },
-        { table_name: "tags" },
-        { table_name: "views" },
       ]);
 
       await dataSource.destroy();
@@ -198,14 +195,15 @@ describe(DatabaseService, () => {
         return rows.map(({ name }) => name);
       };
       const expected = [
+        "attribute_expressions_natural_key",
+        "attributes_natural_key",
         "characteristics_natural_key",
         "meanders_natural_key",
-        "tags_natural_key",
       ];
 
       await expect(naturalKeys()).resolves.toStrictEqual(expected);
 
-      // The tags migration, then the renaming one.
+      // The attributes migration, then the renaming one.
       await dataSource.undoLastMigration();
       await dataSource.undoLastMigration();
 

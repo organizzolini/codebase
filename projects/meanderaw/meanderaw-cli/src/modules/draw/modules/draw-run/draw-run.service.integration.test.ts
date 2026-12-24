@@ -43,67 +43,58 @@ describe("drawRunService draw run", () => {
     await drawRun.close();
   });
 
-  it("stores both halves, numbered from 1 in order of rows, columns and Code", async () => {
+  it("stores both halves", async () => {
     await expect(
       count("meanderaw.meanders WHERE NOT is_hardcoded"),
     ).resolves.toBe(2079);
     await expect(count("meanderaw.meanders WHERE is_hardcoded")).resolves.toBe(
       963,
     );
-
-    await expect(
-      count(
-        `(SELECT number, row_number() OVER (ORDER BY "rows", "columns", code COLLATE "C") AS place
-          FROM meanderaw.meanders) AS ordered WHERE number <> place`,
-      ),
-    ).resolves.toBe(0);
   });
 
-  it("links each meander to the tags its Code measures to, and to its patterns", async () => {
+  /** The slugs a stored meander links to. */
+  const linked = async (code: string): Promise<string[]> => {
+    const { attributes = [] } = await drawRun.repository.findOneOrFail({
+      order: { attributes: { slug: "ASC" } },
+      relations: { attributes: true },
+      where: { code },
+    });
+
+    return attributes.map(({ slug }) => slug).toSorted();
+  };
+
+  /** The slugs a Code's measurements name. */
+  const measured = (code: string, isHardcoded?: boolean): string[] => {
+    const record = drawRun.records.record(code, undefined, isHardcoded);
+
+    return drawRun.catalog.toSlugs(record).toSorted();
+  };
+
+  it("links each meander to the attributes its Code measures to, patterns included", async () => {
     const sample = await drawRun.repository.find({
-      order: { number: "ASC" },
+      order: { code: "ASC", columns: "ASC", rows: "ASC" },
       take: 40,
     });
     const whirl = await drawRun.repository.findOneByOrFail({
       code: "04x03y6354c69c8a39",
     });
 
-    for (const meander of [...sample, whirl]) {
-      const { attributes, columns, rows } = drawRun.records.record(
-        meander.code,
-        meander,
-      );
-      const links = await drawRun.dataSource.query<{ slug: string }[]>(
-        `SELECT tag.slug FROM meanderaw.meander_tags AS link
-         INNER JOIN meanderaw.tags AS tag ON tag.id = link.tag_id
-         WHERE link.meander_number = $1`,
-        [meander.number],
-      );
-
-      expect(links.map(({ slug }) => slug).toSorted()).toStrictEqual(
-        drawRun.tags.toSlugs({ attributes, columns, rows }).toSorted(),
+    for (const { code, isHardcoded } of [...sample, whirl]) {
+      await expect(linked(code)).resolves.toStrictEqual(
+        measured(code, isHardcoded),
       );
     }
 
-    await expect(
-      count(
-        `meanderaw.meander_tags AS link
-         INNER JOIN meanderaw.tags AS tag ON tag.id = link.tag_id
-         WHERE tag.slug = 'whirl' AND link.meander_number = ${whirl.number}`,
-      ),
-    ).resolves.toBe(1);
+    await expect(linked(whirl.code)).resolves.toContain("whirl");
   });
 
-  it("keeps no value tag that nothing holds, and every tag under itself", async () => {
+  it("keeps no value that nothing holds", async () => {
     await expect(
       count(
-        `meanderaw.tags AS tag WHERE tag.value IS NOT NULL AND NOT EXISTS
-          (SELECT 1 FROM meanderaw.meander_tags WHERE tag_id = tag.id)`,
+        `meanderaw.attributes AS attribute WHERE attribute.value IS NOT NULL AND NOT EXISTS
+          (SELECT 1 FROM meanderaw.meander_attributes WHERE attribute_id = attribute.id)`,
       ),
     ).resolves.toBe(0);
-    await expect(
-      count("meanderaw.tag_trees WHERE ancestor_id = descendant_id"),
-    ).resolves.toBe(await count("meanderaw.tags"));
   });
 
   it("fills no attribute table and leaves no aggregate marker", async () => {
@@ -120,21 +111,16 @@ describe("drawRunService draw run", () => {
       const before = await snapshot(drawRun.dataSource);
 
       expect(before).not.toStrictEqual(first);
-      // Numbered next after the full draw.
-      await expect(
-        drawRun.repository.findOneByOrFail({ code: TYPED }),
-      ).resolves.toMatchObject({
-        number: 3043,
-      });
-
-      const tags = drawRun.tags;
-      const write = tags.refreshTrees.bind(tags);
+      const writer = drawRun.writer;
+      const write = writer.dropUnusedValues.bind(writer);
       let during: unknown;
-      vi.spyOn(tags, "refreshTrees").mockImplementationOnce(async (manager) => {
-        await write(manager);
-        // Every row is written and nothing committed yet.
-        during = await snapshot(drawRun.dataSource);
-      });
+      vi.spyOn(writer, "dropUnusedValues").mockImplementationOnce(
+        async (manager) => {
+          await write(manager);
+          // Every row is written and nothing committed yet.
+          during = await snapshot(drawRun.dataSource);
+        },
+      );
 
       await drawRun.drawRunService.run();
 
@@ -145,7 +131,7 @@ describe("drawRunService draw run", () => {
   );
 
   it(
-    "leaves the old rows when it fails midway, and numbers on after them",
+    "leaves the old rows when it fails midway",
     async () => {
       const writer = drawRun.writer;
       const insert = writer.insert.bind(writer);
@@ -159,14 +145,6 @@ describe("drawRunService draw run", () => {
 
       await expect(drawRun.drawRunService.run()).rejects.toThrow("💥 midway");
       await expect(snapshot(drawRun.dataSource)).resolves.toStrictEqual(first);
-
-      await drawRun.command.run([], { code: TYPED });
-
-      await expect(
-        drawRun.repository.findOneByOrFail({ code: TYPED }),
-      ).resolves.toMatchObject({
-        number: 3043,
-      });
     },
     DRAW_RUN_TIMEOUT_MILLISECONDS,
   );
@@ -179,30 +157,6 @@ describe("drawRunService draw run", () => {
 
     await expect(snapshot(drawRun.dataSource)).resolves.toStrictEqual(before);
   });
-
-  it(
-    "leaves numbering alone when it fails after restarting the sequence",
-    async () => {
-      const numberOf = async (code: string): Promise<number> => {
-        await drawRun.command.run([], { code });
-
-        const drawn = await drawRun.repository.findOneByOrFail({ code });
-
-        return drawn.number;
-      };
-      const last = await numberOf(`09x02y${"1".repeat(18)}`);
-      vi.spyOn(drawRun.tags, "refreshTrees").mockRejectedValueOnce(
-        new Error("💥 after the restart"),
-      );
-
-      await expect(drawRun.drawRunService.run()).rejects.toThrow(
-        "💥 after the restart",
-      );
-
-      await expect(numberOf(`09x02y${"2".repeat(18)}`)).resolves.toBe(last + 1);
-    },
-    DRAW_RUN_TIMEOUT_MILLISECONDS,
-  );
 
   it(
     "makes a second writer wait for the draw, and both succeed",
@@ -225,33 +179,7 @@ describe("drawRunService draw run", () => {
       await drawRun.drawRunService.run();
       await others;
 
-      await expect(
-        drawRun.repository.findOneByOrFail({ code: typed }),
-      ).resolves.toMatchObject({
-        number: 3043,
-      });
-      const drawn = await drawRun.dataSource.query<{ slug: string }[]>(
-        `SELECT tag.slug FROM meanderaw.meander_tags AS link
-         INNER JOIN meanderaw.tags AS tag ON tag.id = link.tag_id
-         WHERE link.meander_number = 3043`,
-      );
-      const { attributes, columns, rows } = drawRun.records.record(typed);
-
-      expect(drawn.map(({ slug }) => slug).toSorted()).toStrictEqual(
-        drawRun.tags.toSlugs({ attributes, columns, rows }).toSorted(),
-      );
-      // Every tag under itself, and every child under its parent.
-      await expect(
-        count("meanderaw.tag_trees WHERE ancestor_id = descendant_id"),
-      ).resolves.toBe(await count("meanderaw.tags"));
-      await expect(
-        count(
-          `meanderaw.tag_edges AS edge WHERE NOT EXISTS
-            (SELECT 1 FROM meanderaw.tag_trees AS tree
-             WHERE tree.ancestor_id = edge.source_node
-               AND tree.descendant_id = edge.target_node)`,
-        ),
-      ).resolves.toBe(0);
+      await expect(linked(typed)).resolves.toStrictEqual(measured(typed, true));
     },
     DRAW_RUN_TIMEOUT_MILLISECONDS,
   );

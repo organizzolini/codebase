@@ -63,6 +63,7 @@ const ZERO_STRUCTURAL_ATTRIBUTES: Readonly<
   tileCrossingCycleCount: 0,
   topBorderTouchCount: 0,
   totalTurnCount: 0,
+  unitColumns: 0,
   verticalRectangleCount: 0,
   westEdgeCount: 0,
   westForkCount: 0,

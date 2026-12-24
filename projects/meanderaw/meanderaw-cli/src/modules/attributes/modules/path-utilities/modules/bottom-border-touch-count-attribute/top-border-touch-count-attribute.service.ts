@@ -38,6 +38,7 @@ export class TopBorderTouchCountAttributeService implements AttributeEvaluator<n
     formula: String.raw`\left|\text{runs}(\text{row}_0)\right|`,
     key: "topBorderTouchCount",
     name: "Top Border Touch Count",
+    section: "Measures",
     valueType: "number",
   };
 

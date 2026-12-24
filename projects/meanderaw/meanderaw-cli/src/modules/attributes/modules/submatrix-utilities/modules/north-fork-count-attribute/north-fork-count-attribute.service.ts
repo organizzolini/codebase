@@ -34,6 +34,7 @@ export class NorthForkCountAttributeService implements AttributeEvaluator<number
     formula: String.raw`\left|\{\, p \in M : \text{arms}(p) = \{N, E, W\} \,\}\right|`,
     key: "northForkCount",
     name: "North Fork Count",
+    section: "Measures",
     submatrix: { columns: 1, rows: 1 },
     valueType: "number",
   };

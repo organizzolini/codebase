@@ -17,6 +17,8 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import { environmentSchema } from "../src/meanderaw-cli.constants";
 import { AttributesModule } from "../src/modules/attributes/attributes.module";
 import { AttributesService } from "../src/modules/attributes/attributes.service";
+import { AttributeCatalogModule } from "../src/modules/attributes/modules/attribute-catalog/attribute-catalog.module";
+import { AttributeCatalogService } from "../src/modules/attributes/modules/attribute-catalog/attribute-catalog.service";
 import { CorpusService } from "../src/modules/corpus/corpus.service";
 import { HistoricalCorpusService } from "../src/modules/corpus/modules/historical-corpus/historical-corpus.service";
 import { DrawCommand } from "../src/modules/draw/draw.command";
@@ -29,8 +31,6 @@ import { DrawWorkerService } from "../src/modules/draw/modules/draw-run/modules/
 import { DrawWriteService } from "../src/modules/draw/modules/draw-write/draw-write.service";
 import { EnumerationModule } from "../src/modules/enumeration/enumeration.module";
 import { EnumerationService } from "../src/modules/enumeration/enumeration.service";
-import { TagsModule } from "../src/modules/tags/tags.module";
-import { TagsService } from "../src/modules/tags/tags.service";
 
 import { DRAW_TEST_EDGE_BUDGET, DRAW_TEST_WORKERS } from "./draw-run-budget";
 
@@ -42,6 +42,8 @@ export const DRAW_RUN_TIMEOUT_MILLISECONDS = 300_000;
 
 /** Everything a draw-run case reads back from one compiled `DrawCommand`. */
 export interface DrawRunFixture {
+  /** The attributes a draw links meanders to. */
+  catalog: AttributeCatalogService;
   /** Closes the module and stops its throwaway Postgres container. */
   close: () => Promise<void>;
   command: DrawCommand;
@@ -58,8 +60,6 @@ export interface DrawRunFixture {
   repository: Repository<Meander>;
   /** The database service the command writes through. */
   service: MeanderawDatabaseService;
-  /** The tags a draw links meanders to. */
-  tags: TagsService;
   /** What a draw writes its rows through. */
   writer: DrawWriteService;
 }
@@ -82,7 +82,7 @@ export async function startDrawRun(
       SymmetryModule,
       DrawingModule,
       MatrixModule,
-      TagsModule,
+      AttributeCatalogModule,
     ],
     migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
     project: "meanderaw",
@@ -108,6 +108,7 @@ export async function startDrawRun(
   });
 
   return {
+    catalog: database.module.get(AttributeCatalogService, { strict: false }),
     close: database.close,
     command: await database.module.resolve(DrawCommand),
     corpus: database.module.get(CorpusService),
@@ -118,7 +119,6 @@ export async function startDrawRun(
     records: database.module.get(DrawRecordService),
     repository: database.repository(Meander),
     service: database.module.get(MeanderawDatabaseService),
-    tags: database.module.get(TagsService, { strict: false }),
     writer: database.module.get(DrawWriteService),
   };
 }

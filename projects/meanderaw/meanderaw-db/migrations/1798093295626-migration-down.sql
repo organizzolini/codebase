@@ -4,42 +4,62 @@ set local statement_timeout = '5min';
 
 drop trigger if exists mark_analytical_change on meanderaw.meanders;
 
-drop trigger if exists mark_analytical_change on meanderaw.meander_tags;
+drop trigger if exists mark_analytical_change on meanderaw.meander_attributes;
 
-drop trigger if exists mark_analytical_change on meanderaw.tags;
+drop trigger if exists mark_analytical_change on meanderaw.attributes;
 
-drop trigger if exists mark_analytical_change on meanderaw.tag_edges;
-
-drop trigger if exists mark_analytical_change on meanderaw.tag_trees;
-
-drop trigger if exists mark_analytical_change on meanderaw."views";
+drop trigger if exists mark_analytical_change on meanderaw.attribute_expressions;
 
 drop table if exists meanderaw_analytical.ingest_changes;
 
 drop table if exists meanderaw_analytical.meanders;
 
-drop table if exists meanderaw_analytical.meander_tags;
+drop table if exists meanderaw_analytical.meander_attributes;
 
-drop table if exists meanderaw_analytical.tags;
+drop table if exists meanderaw_analytical.attributes;
 
-drop table if exists meanderaw_analytical.tag_edges;
-
-drop table if exists meanderaw_analytical.tag_trees;
-
-drop table if exists meanderaw_analytical."views";
+drop table if exists meanderaw_analytical.attribute_expressions;
 
 call ducklake.set_option('parquet_version', 1);
 
 call ducklake.set_option('parquet_compression', 'snappy');
 
-alter table meanderaw.meanders drop column number;
+alter table meanderaw.attribute_expressions_closure drop constraint "FK_374f86c48d9072c1c3bd39787e8";
 
-drop table meanderaw."views";
+alter table meanderaw.attribute_expressions_closure drop constraint "FK_993c332aad7f6c95a516d824f1d";
 
-drop table meanderaw.meander_tags;
+alter table meanderaw.meander_attributes drop constraint "FK_da0cb35ee4019b7cc8256b6d989";
 
-drop table meanderaw.tag_trees;
+alter table meanderaw.meander_attributes drop constraint "FK_f7dc01230ff00f8bbec34ade0be";
 
-drop table meanderaw.tag_edges;
+alter table meanderaw.attribute_expressions drop constraint "FK_8f3f2d1ad2f0f2e2d5737cf3828";
 
-drop table meanderaw.tags;
+alter table meanderaw.attribute_expressions drop constraint "FK_4bcb57d9ba3e3a241fee4e91877";
+
+alter table meanderaw.attributes drop constraint "FK_0702649871193d82dcd49ee358d";
+
+alter table meanderaw.attributes drop constraint "FK_2c77e1833671241eac14c044ca4";
+
+drop index meanderaw."IDX_374f86c48d9072c1c3bd39787e";
+
+drop index meanderaw."IDX_993c332aad7f6c95a516d824f1";
+
+drop table meanderaw.attribute_expressions_closure;
+
+drop index meanderaw."IDX_da0cb35ee4019b7cc8256b6d98";
+
+drop index meanderaw."IDX_f7dc01230ff00f8bbec34ade0b";
+
+drop table meanderaw.meander_attributes;
+
+drop index meanderaw.attribute_expressions_parent_position;
+
+drop index meanderaw.attribute_expressions_natural_key;
+
+drop table meanderaw.attribute_expressions;
+
+drop index meanderaw.attributes_expression_id;
+
+drop index meanderaw.attributes_parent_id;
+
+drop table meanderaw.attributes;

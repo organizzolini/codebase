@@ -36,6 +36,7 @@ export class EndsOnBorderRulesAttributeService implements AttributeEvaluator<boo
     category: "path",
     description:
       "Whether a Code's exactly two free ends both sit on the band's own border rules — the first or the last row.",
+    field: "trait",
     formula: String.raw`\left|V_1\right| = 2 \wedge \forall v \in V_1,\ \text{row}(v) \in \{0,\ \text{rows}-1\}`,
     key: "endsOnBorderRules",
     name: "Ends On Border Rules",

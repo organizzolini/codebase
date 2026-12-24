@@ -37,14 +37,14 @@ decided by whether a Code was named:
 | Invocation                                                                   | What it does                                                                                                                                                |
 | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `nx run meanderaw-cli:start`                                                 | Regenerates every meander the application can draw, as rows in that database — clearing the rows already there first, so it runs against the database as-is |
-| `nx run meanderaw-cli:start --args="--rows <n> --columns <n> --code <code>"` | That one, as a single row in the same database, with its tags                                                                                               |
+| `nx run meanderaw-cli:start --args="--rows <n> --columns <n> --code <code>"` | That one, as a single row in the same database, with its attributes                                                                                         |
 
 The three flags of the single-drawing mode go together: `--code` is what
 selects that mode over the draw run, and it is refused without both `--rows` and
 `--columns`, since passing none of the three is how the draw run is asked for.
 
-A single drawing is one transaction: the row and its tags, or nothing. A Code already stored keeps
-its row and number; only its links are written again.
+A single drawing is one transaction: the row and its links, or nothing. A Code already stored keeps
+its row; only its links are written again.
 
 A pattern is linked like any other yes-or-no attribute, by the draw alone, so a changed definition
 needs a redraw.
@@ -71,9 +71,10 @@ and what was measured off it.
 
 A full draw is one transaction on one connection:
 
-1. Delete every meander, tag link and attribute row, and the count tables' marker.
-2. Bring `tags` up to date, then write the meanders and their links a batch at a time.
-3. Drop the value tags nothing holds, then rebuild the tag trees.
+1. Delete every meander, attribute link and characteristic row, and the count tables' marker.
+2. Bring `attributes` and their trees up to date, then write the meanders and their links a
+   batch at a time.
+3. Drop the number values nothing holds.
 4. After the commit, `VACUUM ANALYZE` the written tables.
 
 Until the commit everyone else reads the old rows, and any failure leaves them as they
@@ -95,13 +96,13 @@ hold them.
 | `columns`      | integer | The repeat's column count                                                                    |
 | `lattice`      | text    | The Code's bare hexadecimal digits                                                           |
 | `repeats`      | integer | How many times the filed Code repeats its unit                                               |
-| `number`       | bigint  | What `meander_tags` joins by: a draw numbers from 1 in order of `rows`, `columns`, then Code |
 | `is_hardcoded` | boolean | True for a historical-corpus row or a `--code` drawing, false for an enumerated one          |
 
 Columns are snake case, so raw SQL never quotes one.
 
-**A full draw no longer fills the two attribute tables**; only `--code` does, until
-they are dropped. What a drawn meander holds is its tags, in `tags` and `meander_tags`.
+**A full draw no longer fills the two characteristic tables**; only `--code` does, until
+they are dropped. What a drawn meander holds is its attributes, in `attributes` and
+`meander_attributes`.
 
 **`characteristics` is the catalog.** One row per attribute: its `key`, `name`,
 `description`, `category`, `value_type`, whether it `is_pattern`, and an optional `formula`

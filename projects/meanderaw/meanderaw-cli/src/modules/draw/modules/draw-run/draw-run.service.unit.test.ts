@@ -13,13 +13,13 @@ import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TagsService } from "../../../tags/tags.service";
+import { AttributeCatalogService } from "../../../attributes/modules/attribute-catalog/attribute-catalog.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
 
 import { DrawRunService } from "./draw-run.service";
 import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
 
-import type { NumberedMeander } from "./modules/draw-enumeration/draw-enumeration.types";
+import type { MeanderRecord } from "@codebase/meanderaw-db";
 import type {
   BuiltTestingModule,
   TestingModuleOptions,
@@ -29,10 +29,10 @@ import type { EntityManager } from "typeorm";
 /** The one connection the transaction hands the draw. */
 const manager = createMock<EntityManager>();
 
-/** A batch of records, as `[number, isHardcoded]` pairs. */
-function batch(...records: [number, boolean][]): NumberedMeander[] {
-  return records.map(([number, isHardcoded]) =>
-    createMock<NumberedMeander>({ isHardcoded, number }),
+/** A batch of records, as `[code, isHardcoded]` pairs. */
+function batch(...records: [string, boolean][]): MeanderRecord[] {
+  return records.map(([code, isHardcoded]) =>
+    createMock<MeanderRecord>({ code, isHardcoded }),
   );
 }
 
@@ -68,8 +68,8 @@ describe(DrawRunService, () => {
         provide: DrawEnumerationService,
         useValue: createMock<DrawEnumerationService>({
           batches: async function* batches() {
-            yield await Promise.resolve(batch([1, true], [2, false]));
-            yield batch([3, false]);
+            yield await Promise.resolve(batch(["a", true], ["b", false]));
+            yield batch(["c", false]);
           },
         }),
       },
@@ -77,21 +77,20 @@ describe(DrawRunService, () => {
         provide: DrawWriteService,
         useValue: createMock<DrawWriteService>({
           clear: step("clear"),
+          dropUnusedValues: step("drop"),
           insert,
-          pruneTagsAndRestartNumbering: step("finish"),
           vacuum: step("vacuum"),
         }),
       },
       {
-        provide: TagsService,
-        useValue: createMock<TagsService>({
+        provide: AttributeCatalogService,
+        useValue: createMock<AttributeCatalogService>({
           addValues: step("values"),
-          id: () => 7,
-          refreshTrees: step("trees"),
+          id: () => "7",
           sync: async () => {
-            await step("tags")();
+            await step("attributes")();
 
-            return new Map([["rows", 7]]);
+            return new Map([["rows", "7"]]);
           },
           toSlugs: () => ["rows"],
         }),
@@ -126,26 +125,24 @@ describe(DrawRunService, () => {
     await expectLoggerContext(DrawRunService, moduleOptions());
   });
 
-  it("writes everything in one transaction, the tag trees last, then vacuums", async () => {
+  it("writes everything in one transaction, then vacuums", async () => {
     await service.run();
 
     expect(steps).toStrictEqual([
       "begin",
       "clear",
-      "tags",
+      "attributes",
       "values",
       "insert",
       "values",
       "insert",
-      "finish",
-      "trees",
+      "drop",
       "commit",
       "vacuum",
     ]);
-    expect(insert.mock.calls[0]?.[2]).toStrictEqual([
-      { number: 1, tagIds: [7] },
-      { number: 2, tagIds: [7] },
-    ]);
+    expect(
+      insert.mock.calls[0]?.[1].map(({ attributeIds }) => attributeIds),
+    ).toStrictEqual([["7"], ["7"]]);
     expect(logger.log).toHaveBeenCalledWith(
       "✨ Generated every meander",
       undefined,

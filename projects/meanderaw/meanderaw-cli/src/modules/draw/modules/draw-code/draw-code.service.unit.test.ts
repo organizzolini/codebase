@@ -5,7 +5,7 @@ import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AttributesService } from "../../../attributes/attributes.service";
-import { TagsService } from "../../../tags/tags.service";
+import { AttributeCatalogService } from "../../../attributes/modules/attribute-catalog/attribute-catalog.service";
 import { DrawRecordService } from "../draw-record/draw-record.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
 
@@ -24,14 +24,14 @@ import type { EntityManager } from "typeorm";
 describe(DrawCodeService, () => {
   const manager = createMock<EntityManager>();
   const record = createMock<MeanderRecord>({ code: "01x02y00" });
-  const savedMeander = createMock<Meander>({ number: 7 });
+  const savedMeander = createMock<Meander>({ id: "7" });
   const moduleOptions: TestingModuleOptions = {
     mocks: [
       AttributesService,
       DrawRecordService,
       DrawWriteService,
       MeanderawDatabaseService,
-      TagsService,
+      AttributeCatalogService,
     ],
   };
 
@@ -39,7 +39,7 @@ describe(DrawCodeService, () => {
   let drawRecordService: DrawRecordService;
   let drawWriteService: DrawWriteService;
   let service: DrawCodeService;
-  let tagsService: TagsService;
+  let catalogService: AttributeCatalogService;
 
   beforeAll(async () => {
     const built = await buildTestingModule(DrawCodeService, moduleOptions);
@@ -49,11 +49,10 @@ describe(DrawCodeService, () => {
     drawRecordService = built.mock(DrawRecordService);
     drawWriteService = built.mock(DrawWriteService);
 
-    const tags = built.mock(TagsService);
-    tagsService = tags;
-    vi.mocked(tags.sync).mockResolvedValue(new Map([["rows", 3]]));
-    vi.mocked(tags.toSlugs).mockReturnValue(["rows"]);
-    vi.mocked(tags.id).mockReturnValue(3);
+    catalogService = built.mock(AttributeCatalogService);
+    vi.mocked(catalogService.sync).mockResolvedValue(new Map([["rows", "3"]]));
+    vi.mocked(catalogService.toSlugs).mockReturnValue(["rows"]);
+    vi.mocked(catalogService.id).mockReturnValue("3");
     vi.mocked(drawRecordService.record).mockReturnValue(record);
     vi.mocked(databaseService.save).mockResolvedValue(savedMeander);
     vi.mocked(databaseService.inWriteTransaction).mockImplementation(
@@ -86,24 +85,21 @@ describe(DrawCodeService, () => {
       );
     });
 
-    it("saves the row, links its tags and refreshes their trees on one connection", async () => {
+    it("saves the row and links its attributes on one connection", async () => {
       await expect(service.draw({ code: "01x02y00" })).resolves.toBe(
         savedMeander,
       );
 
       expect(databaseService.save).toHaveBeenCalledWith(record, manager);
       expect(drawWriteService.relink).toHaveBeenCalledWith(manager, {
-        number: 7,
-        tagIds: [3],
+        attributeIds: ["3"],
+        meanderId: "7",
       });
-      expect(drawWriteService.dropUnusedValueTags).toHaveBeenCalledWith(
-        manager,
-      );
-      expect(tagsService.refreshTrees).toHaveBeenCalledWith(manager);
+      expect(drawWriteService.dropUnusedValues).toHaveBeenCalledWith(manager);
     });
 
     it("keeps the row a Code is already stored in", async () => {
-      const held = createMock<Meander>({ number: 2 });
+      const held = createMock<Meander>({ id: "2" });
       vi.mocked(manager.findOneBy).mockResolvedValue(held);
 
       await expect(service.draw({ code: "01x02y00" })).resolves.toBe(held);

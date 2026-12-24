@@ -34,6 +34,7 @@ export class NorthEastCornerCountAttributeService implements AttributeEvaluator<
     formula: String.raw`\left|\{\, p \in M : \text{arms}(p) = \{N, E\} \,\}\right|`,
     key: "northEastCornerCount",
     name: "North-East Corner Count",
+    section: "Measures",
     submatrix: { columns: 1, rows: 1 },
     valueType: "number",
   };

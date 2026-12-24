@@ -19,6 +19,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
       category: "compound",
       description:
         "Whether the unit has no cross or bare dot, at least two forks, exactly as many free ends as forks, at least one loop, and a vertical run rows - 1 edges long.",
+      field: "pattern",
       key: "isArcade",
       name: "Is Arcade",
       valueType: "boolean",
@@ -37,6 +38,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
       category: "compound",
       description:
         "Whether no point carries an east arm, no point is a bare dot, and the longest vertical run spans rows - 1 edges.",
+      field: "pattern",
       key: "isBars",
       name: "Is Bars",
       valueType: "boolean",
@@ -53,6 +55,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
       category: "compound",
       description:
         "Whether the unit is one acyclic component with no cross, at least two forks, and at most two quarter turns.",
+      field: "pattern",
       key: "isComb",
       name: "Is Comb",
       valueType: "boolean",
@@ -70,6 +73,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
       category: "compound",
       description:
         "Whether the unit holds at least one cross point and no fork, free end, or bare dot.",
+      field: "pattern",
       key: "isCross",
       name: "Is Cross",
       valueType: "boolean",
@@ -85,6 +89,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
     {
       category: "compound",
       description: "Whether no point of the repeating unit carries ink.",
+      field: "pattern",
       key: "isDots",
       name: "Is Dots",
       valueType: "boolean",
@@ -96,6 +101,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
       category: "compound",
       description:
         "Whether the repeating unit is one acyclic component with exactly one fork, no cross, three free ends, no bare dots, and is not a comb.",
+      field: "pattern",
       key: "isFork",
       name: "Is Fork",
       valueType: "boolean",
@@ -115,6 +121,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
       category: "compound",
       description:
         "Whether no point carries a north arm and the band holds exactly one independent loop per row, so every row is an unbroken horizontal line.",
+      field: "pattern",
       key: "isLines",
       name: "Is Lines",
       valueType: "boolean",
@@ -126,6 +133,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
       category: "compound",
       description:
         "Whether the unit holds a cross, no corner, no free end, and no bare dot, crosses the tile edge once per row, and runs a vertical line rows - 1 edges long.",
+      field: "pattern",
       key: "isMesh",
       name: "Is Mesh",
       valueType: "boolean",
@@ -144,6 +152,7 @@ export const BRANCHING_PATTERN_ATTRIBUTES: readonly CombinedAttribute[] = [
       category: "compound",
       description:
         "Whether the repeating unit is one acyclic component with at least two forks, no cross, no bare dots, and is neither a comb nor an arcade.",
+      field: "pattern",
       key: "isPureTree",
       name: "Is Pure Tree",
       valueType: "boolean",

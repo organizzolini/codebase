@@ -41,33 +41,36 @@ rest of the class is recorded, not lost: `symmetricalCodes` holds the Codes of i
 flip, and both, each at its own canonical rotation (a column shift is already folded by
 `canonicalRotation`). `DrawEnumerationService` goes shape by shape, by rows then columns:
 it has `DrawPoolService` spell the shape's Codes, sorts them with the historical ones,
-numbers them, then has them measured. The pool deals batches to `DRAW_WORKERS` threads
+then has them measured. The pool deals batches to `DRAW_WORKERS` threads
 booted from `src/worker.ts`, answers in batch order, and holds at most two batches a thread
 ahead of the writer. `DRAW_WORKERS=0` computes in-process, which every whole-draw suite
 pins; `draw-pool.service.integration.test.ts` and
-`draw-enumeration.service.integration.test.ts` drive real threads. Numbers must be the same
+`draw-enumeration.service.integration.test.ts` drive real threads. The order must be the same
 on every run and for any number of workers.
 
 **A draw is one transaction on one connection.** `DrawRunService` deletes, writes through
-`DrawWriteService`, and rebuilds the tag trees last. Delete, never `TRUNCATE`: it
+`DrawWriteService`, and drops the number values nothing holds last. Delete, never `TRUNCATE`: it
 takes an exclusive lock, so readers would not keep the old rows until the commit. Only
 `VACUUM ANALYZE` comes after it. A draw writes no file.
 
 **There are no families: a meander is filtered by its Attributes.** No row stores a
 label. An Attribute is either _measured_ from the drawing by its own evaluator service, or
-_combined_ from other Attributes, `rows`, `columns` (the repeating unit's width) and
-constants. A combined one is an expression tree under `modules/attribute-expressions/`,
-its only definition, which `AttributeExpressionsService` evaluates; never write it an
-evaluator too. A _pattern attribute_ is a combined boolean such as `isWhirl`, listed in
-`PATTERN_ATTRIBUTE_KEYS`. A meander can hold several patterns or none. Adding one means
-adding its tree and its key, never a motif service or a stored column. Links are written
-only by a draw, so a changed definition needs a redraw.
+_combined_ from other Attributes, `rows` and constants. A combined one is an expression tree
+under `modules/attribute-expressions/`, its only definition, which
+`AttributeExpressionsService` evaluates; never write it an evaluator too. A tree reads the
+repeating unit's width as `unitColumns`, a measured attribute of its own, since a meander's
+`columns` is the width it is filed at. A _pattern attribute_ is a combined boolean such as
+`isWhirl`, whose metadata says `field: "pattern"`. A meander can hold several patterns or
+none. Adding one means adding its tree and its key, never a motif service or a stored
+column. Links are written only by a draw, so a changed definition needs a redraw.
 
-**Every attribute is also a tag.** `TagsService.sync` writes the catalog, `rows` and
-`columns` into `tags` under `modules/tags/`, and `addValues` adds a tag per value found. A new
-key that is not a letter, a comparison or a pattern must be listed in `ROOT_ATTRIBUTE_KEYS`.
-A value's slug spells its point as `-`
-(`density-0-25`), since a query's path names tags by slug.
+**Every attribute is a field or a value of one field.** `AttributeCatalogService.sync` writes
+them into `attributes`, and each combined one's tree into `attribute_expressions`, from
+`modules/attributes/modules/attribute-catalog/`; `addValues` adds a value per number found.
+Each number is a field, listed under its metadata's `section`; a yes-or-no attribute is a
+value of its metadata's `field`: `pattern`, `comparison` or `trait`. A new key without one is
+refused. A value's slug spells its point as `-` (`density-0-25`), since a query's path names
+attributes by slug.
 
 **A hardcoded row is measured, never labelled.** The historical corpus keeps only each
 entry's Code and shape; the directory a drawing was once filed under is gone, so a hardcoded
@@ -92,7 +95,7 @@ bridge's rows (`meander_characteristics`), so they are queryable rather than gat
 Rebuilding a gate over the database is open work, not something this project claims to
 have.
 
-**A full draw fills only tags; `--code` still writes the old catalog and bridge rows**, where a
+**A full draw fills only attributes; `--code` still writes the old catalog and bridge rows**, where a
 missing row means zero or `false`. No Attribute has a column of its own, so adding one needs no
 schema change.
 Raw SQL reads one by joining `meander_characteristics` to `characteristics` on its key; a
@@ -144,7 +147,7 @@ This application has **one default command, `draw`**, so `start` runs it,
 and it always writes the database `MEANDERAW_POSTGRES_DATABASE` names. With no arguments it
 delegates to `DrawRunService`, which replaces that database's meander rows with every meander
 the application can draw. With `--rows`, `--columns`, and `--code`, `DrawCodeService` draws that
-one in one transaction: catalog, row, tags and tag trees. A meander without tags
+one in one transaction: catalog, row and links. A meander without links
 cannot be shown, so nothing stores one without them.
 
 **Nothing but `start` runs the command**, so no aggregate target — `guard-code`, `lint-code`,

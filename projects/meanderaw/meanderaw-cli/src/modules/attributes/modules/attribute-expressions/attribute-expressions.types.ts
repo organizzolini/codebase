@@ -11,7 +11,7 @@ import type {
  */
 export type AttributeExpression =
   | {
-      /** The attribute read; `columns` is the repeating unit's width. */
+      /** The attribute read. */
       readonly attribute: AttributeReference;
       readonly kind: "attribute";
     }
@@ -41,8 +41,8 @@ export type AttributeOperator =
   | "not"
   | "subtract";
 
-/** What a tree can read: an attribute, or the repeating unit's size. */
-export type AttributeReference = "columns" | "rows" | AttributeKey;
+/** What a tree can read: an attribute, or the rows, which have no key. */
+export type AttributeReference = "rows" | AttributeKey;
 
 /** An attribute combined from others: its catalog entry and its tree. */
 export interface CombinedAttribute {

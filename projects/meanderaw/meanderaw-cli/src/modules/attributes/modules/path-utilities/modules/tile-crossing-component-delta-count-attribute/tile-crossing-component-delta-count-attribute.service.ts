@@ -34,6 +34,7 @@ export class TileCrossingComponentDeltaCountAttributeService implements Attribut
     formula: String.raw`b_0(G_{\text{tile}}) - b_0(G_{\text{band}})`,
     key: "tileCrossingComponentDeltaCount",
     name: "Tile Crossing Component Delta Count",
+    section: "Measures",
     valueType: "number",
   };
 

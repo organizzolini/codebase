@@ -33,6 +33,7 @@ export class FreeEndCountAttributeService implements AttributeEvaluator<number> 
     formula: String.raw`\left|\{\, v \in V : \deg(v) = 1 \,\}\right|`,
     key: "freeEndCount",
     name: "Free End Count",
+    section: "Measures",
     valueType: "number",
   };
 

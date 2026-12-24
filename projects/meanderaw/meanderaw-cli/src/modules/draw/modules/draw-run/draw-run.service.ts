@@ -3,17 +3,17 @@ import { Inject, Injectable } from "@nestjs/common";
 import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { LoggerService } from "@codebase/observability";
 
-import { TagsService } from "../../../tags/tags.service";
+import { AttributeCatalogService } from "../../../attributes/modules/attribute-catalog/attribute-catalog.service";
 import { DrawWriteService } from "../draw-write/draw-write.service";
 
 import { DrawEnumerationService } from "./modules/draw-enumeration/draw-enumeration.service";
 
-import type { NumberedMeander } from "./modules/draw-enumeration/draw-enumeration.types";
+import type { MeanderRecord } from "@codebase/meanderaw-db";
 import type { EntityManager } from "typeorm";
 
 /**
  * Executes a full draw run in one transaction on one connection: replaces the
- * meanders and their tags, or changes nothing.
+ * meanders and their links, or changes nothing.
  */
 @Injectable()
 export class DrawRunService {
@@ -26,8 +26,8 @@ export class DrawRunService {
     private readonly drawEnumerationService: DrawEnumerationService,
     @Inject(DrawWriteService)
     private readonly drawWriteService: DrawWriteService,
-    @Inject(TagsService)
-    private readonly tagsService: TagsService,
+    @Inject(AttributeCatalogService)
+    private readonly catalogService: AttributeCatalogService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(DrawRunService.name);
@@ -40,26 +40,25 @@ export class DrawRunService {
   // 🔏 Private Methods
 
   /**
-   * Writes a batch with its tags, adding the value tags it is first to hold,
+   * Writes a batch with its links, adding the values it is first to hold,
    * and returns how many of the batch are hardcoded.
    */
   private async write(
     manager: EntityManager,
-    ids: Map<string, number>,
-    tagged: readonly { meander: NumberedMeander; slugs: readonly string[] }[],
+    ids: Map<string, string>,
+    linked: readonly { meander: MeanderRecord; slugs: readonly string[] }[],
   ): Promise<number> {
-    const meanders = tagged.map(({ meander }) => meander);
-    await this.tagsService.addValues(
+    const meanders = linked.map(({ meander }) => meander);
+    await this.catalogService.addValues(
       manager,
       ids,
-      tagged.flatMap(({ slugs }) => slugs),
+      linked.flatMap(({ slugs }) => slugs),
     );
     await this.drawWriteService.insert(
       manager,
-      meanders,
-      tagged.map(({ meander, slugs }) => ({
-        number: meander.number,
-        tagIds: slugs.map((slug) => this.tagsService.id(ids, slug)),
+      linked.map(({ meander, slugs }) => ({
+        attributeIds: slugs.map((slug) => this.catalogService.id(ids, slug)),
+        meander,
       })),
     );
 
@@ -69,31 +68,27 @@ export class DrawRunService {
   // 🌎 Public Methods
 
   /**
-   * Replaces every meander, a batch at a time, the tag trees last. Others read
-   * the old ones until it commits.
+   * Replaces every meander, a batch at a time. Others read the old ones until
+   * it commits.
    */
   public async run(): Promise<void> {
     const counts = await this.databaseService.inWriteTransaction(
       async (manager) => {
         await this.drawWriteService.clear(manager);
-        const ids = await this.tagsService.sync(manager);
+        const ids = await this.catalogService.sync(manager);
         let hardcoded = 0;
         let total = 0;
 
         for await (const meanders of this.drawEnumerationService.batches()) {
-          const tagged = meanders.map((meander) => ({
+          const linked = meanders.map((meander) => ({
             meander,
-            slugs: this.tagsService.toSlugs(meander),
+            slugs: this.catalogService.toSlugs(meander),
           }));
-          hardcoded += await this.write(manager, ids, tagged);
+          hardcoded += await this.write(manager, ids, linked);
           total += meanders.length;
         }
 
-        await this.drawWriteService.pruneTagsAndRestartNumbering(
-          manager,
-          total,
-        );
-        await this.tagsService.refreshTrees(manager);
+        await this.drawWriteService.dropUnusedValues(manager);
 
         return { enumerated: total - hardcoded, hardcoded, total };
       },

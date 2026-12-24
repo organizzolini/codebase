@@ -79,17 +79,13 @@ export class AttributeExpressionsService {
 
   // 🌎 Public Methods
 
-  /** Each combined attribute's value, given the measured ones and the unit's shape. */
+  /** Each combined attribute's value, given the measured ones and `rows`. */
   public evaluate(
     values: Readonly<Partial<Record<string, AttributeValue>>>,
-    shape: Readonly<{ columns: number; rows: number }>,
   ): Readonly<Record<string, AttributeValue>> {
     const scope: EvaluationScope = {
       definitions: this.definitions(),
-      known: new Map([
-        ["columns", shape.columns],
-        ["rows", shape.rows],
-      ]),
+      known: new Map(),
       values,
     };
 
@@ -103,6 +99,11 @@ export class AttributeExpressionsService {
         ];
       }),
     );
+  }
+
+  /** The tree that defines a key; none for a measured one. */
+  public expression(key: string): AttributeExpression | undefined {
+    return this.definitions().get(key)?.expression;
   }
 
   /** Each combined attribute's catalog entry. */

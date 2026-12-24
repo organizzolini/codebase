@@ -33,8 +33,8 @@ import {
 import { storedAttributes } from "../../../testing/bridge";
 import { snapshot } from "../../../testing/draw-snapshot";
 import { AttributesModule } from "../attributes/attributes.module";
-import { TagsModule } from "../tags/tags.module";
-import { TagsService } from "../tags/tags.service";
+import { AttributeCatalogModule } from "../attributes/modules/attribute-catalog/attribute-catalog.module";
+import { AttributeCatalogService } from "../attributes/modules/attribute-catalog/attribute-catalog.service";
 
 import { DrawCommand } from "./draw.command";
 import { DrawCodeService } from "./modules/draw-code/draw-code.service";
@@ -72,7 +72,7 @@ describe("drawCommand --code mode", () => {
         CodeModule,
         DrawingModule,
         MatrixModule,
-        TagsModule,
+        AttributeCatalogModule,
       ],
       migrations: [...MEANDERAW_DATABASE_MIGRATIONS],
       project: "meanderaw",
@@ -103,7 +103,6 @@ describe("drawCommand --code mode", () => {
     // The migrated schema persists across the cases one container serves,
     // so each case starts from an empty table.
     await database.module.get(MeanderawDatabaseService).clear();
-    await database.dataSource.query("DELETE FROM meanderaw.meander_tags");
   });
 
   afterAll(async () => {
@@ -181,9 +180,9 @@ describe("drawCommand --code mode", () => {
 
   const links = async (): Promise<string[]> => {
     const rows = await database.dataSource.query<{ slug: string }[]>(
-      `SELECT tag.slug FROM meanderaw.meander_tags AS link
-       INNER JOIN meanderaw.tags AS tag ON tag.id = link.tag_id
-       ORDER BY tag.slug COLLATE "C"`,
+      `SELECT attribute.slug FROM meanderaw.meander_attributes AS link
+       INNER JOIN meanderaw.attributes AS attribute ON attribute.id = link.attribute_id
+       ORDER BY attribute.slug COLLATE "C", link.meander_id`,
     );
 
     return rows.map(({ slug }) => slug);
@@ -192,24 +191,42 @@ describe("drawCommand --code mode", () => {
   it("links a drawn Code to its rows, its values and its patterns", async () => {
     await command.run([], { code: WHIRL });
 
-    const tags = database.module.get(TagsService, { strict: false });
+    const catalog = database.module.get(AttributeCatalogService, {
+      strict: false,
+    });
     const { attributes, columns, rows } = database.module
       .get(DrawRecordService)
       .record(WHIRL);
-    const expected = tags.toSlugs({ attributes, columns, rows });
+    const expected = catalog.toSlugs({ attributes, columns, rows });
     const held = await links();
 
     expect(held).toStrictEqual(expect.arrayContaining(expected));
     expect(held).toStrictEqual(
       expect.arrayContaining(["columns-4", "rows-3", "whirl"]),
     );
-    // Every tag has its own row in the refreshed trees.
-    await expect(
-      database.dataSource.query(
-        `SELECT slug FROM meanderaw.tags AS tag WHERE NOT EXISTS
-          (SELECT 1 FROM meanderaw.tag_trees WHERE ancestor_id = tag.id)`,
-      ),
-    ).resolves.toStrictEqual([]);
+  });
+
+  it("links a Code filed wider than its unit to both widths", async () => {
+    await command.run([], { code: "04x01y3c3c" });
+
+    const held = await links();
+
+    expect(held).toStrictEqual(
+      expect.arrayContaining(["columns-4", "reducible", "unit-columns-2"]),
+    );
+    expect(held).not.toContain("columns-2");
+    expect(held).not.toContain("unit-columns-4");
+    // Density divides by the unit's points, not the filed drawing's.
+    const { attributes } = database.module
+      .get(DrawRecordService)
+      .record("04x01y3c3c");
+    expect(held).toContain(
+      `density-${String(attributes["density"]).replace(".", "-")}`,
+    );
+    expect(attributes["density"]).toBe(
+      Number(attributes["inkPointCount"]) /
+        (1 * Number(attributes["unitColumns"])),
+    );
   });
 
   it("changes nothing when the same Code is drawn again", async () => {
@@ -222,18 +239,18 @@ describe("drawCommand --code mode", () => {
     await expect(repository.find()).resolves.toHaveLength(1);
   });
 
-  it("drops the value tags only a cleared meander held", async () => {
+  it("drops the values only a cleared meander held", async () => {
     await command.run([], { code: WHIRL });
     await database.module.get(MeanderawDatabaseService).clear();
-    await database.dataSource.query("DELETE FROM meanderaw.meander_tags");
 
     await command.run([], { code: "01x01ye" });
 
     await expect(
       database.dataSource.query(
-        `SELECT slug FROM meanderaw.tags AS tag WHERE tag.value IS NOT NULL
-          AND NOT EXISTS
-          (SELECT 1 FROM meanderaw.meander_tags WHERE tag_id = tag.id)`,
+        `SELECT slug FROM meanderaw.attributes AS attribute
+         WHERE attribute.value IS NOT NULL AND NOT EXISTS
+          (SELECT 1 FROM meanderaw.meander_attributes WHERE attribute_id = attribute.id)
+         ORDER BY slug`,
       ),
     ).resolves.toStrictEqual([]);
   });
@@ -247,8 +264,8 @@ describe("drawCommand --code mode", () => {
       ),
     ];
     const before = await state();
-    const tags = database.module.get(TagsService, { strict: false });
-    vi.spyOn(tags, "refreshTrees").mockRejectedValueOnce(
+    const writer = database.module.get(DrawWriteService, { strict: false });
+    vi.spyOn(writer, "dropUnusedValues").mockRejectedValueOnce(
       new Error("💥 midway"),
     );
 

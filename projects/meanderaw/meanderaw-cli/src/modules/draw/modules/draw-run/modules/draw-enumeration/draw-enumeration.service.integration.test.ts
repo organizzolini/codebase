@@ -18,7 +18,7 @@ import { DrawEnumerationService } from "./draw-enumeration.service";
 import { DrawPoolService } from "./modules/draw-pool/draw-pool.service";
 import { DrawWorkerService } from "./modules/draw-pool/modules/draw-worker/draw-worker.service";
 
-import type { NumberedMeander } from "./draw-enumeration.types";
+import type { MeanderRecord } from "@codebase/meanderaw-db";
 
 /** Compiles the enumeration over the real drawing services, with `workers` threads. */
 async function compile(workers: number): Promise<DrawEnumerationService> {
@@ -49,17 +49,17 @@ async function compile(workers: number): Promise<DrawEnumerationService> {
 /** Every record of a whole draw. */
 async function drawn(
   service: DrawEnumerationService,
-): Promise<NumberedMeander[]> {
-  const records: NumberedMeander[] = [];
+): Promise<MeanderRecord[]> {
+  const records: MeanderRecord[] = [];
 
   for await (const batch of service.batches()) records.push(...batch);
 
   return records;
 }
 
-/** A draw's numbered records, with the threads it boots. */
+/** A draw's records, with the threads it boots. */
 describe(DrawEnumerationService, () => {
-  let records: NumberedMeander[];
+  let records: MeanderRecord[];
 
   beforeAll(async () => {
     // Each worker's swc loader needs the decorator settings the start target
@@ -72,7 +72,7 @@ describe(DrawEnumerationService, () => {
     vi.unstubAllEnvs();
   });
 
-  it("numbers every meander from 1, in order of rows, columns and Code", () => {
+  it("yields every meander once, in order of rows, columns and Code", () => {
     const ordered = records.toSorted(
       (first, second) =>
         first.rows - second.rows ||
@@ -80,9 +80,6 @@ describe(DrawEnumerationService, () => {
         (first.code < second.code ? -1 : 1),
     );
 
-    expect(records.map(({ number }) => number)).toStrictEqual(
-      records.map((_record, index) => index + 1),
-    );
     expect(records.map(({ code }) => code)).toStrictEqual(
       ordered.map(({ code }) => code),
     );
@@ -93,7 +90,7 @@ describe(DrawEnumerationService, () => {
     expect(records.filter(({ isHardcoded }) => isHardcoded)).toHaveLength(963);
   });
 
-  it("numbers and measures them the same across several worker threads", async () => {
+  it("orders and measures them the same across several worker threads", async () => {
     await expect(drawn(await compile(3))).resolves.toStrictEqual(records);
   });
 });

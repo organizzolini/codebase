@@ -54,35 +54,14 @@ This project was generated from the [nestjs-database-project](../../../configura
 
 **The meander's shape.** The Postgres schema for
 [meanderaw-cli](../meanderaw-cli/README.md) and the apps that read the meanders: the TypeORM
-entities for a meander row, the catalog of characteristics, the tags, and the
-bridges from a meander to each, with the migrations that build their tables.
+entities for a meander row, the catalog of characteristics, the attributes and their
+expression trees, and the links from a meander to each, with the migrations that build
+their tables.
 
 The tables are built by migration, never by synchronizing. `DatabaseModule` applies the
 pending migrations as an application starts; `nx run meanderaw-db:migration:run` does so by
 hand.
 
-Each write marks the database, and a job copies the meanders and tags each minute into
+Each write marks the database, and a job copies the meanders and attributes each minute into
 DuckLake tables in `meanderaw_analytical`, so Postgres needs `pg_duckdb`, `pg_ducklake` and
 `pg_cron`.
-
-### Tag query timings
-
-Medians on an idle machine, with synthetic data at the full draw's size: 1,484,759 meanders and
-41,573,252 links, meanders numbered in `rows` order. They ran in the repository's Postgres image,
-at 2 CPUs, 3 GB of memory and 2 DuckDB threads, through `queryAnalytical`.
-
-| Query                                                  | Time          |
-| ------------------------------------------------------ | ------------- |
-| First page of `rows = 4`                               | 40 ms         |
-| Group `rows = 4`, or everything                        | 15 to 60 ms   |
-| Sort `rows = 4`, or everything                         | 160 to 180 ms |
-| Page, count or group a pattern of 10 to 14 conditions  | 275 to 330 ms |
-| Copy every table into DuckLake, at the ingest's 256 MB | 13 to 16 s    |
-
-Each condition reads every link of its tag, so one that most meanders meet adds about 30 ms.
-Three choices keep it there:
-
-- Number meanders in `rows` order. In any other, a pattern took about 700 ms.
-- Match conditions on `meander_tags` alone, and read `meanders` only for the 50 numbers on the
-  page. Reading its columns first ran out of the query's 384 MB.
-- Keep DuckLake's default row groups. Smaller ones doubled the time.

@@ -33,6 +33,7 @@ export class BettiNumber0CountAttributeService implements AttributeEvaluator<num
     formula: String.raw`b_0 = \left|\text{components}(G)\right|`,
     key: "bettiNumber0Count",
     name: "Betti Number 0 Count",
+    section: "Measures",
     valueType: "number",
   };
 

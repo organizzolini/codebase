@@ -7,7 +7,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DrawWriteService } from "./draw-write.service";
 
-import type { NumberedMeander } from "../draw-run/modules/draw-enumeration/draw-enumeration.types";
+import type { MeanderRecord } from "@codebase/meanderaw-db";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { EntityManager, Repository } from "typeorm";
 
@@ -23,13 +23,13 @@ describe(DrawWriteService, () => {
     const name = typeof entity === "function" ? entity.name : String(entity);
 
     return {
-      delete: vi.fn<(where: unknown) => void>((where) => {
-        deleted.push(`${name} ${JSON.stringify(where)}`);
-      }),
       deleteAll: vi.fn<() => void>(() => {
         deleted.push(name);
       }),
-      metadata: { tablePath: `meanderaw.${name}` },
+      metadata: {
+        closureJunctionTable: { tablePath: "meanderaw.closure" },
+        tablePath: `meanderaw.${name}`,
+      },
     };
   };
 
@@ -47,6 +47,14 @@ describe(DrawWriteService, () => {
       manager: createMock<EntityManager>({
         getRepository: getRepository as EntityManager["getRepository"],
       }),
+      metadata: {
+        findRelationWithPropertyPath: () => ({
+          junctionEntityMetadata: {
+            tablePath: "meanderaw.meander_attributes",
+          },
+        }),
+        tablePath: "meanderaw.meanders",
+      },
     });
     const built = await buildTestingModule(DrawWriteService, MODULE_OPTIONS());
 
@@ -75,60 +83,66 @@ describe(DrawWriteService, () => {
     expect(deleted).toStrictEqual([
       "MeanderCharacteristic",
       "Meander",
-      "MeanderTag",
       "AggregateMarker",
+    ]);
+    expect(statements(manager)).toStrictEqual([
+      "DELETE FROM meanderaw.meander_attributes",
     ]);
   });
 
-  it("writes a batch's meanders and links in one statement each", async () => {
-    await service.insert(
-      manager,
-      [
-        createMock<NumberedMeander>({
-          number: 1,
-          symmetricalCodes: ["a", "b"],
+  it("writes a batch's meanders, then links them by the ids returned", async () => {
+    vi.mocked(manager.query).mockResolvedValueOnce([
+      { code: "a", id: "1" },
+      { code: "b", id: "2" },
+    ]);
+
+    await service.insert(manager, [
+      {
+        attributeIds: ["3", "4"],
+        meander: createMock<MeanderRecord>({
+          code: "a",
+          symmetricalCodes: ["b", "c"],
         }),
-        createMock<NumberedMeander>({ number: 2, symmetricalCodes: [] }),
-      ],
-      [
-        { number: 1, tagIds: [3, 4] },
-        { number: 2, tagIds: [3] },
-      ],
-    );
+      },
+      {
+        attributeIds: ["3"],
+        meander: createMock<MeanderRecord>({
+          code: "b",
+          symmetricalCodes: [],
+        }),
+      },
+    ]);
 
     expect(statements(manager)).toHaveLength(2);
-    expect(manager.query).toHaveBeenNthCalledWith(
-      1,
-      expect.stringContaining("meanderaw.Meander"),
-      expect.arrayContaining([
-        [1, 2],
-        ["a,b", ""],
-      ]),
+    expect(statements(manager)[0]).toMatch(
+      /RETURNING id, code \) SELECT id, code FROM inserted ORDER BY code$/u,
     );
     expect(manager.query).toHaveBeenNthCalledWith(2, expect.any(String), [
-      [1, 1, 2],
-      [3, 4, 3],
+      ["1", "1", "2"],
+      ["3", "4", "3"],
     ]);
   });
 
   it("replaces one meander's links", async () => {
-    await service.relink(manager, { number: 5, tagIds: [3, 4] });
+    await service.relink(manager, { attributeIds: ["3", "4"], meanderId: "5" });
 
-    expect(deleted).toStrictEqual(['MeanderTag {"meanderNumber":5}']);
     expect(statements(manager)).toStrictEqual([
-      expect.stringContaining("INSERT INTO meanderaw.MeanderTag"),
+      "DELETE FROM meanderaw.meander_attributes WHERE meander_id = $1",
+      expect.stringContaining("INSERT INTO meanderaw.meander_attributes"),
     ]);
-    expect(manager.query).toHaveBeenNthCalledWith(1, expect.any(String), [
-      [5, 5],
-      [3, 4],
+    expect(manager.query).toHaveBeenNthCalledWith(2, expect.any(String), [
+      ["5", "5"],
+      ["3", "4"],
     ]);
   });
 
-  it("drops only value tags nothing links to", async () => {
-    await service.dropUnusedValueTags(manager);
+  it("drops only number values nothing links to", async () => {
+    await service.dropUnusedValues(manager);
 
     expect(statements(manager)).toStrictEqual([
-      expect.stringMatching(/DELETE FROM meanderaw\.Tag .*value IS NOT NULL/u),
+      expect.stringMatching(
+        /DELETE FROM meanderaw\.Attribute .*value IS NOT NULL/u,
+      ),
     ]);
   });
 
@@ -137,6 +151,8 @@ describe(DrawWriteService, () => {
 
     const [statement] = statements(meanders);
 
-    expect(statement).toMatch(/^VACUUM \(ANALYZE\) meanderaw\.Meander,/u);
+    expect(statement).toMatch(
+      /^VACUUM \(ANALYZE\) meanderaw\.Meander, meanderaw\.meander_attributes,/u,
+    );
   });
 });

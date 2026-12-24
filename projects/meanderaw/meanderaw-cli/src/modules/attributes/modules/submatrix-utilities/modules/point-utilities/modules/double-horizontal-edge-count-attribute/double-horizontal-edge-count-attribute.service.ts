@@ -35,6 +35,7 @@ export class DoubleHorizontalEdgeCountAttributeService implements AttributeEvalu
     formula: String.raw`\left|\{\, p \in M : \text{arms}(p) = \{E, W\} \,\}\right|`,
     key: "doubleHorizontalEdgeCount",
     name: "Double Horizontal Edge Count",
+    section: "Measures",
     submatrix: { columns: 1, rows: 1 },
     valueType: "number",
   };

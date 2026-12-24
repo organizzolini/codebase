@@ -4,10 +4,10 @@ import type { StoredCharacteristicValues } from "../characteristic/characteristi
 import type { Meander } from "./meander.entities";
 import type { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
-/** A meander row's own fields, plus its attributes by key. */
+/** A meander row's own columns, plus its measured attributes by key. */
 export type MeanderRecord = Omit<
   Meander,
-  "number" | keyof PostgresqlUpdatableEntity
+  "attributes" | keyof PostgresqlUpdatableEntity
 > & {
   readonly attributes: StoredCharacteristicValues;
 };

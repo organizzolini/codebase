@@ -22,6 +22,7 @@ export const TOTAL_ATTRIBUTES: readonly CombinedAttribute[] = [
         "The number of corner points — ink turning through exactly two perpendicular arms — in any of the four orientations.",
       key: "cornerCount",
       name: "Corner Count",
+      section: "Measures",
       submatrix: { columns: 1, rows: 1 },
       valueType: "number",
     },
@@ -39,10 +40,11 @@ export const TOTAL_ATTRIBUTES: readonly CombinedAttribute[] = [
         "The fraction of a Code's points that carry ink, zero when the Code has no points.",
       key: "density",
       name: "Density",
+      section: "Measures",
       submatrix: { columns: 1, rows: 1 },
       valueType: "number",
     },
-    quotient("inkPointCount", product("rows", "columns")),
+    quotient("inkPointCount", product("rows", "unitColumns")),
   ),
   combined(
     {
@@ -51,6 +53,7 @@ export const TOTAL_ATTRIBUTES: readonly CombinedAttribute[] = [
         "The number of edges a Code's ink carries, counted as half the sum of every point's own arm count.",
       key: "edgeCount",
       name: "Edge Count",
+      section: "Measures",
       submatrix: { columns: 1, rows: 1 },
       valueType: "number",
     },
@@ -66,6 +69,7 @@ export const TOTAL_ATTRIBUTES: readonly CombinedAttribute[] = [
         "The number of fork points — ink leaving by exactly three arms — in any of the four orientations.",
       key: "forkCount",
       name: "Fork Count",
+      section: "Measures",
       submatrix: { columns: 1, rows: 1 },
       valueType: "number",
     },
@@ -76,6 +80,7 @@ export const TOTAL_ATTRIBUTES: readonly CombinedAttribute[] = [
       category: "compound",
       description:
         "Whether the repeating unit is one junction-free closed loop: one component, exactly one cycle, and no free ends.",
+      field: "trait",
       key: "isClosedLoop",
       name: "Is Closed Loop",
       valueType: "boolean",
@@ -93,6 +98,7 @@ export const TOTAL_ATTRIBUTES: readonly CombinedAttribute[] = [
       category: "compound",
       description:
         "Whether the repeating unit is one junction-free open arc: one component, no cycle, and exactly two free ends.",
+      field: "trait",
       key: "isSingleArc",
       name: "Is Single Arc",
       valueType: "boolean",
