@@ -95,6 +95,10 @@ export class Tag extends FacetEntity {
   /** The edges from the tags this one refines. */
   @GraphIncomingEdges("TagEdge")
   parentEdges?: Relation<GraphEdgeRow<Tag>>[];
+
+  /** Its menu heading, or its section in its field. */
+  @Column("text", { nullable: true })
+  section?: null | string;
 }
 
 /**

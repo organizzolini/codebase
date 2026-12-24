@@ -107,17 +107,17 @@ application's `ConfigModule` must be global, and spreads
 
 ## The schema
 
-| Entity                | Table                                              | Holds                                                                                       |
-| --------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `CalendarEvent`       | `calendar_events`                                  | One detected event for one observer location                                                |
-| `Tag`                 | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view |
-| `CalendarEventTag`    | `calendar_event_tags`                              | An event carrying a tag                                                                     |
-| `Star`                | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any     |
-| `Constellation`       | `constellations`                                   | One of the 88 IAU constellations                                                            |
-| `ConstellationEdge`   | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)    |
-| `Measure`             | `measures`                                         | Seeded catalog: a thing measured about a group of events                                    |
-| `Metric`              | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                         |
-| `MetricExpression`    | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                         |
+| Entity              | Table                                              | Holds                                                                                       |
+| ------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `CalendarEvent`     | `calendar_events`                                  | One detected event for one observer location                                                |
+| `Tag`               | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view |
+| `CalendarEventTag`  | `calendar_event_tags`                              | An event carrying a tag                                                                     |
+| `Star`              | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number, with its proper `name` if any     |
+| `Constellation`     | `constellations`                                   | One of the 88 IAU constellations                                                            |
+| `ConstellationEdge` | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)    |
+| `Measure`           | `measures`                                         | Seeded catalog: a thing measured about a group of events                                    |
+| `Metric`            | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                         |
+| `MetricExpression`  | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                         |
 
 Entities are named by class: the shared naming strategy makes the tables
 plural and the columns snake case, so no entity names a table or a schema.
@@ -128,7 +128,7 @@ plural and the columns snake case, so no entity names a table or a schema.
   star and constellation catalogs, and the edge tables keep their natural
   keys.
 - **`calendar_events` upserts on its natural key,** `(name, start, end,
-latitude, longitude)`, so a re-run updates the row it wrote and a second
+  latitude, longitude)`, so a re-run updates the row it wrote and a second
   place adds rows of its own. It also holds a `note` and the `timezone`.
 - **`tags.slug` is the machine-readable name:** `name` lowercased, each run of
   characters outside a-z and 0-9 replaced by one `-`, leading and trailing `-`
@@ -218,6 +218,8 @@ renaming the unique indexes and adding one over the id of `tags` and `metric_exp
 `1798300000000` stores the spans the ephemeris limits cut off with an infinite edge in place of
 1900-01-01 or 2100-12-31, deleting the repeats that makes; the next ingest copies them to the analytical
 tables. Its `down` puts the limits back, but neither the deleted repeats nor the unit tags.
+`1798400000000` adds the nullable `tags.section`, the menu heading of a field or the section of a value,
+to `tags` and its analytical copy.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts

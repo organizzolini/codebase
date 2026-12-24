@@ -242,6 +242,30 @@ describe(DatabaseService, () => {
     await expect(naturalKeys()).resolves.toStrictEqual(expected);
   });
 
+  it("adds a nullable tags section, on the analytical copy too, and drops both", async () => {
+    expect.hasAssertions();
+
+    const sections = async (): Promise<unknown[]> =>
+      database.dataSource.query(
+        `select table_schema as schema, data_type as type, is_nullable as nullable from information_schema.columns where table_name = 'tags' and column_name = 'section' order by table_schema`,
+      );
+    const column = { nullable: "YES", type: "text" };
+    const both = [
+      { schema: "caelundas", ...column },
+      { schema: "caelundas_analytical", ...column },
+    ];
+
+    await expect(sections()).resolves.toMatchObject(both);
+
+    await undoMigrationsThrough(database, "1798400000000");
+
+    await expect(sections()).resolves.toStrictEqual([]);
+
+    await database.dataSource.runMigrations();
+
+    await expect(sections()).resolves.toMatchObject(both);
+  });
+
   it("keys each tag by its shortest path, a tag under two parents taking the shorter", async () => {
     expect.hasAssertions();
 
