@@ -1,3 +1,13 @@
+## 0.0.79 (2026-12-24)
+
+### 🔥 Performance
+
+- **caelundas:** ⚡️ skip the minutes no aspect or ingress can change ([#3896](https://github.com/organizzolini/codebase/pull/3896), [#3879](https://github.com/organizzolini/codebase/issues/3879))
+
+### 🧱 Updated Dependencies
+
+- Updated persistence to 0.0.18
+
 ## 0.0.78 (2026-12-24)
 
 ### 🧱 Updated Dependencies

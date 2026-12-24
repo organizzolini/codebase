@@ -1,3 +1,9 @@
+## 0.0.18 (2026-12-24)
+
+### 🚀 Features
+
+- **lexico-db,lexico-cli,persistence:** ✨ copy the dictionary to ducklake with first letters and frequencies ([#3801](https://github.com/organizzolini/codebase/pull/3801), [#3571](https://github.com/organizzolini/codebase/issues/3571))
+
 ## 0.0.17 (2026-12-24)
 
 ### 🚀 Features
