@@ -115,6 +115,20 @@ describe(DatePickerPanel, () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("goes to the day clicked and closes in the day layout", () => {
+    const { onApply, onClose } = renderPanel("calendar-day");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /November 9th, 2026/u }),
+    );
+
+    expect(onApply).toHaveBeenCalledExactlyOnceWith({
+      from: "2026-11-09",
+      to: "2026-11-09",
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("applies a whole week from its pill and closes", () => {
     const { onApply, onClose } = renderPanel();
 

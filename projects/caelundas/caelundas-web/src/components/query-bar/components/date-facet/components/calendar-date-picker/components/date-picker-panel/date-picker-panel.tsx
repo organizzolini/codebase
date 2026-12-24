@@ -9,6 +9,7 @@ import { DatePickerModes } from "./components/date-picker-modes/date-picker-mode
 import { DatePickerPeriods } from "./components/date-picker-periods/date-picker-periods";
 import { DatePickerWeeks } from "./components/date-picker-weeks/date-picker-weeks";
 import { useCalendarDatePicker } from "./hooks/use-calendar-date-picker/use-calendar-date-picker";
+import { LAYOUT_UNITS } from "./hooks/use-calendar-date-picker/use-calendar-date-picker.constants";
 
 import type { LayoutName } from "../../../../../layout-strips/components/layout-strip/hooks/use-layout-parameters/layout-names.types";
 import type {
@@ -73,7 +74,10 @@ export function DatePickerPanel(
   const handleDayClick = (date: Date): void => {
     const day = picker.toLocalDay(date);
 
-    if (pending === undefined) {
+    // A calendar draws one period, so a day names it and no range follows.
+    if (LAYOUT_UNITS[layout] !== undefined) {
+      handleCommit({ from: day, to: day });
+    } else if (pending === undefined) {
       setPending(day);
       onApply({ from: day, to: day });
     } else {
