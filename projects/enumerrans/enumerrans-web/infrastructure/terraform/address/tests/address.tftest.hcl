@@ -9,7 +9,7 @@ run "serves_enumerrans_on_its_public_host" {
   command = plan
 
   assert {
-    condition     = jsonencode(output.record) == jsonencode({ name = "enumerrans.organizzolini.net", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true })
+    condition     = jsonencode(output.record) == jsonencode({ name = "enumerrans.organizzolini.net", zone_id = "fedcba9876543210fedcba9876543210", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true })
     error_message = "The public host must be a proxied CNAME to the tunnel."
   }
 

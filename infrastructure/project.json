@@ -5,6 +5,7 @@
     "caelundas-web",
     "enumerrans-db",
     "enumerrans-web",
+    "meanderaw-db",
     "persistence"
   ],
   "name": "infrastructure",

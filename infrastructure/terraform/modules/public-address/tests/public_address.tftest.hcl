@@ -30,7 +30,7 @@ run "the_record_is_a_proxied_cname_to_the_tunnel" {
   }
 
   assert {
-    condition     = output.record == { name = "caelundas.organizzolini.net", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true }
+    condition     = output.record == { name = "caelundas.organizzolini.net", zone_id = "fedcba9876543210fedcba9876543210", type = "CNAME", content = "0123456789abcdef0123456789abcdef.cfargotunnel.com", proxied = true }
     error_message = "The record output must describe the record."
   }
 }

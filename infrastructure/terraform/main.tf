@@ -243,14 +243,17 @@ module "cluster_reader" {
   source = "./modules/cluster-reader"
 
   namespace = module.kubernetes.platform_namespace
-  port_forward_namespaces = concat(
-    [module.kubernetes.platform_namespace, module.caelundas_database.namespace, module.enumerrans_database.namespace],
-    [for database in module.database : database.namespace],
-  )
-  postgres_reader_secret_names = concat(
-    [module.caelundas_database.reader_secret_name, module.enumerrans_database.reader_secret_name],
-    [for database in module.database : database.reader_secret_name],
-  )
+  port_forward_namespaces = [
+    module.kubernetes.platform_namespace,
+    module.caelundas_database.namespace,
+    module.enumerrans_database.namespace,
+    module.meanderaw_database.namespace,
+  ]
+  postgres_reader_secret_names = [
+    module.caelundas_database.reader_secret_name,
+    module.enumerrans_database.reader_secret_name,
+    module.meanderaw_database.reader_secret_name,
+  ]
   server                     = local.server
   certificate_authority_data = base64encode(local.ca)
 
@@ -277,11 +280,9 @@ module "enumerrans_database" {
   registry_token     = var.ghcr_pull_token
 }
 
-module "database" {
-  source   = "./modules/database"
-  for_each = toset(["meanderaw"])
+module "meanderaw_database" {
+  source = "../../projects/meanderaw/meanderaw-db/infrastructure/terraform/database"
 
-  project            = each.key
   platform_namespace = module.kubernetes.platform_namespace
   registry_username  = var.ghcr_pull_username
   registry_token     = var.ghcr_pull_token

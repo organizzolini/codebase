@@ -18,6 +18,7 @@ output "record" {
   description = "The public host's DNS record."
   value = {
     name    = cloudflare_dns_record.public_address.name
+    zone_id = cloudflare_dns_record.public_address.zone_id
     type    = cloudflare_dns_record.public_address.type
     content = cloudflare_dns_record.public_address.content
     proxied = cloudflare_dns_record.public_address.proxied
