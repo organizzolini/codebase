@@ -334,7 +334,9 @@ describe(DictionaryPage, () => {
     api.fail("The API is down.", "INTERNAL_SERVER_ERROR");
     renderPage();
 
-    await expect(screen.findByText("The API is down.")).resolves.toBeDefined();
+    await expect(
+      screen.findByText(/^The dictionary could not answer/u),
+    ).resolves.toBeDefined();
     expect(screen.getByTestId("query-bar")).toBeDefined();
     expect(screen.queryByRole("link", { name: /defaults/u })).toBeNull();
 

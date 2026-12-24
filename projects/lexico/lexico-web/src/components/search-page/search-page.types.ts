@@ -31,7 +31,7 @@ export interface ResultNode {
     inflection: LexemeInflection | null;
     lemma: string;
     partOfSpeech: string;
-    principalParts: NodeEdges<{ text: string[] }>;
+    principalParts: NodeEdges<{ text: string[] }> | null;
     pronunciations: NodeEdges<{
       phonetic: null | string;
       variant: string;

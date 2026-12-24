@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { LemmaCell } from "./lemma-cell";
@@ -54,6 +54,27 @@ describe(LemmaCell, () => {
     ["translations", ""],
   ])("says %s as the card does", (column, text) => {
     expect(drawn(column)).toBe(text);
+  });
+
+  it.each([
+    ["translations", "Translations"],
+    ["pronunciation", "Pronunciation"],
+    ["inflected-forms", "declension"],
+  ])("leaves naming %s to its column, but not for a reader", (column, name) => {
+    render(
+      <LemmaCell
+        column={column}
+        result={{
+          ...RESULT,
+          pronunciations: [{ phonetic: "[ˈrɔ.sa]", variant: "classical" }],
+          translations: ["rose"],
+        }}
+      />,
+    );
+
+    const toggle = screen.getByRole("button", { name });
+
+    expect(within(toggle).getByText(name).className).toContain("sr-only");
   });
 
   it("keeps translations wide enough to read on a phone", () => {

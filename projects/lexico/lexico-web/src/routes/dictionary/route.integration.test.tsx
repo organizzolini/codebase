@@ -4,7 +4,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { settleGraphqlMockServer } from "@codebase/interface/testing";
 import { renderRoute } from "@codebase/testing/react";
@@ -55,6 +55,10 @@ function strip(name: string): HTMLElement {
 }
 
 describe("route", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("renders its page", async () => {
     serveDictionaryApi();
     await renderRoute(getRouter(), "/dictionary");
@@ -132,6 +136,7 @@ describe("route", () => {
 
   it("draws a shared link's open groups in the server's HTML", async () => {
     const api = serveDictionaryApi();
+    vi.stubEnv("SSR", true);
     const router = getRouter();
     await renderRoute(router, "/history");
     await act(async () => {
@@ -198,12 +203,51 @@ describe("route", () => {
     await expect(
       screen.findByRole("status", { name: "Loading" }, { timeout: 3000 }),
     ).resolves.toBeDefined();
+    expect(
+      screen.getByRole("heading", { level: 1 }).closest("section")?.className,
+    ).toContain("max-md:pt-10");
 
     release();
 
     await expect(
       screen.findByRole("rowheader", { name: /rosa/u }),
     ).resolves.toBeDefined();
+  });
+
+  it("shows the strips while the rows are slow, in the browser", async () => {
+    const api = serveDictionaryApi();
+    vi.stubEnv("SSR", false);
+    const router = getRouter();
+    await renderRoute(router, "/history");
+    const release = api.hold();
+
+    act(() => {
+      void router.navigate({ href: "/dictionary" });
+    });
+
+    await expect(
+      screen.findByRole("group", { name: "Layout" }),
+    ).resolves.toBeDefined();
+    expect(screen.queryByRole("rowheader")).toBeNull();
+
+    release();
+
+    await expect(
+      screen.findByRole("rowheader", { name: /rosa/u }),
+    ).resolves.toBeDefined();
+  });
+
+  it.each([
+    ["page", "/dictionary", false],
+    ["error", "/dictionary", true],
+  ])("keeps the %s clear of the sidebar's button", async (_, href, isDown) => {
+    const api = serveDictionaryApi();
+    if (isDown) api.fail("Down.", "INTERNAL_SERVER_ERROR");
+
+    await renderRoute(getRouter(), href);
+    const heading = await screen.findByRole("heading", { level: 1 });
+
+    expect(heading.closest("section")?.className).toContain("max-md:pt-10");
   });
 
   it("is linked to from the sidebar", async () => {

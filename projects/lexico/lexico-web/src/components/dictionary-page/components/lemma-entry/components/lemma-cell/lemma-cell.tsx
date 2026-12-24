@@ -57,20 +57,27 @@ export function LemmaCell(
       {texts.get(column)}
       {column === "translations" && result.translations.length > 0 && (
         <div className="min-w-48">
-          <LexemeTranslations translations={result.translations} />
+          <LexemeTranslations
+            translations={result.translations}
+            isLabelHidden
+          />
         </div>
       )}
       {column === "etymology" && (
         <p className="line-clamp-3 min-w-48">{result.etymology}</p>
       )}
       {column === "pronunciation" && (
-        <LexemePronunciations pronunciations={result.pronunciations} />
+        <LexemePronunciations
+          pronunciations={result.pronunciations}
+          isLabelHidden
+        />
       )}
       {column === "inflected-forms" && (
         <LexemeForms
           lexemeId={result.id}
           loadForms={loadForms}
           partOfSpeech={result.partOfSpeech}
+          isLabelHidden
         />
       )}
     </div>
