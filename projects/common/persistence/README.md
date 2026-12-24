@@ -960,7 +960,9 @@ after every row exists, so a child may sit on an earlier page than its parent.
 Two selected tables may also reference each other, as `metrics` and
 `metric_expressions` do: the nullable key outside the natural key that closes
 the cycle is written as NULL first and patched in the same deferred write, once
-every table's ids are known, and the other table merges first. A cycle whose
+every table's ids are known, and the other table merges first. A key a check
+constraint reads is written with its row where another key breaks the cycle,
+since the check may refuse the NULL. A cycle whose
 every key is NOT NULL or in the natural key cannot be written in any order, and
 is refused naming the table, the key, and the parent.
 
