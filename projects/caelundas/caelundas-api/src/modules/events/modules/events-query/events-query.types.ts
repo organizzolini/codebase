@@ -10,8 +10,12 @@ import type { TagIndex } from "../../../tags/tags.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { Page } from "../pagination/pagination.types";
 import type { SortLevel } from "../sorting/sorting.types";
+import type { AnalyticalSort } from "@codebase/persistence";
 
 // 🏷️ Types
+
+/** A statement's SQL and order, before its parameters are gathered. */
+export type EventsClauses = Pick<EventsStatement, "sort" | "sql">;
 
 /** The events a read matches, as a SQL relation. */
 export interface EventsMatch {
@@ -50,6 +54,8 @@ export type EventsRow = Readonly<Record<string, null | number | string>>;
 /** One statement answering a read, with its parameters. */
 export interface EventsStatement {
   parameters: unknown[];
+  /** Its final order, ending unique in the result. */
+  sort: AnalyticalSort;
   sql: string;
 }
 
