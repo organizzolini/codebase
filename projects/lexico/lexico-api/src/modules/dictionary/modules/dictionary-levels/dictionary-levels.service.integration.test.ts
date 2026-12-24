@@ -545,6 +545,19 @@ describe("dictionary levels integration suite", () => {
       "A path's headings must belong to the grouping levels, in order.",
       "BAD_USER_INPUT",
     ],
+    [
+      "several count sorts",
+      {
+        sorting: {
+          levels: [
+            { field: "count", order: "ascending" },
+            { field: "count", order: "descending" },
+          ],
+        },
+      },
+      "A sorting takes at most one count level.",
+      "BAD_USER_INPUT",
+    ],
   ])("refuses %s", async (_, input, message, code) => {
     await expect(service.level(query(input))).rejects.toMatchObject({
       extensions: { code },
