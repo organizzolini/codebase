@@ -51,9 +51,9 @@ export interface CalendarApi {
    */
   fail: (message: string) => void;
   /**
-   * Holds the next page response until released; `requested` resolves on arrival.
+   * Holds the next response of a kind until released; `requested` resolves on arrival.
    */
-  hold: (kind: "eventPages" | "groupPages") => {
+  hold: (kind: "eventPages" | "groupPages" | "totals") => {
     release: () => void;
     requested: Promise<void>;
   };
@@ -132,10 +132,6 @@ export interface CalendarApiOptions {
    * answering as usual.
    */
   metricsError?: string;
-  /**
-   * Holds the answer of every metrics read after the first until this settles.
-   */
-  metricsGate?: Promise<unknown>;
   /**
    * Builds the sky for each request; a bare sky
    * by default.
@@ -293,11 +289,12 @@ export function serveCalendarApi(
   const events = options.events ?? FIXTURE_EVENTS;
   const tags = createTags(options.tags ?? FIXTURE_TAGS);
   const held: Record<
-    "eventPages" | "groupPages",
+    "eventPages" | "groupPages" | "totals",
     { arrive: () => void; wait: Promise<void> }[]
   > = {
     eventPages: [],
     groupPages: [],
+    totals: [],
   };
   const api: CalendarApi = {
     fail: (message) => {
@@ -335,7 +332,6 @@ export function serveCalendarApi(
     settle: settleGraphqlMockServer,
   };
   let failure: string | undefined;
-  let metricsReads = 0;
   const answer = async (data: () => unknown): Promise<Response> => {
     if (options.hang === true) {
       await new Promise(() => {});
@@ -369,20 +365,15 @@ export function serveCalendarApi(
 
     const eventGate = hasEventPage ? held.eventPages.shift() : undefined;
     const groupGate = hasGrouped ? held.groupPages.shift() : undefined;
+    const totalsGate = hasMetrics ? held.totals.shift() : undefined;
 
     eventGate?.arrive();
     groupGate?.arrive();
+    totalsGate?.arrive();
 
     await eventGate?.wait;
     await groupGate?.wait;
-
-    if (hasMetrics) {
-      metricsReads += 1;
-
-      if (options.metricsGate !== undefined && metricsReads > 1) {
-        await options.metricsGate;
-      }
-    }
+    await totalsGate?.wait;
 
     if (api.requests.calendarEvents.length > 1 && (options.delay ?? 0) > 0) {
       await new Promise((resolve) => {
