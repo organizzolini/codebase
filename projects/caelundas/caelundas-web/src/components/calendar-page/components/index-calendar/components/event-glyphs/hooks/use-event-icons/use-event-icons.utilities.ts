@@ -1,36 +1,25 @@
-import {
-  FILE_BY_SYMBOL,
-  FILES_BY_COMPOSITE_SYMBOL,
-  FILES_BY_NAMED_SYMBOL,
-} from "./use-event-icons.constants";
+import { FILES_BY_NAMED_SYMBOL } from "./use-event-icons.constants";
 
 // 🌎 Public Functions
 
 /**
- * The files a shared symbol takes from the event's name or aspect's slug, if any.
+ * The files a shared symbol takes from the event's name, else the ones given.
  */
-export function findNamedFiles(
+export function toNamedFiles(
   symbol: string,
   name: string,
-): readonly string[] | undefined {
-  const words = name.toLowerCase().replaceAll(/[_-]/gu, " ");
-
-  return FILES_BY_NAMED_SYMBOL[symbol]?.find(([part]) =>
-    words.includes(part),
-  )?.[1];
-}
-
-/**
- * The files drawing a symbol in the event or aspect named.
- */
-export function toSymbolFiles(
-  symbol: string,
-  name: string,
+  files: readonly (string | undefined)[],
 ): readonly (string | undefined)[] {
-  return (
-    findNamedFiles(symbol, name) ??
-    FILES_BY_COMPOSITE_SYMBOL[symbol] ?? [FILE_BY_SYMBOL[symbol]]
-  );
+  const words = name.toLowerCase();
+
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const [part, named] of FILES_BY_NAMED_SYMBOL[symbol] ?? []) {
+    if (words.includes(part)) {
+      return named;
+    }
+  }
+
+  return files;
 }
 
 // 🔏 Private Functions

@@ -15,6 +15,7 @@ import {
 import {
   ASPECT_STROKES,
   SKYFIELD_ASPECT_EMOJIS,
+  SKYFIELD_ASPECT_FILES,
 } from "./skyfield-bodies.constants";
 import {
   computeShapesReach,
@@ -27,7 +28,6 @@ import type {
   SkyfieldMark,
   SkyfieldPath,
   SkyfieldShape,
-  SkyfieldStroke,
 } from "../use-skyfield-shapes/use-skyfield-shapes.types";
 import type {
   ScreenPoint,
@@ -93,25 +93,34 @@ export function shapeChords(
   for (const { end, row, separationDegrees, start } of aspects) {
     const hovered =
       highlight === `aspect:${row.slug}:${row.bodyASlug}:${row.bodyBSlug}`;
-    const stroke: SkyfieldStroke = {
-      ...ASPECT_STROKES[row.group],
-      cap: "round",
-      color: row.color,
-    };
+    const slug = row.compoundSlug ?? row.slug;
 
     shapes.push({
       kind: "path",
       runs: [[start, end]],
       stroke: scaleStroke(
-        // Brighter and wider while hovered.
-        hovered ? { ...stroke, alpha: 1, width: 2.8 } : stroke,
+        {
+          ...ASPECT_STROKES[row.group],
+          cap: "round",
+          color: row.color,
+          // Brighter and wider while hovered.
+          ...(hovered ? { alpha: 1, width: 2.8 } : {}),
+        },
         strokeScale,
       ),
     });
     badges.push(
-      ...shapeAspectBadge(
-        { end, row, separationDegrees, start },
-        { scale, symbols },
+      ...shapeBadge(
+        { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
+        {
+          color: row.color,
+          file: SKYFIELD_ASPECT_FILES[slug],
+          iconY: -6.5,
+          symbols: SKYFIELD_ASPECT_EMOJIS[slug] ?? row.glyph,
+          text: `${separationDegrees.toFixed(1)}°`,
+          textY: 4,
+        },
+        { backed: true, scale, symbols },
       ),
     );
   }
@@ -154,31 +163,10 @@ export function shapeChords(
 
 // 🔏 Private Functions
 
-/** An aspect's symbol and separation, halfway along its chord. */
-function shapeAspectBadge(
-  { end, row, separationDegrees, start }: SkyfieldView["aspects"][number],
-  { scale, symbols }: Readonly<{ scale: number; symbols: CalendarSymbols }>,
-): SkyfieldShape[] {
-  const slug = row.compoundSlug ?? row.slug;
-
-  return shapeBadge(
-    { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 },
-    {
-      color: row.color,
-      iconY: -6.5,
-      name: slug,
-      symbols: SKYFIELD_ASPECT_EMOJIS[slug] ?? row.glyph,
-      text: `${separationDegrees.toFixed(1)}°`,
-      textY: 4,
-    },
-    { backed: true, scale, symbols },
-  );
-}
-
 /** Outlined words with icons or emoji; a backed one has a disc keeping its icon clear. */
 function shapeBadge(
   point: ScreenPoint,
-  { color, iconY, name, symbols: emoji, text, textY }: SkyfieldBadge,
+  { color, file, iconY, symbols: emoji, text, textY }: SkyfieldBadge,
   {
     backed,
     scale,
@@ -186,7 +174,7 @@ function shapeBadge(
   }: Readonly<{ backed: boolean; scale: number; symbols: CalendarSymbols }>,
 ): SkyfieldShape[] {
   const icons =
-    symbols === "glyphs" ? resolveSkyfieldIconFiles(emoji, name) : [];
+    symbols === "glyphs" ? resolveSkyfieldIconFiles(emoji, file) : [];
   const glyphs = icons.length > 0;
   const start = -(icons.length * 13 + text.length * 6.2 + 3) / 2;
   const badge: SkyfieldMark = {

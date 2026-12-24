@@ -74,10 +74,10 @@ describe("skyfield canvas utilities", () => {
       expect(resolveSkyfieldIconFiles("?")).toStrictEqual([]);
     });
 
-    it("tells a stellium of five from a pentagram by its name", () => {
-      expect(resolveSkyfieldIconFiles("⭐", "5 body")).toMatchObject([
-        { file: "quintuple-stellium-icon.svg" },
-      ]);
+    it("draws the file given in place of the symbol", () => {
+      expect(
+        resolveSkyfieldIconFiles("⭐", "quintuple-stellium-icon.svg"),
+      ).toMatchObject([{ file: "quintuple-stellium-icon.svg" }]);
       expect(resolveSkyfieldIconFiles("⭐")).toMatchObject([
         { file: "pentagram-icon.png" },
       ]);

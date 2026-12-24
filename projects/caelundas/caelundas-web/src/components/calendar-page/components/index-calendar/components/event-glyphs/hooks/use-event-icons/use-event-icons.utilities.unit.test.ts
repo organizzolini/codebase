@@ -1,34 +1,23 @@
 import { describe, expect, it } from "vitest";
 
-import { findNamedFiles, toSymbolFiles } from "./use-event-icons.utilities";
+import { toNamedFiles } from "./use-event-icons.utilities";
 
 describe("event icon utilities", () => {
-  describe(findNamedFiles, () => {
-    it("reads an event's name and an aspect's slug alike", () => {
+  describe(toNamedFiles, () => {
+    it("reads a shared symbol by the event's name, in any case", () => {
       const files = ["quintuple-stellium-icon.svg"];
 
-      expect(findNamedFiles("⭐", "Sun quintuple stellium")).toStrictEqual(
+      expect(toNamedFiles("⭐", "Sun quintuple stellium", [])).toStrictEqual(
         files,
       );
-      expect(findNamedFiles("⭐", "5-body")).toStrictEqual(files);
-      expect(findNamedFiles("⭐", "5_body")).toStrictEqual(files);
-      expect(findNamedFiles("⭐", "quintuple")).toBeUndefined();
-      expect(findNamedFiles("⭐", "pentagram")).toBeUndefined();
-      expect(findNamedFiles("♀", "Venus")).toBeUndefined();
+      expect(toNamedFiles("⭐", "5 Body", [])).toStrictEqual(files);
     });
-  });
 
-  describe(toSymbolFiles, () => {
-    it("falls back from the name to the symbol's own files", () => {
-      expect(toSymbolFiles("△", "Sun grand trine")).toStrictEqual([
-        "grand-trine-icon.svg",
-      ]);
-      expect(toSymbolFiles("🌚", "")).toStrictEqual([
-        "moon-icon.svg",
-        "apoapsis-icon.svg",
-      ]);
-      expect(toSymbolFiles("△", "")).toStrictEqual(["trine-120-icon.svg"]);
-      expect(toSymbolFiles("?", "")).toStrictEqual([undefined]);
+    it("keeps the files given when the name or the symbol says nothing", () => {
+      const files = ["pentagram-icon.png"];
+
+      expect(toNamedFiles("⭐", "Quintuple", files)).toBe(files);
+      expect(toNamedFiles("♀", "Venus stellium", files)).toBe(files);
     });
   });
 });

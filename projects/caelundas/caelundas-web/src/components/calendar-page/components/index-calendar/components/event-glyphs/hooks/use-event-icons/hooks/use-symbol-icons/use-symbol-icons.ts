@@ -3,10 +3,12 @@ import { useCallback } from "react";
 import {
   FILE_BY_DECAN,
   FILE_BY_LEADING_SYMBOL,
+  FILE_BY_SYMBOL,
+  FILES_BY_COMPOSITE_SYMBOL,
   KEYCAP,
   URL_BY_FILE,
 } from "../../use-event-icons.constants";
-import { findNamedFiles, toSymbolFiles } from "../../use-event-icons.utilities";
+import { toNamedFiles } from "../../use-event-icons.utilities";
 
 import type {
   SymbolContext,
@@ -35,7 +37,7 @@ export function useSymbolIcons(): UseSymbolIconsResult {
 
       if (decan !== undefined && chars[index + skip] === KEYCAP) {
         return {
-          files: findNamedFiles(character, name) ?? [decan],
+          files: toNamedFiles(character, name, [decan]),
           length: skip + 1,
         };
       }
@@ -45,10 +47,13 @@ export function useSymbolIcons(): UseSymbolIconsResult {
         : undefined;
 
       return {
-        files:
-          leadingFile === undefined
-            ? toSymbolFiles(character, name)
-            : [leadingFile],
+        files: toNamedFiles(
+          character,
+          name,
+          FILES_BY_COMPOSITE_SYMBOL[character] ?? [
+            leadingFile ?? FILE_BY_SYMBOL[character],
+          ],
+        ),
         length: 1,
       };
     },
