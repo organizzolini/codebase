@@ -1,7 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { DataSource } from "typeorm";
 
-import { inMeanderWriteTransaction } from "@codebase/meanderaw-db";
+import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { LoggerService } from "@codebase/observability";
 
 import { TagsService } from "../../../tags/tags.service";
@@ -22,7 +21,8 @@ export class DrawRunService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(DataSource) private readonly dataSource: DataSource,
+    @Inject(MeanderawDatabaseService)
+    private readonly databaseService: MeanderawDatabaseService,
     @Inject(DrawEnumerationService)
     private readonly drawEnumerationService: DrawEnumerationService,
     @Inject(DrawWriteService)
@@ -76,8 +76,7 @@ export class DrawRunService {
    * Others read the old ones until it commits.
    */
   public async run(): Promise<void> {
-    const counts = await inMeanderWriteTransaction(
-      this.dataSource,
+    const counts = await this.databaseService.inWriteTransaction(
       async (manager) => {
         await this.drawWriteService.clear(manager);
         const ids = await this.tagsService.sync(manager);

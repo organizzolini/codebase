@@ -1,5 +1,6 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { DataSource } from "typeorm";
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
 
 import {
   AggregateMarker,
@@ -17,14 +18,17 @@ import type { MeanderLinks } from "./draw-write.types";
 import type { EntityManager, EntityTarget, ObjectLiteral } from "typeorm";
 
 /**
- * A draw's SQL over the rows it replaces and writes, all but `vacuum` in the
- * caller's transaction. Deleting keeps the old rows readable until it commits.
+ * A draw's bulk writes over the rows it replaces and writes, all but `vacuum`
+ * in the caller's transaction. Deleting keeps the old rows readable until it commits.
  */
 @Injectable()
 export class DrawWriteService {
   // 🏗 Dependency Injection
 
-  constructor(@Inject(DataSource) private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectRepository(Meander)
+    private readonly meanderRepository: Repository<Meander>,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -79,7 +83,7 @@ export class DrawWriteService {
   /** An entity's table, as SQL names it. */
   private table(
     entity: EntityTarget<ObjectLiteral>,
-    manager: DataSource | EntityManager = this.dataSource,
+    manager: EntityManager = this.meanderRepository.manager,
   ): string {
     return manager.getRepository(entity).metadata.tablePath;
   }
@@ -97,7 +101,7 @@ export class DrawWriteService {
       MeanderTag,
       AggregateMarker,
     ]) {
-      await manager.query(`DELETE FROM ${this.table(entity, manager)}`);
+      await manager.getRepository(entity).deleteAll();
     }
   }
 
@@ -143,10 +147,9 @@ export class DrawWriteService {
 
   /** Replaces one meander's links, pattern links included. */
   async relink(manager: EntityManager, links: MeanderLinks): Promise<void> {
-    await manager.query(
-      `DELETE FROM ${this.table(MeanderTag, manager)} WHERE meander_number = $1`,
-      [links.number],
-    );
+    await manager
+      .getRepository(MeanderTag)
+      .delete({ meanderNumber: links.number });
     await this.insertLinks(manager, [links]);
   }
 
@@ -163,6 +166,6 @@ export class DrawWriteService {
       AggregateMarker,
     ].map((entity) => this.table(entity));
 
-    await this.dataSource.query(`VACUUM (ANALYZE) ${tables.join(", ")}`);
+    await this.meanderRepository.query(`VACUUM (ANALYZE) ${tables.join(", ")}`);
   }
 }

@@ -69,7 +69,7 @@ testing/
 - **Migration timestamps never change.** A migration that has run is history.
 - **`meander_tags` has no foreign keys.** Whoever writes meanders or tags writes their links.
 - **Whoever writes meanders assigns `number` in `rows` order** (then columns, then code): `rows` is always filtered, so DuckLake reads only that slice of each tag's links.
-- **Write meanders, their tags or views inside `inMeanderWriteTransaction`**, so two writers take turns.
+- **Write meanders, their tags or views inside `MeanderawDatabaseService.inWriteTransaction`**, so two writers take turns.
 - **Call `refreshTagTrees` after writing `tags` or `tag_edges`**, in the same transaction.
 - **The DuckLake copies** in `meanderaw_analytical` are filled by the ingest the newest migration installs. A new column needs its copy's column too.
 - **The package has no dependency on `meanderaw-cli`.** Evaluator types stay in the CLI;

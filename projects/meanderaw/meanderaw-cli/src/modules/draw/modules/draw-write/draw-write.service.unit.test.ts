@@ -1,26 +1,37 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { DataSource } from "typeorm";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { getRepositoryToken } from "@nestjs/typeorm";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { Meander } from "@codebase/meanderaw-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DrawWriteService } from "./draw-write.service";
 
 import type { NumberedMeander } from "../draw-run/modules/draw-enumeration/draw-enumeration.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
-import type { EntityManager } from "typeorm";
+import type { EntityManager, Repository } from "typeorm";
 
 describe(DrawWriteService, () => {
-  let dataSource: DataSource;
+  let meanders: Repository<Meander>;
   let manager: EntityManager;
   let service: DrawWriteService;
 
-  /** A table path per entity, as TypeORM's metadata names it. */
-  const getRepository = (entity: unknown): unknown => ({
-    metadata: {
-      tablePath: `meanderaw.${typeof entity === "function" ? entity.name : String(entity)}`,
-    },
-  });
+  const deleted: string[] = [];
+
+  /** A repository per entity, with its table path as TypeORM's metadata names it. */
+  const getRepository = (entity: unknown): unknown => {
+    const name = typeof entity === "function" ? entity.name : String(entity);
+
+    return {
+      delete: vi.fn<(where: unknown) => void>((where) => {
+        deleted.push(`${name} ${JSON.stringify(where)}`);
+      }),
+      deleteAll: vi.fn<() => void>(() => {
+        deleted.push(name);
+      }),
+      metadata: { tablePath: `meanderaw.${name}` },
+    };
+  };
 
   const statements = (from: { query: unknown }): string[] =>
     (from.query as { mock: { calls: [string][] } }).mock.calls.map(([sql]) =>
@@ -28,12 +39,14 @@ describe(DrawWriteService, () => {
     );
 
   const MODULE_OPTIONS = (): TestingModuleOptions => ({
-    providers: [{ provide: DataSource, useValue: dataSource }],
+    providers: [{ provide: getRepositoryToken(Meander), useValue: meanders }],
   });
 
   beforeAll(async () => {
-    dataSource = createMock<DataSource>({
-      getRepository: getRepository as DataSource["getRepository"],
+    meanders = createMock<Repository<Meander>>({
+      manager: createMock<EntityManager>({
+        getRepository: getRepository as EntityManager["getRepository"],
+      }),
     });
     const built = await buildTestingModule(DrawWriteService, MODULE_OPTIONS());
 
@@ -41,6 +54,7 @@ describe(DrawWriteService, () => {
   });
 
   beforeEach(() => {
+    deleted.length = 0;
     manager = createMock<EntityManager>({
       getRepository: getRepository as EntityManager["getRepository"],
     });
@@ -58,11 +72,12 @@ describe(DrawWriteService, () => {
   it("deletes rather than truncates, so readers keep the old rows", async () => {
     await service.clear(manager);
 
-    expect(statements(manager)).toStrictEqual(
-      ["MeanderCharacteristic", "Meander", "MeanderTag", "AggregateMarker"].map(
-        (table) => `DELETE FROM meanderaw.${table}`,
-      ),
-    );
+    expect(deleted).toStrictEqual([
+      "MeanderCharacteristic",
+      "Meander",
+      "MeanderTag",
+      "AggregateMarker",
+    ]);
   });
 
   it("writes a batch's meanders and links in one statement each", async () => {
@@ -99,11 +114,11 @@ describe(DrawWriteService, () => {
   it("replaces one meander's links", async () => {
     await service.relink(manager, { number: 5, tagIds: [3, 4] });
 
+    expect(deleted).toStrictEqual(['MeanderTag {"meanderNumber":5}']);
     expect(statements(manager)).toStrictEqual([
-      "DELETE FROM meanderaw.MeanderTag WHERE meander_number = $1",
       expect.stringContaining("INSERT INTO meanderaw.MeanderTag"),
     ]);
-    expect(manager.query).toHaveBeenNthCalledWith(2, expect.any(String), [
+    expect(manager.query).toHaveBeenNthCalledWith(1, expect.any(String), [
       [5, 5],
       [3, 4],
     ]);
@@ -120,7 +135,7 @@ describe(DrawWriteService, () => {
   it("vacuums the written tables outside a transaction", async () => {
     await service.vacuum();
 
-    const [statement] = statements(dataSource);
+    const [statement] = statements(meanders);
 
     expect(statement).toMatch(/^VACUUM \(ANALYZE\) meanderaw\.Meander,/u);
   });

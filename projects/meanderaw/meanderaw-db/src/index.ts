@@ -23,7 +23,6 @@ export type {
   MeanderRecord,
   MeanderShape,
 } from "./modules/database/modules/meander/meander.types";
-export { inMeanderWriteTransaction } from "./modules/database/modules/meander/meander.utilities";
 export {
   AggregateMarker,
   CharacteristicPairCount,

@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { DataSource } from "typeorm";
 import { describe, expect, it, vi } from "vitest";
 
+import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -13,18 +13,19 @@ import type { EntityManager } from "typeorm";
 
 const manager = createMock<EntityManager>();
 
-/** The command's collaborators: a data source whose transaction hands out one manager, and the step. */
+/** The command's collaborators: a database service whose transaction hands out one manager, and the step. */
 const collaborators = (
   write = vi.fn<PatternsService["refreshTagsAndPatterns"]>(),
 ): TestingModuleOptions => ({
   providers: [
     {
-      provide: DataSource,
-      useValue: {
-        transaction: async (
+      provide: MeanderawDatabaseService,
+      useValue: createMock<MeanderawDatabaseService>({
+        inWriteTransaction: (async (
           run: (entityManager: EntityManager) => Promise<void>,
-        ): Promise<void> => run(manager),
-      },
+        ): Promise<void> =>
+          run(manager)) as MeanderawDatabaseService["inWriteTransaction"],
+      }),
     },
     {
       provide: PatternsService,

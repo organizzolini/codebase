@@ -1,5 +1,4 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { DataSource } from "typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
@@ -27,10 +26,6 @@ describe(DrawCodeService, () => {
   const manager = createMock<EntityManager>();
   const record = createMock<MeanderRecord>({ code: "01x02y00" });
   const savedMeander = createMock<Meander>({ number: 7 });
-  const dataSource = createMock<DataSource>({
-    transaction: (async (work: (entities: EntityManager) => Promise<unknown>) =>
-      await work(manager)) as DataSource["transaction"],
-  });
   const moduleOptions: TestingModuleOptions = {
     mocks: [
       AttributesService,
@@ -40,7 +35,6 @@ describe(DrawCodeService, () => {
       PatternsService,
       TagsService,
     ],
-    providers: [{ provide: DataSource, useValue: dataSource }],
   };
 
   let databaseService: MeanderawDatabaseService;
@@ -64,6 +58,9 @@ describe(DrawCodeService, () => {
     vi.mocked(tags.id).mockReturnValue(3);
     vi.mocked(drawRecordService.record).mockReturnValue(record);
     vi.mocked(databaseService.save).mockResolvedValue(savedMeander);
+    vi.mocked(databaseService.inWriteTransaction).mockImplementation(
+      async (work) => await work(manager),
+    );
   });
 
   beforeEach(() => {

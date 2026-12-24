@@ -1,11 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { DataSource } from "typeorm";
 
-import {
-  inMeanderWriteTransaction,
-  Meander,
-  MeanderawDatabaseService,
-} from "@codebase/meanderaw-db";
+import { Meander, MeanderawDatabaseService } from "@codebase/meanderaw-db";
 
 import { AttributesService } from "../../../attributes/attributes.service";
 import { TagsService } from "../../../tags/tags.service";
@@ -28,7 +23,6 @@ export class DrawCodeService {
   constructor(
     @Inject(AttributesService)
     private readonly attributesService: AttributesService,
-    @Inject(DataSource) private readonly dataSource: DataSource,
     @Inject(DrawRecordService)
     private readonly drawRecordService: DrawRecordService,
     @Inject(DrawWriteService)
@@ -86,7 +80,7 @@ export class DrawCodeService {
       true,
     );
 
-    return inMeanderWriteTransaction(this.dataSource, async (manager) => {
+    return this.databaseService.inWriteTransaction(async (manager) => {
       await this.databaseService.syncCharacteristics(
         this.attributesService.catalog(),
         manager,

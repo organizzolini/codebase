@@ -5,6 +5,7 @@ import { Repository } from "typeorm";
 import {
   CHARACTERISTIC_INSERT_CHUNK_SIZE,
   MEANDER_INSERT_CHUNK_SIZE,
+  MEANDER_WRITE_LOCK_KEY,
   UnknownCharacteristicError,
 } from "./database.constants";
 import { Characteristic } from "./modules/characteristic/characteristic.entities";
@@ -42,7 +43,7 @@ export class DatabaseService {
 
   /** Deletes the marker, after a write, so readers count from the meanders until the next rebuild. */
   private async invalidateAggregates(manager: EntityManager): Promise<void> {
-    await manager.query(`DELETE FROM ${this.table(AggregateMarker)}`);
+    await manager.getRepository(AggregateMarker).deleteAll();
   }
 
   /**
@@ -128,6 +129,23 @@ export class DatabaseService {
     await this.meanderRepository.query(
       `TRUNCATE TABLE ${this.table(MeanderCharacteristic)}, ${this.table(Meander)}, ${this.table(AggregateMarker)}`,
     );
+  }
+
+  /**
+   * Runs `work` in a transaction holding the meander writers' lock, so a second
+   * writer waits for the first rather than failing on its rows.
+   */
+  async inWriteTransaction<Result>(
+    work: (manager: EntityManager) => Promise<Result>,
+  ): Promise<Result> {
+    return this.meanderRepository.manager.transaction(async (manager) => {
+      // The lock lives and dies with the transaction, so it survives a pooler.
+      await manager.query(
+        `SELECT pg_advisory_xact_lock(${String(MEANDER_WRITE_LOCK_KEY)})`,
+      );
+
+      return work(manager);
+    });
   }
 
   /**

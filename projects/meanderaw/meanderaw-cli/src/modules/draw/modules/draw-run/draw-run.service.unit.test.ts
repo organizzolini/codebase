@@ -1,5 +1,4 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { DataSource } from "typeorm";
 import {
   beforeAll,
   beforeEach,
@@ -10,6 +9,7 @@ import {
   vi,
 } from "vitest";
 
+import { MeanderawDatabaseService } from "@codebase/meanderaw-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -52,9 +52,9 @@ describe(DrawRunService, () => {
   const moduleOptions = (): TestingModuleOptions => ({
     providers: [
       {
-        provide: DataSource,
-        useValue: createMock<DataSource>({
-          transaction: (async (
+        provide: MeanderawDatabaseService,
+        useValue: createMock<MeanderawDatabaseService>({
+          inWriteTransaction: (async (
             work: (entities: EntityManager) => Promise<unknown>,
           ) => {
             steps.push("begin");
@@ -62,7 +62,7 @@ describe(DrawRunService, () => {
             steps.push("commit");
 
             return result;
-          }) as DataSource["transaction"],
+          }) as MeanderawDatabaseService["inWriteTransaction"],
         }),
       },
       {
